@@ -40,8 +40,8 @@ export function initKeyedRowBranchPreambleSignal(__scope, _p = {}) {
 
 }
 
-hydrate('KeyedRowBranchPreambleSignal', { init: initKeyedRowBranchPreambleSignal, template: (_p) => `<div><button type="button" class="change" bf="s0">change</button><ul bf="s4"><!--bf-loop:l0-->${((suffix) => ([
+hydrate('KeyedRowBranchPreambleSignal', { init: initKeyedRowBranchPreambleSignal, template: (_p) => `<div><button type="button" class="change" bf="s0">change</button><ul bf="s4"><!--bf-loop:l0-->${((__bf_read_suffix) => ([
     { id: 'a', name: 'x', on: true },
     { id: 'b', name: 'y', on: false },
-  ]).map((row) => { const label = row.name + suffix(); return `<li data-key="${escapeAttr(row.id)}">${row.on ? `<b bf-c="s1"><!--bf:s2-->${escapeText(label)}<!--/--></b>` : `<i bf-c="s1"><!--bf:s3-->${escapeText(label)}<!--/--></i>`}</li>` }).join(''))((() => ('')))}<!--bf-/loop:l0--></ul></div>` })
+  ]).map((row) => { const [label] = ((suffix) => { const label = row.name + suffix(); return [label]; })(() => __bf_read_suffix);  return `<li data-key="${escapeAttr(row.id)}">${row.on ? `<b bf-c="s1"><!--bf:s2-->${escapeText(label)}<!--/--></b>` : `<i bf-c="s1"><!--bf:s3-->${escapeText(label)}<!--/--></i>`}</li>` }).join(''))((''))}<!--bf-/loop:l0--></ul></div>` })
 export function KeyedRowBranchPreambleSignal(_p, __bfKey) { return createComponent('KeyedRowBranchPreambleSignal', _p, __bfKey) }
