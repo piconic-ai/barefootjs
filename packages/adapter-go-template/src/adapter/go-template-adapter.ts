@@ -1484,10 +1484,13 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     for (const { field, init } of ctorInits) {
       if (!init) continue
       const shadowsProp = propFieldNames.has(capitalizeFieldName(field))
+      // A bracket read with a literal key (`props['n']`) reads the prop as
+      // `props.n` does.
       const read = collectPropsReadByCtorInit(
         init,
         ir.metadata.propsObjectName ?? null,
         paramNames,
+        { staticBracketReads: true },
       )
       if (read.size === 0) continue
       if (!shadowsProp) {

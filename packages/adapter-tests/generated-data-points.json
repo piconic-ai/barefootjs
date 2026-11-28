@@ -3860,6 +3860,14 @@
       }
     }
   ],
+  "composite-row-child-derived-object-memo-bracket": [
+    {
+      "name": "gen:rows:empty",
+      "props": {
+        "rows": []
+      }
+    }
+  ],
   "composite-row-child-derived-prop": [
     {
       "name": "gen:rows:empty",

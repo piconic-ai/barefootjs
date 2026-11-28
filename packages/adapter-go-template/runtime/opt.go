@@ -3,7 +3,9 @@ package bf
 import (
 	"encoding/json"
 	"fmt"
+	"math"
 	"reflect"
+	"strings"
 )
 
 // =============================================================================
@@ -187,14 +189,145 @@ func OptOf[T any](v any) Opt[T] {
 // scalar on either side, or a v whose JSON doesn't decode as a T.
 func reshape[T any](v any) (T, bool) {
 	var out T
-	if !isCompositeKind(reflect.TypeOf(v).Kind()) || !isCompositeKind(reflect.TypeOf((*T)(nil)).Elem().Kind()) {
+	target := reflect.TypeOf((*T)(nil)).Elem()
+	if !isCompositeKind(reflect.TypeOf(v).Kind()) || !isCompositeKind(target.Kind()) {
 		return out, false
+	}
+	if rv, ok := reshapeJS(v, target); ok {
+		return rv.Interface().(T), true
 	}
 	data, err := json.Marshal(v)
 	if err != nil || json.Unmarshal(data, &out) != nil {
 		return out, false
 	}
 	return out, true
+}
+
+// reshapeJS is v, a JS value the evaluator built (a source-keyed
+// `map[string]any`, an `[]any`, their scalars), as a value of target, walked
+// member by member instead of through JSON, which has no form for a
+// non-finite number or a present `undefined`. A struct takes each field from
+// the key its JSON name (else its name, ignoring case) names, a missing key
+// leaving the zero value, as JSON decoding does; an Opt field and an
+// `interface{}` take the JS value as it is. False for a value it does not
+// walk, which the caller then reshapes through JSON.
+func reshapeJS(v any, target reflect.Type) (reflect.Value, bool) {
+	if target.Kind() == reflect.Interface {
+		if v == nil {
+			return reflect.Zero(target), true
+		}
+		rv := reflect.ValueOf(v)
+		return rv, rv.Type().Implements(target)
+	}
+	ptr := reflect.New(target)
+	if a, ok := ptr.Interface().(jsAssigner); ok {
+		a.assignJS(v)
+		return ptr.Elem(), true
+	}
+	switch src := v.(type) {
+	case map[string]any:
+		return reshapeObject(src, target)
+	case []any:
+		if target.Kind() != reflect.Slice {
+			return reflect.Value{}, false
+		}
+		out := reflect.MakeSlice(target, len(src), len(src))
+		for i, e := range src {
+			ev, ok := reshapeJS(e, target.Elem())
+			if !ok {
+				return reflect.Value{}, false
+			}
+			out.Index(i).Set(ev)
+		}
+		return out, true
+	}
+	if v == nil || isUndefined(v) {
+		return reflect.Zero(target), true
+	}
+	rv := reflect.ValueOf(v)
+	if rv.Type() == target {
+		return rv, true
+	}
+	if convertible(rv, target) && !lossyIntConversion(rv, target) {
+		return rv.Convert(target), true
+	}
+	return reflect.Value{}, false
+}
+
+// reshapeObject is reshapeJS for an object, into a map with string keys or a struct.
+func reshapeObject(src map[string]any, target reflect.Type) (reflect.Value, bool) {
+	switch target.Kind() {
+	case reflect.Map:
+		if target.Key().Kind() != reflect.String {
+			return reflect.Value{}, false
+		}
+		out := reflect.MakeMapWithSize(target, len(src))
+		for k, e := range src {
+			ev, ok := reshapeJS(e, target.Elem())
+			if !ok {
+				return reflect.Value{}, false
+			}
+			out.SetMapIndex(reflect.ValueOf(k).Convert(target.Key()), ev)
+		}
+		return out, true
+	case reflect.Struct:
+		out := reflect.New(target).Elem()
+		for i := 0; i < target.NumField(); i++ {
+			f := target.Field(i)
+			if !f.IsExported() {
+				continue
+			}
+			e, found := structFieldValue(src, f)
+			if !found {
+				continue
+			}
+			ev, ok := reshapeJS(e, f.Type)
+			if !ok {
+				return reflect.Value{}, false
+			}
+			out.Field(i).Set(ev)
+		}
+		return out, true
+	}
+	return reflect.Value{}, false
+}
+
+// structFieldValue is the member of src JSON decoding would store in f: the
+// one its tag names, else the one its name names, ignoring case.
+func structFieldValue(src map[string]any, f reflect.StructField) (any, bool) {
+	name := f.Name
+	if tag, ok := f.Tag.Lookup("json"); ok {
+		tagName, _, _ := strings.Cut(tag, ",")
+		if tagName == "-" {
+			return nil, false
+		}
+		if tagName != "" {
+			name = tagName
+		}
+	}
+	if e, ok := src[name]; ok {
+		return e, true
+	}
+	for k, e := range src {
+		if strings.EqualFold(k, name) {
+			return e, true
+		}
+	}
+	return nil, false
+}
+
+// lossyIntConversion reports a float that is not integral, converted to an
+// integer kind (JSON decoding refuses it; reflect would truncate).
+func lossyIntConversion(rv reflect.Value, target reflect.Type) bool {
+	if rv.Kind() != reflect.Float32 && rv.Kind() != reflect.Float64 {
+		return false
+	}
+	switch target.Kind() {
+	case reflect.Float32, reflect.Float64:
+		return false
+	}
+	f := rv.Float()
+	return f != math.Trunc(f) || math.IsInf(f, 0) || math.IsNaN(f)
 }
 
 func isCompositeKind(k reflect.Kind) bool {

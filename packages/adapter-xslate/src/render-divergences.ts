@@ -38,6 +38,9 @@ export const renderDivergences: RenderDivergences = {
   // A block memo computing `typeof` in a local before its `return`: the
   // memo is left uncomputed, so the slot renders empty.
   'memo-typeof-block-statements': { limitation: 'memo-block-unlowered-operator' },
+  // A non-finite number read as an object member prints as Perl spells it
+  // (`Inf`): only a read the adapter knows to be a number goes through `bf->string`.
+  'memo-object-body-named-type-non-finite': { limitation: 'object-member-non-finite-text' },
   // A bag key that is not one attribute name is written as it is
   // (`x onmouseover=alert(1)="x"`), where the reference drops it.
   'spread-bag-unsafe-attr-names': { limitation: 'spread-bag-unsafe-attr-name' },

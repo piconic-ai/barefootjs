@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"html/template"
+	"math"
 	"testing"
 )
 
@@ -252,5 +253,47 @@ func TestPassChildrenAndChildrenIn(t *testing.T) {
 	}
 	if got := PassChildren("", "x"); got != "x" {
 		t.Errorf("PassChildren into string of x = %q", got)
+	}
+}
+
+// An evaluated object (a source-keyed map) reshapes into a struct or map
+// without a JSON round trip, which drops what the evaluator holds and JSON
+// cannot: a non-finite number, and `undefined` as a present member.
+func TestCoerceKeepsEvaluatorValues(t *testing.T) {
+	type obj struct {
+		K float64     `json:"k"`
+		U interface{} `json:"u"`
+		O Opt[string] `json:"o"`
+		S string      `json:"s"`
+	}
+	got := Coerce(*new(obj), map[string]any{"k": math.Inf(1), "u": Undefined, "o": Undefined, "s": "x"})
+	if !math.IsInf(got.K, 1) {
+		t.Errorf("K = %v, want +Inf", got.K)
+	}
+	if !IsUndefined(got.U) {
+		t.Errorf("U = %#v, want Undefined", got.U)
+	}
+	if !got.O.Passed() || !IsUndefined(got.O.V()) {
+		t.Errorf("O = %#v, want Undef", got.O)
+	}
+	if got.S != "x" {
+		t.Errorf("S = %q", got.S)
+	}
+	// NaN and -Inf too, through a nested struct and a map.
+	type outer struct {
+		A obj                `json:"a"`
+		M map[string]float64 `json:"m"`
+	}
+	nested := Coerce(*new(outer), map[string]any{
+		"a": map[string]any{"k": math.Inf(-1)},
+		"m": map[string]any{"n": math.NaN()},
+	})
+	if !math.IsInf(nested.A.K, -1) || !math.IsNaN(nested.M["n"]) {
+		t.Errorf("nested = %#v", nested)
+	}
+	// A map destination keeps `undefined` as a present member.
+	m := Coerce(*new(map[string]interface{}), map[string]any{"k": Undefined})
+	if v, ok := m["k"]; !ok || !IsUndefined(v) {
+		t.Errorf("map k = %#v (present %v), want Undefined", v, ok)
 	}
 }

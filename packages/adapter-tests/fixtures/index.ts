@@ -1243,6 +1243,9 @@ import { fixture as memoBlockCalledFunctionReadsTypeofConst } from './memo-block
 import { fixture as memoBlockCalledFunctionReadsTypeofConstClient } from './memo-block-called-function-reads-typeof-const-client'
 import { fixture as memoObjectBodyReadsTypeofConst } from './memo-object-body-reads-typeof-const'
 import { fixture as memoObjectBodyReadsModuleConstMember } from './memo-object-body-reads-module-const-member'
+import { fixture as compositeRowChildDerivedObjectMemoBracket } from './composite-row-child-derived-object-memo-bracket'
+import { fixture as memoObjectBodyNamedTypeUndefinedMember } from './memo-object-body-named-type-undefined-member'
+import { fixture as memoObjectBodyNamedTypeNonFinite } from './memo-object-body-named-type-non-finite'
 import { fixture as memoArrayOfObjectsNamedType } from './memo-array-of-objects-named-type'
 import { fixture as memoReadsPropUnsafeIntegerKey } from './memo-reads-prop-unsafe-integer-key'
 import { fixture as compositeRowChildDerivedObjectMemo } from './composite-row-child-derived-object-memo'
@@ -3532,6 +3535,9 @@ export const jsxFixtures: JSXFixture[] = [
   memoBlockCalledFunctionReadsTypeofConstClient,
   memoObjectBodyReadsTypeofConst,
   memoObjectBodyReadsModuleConstMember,
+  compositeRowChildDerivedObjectMemoBracket,
+  memoObjectBodyNamedTypeUndefinedMember,
+  memoObjectBodyNamedTypeNonFinite,
   memoArrayOfObjectsNamedType,
   memoReadsPropUnsafeIntegerKey,
   compositeRowChildDerivedObjectMemo,

@@ -3825,6 +3825,26 @@
         "text"
       ]
     },
+    "composite-row-child-derived-object-memo-bracket": {
+      "kinds": [
+        "binary",
+        "call",
+        "identifier",
+        "literal",
+        "member",
+        "object-literal"
+      ],
+      "axes": [
+        "binary:*",
+        "literal:number",
+        "member:computed"
+      ],
+      "contexts": [
+        "attribute",
+        "loop",
+        "text"
+      ]
+    },
     "composite-row-child-derived-prop": {
       "kinds": [
         "binary",
@@ -13422,6 +13442,43 @@
         "literal:number"
       ],
       "contexts": [
+        "text"
+      ]
+    },
+    "memo-object-body-named-type-non-finite": {
+      "kinds": [
+        "binary",
+        "call",
+        "identifier",
+        "literal",
+        "member",
+        "object-literal",
+        "unary"
+      ],
+      "axes": [
+        "binary:/",
+        "literal:number",
+        "unary:-"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "memo-object-body-named-type-undefined-member": {
+      "kinds": [
+        "binary",
+        "call",
+        "identifier",
+        "literal",
+        "member",
+        "object-literal"
+      ],
+      "axes": [
+        "binary:===",
+        "literal:string"
+      ],
+      "contexts": [
+        "condition",
         "text"
       ]
     },

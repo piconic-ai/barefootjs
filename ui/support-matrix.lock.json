@@ -8718,6 +8718,12 @@
               ]
             },
             {
+              "fixture": "memo-object-body-named-type-non-finite",
+              "limitations": [
+                "object-member-non-finite-text"
+              ]
+            },
+            {
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -9495,6 +9501,12 @@
               "fixture": "memo-exponent-operator",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-body-named-type-non-finite",
+              "limitations": [
+                "object-member-non-finite-text"
               ]
             },
             {
@@ -14467,6 +14479,12 @@
               ]
             },
             {
+              "fixture": "memo-object-body-named-type-non-finite",
+              "limitations": [
+                "object-member-non-finite-text"
+              ]
+            },
+            {
               "fixture": "memo-object-body-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -16948,6 +16966,12 @@
               "fixture": "memo-exponent-operator",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-body-named-type-non-finite",
+              "limitations": [
+                "object-member-non-finite-text"
               ]
             },
             {
@@ -25257,6 +25281,12 @@
               ]
             },
             {
+              "fixture": "memo-object-body-named-type-non-finite",
+              "limitations": [
+                "object-member-non-finite-text"
+              ]
+            },
+            {
               "fixture": "memo-object-body-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -28620,6 +28650,12 @@
               "fixture": "memo-exponent-operator",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-body-named-type-non-finite",
+              "limitations": [
+                "object-member-non-finite-text"
               ]
             },
             {
@@ -34916,6 +34952,12 @@
               ]
             },
             {
+              "fixture": "memo-object-body-named-type-non-finite",
+              "limitations": [
+                "object-member-non-finite-text"
+              ]
+            },
+            {
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -37505,6 +37547,12 @@
               "fixture": "memo-exponent-operator",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-body-named-type-non-finite",
+              "limitations": [
+                "object-member-non-finite-text"
               ]
             },
             {
@@ -44907,6 +44955,12 @@
               ]
             },
             {
+              "fixture": "memo-object-body-named-type-non-finite",
+              "limitations": [
+                "object-member-non-finite-text"
+              ]
+            },
+            {
               "fixture": "memo-object-body-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -47484,6 +47538,12 @@
               "fixture": "memo-exponent-operator",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-body-named-type-non-finite",
+              "limitations": [
+                "object-member-non-finite-text"
               ]
             },
             {
@@ -50746,6 +50806,12 @@
               ]
             },
             {
+              "fixture": "memo-object-body-named-type-non-finite",
+              "limitations": [
+                "object-member-non-finite-text"
+              ]
+            },
+            {
               "fixture": "memo-object-body-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -52243,6 +52309,12 @@
               "fixture": "memo-block-shadowing-local-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-body-named-type-non-finite",
+              "limitations": [
+                "object-member-non-finite-text"
               ]
             },
             {
@@ -53377,6 +53449,12 @@
               ]
             },
             {
+              "fixture": "memo-object-body-named-type-non-finite",
+              "limitations": [
+                "object-member-non-finite-text"
+              ]
+            },
+            {
               "fixture": "preamble-cells",
               "limitations": [
                 "statement-body-callback"
@@ -53440,6 +53518,12 @@
               "fixture": "memo-exponent-operator",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-body-named-type-non-finite",
+              "limitations": [
+                "object-member-non-finite-text"
               ]
             },
             {
@@ -58738,6 +58822,12 @@
               "limitations": [
                 "module-scope-helper-call"
               ]
+            },
+            {
+              "fixture": "memo-object-body-named-type-non-finite",
+              "limitations": [
+                "object-member-non-finite-text"
+              ]
             }
           ]
         },
@@ -58767,6 +58857,12 @@
               "fixture": "keyed-row-branch-call",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "memo-object-body-named-type-non-finite",
+              "limitations": [
+                "object-member-non-finite-text"
               ]
             }
           ]
@@ -63248,6 +63344,12 @@
               ]
             },
             {
+              "fixture": "memo-object-body-named-type-non-finite",
+              "limitations": [
+                "object-member-non-finite-text"
+              ]
+            },
+            {
               "fixture": "module-const-arrow-helper",
               "limitations": [
                 "module-scope-helper-call"
@@ -63995,6 +64097,12 @@
               "fixture": "memo-exponent-operator",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-body-named-type-non-finite",
+              "limitations": [
+                "object-member-non-finite-text"
               ]
             },
             {
@@ -74047,10 +74155,28 @@
         "go-template": {},
         "jinja": {},
         "minijinja": {},
-        "mojolicious": {},
+        "mojolicious": {
+          "gaps": [
+            {
+              "fixture": "memo-object-body-named-type-non-finite",
+              "limitations": [
+                "object-member-non-finite-text"
+              ]
+            }
+          ]
+        },
         "pebble": {},
         "twig": {},
-        "xslate": {}
+        "xslate": {
+          "gaps": [
+            {
+              "fixture": "memo-object-body-named-type-non-finite",
+              "limitations": [
+                "object-member-non-finite-text"
+              ]
+            }
+          ]
+        }
       },
       "source": {
         "file": "packages/adapter-tests/src/coverage-map.ts",

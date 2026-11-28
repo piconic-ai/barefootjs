@@ -10223,6 +10223,20 @@
           }
         }
       },
+      "memo-object-body-named-type-non-finite": {
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "object-member-non-finite-text"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "object-member-non-finite-text"
+          ]
+        }
+      },
       "memo-object-body-reads-typeof-const": {
         "blade": {
           "kind": "refusal",
@@ -23397,6 +23411,10 @@
         "description": "A memo returning an object literal with a computed key reading a module const member renders it",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-object-body-computed-key-module-const.ts"
       },
+      "memo-object-body-named-type-non-finite": {
+        "description": "A memo returning non-finite numbers under a named return type renders Infinity, -Infinity and NaN",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-object-body-named-type-non-finite.ts"
+      },
       "memo-object-body-reads-typeof-const": {
         "description": "A memo reading a const member that applies typeof renders the type name (#3981)",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-object-body-reads-typeof-const.ts"
@@ -26151,6 +26169,20 @@
       ],
       "diagnostics": [
         "BF101"
+      ]
+    },
+    "object-member-non-finite-text": {
+      "title": "A non-finite number read as an object member, printed as text",
+      "kind": "silent",
+      "given": "an object whose member holds a non-finite number (`createMemo<Obj>(() => ({ inf: 1 / 0, neg: -1 / 0 }))`), read member by member as text (`{m().inf}`)",
+      "expected": "the text spells the number as JS does (`Infinity`, `-Infinity`)",
+      "actual": "prints `Inf` / `-Inf`",
+      "fixtures": [
+        "memo-object-body-named-type-non-finite"
+      ],
+      "adapters": [
+        "mojolicious",
+        "xslate"
       ]
     },
     "object-prop-member-boolean-text-child": {
