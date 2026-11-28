@@ -1081,11 +1081,13 @@ export interface IRLoop {
 export interface CallbackOuterRead {
   readonly name: string
   /**
-   * Every read of the name sits inside a function the text creates (`const
-   * pick = () => setSel(r)`), so running the text reads it only if that
-   * function is called.
+   * Every read of the name sits inside an event handler the text declares
+   * (`const pick = () => setSel(r)` read only as `onClick={pick}`), so running
+   * the text never reads it: only a later event calls the handler. A read in
+   * any other function (an IIFE, a callback the text passes on) may run while
+   * the text runs, so it counts as a read of the text itself.
    */
-  readonly onlyInFunctions: boolean
+  readonly onlyInEventHandlers: boolean
 }
 
 /**

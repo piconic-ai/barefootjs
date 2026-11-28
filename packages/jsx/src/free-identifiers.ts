@@ -144,22 +144,22 @@ function mentionCounts(root: ts.Node): Map<string, number> {
  * it is bound (`walkWithScope`), and neither is any of `declared`, the names
  * the sequence declares at its own top level. Type positions are skipped, and
  * so is every subtree `opaque` accepts. Each name maps to whether every read
- * of it sits inside a function the nodes create (below a root, not the root
- * itself), so that evaluating the nodes reads it only if that function is
- * called.
+ * of it sits inside a function `deferred` accepts (one the caller knows runs
+ * only later, never while the nodes are evaluated).
  */
 export function extractScopedFreeIdentifiers(
   nodes: readonly ts.Node[],
   declared: ReadonlySet<string>,
   opaque: (n: ts.Node) => boolean,
+  deferred: (fn: ts.Node) => boolean = () => false,
 ): Map<string, boolean> {
   const ids = new Map<string, boolean>()
   for (const root of nodes) {
     walkWithScope(root, (ident, _parent, shadowed) => {
       if (shadowed || declared.has(ident.text) || !isValueReferenceIdentifier(ident)) return
-      const position = readPosition(ident, root, opaque)
+      const position = readPosition(ident, root, opaque, deferred)
       if (position === 'skipped') return
-      ids.set(ident.text, (ids.get(ident.text) ?? true) && position === 'in-function')
+      ids.set(ident.text, (ids.get(ident.text) ?? true) && position === 'deferred')
     })
   }
   return ids
@@ -167,14 +167,20 @@ export function extractScopedFreeIdentifiers(
 
 /**
  * Where `n` sits below `root`: under a type position or an `opaque` subtree
- * (`skipped`), inside a function below `root` (`in-function`), or neither.
+ * (`skipped`), inside a `deferred` function below `root` (`deferred`), or
+ * neither.
  */
-function readPosition(n: ts.Node, root: ts.Node, opaque: (n: ts.Node) => boolean): 'skipped' | 'in-function' | 'direct' {
-  let inFunction = false
+function readPosition(
+  n: ts.Node,
+  root: ts.Node,
+  opaque: (n: ts.Node) => boolean,
+  deferred: (fn: ts.Node) => boolean,
+): 'skipped' | 'deferred' | 'direct' {
+  let inDeferred = false
   for (let at: ts.Node | undefined = n.parent; at; at = at.parent) {
     if (ts.isTypeNode(at) || opaque(at)) return 'skipped'
     if (at === root) break
-    if (ts.isFunctionLike(at)) inFunction = true
+    if (ts.isFunctionLike(at) && deferred(at)) inDeferred = true
   }
-  return inFunction ? 'in-function' : 'direct'
+  return inDeferred ? 'deferred' : 'direct'
 }

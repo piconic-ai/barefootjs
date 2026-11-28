@@ -84,7 +84,22 @@ describe('CSR template loop row preamble reads (#4076)', () => {
     expect(html).not.toContain('<li')
   })
 
-  test('an init-only const read only inside a function the preamble creates keeps the rows', () => {
+  test('an init-only const read only in an event handler the preamble declares keeps the rows', () => {
+    const html = renderTemplate(`
+      'use client'
+      export function C({ rows }: { rows: string[] }) {
+        function suffix() {
+          const s = '!'
+          return s
+        }
+        const mark = suffix()
+        return <ul>{rows.map((r) => { const later = () => r + mark; return <li key={r} onClick={later}>{r}</li> })}</ul>
+      }
+    `, { rows: ['a'] })
+    expect(html).toContain('<li')
+  })
+
+  test('an init-only const read in a closure another expression may call leaves the rows to init', () => {
     const html = renderTemplate(`
       'use client'
       export function C({ rows }: { rows: string[] }) {
@@ -96,7 +111,19 @@ describe('CSR template loop row preamble reads (#4076)', () => {
         return <ul>{rows.map((r) => { const later = () => r + mark; return <li key={r} onClick={() => later()}>{r}</li> })}</ul>
       }
     `, { rows: ['a'] })
-    expect(html).toContain('<li')
+    expect(html).not.toContain('<li')
+  })
+
+  test('a preamble read runs in a scope of its own, so a source name never reaches the generated expressions', () => {
+    const line = templateLine(`
+      'use client'
+      const _p = { k: '!' }
+      export function C({ rows }: { rows: string[] }) {
+        return <ul>{rows.map((r) => { const label = r + _p.k; return <li key={r}>{label}</li> })}</ul>
+      }
+    `)
+    expect(line).not.toContain('((_p) => _p.rows')
+    expect(line).toContain('((_p) => { const label = r + _p.k; return [label]; })(__bf_read__p)')
   })
 
   test('a const only a JSX leaf of a building preamble reads is not bound', () => {

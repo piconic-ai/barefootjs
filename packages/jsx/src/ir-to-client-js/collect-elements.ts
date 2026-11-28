@@ -995,6 +995,7 @@ export function collectElements(
       ctx.loopElements.push({
         kind: 'top-level',
         slotId: l.slotId,
+        ir: l,
         array: l.array,
         arrayFreeIdentifiers: l.arrayFreeIdentifiers,
         param: l.param,

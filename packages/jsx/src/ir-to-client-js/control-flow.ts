@@ -25,6 +25,8 @@ import { internalInvariant } from '../errors.ts'
 import { buildInsertPlan } from './control-flow/plan/build-insert.ts'
 import { stringifyInsert } from './control-flow/stringify/insert.ts'
 import { buildLoopPlan } from './control-flow/plan/build-loop.ts'
+import { topLevelLoopRowsDeferToInit } from './html-template.ts'
+import { csrInlinableConstantsFromCtx } from './emit-registration.ts'
 import { buildLazyRowScopeInfo } from './control-flow/plan/build-lazy-row.ts'
 import { stringifyLoop } from './control-flow/stringify/loop.ts'
 import {
@@ -85,6 +87,9 @@ export function emitLoopUpdates(
       unsafeLocalNames,
       profileComponentName,
       lazyScope,
+      rowsDeferToInit: elem.isStaticArray && elem.ir
+        ? topLevelLoopRowsDeferToInit(elem.ir, ctx, csrInlinableConstantsFromCtx(ctx), unsafeLocalNames)
+        : false,
     })
     // Stage 3 root cure — a JSX-bearing preamble can only be spliced into a
     // string-templated row (renderPreamble). Every shape that reaches a

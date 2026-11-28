@@ -6640,8 +6640,37 @@ function buildFlatMapCallback(
  * `declared`) read from outside them, JSX leaves excluded
  * (`MapCallbackPreamble.outerReads`, #4076).
  */
-function callbackOuterReads(nodes: readonly ts.Node[], declared: ReadonlySet<string>): CallbackOuterRead[] {
-  return [...extractScopedFreeIdentifiers(nodes, declared, isJsxLeafNode)].map(([name, onlyInFunctions]) => ({ name, onlyInFunctions }))
+function callbackOuterReads(
+  nodes: readonly ts.Node[],
+  declared: ReadonlySet<string>,
+  bodyStatements: readonly ts.Statement[] = [],
+): CallbackOuterRead[] {
+  const handlers = eventHandlerClosures(nodes, bodyStatements)
+  return [...extractScopedFreeIdentifiers(nodes, declared, isJsxLeafNode, fn => handlers.has(fn))]
+    .map(([name, onlyInEventHandlers]) => ({ name, onlyInEventHandlers }))
+}
+
+/**
+ * The function literals `statements` bind to a name that the callback body
+ * (`bodyStatements`) reads only as an event-handler prop value
+ * (`const pick = () => …` read as `onClick={pick}`), the shape
+ * `everyReadIsEventHandlerPropValue` already accepts (#2797). Such a function
+ * runs only on a later event, never while the preamble runs.
+ */
+function eventHandlerClosures(statements: readonly ts.Node[], bodyStatements: readonly ts.Statement[]): Set<ts.Node> {
+  const out = new Set<ts.Node>()
+  if (bodyStatements.length === 0) return out
+  for (const stmt of statements) {
+    if (!ts.isVariableStatement(stmt)) continue
+    for (const decl of stmt.declarationList.declarations) {
+      if (!ts.isIdentifier(decl.name) || !decl.initializer) continue
+      let init: ts.Expression = decl.initializer
+      while (ts.isParenthesizedExpression(init)) init = init.expression
+      if (!ts.isArrowFunction(init) && !ts.isFunctionExpression(init)) continue
+      if (everyReadIsEventHandlerPropValue(decl.name.text, bodyStatements)) out.add(init)
+    }
+  }
+  return out
 }
 
 function isJsxLeafNode(n: ts.Node): boolean {
@@ -7082,7 +7111,7 @@ function preambleFromValueStatements(
     segments: trimPreambleSegments(segments),
     ssrText: tsxSourceText(typedParts.join(' ')),
     declaredNames: [...declared],
-    outerReads: callbackOuterReads(statements, declared),
+    outerReads: callbackOuterReads(statements, declared, bodyStatements),
     // Value-only preambles accumulate no JSX, so no child needs the array join.
     builderNames: [],
     declarations: neutralPreambleDeclarations(statements, ctx, bodyStatements) ?? undefined,
@@ -7322,7 +7351,7 @@ function buildPreambleSegments(
       segments: trimPreambleSegments(segments),
       ssrText: tsxSourceText(typedParts.join(' ')),
       declaredNames: [...declared],
-      outerReads: callbackOuterReads(statementsBefore(statements, returnStmt), declared),
+      outerReads: callbackOuterReads(statementsBefore(statements, returnStmt), declared, statements),
       builderNames: [...builders],
     },
     refusalNode,

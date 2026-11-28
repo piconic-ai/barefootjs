@@ -61,6 +61,12 @@ export interface BuildLoopPlanOptions {
    * hand-built plan fixtures keep type-checking.
    */
   lazyScope?: LazyRowScopeInfo
+  /**
+   * The module-scope template renders no rows for this loop and leaves them
+   * to init (`loopRowsDeferToInit`, html-template.ts): a static loop then
+   * builds them itself (`csrMaterialize`).
+   */
+  rowsDeferToInit?: boolean
 }
 
 /** Which `LoopPlan` variant `buildLoopPlan` would build for a given loop. */
@@ -96,7 +102,7 @@ export function classifyLoopKind(elem: TopLevelLoop): LoopVariantKind {
 export function buildLoopPlan(elem: TopLevelLoop, opts: BuildLoopPlanOptions): LoopPlan {
   const kind = classifyLoopKind(elem)
   if (kind === 'static') {
-    return buildStaticLoopPlan(elem, opts.unsafeLocalNames, opts.profileComponentName)
+    return buildStaticLoopPlan(elem, opts.unsafeLocalNames, opts.profileComponentName, opts.rowsDeferToInit ?? false)
   }
   if (kind === 'composite') {
     return buildTopLevelCompositePlan(elem, opts.profileComponentName)
@@ -212,7 +218,7 @@ export function buildPlainLoopPlan(
 }
 
 /** @internal — prefer `buildLoopPlan`. */
-export function buildStaticLoopPlan(elem: TopLevelLoop, unsafeLocalNames: Set<string>, profileComponentName?: string): StaticLoopPlan {
+export function buildStaticLoopPlan(elem: TopLevelLoop, unsafeLocalNames: Set<string>, profileComponentName?: string, rowsDeferToInit = false): StaticLoopPlan {
   // Group reactive attrs by their child slot id, preserving the legacy
   // declaration-order Map-iteration semantics.
   //
@@ -258,7 +264,7 @@ export function buildStaticLoopPlan(elem: TopLevelLoop, unsafeLocalNames: Set<st
     // the signal-accessor wrap would rewrite e.g. `it.id` → `it().id` and
     // throw at runtime. Mirrors how `texts` are already handled above.
     childRefs: buildStaticChildRefBindings(elem.bindings.refs),
-    csrMaterialize: buildStaticLoopMaterialize(elem, unsafeLocalNames),
+    csrMaterialize: buildStaticLoopMaterialize(elem, unsafeLocalNames, rowsDeferToInit),
   }
 }
 
@@ -269,10 +275,10 @@ export function buildStaticLoopPlan(elem: TopLevelLoop, unsafeLocalNames: Set<st
  * container at hydrate time (#1247, #1268).
  *
  * Skipped when:
- *   - there are no init-scope locals (the CSR template never substitutes),
  *   - the per-iteration template wasn't built (cannot reproduce content), or
- *   - the array is safe in template scope (the CSR template already emits
- *     items via `.map(...)`, no fallback needed).
+ *   - the array is safe in template scope and the row's preamble does not
+ *     leave the rows to init (`rowsDeferToInit`, #4076): the CSR template
+ *     already emits items via `.map(...)`, no fallback needed.
  *
  * Body shape handling: the per-iteration template carries `${renderChild(...)}`
  * expressions for component bodies (plain element, single-child-component, and
@@ -289,10 +295,10 @@ export function buildStaticLoopPlan(elem: TopLevelLoop, unsafeLocalNames: Set<st
 function buildStaticLoopMaterialize(
   elem: TopLevelLoop,
   unsafeLocalNames: Set<string>,
+  rowsDeferToInit: boolean,
 ): StaticLoopMaterializePlan | null {
-  if (unsafeLocalNames.size === 0) return null
   if (!elem.staticItemTemplate) return null
-  if (!setIntersects(elem.arrayFreeIdentifiers, unsafeLocalNames)) return null
+  if (!rowsDeferToInit && !setIntersects(elem.arrayFreeIdentifiers, unsafeLocalNames)) return null
   return {
     itemTemplate: elem.staticItemTemplate,
     mapPreamble: elem.preamble
