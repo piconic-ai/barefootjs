@@ -1002,6 +1002,12 @@
               ]
             },
             {
+              "fixture": "memo-array-of-objects-named-type",
+              "limitations": [
+                "memo-object-literal-rows"
+              ]
+            },
+            {
               "fixture": "memo-object-rows-read-module-const-member",
               "limitations": [
                 "memo-object-literal-rows"
@@ -11773,6 +11779,12 @@
               ]
             },
             {
+              "fixture": "memo-array-of-objects-named-type",
+              "limitations": [
+                "memo-object-literal-rows"
+              ]
+            },
+            {
               "fixture": "memo-block-branch-local-scope",
               "limitations": [
                 "block-memo-static-value-unseeded"
@@ -21576,6 +21588,12 @@
               "fixture": "markup-uninlinable-local-function-named-like-prop",
               "limitations": [
                 "uninlinable-local-function-call"
+              ]
+            },
+            {
+              "fixture": "memo-array-of-objects-named-type",
+              "limitations": [
+                "memo-object-literal-rows"
               ]
             },
             {
@@ -32048,6 +32066,12 @@
               ]
             },
             {
+              "fixture": "memo-array-of-objects-named-type",
+              "limitations": [
+                "memo-object-literal-rows"
+              ]
+            },
+            {
               "fixture": "memo-block-branch-local-scope",
               "limitations": [
                 "block-memo-static-value-unseeded"
@@ -42135,6 +42159,12 @@
               ]
             },
             {
+              "fixture": "memo-array-of-objects-named-type",
+              "limitations": [
+                "memo-object-literal-rows"
+              ]
+            },
+            {
               "fixture": "memo-block-branch-local-scope",
               "limitations": [
                 "block-memo-static-value-unseeded"
@@ -49135,6 +49165,12 @@
               "fixture": "loop-row-child-untyped-array-mismatched-keys",
               "limitations": [
                 "untyped-loop-array-no-row-struct"
+              ]
+            },
+            {
+              "fixture": "memo-array-of-objects-named-type",
+              "limitations": [
+                "memo-object-literal-rows"
               ]
             },
             {
@@ -62372,6 +62408,12 @@
               ]
             },
             {
+              "fixture": "memo-array-of-objects-named-type",
+              "limitations": [
+                "memo-object-literal-rows"
+              ]
+            },
+            {
               "fixture": "memo-block-called-function-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -62387,6 +62429,18 @@
               "fixture": "memo-over-array-const-index",
               "limitations": [
                 "memo-array-literal-element-read"
+              ]
+            },
+            {
+              "fixture": "module-const-array-member-signal-seed",
+              "limitations": [
+                "module-const-array-member-signal-seed"
+              ]
+            },
+            {
+              "fixture": "module-const-array-spread-signal-seed",
+              "limitations": [
+                "module-const-array-member-signal-seed"
               ]
             },
             {
@@ -66048,6 +66102,12 @@
               "fixture": "map-opaque-projection",
               "limitations": [
                 "callback-outside-evaluator"
+              ]
+            },
+            {
+              "fixture": "memo-array-of-objects-named-type",
+              "limitations": [
+                "memo-object-literal-rows"
               ]
             },
             {

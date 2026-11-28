@@ -270,13 +270,17 @@ describe('serializeParsedExpr', () => {
     }
     expect(evalJSON('A[1]')).toEqual(indexRead)
     expect(evalJSON("A['1']")).toEqual(indexRead)
-    // A non-canonical numeric key is a property name in JS.
-    expect(evalJSON("A['01']")).toEqual({
-      kind: 'member',
-      object: { kind: 'identifier', name: 'A' },
-      property: '01',
-      computed: true,
-    })
+    // A key that is not a canonical, safe array index is a property name in
+    // JS, and a number would read another key: past 2^53 `Number` rounds
+    // ('9007199254740993' reads as 9007199254740992).
+    for (const key of ['01', '9007199254740993', '9007199254740992', '-1', '1.5', '1e3']) {
+      expect(evalJSON(`A['${key}']`)).toEqual({
+        kind: 'member',
+        object: { kind: 'identifier', name: 'A' },
+        property: key,
+        computed: true,
+      })
+    }
   })
 })
 

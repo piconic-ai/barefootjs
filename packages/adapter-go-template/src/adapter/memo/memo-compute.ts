@@ -249,7 +249,7 @@ export function computeMemoInitialValue(
   const resolved = computeMemoInitialValueOrNull(
     ctx, memo, signals, propsParams, propFallbackVars, new Set([memo.name]),
   )
-  if (resolved !== null) return resolved
+  if (resolved !== null) return isObjectLiteralMemo(memo) ? evaluatedObjectAsGoType(resolved, goType) : resolved
   const evaluated = memo.parsed
     ? evalExprGo(ctx, memo.parsed, signals, propsParams, propFallbackVars, new Set([memo.name]))
     : null
@@ -261,6 +261,18 @@ export function computeMemoInitialValue(
   if (goType === 'string') return '""'
   if (nillable) return 'nil'
   return '0'
+}
+
+/**
+ * An object-literal memo's evaluated value (`bf.EvalExpr`, an `any` holding a
+ * source-keyed map) as a value of its field's Go type: as it is into an
+ * `interface{}` field, else reshaped by `bf.Coerce` into the map or the named
+ * struct the field is declared as. A member read goes through `bf_get`,
+ * which reads either by the source key.
+ */
+function evaluatedObjectAsGoType(evaluated: string, goType: string | undefined): string {
+  if (goType === undefined || goType === 'any' || goType === 'interface{}') return evaluated
+  return `bf.Coerce(*new(${goType}), ${evaluated})`
 }
 
 /**

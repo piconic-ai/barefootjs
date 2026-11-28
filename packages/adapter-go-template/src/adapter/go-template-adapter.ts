@@ -1475,7 +1475,9 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     this.childPropFieldNames.set(name, fieldNames)
     const deps = new Map<string, ReadonlySet<string>>()
     const ctorInits: { field: string; init: ParsedExpr | undefined }[] = [
-      ...(ir.metadata.memos ?? []).map(m => ({ field: m.name, init: m.parsed })),
+      // An object-literal memo body is read from `unparsedValue`, as the
+      // constructor evaluates it.
+      ...(ir.metadata.memos ?? []).map(m => ({ field: m.name, init: m.parsed ?? (isObjectLiteralMemo(m) ? m.unparsedValue : undefined) })),
       ...(ir.metadata.signals ?? []).map(s => ({ field: s.getter, init: s.parsed })),
     ]
     const shadowDeps = new Map<string, ReadonlySet<string>>()

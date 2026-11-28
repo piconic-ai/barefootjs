@@ -3806,6 +3806,25 @@
         "text"
       ]
     },
+    "composite-row-child-derived-object-memo": {
+      "kinds": [
+        "binary",
+        "call",
+        "identifier",
+        "literal",
+        "member",
+        "object-literal"
+      ],
+      "axes": [
+        "binary:*",
+        "literal:number"
+      ],
+      "contexts": [
+        "attribute",
+        "loop",
+        "text"
+      ]
+    },
     "composite-row-child-derived-prop": {
       "kinds": [
         "binary",
@@ -12705,6 +12724,25 @@
         "text"
       ]
     },
+    "memo-array-of-objects-named-type": {
+      "kinds": [
+        "array-literal",
+        "call",
+        "identifier",
+        "literal",
+        "member",
+        "object-literal"
+      ],
+      "axes": [
+        "literal:number",
+        "literal:string"
+      ],
+      "contexts": [
+        "attribute",
+        "loop",
+        "text"
+      ]
+    },
     "memo-block-branch-local-scope": {
       "kinds": [
         "call",
@@ -13372,6 +13410,51 @@
         "text"
       ]
     },
+    "memo-object-body-named-type": {
+      "kinds": [
+        "call",
+        "identifier",
+        "literal",
+        "member",
+        "object-literal"
+      ],
+      "axes": [
+        "literal:number"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "memo-object-body-nested-named-type": {
+      "kinds": [
+        "call",
+        "identifier",
+        "member",
+        "object-literal"
+      ],
+      "axes": [],
+      "contexts": [
+        "text"
+      ]
+    },
+    "memo-object-body-optional-member": {
+      "kinds": [
+        "call",
+        "identifier",
+        "literal",
+        "logical",
+        "member",
+        "object-literal"
+      ],
+      "axes": [
+        "literal:number",
+        "literal:string",
+        "logical:??"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
     "memo-object-body-reads-local-const-member": {
       "kinds": [
         "call",
@@ -13518,6 +13601,23 @@
         "unsupported"
       ],
       "axes": [],
+      "contexts": [
+        "text"
+      ]
+    },
+    "memo-object-body-record-type-child": {
+      "kinds": [
+        "binary",
+        "call",
+        "identifier",
+        "literal",
+        "member",
+        "object-literal"
+      ],
+      "axes": [
+        "binary:*",
+        "literal:number"
+      ],
       "contexts": [
         "text"
       ]
@@ -13693,6 +13793,23 @@
       "contexts": [
         "attribute",
         "condition",
+        "text"
+      ]
+    },
+    "memo-reads-prop-unsafe-integer-key": {
+      "kinds": [
+        "call",
+        "identifier",
+        "literal",
+        "logical",
+        "member"
+      ],
+      "axes": [
+        "literal:string",
+        "logical:??",
+        "member:computed"
+      ],
+      "contexts": [
         "text"
       ]
     },
@@ -14177,6 +14294,7 @@
         "member"
       ],
       "axes": [
+        "literal:number",
         "literal:string"
       ],
       "contexts": [
@@ -14339,6 +14457,7 @@
         "member"
       ],
       "axes": [
+        "literal:number",
         "literal:string"
       ],
       "contexts": [
@@ -14372,6 +14491,7 @@
         "member"
       ],
       "axes": [
+        "literal:number",
         "literal:string"
       ],
       "contexts": [

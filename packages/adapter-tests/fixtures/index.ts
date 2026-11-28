@@ -1243,6 +1243,13 @@ import { fixture as memoBlockCalledFunctionReadsTypeofConst } from './memo-block
 import { fixture as memoBlockCalledFunctionReadsTypeofConstClient } from './memo-block-called-function-reads-typeof-const-client'
 import { fixture as memoObjectBodyReadsTypeofConst } from './memo-object-body-reads-typeof-const'
 import { fixture as memoObjectBodyReadsModuleConstMember } from './memo-object-body-reads-module-const-member'
+import { fixture as memoArrayOfObjectsNamedType } from './memo-array-of-objects-named-type'
+import { fixture as memoReadsPropUnsafeIntegerKey } from './memo-reads-prop-unsafe-integer-key'
+import { fixture as compositeRowChildDerivedObjectMemo } from './composite-row-child-derived-object-memo'
+import { fixture as memoObjectBodyRecordTypeChild } from './memo-object-body-record-type-child'
+import { fixture as memoObjectBodyOptionalMember } from './memo-object-body-optional-member'
+import { fixture as memoObjectBodyNestedNamedType } from './memo-object-body-nested-named-type'
+import { fixture as memoObjectBodyNamedType } from './memo-object-body-named-type'
 import { fixture as memoObjectBodyComputedKeyModuleConstClient } from './memo-object-body-computed-key-module-const-client'
 import { fixture as loopRowChildPropObjectReadsModuleConstMember } from './loop-row-child-prop-object-reads-module-const-member'
 import { fixture as memoObjectBlockReturnReadsModuleConstMember } from './memo-object-block-return-reads-module-const-member'
@@ -3525,6 +3532,13 @@ export const jsxFixtures: JSXFixture[] = [
   memoBlockCalledFunctionReadsTypeofConstClient,
   memoObjectBodyReadsTypeofConst,
   memoObjectBodyReadsModuleConstMember,
+  memoArrayOfObjectsNamedType,
+  memoReadsPropUnsafeIntegerKey,
+  compositeRowChildDerivedObjectMemo,
+  memoObjectBodyRecordTypeChild,
+  memoObjectBodyOptionalMember,
+  memoObjectBodyNestedNamedType,
+  memoObjectBodyNamedType,
   memoObjectBodyComputedKeyModuleConstClient,
   loopRowChildPropObjectReadsModuleConstMember,
   memoObjectBlockReturnReadsModuleConstMember,
