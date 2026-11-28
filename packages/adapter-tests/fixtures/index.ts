@@ -1602,6 +1602,7 @@ import { fixture as destructureDefaultParamMethodCall } from './destructure-defa
 import { fixture as destructureDefaultParamArraySignalSeed } from './destructure-default-param-array-signal-seed'
 import { fixture as destructureDefaultParamSharedModuleConst } from './destructure-default-param-shared-module-const'
 import { fixture as loopRowKeyRelayParamDefault } from './loop-row-key-relay-param-default'
+import { fixture as loopRowArrayLiteralChildProp } from './loop-row-array-literal-child-prop'
 import { fixture as destructureDefaultParamInlinedConstScopeLate } from './destructure-default-param-inlined-const-scope-late'
 import { fixture as destructureDefaultParamInlinedConstScopeSupplied } from './destructure-default-param-inlined-const-scope-supplied'
 import { fixture as destructureDefaultParamInlinedConstScopeLateSupplied } from './destructure-default-param-inlined-const-scope-late-supplied'
@@ -3080,6 +3081,7 @@ export const jsxFixtures: JSXFixture[] = [
   destructureDefaultParamArraySignalSeed,
   destructureDefaultParamSharedModuleConst,
   loopRowKeyRelayParamDefault,
+  loopRowArrayLiteralChildProp,
   destructureDefaultParamInlinedConstScopeLate,
   destructureDefaultParamInlinedConstScopeSupplied,
   destructureDefaultParamInlinedConstScopeLateSupplied,

@@ -9238,6 +9238,14 @@
           }
         }
       },
+      "loop-row-array-literal-child-prop": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "loop-row-array-literal-child-prop"
+          ]
+        }
+      },
       "loop-row-child-caller-rows-outer-state-key": {
         "go-template": {
           "kind": "refusal",
@@ -23560,6 +23568,10 @@
         "description": "An absent or null member of a module-const row omits the attribute bound to it",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/loop-row-absent-optional-member-attr-module-const.ts"
       },
+      "loop-row-array-literal-child-prop": {
+        "description": "A loop row passing an array literal built from the row as a child prop renders each row",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/loop-row-array-literal-child-prop.ts"
+      },
       "loop-row-child-caller-rows-outer-state-key": {
         "description": "A component loop row with a computed prop, keyed by an expression reading outer state, carries its…",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/loop-row-child-caller-rows-outer-state-key.ts"
@@ -25916,6 +25928,19 @@
         "pebble",
         "twig",
         "xslate"
+      ]
+    },
+    "loop-row-array-literal-child-prop": {
+      "title": "A loop row passing its child an array-valued prop",
+      "kind": "silent",
+      "given": "a keyed component loop row that passes the child an array-valued prop (an array literal built from the row, `tags={[x + '!']}`, or an array prop, `tags={props.items}`) beside a plain row read (`label={x}`)",
+      "expected": "each row renders its child with that array (`a:a!`, `b:b!`)",
+      "actual": "renders the loop with no rows",
+      "fixtures": [
+        "loop-row-array-literal-child-prop"
+      ],
+      "adapters": [
+        "go-template"
       ]
     },
     "loop-row-child-children-attrs-frozen": {

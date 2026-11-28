@@ -1026,6 +1026,12 @@
               ]
             },
             {
+              "fixture": "loop-row-array-literal-child-prop",
+              "limitations": [
+                "loop-row-array-literal-child-prop"
+              ]
+            },
+            {
               "fixture": "loop-row-child-children-attrs",
               "limitations": [
                 "loop-row-child-children-attrs-frozen"
@@ -8007,6 +8013,12 @@
               "fixture": "keyed-row-branch-call",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "loop-row-array-literal-child-prop",
+              "limitations": [
+                "loop-row-array-literal-child-prop"
               ]
             },
             {
@@ -21831,6 +21843,12 @@
               ]
             },
             {
+              "fixture": "loop-row-array-literal-child-prop",
+              "limitations": [
+                "loop-row-array-literal-child-prop"
+              ]
+            },
+            {
               "fixture": "loop-row-child-caller-rows-outer-state-key",
               "limitations": [
                 "loop-row-key-outer-state"
@@ -32438,6 +32456,12 @@
               ]
             },
             {
+              "fixture": "loop-row-array-literal-child-prop",
+              "limitations": [
+                "loop-row-array-literal-child-prop"
+              ]
+            },
+            {
               "fixture": "loop-row-child-children-attrs",
               "limitations": [
                 "loop-row-child-children-attrs-frozen"
@@ -42678,6 +42702,12 @@
               "fixture": "loop-row-absent-optional-member-attr-module-const",
               "limitations": [
                 "static-literal-loop-absent-row-field"
+              ]
+            },
+            {
+              "fixture": "loop-row-array-literal-child-prop",
+              "limitations": [
+                "loop-row-array-literal-child-prop"
               ]
             },
             {
@@ -58738,6 +58768,12 @@
               ]
             },
             {
+              "fixture": "loop-row-array-literal-child-prop",
+              "limitations": [
+                "loop-row-array-literal-child-prop"
+              ]
+            },
+            {
               "fixture": "loop-row-child-caller-rows-outer-state-key",
               "limitations": [
                 "loop-row-key-outer-state"
@@ -66834,6 +66870,12 @@
               ]
             },
             {
+              "fixture": "loop-row-array-literal-child-prop",
+              "limitations": [
+                "loop-row-array-literal-child-prop"
+              ]
+            },
+            {
               "fixture": "loop-row-child-children-attrs",
               "limitations": [
                 "loop-row-child-children-attrs-frozen"
@@ -74268,6 +74310,12 @@
               "fixture": "intersection-member-index-signature-destructured",
               "limitations": [
                 "go-declined-intersection-destructured-member"
+              ]
+            },
+            {
+              "fixture": "loop-row-array-literal-child-prop",
+              "limitations": [
+                "loop-row-array-literal-child-prop"
               ]
             },
             {

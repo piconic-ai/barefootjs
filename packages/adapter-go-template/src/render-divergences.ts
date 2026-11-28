@@ -374,6 +374,9 @@ export const renderDivergences: RenderDivergences = {
   // the constructor assigns the prop's `interface{}` field to the signal's
   // typed field (`S: in.B`), which does not compile.
   'destructure-default-local-const-signal-seed': { limitation: 'body-destructure-computed-default-signal-seed' },
+  // A loop row passing its child an array-valued prop (`tags={[x + '!']}`,
+  // `tags={props.items}`) renders no rows.
+  'loop-row-array-literal-child-prop': { limitation: 'loop-row-array-literal-child-prop' },
   // A signal seeded from an element of a prop with an array default
   // (`createSignal(b[0])` over `{ b = ['y', 'z'] }`) starts empty when the
   // prop is omitted.

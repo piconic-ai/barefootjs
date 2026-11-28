@@ -7,7 +7,9 @@ import { createFixture } from '../src/types'
  * (`{ tags = ['t'] }`, `const first = [tags[0], label]`). The client template
  * takes the row key beside its props and binds the prop with its default
  * once, so an omitted `tags` renders the default and each row keeps its key
- * where the server render puts it.
+ * where the server render puts it. (A row passing `tags` is left out: an
+ * array-valued child prop in a loop row is its own limitation,
+ * `loop-row-array-literal-child-prop`.)
  */
 export const fixture = createFixture({
   id: 'loop-row-key-relay-param-default',
@@ -37,7 +39,6 @@ export function Host(props: { items: string[] }) {
     <div>
       <ul>{items().map((x) => <Relay key={x} label={x} />)}</ul>
       <ol>{items().map((x) => <FragRelay key={x} label={x} />)}</ol>
-      <p>{items().map((x) => <Relay key={x} label={x} tags={[x + '!']} />)}</p>
     </div>
   )
 }
@@ -55,10 +56,6 @@ export function Host(props: { items: string[] }) {
         <b bf-s="FragRelay_*_s0" bf="s1"><!--bf:s0-->b<!--/--></b>
         <i bf="s3" data-key="b"><!--bf:s1-->2<!--/-->|<!--bf:s2-->v<!--/--></i>
       </ol>
-      <p bf="s5">
-        <b bf-s="Relay_*_s0" bf="s1"><!--bf:s0-->a!:a<!--/--></b>
-        <b bf-s="Relay_*_s0" bf="s1"><!--bf:s0-->b!:b<!--/--></b>
-      </p>
     </div>
   `,
 })

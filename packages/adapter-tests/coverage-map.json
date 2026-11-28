@@ -11256,6 +11256,24 @@
         "text"
       ]
     },
+    "loop-row-array-literal-child-prop": {
+      "kinds": [
+        "array-literal",
+        "binary",
+        "identifier",
+        "literal",
+        "member"
+      ],
+      "axes": [
+        "binary:+",
+        "literal:string",
+        "member:computed"
+      ],
+      "contexts": [
+        "loop",
+        "text"
+      ]
+    },
     "loop-row-boolean-member-attr": {
       "kinds": [
         "identifier",
@@ -12331,7 +12349,6 @@
       "kinds": [
         "array-literal",
         "array-method",
-        "binary",
         "call",
         "identifier",
         "literal",
@@ -12339,7 +12356,6 @@
       ],
       "axes": [
         "array-method:join",
-        "binary:+",
         "literal:string",
         "member:computed"
       ],
