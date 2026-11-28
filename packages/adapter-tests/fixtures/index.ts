@@ -1589,6 +1589,7 @@ import { fixture as destructureDefaultBodyInlinedConst } from './destructure-def
 import { fixture as destructureDefaultParamInlinedConstDefaultText } from './destructure-default-param-inlined-const-default-text'
 import { fixture as destructureDefaultParamInlinedConstScope } from './destructure-default-param-inlined-const-scope'
 import { fixture as destructureDefaultParamInlinedConstIdentity } from './destructure-default-param-inlined-const-identity'
+import { fixture as destructureDefaultParamInlinedConstIdentityReads } from './destructure-default-param-inlined-const-identity-reads'
 import { fixture as destructureDefaultParamInlinedConstMember } from './destructure-default-param-inlined-const-member'
 import { fixture as destructureDefaultParamInlinedConstShapes } from './destructure-default-param-inlined-const-shapes'
 import { fixture as destructureDefaultParamInlinedConstCall } from './destructure-default-param-inlined-const-call'
@@ -3058,6 +3059,7 @@ export const jsxFixtures: JSXFixture[] = [
   destructureDefaultParamInlinedConstDefaultText,
   destructureDefaultParamInlinedConstScope,
   destructureDefaultParamInlinedConstIdentity,
+  destructureDefaultParamInlinedConstIdentityReads,
   destructureDefaultParamInlinedConstMember,
   destructureDefaultParamInlinedConstShapes,
   destructureDefaultParamInlinedConstCall,

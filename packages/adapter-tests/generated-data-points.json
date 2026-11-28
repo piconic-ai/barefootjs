@@ -6643,7 +6643,9 @@
       "props": {
         "c": []
       }
-    },
+    }
+  ],
+  "destructure-default-param-inlined-const-identity-reads": [
     {
       "name": "gen:d:empty",
       "props": {

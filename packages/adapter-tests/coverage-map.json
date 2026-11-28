@@ -6539,7 +6539,6 @@
       "kinds": [
         "array-literal",
         "binary",
-        "call",
         "identifier",
         "literal",
         "logical",
@@ -6549,6 +6548,25 @@
         "binary:===",
         "literal:string",
         "logical:??",
+        "member:computed"
+      ],
+      "contexts": [
+        "condition",
+        "text"
+      ]
+    },
+    "destructure-default-param-inlined-const-identity-reads": {
+      "kinds": [
+        "array-literal",
+        "binary",
+        "call",
+        "identifier",
+        "literal",
+        "member"
+      ],
+      "axes": [
+        "binary:===",
+        "literal:string",
         "member:computed"
       ],
       "contexts": [
