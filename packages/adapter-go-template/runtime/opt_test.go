@@ -353,3 +353,62 @@ func TestCoerceKeepsNilCollections(t *testing.T) {
 		t.Errorf("nil slice = %#v, want nil", s)
 	}
 }
+
+// The JS values survive under a pointer and an Opt too, at any depth: an
+// optional nested object (`Opt[*T]`), a pointer field, a slice of
+// pointers, a map of pointers, and an Opt of a slice or a map.
+func TestCoerceKeepsEvaluatorValuesThroughPointersAndOpts(t *testing.T) {
+	type leaf struct {
+		K float64     `json:"k"`
+		U interface{} `json:"u"`
+		L []string    `json:"l"`
+	}
+	type obj struct {
+		O  Opt[*leaf]              `json:"o"`
+		P  *leaf                   `json:"p"`
+		S  []*leaf                 `json:"s"`
+		M  map[string]*leaf        `json:"m"`
+		OS Opt[[]leaf]             `json:"os"`
+		OM Opt[map[string]float64] `json:"om"`
+		ON Opt[*leaf]              `json:"on"`
+		PN *leaf                   `json:"pn"`
+		PU *leaf                   `json:"pu"`
+	}
+	inf := map[string]any{"k": math.Inf(1), "u": Undefined, "l": []any(nil)}
+	got := Coerce(*new(obj), map[string]any{
+		"o": inf, "p": inf, "s": []any{inf}, "m": map[string]any{"a": inf},
+		"os": []any{inf}, "om": map[string]any{"n": math.NaN()},
+		"on": nil, "pn": nil, "pu": Undefined,
+	})
+	check := func(where string, l *leaf) {
+		t.Helper()
+		if l == nil {
+			t.Errorf("%s: nil", where)
+			return
+		}
+		if !math.IsInf(l.K, 1) || !IsUndefined(l.U) || l.L != nil {
+			t.Errorf("%s = %#v, want +Inf, Undefined, nil list", where, *l)
+		}
+	}
+	o := got.O.Value()
+	check("Opt[*T]", o)
+	check("*T", got.P)
+	if len(got.S) == 1 {
+		check("[]*T", got.S[0])
+	} else {
+		t.Errorf("[]*T = %#v", got.S)
+	}
+	check("map[string]*T", got.M["a"])
+	if os := got.OS.Value(); len(os) != 1 || !math.IsInf(os[0].K, 1) || !IsUndefined(os[0].U) {
+		t.Errorf("Opt[[]T] = %#v", got.OS)
+	}
+	if om := got.OM.Value(); !math.IsNaN(om["n"]) {
+		t.Errorf("Opt[map] = %#v", got.OM)
+	}
+	if !got.ON.Passed() || got.ON.V() != nil {
+		t.Errorf("Opt[*T] of null = %#v, want Null", got.ON)
+	}
+	if got.PN != nil || got.PU != nil {
+		t.Errorf("*T of null / undefined = %#v / %#v, want nil", got.PN, got.PU)
+	}
+}

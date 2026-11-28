@@ -233,6 +233,9 @@ func reshapeJS(v any, target reflect.Type) (reflect.Value, bool) {
 		a.assignJS(v)
 		return ptr.Elem(), true
 	}
+	if target.Kind() == reflect.Pointer {
+		return reshapeJSPointer(v, target)
+	}
 	switch src := v.(type) {
 	case map[string]any:
 		return reshapeObject(src, target)
@@ -261,6 +264,25 @@ func reshapeJS(v any, target reflect.Type) (reflect.Value, bool) {
 		return rv.Convert(target), true
 	}
 	return reflect.Value{}, false
+}
+
+// reshapeJSPointer is reshapeJS into a pointer type (an optional nested
+// object, `Opt[*T]`): v itself when it is one already, nil for `undefined`,
+// else a pointer to v reshaped into the pointed-to type.
+func reshapeJSPointer(v any, target reflect.Type) (reflect.Value, bool) {
+	if reflect.TypeOf(v) == target {
+		return reflect.ValueOf(v), true
+	}
+	if isUndefined(v) {
+		return reflect.Zero(target), true
+	}
+	ev, ok := reshapeJS(v, target.Elem())
+	if !ok {
+		return reflect.Value{}, false
+	}
+	out := reflect.New(target.Elem())
+	out.Elem().Set(ev)
+	return out, true
 }
 
 // isNilCollection reports a nil map or slice of any type.

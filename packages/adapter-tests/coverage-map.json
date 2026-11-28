@@ -13568,6 +13568,32 @@
         "text"
       ]
     },
+    "memo-object-body-named-type-optional-nested-non-finite": {
+      "kinds": [
+        "array-literal",
+        "binary",
+        "call",
+        "identifier",
+        "literal",
+        "member",
+        "object-literal",
+        "unary"
+      ],
+      "axes": [
+        "binary:/",
+        "binary:<",
+        "binary:>",
+        "literal:number",
+        "literal:string",
+        "member:computed",
+        "member:optional",
+        "unary:-"
+      ],
+      "contexts": [
+        "condition",
+        "text"
+      ]
+    },
     "memo-object-body-named-type-undefined-member": {
       "kinds": [
         "binary",
