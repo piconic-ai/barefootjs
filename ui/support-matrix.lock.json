@@ -9845,6 +9845,12 @@
               ]
             },
             {
+              "fixture": "destructure-default-param-inlined-const-identity",
+              "limitations": [
+                "array-equality-through-inlined-const"
+              ]
+            },
+            {
               "fixture": "destructure-default-reads-signal",
               "limitations": [
                 "destructure-default-reads-component-state"
@@ -11563,6 +11569,12 @@
               ]
             },
             {
+              "fixture": "destructure-default-param-inlined-const-identity",
+              "limitations": [
+                "array-equality-through-inlined-const"
+              ]
+            },
+            {
               "fixture": "destructure-default-reads-signal",
               "limitations": [
                 "destructure-default-reads-component-state"
@@ -12587,6 +12599,12 @@
               ]
             },
             {
+              "fixture": "destructure-default-param-inlined-const-identity",
+              "limitations": [
+                "array-equality-through-inlined-const"
+              ]
+            },
+            {
               "fixture": "destructure-default-reads-signal",
               "limitations": [
                 "destructure-default-reads-component-state"
@@ -13422,6 +13440,12 @@
               "fixture": "destructure-default-body-mutated-memo",
               "limitations": [
                 "body-statement-write-read-as-declared"
+              ]
+            },
+            {
+              "fixture": "destructure-default-param-inlined-const-identity",
+              "limitations": [
+                "array-equality-through-inlined-const"
               ]
             },
             {
@@ -15900,6 +15924,12 @@
               "fixture": "destructure-default-body-mutated-memo",
               "limitations": [
                 "body-statement-write-read-as-declared"
+              ]
+            },
+            {
+              "fixture": "destructure-default-param-inlined-const-identity",
+              "limitations": [
+                "array-equality-through-inlined-const"
               ]
             },
             {

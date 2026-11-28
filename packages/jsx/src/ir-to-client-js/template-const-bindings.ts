@@ -111,6 +111,12 @@ export interface TemplateBindingPlan {
   readonly names: ReadonlySet<string>
   readonly reserved: ReadonlySet<string>
   readonly props: readonly TemplatePropBinding[]
+  /**
+   * The bound props a const, memo or signal seed names: the template reads
+   * one through that name's substituted text, which no emitted expression's
+   * free identifiers report.
+   */
+  readonly propReaders: ReadonlySet<string>
 }
 
 export function templateBindingPlan(sources: TemplateBindingSources): TemplateBindingPlan {
@@ -125,7 +131,26 @@ export function templateBindingPlan(sources: TemplateBindingSources): TemplateBi
       localConstants: sources.localConstants,
     }, reserved)
     : []
-  return { names: templateBoundConstNames(sources), reserved, props }
+  return { names: templateBoundConstNames(sources), reserved, props, propReaders: substitutedPropReaders(sources, props) }
+}
+
+/**
+ * The props of `props` a component-scope const, a memo or a signal seed
+ * names. A const whose free identifiers were not recorded counts as reading
+ * every one.
+ */
+function substitutedPropReaders(sources: TemplateBindingSources, props: readonly TemplatePropBinding[]): Set<string> {
+  const readers = new Set<string>()
+  if (props.length === 0) return readers
+  const sets: Array<ReadonlySet<string> | undefined> = [
+    ...sources.localConstants.filter(c => !c.isModule).map(c => c.freeIdentifiers),
+    ...sources.memos.map(m => m.computationFreeIdentifiers),
+    ...sources.signals.map(s => s.initialFreeIdentifiers),
+  ]
+  for (const p of props) {
+    if (sets.some(names => !names || names.has(p.name))) readers.add(p.name)
+  }
+  return readers
 }
 
 /** The bindings one template evaluation declares, and which of them it reads. */
@@ -134,6 +159,14 @@ export interface TemplateConstBindings {
   readonly values: ReadonlyMap<string, string>
   /** The parameters a substituted (and emitted) expression reads. */
   readonly read: Set<string>
+  /** The prop parameters the plan may bind (`TemplatePropBinding.param`). */
+  readonly propParams: ReadonlySet<string>
+}
+
+/** Bindings for a template that binds no const, to record its prop reads. */
+export function propOnlyBindings(plan: TemplateBindingPlan): TemplateConstBindings | undefined {
+  if (plan.props.length === 0) return undefined
+  return { values: new Map(), read: new Set(), propParams: new Set(plan.props.map(p => p.param)) }
 }
 
 /**
@@ -158,7 +191,7 @@ export function bindTemplateConsts(
     values.set(param, value)
     substitutions.set(name, { kind: 'identifier', replacement: param, freeIdentifiers: new Set([param]) })
   }
-  return { env: { ...env, substitutions }, bindings: { values, read: new Set() } }
+  return { env: { ...env, substitutions }, bindings: { values, read: new Set(), propParams: new Set(plan.props.map(p => p.param)) } }
 }
 
 /**
@@ -178,7 +211,7 @@ function freshParamName(name: string, reserved: ReadonlySet<string>, chosen: Rea
 export function noteBindingReads(freeIdentifiers: ReadonlySet<string>, bindings: TemplateConstBindings | undefined): void {
   if (!bindings) return
   for (const name of freeIdentifiers) {
-    if (bindings.values.has(name)) bindings.read.add(name)
+    if (bindings.values.has(name) || bindings.propParams.has(name)) bindings.read.add(name)
   }
 }
 
@@ -194,16 +227,32 @@ export function wrapTemplateConstBindings(templateHtml: string, bindings: Templa
 }
 
 /**
- * Wrap a template body in its parameter props' bindings, outermost, so a
- * bound const's value (evaluated just inside) reads them too. Each value is
- * evaluated in the template's top scope, in parameter order, and a later
- * one reads an earlier one through its parameter: a nested binding per
- * prop. Returned unchanged when the plan binds no prop.
+ * Wrap a template body in the parameter props' bindings it reads, outermost,
+ * so a bound const's value (evaluated just inside) reads them too. A prop is
+ * read when an emitted expression names its parameter (`bindings.read`) or a
+ * const, memo or signal seed names it (`propReaders`), and so is each earlier
+ * bound prop its default reads. Each value is evaluated in the template's top
+ * scope, in parameter order, as a template expression (`valueOf`), so a module
+ * const the default names is inlined as any template read of it is; one the
+ * template cannot evaluate reads the bare prop. A later value reads an earlier
+ * one through its parameter: a nested binding per prop. Returned unchanged
+ * when it reads none.
  */
-export function wrapTemplatePropBindings(templateHtml: string, plan: TemplateBindingPlan | undefined): string {
+export function wrapTemplatePropBindings(
+  templateHtml: string,
+  plan: TemplateBindingPlan | undefined,
+  bindings: TemplateConstBindings | undefined,
+  valueOf: (value: string) => string | null,
+): string {
   if (!plan || plan.props.length === 0) return templateHtml
-  return plan.props.reduceRight(
-    (body, { param, value }) => interp(withOuterBindings([param], [value], templateLiteralMarkup(body))),
+  const needed = new Set<string>()
+  for (const p of [...plan.props].reverse()) {
+    if (!needed.has(p.name) && !plan.propReaders.has(p.name) && !bindings?.read.has(p.param)) continue
+    needed.add(p.name)
+    for (const name of p.earlier) needed.add(name)
+  }
+  return plan.props.filter(p => needed.has(p.name)).reduceRight(
+    (body, p) => interp(withOuterBindings([p.param], [valueOf(p.value) ?? p.base], templateLiteralMarkup(body))),
     templateHtml,
   )
 }

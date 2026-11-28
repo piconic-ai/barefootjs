@@ -418,6 +418,7 @@ export const CSR_RENDER_DIVERGENCES: Readonly<Record<string, { limitation: strin
   // the CSR template reads `_p.b` without the default, so an omitted prop
   // renders empty.
   'destructure-default-param-inlined-const-scope': { limitation: 'param-default-shadowed-by-body-binding' },
+  'destructure-default-param-inlined-const-scope-late': { limitation: 'param-default-shadowed-by-body-binding' },
   // A JSX prop holding a nested component, read in a conditional arm or
   // forwarded to a grandchild: the CSR template stringifies the branded prop
   // in the arm (`[object Object]`) and resolves the forwarded element's scope

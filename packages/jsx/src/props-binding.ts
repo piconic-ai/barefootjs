@@ -209,19 +209,24 @@ export function templatePropReadParams(b: TemplatePropReadBindings): ParamInfo[]
 /**
  * A parameter prop the client `template:` binds once per evaluation
  * ({@link templatePropBindings}): `param` holds `value`, the prop with its
- * destructure default applied.
+ * destructure default applied, as client JS that reads each earlier bound
+ * prop its default names through that prop's parameter (`earlier`).
  */
 export interface TemplatePropBinding {
   readonly name: string
   readonly param: string
   readonly value: string
+  /** The bare read (`_p.<key>`), for a template that cannot evaluate `value`. */
+  readonly base: string
+  readonly earlier: readonly string[]
 }
 
 /**
  * Each props binding a client `template:` reads live
- * ({@link templatePropReadParams}) → the read an inlined constant's template
- * text and its relocation into template scope spell for it (#3980), so a
- * const applies the destructure default exactly as a direct read does:
+ * ({@link templatePropReadParams}) → the read every template read of it
+ * spells (#3980): an inlined constant's text, its relocation into template
+ * scope, a direct markup read, and a signal seed's or memo body's template
+ * text. So a const, a direct read and a memo read of one prop agree:
  *
  *   - a copy-safe default ({@link hasCopySafeDefault}) is copied into the
  *     read (`livePropReadExpr`, default included);
@@ -231,36 +236,33 @@ export interface TemplatePropBinding {
  *     (module scope, as the parameter list sees it), never per read and
  *     never against a body binding the template substitutes.
  *
- * A binding left out reads as `_p.<key>`: a `(props)`-arg component's body
- * binding with such a default, and a rest binding, which is no single prop.
- * `reserved` is the source file's `__bf_` spellings
- * (`IRMetadata.generatedNameSpellings`), which a parameter avoids.
+ * A binding left out has no single template read: a `(props)`-arg
+ * component's body binding with such a default, a default naming a name the
+ * body binds again, and a rest binding, which is no single prop. Decided on
+ * the completed body: a caller during the body walk defers its read
+ * (`templatePropReadWriters`). `reserved` is the source file's `__bf_`
+ * spellings (`IRMetadata.generatedNameSpellings`), which a parameter avoids.
  */
 export function templatePropReads(b: TemplatePropReadBindings, reserved: ReadonlySet<string>): Map<string, string> {
   return templatePropReadPlan(b, reserved).reads
 }
 
 /**
- * The parameters a client `template:` binds for the props
- * {@link templatePropReads} spells as one, in parameter order, limited to
- * the props an inlined constant can read: a prop some component-scope const
- * names, and an earlier prop a bound prop's default reads. A bound prop's
- * value reads an earlier bound prop through its parameter, so `{ a = [], c =
- * a }` binds one array, as JS does.
+ * Every parameter a client `template:` may bind for the props
+ * {@link templatePropReads} spells as one, in parameter order. The template
+ * binds the ones it reads (`wrapTemplatePropBindings`). A bound prop's value
+ * reads an earlier bound prop through its parameter, so `{ a = [], c = a }`
+ * binds one array, as JS does.
  */
 export function templatePropBindings(b: TemplatePropReadBindings, reserved: ReadonlySet<string>): TemplatePropBinding[] {
   const { reads, bound } = templatePropReadPlan(b, reserved)
-  const needed = constReadProps(b.localConstants, bound)
-  for (const p of [...bound].reverse()) {
-    if (!needed.has(p.name)) continue
-    for (const part of p.defaultParts ?? []) {
-      if (part.kind === 'param') needed.add(part.param.name)
-    }
-  }
-  return bound.filter(p => needed.has(p.name)).map(p => ({
+  const boundNames = new Set(bound.map(p => p.name))
+  return bound.map(p => ({
     name: p.name,
     param: reads.get(p.name)!,
     value: composePropRead(propReadBase(p), defaultFallback(p, propDefaultTextWith(p, earlier => reads.get(earlier.name) ?? livePropReadExpr(earlier, undefined, false)))),
+    base: propReadBase(p),
+    earlier: (p.defaultParts ?? []).flatMap(part => part.kind === 'param' && boundNames.has(part.param.name) ? [part.param.name] : []),
   }))
 }
 
@@ -306,21 +308,6 @@ function defaultEvaluatesInTemplateScope(p: ParamInfo, reads: ReadonlyMap<string
   if (p.defaultParts?.some(part => part.kind === 'param' && !reads.has(part.param.name))) return false
   const earlier = new Set(p.defaultParts?.flatMap(part => part.kind === 'param' ? [part.param.name] : []))
   return !(p.defaultFreeIdentifiers ?? []).some(name => !earlier.has(name) && bodyNames.has(name))
-}
-
-/**
- * The props of `bound` a component-scope const's initializer names. A const
- * whose free identifiers were not recorded counts as reading every one.
- */
-function constReadProps(localConstants: readonly ConstantInfo[], bound: readonly ParamInfo[]): Set<string> {
-  const read = new Set<string>()
-  for (const c of localConstants) {
-    if (c.isModule) continue
-    for (const p of bound) {
-      if (!c.freeIdentifiers || c.freeIdentifiers.has(p.name)) read.add(p.name)
-    }
-  }
-  return read
 }
 
 /**

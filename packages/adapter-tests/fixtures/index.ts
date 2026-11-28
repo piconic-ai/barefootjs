@@ -1593,6 +1593,10 @@ import { fixture as destructureDefaultParamInlinedConstMember } from './destruct
 import { fixture as destructureDefaultParamInlinedConstShapes } from './destructure-default-param-inlined-const-shapes'
 import { fixture as destructureDefaultParamInlinedConstCall } from './destructure-default-param-inlined-const-call'
 import { fixture as destructureDefaultParamMethodCall } from './destructure-default-param-method-call'
+import { fixture as destructureDefaultParamInlinedConstScopeLate } from './destructure-default-param-inlined-const-scope-late'
+import { fixture as destructureDefaultParamInlinedConstScopeSupplied } from './destructure-default-param-inlined-const-scope-supplied'
+import { fixture as destructureDefaultParamInlinedConstScopeLateSupplied } from './destructure-default-param-inlined-const-scope-late-supplied'
+import { fixture as destructureDefaultParamInlinedConstModuleDefault } from './destructure-default-param-inlined-const-module-default'
 import { fixture as destructureDefaultArrayLiteral } from './destructure-default-array-literal'
 import { fixture as destructureDefaultArrayLiteralBody } from './destructure-default-array-literal-body'
 import { fixture as destructureDefaultNumberArrayLiteral } from './destructure-default-number-array-literal'
@@ -3058,6 +3062,10 @@ export const jsxFixtures: JSXFixture[] = [
   destructureDefaultParamInlinedConstShapes,
   destructureDefaultParamInlinedConstCall,
   destructureDefaultParamMethodCall,
+  destructureDefaultParamInlinedConstScopeLate,
+  destructureDefaultParamInlinedConstScopeSupplied,
+  destructureDefaultParamInlinedConstScopeLateSupplied,
+  destructureDefaultParamInlinedConstModuleDefault,
   destructureDefaultArrayLiteral,
   destructureDefaultArrayLiteralBody,
   destructureDefaultNumberArrayLiteral,

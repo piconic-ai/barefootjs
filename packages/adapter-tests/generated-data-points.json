@@ -6643,6 +6643,12 @@
       "props": {
         "c": []
       }
+    },
+    {
+      "name": "gen:d:empty",
+      "props": {
+        "d": []
+      }
     }
   ],
   "destructure-default-param-inlined-const-member": [
@@ -6650,6 +6656,26 @@
       "name": "gen:b:empty",
       "props": {
         "b": []
+      }
+    }
+  ],
+  "destructure-default-param-inlined-const-module-default": [
+    {
+      "name": "gen:b:empty",
+      "props": {
+        "b": ""
+      }
+    },
+    {
+      "name": "gen:b:markup",
+      "props": {
+        "b": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:b:multibyte",
+      "props": {
+        "b": "日本語"
       }
     }
   ],
@@ -6856,6 +6882,74 @@
     }
   ],
   "destructure-default-param-inlined-const-scope": [
+    {
+      "name": "gen:b:empty",
+      "props": {
+        "b": ""
+      }
+    },
+    {
+      "name": "gen:b:markup",
+      "props": {
+        "b": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:b:multibyte",
+      "props": {
+        "b": "日本語"
+      }
+    }
+  ],
+  "destructure-default-param-inlined-const-scope-late": [
+    {
+      "name": "gen:b:empty",
+      "props": {
+        "b": ""
+      }
+    },
+    {
+      "name": "gen:b:markup",
+      "props": {
+        "b": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:b:multibyte",
+      "props": {
+        "b": "日本語"
+      }
+    }
+  ],
+  "destructure-default-param-inlined-const-scope-late-supplied": [
+    {
+      "name": "gen:b:absent",
+      "props": {}
+    },
+    {
+      "name": "gen:b:empty",
+      "props": {
+        "b": ""
+      }
+    },
+    {
+      "name": "gen:b:markup",
+      "props": {
+        "b": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:b:multibyte",
+      "props": {
+        "b": "日本語"
+      }
+    }
+  ],
+  "destructure-default-param-inlined-const-scope-supplied": [
+    {
+      "name": "gen:b:absent",
+      "props": {}
+    },
     {
       "name": "gen:b:empty",
       "props": {

@@ -59,7 +59,8 @@ import {
   collectAstPropRefs,
   rewriteScopedValueRefs,
 } from './prop-rewrite.ts'
-import { boundPropLocalNames, buildPropAliasMap, templatePropReadParams, resolveAliasOrigin, resolveRestSpreadOriginCore, restBagOmittedKeys, livePropReadExpr } from './props-binding.ts'
+import { boundPropLocalNames, buildPropAliasMap, templatePropReadParams, templatePropReads, resolveAliasOrigin, resolveRestSpreadOriginCore, restBagOmittedKeys, livePropReadExpr } from './props-binding.ts'
+import { generatedPrefixSpellingSet } from './generated-name-spellings.ts'
 import { PROPS_PARAM, codeSafeStringLiteral } from './ir-to-client-js/utils.ts'
 import { walkIR } from './ir-to-client-js/walker.ts'
 import { lowerRawTextHosts, refuseChildrenInRawText } from './raw-text-host.ts'
@@ -158,6 +159,8 @@ export interface TransformContext {
    * plain re-keying of `eligible`, no second default-resolution needed.
    */
   _destructuredPropInfoByName?: ReadonlyMap<string, ParamInfo> | null
+  /** The template's read of each prop that has one (`templatePropReads`, #3980). */
+  _templatePropReads?: ReadonlyMap<string, string>
   /**
    * The active `.map()`/callback binding stack (#2482 Stage 1a) — replaces
    * the former mutable per-name `Set<string>` mutated in lockstep with
@@ -694,10 +697,14 @@ function rewriteBarePropRefsVia(
   // Phase-2 `PropUsage` data this Phase-1 rewrite doesn't have. Only the
   // explicit destructure default applies here — see
   // `_destructuredPropInfoByName`.
+  // A prop the template binds reads its parameter (`templatePropReads`), so
+  // a direct read sees the value an inlined const and a memo read do (#3980).
+  const templateReads = getTemplatePropReads(ctx)
   const replacementFor = propInfoByName
     ? (localName: string, callerKey: string): string => {
         const info = propInfoByName.get(localName)
-        return info ? livePropReadExpr(info, undefined, false) : `${PROPS_PARAM}.${callerKey}`
+        if (!info) return `${PROPS_PARAM}.${callerKey}`
+        return templateReads.get(localName) ?? livePropReadExpr(info, undefined, false)
       }
     : undefined
   return core(dateLowered, expr, propNames, extraPropRefs, propAliases ?? undefined, replacementFor)
@@ -789,6 +796,11 @@ function getDestructuredPropNames(ctx: TransformContext): Set<string> | null {
  * Companion to `getDestructuredPropNames`: local-name → `ParamInfo` for the
  * same shadow-filtered eligible set. Both caches are written in one pass.
  */
+function getTemplatePropReads(ctx: TransformContext): ReadonlyMap<string, string> {
+  ctx._templatePropReads ??= templatePropReads(ctx.analyzer, generatedPrefixSpellingSet(ctx.sourceFile))
+  return ctx._templatePropReads
+}
+
 function getDestructuredPropInfoByName(ctx: TransformContext): ReadonlyMap<string, ParamInfo> | null {
   if (ctx._destructuredPropNames === undefined) getDestructuredPropNames(ctx)
   return ctx._destructuredPropInfoByName ?? null

@@ -6539,6 +6539,7 @@
       "kinds": [
         "array-literal",
         "binary",
+        "call",
         "identifier",
         "literal",
         "logical",
@@ -6564,6 +6565,23 @@
       ],
       "axes": [
         "literal:string",
+        "member:computed"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "destructure-default-param-inlined-const-module-default": {
+      "kinds": [
+        "array-literal",
+        "identifier",
+        "literal",
+        "logical",
+        "member"
+      ],
+      "axes": [
+        "literal:string",
+        "logical:??",
         "member:computed"
       ],
       "contexts": [
@@ -6615,6 +6633,57 @@
       ]
     },
     "destructure-default-param-inlined-const-scope": {
+      "kinds": [
+        "array-literal",
+        "identifier",
+        "literal",
+        "logical",
+        "member"
+      ],
+      "axes": [
+        "literal:string",
+        "logical:??",
+        "member:computed"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "destructure-default-param-inlined-const-scope-late": {
+      "kinds": [
+        "array-literal",
+        "identifier",
+        "literal",
+        "logical",
+        "member"
+      ],
+      "axes": [
+        "literal:string",
+        "logical:??",
+        "member:computed"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "destructure-default-param-inlined-const-scope-late-supplied": {
+      "kinds": [
+        "array-literal",
+        "identifier",
+        "literal",
+        "logical",
+        "member"
+      ],
+      "axes": [
+        "literal:string",
+        "logical:??",
+        "member:computed"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "destructure-default-param-inlined-const-scope-supplied": {
       "kinds": [
         "array-literal",
         "identifier",
