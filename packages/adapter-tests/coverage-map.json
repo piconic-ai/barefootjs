@@ -13552,6 +13552,22 @@
         "text"
       ]
     },
+    "memo-object-body-named-type-null-collections": {
+      "kinds": [
+        "call",
+        "identifier",
+        "literal",
+        "member",
+        "object-literal"
+      ],
+      "axes": [
+        "literal:string"
+      ],
+      "contexts": [
+        "condition",
+        "text"
+      ]
+    },
     "memo-object-body-named-type-undefined-member": {
       "kinds": [
         "binary",

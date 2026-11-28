@@ -12432,6 +12432,17 @@
       }
     }
   ],
+  "memo-object-body-named-type-null-collections": [
+    {
+      "name": "gen:tags:empty",
+      "props": {
+        "tags": [],
+        "meta": null,
+        "none": [],
+        "empty": {}
+      }
+    }
+  ],
   "memo-object-body-nested-named-type": [
     {
       "name": "gen:s:empty",

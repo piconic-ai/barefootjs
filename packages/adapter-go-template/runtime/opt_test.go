@@ -297,3 +297,59 @@ func TestCoerceKeepsEvaluatorValues(t *testing.T) {
 		t.Errorf("map k = %#v (present %v), want Undefined", v, ok)
 	}
 }
+
+// A nil map or slice member stays nil (JS `null`), apart from an empty one,
+// wherever it lands: a typed field, an `interface{}`, an Opt, a nested
+// object, a map entry, or the value itself.
+func TestCoerceKeepsNilCollections(t *testing.T) {
+	type inner struct {
+		L []string       `json:"l"`
+		M map[string]any `json:"m"`
+	}
+	type obj struct {
+		L  []string         `json:"l"`
+		M  map[string]any   `json:"m"`
+		I  interface{}      `json:"i"`
+		IM interface{}      `json:"im"`
+		O  Opt[[]string]    `json:"o"`
+		N  inner            `json:"n"`
+		EL []string         `json:"el"`
+		EM map[string]any   `json:"em"`
+		MM map[string][]any `json:"mm"`
+		U  interface{}      `json:"u"`
+	}
+	got := Coerce(*new(obj), map[string]any{
+		"l": []any(nil), "m": map[string]any(nil),
+		"i": []any(nil), "im": map[string]any(nil),
+		"o":  []any(nil),
+		"n":  map[string]any{"l": []any(nil), "m": map[string]any(nil)},
+		"el": []any{}, "em": map[string]any{},
+		"mm": map[string]any{"k": []any(nil)},
+		"u":  Undefined,
+	})
+	if got.L != nil || got.M != nil || got.N.L != nil || got.N.M != nil {
+		t.Errorf("nil collections became non-nil: %#v", got)
+	}
+	if got.I != nil || got.IM != nil {
+		t.Errorf("nil collection into interface{} = %#v / %#v, want nil", got.I, got.IM)
+	}
+	if !got.O.Passed() || got.O.V() != nil {
+		t.Errorf("nil collection into Opt = %#v, want Null", got.O)
+	}
+	if got.EL == nil || len(got.EL) != 0 || got.EM == nil || len(got.EM) != 0 {
+		t.Errorf("empty collections = %#v / %#v, want empty, not nil", got.EL, got.EM)
+	}
+	if v, ok := got.MM["k"]; !ok || v != nil {
+		t.Errorf("nil slice map entry = %#v (present %v), want nil", v, ok)
+	}
+	if !IsUndefined(got.U) {
+		t.Errorf("U = %#v, want Undefined", got.U)
+	}
+	// The value itself.
+	if m := Coerce(*new(map[string]any), map[string]any(nil)); m != nil {
+		t.Errorf("nil map = %#v, want nil", m)
+	}
+	if s := Coerce(*new([]string), []any(nil)); s != nil {
+		t.Errorf("nil slice = %#v, want nil", s)
+	}
+}

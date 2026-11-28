@@ -212,10 +212,19 @@ func reshape[T any](v any) (T, bool) {
 // `interface{}` take the JS value as it is. False for a value it does not
 // walk, which the caller then reshapes through JSON.
 func reshapeJS(v any, target reflect.Type) (reflect.Value, bool) {
-	if target.Kind() == reflect.Interface {
-		if v == nil {
-			return reflect.Zero(target), true
+	// A nil map or slice is JS `null`, apart from an empty one: it stays
+	// nil (an `interface{}` takes a host nil, as JSON decoding gives), never
+	// an empty, truthy collection. Undefined, a nil pointer, is not one.
+	if v == nil || isNilCollection(v) {
+		if target.Kind() != reflect.Interface {
+			if a, ok := reflect.New(target).Interface().(jsAssigner); ok {
+				a.assignJS(nil)
+				return reflect.ValueOf(a).Elem(), true
+			}
 		}
+		return reflect.Zero(target), true
+	}
+	if target.Kind() == reflect.Interface {
 		rv := reflect.ValueOf(v)
 		return rv, rv.Type().Implements(target)
 	}
@@ -252,6 +261,12 @@ func reshapeJS(v any, target reflect.Type) (reflect.Value, bool) {
 		return rv.Convert(target), true
 	}
 	return reflect.Value{}, false
+}
+
+// isNilCollection reports a nil map or slice of any type.
+func isNilCollection(v any) bool {
+	rv := reflect.ValueOf(v)
+	return (rv.Kind() == reflect.Map || rv.Kind() == reflect.Slice) && rv.IsNil()
 }
 
 // reshapeObject is reshapeJS for an object, into a map with string keys or a struct.
