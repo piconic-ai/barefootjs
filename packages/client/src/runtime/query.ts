@@ -6,7 +6,7 @@
  * nested scope boundaries and comment-based scopes.
  */
 
-import { commentScopeRegistry, getCommentScopeBoundary, relocatedDescendants, isInCommentScopeRange, isOwnedByScope, type CommentScopeInfo } from './scope.ts'
+import { closedCommentScopeEnd, commentScopeRegistry, getCommentScopeBoundary, relocatedDescendants, isInCommentScopeRange, isOwnedByScope, type CommentScopeInfo } from './scope.ts'
 import { hydratedScopes } from './hydration-state.ts'
 import { BF_SCOPE, BF_SLOT, BF_HOST, BF_AT, BF_COND, BF_LOOP_ITEM, BF_PARENT_OWNED_PREFIX, BF_SCOPE_COMMENT_PREFIX, BF_SCOPE_COMMENT_END_PREFIX } from '@barefootjs/shared'
 
@@ -546,24 +546,6 @@ function findOwnedCondNode(
       continue
     }
     node = nextInWalk(node, walk, boundary)
-  }
-  return null
-}
-
-/**
- * For a `<!--bf-scope:X|…-->` comment, its matching `<!--bf-/scope:X-->`
- * among later siblings (before `boundary`); `null` for any other node, or
- * when the range is unclosed.
- */
-function closedCommentScopeEnd(node: Node, boundary: Node | null): Node | null {
-  if (node.nodeType !== Node.COMMENT_NODE) return null
-  const value = node.nodeValue ?? ''
-  if (!value.startsWith(BF_SCOPE_COMMENT_PREFIX)) return null
-  const rest = value.slice(BF_SCOPE_COMMENT_PREFIX.length)
-  const pipeIdx = rest.indexOf('|')
-  const endValue = BF_SCOPE_COMMENT_END_PREFIX + (pipeIdx >= 0 ? rest.slice(0, pipeIdx) : rest)
-  for (let sib = node.nextSibling; sib && sib !== boundary; sib = sib.nextSibling) {
-    if (sib.nodeType === Node.COMMENT_NODE && sib.nodeValue === endValue) return sib
   }
   return null
 }

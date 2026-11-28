@@ -168,7 +168,13 @@ export function isInCommentScopeRange(element: Node, commentNode: Comment): bool
 /**
  * True when `node` (a slot marker comment, typically) belongs to `root`'s own
  * scope rather than to a nested child component's: no element carrying its
- * own `bf-s` sits between `node` and `root`'s boundary (#3122, #3134).
+ * own `bf-s` sits between `node` and `root`'s boundary (#3122, #3134), and
+ * neither `node` nor any ancestor below the boundary lies in a fragment-root
+ * child's closed `<!--bf-scope:X-->` … `<!--bf-/scope:X-->` range among its
+ * siblings (#4067). Such a child has no `bf-s` element, so only its sibling
+ * comments say where it is. An unclosed range (older SSR output) does not say
+ * where the child ends and is not skipped, the rule `findOwnedCondNode`
+ * (`query.ts`) applies to a conditional's anchors.
  *
  * The boundary is `root` itself for a node inside `root`. A comment-scoped
  * root registered in `commentScopeRegistry` also owns its comment's sibling
@@ -183,15 +189,60 @@ export function isInCommentScopeRange(element: Node, commentNode: Comment): bool
  */
 export function isOwnedByScope(node: Node, root: Element): boolean {
   let boundary: Element | null = root
+  // At the boundary's own level a comment-scoped root owns only its range,
+  // which starts after its own anchor (never taken for a nested child's).
+  let range: { first: Node | null; end: Node | null } | null = null
   if (!root.contains(node)) {
     const info = commentScopeRegistry.get(root)
     if (!info || !isInCommentScopeRange(node, info.commentNode)) return false
     boundary = info.commentNode.parentElement
+    range = { first: info.commentNode.nextSibling, end: getCommentScopeBoundary(info.commentNode) }
   }
-  for (let el = node.parentElement; el && el !== boundary; el = el.parentElement) {
-    if (el.hasAttribute(BF_SCOPE)) return false
+  for (let current: Node = node; current !== boundary; ) {
+    const parent: Node | null = current.parentNode
+    if (!parent) return true
+    const top = range !== null && parent === boundary
+    if (isInClosedCommentScopeRange(current, top ? range!.first : parent.firstChild, top ? range!.end : null)) {
+      return false
+    }
+    if (parent !== boundary && (parent as Element).hasAttribute?.(BF_SCOPE)) return false
+    current = parent
   }
   return true
+}
+
+/**
+ * True if `node`, one of the siblings `first` … `end` (exclusive; `null` = to
+ * the end of the parent), lies inside a closed `<!--bf-scope:X-->` …
+ * `<!--bf-/scope:X-->` range among them. A range nested in another is part of
+ * the outer one; an unclosed start is passed over.
+ */
+function isInClosedCommentScopeRange(node: Node, first: Node | null, end: Node | null): boolean {
+  let rangeEnd: Node | null = null
+  for (let sib = first; sib && sib !== end; sib = sib.nextSibling) {
+    if (sib === node) return rangeEnd !== null
+    if (rangeEnd === null) rangeEnd = closedCommentScopeEnd(sib, end)
+    else if (sib === rangeEnd) rangeEnd = null
+  }
+  return false
+}
+
+/**
+ * For a `<!--bf-scope:X|…-->` comment, its matching `<!--bf-/scope:X-->`
+ * among later siblings (before `boundary`); `null` for any other node, or
+ * when the range is unclosed.
+ */
+export function closedCommentScopeEnd(node: Node, boundary: Node | null): Node | null {
+  if (node.nodeType !== Node.COMMENT_NODE) return null
+  const value = node.nodeValue ?? ''
+  if (!value.startsWith(BF_SCOPE_COMMENT_PREFIX)) return null
+  const rest = value.slice(BF_SCOPE_COMMENT_PREFIX.length)
+  const pipeIdx = rest.indexOf('|')
+  const endValue = BF_SCOPE_COMMENT_END_PREFIX + (pipeIdx >= 0 ? rest.slice(0, pipeIdx) : rest)
+  for (let sib = node.nextSibling; sib && sib !== boundary; sib = sib.nextSibling) {
+    if (sib.nodeType === Node.COMMENT_NODE && sib.nodeValue === endValue) return sib
+  }
+  return null
 }
 
 /**
