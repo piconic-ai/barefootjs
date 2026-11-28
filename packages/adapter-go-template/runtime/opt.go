@@ -213,31 +213,43 @@ func reshape[T any](v any) (T, bool) {
 // `interface{}` take the JS value as it is. False for a value it does not
 // walk, which the caller then reshapes through JSON.
 func reshapeJS(v any, target reflect.Type) (reflect.Value, bool) {
-	// A type with its own JSON decoding takes the value's JSON, `null`
-	// included, as the JSON round trip gave it.
-	if hasCustomDecoder(target) {
-		return decodeThroughJSON(v, target)
-	}
-	// A nil map or slice is JS `null`, apart from an empty one: it stays
-	// nil (an `interface{}` takes a host nil, as JSON decoding gives), never
-	// an empty, truthy collection. Undefined, a nil pointer, is not one.
-	if v == nil || isNilCollection(v) {
-		if target.Kind() != reflect.Interface {
-			if a, ok := reflect.New(target).Interface().(jsAssigner); ok {
-				a.assignJS(nil)
-				return reflect.ValueOf(a).Elem(), true
-			}
-		}
-		return reflect.Zero(target), true
-	}
+	// The decisions, in order; each later one only sees what the earlier
+	// ones left (#4057 review):
+	//  1. an interface takes the value as it is (a nil collection as host nil);
+	//  2. a value already of the target type passes through, unexported
+	//     state included;
+	//  3. an Opt takes the JS value itself, `undefined` and nil included;
+	//  4. `undefined` is the zero value;
+	//  5. a nil map or slice is JS `null`, apart from an empty one: the zero
+	//     value, except for a type with its own decoder, which decodes `null`;
+	//  6. a type with its own JSON decoding takes the value's JSON;
+	//  7. a pointer (`*Opt[T]` included) points at the value reshaped into
+	//     its element type;
+	//  8. an object or an array is walked member by member;
+	//  9. a scalar converts.
 	if target.Kind() == reflect.Interface {
+		if v == nil || isNilCollection(v) {
+			return reflect.Zero(target), true
+		}
 		rv := reflect.ValueOf(v)
 		return rv, rv.Type().Implements(target)
 	}
-	ptr := reflect.New(target)
-	if a, ok := ptr.Interface().(jsAssigner); ok {
-		a.assignJS(v)
+	if v != nil && reflect.TypeOf(v) == target {
+		return reflect.ValueOf(v), true
+	}
+	if ptr := reflect.New(target); ptr.Type().Implements(jsAssignerType) {
+		ptr.Interface().(jsAssigner).assignJS(v)
 		return ptr.Elem(), true
+	}
+	if isUndefined(v) {
+		return reflect.Zero(target), true
+	}
+	customDecoder := hasCustomDecoder(target)
+	if (v == nil || isNilCollection(v)) && !customDecoder {
+		return reflect.Zero(target), true
+	}
+	if customDecoder {
+		return decodeThroughJSON(v, target)
 	}
 	if target.Kind() == reflect.Pointer {
 		return reshapeJSPointer(v, target)
@@ -246,30 +258,29 @@ func reshapeJS(v any, target reflect.Type) (reflect.Value, bool) {
 	case map[string]any:
 		return reshapeObject(src, target)
 	case []any:
-		if target.Kind() != reflect.Slice {
-			return reflect.Value{}, false
-		}
-		out := reflect.MakeSlice(target, len(src), len(src))
-		for i, e := range src {
-			ev, ok := reshapeJS(e, target.Elem())
-			if !ok {
-				return reflect.Value{}, false
-			}
-			out.Index(i).Set(ev)
-		}
-		return out, true
-	}
-	if v == nil || isUndefined(v) {
-		return reflect.Zero(target), true
+		return reshapeArray(src, target)
 	}
 	rv := reflect.ValueOf(v)
-	if rv.Type() == target {
-		return rv, true
-	}
 	if convertible(rv, target) && !lossyIntConversion(rv, target) {
 		return rv.Convert(target), true
 	}
 	return reflect.Value{}, false
+}
+
+// reshapeArray is reshapeJS for an array, into a slice.
+func reshapeArray(src []any, target reflect.Type) (reflect.Value, bool) {
+	if target.Kind() != reflect.Slice {
+		return reflect.Value{}, false
+	}
+	out := reflect.MakeSlice(target, len(src), len(src))
+	for i, e := range src {
+		ev, ok := reshapeJS(e, target.Elem())
+		if !ok {
+			return reflect.Value{}, false
+		}
+		out.Index(i).Set(ev)
+	}
+	return out, true
 }
 
 var (
@@ -285,8 +296,15 @@ var (
 // Opt, which decodes JSON too but is assigned the JS value itself, nor an
 // interface.
 func hasCustomDecoder(t reflect.Type) bool {
-	if t.Kind() == reflect.Interface || reflect.PointerTo(t).Implements(jsAssignerType) {
-		return false
+	// An Opt, also behind a pointer (`*Opt[T]`), decodes JSON too, but takes
+	// the JS value itself.
+	for e := t; ; e = e.Elem() {
+		if e.Kind() == reflect.Interface || reflect.PointerTo(e).Implements(jsAssignerType) {
+			return false
+		}
+		if e.Kind() != reflect.Pointer {
+			break
+		}
 	}
 	for _, c := range []reflect.Type{t, reflect.PointerTo(t)} {
 		if c.Implements(jsonUnmarshalerType) || c.Implements(textUnmarshalerType) {
@@ -310,15 +328,10 @@ func decodeThroughJSON(v any, target reflect.Type) (reflect.Value, bool) {
 }
 
 // reshapeJSPointer is reshapeJS into a pointer type (an optional nested
-// object, `Opt[*T]`): v itself when it is one already, nil for `undefined`,
-// else a pointer to v reshaped into the pointed-to type.
+// object, `Opt[*T]`, or a `*Opt[T]`): a pointer to v reshaped into the
+// pointed-to type. A v already of the pointer type and `undefined` are
+// decided before it (reshapeJS steps 2 and 4).
 func reshapeJSPointer(v any, target reflect.Type) (reflect.Value, bool) {
-	if reflect.TypeOf(v) == target {
-		return reflect.ValueOf(v), true
-	}
-	if isUndefined(v) {
-		return reflect.Zero(target), true
-	}
 	ev, ok := reshapeJS(v, target.Elem())
 	if !ok {
 		return reflect.Value{}, false

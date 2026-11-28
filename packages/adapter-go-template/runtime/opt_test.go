@@ -488,3 +488,57 @@ func TestCoerceCustomDecodersTakeJSON(t *testing.T) {
 		t.Errorf("K = %v, want +Inf (the member walk still runs)", got.K)
 	}
 }
+
+// The order reshapeJS decides in (#4057 review): an Opt behind a pointer
+// takes the JS value itself, a value already of the target type passes
+// through as it is (unexported state included), `undefined` keeps the
+// zero value, and only what still needs decoding reaches a custom decoder.
+func TestReshapeJSDecisionOrder(t *testing.T) {
+	type obj struct {
+		PO  *Opt[float64]    `json:"po"`
+		PU  *Opt[float64]    `json:"pu"`
+		J   stampJSON        `json:"j"`
+		RU  json.RawMessage  `json:"ru"`
+		RN  json.RawMessage  `json:"rn"`
+		PR  *json.RawMessage `json:"pr"`
+		T   time.Time        `json:"t"`
+		TU  time.Time        `json:"tu"`
+		ONP Opt[*stampJSON]  `json:"onp"`
+	}
+	now := time.Date(2024, 1, 2, 3, 4, 5, 6, time.FixedZone("x", 3600))
+	got := Coerce(*new(obj), map[string]any{
+		"po": math.Inf(1), "pu": Undefined,
+		"j":  stampJSON{raw: "kept"},
+		"ru": Undefined, "rn": nil,
+		"pr": []any{float64(1), float64(2)},
+		"t":  now, "tu": Undefined,
+		"onp": []any{"s"},
+	})
+	if got.PO == nil || !math.IsInf(got.PO.Value(), 1) {
+		t.Errorf("*Opt[float64] of +Inf = %v", got.PO)
+	}
+	if got.PU != nil {
+		t.Errorf("*Opt[float64] of undefined = %v, want nil", got.PU)
+	}
+	if got.J.raw != "kept" {
+		t.Errorf("a value already of its type = %q, want it as it is", got.J.raw)
+	}
+	if got.RU != nil {
+		t.Errorf("json.RawMessage of undefined = %q, want nil", got.RU)
+	}
+	if string(got.RN) != "null" {
+		t.Errorf("json.RawMessage of null = %q, want null", got.RN)
+	}
+	if got.PR == nil || string(*got.PR) != "[1,2]" {
+		t.Errorf("*json.RawMessage of an evaluated array = %v", got.PR)
+	}
+	if !got.T.Equal(now) || got.T.Location() != now.Location() {
+		t.Errorf("time.Time passed through = %v", got.T)
+	}
+	if !got.TU.IsZero() {
+		t.Errorf("time.Time of undefined = %v, want zero", got.TU)
+	}
+	if v := got.ONP.Value(); v == nil || v.raw != `json:["s"]` {
+		t.Errorf("Opt[*Unmarshaler] = %v", v)
+	}
+}
