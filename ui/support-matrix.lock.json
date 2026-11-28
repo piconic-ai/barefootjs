@@ -834,6 +834,12 @@
               ]
             },
             {
+              "fixture": "destructure-default-param-array-signal-seed",
+              "limitations": [
+                "array-default-element-signal-seed"
+              ]
+            },
+            {
               "fixture": "destructure-default-param-inlined-const-identity",
               "limitations": [
                 "array-equality-through-inlined-const"
@@ -11683,6 +11689,12 @@
               ]
             },
             {
+              "fixture": "destructure-default-param-array-signal-seed",
+              "limitations": [
+                "array-default-element-signal-seed"
+              ]
+            },
+            {
               "fixture": "destructure-default-param-inlined-const-identity-reads",
               "limitations": [
                 "array-self-equality"
@@ -21378,6 +21390,12 @@
               "fixture": "destructure-default-local-const-signal-seed",
               "limitations": [
                 "body-destructure-computed-default-signal-seed"
+              ]
+            },
+            {
+              "fixture": "destructure-default-param-array-signal-seed",
+              "limitations": [
+                "array-default-element-signal-seed"
               ]
             },
             {
@@ -32006,6 +32024,12 @@
               ]
             },
             {
+              "fixture": "destructure-default-param-array-signal-seed",
+              "limitations": [
+                "array-default-element-signal-seed"
+              ]
+            },
+            {
               "fixture": "destructure-default-param-computed-array",
               "limitations": [
                 "destructure-default-computed-array"
@@ -42078,6 +42102,12 @@
               "fixture": "destructure-default-local-const-signal-seed",
               "limitations": [
                 "body-destructure-computed-default-signal-seed"
+              ]
+            },
+            {
+              "fixture": "destructure-default-param-array-signal-seed",
+              "limitations": [
+                "array-default-element-signal-seed"
               ]
             },
             {
@@ -66192,6 +66222,12 @@
               ]
             },
             {
+              "fixture": "destructure-default-param-array-signal-seed",
+              "limitations": [
+                "array-default-element-signal-seed"
+              ]
+            },
+            {
               "fixture": "destructure-default-param-inlined-const-identity",
               "limitations": [
                 "array-equality-through-inlined-const"
@@ -73692,6 +73728,12 @@
               "fixture": "children-forwarded-into-child-prop-seed-forms",
               "limitations": [
                 "template-time-children-read-into-state"
+              ]
+            },
+            {
+              "fixture": "destructure-default-param-array-signal-seed",
+              "limitations": [
+                "array-default-element-signal-seed"
               ]
             },
             {

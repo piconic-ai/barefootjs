@@ -5540,6 +5540,14 @@
           ]
         }
       },
+      "destructure-default-param-array-signal-seed": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "array-default-element-signal-seed"
+          ]
+        }
+      },
       "destructure-default-param-computed-array": {
         "go-template": {
           "kind": "refusal",
@@ -23221,6 +23229,10 @@
         "description": "A default reading a component-local const seeds a signal with its value",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/destructure-default-local-const-signal-seed.ts"
       },
+      "destructure-default-param-array-signal-seed": {
+        "description": "A signal seeded from an element of a parameter prop with an array default seeds the default element",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/destructure-default-param-array-signal-seed.ts"
+      },
       "destructure-default-param-computed-array": {
         "description": "A parameter destructure default computing an array from an earlier binding takes the computed array",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/destructure-default-param-computed-array.ts"
@@ -24529,6 +24541,19 @@
         "BF021"
       ],
       "reason": "The zero-argument form resolves against the runtime environment ambient locale (ICU/CLDR data, `LC_*`), which is not knowable at build time and differs across every backend language and between the server and the browser. Any lowering would be a silent SSR/CSR divergence; a Hono carve-out was tried and rejected because hydration re-evaluates the expression against a JSON-de-riched receiver. The literal-locale and named-timezone forms are lowered instead."
+    },
+    "array-default-element-signal-seed": {
+      "title": "A signal seeded from an element of a parameter prop with an array default",
+      "kind": "silent",
+      "given": "a signal seeded from an indexed element of a parameter-destructured prop whose default is an array literal (`{ b = ['y', 'z'] }`, `createSignal(b[0])`), rendered with the prop omitted",
+      "expected": "the signal starts at the default element (`y`)",
+      "actual": "renders the signal empty: the seed reads the omitted prop without its default",
+      "fixtures": [
+        "destructure-default-param-array-signal-seed"
+      ],
+      "adapters": [
+        "go-template"
+      ]
     },
     "array-equality-through-inlined-const": {
       "title": "Strict equality between arrays read through a component-scope const",

@@ -6437,6 +6437,14 @@
       }
     }
   ],
+  "destructure-default-param-array-signal-seed": [
+    {
+      "name": "gen:b:empty",
+      "props": {
+        "b": []
+      }
+    }
+  ],
   "destructure-default-param-body-const-same-name": [
     {
       "name": "gen:b:empty",

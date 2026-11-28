@@ -374,6 +374,10 @@ export const renderDivergences: RenderDivergences = {
   // the constructor assigns the prop's `interface{}` field to the signal's
   // typed field (`S: in.B`), which does not compile.
   'destructure-default-local-const-signal-seed': { limitation: 'body-destructure-computed-default-signal-seed' },
+  // A signal seeded from an element of a prop with an array default
+  // (`createSignal(b[0])` over `{ b = ['y', 'z'] }`) starts empty when the
+  // prop is omitted.
+  'destructure-default-param-array-signal-seed': { limitation: 'array-default-element-signal-seed' },
   // A default calling a method on a literal (`parts = 'a-b'.split('-')`):
   // the SSR defaults carry `null`, so an omitted prop renders empty.
   'destructure-default-param-method-call': { limitation: 'destructure-default-literal-method-call' },

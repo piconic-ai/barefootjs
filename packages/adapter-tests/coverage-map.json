@@ -6435,6 +6435,22 @@
         "text"
       ]
     },
+    "destructure-default-param-array-signal-seed": {
+      "kinds": [
+        "array-literal",
+        "call",
+        "identifier",
+        "literal",
+        "member"
+      ],
+      "axes": [
+        "literal:string",
+        "member:computed"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
     "destructure-default-param-body-const-same-name": {
       "kinds": [
         "array-method",
