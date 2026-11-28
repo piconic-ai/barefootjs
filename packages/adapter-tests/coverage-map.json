@@ -12327,6 +12327,27 @@
         "text"
       ]
     },
+    "loop-row-key-relay-param-default": {
+      "kinds": [
+        "array-literal",
+        "array-method",
+        "binary",
+        "call",
+        "identifier",
+        "literal",
+        "member"
+      ],
+      "axes": [
+        "array-method:join",
+        "binary:+",
+        "literal:string",
+        "member:computed"
+      ],
+      "contexts": [
+        "loop",
+        "text"
+      ]
+    },
     "loop-row-named-like-uninlinable-memo": {
       "kinds": [
         "array-literal",
