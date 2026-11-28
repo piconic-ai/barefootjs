@@ -58,13 +58,12 @@ function plural(n: number, word: string): string {
 function abnormalEnd(run: SuiteRun, hasSummary: boolean): string | null {
   if (run.timedOut) return `bun test timed out after ${run.timeoutSeconds}s`
   if (run.signalCode) return `bun test was killed by ${run.signalCode}`
-  if (/matched 0 tests/.test(run.output)) return 'the pattern matched no test'
-  if (!hasSummary) {
-    return run.exitCode === 0
-      ? 'bun test printed no summary (it exited before the run finished)'
-      : `bun test exited ${run.exitCode} without a summary (the suite did not load)`
-  }
-  return null
+  if (hasSummary) return null
+  // bun's own refusal (`error: regex "x" matched 0 tests. …`) replaces the summary.
+  if (/^error: regex .* matched 0 tests\b/m.test(run.output)) return 'the pattern matched no test'
+  return run.exitCode === 0
+    ? 'bun test printed no summary (it exited before the run finished)'
+    : `bun test exited ${run.exitCode} without a summary (the suite did not load)`
 }
 
 export function judgeSuiteRun(run: SuiteRun): SuiteVerdict {
