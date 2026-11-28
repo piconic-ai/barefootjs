@@ -3,8 +3,10 @@ package bf
 import (
 	"bytes"
 	"encoding/json"
+	"fmt"
 	"html/template"
 	"math"
+	"reflect"
 	"testing"
 	"time"
 )
@@ -541,4 +543,89 @@ func TestReshapeJSDecisionOrder(t *testing.T) {
 	if v := got.ONP.Value(); v == nil || v.raw != `json:["s"]` {
 		t.Errorf("Opt[*Unmarshaler] = %v", v)
 	}
+}
+
+// Recursive types (`type P *P`, `type S []S`, `type M map[string]M`) are
+// decided one level at a time, so reshaping into them finishes. Each case
+// runs with a deadline, so a regression fails here instead of hanging the
+// whole test binary.
+type recP *recP
+type recA *recB
+type recB *recA
+type recS []recS
+type recM map[string]recM
+
+func withDeadline(t *testing.T, name string, f func() error) {
+	t.Helper()
+	t.Run(name, func(t *testing.T) {
+		done := make(chan error, 1)
+		go func() {
+			defer func() {
+				if r := recover(); r != nil {
+					done <- fmt.Errorf("panic: %v", r)
+				}
+			}()
+			done <- f()
+		}()
+		select {
+		case err := <-done:
+			if err != nil {
+				t.Error(err)
+			}
+		case <-time.After(5 * time.Second):
+			t.Fatal("did not finish within 5s")
+		}
+	})
+}
+
+func TestReshapeJSRecursiveTypes(t *testing.T) {
+	type obj struct {
+		P recP `json:"p"`
+		S recS `json:"s"`
+		M recM `json:"m"`
+	}
+	withDeadline(t, "null into type P *P", func() error {
+		if got := Coerce(*new(obj), map[string]any{"p": nil}); got.P != nil {
+			return fmt.Errorf("P = %v, want nil", got.P)
+		}
+		return nil
+	})
+	withDeadline(t, "undefined into type P *P", func() error {
+		if got := Coerce(*new(obj), map[string]any{"p": Undefined}); got.P != nil {
+			return fmt.Errorf("P = %v, want nil", got.P)
+		}
+		return nil
+	})
+	withDeadline(t, "an object into type P *P is refused, not walked forever", func() error {
+		_, ok := reshapeJS(map[string]any{}, reflect.TypeOf(recP(nil)))
+		if ok {
+			return fmt.Errorf("reshapeJS into type P *P succeeded")
+		}
+		return nil
+	})
+	withDeadline(t, "null and an object into type A *B; type B *A", func() error {
+		type pair struct {
+			A recA `json:"a"`
+		}
+		if got := Coerce(*new(pair), map[string]any{"a": nil}); got.A != nil {
+			return fmt.Errorf("A = %v, want nil", got.A)
+		}
+		if _, ok := reshapeJS(map[string]any{}, reflect.TypeOf(recA(nil))); ok {
+			return fmt.Errorf("reshapeJS into type A *B succeeded")
+		}
+		return nil
+	})
+	withDeadline(t, "type S []S and type M map[string]M", func() error {
+		got := Coerce(*new(obj), map[string]any{
+			"s": []any{[]any{}, []any{[]any{}}},
+			"m": map[string]any{"a": map[string]any{"b": map[string]any{}}},
+		})
+		if len(got.S) != 2 || len(got.S[1]) != 1 || got.S[1][0] == nil || len(got.S[1][0]) != 0 {
+			return fmt.Errorf("S = %#v", got.S)
+		}
+		if b, ok := got.M["a"]["b"]; !ok || b == nil || len(b) != 0 {
+			return fmt.Errorf("M = %#v", got.M)
+		}
+		return nil
+	})
 }

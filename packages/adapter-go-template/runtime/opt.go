@@ -296,15 +296,13 @@ var (
 // Opt, which decodes JSON too but is assigned the JS value itself, nor an
 // interface.
 func hasCustomDecoder(t reflect.Type) bool {
-	// An Opt, also behind a pointer (`*Opt[T]`), decodes JSON too, but takes
-	// the JS value itself.
-	for e := t; ; e = e.Elem() {
-		if e.Kind() == reflect.Interface || reflect.PointerTo(e).Implements(jsAssignerType) {
-			return false
-		}
-		if e.Kind() != reflect.Pointer {
-			break
-		}
+	// An Opt decodes JSON too, but takes the JS value itself; `*Opt[T]` is
+	// a jsAssigner as it stands. A pointer to either is decided again, one
+	// level down, when reshapeJSPointer reshapes into its element type, so
+	// no walk down a pointer chain is needed (a recursive `type P *P` has
+	// no end to reach).
+	if t.Kind() == reflect.Interface || t.Implements(jsAssignerType) || reflect.PointerTo(t).Implements(jsAssignerType) {
+		return false
 	}
 	for _, c := range []reflect.Type{t, reflect.PointerTo(t)} {
 		if c.Implements(jsonUnmarshalerType) || c.Implements(textUnmarshalerType) {
@@ -332,6 +330,11 @@ func decodeThroughJSON(v any, target reflect.Type) (reflect.Value, bool) {
 // pointed-to type. A v already of the pointer type and `undefined` are
 // decided before it (reshapeJS steps 2 and 4).
 func reshapeJSPointer(v any, target reflect.Type) (reflect.Value, bool) {
+	// A pointer chain that comes back to itself (`type P *P`) has no
+	// element a value could be reshaped into.
+	if pointerCycle(target) {
+		return reflect.Value{}, false
+	}
 	ev, ok := reshapeJS(v, target.Elem())
 	if !ok {
 		return reflect.Value{}, false
@@ -339,6 +342,19 @@ func reshapeJSPointer(v any, target reflect.Type) (reflect.Value, bool) {
 	out := reflect.New(target.Elem())
 	out.Elem().Set(ev)
 	return out, true
+}
+
+// pointerCycle reports a pointer type whose chain of element types comes
+// back to a type already on it (`type P *P`, `type A *B; type B *A`).
+func pointerCycle(t reflect.Type) bool {
+	seen := map[reflect.Type]bool{}
+	for ; t.Kind() == reflect.Pointer; t = t.Elem() {
+		if seen[t] {
+			return true
+		}
+		seen[t] = true
+	}
+	return false
 }
 
 // isNilCollection reports a nil map or slice of any type.
