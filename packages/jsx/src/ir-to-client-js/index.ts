@@ -387,7 +387,7 @@ function generateTemplateOnlyMount(ir: ComponentIR, ctx: ClientJsContext, localI
     // (`needsClientJs(ctx)` gates it) — derived through the shared function
     // anyway rather than special-casing "no markup slots here" (#2651).
     const markupSlotIds = markupSlotIdsOf(ctx)
-    templateHtml = irToComponentTemplate(ir.root, inlinableConstants, restSpreadNames, ctx.propsObjectName, markupSlotIds, ctx.restPropsName, templateBindingPlan(ctx))
+    templateHtml = irToComponentTemplate(ir.root, inlinableConstants, restSpreadNames, ctx.propsObjectName, markupSlotIds, ctx.restPropsName, templateBindingPlan(ctx), unsafeLocalNames)
   }
 
   // CSR fallback: when static template generation fails (e.g., components with

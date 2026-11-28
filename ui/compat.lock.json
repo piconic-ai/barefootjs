@@ -5540,6 +5540,14 @@
           ]
         }
       },
+      "destructure-default-param-array-signal-seed": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "array-default-element-signal-seed"
+          ]
+        }
+      },
       "destructure-default-param-computed-array": {
         "go-template": {
           "kind": "refusal",
@@ -5584,6 +5592,252 @@
           "limitations": [
             "array-equality-through-inlined-const"
           ]
+        }
+      },
+      "destructure-default-param-inlined-const-identity-reads": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "array-self-equality"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "strict-equality-reference-rewrite"
+          }
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "array-self-equality"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "strict-equality-reference-rewrite"
+          }
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "array-self-equality"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "strict-equality-reference-rewrite"
+          }
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "array-self-equality"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "strict-equality-reference-rewrite"
+          }
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "array-self-equality"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "strict-equality-reference-rewrite"
+          }
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "array-self-equality"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "strict-equality-reference-rewrite"
+          }
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "array-self-equality"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "strict-equality-reference-rewrite"
+          }
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "array-self-equality"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "strict-equality-reference-rewrite"
+          }
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "array-self-equality"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "strict-equality-reference-rewrite"
+          }
+        }
+      },
+      "destructure-default-param-method-call": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "destructure-default-literal-method-call"
+          ]
+        }
+      },
+      "destructure-default-param-shared-module-const": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "array-self-equality"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "strict-equality-reference-rewrite"
+          }
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "array-self-equality"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "strict-equality-reference-rewrite"
+          }
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "array-self-equality"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "strict-equality-reference-rewrite"
+          }
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "array-self-equality"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "strict-equality-reference-rewrite"
+          }
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "array-self-equality"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "strict-equality-reference-rewrite"
+          }
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "array-self-equality"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "strict-equality-reference-rewrite"
+          }
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "array-self-equality"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "strict-equality-reference-rewrite"
+          }
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "array-self-equality"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "strict-equality-reference-rewrite"
+          }
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "array-self-equality"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "strict-equality-reference-rewrite"
+          }
         }
       },
       "destructure-default-reads-signal": {
@@ -8982,6 +9236,14 @@
             "state": "escapable",
             "twin": "loop-row-absent-optional-member-attr-module-const-precomputed"
           }
+        }
+      },
+      "loop-row-array-literal-child-prop": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "loop-row-array-literal-child-prop"
+          ]
         }
       },
       "loop-row-child-caller-rows-outer-state-key": {
@@ -23094,6 +23356,10 @@
         "description": "A default reading a component-local const seeds a signal with its value",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/destructure-default-local-const-signal-seed.ts"
       },
+      "destructure-default-param-array-signal-seed": {
+        "description": "A signal seeded from an element of a parameter prop with an array default seeds the default element",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/destructure-default-param-array-signal-seed.ts"
+      },
       "destructure-default-param-computed-array": {
         "description": "A parameter destructure default computing an array from an earlier binding takes the computed array",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/destructure-default-param-computed-array.ts"
@@ -23101,6 +23367,18 @@
       "destructure-default-param-inlined-const-identity": {
         "description": "An inlined const reading an allocating parameter default twice sees one value",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/destructure-default-param-inlined-const-identity.ts"
+      },
+      "destructure-default-param-inlined-const-identity-reads": {
+        "description": "A const read, a direct read and a memo read of a parameter prop with an array default see one array",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/destructure-default-param-inlined-const-identity-reads.ts"
+      },
+      "destructure-default-param-method-call": {
+        "description": "A parameter default calling a method on a literal applies the call result when the prop is omitted",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/destructure-default-param-method-call.ts"
+      },
+      "destructure-default-param-shared-module-const": {
+        "description": "Parameter defaults naming one module array const and a direct read of it see one array",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/destructure-default-param-shared-module-const.ts"
       },
       "destructure-default-reads-signal": {
         "description": "A destructure default reading a signal through a const is refused on the template adapters",
@@ -23289,6 +23567,10 @@
       "loop-row-absent-optional-member-attr-module-const": {
         "description": "An absent or null member of a module-const row omits the attribute bound to it",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/loop-row-absent-optional-member-attr-module-const.ts"
+      },
+      "loop-row-array-literal-child-prop": {
+        "description": "A loop row passing an array literal built from the row as a child prop renders each row",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/loop-row-array-literal-child-prop.ts"
       },
       "loop-row-child-caller-rows-outer-state-key": {
         "description": "A component loop row with a computed prop, keyed by an expression reading outer state, carries its…",
@@ -24395,6 +24677,19 @@
       ],
       "reason": "The zero-argument form resolves against the runtime environment ambient locale (ICU/CLDR data, `LC_*`), which is not knowable at build time and differs across every backend language and between the server and the browser. Any lowering would be a silent SSR/CSR divergence; a Hono carve-out was tried and rejected because hydration re-evaluates the expression against a JSON-de-riched receiver. The literal-locale and named-timezone forms are lowered instead."
     },
+    "array-default-element-signal-seed": {
+      "title": "A signal seeded from an element of a parameter prop with an array default",
+      "kind": "silent",
+      "given": "a signal seeded from an indexed element of a parameter-destructured prop whose default is an array literal (`{ b = ['y', 'z'] }`, `createSignal(b[0])`), rendered with the prop omitted",
+      "expected": "the signal starts at the default element (`y`)",
+      "actual": "renders the signal empty: the seed reads the omitted prop without its default",
+      "fixtures": [
+        "destructure-default-param-array-signal-seed"
+      ],
+      "adapters": [
+        "go-template"
+      ]
+    },
     "array-equality-through-inlined-const": {
       "title": "Strict equality between arrays read through a component-scope const",
       "kind": "silent",
@@ -24470,12 +24765,14 @@
     "array-self-equality": {
       "title": "Strict equality between an object or array and itself",
       "kind": "refusal",
-      "given": "`===` / `!==` with the same object or array on both sides (`arr === arr`), including in a loop preamble `const` on an element of an optional or nullable object array (`rows[0] === rows[0]`), and through a const that aliases an object const or holds it in a member (`C === B` with `const C = B`, `B.a === A` with `const B = { a: A }`)",
+      "given": "`===` / `!==` with the same object or array on both sides (`arr === arr`), including in a loop preamble `const` on an element of an optional or nullable object array (`rows[0] === rows[0]`), and through a const that aliases an object const or holds it in a member (`C === B` with `const C = B`, `B.a === A` with `const B = { a: A }`), and a prop read through a const beside a direct or memo read of it (`one[0] === d` with `const one = [d]`) or two prop defaults naming one module const (`a === b` with `{ a = shared, b = shared }`)",
       "expected": "`===` is true and `!==` is false",
       "actual": "the compiler refuses with BF101",
       "fixtures": [
         "component-const-prop-object-identity",
         "const-literal-identity-positions",
+        "destructure-default-param-inlined-const-identity-reads",
+        "destructure-default-param-shared-module-const",
         "module-const-alias-identity",
         "module-const-literal-identity",
         "module-const-member-alias-identity",
@@ -25216,29 +25513,6 @@
         "BF101"
       ]
     },
-    "csr-template-inlined-const-param-default": {
-      "title": "A component-scope const reading a parameter prop whose default is not a primitive literal, in the client template",
-      "kind": "silent",
-      "given": "a component-scope const read in markup that reads a parameter-destructured prop whose default allocates or names a binding (`{ b = ['y'] }`, `{ b = fallback }` beside a body `const fallback`), client-mounted with the prop omitted",
-      "expected": "the read renders the default JS binds once in parameter scope (`y`, or the module binding `fallback` names)",
-      "actual": "renders empty: the client template reads the omitted prop without its default",
-      "fixtures": [
-        "destructure-default-param-inlined-array-const",
-        "destructure-default-param-inlined-const-scope"
-      ],
-      "adapters": [
-        "hono",
-        "blade",
-        "erb",
-        "go-template",
-        "jinja",
-        "minijinja",
-        "mojolicious",
-        "pebble",
-        "twig",
-        "xslate"
-      ]
-    },
     "csr-template-object-const-function-property": {
       "title": "CSR template reading an object const that holds a function",
       "kind": "silent",
@@ -25364,6 +25638,19 @@
       ],
       "diagnostics": [
         "BF101"
+      ]
+    },
+    "destructure-default-literal-method-call": {
+      "title": "A destructure default calling a method on a literal receiver",
+      "kind": "silent",
+      "given": "a parameter-destructured prop whose default calls a method on a literal (`{ parts = 'a-b'.split('-') }`), rendered with the prop omitted",
+      "expected": "the omitted prop takes the call result (`parts.length` renders `2`)",
+      "actual": "drops the default: the omitted prop reads as empty (`parts.length` renders `0`)",
+      "fixtures": [
+        "destructure-default-param-method-call"
+      ],
+      "adapters": [
+        "go-template"
       ]
     },
     "destructure-default-reads-component-state": {
@@ -25641,6 +25928,19 @@
         "pebble",
         "twig",
         "xslate"
+      ]
+    },
+    "loop-row-array-literal-child-prop": {
+      "title": "A loop row passing its child an array-valued prop",
+      "kind": "silent",
+      "given": "a keyed component loop row that passes the child an array-valued prop (an array literal built from the row, `tags={[x + '!']}`, or an array prop, `tags={props.items}`) beside a plain row read (`label={x}`)",
+      "expected": "each row renders its child with that array (`a:a!`, `b:b!`)",
+      "actual": "renders the loop with no rows",
+      "fixtures": [
+        "loop-row-array-literal-child-prop"
+      ],
+      "adapters": [
+        "go-template"
       ]
     },
     "loop-row-child-children-attrs-frozen": {
@@ -26222,6 +26522,29 @@
       ],
       "adapters": [
         "go-template"
+      ]
+    },
+    "param-default-shadowed-by-body-binding": {
+      "title": "A parameter default naming a module binding that a body binding shadows, in the client template",
+      "kind": "silent",
+      "given": "a component-scope const read in markup that reads a parameter-destructured prop whose default names a module binding (`{ b = fallback }`) the body binds again, before or after that const (`const fallback = 'local'`), client-mounted with the prop omitted",
+      "expected": "the read renders the module binding the default names, as JS resolves the default in parameter scope (`module`)",
+      "actual": "renders empty: the client template reads the omitted prop without its default",
+      "fixtures": [
+        "destructure-default-param-inlined-const-scope",
+        "destructure-default-param-inlined-const-scope-late"
+      ],
+      "adapters": [
+        "hono",
+        "blade",
+        "erb",
+        "go-template",
+        "jinja",
+        "minijinja",
+        "mojolicious",
+        "pebble",
+        "twig",
+        "xslate"
       ]
     },
     "plus-beyond-safe-integer": {
