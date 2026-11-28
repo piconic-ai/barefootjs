@@ -1623,6 +1623,19 @@ import { fixture as destructureDefaultBodyInlinedConst } from './destructure-def
 import { fixture as destructureDefaultParamInlinedConstDefaultText } from './destructure-default-param-inlined-const-default-text'
 import { fixture as destructureDefaultParamInlinedConstScope } from './destructure-default-param-inlined-const-scope'
 import { fixture as destructureDefaultParamInlinedConstIdentity } from './destructure-default-param-inlined-const-identity'
+import { fixture as destructureDefaultParamInlinedConstIdentityReads } from './destructure-default-param-inlined-const-identity-reads'
+import { fixture as destructureDefaultParamInlinedConstMember } from './destructure-default-param-inlined-const-member'
+import { fixture as destructureDefaultParamInlinedConstShapes } from './destructure-default-param-inlined-const-shapes'
+import { fixture as destructureDefaultParamInlinedConstCall } from './destructure-default-param-inlined-const-call'
+import { fixture as destructureDefaultParamMethodCall } from './destructure-default-param-method-call'
+import { fixture as destructureDefaultParamArraySignalSeed } from './destructure-default-param-array-signal-seed'
+import { fixture as destructureDefaultParamSharedModuleConst } from './destructure-default-param-shared-module-const'
+import { fixture as loopRowKeyRelayParamDefault } from './loop-row-key-relay-param-default'
+import { fixture as loopRowArrayLiteralChildProp } from './loop-row-array-literal-child-prop'
+import { fixture as destructureDefaultParamInlinedConstScopeLate } from './destructure-default-param-inlined-const-scope-late'
+import { fixture as destructureDefaultParamInlinedConstScopeSupplied } from './destructure-default-param-inlined-const-scope-supplied'
+import { fixture as destructureDefaultParamInlinedConstScopeLateSupplied } from './destructure-default-param-inlined-const-scope-late-supplied'
+import { fixture as destructureDefaultParamInlinedConstModuleDefault } from './destructure-default-param-inlined-const-module-default'
 import { fixture as destructureDefaultArrayLiteral } from './destructure-default-array-literal'
 import { fixture as destructureDefaultArrayLiteralBody } from './destructure-default-array-literal-body'
 import { fixture as destructureDefaultNumberArrayLiteral } from './destructure-default-number-array-literal'
@@ -3089,6 +3102,19 @@ export const jsxFixtures: JSXFixture[] = [
   destructureDefaultParamInlinedConstDefaultText,
   destructureDefaultParamInlinedConstScope,
   destructureDefaultParamInlinedConstIdentity,
+  destructureDefaultParamInlinedConstIdentityReads,
+  destructureDefaultParamInlinedConstMember,
+  destructureDefaultParamInlinedConstShapes,
+  destructureDefaultParamInlinedConstCall,
+  destructureDefaultParamMethodCall,
+  destructureDefaultParamArraySignalSeed,
+  destructureDefaultParamSharedModuleConst,
+  loopRowKeyRelayParamDefault,
+  loopRowArrayLiteralChildProp,
+  destructureDefaultParamInlinedConstScopeLate,
+  destructureDefaultParamInlinedConstScopeSupplied,
+  destructureDefaultParamInlinedConstScopeLateSupplied,
+  destructureDefaultParamInlinedConstModuleDefault,
   destructureDefaultArrayLiteral,
   destructureDefaultArrayLiteralBody,
   destructureDefaultNumberArrayLiteral,
