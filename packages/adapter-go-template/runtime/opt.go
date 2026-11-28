@@ -7,6 +7,7 @@ import (
 	"math"
 	"reflect"
 	"strings"
+	"sync"
 )
 
 // =============================================================================
@@ -197,6 +198,12 @@ func reshape[T any](v any) (T, bool) {
 	if rv, ok := reshapeJS(v, target); ok {
 		return rv.Interface().(T), true
 	}
+	// JSON decoding allocates the elements of a pointer cycle forever; a
+	// value reshapeJS refused for such a type fails here, as any other
+	// value T cannot hold.
+	if hasPointerCycle(target) {
+		return out, false
+	}
 	data, err := json.Marshal(v)
 	if err != nil || json.Unmarshal(data, &out) != nil {
 		return out, false
@@ -353,6 +360,43 @@ func pointerCycle(t reflect.Type) bool {
 			return true
 		}
 		seen[t] = true
+	}
+	return false
+}
+
+// pointerCycles caches hasPointerCycle by type.
+var pointerCycles sync.Map
+
+// hasPointerCycle reports a type that reaches a pointer cycle (pointerCycle)
+// through its struct fields, elements, map values or pointers, which JSON
+// decoding never finishes filling. A cycle through a struct, slice or map
+// (`type Node struct{ Next *Node }`, `type S []S`) ends with the data and is
+// not one.
+func hasPointerCycle(t reflect.Type) bool {
+	if cached, ok := pointerCycles.Load(t); ok {
+		return cached.(bool)
+	}
+	found := reachesPointerCycle(t, map[reflect.Type]bool{})
+	pointerCycles.Store(t, found)
+	return found
+}
+
+func reachesPointerCycle(t reflect.Type, seen map[reflect.Type]bool) bool {
+	if seen[t] {
+		return false
+	}
+	seen[t] = true
+	switch t.Kind() {
+	case reflect.Pointer:
+		return pointerCycle(t) || reachesPointerCycle(t.Elem(), seen)
+	case reflect.Slice, reflect.Array, reflect.Map:
+		return reachesPointerCycle(t.Elem(), seen)
+	case reflect.Struct:
+		for i := 0; i < t.NumField(); i++ {
+			if reachesPointerCycle(t.Field(i).Type, seen) {
+				return true
+			}
+		}
 	}
 	return false
 }

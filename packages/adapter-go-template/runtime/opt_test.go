@@ -629,3 +629,56 @@ func TestReshapeJSRecursiveTypes(t *testing.T) {
 		return nil
 	})
 }
+
+// A value a pointer cycle cannot hold fails the public conversion at once,
+// with its usual panic, instead of the JSON fallback allocating pointer
+// elements forever; a struct field, a slice element and a map value of such
+// a type fail the same way. `null` still converts.
+func TestCoerceRefusesPointerCyclesWithoutJSON(t *testing.T) {
+	mustPanic := func(f func()) error {
+		panicked := false
+		func() {
+			defer func() { panicked = recover() != nil }()
+			f()
+		}()
+		if !panicked {
+			return fmt.Errorf("converted, want the conversion panic")
+		}
+		return nil
+	}
+	type field struct {
+		P recP `json:"p"`
+	}
+	type pair struct {
+		A recA `json:"a"`
+	}
+	type elems struct {
+		S []recP          `json:"s"`
+		M map[string]recP `json:"m"`
+	}
+	withDeadline(t, "Coerce: top-level type P *P", func() error {
+		return mustPanic(func() { Coerce(*new(recP), map[string]any{"k": float64(1)}) })
+	})
+	withDeadline(t, "OptOf: type P *P", func() error {
+		return mustPanic(func() { OptOf[recP](map[string]any{}) })
+	})
+	withDeadline(t, "Coerce: a struct field of type P *P", func() error {
+		return mustPanic(func() { Coerce(*new(field), map[string]any{"p": map[string]any{}}) })
+	})
+	withDeadline(t, "Coerce: type A *B; type B *A", func() error {
+		return mustPanic(func() { Coerce(*new(pair), map[string]any{"a": []any{}}) })
+	})
+	withDeadline(t, "Coerce: a slice element and a map value of type P *P", func() error {
+		if err := mustPanic(func() { Coerce(*new(elems), map[string]any{"s": []any{map[string]any{}}}) }); err != nil {
+			return err
+		}
+		return mustPanic(func() { Coerce(*new(elems), map[string]any{"m": map[string]any{"a": map[string]any{}}}) })
+	})
+	withDeadline(t, "Coerce: null into them still converts", func() error {
+		got := Coerce(*new(elems), map[string]any{"s": []any{nil}, "m": map[string]any{"a": nil}})
+		if len(got.S) != 1 || got.S[0] != nil || got.M["a"] != nil {
+			return fmt.Errorf("elems = %#v", got)
+		}
+		return nil
+	})
+}
