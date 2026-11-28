@@ -6,7 +6,7 @@
  * nested scope boundaries and comment-based scopes.
  */
 
-import { commentScopeRegistry, getCommentScopeBoundary, relocatedDescendants, isInCommentScopeRange, isOwnedByScope, type CommentScopeInfo } from './scope.ts'
+import { closedCommentScopeEnd, commentScopeRegistry, getCommentScopeBoundary, relocatedDescendants, isInCommentScopeRange, isOwnedByScope, type CommentScopeInfo } from './scope.ts'
 import { hydratedScopes } from './hydration-state.ts'
 import { BF_SCOPE, BF_SLOT, BF_HOST, BF_AT, BF_COND, BF_LOOP_ITEM, BF_PARENT_OWNED_PREFIX, BF_SCOPE_COMMENT_PREFIX, BF_SCOPE_COMMENT_END_PREFIX } from '@barefootjs/shared'
 
@@ -546,24 +546,6 @@ function findOwnedCondNode(
       continue
     }
     node = nextInWalk(node, walk, boundary)
-  }
-  return null
-}
-
-/**
- * For a `<!--bf-scope:X|…-->` comment, its matching `<!--bf-/scope:X-->`
- * among later siblings (before `boundary`); `null` for any other node, or
- * when the range is unclosed.
- */
-function closedCommentScopeEnd(node: Node, boundary: Node | null): Node | null {
-  if (node.nodeType !== Node.COMMENT_NODE) return null
-  const value = node.nodeValue ?? ''
-  if (!value.startsWith(BF_SCOPE_COMMENT_PREFIX)) return null
-  const rest = value.slice(BF_SCOPE_COMMENT_PREFIX.length)
-  const pipeIdx = rest.indexOf('|')
-  const endValue = BF_SCOPE_COMMENT_END_PREFIX + (pipeIdx >= 0 ? rest.slice(0, pipeIdx) : rest)
-  for (let sib = node.nextSibling; sib && sib !== boundary; sib = sib.nextSibling) {
-    if (sib.nodeType === Node.COMMENT_NODE && sib.nodeValue === endValue) return sib
   }
   return null
 }
@@ -1277,9 +1259,10 @@ export function $t(scope: Element | null, ...ids: string[]): (Text | null)[] {
   const commentInfo = commentScopeRegistry.get(scope)
   const searchRoot: Node = commentInfo ? (commentInfo.commentNode.parentNode ?? scope) : scope
 
-  // When the element is not a component scope (e.g. a loop item element),
-  // skip ownership checks — all markers inside it belong to this element.
-  const isComponentScope = scope.hasAttribute(BF_SCOPE) || commentInfo != null
+  // Ownership is checked for every root, a loop row with no `bf-s` included
+  // (#4067): slot ids are counted per component, so a child rendered in the
+  // row can hold a marker with the row's own id, earlier in document order.
+  // `isOwnedByScope` is the same rule `claim-slots.ts` applies.
 
   // Build marker → index map for O(1) lookup during walk
   const markerMap = new Map<string, { index: number; isParentOwned: boolean }>()
@@ -1297,7 +1280,7 @@ export function $t(scope: Element | null, ...ids: string[]): (Text | null)[] {
     const entry = markerMap.get(comment.nodeValue ?? '')
     if (!entry || results[entry.index] !== null) continue
 
-    if (isComponentScope && !entry.isParentOwned && !isOwnedByScope(comment, scope)) {
+    if (!entry.isParentOwned && !isOwnedByScope(comment, scope)) {
       continue
     }
     results[entry.index] = textNodeAfterComment(comment)
