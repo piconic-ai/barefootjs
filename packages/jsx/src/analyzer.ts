@@ -15,6 +15,7 @@ import { CALLBACK_METHODS, parseExpression, parseBlockBodyTolerant, foldBlockToE
 import type { CallbackBodyAcceptor } from './adapters/interface.ts'
 import { collectAssignmentTargets, rewriteBarePropRefs, splitScopedValueRefs } from './prop-rewrite.ts'
 import { isEventHandlerName } from './event-handler-name.ts'
+import { generatedPrefixSpellingSet } from './generated-name-spellings.ts'
 import { buildPropAliasMap, coalesceDefaultText, livePropReadExpr, propReadBase, resolveBodyPropAliases, signalPropSeed, templatePropReadParams, templatePropReads } from './props-binding.ts'
 import { incrementCounter } from './instrumentation.ts'
 import {
@@ -3773,24 +3774,64 @@ function getSystemConstructKind(node: ts.Node): 'createContext' | 'weakMap' | un
 
 /**
  * The CSR `template:` read of a destructured prop a signal seed or memo body
- * names (#2265): the live read every client site shares
+ * names (#2265): the template's read of the prop (`templatePropReads`), so a
+ * memo over a bound prop reads the one value a direct read and an inlined
+ * const read do (#3980); otherwise the live read every client site shares
  * (`livePropReadExpr`), so the module-scope arrow applies the prop's
  * destructure default too, including one that reads an earlier prop
  * (`{ off = false, on = off }` → `(_p.on ?? (_p.off ?? false))`, #3531).
  */
 function destructuredPropTemplateRead(ctx: AnalyzerContext): (localName: string, callerKey: string) => string {
+  const reads = templatePropReads(ctx, generatedPrefixSpellingSet(ctx.sourceFile))
   const byName = new Map(ctx.propsParams.filter(p => !p.isRest).map(p => [p.name, p]))
-  return (localName, callerKey) => livePropReadExpr(byName.get(localName) ?? { name: localName, sourceName: callerKey }, undefined, false)
+  return (localName, callerKey) => reads.get(localName) ?? livePropReadExpr(byName.get(localName) ?? { name: localName, sourceName: callerKey }, undefined, false)
 }
 
 /**
- * The CSR `template:` read of a destructured prop an inlined constant names
- * (`templatePropReads`, #3980): the live read with its destructure default
- * when that default is copy-safe, else the bare `_p.<key>`.
+ * A `(props)`-arg component's body-destructured pure aliases of `props.X`
+ * (entries pushed by the body-destructure expansion). Defaults/expressions
+ * disqualify (the local has its own value); a signal/memo/earlier non-alias
+ * local with the same name acts as a shadow and also disqualifies.
  */
-function inlinedConstPropTemplateRead(ctx: AnalyzerContext): (localName: string, callerKey: string) => string {
-  const reads = templatePropReads(ctx)
-  return (localName, callerKey) => reads.get(localName) ?? propReadBase({ name: localName, sourceName: callerKey })
+function bodyAliasPropNames(ctx: AnalyzerContext): Set<string> {
+  const shadowedByNonAlias = new Set<string>()
+  for (const s of ctx.signals) {
+    shadowedByNonAlias.add(s.getter)
+    const second = signalSecondBinding(s)
+    if (second) shadowedByNonAlias.add(second)
+  }
+  for (const m of ctx.memos) shadowedByNonAlias.add(m.name)
+  const aliases = new Set<string>()
+  for (const c of ctx.localConstants) {
+    const isPureAlias = typeof c.value === 'string' && c.value === `${ctx.propsObjectName}.${c.name}`
+    if (isPureAlias) aliases.add(c.name)
+    else shadowedByNonAlias.add(c.name)
+  }
+  return new Set([...aliases].filter(n => !shadowedByNonAlias.has(n)))
+}
+
+/** A destructured-arg component's const whose template text waits for the completed body. */
+interface DeferredConstTemplateValue {
+  text: string
+  node: ts.Node
+  propNames: Set<string>
+  propAliases: Map<string, string> | undefined
+}
+
+/**
+ * Queue the client template text of a destructured-arg component's const:
+ * each prop read rewritten to the template's read of the prop
+ * (`templatePropReads`, #3980), else the bare `_p.<key>`. Written once the
+ * whole body is walked, so the spelling is the one the template's prop
+ * bindings are planned from.
+ */
+function deferConstTemplateValue(constant: ConstantInfo, d: DeferredConstTemplateValue, ctx: AnalyzerContext): void {
+  ctx.templatePropReadWriters.push(() => {
+    const reads = templatePropReads(ctx, generatedPrefixSpellingSet(ctx.sourceFile))
+    const read = (localName: string, callerKey: string): string => reads.get(localName) ?? propReadBase({ name: localName, sourceName: callerKey })
+    const rewritten = rewriteBarePropRefs(d.text, d.node, d.propNames, undefined, d.propAliases, read)
+    if (rewritten !== undefined) constant.templateValue = rewritten
+  })
 }
 
 /**
@@ -4588,58 +4629,28 @@ function collectConstant(
   //     name happens to match a prop key. `rewriteBarePropRefs` is not
   //     scope-aware, so we have to gate eligibility upstream.
   let templateValue: string | undefined
+  let deferredTemplateValue: DeferredConstTemplateValue | undefined
   if (value && ctx.propsParams.length > 0 && initializer) {
-    let propNames: Set<string>
-    // Local → caller-facing key (#2524 CSR half) — only Case 1 propsParams
-    // entries can carry `sourceName`; Case 2's alias set below is keyed by
-    // the destructured-from-`props.X` local name, which by its own
-    // `isPureAlias` construction always equals the source key.
-    let propAliases: Map<string, string> | undefined
-    // The template's read of each prop: a destructured-arg component reads
-    // a copy-safe destructure default (`{ s = 'd' }`) as a markup read does; a
-    // `(props)`-arg alias here is a default-free `props.X`.
-    let templateRead: ((localName: string, callerKey: string) => string) | undefined
     if (!ctx.propsObjectName) {
-      // Case 1: destructured-arg — all propsParams are bare locals.
-      propNames = new Set(ctx.propsParams.map(p => p.name))
-      propAliases = buildPropAliasMap(ctx.propsParams)
-      templateRead = inlinedConstPropTemplateRead(ctx)
+      // Case 1: destructured-arg — all propsParams are bare locals. Each
+      // read is the template's read of the prop (`templatePropReads`), which
+      // the completed body decides (a body binding declared later can make a
+      // default unbindable), so the rewrite is deferred to it. Local →
+      // caller-facing key (#2524 CSR half): only these entries carry
+      // `sourceName`.
+      const propNames = new Set(ctx.propsParams.map(p => p.name))
+      deferredTemplateValue = { text: value, node: initializer, propNames, propAliases: buildPropAliasMap(ctx.propsParams) }
     } else {
-      // Case 2: `(props)`-arg — restrict to body-destructured pure aliases
-      // of `props.X` (entries pushed by the body-destructure expansion at
-      // line 1646). Defaults/expressions disqualify (the local has its
-      // own value); a signal/memo/earlier non-alias local with the same
-      // name acts as a shadow and also disqualifies.
-      const shadowedByNonAlias = new Set<string>()
-      for (const s of ctx.signals) {
-        shadowedByNonAlias.add(s.getter)
-        const second = signalSecondBinding(s)
-        if (second) shadowedByNonAlias.add(second)
-      }
-      for (const m of ctx.memos) shadowedByNonAlias.add(m.name)
-      const aliases = new Set<string>()
-      for (const c of ctx.localConstants) {
-        const isPureAlias =
-          typeof c.value === 'string' &&
-          c.value === `${ctx.propsObjectName}.${c.name}`
-        if (isPureAlias) aliases.add(c.name)
-        else shadowedByNonAlias.add(c.name)
-      }
-      propNames = new Set(
-        [...aliases].filter(n => !shadowedByNonAlias.has(n)),
-      )
-    }
-    if (propNames.size > 0) {
-      const rewritten = rewriteBarePropRefs(value, initializer, propNames, undefined, propAliases, templateRead)
+      // Case 2: `(props)`-arg — a default-free `props.X` read of each
+      // body-destructured pure alias (`bodyAliasPropNames`).
+      const propNames = bodyAliasPropNames(ctx)
+      const rewritten = propNames.size > 0 ? rewriteBarePropRefs(value, initializer, propNames) : undefined
       if (rewritten !== undefined) {
+        // Also rewrite the init-body source so the eventual `const cacheKey
+        // = ` desk-${_p.org}` ` form survives minifier const-chain collapse
+        // without TDZ-throwing on a bare `${org}`.
         templateValue = rewritten
-        // For the body-destructure case, also rewrite the init-body
-        // source so the eventual `const cacheKey = ` desk-${_p.org}` ` form
-        // survives minifier const-chain collapse without TDZ-throwing on
-        // a bare `${org}`.
-        if (ctx.propsObjectName) {
-          value = rewritten
-        }
+        value = rewritten
       }
     }
   }
@@ -4692,6 +4703,7 @@ function collectConstant(
   }
   recordIdentityCandidate(constant, initializer, ctx.checker)
   ctx.localConstants.push(constant)
+  if (deferredTemplateValue) deferConstTemplateValue(constant, deferredTemplateValue, ctx)
   recordModuleArraySpread(constant, initializer, ctx.moduleArraySpreads)
 }
 

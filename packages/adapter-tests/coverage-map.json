@@ -6435,6 +6435,22 @@
         "text"
       ]
     },
+    "destructure-default-param-array-signal-seed": {
+      "kinds": [
+        "array-literal",
+        "call",
+        "identifier",
+        "literal",
+        "member"
+      ],
+      "axes": [
+        "literal:string",
+        "member:computed"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
     "destructure-default-param-body-const-same-name": {
       "kinds": [
         "array-method",
@@ -6499,6 +6515,24 @@
         "text"
       ]
     },
+    "destructure-default-param-inlined-const-call": {
+      "kinds": [
+        "array-literal",
+        "call",
+        "identifier",
+        "literal",
+        "logical",
+        "member"
+      ],
+      "axes": [
+        "literal:number",
+        "logical:??",
+        "member:computed"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
     "destructure-default-param-inlined-const-default-text": {
       "kinds": [
         "array-literal",
@@ -6534,6 +6568,57 @@
       ],
       "contexts": [
         "condition",
+        "text"
+      ]
+    },
+    "destructure-default-param-inlined-const-identity-reads": {
+      "kinds": [
+        "array-literal",
+        "binary",
+        "call",
+        "identifier",
+        "literal",
+        "member"
+      ],
+      "axes": [
+        "binary:===",
+        "literal:string",
+        "member:computed"
+      ],
+      "contexts": [
+        "condition",
+        "text"
+      ]
+    },
+    "destructure-default-param-inlined-const-member": {
+      "kinds": [
+        "array-literal",
+        "identifier",
+        "literal",
+        "member"
+      ],
+      "axes": [
+        "literal:string",
+        "member:computed"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "destructure-default-param-inlined-const-module-default": {
+      "kinds": [
+        "array-literal",
+        "identifier",
+        "literal",
+        "logical",
+        "member"
+      ],
+      "axes": [
+        "literal:string",
+        "logical:??",
+        "member:computed"
+      ],
+      "contexts": [
         "text"
       ]
     },
@@ -6593,6 +6678,104 @@
         "literal:string",
         "logical:??",
         "member:computed"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "destructure-default-param-inlined-const-scope-late": {
+      "kinds": [
+        "array-literal",
+        "identifier",
+        "literal",
+        "logical",
+        "member"
+      ],
+      "axes": [
+        "literal:string",
+        "logical:??",
+        "member:computed"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "destructure-default-param-inlined-const-scope-late-supplied": {
+      "kinds": [
+        "array-literal",
+        "identifier",
+        "literal",
+        "logical",
+        "member"
+      ],
+      "axes": [
+        "literal:string",
+        "logical:??",
+        "member:computed"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "destructure-default-param-inlined-const-scope-supplied": {
+      "kinds": [
+        "array-literal",
+        "identifier",
+        "literal",
+        "logical",
+        "member"
+      ],
+      "axes": [
+        "literal:string",
+        "logical:??",
+        "member:computed"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "destructure-default-param-inlined-const-shapes": {
+      "kinds": [
+        "array-literal",
+        "array-method",
+        "binary",
+        "call",
+        "conditional",
+        "identifier",
+        "literal",
+        "logical",
+        "member",
+        "object-literal",
+        "template-literal"
+      ],
+      "axes": [
+        "array-method:join",
+        "binary:+",
+        "binary:>",
+        "literal:number",
+        "literal:string",
+        "logical:??",
+        "member:computed"
+      ],
+      "contexts": [
+        "attribute",
+        "condition",
+        "loop",
+        "text"
+      ]
+    },
+    "destructure-default-param-method-call": {
+      "kinds": [
+        "array-method",
+        "identifier",
+        "literal",
+        "logical",
+        "member"
+      ],
+      "axes": [
+        "array-method:split",
+        "literal:string",
+        "logical:??"
       ],
       "contexts": [
         "text"
@@ -6671,6 +6854,26 @@
         "logical:??"
       ],
       "contexts": [
+        "text"
+      ]
+    },
+    "destructure-default-param-shared-module-const": {
+      "kinds": [
+        "array-literal",
+        "binary",
+        "identifier",
+        "literal",
+        "logical",
+        "member"
+      ],
+      "axes": [
+        "binary:===",
+        "literal:string",
+        "logical:??",
+        "member:computed"
+      ],
+      "contexts": [
+        "condition",
         "text"
       ]
     },
@@ -11053,6 +11256,24 @@
         "text"
       ]
     },
+    "loop-row-array-literal-child-prop": {
+      "kinds": [
+        "array-literal",
+        "binary",
+        "identifier",
+        "literal",
+        "member"
+      ],
+      "axes": [
+        "binary:+",
+        "literal:string",
+        "member:computed"
+      ],
+      "contexts": [
+        "loop",
+        "text"
+      ]
+    },
     "loop-row-boolean-member-attr": {
       "kinds": [
         "identifier",
@@ -12118,6 +12339,25 @@
       ],
       "axes": [
         "literal:string"
+      ],
+      "contexts": [
+        "loop",
+        "text"
+      ]
+    },
+    "loop-row-key-relay-param-default": {
+      "kinds": [
+        "array-literal",
+        "array-method",
+        "call",
+        "identifier",
+        "literal",
+        "member"
+      ],
+      "axes": [
+        "array-method:join",
+        "literal:string",
+        "member:computed"
       ],
       "contexts": [
         "loop",

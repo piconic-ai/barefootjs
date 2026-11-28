@@ -199,7 +199,7 @@ export function emitRegistrationAndHydration(
   // path can carry `++start` into module scope, where `start` does not exist.
   if (!writesAnyBinding(ctx) && canGenerateStaticTemplate(_ir.root, reactiveGetterNames, inlinableConstants, unsafeLocalNames)) {
     const markupSlotIds = markupSlotIdsOf(ctx)
-    const templateHtml = irToComponentTemplate(_ir.root, inlinableConstants, restSpreadNames, ctx.propsObjectName, markupSlotIds, ctx.restPropsName, templateBindingPlan(ctx))
+    const templateHtml = irToComponentTemplate(_ir.root, inlinableConstants, restSpreadNames, ctx.propsObjectName, markupSlotIds, ctx.restPropsName, templateBindingPlan(ctx), unsafeLocalNames)
     if (templateHtml) {
       defParts.push(buildTemplateDefPart(ctx, templateHtml, templateParams(_ir.root, ctx.generatedNameSpellings)))
     }

@@ -6437,6 +6437,14 @@
       }
     }
   ],
+  "destructure-default-param-array-signal-seed": [
+    {
+      "name": "gen:b:empty",
+      "props": {
+        "b": []
+      }
+    }
+  ],
   "destructure-default-param-body-const-same-name": [
     {
       "name": "gen:b:empty",
@@ -6567,6 +6575,26 @@
       }
     }
   ],
+  "destructure-default-param-inlined-const-call": [
+    {
+      "name": "gen:label:empty",
+      "props": {
+        "label": ""
+      }
+    },
+    {
+      "name": "gen:label:markup",
+      "props": {
+        "label": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:label:multibyte",
+      "props": {
+        "label": "日本語"
+      }
+    }
+  ],
   "destructure-default-param-inlined-const-default-text": [
     {
       "name": "gen:a:empty",
@@ -6622,6 +6650,42 @@
       "name": "gen:c:empty",
       "props": {
         "c": []
+      }
+    }
+  ],
+  "destructure-default-param-inlined-const-identity-reads": [
+    {
+      "name": "gen:d:empty",
+      "props": {
+        "d": []
+      }
+    }
+  ],
+  "destructure-default-param-inlined-const-member": [
+    {
+      "name": "gen:b:empty",
+      "props": {
+        "b": []
+      }
+    }
+  ],
+  "destructure-default-param-inlined-const-module-default": [
+    {
+      "name": "gen:b:empty",
+      "props": {
+        "b": ""
+      }
+    },
+    {
+      "name": "gen:b:markup",
+      "props": {
+        "b": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:b:multibyte",
+      "props": {
+        "b": "日本語"
       }
     }
   ],
@@ -6847,6 +6911,122 @@
       }
     }
   ],
+  "destructure-default-param-inlined-const-scope-late": [
+    {
+      "name": "gen:b:empty",
+      "props": {
+        "b": ""
+      }
+    },
+    {
+      "name": "gen:b:markup",
+      "props": {
+        "b": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:b:multibyte",
+      "props": {
+        "b": "日本語"
+      }
+    }
+  ],
+  "destructure-default-param-inlined-const-scope-late-supplied": [
+    {
+      "name": "gen:b:absent",
+      "props": {}
+    },
+    {
+      "name": "gen:b:empty",
+      "props": {
+        "b": ""
+      }
+    },
+    {
+      "name": "gen:b:markup",
+      "props": {
+        "b": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:b:multibyte",
+      "props": {
+        "b": "日本語"
+      }
+    }
+  ],
+  "destructure-default-param-inlined-const-scope-supplied": [
+    {
+      "name": "gen:b:absent",
+      "props": {}
+    },
+    {
+      "name": "gen:b:empty",
+      "props": {
+        "b": ""
+      }
+    },
+    {
+      "name": "gen:b:markup",
+      "props": {
+        "b": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:b:multibyte",
+      "props": {
+        "b": "日本語"
+      }
+    }
+  ],
+  "destructure-default-param-inlined-const-shapes": [
+    {
+      "name": "gen:b:empty",
+      "props": {
+        "b": []
+      }
+    },
+    {
+      "name": "gen:o:object:minimal",
+      "props": {
+        "o": {
+          "k": ""
+        }
+      }
+    },
+    {
+      "name": "gen:n:zero",
+      "props": {
+        "n": 0
+      }
+    },
+    {
+      "name": "gen:n:negative",
+      "props": {
+        "n": -7
+      }
+    },
+    {
+      "name": "gen:n:large",
+      "props": {
+        "n": 1234567890
+      }
+    },
+    {
+      "name": "gen:items:empty",
+      "props": {
+        "items": []
+      }
+    }
+  ],
+  "destructure-default-param-method-call": [
+    {
+      "name": "gen:parts:empty",
+      "props": {
+        "parts": []
+      }
+    }
+  ],
   "destructure-default-param-module-scope": [
     {
       "name": "gen:b:empty",
@@ -6941,6 +7121,20 @@
       "props": {
         "a": "y",
         "b": "日本語"
+      }
+    }
+  ],
+  "destructure-default-param-shared-module-const": [
+    {
+      "name": "gen:a:empty",
+      "props": {
+        "a": []
+      }
+    },
+    {
+      "name": "gen:b:empty",
+      "props": {
+        "b": []
       }
     }
   ],
