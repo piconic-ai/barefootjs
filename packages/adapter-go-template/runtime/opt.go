@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"math"
 	"reflect"
+	"strconv"
 	"strings"
 	"sync"
 )
@@ -198,10 +199,12 @@ func reshape[T any](v any) (T, bool) {
 	if rv, ok := reshapeJS(v, target); ok {
 		return rv.Interface().(T), true
 	}
-	// JSON decoding allocates the elements of a pointer cycle forever; a
-	// value reshapeJS refused for such a type fails here, as any other
-	// value T cannot hold.
-	if hasPointerCycle(target) {
+	// JSON decoding allocates the elements of a pointer cycle forever, so a
+	// value that fills one fails here, as any other value T cannot hold. A
+	// cycle the value leaves `null` or absent decodes as nil: the fallback
+	// stays open for the rest (a map with integer keys, which reshapeJS
+	// does not build).
+	if fillsPointerCycle(v, target) {
 		return out, false
 	}
 	data, err := json.Marshal(v)
@@ -368,8 +371,9 @@ func pointerCycle(t reflect.Type) bool {
 var pointerCycles sync.Map
 
 // hasPointerCycle reports a type that reaches a pointer cycle (pointerCycle)
-// through its struct fields, elements, map values or pointers, which JSON
-// decoding never finishes filling. A cycle through a struct, slice or map
+// through its struct fields, elements, map values or pointers, where JSON
+// decoding never finishes filling a non-null value (fillsPointerCycle walks
+// the value only for such a type). A cycle through a struct, slice or map
 // (`type Node struct{ Next *Node }`, `type S []S`) ends with the data and is
 // not one.
 func hasPointerCycle(t reflect.Type) bool {
@@ -379,6 +383,89 @@ func hasPointerCycle(t reflect.Type) bool {
 	found := reachesPointerCycle(t, map[reflect.Type]bool{})
 	pointerCycles.Store(t, found)
 	return found
+}
+
+// fillsPointerCycle reports a value that, decoded from its JSON into t,
+// puts a non-null value where t holds a pointer cycle: v is walked beside t,
+// a struct by the member its field decodes from (an embedded struct by v
+// itself, as JSON promotes its fields), a slice by its elements, a map by
+// its values. Only a type that reaches a cycle at all (hasPointerCycle) is
+// walked.
+func fillsPointerCycle(v any, t reflect.Type) bool {
+	return hasPointerCycle(t) && fillsCycleAt(jsonShape(v), t)
+}
+
+func fillsCycleAt(v any, t reflect.Type) bool {
+	if v == nil || isUndefined(v) {
+		return false
+	}
+	// An Opt decodes its JSON into the value it holds (`Opt.UnmarshalJSON`).
+	if t.Kind() == reflect.Struct && reflect.PointerTo(t).Implements(jsAssignerType) {
+		if held, ok := t.FieldByName("v"); ok {
+			return fillsCycleAt(v, held.Type)
+		}
+	}
+	switch t.Kind() {
+	case reflect.Pointer:
+		return pointerCycle(t) || fillsCycleAt(v, t.Elem())
+	case reflect.Slice, reflect.Array:
+		items, _ := v.([]any)
+		for _, e := range items {
+			if fillsCycleAt(jsonShape(e), t.Elem()) {
+				return true
+			}
+		}
+	case reflect.Map:
+		members, _ := v.(map[string]any)
+		for _, e := range members {
+			if fillsCycleAt(jsonShape(e), t.Elem()) {
+				return true
+			}
+		}
+	case reflect.Struct:
+		members, ok := v.(map[string]any)
+		if !ok {
+			return false
+		}
+		for i := 0; i < t.NumField(); i++ {
+			f := t.Field(i)
+			if _, tagged := f.Tag.Lookup("json"); f.Anonymous && !tagged && f.Type.Kind() == reflect.Struct {
+				if fillsCycleAt(members, f.Type) {
+					return true
+				}
+				continue
+			}
+			if !f.IsExported() {
+				continue
+			}
+			if e, found := structFieldValue(members, f); found && fillsCycleAt(jsonShape(e), f.Type) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// jsonShape is v as JSON decoding sees it: a map, a slice or a scalar the
+// evaluator built as it is, any other Go value through its JSON form (a
+// value with none, which the fallback cannot encode either, as nil).
+func jsonShape(v any) any {
+	switch v.(type) {
+	case nil, map[string]any, []any, string, bool, float64:
+		return v
+	}
+	if isUndefined(v) {
+		return nil
+	}
+	data, err := json.Marshal(v)
+	if err != nil {
+		return nil
+	}
+	var out any
+	if json.Unmarshal(data, &out) != nil {
+		return nil
+	}
+	return out
 }
 
 func reachesPointerCycle(t reflect.Type, seen map[reflect.Type]bool) bool {
@@ -411,16 +498,17 @@ func isNilCollection(v any) bool {
 func reshapeObject(src map[string]any, target reflect.Type) (reflect.Value, bool) {
 	switch target.Kind() {
 	case reflect.Map:
-		if target.Key().Kind() != reflect.String {
-			return reflect.Value{}, false
-		}
 		out := reflect.MakeMapWithSize(target, len(src))
 		for k, e := range src {
+			key, ok := objectKey(k, target.Key())
+			if !ok {
+				return reflect.Value{}, false
+			}
 			ev, ok := reshapeJS(e, target.Elem())
 			if !ok {
 				return reflect.Value{}, false
 			}
-			out.SetMapIndex(reflect.ValueOf(k).Convert(target.Key()), ev)
+			out.SetMapIndex(key, ev)
 		}
 		return out, true
 	case reflect.Struct:
@@ -443,6 +531,36 @@ func reshapeObject(src map[string]any, target reflect.Type) (reflect.Value, bool
 		return out, true
 	}
 	return reflect.Value{}, false
+}
+
+// objectKey is an object's key as a key of the map type: a string kind as
+// it is, an integer kind parsed as JSON decoding parses it. False for a key
+// that does not parse, and for any other key type (one with its own text
+// decoding included), which the caller leaves to the JSON fallback.
+func objectKey(k string, keyType reflect.Type) (reflect.Value, bool) {
+	if reflect.PointerTo(keyType).Implements(textUnmarshalerType) {
+		return reflect.Value{}, false
+	}
+	key := reflect.New(keyType).Elem()
+	switch keyType.Kind() {
+	case reflect.String:
+		key.SetString(k)
+	case reflect.Int, reflect.Int8, reflect.Int16, reflect.Int32, reflect.Int64:
+		n, err := strconv.ParseInt(k, 10, keyType.Bits())
+		if err != nil {
+			return reflect.Value{}, false
+		}
+		key.SetInt(n)
+	case reflect.Uint, reflect.Uint8, reflect.Uint16, reflect.Uint32, reflect.Uint64, reflect.Uintptr:
+		n, err := strconv.ParseUint(k, 10, keyType.Bits())
+		if err != nil {
+			return reflect.Value{}, false
+		}
+		key.SetUint(n)
+	default:
+		return reflect.Value{}, false
+	}
+	return key, true
 }
 
 // structFieldValue is the member of src JSON decoding would store in f: the

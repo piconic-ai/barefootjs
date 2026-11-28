@@ -682,3 +682,137 @@ func TestCoerceRefusesPointerCyclesWithoutJSON(t *testing.T) {
 		return nil
 	})
 }
+
+// Whether a conversion may fall back to JSON depends on the value as well
+// as the type: a pointer cycle the value leaves `null` or absent does not
+// stop the fallback (which a map with integer keys needs), and one it fills
+// with a non-null value fails at once.
+type cycleNode struct {
+	Next *cycleNode `json:"next"`
+	N    float64    `json:"n"`
+}
+
+func TestReshapeFallbackLooksAtTheValue(t *testing.T) {
+	mustPanic := func(f func()) error {
+		panicked := false
+		func() {
+			defer func() { panicked = recover() != nil }()
+			f()
+		}()
+		if !panicked {
+			return fmt.Errorf("converted, want the conversion panic")
+		}
+		return nil
+	}
+	type dest struct {
+		Next   recP           `json:"next"`
+		Labels map[int]string `json:"labels"`
+	}
+	type pairDest struct {
+		A      recA           `json:"a"`
+		Labels map[int]string `json:"labels"`
+	}
+	type elemDest struct {
+		S      []recP          `json:"s"`
+		M      map[string]recP `json:"m"`
+		Labels map[int]string  `json:"labels"`
+	}
+	labels := map[string]any{"1": "ok"}
+	withDeadline(t, "a null cycle beside an integer-keyed map converts through JSON", func() error {
+		got := Coerce(*new(dest), map[string]any{"next": nil, "labels": labels})
+		if got.Next != nil || got.Labels[1] != "ok" {
+			return fmt.Errorf("dest = %#v", got)
+		}
+		return nil
+	})
+	withDeadline(t, "an absent cycle beside an integer-keyed map converts through JSON", func() error {
+		got := Coerce(*new(dest), map[string]any{"labels": labels})
+		if got.Next != nil || got.Labels[1] != "ok" {
+			return fmt.Errorf("dest = %#v", got)
+		}
+		return nil
+	})
+	withDeadline(t, "a non-null cycle still fails at once", func() error {
+		return mustPanic(func() { Coerce(*new(dest), map[string]any{"next": map[string]any{}, "labels": labels}) })
+	})
+	withDeadline(t, "type A *B; type B *A: null converts, non-null fails", func() error {
+		got := Coerce(*new(pairDest), map[string]any{"a": nil, "labels": labels})
+		if got.A != nil || got.Labels[1] != "ok" {
+			return fmt.Errorf("pairDest = %#v", got)
+		}
+		return mustPanic(func() { Coerce(*new(pairDest), map[string]any{"a": []any{}, "labels": labels}) })
+	})
+	withDeadline(t, "slice and map elements of type P *P: null converts, non-null fails", func() error {
+		got := Coerce(*new(elemDest), map[string]any{"s": []any{nil}, "m": map[string]any{"a": nil}, "labels": labels})
+		if len(got.S) != 1 || got.S[0] != nil || got.M["a"] != nil || got.Labels[1] != "ok" {
+			return fmt.Errorf("elemDest = %#v", got)
+		}
+		if err := mustPanic(func() { Coerce(*new(elemDest), map[string]any{"s": []any{map[string]any{}}, "labels": labels}) }); err != nil {
+			return err
+		}
+		return mustPanic(func() { Coerce(*new(elemDest), map[string]any{"m": map[string]any{"a": []any{}}, "labels": labels}) })
+	})
+	withDeadline(t, "top-level type P *P fails, through Coerce and OptOf", func() error {
+		if err := mustPanic(func() { Coerce(*new(recP), map[string]any{}) }); err != nil {
+			return err
+		}
+		return mustPanic(func() { OptOf[recP]([]any{}) })
+	})
+	withDeadline(t, "an Opt of type P *P after an integer-keyed map: null converts, non-null fails", func() error {
+		type optDest struct {
+			Labels map[int]string `json:"labels"`
+			O      Opt[recP]      `json:"o"`
+		}
+		got := Coerce(*new(optDest), map[string]any{"labels": labels, "o": nil})
+		if got.Labels[1] != "ok" || !got.O.Passed() || got.O.V() != nil {
+			return fmt.Errorf("optDest = %#v", got)
+		}
+		return mustPanic(func() { Coerce(*new(optDest), map[string]any{"labels": labels, "o": map[string]any{}}) })
+	})
+	withDeadline(t, "a cycle through a struct converts with its data", func() error {
+		type withLabels struct {
+			Node   cycleNode      `json:"node"`
+			Labels map[int]string `json:"labels"`
+		}
+		got := Coerce(*new(withLabels), map[string]any{
+			"node":   map[string]any{"n": float64(1), "next": map[string]any{"n": float64(2)}},
+			"labels": labels,
+		})
+		if got.Node.Next == nil || got.Node.Next.N != 2 || got.Labels[1] != "ok" {
+			return fmt.Errorf("withLabels = %#v", got)
+		}
+		return nil
+	})
+}
+
+// A map with integer keys is built member by member too, so a value beside
+// it keeps what JSON cannot carry; a key that does not parse, or a key type
+// with its own text decoding, still goes through JSON.
+func TestReshapeIntegerKeyedMaps(t *testing.T) {
+	type dest struct {
+		Labels map[int]string `json:"labels"`
+		Counts map[uint8]int  `json:"counts"`
+		K      float64        `json:"k"`
+		U      interface{}    `json:"u"`
+	}
+	got := Coerce(*new(dest), map[string]any{
+		"labels": map[string]any{"1": "ok", "-2": "neg"},
+		"counts": map[string]any{"255": float64(3)},
+		"k":      math.Inf(1),
+		"u":      Undefined,
+	})
+	if got.Labels[1] != "ok" || got.Labels[-2] != "neg" || got.Counts[255] != 3 || !math.IsInf(got.K, 1) || !IsUndefined(got.U) {
+		t.Errorf("dest = %#v", got)
+	}
+	type bad struct {
+		Labels map[uint8]string `json:"labels"`
+	}
+	panicked := false
+	func() {
+		defer func() { panicked = recover() != nil }()
+		Coerce(*new(bad), map[string]any{"labels": map[string]any{"256": "x"}})
+	}()
+	if !panicked {
+		t.Error("a key out of the key type's range converted")
+	}
+}
