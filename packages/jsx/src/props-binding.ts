@@ -250,7 +250,7 @@ export function templatePropReads(b: TemplatePropReadBindings, reserved: Readonl
 /**
  * Every parameter a client `template:` may bind for the props
  * {@link templatePropReads} spells as one, in parameter order. The template
- * binds the ones it reads (`wrapTemplatePropBindings`). A bound prop's value
+ * binds the ones it reads (`wrapTemplateBindings`). A bound prop's value
  * reads an earlier bound prop through its parameter, so `{ a = [], c = a }`
  * binds one array, as JS does.
  */

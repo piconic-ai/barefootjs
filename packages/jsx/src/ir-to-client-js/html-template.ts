@@ -9,7 +9,7 @@ import type { LoopParamSpec } from './utils.ts'
 import { nameForRegistryRef } from './component-scope.ts'
 import { assertNever } from './walker.ts'
 import { buildSignalMemoEnv, csrSubstitute, extractFreeIdentifiersFromText, type CsrEnv, type CsrSubstitution } from './csr-substitute.ts'
-import { bindTemplateConsts, noteBindingReads, templateBindingPlan, wrapTemplateConstBindings, wrapTemplatePropBindings, propOnlyBindings, type TemplateBindingPlan, type TemplateConstBindings } from './template-const-bindings.ts'
+import { bindTemplateConsts, noteBindingReads, templateBindingPlan, wrapTemplateBindings, propOnlyBindings, type TemplateBindingPlan, type TemplateConstBindings, type TemplateValue } from './template-const-bindings.ts'
 import { rewritePropsObjectRef } from './rewrite-props-object.ts'
 import type { ClientJsContext } from './types.ts'
 import { BF_KEY, BF_PARENT_SCOPE_PLACEHOLDER, BF_SCOPE, classifyDOMProp, escapeHtml, isRawTextTag } from '@barefootjs/shared'
@@ -1991,11 +1991,12 @@ export function irToComponentTemplate(
   const opts: TemplateOptions = { inlinableConstants, restSpreadNames, propsObjectName, loopDepth: -1, markupSlotIds, restPropsName }
   const constantEnv = inlinableConstantEnv(inlinableConstants)
   // A bound parameter prop's value is evaluated as a top-level template
-  // expression (#3980), with the constants spliced as at any other read; a
-  // value still naming a binding only init declares cannot run here.
-  const propValue = (value: string): string | null => {
-    const { text, freeIdentifiers } = staticTemplateExpr(value, constantEnv ?? EMPTY_CONSTANT_ENV, opts)
-    return unsafeLocalNames && setIntersects(freeIdentifiers, unsafeLocalNames) ? null : text
+  // expression (#3980), with the constants read as at any other read (a
+  // bound one through its parameter); a value still naming a binding only
+  // init declares cannot run here.
+  const propValue = (env: CsrEnv) => (value: string): TemplateValue | null => {
+    const result = staticTemplateExpr(value, env, opts)
+    return unsafeLocalNames && setIntersects(result.freeIdentifiers, unsafeLocalNames) ? null : result
   }
   if (!constantEnv || !bindingPlan || bindingPlan.names.size === 0) {
     const bindings = bindingPlan ? propOnlyBindings(bindingPlan) : undefined
@@ -2004,14 +2005,14 @@ export function irToComponentTemplate(
     // record the parameters it reads.
     const env = constantEnv ?? (bindings ? EMPTY_CONSTANT_ENV : null)
     const html = irToComponentTemplateWithOpts(node, { ...opts, constantEnv: env, constBindings: bindings })
-    return wrapTemplatePropBindings(html, bindingPlan, bindings, propValue)
+    return wrapTemplateBindings(html, bindingPlan, bindings, propValue(env ?? EMPTY_CONSTANT_ENV))
   }
   // A read of a fresh-per-evaluation const sees the one value the template
   // evaluation binds (#4021); the value is what a top-level read splices.
   const { env, bindings } = bindTemplateConsts(constantEnv, bindingPlan, (name) =>
     staticTemplateExpr(name, constantEnv, opts).text)
   const html = irToComponentTemplateWithOpts(node, { ...opts, constantEnv: env, constBindings: bindings })
-  return wrapTemplatePropBindings(wrapTemplateConstBindings(html, bindings), bindingPlan, bindings, propValue)
+  return wrapTemplateBindings(html, bindingPlan, bindings, propValue(env))
 }
 
 /** A substitution environment that inlines nothing, for its free-identifier walk. */
@@ -2457,18 +2458,18 @@ export function generateCsrTemplate(
   const plan = templateBindingPlan(ctx)
   // A bound parameter prop's value is evaluated as a top-level template
   // expression (#3980); one the template cannot evaluate reads the bare prop.
-  const propValue = (value: string): string | null => csrTemplateExpr(value, csrEnv, opts)?.text ?? null
+  const propValue = (env: CsrEnv) => (value: string): TemplateValue | null => csrTemplateExpr(value, env, opts)
   if (plan.names.size === 0) {
     const bindings = propOnlyBindings(plan)
     const html = generateCsrTemplateWithOpts(node, { ...opts, constBindings: bindings })
-    return wrapTemplatePropBindings(html, plan, bindings, propValue)
+    return wrapTemplateBindings(html, plan, bindings, propValue(csrEnv))
   }
   // A read of a fresh-per-evaluation const sees the one value the template
   // evaluation binds (#4021); the value is what a top-level read splices,
   // and a const the template cannot evaluate keeps its splice.
   const { env, bindings } = bindTemplateConsts(csrEnv, plan, (name) => csrTemplateExpr(name, csrEnv, opts)?.text ?? null)
   const html = generateCsrTemplateWithOpts(node, { ...opts, csrEnv: env, constBindings: bindings })
-  return wrapTemplatePropBindings(wrapTemplateConstBindings(html, bindings), plan, bindings, propValue)
+  return wrapTemplateBindings(html, plan, bindings, propValue(env))
 }
 
 /**

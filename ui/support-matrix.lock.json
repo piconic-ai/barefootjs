@@ -166,6 +166,12 @@
               ]
             },
             {
+              "fixture": "destructure-default-param-shared-module-const",
+              "limitations": [
+                "array-self-equality"
+              ]
+            },
+            {
               "fixture": "destructure-default-shared-array",
               "limitations": [
                 "unlowered-method-call"
@@ -512,6 +518,12 @@
               ]
             },
             {
+              "fixture": "destructure-default-param-shared-module-const",
+              "limitations": [
+                "array-self-equality"
+              ]
+            },
+            {
               "fixture": "destructure-default-shared-array",
               "limitations": [
                 "unlowered-method-call"
@@ -847,6 +859,12 @@
             },
             {
               "fixture": "destructure-default-param-inlined-const-identity-reads",
+              "limitations": [
+                "array-self-equality"
+              ]
+            },
+            {
+              "fixture": "destructure-default-param-shared-module-const",
               "limitations": [
                 "array-self-equality"
               ]
@@ -1276,6 +1294,12 @@
               ]
             },
             {
+              "fixture": "destructure-default-param-shared-module-const",
+              "limitations": [
+                "array-self-equality"
+              ]
+            },
+            {
               "fixture": "destructure-default-shared-array",
               "limitations": [
                 "unlowered-method-call"
@@ -1623,6 +1647,12 @@
             },
             {
               "fixture": "destructure-default-param-inlined-const-identity-reads",
+              "limitations": [
+                "array-self-equality"
+              ]
+            },
+            {
+              "fixture": "destructure-default-param-shared-module-const",
               "limitations": [
                 "array-self-equality"
               ]
@@ -1980,6 +2010,12 @@
               ]
             },
             {
+              "fixture": "destructure-default-param-shared-module-const",
+              "limitations": [
+                "array-self-equality"
+              ]
+            },
+            {
               "fixture": "destructure-default-shared-array",
               "limitations": [
                 "unlowered-method-call"
@@ -2326,6 +2362,12 @@
               ]
             },
             {
+              "fixture": "destructure-default-param-shared-module-const",
+              "limitations": [
+                "array-self-equality"
+              ]
+            },
+            {
               "fixture": "destructure-default-shared-array",
               "limitations": [
                 "unlowered-method-call"
@@ -2661,6 +2703,12 @@
             },
             {
               "fixture": "destructure-default-param-inlined-const-identity-reads",
+              "limitations": [
+                "array-self-equality"
+              ]
+            },
+            {
+              "fixture": "destructure-default-param-shared-module-const",
               "limitations": [
                 "array-self-equality"
               ]
@@ -3007,6 +3055,12 @@
             },
             {
               "fixture": "destructure-default-param-inlined-const-identity-reads",
+              "limitations": [
+                "array-self-equality"
+              ]
+            },
+            {
+              "fixture": "destructure-default-param-shared-module-const",
               "limitations": [
                 "array-self-equality"
               ]
@@ -7282,6 +7336,12 @@
               ]
             },
             {
+              "fixture": "destructure-default-param-shared-module-const",
+              "limitations": [
+                "array-self-equality"
+              ]
+            },
+            {
               "fixture": "destructure-default-reads-signal",
               "limitations": [
                 "destructure-default-reads-component-state"
@@ -7545,6 +7605,12 @@
             },
             {
               "fixture": "destructure-default-param-inlined-const-identity-reads",
+              "limitations": [
+                "array-self-equality"
+              ]
+            },
+            {
+              "fixture": "destructure-default-param-shared-module-const",
               "limitations": [
                 "array-self-equality"
               ]
@@ -7843,6 +7909,12 @@
             },
             {
               "fixture": "destructure-default-param-inlined-const-identity-reads",
+              "limitations": [
+                "array-self-equality"
+              ]
+            },
+            {
+              "fixture": "destructure-default-param-shared-module-const",
               "limitations": [
                 "array-self-equality"
               ]
@@ -8206,6 +8278,12 @@
               ]
             },
             {
+              "fixture": "destructure-default-param-shared-module-const",
+              "limitations": [
+                "array-self-equality"
+              ]
+            },
+            {
               "fixture": "destructure-default-reads-signal",
               "limitations": [
                 "destructure-default-reads-component-state"
@@ -8474,6 +8552,12 @@
               ]
             },
             {
+              "fixture": "destructure-default-param-shared-module-const",
+              "limitations": [
+                "array-self-equality"
+              ]
+            },
+            {
               "fixture": "destructure-default-reads-signal",
               "limitations": [
                 "destructure-default-reads-component-state"
@@ -8736,6 +8820,12 @@
               ]
             },
             {
+              "fixture": "destructure-default-param-shared-module-const",
+              "limitations": [
+                "array-self-equality"
+              ]
+            },
+            {
               "fixture": "destructure-default-reads-signal",
               "limitations": [
                 "destructure-default-reads-component-state"
@@ -8987,6 +9077,12 @@
             },
             {
               "fixture": "destructure-default-param-inlined-const-identity-reads",
+              "limitations": [
+                "array-self-equality"
+              ]
+            },
+            {
+              "fixture": "destructure-default-param-shared-module-const",
               "limitations": [
                 "array-self-equality"
               ]
@@ -9249,6 +9345,12 @@
             },
             {
               "fixture": "destructure-default-param-inlined-const-identity-reads",
+              "limitations": [
+                "array-self-equality"
+              ]
+            },
+            {
+              "fixture": "destructure-default-param-shared-module-const",
               "limitations": [
                 "array-self-equality"
               ]
@@ -9517,6 +9619,12 @@
             },
             {
               "fixture": "destructure-default-param-inlined-const-identity-reads",
+              "limitations": [
+                "array-self-equality"
+              ]
+            },
+            {
+              "fixture": "destructure-default-param-shared-module-const",
               "limitations": [
                 "array-self-equality"
               ]
@@ -19081,6 +19189,12 @@
               ]
             },
             {
+              "fixture": "destructure-default-param-shared-module-const",
+              "limitations": [
+                "array-self-equality"
+              ]
+            },
+            {
               "fixture": "destructure-default-reads-signal",
               "limitations": [
                 "destructure-default-reads-component-state"
@@ -20214,6 +20328,12 @@
             },
             {
               "fixture": "destructure-default-param-inlined-const-identity-reads",
+              "limitations": [
+                "array-self-equality"
+              ]
+            },
+            {
+              "fixture": "destructure-default-param-shared-module-const",
               "limitations": [
                 "array-self-equality"
               ]
@@ -21420,6 +21540,12 @@
               "fixture": "destructure-default-param-method-call",
               "limitations": [
                 "destructure-default-literal-method-call"
+              ]
+            },
+            {
+              "fixture": "destructure-default-param-shared-module-const",
+              "limitations": [
+                "array-self-equality"
               ]
             },
             {
@@ -22921,6 +23047,12 @@
               ]
             },
             {
+              "fixture": "destructure-default-param-shared-module-const",
+              "limitations": [
+                "array-self-equality"
+              ]
+            },
+            {
               "fixture": "destructure-default-reads-signal",
               "limitations": [
                 "destructure-default-reads-component-state"
@@ -24060,6 +24192,12 @@
             },
             {
               "fixture": "destructure-default-param-inlined-const-identity-reads",
+              "limitations": [
+                "array-self-equality"
+              ]
+            },
+            {
+              "fixture": "destructure-default-param-shared-module-const",
               "limitations": [
                 "array-self-equality"
               ]
@@ -25215,6 +25353,12 @@
               ]
             },
             {
+              "fixture": "destructure-default-param-shared-module-const",
+              "limitations": [
+                "array-self-equality"
+              ]
+            },
+            {
               "fixture": "destructure-default-reads-signal",
               "limitations": [
                 "destructure-default-reads-component-state"
@@ -26341,6 +26485,12 @@
               ]
             },
             {
+              "fixture": "destructure-default-param-shared-module-const",
+              "limitations": [
+                "array-self-equality"
+              ]
+            },
+            {
               "fixture": "destructure-default-reads-signal",
               "limitations": [
                 "destructure-default-reads-component-state"
@@ -27438,6 +27588,12 @@
             },
             {
               "fixture": "destructure-default-param-inlined-const-identity-reads",
+              "limitations": [
+                "array-self-equality"
+              ]
+            },
+            {
+              "fixture": "destructure-default-param-shared-module-const",
               "limitations": [
                 "array-self-equality"
               ]
@@ -28582,6 +28738,12 @@
             },
             {
               "fixture": "destructure-default-param-inlined-const-identity-reads",
+              "limitations": [
+                "array-self-equality"
+              ]
+            },
+            {
+              "fixture": "destructure-default-param-shared-module-const",
               "limitations": [
                 "array-self-equality"
               ]
@@ -30222,6 +30384,12 @@
               ]
             },
             {
+              "fixture": "destructure-default-param-shared-module-const",
+              "limitations": [
+                "array-self-equality"
+              ]
+            },
+            {
               "fixture": "destructure-default-reads-signal",
               "limitations": [
                 "destructure-default-reads-component-state"
@@ -31085,6 +31253,12 @@
             },
             {
               "fixture": "destructure-default-param-inlined-const-identity-reads",
+              "limitations": [
+                "array-self-equality"
+              ]
+            },
+            {
+              "fixture": "destructure-default-param-shared-module-const",
               "limitations": [
                 "array-self-equality"
               ]
@@ -32051,6 +32225,12 @@
               "fixture": "destructure-default-param-method-call",
               "limitations": [
                 "destructure-default-literal-method-call"
+              ]
+            },
+            {
+              "fixture": "destructure-default-param-shared-module-const",
+              "limitations": [
+                "array-self-equality"
               ]
             },
             {
@@ -33186,6 +33366,12 @@
               ]
             },
             {
+              "fixture": "destructure-default-param-shared-module-const",
+              "limitations": [
+                "array-self-equality"
+              ]
+            },
+            {
               "fixture": "destructure-default-reads-signal",
               "limitations": [
                 "destructure-default-reads-component-state"
@@ -34061,6 +34247,12 @@
             },
             {
               "fixture": "destructure-default-param-inlined-const-identity-reads",
+              "limitations": [
+                "array-self-equality"
+              ]
+            },
+            {
+              "fixture": "destructure-default-param-shared-module-const",
               "limitations": [
                 "array-self-equality"
               ]
@@ -34952,6 +35144,12 @@
               ]
             },
             {
+              "fixture": "destructure-default-param-shared-module-const",
+              "limitations": [
+                "array-self-equality"
+              ]
+            },
+            {
               "fixture": "destructure-default-reads-signal",
               "limitations": [
                 "destructure-default-reads-component-state"
@@ -35838,6 +36036,12 @@
               ]
             },
             {
+              "fixture": "destructure-default-param-shared-module-const",
+              "limitations": [
+                "array-self-equality"
+              ]
+            },
+            {
               "fixture": "destructure-default-reads-signal",
               "limitations": [
                 "destructure-default-reads-component-state"
@@ -36683,6 +36887,12 @@
             },
             {
               "fixture": "destructure-default-param-inlined-const-identity-reads",
+              "limitations": [
+                "array-self-equality"
+              ]
+            },
+            {
+              "fixture": "destructure-default-param-shared-module-const",
               "limitations": [
                 "array-self-equality"
               ]
@@ -37557,6 +37767,12 @@
             },
             {
               "fixture": "destructure-default-param-inlined-const-identity-reads",
+              "limitations": [
+                "array-self-equality"
+              ]
+            },
+            {
+              "fixture": "destructure-default-param-shared-module-const",
               "limitations": [
                 "array-self-equality"
               ]
@@ -38383,6 +38599,12 @@
               ]
             },
             {
+              "fixture": "destructure-default-param-shared-module-const",
+              "limitations": [
+                "array-self-equality"
+              ]
+            },
+            {
               "fixture": "destructure-default-reads-signal",
               "limitations": [
                 "destructure-default-reads-component-state"
@@ -38546,6 +38768,12 @@
               "fixture": "destructure-default-earlier-assignment",
               "limitations": [
                 "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-param-shared-module-const",
+              "limitations": [
+                "array-self-equality"
               ]
             },
             {
@@ -38805,6 +39033,12 @@
               ]
             },
             {
+              "fixture": "destructure-default-param-shared-module-const",
+              "limitations": [
+                "array-self-equality"
+              ]
+            },
+            {
               "fixture": "destructure-default-reads-signal",
               "limitations": [
                 "destructure-default-reads-component-state"
@@ -39031,6 +39265,12 @@
               ]
             },
             {
+              "fixture": "destructure-default-param-shared-module-const",
+              "limitations": [
+                "array-self-equality"
+              ]
+            },
+            {
               "fixture": "destructure-default-reads-signal",
               "limitations": [
                 "destructure-default-reads-component-state"
@@ -39209,6 +39449,12 @@
               ]
             },
             {
+              "fixture": "destructure-default-param-shared-module-const",
+              "limitations": [
+                "array-self-equality"
+              ]
+            },
+            {
               "fixture": "destructure-default-reads-signal",
               "limitations": [
                 "destructure-default-reads-component-state"
@@ -39378,6 +39624,12 @@
               "fixture": "destructure-default-earlier-assignment",
               "limitations": [
                 "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-param-shared-module-const",
+              "limitations": [
+                "array-self-equality"
               ]
             },
             {
@@ -39559,6 +39811,12 @@
               ]
             },
             {
+              "fixture": "destructure-default-param-shared-module-const",
+              "limitations": [
+                "array-self-equality"
+              ]
+            },
+            {
               "fixture": "destructure-default-reads-signal",
               "limitations": [
                 "destructure-default-reads-component-state"
@@ -39722,6 +39980,12 @@
               "fixture": "destructure-default-param-inlined-const-identity",
               "limitations": [
                 "array-equality-through-inlined-const"
+              ]
+            },
+            {
+              "fixture": "destructure-default-param-shared-module-const",
+              "limitations": [
+                "array-self-equality"
               ]
             },
             {
@@ -39894,6 +40158,12 @@
               "fixture": "destructure-default-earlier-assignment",
               "limitations": [
                 "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-param-shared-module-const",
+              "limitations": [
+                "array-self-equality"
               ]
             },
             {
@@ -40334,6 +40604,12 @@
             },
             {
               "fixture": "destructure-default-param-inlined-const-identity-reads",
+              "limitations": [
+                "array-self-equality"
+              ]
+            },
+            {
+              "fixture": "destructure-default-param-shared-module-const",
               "limitations": [
                 "array-self-equality"
               ]
@@ -41202,6 +41478,12 @@
             },
             {
               "fixture": "destructure-default-param-inlined-const-identity-reads",
+              "limitations": [
+                "array-self-equality"
+              ]
+            },
+            {
+              "fixture": "destructure-default-param-shared-module-const",
               "limitations": [
                 "array-self-equality"
               ]
@@ -42132,6 +42414,12 @@
               "fixture": "destructure-default-param-method-call",
               "limitations": [
                 "destructure-default-literal-method-call"
+              ]
+            },
+            {
+              "fixture": "destructure-default-param-shared-module-const",
+              "limitations": [
+                "array-self-equality"
               ]
             },
             {
@@ -43237,6 +43525,12 @@
               ]
             },
             {
+              "fixture": "destructure-default-param-shared-module-const",
+              "limitations": [
+                "array-self-equality"
+              ]
+            },
+            {
               "fixture": "destructure-default-reads-signal",
               "limitations": [
                 "destructure-default-reads-component-state"
@@ -44106,6 +44400,12 @@
             },
             {
               "fixture": "destructure-default-param-inlined-const-identity-reads",
+              "limitations": [
+                "array-self-equality"
+              ]
+            },
+            {
+              "fixture": "destructure-default-param-shared-module-const",
               "limitations": [
                 "array-self-equality"
               ]
@@ -44991,6 +45291,12 @@
               ]
             },
             {
+              "fixture": "destructure-default-param-shared-module-const",
+              "limitations": [
+                "array-self-equality"
+              ]
+            },
+            {
               "fixture": "destructure-default-reads-signal",
               "limitations": [
                 "destructure-default-reads-component-state"
@@ -45847,6 +46153,12 @@
               ]
             },
             {
+              "fixture": "destructure-default-param-shared-module-const",
+              "limitations": [
+                "array-self-equality"
+              ]
+            },
+            {
               "fixture": "destructure-default-reads-signal",
               "limitations": [
                 "destructure-default-reads-component-state"
@@ -46698,6 +47010,12 @@
             },
             {
               "fixture": "destructure-default-param-inlined-const-identity-reads",
+              "limitations": [
+                "array-self-equality"
+              ]
+            },
+            {
+              "fixture": "destructure-default-param-shared-module-const",
               "limitations": [
                 "array-self-equality"
               ]
@@ -47572,6 +47890,12 @@
             },
             {
               "fixture": "destructure-default-param-inlined-const-identity-reads",
+              "limitations": [
+                "array-self-equality"
+              ]
+            },
+            {
+              "fixture": "destructure-default-param-shared-module-const",
               "limitations": [
                 "array-self-equality"
               ]
@@ -59174,6 +59498,12 @@
               ]
             },
             {
+              "fixture": "destructure-default-param-shared-module-const",
+              "limitations": [
+                "array-self-equality"
+              ]
+            },
+            {
               "fixture": "every-typeof-predicate",
               "limitations": [
                 "off-subset-callback-body"
@@ -59329,6 +59659,12 @@
             },
             {
               "fixture": "destructure-default-param-inlined-const-identity-reads",
+              "limitations": [
+                "array-self-equality"
+              ]
+            },
+            {
+              "fixture": "destructure-default-param-shared-module-const",
               "limitations": [
                 "array-self-equality"
               ]
@@ -59519,6 +59855,12 @@
             },
             {
               "fixture": "destructure-default-param-inlined-const-identity-reads",
+              "limitations": [
+                "array-self-equality"
+              ]
+            },
+            {
+              "fixture": "destructure-default-param-shared-module-const",
               "limitations": [
                 "array-self-equality"
               ]
@@ -59720,6 +60062,12 @@
               ]
             },
             {
+              "fixture": "destructure-default-param-shared-module-const",
+              "limitations": [
+                "array-self-equality"
+              ]
+            },
+            {
               "fixture": "every-typeof-predicate",
               "limitations": [
                 "off-subset-callback-body"
@@ -59886,6 +60234,12 @@
               ]
             },
             {
+              "fixture": "destructure-default-param-shared-module-const",
+              "limitations": [
+                "array-self-equality"
+              ]
+            },
+            {
               "fixture": "every-typeof-predicate",
               "limitations": [
                 "off-subset-callback-body"
@@ -60046,6 +60400,12 @@
               ]
             },
             {
+              "fixture": "destructure-default-param-shared-module-const",
+              "limitations": [
+                "array-self-equality"
+              ]
+            },
+            {
               "fixture": "every-typeof-predicate",
               "limitations": [
                 "off-subset-callback-body"
@@ -60189,6 +60549,12 @@
             },
             {
               "fixture": "destructure-default-param-inlined-const-identity-reads",
+              "limitations": [
+                "array-self-equality"
+              ]
+            },
+            {
+              "fixture": "destructure-default-param-shared-module-const",
               "limitations": [
                 "array-self-equality"
               ]
@@ -60354,6 +60720,12 @@
               ]
             },
             {
+              "fixture": "destructure-default-param-shared-module-const",
+              "limitations": [
+                "array-self-equality"
+              ]
+            },
+            {
               "fixture": "every-typeof-predicate",
               "limitations": [
                 "off-subset-callback-body"
@@ -60509,6 +60881,12 @@
             },
             {
               "fixture": "destructure-default-param-inlined-const-identity-reads",
+              "limitations": [
+                "array-self-equality"
+              ]
+            },
+            {
+              "fixture": "destructure-default-param-shared-module-const",
               "limitations": [
                 "array-self-equality"
               ]
@@ -64702,6 +65080,12 @@
               ]
             },
             {
+              "fixture": "destructure-default-param-shared-module-const",
+              "limitations": [
+                "array-self-equality"
+              ]
+            },
+            {
               "fixture": "destructure-default-reads-signal",
               "limitations": [
                 "destructure-default-reads-component-state"
@@ -65433,6 +65817,12 @@
             },
             {
               "fixture": "destructure-default-param-inlined-const-identity-reads",
+              "limitations": [
+                "array-self-equality"
+              ]
+            },
+            {
+              "fixture": "destructure-default-param-shared-module-const",
               "limitations": [
                 "array-self-equality"
               ]
@@ -66243,6 +66633,12 @@
               "fixture": "destructure-default-param-method-call",
               "limitations": [
                 "destructure-default-literal-method-call"
+              ]
+            },
+            {
+              "fixture": "destructure-default-param-shared-module-const",
+              "limitations": [
+                "array-self-equality"
               ]
             },
             {
@@ -67228,6 +67624,12 @@
               ]
             },
             {
+              "fixture": "destructure-default-param-shared-module-const",
+              "limitations": [
+                "array-self-equality"
+              ]
+            },
+            {
               "fixture": "destructure-default-reads-signal",
               "limitations": [
                 "destructure-default-reads-component-state"
@@ -67970,6 +68372,12 @@
               ]
             },
             {
+              "fixture": "destructure-default-param-shared-module-const",
+              "limitations": [
+                "array-self-equality"
+              ]
+            },
+            {
               "fixture": "destructure-default-reads-signal",
               "limitations": [
                 "destructure-default-reads-component-state"
@@ -68707,6 +69115,12 @@
             },
             {
               "fixture": "destructure-default-param-inlined-const-identity-reads",
+              "limitations": [
+                "array-self-equality"
+              ]
+            },
+            {
+              "fixture": "destructure-default-param-shared-module-const",
               "limitations": [
                 "array-self-equality"
               ]
@@ -69460,6 +69874,12 @@
               ]
             },
             {
+              "fixture": "destructure-default-param-shared-module-const",
+              "limitations": [
+                "array-self-equality"
+              ]
+            },
+            {
               "fixture": "destructure-default-reads-signal",
               "limitations": [
                 "destructure-default-reads-component-state"
@@ -70173,6 +70593,12 @@
             },
             {
               "fixture": "destructure-default-param-inlined-const-identity-reads",
+              "limitations": [
+                "array-self-equality"
+              ]
+            },
+            {
+              "fixture": "destructure-default-param-shared-module-const",
               "limitations": [
                 "array-self-equality"
               ]
@@ -70909,6 +71335,12 @@
             },
             {
               "fixture": "destructure-default-param-inlined-const-identity-reads",
+              "limitations": [
+                "array-self-equality"
+              ]
+            },
+            {
+              "fixture": "destructure-default-param-shared-module-const",
               "limitations": [
                 "array-self-equality"
               ]
@@ -71829,6 +72261,12 @@
               ]
             },
             {
+              "fixture": "destructure-default-param-shared-module-const",
+              "limitations": [
+                "array-self-equality"
+              ]
+            },
+            {
               "fixture": "destructure-default-reads-signal",
               "limitations": [
                 "destructure-default-reads-component-state"
@@ -71980,6 +72418,12 @@
               "fixture": "destructure-default-earlier-assignment",
               "limitations": [
                 "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-param-shared-module-const",
+              "limitations": [
+                "array-self-equality"
               ]
             },
             {
@@ -72227,6 +72671,12 @@
               ]
             },
             {
+              "fixture": "destructure-default-param-shared-module-const",
+              "limitations": [
+                "array-self-equality"
+              ]
+            },
+            {
               "fixture": "destructure-default-reads-signal",
               "limitations": [
                 "destructure-default-reads-component-state"
@@ -72441,6 +72891,12 @@
               ]
             },
             {
+              "fixture": "destructure-default-param-shared-module-const",
+              "limitations": [
+                "array-self-equality"
+              ]
+            },
+            {
               "fixture": "destructure-default-reads-signal",
               "limitations": [
                 "destructure-default-reads-component-state"
@@ -72607,6 +73063,12 @@
               ]
             },
             {
+              "fixture": "destructure-default-param-shared-module-const",
+              "limitations": [
+                "array-self-equality"
+              ]
+            },
+            {
               "fixture": "destructure-default-reads-signal",
               "limitations": [
                 "destructure-default-reads-component-state"
@@ -72764,6 +73226,12 @@
               "fixture": "destructure-default-earlier-assignment",
               "limitations": [
                 "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-param-shared-module-const",
+              "limitations": [
+                "array-self-equality"
               ]
             },
             {
@@ -72927,6 +73395,12 @@
               ]
             },
             {
+              "fixture": "destructure-default-param-shared-module-const",
+              "limitations": [
+                "array-self-equality"
+              ]
+            },
+            {
               "fixture": "destructure-default-reads-signal",
               "limitations": [
                 "destructure-default-reads-component-state"
@@ -73078,6 +73552,12 @@
               "fixture": "destructure-default-param-inlined-const-identity",
               "limitations": [
                 "array-equality-through-inlined-const"
+              ]
+            },
+            {
+              "fixture": "destructure-default-param-shared-module-const",
+              "limitations": [
+                "array-self-equality"
               ]
             },
             {
@@ -73238,6 +73718,12 @@
               "fixture": "destructure-default-earlier-assignment",
               "limitations": [
                 "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-param-shared-module-const",
+              "limitations": [
+                "array-self-equality"
               ]
             },
             {
@@ -73651,6 +74137,12 @@
               ]
             },
             {
+              "fixture": "destructure-default-param-shared-module-const",
+              "limitations": [
+                "array-self-equality"
+              ]
+            },
+            {
               "fixture": "module-const-iife-nested-call",
               "limitations": [
                 "const-iife-unlowered"
@@ -73686,6 +74178,12 @@
           "gaps": [
             {
               "fixture": "destructure-default-param-inlined-const-identity-reads",
+              "limitations": [
+                "array-self-equality"
+              ]
+            },
+            {
+              "fixture": "destructure-default-param-shared-module-const",
               "limitations": [
                 "array-self-equality"
               ]
@@ -73744,6 +74242,12 @@
             },
             {
               "fixture": "destructure-default-param-inlined-const-identity-reads",
+              "limitations": [
+                "array-self-equality"
+              ]
+            },
+            {
+              "fixture": "destructure-default-param-shared-module-const",
               "limitations": [
                 "array-self-equality"
               ]
@@ -73819,6 +74323,12 @@
               ]
             },
             {
+              "fixture": "destructure-default-param-shared-module-const",
+              "limitations": [
+                "array-self-equality"
+              ]
+            },
+            {
               "fixture": "module-const-iife-nested-call",
               "limitations": [
                 "const-iife-unlowered"
@@ -73865,6 +74375,12 @@
               ]
             },
             {
+              "fixture": "destructure-default-param-shared-module-const",
+              "limitations": [
+                "array-self-equality"
+              ]
+            },
+            {
               "fixture": "module-const-iife-nested-call",
               "limitations": [
                 "const-iife-unlowered"
@@ -73905,6 +74421,12 @@
               ]
             },
             {
+              "fixture": "destructure-default-param-shared-module-const",
+              "limitations": [
+                "array-self-equality"
+              ]
+            },
+            {
               "fixture": "module-const-iife-nested-call",
               "limitations": [
                 "const-iife-unlowered"
@@ -73940,6 +74462,12 @@
           "gaps": [
             {
               "fixture": "destructure-default-param-inlined-const-identity-reads",
+              "limitations": [
+                "array-self-equality"
+              ]
+            },
+            {
+              "fixture": "destructure-default-param-shared-module-const",
               "limitations": [
                 "array-self-equality"
               ]
@@ -73991,6 +74519,12 @@
               ]
             },
             {
+              "fixture": "destructure-default-param-shared-module-const",
+              "limitations": [
+                "array-self-equality"
+              ]
+            },
+            {
               "fixture": "module-const-iife-nested-call",
               "limitations": [
                 "const-iife-unlowered"
@@ -74026,6 +74560,12 @@
           "gaps": [
             {
               "fixture": "destructure-default-param-inlined-const-identity-reads",
+              "limitations": [
+                "array-self-equality"
+              ]
+            },
+            {
+              "fixture": "destructure-default-param-shared-module-const",
               "limitations": [
                 "array-self-equality"
               ]

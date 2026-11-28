@@ -73,4 +73,19 @@ describe('template prop bindings (#3980)', () => {
     expect(template.match(/\['y'\]/g)?.length).toBe(1)
     expect(template).toContain('(_p.d === undefined ? [\'y\'] : _p.d)')
   })
+
+  test('defaults, a memo and a markup read naming one module const read its one binding', () => {
+    const template = templateLine(`
+      'use client'
+      import { createMemo } from '@barefootjs/client'
+      const shared = ['x']
+      export function C({ a = shared, b = shared, c = a }: { a?: string[]; b?: string[]; c?: string[] }) {
+        const same = createMemo(() => b === shared)
+        const pair = [a, c]
+        return <p>{a === b ? 'y' : 'n'}|{same() ? 'y' : 'n'}|{pair[1] === shared ? 'y' : 'n'}</p>
+      }
+    `)
+    expect(template.match(/\['x'\]/g)?.length).toBe(1)
+    expect(template.startsWith("template: (_p) => `${((__bf_const_shared) =>")).toBe(true)
+  })
 })

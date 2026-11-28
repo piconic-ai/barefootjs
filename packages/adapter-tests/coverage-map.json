@@ -6857,6 +6857,26 @@
         "text"
       ]
     },
+    "destructure-default-param-shared-module-const": {
+      "kinds": [
+        "array-literal",
+        "binary",
+        "identifier",
+        "literal",
+        "logical",
+        "member"
+      ],
+      "axes": [
+        "binary:===",
+        "literal:string",
+        "logical:??",
+        "member:computed"
+      ],
+      "contexts": [
+        "condition",
+        "text"
+      ]
+    },
     "destructure-default-readers": {
       "kinds": [
         "call",

@@ -7124,6 +7124,20 @@
       }
     }
   ],
+  "destructure-default-param-shared-module-const": [
+    {
+      "name": "gen:a:empty",
+      "props": {
+        "a": []
+      }
+    },
+    {
+      "name": "gen:b:empty",
+      "props": {
+        "b": []
+      }
+    }
+  ],
   "destructure-default-readers": [
     {
       "name": "gen:off:false",

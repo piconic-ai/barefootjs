@@ -1595,6 +1595,7 @@ import { fixture as destructureDefaultParamInlinedConstShapes } from './destruct
 import { fixture as destructureDefaultParamInlinedConstCall } from './destructure-default-param-inlined-const-call'
 import { fixture as destructureDefaultParamMethodCall } from './destructure-default-param-method-call'
 import { fixture as destructureDefaultParamArraySignalSeed } from './destructure-default-param-array-signal-seed'
+import { fixture as destructureDefaultParamSharedModuleConst } from './destructure-default-param-shared-module-const'
 import { fixture as destructureDefaultParamInlinedConstScopeLate } from './destructure-default-param-inlined-const-scope-late'
 import { fixture as destructureDefaultParamInlinedConstScopeSupplied } from './destructure-default-param-inlined-const-scope-supplied'
 import { fixture as destructureDefaultParamInlinedConstScopeLateSupplied } from './destructure-default-param-inlined-const-scope-late-supplied'
@@ -3066,6 +3067,7 @@ export const jsxFixtures: JSXFixture[] = [
   destructureDefaultParamInlinedConstCall,
   destructureDefaultParamMethodCall,
   destructureDefaultParamArraySignalSeed,
+  destructureDefaultParamSharedModuleConst,
   destructureDefaultParamInlinedConstScopeLate,
   destructureDefaultParamInlinedConstScopeSupplied,
   destructureDefaultParamInlinedConstScopeLateSupplied,

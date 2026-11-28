@@ -5721,6 +5721,125 @@
           ]
         }
       },
+      "destructure-default-param-shared-module-const": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "array-self-equality"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "strict-equality-reference-rewrite"
+          }
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "array-self-equality"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "strict-equality-reference-rewrite"
+          }
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "array-self-equality"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "strict-equality-reference-rewrite"
+          }
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "array-self-equality"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "strict-equality-reference-rewrite"
+          }
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "array-self-equality"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "strict-equality-reference-rewrite"
+          }
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "array-self-equality"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "strict-equality-reference-rewrite"
+          }
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "array-self-equality"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "strict-equality-reference-rewrite"
+          }
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "array-self-equality"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "strict-equality-reference-rewrite"
+          }
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "array-self-equality"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "strict-equality-reference-rewrite"
+          }
+        }
+      },
       "destructure-default-reads-signal": {
         "blade": {
           "kind": "refusal",
@@ -23249,6 +23368,10 @@
         "description": "A parameter default calling a method on a literal applies the call result when the prop is omitted",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/destructure-default-param-method-call.ts"
       },
+      "destructure-default-param-shared-module-const": {
+        "description": "Parameter defaults naming one module array const and a direct read of it see one array",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/destructure-default-param-shared-module-const.ts"
+      },
       "destructure-default-reads-signal": {
         "description": "A destructure default reading a signal through a const is refused on the template adapters",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/destructure-default-reads-signal.ts"
@@ -24630,13 +24753,14 @@
     "array-self-equality": {
       "title": "Strict equality between an object or array and itself",
       "kind": "refusal",
-      "given": "`===` / `!==` with the same object or array on both sides (`arr === arr`), including in a loop preamble `const` on an element of an optional or nullable object array (`rows[0] === rows[0]`), and through a const that aliases an object const or holds it in a member (`C === B` with `const C = B`, `B.a === A` with `const B = { a: A }`), and a prop read through a const beside a direct or memo read of it (`one[0] === d` with `const one = [d]`)",
+      "given": "`===` / `!==` with the same object or array on both sides (`arr === arr`), including in a loop preamble `const` on an element of an optional or nullable object array (`rows[0] === rows[0]`), and through a const that aliases an object const or holds it in a member (`C === B` with `const C = B`, `B.a === A` with `const B = { a: A }`), and a prop read through a const beside a direct or memo read of it (`one[0] === d` with `const one = [d]`) or two prop defaults naming one module const (`a === b` with `{ a = shared, b = shared }`)",
       "expected": "`===` is true and `!==` is false",
       "actual": "the compiler refuses with BF101",
       "fixtures": [
         "component-const-prop-object-identity",
         "const-literal-identity-positions",
         "destructure-default-param-inlined-const-identity-reads",
+        "destructure-default-param-shared-module-const",
         "module-const-alias-identity",
         "module-const-literal-identity",
         "module-const-member-alias-identity",
