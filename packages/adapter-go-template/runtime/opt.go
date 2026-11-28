@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"math"
 	"reflect"
+	"sort"
 	"strconv"
 	"strings"
 	"sync"
@@ -427,18 +428,9 @@ func fillsCycleAt(v any, t reflect.Type) bool {
 		if !ok {
 			return false
 		}
-		for i := 0; i < t.NumField(); i++ {
-			f := t.Field(i)
-			if _, tagged := f.Tag.Lookup("json"); f.Anonymous && !tagged && f.Type.Kind() == reflect.Struct {
-				if fillsCycleAt(members, f.Type) {
-					return true
-				}
-				continue
-			}
-			if !f.IsExported() {
-				continue
-			}
-			if e, found := structFieldValue(members, f); found && fillsCycleAt(jsonShape(e), f.Type) {
+		fields := jsonFields(t)
+		for _, k := range sortedKeys(members) {
+			if f, found := fieldForKey(fields, k); found && fillsCycleAt(jsonShape(members[k]), f.typ) {
 				return true
 			}
 		}
@@ -496,15 +488,19 @@ func isNilCollection(v any) bool {
 
 // reshapeObject is reshapeJS for an object, into a map with string keys or a struct.
 func reshapeObject(src map[string]any, target reflect.Type) (reflect.Value, bool) {
+	// The keys go in sorted order, as JSON encodes a map and so decodes it:
+	// where two keys land on one member (`"01"` and `"1"` in an integer-keyed
+	// map, `"NAME"` and `"name"` on a field), the later one wins, as there.
+	keys := sortedKeys(src)
 	switch target.Kind() {
 	case reflect.Map:
 		out := reflect.MakeMapWithSize(target, len(src))
-		for k, e := range src {
+		for _, k := range keys {
 			key, ok := objectKey(k, target.Key())
 			if !ok {
 				return reflect.Value{}, false
 			}
-			ev, ok := reshapeJS(e, target.Elem())
+			ev, ok := reshapeJS(src[k], target.Elem())
 			if !ok {
 				return reflect.Value{}, false
 			}
@@ -513,20 +509,21 @@ func reshapeObject(src map[string]any, target reflect.Type) (reflect.Value, bool
 		return out, true
 	case reflect.Struct:
 		out := reflect.New(target).Elem()
-		for i := 0; i < target.NumField(); i++ {
-			f := target.Field(i)
-			if !f.IsExported() {
-				continue
-			}
-			e, found := structFieldValue(src, f)
+		fields := jsonFields(target)
+		for _, k := range keys {
+			f, found := fieldForKey(fields, k)
 			if !found {
 				continue
 			}
-			ev, ok := reshapeJS(e, f.Type)
+			ev, ok := reshapeJS(src[k], f.typ)
 			if !ok {
 				return reflect.Value{}, false
 			}
-			out.Field(i).Set(ev)
+			dst, ok := fieldByIndexAlloc(out, f.index)
+			if !ok {
+				return reflect.Value{}, false
+			}
+			dst.Set(ev)
 		}
 		return out, true
 	}
@@ -563,28 +560,171 @@ func objectKey(k string, keyType reflect.Type) (reflect.Value, bool) {
 	return key, true
 }
 
-// structFieldValue is the member of src JSON decoding would store in f: the
-// one its tag names, else the one its name names, ignoring case.
-func structFieldValue(src map[string]any, f reflect.StructField) (any, bool) {
-	name := f.Name
-	if tag, ok := f.Tag.Lookup("json"); ok {
-		tagName, _, _ := strings.Cut(tag, ",")
-		if tagName == "-" {
-			return nil, false
-		}
-		if tagName != "" {
-			name = tagName
+// jsonField is a struct field as encoding/json decodes into it: its JSON
+// name, the index path to it (through embedded structs), and its type.
+type jsonField struct {
+	name   string
+	index  []int
+	typ    reflect.Type
+	tagged bool
+}
+
+// jsonFieldCache caches jsonFields by type.
+var jsonFieldCache sync.Map
+
+// jsonFields is t's fields as encoding/json resolves them: a `json:"-"` or
+// unexported field is left out; an untagged embedded struct, or pointer to
+// one, promotes its fields one level down; of the fields one name reaches,
+// the shallowest wins, a tagged one breaking a tie at that depth, and a tie
+// left after that hides them all. In index order, which a key that matches
+// no field exactly searches, ignoring case, for the first one it folds to.
+func jsonFields(t reflect.Type) []jsonField {
+	if cached, ok := jsonFieldCache.Load(t); ok {
+		return cached.([]jsonField)
+	}
+	var all []jsonField
+	collectJSONFields(t, nil, map[reflect.Type]bool{}, &all)
+	byName := map[string][]jsonField{}
+	for _, f := range all {
+		byName[f.name] = append(byName[f.name], f)
+	}
+	var out []jsonField
+	for _, f := range all {
+		if dominant, ok := dominantField(byName[f.name]); ok && sameIndex(dominant.index, f.index) {
+			out = append(out, f)
 		}
 	}
-	if e, ok := src[name]; ok {
-		return e, true
+	sort.SliceStable(out, func(a, b int) bool { return indexLess(out[a].index, out[b].index) })
+	jsonFieldCache.Store(t, out)
+	return out
+}
+
+func collectJSONFields(t reflect.Type, prefix []int, visiting map[reflect.Type]bool, out *[]jsonField) {
+	if visiting[t] {
+		return
 	}
-	for k, e := range src {
-		if strings.EqualFold(k, name) {
-			return e, true
+	visiting[t] = true
+	defer delete(visiting, t)
+	for i := 0; i < t.NumField(); i++ {
+		sf := t.Field(i)
+		ft := sf.Type
+		if sf.Anonymous && ft.Kind() == reflect.Pointer {
+			ft = ft.Elem()
+		}
+		if sf.Anonymous {
+			if !sf.IsExported() && ft.Kind() != reflect.Struct {
+				continue
+			}
+		} else if !sf.IsExported() {
+			continue
+		}
+		tag, tagged := sf.Tag.Lookup("json")
+		name, _, _ := strings.Cut(tag, ",")
+		if name == "-" && tag == "-" {
+			continue
+		}
+		index := append(append([]int{}, prefix...), i)
+		if name == "" && sf.Anonymous && ft.Kind() == reflect.Struct {
+			collectJSONFields(ft, index, visiting, out)
+			continue
+		}
+		if name == "" {
+			name = sf.Name
+		}
+		*out = append(*out, jsonField{name: name, index: index, typ: sf.Type, tagged: tagged && name != ""})
+	}
+}
+
+// dominantField is the field of one name JSON decodes into, as above.
+func dominantField(fields []jsonField) (jsonField, bool) {
+	depth := -1
+	var shallowest []jsonField
+	for _, f := range fields {
+		switch {
+		case depth < 0 || len(f.index) < depth:
+			depth, shallowest = len(f.index), []jsonField{f}
+		case len(f.index) == depth:
+			shallowest = append(shallowest, f)
 		}
 	}
-	return nil, false
+	if len(shallowest) == 1 {
+		return shallowest[0], true
+	}
+	var tagged []jsonField
+	for _, f := range shallowest {
+		if f.tagged {
+			tagged = append(tagged, f)
+		}
+	}
+	if len(tagged) == 1 {
+		return tagged[0], true
+	}
+	return jsonField{}, false
+}
+
+// fieldForKey is the field JSON decodes the member `key` into: the one
+// named exactly so, else the first that `key` folds to.
+func fieldForKey(fields []jsonField, key string) (jsonField, bool) {
+	for _, f := range fields {
+		if f.name == key {
+			return f, true
+		}
+	}
+	for _, f := range fields {
+		if strings.EqualFold(f.name, key) {
+			return f, true
+		}
+	}
+	return jsonField{}, false
+}
+
+// fieldByIndexAlloc is v's field at index, allocating a nil embedded
+// pointer on the way, as JSON decoding does. False where that pointer
+// cannot be set (an embedded pointer to an unexported struct).
+func fieldByIndexAlloc(v reflect.Value, index []int) (reflect.Value, bool) {
+	for i, x := range index {
+		if i > 0 && v.Kind() == reflect.Pointer {
+			if v.IsNil() {
+				if !v.CanSet() {
+					return reflect.Value{}, false
+				}
+				v.Set(reflect.New(v.Type().Elem()))
+			}
+			v = v.Elem()
+		}
+		v = v.Field(x)
+	}
+	return v, v.CanSet()
+}
+
+func sortedKeys(m map[string]any) []string {
+	keys := make([]string, 0, len(m))
+	for k := range m {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	return keys
+}
+
+func sameIndex(a, b []int) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for i := range a {
+		if a[i] != b[i] {
+			return false
+		}
+	}
+	return true
+}
+
+func indexLess(a, b []int) bool {
+	for i := 0; i < len(a) && i < len(b); i++ {
+		if a[i] != b[i] {
+			return a[i] < b[i]
+		}
+	}
+	return len(a) < len(b)
 }
 
 // lossyIntConversion reports a float that is not integral, converted to an

@@ -816,3 +816,127 @@ func TestReshapeIntegerKeyedMaps(t *testing.T) {
 		t.Error("a key out of the key type's range converted")
 	}
 }
+
+// Field resolution and key order match encoding/json, decided once: a field
+// promoted from an embedded struct or pointer to a struct, the precedence of
+// a key that folds to a field over an exact one, and integer map keys that
+// parse to the same number, which JSON settles by processing the keys in
+// sorted order (a later key overwrites).
+type EmbeddedCycle struct {
+	P recP `json:"p"`
+	N float64
+}
+
+type EmbeddedPlain struct {
+	Inner string `json:"inner"`
+	K     float64
+}
+
+func TestReshapeMatchesJSONFieldResolution(t *testing.T) {
+	type viaPtr struct {
+		*EmbeddedCycle
+		Fixed [1]int `json:"fixed"`
+	}
+	type viaValue struct {
+		EmbeddedCycle
+		Fixed [1]int `json:"fixed"`
+	}
+	mustPanic := func(f func()) error {
+		panicked := false
+		func() {
+			defer func() { panicked = recover() != nil }()
+			f()
+		}()
+		if !panicked {
+			return fmt.Errorf("converted, want the conversion panic")
+		}
+		return nil
+	}
+	fixed := []any{float64(7)}
+	withDeadline(t, "a promoted P through an embedded pointer: non-null fails", func() error {
+		return mustPanic(func() { Coerce(*new(viaPtr), map[string]any{"fixed": fixed, "p": map[string]any{}}) })
+	})
+	withDeadline(t, "a promoted P through an embedded value: non-null fails", func() error {
+		return mustPanic(func() { Coerce(*new(viaValue), map[string]any{"fixed": fixed, "p": map[string]any{}}) })
+	})
+	withDeadline(t, "a promoted P: null and absent convert", func() error {
+		got := Coerce(*new(viaPtr), map[string]any{"fixed": fixed, "p": nil, "N": float64(2)})
+		if got.Fixed[0] != 7 || got.EmbeddedCycle == nil || got.EmbeddedCycle.P != nil || got.EmbeddedCycle.N != 2 {
+			return fmt.Errorf("viaPtr = %#v", got)
+		}
+		got2 := Coerce(*new(viaValue), map[string]any{"fixed": fixed})
+		if got2.Fixed[0] != 7 || got2.P != nil {
+			return fmt.Errorf("viaValue = %#v", got2)
+		}
+		return nil
+	})
+
+	// The direct walk promotes embedded fields too, keeping what JSON drops.
+	type promoted struct {
+		*EmbeddedPlain
+		Outer string `json:"outer"`
+	}
+	p := Coerce(*new(promoted), map[string]any{"inner": "i", "K": math.Inf(1), "outer": "o"})
+	if p.EmbeddedPlain == nil || p.Inner != "i" || !math.IsInf(p.K, 1) || p.Outer != "o" {
+		t.Errorf("promoted = %#v", p)
+	}
+	// A shallower field hides a promoted one of the same name.
+	type shadow struct {
+		EmbeddedPlain
+		Inner string `json:"inner"`
+	}
+	if s := Coerce(*new(shadow), map[string]any{"inner": "outer"}); s.Inner != "outer" || s.EmbeddedPlain.Inner != "" {
+		t.Errorf("shadow = %#v", s)
+	}
+
+	// Matching is decided per key in sorted order, as JSON decodes it.
+	type named struct {
+		Name string
+		Tag  string `json:"tag"`
+	}
+	for i := 0; i < 50; i++ {
+		n := Coerce(*new(named), map[string]any{"NAME": "a", "Name": "b", "name": "c", "TAG": "x", "tag": "y"})
+		var viaJSON named
+		data, _ := json.Marshal(map[string]any{"NAME": "a", "Name": "b", "name": "c", "TAG": "x", "tag": "y"})
+		_ = json.Unmarshal(data, &viaJSON)
+		if n != viaJSON {
+			t.Fatalf("named = %#v, JSON gives %#v", n, viaJSON)
+		}
+	}
+
+	// Integer keys that parse to one number: the last in sorted order wins.
+	keys := map[string]any{"01": "zero-one", "1": "one", "+1": "plus-one", "001": "double-zero", "-1": "neg", "-01": "neg-zero"}
+	for i := 0; i < 50; i++ {
+		signed := Coerce(*new(map[int]string), keys)
+		var signedJSON map[int]string
+		data, _ := json.Marshal(keys)
+		_ = json.Unmarshal(data, &signedJSON)
+		if fmt.Sprint(signed) != fmt.Sprint(signedJSON) {
+			t.Fatalf("map[int]string = %v, JSON gives %v", signed, signedJSON)
+		}
+		unsigned := map[string]any{"01": "a", "1": "b", "001": "d", "2": "e"}
+		gotU := Coerce(*new(map[uint]string), unsigned)
+		var unsignedJSON map[uint]string
+		data, _ = json.Marshal(unsigned)
+		_ = json.Unmarshal(data, &unsignedJSON)
+		if fmt.Sprint(gotU) != fmt.Sprint(unsignedJSON) {
+			t.Fatalf("map[uint]string = %v, JSON gives %v", gotU, unsignedJSON)
+		}
+	}
+	// JSON refuses a signed spelling for an unsigned key, and so does this.
+	panicked := false
+	func() {
+		defer func() { panicked = recover() != nil }()
+		Coerce(*new(map[uint]string), map[string]any{"+1": "c"})
+	}()
+	if !panicked {
+		t.Error(`map[uint]string of "+1" converted, JSON refuses it`)
+	}
+	// A non-finite value beside colliding keys is still kept.
+	type withInf struct {
+		M map[int]float64 `json:"m"`
+	}
+	if w := Coerce(*new(withInf), map[string]any{"m": map[string]any{"01": float64(1), "1": math.Inf(1)}}); !math.IsInf(w.M[1], 1) {
+		t.Errorf("withInf = %#v", w)
+	}
+}
