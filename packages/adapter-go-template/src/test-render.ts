@@ -1028,14 +1028,18 @@ function loopRowChildInputFields(
   for (const prop of nested.props) {
     if (prop.isEventHandler) continue
     if (prop.name === 'key' || prop.name.includes('-')) continue
-    const { value, constant } = rowPropGoValue(prop.value, resolve)
-    if (value === null) return null
     const field = capitalizeFieldName(prop.name)
     const fieldType = childInput?.get(field)
-    if (childInput && fieldType === undefined) {
-      // A prop the child neither declares nor collects in a rest bag is
-      // dropped, as JS ignores it.
-      if (restBagField) restBagEntries.push(`${JSON.stringify(prop.name)}: ${value}`)
+    const undeclared = !!childInput && fieldType === undefined
+    // A prop the child neither declares nor collects in a rest bag is
+    // dropped, as JS ignores it. It is skipped before it is resolved, so a
+    // row read it holds (`extra={item}`) does not count as one the row loop
+    // must bind `item` for.
+    if (undeclared && !restBagField) continue
+    const { value, constant } = rowPropGoValue(prop.value, resolve)
+    if (value === null) return null
+    if (undeclared) {
+      restBagEntries.push(`${JSON.stringify(prop.name)}: ${value}`)
       continue
     }
     // A constant is an untyped Go value (`[]any`, `map[string]any`), which
@@ -1081,7 +1085,7 @@ function constantPropGoValue(value: NestedComponentInfo['props'][number]['value'
 function constantParsedGoValue(parsed: ParsedExpr): string | null {
   switch (parsed.kind) {
     case 'literal':
-      return parsed.literalType === 'null' ? null : goScalarLiteral(parsed.value)
+      return parsed.literalType === 'null' ? null : constantScalarGoValue(parsed.value)
     case 'array-literal': {
       const elements = parsed.elements.map(constantParsedGoValue)
       return elements.every(e => e !== null) ? `[]any{${elements.join(', ')}}` : null
@@ -1098,6 +1102,18 @@ function constantParsedGoValue(parsed: ParsedExpr): string | null {
     default:
       return null
   }
+}
+
+/**
+ * A constant scalar in an `any` position (the `bf.Coerce` argument, an
+ * element of `[]any`, a value of `map[string]any`). A number is a JS number,
+ * so it goes as `float64`: an untyped Go constant there defaults to `int`,
+ * which overflows past the int64 range (`12345678901234567890`) and is not
+ * the JS value's type anyway.
+ */
+function constantScalarGoValue(value: string | number | boolean | null): string | null {
+  if (typeof value === 'number') return `float64(${String(value)})`
+  return goScalarLiteral(value)
 }
 
 /** `value` as the child Input's `field`, through `bf.Coerce` as the generated constructors do. */
