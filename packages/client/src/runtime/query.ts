@@ -1277,9 +1277,10 @@ export function $t(scope: Element | null, ...ids: string[]): (Text | null)[] {
   const commentInfo = commentScopeRegistry.get(scope)
   const searchRoot: Node = commentInfo ? (commentInfo.commentNode.parentNode ?? scope) : scope
 
-  // When the element is not a component scope (e.g. a loop item element),
-  // skip ownership checks — all markers inside it belong to this element.
-  const isComponentScope = scope.hasAttribute(BF_SCOPE) || commentInfo != null
+  // Ownership is checked for every root, a loop row with no `bf-s` included
+  // (#4067): slot ids are counted per component, so a child rendered in the
+  // row can hold a marker with the row's own id, earlier in document order.
+  // `isOwnedByScope` is the same rule `claim-slots.ts` applies.
 
   // Build marker → index map for O(1) lookup during walk
   const markerMap = new Map<string, { index: number; isParentOwned: boolean }>()
@@ -1297,7 +1298,7 @@ export function $t(scope: Element | null, ...ids: string[]): (Text | null)[] {
     const entry = markerMap.get(comment.nodeValue ?? '')
     if (!entry || results[entry.index] !== null) continue
 
-    if (isComponentScope && !entry.isParentOwned && !isOwnedByScope(comment, scope)) {
+    if (!entry.isParentOwned && !isOwnedByScope(comment, scope)) {
       continue
     }
     results[entry.index] = textNodeAfterComment(comment)
