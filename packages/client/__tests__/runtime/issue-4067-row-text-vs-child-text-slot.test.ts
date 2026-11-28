@@ -195,3 +195,43 @@ describe('fragment-root child range inside a comment-registered scope (#4067)', 
     expect($t(proxy, 's5')[0]?.nodeValue).toBe('own')
   })
 })
+
+// A bare `createComponent()` mount runs `init` while the fragment root's
+// nodes still sit in the returned DocumentFragment: the anchor has no
+// parent element, and the scope's own opener must not be taken for a nested
+// child's range (the second root's slot then resolved to nothing).
+describe('fragment root\'s own range during a bare createComponent() mount (#4067)', () => {
+  async function mount(id: string, template: string, resolve: (scope: Element) => void): Promise<string> {
+    const { hydrate, createComponent } = await import('../../src/runtime/index.ts')
+    hydrate(id, { init: resolve, template: () => template, comment: true, fragmentRoot: true } as never)
+    const host = document.createElement('div')
+    host.append(createComponent(id, {}) as Node)
+    return host.innerHTML
+  }
+  const tpl = '<div>first</div><span><!--bf:s5-->own<!--/--></span>'
+
+  test('$t resolves the later root\'s own marker inside init', async () => {
+    let seen: string | null | undefined
+    const html = await mount('Own4067T', tpl, scope => {
+      const [text] = $t(scope, 's5')
+      seen = text?.nodeValue
+      if (text) text.nodeValue = 'patched'
+    })
+    expect(seen).toBe('own')
+    expect(html).toContain('<span><!--bf:s5-->patched<!--/--></span>')
+  })
+
+  test('claimSlots writes the later root\'s own marker inside init', async () => {
+    const html = await mount('Own4067C', tpl, scope => {
+      claimSlots(scope, [{ id: 's5', kind: 'text', path: [] }]).write('s5', 'patched')
+    })
+    expect(html).toContain('<span><!--bf:s5-->patched<!--/--></span>')
+  })
+
+  test('a nested fragment child range in it is still skipped', async () => {
+    const html = await mount('Own4067N', frag('<!--bf:s5-->author<!--/-->') + tpl, scope => {
+      claimSlots(scope, [{ id: 's5', kind: 'text', path: [] }]).write('s5', 'patched')
+    })
+    expect(html).toContain(frag('<!--bf:s5-->author<!--/-->') + '<div>first</div><span><!--bf:s5-->patched<!--/--></span>')
+  })
+})

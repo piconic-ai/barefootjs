@@ -188,14 +188,17 @@ export function isInCommentScopeRange(element: Node, commentNode: Comment): bool
  * `query.ts`'s `$t`.
  */
 export function isOwnedByScope(node: Node, root: Element): boolean {
-  let boundary: Element | null = root
+  let boundary: Node | null = root
   // At the boundary's own level a comment-scoped root owns only its range,
   // which starts after its own anchor (never taken for a nested child's).
+  // The boundary is the anchor's parent NODE: during a bare
+  // `createComponent()` mount `init` runs while the range still sits in a
+  // DocumentFragment, which has no parent element.
   let range: { first: Node | null; end: Node | null } | null = null
   if (!root.contains(node)) {
     const info = commentScopeRegistry.get(root)
     if (!info || !isInCommentScopeRange(node, info.commentNode)) return false
-    boundary = info.commentNode.parentElement
+    boundary = info.commentNode.parentNode
     range = { first: info.commentNode.nextSibling, end: getCommentScopeBoundary(info.commentNode) }
   }
   for (let current: Node = node; current !== boundary; ) {
