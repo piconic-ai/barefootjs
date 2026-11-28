@@ -1,6 +1,7 @@
 package bf
 
 import (
+	"encoding"
 	"encoding/json"
 	"fmt"
 	"math"
@@ -212,6 +213,11 @@ func reshape[T any](v any) (T, bool) {
 // `interface{}` take the JS value as it is. False for a value it does not
 // walk, which the caller then reshapes through JSON.
 func reshapeJS(v any, target reflect.Type) (reflect.Value, bool) {
+	// A type with its own JSON decoding takes the value's JSON, `null`
+	// included, as the JSON round trip gave it.
+	if hasCustomDecoder(target) {
+		return decodeThroughJSON(v, target)
+	}
 	// A nil map or slice is JS `null`, apart from an empty one: it stays
 	// nil (an `interface{}` takes a host nil, as JSON decoding gives), never
 	// an empty, truthy collection. Undefined, a nil pointer, is not one.
@@ -264,6 +270,43 @@ func reshapeJS(v any, target reflect.Type) (reflect.Value, bool) {
 		return rv.Convert(target), true
 	}
 	return reflect.Value{}, false
+}
+
+var (
+	jsonUnmarshalerType = reflect.TypeOf((*json.Unmarshaler)(nil)).Elem()
+	textUnmarshalerType = reflect.TypeOf((*encoding.TextUnmarshaler)(nil)).Elem()
+	jsAssignerType      = reflect.TypeOf((*jsAssigner)(nil)).Elem()
+)
+
+// hasCustomDecoder reports a type that decodes JSON its own way: it, or a
+// pointer to it, is a json.Unmarshaler or an encoding.TextUnmarshaler
+// (`json.RawMessage`, `time.Time`, `*T` of either). reshapeJS hands such a
+// type its value's JSON instead of walking it, wherever it sits. Not an
+// Opt, which decodes JSON too but is assigned the JS value itself, nor an
+// interface.
+func hasCustomDecoder(t reflect.Type) bool {
+	if t.Kind() == reflect.Interface || reflect.PointerTo(t).Implements(jsAssignerType) {
+		return false
+	}
+	for _, c := range []reflect.Type{t, reflect.PointerTo(t)} {
+		if c.Implements(jsonUnmarshalerType) || c.Implements(textUnmarshalerType) {
+			return true
+		}
+	}
+	return false
+}
+
+// decodeThroughJSON is v decoded from its JSON form into a new target.
+func decodeThroughJSON(v any, target reflect.Type) (reflect.Value, bool) {
+	data, err := json.Marshal(v)
+	if err != nil {
+		return reflect.Value{}, false
+	}
+	out := reflect.New(target)
+	if json.Unmarshal(data, out.Interface()) != nil {
+		return reflect.Value{}, false
+	}
+	return out.Elem(), true
 }
 
 // reshapeJSPointer is reshapeJS into a pointer type (an optional nested

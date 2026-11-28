@@ -6,6 +6,7 @@ import (
 	"html/template"
 	"math"
 	"testing"
+	"time"
 )
 
 // The four states of an Opt (spec/js-undefined-value.md §3) and their JS
@@ -410,5 +411,80 @@ func TestCoerceKeepsEvaluatorValuesThroughPointersAndOpts(t *testing.T) {
 	}
 	if got.PN != nil || got.PU != nil {
 		t.Errorf("*T of null / undefined = %#v / %#v, want nil", got.PN, got.PU)
+	}
+}
+
+// stampText decodes through its own TextUnmarshaler.
+type stampText struct{ s string }
+
+func (s *stampText) UnmarshalText(b []byte) error { s.s = "text:" + string(b); return nil }
+
+// stampJSON decodes through its own json.Unmarshaler.
+type stampJSON struct{ raw string }
+
+func (s *stampJSON) UnmarshalJSON(b []byte) error { s.raw = "json:" + string(b); return nil }
+
+// A type with its own JSON decoding (json.RawMessage, time.Time, a
+// json.Unmarshaler, a TextUnmarshaler) decodes from the value's JSON, as
+// before reshapeJS, wherever it sits; a plain pointer keeps the member walk.
+func TestCoerceCustomDecodersTakeJSON(t *testing.T) {
+	if raw := OptOf[*json.RawMessage]([]any{float64(1), float64(2)}).Value(); raw == nil || string(*raw) != "[1,2]" {
+		t.Errorf("OptOf[*json.RawMessage] = %v, want [1,2]", raw)
+	}
+	// A null member decodes as JSON `null`, as the JSON round trip gave it.
+	type nullRaw struct {
+		R json.RawMessage `json:"r"`
+	}
+	if got := Coerce(*new(nullRaw), map[string]any{"r": nil}); string(got.R) != "null" {
+		t.Errorf("json.RawMessage member of null = %q, want null", got.R)
+	}
+	if raw := Coerce(*new(json.RawMessage), map[string]any{"a": float64(1)}); string(raw) != `{"a":1}` {
+		t.Errorf("Coerce json.RawMessage = %q", raw)
+	}
+	type obj struct {
+		R  json.RawMessage            `json:"r"`
+		PR *json.RawMessage           `json:"pr"`
+		T  time.Time                  `json:"t"`
+		PT *time.Time                 `json:"pt"`
+		J  stampJSON                  `json:"j"`
+		PJ *stampJSON                 `json:"pj"`
+		X  stampText                  `json:"x"`
+		SR []json.RawMessage          `json:"sr"`
+		MR map[string]json.RawMessage `json:"mr"`
+		OR Opt[json.RawMessage]       `json:"or"`
+		K  float64                    `json:"k"`
+	}
+	got := Coerce(*new(obj), map[string]any{
+		"r": []any{float64(1)}, "pr": map[string]any{"b": true},
+		"t": "2024-01-02T03:04:05Z", "pt": "2024-01-02T03:04:05Z",
+		"j": float64(7), "pj": "s", "x": "hi",
+		"sr": []any{float64(1), "two"}, "mr": map[string]any{"a": []any{}},
+		"or": []any{float64(3)},
+		"k":  math.Inf(1),
+	})
+	want := time.Date(2024, 1, 2, 3, 4, 5, 0, time.UTC)
+	switch {
+	case string(got.R) != "[1]":
+		t.Errorf("R = %q", got.R)
+	case got.PR == nil || string(*got.PR) != `{"b":true}`:
+		t.Errorf("PR = %v", got.PR)
+	case !got.T.Equal(want):
+		t.Errorf("T = %v", got.T)
+	case got.PT == nil || !got.PT.Equal(want):
+		t.Errorf("PT = %v", got.PT)
+	case got.J.raw != "json:7":
+		t.Errorf("J = %q", got.J.raw)
+	case got.PJ == nil || got.PJ.raw != `json:"s"`:
+		t.Errorf("PJ = %v", got.PJ)
+	case got.X.s != "text:hi":
+		t.Errorf("X = %q", got.X.s)
+	case len(got.SR) != 2 || string(got.SR[0]) != "1" || string(got.SR[1]) != `"two"`:
+		t.Errorf("SR = %q", got.SR)
+	case string(got.MR["a"]) != "[]":
+		t.Errorf("MR = %q", got.MR)
+	case string(got.OR.Value()) != "[3]":
+		t.Errorf("OR = %q", got.OR.Value())
+	case !math.IsInf(got.K, 1):
+		t.Errorf("K = %v, want +Inf (the member walk still runs)", got.K)
 	}
 }
