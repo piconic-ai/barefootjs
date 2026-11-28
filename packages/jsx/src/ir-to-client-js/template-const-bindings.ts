@@ -169,6 +169,12 @@ export interface TemplateConstBindings {
   readonly read: Set<string>
   /** The prop parameters the plan may bind (`TemplatePropBinding.param`). */
   readonly propParams: ReadonlySet<string>
+  /**
+   * Each bindable prop's parameter by the prop's name, for a read the
+   * template splices as Phase-1 text instead of substituting (a loop row's
+   * preamble, `notePropReads`).
+   */
+  readonly propParamOf: ReadonlyMap<string, string>
   /** The parameters of module consts (`TemplateBindingPlan.moduleNames`). */
   readonly moduleParams: ReadonlySet<string>
 }
@@ -176,7 +182,11 @@ export interface TemplateConstBindings {
 /** Bindings for a template that binds no const, to record its prop reads. */
 export function propOnlyBindings(plan: TemplateBindingPlan): TemplateConstBindings | undefined {
   if (plan.props.length === 0) return undefined
-  return { values: new Map(), read: new Set(), propParams: new Set(plan.props.map(p => p.param)), moduleParams: new Set() }
+  return { values: new Map(), read: new Set(), ...propParamsOf(plan), moduleParams: new Set() }
+}
+
+function propParamsOf(plan: TemplateBindingPlan): Pick<TemplateConstBindings, 'propParams' | 'propParamOf'> {
+  return { propParams: new Set(plan.props.map(p => p.param)), propParamOf: new Map(plan.props.map(p => [p.name, p.param])) }
 }
 
 /**
@@ -203,7 +213,7 @@ export function bindTemplateConsts(
     if (plan.moduleNames.has(name)) moduleParams.add(param)
     substitutions.set(name, { kind: 'identifier', replacement: param, freeIdentifiers: new Set([param]) })
   }
-  return { env: { ...env, substitutions }, bindings: { values, read: new Set(), propParams: new Set(plan.props.map(p => p.param)), moduleParams } }
+  return { env: { ...env, substitutions }, bindings: { values, read: new Set(), ...propParamsOf(plan), moduleParams } }
 }
 
 /**
@@ -224,6 +234,19 @@ export function noteBindingReads(freeIdentifiers: ReadonlySet<string>, bindings:
   if (!bindings) return
   for (const name of freeIdentifiers) {
     if (bindings.values.has(name) || bindings.propParams.has(name)) bindings.read.add(name)
+  }
+}
+
+/**
+ * Record the bound props among `names`, source-level prop names a text the
+ * template splices verbatim reads: Phase 1 spelled each such read as the
+ * prop's parameter (`templateText`), which no substitution walk reports.
+ */
+export function notePropReads(names: Iterable<string>, bindings: TemplateConstBindings | undefined): void {
+  if (!bindings) return
+  for (const name of names) {
+    const param = bindings.propParamOf.get(name)
+    if (param) bindings.read.add(param)
   }
 }
 

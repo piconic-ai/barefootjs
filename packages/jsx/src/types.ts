@@ -1069,6 +1069,26 @@ export interface IRLoop {
 }
 
 /**
+ * A name the JS text of a `.map()` callback preamble or a `.flatMap()` body
+ * reads from outside it (`MapCallbackPreamble.outerReads`, #4076). JSX leaves
+ * (compiled IR, rendered through their own walk), type positions and every
+ * name a binding inside the text declares are left out. It can still be a
+ * binding of the loop row itself (an item or index parameter), which the
+ * emitter resolves through the row's scope. The module-scope client template
+ * evaluates the text verbatim, so it binds each read that names a component
+ * binding to its template value.
+ */
+export interface CallbackOuterRead {
+  readonly name: string
+  /**
+   * Every read of the name sits inside a function the text creates (`const
+   * pick = () => setSel(r)`), so running the text reads it only if that
+   * function is called.
+   */
+  readonly onlyInFunctions: boolean
+}
+
+/**
  * A compiled flatMap callback body, carried as structured segments (the same
  * shape as {@link MapCallbackPreamble}, rendered through the same
  * `renderPreamble()` door) — never as a sentinel-bearing string. JSX-runtime
@@ -1079,6 +1099,11 @@ export interface FlatMapCallback {
   params: string
   /** Callback body as js-text / compiled-JSX-leaf segments. */
   segments: PreambleSegment[]
+  /**
+   * The names the JS of {@link segments} reads from outside it, in source
+   * order (#4076). See {@link CallbackOuterRead}.
+   */
+  outerReads: CallbackOuterRead[]
   /** Original callback body text (JSX intact) for JSX-runtime SSR adapters. */
   rawBody: TsxSourceText
 }
@@ -1130,6 +1155,11 @@ export interface MapCallbackPreamble {
   ssrText: TsxSourceText
   /** const/let/function names the preamble declares (D5 key-derivability guard). */
   declaredNames: string[]
+  /**
+   * The names the JS of {@link segments} reads from outside it, in source
+   * order (#4076). See {@link CallbackOuterRead}.
+   */
+  outerReads: CallbackOuterRead[]
   /**
    * The whole preamble as backend-neutral value declarations — set only when
    * EVERY statement is one (#2447). This is the DSL SSR carrier: a template

@@ -2,14 +2,14 @@
  * IR → HTML template string generation and validation.
  */
 
-import type { AttrValue, FlatMapCallback, IRAttribute, IRElement, IRExpression, IRNode, IRProp, IRText, MapCallbackPreamble, JsSourceText, SpreadAttr } from '../types.ts'
+import type { AttrValue, FlatMapCallback, IRAttribute, IRElement, IRExpression, IRLoop, IRNode, IRProp, IRText, MapCallbackPreamble, JsSourceText, SpreadAttr } from '../types.ts'
 import { isBooleanAttr } from '../html-constants.ts'
 import { codeSafeStringLiteral, toHtmlAttrName, attrValueToString, quotePropName, PROPS_PARAM, keyRelayParam, componentPlaceholderMarkup, keyAttrName, loopStartMarker, loopEndMarker, loopItemMarker, freeIdsFromRefs, setIntersects, wrapExprWithLoopParams, specsInsideRow } from './utils.ts'
 import type { LoopParamSpec } from './utils.ts'
 import { nameForRegistryRef } from './component-scope.ts'
 import { assertNever } from './walker.ts'
 import { buildSignalMemoEnv, csrSubstitute, extractFreeIdentifiersFromText, type CsrEnv, type CsrSubstitution } from './csr-substitute.ts'
-import { bindTemplateConsts, noteBindingReads, templateBindingPlan, wrapTemplateBindings, propOnlyBindings, type TemplateBindingPlan, type TemplateConstBindings, type TemplateValue } from './template-const-bindings.ts'
+import { bindTemplateConsts, noteBindingReads, notePropReads, templateBindingPlan, wrapTemplateBindings, propOnlyBindings, type TemplateBindingPlan, type TemplateConstBindings, type TemplateValue } from './template-const-bindings.ts'
 import { rewritePropsObjectRef } from './rewrite-props-object.ts'
 import type { ClientJsContext } from './types.ts'
 import { BF_KEY, BF_PARENT_SCOPE_PLACEHOLDER, BF_SCOPE, classifyDOMProp, escapeHtml, isRawTextTag } from '@barefootjs/shared'
@@ -2600,6 +2600,90 @@ function closeOverLoopBindings(
 }
 
 /**
+ * What a loop row reads from outside it in the module-scope template: the
+ * substitutions visible in the row (`closeOverLoopBindings`), and the
+ * parameters the row is wrapped in. Each hoisted entry is read once, outside
+ * the row, into a parameter the row's substitution points at (#3352); its
+ * value cannot depend on the row, since it was declared outside the loop.
+ * The row's preamble (or flatMap body) JS is spliced verbatim, so each
+ * component binding it reads is bound around the row as well
+ * (`preambleReadBindings`, #4076); `rowsEvaluable` is false when one of them
+ * cannot be evaluated in the template.
+ */
+function rowOuterBindings(
+  node: IRLoop,
+  rowScope: BindingScope,
+  env: CsrEnv,
+  opts: TemplateOptions,
+  valueOf: (expr: JsSourceText) => string | null,
+): { substitutions: Map<string, CsrSubstitution>; params: string[]; values: string[]; rowsEvaluable: boolean } {
+  const { substitutions, hoisted } = closeOverLoopBindings(env, rowScope.boundNames())
+  const params: string[] = []
+  const values: string[] = []
+  for (const name of hoisted) {
+    const sub = env.substitutions.get(name)!
+    const value = valueOf(sub.kind === 'call' ? `${name}()` : name)
+    // An init-only value stays on the resolved substitution, whose free
+    // identifiers still name the init-only local, so a row expression
+    // reading it is deferred like any other unsafe read rather than
+    // handed a bound `undefined` to dereference.
+    if (value === null) continue
+    const param = `__bf_outer_${name}`
+    params.push(param)
+    values.push(value)
+    substitutions.set(name, { kind: sub.kind, replacement: param, freeIdentifiers: new Set([param]) })
+  }
+  const preamble = preambleReadBindings(node, rowScope, env, opts, name => valueOf(name as JsSourceText))
+  if (preamble) {
+    params.push(...preamble.params)
+    values.push(...preamble.values)
+  }
+  return { substitutions, params, values, rowsEvaluable: preamble !== null }
+}
+
+/**
+ * The bindings a loop row's preamble or flatMap body needs in the
+ * module-scope template (#4076). The template splices that JS verbatim
+ * (`renderPreamble`), so a name it reads from the component (`outerReads`)
+ * would be unbound there: init declares the component's consts, signals and
+ * memos, and relocates the module consts it reads. Each such name the row
+ * does not bind itself is bound around the row under its own name, to what a
+ * read of it outside the row substitutes to (`valueOf`; a signal or memo
+ * getter's accessor), so the text means what it means in the source, and
+ * each bound parameter prop it reads (#3980) is recorded for the template's
+ * prop bindings.
+ *
+ * A name the template cannot evaluate (an init-only binding) stays unbound.
+ * Null when the text reads one outside any function it creates, which would
+ * throw as the row is built; one read only inside such a function (a click
+ * handler) is left as it is, since the template never calls it.
+ */
+function preambleReadBindings(
+  node: IRLoop,
+  rowScope: BindingScope,
+  env: CsrEnv,
+  opts: TemplateOptions,
+  valueOf: (name: string) => string | null,
+): { params: string[]; values: string[] } | null {
+  const params: string[] = []
+  const values: string[] = []
+  const reads = [...(node.preamble?.outerReads ?? []), ...(node.flatMapCallback?.outerReads ?? [])]
+    .filter(read => !rowScope.isBound(read.name))
+  notePropReads(reads.map(read => read.name), opts.constBindings)
+  for (const { name, onlyInFunctions } of reads) {
+    if (!env.substitutions.has(name) && !opts.unsafeLocalNames?.has(name)) continue
+    const value = valueOf(name)
+    if (value === null) {
+      if (onlyInFunctions) continue
+      return null
+    }
+    params.push(name)
+    values.push(value)
+  }
+  return { params, values }
+}
+
+/**
  * Build the per-component CSR substitution env (signals + memos + inlinable
  * constants), matching what `generateCsrTemplate` builds. Shared so the
  * deferred-child analysis and the template emit agree on substitution
@@ -3079,26 +3163,8 @@ function generateCsrTemplateWithOpts(node: IRNode, opts: TemplateOptions): strin
       // query here — this is a SHADOW GUARD (every binding source must
       // hide an outer same-named const), not a reactivity classifier.
       const childScope = (opts.scope ?? BindingScope.EMPTY).enterLoopRow(node)
-      const boundHere = childScope.boundNames()
-      const { substitutions: childSubstitutions, hoisted } = closeOverLoopBindings(env, boundHere)
-      // Each hoisted entry is read once, outside the row, into a parameter
-      // the row's substitution points at (#3352). Its value cannot depend on
-      // the row: it was declared outside the loop.
-      const hoistParams: string[] = []
-      const hoistValues: string[] = []
-      for (const name of hoisted) {
-        const sub = env.substitutions.get(name)!
-        const value = transformExprOrUnsafe(sub.kind === 'call' ? `${name}()` : name)
-        // An init-only value stays on the resolved substitution, whose free
-        // identifiers still name the init-only local, so a row expression
-        // reading it is deferred like any other unsafe read rather than
-        // handed a bound `undefined` to dereference.
-        if (value === null) continue
-        const param = `__bf_outer_${name}`
-        hoistParams.push(param)
-        hoistValues.push(value)
-        childSubstitutions.set(name, { kind: sub.kind, replacement: param, freeIdentifiers: new Set([param]) })
-      }
+      const outer = rowOuterBindings(node, childScope, env, opts, transformExprOrUnsafe)
+      const { substitutions: childSubstitutions, params: hoistParams, values: hoistValues } = outer
       const childEnv: CsrEnv = { ...env, substitutions: childSubstitutions }
       const recurseInLoopBody = (n: IRNode): string => generateCsrTemplateWithOpts(n, {
         ...opts,
@@ -3133,7 +3199,9 @@ function generateCsrTemplateWithOpts(node: IRNode, opts: TemplateOptions): strin
       const chainedTemplateArray = node.sortComparator || node.filterPredicate
         ? applyLoopChain(node, node.templateArray, true)
         : node.templateArray
-      const safeRawArrayExpr = transformExprOrUnsafe(node.array, chainedTemplateArray) ?? '[]'
+      // A preamble the template cannot evaluate renders no rows here; init's
+      // first run of the loop renders them (#1128).
+      const safeRawArrayExpr = (outer.rowsEvaluable ? transformExprOrUnsafe(node.array, chainedTemplateArray) : null) ?? '[]'
       const { array: iterArrayExpr, callbackParam } = applyIterationShape(node, safeRawArrayExpr, indexParam)
       const iterMethod = node.method ?? 'map'
       let mapExpr: string

@@ -49,6 +49,9 @@ export const conformancePins: ConformancePins = {
   // only the statement-carrying body refuses.
   'tag-cloud': [{ code: 'BF021', severity: 'error', limitation: 'statement-body-callback' }],
   'preamble-cells': [{ code: 'BF021', severity: 'error', limitation: 'statement-body-callback' }],
+  'loop-row-preamble-module-const': [{ code: 'BF021', severity: 'error', limitation: 'statement-body-callback' }],
+  'loop-row-preamble-builder-module-const': [{ code: 'BF021', severity: 'error', limitation: 'statement-body-callback' }],
+  'flatmap-body-module-const': [{ code: 'BF021', severity: 'error', limitation: 'statement-body-callback' }],
   // Refused for the COMPUTED loop array (`const entries = Object.entries(...)
   // .filter(...)`), not the destructure param (that lowers, #2087) — loud
   // BF101 instead of silently iterating an unbound name zero times.
@@ -289,6 +292,7 @@ export const conformancePins: ConformancePins = {
   'signal-seed-uninlinable-local-function-named-like-prop': [{ code: 'BF101', severity: 'error', limitation: 'uninlinable-local-function-call' }],
   'signal-seed-uninlinable-local-function-hides-module-function': [{ code: 'BF101', severity: 'error', limitation: 'uninlinable-local-function-call' }],
   'signal-seed-const-from-uninlinable-local-function': [{ code: 'BF101', severity: 'error', limitation: 'uninlinable-local-function-call' }],
+  'loop-row-preamble-init-only-local': [{ code: 'BF101', severity: 'error', limitation: 'uninlinable-local-function-call' }],
   'signal-seed-wrapped-uninlinable-local-function': [{ code: 'BF101', severity: 'error', limitation: 'uninlinable-local-function-call' }],
   // A destructure default reading a signal through a component const: no
   // template has the signal's value when it applies the default (#3725).

@@ -377,6 +377,11 @@ export const renderDivergences: RenderDivergences = {
   // A loop row passing its child an array-valued prop (`tags={[x + '!']}`,
   // `tags={props.items}`) renders no rows.
   'loop-row-array-literal-child-prop': { limitation: 'loop-row-array-literal-child-prop' },
+  // A row preamble reading a computed const (`const n = next + wrapped.k`
+  // over `const next = base.k + 1`) reads it as a props field the generated
+  // type does not declare (`$.Next`), so the render fails.
+  'loop-row-preamble-module-const-chain': { limitation: 'loop-row-preamble-computed-const' },
+  'loop-row-preamble-component-const': { limitation: 'loop-row-preamble-computed-const' },
   // A signal seeded from an element of a prop with an array default
   // (`createSignal(b[0])` over `{ b = ['y', 'z'] }`) starts empty when the
   // prop is omitted.

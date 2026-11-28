@@ -69,11 +69,12 @@ export const CSR_SKIP_FIXTURES: ReadonlySet<string> = new Set([
   // The loop's own first run corrects the rows on a real mount, which the
   // real-browser fixture-hydrate and oracle suites check.
   'static-loop-conditional-function-helper',
-  // #3913: the row preamble reads an outer signal (`row.name + suffix()`).
-  // The CSR template is evaluated without the component's init, so `suffix`
-  // is not defined there. The real-browser fixture-hydrate and oracle suites
-  // check the client, and per-adapter render conformance pins the SSR HTML.
-  'keyed-row-branch-preamble-signal',
+  // A row preamble reading a const only init computes (`const mark =
+  // suffix()`, a block-bodied local function): the CSR template cannot
+  // evaluate the preamble, so it renders no rows and the loop's first run in
+  // init renders them. The real-browser fixture-hydrate and oracle suites
+  // check the client.
+  'loop-row-preamble-init-only-local',
   // A value an init-time mutation computes (`const n = a.push('x') &&
   // b.length` over `let { a = [], b = a } = props`): the CSR template has no
   // init to run, and the template adapters refuse the call. The real-browser
