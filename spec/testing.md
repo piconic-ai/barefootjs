@@ -369,6 +369,23 @@ conformance runners then propagate render errors instead of accepting an
 `onRenderError` skip. A missing backend runtime or dependency therefore fails
 verification rather than contributing a passing test without rendering.
 
+The command exits 1 unless every selected suite passed, and ends with
+`✖ "<pattern>" fails on K of N suites` and one `<suite>: <reason>` line per
+problem. `judgeSuiteRun` in `scripts/lib/smoke-verdict.ts` is the only place
+that decides it. A suite passes only when `bun test` exited 0 on its own and
+its final summary shows at least one passing test, no failing test and no
+unhandled error. A failing test, an error outside a test (a limitation file
+that fails to load), a pattern that matches no test, a run where every match
+was skipped, a crash or signal, a missing summary, and a run longer than
+`BF_SMOKE_SUITE_TIMEOUT_SECONDS` (default 1200 per suite; whole seconds from 1
+to 2147483, the longest delay a timer holds, else the command exits 2) all
+fail it. The verdict comes from bun's summary counts on stderr and how the
+process ended; a `(fail)` or `✗` line only names a failure the counts show, so
+nothing a passing test prints can fail the run. The output is read the same
+with or without colour (`FORCE_COLOR=1`) and with CRLF line ends. Each suite runs in its own process group, which is SIGKILLed at the
+timeout and again when `bun test` exits, so a suite that ignores SIGTERM or a
+backend process it leaves behind cannot stall the remaining suites.
+
 Use `--only` to select installed backends explicitly, and report that scope.
 For a direct conformance run, set `BF_REQUIRE_RENDER=1 bun test ...` to require
 rendering. Ordinary local test runs retain the optional-runtime behavior.
