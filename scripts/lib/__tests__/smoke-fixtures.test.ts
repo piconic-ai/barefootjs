@@ -120,6 +120,20 @@ function isAlive(pid: number): boolean {
   }
 }
 
+/**
+ * Wait until `pid` is gone. SIGKILL is delivered asynchronously, so a process
+ * that smoke has just killed can still look alive for a few milliseconds on a
+ * loaded machine; only a process still alive after the wait was left behind.
+ */
+function waitUntilGone(pid: number, timeoutMs = 5000): boolean {
+  const deadline = Date.now() + timeoutMs
+  while (isAlive(pid)) {
+    if (Date.now() >= deadline) return false
+    Bun.sleepSync(25)
+  }
+  return true
+}
+
 function runSmoke(
   modes: Record<string, string>,
   only: string,
@@ -268,7 +282,7 @@ describe('fixture smoke verdict', () => {
         expect(r.stdout).toContain(verdict)
         expect(r.seconds).toBeLessThan(15)
         const pid = Number(readFileSync(pidFile, 'utf8'))
-        expect(isAlive(pid)).toBe(false)
+        expect(waitUntilGone(pid)).toBe(true)
       } finally {
         rmSync(pidDir, { recursive: true, force: true })
       }
