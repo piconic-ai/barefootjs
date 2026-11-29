@@ -18,9 +18,13 @@
  * test, an error outside a test (a limitation file that fails to load), a
  * crash, a run longer than `BF_SMOKE_SUITE_TIMEOUT_SECONDS` (default 1200),
  * a pattern that matches no test, and a run in which no test passed all fail
- * the suite with a named reason.
+ * the suite with a named reason. Colour codes (`FORCE_COLOR=1`) and CRLF
+ * line ends do not change the verdict.
  */
 
+import { closeSync, mkdtempSync, openSync, readFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { judgeSuiteRun, type SuiteRun } from './lib/smoke-verdict'
 
@@ -70,31 +74,76 @@ let ran = 0
 let failedSuites = 0
 const failures: string[] = []
 
-function runSuite(suite: (typeof SUITES)[number]): SuiteRun {
+/** SIGKILL the suite's whole process group: `bun test` and anything it started. */
+function killGroup(pid: number): void {
   try {
-    const proc = Bun.spawnSync(['bun', 'test', suite.file, '-t', pattern as string], {
+    process.kill(-pid, 'SIGKILL')
+  } catch {
+    // The group is already gone.
+  }
+}
+
+// The suite runs in its own process group (`detached`), so a terminal's ^C
+// no longer reaches it; pass it on before exiting.
+let running: number | undefined
+for (const [signal, code] of [['SIGINT', 130], ['SIGTERM', 143], ['SIGHUP', 129]] as const) {
+  process.on(signal, () => {
+    if (running !== undefined) killGroup(running)
+    process.exit(code)
+  })
+}
+
+/**
+ * Run one suite to completion. Output goes to files rather than pipes, so a
+ * process the suite left behind holding stdout/stderr cannot keep the run
+ * open; the run ends when `bun test` itself exits. On the timeout, and again
+ * once it has exited, the suite's process group is SIGKILLed: a SIGTERM the
+ * suite ignores cannot stall the remaining suites, and no backend process it
+ * started outlives it.
+ */
+async function runSuite(suite: (typeof SUITES)[number]): Promise<SuiteRun> {
+  const dir = mkdtempSync(join(tmpdir(), 'bf-smoke-'))
+  const stdoutFd = openSync(join(dir, 'stdout'), 'w')
+  const stderrFd = openSync(join(dir, 'stderr'), 'w')
+  try {
+    const proc = Bun.spawn(['bun', 'test', suite.file, '-t', pattern as string], {
       cwd: `${root}/${suite.dir}`,
       env: { ...process.env, BF_REQUIRE_RENDER: '1' },
-      stdout: 'pipe',
-      stderr: 'pipe',
-      timeout: timeoutSeconds * 1000,
+      stdin: 'ignore',
+      stdout: stdoutFd,
+      stderr: stderrFd,
+      detached: true,
     })
+    running = proc.pid
+    let timedOut = false
+    const timer = setTimeout(() => {
+      timedOut = true
+      killGroup(proc.pid)
+    }, timeoutSeconds * 1000)
+    await proc.exited
+    clearTimeout(timer)
+    killGroup(proc.pid)
+    running = undefined
     return {
       exitCode: proc.exitCode,
       signalCode: proc.signalCode,
-      timedOut: proc.exitedDueToTimeout === true,
+      timedOut,
       timeoutSeconds,
-      output: `${proc.stdout.toString()}\n${proc.stderr.toString()}`,
+      output: `${readFileSync(join(dir, 'stdout'), 'utf8')}\n${readFileSync(join(dir, 'stderr'), 'utf8')}`,
     }
   } catch (error) {
     return { exitCode: null, spawnError: error instanceof Error ? error.message : String(error), output: '' }
+  } finally {
+    closeSync(stdoutFd)
+    closeSync(stderrFd)
+    rmSync(dir, { recursive: true, force: true })
   }
 }
 
 for (const suite of SUITES) {
   if (only && !only.has(suite.name)) continue
   const started = performance.now()
-  const run = runSuite(suite)
+  const run = await runSuite(suite)
   const { pass, fail, problems } = judgeSuiteRun(run)
   const seconds = (performance.now() - started) / 1000
   ran++

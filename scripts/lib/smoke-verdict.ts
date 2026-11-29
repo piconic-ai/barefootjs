@@ -55,22 +55,42 @@ function plural(n: number, word: string): string {
 }
 
 /** Why the process did not end with a summary of its own, or `null` when it did. */
-function abnormalEnd(run: SuiteRun, hasSummary: boolean): string | null {
+function abnormalEnd(run: SuiteRun, lines: string[], hasSummary: boolean): string | null {
   if (run.timedOut) return `bun test timed out after ${run.timeoutSeconds}s`
   if (run.signalCode) return `bun test was killed by ${run.signalCode}`
   if (hasSummary) return null
   // bun's own refusal (`error: regex "x" matched 0 tests. …`) replaces the summary.
-  if (/^error: regex .* matched 0 tests\b/m.test(run.output)) return 'the pattern matched no test'
+  if (lines.some(line => /^error: regex .* matched 0 tests\b/.test(line))) return 'the pattern matched no test'
   return run.exitCode === 0
     ? 'bun test printed no summary (it exited before the run finished)'
     : `bun test exited ${run.exitCode} without a summary (the suite did not load)`
+}
+
+/** ANSI escape sequences: CSI (`ESC [ … final`, colours and cursor moves) and OSC (`ESC ] … BEL|ST`). */
+// biome-ignore lint/suspicious/noControlCharactersInRegex: matching the escape character is the point
+const ANSI_ESCAPE = /\u001b\[[0-?]*[ -/]*[@-~]|\u001b\][^\u0007\u001b]*(?:\u0007|\u001b\\)/g
+
+/**
+ * The output as plain lines, whatever terminal styling bun used: escape codes
+ * removed (FORCE_COLOR=1), CRLF read as LF, and a line rewritten in place with
+ * `\r` read as what it ends up showing. bun under colour also marks a failed
+ * test with `\u2717` instead of `(fail)`; that is rewritten to `(fail)` so the
+ * rest of the judgment sees one form.
+ */
+export function plainLines(output: string): string[] {
+  return output
+    .replace(ANSI_ESCAPE, '')
+    .split(/\r?\n/)
+    .map(line => line.slice(line.lastIndexOf('\r') + 1))
+    .map(line => (line.startsWith('\u2717 ') ? `(fail)${line.slice(1)}` : line))
 }
 
 export function judgeSuiteRun(run: SuiteRun): SuiteVerdict {
   if (run.spawnError !== undefined) {
     return { pass: 0, fail: 0, skip: 0, errors: 0, problems: [`bun test could not start: ${run.spawnError}`] }
   }
-  const lines = run.output.split('\n')
+  // Every check below reads these lines, never `run.output` directly.
+  const lines = plainLines(run.output)
   const summary = readSummary(lines)
   const pass = summary?.pass ?? 0
   const fail = summary?.fail ?? 0
@@ -78,7 +98,7 @@ export function judgeSuiteRun(run: SuiteRun): SuiteVerdict {
   const errors = summary?.error ?? 0
   const problems: string[] = []
 
-  const ended = abnormalEnd(run, summary !== null)
+  const ended = abnormalEnd(run, lines, summary !== null)
   if (ended) problems.push(ended)
   const failLines = lines.filter(line => line.startsWith('(fail)'))
   problems.push(...failLines)

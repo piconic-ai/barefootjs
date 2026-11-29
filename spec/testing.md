@@ -377,7 +377,11 @@ its final summary shows at least one passing test, no failing test and no
 unhandled error. A failing test, an error outside a test (a limitation file
 that fails to load), a pattern that matches no test, a run where every match
 was skipped, a crash or signal, a missing summary, and a run longer than
-`BF_SMOKE_SUITE_TIMEOUT_SECONDS` (default 1200 per suite) all fail it.
+`BF_SMOKE_SUITE_TIMEOUT_SECONDS` (default 1200 per suite) all fail it. The
+output is read the same with or without colour (`FORCE_COLOR=1`) and with CRLF
+line ends. Each suite runs in its own process group, which is SIGKILLed at the
+timeout and again when `bun test` exits, so a suite that ignores SIGTERM or a
+backend process it leaves behind cannot stall the remaining suites.
 
 Use `--only` to select installed backends explicitly, and report that scope.
 For a direct conformance run, set `BF_REQUIRE_RENDER=1 bun test ...` to require

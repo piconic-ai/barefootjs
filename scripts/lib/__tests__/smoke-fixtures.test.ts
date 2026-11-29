@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { chmodSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { chmodSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -38,8 +38,23 @@ const FAKE_BUN = `#!${process.execPath}
 const modes = JSON.parse(process.env.FAKE_BUN_MODES ?? '{}')
 const mode = modes[require('node:path').basename(process.cwd())] ?? 'pass'
 const summary = (counts, ran) => counts.map(c => ' ' + c).join('\\n') + '\\nRan ' + ran + ' tests across 1 file. [5.00ms]\\n'
-const out = s => process.stdout.write(s)
-const err = s => process.stderr.write(s)
+// FAKE_BUN_STYLE=color mimics bun's FORCE_COLOR output (SGR codes around each
+// line, \\u2717 in place of "(fail)"); crlf mimics CRLF line ends.
+const style = process.env.FAKE_BUN_STYLE
+const E = '\\u001b['
+const styled = s => style === 'color'
+  ? s.split('\\n').map(l => l === '' ? l : l.startsWith('(fail)')
+    ? E + '0m' + E + '31m\\u2717' + E + '0m' + E + '0m' + E + '1m' + l.slice('(fail)'.length) + E + '0m'
+    : E + '0m' + E + '31m' + l + E + '0m').join('\\n')
+  : style === 'crlf' ? s.replaceAll('\\n', '\\r\\n') : s
+const out = s => process.stdout.write(styled(s))
+const err = s => process.stderr.write(styled(s))
+// A grandchild that inherits stdout/stderr and outlives this process; its pid
+// goes to FAKE_BUN_PIDFILE so the test can check it was killed.
+const grandchild = () => {
+  const child = require('node:child_process').spawn('/bin/sleep', ['30'], { stdio: 'inherit' })
+  require('node:fs').writeFileSync(process.env.FAKE_BUN_PIDFILE, String(child.pid))
+}
 switch (mode) {
   case 'pass':
     err(summary(['2 pass', '0 fail'], 2)); process.exit(0)
@@ -68,8 +83,35 @@ switch (mode) {
     process.kill(process.pid, 'SIGKILL')
   case 'hang':
     setTimeout(() => { err(summary(['2 pass', '0 fail'], 2)); process.exit(0) }, 30000)
+    break
+  case 'ignore-sigterm':
+    process.on('SIGTERM', () => {})
+    setTimeout(() => { err(summary(['2 pass', '0 fail'], 2)); process.exit(0) }, 30000)
+    break
+  case 'grandchild-outlives':
+    grandchild()
+    err(summary(['2 pass', '0 fail'], 2)); process.exit(0)
+  case 'grandchild-hang':
+    grandchild()
+    process.on('SIGTERM', () => {})
+    setTimeout(() => process.exit(0), 30000)
+    break
 }
 `
+
+/** Whether `pid` is a live process; a zombie awaiting its reaper counts as gone. */
+function isAlive(pid: number): boolean {
+  try {
+    process.kill(pid, 0)
+  } catch {
+    return false
+  }
+  try {
+    return !/^\S+ \(.*\) Z/.test(readFileSync(`/proc/${pid}/stat`, 'utf8'))
+  } catch {
+    return false
+  }
+}
 
 function runSmoke(
   modes: Record<string, string>,
@@ -83,6 +125,7 @@ function runSmoke(
       writeFileSync(join(bin, 'bun'), FAKE_BUN)
       chmodSync(join(bin, 'bun'), 0o755)
     }
+    const started = performance.now()
     const result = Bun.spawnSync([process.execPath, 'scripts/smoke-fixtures.ts', 'alpha', '--only', only], {
       cwd: root,
       env: { ...process.env, PATH: bin, FAKE_BUN_MODES: JSON.stringify(modes), ...extraEnv },
@@ -91,6 +134,7 @@ function runSmoke(
     })
     return {
       exitCode: result.exitCode,
+      seconds: (performance.now() - started) / 1000,
       stdout: result.stdout.toString(),
       output: result.stdout.toString() + result.stderr.toString(),
     }
@@ -137,6 +181,35 @@ describe('fixture smoke verdict', () => {
     })
   }
 
+  // bun colours its output under FORCE_COLOR=1 and the CRLF variant stands in
+  // for any line-end translation: neither may turn a pass into a failure or
+  // hide a failure.
+  for (const style of ['color', 'crlf']) {
+    test(`reads ${style} output: a passing suite passes`, () => {
+      const r = runSmoke({}, 'hono,jinja', { FAKE_BUN_STYLE: style })
+      expect(r.output).not.toContain('no test passed')
+      expect(r.exitCode).toBe(0)
+      expect(r.stdout).toMatch(/✔ jinja\s+2 pass\s+0 fail/)
+      expect(r.stdout).toContain('✔ "alpha" passes on 2 suites')
+    })
+    const styledCases: Array<[mode: string, reason: string]> = [
+      ['test-fail', 'jinja: (fail) fixture alpha'],
+      ['load-error', 'jinja: 1 unhandled error outside a test'],
+      ['skip-only', 'jinja: no test passed (1 skipped)'],
+      ['no-match', 'jinja: the pattern matched no test'],
+    ]
+    for (const [mode, reason] of styledCases) {
+      test(`reads ${style} output: ${mode} fails`, () => {
+        const r = runSmoke({ 'adapter-jinja': mode }, 'hono,jinja', { FAKE_BUN_STYLE: style })
+        expect(r.exitCode).toBe(1)
+        expect(r.stdout).toContain('✔ hono')
+        expect(r.stdout).toContain('✖ jinja')
+        expect(r.output).toContain(reason)
+        expect(r.output).not.toContain('without a (fail) line')
+      })
+    }
+  }
+
   test('reports the counts of the final summary, not a test\'s own output', () => {
     const r = runSmoke({ 'adapter-jinja': 'stray-counts' }, 'jinja')
     expect(r.stdout).toMatch(/✖ jinja\s+0 pass\s+1 fail/)
@@ -148,6 +221,34 @@ describe('fixture smoke verdict', () => {
     expect(r.output).toContain('jinja: bun test timed out after 1s')
     expect(r.output).not.toContain('passes on')
   })
+
+  test('kills a suite that ignores SIGTERM at the timeout, then runs the next suite', () => {
+    const r = runSmoke({ 'adapter-jinja': 'ignore-sigterm' }, 'jinja,go-template', { BF_SMOKE_SUITE_TIMEOUT_SECONDS: '1' })
+    expect(r.exitCode).toBe(1)
+    expect(r.output).toContain('jinja: bun test timed out after 1s')
+    expect(r.stdout).toContain('✔ go-template')
+    expect(r.seconds).toBeLessThan(15)
+  }, 30_000)
+
+  const leftBehind: Array<[mode: string, verdict: string]> = [
+    ['grandchild-outlives', '✔ jinja'],
+    ['grandchild-hang', '✖ jinja'],
+  ]
+  for (const [mode, verdict] of leftBehind) {
+    test(`does not wait on, and kills, a process the suite left behind (${mode})`, () => {
+      const pidDir = mkdtempSync(join(tmpdir(), 'bf-smoke-pid-'))
+      const pidFile = join(pidDir, 'pid')
+      try {
+        const r = runSmoke({ 'adapter-jinja': mode }, 'jinja', { BF_SMOKE_SUITE_TIMEOUT_SECONDS: '3', FAKE_BUN_PIDFILE: pidFile })
+        expect(r.stdout).toContain(verdict)
+        expect(r.seconds).toBeLessThan(15)
+        const pid = Number(readFileSync(pidFile, 'utf8'))
+        expect(isAlive(pid)).toBe(false)
+      } finally {
+        rmSync(pidDir, { recursive: true, force: true })
+      }
+    }, 30_000)
+  }
 
   test('fails when bun test cannot be started', () => {
     const r = runSmoke({}, 'hono', {}, false)
@@ -191,6 +292,31 @@ describe('judgeSuiteRun on real bun output', () => {
     expect(verdict.problems).toEqual([
       '1 unhandled error outside a test (a module such as a limitation file failed to load, or code threw between tests)',
     ])
+  })
+
+  test('a clean run printed with FORCE_COLOR=1 passes', () => {
+    const output = '\u001b[0m\u001b[1mbun test \u001b[0m\u001b[2mv1.4.4 (38afee6c8)\u001b[0m\n\n\u001b[0m\u001b[32m 1 pass\u001b[0m\n \u001b[0m\u001b[2m1 filtered out\u001b[0m\n\u001b[0m\u001b[2m 0 fail\u001b[0m\nRan 1 test across 1 file. \u001b[0m\u001b[2m[\u001b[1m13.00ms\u001b[0m\u001b[2m]\u001b[0m\n'
+    expect(judgeSuiteRun({ exitCode: 0, output })).toEqual({ pass: 1, fail: 0, skip: 0, errors: 0, problems: [] })
+  })
+
+  test('a failing test printed with FORCE_COLOR=1 is listed by its \u2717 line', () => {
+    const output = '\u001b[0m\u001b[31m\u2717\u001b[0m\u001b[0m\u001b[1m alpha one\u001b[0m \u001b[0m\u001b[2m[0.22ms\u001b[0m\u001b[2m]\u001b[0m\n\n 0 pass\u001b[0m\n\u001b[0m\u001b[31m 1 fail\u001b[0m\n 1 expect() calls\nRan 1 test across 1 file. \u001b[0m\u001b[2m[\u001b[1m8.00ms\u001b[0m\u001b[2m]\u001b[0m\n'
+    expect(judgeSuiteRun({ exitCode: 1, output }).problems).toEqual(['(fail) alpha one [0.22ms]'])
+  })
+
+  test('a load error printed with FORCE_COLOR=1 fails the suite', () => {
+    const output = '\u001b[1m\u001b[2m#\u001b[0m \u001b[31m\u001b[1mUnhandled error\u001b[0m\u001b[2m between tests\u001b[0m\n\u001b[31merror\u001b[0m\u001b[2m: \u001b[0m\u001b[1mCannot find module\u001b[0m\n\n 0 pass\u001b[0m\n\u001b[0m\u001b[31m 1 fail\u001b[0m\n \u001b[0m\u001b[31m1 error\u001b[0m\nRan 1 test across 1 file. \u001b[0m\u001b[2m[\u001b[1m7.00ms\u001b[0m\u001b[2m]\u001b[0m\n'
+    expect(judgeSuiteRun({ exitCode: 1, output })).toMatchObject({ pass: 0, fail: 1, errors: 1 })
+  })
+
+  test('a no-match refusal printed with FORCE_COLOR=1 is named', () => {
+    const output = '\u001b[31merror\u001b[0m\u001b[2m:\u001b[0m regex \u001b[1m"zzz"\u001b[0m matched 0 tests. Searched 1 file (skipping 2 tests) \u001b[0m\u001b[2m[\u001b[1m9.00ms\u001b[0m\u001b[2m]\u001b[0m\n'
+    expect(judgeSuiteRun({ exitCode: 1, output }).problems).toEqual(['the pattern matched no test'])
+  })
+
+  test('CRLF line ends and a progress line overwritten with \\r read like plain output', () => {
+    const output = 'running 1/7\rrunning 7/7\r\n 7 pass\r\n 0 fail\r\nRan 7 tests across 1 file. [1.06s]\r\n'
+    expect(judgeSuiteRun({ exitCode: 0, output })).toEqual({ pass: 7, fail: 0, skip: 0, errors: 0, problems: [] })
   })
 
   test('a failing test is listed by its (fail) line', () => {
