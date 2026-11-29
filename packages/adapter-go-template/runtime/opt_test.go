@@ -940,3 +940,45 @@ func TestReshapeMatchesJSONFieldResolution(t *testing.T) {
 		t.Errorf("withInf = %#v", w)
 	}
 }
+
+// An input JSON can carry converts exactly as encoding/json converts it:
+// two keys reaching one field update it as JSON does (a `null` leaves a
+// string as it is, two objects merge into one map), and a field whose tag
+// sets only options (`json:",omitempty"`) does not tie with a field the
+// tag names explicitly.
+func TestCoerceJSONRepresentableInputIsJSON(t *testing.T) {
+	viaJSON := func(dst any, v any) {
+		data, _ := json.Marshal(v)
+		_ = json.Unmarshal(data, dst)
+	}
+	type aliased struct {
+		Name string
+		Data map[string]any
+	}
+	in := map[string]any{"Name": "keep", "name": nil, "Data": map[string]any{"a": float64(1)}, "data": map[string]any{"b": float64(2)}}
+	var want aliased
+	viaJSON(&want, in)
+	if got := Coerce(*new(aliased), in); fmt.Sprint(got) != fmt.Sprint(want) {
+		t.Errorf("aliased = %#v, JSON gives %#v", got, want)
+	}
+	type omit struct {
+		A string `json:",omitempty"`
+		B string `json:"A"`
+	}
+	in2 := map[string]any{"A": "x"}
+	var want2 omit
+	viaJSON(&want2, in2)
+	if got := Coerce(*new(omit), in2); got != want2 {
+		t.Errorf("omit = %#v, JSON gives %#v", got, want2)
+	}
+	// The same field resolution where the input holds a value JSON cannot
+	// carry, which reshapes member by member.
+	type omitInf struct {
+		A string  `json:",omitempty"`
+		B string  `json:"A"`
+		K float64 `json:"k"`
+	}
+	if got := Coerce(*new(omitInf), map[string]any{"A": "x", "k": math.Inf(1)}); got.B != "x" || got.A != "" || !math.IsInf(got.K, 1) {
+		t.Errorf("omitInf = %#v, want B x, A empty, K +Inf", got)
+	}
+}

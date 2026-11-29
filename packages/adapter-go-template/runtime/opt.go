@@ -197,14 +197,26 @@ func reshape[T any](v any) (T, bool) {
 	if !isCompositeKind(reflect.TypeOf(v).Kind()) || !isCompositeKind(target.Kind()) {
 		return out, false
 	}
-	if rv, ok := reshapeJS(v, target); ok {
-		return rv.Interface().(T), true
+	// The one decision: a value JSON carries as it is converts through
+	// encoding/json, with every rule of its decoding (custom decoders,
+	// field resolution, key order, merging into a field two keys reach).
+	// Only a value JSON cannot carry (a non-finite number, `undefined`, a Go
+	// value whose JSON loses state) is reshaped member by member, falling
+	// back to JSON where that walk refuses.
+	if !jsonFaithful(v) {
+		if rv, ok := reshapeJS(v, target); ok {
+			return rv.Interface().(T), true
+		}
 	}
-	// JSON decoding allocates the elements of a pointer cycle forever, so a
-	// value that fills one fails here, as any other value T cannot hold. A
-	// cycle the value leaves `null` or absent decodes as nil: the fallback
-	// stays open for the rest (a map with integer keys, which reshapeJS
-	// does not build).
+	return reshapeThroughJSON[T](v, target)
+}
+
+// reshapeThroughJSON is v decoded from its JSON into a T. JSON decoding
+// allocates the elements of a pointer cycle forever, so a value that fills
+// one fails here instead, as any other value T cannot hold; a cycle the
+// value leaves `null` or absent decodes as nil.
+func reshapeThroughJSON[T any](v any, target reflect.Type) (T, bool) {
+	var out T
 	if fillsPointerCycle(v, target) {
 		return out, false
 	}
@@ -213,6 +225,37 @@ func reshape[T any](v any) (T, bool) {
 		return out, false
 	}
 	return out, true
+}
+
+// jsonFaithful reports a value JSON carries as it is: `null`, a boolean, a
+// string, a finite number, and objects (`map[string]any`) and arrays
+// (`[]any`) of them, as the evaluator builds them. Not `undefined`, a
+// non-finite number, an Opt, or any other Go value, whose JSON form may
+// drop what it holds.
+func jsonFaithful(v any) bool {
+	switch x := v.(type) {
+	case nil, bool, string, int, int8, int16, int32, int64, uint, uint8, uint16, uint32, uint64:
+		return true
+	case float64:
+		return !math.IsInf(x, 0) && !math.IsNaN(x)
+	case float32:
+		return !math.IsInf(float64(x), 0) && !math.IsNaN(float64(x))
+	case map[string]any:
+		for _, e := range x {
+			if !jsonFaithful(e) {
+				return false
+			}
+		}
+		return true
+	case []any:
+		for _, e := range x {
+			if !jsonFaithful(e) {
+				return false
+			}
+		}
+		return true
+	}
+	return false
 }
 
 // reshapeJS is v, a JS value the evaluator built (a source-keyed
@@ -428,10 +471,14 @@ func fillsCycleAt(v any, t reflect.Type) bool {
 		if !ok {
 			return false
 		}
-		fields := jsonFields(t)
-		for _, k := range sortedKeys(members) {
-			if f, found := fieldForKey(fields, k); found && fillsCycleAt(jsonShape(members[k]), f.typ) {
-				return true
+		// Every field the key may reach, by its name or its case, not only
+		// the one JSON settles on: this only keeps the decoding from
+		// hanging, so it errs toward refusing.
+		for k, e := range members {
+			for _, f := range jsonFieldCandidates(t) {
+				if strings.EqualFold(f.name, k) && fillsCycleAt(jsonShape(e), f.typ) {
+					return true
+				}
 			}
 		}
 	}
@@ -510,11 +557,19 @@ func reshapeObject(src map[string]any, target reflect.Type) (reflect.Value, bool
 	case reflect.Struct:
 		out := reflect.New(target).Elem()
 		fields := jsonFields(target)
+		set := map[string]bool{}
 		for _, k := range keys {
 			f, found := fieldForKey(fields, k)
 			if !found {
 				continue
 			}
+			// Two keys reaching one field update it as JSON does (a `null`
+			// keeps a string, objects merge); the walk builds each value
+			// afresh, so it leaves such an input to JSON.
+			if set[f.name] {
+				return reflect.Value{}, false
+			}
+			set[f.name] = true
 			ev, ok := reshapeJS(src[k], f.typ)
 			if !ok {
 				return reflect.Value{}, false
@@ -582,8 +637,7 @@ func jsonFields(t reflect.Type) []jsonField {
 	if cached, ok := jsonFieldCache.Load(t); ok {
 		return cached.([]jsonField)
 	}
-	var all []jsonField
-	collectJSONFields(t, nil, map[reflect.Type]bool{}, &all)
+	all := jsonFieldCandidates(t)
 	byName := map[string][]jsonField{}
 	for _, f := range all {
 		byName[f.name] = append(byName[f.name], f)
@@ -597,6 +651,21 @@ func jsonFields(t reflect.Type) []jsonField {
 	sort.SliceStable(out, func(a, b int) bool { return indexLess(out[a].index, out[b].index) })
 	jsonFieldCache.Store(t, out)
 	return out
+}
+
+// jsonFieldCandidateCache caches jsonFieldCandidates by type.
+var jsonFieldCandidateCache sync.Map
+
+// jsonFieldCandidates is every field a key may reach, promoted ones
+// included, before jsonFields settles which one a name decodes into.
+func jsonFieldCandidates(t reflect.Type) []jsonField {
+	if cached, ok := jsonFieldCandidateCache.Load(t); ok {
+		return cached.([]jsonField)
+	}
+	var all []jsonField
+	collectJSONFields(t, nil, map[reflect.Type]bool{}, &all)
+	jsonFieldCandidateCache.Store(t, all)
+	return all
 }
 
 func collectJSONFields(t reflect.Type, prefix []int, visiting map[reflect.Type]bool, out *[]jsonField) {
@@ -618,11 +687,14 @@ func collectJSONFields(t reflect.Type, prefix []int, visiting map[reflect.Type]b
 		} else if !sf.IsExported() {
 			continue
 		}
-		tag, tagged := sf.Tag.Lookup("json")
+		tag := sf.Tag.Get("json")
 		name, _, _ := strings.Cut(tag, ",")
 		if name == "-" && tag == "-" {
 			continue
 		}
+		// Named by its tag: a tag that sets only options (`,omitempty`)
+		// names nothing, and the field keeps its Go name untagged.
+		tagged := name != ""
 		index := append(append([]int{}, prefix...), i)
 		if name == "" && sf.Anonymous && ft.Kind() == reflect.Struct {
 			collectJSONFields(ft, index, visiting, out)
@@ -631,7 +703,7 @@ func collectJSONFields(t reflect.Type, prefix []int, visiting map[reflect.Type]b
 		if name == "" {
 			name = sf.Name
 		}
-		*out = append(*out, jsonField{name: name, index: index, typ: sf.Type, tagged: tagged && name != ""})
+		*out = append(*out, jsonField{name: name, index: index, typ: sf.Type, tagged: tagged})
 	}
 }
 
