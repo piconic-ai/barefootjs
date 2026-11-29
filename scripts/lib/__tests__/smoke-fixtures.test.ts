@@ -3,7 +3,7 @@ import { chmodSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSyn
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { judgeSuiteRun } from '../smoke-verdict'
+import { judgeSuiteRun, MAX_SUITE_TIMEOUT_SECONDS, parseSuiteTimeout } from '../smoke-verdict'
 
 const root = fileURLToPath(new URL('../../..', import.meta.url))
 
@@ -84,6 +84,13 @@ switch (mode) {
   case 'hang':
     setTimeout(() => { err(summary(['2 pass', '0 fail'], 2)); process.exit(0) }, 30000)
     break
+  case 'pass-with-marks':
+    // A passing suite whose tests print lines that look like bun's failure marks.
+    out('\\u2717 negative case correctly rejected\\n(fail) printed by a test\\n')
+    err('\\u2717 logged to stderr by a passing test\\n' + summary(['2 pass', '0 fail'], 2)); process.exit(0)
+  case 'fail-with-marks':
+    out('\\u2717 negative case correctly rejected\\n')
+    err('(fail) fixture alpha [0.2ms]\\n' + summary(['1 pass', '1 fail'], 2)); process.exit(1)
   case 'ignore-sigterm':
     process.on('SIGTERM', () => {})
     setTimeout(() => { err(summary(['2 pass', '0 fail'], 2)); process.exit(0) }, 30000)
@@ -210,6 +217,24 @@ describe('fixture smoke verdict', () => {
     }
   }
 
+  // The counts decide; a line a test prints that starts like bun's failure
+  // mark only explains a failure the counts already show.
+  for (const style of ['plain', 'color', 'crlf']) {
+    test(`a passing suite whose tests print \u2717 / (fail) lines still passes (${style})`, () => {
+      const r = runSmoke({ 'adapter-jinja': 'pass-with-marks' }, 'jinja', { FAKE_BUN_STYLE: style })
+      expect(r.output).not.toContain('jinja: (fail)')
+      expect(r.exitCode).toBe(0)
+      expect(r.stdout).toMatch(/✔ jinja\s+2 pass\s+0 fail/)
+    })
+    test(`a failing suite is failed by its counts and named by its (fail) line (${style})`, () => {
+      const r = runSmoke({ 'adapter-jinja': 'fail-with-marks' }, 'jinja', { FAKE_BUN_STYLE: style })
+      expect(r.exitCode).toBe(1)
+      expect(r.stdout).toMatch(/✖ jinja\s+1 pass\s+1 fail/)
+      expect(r.output).toContain('jinja: (fail) fixture alpha')
+      expect(r.output).not.toContain('jinja: (fail) negative case')
+    })
+  }
+
   test('reports the counts of the final summary, not a test\'s own output', () => {
     const r = runSmoke({ 'adapter-jinja': 'stray-counts' }, 'jinja')
     expect(r.stdout).toMatch(/✖ jinja\s+0 pass\s+1 fail/)
@@ -262,6 +287,65 @@ describe('fixture smoke verdict', () => {
     expect(r.exitCode).toBe(2)
     expect(r.output).toContain('BF_SMOKE_SUITE_TIMEOUT_SECONDS')
   })
+
+  // setTimeout holds at most 2^31-1 ms; one second past it would fire at once.
+  test('accepts the longest timeout a timer can hold', () => {
+    const r = runSmoke({}, 'hono', { BF_SMOKE_SUITE_TIMEOUT_SECONDS: String(MAX_SUITE_TIMEOUT_SECONDS) })
+    expect(r.exitCode).toBe(0)
+    expect(r.stdout).toContain('✔ hono')
+  })
+
+  test('rejects a timeout one second longer than a timer can hold', () => {
+    const r = runSmoke({}, 'hono', { BF_SMOKE_SUITE_TIMEOUT_SECONDS: String(MAX_SUITE_TIMEOUT_SECONDS + 1) })
+    expect(r.exitCode).toBe(2)
+    expect(r.output).toContain(`from 1 to ${MAX_SUITE_TIMEOUT_SECONDS}`)
+    expect(r.stdout).not.toContain('hono')
+  })
+})
+
+describe('parseSuiteTimeout', () => {
+  test('the limit is the last whole second within 2^31-1 ms', () => {
+    expect(MAX_SUITE_TIMEOUT_SECONDS).toBe(2147483)
+    expect(MAX_SUITE_TIMEOUT_SECONDS * 1000).toBeLessThanOrEqual(2 ** 31 - 1)
+    expect((MAX_SUITE_TIMEOUT_SECONDS + 1) * 1000).toBeGreaterThan(2 ** 31 - 1)
+  })
+
+  test('unset or empty means the default', () => {
+    expect(parseSuiteTimeout(undefined, 1200)).toBe(1200)
+    expect(parseSuiteTimeout('', 1200)).toBe(1200)
+  })
+
+  test('plain whole seconds within the limit are accepted', () => {
+    expect(parseSuiteTimeout('1', 1200)).toBe(1)
+    expect(parseSuiteTimeout('90', 1200)).toBe(90)
+    expect(parseSuiteTimeout('2147483', 1200)).toBe(2147483)
+  })
+
+  for (const raw of ['0', '-1', '+5', '1.5', '1.0', 'NaN', 'Infinity', '1e3', '0x10', ' 5', '5 ', '05', 'soon', '2147484', '99999999999999999999']) {
+    test(`rejects ${JSON.stringify(raw)}`, () => {
+      expect(parseSuiteTimeout(raw, 1200)).toHaveProperty('error')
+    })
+  }
+})
+
+describe('judgeSuiteRun reads only bun\'s report', () => {
+  const passing = ' 2 pass\n 0 fail\nRan 2 tests across 1 file. [5.00ms]\n'
+
+  test('a test\'s stdout cannot fail a clean run', () => {
+    const stdout = '\u2717 negative case\n(fail) printed\n 0 pass\n 3 fail\nRan 3 tests across 1 file.\nerror: regex "x" matched 0 tests.\n'
+    expect(judgeSuiteRun({ exitCode: 0, stdout, stderr: passing }).problems).toEqual([])
+  })
+
+  test('a \u2717 line on stderr does not fail a clean run', () => {
+    expect(judgeSuiteRun({ exitCode: 0, stdout: '', stderr: `\u2717 logged by a passing test\n${passing}` }).problems).toEqual([])
+  })
+
+  test('a summary printed by a test on stdout does not stand in for a missing one', () => {
+    const stdout = ' 2 pass\n 0 fail\nRan 2 tests across 1 file.\n'
+    expect(judgeSuiteRun({ exitCode: 0, stdout, stderr: '' }).problems).toEqual([
+      'bun test printed no summary (it exited before the run finished)',
+    ])
+  })
 })
 
 // Output captured verbatim from bun 1.4.4, including the lines the fake
@@ -269,7 +353,7 @@ describe('fixture smoke verdict', () => {
 describe('judgeSuiteRun on real bun output', () => {
   test('a clean run passes', () => {
     const output = 'bun test v1.4.4 (38afee6c8)\n\n 7 pass\n 2 filtered out\n 0 fail\n 21 expect() calls\nRan 7 tests across 1 file. [1.06s]\n'
-    expect(judgeSuiteRun({ exitCode: 0, output })).toEqual({ pass: 7, fail: 0, skip: 0, errors: 0, problems: [] })
+    expect(judgeSuiteRun({ exitCode: 0, stdout: '', stderr: output })).toEqual({ pass: 7, fail: 0, skip: 0, errors: 0, problems: [] })
   })
 
   test('a limitation file that fails to load fails the suite', () => {
@@ -287,7 +371,7 @@ describe('judgeSuiteRun on real bun output', () => {
       ' 1 error',
       'Ran 1 test across 1 file. [1368.00ms]',
     ].join('\n')
-    const verdict = judgeSuiteRun({ exitCode: 1, output })
+    const verdict = judgeSuiteRun({ exitCode: 1, stdout: '', stderr: output })
     expect(verdict).toMatchObject({ pass: 0, fail: 1, errors: 1 })
     expect(verdict.problems).toEqual([
       '1 unhandled error outside a test (a module such as a limitation file failed to load, or code threw between tests)',
@@ -296,31 +380,31 @@ describe('judgeSuiteRun on real bun output', () => {
 
   test('a clean run printed with FORCE_COLOR=1 passes', () => {
     const output = '\u001b[0m\u001b[1mbun test \u001b[0m\u001b[2mv1.4.4 (38afee6c8)\u001b[0m\n\n\u001b[0m\u001b[32m 1 pass\u001b[0m\n \u001b[0m\u001b[2m1 filtered out\u001b[0m\n\u001b[0m\u001b[2m 0 fail\u001b[0m\nRan 1 test across 1 file. \u001b[0m\u001b[2m[\u001b[1m13.00ms\u001b[0m\u001b[2m]\u001b[0m\n'
-    expect(judgeSuiteRun({ exitCode: 0, output })).toEqual({ pass: 1, fail: 0, skip: 0, errors: 0, problems: [] })
+    expect(judgeSuiteRun({ exitCode: 0, stdout: '', stderr: output })).toEqual({ pass: 1, fail: 0, skip: 0, errors: 0, problems: [] })
   })
 
   test('a failing test printed with FORCE_COLOR=1 is listed by its \u2717 line', () => {
     const output = '\u001b[0m\u001b[31m\u2717\u001b[0m\u001b[0m\u001b[1m alpha one\u001b[0m \u001b[0m\u001b[2m[0.22ms\u001b[0m\u001b[2m]\u001b[0m\n\n 0 pass\u001b[0m\n\u001b[0m\u001b[31m 1 fail\u001b[0m\n 1 expect() calls\nRan 1 test across 1 file. \u001b[0m\u001b[2m[\u001b[1m8.00ms\u001b[0m\u001b[2m]\u001b[0m\n'
-    expect(judgeSuiteRun({ exitCode: 1, output }).problems).toEqual(['(fail) alpha one [0.22ms]'])
+    expect(judgeSuiteRun({ exitCode: 1, stdout: '', stderr: output }).problems).toEqual(['(fail) alpha one [0.22ms]'])
   })
 
   test('a load error printed with FORCE_COLOR=1 fails the suite', () => {
     const output = '\u001b[1m\u001b[2m#\u001b[0m \u001b[31m\u001b[1mUnhandled error\u001b[0m\u001b[2m between tests\u001b[0m\n\u001b[31merror\u001b[0m\u001b[2m: \u001b[0m\u001b[1mCannot find module\u001b[0m\n\n 0 pass\u001b[0m\n\u001b[0m\u001b[31m 1 fail\u001b[0m\n \u001b[0m\u001b[31m1 error\u001b[0m\nRan 1 test across 1 file. \u001b[0m\u001b[2m[\u001b[1m7.00ms\u001b[0m\u001b[2m]\u001b[0m\n'
-    expect(judgeSuiteRun({ exitCode: 1, output })).toMatchObject({ pass: 0, fail: 1, errors: 1 })
+    expect(judgeSuiteRun({ exitCode: 1, stdout: '', stderr: output })).toMatchObject({ pass: 0, fail: 1, errors: 1 })
   })
 
   test('a no-match refusal printed with FORCE_COLOR=1 is named', () => {
     const output = '\u001b[31merror\u001b[0m\u001b[2m:\u001b[0m regex \u001b[1m"zzz"\u001b[0m matched 0 tests. Searched 1 file (skipping 2 tests) \u001b[0m\u001b[2m[\u001b[1m9.00ms\u001b[0m\u001b[2m]\u001b[0m\n'
-    expect(judgeSuiteRun({ exitCode: 1, output }).problems).toEqual(['the pattern matched no test'])
+    expect(judgeSuiteRun({ exitCode: 1, stdout: '', stderr: output }).problems).toEqual(['the pattern matched no test'])
   })
 
   test('CRLF line ends and a progress line overwritten with \\r read like plain output', () => {
     const output = 'running 1/7\rrunning 7/7\r\n 7 pass\r\n 0 fail\r\nRan 7 tests across 1 file. [1.06s]\r\n'
-    expect(judgeSuiteRun({ exitCode: 0, output })).toEqual({ pass: 7, fail: 0, skip: 0, errors: 0, problems: [] })
+    expect(judgeSuiteRun({ exitCode: 0, stdout: '', stderr: output })).toEqual({ pass: 7, fail: 0, skip: 0, errors: 0, problems: [] })
   })
 
   test('a failing test is listed by its (fail) line', () => {
     const output = '(fail) alpha one [0.34ms]\n\n 0 pass\n 1 fail\n 1 expect() calls\nRan 1 test across 1 file. [21.00ms]\n'
-    expect(judgeSuiteRun({ exitCode: 1, output }).problems).toEqual(['(fail) alpha one [0.34ms]'])
+    expect(judgeSuiteRun({ exitCode: 1, stdout: '', stderr: output }).problems).toEqual(['(fail) alpha one [0.34ms]'])
   })
 })

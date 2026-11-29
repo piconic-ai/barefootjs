@@ -18,15 +18,16 @@
  * test, an error outside a test (a limitation file that fails to load), a
  * crash, a run longer than `BF_SMOKE_SUITE_TIMEOUT_SECONDS` (default 1200),
  * a pattern that matches no test, and a run in which no test passed all fail
- * the suite with a named reason. Colour codes (`FORCE_COLOR=1`) and CRLF
- * line ends do not change the verdict.
+ * the suite with a named reason. The verdict reads bun's summary counts,
+ * not lines a test prints; colour codes (`FORCE_COLOR=1`) and CRLF line ends
+ * do not change it.
  */
 
 import { closeSync, mkdtempSync, openSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { judgeSuiteRun, type SuiteRun } from './lib/smoke-verdict'
+import { judgeSuiteRun, parseSuiteTimeout, type SuiteRun } from './lib/smoke-verdict'
 
 const SUITES: ReadonlyArray<{ name: string; dir: string; file: string }> = [
   { name: 'hono', dir: 'packages/adapter-hono', file: '__tests__/hono-adapter.test.ts' },
@@ -61,13 +62,12 @@ if (!pattern) {
   process.exit(2)
 }
 
-const DEFAULT_TIMEOUT_SECONDS = 1200
-const timeoutArg = process.env.BF_SMOKE_SUITE_TIMEOUT_SECONDS
-const timeoutSeconds = timeoutArg === undefined || timeoutArg === '' ? DEFAULT_TIMEOUT_SECONDS : Number(timeoutArg)
-if (!Number.isInteger(timeoutSeconds) || timeoutSeconds <= 0) {
-  console.error(`BF_SMOKE_SUITE_TIMEOUT_SECONDS must be a positive whole number of seconds, got "${timeoutArg}"`)
+const parsedTimeout = parseSuiteTimeout(process.env.BF_SMOKE_SUITE_TIMEOUT_SECONDS, 1200)
+if (typeof parsedTimeout !== 'number') {
+  console.error(parsedTimeout.error)
   process.exit(2)
 }
+const timeoutSeconds: number = parsedTimeout
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 let ran = 0
@@ -129,10 +129,11 @@ async function runSuite(suite: (typeof SUITES)[number]): Promise<SuiteRun> {
       signalCode: proc.signalCode,
       timedOut,
       timeoutSeconds,
-      output: `${readFileSync(join(dir, 'stdout'), 'utf8')}\n${readFileSync(join(dir, 'stderr'), 'utf8')}`,
+      stdout: readFileSync(join(dir, 'stdout'), 'utf8'),
+      stderr: readFileSync(join(dir, 'stderr'), 'utf8'),
     }
   } catch (error) {
-    return { exitCode: null, spawnError: error instanceof Error ? error.message : String(error), output: '' }
+    return { exitCode: null, spawnError: error instanceof Error ? error.message : String(error), stdout: '', stderr: '' }
   } finally {
     closeSync(stdoutFd)
     closeSync(stderrFd)
@@ -149,7 +150,8 @@ for (const suite of SUITES) {
   ran++
   if (problems.length > 0) failedSuites++
   for (const problem of problems) failures.push(`${suite.name}: ${problem}`)
-  if (problems.length > 0 && run.output.trim()) console.error(run.output.trim())
+  const output = `${run.stdout}\n${run.stderr}`.trim()
+  if (problems.length > 0 && output) console.error(output)
   console.log(`${problems.length > 0 ? '✖' : '✔'} ${suite.name.padEnd(12)} ${String(pass).padStart(3)} pass ${String(fail).padStart(3)} fail  ${seconds.toFixed(0)}s`)
 }
 
