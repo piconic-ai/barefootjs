@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"html/template"
 	"math"
-	"reflect"
+	"strings"
 	"testing"
 	"time"
 )
@@ -549,9 +549,6 @@ func TestReshapeJSDecisionOrder(t *testing.T) {
 // decided one level at a time, so reshaping into them finishes. Each case
 // runs with a deadline, so a regression fails here instead of hanging the
 // whole test binary.
-type recP *recP
-type recA *recB
-type recB *recA
 type recS []recS
 type recM map[string]recM
 
@@ -578,43 +575,15 @@ func withDeadline(t *testing.T, name string, f func() error) {
 	})
 }
 
-func TestReshapeJSRecursiveTypes(t *testing.T) {
+func TestReshapeRecursiveCollectionTypes(t *testing.T) {
+	// A cycle through a slice, a map or a struct ends with the data. (A
+	// cycle through pointers alone, `type P *P`, is not guarded: the
+	// adapter never generates one, and encoding/json never finishes a
+	// non-null value for it.)
 	type obj struct {
-		P recP `json:"p"`
 		S recS `json:"s"`
 		M recM `json:"m"`
 	}
-	withDeadline(t, "null into type P *P", func() error {
-		if got := Coerce(*new(obj), map[string]any{"p": nil}); got.P != nil {
-			return fmt.Errorf("P = %v, want nil", got.P)
-		}
-		return nil
-	})
-	withDeadline(t, "undefined into type P *P", func() error {
-		if got := Coerce(*new(obj), map[string]any{"p": Undefined}); got.P != nil {
-			return fmt.Errorf("P = %v, want nil", got.P)
-		}
-		return nil
-	})
-	withDeadline(t, "an object into type P *P is refused, not walked forever", func() error {
-		_, ok := reshapeJS(map[string]any{}, reflect.TypeOf(recP(nil)))
-		if ok {
-			return fmt.Errorf("reshapeJS into type P *P succeeded")
-		}
-		return nil
-	})
-	withDeadline(t, "null and an object into type A *B; type B *A", func() error {
-		type pair struct {
-			A recA `json:"a"`
-		}
-		if got := Coerce(*new(pair), map[string]any{"a": nil}); got.A != nil {
-			return fmt.Errorf("A = %v, want nil", got.A)
-		}
-		if _, ok := reshapeJS(map[string]any{}, reflect.TypeOf(recA(nil))); ok {
-			return fmt.Errorf("reshapeJS into type A *B succeeded")
-		}
-		return nil
-	})
 	withDeadline(t, "type S []S and type M map[string]M", func() error {
 		got := Coerce(*new(obj), map[string]any{
 			"s": []any{[]any{}, []any{[]any{}}},
@@ -628,155 +597,14 @@ func TestReshapeJSRecursiveTypes(t *testing.T) {
 		}
 		return nil
 	})
-}
-
-// A value a pointer cycle cannot hold fails the public conversion at once,
-// with its usual panic, instead of the JSON fallback allocating pointer
-// elements forever; a struct field, a slice element and a map value of such
-// a type fail the same way. `null` still converts.
-func TestCoerceRefusesPointerCyclesWithoutJSON(t *testing.T) {
-	mustPanic := func(f func()) error {
-		panicked := false
-		func() {
-			defer func() { panicked = recover() != nil }()
-			f()
-		}()
-		if !panicked {
-			return fmt.Errorf("converted, want the conversion panic")
-		}
-		return nil
-	}
-	type field struct {
-		P recP `json:"p"`
-	}
-	type pair struct {
-		A recA `json:"a"`
-	}
-	type elems struct {
-		S []recP          `json:"s"`
-		M map[string]recP `json:"m"`
-	}
-	withDeadline(t, "Coerce: top-level type P *P", func() error {
-		return mustPanic(func() { Coerce(*new(recP), map[string]any{"k": float64(1)}) })
-	})
-	withDeadline(t, "OptOf: type P *P", func() error {
-		return mustPanic(func() { OptOf[recP](map[string]any{}) })
-	})
-	withDeadline(t, "Coerce: a struct field of type P *P", func() error {
-		return mustPanic(func() { Coerce(*new(field), map[string]any{"p": map[string]any{}}) })
-	})
-	withDeadline(t, "Coerce: type A *B; type B *A", func() error {
-		return mustPanic(func() { Coerce(*new(pair), map[string]any{"a": []any{}}) })
-	})
-	withDeadline(t, "Coerce: a slice element and a map value of type P *P", func() error {
-		if err := mustPanic(func() { Coerce(*new(elems), map[string]any{"s": []any{map[string]any{}}}) }); err != nil {
-			return err
-		}
-		return mustPanic(func() { Coerce(*new(elems), map[string]any{"m": map[string]any{"a": map[string]any{}}}) })
-	})
-	withDeadline(t, "Coerce: null into them still converts", func() error {
-		got := Coerce(*new(elems), map[string]any{"s": []any{nil}, "m": map[string]any{"a": nil}})
-		if len(got.S) != 1 || got.S[0] != nil || got.M["a"] != nil {
-			return fmt.Errorf("elems = %#v", got)
-		}
-		return nil
-	})
-}
-
-// Whether a conversion may fall back to JSON depends on the value as well
-// as the type: a pointer cycle the value leaves `null` or absent does not
-// stop the fallback (which a map with integer keys needs), and one it fills
-// with a non-null value fails at once.
-type cycleNode struct {
-	Next *cycleNode `json:"next"`
-	N    float64    `json:"n"`
-}
-
-func TestReshapeFallbackLooksAtTheValue(t *testing.T) {
-	mustPanic := func(f func()) error {
-		panicked := false
-		func() {
-			defer func() { panicked = recover() != nil }()
-			f()
-		}()
-		if !panicked {
-			return fmt.Errorf("converted, want the conversion panic")
-		}
-		return nil
-	}
-	type dest struct {
-		Next   recP           `json:"next"`
-		Labels map[int]string `json:"labels"`
-	}
-	type pairDest struct {
-		A      recA           `json:"a"`
-		Labels map[int]string `json:"labels"`
-	}
-	type elemDest struct {
-		S      []recP          `json:"s"`
-		M      map[string]recP `json:"m"`
-		Labels map[int]string  `json:"labels"`
-	}
-	labels := map[string]any{"1": "ok"}
-	withDeadline(t, "a null cycle beside an integer-keyed map converts through JSON", func() error {
-		got := Coerce(*new(dest), map[string]any{"next": nil, "labels": labels})
-		if got.Next != nil || got.Labels[1] != "ok" {
-			return fmt.Errorf("dest = %#v", got)
-		}
-		return nil
-	})
-	withDeadline(t, "an absent cycle beside an integer-keyed map converts through JSON", func() error {
-		got := Coerce(*new(dest), map[string]any{"labels": labels})
-		if got.Next != nil || got.Labels[1] != "ok" {
-			return fmt.Errorf("dest = %#v", got)
-		}
-		return nil
-	})
-	withDeadline(t, "a non-null cycle still fails at once", func() error {
-		return mustPanic(func() { Coerce(*new(dest), map[string]any{"next": map[string]any{}, "labels": labels}) })
-	})
-	withDeadline(t, "type A *B; type B *A: null converts, non-null fails", func() error {
-		got := Coerce(*new(pairDest), map[string]any{"a": nil, "labels": labels})
-		if got.A != nil || got.Labels[1] != "ok" {
-			return fmt.Errorf("pairDest = %#v", got)
-		}
-		return mustPanic(func() { Coerce(*new(pairDest), map[string]any{"a": []any{}, "labels": labels}) })
-	})
-	withDeadline(t, "slice and map elements of type P *P: null converts, non-null fails", func() error {
-		got := Coerce(*new(elemDest), map[string]any{"s": []any{nil}, "m": map[string]any{"a": nil}, "labels": labels})
-		if len(got.S) != 1 || got.S[0] != nil || got.M["a"] != nil || got.Labels[1] != "ok" {
-			return fmt.Errorf("elemDest = %#v", got)
-		}
-		if err := mustPanic(func() { Coerce(*new(elemDest), map[string]any{"s": []any{map[string]any{}}, "labels": labels}) }); err != nil {
-			return err
-		}
-		return mustPanic(func() { Coerce(*new(elemDest), map[string]any{"m": map[string]any{"a": []any{}}, "labels": labels}) })
-	})
-	withDeadline(t, "top-level type P *P fails, through Coerce and OptOf", func() error {
-		if err := mustPanic(func() { Coerce(*new(recP), map[string]any{}) }); err != nil {
-			return err
-		}
-		return mustPanic(func() { OptOf[recP]([]any{}) })
-	})
-	withDeadline(t, "an Opt of type P *P after an integer-keyed map: null converts, non-null fails", func() error {
-		type optDest struct {
-			Labels map[int]string `json:"labels"`
-			O      Opt[recP]      `json:"o"`
-		}
-		got := Coerce(*new(optDest), map[string]any{"labels": labels, "o": nil})
-		if got.Labels[1] != "ok" || !got.O.Passed() || got.O.V() != nil {
-			return fmt.Errorf("optDest = %#v", got)
-		}
-		return mustPanic(func() { Coerce(*new(optDest), map[string]any{"labels": labels, "o": map[string]any{}}) })
-	})
-	withDeadline(t, "a cycle through a struct converts with its data", func() error {
+	withDeadline(t, "a cycle through a struct, beside an integer-keyed map", func() error {
 		type withLabels struct {
 			Node   cycleNode      `json:"node"`
 			Labels map[int]string `json:"labels"`
 		}
 		got := Coerce(*new(withLabels), map[string]any{
 			"node":   map[string]any{"n": float64(1), "next": map[string]any{"n": float64(2)}},
-			"labels": labels,
+			"labels": map[string]any{"1": "ok"},
 		})
 		if got.Node.Next == nil || got.Node.Next.N != 2 || got.Labels[1] != "ok" {
 			return fmt.Errorf("withLabels = %#v", got)
@@ -785,8 +613,11 @@ func TestReshapeFallbackLooksAtTheValue(t *testing.T) {
 	})
 }
 
-// A map with integer keys is built member by member too, so a value beside
-// it keeps what JSON cannot carry; a key that does not parse, or a key type
+type cycleNode struct {
+	Next *cycleNode `json:"next"`
+	N    float64    `json:"n"`
+}
+
 // with its own text decoding, still goes through JSON.
 func TestReshapeIntegerKeyedMaps(t *testing.T) {
 	type dest struct {
@@ -822,10 +653,6 @@ func TestReshapeIntegerKeyedMaps(t *testing.T) {
 // a key that folds to a field over an exact one, and integer map keys that
 // parse to the same number, which JSON settles by processing the keys in
 // sorted order (a later key overwrites).
-type EmbeddedCycle struct {
-	P recP `json:"p"`
-	N float64
-}
 
 type EmbeddedPlain struct {
 	Inner string `json:"inner"`
@@ -833,44 +660,6 @@ type EmbeddedPlain struct {
 }
 
 func TestReshapeMatchesJSONFieldResolution(t *testing.T) {
-	type viaPtr struct {
-		*EmbeddedCycle
-		Fixed [1]int `json:"fixed"`
-	}
-	type viaValue struct {
-		EmbeddedCycle
-		Fixed [1]int `json:"fixed"`
-	}
-	mustPanic := func(f func()) error {
-		panicked := false
-		func() {
-			defer func() { panicked = recover() != nil }()
-			f()
-		}()
-		if !panicked {
-			return fmt.Errorf("converted, want the conversion panic")
-		}
-		return nil
-	}
-	fixed := []any{float64(7)}
-	withDeadline(t, "a promoted P through an embedded pointer: non-null fails", func() error {
-		return mustPanic(func() { Coerce(*new(viaPtr), map[string]any{"fixed": fixed, "p": map[string]any{}}) })
-	})
-	withDeadline(t, "a promoted P through an embedded value: non-null fails", func() error {
-		return mustPanic(func() { Coerce(*new(viaValue), map[string]any{"fixed": fixed, "p": map[string]any{}}) })
-	})
-	withDeadline(t, "a promoted P: null and absent convert", func() error {
-		got := Coerce(*new(viaPtr), map[string]any{"fixed": fixed, "p": nil, "N": float64(2)})
-		if got.Fixed[0] != 7 || got.EmbeddedCycle == nil || got.EmbeddedCycle.P != nil || got.EmbeddedCycle.N != 2 {
-			return fmt.Errorf("viaPtr = %#v", got)
-		}
-		got2 := Coerce(*new(viaValue), map[string]any{"fixed": fixed})
-		if got2.Fixed[0] != 7 || got2.P != nil {
-			return fmt.Errorf("viaValue = %#v", got2)
-		}
-		return nil
-	})
-
 	// The direct walk promotes embedded fields too, keeping what JSON drops.
 	type promoted struct {
 		*EmbeddedPlain
@@ -980,5 +769,86 @@ func TestCoerceJSONRepresentableInputIsJSON(t *testing.T) {
 	}
 	if got := Coerce(*new(omitInf), map[string]any{"A": "x", "k": math.Inf(1)}); got.B != "x" || got.A != "" || !math.IsInf(got.K, 1) {
 		t.Errorf("omitInf = %#v, want B x, A empty, K +Inf", got)
+	}
+}
+
+// A number JSON would round to another (an integer or float at or past
+// 2^53, which JSON spells as the nearest float64 or the shortest decimal)
+// is converted directly, keeping its value; below 2^53 JSON carries it as
+// it is. A conversion that cannot hold the value (out of an integer kind's
+// range, negative into unsigned, fractional or non-finite into an integer)
+// fails instead of truncating.
+func TestCoerceKeepsLargeNumbers(t *testing.T) {
+	const two53 = 1 << 53
+	type anyField struct {
+		V any `json:"v"`
+	}
+	for _, n := range []int64{two53 - 1, two53, two53 + 1, -(two53 + 1), 9007199254740993} {
+		got := Coerce(*new(anyField), map[string]any{"v": n})
+		if got.V != any(n) && got.V != any(float64(n)) {
+			t.Errorf("any of int64 %d = %#v", n, got.V)
+		}
+		if n > two53 || n < -two53 {
+			if got.V != any(n) {
+				t.Errorf("any of int64 %d = %#v, want the int64 kept", n, got.V)
+			}
+		}
+	}
+	if got := Coerce(*new(anyField), map[string]any{"v": uint64(1<<63 + 1)}); got.V != any(uint64(1<<63+1)) {
+		t.Errorf("any of uint64 = %#v", got.V)
+	}
+	type intField struct {
+		N int64  `json:"n"`
+		U uint64 `json:"u"`
+	}
+	got := Coerce(*new(intField), map[string]any{"n": float64(1000000000000000128), "u": float64(1 << 60)})
+	if got.N != 1000000000000000128 || got.U != 1<<60 {
+		t.Errorf("intField = %#v, want 1000000000000000128 and 2^60", got)
+	}
+	if g := Coerce(*new(intField), map[string]any{"n": float64(-(two53 + 2))}); g.N != -(two53 + 2) {
+		t.Errorf("negative = %d", g.N)
+	}
+	if g := Coerce(*new(intField), map[string]any{"n": float64(two53 - 1)}); g.N != two53-1 {
+		t.Errorf("2^53 - 1 = %d", g.N)
+	}
+	type small struct {
+		I int8    `json:"i"`
+		U uint8   `json:"u"`
+		K float64 `json:"k"`
+	}
+	for _, in := range []map[string]any{
+		{"i": int64(300), "k": math.Inf(1)},
+		{"u": int64(-1), "k": math.Inf(1)},
+		{"i": float64(1.5), "k": math.Inf(1)},
+		{"i": math.NaN(), "k": math.Inf(1)},
+		{"i": math.Inf(1)},
+		{"u": float64(256), "k": math.Inf(1)},
+	} {
+		panicked := false
+		func() {
+			defer func() { panicked = recover() != nil }()
+			Coerce(*new(small), in)
+		}()
+		if !panicked {
+			t.Errorf("Coerce(%v) converted, want the conversion to fail", in)
+		}
+	}
+}
+
+// Two keys reaching one field beside a value JSON cannot encode is the one
+// input neither path converts: the walk leaves the keys to JSON, which
+// cannot encode the value. It fails with a message naming why.
+func TestCoerceRepeatedKeysWithNonFiniteValue(t *testing.T) {
+	type named struct {
+		Name string
+		K    float64 `json:"k"`
+	}
+	var msg string
+	func() {
+		defer func() { msg = fmt.Sprint(recover()) }()
+		Coerce(*new(named), map[string]any{"Name": "a", "name": "b", "k": math.Inf(1)})
+	}()
+	if !strings.Contains(msg, "repeated field keys") {
+		t.Errorf("panic = %q, want it to name repeated field keys", msg)
 	}
 }

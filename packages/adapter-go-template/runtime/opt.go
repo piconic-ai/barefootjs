@@ -207,19 +207,70 @@ func reshape[T any](v any) (T, bool) {
 		if rv, ok := reshapeJS(v, target); ok {
 			return rv.Interface().(T), true
 		}
+		out, ok := reshapeThroughJSON[T](v)
+		if !ok && hasRepeatedFieldKeys(v, target) {
+			// The one input neither path converts: the walk leaves two keys
+			// on one field to JSON (it does not re-implement JSON's update of
+			// such a field), and JSON cannot encode the value. The evaluator
+			// never builds such an object.
+			panic(fmt.Sprintf("bf.Coerce: an object with repeated field keys and a value JSON cannot encode (non-finite number or undefined) cannot be converted to %s", target))
+		}
+		return out, ok
 	}
-	return reshapeThroughJSON[T](v, target)
+	return reshapeThroughJSON[T](v)
 }
 
-// reshapeThroughJSON is v decoded from its JSON into a T. JSON decoding
-// allocates the elements of a pointer cycle forever, so a value that fills
-// one fails here instead, as any other value T cannot hold; a cycle the
-// value leaves `null` or absent decodes as nil.
-func reshapeThroughJSON[T any](v any, target reflect.Type) (T, bool) {
-	var out T
-	if fillsPointerCycle(v, target) {
-		return out, false
+// hasRepeatedFieldKeys reports an object, at any depth of v read as target,
+// with two keys that reach one struct field.
+func hasRepeatedFieldKeys(v any, target reflect.Type) bool {
+	for target.Kind() == reflect.Pointer {
+		target = target.Elem()
 	}
+	switch x := v.(type) {
+	case []any:
+		if target.Kind() != reflect.Slice && target.Kind() != reflect.Array {
+			return false
+		}
+		for _, e := range x {
+			if hasRepeatedFieldKeys(e, target.Elem()) {
+				return true
+			}
+		}
+	case map[string]any:
+		switch target.Kind() {
+		case reflect.Map:
+			for _, e := range x {
+				if hasRepeatedFieldKeys(e, target.Elem()) {
+					return true
+				}
+			}
+		case reflect.Struct:
+			fields := jsonFields(target)
+			seen := map[string]bool{}
+			for k, e := range x {
+				f, found := fieldForKey(fields, k)
+				if !found {
+					continue
+				}
+				if seen[f.name] || hasRepeatedFieldKeys(e, f.typ) {
+					return true
+				}
+				seen[f.name] = true
+			}
+		}
+	}
+	return false
+}
+
+// reshapeThroughJSON is v decoded from its JSON into a T.
+//
+// Not guarded: a type whose pointers come back to themselves (`type P *P`)
+// makes encoding/json allocate forever for a non-null value, here as in a
+// plain JSON round trip. The adapter never generates such a type (a
+// TypeScript type gives an `Opt[*T]`, or a cycle through a struct, slice or
+// map, which ends with the data), so nothing here guards against it.
+func reshapeThroughJSON[T any](v any) (T, bool) {
+	var out T
 	data, err := json.Marshal(v)
 	if err != nil || json.Unmarshal(data, &out) != nil {
 		return out, false
@@ -227,19 +278,36 @@ func reshapeThroughJSON[T any](v any, target reflect.Type) (T, bool) {
 	return out, true
 }
 
+// maxExactJSONInt is 2^53: from it on, a JSON number decoded into an
+// `any` is a float64 that may not be the integer, and a float64 that large
+// is spelled in its shortest decimal, which an integer field decodes as
+// another integer (1000000000000000128 as 1000000000000000100).
+const maxExactJSONInt = 1 << 53
+
+// exactJSONFloat reports a float JSON carries as it is: finite, and below
+// maxExactJSONInt in magnitude.
+func exactJSONFloat(f float64) bool {
+	return !math.IsInf(f, 0) && !math.IsNaN(f) && math.Abs(f) < maxExactJSONInt
+}
+
 // jsonFaithful reports a value JSON carries as it is: `null`, a boolean, a
-// string, a finite number, and objects (`map[string]any`) and arrays
+// string, a number below 2^53 in magnitude (maxExactJSONInt), and objects (`map[string]any`) and arrays
 // (`[]any`) of them, as the evaluator builds them. Not `undefined`, a
 // non-finite number, an Opt, or any other Go value, whose JSON form may
 // drop what it holds.
 func jsonFaithful(v any) bool {
 	switch x := v.(type) {
-	case nil, bool, string, int, int8, int16, int32, int64, uint, uint8, uint16, uint32, uint64:
+	case nil, bool, string, int8, int16, int32, uint8, uint16, uint32:
 		return true
+	case int, int64:
+		n := reflect.ValueOf(x).Int()
+		return n > -maxExactJSONInt && n < maxExactJSONInt
+	case uint, uint64:
+		return reflect.ValueOf(x).Uint() < maxExactJSONInt
 	case float64:
-		return !math.IsInf(x, 0) && !math.IsNaN(x)
+		return exactJSONFloat(x)
 	case float32:
-		return !math.IsInf(float64(x), 0) && !math.IsNaN(float64(x))
+		return exactJSONFloat(float64(x))
 	case map[string]any:
 		for _, e := range x {
 			if !jsonFaithful(e) {
@@ -315,7 +383,7 @@ func reshapeJS(v any, target reflect.Type) (reflect.Value, bool) {
 		return reshapeArray(src, target)
 	}
 	rv := reflect.ValueOf(v)
-	if convertible(rv, target) && !lossyIntConversion(rv, target) {
+	if convertible(rv, target) && !lossyNumberConversion(rv, target) {
 		return rv.Convert(target), true
 	}
 	return reflect.Value{}, false
@@ -384,11 +452,6 @@ func decodeThroughJSON(v any, target reflect.Type) (reflect.Value, bool) {
 // pointed-to type. A v already of the pointer type and `undefined` are
 // decided before it (reshapeJS steps 2 and 4).
 func reshapeJSPointer(v any, target reflect.Type) (reflect.Value, bool) {
-	// A pointer chain that comes back to itself (`type P *P`) has no
-	// element a value could be reshaped into.
-	if pointerCycle(target) {
-		return reflect.Value{}, false
-	}
 	ev, ok := reshapeJS(v, target.Elem())
 	if !ok {
 		return reflect.Value{}, false
@@ -396,135 +459,6 @@ func reshapeJSPointer(v any, target reflect.Type) (reflect.Value, bool) {
 	out := reflect.New(target.Elem())
 	out.Elem().Set(ev)
 	return out, true
-}
-
-// pointerCycle reports a pointer type whose chain of element types comes
-// back to a type already on it (`type P *P`, `type A *B; type B *A`).
-func pointerCycle(t reflect.Type) bool {
-	seen := map[reflect.Type]bool{}
-	for ; t.Kind() == reflect.Pointer; t = t.Elem() {
-		if seen[t] {
-			return true
-		}
-		seen[t] = true
-	}
-	return false
-}
-
-// pointerCycles caches hasPointerCycle by type.
-var pointerCycles sync.Map
-
-// hasPointerCycle reports a type that reaches a pointer cycle (pointerCycle)
-// through its struct fields, elements, map values or pointers, where JSON
-// decoding never finishes filling a non-null value (fillsPointerCycle walks
-// the value only for such a type). A cycle through a struct, slice or map
-// (`type Node struct{ Next *Node }`, `type S []S`) ends with the data and is
-// not one.
-func hasPointerCycle(t reflect.Type) bool {
-	if cached, ok := pointerCycles.Load(t); ok {
-		return cached.(bool)
-	}
-	found := reachesPointerCycle(t, map[reflect.Type]bool{})
-	pointerCycles.Store(t, found)
-	return found
-}
-
-// fillsPointerCycle reports a value that, decoded from its JSON into t,
-// puts a non-null value where t holds a pointer cycle: v is walked beside t,
-// a struct by the member its field decodes from (an embedded struct by v
-// itself, as JSON promotes its fields), a slice by its elements, a map by
-// its values. Only a type that reaches a cycle at all (hasPointerCycle) is
-// walked.
-func fillsPointerCycle(v any, t reflect.Type) bool {
-	return hasPointerCycle(t) && fillsCycleAt(jsonShape(v), t)
-}
-
-func fillsCycleAt(v any, t reflect.Type) bool {
-	if v == nil || isUndefined(v) {
-		return false
-	}
-	// An Opt decodes its JSON into the value it holds (`Opt.UnmarshalJSON`).
-	if t.Kind() == reflect.Struct && reflect.PointerTo(t).Implements(jsAssignerType) {
-		if held, ok := t.FieldByName("v"); ok {
-			return fillsCycleAt(v, held.Type)
-		}
-	}
-	switch t.Kind() {
-	case reflect.Pointer:
-		return pointerCycle(t) || fillsCycleAt(v, t.Elem())
-	case reflect.Slice, reflect.Array:
-		items, _ := v.([]any)
-		for _, e := range items {
-			if fillsCycleAt(jsonShape(e), t.Elem()) {
-				return true
-			}
-		}
-	case reflect.Map:
-		members, _ := v.(map[string]any)
-		for _, e := range members {
-			if fillsCycleAt(jsonShape(e), t.Elem()) {
-				return true
-			}
-		}
-	case reflect.Struct:
-		members, ok := v.(map[string]any)
-		if !ok {
-			return false
-		}
-		// Every field the key may reach, by its name or its case, not only
-		// the one JSON settles on: this only keeps the decoding from
-		// hanging, so it errs toward refusing.
-		for k, e := range members {
-			for _, f := range jsonFieldCandidates(t) {
-				if strings.EqualFold(f.name, k) && fillsCycleAt(jsonShape(e), f.typ) {
-					return true
-				}
-			}
-		}
-	}
-	return false
-}
-
-// jsonShape is v as JSON decoding sees it: a map, a slice or a scalar the
-// evaluator built as it is, any other Go value through its JSON form (a
-// value with none, which the fallback cannot encode either, as nil).
-func jsonShape(v any) any {
-	switch v.(type) {
-	case nil, map[string]any, []any, string, bool, float64:
-		return v
-	}
-	if isUndefined(v) {
-		return nil
-	}
-	data, err := json.Marshal(v)
-	if err != nil {
-		return nil
-	}
-	var out any
-	if json.Unmarshal(data, &out) != nil {
-		return nil
-	}
-	return out
-}
-
-func reachesPointerCycle(t reflect.Type, seen map[reflect.Type]bool) bool {
-	if seen[t] {
-		return false
-	}
-	seen[t] = true
-	switch t.Kind() {
-	case reflect.Pointer:
-		return pointerCycle(t) || reachesPointerCycle(t.Elem(), seen)
-	case reflect.Slice, reflect.Array, reflect.Map:
-		return reachesPointerCycle(t.Elem(), seen)
-	case reflect.Struct:
-		for i := 0; i < t.NumField(); i++ {
-			if reachesPointerCycle(t.Field(i).Type, seen) {
-				return true
-			}
-		}
-	}
-	return false
 }
 
 // isNilCollection reports a nil map or slice of any type.
@@ -637,7 +571,8 @@ func jsonFields(t reflect.Type) []jsonField {
 	if cached, ok := jsonFieldCache.Load(t); ok {
 		return cached.([]jsonField)
 	}
-	all := jsonFieldCandidates(t)
+	var all []jsonField
+	collectJSONFields(t, nil, map[reflect.Type]bool{}, &all)
 	byName := map[string][]jsonField{}
 	for _, f := range all {
 		byName[f.name] = append(byName[f.name], f)
@@ -651,21 +586,6 @@ func jsonFields(t reflect.Type) []jsonField {
 	sort.SliceStable(out, func(a, b int) bool { return indexLess(out[a].index, out[b].index) })
 	jsonFieldCache.Store(t, out)
 	return out
-}
-
-// jsonFieldCandidateCache caches jsonFieldCandidates by type.
-var jsonFieldCandidateCache sync.Map
-
-// jsonFieldCandidates is every field a key may reach, promoted ones
-// included, before jsonFields settles which one a name decodes into.
-func jsonFieldCandidates(t reflect.Type) []jsonField {
-	if cached, ok := jsonFieldCandidateCache.Load(t); ok {
-		return cached.([]jsonField)
-	}
-	var all []jsonField
-	collectJSONFields(t, nil, map[reflect.Type]bool{}, &all)
-	jsonFieldCandidateCache.Store(t, all)
-	return all
 }
 
 func collectJSONFields(t reflect.Type, prefix []int, visiting map[reflect.Type]bool, out *[]jsonField) {
@@ -799,18 +719,39 @@ func indexLess(a, b []int) bool {
 	return len(a) < len(b)
 }
 
-// lossyIntConversion reports a float that is not integral, converted to an
-// integer kind (JSON decoding refuses it; reflect would truncate).
-func lossyIntConversion(rv reflect.Value, target reflect.Type) bool {
-	if rv.Kind() != reflect.Float32 && rv.Kind() != reflect.Float64 {
+// lossyNumberConversion reports a number conversion that would not keep
+// the value, which JSON decoding refuses where reflect would truncate or
+// wrap: a fractional or non-finite float into an integer kind, a value out
+// of an integer kind's range, a negative one into an unsigned kind.
+func lossyNumberConversion(rv reflect.Value, target reflect.Type) bool {
+	if !isNumericKind(rv.Kind()) {
 		return false
 	}
 	switch target.Kind() {
-	case reflect.Float32, reflect.Float64:
-		return false
+	case reflect.Int, reflect.Int8, reflect.Int16, reflect.Int32, reflect.Int64:
+		switch {
+		case rv.CanInt():
+			return reflect.Zero(target).OverflowInt(rv.Int())
+		case rv.CanUint():
+			return rv.Uint() > math.MaxInt64 || reflect.Zero(target).OverflowInt(int64(rv.Uint()))
+		default:
+			f := rv.Float()
+			return f != math.Trunc(f) || math.IsInf(f, 0) || math.IsNaN(f) ||
+				f < -(1<<63) || f >= 1<<63 || reflect.Zero(target).OverflowInt(int64(f))
+		}
+	case reflect.Uint, reflect.Uint8, reflect.Uint16, reflect.Uint32, reflect.Uint64, reflect.Uintptr:
+		switch {
+		case rv.CanInt():
+			return rv.Int() < 0 || reflect.Zero(target).OverflowUint(uint64(rv.Int()))
+		case rv.CanUint():
+			return reflect.Zero(target).OverflowUint(rv.Uint())
+		default:
+			f := rv.Float()
+			return f != math.Trunc(f) || math.IsInf(f, 0) || math.IsNaN(f) ||
+				f < 0 || f >= 1<<64 || reflect.Zero(target).OverflowUint(uint64(f))
+		}
 	}
-	f := rv.Float()
-	return f != math.Trunc(f) || math.IsInf(f, 0) || math.IsNaN(f)
+	return false
 }
 
 func isCompositeKind(k reflect.Kind) bool {
