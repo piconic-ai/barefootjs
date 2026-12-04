@@ -74,6 +74,14 @@ sub materialize ($self, $value) {
     return ref($value) eq 'CODE' ? $value->() : $value;
 }
 
+# The current request's raw query string, which `BarefootJS::island` seeds
+# as the island's `$searchParams` reader (the same value the plugin's
+# page-level auto-init seeds). Empty without a controller.
+sub request_query ($self) {
+    my $c = $self->c or return '';
+    return $c->req->query_params->to_string;
+}
+
 # Render a named template with `$child_bf` bound as the active runtime
 # instance for that render. The Mojo `bf` helper resolves the current
 # instance off `$c->stash->{'bf.instance'}`; swap it for the duration of
