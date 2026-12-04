@@ -229,11 +229,12 @@ subtest 'slotless ui children are scoped by their export name' => sub {
         'ui/legacy/index' => { markedTemplate => 'templates/ui/legacy/index.html.ep' },
     });
     @ScopeBackend::scopes = ();
-    $bf->_child_renderers->{$_}->({}, $bf) for qw(badge toggle-group toggle_group_item legacy);
+    $bf->_child_renderers->{$_}->({}, $bf) for qw(badge toggle-group toggle_group toggle_group_item legacy);
     like $ScopeBackend::scopes[0], qr/^Badge_\d{6}$/, 'directory key `badge` → Badge';
     like $ScopeBackend::scopes[1], qr/^ToggleGroup_\d{6}$/, 'directory key `toggle-group` → its primary export';
-    like $ScopeBackend::scopes[2], qr/^ToggleGroupItem_\d{6}$/, 'per-component key → that export';
-    like $ScopeBackend::scopes[3], qr{^ui/legacy/index_\d{6}$}, 'a build without `components` keeps the template name';
+    like $ScopeBackend::scopes[2], qr/^ToggleGroup_\d{6}$/, 'per-component key `toggle_group` → that export';
+    like $ScopeBackend::scopes[3], qr/^ToggleGroupItem_\d{6}$/, 'per-component key → that export';
+    like $ScopeBackend::scopes[4], qr{^ui/legacy/index_\d{6}$}, 'a build without `components` keeps the template name';
 };
 
 done_testing;

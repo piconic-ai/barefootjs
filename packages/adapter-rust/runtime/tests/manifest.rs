@@ -253,19 +253,38 @@ fn register_from_ui_prefixed_manifest_entry() {
 #[test]
 fn slotless_ui_children_are_scoped_by_export_name() {
     let dir = TempDir::new("ui-scope");
-    std::fs::create_dir_all(dir.0.join("ui/badge")).unwrap();
-    std::fs::create_dir_all(dir.0.join("ui/legacy")).unwrap();
-    dir.write("ui/badge/Badge.j2", "<b bf-s=\"{{ bf.scope_attr() }}\"></b>");
-    dir.write("ui/legacy/index.j2", "<b bf-s=\"{{ bf.scope_attr() }}\"></b>");
-    dir.write("root.j2", "{{ bf.render_child('badge', {}) | safe }}|{{ bf.render_child('legacy', {}) | safe }}");
+    for d in ["ui/badge", "ui/toggle-group", "ui/legacy"] {
+        std::fs::create_dir_all(dir.0.join(d)).unwrap();
+    }
+    for t in ["ui/badge/Badge", "ui/toggle-group/ToggleGroup", "ui/toggle-group/ToggleGroupItem", "ui/legacy/index"] {
+        dir.write(&format!("{t}.j2"), "<b bf-s=\"{{ bf.scope_attr() }}\"></b>");
+    }
+    dir.write(
+        "root.j2",
+        "{{ bf.render_child('badge', {}) | safe }}|{{ bf.render_child('legacy', {}) | safe }}\
+         |{{ bf.render_child('toggle_group', {}) | safe }}|{{ bf.render_child('toggle_group_item', {}) | safe }}",
+    );
 
-    let badge_row = || obj(vec![("markedTemplate", JsValue::String("templates/ui/badge/Badge.j2".into()))]);
+    let row = |t: &str| obj(vec![("markedTemplate", JsValue::String(format!("templates/{t}.j2")))]);
     let manifest = obj(vec![
         (
             "ui/badge/index",
             obj(vec![
                 ("markedTemplate", JsValue::String("templates/ui/badge/Badge.j2".into())),
-                ("components", obj(vec![("Badge", badge_row())])),
+                ("components", obj(vec![("Badge", row("ui/badge/Badge"))])),
+            ]),
+        ),
+        (
+            "ui/toggle-group/index",
+            obj(vec![
+                ("markedTemplate", JsValue::String("templates/ui/toggle-group/ToggleGroup.j2".into())),
+                (
+                    "components",
+                    obj(vec![
+                        ("ToggleGroupItem", row("ui/toggle-group/ToggleGroupItem")),
+                        ("ToggleGroup", row("ui/toggle-group/ToggleGroup")),
+                    ]),
+                ),
             ]),
         ),
         ("ui/legacy/index", obj(vec![("markedTemplate", JsValue::String("templates/ui/legacy/index.j2".into()))])),
@@ -276,7 +295,11 @@ fn slotless_ui_children_are_scoped_by_export_name() {
     let env = backend_minijinja::build_environment(&dir.0);
     let root = BfInstance::root(Arc::clone(&session), "test".to_string());
     let html = backend_minijinja::render_named(&env, "root", root.as_mj_value(), &JsValue::Object(BTreeMap::new())).unwrap();
-    let (badge, legacy) = html.trim().split_once('|').unwrap();
+    let parts: Vec<&str> = html.trim().split('|').collect();
+    let [badge, legacy, group, item] = parts[..] else { panic!("four renders: {html}") };
     assert!(badge.starts_with("<b bf-s=\"Badge_"), "directory key -> export: {badge}");
     assert!(legacy.starts_with("<b bf-s=\"ui/legacy/index_"), "a build without components keeps the template name: {legacy}");
+    // The keys a compiled template calls each export of the module by.
+    assert!(group.starts_with("<b bf-s=\"ToggleGroup_"), "toggle_group: {group}");
+    assert!(item.starts_with("<b bf-s=\"ToggleGroupItem_"), "toggle_group_item: {item}");
 }

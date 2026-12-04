@@ -412,6 +412,28 @@ def islands_route():
     )
 
 
+# A UI-registry component (`components/ui/like-chip/index.tsx`) rendered as
+# loop rows of `ChipShelf` through the build manifest's bulk registration:
+# `register_components_from_manifest` is the only child wiring this page has.
+@bp.get("/ui-registry")
+def ui_registry_route():
+    props = {"labels": ["alpha", "beta", "gamma"]}
+    bf = BarefootJS(None, {"backend": backend})
+    bf._scope_id(f"ChipShelf_{rand_suffix()}")
+    bf._props(props)
+    bf.register_components_from_manifest(MANIFEST)
+    body = backend.render_named("ChipShelf", bf, stash_from_ssr_defaults("ChipShelf", props))
+    return html_response_cached(
+        layout(
+            title="UI registry - BarefootJS",
+            heading="UI registry children",
+            body=body,
+            scripts=bf.scripts(),
+            portals=bf.portals(),
+        )
+    )
+
+
 @bp.get("/form")
 def form_route():
     return html_response_cached(render_component("Form", heading="Form Example", props={}, stash={"accepted": False}))
@@ -880,6 +902,7 @@ under a plain Flask app.</p>
     <li><a href="{BASE}/counter">Counter</a></li>
     <li><a href="{BASE}/toggle">Toggle</a></li>
     <li><a href="{BASE}/islands">Islands in a host template</a></li>
+    <li><a href="{BASE}/ui-registry">UI registry children</a></li>
     <li><a href="{BASE}/todos">Todo (@client)</a></li>
     <li><a href="{BASE}/todos-ssr">Todo (no @client markers)</a></li>
     <li><a href="{BASE}/todos-query">Todo (createQuery / createMutation)</a></li>

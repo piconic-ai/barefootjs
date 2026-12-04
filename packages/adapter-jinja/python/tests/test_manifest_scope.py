@@ -1,7 +1,9 @@
 """A slotless child rendered through `register_components_from_manifest`
 (a loop row's root) mints its own `<Name>_<suffix>` scope id, and the client
 hydrates it by that prefix, so it must be the export name (`Badge`), not the
-template path (`ui/badge/Badge`)."""
+template path (`ui/badge/Badge`). Each export is also reachable under the
+snake_case key a compiled template calls (`toggle_group`), not only under its
+directory name (`toggle-group`)."""
 
 from __future__ import annotations
 
@@ -17,7 +19,7 @@ SCOPED = '<b bf-s="{{ bf.scope_attr() }}"></b>\n'
 class ManifestScopeTest(unittest.TestCase):
     def test_slotless_ui_children_are_scoped_by_export_name(self):
         with tempfile.TemporaryDirectory() as d:
-            for name in ("ui/badge/Badge", "ui/toggle-group/ToggleGroup", "ui/legacy/index"):
+            for name in ("ui/badge/Badge", "ui/toggle-group/ToggleGroup", "ui/toggle-group/ToggleGroupItem", "ui/legacy/index"):
                 os.makedirs(os.path.join(d, os.path.dirname(name)), exist_ok=True)
                 with open(os.path.join(d, f"{name}.jinja"), "w", encoding="utf-8") as f:
                     f.write(SCOPED)
@@ -40,6 +42,8 @@ class ManifestScopeTest(unittest.TestCase):
             renderers = bf._child_renderers()
             self.assertRegex(str(renderers["badge"]({}, bf)), r'^<b bf-s="Badge_[0-9a-f]{6}"></b>', "directory key -> export")
             self.assertRegex(str(renderers["toggle-group"]({}, bf)), r'^<b bf-s="ToggleGroup_[0-9a-f]{6}"></b>', "the entry's primary export")
+            self.assertRegex(str(renderers["toggle_group"]({}, bf)), r'^<b bf-s="ToggleGroup_[0-9a-f]{6}"></b>', "the key a compiled template calls")
+            self.assertRegex(str(renderers["toggle_group_item"]({}, bf)), r'^<b bf-s="ToggleGroupItem_[0-9a-f]{6}"></b>', "a second export of the module")
             self.assertRegex(
                 str(renderers["legacy"]({}, bf)), r'^<b bf-s="ui/legacy/index_[0-9a-f]{6}"></b>', "a build without `components` keeps the template name"
             )

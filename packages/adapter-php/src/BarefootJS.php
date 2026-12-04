@@ -606,7 +606,44 @@ final class BarefootJS
                 $slotKey,
                 $this->manifestChildRenderer($templateName, $signalInit, $manifestDefaults, self::primaryComponentName($entryArr))
             );
+
+            // Each export of the module under the snake_case key the compiled
+            // templates call (`bf.render_child('toggle_group', ...)` for
+            // `ui/toggle-group/index`), with its own template, defaults and
+            // scope name. Registered after the directory key and winning on
+            // collision, as the Perl runtime does: for `ui/toast/index` the
+            // key `toast` is Toast's own row, not the module's first template.
+            $components = $entryArr['components'] ?? null;
+            if (!($components instanceof \stdClass || is_array($components))) {
+                continue;
+            }
+            $rows = self::toAssoc($components);
+            $componentNames = array_map('strval', array_keys($rows));
+            sort($componentNames, SORT_STRING);
+            foreach ($componentNames as $component) {
+                $row = self::toAssoc($rows[$component]);
+                $rowMarked = $row['markedTemplate'] ?? '';
+                if (!is_string($rowMarked) || $rowMarked === '') {
+                    continue;
+                }
+                $key = self::snakeCase($component);
+                $this->register_child_renderer(
+                    $key,
+                    $this->manifestChildRenderer(
+                        self::templateNameFromMarked($rowMarked),
+                        $signalInits[$key] ?? null,
+                        $row['ssrDefaults'] ?? null,
+                        $component
+                    )
+                );
+            }
         }
+    }
+
+    /** The key a compiled template calls a component by: `ToggleGroup` -> `toggle_group`. */
+    private static function snakeCase(string $name): string
+    {
+        return strtolower(ltrim((string) preg_replace('/([A-Z])/', '_$1', $name), '_'));
     }
 
     /**
@@ -875,7 +912,7 @@ final class BarefootJS
                 if (!is_string($marked) || $marked === '') {
                     continue;
                 }
-                $key = strtolower(ltrim((string) preg_replace('/([A-Z])/', '_$1', $component), '_'));
+                $key = self::snakeCase($component);
                 if (array_key_exists($key, $this->_child_renderers())) {
                     continue;
                 }

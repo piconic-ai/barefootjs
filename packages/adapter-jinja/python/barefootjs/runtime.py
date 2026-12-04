@@ -1018,8 +1018,9 @@ class BarefootJS:
         emits a manifest describing every component the page might invoke.
         This walks that manifest and registers one child
         renderer per UI registry entry -- the path shape `ui/<name>/index`
-        maps to the `<name>` slot key the generated template invokes via
-        `bf.render_child('<name>', ...)`.
+        maps to the `<name>` slot key -- and one per export the entry's
+        `components` map lists, under the snake_case key the generated
+        template invokes via `bf.render_child('<key>', ...)`.
 
         `signal_init` is an opt-in override dict keyed by slot key
         (`{slot_key: props -> dict}`) for cases the static ssrDefaults
@@ -1048,6 +1049,30 @@ class BarefootJS:
                     template_name, signal_init_fn, manifest_defaults, _primary_component_name(entry)
                 ),
             )
+
+            # Each export of the module under the snake_case key the compiled
+            # templates call (`bf.render_child('toggle_group', ...)` for
+            # `ui/toggle-group/index`), with its own template, defaults and
+            # scope name. Registered after the directory key and winning on
+            # collision, as the Perl runtime does: for `ui/toast/index` the key
+            # `toast` is Toast's own row, not the module's first template.
+            components = entry.get("components")
+            if not isinstance(components, dict):
+                continue
+            for component in sorted(components):
+                row = components[component]
+                if not isinstance(row, dict) or not row.get("markedTemplate"):
+                    continue
+                key = _snake_case(component)
+                self.register_child_renderer(
+                    key,
+                    self._manifest_child_renderer(
+                        _template_name_from_marked(row["markedTemplate"]),
+                        signal_inits.get(key),
+                        row.get("ssrDefaults"),
+                        component,
+                    ),
+                )
 
     def _manifest_child_renderer(
         self,

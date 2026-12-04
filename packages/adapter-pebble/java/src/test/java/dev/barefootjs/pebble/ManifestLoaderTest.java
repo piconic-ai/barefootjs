@@ -236,6 +236,11 @@ class ManifestLoaderTest {
     assertEquals("Badge", result.get("badge").componentName);
     assertEquals("ToggleGroup", result.get("toggle-group").componentName, "the entry's primary export");
     assertEquals("ui/toggle-group/ToggleGroup", result.get("toggle-group").template);
+    // The keys a compiled template calls each export of the module by.
+    assertEquals("ToggleGroup", result.get("toggle_group").componentName);
+    assertEquals("ui/toggle-group/ToggleGroup", result.get("toggle_group").template);
+    assertEquals("ToggleGroupItem", result.get("toggle_group_item").componentName);
+    assertEquals("ui/toggle-group/ToggleGroupItem", result.get("toggle_group_item").template);
   }
 
   @Test

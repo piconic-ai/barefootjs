@@ -7,4 +7,7 @@
 "@barefootjs/pebble": patch
 ---
 
-Scope a slotless child registered from a `ui/<name>/index` manifest entry by its export name. `register_components_from_manifest` (Java: `ManifestLoader.loadFromBuildManifest`) minted such a child's scope id from its template path (`ui/badge/Badge_<suffix>`) or, in Java, from the directory name (`badge_<suffix>`). The client hydrates a root by the scope id's prefix, so a `ui` component rendered as a loop row's root never hydrated. The child is now scoped by the export the entry's row renders (`Badge_<suffix>`); a build whose manifest has no `components` map keeps the template name.
+Resolve every export of a `ui/<name>/index` manifest entry, scoped by its export name.
+
+- `register_components_from_manifest` (Python, Ruby, PHP, Rust) registered such an entry only under its directory name, so a compiled template's `bf.render_child('toggle_group', ...)` for `ui/toggle-group/index` (and any second export of the module) failed with "no renderer registered". Each export in the entry's `components` map is now also registered under the snake_case key compiled templates call, with its own template and `ssrDefaults`, as the Perl runtime and Java `ManifestLoader` already did.
+- A slotless child (a loop row's root) minted its scope id from its template path (`ui/badge/Badge_<suffix>`) or, in Java, from the directory name (`badge_<suffix>`). It is now scoped by its export name (`Badge_<suffix>`), the `<Name>_<suffix>` form every other render path emits; a build whose manifest has no `components` map keeps the template name.

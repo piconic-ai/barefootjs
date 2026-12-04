@@ -458,7 +458,8 @@ module BarefootJS
     # dist/templates/manifest.json describing every component the page
     # might invoke. This walks that manifest and
     # registers one child renderer per UI registry entry (`ui/<name>/index`
-    # -> slot key `<name>`), seeding each child's template vars from the
+    # -> slot key `<name>`) and one per export its `components` map lists
+    # (under the snake_case key the compiled templates call), seeding each child's template vars from the
     # manifest's statically-derived `ssrDefaults` (prop destructure
     # defaults + signal/memo initial values). `signal_init[slot_key]` is an
     # opt-in override for defaults the static extractor can't see through.
@@ -482,6 +483,26 @@ module BarefootJS
         register_child_renderer(slot_key, manifest_child_renderer(
           template_name, sig_init, manifest_defaults, BarefootJS.primary_component_name(entry),
         ))
+
+        # Each export of the module under the snake_case key the compiled
+        # templates call (`bf.render_child('toggle_group', ...)` for
+        # `ui/toggle-group/index`), with its own template, defaults and scope
+        # name. Registered after the directory key and winning on collision,
+        # as the Perl runtime does: for `ui/toast/index` the key `toast` is
+        # Toast's own row, not the module's first template.
+        components = entry[:components]
+        next unless components.is_a?(Hash)
+
+        components.keys.sort.each do |component|
+          row = components[component]
+          row_marked = row.is_a?(Hash) ? row[:markedTemplate] : nil
+          next if row_marked.nil? || row_marked.empty?
+
+          key = BarefootJS.snake_case(component)
+          register_child_renderer(key, manifest_child_renderer(
+            BarefootJS.template_name_from_marked(row_marked), signal_init[key], row[:ssrDefaults], component.to_s,
+          ))
+        end
       end
     end
 

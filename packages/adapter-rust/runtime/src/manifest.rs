@@ -312,58 +312,100 @@ pub fn register_components_from_manifest(
         let scope_name = export_name.unwrap_or_else(|| template_name.clone());
         let registry_key = to_template_name(&component_name);
 
-        let ssr_defaults = entry_obj.get("ssrDefaults").cloned().unwrap_or_else(|| JsValue::Object(BTreeMap::new()));
+        register_manifest_row(session, registry_key, template_name, scope_name, entry_obj, signal_init);
 
-        // Apply any STATIC `signal_init` overrides by REPLACING the
-        // overridden key's entry with the bare override value --
-        // `resolve_child_vars`'s non-object-entry branch (`runtime.rs`) uses
-        // a bare value as-is, unconditionally (ignoring caller props), so an
-        // overridden key now WINS over a same-named caller prop. This is a
-        // DELIBERATE FLIP from the prior contract, not a preservation of it:
-        // previously this function flattened `ssr_defaults` against an EMPTY
-        // props document at registration time and `render_child` applied the
-        // caller's props LAST (`vars = defaults; vars.extend(props)`), so a
-        // caller prop always beat a `signal_init` override. Now
-        // `render_child` applies the RESOLVED extras last (`vars = props;
-        // vars.extend(extra)`), so an override -- and any `propName` that
-        // resolves against the real caller props -- wins instead. This
-        // matches the Python/PHP/Perl ports, where `signal_init_fn`'s
-        // returned `extra` (or the propName-resolved `_derive_stash_from_
-        // defaults` output) is merged LAST over `props`
-        // (`{**props, **extra}` / `props.merge(extra)`) rather than first.
-        // Resolution against the REAL caller props now happens PER-CALL,
-        // inside `render_child`, against these RAW (un-flattened) defaults
-        // -- registering with an EMPTY props document at THIS point (the
-        // pre-#2524-fix shape) is exactly the production bug: it flattened
-        // via `derive_stash_from_defaults` before any caller was known,
-        // discarding `propName` so an aliased destructured prop's
-        // CALLER-facing key could never later resolve.
-        let mut defaults_map = match &ssr_defaults {
-            JsValue::Object(m) => m.clone(),
-            _ => BTreeMap::new(),
+        // Each export of a `ui/<name>/index` module under the snake_case key
+        // the compiled templates call (`bf.render_child('toggle_group', ...)`
+        // for `ui/toggle-group/index`), with its own template, defaults and
+        // scope name. Registered after the directory key and winning on
+        // collision, as the Perl runtime does: for `ui/toast/index` the key
+        // `toast` is Toast's own row, not the module's first template.
+        if !entry_name.starts_with("ui/") {
+            continue;
+        }
+        let Some(components) = entry.as_object().and_then(|e| e.get("components")).and_then(|c| c.as_object()) else {
+            continue;
         };
-        if let Some(overrides) = signal_init.get(&registry_key) {
-            if let Some(over) = overrides.as_object() {
-                for (k, v) in over {
-                    defaults_map.insert(k.clone(), v.clone());
-                }
+        for (name, row) in components {
+            let Some(row) = row.as_object() else { continue };
+            let marked = row.get("markedTemplate").and_then(|v| v.as_str()).unwrap_or("");
+            if marked.is_empty() {
+                continue;
+            }
+            register_manifest_row(
+                session,
+                to_template_name(name),
+                strip_manifest_template_path(marked),
+                name.clone(),
+                row,
+                signal_init,
+            );
+        }
+    }
+}
+
+/// Registers one manifest row (`markedTemplate` + `ssrDefaults`) as the child
+/// renderer `render_child` finds under `registry_key`, its instances scoped
+/// as `scope_name`.
+fn register_manifest_row(
+    session: &Arc<RenderSession>,
+    registry_key: String,
+    template_name: String,
+    scope_name: String,
+    row: &BTreeMap<String, JsValue>,
+    signal_init: &HashMap<String, JsValue>,
+) {
+    let ssr_defaults = row.get("ssrDefaults").cloned().unwrap_or_else(|| JsValue::Object(BTreeMap::new()));
+
+    // Apply any STATIC `signal_init` overrides by REPLACING the
+    // overridden key's entry with the bare override value --
+    // `resolve_child_vars`'s non-object-entry branch (`runtime.rs`) uses
+    // a bare value as-is, unconditionally (ignoring caller props), so an
+    // overridden key now WINS over a same-named caller prop. This is a
+    // DELIBERATE FLIP from the prior contract, not a preservation of it:
+    // previously this function flattened `ssr_defaults` against an EMPTY
+    // props document at registration time and `render_child` applied the
+    // caller's props LAST (`vars = defaults; vars.extend(props)`), so a
+    // caller prop always beat a `signal_init` override. Now
+    // `render_child` applies the RESOLVED extras last (`vars = props;
+    // vars.extend(extra)`), so an override -- and any `propName` that
+    // resolves against the real caller props -- wins instead. This
+    // matches the Python/PHP/Perl ports, where `signal_init_fn`'s
+    // returned `extra` (or the propName-resolved `_derive_stash_from_
+    // defaults` output) is merged LAST over `props`
+    // (`{**props, **extra}` / `props.merge(extra)`) rather than first.
+    // Resolution against the REAL caller props now happens PER-CALL,
+    // inside `render_child`, against these RAW (un-flattened) defaults
+    // -- registering with an EMPTY props document at THIS point (the
+    // pre-#2524-fix shape) is exactly the production bug: it flattened
+    // via `derive_stash_from_defaults` before any caller was known,
+    // discarding `propName` so an aliased destructured prop's
+    // CALLER-facing key could never later resolve.
+    let mut defaults_map = match &ssr_defaults {
+        JsValue::Object(m) => m.clone(),
+        _ => BTreeMap::new(),
+    };
+    if let Some(overrides) = signal_init.get(&registry_key) {
+        if let Some(over) = overrides.as_object() {
+            for (k, v) in over {
+                defaults_map.insert(k.clone(), v.clone());
             }
         }
-        let defaults = JsValue::Object(defaults_map);
-
-        let (rest_props_name, param_names) = rest_and_param_names(&ssr_defaults);
-
-        session.register_child_renderer(
-            registry_key,
-            ChildRendererSpec {
-                component_name: scope_name,
-                template: template_name,
-                ssr_defaults: defaults,
-                rest_props_name,
-                param_names,
-            },
-        );
     }
+    let defaults = JsValue::Object(defaults_map);
+
+    let (rest_props_name, param_names) = rest_and_param_names(&ssr_defaults);
+
+    session.register_child_renderer(
+        registry_key,
+        ChildRendererSpec {
+            component_name: scope_name,
+            template: template_name,
+            ssr_defaults: defaults,
+            rest_props_name,
+            param_names,
+        },
+    );
 }
 
 /// The rest-bag name and the CALLER-facing declared param names (`propName`,
