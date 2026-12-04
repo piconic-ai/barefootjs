@@ -1,3 +1,4 @@
+'use client'
 export function SlotConditionalCard(props: { header?: any; footer?: any; show?: boolean }) {
   return (
     <section>

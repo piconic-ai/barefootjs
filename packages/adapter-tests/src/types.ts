@@ -133,6 +133,7 @@ export interface JSXDataPoint {
  * `ESCAPE_SSR_COST`.
  */
 import type { EscapeKind } from '@barefootjs/jsx'
+import type { ExposureExpectation } from './exposure-conformance'
 export type { EscapeKind }
 
 /**
@@ -215,6 +216,13 @@ export interface JSXFixture {
   dataPoints?: ReadonlyArray<JSXDataPoint>
   /** Expected normalized HTML output (generated from reference Hono adapter) */
   expectedHtml?: string
+  /**
+   * What the rendered HTML hands the browser: every hydration root with its
+   * serialized props, and the values that must not occur anywhere in it.
+   * Checked on the raw HTML of every adapter, because `expectedHtml` is
+   * compared with `bf-r` and `bf-p` erased. See `exposure-conformance.ts`.
+   */
+  exposure?: ExposureExpectation
   /**
    * Raw (un-normalized) expectedHtml as authored — preserved so the
    * fixture-hydrate runner (#1467) can serve the byte-exact SSR snapshot

@@ -1,5 +1,6 @@
 import { escapeRawText, type RawTextTag } from '@barefootjs/shared'
 import { raw } from 'hono/html'
+import { isValidElement } from 'hono/jsx'
 
 /**
  * Output HTML comment marker for conditional reconciliation.
@@ -111,6 +112,17 @@ export function bfRawText(tag: RawTextTag, value: unknown) {
  * Generated code calls this only for a mount that actually reads bf-p, so
  * the throw can't fire for a component that is always someone's compiled
  * child — the case BF049's declaration-time check cannot tell apart.
+ *
+ * A JSX value (`children`, or any prop holding an element) is never
+ * serialized, at any depth. A JSX node is an un-rendered tree that still
+ * holds the props of every component inside it, so `JSON.stringify` on it
+ * would copy a server component's props (`<Card><Profile user={user} /></Card>`)
+ * into the payload of the client component that only receives the rendered
+ * result. It is dropped the way `JSON.stringify` drops a function: omitted
+ * as an object member, `null` as an array element. The generated code
+ * already leaves out a prop whose whole value is one element; this covers
+ * the element inside an array (several children) or an object. Strings
+ * between the elements stay: they are the text the HTML already shows.
  */
 export function serializeHydrationProps(
   props: Record<string, unknown>,
@@ -128,7 +140,7 @@ export function serializeHydrationProps(
         `[barefootjs] Cannot serialize prop '${key}' of <${componentName}> for hydration: it is declared ` +
           `\`${declaredType}\` and read by the component's client code, but a function cannot cross the bf-p ` +
           `JSON boundary (the client would hydrate against \`undefined\` and throw). A function-typed prop can ` +
-          `only reach <${componentName}> live — render <${componentName}> from a compiled parent component ` +
+          `only reach <${componentName}> live — render <${componentName}> from a "use client" parent component ` +
           `(initChild) or mount it client-side (createComponent); from a route handler pass the data and let the ` +
           `component own the accessor.`,
       )
@@ -165,6 +177,6 @@ export function serializeHydrationProps(
       )
     }
   }
-  return JSON.stringify(props)
+  return JSON.stringify(props, (_key, value) => (isValidElement(value) ? undefined : value))
 }
 

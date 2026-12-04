@@ -1880,6 +1880,8 @@ import { fixture as childrenFallbackValueShapes } from './children-fallback-valu
 import { fixture as childrenFallbackReactiveRead } from './children-fallback-reactive-read'
 import { fixture as childrenFallbackConstRowShadow } from './children-fallback-const-row-shadow'
 import { fixture as childrenBodyConstFallbackRead } from './children-body-const-fallback-read'
+import { fixture as serverComponentProps } from './server-component-props'
+import { fixture as serverComponentClientChild } from './server-component-client-child'
 import { fixture as childrenAliasHop } from './children-alias-hop'
 import { fixture as childrenAliasHopFragmentRoot } from './children-alias-hop-fragment-root'
 import { fixture as childrenRenamedBesideChildrenLocal } from './children-renamed-beside-children-local'
@@ -3560,4 +3562,6 @@ export const jsxFixtures: JSXFixture[] = [
   signalSeedSameNamedTransformLoopRow,
   signalSeedSameNamedFalsyFallback,
   memoSameNamedPropFallback,
+  serverComponentProps,
+  serverComponentClientChild,
 ]

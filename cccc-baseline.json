@@ -113,7 +113,7 @@
     },
     "packages/adapter-hono/src/adapter/hono-adapter.ts": {
       "generateComponent": [
-        59
+        57
       ]
     },
     "packages/adapter-hono/src/test-render.tsx": {
@@ -422,10 +422,10 @@
     },
     "packages/jsx/src/compiler.ts": {
       "compileJSX": [
-        100
+        90
       ],
       "compileMultipleComponents": [
-        109
+        108
       ]
     },
     "packages/jsx/src/css-layer-prefixer.ts": {

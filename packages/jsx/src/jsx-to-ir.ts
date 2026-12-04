@@ -1920,6 +1920,7 @@ function lowerFormControlValueSsr(
   const { expr, templateExpr } = valueAttr.value
 
   valueAttr.clientOnly = true
+  valueAttr.formValueLowered = true
 
   if (tagName === 'textarea') {
     if (children.length > 0) return

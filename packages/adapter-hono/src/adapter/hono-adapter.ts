@@ -227,6 +227,8 @@ export class HonoAdapter extends JsxAdapter implements IRNodeEmitter<HonoRenderC
   name = 'hono'
   extension = '.tsx'
   clientShimSource = '@barefootjs/hono/client-shim'
+  /** A no-directive component is server output only; its client children are their own roots (#4100). */
+  serverComponentsStayOnServer = true
 
   /**
    * `hono/jsx` renames all eight `SPREAD_KEY_ATTR_NAMES` bag keys
@@ -562,10 +564,13 @@ export class HonoAdapter extends JsxAdapter implements IRNodeEmitter<HonoRenderC
       )
     }
 
-    // A component needs client interactivity if it has "use client" OR if it has event handlers
-    // that need client JS wiring (detected by analyzeClientNeeds)
-    const needsClientInit = ir.metadata.clientAnalysis?.needsInit ?? false
-    const hasClientInteractivity = !isServerComponent(ir) || needsClientInit
+    // A "use client" component hydrates: it serializes its props, marks its
+    // root, and drives its children through `initChild`. A server component
+    // does none of that — its code never runs in the browser, so the only
+    // data that leaves the server is what it passes to a client component
+    // (#4100). It still renders its scope id and slot markers; they carry no
+    // data.
+    const hasClientInteractivity = !isServerComponent(ir)
     this.hasClientInteractivity = hasClientInteractivity
 
     // Check if component uses props object pattern (SolidJS-style)
@@ -635,7 +640,7 @@ export class HonoAdapter extends JsxAdapter implements IRNodeEmitter<HonoRenderC
 
     // For if-statement roots, render branches early so they're included in reference analysis
     const ifCode = isIfStatement
-      ? this.renderIfStatement(ir.root as IRIfStatement, { isRootOfClientComponent: true })
+      ? this.renderIfStatement(ir.root as IRIfStatement, { isRootOfClientComponent: hasClientInteractivity })
       : ''
 
     // Generate signal initializers with unused-aware prefixing (needs jsxBody for reference analysis)
@@ -925,7 +930,9 @@ export class HonoAdapter extends JsxAdapter implements IRNodeEmitter<HonoRenderC
       hydrationAttrs += ` ${BF_SCOPE}={__scopeId}`
       hydrationAttrs += ` {...(__bfParent ? { "${BF_HOST}": __bfParent } : {})}`
       hydrationAttrs += ` {...(__bfMount ? { "${BF_AT}": __bfMount } : {})}`
-      hydrationAttrs += ` {...(!__bfChild ? { "${BF_ROOT}": "" } : {})}`
+      if (this.hasClientInteractivity) {
+        hydrationAttrs += ` {...(!__bfChild ? { "${BF_ROOT}": "" } : {})}`
+      }
       if (this.currentComponentHasProps) {
         hydrationAttrs += ` {...(!__bfChild && __bfPropsJson ? { "${BF_PROPS}": __bfPropsJson } : {})}`
       }
@@ -1401,7 +1408,15 @@ export class HonoAdapter extends JsxAdapter implements IRNodeEmitter<HonoRenderC
     // Pass parent scope + slot id to the child so it can stamp bf-h / bf-m
     // for upsertChild's (bf-h, bf-m) primary lookup (#1249).
     const bfMountAttr = comp.slotId ? ` __bfParent={__scopeId} __bfMount={'${comp.slotId}'}` : ''
-    if (ctx?.isRootOfClientComponent) {
+    if (!this.hasClientInteractivity) {
+      // A server component's child is on its own (#4100). No `__bfChild`,
+      // `__bfParent` or `__bfMount`: nothing will call `initChild` for it,
+      // and `bf-h` would make the hydration walk skip it. The scope goes
+      // down as `__bfScope`, which a client child ignores (it takes its own
+      // `Name_xxxxxx` id, the one the walk resolves its init by) and a
+      // server child inherits.
+      scopeAttr = comp.slotId ? ` __bfScope={\`\${__scopeId}_${comp.slotId}\`}` : ' __bfScope={__scopeId}'
+    } else if (ctx?.isRootOfClientComponent) {
       // Root component: if it has a slotId, include it so client JS can find it
       // with [bf-s$="_sX"] selector. Otherwise pass parent's scope directly.
       //

@@ -1,3 +1,4 @@
+'use client'
 import { SlotPositionsPanel } from './SlotPositionsPanel'
 
 export function SlotForwardCard(props: { header?: any }) {

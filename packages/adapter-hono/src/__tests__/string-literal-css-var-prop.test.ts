@@ -67,6 +67,7 @@ describe('string-literal component prop containing CSS function-shape (#135)', (
     // Regression guard — the JS-expression branch must remain reachable
     // for non-literal values (the case `isJsExpression` was added for).
     const source = `
+      'use client'
       function B(props: { onClick: (e: Event) => void }) {
         return <button onClick={props.onClick} />
       }

@@ -104,6 +104,22 @@ describe('discoverComponents', () => {
     expect(byName['Parent.tsx']).toBe(true)
     expect(byName['Leaf.tsx']).toBe(false)
   })
+
+  // #4100: on an adapter that keeps server components on the server, the
+  // parent emits no client JS and the child is a hydration root of its own,
+  // so the parent has nothing to bundle.
+  test('with serverComponentsStayOnServer, only the client child needs an entry', async () => {
+    dir = await mkdtemp(join(tmpdir(), 'barefoot-discover-entry-server-'))
+    await writeFile(join(dir, 'Child.tsx'), '\'use client\'\nexport function Child() { return <span/> }')
+    await writeFile(
+      join(dir, 'Parent.tsx'),
+      "import { Child } from './Child'\nexport function Parent() { return <div><Child/></div> }",
+    )
+
+    const found = await discoverComponents([dir], p => Bun.file(p).text(), { serverComponentsStayOnServer: true })
+    const byName = Object.fromEntries(found.map(f => [f.absPath.slice(dir.length + 1), f.needsClientEntry]))
+    expect(byName).toEqual({ 'Child.tsx': true, 'Parent.tsx': false })
+  })
 })
 
 describe('computeClientEntryPaths', () => {

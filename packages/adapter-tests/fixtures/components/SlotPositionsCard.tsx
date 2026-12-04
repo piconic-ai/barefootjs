@@ -1,3 +1,4 @@
+'use client'
 export function SlotPositionsCard({ header, children }: { header?: any; children?: any }) {
   return (
     <section>

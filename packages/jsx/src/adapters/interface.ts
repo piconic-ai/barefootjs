@@ -262,6 +262,20 @@ export interface TemplateAdapter {
    */
   emitsTemplates?: boolean
   /**
+   * `true` when this adapter renders a component without `"use client"` as
+   * server output only: no hydration root, no serialized props, and its
+   * `"use client"` children as roots of their own (#4100). The compiler then
+   * emits no client JS for such a component and refuses the constructs that
+   * need one (BF004 to BF007); see `isServerOnlyComponent`.
+   *
+   * A migration flag, not a design axis: the reference adapter sets it, each
+   * template adapter sets it in the change that teaches its templates the
+   * same rendering, and the flag is deleted when the last one has. Until an
+   * adapter sets it, its server components keep the previous behaviour
+   * (parent init + `initChild`), so a client child of one still hydrates.
+   */
+  serverComponentsStayOnServer?: boolean
+  /**
    * Module specifier of the SSR shim for `@barefootjs/client` (and
    * `/runtime`). When set, the compiler rewrites client-package imports in
    * SSR templates to point at this shim instead of stripping them. The shim

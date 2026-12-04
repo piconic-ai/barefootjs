@@ -100,6 +100,11 @@ export interface DiscoveredComponent {
    * element carrying the child marker, deferring to the parent's
    * `initChild`; if the parent's own bundle never ships, that call never
    * happens and the child never hydrates, silently).
+   *
+   * That is the rule for an adapter whose server components still hydrate.
+   * On one that keeps them on the server (`serverComponentsStayOnServer`,
+   * #4100) a server file emits no client JS and its client descendants are
+   * roots of their own, so this equals `isClient`.
    */
   needsClientEntry: boolean
   /**
@@ -183,6 +188,7 @@ export interface ResolvedComponentDirEntry {
 export async function discoverComponents(
   entries: readonly (string | ResolvedComponentDirEntry)[],
   readFile: (absPath: string) => Promise<string>,
+  options: DiscoverOptions = {},
 ): Promise<DiscoveredComponent[]> {
   const seen = new Set<string>()
   const out: Omit<DiscoveredComponent, 'needsClientEntry'>[] = []
@@ -212,7 +218,12 @@ export async function discoverComponents(
       })
     }
   }
-  const clientEntryPaths = computeClientEntryPaths(out)
+  // An adapter that keeps server components on the server emits no client
+  // JS for them, and their client descendants are their own roots: only a
+  // `'use client'` file has a bundle to ship.
+  const clientEntryPaths = options.serverComponentsStayOnServer
+    ? new Set(out.filter(row => row.isClient).map(row => row.absPath))
+    : computeClientEntryPaths(out)
   return out.map(row => ({ ...row, needsClientEntry: clientEntryPaths.has(row.absPath) }))
 }
 
@@ -243,6 +254,14 @@ function nameIndexOver<T extends Pick<DiscoveredComponent, 'absPath' | 'exported
     }
   }
   return index
+}
+
+export interface DiscoverOptions {
+  /**
+   * The adapter's `serverComponentsStayOnServer` (#4100). When set, a file
+   * without `'use client'` never needs a client entry, whatever it renders.
+   */
+  serverComponentsStayOnServer?: boolean
 }
 
 /**

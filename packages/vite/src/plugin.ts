@@ -242,6 +242,9 @@ export function barefoot(options: BarefootViteOptions): Plugin {
   // rather than a silent drop.
   let templatesDir: string | undefined
   let resolvedConfig: ResolvedConfig | undefined
+  // Whether a server file can need a client entry is the adapter's answer
+  // (see `DiscoveredComponent.needsClientEntry`).
+  const discoverOptions = { serverComponentsStayOnServer: options.adapter.serverComponentsStayOnServer === true }
 
   // Name → absolute-path index for resolving `@bf-child:<Name>` markers
   // (see `child-marker.ts` and `discover.ts`'s `buildChildNameIndex`).
@@ -569,7 +572,7 @@ export function barefoot(options: BarefootViteOptions): Plugin {
     const config = resolvedConfig
     if (!config) return
 
-    const discovered = await discoverComponents(dirEntries, absPath => readFile(absPath, 'utf8'))
+    const discovered = await discoverComponents(dirEntries, absPath => readFile(absPath, 'utf8'), discoverOptions)
     childNameIndex = buildChildNameIndex(discovered)
     const types = await emitTemplatesFor(discovered, config.root, component => ({
       scriptAssets: devScriptAssets(config, devOrigin, component.absPath),
@@ -629,7 +632,7 @@ export function barefoot(options: BarefootViteOptions): Plugin {
       const guessedRoot = userConfig.root ? resolve(process.cwd(), userConfig.root) : process.cwd()
       const guessedEntries = normalizeComponents(options.components, guessedRoot)
       const dirs = guessedEntries.map(e => e.dir)
-      const found = await discoverComponents(guessedEntries, absPath => readFile(absPath, 'utf8'))
+      const found = await discoverComponents(guessedEntries, absPath => readFile(absPath, 'utf8'), discoverOptions)
 
       const input: Record<string, string> = {}
       for (const c of found) {
@@ -680,7 +683,7 @@ export function barefoot(options: BarefootViteOptions): Plugin {
       dirEntries = normalizeComponents(options.components, config.root)
       componentDirs = dirEntries.map(e => e.dir)
       templatesDir = options.templates !== undefined ? resolve(config.root, options.templates) : undefined
-      const discovered = await discoverComponents(dirEntries, absPath => readFile(absPath, 'utf8'))
+      const discovered = await discoverComponents(dirEntries, absPath => readFile(absPath, 'utf8'), discoverOptions)
       childNameIndex = buildChildNameIndex(discovered)
       // Seed the shared Program now, before Rollup's graph pass starts
       // calling `transform` — otherwise the first type-needing file the
@@ -737,6 +740,7 @@ export function barefoot(options: BarefootViteOptions): Plugin {
       const discovered: DiscoveredComponent[] = await discoverComponents(
         dirEntries,
         absPath => readFile(absPath, 'utf8'),
+        discoverOptions,
       )
 
       const outDir = resolve(config.root, config.build.outDir)

@@ -1,3 +1,4 @@
+'use client'
 import { TemplateDelimiterBadge } from './TemplateDelimiterBadge'
 
 export function StaticChildQuotedKeys() {

@@ -72,8 +72,9 @@
  */
 
 import { afterAll, beforeAll, describe, test, expect } from 'bun:test'
-import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
 import ts from 'typescript'
 import { compileJSX } from '../compiler'
 import { TestAdapter } from '../adapters/test-adapter'
@@ -478,6 +479,25 @@ const ERROR_CODES_DOC_TOO_MINIMAL: Record<string, string> = {
 // loud about the gap until the emission site lands.
 const ERROR_CODES_UNIMPLEMENTED: Record<string, string> = {}
 
+// BF004–BF007 (#4100) are raised only for an adapter that keeps server
+// components on the server; the shared `adapter` above does not. Their
+// snippets compile against a copy that does, from a real directory, since
+// BF004 reads the imported file to see whether it is a client component.
+const SERVER_COMPONENT_CODES = new Set(['BF004', 'BF005', 'BF006', 'BF007'])
+
+function compileServerComponentDocExample(source: string) {
+  const dir = mkdtempSync(join(tmpdir(), 'bf-doc-server-component-'))
+  try {
+    // The client component the BF004 snippet imports.
+    writeFileSync(join(dir, 'SaveButton.tsx'), "'use client'\nexport function SaveButton() { return <button>Save</button> }\n")
+    return compileJSX(source, join(dir, 'Page.tsx'), {
+      adapter: Object.assign(new TestAdapter(), { serverComponentsStayOnServer: true }),
+    })
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+}
+
 function extractErrorCodeContracts(md: string): ErrorCodeContract[] {
   const lines = md.split('\n')
   const contracts: ErrorCodeContract[] = []
@@ -573,7 +593,7 @@ describe('docs/core/advanced/error-codes.md per-BFxxx matchers', () => {
       const source = isExpression
         ? EXPRESSION_SCAFFOLD_HEADER + c.body + EXPRESSION_SCAFFOLD_FOOTER
         : c.body + '\n'
-      const result = compileDocExample(source)
+      const result = SERVER_COMPONENT_CODES.has(c.code) ? compileServerComponentDocExample(source) : compileDocExample(source)
       const matched = result.errors.find(e => e.code === c.code)
       if (!matched) {
         const got = result.errors.map(e => `  ${e.severity} ${e.code}: ${e.message}`).join('\n') || '  (no diagnostics)'

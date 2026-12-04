@@ -1808,6 +1808,14 @@ export interface IRAttribute extends AttrMeta {
    */
   clientOnly?: boolean
   /**
+   * Set with `clientOnly` when the compiler itself deferred the attribute:
+   * the form-control lowering moves a `<textarea>` / `<select>` `value`
+   * into SSR content and leaves the attribute to the client. The author
+   * wrote no `/* @client *\/`, so a check that refuses the marker (BF006)
+   * skips it.
+   */
+  formValueLowered?: true
+  /**
    * Set when this attribute entry was produced by statically expanding a
    * closed-type `{...rest}` spread onto one of its known keys
    * (`expandSpreadAttribute`'s per-key branch, jsx-to-ir.ts) — #3057. The

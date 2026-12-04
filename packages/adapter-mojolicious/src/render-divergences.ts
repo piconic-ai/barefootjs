@@ -27,6 +27,12 @@ import type { RenderDivergences } from '@barefootjs/jsx'
 // refuses loudly with BF101 at compile time instead of silently crashing
 // Perl `strict`-mode template execution — see `conformance-pins.ts`.
 export const renderDivergences: RenderDivergences = {
+  // #4100: a no-directive component serializes nothing and its client child
+  // is its own root on the reference. This adapter still emits the parent's
+  // bf-p and mounts the child as the parent's slot.
+  'server-component-props': { limitation: 'server-component-props-serialized' },
+  'server-component-client-child': { limitation: 'server-component-props-serialized' },
+  'children-body-const-fallback-read': { limitation: 'server-component-props-serialized' },
   // A block memo computing `typeof` in a local before its `return`: the
   // memo is left uncomputed, so the slot renders empty.
   'memo-typeof-block-statements': { limitation: 'memo-block-unlowered-operator' },

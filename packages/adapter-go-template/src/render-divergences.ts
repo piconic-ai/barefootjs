@@ -117,6 +117,12 @@ import type { RenderDivergences } from '@barefootjs/jsx'
 // in markup outside a `{{…}}` action, so a `"` no longer closes the
 // surrounding attribute.
 export const renderDivergences: RenderDivergences = {
+  // #4100: a no-directive component serializes nothing and its client child
+  // is its own root on the reference. This adapter still emits the parent's
+  // bf-p and mounts the child as the parent's slot.
+  'server-component-props': { limitation: 'server-component-props-serialized' },
+  'server-component-client-child': { limitation: 'server-component-props-serialized' },
+  'children-body-const-fallback-read': { limitation: 'server-component-props-serialized' },
   // A block memo no template lowers whose value only the static evaluator
   // computes: the constructor leaves it unseeded, so the slot renders empty.
   'memo-block-branch-local-scope': { limitation: 'block-memo-static-value-unseeded' },

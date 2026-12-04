@@ -128,7 +128,7 @@ describe('serializeHydrationProps — liveOnlyProps (Move C, Prop Boundary Contr
         "[barefootjs] Cannot serialize prop 'value' of <Display> for hydration: it is declared `() => number` " +
           "and read by the component's client code, but a function cannot cross the bf-p JSON boundary (the " +
           'client would hydrate against `undefined` and throw). A function-typed prop can only reach <Display> ' +
-          'live — render <Display> from a compiled parent component (initChild) or mount it client-side ' +
+          'live — render <Display> from a "use client" parent component (initChild) or mount it client-side ' +
           '(createComponent); from a route handler pass the data and let the component own the accessor.',
       )
     }
@@ -158,7 +158,7 @@ describe('function-typed prop at the hydration boundary — root vs. child (Move
       "[barefootjs] Cannot serialize prop 'value' of <Display> for hydration: it is declared `() => number` " +
         "and read by the component's client code, but a function cannot cross the bf-p JSON boundary (the " +
         'client would hydrate against `undefined` and throw). A function-typed prop can only reach <Display> ' +
-        'live — render <Display> from a compiled parent component (initChild) or mount it client-side ' +
+        'live — render <Display> from a "use client" parent component (initChild) or mount it client-side ' +
         '(createComponent); from a route handler pass the data and let the component own the accessor.',
     )
   })
@@ -182,27 +182,25 @@ describe('function-typed prop at the hydration boundary — root vs. child (Move
     expect(html).not.toContain('bf-p=')
   })
 
-  test('negative — server parent: the same component, rendered as a child of a plain (non-"use client") server component, renders successfully', async () => {
-    // The function value originates as a LOCAL constant in the server
-    // parent's own body, never crossing that parent's own hydration
-    // boundary (the parent has no props of its own to serialize) — the
-    // legitimate "always used as a compiled child" pattern the Move A/C
-    // design calls out (Context-provider-style components). The parent
-    // still ends up needing its own client wiring (`__bfChild={true}`
-    // passed to `Display`) purely because it renders an interactive child.
-    const html = await renderHonoComponent({
-      adapter: new HonoAdapter(),
-      source: `
-        import { Display } from './display'
-        export function ServerParent() {
-          const getValue = () => 42
-          return <div><Display value={getValue} /></div>
-        }
-      `,
-      components: { './display.tsx': DISPLAY_SOURCE },
-    })
-    expect(html).toContain('bf-h=')
-    expect(html).not.toContain('bf-p=')
+  test('server parent: the child is its own hydration root, so the function fails SSR the same way', async () => {
+    // A component without "use client" never runs in the browser (#4100):
+    // it has no init to hand `getValue` to the child live, and the child is
+    // a root that reads its props from bf-p. With real files the compiler
+    // refuses this at build time (BF004); these virtual sources cannot be
+    // resolved to a "use client" file, so the runtime check is what fires.
+    await expect(
+      renderHonoComponent({
+        adapter: new HonoAdapter(),
+        source: `
+          import { Display } from './display'
+          export function ServerParent() {
+            const getValue = () => 42
+            return <div><Display value={getValue} /></div>
+          }
+        `,
+        components: { './display.tsx': DISPLAY_SOURCE },
+      }),
+    ).rejects.toThrow('Render failed with status 500')
   })
 
   test('gating regression: a CHILD-scope component with an unrelated rich-type (Map) prop now renders successfully instead of 500ing', async () => {
@@ -215,6 +213,7 @@ describe('function-typed prop at the hydration boundary — root vs. child (Move
     const html = await renderHonoComponent({
       adapter: new HonoAdapter(),
       source: `
+        'use client'
         import { Leaf } from './leaf'
         export function MapParent() {
           const data = new Map([['x', 1]])
@@ -316,5 +315,79 @@ describe('serializeHydrationProps — integration via real Hono SSR render', () 
   test('an array prop (JSON-safe) renders successfully', async () => {
     const html = await renderHonoComponent({ adapter: new HonoAdapter(), source: SOURCE, props: { data: [1, 2, 3] } })
     expect(html).toContain('bf-p=')
+  })
+})
+
+describe('JSX values in the payload (#4100)', () => {
+  // A JSX node is an un-rendered tree holding the props of every component
+  // inside it. Serializing it would copy a server component's props into
+  // the payload of the client component that only receives the rendered
+  // result.
+  const CARD_SOURCE = `
+    'use client'
+    import { createSignal } from '@barefootjs/client'
+    export function Card({ title, children }: { title: string; children?: unknown }) {
+      const [open, setOpen] = createSignal(true)
+      return (
+        <section data-open={open() ? 'y' : 'n'}>
+          <h2 onClick={() => setOpen(v => !v)}>{title}</h2>
+          <div>{children}</div>
+        </section>
+      )
+    }
+  `
+  const PROFILE_SOURCE = `
+    type User = { name: string; email: string }
+    export function Profile({ user }: { user: User }) {
+      return <p>{user.name}</p>
+    }
+  `
+
+  test('a server component passed as children leaves none of its props in the client parent\'s bf-p', async () => {
+    const html = await renderHonoComponent({
+      adapter: new HonoAdapter(),
+      source: `
+        import { Card } from './card'
+        import { Profile } from './profile'
+        type User = { name: string; email: string }
+        export function Page({ user }: { user: User }) {
+          return <main><Card title="Account"><Profile user={user} /></Card></main>
+        }
+      `,
+      props: { user: { name: 'Ada', email: 'ada@example.test' } },
+      components: { './card.tsx': CARD_SOURCE, './profile.tsx': PROFILE_SOURCE },
+    })
+    expect(html).toContain('<p')
+    expect(html).toContain('Ada')
+    expect(html).not.toContain('ada@example.test')
+    const payloads = [...html.matchAll(/bf-p="([^"]*)"/g)].map(m => JSON.parse(m[1].replaceAll('&quot;', '"')))
+    expect(payloads).toEqual([{ title: 'Account' }])
+  })
+
+  test('several children: the elements are dropped from the array, with the props of the components inside them', async () => {
+    const html = await renderHonoComponent({
+      adapter: new HonoAdapter(),
+      source: `
+        import { Card } from './card'
+        import { Profile } from './profile'
+        type User = { name: string; email: string }
+        export function Page({ user }: { user: User }) {
+          return <main><Card title="Account">intro<Profile user={user} /><Profile user={user} /></Card></main>
+        }
+      `,
+      props: { user: { name: 'Ada', email: 'ada@example.test' } },
+      components: { './card.tsx': CARD_SOURCE, './profile.tsx': PROFILE_SOURCE },
+    })
+    expect(html).not.toContain('ada@example.test')
+    const payloads = [...html.matchAll(/bf-p="([^"]*)"/g)].map(m => JSON.parse(m[1].replaceAll('&quot;', '"')))
+    expect(payloads).toEqual([{ title: 'Account', children: ['intro', null, null] }])
+  })
+
+  test('an element is dropped at any depth, the way JSON.stringify drops a function', async () => {
+    const { jsx } = await import('hono/jsx')
+    const node = jsx('p', { 'data-secret': 's3cret' }, 'inner')
+    expect(serializeHydrationProps({ children: ['before', node], slot: { header: node }, n: 1 }, 'Card')).toBe(
+      '{"children":["before",null],"slot":{},"n":1}',
+    )
   })
 })

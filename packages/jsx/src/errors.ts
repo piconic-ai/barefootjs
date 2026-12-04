@@ -18,6 +18,13 @@ export const ErrorCodes = {
   // Directive errors (BF001-BF009)
   MISSING_USE_CLIENT: 'BF001',
   CLIENT_IMPORTING_SERVER: 'BF003',
+  // BF004-BF007: constructs a server component (no "use client") cannot
+  // carry, because it ships no client JS and serializes no props (#4100).
+  // See `server-component-boundary.ts`.
+  SERVER_COMPONENT_FUNCTION_PROP: 'BF004',
+  SERVER_COMPONENT_EVENT_HANDLER: 'BF005',
+  SERVER_COMPONENT_CLIENT_MARKER: 'BF006',
+  SERVER_COMPONENT_CONTEXT_PROVIDER: 'BF007',
 
   // Signal/Memo errors (BF011-BF019). BF012 is retired (see
   // `invalid-signal-usage.audit.test.ts`) — BF013 is the next free slot.
@@ -237,6 +244,14 @@ const errorMessages: Record<ErrorCode, string> = {
     "'use client' directive required for components with createSignal or event handlers",
   [ErrorCodes.CLIENT_IMPORTING_SERVER]:
     'Client component cannot import server component',
+  [ErrorCodes.SERVER_COMPONENT_FUNCTION_PROP]:
+    'A component without "use client" cannot pass a function to a client component',
+  [ErrorCodes.SERVER_COMPONENT_EVENT_HANDLER]:
+    'A component without "use client" cannot attach an event handler or a ref',
+  [ErrorCodes.SERVER_COMPONENT_CLIENT_MARKER]:
+    'A component without "use client" cannot contain a /* @client */ expression',
+  [ErrorCodes.SERVER_COMPONENT_CONTEXT_PROVIDER]:
+    'A component without "use client" cannot render a Context.Provider',
 
   [ErrorCodes.SIGNAL_OUTSIDE_COMPONENT]:
     'Module-level reactive declaration (createSignal / createMemo) is not allowed. ' +
