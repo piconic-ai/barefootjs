@@ -389,13 +389,15 @@ describe('BF003 through an aliased import', () => {
     files: Record<string, string>
     /** `compilerOptions.paths` of the project `tsconfig.json`; omitted writes no tsconfig. */
     tsconfigPaths?: Record<string, string[]>
-    /** Vite `resolve.alias`, replacements relative to the project root. */
-    alias?: { find: string; replacement: string }[]
-    /** Vite `resolve.extensions`; omitted leaves Vite's default order. */
-    extensions?: string[]
   }
 
-  async function buildWith(project: Project): Promise<AnyPlugin> {
+  // The plugin asks Vite for each aliased specifier through the hook
+  // context. These projects configure no Vite alias, so Vite has no answer
+  // (`null`) and the project's tsconfig `paths` decide. What Vite itself
+  // resolves is covered by real builds in `e2e-vite-alias.test.ts`.
+  const viteHasNoAnswer = { resolve: async () => null }
+
+  async function buildWith(project: Project): Promise<() => Promise<void>> {
     dir = await mkdtemp(join(tmpdir(), 'barefoot-plugin-bf003-alias-'))
     for (const [rel, content] of Object.entries(project.files)) {
       await mkdir(join(dir, rel, '..'), { recursive: true })
@@ -409,18 +411,10 @@ describe('BF003 through an aliased import', () => {
     }
     const plugin = makePlugin('src/components', 'internal/views', new GoTemplateAdapter({ packageName: 'main' }))
     await plugin.config({ root: dir }, { command: 'build', mode: 'production' })
-    plugin.configResolved({
-      root: dir,
-      base: '/',
-      build: { outDir: 'dist', manifest: true },
-      resolve: {
-        alias: (project.alias ?? []).map(a => ({ find: a.find, replacement: join(dir, a.replacement) })),
-        extensions: project.extensions,
-      },
-    })
+    plugin.configResolved({ root: dir, base: '/', build: { outDir: 'dist', manifest: true } })
     await mkdir(join(dir, 'dist/.vite'), { recursive: true })
     await writeFile(join(dir, 'dist/.vite/manifest.json'), '{}')
-    return plugin
+    return () => plugin.writeBundle.call(viteHasNoAnswer)
   }
 
   const labelProject = (label: string, extra: Partial<Project>): Project => ({
@@ -434,92 +428,41 @@ describe('BF003 through an aliased import', () => {
   // The per-file compile cannot resolve `@/…`, so before the corpus check
   // this built clean and `Label` never hydrated.
   test('the eager pass refuses a "use client" file importing a no-directive component (tsconfig paths to the sources)', async () => {
-    const plugin = await buildWith(labelProject(SERVER_LABEL, { tsconfigPaths: { '@/*': ['./src/*'] } }))
-    await expect(plugin.writeBundle()).rejects.toThrow(/BF003[\s\S]*'Label' from '@\/components\/ui\/label'/)
+    const writeBundle = await buildWith(labelProject(SERVER_LABEL, { tsconfigPaths: { '@/*': ['./src/*'] } }))
+    await expect(writeBundle()).rejects.toThrow(/BF003[\s\S]*'Label' from '@\/components\/ui\/label'/)
   })
 
   // This repo's apps map the alias to the compiled templates, which may not
   // exist yet when the check runs. The emitted path maps back to its source.
   test('tsconfig paths to the emitted templates resolve back to the source', async () => {
-    const plugin = await buildWith(
+    const writeBundle = await buildWith(
       labelProject(SERVER_LABEL, { tsconfigPaths: { '@/components/*': ['./internal/views/*'] } }),
     )
-    await expect(plugin.writeBundle()).rejects.toThrow(/BF003[\s\S]*'Label' from '@\/components\/ui\/label'/)
-  })
-
-  test('a Vite resolve.alias to the sources is honored', async () => {
-    const plugin = await buildWith(labelProject(SERVER_LABEL, { alias: [{ find: '@', replacement: 'src' }] }))
-    await expect(plugin.writeBundle()).rejects.toThrow(/BF003[\s\S]*'Label' from '@\/components\/ui\/label'/)
+    await expect(writeBundle()).rejects.toThrow(/BF003[\s\S]*'Label' from '@\/components\/ui\/label'/)
   })
 
   test('the same import builds once the target has "use client"', async () => {
-    const plugin = await buildWith(labelProject(CLIENT_LABEL, { tsconfigPaths: { '@/*': ['./src/*'] } }))
-    await expect(plugin.writeBundle()).resolves.toBeUndefined()
+    const writeBundle = await buildWith(labelProject(CLIENT_LABEL, { tsconfigPaths: { '@/*': ['./src/*'] } }))
+    await expect(writeBundle()).resolves.toBeUndefined()
   })
 
   // Discovery and the per-file compile agree on what counts as the directive.
   test('a target whose "use client" follows another directive builds', async () => {
-    const plugin = await buildWith(
+    const writeBundle = await buildWith(
       labelProject(`'use strict'\n${CLIENT_LABEL}`, { tsconfigPaths: { '@/*': ['./src/*'] } }),
     )
-    await expect(plugin.writeBundle()).resolves.toBeUndefined()
+    await expect(writeBundle()).resolves.toBeUndefined()
   })
 
   // Without a configuration that says where `@/…` points, a file sharing
   // the name and the path suffix is not evidence of the import's target.
   test('an alias nobody configured is not reported', async () => {
-    const plugin = await buildWith(labelProject(SERVER_LABEL, {}))
-    await expect(plugin.writeBundle()).resolves.toBeUndefined()
-  })
-
-  const twoCards = (alias: string): Project => ({
-    files: {
-      'src/components/client/components/card.tsx':
-        '\'use client\'\nexport function Card(props: { text: string }) { return <p>{props.text}</p> }',
-      'src/components/server/components/card.tsx':
-        'export function Card(props: { text: string }) { return <p>{props.text}</p> }',
-      'src/components/Form.tsx': formSource('import { Card } from \'@/components/card\'', 'Card'),
-    },
-    alias: [{ find: '@', replacement: alias }],
-  })
-
-  // Two discovered files export `Card` under the same path suffix. Only the
-  // alias says which one the import means.
-  test('an alias that targets the client file builds beside an unrelated server file of the same name', async () => {
-    const plugin = await buildWith(twoCards('src/components/client'))
-    await expect(plugin.writeBundle()).resolves.toBeUndefined()
-  })
-
-  test('the same alias pointed at the server file is refused, naming that file', async () => {
-    const plugin = await buildWith(twoCards('src/components/server'))
-    await expect(plugin.writeBundle()).rejects.toThrow(/BF003[\s\S]*server\/components\/card\.tsx/)
-  })
-
-  // Vite tries `.js` before `.tsx` (`resolve.extensions`), so `@/card`
-  // loads the plain module and the discovered server `card.tsx` beside it
-  // is not the import's target.
-  const jsBesideTsx = (extensions?: string[]): Project => ({
-    files: {
-      'src/components/card.js': 'export function Card() { return null }',
-      'src/components/card.tsx': 'export function Card(props: { text: string }) { return <p>{props.text}</p> }',
-      'src/components/Form.tsx': formSource('import { Card } from \'@/card\'', 'Card'),
-    },
-    alias: [{ find: '@', replacement: 'src/components' }],
-    extensions,
-  })
-
-  test('a plain module Vite resolves ahead of a same-named server component is not reported', async () => {
-    const plugin = await buildWith(jsBesideTsx())
-    await expect(plugin.writeBundle()).resolves.toBeUndefined()
-  })
-
-  test('the configured resolve.extensions order decides which of the two files is the target', async () => {
-    const plugin = await buildWith(jsBesideTsx(['.tsx', '.js']))
-    await expect(plugin.writeBundle()).rejects.toThrow(/BF003[\s\S]*'Card' from '@\/card'/)
+    const writeBundle = await buildWith(labelProject(SERVER_LABEL, {}))
+    await expect(writeBundle()).resolves.toBeUndefined()
   })
 
   test('a default import is matched to the default export whatever its local name', async () => {
-    const plugin = await buildWith({
+    const writeBundle = await buildWith({
       files: {
         'src/components/ui/label.tsx':
           'export default function Label(props: { text: string }) { return <label>{props.text}</label> }',
@@ -527,7 +470,7 @@ describe('BF003 through an aliased import', () => {
       },
       tsconfigPaths: { '@/*': ['./src/*'] },
     })
-    await expect(plugin.writeBundle()).rejects.toThrow(/BF003[\s\S]*'FieldLabel' from '@\/components\/ui\/label'/)
+    await expect(writeBundle()).rejects.toThrow(/BF003[\s\S]*'FieldLabel' from '@\/components\/ui\/label'/)
   })
 })
 
