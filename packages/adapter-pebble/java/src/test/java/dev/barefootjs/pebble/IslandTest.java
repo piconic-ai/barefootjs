@@ -113,6 +113,27 @@ class IslandTest {
   }
 
   @Test
+  void sourceFileSiblingsRenderAsChildrenWithTheirOwnDefaults(@TempDir Path dir) throws Exception {
+    // A real build manifest: `Panel.tsx` lists `PanelItem` first.
+    Files.writeString(dir.resolve("manifest.json"), """
+        {"Panel": {"markedTemplate": "PanelItem.peb",
+          "ssrDefaults": {"on": {"propName": "defaultOn", "value": false}},
+          "components": {
+            "PanelItem": {"markedTemplate": "PanelItem.peb", "ssrDefaults": {"on": {"propName": "defaultOn", "value": false}}},
+            "Panel": {"markedTemplate": "Panel.peb", "ssrDefaults": {"title": {"propName": "title", "value": "T"}}}}}}
+        """);
+    Files.writeString(
+        dir.resolve("Panel.peb"),
+        "<div bf-s=\"{{ bf.scope_attr() }}\">{{ title }}{{ bf.render_child('panel_item', {'label': 'a'}) | raw }}</div>\n");
+    // `render_child` resolves the snake_case registry name as the file name.
+    Files.writeString(dir.resolve("panel_item.peb"), "<i>{{ label }}:{{ on ? 'on' : 'off' }}</i>\n");
+    Map<String, ChildMeta> manifest = ManifestLoader.loadFromBuildManifest(dir.resolve("manifest.json"));
+
+    String html = render(dir, "{{ bf.island('Panel') }}", Map.of(), manifest);
+    assertTrue(html.matches("<div bf-s=\"Panel_[0-9a-f]{6}\">T<i>a:off</i></div>"), html);
+  }
+
+  @Test
   void unknownNameFailsLoudlyWithManifest(@TempDir Path dir) throws Exception {
     writeComponents(dir);
     Exception e = assertThrows(

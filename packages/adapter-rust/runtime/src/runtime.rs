@@ -1419,6 +1419,7 @@ impl BfInstance {
                 drop(registered);
                 crate::manifest::register_components_from_manifest(&self.session, manifest, &HashMap::new());
             }
+            crate::manifest::register_island_siblings(&self.session, manifest, name);
         }
 
         let js_props = JsValue::Object(props.iter().map(|(k, v)| (k.clone(), mj_to_js(v))).collect());

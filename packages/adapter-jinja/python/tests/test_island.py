@@ -90,6 +90,33 @@ class IslandTest(unittest.TestCase):
         with self.assertRaisesRegex(LookupError, 'island "Nope" is not a component in the build manifest'):
             bf.island("Nope")
 
+    def test_components_sharing_the_island_source_file_render_as_children(self):
+        # `Panel.tsx` exports `Panel` and `PanelItem`; the island's own
+        # `render_child('panel_item', ...)` resolves without hand-registering.
+        for name, body in (
+            ("Panel", "<div bf-s=\"{{ bf.scope_attr() }}\">{{ bf.render_child('panel_item', {'label': 'a'}) | safe }}</div>\n"),
+            ("PanelItem", "<i bf-s=\"{{ bf.scope_attr() }}\">{{ label }}:{{ on }}</i>\n"),
+        ):
+            with open(os.path.join(self._dir.name, f"{name}.jinja"), "w", encoding="utf-8") as f:
+                f.write(body)
+        manifest = {
+            **_manifest(),
+            "Panel": {
+                "markedTemplate": "PanelItem.jinja",
+                "components": {
+                    "PanelItem": {"markedTemplate": "PanelItem.jinja", "ssrDefaults": {"on": {"propName": "defaultOn", "value": False}}},
+                    "Panel": {"markedTemplate": "Panel.jinja"},
+                },
+            },
+        }
+        bf = BarefootJS(None, {"backend": self.backend, "manifest": manifest})
+        kept = BarefootJS(None, {"backend": self.backend, "manifest": manifest})
+        kept.register_child_renderer("panel_item", lambda props, caller=None: "kept")
+
+        self.assertRegex(bf.island("Panel"), r'^<div bf-s="Panel_\d{6}"><i bf-s="PanelItem_[0-9a-f]{6}">a:False</i></div>$')
+        self.assertNotIn("panel", bf._child_renderers(), "the island is not its own child")
+        self.assertRegex(kept.island("Panel"), r">kept</div>$", "a renderer the request holds is kept")
+
 
 if __name__ == "__main__":
     unittest.main()

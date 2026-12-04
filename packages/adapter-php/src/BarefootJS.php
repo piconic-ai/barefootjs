@@ -582,8 +582,6 @@ final class BarefootJS
     {
         $signalInits = $opts['signal_init'] ?? [];
         $this->attrs['_manifest_children_registered'] = true;
-        $parentScope = $this->_scope_id();
-        $parent = $this;
 
         foreach (self::toAssoc($manifest) as $entryName => $entry) {
             // `__barefoot__` is the runtime entry, not a component.
@@ -604,62 +602,74 @@ final class BarefootJS
             $signalInit = $signalInits[$slotKey] ?? null;
             $manifestDefaults = $entryArr['ssrDefaults'] ?? null;
 
-            $renderer = function (array $props, ?BarefootJS $caller = null) use ($parent, $parentScope, $templateName, $signalInit, $manifestDefaults) {
-                $host = $caller ?? $parent;
-                $hostScope = $host->_scope_id() ?? $parentScope;
-                // Child shares the parent's backend so nested renders go
-                // through the same engine.
-                $childBf = new BarefootJS($parent->c, ['backend' => $parent->backend]);
-                $slotId = $props['_bf_slot'] ?? null;
-                unset($props['_bf_slot']);
-                // JSX `key` (a reserved prop) -> data-key on the child's
-                // scope root for keyed-loop reconciliation.
-                $dataKey = array_key_exists('key', $props) ? $props['key'] : null;
-                unset($props['key']);
-                if (!Undefined::isNullish($dataKey)) {
-                    $childBf->_data_key($dataKey);
-                }
-                if ($slotId) {
-                    $childBf->_scope_id($hostScope . '_' . $slotId);
-                } else {
-                    $childBf->_scope_id($templateName . '_' . substr(bin2hex(random_bytes(4)), 0, 6));
-                }
-                $childBf->_is_child(true);
-                // (#1249) Slot identity: host scope + slot id.
-                if ($slotId) {
-                    $childBf->_bf_parent($hostScope);
-                    $childBf->_bf_mount($slotId);
-                }
-                // Share the root registry so the child's own template can
-                // render further imported components (#1897).
-                $childBf->_child_renderers($parent->_child_renderers());
-                $childBf->_scripts($parent->_scripts());
-                $childBf->_script_seen($parent->_script_seen());
-                $childBf->_preloads($parent->_preloads());
-                $childBf->_preload_seen($parent->_preload_seen());
-                // (#3119) Same reference-sharing reasoning as scripts/preloads
-                // above -- a portal-owning element nested several "use client"
-                // boundaries deep (DialogContent inside Dialog inside the
-                // page's own component) must reach the SAME collector the
-                // root's `portals()` reads.
-                $childBf->_portal_elements($parent->_portal_elements());
-
-                $extra = [];
-                if ($signalInit !== null) {
-                    $extra = $signalInit($props);
-                } elseif ($manifestDefaults !== null) {
-                    $extra = self::deriveStashFromDefaults($manifestDefaults, $props, $parent->backend);
-                }
-
-                $html = $parent->backend->render_named($templateName, $childBf, array_merge($props, $extra));
-                if (is_string($html) && str_ends_with($html, "\n")) {
-                    $html = substr($html, 0, -1); // chomp: remove at most one trailing newline
-                }
-                return $html;
-            };
-
-            $this->register_child_renderer($slotKey, $renderer);
+            $this->register_child_renderer(
+                $slotKey,
+                $this->manifestChildRenderer($templateName, $signalInit, $manifestDefaults)
+            );
         }
+    }
+
+    /** A child renderer for `render_child` that renders `$templateName`
+     * with `$manifestDefaults` (or `$signalInit`) seeding the template vars,
+     * sharing this instance's registry and collectors. */
+    private function manifestChildRenderer(string $templateName, $signalInit, $manifestDefaults): \Closure
+    {
+        $parentScope = $this->_scope_id();
+        $parent = $this;
+
+        return function (array $props, ?BarefootJS $caller = null) use ($parent, $parentScope, $templateName, $signalInit, $manifestDefaults) {
+            $host = $caller ?? $parent;
+            $hostScope = $host->_scope_id() ?? $parentScope;
+            // Child shares the parent's backend so nested renders go
+            // through the same engine.
+            $childBf = new BarefootJS($parent->c, ['backend' => $parent->backend]);
+            $slotId = $props['_bf_slot'] ?? null;
+            unset($props['_bf_slot']);
+            // JSX `key` (a reserved prop) -> data-key on the child's
+            // scope root for keyed-loop reconciliation.
+            $dataKey = array_key_exists('key', $props) ? $props['key'] : null;
+            unset($props['key']);
+            if (!Undefined::isNullish($dataKey)) {
+                $childBf->_data_key($dataKey);
+            }
+            if ($slotId) {
+                $childBf->_scope_id($hostScope . '_' . $slotId);
+            } else {
+                $childBf->_scope_id($templateName . '_' . substr(bin2hex(random_bytes(4)), 0, 6));
+            }
+            $childBf->_is_child(true);
+            // (#1249) Slot identity: host scope + slot id.
+            if ($slotId) {
+                $childBf->_bf_parent($hostScope);
+                $childBf->_bf_mount($slotId);
+            }
+            // Share the root registry so the child's own template can
+            // render further imported components (#1897).
+            $childBf->_child_renderers($parent->_child_renderers());
+            $childBf->_scripts($parent->_scripts());
+            $childBf->_script_seen($parent->_script_seen());
+            $childBf->_preloads($parent->_preloads());
+            $childBf->_preload_seen($parent->_preload_seen());
+            // (#3119) Same reference-sharing reasoning as scripts/preloads
+            // above -- a portal-owning element nested several "use client"
+            // boundaries deep (DialogContent inside Dialog inside the
+            // page's own component) must reach the SAME collector the
+            // root's `portals()` reads.
+            $childBf->_portal_elements($parent->_portal_elements());
+
+            $extra = [];
+            if ($signalInit !== null) {
+                $extra = $signalInit($props);
+            } elseif ($manifestDefaults !== null) {
+                $extra = self::deriveStashFromDefaults($manifestDefaults, $props, $parent->backend);
+            }
+
+            $html = $parent->backend->render_named($templateName, $childBf, array_merge($props, $extra));
+            if (is_string($html) && str_ends_with($html, "\n")) {
+                $html = substr($html, 0, -1); // chomp: remove at most one trailing newline
+            }
+            return $html;
+        };
     }
 
     /** A manifest `markedTemplate` path as `render_named`'s name: the
@@ -746,6 +756,7 @@ final class BarefootJS
             if (empty($this->attrs['_manifest_children_registered'])) {
                 $this->register_components_from_manifest($manifest);
             }
+            $this->registerIslandSiblings($manifest, $name);
         }
 
         $island = new BarefootJS($this->c, array_merge($this->config, ['backend' => $this->backend]));
@@ -792,6 +803,62 @@ final class BarefootJS
      * the file's own row when it has no `components` map, or else the
      * per-component row of whichever source file exports it (`ToggleItem`
      * inside `Toggle.tsx`). `null` when no source file exports `$name`. */
+    /** Register the components that share a source file with island
+     * `$name` (`ToggleItem` for `Toggle`, both in `Toggle.tsx`) under the
+     * snake_case key the compiled templates call, so the island's own
+     * `render_child` calls resolve. `register_components_from_manifest`
+     * registers only the `ui/<name>/index` registry. A renderer already held
+     * under that key is kept. */
+    private function registerIslandSiblings($manifest, string $name): void
+    {
+        $components = self::islandSourceComponents($manifest, $name);
+        if ($components === null) {
+            return;
+        }
+        $siblings = array_map('strval', array_keys($components));
+        sort($siblings, SORT_STRING);
+        foreach ($siblings as $sibling) {
+            if ($sibling === $name) {
+                continue;
+            }
+            $row = self::toAssoc($components[$sibling]);
+            $marked = $row['markedTemplate'] ?? '';
+            if (!is_string($marked) || $marked === '') {
+                continue;
+            }
+            $key = strtolower(ltrim((string) preg_replace('/([A-Z])/', '_$1', $sibling), '_'));
+            if (array_key_exists($key, $this->_child_renderers())) {
+                continue;
+            }
+            $this->register_child_renderer(
+                $key,
+                $this->manifestChildRenderer(self::templateNameFromMarked($marked), null, $row['ssrDefaults'] ?? null)
+            );
+        }
+    }
+
+    /** The `components` map of the source file that exports `$name`, or null. */
+    private static function islandSourceComponents($manifest, string $name): ?array
+    {
+        $rows = self::toAssoc($manifest);
+        $exports = function ($row) use ($name): ?array {
+            $components = self::toAssoc(self::toAssoc($row)['components'] ?? null);
+            $own = $components[$name] ?? null;
+            return ($own instanceof \stdClass || is_array($own)) ? $components : null;
+        };
+        if (array_key_exists($name, $rows) && ($found = $exports($rows[$name])) !== null) {
+            return $found;
+        }
+        $keys = array_map('strval', array_keys($rows));
+        sort($keys, SORT_STRING);
+        foreach ($keys as $key) {
+            if (($found = $exports($rows[$key])) !== null) {
+                return $found;
+            }
+        }
+        return null;
+    }
+
     private static function islandEntry($manifest, string $name): ?array
     {
         $rows = self::toAssoc($manifest);

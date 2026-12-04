@@ -62,6 +62,26 @@ module BarefootJS
   # the file's own row when it has no `components` map, or else the
   # per-component row of whichever source file exports it (`ToggleItem`
   # inside `Toggle.tsx`). `nil` when no source file exports `name`.
+  # The `components` map of the source file that exports `name`, or `nil`.
+  def self.island_source_components(manifest, name)
+    entry = manifest_key(manifest, name)
+    if entry.is_a?(Hash)
+      components = manifest_key(entry, :components)
+      return components if components.is_a?(Hash) && manifest_key(components, name).is_a?(Hash)
+    end
+    manifest.keys.map(&:to_s).sort.each do |key|
+      components = manifest_key(manifest_key(manifest, key), :components)
+      return components if components.is_a?(Hash) && manifest_key(components, name).is_a?(Hash)
+    end
+    nil
+  end
+
+  # PascalCase -> snake_case, the child name the compiled templates call
+  # (`ToggleItem` -> `toggle_item`), mirroring the adapter's `toTemplateName`.
+  def self.snake_case(name)
+    name.to_s.gsub(/([A-Z])/) { "_#{Regexp.last_match(1)}" }.downcase.delete_prefix('_')
+  end
+
   def self.island_entry(manifest, name)
     entry = manifest_key(manifest, name)
     if entry.is_a?(Hash)
@@ -433,8 +453,6 @@ module BarefootJS
     # opt-in override for defaults the static extractor can't see through.
     def register_components_from_manifest(manifest, signal_init: {})
       @manifest_children_registered = true
-      parent_scope = _scope_id
-      parent = self
 
       manifest.each do |entry_name, entry|
         next if entry_name.to_s == '__barefoot__'
@@ -450,51 +468,88 @@ module BarefootJS
         sig_init = signal_init[slot_key]
         manifest_defaults = entry[:ssrDefaults]
 
-        register_child_renderer(slot_key, lambda do |props, caller|
-          host = caller || parent
-          host_scope = host._scope_id || parent_scope
-          child_bf = self.class.new(parent.backend)
-          slot_id = props.delete(:_bf_slot)
-          data_key = props.delete(:key)
-          child_bf._data_key(data_key) unless BarefootJS.nullish?(data_key)
-          child_bf._scope_id(
-            slot_id ? "#{host_scope}_#{slot_id}" : "#{template_name}_#{rand.to_s[2, 6]}",
-          )
-          child_bf._is_child(true)
-          if slot_id
-            child_bf._bf_parent(host_scope)
-            child_bf._bf_mount(slot_id)
-          end
-          # Share the root registry so the child's own template can render
-          # further imported components (#1897).
-          child_bf._child_renderers(parent._child_renderers)
-          child_bf._scripts(parent._scripts)
-          child_bf._script_seen(parent._script_seen)
-          child_bf._preloads(parent._preloads)
-          child_bf._preload_seen(parent._preload_seen)
-          # Shares the SAME root-level array object as `_scripts` above —
-          # every child renderer registered here closes over `parent` (the
-          # instance `register_components_from_manifest` was called on, the
-          # page root), so this reaches ANY "use client" nesting depth for
-          # free, unlike the Go adapter's `PropagatePortals`, which needed
-          # an explicit recursive walk because Go structs copy fields by
-          # value rather than sharing a mutable reference (#3119).
-          child_bf._portal_elements(parent._portal_elements)
-
-          extra =
-            if sig_init
-              sig_init.call(props)
-            elsif manifest_defaults
-              self.class.send(:derive_vars_from_defaults, manifest_defaults, props)
-            else
-              {}
-            end
-
-          html = parent.backend.render_named(template_name, child_bf, props.merge(extra))
-          html.chomp
-        end)
+        register_child_renderer(slot_key, manifest_child_renderer(template_name, sig_init, manifest_defaults))
       end
     end
+
+    # Register the components that share a source file with island `name`
+    # (`ToggleItem` for `Toggle`, both in `Toggle.tsx`) under the snake_case
+    # key the compiled templates call, so the island's own `render_child`
+    # calls resolve. `register_components_from_manifest` registers only the
+    # `ui/<name>/index` registry. A renderer already held under that key is
+    # kept.
+    def register_island_siblings(manifest, name)
+      components = BarefootJS.island_source_components(manifest, name)
+      return unless components
+
+      components.keys.map(&:to_s).sort.each do |sibling|
+        next if sibling == name
+
+        row = BarefootJS.manifest_key(components, sibling)
+        marked = row.is_a?(Hash) ? BarefootJS.manifest_key(row, :markedTemplate) : nil
+        next if marked.nil? || marked.empty?
+
+        key = BarefootJS.snake_case(sibling)
+        next if _child_renderers.key?(key)
+
+        register_child_renderer(key, manifest_child_renderer(
+          BarefootJS.template_name_from_marked(marked), nil, BarefootJS.manifest_key(row, :ssrDefaults),
+        ))
+      end
+    end
+    private :register_island_siblings
+
+    # A child renderer for `render_child` that renders `template_name` with
+    # `manifest_defaults` (or `sig_init`) seeding the template vars, sharing
+    # this instance's registry and collectors.
+    def manifest_child_renderer(template_name, sig_init, manifest_defaults)
+      parent_scope = _scope_id
+      parent = self
+      lambda do |props, caller|
+        host = caller || parent
+        host_scope = host._scope_id || parent_scope
+        child_bf = self.class.new(parent.backend)
+        slot_id = props.delete(:_bf_slot)
+        data_key = props.delete(:key)
+        child_bf._data_key(data_key) unless BarefootJS.nullish?(data_key)
+        child_bf._scope_id(
+          slot_id ? "#{host_scope}_#{slot_id}" : "#{template_name}_#{rand.to_s[2, 6]}",
+        )
+        child_bf._is_child(true)
+        if slot_id
+          child_bf._bf_parent(host_scope)
+          child_bf._bf_mount(slot_id)
+        end
+        # Share the root registry so the child's own template can render
+        # further imported components (#1897).
+        child_bf._child_renderers(parent._child_renderers)
+        child_bf._scripts(parent._scripts)
+        child_bf._script_seen(parent._script_seen)
+        child_bf._preloads(parent._preloads)
+        child_bf._preload_seen(parent._preload_seen)
+        # Shares the SAME root-level array object as `_scripts` above —
+        # every child renderer registered here closes over `parent` (the
+        # instance `register_components_from_manifest` was called on, the
+        # page root), so this reaches ANY "use client" nesting depth for
+        # free, unlike the Go adapter's `PropagatePortals`, which needed
+        # an explicit recursive walk because Go structs copy fields by
+        # value rather than sharing a mutable reference (#3119).
+        child_bf._portal_elements(parent._portal_elements)
+
+        extra =
+          if sig_init
+            sig_init.call(props)
+          elsif manifest_defaults
+            self.class.send(:derive_vars_from_defaults, manifest_defaults, props)
+          else
+            {}
+          end
+
+        html = parent.backend.render_named(template_name, child_bf, props.merge(extra))
+        html.chomp
+      end
+    end
+    private :manifest_child_renderer
 
     # -----------------------------------------------------------------
     # Islands: a component rendered inside a host template the app owns
@@ -537,6 +592,7 @@ module BarefootJS
         template = marked unless marked.empty?
         defaults = BarefootJS.manifest_key(found, :ssrDefaults)
         register_components_from_manifest(manifest) unless @manifest_children_registered
+        register_island_siblings(manifest, name.to_s)
       end
 
       island = self.class.new(backend, manifest: @manifest)

@@ -264,4 +264,28 @@ bf_test('island: unknown component throws', function () use ($backend, $islandMa
     }
 });
 
+// Components that share the island's source file (`Panel.tsx` exports
+// `Panel` and `PanelItem`) render as its children without hand-registering;
+// a renderer the request already holds under that name is kept.
+file_put_contents($tmpDir . '/Panel.twig', "<div bf-s=\"{{ bf.scope_attr() }}\">{{ bf.render_child('panel_item', {label: 'a'}) | raw }}</div>\n");
+file_put_contents($tmpDir . '/PanelItem.twig', "<i bf-s=\"{{ bf.scope_attr() }}\">{{ label }}:{{ on ? 'on' : 'off' }}</i>\n");
+$panelManifest = json_decode(json_encode(['Panel' => [
+    'markedTemplate' => 'PanelItem.twig',
+    'components' => [
+        'PanelItem' => ['markedTemplate' => 'PanelItem.twig', 'ssrDefaults' => ['on' => ['propName' => 'defaultOn', 'value' => false]]],
+        'Panel' => ['markedTemplate' => 'Panel.twig'],
+    ],
+]]));
+
+bf_test('island: source-file siblings become child renderers', function () use ($backend, $panelManifest) {
+    $root = new BarefootJS(null, ['backend' => $backend, 'manifest' => $panelManifest]);
+    $out = (string) $root->island('Panel');
+    bf_assert(preg_match('/^<div bf-s="Panel_\\d{6}"><i bf-s="PanelItem_[0-9a-f]{6}">a:off<\\/i><\\/div>$/', $out) === 1, $out);
+    bf_assert(!array_key_exists('panel', $root->_child_renderers()), 'the island is not its own child');
+
+    $kept = new BarefootJS(null, ['backend' => $backend, 'manifest' => $panelManifest]);
+    $kept->register_child_renderer('panel_item', fn ($props, $caller = null) => 'kept');
+    bf_assert(str_ends_with((string) $kept->island('Panel'), '>kept</div>'), 'kept renderer');
+});
+
 return bf_finish();

@@ -113,3 +113,44 @@ fn unknown_component_is_an_error() {
     let err = backend_minijinja::render_named(&env, "index", root.as_mj_value(), &JsValue::Object(BTreeMap::new())).unwrap_err();
     assert!(format!("{err:#}").contains("island \"Nope\" is not a component in the build manifest"), "{err:#}");
 }
+
+#[test]
+fn components_sharing_the_island_source_file_render_as_children() {
+    // `Panel.tsx` exports `Panel` and `PanelItem`; the island's own
+    // `render_child('panel_item', ...)` resolves without hand-registering.
+    let dir = TempDir::new("siblings");
+    dir.write("Panel.j2", "<div bf-s=\"{{ bf.scope_attr() }}\">{{ bf.render_child('panel_item', {'label': 'a'}) }}</div>\n");
+    dir.write("PanelItem.j2", "<i bf-s=\"{{ bf.scope_attr() }}\">{{ label }}:{{ 'on' if on else 'off' }}</i>\n");
+    dir.write("index.j2", "{{ bf.island('Panel') }}");
+    let env = backend_minijinja::build_environment(&dir.0);
+    let json = r#"{"Panel": {"markedTemplate": "PanelItem.j2", "components": {
+        "PanelItem": {"markedTemplate": "PanelItem.j2", "ssrDefaults": {"on": {"propName": "defaultOn", "value": false}}},
+        "Panel": {"markedTemplate": "Panel.j2"}}}}"#;
+    let manifest = Arc::new(JsValue::from_json(&serde_json::from_str(json).unwrap()));
+    let render = |session: Arc<RenderSession>| {
+        let root = BfInstance::root(Arc::clone(&session), "");
+        backend_minijinja::render_named(&env, "index", root.as_mj_value(), &JsValue::Object(BTreeMap::new())).unwrap()
+    };
+
+    let session = RenderSession::new();
+    session.set_manifest(Arc::clone(&manifest));
+    let html = render(Arc::clone(&session));
+    assert!(html.starts_with("<div bf-s=\"Panel_") && html.contains("<i bf-s=\"PanelItem_"), "{html}");
+    assert!(html.ends_with(">a:off</i></div>"), "{html}");
+
+    let kept = RenderSession::new();
+    kept.set_manifest(Arc::clone(&manifest));
+    kept.register_child_renderer(
+        "panel_item".to_string(),
+        barefootjs::ChildRendererSpec {
+            component_name: "Kept".to_string(),
+            template: "Kept".to_string(),
+            ssr_defaults: JsValue::Object(BTreeMap::new()),
+            rest_props_name: None,
+            param_names: Vec::new(),
+        },
+    );
+    dir.write("Kept.j2", "kept\n");
+    let html = render(kept);
+    assert!(html.ends_with(">kept</div>"), "a renderer the session holds is kept: {html}");
+}

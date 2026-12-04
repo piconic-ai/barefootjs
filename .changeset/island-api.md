@@ -23,3 +23,5 @@ The Go runtime gains `bf.Islands` (`NewIslands`, `ScriptTags`, `PortalTags`), `R
 The Rust runtime gains `bf.island(name, props)` as a template method: give the request's `RenderSession` the manifest with `session.set_manifest(Arc<JsValue>)` (and optionally `set_request_query`), and the island renders into the session's shared collectors.
 
 The Java runtime gains `Bf.island(name[, props])`, returning a Pebble `SafeString`: `{{ bf.island('LikeButton', {'id': 1}) }}` renders the component as its own hydration root through `Bf.newRoot`, sharing the page's collectors, with `ssrDefaults` from the manifest passed to `new Bf(scopeId, engine, manifest)`.
+
+In every runtime that resolves islands against the build manifest, the components that share a source file with the island (`ToggleItem` for `Toggle`, both exported from `Toggle.tsx`) are registered as its children with their own `ssrDefaults`, so an island whose template calls `render_child` for a sibling renders without hand-registering that child. A renderer the request already holds under that name is kept. The Java `ManifestLoader.loadFromBuildManifest` now reads each export's own `components` row the same way.

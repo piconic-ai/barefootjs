@@ -105,6 +105,25 @@ subtest 'collectors are shared with the instance island() was called on' => sub 
     ok $root->_child_renderers->{badge}, 'manifest child renderers registered for nested render_child';
 };
 
+subtest 'components sharing the island source file become child renderers' => sub {
+    my $backend = RecordingBackend->new;
+    my $root = new_root($backend);
+    $root->island('Toggle', toggleItems => []);
+    my $toggle_item = $root->_child_renderers->{toggle_item};
+    ok $toggle_item, 'ToggleItem (same source file as Toggle) registered as toggle_item';
+    $toggle_item->({ defaultOn => JSON::PP::true }, $root);
+    my $child = $backend->{calls}[-1];
+    is $child->{name}, 'ToggleItem', 'the sibling renders its own template';
+    is $child->{vars}{on}, JSON::PP::true, 'with its own ssrDefaults';
+    ok !$root->_child_renderers->{toggle}, 'the island itself is not registered as its own child';
+
+    my $other = new_root($backend);
+    my $kept = sub { 'kept' };
+    $other->register_child_renderer(toggle_item => $kept);
+    $other->island('Toggle', toggleItems => []);
+    is $other->_child_renderers->{toggle_item}, $kept, 'a renderer the request already holds is kept';
+};
+
 subtest 'an omitted prop is reported as not passed' => sub {
     my $backend = RecordingBackend->new;
     my $root = new_root($backend);

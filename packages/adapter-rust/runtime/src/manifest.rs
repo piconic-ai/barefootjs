@@ -318,26 +318,7 @@ pub fn register_components_from_manifest(
         }
         let defaults = JsValue::Object(defaults_map);
 
-        // `param_names` carries the CALLER-facing name (`propName`), not the
-        // entry's own (local) key -- `render_child`'s rest-bag "keep" set
-        // compares against child props keyed by whatever the calling
-        // template passed, not the child's local binding (#2524).
-        let (rest_props_name, param_names) = match ssr_defaults.as_object() {
-            Some(m) => {
-                let mut rest = None;
-                let mut params = Vec::new();
-                for (name, d) in m {
-                    let Some(dm) = d.as_object() else { continue };
-                    if matches!(dm.get("isRestProps"), Some(JsValue::Bool(true))) {
-                        rest = Some(name.clone());
-                    } else if let Some(prop_name) = dm.get("propName").and_then(|v| v.as_str()) {
-                        params.push(prop_name.to_string());
-                    }
-                }
-                (rest, params)
-            }
-            None => (None, Vec::new()),
-        };
+        let (rest_props_name, param_names) = rest_and_param_names(&ssr_defaults);
 
         session.register_child_renderer(
             registry_key,
@@ -345,6 +326,82 @@ pub fn register_components_from_manifest(
                 component_name: template_name.clone(),
                 template: template_name,
                 ssr_defaults: defaults,
+                rest_props_name,
+                param_names,
+            },
+        );
+    }
+}
+
+/// The rest-bag name and the CALLER-facing declared param names (`propName`,
+/// not the entry's own local key) of a manifest `ssrDefaults` map --
+/// `render_child`'s rest-bag "keep" set compares against child props keyed by
+/// whatever the calling template passed, not the child's local binding
+/// (#2524).
+fn rest_and_param_names(ssr_defaults: &JsValue) -> (Option<String>, Vec<String>) {
+    let Some(m) = ssr_defaults.as_object() else {
+        return (None, Vec::new());
+    };
+    let mut rest = None;
+    let mut params = Vec::new();
+    for (name, d) in m {
+        let Some(dm) = d.as_object() else { continue };
+        if matches!(dm.get("isRestProps"), Some(JsValue::Bool(true))) {
+            rest = Some(name.clone());
+        } else if let Some(prop_name) = dm.get("propName").and_then(|v| v.as_str()) {
+            params.push(prop_name.to_string());
+        }
+    }
+    (rest, params)
+}
+
+/// The `components` map of the source file that exports `name`, or `None`.
+fn island_source_components<'a>(manifest: &'a JsValue, name: &str) -> Option<&'a BTreeMap<String, JsValue>> {
+    let rows = manifest.as_object()?;
+    let exports = |row: &'a JsValue| {
+        let components = row.as_object()?.get("components")?.as_object()?;
+        components.get(name)?.as_object()?;
+        Some(components)
+    };
+    if let Some(found) = rows.get(name).and_then(exports) {
+        return Some(found);
+    }
+    rows.values().find_map(exports)
+}
+
+/// Register the components that share a source file with island `name`
+/// (`ToggleItem` for `Toggle`, both in `Toggle.tsx`) under the snake_case key
+/// the compiled templates call, so the island's own `render_child` calls
+/// resolve. [`register_components_from_manifest`] registers one row per
+/// source file (its primary export); a source file's other exports are
+/// otherwise reachable only through hand-registered renderers. A renderer
+/// the session already holds under that key is kept.
+pub(crate) fn register_island_siblings(session: &Arc<RenderSession>, manifest: &JsValue, name: &str) {
+    let Some(components) = island_source_components(manifest, name) else {
+        return;
+    };
+    for (sibling, row) in components {
+        if sibling == name {
+            continue;
+        }
+        let Some(row) = row.as_object() else { continue };
+        let marked = row.get("markedTemplate").and_then(|v| v.as_str()).unwrap_or("");
+        if marked.is_empty() {
+            continue;
+        }
+        let registry_key = to_template_name(sibling);
+        if session.child_renderers.lock().unwrap().contains_key(&registry_key) {
+            continue;
+        }
+        let template_name = strip_manifest_template_path(marked);
+        let ssr_defaults = row.get("ssrDefaults").cloned().unwrap_or_else(|| JsValue::Object(BTreeMap::new()));
+        let (rest_props_name, param_names) = rest_and_param_names(&ssr_defaults);
+        session.register_child_renderer(
+            registry_key,
+            ChildRendererSpec {
+                component_name: template_name.clone(),
+                template: template_name,
+                ssr_defaults,
                 rest_props_name,
                 param_names,
             },

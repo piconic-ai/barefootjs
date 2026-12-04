@@ -578,6 +578,7 @@ sub island ($self, $name, @args) {
         $template = _template_name_from_marked($found->{markedTemplate}) || $name;
         $defaults = $found->{ssrDefaults};
         $self->_register_manifest_children_once($manifest);
+        $self->_register_island_siblings($manifest, $name);
     }
 
     my $island = BarefootJS->new($self->c, { %{ $self->config // {} }, backend => $self->backend });
@@ -613,6 +614,38 @@ sub _manifest ($self) {
 sub _register_manifest_children_once ($self, $manifest) {
     return if $self->{_manifest_children_registered};
     $self->register_components_from_manifest($manifest);
+}
+
+# Register the components that share a source file with island `$name`
+# (`ToggleItem` for `Toggle`, both in `Toggle.tsx`), so the island's own
+# `render_child` calls to them resolve. `register_components_from_manifest`
+# registers only the `ui/<name>/index` registry; a top-level source file's
+# siblings are otherwise reachable only through hand-registered renderers.
+# A renderer the request already holds under that name is kept.
+sub _register_island_siblings ($self, $manifest, $name) {
+    my $components = _island_source_components($manifest, $name) or return;
+    for my $sibling (sort keys %$components) {
+        next if $sibling eq $name;
+        my $row = $components->{$sibling};
+        next unless ref $row eq 'HASH';
+        my $key = _snake_case($sibling);
+        next if $self->_child_renderers->{$key};
+        $self->_register_manifest_child($key, $row->{markedTemplate}, undef, $row->{ssrDefaults});
+    }
+}
+
+# The `components` map of the source file that exports `$name`, or undef.
+sub _island_source_components ($manifest, $name) {
+    my $entry = $manifest->{$name};
+    if (ref $entry eq 'HASH' && ref $entry->{components} eq 'HASH'
+        && ref $entry->{components}{$name} eq 'HASH') {
+        return $entry->{components};
+    }
+    for my $key (sort keys %$manifest) {
+        my $components = ref $manifest->{$key} eq 'HASH' ? $manifest->{$key}{components} : undef;
+        return $components if ref $components eq 'HASH' && ref $components->{$name} eq 'HASH';
+    }
+    return undef;
 }
 
 # The manifest row for component `$name`: the per-component row of a source
