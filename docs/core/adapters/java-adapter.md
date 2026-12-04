@@ -29,13 +29,13 @@ The runtime is not published to Maven Central. Vendor the `java/` sources from t
 
 ```java
 import dev.barefootjs.pebble.Bf;
+import dev.barefootjs.pebble.ManifestLoader;
 import dev.barefootjs.pebble.ext.JsLogicalExtension;
 import dev.barefootjs.pebble.ext.SetBlockExtension;
 import io.pebbletemplates.pebble.PebbleEngine;
 import io.pebbletemplates.pebble.loader.FileLoader;
-import io.pebbletemplates.pebble.template.PebbleTemplate;
 
-import java.io.StringWriter;
+import java.nio.file.Path;
 import java.util.Map;
 
 FileLoader loader = new FileLoader("/abs/path/to/src/main/resources/templates");
@@ -47,14 +47,27 @@ PebbleEngine engine = new PebbleEngine.Builder()
     .extension(new JsLogicalExtension())
     .build();
 
-Bf bf = new Bf("Counter_0", engine, Map.of()); // scope id, engine (for render_child), child manifest
-PebbleTemplate template = engine.getTemplate("counter");
-StringWriter writer = new StringWriter();
-template.evaluate(writer, Map.of("initial", 0, "bf", bf));
-String html = "<!doctype html><body>" + writer + bf.scripts() + "</body>";
+var manifest = ManifestLoader.loadFromBuildManifest(
+    Path.of("/abs/path/to/src/main/resources/templates/manifest.json"));
+
+Bf bf = new Bf("", engine, manifest); // one per request
+String body = bf.island("Counter", Map.of("initial", 0)).toString();
+String html = "<!doctype html><body>" + body + bf.scripts() + "</body>";
 ```
 
-Four settings are required. `strictVariables(false)` lets a missing prop render empty instead of throwing. `SetBlockExtension` adds the `{% set name %}…{% endset %}` block-capture form that stock Pebble lacks; children and slots do not render without it. `JsLogicalExtension` adds the `||` / `&&` operators the templates use for a JS `a || b` / `a && b` in a value position, which yield an operand by JS truthiness (Pebble's own `or` / `and` yield a boolean); a template that uses one fails to parse without it. The `bf` context entry is `Bf(scopeId, engine, manifest)`: the engine resolves child templates for `render_child`, and the manifest maps child template names to their prop defaults — `Map.of()` for a component without children, otherwise `ManifestLoader.loadFromBuildManifest(templatesDir.resolve("manifest.json"))` over the `manifest.json` that `vite build` writes next to the templates (`ManifestLoader.load` reads the `_bf_manifest.json` sidecar the conformance harness writes instead).
+`island` also works from the app's own Pebble templates, so an existing page can embed components where it needs them. Evaluate the host template with the same `bf`:
+
+```twig
+{% for entry in entries %}
+  <h2>{{ entry.title }}</h2>
+  {{ bf.island('LikeButton', {'id': entry.id, 'initial': entry.likes}) }}
+{% endfor %}
+{{ bf.scripts() | raw }}
+```
+
+Each call is its own hydration root; every island's scripts land in the one `bf.scripts()` output. The result is a Pebble `SafeString`, so it needs no `raw`. See [Partial adoption](../adapters.md#partial-adoption-islands-in-an-existing-app).
+
+Four settings are required. `strictVariables(false)` lets a missing prop render empty instead of throwing. `SetBlockExtension` adds the `{% set name %}…{% endset %}` block-capture form that stock Pebble lacks; children and slots do not render without it. `JsLogicalExtension` adds the `||` / `&&` operators the templates use for a JS `a || b` / `a && b` in a value position, which yield an operand by JS truthiness (Pebble's own `or` / `and` yield a boolean); a template that uses one fails to parse without it. The `bf` context entry is `Bf(scopeId, engine, manifest)`: the engine resolves component templates for `island` and `render_child`, and the manifest maps components to their prop defaults — `ManifestLoader.loadFromBuildManifest` over the `manifest.json` that `vite build` writes next to the templates (`ManifestLoader.load` reads the `_bf_manifest.json` sidecar the conformance harness writes instead).
 
 ## Notes
 

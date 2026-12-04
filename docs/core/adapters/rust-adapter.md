@@ -60,6 +60,31 @@ async fn main() {
 }
 ```
 
+To keep the app's own templates and embed components inside them, give the session the build manifest and call `bf.island` from the host template. Put the host templates on the same `Environment` path as the compiled ones:
+
+```rust
+use barefootjs::load_manifest;
+use std::path::Path;
+
+let manifest = Arc::new(load_manifest(Path::new("dist/templates/manifest.json")).unwrap());
+
+// per request
+let session = RenderSession::new();
+session.set_manifest(Arc::clone(&manifest));
+let root = BfInstance::root(Arc::clone(&session), "");
+let body = backend_minijinja::render_named(&env, "entries", root.as_mj_value(), &vars).unwrap();
+```
+
+```jinja
+{% for entry in entries %}
+  <h2>{{ entry.title }}</h2>
+  {{ bf.island('LikeButton', {'id': entry.id, 'initial': entry.likes}) }}
+{% endfor %}
+{{ bf.scripts() }}
+```
+
+Each call is its own hydration root with its own scope id; every island's scripts land in the session's one `bf.scripts()` output. See [Partial adoption](../adapters.md#partial-adoption-islands-in-an-existing-app).
+
 ## Notes
 
 - Template names are the snake_cased component name: `UserCard` → `user_card.j2`.

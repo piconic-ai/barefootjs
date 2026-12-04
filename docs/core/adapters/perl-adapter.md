@@ -50,18 +50,41 @@ app->start;
 
 Print `<%== $c->bf->scripts %>` before `</body>` in the layout.
 
+To keep the app's own templates and render components inside them, call the helper's `island` method. The plugin hands it the build manifest (`manifest_path`, default `dist/templates/manifest.json`), so omitted props take the component's defaults:
+
+```perl
+get '/entries' => sub ($c) {
+    $c->render(template => 'entries', entries => load_entries());
+};
+```
+
+```html
+% for my $entry (@$entries) {
+  <h2><%= $entry->{title} %></h2>
+  <%= bf->island('LikeButton', { id => $entry->{id}, initial => $entry->{likes} }) %>
+% }
+<%== bf->scripts %>
+```
+
+Each call renders its own hydration root, and every island's scripts land in the one `bf->scripts` output. See [Partial adoption](../adapters.md#partial-adoption-islands-in-an-existing-app).
+
 **Text::Xslate (PSGI/Plack).** The backend is a plain `Text::Xslate` instance, so any PSGI app can render:
 
 ```perl
 use BarefootJS;
 use BarefootJS::Backend::Xslate;
+use JSON::PP qw(decode_json);
 
 my $backend = BarefootJS::Backend::Xslate->new(path => ['dist/templates']);
 
+my $manifest = do {
+    open my $fh, '<:raw', 'dist/templates/manifest.json' or die $!;
+    decode_json(do { local $/; <$fh> });
+};
+
 my $app = sub {
-    my $bf = BarefootJS->new(undef, { backend => $backend });
-    $bf->_scope_id('Counter_' . int(rand(1e6)));
-    my $body = $backend->render_named('Counter', $bf, { initial => 0 });
+    my $bf = BarefootJS->new(undef, { backend => $backend, manifest => $manifest });
+    my $body = $bf->island('Counter', { initial => 0 });
     my $html = "<!doctype html><body>$body" . $bf->scripts . '</body>';
     return [200, ['Content-Type' => 'text/html; charset=utf-8'], [$html]];
 };

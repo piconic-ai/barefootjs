@@ -286,6 +286,19 @@ $r->get('/toggle' => sub ($c) {
     );
 });
 
+# Partial adoption: an app-owned template (`islands.html.ep`, not compiled by
+# BarefootJS) embeds compiled components with `bf->island`. Each call is its
+# own hydration root; the layout's one `bf->scripts` emits every island's
+# scripts once.
+$r->get('/islands' => sub ($c) {
+    $c->res->headers->cache_control(CACHEABLE_CACHE_CONTROL);
+    $c->stash(heading => 'Islands in a host template');
+    $c->render(template => 'islands', layout => 'default', toggle_items => [
+        { label => 'Setting 1', defaultOn => true },
+        { label => 'Setting 2', defaultOn => false },
+    ]);
+});
+
 $r->get('/form' => sub ($c) {
     $c->res->headers->cache_control(CACHEABLE_CACHE_CONTROL);
     $c->render_component('Form',
@@ -839,12 +852,21 @@ __DATA__
     </div>
 </header>
 
+@@ islands.html.ep
+<section class="islands-host">
+    <p class="host-note">This markup belongs to the app's own template.</p>
+    <div class="island-slot" data-slot="a"><%= bf->island('Counter', { initial => 3 }) %></div>
+    <div class="island-slot" data-slot="b"><%= bf->island('Counter', { initial => 10 }) %></div>
+    <div class="island-slot" data-slot="c"><%= bf->island('Toggle', { toggleItems => $toggle_items }) %></div>
+</section>
+
 @@ home.html.ep
 % my $bp = stash('base_path') // '';
 <p>This example demonstrates server-side rendering with Mojolicious and BarefootJS.</p>
 <ul>
     <li><a href="<%= $bp %>/counter">Counter</a></li>
     <li><a href="<%= $bp %>/toggle">Toggle</a></li>
+    <li><a href="<%= $bp %>/islands">Islands in a host template</a></li>
     <li><a href="<%= $bp %>/todos">Todo (@client)</a></li>
     <li><a href="<%= $bp %>/todos-ssr">Todo (no @client markers)</a></li>
     <li><a href="<%= $bp %>/todos-query">Todo (createQuery / createMutation)</a></li>

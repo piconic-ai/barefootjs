@@ -59,3 +59,41 @@ export default defineConfig({
 ```
 
 `vite build` writes the compiled templates to `templates` and the client JS to Vite's own `build.outDir`. Serve `build.outDir` as static assets; `templates` is a server-side source directory that your app reads and must never be served. See [Vite Plugin](./advanced/vite-plugin.md) for the options.
+
+## Partial adoption: islands in an existing app
+
+You do not have to hand a whole page to BarefootJS. An app that already renders its pages with its own templates can drop compiled components into them as islands: each call renders one component, and only that component hydrates.
+
+```html
+<!-- An existing Mojolicious template the app owns -->
+% for my $entry (@$entries) {
+  <article>
+    <h2><%= $entry->{title} %></h2>
+    <%= bf->island('LikeButton', { id => $entry->{id}, initial => $entry->{likes} }) %>
+  </article>
+% }
+<%= bf->island('Counter') %>
+<%== bf->scripts %>
+```
+
+`island(name, props)` exists in every runtime and behaves the same way:
+
+- Each call is its own hydration root with a fresh scope id (`LikeButton_<suffix>`), so two instances of one component never share state.
+- `props` become the island's `bf-p` payload, which the client hydrates from. Props the call omits take the component's defaults from the build manifest, as a page render does.
+- Every island registers its scripts, preloads and portals with the request's one `bf`, so a single `bf.scripts()` (and `bf.portals()`) prints each tag once, however many islands the page holds.
+- The result is the engine's raw-HTML type (`Mojo::ByteStream`, `Markup`, `Twig\Markup`, `template.HTML`, …): the host template prints it without escaping and without a `raw` filter.
+- `name` is the component's name in the TSX source. With a build manifest configured, an unknown name raises an error; without one, the template of that name renders with no defaults.
+
+| Engine | Call from the host template |
+|--------|-----------------------------|
+| Mojolicious | `<%= bf->island('LikeButton', { id => 1 }) %>` |
+| Text::Xslate | `<: $bf.island('LikeButton', { id => 1 }) :>` |
+| ERB | `<%= bf.island('LikeButton', id: 1) %>` |
+| Jinja2 / minijinja / Twig / Pebble | `{{ bf.island('LikeButton', {'id': 1}) }}` |
+| Blade | `{{ $bf->island('LikeButton', ['id' => 1]) }}` |
+| Go `html/template` | `{{bf_island "LikeButton" .Like $.Islands}}` |
+| Hono | `<LikeButton id={1} />` in JSX |
+
+Hono needs no extra API: a compiled component used inside any Hono JSX page is already its own hydration root. Go differs in shape because its props are typed: `.Like` is a value built with the generated `NewLikeButtonProps`, and `$.Islands` (from `bf.NewIslands()`) is the shared script and portal collector, printed once with `{{$.Islands.ScriptTags}}`.
+
+Each adapter page's "Render from your server" section shows how to construct `bf` with the build manifest for that runtime.
