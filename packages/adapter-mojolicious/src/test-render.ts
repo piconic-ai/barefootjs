@@ -10,6 +10,7 @@ import { compileFixtureJSX } from '@barefootjs/adapter-tests/harness-program'
 import type { ComponentIR, SsrDefault } from '@barefootjs/jsx'
 import { mkdir, rm } from 'node:fs/promises'
 import { resolve } from 'node:path'
+import type { RenderIslandsOptions } from '@barefootjs/adapter-tests'
 // Every string value this harness writes into its Perl render program goes
 // through the adapter's own literal speller: Perl reads a CRLF inside a raw
 // literal in its source as a lone LF, so a prop holding one is escaped.
@@ -905,3 +906,51 @@ function toPerlLiteral(value: unknown): string {
   return 'undef'
 }
 
+
+/**
+ * Island conformance renderer: lays `options.project` out as a built app
+ * (templates + `manifest.json`), then calls `bf->island(componentName, props)`
+ * once per call from a Mojolicious controller whose renderer reads that
+ * directory, and returns each call's HTML.
+ */
+export async function renderMojoIslands(options: RenderIslandsOptions): Promise<string[]> {
+  if (!(await isPerlAvailable())) {
+    throw new PerlNotAvailableError('perl with Mojolicious not found — skipping Mojo rendering')
+  }
+  const tempDir = resolve(RENDER_TEMP_DIR, `mojo-island-${Date.now()}-${Math.random().toString(36).slice(2)}`)
+  try {
+    for (const [relPath, content] of Object.entries(options.project.templates)) {
+      await Bun.write(resolve(tempDir, relPath), content)
+    }
+    await Bun.write(resolve(tempDir, 'manifest.json'), JSON.stringify(options.project.manifest))
+    await Bun.write(resolve(tempDir, 'calls.json'), JSON.stringify(options.calls))
+    await Bun.write(
+      resolve(tempDir, 'host.pl'),
+      `use strict;
+use warnings;
+use lib ${perlStringLiteral(LIB_DIR)};
+use lib ${perlStringLiteral(PERL_CORE_LIB_DIR)};
+use Mojolicious;
+use Mojo::File qw(path);
+use Mojo::JSON qw(decode_json encode_json);
+my $dir = ${perlStringLiteral(tempDir)};
+my $calls = decode_json(path("$dir/calls.json")->slurp);
+my $app = Mojolicious->new;
+$app->log->level('fatal');
+$app->plugin('BarefootJS' => { manifest_path => "$dir/manifest.json" });
+$app->renderer->paths([$dir]);
+my $c = $app->build_controller;
+my $bf = $c->bf;
+my @out = map { "" . $bf->island(${perlStringLiteral(options.componentName)}, %$_) } @$calls;
+binmode STDOUT;
+print encode_json([@out]);
+`,
+    )
+    const proc = Bun.spawn(['perl', 'host.pl'], { cwd: tempDir, stdout: 'pipe', stderr: 'pipe' })
+    const [stdout, stderr] = await Promise.all([new Response(proc.stdout).text(), new Response(proc.stderr).text()])
+    if ((await proc.exited) !== 0) throw new Error(`perl island render failed:\n${stderr}`)
+    return JSON.parse(stdout) as string[]
+  } finally {
+    await rm(tempDir, { recursive: true, force: true }).catch(() => {})
+  }
+}

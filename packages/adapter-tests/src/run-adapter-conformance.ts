@@ -40,6 +40,7 @@ import {
 import { assertRenderContract } from './render.contract'
 import { fixture as counterButtonsFixture } from '../fixtures/counter-buttons'
 import { memoizeRender } from './render-memo'
+import { runIslandConformance, type IslandCaseId, type IslandRenderer } from './island-conformance'
 
 export interface RunAdapterConformanceOptions {
   /** Short lowercase label used in `describe` headings. */
@@ -112,6 +113,15 @@ export interface RunAdapterConformanceOptions {
    * primary point cannot gate anything.
    */
   skipDataPoints?: ReadonlySet<string>
+  /**
+   * Renders islands through the runtime's `island(name, props)` API from a
+   * host the app owns (see `island-conformance.ts`). Required, so a new
+   * adapter states its answer: `null` only for an adapter whose runtime
+   * has no `island` API (Hono, where a component is plain JSX).
+   */
+  renderIslands: IslandRenderer | null
+  /** Island cases this adapter cannot render yet, each with a reason. */
+  skipIslands?: ReadonlySet<IslandCaseId>
 }
 
 export function runAdapterConformanceTests(
@@ -186,6 +196,14 @@ export function runAdapterConformanceTests(
       ...(opts.skipJsx ?? []),
       ...Object.keys(opts.expectedDiagnostics ?? {}),
     ]),
+  })
+
+  runIslandConformance({
+    name: opts.name,
+    factory: opts.factory,
+    renderIslands: opts.renderIslands,
+    skip: opts.skipIslands,
+    onRenderError: opts.onRenderError,
   })
 
   if (opts.skipRenderContract) return

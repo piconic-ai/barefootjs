@@ -14,7 +14,7 @@
 import { describe, test, expect } from 'bun:test'
 import { runAdapterConformanceTests, findLimitation } from '@barefootjs/adapter-tests'
 import { TwigAdapter } from '../adapter'
-import { renderTwigComponent, TwigNotAvailableError } from '../test-render'
+import { renderTwigComponent, renderTwigIslands, TwigNotAvailableError } from '../test-render'
 import { conformancePins } from '../conformance-pins'
 import { renderDivergences, dataPointDivergences } from '../render-divergences'
 
@@ -22,6 +22,7 @@ runAdapterConformanceTests({
   name: 'twig',
   factory: () => new TwigAdapter(),
   render: renderTwigComponent,
+  renderIslands: renderTwigIslands,
   // Priority-12 edge-case sweep (炙り出し, #2168): render-level
   // divergences are declared in `../render-divergences` (exported from the
   // package index and published to `ui/compat.lock.json` / the docs

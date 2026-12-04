@@ -41,6 +41,7 @@ import { compileFixtureJSX } from '@barefootjs/adapter-tests/harness-program'
 import type { ComponentIR, SsrDefault } from '@barefootjs/jsx'
 import { mkdir, rm } from 'node:fs/promises'
 import { resolve } from 'node:path'
+import type { RenderIslandsOptions } from '@barefootjs/adapter-tests'
 import { rubySymbolLiteral } from './adapter/lib/ruby-naming.ts'
 
 const RENDER_TEMP_DIR = resolve(import.meta.dir, '../.render-temp')
@@ -649,4 +650,45 @@ function buildRubyProps(
   const needsSearchParams = importsSearchParams(ir.metadata)
 
   return { obj, needsSearchParams, userProps }
+}
+
+/**
+ * Island conformance renderer: lays `options.project` out as a built app
+ * (templates + `manifest.json`), then calls `bf.island(componentName, props)`
+ * once per call through an ERB backend reading that directory, and returns
+ * each call's HTML.
+ */
+export async function renderErbIslands(options: RenderIslandsOptions): Promise<string[]> {
+  if (!(await isErbAvailable())) {
+    throw new ErbNotAvailableError('ruby with erb not found — skipping ERB rendering')
+  }
+  const tempDir = resolve(RENDER_TEMP_DIR, `erb-island-${Date.now()}-${Math.random().toString(36).slice(2)}`)
+  try {
+    for (const [relPath, content] of Object.entries(options.project.templates)) {
+      await Bun.write(resolve(tempDir, relPath), content)
+    }
+    await Bun.write(resolve(tempDir, 'manifest.json'), JSON.stringify(options.project.manifest))
+    await Bun.write(resolve(tempDir, 'calls.json'), JSON.stringify(options.calls))
+    await Bun.write(
+      resolve(tempDir, 'host.rb'),
+      `require 'barefoot_js'
+require 'barefoot_js/backend/erb'
+require 'json'
+
+dir = ${rubyStringLiteral(tempDir)}
+manifest = JSON.parse(File.read(File.join(dir, 'manifest.json')))
+# Props are symbol-keyed all the way down, as the ERB runtime expects
+# (the same symbolize_names: true the component renderer above uses).
+calls = JSON.parse(File.read(File.join(dir, 'calls.json')), symbolize_names: true)
+bf = BarefootJS::Context.new(BarefootJS::Backend::Erb.new(path: dir), manifest: manifest)
+$stdout.write(JSON.generate(calls.map { |props| bf.island(${rubyStringLiteral(options.componentName)}, props).to_s }))
+`,
+    )
+    const proc = Bun.spawn(['ruby', '-I', LIB_DIR, 'host.rb'], { cwd: tempDir, stdout: 'pipe', stderr: 'pipe' })
+    const [stdout, stderr] = await Promise.all([new Response(proc.stdout).text(), new Response(proc.stderr).text()])
+    if ((await proc.exited) !== 0) throw new Error(`ruby island render failed:\n${stderr}`)
+    return JSON.parse(stdout) as string[]
+  } finally {
+    await rm(tempDir, { recursive: true, force: true }).catch(() => {})
+  }
 }

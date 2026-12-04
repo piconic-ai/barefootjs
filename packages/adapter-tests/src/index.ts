@@ -32,6 +32,8 @@ export {
 export type { TemplatePrimitiveInput } from './cases/template-primitives'
 export { runAdapterConformanceTests } from './run-adapter-conformance'
 export type { RunAdapterConformanceOptions } from './run-adapter-conformance'
+export { buildIslandProject, islandCases, runIslandConformance } from './island-conformance'
+export type { IslandCaseId, IslandProject, IslandRenderer, RenderIslandsOptions } from './island-conformance'
 export { compareHydrationProps } from './hydration-props-conformance'
 export type { BfPDivergenceKind, HydrationPropsComparisonResult } from './hydration-props-conformance'
 export { runHydrationPropsInventory } from './hydration-props-inventory'

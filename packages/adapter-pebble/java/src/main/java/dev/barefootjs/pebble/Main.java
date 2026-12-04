@@ -39,6 +39,14 @@ import java.util.Map;
  *       returns for this render (default {@code "test"}).
  * </ul>
  *
+ * <p>Island mode, {@code java -jar barefootjs-pebble-runtime.jar --island
+ * <templatesDir> <componentName> <callsJsonFile>}: loads the build
+ * {@code manifest.json} in {@code templatesDir} the way a host app does,
+ * renders {@code bf.island(componentName, props)} from a host template
+ * ({@code __island_host.peb}, written there) once
+ * per entry of the {@code callsJsonFile} array, and prints the results as a
+ * JSON array of HTML strings.
+ *
  * <p>Prints the rendered HTML to stdout; on error, prints the exception to
  * stderr and exits non-zero. {@code strictVariables} is left at Pebble's
  * default ({@code false}) — matching the TS adapter's documented
@@ -52,6 +60,17 @@ public final class Main {
       .create();
 
   public static void main(String[] args) {
+    if (args.length == 4 && args[0].equals("--island")) {
+      try {
+        String result = GSON.toJson(renderIslands(args[1], args[2], args[3]));
+        System.out.write(result.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        System.out.flush();
+      } catch (Exception e) {
+        e.printStackTrace(System.err);
+        System.exit(1);
+      }
+      return;
+    }
     if (args.length < 3) {
       System.err.println(
           "usage: java -jar barefootjs-pebble-runtime.jar <templatesDir> <entryTemplateBaseName> <varsJsonFile> [scopeId]");
@@ -83,6 +102,41 @@ public final class Main {
       e.printStackTrace(System.err);
       System.exit(1);
     }
+  }
+
+  /** The host template island mode renders (the app's own markup), written to the templates dir. */
+  private static final String ISLAND_HOST = "__island_host";
+
+  static java.util.List<String> renderIslands(String templatesDir, String componentName, String callsJsonFile)
+      throws Exception {
+    PebbleEngine engine = new PebbleEngine.Builder()
+        .loader(pebLoader(templatesDir))
+        .strictVariables(false)
+        .extension(new SetBlockExtension())
+        .extension(new JsLogicalExtension())
+        .build();
+    Map<String, ChildMeta> manifest = ManifestLoader.loadFromBuildManifest(Path.of(templatesDir, "manifest.json"));
+    Files.writeString(Path.of(templatesDir, ISLAND_HOST + ".peb"), "{{ bf.island(island_name, island_props) }}");
+    Bf bf = new Bf("", engine, manifest);
+    PebbleTemplate host = engine.getTemplate(ISLAND_HOST);
+    Object calls = JsonDecode.materialize(GSON.fromJson(Files.readString(Path.of(callsJsonFile)), JsonElement.class));
+    java.util.List<String> out = new java.util.ArrayList<>();
+    for (Object props : (java.util.List<?>) calls) {
+      Map<String, Object> context = new LinkedHashMap<>();
+      context.put("bf", bf);
+      context.put("island_name", componentName);
+      context.put("island_props", props);
+      StringWriter writer = new StringWriter();
+      host.evaluate(writer, context);
+      out.add(writer.toString());
+    }
+    return out;
+  }
+
+  private static FileLoader pebLoader(String templatesDir) {
+    FileLoader loader = new FileLoader(templatesDir);
+    loader.setSuffix(".peb");
+    return loader;
   }
 
   static String render(String templatesDir, String entryName, String varsJsonFile, String scopeId)

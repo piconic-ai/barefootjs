@@ -36,6 +36,7 @@ import type { ComponentIR, SsrDefault } from '@barefootjs/jsx'
 import { compileFixtureJSX } from '@barefootjs/adapter-tests/harness-program'
 import { mkdir, rm } from 'node:fs/promises'
 import { resolve } from 'node:path'
+import type { RenderIslandsOptions } from '@barefootjs/adapter-tests'
 import { pebbleIdent } from './adapter/lib/pebble-naming.ts'
 
 const RENDER_TEMP_DIR = resolve(import.meta.dir, '../.render-temp')
@@ -555,6 +556,37 @@ export async function renderPebbleComponent(options: RenderOptions): Promise<str
       throw new Error(`java -jar barefootjs-pebble-runtime.jar failed (exit ${exitCode}):\n${stderr}`)
     }
     return stdout
+  } finally {
+    await rm(tempDir, { recursive: true, force: true }).catch(() => {})
+  }
+}
+
+/**
+ * Island conformance renderer: lays `options.project` out as a built app
+ * (templates + `manifest.json`), then runs the runtime jar's island mode,
+ * which renders `bf.island(componentName, props)` from a host template once
+ * per call, and returns each call's HTML.
+ */
+export async function renderPebbleIslands(options: RenderIslandsOptions): Promise<string[]> {
+  if (!isJavaToolchainAvailable()) {
+    throw new JavaNotAvailableError('java not found on PATH — skipping Pebble rendering')
+  }
+  await ensureFatJarBuilt()
+  const tempDir = resolve(RENDER_TEMP_DIR, `pebble-island-${Date.now()}-${Math.random().toString(36).slice(2)}`)
+  try {
+    for (const [relPath, content] of Object.entries(options.project.templates)) {
+      await Bun.write(resolve(tempDir, relPath), content)
+    }
+    await Bun.write(resolve(tempDir, 'manifest.json'), JSON.stringify(options.project.manifest))
+    const callsPath = resolve(tempDir, 'calls.json')
+    await Bun.write(callsPath, JSON.stringify(options.calls))
+    const proc = Bun.spawn(
+      ['java', ...JVM_FLAGS, '-jar', FAT_JAR, '--island', tempDir, options.componentName, callsPath],
+      { stdout: 'pipe', stderr: 'pipe' },
+    )
+    const [stdout, stderr] = await Promise.all([new Response(proc.stdout).text(), new Response(proc.stderr).text()])
+    if ((await proc.exited) !== 0) throw new Error(`java -jar barefootjs-pebble-runtime.jar --island failed:\n${stderr}`)
+    return JSON.parse(stdout) as string[]
   } finally {
     await rm(tempDir, { recursive: true, force: true }).catch(() => {})
   }
