@@ -10,7 +10,7 @@
  */
 import { afterEach, describe, expect, test } from 'bun:test'
 import { build } from 'vite'
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { GoTemplateAdapter } from '@barefootjs/go-template/adapter'
 import { barefoot } from '../plugin.ts'
@@ -39,6 +39,10 @@ interface Project {
   /** What `@` points at, relative to the project root. */
   alias: string
   extensions?: string[]
+  /** Symlinks under `src/components`: link → target, both relative to the project root. */
+  links?: Record<string, string>
+  /** Files outside `src/components`, relative to the project root. */
+  outside?: Record<string, string>
 }
 
 describe('e2e: vite build, BF003 follows the file Vite resolves', () => {
@@ -54,6 +58,16 @@ describe('e2e: vite build, BF003 follows the file Vite resolves', () => {
       const file = join(root, 'src/components', rel)
       await mkdir(join(file, '..'), { recursive: true })
       await writeFile(file, content)
+    }
+    for (const [rel, content] of Object.entries(project.outside ?? {})) {
+      const file = join(root, rel)
+      await mkdir(join(file, '..'), { recursive: true })
+      await writeFile(file, content)
+    }
+    for (const [link, target] of Object.entries(project.links ?? {})) {
+      const file = join(root, 'src/components', link)
+      await mkdir(join(file, '..'), { recursive: true })
+      await symlink(join(root, target), file)
     }
     await build({
       configFile: false,
@@ -129,6 +143,28 @@ describe('e2e: vite build, BF003 follows the file Vite resolves', () => {
     await expect(
       buildProject({
         files: { 'card.js': PLAIN_CARD, 'card.tsx': SERVER_CARD, 'Form.tsx': form('@/card.js') },
+        alias: 'src/components',
+      }),
+    ).resolves.toBeUndefined()
+  }, 60_000)
+  // Vite resolves a symlinked file to its real path; the corpus lists the link.
+  test('an alias to a symlinked server component is refused', async () => {
+    await expect(
+      buildProject({
+        files: { 'Form.tsx': form('@/card') },
+        links: { 'card.tsx': 'shared/card.tsx' },
+        outside: { 'shared/card.tsx': SERVER_CARD },
+        alias: 'src/components',
+      }),
+    ).rejects.toThrow(BF003)
+  }, 60_000)
+
+  test('the same symlink to a client component builds', async () => {
+    await expect(
+      buildProject({
+        files: { 'Form.tsx': form('@/card') },
+        links: { 'card.tsx': 'shared/card.tsx' },
+        outside: { 'shared/card.tsx': CLIENT_CARD },
         alias: 'src/components',
       }),
     ).resolves.toBeUndefined()
