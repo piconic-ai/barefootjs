@@ -312,17 +312,26 @@ fn slotless_ui_children_are_scoped_by_export_name() {
 #[test]
 fn held_renderers_are_kept_and_export_keys_win_across_modules() {
     let dir = TempDir::new("ui-held");
-    for d in ["ui/cards", "ui/header", "ui/toggle-group"] {
+    for d in ["ui/cards", "ui/header", "ui/toggle-group", "ui/toast", "ui/alert"] {
         std::fs::create_dir_all(dir.0.join(d)).unwrap();
     }
-    for t in ["ui/cards/Header", "ui/header/SiteHeader", "ui/toggle-group/ToggleGroup"] {
+    for t in [
+        "ui/cards/Header",
+        "ui/header/SiteHeader",
+        "ui/toggle-group/ToggleGroup",
+        "ui/toast/ToastProvider",
+        "ui/toast/Toast",
+        "ui/alert/AlertProvider",
+        "ui/alert/Alert",
+    ] {
         dir.write(&format!("{t}.j2"), "<b bf-s=\"{{ bf.scope_attr() }}\"></b>");
     }
     dir.write("custom.j2", "custom");
     dir.write(
         "root.j2",
         "{{ bf.render_child('toggle_group', {}) | safe }}|{{ bf.render_child('header', {}) | safe }}\
-         |{{ bf.render_child('site_header', {}) | safe }}",
+         |{{ bf.render_child('site_header', {}) | safe }}|{{ bf.render_child('toast', {}) | safe }}\
+         |{{ bf.render_child('alert', {}) | safe }}",
     );
 
     let module = |file: &str, export: &str| {
@@ -332,30 +341,45 @@ fn held_renderers_are_kept_and_export_keys_win_across_modules() {
             ("components", obj(vec![(export, row)])),
         ])
     };
+    let provider_module = |dir: &str, export: &str| {
+        let row = |name: &str| obj(vec![("markedTemplate", JsValue::String(format!("templates/{dir}/{name}.j2")))]);
+        obj(vec![
+            ("markedTemplate", JsValue::String(format!("templates/{dir}/{export}Provider.j2"))),
+            ("components", obj(vec![(&format!("{export}Provider"), row(&format!("{export}Provider"))), (export, row(export))])),
+        ])
+    };
     let manifest = obj(vec![
         ("ui/cards/index", module("ui/cards/Header", "Header")),
         ("ui/header/index", module("ui/header/SiteHeader", "SiteHeader")),
         ("ui/toggle-group/index", module("ui/toggle-group/ToggleGroup", "ToggleGroup")),
+        // The entry template is the provider; `toast` is both the directory
+        // key and the key of the `Toast` export.
+        ("ui/toast/index", provider_module("ui/toast", "Toast")),
+        ("ui/alert/index", provider_module("ui/alert", "Alert")),
     ]);
 
     let session = RenderSession::new();
-    session.register_child_renderer(
-        "toggle_group".to_string(),
-        barefootjs::ChildRendererSpec {
-            component_name: "Custom".to_string(),
-            template: "custom".to_string(),
-            ssr_defaults: JsValue::Object(BTreeMap::new()),
-            rest_props_name: None,
-            param_names: Vec::new(),
-        },
-    );
+    let custom = || barefootjs::ChildRendererSpec {
+        component_name: "Custom".to_string(),
+        template: "custom".to_string(),
+        ssr_defaults: JsValue::Object(BTreeMap::new()),
+        rest_props_name: None,
+        param_names: Vec::new(),
+    };
+    session.register_child_renderer("toggle_group".to_string(), custom());
+    session.register_child_renderer("toast".to_string(), custom());
+    // A second registration (the first `island` call after the host ran it)
+    // keeps what the first one resolved.
+    register_components_from_manifest(&session, &manifest, &HashMap::new());
     register_components_from_manifest(&session, &manifest, &HashMap::new());
     let env = backend_minijinja::build_environment(&dir.0);
     let root = BfInstance::root(Arc::clone(&session), "test".to_string());
     let html = backend_minijinja::render_named(&env, "root", root.as_mj_value(), &JsValue::Object(BTreeMap::new())).unwrap();
     let parts: Vec<&str> = html.trim().split('|').collect();
-    let [custom, header, site] = parts[..] else { panic!("three renders: {html}") };
-    assert_eq!(custom, "custom", "a renderer the host registered is kept");
+    let [group, header, site, toast, alert] = parts[..] else { panic!("five renders: {html}") };
+    assert_eq!(group, "custom", "a renderer the host registered is kept");
+    assert_eq!(toast, "custom", "a held directory key is kept");
+    assert!(alert.starts_with("<b bf-s=\"Alert_"), "the export, after registering twice: {alert}");
     assert!(header.starts_with("<b bf-s=\"Header_"), "the export, not ui/header/index: {header}");
     assert!(site.starts_with("<b bf-s=\"SiteHeader_"), "site_header: {site}");
 }

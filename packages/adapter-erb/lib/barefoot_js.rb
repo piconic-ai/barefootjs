@@ -465,9 +465,9 @@ module BarefootJS
     # opt-in override for defaults the static extractor can't see through.
     def register_components_from_manifest(manifest, signal_init: {})
       @manifest_children_registered = true
-      # A key the host registered before this call keeps its renderer: the
-      # first `island` call runs this registration on a host that may
-      # already hold one.
+      # A key registered before this call keeps its renderer, in both
+      # passes: the first `island` call runs this registration on a host
+      # that may already hold one, or that already ran it.
       held = _child_renderers.keys
       exports = []
 
@@ -485,9 +485,11 @@ module BarefootJS
         sig_init = signal_init[slot_key]
         manifest_defaults = entry[:ssrDefaults]
 
-        register_child_renderer(slot_key, manifest_child_renderer(
-          template_name, sig_init, manifest_defaults, BarefootJS.primary_component_name(entry),
-        ))
+        unless held.include?(slot_key)
+          register_child_renderer(slot_key, manifest_child_renderer(
+            template_name, sig_init, manifest_defaults, BarefootJS.primary_component_name(entry),
+          ))
+        end
 
         components = entry[:components]
         exports.concat(components.to_a) if components.is_a?(Hash)

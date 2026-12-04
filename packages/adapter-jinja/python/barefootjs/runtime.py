@@ -1027,9 +1027,9 @@ class BarefootJS:
         extractor can't see through."""
         signal_inits = signal_init or {}
         self._attrs["_manifest_children_registered"] = True
-        # A key the host registered before this call keeps its renderer: the
-        # first `island` call runs this registration on a host that may
-        # already hold one.
+        # A key registered before this call keeps its renderer, in both
+        # passes: the first `island` call runs this registration on a host
+        # that may already hold one, or that already ran it.
         held = set(self._child_renderers())
         exports = []
         for entry_name, entry in (manifest or {}).items():
@@ -1048,12 +1048,13 @@ class BarefootJS:
             signal_init_fn = signal_inits.get(slot_key)
             manifest_defaults = (entry or {}).get("ssrDefaults") if isinstance(entry, dict) else None
 
-            self.register_child_renderer(
-                slot_key,
-                self._manifest_child_renderer(
-                    template_name, signal_init_fn, manifest_defaults, _primary_component_name(entry)
-                ),
-            )
+            if slot_key not in held:
+                self.register_child_renderer(
+                    slot_key,
+                    self._manifest_child_renderer(
+                        template_name, signal_init_fn, manifest_defaults, _primary_component_name(entry)
+                    ),
+                )
             components = entry.get("components")
             if isinstance(components, dict):
                 exports.extend(components.items())

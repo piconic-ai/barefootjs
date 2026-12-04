@@ -279,9 +279,9 @@ pub fn register_components_from_manifest(
         Some(m) => m,
         None => return,
     };
-    // A key the host registered before this call keeps its renderer: the
-    // first `island` call runs this registration on a host that may already
-    // hold one.
+    // A key registered before this call keeps its renderer, in both passes:
+    // the first `island` call runs this registration on a host that may
+    // already hold one, or that already ran it.
     let held: std::collections::HashSet<String> =
         session.child_renderers.lock().unwrap().keys().cloned().collect();
     let mut exports: Vec<(&String, &BTreeMap<String, JsValue>)> = Vec::new();
@@ -318,7 +318,9 @@ pub fn register_components_from_manifest(
         let scope_name = export_name.unwrap_or_else(|| template_name.clone());
         let registry_key = to_template_name(&component_name);
 
-        register_manifest_row(session, registry_key, template_name, scope_name, entry_obj, signal_init);
+        if !held.contains(&registry_key) {
+            register_manifest_row(session, registry_key, template_name, scope_name, entry_obj, signal_init);
+        }
 
         if !entry_name.starts_with("ui/") {
             continue;

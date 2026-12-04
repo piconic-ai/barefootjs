@@ -582,9 +582,9 @@ final class BarefootJS
     {
         $signalInits = $opts['signal_init'] ?? [];
         $this->attrs['_manifest_children_registered'] = true;
-        // A key the host registered before this call keeps its renderer: the
-        // first `island` call runs this registration on a host that may
-        // already hold one.
+        // A key registered before this call keeps its renderer, in both
+        // passes: the first `island` call runs this registration on a host
+        // that may already hold one, or that already ran it.
         $held = (array) $this->_child_renderers();
         $exports = [];
 
@@ -607,10 +607,12 @@ final class BarefootJS
             $signalInit = $signalInits[$slotKey] ?? null;
             $manifestDefaults = $entryArr['ssrDefaults'] ?? null;
 
-            $this->register_child_renderer(
-                $slotKey,
-                $this->manifestChildRenderer($templateName, $signalInit, $manifestDefaults, self::primaryComponentName($entryArr))
-            );
+            if (!array_key_exists($slotKey, $held)) {
+                $this->register_child_renderer(
+                    $slotKey,
+                    $this->manifestChildRenderer($templateName, $signalInit, $manifestDefaults, self::primaryComponentName($entryArr))
+                );
+            }
 
             $components = $entryArr['components'] ?? null;
             if ($components instanceof \stdClass || is_array($components)) {

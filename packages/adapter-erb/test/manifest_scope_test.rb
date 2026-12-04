@@ -45,13 +45,14 @@ class ManifestScopeTest < Minitest::Test
   # module's directory key whatever order the manifest lists them.
   def test_held_renderers_and_cross_module_exports
     Dir.mktmpdir do |dir|
-      %w[ui/cards/Header ui/header/SiteHeader ui/toggle-group/ToggleGroup].each do |name|
+      %w[ui/cards/Header ui/header/SiteHeader ui/toggle-group/ToggleGroup ui/toast/ToastProvider ui/toast/Toast ui/alert/AlertProvider ui/alert/Alert].each do |name|
         FileUtils.mkdir_p(File.join(dir, File.dirname(name)))
         File.write(File.join(dir, "#{name}.erb"), %(<b bf-s="<%= bf.scope_attr %>"></b>\n))
       end
       bf = BarefootJS::Context.new(BarefootJS::Backend::Erb.new(path: dir))
       bf.register_child_renderer('toggle_group', ->(*) { 'custom' })
-      bf.register_components_from_manifest({
+      bf.register_child_renderer('toast', ->(*) { 'custom toast' })
+      manifest = {
         'ui/cards/index': { markedTemplate: 'ui/cards/Header.erb', components: { Header: { markedTemplate: 'ui/cards/Header.erb' } } },
         'ui/header/index': {
           markedTemplate: 'ui/header/SiteHeader.erb',
@@ -61,8 +62,29 @@ class ManifestScopeTest < Minitest::Test
           markedTemplate: 'ui/toggle-group/ToggleGroup.erb',
           components: { ToggleGroup: { markedTemplate: 'ui/toggle-group/ToggleGroup.erb' } },
         },
-      })
+        # The entry template is the provider; `toast` is both the directory
+        # key and the key of the `Toast` export.
+        'ui/toast/index': {
+          markedTemplate: 'ui/toast/ToastProvider.erb',
+          components: {
+            ToastProvider: { markedTemplate: 'ui/toast/ToastProvider.erb' },
+            Toast: { markedTemplate: 'ui/toast/Toast.erb' },
+          },
+        },
+        'ui/alert/index': {
+          markedTemplate: 'ui/alert/AlertProvider.erb',
+          components: {
+            AlertProvider: { markedTemplate: 'ui/alert/AlertProvider.erb' },
+            Alert: { markedTemplate: 'ui/alert/Alert.erb' },
+          },
+        },
+      }
+      # A second registration (the first `island` call after the host ran
+      # it) keeps what the first one resolved.
+      2.times { bf.register_components_from_manifest(manifest) }
       render = ->(key) { bf.render_child(key, {}).to_s }
+      assert_equal 'custom toast', render.('toast'), 'a held directory key is kept'
+      assert_match(/\A<b bf-s="Alert_\d+"><\/b>/, render.('alert'), 'the export, after registering twice')
       assert_equal 'custom', render.('toggle_group'), 'a renderer the host registered is kept'
       assert_match(/\A<b bf-s="Header_\d+"><\/b>/, render.('header'), 'the export, not ui/header/index')
       assert_match(/\A<b bf-s="SiteHeader_\d+"><\/b>/, render.('site_header'))
