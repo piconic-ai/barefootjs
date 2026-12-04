@@ -1,5 +1,5 @@
 package Mojolicious::Plugin::BarefootJS::DevReload;
-our $VERSION = "0.41.4";
+our $VERSION = "0.42.0";
 use Mojo::Base 'Mojolicious::Plugin', -signatures;
 
 =head1 NAME
