@@ -4512,26 +4512,31 @@ func rescopeIslandProps(props interface{}, newID string) interface{} {
 }
 
 // scopeRemap maps the scope ids of the original props onto those of the copy.
-type scopeRemap struct{ old, new []string }
+type scopeRemap struct{ ids map[string]string }
 
 func (m *scopeRemap) add(oldID, newID string) {
-	m.old = append(m.old, oldID)
-	m.new = append(m.new, newID)
+	if m.ids == nil {
+		m.ids = map[string]string{}
+	}
+	m.ids[oldID] = newID
 }
 
 // lookup moves id under the longest mapped id it equals or extends
-// (`<old>_...`); ok is false when no mapped id covers it.
+// (`<old>_...`), trying id and then each shorter `_`-delimited prefix, so a
+// lookup costs the id's segment count, not the number of mapped ids; ok is
+// false when no mapped id covers it.
 func (m *scopeRemap) lookup(id string) (string, bool) {
-	best := -1
-	for i, o := range m.old {
-		if (id == o || strings.HasPrefix(id, o+"_")) && (best < 0 || len(o) > len(m.old[best])) {
-			best = i
+	for prefix := id; prefix != ""; {
+		if moved, ok := m.ids[prefix]; ok {
+			return moved + id[len(prefix):], true
 		}
+		i := strings.LastIndex(prefix, "_")
+		if i < 0 {
+			break
+		}
+		prefix = prefix[:i]
 	}
-	if best < 0 {
-		return id, false
-	}
-	return m.new[best] + id[len(m.old[best]):], true
+	return id, false
 }
 
 // scope gives the copy's id for an instance's own ScopeID: the mapped id
