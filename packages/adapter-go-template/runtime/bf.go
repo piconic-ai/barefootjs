@@ -3751,6 +3751,12 @@ func ScopeCommentEnd(props interface{}) template.HTML {
 // of an html/template set from inside a FuncMap function is safe: the
 // escape analysis over every define completes before the outer
 // Execute begins evaluating.
+//
+// bf_island renders a component as an island from a host template the app
+// owns: `{{bf_island "LikeButton" .Like $.Islands}}`, where `.Like` is the
+// component's Props value (built with its generated constructor) and
+// `$.Islands` the request's *Islands; see Renderer.Island. Emit
+// `{{$.Islands.ScriptTags}}` once near `</body>`.
 func TemplateFuncMap(t *template.Template) template.FuncMap {
 	return template.FuncMap{
 		"bf_tmpl": func(name string, data interface{}) (template.HTML, error) {
@@ -3759,6 +3765,9 @@ func TemplateFuncMap(t *template.Template) template.FuncMap {
 				return "", err
 			}
 			return template.HTML(buf.String()), nil
+		},
+		"bf_island": func(name string, props interface{}, islands *Islands) template.HTML {
+			return (&Renderer{templates: t}).Island(name, props, islands)
 		},
 	}
 }
@@ -4411,6 +4420,92 @@ func (r *Renderer) Render(opts RenderOptions) string {
 // as in Render.
 func (r *Renderer) RenderFragment(opts RenderOptions, scriptCollector *ScriptCollector, portalCollector *PortalCollector) template.HTML {
 	return r.renderComponentInto(opts, scriptCollector, portalCollector)
+}
+
+// =============================================================================
+// Islands: components rendered inside a host template the app owns
+// =============================================================================
+
+// Islands holds the per-request collectors every island on one page shares,
+// so a host template that places several components (partial adoption of an
+// existing app) emits each client script, preload and SSR portal once. Make
+// one per request with NewIslands, render each component with
+// Renderer.Island (Go code) or the `bf_island` template function
+// (TemplateFuncMap), then emit ScriptTags and PortalTags once near
+// `</body>`.
+type Islands struct {
+	Scripts *ScriptCollector
+	Portals *PortalCollector
+}
+
+// NewIslands returns an empty per-request island collector pair.
+func NewIslands() *Islands {
+	return &Islands{Scripts: NewScriptCollector(), Portals: NewPortalCollector()}
+}
+
+// ScriptTags renders every collected modulepreload hint and client script.
+func (i *Islands) ScriptTags() template.HTML {
+	if i == nil {
+		return ""
+	}
+	return BfScripts(i.Scripts)
+}
+
+// PortalTags renders every collected SSR portal element.
+func (i *Islands) PortalTags() template.HTML {
+	if i == nil || i.Portals == nil {
+		return ""
+	}
+	return i.Portals.Render()
+}
+
+// Island renders the component template `name` as a self-contained hydration
+// root (it emits `bf-r` and `bf-p`) into the page's shared collectors, and
+// returns its HTML.
+//
+// `props` is the component's Props value as its generated constructor builds
+// it (`NewLikeButtonProps(LikeButtonInput{ID: 1, Initial: 12})`): the
+// constructor seeds the defaults for every prop the caller left out and
+// records the caller's props for `bf-p`. Island renders a copy, so one Props
+// value can be passed again without the renders sharing collector or root
+// state, and a copy whose ScopeID is empty gets a fresh `<Name>_<suffix>` id;
+// a Props value built twice through its constructor already has two ids.
+func (r *Renderer) Island(name string, props interface{}, islands *Islands) template.HTML {
+	if islands == nil {
+		islands = NewIslands()
+	}
+	root := copyPropsForIsland(props)
+	assignIslandScopeID(root, name)
+	return r.renderComponentInto(RenderOptions{ComponentName: name, Props: root}, islands.Scripts, islands.Portals)
+}
+
+// copyPropsForIsland returns a pointer to a shallow copy of a Props struct
+// (given by value or by pointer), so the reflection writes renderComponentInto
+// makes land on the copy. A non-struct value passes through unchanged.
+func copyPropsForIsland(props interface{}) interface{} {
+	v := reflect.ValueOf(props)
+	for v.Kind() == reflect.Ptr {
+		if v.IsNil() {
+			return props
+		}
+		v = v.Elem()
+	}
+	if v.Kind() != reflect.Struct {
+		return props
+	}
+	cp := reflect.New(v.Type())
+	cp.Elem().Set(v)
+	return cp.Interface()
+}
+
+// assignIslandScopeID gives an island whose ScopeID is empty a
+// `<name>_<suffix>` id, the shape the generated constructors use.
+func assignIslandScopeID(props interface{}, name string) {
+	v := reflect.ValueOf(props)
+	if v.Kind() != reflect.Ptr || v.IsNil() || v.Elem().Kind() != reflect.Struct {
+		return
+	}
+	assignScopeID(v.Elem(), name)
 }
 
 // setScriptsField sets the Scripts field on a struct using reflection.
