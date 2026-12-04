@@ -16,6 +16,7 @@ import { findNestedComponents } from './adapter/analysis/component-tree.ts'
 import { restBagField as restBagFieldOf, type NestedComponentInfo } from './adapter/lib/types.ts'
 import { mkdir, rm } from 'node:fs/promises'
 import { resolve } from 'node:path'
+import type { RenderIslandsOptions } from '@barefootjs/adapter-tests'
 
 const RENDER_TEMP_DIR = resolve(import.meta.dir, '../.render-temp')
 const GO_RUNTIME_DIR = resolve(import.meta.dir, '../runtime')
@@ -81,10 +82,16 @@ export interface RenderOptions {
    * single-export fixtures, which fall back to the default/first export.
    */
   componentName?: string
+  /**
+   * Island mode: instead of executing the template once, the render program
+   * calls `Renderer.Island(componentName, props, islands)` this many times
+   * on the constructor-built props and prints the results as a JSON array.
+   */
+  islandCalls?: number
 }
 
 export async function renderGoTemplateComponent(options: RenderOptions): Promise<string> {
-  const { source, adapter, props, components, componentModules, componentName: requestedName } = options
+  const { source, adapter, props, components, componentModules, componentName: requestedName, islandCalls } = options
 
   if (!adapter.generateTypes) {
     throw new Error('Go Template adapter must implement generateTypes()')
@@ -344,6 +351,7 @@ export async function renderGoTemplateComponent(options: RenderOptions): Promise
 
 import (
 	_ "embed"
+	"encoding/json"
 	"html/template"
 	"math/rand"
 	"os"
@@ -353,6 +361,9 @@ import (
 
 // Silence unused import for bf if only FuncMap is used
 var _ = bf.FuncMap
+
+// Used only by the island mode below.
+var _ = json.Marshal
 
 // Merge StreamingFuncMap into the base FuncMap so fixtures using
 // <Async> (which compiles to a bfAsyncBoundary call) can be parsed
@@ -418,7 +429,7 @@ ${inputLines.length > 0 ? inputLines.join('\n') + '\n' : ''}	props := New${compo
 	// direct-ExecuteTemplate harness shape.
 	portalCollector := bf.NewPortalCollector()
 	bf.PropagatePortals(&props, portalCollector)
-${propsLines.length > 0 ? propsLines.join('\n') + '\n' : ''}	if err := tmpl.ExecuteTemplate(os.Stdout, "${componentName}", props); err != nil {
+${propsLines.length > 0 ? propsLines.join('\n') + '\n' : ''}${islandCalls !== undefined ? islandMainGo(componentName, islandCalls) : ''}	if err := tmpl.ExecuteTemplate(os.Stdout, "${componentName}", props); err != nil {
 		os.Stderr.WriteString("template error: " + err.Error() + "\\n")
 		os.Exit(1)
 	}
@@ -1509,4 +1520,50 @@ function goMapLiteralFromObject(
     }
   }
   return `map[string]any{${entries.join(', ')}}`
+}
+
+/**
+ * The island-mode tail of the render program: render the constructor-built
+ * props `calls` times through `Renderer.Island` (one shared `Islands`, as a
+ * host page has), print the results as a JSON array, and exit before the
+ * normal single render.
+ */
+function islandMainGo(componentName: string, calls: number): string {
+  return `\t{
+\t\trenderer := bf.NewRenderer(tmpl, nil)
+\t\tislands := bf.NewIslands()
+\t\tout := make([]string, 0, ${calls})
+\t\tfor i := 0; i < ${calls}; i++ {
+\t\t\tout = append(out, string(renderer.Island(${JSON.stringify(componentName)}, props, islands)))
+\t\t}
+\t\tif err := json.NewEncoder(os.Stdout).Encode(out); err != nil {
+\t\t\tos.Stderr.WriteString("encode error: " + err.Error() + "\\n")
+\t\t\tos.Exit(1)
+\t\t}
+\t\tos.Exit(0)
+\t}
+`
+}
+
+/**
+ * Island conformance renderer. Go's `island` takes the Props value the
+ * generated constructor builds (there is no manifest lookup), so this
+ * compiles the fixture into the same render program `renderGoTemplateComponent`
+ * builds and calls `Renderer.Island` on the constructor-built props once per
+ * call. Every call must carry the same props: the program builds one value.
+ */
+export async function renderGoTemplateIslands(options: RenderIslandsOptions): Promise<string[]> {
+  const [first, ...rest] = options.calls
+  if (rest.some(p => JSON.stringify(p) !== JSON.stringify(first))) {
+    throw new Error('renderGoTemplateIslands: every call must carry the same props')
+  }
+  const stdout = await renderGoTemplateComponent({
+    source: options.source,
+    adapter: options.adapter,
+    props: first,
+    components: options.components,
+    componentName: options.componentName,
+    islandCalls: options.calls.length,
+  })
+  return JSON.parse(stdout) as string[]
 }
