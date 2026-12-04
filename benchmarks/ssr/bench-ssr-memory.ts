@@ -37,6 +37,7 @@
 import { join } from 'node:path'
 import { chromium, type Browser, type CDPSession, type Page } from '@playwright/test'
 import { chromiumLaunchOptions } from '../runner/chromium.ts'
+import { displayName, inDisplayOrder } from '../runner/frameworks.ts'
 import { median, computeStats } from '../runner/stats.ts'
 import { startServer } from './serve.ts'
 
@@ -121,12 +122,13 @@ async function main() {
   }
 
   if (mdMode) {
-    console.log(`| Metric | ${rows.map((r) => r.framework).join(' | ')} |`)
-    console.log(`|---|${rows.map(() => '---').join('|')}|`)
+    const shown = inDisplayOrder(rows, (r) => r.framework)
+    console.log(`| Metric | ${shown.map((r) => displayName(r.framework)).join(' | ')} |`)
+    console.log(`|---|${shown.map(() => '---').join('|')}|`)
     console.log(
-      `| Post-hydration heap (median, n=${ITERS}) | ${rows.map((r) => fmtBytes(r.med)).join(' | ')} |`,
+      `| Post-hydration heap (median, n=${ITERS}) | ${shown.map((r) => fmtBytes(r.med)).join(' | ')} |`,
     )
-    console.log(`| stdev | ${rows.map((r) => fmtBytes(r.stddev)).join(' | ')} |`)
+    console.log(`| stdev | ${shown.map((r) => fmtBytes(r.stddev)).join(' | ')} |`)
   }
 
   const data: SsrMemoryResults = {

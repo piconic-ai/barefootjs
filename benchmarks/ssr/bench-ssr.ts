@@ -40,6 +40,7 @@ import { chromium, type Browser, type Page } from '@playwright/test'
 import { chromiumLaunchOptions } from '../runner/chromium.ts'
 import { median, computeStats, type Stats } from '../runner/stats.ts'
 import { computeShippedJsSize } from '../runner/build.ts'
+import { displayName, inDisplayOrder } from '../runner/frameworks.ts'
 import { startServer } from './serve.ts'
 import rows from './data.json'
 
@@ -271,8 +272,9 @@ function fmtBytes(n: number): string {
   return `${(n / 1024).toFixed(1)}KB`
 }
 
-function printReport(results: FrameworkResult[], opts: { md: boolean }): void {
-  const frameworks = results.map((r) => r.framework)
+function printReport(unordered: FrameworkResult[], opts: { md: boolean }): void {
+  const results = inDisplayOrder(unordered, (r) => r.framework)
+  const frameworks = results.map((r) => displayName(r.framework))
 
   const rowsOut: Array<{ label: string; cells: string[] }> = [
     {
