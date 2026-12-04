@@ -1,4 +1,7 @@
-import { describe, expect, test } from 'bun:test'
+import { afterEach, describe, expect, test } from 'bun:test'
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { createCorpusImportResolver } from '../corpus-import-resolver.ts'
 
 // No tsconfig is reachable from this root, so only `resolve.alias` decides.
@@ -76,5 +79,53 @@ describe('createCorpusImportResolver — Vite resolve.alias', () => {
     expect(resolveImport('ui-kit/components/card', IMPORTER)).toBeNull()
     expect(resolveImport('@/components/missing', IMPORTER)).toBeNull()
     expect(resolveImport('some-package/components/card', IMPORTER)).toBeNull()
+  })
+})
+
+describe('createCorpusImportResolver — the file Vite loads', () => {
+  let dir: string
+
+  afterEach(async () => {
+    if (dir) await rm(dir, { recursive: true, force: true })
+  })
+
+  async function project(onDisk: string[]): Promise<{ card: string; importer: string }> {
+    dir = await mkdtemp(join(tmpdir(), 'barefoot-corpus-resolver-'))
+    await mkdir(join(dir, 'src'), { recursive: true })
+    for (const rel of onDisk) await writeFile(join(dir, rel), '')
+    return { card: join(dir, 'src/card.tsx'), importer: join(dir, 'src/form.tsx') }
+  }
+
+  test('a file with an earlier extension beside the discovered one is the target, and it is not in the corpus', async () => {
+    const { card, importer } = await project(['src/card.js', 'src/card.tsx'])
+    const resolveImport = createCorpusImportResolver({
+      root: dir,
+      aliases: [{ find: '@', replacement: join(dir, 'src') }],
+      files: [{ absPath: card }],
+    })
+    expect(resolveImport('@/card', importer)).toBeNull()
+    // Naming the extension selects that file.
+    expect(resolveImport('@/card.tsx', importer)).toBe(card)
+  })
+
+  test('resolve.extensions reorders the candidates', async () => {
+    const { card, importer } = await project(['src/card.js', 'src/card.tsx'])
+    const resolveImport = createCorpusImportResolver({
+      root: dir,
+      aliases: [{ find: '@', replacement: join(dir, 'src') }],
+      extensions: ['.tsx', '.js'],
+      files: [{ absPath: card }],
+    })
+    expect(resolveImport('@/card', importer)).toBe(card)
+  })
+
+  test('a file beside the discovered one with a later extension does not displace it', async () => {
+    const { card, importer } = await project(['src/card.json', 'src/card.tsx'])
+    const resolveImport = createCorpusImportResolver({
+      root: dir,
+      aliases: [{ find: '@', replacement: join(dir, 'src') }],
+      files: [{ absPath: card }],
+    })
+    expect(resolveImport('@/card', importer)).toBe(card)
   })
 })

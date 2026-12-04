@@ -941,7 +941,11 @@ The resolver applies Vite's `resolve.alias` first (the first matching entry
 decides, as in the bundler), then the project `tsconfig.json`'s `paths`
 through TypeScript's module resolution. An alias may name a source file or
 the path its compiled template is emitted at; the emitted path maps back to
-its source, whether or not a previous build wrote it. A specifier that
+its source, whether or not a previous build wrote it. Each resolution ends at
+one file, picked the way the resolver it mirrors picks: an aliased path
+without an extension tries Vite's `resolve.extensions` in order (`.js` before
+`.tsx` by default), so a plain `card.js` beside a discovered `card.tsx` is
+the import's target and is not reported. A specifier that
 resolves anywhere else is never reported: an npm package, a file outside the
 discovered corpus, an alias no configuration defines. A file that only shares
 the imported name and a path suffix is not evidence of the import's target.

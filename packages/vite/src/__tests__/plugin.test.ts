@@ -391,6 +391,8 @@ describe('BF003 through an aliased import', () => {
     tsconfigPaths?: Record<string, string[]>
     /** Vite `resolve.alias`, replacements relative to the project root. */
     alias?: { find: string; replacement: string }[]
+    /** Vite `resolve.extensions`; omitted leaves Vite's default order. */
+    extensions?: string[]
   }
 
   async function buildWith(project: Project): Promise<AnyPlugin> {
@@ -411,7 +413,10 @@ describe('BF003 through an aliased import', () => {
       root: dir,
       base: '/',
       build: { outDir: 'dist', manifest: true },
-      resolve: { alias: (project.alias ?? []).map(a => ({ find: a.find, replacement: join(dir, a.replacement) })) },
+      resolve: {
+        alias: (project.alias ?? []).map(a => ({ find: a.find, replacement: join(dir, a.replacement) })),
+        extensions: project.extensions,
+      },
     })
     await mkdir(join(dir, 'dist/.vite'), { recursive: true })
     await writeFile(join(dir, 'dist/.vite/manifest.json'), '{}')
@@ -488,6 +493,29 @@ describe('BF003 through an aliased import', () => {
   test('the same alias pointed at the server file is refused, naming that file', async () => {
     const plugin = await buildWith(twoCards('src/components/server'))
     await expect(plugin.writeBundle()).rejects.toThrow(/BF003[\s\S]*server\/components\/card\.tsx/)
+  })
+
+  // Vite tries `.js` before `.tsx` (`resolve.extensions`), so `@/card`
+  // loads the plain module and the discovered server `card.tsx` beside it
+  // is not the import's target.
+  const jsBesideTsx = (extensions?: string[]): Project => ({
+    files: {
+      'src/components/card.js': 'export function Card() { return null }',
+      'src/components/card.tsx': 'export function Card(props: { text: string }) { return <p>{props.text}</p> }',
+      'src/components/Form.tsx': formSource('import { Card } from \'@/card\'', 'Card'),
+    },
+    alias: [{ find: '@', replacement: 'src/components' }],
+    extensions,
+  })
+
+  test('a plain module Vite resolves ahead of a same-named server component is not reported', async () => {
+    const plugin = await buildWith(jsBesideTsx())
+    await expect(plugin.writeBundle()).resolves.toBeUndefined()
+  })
+
+  test('the configured resolve.extensions order decides which of the two files is the target', async () => {
+    const plugin = await buildWith(jsBesideTsx(['.tsx', '.js']))
+    await expect(plugin.writeBundle()).rejects.toThrow(/BF003[\s\S]*'Card' from '@\/card'/)
   })
 
   test('a default import is matched to the default export whatever its local name', async () => {
