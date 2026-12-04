@@ -326,7 +326,11 @@ stylesheet applied both cells sit in the same band as the rest of the
 column.
 
 **SSR + hydration.** Solid's sub-millisecond server render (precompiled
-string templates) is a genuine strength of its SSR design. BarefootJS
+string templates) is a genuine strength of its SSR design. Its render
+returns a lazily concatenated string, so the timing ends at the encoded
+UTF-8 bytes a server writes, not at the returned string; stopping at the
+string would leave out about half of Solid's work and none of the others'
+(see `ssr/bench-ssr.ts`). BarefootJS
 renders faster than React and hydrates between the two, with a client
 payload in Solid's range; its HTML is the largest because props ride in the
 `bf-p` attribute (see limitations). The post-hydration heap is where the
