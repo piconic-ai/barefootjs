@@ -2320,6 +2320,89 @@ public final class Bf {
     return rendered.endsWith("\n") ? rendered.substring(0, rendered.length() - 1) : rendered;
   }
 
+  /**
+   * Render a compiled component as an independent island inside a host
+   * template that BarefootJS did not compile (partial adoption):
+   * {@code {{ bf.island('LikeButton', {'id': 1, 'initial': 12}) }}}.
+   *
+   * <p>Each call mints a fresh {@code <Name>_<rand6>} scope id, records
+   * {@code props} as the island's {@code bf-p} hydration payload, seeds the
+   * component's {@code ssrDefaults} from the manifest this instance was
+   * built with (looked up by the snake_case registry key, or by
+   * {@link ChildMeta#componentName}), and shares this instance's script /
+   * preload / portal / context accumulators, so the page's single
+   * {@code bf.scripts()} / {@code bf.portals()} outlet emits every island's
+   * tags once. The template is resolved by {@code name} verbatim — the
+   * PascalCase {@code .peb} file name {@code @barefootjs/vite} writes (see
+   * {@code integrations/spring}'s {@code Render.renderRoot}).
+   *
+   * <p>Returns a {@link SafeString} so the host template needs no
+   * {@code | raw}. An unknown {@code name} throws when a manifest is
+   * configured; with no manifest the template is rendered with no defaults.
+   */
+  public SafeString island(Object name) {
+    return island(name, Map.of());
+  }
+
+  @SuppressWarnings("unchecked")
+  public SafeString island(Object name, Object propsObj) {
+    String componentName = JsValue.jsString(name);
+    if (engine == null) {
+      throw new IllegalStateException(
+          "bf.island('" + componentName + "', ...): this Bf instance has no PebbleEngine wired in "
+              + "(construct it via `new Bf(rootScopeId, engine, manifest)`).");
+    }
+    Map<String, Object> props = propsObj instanceof Map
+        ? new LinkedHashMap<>((Map<String, Object>) propsObj)
+        : new LinkedHashMap<>();
+
+    ChildMeta meta = islandMeta(componentName);
+    if (meta == null && manifest != null && !manifest.isEmpty()) {
+      throw new IllegalArgumentException(
+          "bf.island('" + componentName + "', ...): no component named '" + componentName
+              + "' in the build manifest");
+    }
+
+    String scopeId = componentName + "_" + UUID.randomUUID().toString().replace("-", "").substring(0, 6);
+    Bf island = newRoot(scopeId, this, props.isEmpty() ? null : props);
+    island.callerKeys = new HashSet<>(props.keySet());
+
+    // Like `render_child`: the caller's props, then the manifest's
+    // `ssrDefaults` derived against them on top (template-local names).
+    Map<String, Object> vars = PebbleIdent.mangleKeys(props);
+    if (meta != null) {
+      vars.putAll(DeriveStashFromDefaults.derive(meta.ssrDefaults, PebbleIdent.mangleKeys(props)));
+    }
+    vars.putIfAbsent("searchParams", new SearchParams(""));
+
+    Map<String, Object> context = new LinkedHashMap<>(vars);
+    context.put("bf", island);
+    StringWriter writer = new StringWriter();
+    try {
+      engine.getTemplate(componentName).evaluate(writer, context);
+    } catch (IOException e) {
+      throw new RuntimeException("bf.island('" + componentName + "', ...) failed", e);
+    }
+    String rendered = writer.toString();
+    return new SafeString(rendered.endsWith("\n") ? rendered.substring(0, rendered.length() - 1) : rendered);
+  }
+
+  private ChildMeta islandMeta(String componentName) {
+    if (manifest == null || manifest.isEmpty()) {
+      return null;
+    }
+    ChildMeta meta = manifest.get(ManifestLoader.toSnakeCase(componentName));
+    if (meta != null && componentName.equals(meta.componentName)) {
+      return meta;
+    }
+    for (ChildMeta m : manifest.values()) {
+      if (componentName.equals(m.componentName)) {
+        return m;
+      }
+    }
+    return meta;
+  }
+
   // =========================================================================
   // ParsedExpr evaluator (#2018) — `.map()/.filter()/.reduce()/.sort()/
   // .find()` callback bodies that don't lower to native Pebble syntax.
