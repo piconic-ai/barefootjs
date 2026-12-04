@@ -1,5 +1,19 @@
 # @barefootjs/client
 
+## 0.42.0
+
+### Patch Changes
+
+- 6b14307: `insert()` no longer writes a conditional's branch into a nested child component when the child has a conditional with the same slot id. Slot ids are counted per component, so a loop row's conditional and a child rendered in that row can share one; the lookups for the conditional's `bf-c` element and its `<!--bf-cond-start-->` marker walked into the child's subtree and used the child's marker or element, on the first run and on later branch swaps (the row's content showed up a second time inside the child). Both lookups (`findCondTarget` and the new `findCondStart` in `query.ts`, used by `insert()` and `findCondContainer()`) now share one walk that never enters a nested scope: an element carrying `bf-s` other than the scope's own, or a fragment-root child's `<!--bf-scope-->` range. A child component's root can still be the conditional's element, and a parent-owned (`^`-prefixed) conditional rendered inside a child's `children` is still found.
+  
+  A fragment conditional's end marker is now paired with its start instead of taken by value, so switching a branch that directly contains a fragment-root child with a same-id conditional removes the whole old branch. A child range with no `<!--bf-/scope-->` end marker (older SSR output) is not skipped, so the parent's later conditionals still update, and a relocated element carrying `bf-s` (a self-owner portaled child) is treated as a nested scope.
+- 56f8e5f: The client-side render of a keyed `.map()` row puts the row's `data-key` where the server render does. When the row's component renders its first element from somewhere else (it returns another component, `return <Kid />`; a fragment or a branch starts with one; or it renders only the caller's children, `<>{props.children}</>`), `renderChild` used to add `data-key` to that element, which the server render leaves unkeyed, and a fragment that starts with a component and then renders an element of its own got the key on the wrong element. Such a component's template now takes the key and renders it on its own keyed elements (`keyRelay: true` on its `hydrate()` def). A mounted row still carries its key on its first element, where `mapArray` reads it.
+- 64af7fb: `$t` no longer resolves a text slot of a root without `bf-s` (a loop row) to a nested child component's marker with the same slot id. Slot ids are counted per component, so a row and a child rendered in it can share one, and `$t` skipped its ownership check for such a root: the first `<!--bf:sN-->` in document order won, even inside the child's subtree. It now asks `isOwnedByScope` for every root, the rule `claimSlots`' marker scan already applied, so both resolve the same marker. A parent-owned (`^`-prefixed) id inside a child is still found.
+  
+  The shared ownership rule (`isOwnedByScope`) now also skips a fragment-root child's closed `<!--bf-scope:X-->` … `<!--bf-/scope:X-->` range. Such a child has no `bf-s` element, so a same-numbered marker inside it used to win for `$t` and `claimSlots`' marker scan, on a loop row and on a component scope alike. A range with no `<!--bf-/scope-->` end marker (older SSR output) is not skipped, as for a conditional's anchors.
+- Updated dependencies [0263c60]
+  - @barefootjs/shared@0.42.0
+
 ## 0.41.4
 
 ### Patch Changes
