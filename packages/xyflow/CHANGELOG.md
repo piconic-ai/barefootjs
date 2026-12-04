@@ -1,5 +1,9 @@
 # @barefootjs/xyflow
 
+## 0.42.0
+
+No changes in this release.
+
 ## 0.41.4
 
 No changes in this release.

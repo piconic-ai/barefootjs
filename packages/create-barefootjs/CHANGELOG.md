@@ -1,5 +1,11 @@
 # create-barefootjs
 
+## 0.42.0
+
+### Patch Changes
+
+- @barefootjs/cli@0.42.0
+
 ## 0.41.4
 
 ### Patch Changes
