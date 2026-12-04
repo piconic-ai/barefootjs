@@ -272,6 +272,7 @@ func main() {
 	g.GET("/", indexHandler)
 	g.GET("/counter", counterHandler)
 	g.GET("/toggle", toggleHandler)
+	g.GET("/islands", islandsHandler)
 	g.GET("/todos", todosHandler)
 	g.GET("/todos-ssr", todosSSRHandler)
 	g.GET("/todos-query", todosQueryHandler)
@@ -317,12 +318,13 @@ func indexHandler(c echo.Context) error {
     <ul>
         <li><a href="%s/counter">Counter</a></li>
         <li><a href="%s/toggle">Toggle</a></li>
+        <li><a href="%s/islands">Islands in a host template</a></li>
         <li><a href="%s/todos">Todo (@client)</a></li>
         <li><a href="%s/todos-ssr">Todo (no @client markers)</a></li>
         <li><a href="%s/todos-query">Todo (createQuery / createMutation)</a></li>
         <li><a href="%s/ai-chat">AI Chat (SSE Streaming)</a></li>
         <li><a href="%s/blog">Blog (@barefootjs/router — partial navigation)</a></li>
-    </ul>`, basePath, basePath, basePath, basePath, basePath, basePath, basePath)
+    </ul>`, basePath, basePath, basePath, basePath, basePath, basePath, basePath, basePath)
 
 	return c.HTML(http.StatusOK, fmt.Sprintf(`<!DOCTYPE html>
 <html lang="en" class="dark">
