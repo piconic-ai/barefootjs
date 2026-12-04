@@ -26,14 +26,14 @@ test.describe('One Go props value rendered as two islands', () => {
     expect(new Set(scopes).size).toBe(scopes.length)
   })
 
-  test("links each row's slotted children to its own row", async ({ page }) => {
+  test("links each loop row to its own island's root", async ({ page }) => {
     for (const slot of ['c', 'd']) {
-      const owned = await page.locator(`[data-slot="${slot}"]`).evaluate(root => {
-        const ids = new Set([...root.querySelectorAll('[bf-s]')].map(el => el.getAttribute('bf-s')))
-        const hosts = [...root.querySelectorAll('[bf-h]')].map(el => el.getAttribute('bf-h'))
-        return hosts.every(h => ids.has(h))
-      })
-      expect(owned).toBe(true)
+      const { root, hosts } = await page.locator(`[data-slot="${slot}"]`).evaluate(el => ({
+        root: el.querySelector('.settings-panel')?.getAttribute('bf-s'),
+        hosts: [...el.querySelectorAll('.toggle-item')].map(row => row.getAttribute('bf-h')),
+      }))
+      expect(root).toMatch(/^Toggle_[A-Za-z0-9]+$/)
+      expect(hosts).toEqual([root, root])
     }
   })
 
