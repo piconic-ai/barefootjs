@@ -136,3 +136,71 @@ func TestIslandRendersACopy(t *testing.T) {
 		t.Errorf("want 1 script, got %d", got)
 	}
 }
+
+// panelProps / panelItemProps mirror a constructor-built parent: the
+// constructor fills the root ScopeID and derives the nested child's
+// ScopeID (`<root>_s0`) and BfParent from it.
+type panelItemProps struct {
+	ScopeID   string `json:"-"`
+	BfIsChild bool   `json:"-"`
+	BfParent  string `json:"-"`
+	BfMount   string `json:"-"`
+	Label     string `json:"label"`
+}
+
+type panelProps struct {
+	ScopeID       string                 `json:"-"`
+	BfIsRoot      bool                   `json:"-"`
+	BfIsChild     bool                   `json:"-"`
+	BfParent      string                 `json:"-"`
+	BfMount       string                 `json:"-"`
+	Scripts       *ScriptCollector       `json:"-"`
+	Portals       *PortalCollector       `json:"-"`
+	BfCallerProps map[string]interface{} `json:"-"`
+	Item          panelItemProps         `json:"-"`
+	Rows          []panelItemProps       `json:"-"`
+}
+
+func newPanelProps() panelProps {
+	scopeID := "Panel_abc123"
+	return panelProps{
+		ScopeID:       scopeID,
+		BfCallerProps: map[string]interface{}{},
+		Item:          panelItemProps{ScopeID: scopeID + "_s0", BfParent: scopeID, BfMount: "s0", Label: "a"},
+		Rows:          []panelItemProps{{ScopeID: "PanelItem_zzz999", BfParent: scopeID, Label: "row"}},
+	}
+}
+
+func TestIslandRescopesConstructorBuiltProps(t *testing.T) {
+	root := template.New("").Funcs(FuncMap())
+	root.Funcs(TemplateFuncMap(root))
+	template.Must(root.Parse(`{{define "Panel" -}}
+<div bf-s="{{bfScopeAttr .}}">{{with .Item}}<i bf-s="{{.ScopeID}}" data-parent="{{.BfParent}}"></i>{{end}}{{range .Rows}}<b bf-s="{{.ScopeID}}" data-parent="{{.BfParent}}"></b>{{end}}</div>
+{{- end}}`))
+	r := NewRenderer(root, nil)
+	islands := NewIslands()
+
+	props := newPanelProps()
+	a := string(r.Island("Panel", props, islands))
+	b := string(r.Island("Panel", &props, islands))
+
+	re := regexp.MustCompile(`^<div bf-s="(Panel_[0-9a-z]+)"><i bf-s="([^"]+)" data-parent="([^"]+)"></i><b bf-s="([^"]+)" data-parent="([^"]+)"></b></div>$`)
+	ma, mb := re.FindStringSubmatch(a), re.FindStringSubmatch(b)
+	if ma == nil || mb == nil {
+		t.Fatalf("unexpected markup:\n%s\n%s", a, b)
+	}
+	if ma[1] == mb[1] || ma[1] == "Panel_abc123" {
+		t.Errorf("each render needs its own root scope: %q %q", ma[1], mb[1])
+	}
+	for _, m := range [][]string{ma, mb} {
+		if m[2] != m[1]+"_s0" || m[3] != m[1] {
+			t.Errorf("nested child not moved under its root: %v", m)
+		}
+		if m[4] != "PanelItem_zzz999" || m[5] != m[1] {
+			t.Errorf("loop row parent not moved under its root: %v", m)
+		}
+	}
+	if props.ScopeID != "Panel_abc123" || props.Item.ScopeID != "Panel_abc123_s0" || props.Rows[0].BfParent != "Panel_abc123" {
+		t.Errorf("caller props mutated: %+v", props)
+	}
+}

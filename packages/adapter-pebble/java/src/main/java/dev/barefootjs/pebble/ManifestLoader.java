@@ -111,12 +111,9 @@ public final class ManifestLoader {
    * export); and
    * {@code restPropsName}/{@code paramNames} are DERIVED by scanning
    * `ssrDefaults` for `isRestProps`/`propName` entries rather than being
-   * separate manifest fields (this Java runtime's {@link ChildMeta} has no
-   * separate `template` field the way Rust's `ChildRendererSpec` does —
-   * the registry key doubles as the `.peb` file's own base name, per
-   * `PebbleAdapter.toTemplateName`, so `markedTemplate`'s VALUE is only
-   * consulted as an is-this-entry-real presence check, never parsed for
-   * its path).
+   * separate manifest fields; and {@link ChildMeta#template} carries
+   * `markedTemplate` (without `.peb`), the file the build actually wrote, so
+   * `render_child` / `island` load it rather than a snake_case alias.
    *
    * <p>A source file compiling multiple SIBLING components (e.g.
    * `Toggle.tsx` exporting both `Toggle` and `ToggleItem`) also registers
@@ -161,9 +158,16 @@ public final class ManifestLoader {
       JsonObject components = entryObj.has("components") && entryObj.get("components").isJsonObject()
           ? entryObj.getAsJsonObject("components")
           : null;
-      JsonObject own = components != null && components.has(componentName) && components.get(componentName).isJsonObject()
-          ? components.getAsJsonObject(componentName)
-          : null;
+      // (`ui/badge/index` names its `Badge` row by the snake_case key.)
+      JsonObject own = null;
+      if (components != null) {
+        for (Map.Entry<String, JsonElement> c : components.entrySet()) {
+          if (c.getValue().isJsonObject() && toSnakeCase(c.getKey()).equals(toSnakeCase(componentName))) {
+            own = c.getValue().getAsJsonObject();
+            break;
+          }
+        }
+      }
       registerBuildManifestEntry(out, componentName, own != null ? own : entryObj);
       if (components != null) {
         siblings.add(components);
@@ -210,7 +214,28 @@ public final class ManifestLoader {
       }
     }
 
-    out.put(toSnakeCase(componentName), new ChildMeta(componentName, ssrDefaults, restPropsName, paramNames));
+    out.put(
+        toSnakeCase(componentName),
+        new ChildMeta(componentName, ssrDefaults, restPropsName, paramNames, templateName(entryObj)));
+  }
+
+  /**
+   * A manifest row's `markedTemplate` as a Pebble template name: a leading
+   * `templates/` and the `.peb` suffix stripped (`ui/button/Button.peb` ->
+   * `ui/button/Button`), or {@code null} when the row has none.
+   */
+  private static String templateName(JsonObject row) {
+    if (!row.has("markedTemplate") || row.get("markedTemplate").isJsonNull()) {
+      return null;
+    }
+    String name = row.get("markedTemplate").getAsString();
+    if (name.startsWith("templates/")) {
+      name = name.substring("templates/".length());
+    }
+    if (name.endsWith(".peb")) {
+      name = name.substring(0, name.length() - ".peb".length());
+    }
+    return name.isEmpty() ? null : name;
   }
 
   /**

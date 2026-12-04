@@ -756,7 +756,7 @@ final class BarefootJS
             if (empty($this->attrs['_manifest_children_registered'])) {
                 $this->register_components_from_manifest($manifest);
             }
-            $this->registerIslandSiblings($manifest, $name);
+            $this->registerManifestComponentsOnce($manifest);
         }
 
         $island = new BarefootJS($this->c, array_merge($this->config, ['backend' => $this->backend]));
@@ -803,60 +803,57 @@ final class BarefootJS
      * the file's own row when it has no `components` map, or else the
      * per-component row of whichever source file exports it (`ToggleItem`
      * inside `Toggle.tsx`). `null` when no source file exports `$name`. */
-    /** Register the components that share a source file with island
-     * `$name` (`ToggleItem` for `Toggle`, both in `Toggle.tsx`) under the
-     * snake_case key the compiled templates call, so the island's own
-     * `render_child` calls resolve. `register_components_from_manifest`
-     * registers only the `ui/<name>/index` registry. A renderer already held
-     * under that key is kept. */
-    private function registerIslandSiblings($manifest, string $name): void
+    /** Register every component the build manifest lists as a child
+     * renderer, under the snake_case key the compiled templates call, once
+     * per request, so an island's `render_child` calls resolve: a component
+     * imported from another source file (`Parent.tsx` -> `Child.tsx`) as
+     * well as one exported from the island's own file (`ToggleItem` in
+     * `Toggle.tsx`). Each export's own `components` row supplies its
+     * template and `ssrDefaults`; a file built without that map registers
+     * its single row. `register_components_from_manifest` covers only the
+     * `ui/<name>/index` registry. A renderer already held under a key is
+     * kept. */
+    private function registerManifestComponentsOnce($manifest): void
     {
-        $components = self::islandSourceComponents($manifest, $name);
-        if ($components === null) {
+        if (!empty($this->attrs['_manifest_components_registered'])) {
             return;
         }
-        $siblings = array_map('strval', array_keys($components));
-        sort($siblings, SORT_STRING);
-        foreach ($siblings as $sibling) {
-            if ($sibling === $name) {
+        $this->attrs['_manifest_components_registered'] = true;
+        $entries = self::toAssoc($manifest);
+        $names = array_map('strval', array_keys($entries));
+        sort($names, SORT_STRING);
+        foreach ($names as $entryName) {
+            $entry = $entries[$entryName];
+            if ($entryName === '__barefoot__' || !($entry instanceof \stdClass || is_array($entry))) {
                 continue;
             }
-            $row = self::toAssoc($components[$sibling]);
-            $marked = $row['markedTemplate'] ?? '';
-            if (!is_string($marked) || $marked === '') {
-                continue;
+            $entryArr = self::toAssoc($entry);
+            $components = $entryArr['components'] ?? null;
+            if ($components instanceof \stdClass || is_array($components)) {
+                $rows = self::toAssoc($components);
+            } elseif (str_contains($entryName, '/')) {
+                $rows = [];
+            } else {
+                $rows = [$entryName => $entryArr];
             }
-            $key = strtolower(ltrim((string) preg_replace('/([A-Z])/', '_$1', $sibling), '_'));
-            if (array_key_exists($key, $this->_child_renderers())) {
-                continue;
-            }
-            $this->register_child_renderer(
-                $key,
-                $this->manifestChildRenderer(self::templateNameFromMarked($marked), null, $row['ssrDefaults'] ?? null)
-            );
-        }
-    }
-
-    /** The `components` map of the source file that exports `$name`, or null. */
-    private static function islandSourceComponents($manifest, string $name): ?array
-    {
-        $rows = self::toAssoc($manifest);
-        $exports = function ($row) use ($name): ?array {
-            $components = self::toAssoc(self::toAssoc($row)['components'] ?? null);
-            $own = $components[$name] ?? null;
-            return ($own instanceof \stdClass || is_array($own)) ? $components : null;
-        };
-        if (array_key_exists($name, $rows) && ($found = $exports($rows[$name])) !== null) {
-            return $found;
-        }
-        $keys = array_map('strval', array_keys($rows));
-        sort($keys, SORT_STRING);
-        foreach ($keys as $key) {
-            if (($found = $exports($rows[$key])) !== null) {
-                return $found;
+            $componentNames = array_map('strval', array_keys($rows));
+            sort($componentNames, SORT_STRING);
+            foreach ($componentNames as $component) {
+                $row = self::toAssoc($rows[$component]);
+                $marked = $row['markedTemplate'] ?? '';
+                if (!is_string($marked) || $marked === '') {
+                    continue;
+                }
+                $key = strtolower(ltrim((string) preg_replace('/([A-Z])/', '_$1', $component), '_'));
+                if (array_key_exists($key, $this->_child_renderers())) {
+                    continue;
+                }
+                $this->register_child_renderer(
+                    $key,
+                    $this->manifestChildRenderer(self::templateNameFromMarked($marked), null, $row['ssrDefaults'] ?? null)
+                );
             }
         }
-        return null;
     }
 
     private static function islandEntry($manifest, string $name): ?array

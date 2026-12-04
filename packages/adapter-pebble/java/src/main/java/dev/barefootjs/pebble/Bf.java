@@ -2304,7 +2304,9 @@ public final class Bf {
       vars.putAll(DeriveStashFromDefaults.derive(meta.ssrDefaults, props));
     }
 
-    PebbleTemplate template = engine.getTemplate(tplName);
+    // A build manifest names the file it wrote (`ToggleItem.peb`,
+    // `ui/button/Button.peb`); hand-built metadata loads the registry key.
+    PebbleTemplate template = engine.getTemplate(meta != null && meta.template != null ? meta.template : tplName);
     Map<String, Object> context = new LinkedHashMap<>(vars);
     context.put("bf", child);
     StringWriter writer = new StringWriter();
@@ -2332,9 +2334,9 @@ public final class Bf {
    * {@link ChildMeta#componentName}), and shares this instance's script /
    * preload / portal / context accumulators, so the page's single
    * {@code bf.scripts()} / {@code bf.portals()} outlet emits every island's
-   * tags once. The template is resolved by {@code name} verbatim — the
-   * PascalCase {@code .peb} file name {@code @barefootjs/vite} writes (see
-   * {@code integrations/spring}'s {@code Render.renderRoot}).
+   * tags once. The template is the manifest's {@code markedTemplate} (the
+   * file {@code @barefootjs/vite} wrote, subdirectory included), else
+   * {@code name} verbatim.
    *
    * <p>Returns a {@link SafeString} so the host template needs no
    * {@code | raw}. An unknown {@code name} throws when a manifest is
@@ -2379,7 +2381,8 @@ public final class Bf {
     context.put("bf", island);
     StringWriter writer = new StringWriter();
     try {
-      engine.getTemplate(componentName).evaluate(writer, context);
+      engine.getTemplate(meta != null && meta.template != null ? meta.template : componentName)
+          .evaluate(writer, context);
     } catch (IOException e) {
       throw new RuntimeException("bf.island('" + componentName + "', ...) failed", e);
     }

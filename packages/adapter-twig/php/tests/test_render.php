@@ -268,6 +268,7 @@ bf_test('island: unknown component throws', function () use ($backend, $islandMa
 // `Panel` and `PanelItem`) render as its children without hand-registering;
 // a renderer the request already holds under that name is kept.
 file_put_contents($tmpDir . '/Panel.twig', "<div bf-s=\"{{ bf.scope_attr() }}\">{{ bf.render_child('panel_item', {label: 'a'}) | raw }}</div>\n");
+file_put_contents($tmpDir . '/Wrapper.twig', "<p bf-s=\"{{ bf.scope_attr() }}\">{{ bf.render_child('panel_item', {label: 'b'}) | raw }}</p>\n");
 file_put_contents($tmpDir . '/PanelItem.twig', "<i bf-s=\"{{ bf.scope_attr() }}\">{{ label }}:{{ on ? 'on' : 'off' }}</i>\n");
 $panelManifest = json_decode(json_encode(['Panel' => [
     'markedTemplate' => 'PanelItem.twig',
@@ -275,13 +276,14 @@ $panelManifest = json_decode(json_encode(['Panel' => [
         'PanelItem' => ['markedTemplate' => 'PanelItem.twig', 'ssrDefaults' => ['on' => ['propName' => 'defaultOn', 'value' => false]]],
         'Panel' => ['markedTemplate' => 'Panel.twig'],
     ],
-]]));
+], 'Wrapper' => ['markedTemplate' => 'Wrapper.twig']]));
 
-bf_test('island: source-file siblings become child renderers', function () use ($backend, $panelManifest) {
+bf_test('island: manifest components become child renderers', function () use ($backend, $panelManifest) {
     $root = new BarefootJS(null, ['backend' => $backend, 'manifest' => $panelManifest]);
     $out = (string) $root->island('Panel');
     bf_assert(preg_match('/^<div bf-s="Panel_\\d{6}"><i bf-s="PanelItem_[0-9a-f]{6}">a:off<\\/i><\\/div>$/', $out) === 1, $out);
-    bf_assert(!array_key_exists('panel', $root->_child_renderers()), 'the island is not its own child');
+    $wrapped = (string) $root->island('Wrapper');
+    bf_assert(preg_match('/^<p bf-s="Wrapper_\\d{6}"><i bf-s="PanelItem_[0-9a-f]{6}">b:off<\\/i><\\/p>$/', $wrapped) === 1, "a child imported from another source file: {$wrapped}");
 
     $kept = new BarefootJS(null, ['backend' => $backend, 'manifest' => $panelManifest]);
     $kept->register_child_renderer('panel_item', fn ($props, $caller = null) => 'kept');

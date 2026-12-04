@@ -645,21 +645,6 @@ def _snake_case(name: str) -> str:
     return re.sub(r"([A-Z])", r"_\1", name).lower().lstrip("_")
 
 
-def _island_source_components(manifest: dict, name: str) -> Optional[dict]:
-    """The `components` map of the source file that exports `name`, or None."""
-    entry = manifest.get(name)
-    if isinstance(entry, dict):
-        components = entry.get("components")
-        if isinstance(components, dict) and isinstance(components.get(name), dict):
-            return components
-    for key in sorted(manifest):
-        row = manifest[key]
-        components = row.get("components") if isinstance(row, dict) else None
-        if isinstance(components, dict) and isinstance(components.get(name), dict):
-            return components
-    return None
-
-
 def _island_entry(manifest: dict, name: str) -> Optional[dict]:
     """The manifest row for component `name`: the per-component row of a
     source file named after it (`Counter` -> `Counter.components.Counter`),
@@ -1156,7 +1141,7 @@ class BarefootJS:
             defaults = found.get("ssrDefaults")
             if not self._attrs.get("_manifest_children_registered"):
                 self.register_components_from_manifest(manifest)
-            self._register_island_siblings(manifest, name)
+            self._register_manifest_components_once(manifest)
 
         island = BarefootJS(self.c, {**self.config, "backend": self.backend})
         island._scope_id(f"{name}_{uuid.uuid4().int % 1_000_000:06d}")
@@ -1182,28 +1167,43 @@ class BarefootJS:
             html = html[:-1]
         return self.backend.mark_raw(html)
 
-    def _register_island_siblings(self, manifest: dict, name: str) -> None:
-        """Register the components that share a source file with island
-        `name` (`ToggleItem` for `Toggle`, both in `Toggle.tsx`) under the
-        snake_case key the compiled templates call, so the island's own
-        `render_child` calls resolve. `register_components_from_manifest`
-        registers only the `ui/<name>/index` registry. A renderer the
-        request already holds under that key is kept."""
-        components = _island_source_components(manifest, name)
-        if components is None:
+    def _register_manifest_components_once(self, manifest: dict) -> None:
+        """Register every component the build manifest lists as a child
+        renderer, under the snake_case key the compiled templates call, once
+        per request, so an island's `render_child` calls resolve: a component
+        imported from another source file (`Parent.tsx` -> `Child.tsx`) as
+        well as one exported from the island's own file (`ToggleItem` in
+        `Toggle.tsx`). Each export's own `components` row supplies its
+        template and `ssrDefaults`; a file built without that map registers
+        its single row. `register_components_from_manifest` covers only the
+        `ui/<name>/index` registry. A renderer already held under a key is
+        kept."""
+        if self._attrs.get("_manifest_components_registered"):
             return
+        self._attrs["_manifest_components_registered"] = True
         registry = self._child_renderers()
-        for sibling in sorted(components):
-            row = components[sibling]
-            if sibling == name or not isinstance(row, dict) or not row.get("markedTemplate"):
+        for entry_name in sorted(manifest):
+            entry = manifest[entry_name]
+            if entry_name == "__barefoot__" or not isinstance(entry, dict):
                 continue
-            key = _snake_case(sibling)
-            if key in registry:
-                continue
-            template_name = _template_name_from_marked(row["markedTemplate"])
-            self.register_child_renderer(
-                key, self._manifest_child_renderer(template_name, None, row.get("ssrDefaults"))
-            )
+            components = entry.get("components")
+            if isinstance(components, dict):
+                rows = components
+            elif "/" in entry_name:
+                rows = {}
+            else:
+                rows = {entry_name: entry}
+            for component in sorted(rows):
+                row = rows[component]
+                if not isinstance(row, dict) or not row.get("markedTemplate"):
+                    continue
+                key = _snake_case(component)
+                if key in registry:
+                    continue
+                template_name = _template_name_from_marked(row["markedTemplate"])
+                self.register_child_renderer(
+                    key, self._manifest_child_renderer(template_name, None, row.get("ssrDefaults"))
+                )
 
     def _manifest(self) -> Optional[dict]:
         """The manifest `island` resolves against: `config["manifest"]`, or

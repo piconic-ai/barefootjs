@@ -49,7 +49,7 @@ Create one `BarefootJS` per request. `island` also works from the app's own Jinj
   <h2>{{ entry.title }}</h2>
   {{ bf.island('LikeButton', {'id': entry.id, 'initial': entry.likes}) }}
 {% endfor %}
-{{ bf.scripts() }}
+{{ bf.scripts() | safe }}
 ```
 
 Each call is its own hydration root; every island's scripts land in the one `bf.scripts()` output. See [Partial adoption](../adapters.md#partial-adoption-islands-in-an-existing-app).

@@ -62,18 +62,13 @@ module BarefootJS
   # the file's own row when it has no `components` map, or else the
   # per-component row of whichever source file exports it (`ToggleItem`
   # inside `Toggle.tsx`). `nil` when no source file exports `name`.
-  # The `components` map of the source file that exports `name`, or `nil`.
-  def self.island_source_components(manifest, name)
-    entry = manifest_key(manifest, name)
-    if entry.is_a?(Hash)
-      components = manifest_key(entry, :components)
-      return components if components.is_a?(Hash) && manifest_key(components, name).is_a?(Hash)
+  # A deep copy of `value` with every Hash key a Symbol.
+  def self.symbolize_keys(value)
+    case value
+    when Hash then value.to_h { |k, v| [k.to_sym, symbolize_keys(v)] }
+    when Array then value.map { |v| symbolize_keys(v) }
+    else value
     end
-    manifest.keys.map(&:to_s).sort.each do |key|
-      components = manifest_key(manifest_key(manifest, key), :components)
-      return components if components.is_a?(Hash) && manifest_key(components, name).is_a?(Hash)
-    end
-    nil
   end
 
   # PascalCase -> snake_case, the child name the compiled templates call
@@ -472,32 +467,45 @@ module BarefootJS
       end
     end
 
-    # Register the components that share a source file with island `name`
-    # (`ToggleItem` for `Toggle`, both in `Toggle.tsx`) under the snake_case
-    # key the compiled templates call, so the island's own `render_child`
-    # calls resolve. `register_components_from_manifest` registers only the
-    # `ui/<name>/index` registry. A renderer already held under that key is
-    # kept.
-    def register_island_siblings(manifest, name)
-      components = BarefootJS.island_source_components(manifest, name)
-      return unless components
+    # Register every component the build manifest lists as a child renderer,
+    # under the snake_case key the compiled templates call, once per request,
+    # so an island's `render_child` calls resolve: a component imported from
+    # another source file (`Parent.tsx` -> `Child.tsx`) as well as one
+    # exported from the island's own file (`ToggleItem` in `Toggle.tsx`).
+    # Each export's own `components` row supplies its template and
+    # `ssrDefaults`; a file built without that map registers its single row.
+    # `register_components_from_manifest` covers only the `ui/<name>/index`
+    # registry. A renderer already held under a key is kept.
+    def register_manifest_components_once(manifest)
+      return if @manifest_components_registered
 
-      components.keys.map(&:to_s).sort.each do |sibling|
-        next if sibling == name
+      @manifest_components_registered = true
+      manifest.keys.map(&:to_s).sort.each do |entry_name|
+        next if entry_name == '__barefoot__'
 
-        row = BarefootJS.manifest_key(components, sibling)
-        marked = row.is_a?(Hash) ? BarefootJS.manifest_key(row, :markedTemplate) : nil
-        next if marked.nil? || marked.empty?
+        entry = BarefootJS.manifest_key(manifest, entry_name)
+        next unless entry.is_a?(Hash)
 
-        key = BarefootJS.snake_case(sibling)
-        next if _child_renderers.key?(key)
+        components = BarefootJS.manifest_key(entry, :components)
+        rows = if components.is_a?(Hash) then components
+               elsif entry_name.include?('/') then {}
+               else { entry_name => entry }
+               end
+        rows.keys.map(&:to_s).sort.each do |component|
+          row = BarefootJS.manifest_key(rows, component)
+          marked = row.is_a?(Hash) ? BarefootJS.manifest_key(row, :markedTemplate) : nil
+          next if marked.nil? || marked.empty?
 
-        register_child_renderer(key, manifest_child_renderer(
-          BarefootJS.template_name_from_marked(marked), nil, BarefootJS.manifest_key(row, :ssrDefaults),
-        ))
+          key = BarefootJS.snake_case(component)
+          next if _child_renderers.key?(key)
+
+          register_child_renderer(key, manifest_child_renderer(
+            BarefootJS.template_name_from_marked(marked), nil, BarefootJS.manifest_key(row, :ssrDefaults),
+          ))
+        end
       end
     end
-    private :register_island_siblings
+    private :register_manifest_components_once
 
     # A child renderer for `render_child` that renders `template_name` with
     # `manifest_defaults` (or `sig_init`) seeding the template vars, sharing
@@ -592,7 +600,7 @@ module BarefootJS
         template = marked unless marked.empty?
         defaults = BarefootJS.manifest_key(found, :ssrDefaults)
         register_components_from_manifest(manifest) unless @manifest_children_registered
-        register_island_siblings(manifest, name.to_s)
+        register_manifest_components_once(manifest)
       end
 
       island = self.class.new(backend, manifest: @manifest)
@@ -621,10 +629,19 @@ module BarefootJS
       backend.mark_raw(html)
     end
 
+    # The manifest with symbol keys throughout, whether the host parsed it
+    # with `symbolize_names: true` or not: `ssrDefaults` rows are read by
+    # symbol (`d[:propName]`) and their keys become template vars (`v[:on]`).
+    # Converted once per manifest object, so a callable that returns a fresh
+    # manifest after a rebuild is picked up.
     def resolved_manifest
       m = @manifest
       m = m.call if m.respond_to?(:call)
-      m.is_a?(Hash) ? m : nil
+      return nil unless m.is_a?(Hash)
+      return @symbolized_manifest[1] if @symbolized_manifest && @symbolized_manifest[0].equal?(m)
+
+      @symbolized_manifest = [m, BarefootJS.symbolize_keys(m)]
+      @symbolized_manifest[1]
     end
     private :resolved_manifest
 

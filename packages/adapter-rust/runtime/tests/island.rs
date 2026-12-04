@@ -115,17 +115,19 @@ fn unknown_component_is_an_error() {
 }
 
 #[test]
-fn components_sharing_the_island_source_file_render_as_children() {
+fn manifest_components_render_as_children() {
     // `Panel.tsx` exports `Panel` and `PanelItem`; the island's own
     // `render_child('panel_item', ...)` resolves without hand-registering.
     let dir = TempDir::new("siblings");
     dir.write("Panel.j2", "<div bf-s=\"{{ bf.scope_attr() }}\">{{ bf.render_child('panel_item', {'label': 'a'}) }}</div>\n");
     dir.write("PanelItem.j2", "<i bf-s=\"{{ bf.scope_attr() }}\">{{ label }}:{{ 'on' if on else 'off' }}</i>\n");
-    dir.write("index.j2", "{{ bf.island('Panel') }}");
+    dir.write("Wrapper.j2", "<p bf-s=\"{{ bf.scope_attr() }}\">{{ bf.render_child('panel_item', {'label': 'b'}) }}</p>\n");
+    dir.write("index.j2", "{{ bf.island('Panel') }}|{{ bf.island('Wrapper') }}");
     let env = backend_minijinja::build_environment(&dir.0);
     let json = r#"{"Panel": {"markedTemplate": "PanelItem.j2", "components": {
         "PanelItem": {"markedTemplate": "PanelItem.j2", "ssrDefaults": {"on": {"propName": "defaultOn", "value": false}}},
-        "Panel": {"markedTemplate": "Panel.j2"}}}}"#;
+        "Panel": {"markedTemplate": "Panel.j2"}}},
+        "Wrapper": {"markedTemplate": "Wrapper.j2", "components": {"Wrapper": {"markedTemplate": "Wrapper.j2"}}}}"#;
     let manifest = Arc::new(JsValue::from_json(&serde_json::from_str(json).unwrap()));
     let render = |session: Arc<RenderSession>| {
         let root = BfInstance::root(Arc::clone(&session), "");
@@ -136,7 +138,12 @@ fn components_sharing_the_island_source_file_render_as_children() {
     session.set_manifest(Arc::clone(&manifest));
     let html = render(Arc::clone(&session));
     assert!(html.starts_with("<div bf-s=\"Panel_") && html.contains("<i bf-s=\"PanelItem_"), "{html}");
-    assert!(html.ends_with(">a:off</i></div>"), "{html}");
+    let (panel, wrapper) = html.split_once('|').unwrap();
+    assert!(panel.ends_with(">a:off</i></div>"), "{panel}");
+    assert!(
+        wrapper.starts_with("<p bf-s=\"Wrapper_") && wrapper.ends_with(">b:off</i></p>"),
+        "a child imported from another source file: {wrapper}"
+    );
 
     let kept = RenderSession::new();
     kept.set_manifest(Arc::clone(&manifest));
@@ -152,5 +159,5 @@ fn components_sharing_the_island_source_file_render_as_children() {
     );
     dir.write("Kept.j2", "kept\n");
     let html = render(kept);
-    assert!(html.ends_with(">kept</div>"), "a renderer the session holds is kept: {html}");
+    assert!(html.split('|').next().unwrap().ends_with(">kept</div>"), "a renderer the session holds is kept: {html}");
 }

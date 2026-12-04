@@ -272,6 +272,17 @@ pub fn register_components_from_manifest(
             Some(m) => m,
             None => continue,
         };
+        // A `templatesPerComponent` build lists each export under
+        // `components` with its own template and ssrDefaults; the top-level
+        // fields belong to the file's FIRST export, which need not be the
+        // one the entry is named after (`Toggle.tsx` lists `ToggleItem`
+        // first). Prefer the row named after the entry.
+        let entry_obj = entry_obj
+            .get("components")
+            .and_then(|c| c.as_object())
+            .and_then(|c| c.get(&component_name))
+            .and_then(|r| r.as_object())
+            .unwrap_or(entry_obj);
         let marked = entry_obj.get("markedTemplate").and_then(|v| v.as_str()).unwrap_or("");
         if marked.is_empty() {
             continue;
@@ -355,57 +366,49 @@ fn rest_and_param_names(ssr_defaults: &JsValue) -> (Option<String>, Vec<String>)
     (rest, params)
 }
 
-/// The `components` map of the source file that exports `name`, or `None`.
-fn island_source_components<'a>(manifest: &'a JsValue, name: &str) -> Option<&'a BTreeMap<String, JsValue>> {
-    let rows = manifest.as_object()?;
-    let exports = |row: &'a JsValue| {
-        let components = row.as_object()?.get("components")?.as_object()?;
-        components.get(name)?.as_object()?;
-        Some(components)
-    };
-    if let Some(found) = rows.get(name).and_then(exports) {
-        return Some(found);
-    }
-    rows.values().find_map(exports)
-}
-
-/// Register the components that share a source file with island `name`
-/// (`ToggleItem` for `Toggle`, both in `Toggle.tsx`) under the snake_case key
-/// the compiled templates call, so the island's own `render_child` calls
-/// resolve. [`register_components_from_manifest`] registers one row per
-/// source file (its primary export); a source file's other exports are
-/// otherwise reachable only through hand-registered renderers. A renderer
-/// the session already holds under that key is kept.
-pub(crate) fn register_island_siblings(session: &Arc<RenderSession>, manifest: &JsValue, name: &str) {
-    let Some(components) = island_source_components(manifest, name) else {
+/// Register every component the build manifest lists, under the snake_case
+/// key the compiled templates call, so an island's `render_child` calls
+/// resolve: a component imported from another source file
+/// (`Parent.tsx` -> `Child.tsx`) as well as one exported from the island's
+/// own file (`ToggleItem` in `Toggle.tsx`). [`register_components_from_manifest`]
+/// registers one row per source file; this adds each export's own
+/// `components` row (template and ssrDefaults). A renderer the session
+/// already holds under a key is kept.
+pub(crate) fn register_manifest_components(session: &Arc<RenderSession>, manifest: &JsValue) {
+    let Some(entries) = manifest.as_object() else {
         return;
     };
-    for (sibling, row) in components {
-        if sibling == name {
+    for (entry_name, entry) in entries {
+        if entry_name == "__barefoot__" {
             continue;
         }
-        let Some(row) = row.as_object() else { continue };
-        let marked = row.get("markedTemplate").and_then(|v| v.as_str()).unwrap_or("");
-        if marked.is_empty() {
+        let Some(components) = entry.as_object().and_then(|e| e.get("components")).and_then(|c| c.as_object()) else {
             continue;
+        };
+        for (component, row) in components {
+            let Some(row) = row.as_object() else { continue };
+            let marked = row.get("markedTemplate").and_then(|v| v.as_str()).unwrap_or("");
+            if marked.is_empty() {
+                continue;
+            }
+            let registry_key = to_template_name(component);
+            if session.child_renderers.lock().unwrap().contains_key(&registry_key) {
+                continue;
+            }
+            let template_name = strip_manifest_template_path(marked);
+            let ssr_defaults = row.get("ssrDefaults").cloned().unwrap_or_else(|| JsValue::Object(BTreeMap::new()));
+            let (rest_props_name, param_names) = rest_and_param_names(&ssr_defaults);
+            session.register_child_renderer(
+                registry_key,
+                ChildRendererSpec {
+                    component_name: template_name.clone(),
+                    template: template_name,
+                    ssr_defaults,
+                    rest_props_name,
+                    param_names,
+                },
+            );
         }
-        let registry_key = to_template_name(sibling);
-        if session.child_renderers.lock().unwrap().contains_key(&registry_key) {
-            continue;
-        }
-        let template_name = strip_manifest_template_path(marked);
-        let ssr_defaults = row.get("ssrDefaults").cloned().unwrap_or_else(|| JsValue::Object(BTreeMap::new()));
-        let (rest_props_name, param_names) = rest_and_param_names(&ssr_defaults);
-        session.register_child_renderer(
-            registry_key,
-            ChildRendererSpec {
-                component_name: template_name.clone(),
-                template: template_name,
-                ssr_defaults,
-                rest_props_name,
-                param_names,
-            },
-        );
     }
 }
 

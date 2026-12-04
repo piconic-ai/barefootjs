@@ -81,7 +81,7 @@ class IslandTest < Minitest::Test
     end
   end
 
-  def test_components_sharing_the_island_source_file_render_as_children
+  def test_manifest_components_render_as_children
     # `Panel.tsx` exports `Panel` and `PanelItem`; the island's own
     # `render_child('panel_item', ...)` resolves without hand-registering.
     panel_manifest = JSON.parse(JSON.generate(
@@ -89,20 +89,33 @@ class IslandTest < Minitest::Test
         PanelItem: { markedTemplate: 'PanelItem.erb', ssrDefaults: { on: { propName: 'defaultOn', value: false } } },
         Panel: { markedTemplate: 'Panel.erb' },
       } },
+      'Wrapper' => { markedTemplate: 'Wrapper.erb' },
     ), symbolize_names: true)
     Dir.mktmpdir do |dir|
       File.write(File.join(dir, 'Panel.erb'),
                  %(<div bf-s="<%= bf.scope_attr %>"><%= bf.render_child('panel_item', { label: 'a' }) %></div>\n))
+      File.write(File.join(dir, 'Wrapper.erb'),
+                 %(<p bf-s="<%= bf.scope_attr %>"><%= bf.render_child('panel_item', { label: 'b' }) %></p>\n))
       File.write(File.join(dir, 'PanelItem.erb'), %(<i bf-s="<%= bf.scope_attr %>"><%= v[:label] %>:<%= v[:on] %></i>\n))
       backend = BarefootJS::Backend::Erb.new(path: dir)
 
       bf = BarefootJS::Context.new(backend, manifest: panel_manifest)
       assert_match(/\A<div bf-s="Panel_\d{6}"><i bf-s="PanelItem_\d+">a:false<\/i><\/div>\z/, bf.island('Panel'))
-      refute bf._child_renderers.key?('panel'), 'the island is not its own child'
+      assert_match(/\A<p bf-s="Wrapper_\d{6}"><i bf-s="PanelItem_\d+">b:false<\/i><\/p>\z/, bf.island('Wrapper'),
+                   'a child imported from another source file')
 
       kept = BarefootJS::Context.new(backend, manifest: panel_manifest)
       kept.register_child_renderer('panel_item', ->(_props, _caller) { 'kept' })
       assert_match(/>kept<\/div>\z/, kept.island('Panel'), 'a renderer the request holds is kept')
+    end
+  end
+
+  def test_string_keyed_manifest_seeds_defaults
+    # `JSON.parse` without `symbolize_names:` -- the plain way to read it.
+    Dir.mktmpdir do |dir|
+      File.write(File.join(dir, 'Counter.erb'), COUNTER)
+      bf = BarefootJS::Context.new(BarefootJS::Backend::Erb.new(path: dir), manifest: JSON.parse(JSON.generate(manifest)))
+      assert_match(/>5<\/button>\z/, bf.island('Counter'))
     end
   end
 

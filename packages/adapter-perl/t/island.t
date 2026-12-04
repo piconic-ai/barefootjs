@@ -105,7 +105,7 @@ subtest 'collectors are shared with the instance island() was called on' => sub 
     ok $root->_child_renderers->{badge}, 'manifest child renderers registered for nested render_child';
 };
 
-subtest 'components sharing the island source file become child renderers' => sub {
+subtest 'manifest components (same file or imported) become child renderers' => sub {
     my $backend = RecordingBackend->new;
     my $root = new_root($backend);
     $root->island('Toggle', toggleItems => []);
@@ -115,7 +115,8 @@ subtest 'components sharing the island source file become child renderers' => su
     my $child = $backend->{calls}[-1];
     is $child->{name}, 'ToggleItem', 'the sibling renders its own template';
     is $child->{vars}{on}, JSON::PP::true, 'with its own ssrDefaults';
-    ok !$root->_child_renderers->{toggle}, 'the island itself is not registered as its own child';
+    ok $root->_child_renderers->{like_button}, 'a component from another source file is registered too';
+    ok $root->_child_renderers->{badge}, 'the ui registry still registers under its slot key';
 
     my $other = new_root($backend);
     my $kept = sub { 'kept' };

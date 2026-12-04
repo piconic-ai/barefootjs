@@ -4466,23 +4466,24 @@ func (i *Islands) PortalTags() template.HTML {
 // `props` is the component's Props value as its generated constructor builds
 // it (`NewLikeButtonProps(LikeButtonInput{ID: 1, Initial: 12})`): the
 // constructor seeds the defaults for every prop the caller left out and
-// records the caller's props for `bf-p`. Island renders a copy, so one Props
-// value can be passed again without the renders sharing collector or root
-// state, and a copy whose ScopeID is empty gets a fresh `<Name>_<suffix>` id;
-// a Props value built twice through its constructor already has two ids.
+// records the caller's props for `bf-p`. Island renders a deep copy under a
+// fresh `<Name>_<suffix>` scope id on every call, rewriting the descendant
+// scope ids and parent links the constructor derived from the old root id
+// (`<root>_s0`), so one Props value passed twice renders two independent
+// hydration roots and the caller's value is left untouched.
 func (r *Renderer) Island(name string, props interface{}, islands *Islands) template.HTML {
 	if islands == nil {
 		islands = NewIslands()
 	}
-	root := copyPropsForIsland(props)
-	assignIslandScopeID(root, name)
+	root := rescopeIslandProps(props, name+"_"+randomScopeSuffix(6))
 	return r.renderComponentInto(RenderOptions{ComponentName: name, Props: root}, islands.Scripts, islands.Portals)
 }
 
-// copyPropsForIsland returns a pointer to a shallow copy of a Props struct
-// (given by value or by pointer), so the reflection writes renderComponentInto
-// makes land on the copy. A non-struct value passes through unchanged.
-func copyPropsForIsland(props interface{}) interface{} {
+// rescopeIslandProps returns a pointer to a deep copy of a Props struct
+// (given by value or by pointer) whose ScopeID is newID. Every nested
+// ScopeID / BfParent equal to the old root id, or under it (`<old>_...`), is
+// moved under newID. A non-struct value passes through unchanged.
+func rescopeIslandProps(props interface{}, newID string) interface{} {
 	v := reflect.ValueOf(props)
 	for v.Kind() == reflect.Ptr {
 		if v.IsNil() {
@@ -4493,19 +4494,71 @@ func copyPropsForIsland(props interface{}) interface{} {
 	if v.Kind() != reflect.Struct {
 		return props
 	}
+	oldID := ""
+	if f := v.FieldByName("ScopeID"); f.IsValid() && f.Kind() == reflect.String {
+		oldID = f.String()
+	}
 	cp := reflect.New(v.Type())
-	cp.Elem().Set(v)
+	cp.Elem().Set(rescopeValue(v, oldID, newID))
+	if f := cp.Elem().FieldByName("ScopeID"); f.IsValid() && f.CanSet() && f.Kind() == reflect.String {
+		f.SetString(newID)
+	}
 	return cp.Interface()
 }
 
-// assignIslandScopeID gives an island whose ScopeID is empty a
-// `<name>_<suffix>` id, the shape the generated constructors use.
-func assignIslandScopeID(props interface{}, name string) {
-	v := reflect.ValueOf(props)
-	if v.Kind() != reflect.Ptr || v.IsNil() || v.Elem().Kind() != reflect.Struct {
-		return
+// rescopeValue deep-copies structs, pointers to structs and slices, moving
+// ScopeID / BfParent strings from under oldID to under newID. Other values
+// are shared with the original.
+func rescopeValue(v reflect.Value, oldID, newID string) reflect.Value {
+	switch v.Kind() {
+	case reflect.Ptr:
+		if v.IsNil() || v.Elem().Kind() != reflect.Struct {
+			return v
+		}
+		cp := reflect.New(v.Elem().Type())
+		cp.Elem().Set(rescopeValue(v.Elem(), oldID, newID))
+		return cp
+	case reflect.Slice:
+		if v.IsNil() {
+			return v
+		}
+		cp := reflect.MakeSlice(v.Type(), v.Len(), v.Len())
+		for i := 0; i < v.Len(); i++ {
+			cp.Index(i).Set(rescopeValue(v.Index(i), oldID, newID))
+		}
+		return cp
+	case reflect.Struct:
+		cp := reflect.New(v.Type()).Elem()
+		cp.Set(v)
+		for i := 0; i < cp.NumField(); i++ {
+			f := cp.Field(i)
+			if !f.CanSet() {
+				continue
+			}
+			name := v.Type().Field(i).Name
+			if f.Kind() == reflect.String && (name == "ScopeID" || name == "BfParent") {
+				f.SetString(rescopeID(f.String(), oldID, newID))
+				continue
+			}
+			f.Set(rescopeValue(f, oldID, newID))
+		}
+		return cp
 	}
-	assignScopeID(v.Elem(), name)
+	return v
+}
+
+// rescopeID moves id from under oldID to under newID; any other id is kept.
+func rescopeID(id, oldID, newID string) string {
+	if oldID == "" {
+		return id
+	}
+	if id == oldID {
+		return newID
+	}
+	if strings.HasPrefix(id, oldID+"_") {
+		return newID + id[len(oldID):]
+	}
+	return id
 }
 
 // setScriptsField sets the Scripts field on a struct using reflection.

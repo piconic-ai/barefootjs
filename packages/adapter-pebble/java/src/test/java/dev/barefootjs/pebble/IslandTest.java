@@ -125,12 +125,27 @@ class IslandTest {
     Files.writeString(
         dir.resolve("Panel.peb"),
         "<div bf-s=\"{{ bf.scope_attr() }}\">{{ title }}{{ bf.render_child('panel_item', {'label': 'a'}) | raw }}</div>\n");
-    // `render_child` resolves the snake_case registry name as the file name.
-    Files.writeString(dir.resolve("panel_item.peb"), "<i>{{ label }}:{{ on ? 'on' : 'off' }}</i>\n");
+    // The child loads the file the build wrote, not a snake_case alias.
+    Files.writeString(dir.resolve("PanelItem.peb"), "<i>{{ label }}:{{ on ? 'on' : 'off' }}</i>\n");
     Map<String, ChildMeta> manifest = ManifestLoader.loadFromBuildManifest(dir.resolve("manifest.json"));
 
     String html = render(dir, "{{ bf.island('Panel') }}", Map.of(), manifest);
     assertTrue(html.matches("<div bf-s=\"Panel_[0-9a-f]{6}\">T<i>a:off</i></div>"), html);
+  }
+
+  @Test
+  void islandUnderASubdirectoryLoadsItsBuildPath(@TempDir Path dir) throws Exception {
+    Files.createDirectories(dir.resolve("ui/badge"));
+    Files.writeString(dir.resolve("manifest.json"), """
+        {"ui/badge/index": {"markedTemplate": "ui/badge/Badge.peb",
+          "components": {"Badge": {"markedTemplate": "ui/badge/Badge.peb",
+            "ssrDefaults": {"text": {"propName": "text", "value": "new"}}}}}}
+        """);
+    Files.writeString(dir.resolve("ui/badge/Badge.peb"), "<span bf-s=\"{{ bf.scope_attr() }}\">{{ text }}</span>\n");
+    Map<String, ChildMeta> manifest = ManifestLoader.loadFromBuildManifest(dir.resolve("manifest.json"));
+
+    String html = render(dir, "{{ bf.island('Badge') }}", Map.of(), manifest);
+    assertTrue(html.matches("<span bf-s=\"Badge_[0-9a-f]{6}\">new</span>"), html);
   }
 
   @Test

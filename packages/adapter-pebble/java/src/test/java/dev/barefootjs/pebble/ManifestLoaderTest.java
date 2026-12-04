@@ -46,6 +46,7 @@ class ManifestLoaderTest {
     Map<String, ChildMeta> result = ManifestLoader.loadFromBuildManifest(manifest);
     assertTrue(result.containsKey("toggle_item"));
     assertEquals("ToggleItem", result.get("toggle_item").componentName);
+    assertEquals("ToggleItem", result.get("toggle_item").template, "templates/ and .peb stripped");
   }
 
   @Test
@@ -206,6 +207,8 @@ class ManifestLoaderTest {
     assertEquals(List.of("toggleItems"), result.get("toggle").paramNames);
     assertEquals("ToggleItem", result.get("toggle_item").componentName);
     assertEquals(List.of("defaultOn"), result.get("toggle_item").paramNames);
+    assertEquals("Toggle", result.get("toggle").template, "each export loads its own file");
+    assertEquals("ToggleItem", result.get("toggle_item").template);
     assertTrue(result.containsKey("panel"));
     assertEquals(List.of("toggleItems"), result.get("toggle").paramNames, "a source file of that name keeps its key");
   }
