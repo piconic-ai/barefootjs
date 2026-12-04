@@ -963,6 +963,14 @@ pub struct RenderSession {
     /// `portals()` call with no separate propagation step needed, exactly
     /// like `register_preload`'s docstring explains for `preloads`.
     pub portal_elements: Mutex<Vec<String>>,
+    /// The build manifest `bf.island(...)` resolves component names and
+    /// `ssrDefaults` against (see [`RenderSession::set_manifest`]), and
+    /// whether its child renderers are registered on this session yet.
+    manifest: Mutex<Option<Arc<JsValue>>>,
+    manifest_children_registered: Mutex<bool>,
+    /// The request's raw query string, seeded into each island as its
+    /// `searchParams` reader (see [`RenderSession::set_request_query`]).
+    request_query: Mutex<String>,
     rng_counter: Mutex<u64>,
 }
 
@@ -976,8 +984,25 @@ impl RenderSession {
             child_renderers: Mutex::new(HashMap::new()),
             context_stacks: Mutex::new(HashMap::new()),
             portal_elements: Mutex::new(Vec::new()),
+            manifest: Mutex::new(None),
+            manifest_children_registered: Mutex::new(false),
+            request_query: Mutex::new(String::new()),
             rng_counter: Mutex::new(0),
         })
+    }
+
+    /// Give this request's islands the build manifest (`load_manifest`'s
+    /// result, shared across requests through the `Arc`), so
+    /// `bf.island(name, props)` resolves `name` to its template and seeds
+    /// its `ssrDefaults`.
+    pub fn set_manifest(&self, manifest: Arc<JsValue>) {
+        *self.manifest.lock().unwrap() = Some(manifest);
+    }
+
+    /// The request's raw query string, which `bf.island(...)` seeds as each
+    /// island's `searchParams` reader.
+    pub fn set_request_query(&self, query: impl Into<String>) {
+        *self.request_query.lock().unwrap() = query.into();
     }
 
     pub fn register_child_renderer(&self, key: String, spec: ChildRendererSpec) {
@@ -1352,6 +1377,76 @@ impl BfInstance {
     }
 }
 
+impl BfInstance {
+    /// Render the compiled component `name` as a self-contained hydration
+    /// root from a host template the app owns, and return its HTML:
+    ///
+    /// ```jinja
+    /// {{ bf.island('LikeButton', {'id': 1, 'initial': 12}) }}
+    /// ```
+    ///
+    /// Each call gives the island a fresh scope id (`<Name>_<suffix>`),
+    /// records `props` for `bf-p` (so the client hydrates with the values
+    /// the server rendered, including props no DOM attribute carries),
+    /// seeds the component's `ssrDefaults` from the session's manifest for
+    /// every template variable the caller did not pass, registers the
+    /// manifest's child renderers once per session, and renders into the
+    /// session's shared script / preload / portal collectors, so one
+    /// `scripts()` / `portals()` in the layout emits each asset once.
+    ///
+    /// Without a manifest the template is `name` itself with no seeded
+    /// defaults; with one, a name the manifest does not list is an error
+    /// rather than a silently empty island.
+    pub fn island(&self, state: &State, name: &str, props: BTreeMap<String, MjValue>) -> Result<String, Error> {
+        let manifest = self.session.manifest.lock().unwrap().clone();
+        let mut template = name.to_string();
+        let mut ssr_defaults = JsValue::Object(BTreeMap::new());
+        if let Some(manifest) = &manifest {
+            let entry = crate::manifest::island_entry(manifest, name).ok_or_else(|| {
+                Error::new(ErrorKind::InvalidOperation, format!("BarefootJS: island \"{name}\" is not a component in the build manifest"))
+            })?;
+            if let Some(marked) = entry.get("markedTemplate").and_then(|v| v.as_str()) {
+                if !marked.is_empty() {
+                    template = crate::manifest::strip_manifest_template_path(marked);
+                }
+            }
+            if let Some(d) = entry.get("ssrDefaults") {
+                ssr_defaults = d.clone();
+            }
+            let mut registered = self.session.manifest_children_registered.lock().unwrap();
+            if !*registered {
+                *registered = true;
+                drop(registered);
+                crate::manifest::register_components_from_manifest(&self.session, manifest, &HashMap::new());
+            }
+        }
+
+        let js_props = JsValue::Object(props.iter().map(|(k, v)| (k.clone(), mj_to_js(v))).collect());
+        let island = BfInstance {
+            session: Arc::clone(&self.session),
+            scope_id: format!("{name}_{}", self.session.next_rand_hex6()),
+            is_child: false,
+            bf_parent: None,
+            bf_mount: None,
+            props: Some(js_props),
+            data_key: None,
+            caller_keys: None,
+        };
+
+        let map: BTreeMap<String, MjValue> = props.into_iter().map(|(k, v)| (mangle_ident(&k), v)).collect();
+        let extra = resolve_child_vars(&ssr_defaults, &map);
+        let mut vars = map;
+        vars.extend(extra);
+        if !vars.contains_key("searchParams") {
+            let query = self.session.request_query.lock().unwrap().clone();
+            vars.insert("searchParams".to_string(), MjValue::from_object(crate::search_params::SearchParams::new(&query)));
+        }
+
+        let rendered = backend_minijinja::render_named_from_state_values(state, &template, island.as_mj_value(), vars)?;
+        Ok(rendered.strip_suffix('\n').map(str::to_string).unwrap_or(rendered))
+    }
+}
+
 /// `MjValue`-domain twin of [`crate::manifest::derive_stash_from_defaults`],
 /// used by [`BfInstance::render_child`] so a caller-supplied prop value --
 /// which may be a SAFE `Value` (a JSX children capture, `bf.string(...)`'d
@@ -1600,6 +1695,28 @@ impl Object for BfInstance {
         // safe/unsafe distinction, so converting through it would silently
         // strip the safe flag and cause the child to double-escape its
         // children (verified regression). See `render_child`'s docstring.
+        if method == "island" {
+            let name = args
+                .first()
+                .and_then(|v| v.as_str())
+                .ok_or_else(|| Error::new(ErrorKind::MissingArgument, "island requires a component name"))?
+                .to_string();
+            let rest = args.get(1..).unwrap_or(&[]);
+            let (positional, kwargs): (&[MjValue], Kwargs) = from_args(rest)?;
+            let props: BTreeMap<String, MjValue> = if let Some(first) = positional.first() {
+                mj_map_to_btreemap(first)
+            } else {
+                let keys: Vec<String> = kwargs.args().map(str::to_string).collect();
+                let mut map = BTreeMap::new();
+                for k in keys {
+                    let v: MjValue = kwargs.get(&k)?;
+                    map.insert(k, v);
+                }
+                map
+            };
+            let html = self.island(state, &name, props)?;
+            return Ok(safe(html));
+        }
         if method == "render_child" {
             let name = args
                 .first()

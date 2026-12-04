@@ -187,7 +187,7 @@ fn unescape_key(k: String) -> String {
 /// mirrors `runtime.py`'s `_STRIPPED_TEMPLATE_SUFFIXES` handling, extended
 /// with `.j2` (this adapter's own extension; the Python list only needed
 /// `.html.ep` / `.tx` / `.jinja` for its own sibling adapters).
-fn strip_manifest_template_path(marked: &str) -> String {
+pub(crate) fn strip_manifest_template_path(marked: &str) -> String {
     let stripped = marked.strip_prefix("templates/").unwrap_or(marked);
     for suffix in [".j2", ".jinja", ".html.ep", ".tx"] {
         if let Some(s) = stripped.strip_suffix(suffix) {
@@ -195,6 +195,23 @@ fn strip_manifest_template_path(marked: &str) -> String {
         }
     }
     stripped.to_string()
+}
+
+/// The manifest row for component `name`: the per-component row of a source
+/// file named after it (`Counter` -> `Counter.components.Counter`), the
+/// file's own row when it has no `components` map, or else the per-component
+/// row of whichever source file exports it (`ToggleItem` inside
+/// `Toggle.tsx`). `None` when no source file exports `name`.
+pub fn island_entry<'a>(manifest: &'a JsValue, name: &str) -> Option<&'a BTreeMap<String, JsValue>> {
+    let rows = manifest.as_object()?;
+    if let Some(entry) = rows.get(name).and_then(|e| e.as_object()) {
+        let own = entry.get("components").and_then(|c| c.as_object()).and_then(|c| c.get(name)).and_then(|e| e.as_object());
+        return Some(own.unwrap_or(entry));
+    }
+    // `BTreeMap` iterates in key order, so the first exporter is stable.
+    rows.values()
+        .filter_map(|row| row.as_object()?.get("components")?.as_object()?.get(name)?.as_object())
+        .next()
 }
 
 /// `ui/<name>/index` -> `<name>` (Python's `_MANIFEST_ENTRY_RE`); any other

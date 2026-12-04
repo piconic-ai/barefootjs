@@ -1,0 +1,115 @@
+//! `bf.island(name, props)` from a host template the app owns (partial
+//! adoption): two instances of one component and one of another, each a
+//! separate hydration root, rendered into the session's shared collectors
+//! so one `bf.scripts()` emits every script once. The component templates
+//! mirror what `@barefootjs/rust` emits for `LikeButton({ id, initial })`
+//! and `Counter({ start = 5 })`.
+
+use barefootjs::num::JsValue;
+use barefootjs::{backend_minijinja, BfInstance, RenderSession};
+use std::collections::BTreeMap;
+use std::path::PathBuf;
+use std::sync::Arc;
+
+struct TempDir(PathBuf);
+
+impl TempDir {
+    fn new(tag: &str) -> TempDir {
+        let dir = std::env::temp_dir().join(format!(
+            "bf-island-test-{tag}-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()
+        ));
+        std::fs::create_dir_all(&dir).unwrap();
+        TempDir(dir)
+    }
+    fn write(&self, name: &str, content: &str) {
+        std::fs::write(self.0.join(name), content).unwrap();
+    }
+}
+
+impl Drop for TempDir {
+    fn drop(&mut self) {
+        std::fs::remove_dir_all(&self.0).ok();
+    }
+}
+
+const LIKE_BUTTON: &str = "{% set _bf_pre0 = bf.register_preload('/client/runtime.js') %}
+{% set _bf_reg0 = bf.register_script('/client/LikeButton.js') %}
+{% set likes = initial %}
+<button class=\"like\" bf-s=\"{{ bf.scope_attr() }}\" {{ bf.hydration_attrs() | safe }} {{ bf.props_attr() | safe }}>{% if liked %}{{ bf.string('♥') }}{% else %}{{ bf.string('♡') }}{% endif %}{{ bf.string(' ') }}{{ bf.string(likes) }}</button>
+";
+const COUNTER: &str = "{% set _bf_pre0 = bf.register_preload('/client/runtime.js') %}
+{% set _bf_reg0 = bf.register_script('/client/Counter.js') %}
+{% set count = start %}
+<button class=\"counter\" bf-s=\"{{ bf.scope_attr() }}\" {{ bf.hydration_attrs() | safe }} {{ bf.props_attr() | safe }}>{{ bf.string(count) }}</button>
+";
+const HOST: &str = "{% for e in entries %}<article><h2>{{ e.title }}</h2>{{ bf.island('LikeButton', {'id': e.id, 'initial': e.likes}) }}</article>
+{% endfor %}{{ bf.island('Counter') }}
+{{ bf.scripts() }}";
+
+fn manifest() -> Arc<JsValue> {
+    let json = r#"{
+      "LikeButton": {"markedTemplate": "LikeButton.j2", "components": {"LikeButton": {"markedTemplate": "LikeButton.j2",
+        "ssrDefaults": {"id": {"propName": "id"}, "initial": {"propName": "initial"}, "liked": {"value": false}}}}},
+      "Counter": {"markedTemplate": "Counter.j2", "components": {"Counter": {"markedTemplate": "Counter.j2",
+        "ssrDefaults": {"start": {"propName": "start", "value": 5}}}}}
+    }"#;
+    Arc::new(JsValue::from_json(&serde_json::from_str(json).unwrap()))
+}
+
+fn render_host(session: Arc<RenderSession>) -> String {
+    let dir = TempDir::new("host");
+    dir.write("LikeButton.j2", LIKE_BUTTON);
+    dir.write("Counter.j2", COUNTER);
+    dir.write("index.j2", HOST);
+    let env = backend_minijinja::build_environment(&dir.0);
+    let root = BfInstance::root(Arc::clone(&session), "");
+    let entries = r#"{"entries": [{"id": 1, "title": "<First>", "likes": 12}, {"id": 2, "title": "Second", "likes": 3}]}"#;
+    let vars = JsValue::from_json(&serde_json::from_str(entries).unwrap());
+    backend_minijinja::render_named(&env, "index", root.as_mj_value(), &vars).unwrap()
+}
+
+fn scope_ids(html: &str) -> Vec<String> {
+    html.split("bf-s=\"").skip(1).map(|s| s.split('"').next().unwrap().to_string()).collect()
+}
+
+#[test]
+fn instances_get_their_own_scope_props_and_values() {
+    let session = RenderSession::new();
+    session.set_manifest(manifest());
+    let html = render_host(session);
+
+    let scopes = scope_ids(&html);
+    assert_eq!(scopes.len(), 3, "{html}");
+    let unique: std::collections::BTreeSet<_> = scopes.iter().collect();
+    assert_eq!(unique.len(), 3, "every island has its own bf-s: {scopes:?}");
+    assert!(scopes[0].starts_with("LikeButton_") && scopes[0].len() == "LikeButton_".len() + 6, "{}", scopes[0]);
+
+    assert!(html.contains("bf-p='{&#34;id&#34;:1,&#34;initial&#34;:12}'>♡ 12</button>"), "{html}");
+    assert!(html.contains("bf-p='{&#34;id&#34;:2,&#34;initial&#34;:3}'>♡ 3</button>"), "{html}");
+    assert!(html.contains("<article><h2>&lt;First&gt;</h2><button class=\"like\""), "host markup untouched: {html}");
+    assert!(html.contains(" bf-r=\"\" >5</button>"), "omitted prop takes its default: {html}");
+}
+
+#[test]
+fn scripts_are_collected_once() {
+    let session = RenderSession::new();
+    session.set_manifest(manifest());
+    let html = render_host(session);
+    assert_eq!(html.matches("<script type=\"module\" src=\"/client/LikeButton.js\"></script>").count(), 1, "{html}");
+    assert_eq!(html.matches("<script type=\"module\" src=\"/client/Counter.js\"></script>").count(), 1, "{html}");
+    assert_eq!(html.matches("href=\"/client/runtime.js\"").count(), 1, "{html}");
+}
+
+#[test]
+fn unknown_component_is_an_error() {
+    let dir = TempDir::new("unknown");
+    dir.write("index.j2", "{{ bf.island('Nope') }}");
+    let env = backend_minijinja::build_environment(&dir.0);
+    let session = RenderSession::new();
+    session.set_manifest(manifest());
+    let root = BfInstance::root(session, "");
+    let err = backend_minijinja::render_named(&env, "index", root.as_mj_value(), &JsValue::Object(BTreeMap::new())).unwrap_err();
+    assert!(format!("{err:#}").contains("island \"Nope\" is not a component in the build manifest"), "{err:#}");
+}
