@@ -7,6 +7,7 @@ export const fixture = createFixture({
   id: 'inline-object-prop-index-signature',
   description: 'A key read through an inline object prop type with an index signature renders its value',
   source: `
+'use client'
 function InlineObjectPropIndexSignature(props: { data: { label: string; [key: string]: string } }) {
   return <p>{props.data.label}:{props.data['extra']}</p>
 }

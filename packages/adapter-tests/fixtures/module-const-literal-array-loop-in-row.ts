@@ -9,6 +9,7 @@ export const fixture = createFixture({
   id: 'module-const-literal-array-loop-in-row',
   description: 'A literal-array loop inside a prop loop reads its own row and the outer row together (#3798)',
   source: `
+'use client'
 const QS = ['x', 'y']
 export function ModuleConstLiteralArrayLoopInRow(props: { rows: { id: string; label: string }[] }) {
   return (

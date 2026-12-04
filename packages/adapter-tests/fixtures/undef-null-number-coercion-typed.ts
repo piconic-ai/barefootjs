@@ -14,6 +14,7 @@ export const fixture = createFixture({
   id: 'undef-null-number-coercion-typed',
   description: 'Number() / unary + / arithmetic / Math / < over a number typed with one nil read null as 0 and undefined as NaN',
   source: `
+'use client'
 import { NumU } from './num-u'
 import { NumN } from './num-n'
 export function UndefNullNumberCoercionTyped(props: { n: number | null; u?: number }) {
@@ -30,11 +31,13 @@ export function UndefNullNumberCoercionTyped(props: { n: number | null; u?: numb
 `,
   components: {
     './num-u.tsx': `
+'use client'
 export function NumU(props: { v?: number }) {
   return <i data-v={Number(props.v)}>{Number(props.v)}|{+props.v}|{props.v + 1}|{props.v * 2}|{-props.v}|{Math.max(props.v, 1)}|{Math.round(props.v)}|{props.v < 1 ? 'lt' : 'ge'}|{props.v <= 0 ? 'le' : 'gt'}</i>
 }
 `,
     './num-n.tsx': `
+'use client'
 export function NumN(props: { v: number | null }) {
   return <b data-v={Number(props.v)}>{Number(props.v)}|{+props.v}|{props.v + 1}|{props.v * 2}|{-props.v}|{Math.max(props.v, 1)}|{Math.round(props.v)}|{props.v < 1 ? 'lt' : 'ge'}|{props.v <= 0 ? 'le' : 'gt'}</b>
 }

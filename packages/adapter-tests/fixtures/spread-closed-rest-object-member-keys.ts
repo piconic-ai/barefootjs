@@ -10,6 +10,7 @@ export const fixture = createFixture({
   id: 'spread-closed-rest-object-member-keys',
   description: 'Closed rest keys named like Object.prototype members render as plain attributes and props',
   source: `
+'use client'
 import { Forward } from './forward'
 type P = { toString?: string; constructor?: string; hasOwnProperty?: string; valueOf?: string }
 export function SpreadClosedRestObjectMemberKeys({ ...rest }: P) {
@@ -23,6 +24,7 @@ export function SpreadClosedRestObjectMemberKeys({ ...rest }: P) {
 `,
   components: {
     './forward.tsx': `
+'use client'
 export function Forward({ toString, valueOf }: { toString?: string; constructor?: string; hasOwnProperty?: string; valueOf?: string }) {
   return <span>{toString}-{valueOf}</span>
 }

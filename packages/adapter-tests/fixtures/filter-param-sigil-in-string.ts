@@ -11,6 +11,7 @@ export const fixture = createFixture({
   id: 'filter-param-sigil-in-string',
   description: 'A loop filter predicate comparing against a string that spells the param with a sigil keeps the string (#3542)',
   source: `
+'use client'
 export function FilterParamSigilInString(props: { items: { name: string }[] }) {
   return <ul>{props.items.filter(t => t.name !== '$t').map(todo => <li key={todo.name}>{todo.name}</li>)}</ul>
 }

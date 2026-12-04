@@ -16,6 +16,7 @@ export const fixture = createFixture({
   id: 'nullable-number-arithmetic-destructured',
   description: 'Arithmetic over destructured number | null and number | undefined props',
   source: `
+'use client'
 export function NullableNumberArithmeticDestructured({ nothing, gone }: { nothing: number | null; gone?: number | undefined }) {
   return (
     <p data-nothing={nothing - 1} data-gone={gone * 2}>

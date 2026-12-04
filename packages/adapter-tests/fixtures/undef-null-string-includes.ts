@@ -13,6 +13,7 @@ export const fixture = createFixture({
   id: 'undef-null-string-includes',
   description: 'includes / indexOf / startsWith on a string ToString an undefined or null needle',
   source: `
+'use client'
 import { Search } from './search'
 export function UndefNullStringIncludes(props: { su: string; sn: string; s0: string; n?: string | null; u?: string | null }) {
   return (
@@ -30,6 +31,7 @@ export function UndefNullStringIncludes(props: { su: string; sn: string; s0: str
 `,
   components: {
     './search.tsx': `
+'use client'
 export function Search(props: { s: string; needle?: string | null }) {
   return <i>{props.s.includes(props.needle) ? 'Y' : 'N'}|{props.s.indexOf(props.needle)}|{props.s.startsWith(props.needle) ? 'Y' : 'N'}</i>
 }

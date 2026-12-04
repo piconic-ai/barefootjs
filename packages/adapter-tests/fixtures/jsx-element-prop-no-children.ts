@@ -21,6 +21,7 @@ export const fixture = createFixture({
   id: 'jsx-element-prop-no-children',
   description: 'A named JSX-element prop alone must not backfill the unrelated children slot',
   source: `
+'use client'
 import { Card } from './Card'
 export function JsxElementPropNoChildren() {
   return <Card header={<span>Hi</span>} />
@@ -28,6 +29,7 @@ export function JsxElementPropNoChildren() {
 `,
   components: {
     './Card': `
+'use client'
 export function Card(props: { header?: any; children?: any }) {
   return (
     <section>

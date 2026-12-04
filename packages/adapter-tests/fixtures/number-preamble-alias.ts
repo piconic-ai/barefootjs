@@ -11,6 +11,7 @@ export const fixture = createFixture({
   id: 'number-preamble-alias',
   description: 'Map preamble locals aliasing a number row field print in decimal (1500000, 3000000)',
   source: `
+'use client'
 type Row = { id: number; label: string }
 export function NumberPreambleAlias(props: { rows: Row[] }) {
   return (

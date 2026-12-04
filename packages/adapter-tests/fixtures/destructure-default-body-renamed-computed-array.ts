@@ -9,6 +9,7 @@ export const fixture = createFixture({
   id: 'destructure-default-body-renamed-computed-array',
   description: 'A renamed body destructure default computing an array from an earlier binding takes the computed array',
   source: `
+'use client'
 export function DestructureDefaultBodyRenamedComputedArray(props: { a: string[]; b?: string[] }) {
   const { a, b: local = a.slice(1) } = props
   return <p>{local.length}</p>

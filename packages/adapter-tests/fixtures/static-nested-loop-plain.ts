@@ -20,6 +20,7 @@ export const fixture = createFixture({
   id: 'static-nested-loop-plain',
   description: 'a nested .map() over a per-item array inside a static outer loop bakes on the Go template adapter (#2893)',
   source: `
+'use client'
 type Child = { id: number }
 type Item = { id: number; children: Child[] }
 

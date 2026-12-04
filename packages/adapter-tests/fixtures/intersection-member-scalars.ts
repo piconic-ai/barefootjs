@@ -7,6 +7,7 @@ export const fixture = createFixture({
   id: 'intersection-member-scalars',
   description: 'String, number and boolean members of a props member typed as an inline intersection render their values',
   source: `
+'use client'
 type A = { label: string }
 type B = { count: number; on: boolean }
 function IntersectionMemberScalars(props: { data: A & B }) {

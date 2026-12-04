@@ -12,6 +12,7 @@ export const fixture = createFixture({
   id: 'module-const-array-negative-zero',
   description: 'a -0 element of a module array const keeps its sign in arithmetic and prints as 0',
   source: `
+'use client'
 import { NzPropsChild } from './nz-child'
 const NZ = [-0, 0]
 export function ModuleConstArrayNegativeZero({ on = true }: { on?: boolean }) {
@@ -27,6 +28,7 @@ export function ModuleConstArrayNegativeZero({ on = true }: { on?: boolean }) {
 `,
   components: {
     './nz-child.tsx': `
+'use client'
 const CZ = [-0]
 export function NzPropsChild(props: { z: number }) {
   return (

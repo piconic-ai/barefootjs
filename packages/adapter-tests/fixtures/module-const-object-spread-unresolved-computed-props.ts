@@ -14,6 +14,7 @@ export const fixture = createFixture({
   description: 'a module const with an unresolved spread read with a prop as the key refuses (BF101)',
   escapes: [{ kind: 'client-directive', fixture: 'module-const-object-spread-unresolved-computed-client' }],
   source: `
+'use client'
 const B = { ...JSON.parse('{"k":"v"}') }
 export function ModuleConstObjectSpreadUnresolvedComputedProps({ field }: { field: string }) {
   return <p>{B[field]}</p>

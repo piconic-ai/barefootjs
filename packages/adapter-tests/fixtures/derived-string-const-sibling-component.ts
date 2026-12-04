@@ -12,6 +12,7 @@ export const fixture = createFixture({
   id: 'derived-string-const-sibling-component',
   description: 'Each component of a multi-component file renders its own derived string const',
   source: `
+'use client'
 export function Card(props: { kind: string; step: string; tone: string }) {
   const root = ['doc', 'api'].includes(props.kind) ? 'known' : 'other'
   return (

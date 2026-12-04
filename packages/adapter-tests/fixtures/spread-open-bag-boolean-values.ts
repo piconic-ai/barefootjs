@@ -10,6 +10,7 @@ export const fixture = createFixture({
   id: 'spread-open-bag-boolean-values',
   description: 'Boolean values in an open spread bag render as the reference renders them',
   source: `
+'use client'
 type P = { [key: string]: unknown }
 export function SpreadOpenBagBooleanValues({ ...rest }: P) {
   return <input {...rest} />

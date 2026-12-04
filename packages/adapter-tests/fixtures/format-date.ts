@@ -23,6 +23,7 @@ export const fixture = createFixture({
   id: 'format-date',
   description: 'An authored formatDate(...) call refuses with BF056 on every adapter',
   source: `
+'use client'
 import { formatDate } from '@barefootjs/client'
 
 function FormatDateFixture({ ok, createdAt }: { ok: boolean; createdAt: Date }) {

@@ -13,6 +13,7 @@ export const fixture = createFixture({
   id: 'nil-reading-concrete-zero',
   description: 'An optional prop supplied as a falsy value and omitted, read behind a local constant and as a literal union',
   source: `
+'use client'
 export function NilReadingConcreteZero(props: { s?: string; t?: string; size?: '' | 'large' }) {
   const v = props.s + '!'
   const w = props.t + '!'

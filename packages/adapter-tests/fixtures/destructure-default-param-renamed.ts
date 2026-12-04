@@ -9,6 +9,7 @@ export const fixture = createFixture({
   id: 'destructure-default-param-renamed',
   description: 'A renamed parameter destructure default reading an earlier binding takes it when the prop is omitted',
   source: `
+'use client'
 export function DestructureDefaultParamRenamed({ a = 'x', b: local = a }: { a?: string; b?: string }) {
   return <p>{local}</p>
 }

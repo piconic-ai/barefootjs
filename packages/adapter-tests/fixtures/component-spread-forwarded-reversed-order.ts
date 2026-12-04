@@ -12,6 +12,7 @@ export const fixture = createFixture({
   id: 'component-spread-forwarded-reversed-order',
   description: 'A props spread forwarded to a sibling that is listed after the forwarding sibling compiles as in the other order',
   source: `
+'use client'
 import { Mid } from './mid'
 export function SpreadForwardedReversed(props: { label?: string | null; tone?: string }) {
   return <div><Mid {...props} /></div>
@@ -19,12 +20,14 @@ export function SpreadForwardedReversed(props: { label?: string | null; tone?: s
 `,
   components: {
     './mid.tsx': `
+'use client'
 import { Tag } from './tag'
 export function Mid(props: { label?: string | null; tone?: string }) {
   return <p><Tag label="first" {...props} /></p>
 }
 `,
     './tag.tsx': `
+'use client'
 export function Tag(props: { label?: string | null; tone?: string }) {
   return <b data-tone={props.tone}>{props.label ?? 'fallback'}</b>
 }

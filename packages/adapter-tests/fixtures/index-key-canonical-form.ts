@@ -12,6 +12,7 @@ export const fixture = createFixture({
   id: 'index-key-canonical-form',
   description: 'A list index reads element 1 for 1 and "1" but nothing for "01", "-0" or "1e0" in a direct read',
   source: `
+'use client'
 type Props = { row: string[]; one: string; padded: string; negZero: string; exp: string; num: number }
 
 export function IndexKeyCanonicalForm({ row, one, padded, negZero, exp, num }: Props) {

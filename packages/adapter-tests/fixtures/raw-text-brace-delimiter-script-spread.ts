@@ -9,6 +9,7 @@ export const fixture = createFixture({
   id: 'raw-text-brace-delimiter-script-spread',
   description: 'A tag-opening brace in <script> text prints as written when the type comes from a spread',
   source: `
+'use client'
 export function RawTextBraceDelimiterScriptSpread({ ...rest }: { [key: string]: any }) {
   return (
     <div>

@@ -15,6 +15,7 @@ export const fixture = createFixture({
   id: 'undef-null-relational',
   description: '< / <= compare null as 0 and undefined as NaN',
   source: `
+'use client'
 import { Cmp } from './cmp'
 export function UndefNullRelational(props: { n?: number | null; u?: number | null }) {
   return (
@@ -30,6 +31,7 @@ export function UndefNullRelational(props: { n?: number | null; u?: number | nul
 `,
   components: {
     './cmp.tsx': `
+'use client'
 export function Cmp(props: { v?: number | null }) {
   return <i data-lt={props.v < 1 ? 'y' : 'n'}>{props.v < 1 ? 'lt' : 'ge'}|{props.v <= 0 ? 'le' : 'gt'}</i>
 }

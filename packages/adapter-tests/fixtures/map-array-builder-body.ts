@@ -26,6 +26,7 @@ export const fixture = createFixture({
   id: 'map-array-builder-body',
   description: 'imperative array-builder .map() body — JS-runtime verbatim, DSL refuses (BF021)',
   source: `
+'use client'
 function TableBuilder({ rows }: { rows: { id: string; cells: string[] }[] }) {
   return (
     <table>

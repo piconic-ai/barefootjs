@@ -14,6 +14,7 @@ export const fixture = createFixture({
   id: 'map-if-chain-body',
   description: 'if/else-if chain as a .map() callback body folds to nested IRConditional',
   source: `
+'use client'
 function MapIfChain({ items }: { items: { id: string; kind: string }[] }) {
   return (
     <ul>

@@ -18,6 +18,7 @@ export const fixture = createFixture({
   id: 'module-const-missing-key',
   description: 'a module const read with a key it does not have is undefined in every position',
   source: `
+'use client'
 import { Kid } from './kid'
 const QS = ['a', 'b']
 const REC = { k: 'v' }
@@ -42,6 +43,7 @@ export function ModuleConstMissingKey() {
 `,
   components: {
     './kid.tsx': `
+'use client'
 export function Kid({ v, w }: { v?: string; w?: string }) {
   return <i title={v} data-w={w}>{v ?? 'kv'}|{w ? 'kw' : 'nw'}</i>
 }

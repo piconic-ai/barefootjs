@@ -17,6 +17,7 @@ export const fixture = createFixture({
   id: 'spread-open-bag-literal-renamed-elsewhere',
   description: 'A literal crossOrigin before an open bag carrying crossOrigin renders one crossorigin, the bag value',
   source: `
+'use client'
 type P = { [key: string]: unknown }
 export function SpreadOpenBagLiteralRenamedElsewhere({ ...rest }: P) {
   return (

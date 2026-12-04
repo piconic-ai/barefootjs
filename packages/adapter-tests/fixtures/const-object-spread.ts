@@ -27,6 +27,7 @@ export function ConstObjectSpread({ label }: { label: string }) {
 `,
   components: {
     './chip.tsx': `
+'use client'
 export function Chip(props: { label: string; tone?: string; count?: number }) {
   return <span class={props.tone} data-count={props.count}>{props.label}</span>
 }

@@ -20,6 +20,7 @@ export const fixture = createFixture({
     { kind: 'client-directive', fixture: 'date-loop-row-member-client' },
   ],
   source: `
+'use client'
 type Row = { id: string; at: Date }
 export function DateLoopRowMember(props: { rows: Row[] }) {
   return <ul>{props.rows.map(r => <li key={r.id}>{r.at.getUTCFullYear()}</li>)}</ul>

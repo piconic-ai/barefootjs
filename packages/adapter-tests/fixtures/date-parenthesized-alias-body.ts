@@ -7,6 +7,7 @@ export const fixture = createFixture({
   id: 'date-parenthesized-alias-body',
   description: 'Date reached through a member whose type alias body is parenthesized renders via the date helper',
   source: `
+'use client'
 type AB = ({ at: Date; label: string })
 function DateParenthesizedAliasBody(props: { data: AB }) {
   return <p>{props.data.label}:{props.data.at.getUTCFullYear()}</p>

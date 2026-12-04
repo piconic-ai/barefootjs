@@ -14,6 +14,7 @@ export const fixture = createFixture({
   id: 'spread-open-bag-attr-names',
   description: 'Open rest bag keys className / htmlFor / httpEquiv render as class / for / http-equiv',
   source: `
+'use client'
 type P = { [key: string]: unknown }
 export function SpreadOpenBagAttrNames({ ...rest }: P) {
   return (

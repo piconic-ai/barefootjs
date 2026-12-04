@@ -16,6 +16,7 @@ export const fixture = createFixture({
   id: 'component-spread-props-in-loop-row',
   description: 'A props spread onto a child component in loop rows, merged in source order',
   source: `
+'use client'
 import { Tag } from './tag'
 export function List(props: { items: string[]; tone?: string; size?: string; label?: string }) {
   return (
@@ -29,6 +30,7 @@ export function List(props: { items: string[]; tone?: string; size?: string; lab
 `,
   components: {
     './tag.tsx': `
+'use client'
 export function Tag(props: { tone?: string; size?: string; label?: string }) {
   return (
     <span data-tone={props.tone} data-size={props.size} title={\`row-\${props.label}\`}>

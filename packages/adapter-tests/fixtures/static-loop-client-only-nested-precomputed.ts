@@ -16,6 +16,7 @@ export const fixture = createFixture({
   id: 'static-loop-client-only-nested-precomputed',
   description: 'prop-precompute twin of static-loop-client-only-nested — items moved to a prop, full SSR of the outer rows',
   source: `
+'use client'
 type Child = { id: number }
 type Item = { id: number; children: Child[] }
 

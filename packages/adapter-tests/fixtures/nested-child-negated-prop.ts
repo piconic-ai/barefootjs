@@ -30,6 +30,7 @@ export function NestedChildNegatedProp(props: { v?: string }) {
 `,
   components: {
     './trigger': `
+'use client'
 export function Trigger(props: { showPlaceholder?: boolean; children?: any }) {
   return <button data-placeholder={props.showPlaceholder ? '' : undefined}>{props.children}</button>
 }

@@ -13,6 +13,7 @@ export const fixture = createFixture({
   id: 'static-loop-item-boolean-attr-precomputed',
   description: 'prop-precompute twin of static-loop-item-boolean-attr — items moved to a prop, full SSR (#2898, #2911)',
   source: `
+'use client'
 type Item = { id: number; label: string; disabled: boolean }
 
 export function StaticLoopItemBooleanAttrPrecomputed(props: { items: Item[] }) {

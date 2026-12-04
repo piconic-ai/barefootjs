@@ -13,6 +13,7 @@ export const fixture = createFixture({
   id: 'conditional-then-colon-text',
   description: 'Text starting with a colon right after a ternary renders verbatim',
   source: `
+'use client'
 export function ConditionalThenColonText(props: { on?: boolean }) {
   return <p>{props.on ? 'on' : 'off'} :y</p>
 }

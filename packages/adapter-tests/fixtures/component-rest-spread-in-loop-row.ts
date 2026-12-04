@@ -10,6 +10,7 @@ export const fixture = createFixture({
   id: 'component-rest-spread-in-loop-row',
   description: 'A destructured rest bag spread onto a child component in loop rows',
   source: `
+'use client'
 import { Tag } from './tag'
 export function RestList({ items, ...rest }: { items: string[]; tone?: string; size?: string; label?: string }) {
   return (
@@ -22,6 +23,7 @@ export function RestList({ items, ...rest }: { items: string[]; tone?: string; s
 `,
   components: {
     './tag.tsx': `
+'use client'
 export function Tag(props: { tone?: string; size?: string; label?: string }) {
   return <span data-tone={props.tone} data-size={props.size}>{props.label}:{props.tone ? 'toned' : 'plain'}</span>
 }

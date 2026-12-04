@@ -10,6 +10,7 @@ export const fixture = createFixture({
   id: 'filter-param-named-loop',
   description: 'A filter param named loop tests each item of the map row',
   source: `
+'use client'
 export function FilterParamNamedLoop(props: { items: { visible: boolean; label: string }[] }) {
   return <div>{props.items.filter(loop => loop.visible).map(item => <span key={item.label}>{item.label}</span>)}</div>
 }

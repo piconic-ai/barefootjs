@@ -9,6 +9,7 @@ export const fixture = createFixture({
   id: 'optional-object-nullish-compare',
   description: 'An absent optional nested object loosely equals null and guards a member read',
   source: `
+'use client'
 export function OptionalUserGuard(props: { user?: { name: string } }) {
   return (
     <div>

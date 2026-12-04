@@ -12,6 +12,7 @@ export const fixture = createFixture({
   description: 'A const spreading a defaulted destructured array prop renders its length (#3954)',
   escapes: [{ kind: 'client-directive', fixture: 'destructure-default-spread-const-length-client' }],
   source: `
+'use client'
 export function DestructureDefaultSpreadConstLength(props: { b?: string[] }) {
   const { b = ['y'] } = props
   const local = [...b, 'z']

@@ -11,6 +11,7 @@ export const fixture = createFixture({
   id: 'destructure-default-array-literal',
   description: 'A parameter destructure default that is a non-empty array literal applies to an absent prop only',
   source: `
+'use client'
 export function DestructureDefaultArrayLiteral({ h = ['p'] }: { h?: string[] }) {
   return (
     <div data-h={h.join(',')}>

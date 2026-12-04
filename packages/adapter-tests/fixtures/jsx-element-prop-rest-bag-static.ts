@@ -15,6 +15,7 @@ export const fixture = createFixture({
   id: 'jsx-element-prop-rest-bag-static',
   description: 'A named jsx-children prop with a static value, captured only by the child\'s rest-bag spread',
   source: `
+'use client'
 import { Card } from './Card'
 export function JsxElementPropRestBagStatic() {
   return (
@@ -26,6 +27,7 @@ export function JsxElementPropRestBagStatic() {
 `,
   components: {
     './Card': `
+'use client'
 export function Card({ children, ...rest }: { children?: any; [key: string]: any }) {
   return (
     <section>

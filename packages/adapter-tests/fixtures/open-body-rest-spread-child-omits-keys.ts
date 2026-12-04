@@ -11,6 +11,7 @@ export const fixture = createFixture({
   id: 'open-body-rest-spread-child-omits-keys',
   description: 'An open rest bag bound in the component body leaves out only the keys its destructure takes',
   source: `
+'use client'
 import { Tag } from './tag'
 type CardProps = { title?: string; tone?: string; size?: string; [key: string]: unknown }
 export function Card(props: CardProps) {
@@ -26,6 +27,7 @@ export function Card(props: CardProps) {
 `,
   components: {
     './tag.tsx': `
+'use client'
 export function Tag(props: { title?: string; tone?: string; size?: string }) {
   return <b data-title={props.title} data-tone={props.tone} data-size={props.size}>tag</b>
 }

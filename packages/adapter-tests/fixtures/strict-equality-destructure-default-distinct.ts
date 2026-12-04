@@ -13,6 +13,7 @@ export const fixture = createFixture({
   id: 'strict-equality-destructure-default-distinct',
   description: '=== between a prop object and an equal-content object const in a destructure default is false',
   source: `
+'use client'
 const DEF = { x: 1 }
 export function StrictEqualityDestructureDefaultDistinct({ obj, b = obj === DEF }: { obj: { x: number }; b?: boolean }) {
   return <p>{b ? 'same' : 'different'}</p>

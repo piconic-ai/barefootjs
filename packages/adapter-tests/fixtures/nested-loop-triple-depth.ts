@@ -11,6 +11,7 @@ export const fixture = createFixture({
   id: 'nested-loop-triple-depth',
   description: 'Three levels of nested .map() pin the data-key-2 suffix',
   source: `
+'use client'
 type Leaf = { id: string }
 type Branch = { id: string; leaves: Leaf[] }
 type Tree = { id: string; branches: Branch[] }

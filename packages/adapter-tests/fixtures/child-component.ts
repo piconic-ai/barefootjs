@@ -4,6 +4,7 @@ export const fixture = createFixture({
   id: 'child-component',
   description: 'Parent renders a child component from a separate file',
   source: `
+'use client'
 import { Badge } from './badge'
 export function ParentCard({ title }: { title: string }) {
   return <div><h2>{title}</h2><Badge label="New" /></div>
@@ -11,6 +12,7 @@ export function ParentCard({ title }: { title: string }) {
 `,
   components: {
     './badge.tsx': `
+'use client'
 export function Badge({ label }: { label: string }) {
   return <span>{label}</span>
 }

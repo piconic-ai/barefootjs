@@ -9,6 +9,7 @@ export const fixture = createFixture({
   id: 'reserved-name-and-renamed-twin',
   description: 'Props named loop and other render their own values',
   source: `
+'use client'
 export function ReservedNameAndRenamedTwin(props: { loop: string; other: string }) {
   return <div>{props.loop}:{props.other}</div>
 }

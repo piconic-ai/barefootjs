@@ -9,6 +9,7 @@ export const fixture = createFixture({
   id: 'children-named-local-escaped',
   description: 'A local named children is escaped text, not the children prop',
   source: `
+'use client'
 export function ChildrenNamedLocal(props: { items: string[] }) {
   const children = props.items.join(', ')
   return <p>{children}</p>

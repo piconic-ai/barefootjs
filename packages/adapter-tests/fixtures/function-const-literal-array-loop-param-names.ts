@@ -10,6 +10,7 @@ export const fixture = createFixture({
   id: 'function-const-literal-array-loop-param-names',
   description: 'A function-scope literal array loop whose param shares a name with a prop reads the row and the prop apart (#3798)',
   source: `
+'use client'
 export function FunctionConstLiteralArrayLoopParamNames(props: { label: string; id: string }) {
   const LOCAL = ['u', 'id']
   return (

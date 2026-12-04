@@ -8,6 +8,7 @@ export const fixture = createFixture({
   id: 'template-delimiter-static-text-props-object',
   description: 'Static text, literal attributes and string literals spelling template tag syntax print as written (props object)',
   source: `
+'use client'
 export function TemplateDelimiterStaticTextPropsObject(props: { a: string; show: boolean; items: string[] }) {
   return (
     <div title="{{ 1 }}" data-d={\`{{ \${props.a} }}\`} data-e={\`{\${props.a}}\`}>

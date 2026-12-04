@@ -44,6 +44,7 @@ export function MemoNumberOutputPositions(props: { n: number; zero: number; on: 
 `,
   components: {
     './number-label.tsx': `
+'use client'
 export function NumberLabel(props: { value: number }) {
   return <i>{props.value}</i>
 }

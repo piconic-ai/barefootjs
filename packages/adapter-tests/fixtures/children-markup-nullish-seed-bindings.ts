@@ -12,6 +12,7 @@ export const fixture = createFixture({
   id: 'children-markup-nullish-seed-bindings',
   description: 'Markup children seeding a signal through ?? render as markup, whatever binding reads them',
   source: `
+'use client'
 import { Param, ParamRenamed, Body, BodyRenamed } from './note'
 export function Host() {
   return (

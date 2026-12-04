@@ -10,6 +10,7 @@ export const fixture = createFixture({
   id: 'date-intersection-nested-narrowing',
   description: 'Nested Date member declared as Date & Date | null across intersection arms renders via the date helper',
   source: `
+'use client'
 type Data = { at: Date } & { at: Date | null }
 interface Props { data: Data; label: string }
 function DateIntersectionNestedNarrowing(props: Props) {

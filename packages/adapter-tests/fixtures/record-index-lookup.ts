@@ -15,6 +15,7 @@ export const fixture = createFixture({
   id: 'record-index-lookup',
   description: 'Object literal indexed by a prop, used in className composition',
   source: `
+'use client'
 export function Variant({ variant }: { variant: 'a' | 'b' }) {
   const classes: Record<'a' | 'b', string> = {
     a: 'class-a',

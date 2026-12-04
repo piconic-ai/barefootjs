@@ -11,6 +11,7 @@ export const fixture = createFixture({
   id: 'jsx-element-prop',
   description: 'JSX element as a non-children prop value (header slot)',
   source: `
+'use client'
 import { Card } from './Card'
 export function JsxElementProp() {
   return (
@@ -22,6 +23,7 @@ export function JsxElementProp() {
 `,
   components: {
     './Card': `
+'use client'
 export function Card(props: { header?: any; children?: any }) {
   return (
     <section>

@@ -26,6 +26,7 @@ export function DestructureDefaultParamInlinedConstReactive({ b = 'y' }: { b?: s
 `,
   components: {
     './inlined-const-child.tsx': `
+'use client'
 export function InlinedConstChild({ n, label }: { n: number; label: string }) {
   return <i>{n}|{label}</i>
 }

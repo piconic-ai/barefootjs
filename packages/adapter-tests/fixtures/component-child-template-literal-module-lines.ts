@@ -12,6 +12,7 @@ export const fixture = createFixture({
   id: 'component-child-template-literal-module-lines',
   description: 'Import/export-looking lines inside a child template literal render verbatim',
   source: `
+'use client'
 import { Code } from './code'
 import { Note } from './note'
 export function ModuleLines() {
@@ -25,6 +26,7 @@ export function ModuleLines() {
 `,
   components: {
     './code.tsx': `
+'use client'
 export function Code({ label }: { label: string }) {
   const body = \`before
 import { Tag } from './tag'
@@ -37,6 +39,7 @@ y\`}>{label}:{body}</pre>
 }
 `,
     './note.tsx': `
+'use client'
 import { Code } from './code'
 export function Note(props: { title: string }) {
   return (

@@ -12,6 +12,7 @@ export const fixture = createFixture({
   id: 'children-element-read-into-state',
   description: 'An element child a component reads into state renders as that element',
   source: `
+'use client'
 import { Note } from './note'
 export function Host(props: { tone?: string }) {
   return <div><Note><i>a</i></Note><Note {...props}><i>b</i></Note></div>

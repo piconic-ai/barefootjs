@@ -8,6 +8,7 @@ export const fixture = createFixture({
   id: 'const-typeof-prop-client',
   description: 'The client-directive escape of a const initialized from typeof of a prop',
   source: `
+'use client'
 export function ConstTypeofPropClient(props: { x: string }) {
   const kind = typeof props.x
   return <p>{/* @client */ kind}</p>

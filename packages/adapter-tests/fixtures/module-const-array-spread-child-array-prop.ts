@@ -11,6 +11,7 @@ export const fixture = createFixture({
   id: 'module-const-array-spread-child-array-prop',
   description: 'A module-level array const built with a spread, passed whole as a child prop, renders in the child (#3979)',
   source: `
+'use client'
 import { Kid, Opt, Mid } from './spread-kids'
 const BASE = ['a']
 const ALL = [...BASE, 'b"c']
@@ -34,6 +35,7 @@ export function ModuleConstArraySpreadChildArrayProp() {
 `,
   components: {
     './spread-kids.tsx': `
+'use client'
 export function Kid({ xs }: { xs: string[] }) {
   return <i data-x={xs[1]}>{xs.length}|{xs.join(',')}</i>
 }

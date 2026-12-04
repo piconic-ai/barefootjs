@@ -15,6 +15,7 @@ export const fixture = createFixture({
   id: 'static-nested-loop-shadowed-param',
   description: 'a nested .map() whose param name shadows the outer loop param resolves to the INNER item, not the outer one (#2893)',
   source: `
+'use client'
 type Child = { id: number }
 type Item = { id: number; children: Child[] }
 

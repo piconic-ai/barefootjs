@@ -11,6 +11,7 @@ export const fixture = createFixture({
   id: 'received-markup-in-attribute',
   description: 'Markup a component receives renders as escaped text in an attribute and as markup in content',
   source: `
+'use client'
 import { Direct, Note, Tpl, Cond, Slot } from './note'
 export function Host() {
   return (

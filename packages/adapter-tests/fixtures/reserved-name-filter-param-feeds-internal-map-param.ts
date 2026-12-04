@@ -10,6 +10,7 @@ export const fixture = createFixture({
   id: 'reserved-name-filter-param-feeds-internal-map-param',
   description: 'A filter param named loop feeding a map param named __bf_loop filters by the item',
   source: `
+'use client'
 export function ReservedNameFilterParamFeedsInternalMapParam(props: { items: string[] }) {
   return <ul>{props.items.filter(loop => loop !== 'drop').map(__bf_loop => <li key={__bf_loop}>{__bf_loop}</li>)}</ul>
 }

@@ -23,6 +23,7 @@ export const fixture = createFixture({
   id: 'date-tolocale-named-tz',
   description: 'toLocaleDateString with a canonical IANA timeZone compiles to format_date and resolves via backend tzdata',
   source: `
+'use client'
 function DateToLocaleNamedTz({ createdAt }: { createdAt: Date }) {
   return (
     <div>

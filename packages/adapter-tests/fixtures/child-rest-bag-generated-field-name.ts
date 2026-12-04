@@ -10,6 +10,7 @@ export const fixture = createFixture({
   id: 'child-rest-bag-generated-field-name',
   description: 'Rest bags named like generated Go struct fields',
   source: `
+'use client'
 import { Kid } from './Kid'
 import { Mount } from './Mount'
 import { Tag } from './Tag'
@@ -26,16 +27,19 @@ export function ChildRestBagGeneratedFieldName() {
 `,
   components: {
     './Kid': `
+'use client'
 export function Kid({ label, ...scopeID }: { label: string; [k: string]: any }) {
   return <b {...scopeID}>{label}</b>
 }
 `,
     './Mount': `
+'use client'
 export function Mount({ label, ...bfMount }: { label: string; [k: string]: any }) {
   return <i {...bfMount}>{label}</i>
 }
 `,
     './Tag': `
+'use client'
 export function Tag({ label, ...scripts }: { label: string; tone?: string; [k: string]: any }) {
   return <u data-tone={scripts.tone}>{label}</u>
 }

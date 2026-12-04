@@ -10,6 +10,7 @@ export const fixture = createFixture({
   id: 'nullish-seed-over-unknown-prop',
   description: 'A ?? seed over an unknown-typed prop holds the passed value whatever its type',
   source: `
+'use client'
 import { Member, Binding } from './note'
 export function Host() {
   return (

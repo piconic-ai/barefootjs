@@ -11,6 +11,7 @@ export const fixture = createFixture({
   id: 'number-prop-fraction-remainder',
   description: 'A fractional number prop used only under `%` keeps its fraction (7.5 % 2 → 1.5)',
   source: `
+'use client'
 export function NumberPropFractionRemainder(props: { n: number }) {
   return (
     <p data-r={props.n % 2}>

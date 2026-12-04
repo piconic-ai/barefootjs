@@ -10,6 +10,7 @@ export const fixture = createFixture({
   id: 'logical-mixed-left-nullish-destructured',
   description: 'A false yielded by a mixed ?? left operand is kept and prints false',
   source: `
+'use client'
 export function LogicalMixedLeftNullishDestructured({ n }: { n: number }) {
   return (
     <div data-nullish={((n > 0) && 'y') ?? 'z'} data-ternary={(n ? 'y' : false) ?? 'z'}>

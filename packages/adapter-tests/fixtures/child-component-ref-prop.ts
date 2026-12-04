@@ -49,6 +49,7 @@ export function RefOnChild() {
 `,
   components: {
     './row.tsx': `
+'use client'
 export function Row({ children, ...rest }: { children?: unknown; [key: string]: unknown }) {
   return <div {...rest}>{children}</div>
 }

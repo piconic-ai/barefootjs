@@ -11,6 +11,7 @@ export const fixture = createFixture({
   id: 'plus-beyond-safe-integer',
   description: 'A + over two numbers whose sum passes 2^53 rounds as a double',
   source: `
+'use client'
 export function PlusBeyondSafeInteger(props: { n: number; m: number }) {
   return <p data-sum={props.n + props.m}>{props.n + props.m}</p>
 }

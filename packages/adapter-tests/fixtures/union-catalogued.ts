@@ -29,6 +29,7 @@ export const fixture = createFixture({
   id: 'union-catalogued',
   description: 'Union-typed prop rendered in class + text position, one point per member',
   source: `
+'use client'
 function PlacementUnion(props: { placement: 'top' | 'right' | 'bottom' }) {
   return <div class={props.placement}>{props.placement}</div>
 }

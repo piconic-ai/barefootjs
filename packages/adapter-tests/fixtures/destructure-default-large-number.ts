@@ -11,6 +11,7 @@ export const fixture = createFixture({
   id: 'destructure-default-large-number',
   description: 'An integral destructure default past int64 applies 100000000000000000000 when absent and keeps an explicit 0',
   source: `
+'use client'
 export function DestructureDefaultLargeNumber({ b = 1e20 }: { b?: number }) {
   return <p data-b={b}>{b}</p>
 }

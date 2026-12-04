@@ -55,6 +55,7 @@ export function StoredBooleanValueOutputs(props: { no?: boolean | string; on?: b
 `,
   components: {
     './flag-label.tsx': `
+'use client'
 export function FlagLabel({ value }: { value: boolean | string }) {
   return <i data-v={value}>{value}|{String(value)}</i>
 }

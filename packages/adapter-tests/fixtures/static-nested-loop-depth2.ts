@@ -15,6 +15,7 @@ export const fixture = createFixture({
   id: 'static-nested-loop-depth2',
   description: 'three levels of static nested .map() bake on the Go template adapter, inner rows reading every enclosing item (#2893)',
   source: `
+'use client'
 type Grandchild = { id: number }
 type Child = { id: number; grandchildren: Grandchild[] }
 type Item = { id: number; children: Child[] }

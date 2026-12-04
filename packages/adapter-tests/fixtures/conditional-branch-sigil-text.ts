@@ -11,6 +11,7 @@ export const fixture = createFixture({
   id: 'conditional-branch-sigil-text',
   description: 'Ternary branch text and element text starting with % or : render verbatim',
   source: `
+'use client'
 export function ConditionalBranchSigilText(props: { on?: boolean }) {
   return (
     <p>

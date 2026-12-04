@@ -9,6 +9,7 @@ export const fixture = createFixture({
   id: 'number-division-text',
   description: 'Integer operands divided in text keep the fractional result',
   source: `
+'use client'
 export function NumberDivisionText(props: { value: number }) {
   return <div>{props.value / 4}</div>
 }

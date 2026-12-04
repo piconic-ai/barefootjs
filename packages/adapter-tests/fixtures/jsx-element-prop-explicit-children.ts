@@ -21,6 +21,7 @@ export const fixture = createFixture({
   id: 'jsx-element-prop-explicit-children',
   description: 'A named JSX-element prop and an explicit children prop resolve to two distinct payloads',
   source: `
+'use client'
 import { Card } from './Card'
 export function JsxElementPropExplicitChildren() {
   return <Card header={<span>HEADER</span>} children={<b>REAL-CHILDREN</b>} />
@@ -28,6 +29,7 @@ export function JsxElementPropExplicitChildren() {
 `,
   components: {
     './Card': `
+'use client'
 export function Card(props: { header?: any; children?: any }) {
   return (
     <section>

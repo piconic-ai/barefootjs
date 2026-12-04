@@ -12,6 +12,7 @@ export const fixture = createFixture({
   id: 'children-fallback-const-row-shadow',
   description: 'A children fallback const read in a row whose parameter shadows a name its initializer reads',
   source: `
+'use client'
 import { Rows } from './note'
 export function Host() {
   return <div><Rows><i>a</i></Rows><Rows /></div>
@@ -19,6 +20,7 @@ export function Host() {
 `,
   components: {
     './note.tsx': `
+'use client'
 export function Rows(props: { children?: unknown }) {
   const label = props.children ?? '<s>row</s>'
   return <ul>{[1].map((props) => <li key={props}>{label}</li>)}</ul>

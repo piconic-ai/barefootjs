@@ -8,6 +8,7 @@ export const fixture = createFixture({
   id: 'component-spread-props-rest-bag',
   description: "A props spread onto a child whose rest bag takes the keys it doesn't declare",
   source: `
+'use client'
 import { Tag } from './tag'
 export function SpreadRestBag(props: { label?: string; title?: string; own?: string }) {
   return <p><Tag {...props} /></p>
@@ -15,6 +16,7 @@ export function SpreadRestBag(props: { label?: string; title?: string; own?: str
 `,
   components: {
     './tag.tsx': `
+'use client'
 export function Tag({ label, ...rest }: { label?: string; [key: string]: any }) {
   return <b {...rest}>{label}</b>
 }

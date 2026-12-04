@@ -16,6 +16,7 @@ export const fixture = createFixture({
   id: 'bare-text-optional-scalar',
   description: 'Absent optional scalar prop in bare text position renders empty, not its zero value',
   source: `
+'use client'
 function BareTextOptionalScalar({ size }: { size?: number }) {
   return <div><span>{size}</span></div>
 }

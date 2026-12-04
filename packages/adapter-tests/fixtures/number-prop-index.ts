@@ -9,6 +9,7 @@ export const fixture = createFixture({
   id: 'number-prop-index',
   description: 'A number prop indexes an array prop (value and condition) and compares with its length',
   source: `
+'use client'
 export function NumberPropIndex(props: { items: string[]; flags: boolean[]; i: number }) {
   return (
     <p data-pick={props.items[props.i]}>

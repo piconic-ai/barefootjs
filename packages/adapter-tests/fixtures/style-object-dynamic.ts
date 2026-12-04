@@ -13,6 +13,7 @@ export const fixture = createFixture({
   id: 'style-object-dynamic',
   description: 'Inline style object with dynamic prop value renders as CSS string',
   source: `
+'use client'
 export function StyleObjectDynamic({ color }: { color: string }) {
   return <div style={{ backgroundColor: color, padding: '8px' }}>Hello</div>
 }

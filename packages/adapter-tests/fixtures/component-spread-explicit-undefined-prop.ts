@@ -10,6 +10,7 @@ export const fixture = createFixture({
   id: 'component-spread-explicit-undefined-prop',
   description: 'A props spread carrying a key its caller passed as undefined overrides an earlier explicit prop',
   source: `
+'use client'
 import { Mid } from './mid'
 export function SpreadExplicitUndefinedProp(props: { other?: string | null }) {
   return <div><Mid label={props.other} /></div>
@@ -17,11 +18,13 @@ export function SpreadExplicitUndefinedProp(props: { other?: string | null }) {
 `,
   components: {
     './tag.tsx': `
+'use client'
 export function Tag(props: { label?: string | null }) {
   return <b>{props.label ?? 'fallback'}</b>
 }
 `,
     './mid.tsx': `
+'use client'
 import { Tag } from './tag'
 export function Mid(props: { label?: string | null }) {
   return <p><Tag label="first" {...props} /></p>

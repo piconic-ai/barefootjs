@@ -22,6 +22,7 @@ export const fixture = createFixture({
   id: 'spread-open-bag-literal-case-alias',
   description: 'A literal tabIndex / tabindex before an open bag carrying tabIndex renders the bag value once',
   source: `
+'use client'
 import { PropsObject } from './props-object'
 import { Getter } from './getter'
 import { RestThenBag } from './rest-then-bag'
@@ -44,6 +45,7 @@ export function SpreadOpenBagLiteralCaseAlias({ rows = [], ...rest }: P) {
 `,
   components: {
     './props-object.tsx': `
+'use client'
 export function PropsObject(props: { tabIndex?: number }) {
   return <p tabIndex="1" {...props}>c</p>
 }

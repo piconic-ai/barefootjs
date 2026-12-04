@@ -10,6 +10,7 @@ export const fixture = createFixture({
   id: 'filter-capture-shadowed-by-map-param',
   description: 'A filter predicate capture survives a following map param of the same name',
   source: `
+'use client'
 export function FilterCaptureShadowedByMapParam(props: { tags: string[] }) {
   return (
     <ul>{props.tags.map(name => (

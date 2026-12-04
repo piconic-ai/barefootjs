@@ -7,6 +7,7 @@ export const fixture = createFixture({
   id: 'date-inherited-prop-inline-intersection-nested',
   description: 'Date prop through a parenthesized, nested inline intersection renders via the date helper',
   source: `
+'use client'
 interface Base { at: Date }
 function DateInlineIntersectionNested(props: (Base & { id: string }) & { label: string }) {
   return <p>{props.label}:{props.at.getUTCFullYear()}</p>

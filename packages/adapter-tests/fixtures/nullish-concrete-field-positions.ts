@@ -30,6 +30,7 @@ export function NullishConcreteFieldPositions(props: { flag: boolean; label: str
 `,
   components: {
     './label.tsx': `
+'use client'
 export function Label({ value }: { value: string }) {
   return <i data-v={value}>{value}</i>
 }

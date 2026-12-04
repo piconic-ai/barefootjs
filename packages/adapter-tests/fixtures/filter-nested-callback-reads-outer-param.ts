@@ -16,6 +16,7 @@ export const fixture = createFixture({
   description: 'A nested filter callback reading the outer callback param sees the outer element (#3542)',
   escapes: [{ kind: 'client-directive', fixture: 'filter-nested-callback-reads-outer-param-client' }],
   source: `
+'use client'
 type Group = { children: number[]; main: number }
 export function FilterNestedCallbackReadsOuterParam(props: {
   items: { name: string; tags: number[]; main: number }[]

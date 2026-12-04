@@ -9,6 +9,7 @@ export const fixture = createFixture({
   id: 'style-script-text-dynamic',
   description: 'A string prop in <style> and <script> element text',
   source: `
+'use client'
 export function StyleScriptTextDynamic({ color }: { color: string }) {
   return (
     <div>

@@ -10,6 +10,7 @@ export const fixture = createFixture({
   id: 'reserved-name-in-sibling-loops',
   description: 'Sibling loops binding loop and __bf_loop render their own items',
   source: `
+'use client'
 export function ReservedNameInSiblingLoops(props: { a: string[]; b: string[] }) {
   return (
     <div>

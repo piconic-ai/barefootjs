@@ -13,6 +13,7 @@ export const fixture = createFixture({
   id: 'strict-equality-same-reference',
   description: '=== / !== between an object or array and itself is true / false',
   source: `
+'use client'
 export function StrictEqualitySameReference({ obj, arr }: { obj: { id: number }; arr: number[] }) {
   return (
     <div data-same={String(obj === obj)}>

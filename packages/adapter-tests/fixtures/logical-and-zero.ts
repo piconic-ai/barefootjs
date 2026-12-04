@@ -16,6 +16,7 @@ export const fixture = createFixture({
   id: 'logical-and-zero',
   description: 'Falsy-zero `{n && jsx}` renders nothing (documented React divergence)',
   source: `
+'use client'
 export function ZeroGate({ n }: { n: number }) {
   return <div>{n && <em>nonzero</em>}</div>
 }

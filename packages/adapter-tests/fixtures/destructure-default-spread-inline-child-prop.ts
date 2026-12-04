@@ -12,6 +12,7 @@ export const fixture = createFixture({
   id: 'destructure-default-spread-inline-child-prop',
   description: 'A child prop spreading a defaulted destructured array prop in place renders the length (#3954)',
   source: `
+'use client'
 function Kid(props: { n: number }) {
   return <i>{props.n}</i>
 }

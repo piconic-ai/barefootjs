@@ -19,6 +19,7 @@ export const fixture = createFixture({
   id: 'query-href-shorthand-prop',
   description: 'queryHref(base, { tag, page }) with object-literal shorthand still rewrites both props',
   source: `
+'use client'
 import { queryHref } from '@barefootjs/client'
 
 function QueryHrefShorthandLink({ base, tag, page }: { base: string; tag: string; page: string }) {

@@ -9,6 +9,7 @@ export const fixture = createFixture({
   id: 'module-const-array-spread-object-rows',
   description: 'A loop over a module-level array of objects built with a spread renders every row (#3979)',
   source: `
+'use client'
 type Row = { id: string; n: number }
 const ROWS: Row[] = [{ id: 'a', n: 1 }, { id: 'b', n: 2 }]
 const MORE: Row[] = [...ROWS, { id: 'c', n: 3 }]

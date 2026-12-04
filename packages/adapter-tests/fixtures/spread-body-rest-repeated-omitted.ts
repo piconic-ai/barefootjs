@@ -12,6 +12,7 @@ export const fixture = createFixture({
   id: 'spread-body-rest-repeated-omitted',
   description: 'A repeated body rest spread renders no attribute for an omitted key',
   source: `
+'use client'
 type P = { label?: string; id?: string }
 export function SpreadBodyRestRepeatedOmitted(props: P) {
   const { label, ...rest } = props

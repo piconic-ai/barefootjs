@@ -26,6 +26,7 @@ export function JsxElementPropArray() {
 `,
   components: {
     './Card': `
+'use client'
 export function Card(props: { header?: any; children?: any }) {
   return (
     <section>

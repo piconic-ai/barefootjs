@@ -7,6 +7,7 @@ export const fixture = createFixture({
   id: 'intersection-member-array',
   description: 'Rows of an array prop whose element type is an inline intersection render their members',
   source: `
+'use client'
 type A = { id: string; label: string }
 type B = { count: number }
 function IntersectionMemberArray(props: { items: (A & B)[] }) {

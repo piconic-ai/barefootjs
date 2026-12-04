@@ -8,6 +8,7 @@ export const fixture = createFixture({
   id: 'inline-object-prop-child-forward',
   description: 'A prop typed as an inline object type forwarded to a child with the same inline type renders its members there',
   source: `
+'use client'
 import { Show } from './show'
 function InlineObjectPropChildForward(props: { data: { label: string; count: number } }) {
   return <div><Show data={props.data} /></div>
@@ -16,6 +17,7 @@ export { InlineObjectPropChildForward }
 `,
   components: {
     './show.tsx': `
+'use client'
 export function Show({ data }: { data: { label: string; count: number } }) {
   return <p>{data.label}:{data.count}</p>
 }

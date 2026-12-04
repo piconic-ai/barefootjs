@@ -7,6 +7,7 @@ export const fixture = createFixture({
   id: 'date-parenthesized-member-nested',
   description: 'Date reached through an interface member typed as a doubly parenthesized type renders via the date helper',
   source: `
+'use client'
 type AB = { at: Date; label: string }
 interface Props { data: ((AB)) }
 function DateParenthesizedMemberNested(props: Props) {

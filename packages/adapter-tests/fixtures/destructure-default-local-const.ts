@@ -13,6 +13,7 @@ export const fixture = createFixture({
   id: 'destructure-default-local-const',
   description: 'A body destructure default reading a component-local const renders its value when the prop is omitted',
   source: `
+'use client'
 export function DestructureDefaultLocalConst(props: { b?: string; c?: string; n?: number; t?: string; d?: string; e?: string }) {
   const DEF = 'z'
   const STEP = 2

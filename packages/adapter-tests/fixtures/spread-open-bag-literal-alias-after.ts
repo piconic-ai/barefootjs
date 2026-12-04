@@ -16,6 +16,7 @@ export const fixture = createFixture({
   id: 'spread-open-bag-literal-alias-after',
   description: 'An attribute after an open bag carrying its htmlFor / httpEquiv spread key renders once, with the later write',
   source: `
+'use client'
 type P = { label?: string; attrs?: Record<string, string>; [key: string]: unknown }
 export function SpreadOpenBagLiteralAliasAfter({ label, attrs, ...rest }: P) {
   return (

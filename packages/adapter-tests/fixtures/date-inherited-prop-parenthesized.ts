@@ -7,6 +7,7 @@ export const fixture = createFixture({
   id: 'date-inherited-prop-parenthesized',
   description: 'Date prop through a parenthesized, nested intersection: getUTCFullYear() renders via the date helper',
   source: `
+'use client'
 interface Base { at: Date }
 type Props = (Base) & { label: string }
 function DateInheritedPropParenthesized(props: Props) {

@@ -9,6 +9,7 @@ export const fixture = createFixture({
   id: 'rest-member-ternary',
   description: 'A ternary on a destructure-rest member reads the prop value, outside and inside a loop row',
   source: `
+'use client'
 export function RestMemberTernary({ items, ...rest }: { items: string[]; tone?: string }) {
   return (
     <div className={rest.tone === 'warn' ? 'w' : 'n'}>

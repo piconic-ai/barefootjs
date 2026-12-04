@@ -10,6 +10,7 @@ export const fixture = createFixture({
   id: 'loop-param-prop-alias-name-collision',
   description: 'A prop named like the generated root-prop alias keeps its own value next to a shadowing loop',
   source: `
+'use client'
 export function PropAliasCollision(props: { values: string[]; value: string; __bf_root_value: string }) {
   return (
     <div>

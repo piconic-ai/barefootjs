@@ -14,6 +14,7 @@ export const fixture = createFixture({
   id: 'string-concat-plus-identifiers',
   description: 'String concatenation via + between two bare-identifier string values (props and a local const)',
   source: `
+'use client'
 function StringConcatPlusIdentifiers({ first, last }: { first: string; last: string }) {
   const separator: string = ' '
   return <div>{first + separator + last}</div>

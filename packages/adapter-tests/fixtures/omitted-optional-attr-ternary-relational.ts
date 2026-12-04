@@ -11,6 +11,7 @@ export const fixture = createFixture({
   id: 'omitted-optional-attr-ternary-relational',
   description: 'An omitted optional number compared only in an attribute ternary reads undefined',
   source: `
+'use client'
 export function OmittedOptionalAttrTernaryRelational(props: { n?: number; s?: string }) {
   return <i data-x={(props.n < 1) ? 'T' : 'F'} data-y={(props.s + '!') === 'undefined!' ? 'U' : 'E'} />
 }

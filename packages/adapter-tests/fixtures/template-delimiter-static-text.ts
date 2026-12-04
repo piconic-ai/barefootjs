@@ -17,6 +17,7 @@ export const fixture = createFixture({
   id: 'template-delimiter-static-text',
   description: 'Static text, literal attributes and string literals spelling template tag syntax print as written (destructured props)',
   source: `
+'use client'
 import { Tag } from './Tag'
 export function TemplateDelimiterStaticText({ a, show, items }: { a: string; show: boolean; items: string[] }) {
   return (
@@ -44,6 +45,7 @@ export function TemplateDelimiterStaticText({ a, show, items }: { a: string; sho
 `,
   components: {
     './Tag': `
+'use client'
 export function Tag(props: { label: string; children?: any }) {
   return <span data-label={props.label}>{props.label}{props.children}</span>
 }

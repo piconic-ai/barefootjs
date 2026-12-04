@@ -8,6 +8,7 @@ export const fixture = createFixture({
   id: 'loop-row-array-literal-child-prop',
   description: 'A loop row passing an array literal built from the row as a child prop renders each row',
   source: `
+'use client'
 function Tags({ tags, label }: { tags: string[]; label: string }) {
   return <b>{label}:{tags[0]}</b>
 }

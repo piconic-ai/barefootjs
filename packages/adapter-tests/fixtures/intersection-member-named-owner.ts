@@ -7,6 +7,7 @@ export const fixture = createFixture({
   id: 'intersection-member-named-owner',
   description: 'A member typed as an inline intersection on a named object type renders its members',
   source: `
+'use client'
 type A = { label: string }
 type B = { count: number }
 type Row = { data: A & B }

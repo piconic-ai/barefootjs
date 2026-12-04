@@ -11,6 +11,7 @@ export const fixture = createFixture({
   id: 'raw-text-host-style-script',
   description: 'A dynamic child of <style> and <script> renders without slot markers',
   source: `
+'use client'
 export function RawTextHostStyleScript({ color, label }: { color: string; label: string }) {
   return (
     <div>

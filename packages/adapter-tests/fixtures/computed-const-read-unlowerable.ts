@@ -15,6 +15,7 @@ export const fixture = createFixture({
     { kind: 'client-directive', fixture: 'computed-const-read-unlowerable-client' },
   ],
   source: `
+'use client'
 export function KeyCount({ labels }: { labels: Record<string, string> }) {
   const entries = Object.keys(labels)
   return <p data-count={entries.length}>{entries.join(',')}</p>

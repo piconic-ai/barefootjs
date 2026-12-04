@@ -41,6 +41,7 @@ export const fixture = createFixture({
   id: 'body-destructured-prop-default-renamed',
   description: 'A renamed body-destructured prop default renders the default on SSR (#2943)',
   source: `
+'use client'
 function RenamedDefaultLabel(props: { value: number; label?: string }) {
   const { value, label: text = 'none' } = props
   return (

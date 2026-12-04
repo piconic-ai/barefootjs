@@ -12,6 +12,7 @@ export const fixture = createFixture({
   id: 'logical-mixed-left-output-destructured',
   description: 'A boolean yielded by a mixed && / || left operand prints true / false',
   source: `
+'use client'
 export function LogicalMixedLeftOutputDestructured({ n }: { n: number }) {
   return (
     <div data-direct={n > 0 && 'y'} data-chain={(n > 0 && 'y') && 'z'} data-ternary={(n ? 'y' : false) && 'z'} data-or={(n > 0 || 'y') || 'z'} data-or-ternary={(n ? true : '') || 'z'}>

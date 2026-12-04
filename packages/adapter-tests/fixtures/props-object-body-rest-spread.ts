@@ -12,6 +12,7 @@ export const fixture = createFixture({
   id: 'props-object-body-rest-spread',
   description: 'a props-object body destructure with a rest element binds the remaining props',
   source: `
+'use client'
 import { Tag } from './tag'
 export function PropsObjectBodyRestSpread(props: { label: string; id?: string; title?: string }) {
   const { label, ...rest } = props
@@ -26,6 +27,7 @@ export function PropsObjectBodyRestSpread(props: { label: string; id?: string; t
 `,
   components: {
     './tag.tsx': `
+'use client'
 export function Tag(props: { id?: string; title?: string }) {
   return <b data-id={props.id} data-title={props.title}>t</b>
 }

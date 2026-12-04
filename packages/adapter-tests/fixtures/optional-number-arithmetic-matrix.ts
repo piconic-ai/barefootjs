@@ -12,6 +12,7 @@ export const fixture = createFixture({
   id: 'optional-number-arithmetic-matrix',
   description: 'Arithmetic over omitted, present-zero, present and null number props',
   source: `
+'use client'
 export function OptionalNumberArithmeticMatrix(props: { missing?: number; zero?: number; five?: number; nothing: number | null }) {
   return (
     <p data-minus={props.missing - 1} data-div={props.missing / 2} data-zero={props.zero * 2}>

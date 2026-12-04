@@ -12,6 +12,7 @@ export const fixture = createFixture({
   id: 'raw-text-host-svg-style',
   description: 'A dynamic child of an SVG <style> keeps its slot markers',
   source: `
+'use client'
 export function RawTextHostSvgStyle({ label }: { label: string }) {
   return (
     <svg>

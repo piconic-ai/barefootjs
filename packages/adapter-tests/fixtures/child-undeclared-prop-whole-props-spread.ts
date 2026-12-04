@@ -31,6 +31,7 @@ export function ChildUndeclaredPropWholePropsSpread(props: { label: string; tone
 `,
   components: {
     './Kid': `
+'use client'
 export function Kid(props: { label: string }) {
   return <b {...props}>{props.label}</b>
 }

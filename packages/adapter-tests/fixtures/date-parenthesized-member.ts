@@ -7,6 +7,7 @@ export const fixture = createFixture({
   id: 'date-parenthesized-member',
   description: 'Date reached through a props member typed as a parenthesized type renders via the date helper',
   source: `
+'use client'
 type AB = { at: Date; label: string }
 function DateParenthesizedMember(props: { data: (AB) }) {
   return <p>{props.data.label}:{props.data.at.getUTCFullYear()}</p>

@@ -10,6 +10,7 @@ export const fixture = createFixture({
   id: 'module-const-record-child-prop',
   description: 'a module object const passed whole as a child prop reaches the child as the object',
   source: `
+'use client'
 import { RecKid, PropsRecKid } from './rec-kids'
 const REC = { lf: 'r"1', n: 3 }
 export function ModuleConstRecordChildProp() {
@@ -25,6 +26,7 @@ export function ModuleConstRecordChildProp() {
 `,
   components: {
     './rec-kids.tsx': `
+'use client'
 export function RecKid({ rec }: { rec: { lf: string; n: number } }) {
   return <i data-lf={rec.lf}>{rec.n + 1}</i>
 }

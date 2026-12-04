@@ -7,6 +7,7 @@ export const fixture = createFixture({
   id: 'intersection-member-optional',
   description: 'An optional props member typed as an inline intersection renders its member when passed',
   source: `
+'use client'
 type A = { label: string }
 type B = { count: number }
 function IntersectionMemberOptional(props: { data?: A & B }) {

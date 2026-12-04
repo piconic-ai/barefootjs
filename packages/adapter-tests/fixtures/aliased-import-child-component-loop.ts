@@ -21,6 +21,7 @@ export const fixture = createFixture({
     "every cross-file reference (constructor/type names, the cross-template call) to the child's own DECLARED " +
     'name, not the caller-local alias — the loop-body counterpart of `aliased-import-child-component` (#2822).',
   source: `
+'use client'
 import { Label as AliasedLabel } from './label'
 export function StaticList() {
   const items = [{ id: 'a', value: 'Alpha' }, { id: 'b', value: 'Beta' }]
@@ -35,6 +36,7 @@ export function StaticList() {
 `,
   components: {
     './label.tsx': `
+'use client'
 export function Label({ value }: { value: string }) {
   return <span>{value}</span>
 }

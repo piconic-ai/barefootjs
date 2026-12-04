@@ -10,6 +10,7 @@ export const fixture = createFixture({
   id: 'component-spread-props-in-static-loop-row-scalars',
   description: 'A props spread onto a child in an inline static-array loop row, with number and boolean row props',
   source: `
+'use client'
 import { Cell } from './cell'
 export function Cells(props: { tone?: string; flag?: boolean; count?: number }) {
   return <ul>{[1, 2].map((n) => <Cell key={n} flag={false} {...props} count={n} />)}</ul>
@@ -17,6 +18,7 @@ export function Cells(props: { tone?: string; flag?: boolean; count?: number }) 
 `,
   components: {
     './cell.tsx': `
+'use client'
 export function Cell(props: { tone?: string; flag?: boolean; count?: number }) {
   return <li data-tone={props.tone}>{props.count}:{props.flag ? 'on' : 'off'}</li>
 }

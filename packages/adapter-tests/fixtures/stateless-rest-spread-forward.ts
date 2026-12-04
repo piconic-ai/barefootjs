@@ -21,6 +21,7 @@ export const fixture = createFixture({
   id: 'stateless-rest-spread-forward',
   description: 'A stateless {...props} forwarder gets a slot so CSR mount can apply caller attrs (#2754)',
   source: `
+'use client'
 import { Plain } from './plain'
 
 export function SpreadProbe() {
@@ -33,6 +34,7 @@ export function SpreadProbe() {
 `,
   components: {
     './plain.tsx': `
+'use client'
 export function Plain({ children, ...props }: { children?: unknown; [key: string]: unknown }) {
   return <span className="plain" {...props}>{children}</span>
 }

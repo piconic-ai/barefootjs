@@ -10,6 +10,7 @@ export const fixture = createFixture({
   id: 'filter-capture-keeps-same-name-literal',
   description: 'A filter capture keeps a string literal spelled like the captured name intact',
   source: `
+'use client'
 export function FilterCaptureKeepsSameNameLiteral(props: { tags: string[] }) {
   return (
     <ul>{props.tags.map(name => (

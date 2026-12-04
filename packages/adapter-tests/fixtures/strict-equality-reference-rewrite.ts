@@ -12,6 +12,7 @@ export const fixture = createFixture({
   id: 'strict-equality-reference-rewrite',
   description: '=== / !== over a primitive field of two objects or arrays instead of the objects themselves',
   source: `
+'use client'
 export function StrictEqualityReferenceRewrite({ obj, other, arr, otherArr }: { obj: { id: number }; other: { id: number }; arr: number[]; otherArr: number[] }) {
   return (
     <div data-same={String(obj.id === other.id)}>

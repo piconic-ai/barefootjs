@@ -12,6 +12,7 @@ export const fixture = createFixture({
   id: 'child-forwarded-defaulted-optional-prop',
   description: 'an omitted optional prop with a destructure default forwarded into a child\'s ?? read',
   source: `
+'use client'
 function ShowNumber(props: { value?: number }) {
   return <i data-v={props.value ?? 'none'}>{props.value ?? 'none'}|{props.value !== undefined ? 'set' : 'unset'}</i>
 }

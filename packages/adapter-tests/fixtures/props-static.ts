@@ -4,6 +4,7 @@ export const fixture = createFixture({
   id: 'props-static',
   description: 'Stateless component with destructured props',
   source: `
+'use client'
 export function PropsStatic({ label, count }: { label: string; count: number }) {
   return <div><span>{label}</span><span>{count}</span></div>
 }
