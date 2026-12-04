@@ -70,10 +70,12 @@ import {
   findAliasedClientImportsOfServerComponents,
   formatError,
   type CompileResult,
+  type CorpusImportResolver,
 } from '@barefootjs/jsx'
 import type { BarefootPluginApi, BarefootViteOptions } from './types.ts'
 import { CompileCache } from './compile-cache.ts'
 import { CorpusProgramManager } from './corpus-program.ts'
+import { createCorpusImportResolver } from './corpus-import-resolver.ts'
 import { BF_CHILD_NOOP_ID, bfChildMarkerName } from './child-marker.ts'
 import {
   buildChildNameIndex,
@@ -128,8 +130,12 @@ function reportErrors(result: CompileResult, source: string, projectDir: string)
  * component through `@/…`, which a single-file compile cannot resolve.
  * Thrown in the same shape as `reportErrors`, before any file compiles.
  */
-function reportCorpusErrors(discovered: readonly DiscoveredComponent[], projectDir: string): void {
-  const errors = findAliasedClientImportsOfServerComponents(discovered)
+function reportCorpusErrors(
+  discovered: readonly DiscoveredComponent[],
+  resolveImport: CorpusImportResolver,
+  projectDir: string,
+): void {
+  const errors = findAliasedClientImportsOfServerComponents(discovered, resolveImport)
   if (errors.length === 0) return
   const contentByPath = new Map(discovered.map(c => [c.absPath, c.content]))
   const messages = errors
@@ -276,6 +282,23 @@ export function barefoot(options: BarefootViteOptions): Plugin {
     if (templatesDir === undefined) return importPath => importPath
     const outputPathGuess = resolve(templatesDir, relativeUnderComponentDir(absPath, componentDirs))
     return buildRelativeImportRewriter(absPath, outputPathGuess, componentDirs, templatesDir)
+  }
+
+  // Where an aliased import lands in `discovered`, for the corpus-wide
+  // BF003 check. Each source is paired with the path its compiled module is
+  // emitted at (the same guess `rewriterFor` re-anchors imports against),
+  // because an alias may name the emitted copy rather than the source.
+  function corpusImportResolverFor(discovered: readonly DiscoveredComponent[]): CorpusImportResolver {
+    const dir = templatesDir
+    return createCorpusImportResolver({
+      root: resolvedConfig?.root ?? process.cwd(),
+      aliases: resolvedConfig?.resolve?.alias ?? [],
+      files: discovered.map(component => ({
+        absPath: component.absPath,
+        emittedPath:
+          dir === undefined ? undefined : resolve(dir, relativeUnderComponentDir(component.absPath, componentDirs)),
+      })),
+    })
   }
 
   /**
@@ -438,7 +461,7 @@ export function barefoot(options: BarefootViteOptions): Plugin {
     // one-root-at-a-time incremental rebuilds. A no-op when nothing
     // type-needing changed — the common case, mirroring `CompileCache`.
     corpusProgram.seed(discovered)
-    reportCorpusErrors(discovered, projectDir)
+    reportCorpusErrors(discovered, corpusImportResolverFor(discovered), projectDir)
     for (const component of discovered) {
       const content = component.content
       const canonical = compileCanonical(component.absPath, content)

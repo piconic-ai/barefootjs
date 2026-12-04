@@ -923,24 +923,35 @@ BF003 fires when:
 A single-file compile cannot resolve an aliased import (`@/...` and other
 tsconfig-paths shapes): the alias is bundler or tsconfig configuration, and
 it commonly points at the compiled output, not at the source. Those imports
-are checked by the build tool, which has the whole component corpus:
-`@barefootjs/vite` runs `findAliasedClientImportsOfServerComponents`
-(`packages/jsx/src/analyzer.ts`) over every discovered file before its eager
-compile pass. That check reports BF003 when:
+are checked by the build tool, which has the whole component corpus and the
+alias configuration: `@barefootjs/vite` runs
+`findAliasedClientImportsOfServerComponents` (`packages/jsx/src/analyzer.ts`)
+over every discovered file before its eager compile pass, handing it a
+resolver (`packages/vite/src/corpus-import-resolver.ts`). That check reports
+BF003 when:
 - The importing file carries `"use client"`, **and**
 - The imported binding is used as a JSX tag in the same file, **and**
 - The import specifier is not a relative path, **and**
-- A discovered file without `"use client"` exports a component under the
-  imported name (the first discovered file wins on a duplicate name), **and**
-- The specifier, minus its first path segment (the alias head), is the tail
-  of that file's path with the extension and a trailing `/index` dropped
-  (`@/components/ui/card` names `<root>/components/ui/card.tsx` and
-  `<root>/components/ui/card/index.tsx`).
+- The resolver places the specifier on a discovered file, **and**
+- That file does not carry `"use client"` and exports the imported binding
+  (a default import matches the file's default export, whatever the importer
+  names it).
 
-The path condition keeps an npm-package export that only shares a name with
-a local component out of the report. Two shapes stay unchecked: an alias
-whose head spans more than one path segment, and a compile that does not go
-through `@barefootjs/vite` (it has no corpus to ask).
+The resolver applies Vite's `resolve.alias` first (the first matching entry
+decides, as in the bundler), then the project `tsconfig.json`'s `paths`
+through TypeScript's module resolution. An alias may name a source file or
+the path its compiled template is emitted at; the emitted path maps back to
+its source, whether or not a previous build wrote it. A specifier that
+resolves anywhere else is never reported: an npm package, a file outside the
+discovered corpus, an alias no configuration defines. A file that only shares
+the imported name and a path suffix is not evidence of the import's target.
+A compile that does not go through `@barefootjs/vite` stays unchecked (it
+has no corpus to ask).
+
+Both checks classify a file by the same rule: a top-level `'use client'`
+expression statement anywhere among the file's statements.
+`scanComponentFile` reports it as `isClient`, and Vite discovery reads that
+instead of testing the file's leading text.
 
 **Known limitation — JSX-tag shadowing.** The "used as a JSX tag" check
 matches identifier names lexically, not via symbol resolution. If a

@@ -369,40 +369,137 @@ describe('BF003 through an aliased import', () => {
     if (dir) await rm(dir, { recursive: true, force: true })
   })
 
-  async function buildWith(labelSource: string): Promise<AnyPlugin> {
+  const SERVER_LABEL = 'export function Label(props: { text: string }) { return <label>{props.text}</label> }'
+  const CLIENT_LABEL = `'use client'\n${SERVER_LABEL}`
+
+  function formSource(importLine: string, tag = 'Label'): string {
+    return [
+      '\'use client\'',
+      'import { createSignal } from \'@barefootjs/client\'',
+      importLine,
+      'export function Form() {',
+      '  const [name] = createSignal(\'a\')',
+      `  return <${tag} text={name()} />`,
+      '}',
+    ].join('\n')
+  }
+
+  interface Project {
+    /** Files under the project root. */
+    files: Record<string, string>
+    /** `compilerOptions.paths` of the project `tsconfig.json`; omitted writes no tsconfig. */
+    tsconfigPaths?: Record<string, string[]>
+    /** Vite `resolve.alias`, replacements relative to the project root. */
+    alias?: { find: string; replacement: string }[]
+  }
+
+  async function buildWith(project: Project): Promise<AnyPlugin> {
     dir = await mkdtemp(join(tmpdir(), 'barefoot-plugin-bf003-alias-'))
-    await mkdir(join(dir, 'src/components/ui'), { recursive: true })
-    await writeFile(join(dir, 'src/components/ui/label.tsx'), labelSource)
-    await writeFile(
-      join(dir, 'src/components/Form.tsx'),
-      [
-        '\'use client\'',
-        'import { createSignal } from \'@barefootjs/client\'',
-        'import { Label } from \'@/components/ui/label\'',
-        'export function Form() {',
-        '  const [name] = createSignal(\'a\')',
-        '  return <Label text={name()} />',
-        '}',
-      ].join('\n'),
-    )
+    for (const [rel, content] of Object.entries(project.files)) {
+      await mkdir(join(dir, rel, '..'), { recursive: true })
+      await writeFile(join(dir, rel), content)
+    }
+    if (project.tsconfigPaths) {
+      await writeFile(
+        join(dir, 'tsconfig.json'),
+        JSON.stringify({ compilerOptions: { baseUrl: '.', paths: project.tsconfigPaths } }),
+      )
+    }
     const plugin = makePlugin('src/components', 'internal/views', new GoTemplateAdapter({ packageName: 'main' }))
     await plugin.config({ root: dir }, { command: 'build', mode: 'production' })
-    plugin.configResolved({ root: dir, base: '/', build: { outDir: 'dist', manifest: true } })
+    plugin.configResolved({
+      root: dir,
+      base: '/',
+      build: { outDir: 'dist', manifest: true },
+      resolve: { alias: (project.alias ?? []).map(a => ({ find: a.find, replacement: join(dir, a.replacement) })) },
+    })
     await mkdir(join(dir, 'dist/.vite'), { recursive: true })
     await writeFile(join(dir, 'dist/.vite/manifest.json'), '{}')
     return plugin
   }
 
+  const labelProject = (label: string, extra: Partial<Project>): Project => ({
+    files: {
+      'src/components/ui/label.tsx': label,
+      'src/components/Form.tsx': formSource('import { Label } from \'@/components/ui/label\''),
+    },
+    ...extra,
+  })
+
   // The per-file compile cannot resolve `@/…`, so before the corpus check
   // this built clean and `Label` never hydrated.
-  test('the eager pass refuses a "use client" file importing a no-directive component', async () => {
-    const plugin = await buildWith('export function Label(props: { text: string }) { return <label>{props.text}</label> }')
+  test('the eager pass refuses a "use client" file importing a no-directive component (tsconfig paths to the sources)', async () => {
+    const plugin = await buildWith(labelProject(SERVER_LABEL, { tsconfigPaths: { '@/*': ['./src/*'] } }))
+    await expect(plugin.writeBundle()).rejects.toThrow(/BF003[\s\S]*'Label' from '@\/components\/ui\/label'/)
+  })
+
+  // This repo's apps map the alias to the compiled templates, which may not
+  // exist yet when the check runs. The emitted path maps back to its source.
+  test('tsconfig paths to the emitted templates resolve back to the source', async () => {
+    const plugin = await buildWith(
+      labelProject(SERVER_LABEL, { tsconfigPaths: { '@/components/*': ['./internal/views/*'] } }),
+    )
+    await expect(plugin.writeBundle()).rejects.toThrow(/BF003[\s\S]*'Label' from '@\/components\/ui\/label'/)
+  })
+
+  test('a Vite resolve.alias to the sources is honored', async () => {
+    const plugin = await buildWith(labelProject(SERVER_LABEL, { alias: [{ find: '@', replacement: 'src' }] }))
     await expect(plugin.writeBundle()).rejects.toThrow(/BF003[\s\S]*'Label' from '@\/components\/ui\/label'/)
   })
 
   test('the same import builds once the target has "use client"', async () => {
-    const plugin = await buildWith('\'use client\'\nexport function Label(props: { text: string }) { return <label>{props.text}</label> }')
+    const plugin = await buildWith(labelProject(CLIENT_LABEL, { tsconfigPaths: { '@/*': ['./src/*'] } }))
     await expect(plugin.writeBundle()).resolves.toBeUndefined()
+  })
+
+  // Discovery and the per-file compile agree on what counts as the directive.
+  test('a target whose "use client" follows another directive builds', async () => {
+    const plugin = await buildWith(
+      labelProject(`'use strict'\n${CLIENT_LABEL}`, { tsconfigPaths: { '@/*': ['./src/*'] } }),
+    )
+    await expect(plugin.writeBundle()).resolves.toBeUndefined()
+  })
+
+  // Without a configuration that says where `@/…` points, a file sharing
+  // the name and the path suffix is not evidence of the import's target.
+  test('an alias nobody configured is not reported', async () => {
+    const plugin = await buildWith(labelProject(SERVER_LABEL, {}))
+    await expect(plugin.writeBundle()).resolves.toBeUndefined()
+  })
+
+  const twoCards = (alias: string): Project => ({
+    files: {
+      'src/components/client/components/card.tsx':
+        '\'use client\'\nexport function Card(props: { text: string }) { return <p>{props.text}</p> }',
+      'src/components/server/components/card.tsx':
+        'export function Card(props: { text: string }) { return <p>{props.text}</p> }',
+      'src/components/Form.tsx': formSource('import { Card } from \'@/components/card\'', 'Card'),
+    },
+    alias: [{ find: '@', replacement: alias }],
+  })
+
+  // Two discovered files export `Card` under the same path suffix. Only the
+  // alias says which one the import means.
+  test('an alias that targets the client file builds beside an unrelated server file of the same name', async () => {
+    const plugin = await buildWith(twoCards('src/components/client'))
+    await expect(plugin.writeBundle()).resolves.toBeUndefined()
+  })
+
+  test('the same alias pointed at the server file is refused, naming that file', async () => {
+    const plugin = await buildWith(twoCards('src/components/server'))
+    await expect(plugin.writeBundle()).rejects.toThrow(/BF003[\s\S]*server\/components\/card\.tsx/)
+  })
+
+  test('a default import is matched to the default export whatever its local name', async () => {
+    const plugin = await buildWith({
+      files: {
+        'src/components/ui/label.tsx':
+          'export default function Label(props: { text: string }) { return <label>{props.text}</label> }',
+        'src/components/Form.tsx': formSource('import FieldLabel from \'@/components/ui/label\'', 'FieldLabel'),
+      },
+      tsconfigPaths: { '@/*': ['./src/*'] },
+    })
+    await expect(plugin.writeBundle()).rejects.toThrow(/BF003[\s\S]*'FieldLabel' from '@\/components\/ui\/label'/)
   })
 })
 

@@ -5570,15 +5570,25 @@ function clientImportingServerError(
 
 /**
  * One component file as the corpus check sees it: where it is, whether it
- * carries `"use client"`, the component names it exports, and the component
- * imports its JSX uses (`ComponentFileScan.componentImports`).
+ * carries `"use client"`, the component names it exports, whether it has a
+ * default export, and the component imports its JSX uses
+ * (`ComponentFileScan.componentImports`).
  */
 export interface ClientImportCorpusRow {
   absPath: string
   isClient: boolean
   exportedComponents: readonly string[]
+  hasDefaultExport: boolean
   componentImports: readonly ComponentImportRef[]
 }
+
+/**
+ * Where a non-relative specifier points, as the build tool resolves it:
+ * the `absPath` of the corpus row the import lands on, or `null` when the
+ * specifier does not identify one (a package, an alias nobody configured,
+ * a file outside the corpus).
+ */
+export type CorpusImportResolver = (source: string, importerPath: string) => string | null
 
 /**
  * BF003 for imports `validateClientImports` cannot resolve: a `"use client"`
@@ -5586,44 +5596,47 @@ export interface ClientImportCorpusRow {
  * specifier (`@/components/Card`, `@ui/components/ui/card`).
  *
  * A single-file compile cannot tell where such a specifier points: the
- * alias is bundler or tsconfig configuration, and in this repo's own apps
- * it points at the compiled output, not at the source. So the answer comes
- * from the corpus the build tool discovered. An import is reported when
- * both hold:
- *
- *   - a discovered no-directive file exports a component under the
- *     imported name (first file wins on a duplicate name, the rule
- *     `@barefootjs/vite`'s name index uses to link child bundles; a default
- *     import is looked up by its local name), and
- *   - the specifier, minus its first segment (the alias head), is the tail
- *     of that file's path, with the extension and a trailing `/index`
- *     dropped.
- *
- * The second condition keeps a package export that only shares a name with
- * a local component out of the report. It also means an alias whose head
- * spans more than one segment is not followed; that stays a false negative.
+ * alias is bundler or tsconfig configuration. So the build tool resolves
+ * it (`resolveImport`) against the corpus it discovered, and an import is
+ * reported only when that resolution names a no-directive file that
+ * exports the imported binding. A specifier the resolver cannot place is
+ * never reported: a build error needs the actual import target, not a
+ * file that shares its name.
  *
  * Relative imports are skipped: the per-file check already reports them.
  */
 export function findAliasedClientImportsOfServerComponents(
   rows: readonly ClientImportCorpusRow[],
+  resolveImport: CorpusImportResolver,
 ): CompilerError[] {
-  const byName = new Map<string, ClientImportCorpusRow>()
-  for (const row of rows) {
-    for (const name of row.exportedComponents) {
-      if (!byName.has(name)) byName.set(name, row)
-    }
+  const byPath = new Map(rows.map(row => [row.absPath, row]))
+  const targetOf = (ref: ComponentImportRef, importer: ClientImportCorpusRow) => {
+    if (isResolvableComponentSource(ref.source)) return null
+    const resolved = resolveImport(ref.source, importer.absPath)
+    const target = resolved === null ? undefined : byPath.get(resolved)
+    if (!target || target === importer || target.isClient) return null
+    return exportsImportedBinding(target, ref) ? target : null
   }
 
   const errors: CompilerError[] = []
   for (const row of rows) {
     if (!row.isClient) continue
-    for (const { ref, target, names } of aliasedServerImports(row, byName)) {
+    for (const { ref, target, names } of aliasedServerImports(row, targetOf)) {
       const suggestionTarget = path.relative(path.dirname(row.absPath), target.absPath)
       errors.push(clientImportingServerError(names, ref.source, ref.loc, suggestionTarget))
     }
   }
   return errors
+}
+
+/**
+ * Whether `target` exports what `ref` imports. A default import matches the
+ * module's default export whatever the importer calls it
+ * (`import FeatureCard from '@/components/card'`).
+ */
+function exportsImportedBinding(target: ClientImportCorpusRow, ref: ComponentImportRef): boolean {
+  if (ref.importedName === 'default') return target.hasDefaultExport
+  return target.exportedComponents.includes(ref.importedName)
 }
 
 /** One import declaration of `row` that reaches a no-directive file, with the tags it binds. */
@@ -5636,11 +5649,11 @@ interface AliasedServerImport {
 /** `row`'s aliased imports of no-directive components, one entry per import declaration. */
 function aliasedServerImports(
   row: ClientImportCorpusRow,
-  byName: ReadonlyMap<string, ClientImportCorpusRow>,
+  targetOf: (ref: ComponentImportRef, importer: ClientImportCorpusRow) => ClientImportCorpusRow | null,
 ): AliasedServerImport[] {
   const byDeclaration = new Map<string, AliasedServerImport>()
   for (const ref of row.componentImports) {
-    const target = aliasedServerTarget(ref, row, byName)
+    const target = targetOf(ref, row)
     if (!target) continue
     const key = `${ref.loc.start.line}:${ref.loc.start.column}`
     const entry = byDeclaration.get(key)
@@ -5648,36 +5661,6 @@ function aliasedServerImports(
     else byDeclaration.set(key, { ref, target, names: [ref.localName] })
   }
   return [...byDeclaration.values()]
-}
-
-/** The no-directive file `ref` imports through an alias, or `null`. */
-function aliasedServerTarget(
-  ref: ComponentImportRef,
-  importer: ClientImportCorpusRow,
-  byName: ReadonlyMap<string, ClientImportCorpusRow>,
-): ClientImportCorpusRow | null {
-  if (isResolvableComponentSource(ref.source)) return null
-  // A default import carries no export name, so its local name stands
-  // in (`import Card from '@/components/card'`).
-  const exportName = ref.importedName === 'default' ? ref.localName : ref.importedName
-  const target = byName.get(exportName)
-  if (!target || target === importer || target.isClient) return null
-  return specifierNamesFile(ref.source, target.absPath) ? target : null
-}
-
-/**
- * Whether `source` with its first path segment dropped is the tail of
- * `absPath` (extension and trailing `/index` dropped). `@/components/card`
- * and `@ui/components/card` both name `<root>/components/card.tsx` and
- * `<root>/components/card/index.tsx`.
- */
-function specifierNamesFile(source: string, absPath: string): boolean {
-  const tail = source.split('/').slice(1).join('/')
-  if (!tail) return false
-  const parsed = path.parse(absPath)
-  const candidates = [path.join(parsed.dir, parsed.name)]
-  if (parsed.name === 'index') candidates.push(parsed.dir)
-  return candidates.some(candidate => candidate.split(path.sep).join('/').endsWith(`/${tail}`))
 }
 
 function isResolvableComponentSource(source: string): boolean {
@@ -6256,6 +6239,14 @@ export interface ComponentFileScan {
    * left out. Feeds `findAliasedClientImportsOfServerComponents`.
    */
   componentImports: ComponentImportRef[]
+  /**
+   * Whether the file carries `"use client"`, by the compiler's own rule
+   * (any top-level `'use client'` expression statement), so a build tool's
+   * corpus view and the per-file compile classify a file the same way.
+   */
+  isClient: boolean
+  /** Whether the module has a default export (`export default …`, `export { X as default }`). */
+  hasDefaultExport: boolean
 }
 
 /** An imported binding a file's JSX uses as a component tag. */
@@ -6284,7 +6275,27 @@ export function scanComponentFile(source: string, filePath: string): ComponentFi
     exports: listComponentFunctionsFromSourceFile(sourceFile),
     referencedComponents: [...tags],
     componentImports: collectComponentImports(sourceFile, filePath, tags),
+    isClient: sourceFileHasUseClientDirective(sourceFile),
+    hasDefaultExport: sourceFile.statements.some(isDefaultExportStatement),
   }
+}
+
+function sourceFileHasUseClientDirective(sourceFile: ts.SourceFile): boolean {
+  return sourceFile.statements.some(stmt =>
+    ts.isExpressionStatement(stmt) &&
+    ts.isStringLiteral(stmt.expression) &&
+    isUseClientDirectiveText(stmt.expression.text)
+  )
+}
+
+function isDefaultExportStatement(stmt: ts.Statement): boolean {
+  if (ts.isExportAssignment(stmt)) return !stmt.isExportEquals
+  if (ts.isExportDeclaration(stmt)) {
+    const clause = stmt.exportClause
+    return !!clause && ts.isNamedExports(clause) && clause.elements.some(e => e.name.text === 'default')
+  }
+  const modifiers = ts.canHaveModifiers(stmt) ? ts.getModifiers(stmt) : undefined
+  return !!modifiers?.some(m => m.kind === ts.SyntaxKind.DefaultKeyword)
 }
 
 function collectComponentImports(
@@ -6323,11 +6334,7 @@ function listComponentFunctionsFromSourceFile(sourceFile: ts.SourceFile): string
   // 'use client' directive detection (controls whether multi-return JSX
   // PascalCase functions are treated as components or as verbatim helpers).
   // See #932.
-  const hasUseClient = sourceFile.statements.some(stmt =>
-    ts.isExpressionStatement(stmt) &&
-    ts.isStringLiteral(stmt.expression) &&
-    isUseClientDirectiveText(stmt.expression.text)
-  )
+  const hasUseClient = sourceFileHasUseClientDirective(sourceFile)
   const namedExports = collectNamedExports(sourceFile)
 
   function collectComponents(node: ts.Node): void {
