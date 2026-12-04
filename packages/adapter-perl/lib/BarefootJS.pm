@@ -499,6 +499,7 @@ sub render_child ($self, $name, @args) {
 # (ToastProvider), which is all the bare `markedTemplate` carries.
 sub register_components_from_manifest ($self, $manifest, %opts) {
     my $signal_inits = $opts{signal_init} // {};
+    $self->{_manifest_children_registered} = 1;
 
     for my $entry_name (keys %$manifest) {
         # `__barefoot__` is the runtime entry, not a component.
@@ -534,6 +535,147 @@ sub register_components_from_manifest ($self, $manifest, %opts) {
     }
 }
 
+# ---------------------------------------------------------------------------
+# Islands: a component rendered inside a host template the app owns
+# ---------------------------------------------------------------------------
+#
+# `$bf->island($name, %props)` (or `$bf->island($name, \%props)` from an
+# engine whose method calls cannot splat a hash, e.g. Kolon) renders the
+# compiled component `$name` as a self-contained hydration root and returns
+# the HTML as the engine's raw-HTML value, so a host template can drop any
+# number of components into markup it renders itself:
+#
+#   <%= bf->island('LikeButton', id => 1, initial => 12) %>   (Mojolicious)
+#   <: $bf.island('LikeButton', { id => 1, initial => 12 }) :> (Kolon)
+#
+# Each call
+#   1. gives the island a fresh scope id (`<Name>_<suffix>`), so instances
+#      of the same component never share a `bf-s`;
+#   2. records `%props` for `bf-p`, so the client hydrates with the values
+#      the server rendered, including props no DOM attribute carries;
+#   3. seeds the component's `ssrDefaults` from the build manifest for every
+#      template variable the caller did not pass (the same resolution
+#      `render_child` uses), and registers the manifest's child renderers;
+#   4. shares this instance's script / preload / portal collectors, so one
+#      `scripts` / `portals` at the end of the layout emits each asset once;
+#   5. returns `backend->mark_raw(...)`, so an auto-escaping engine emits it
+#      verbatim.
+#
+# The manifest comes from `$config->{manifest}` (a hashref, or a coderef
+# returning one, which the Mojolicious plugin supplies). Without one the
+# component's template is rendered under its own name with no seeded
+# defaults; with one, a name the manifest does not list dies loudly rather
+# than rendering a silently empty island.
+sub island ($self, $name, @args) {
+    my %props = (@args == 1 && ref $args[0] eq 'HASH') ? %{ $args[0] } : @args;
+    $props{$_} = $self->backend->materialize($props{$_}) for keys %props;
+
+    my $manifest = $self->_manifest;
+    my ($template, $defaults) = ($name, undef);
+    if ($manifest) {
+        my $found = _island_entry($manifest, $name)
+            or die qq{BarefootJS: island "$name" is not a component in the build manifest\n};
+        $template = _template_name_from_marked($found->{markedTemplate}) || $name;
+        $defaults = $found->{ssrDefaults};
+        $self->_register_manifest_children_once($manifest);
+        $self->_register_manifest_components_once($manifest);
+    }
+
+    my $island = BarefootJS->new($self->c, { %{ $self->config // {} }, backend => $self->backend });
+    $island->{_island} = 1;
+    $island->_scope_id($name . '_' . scope_id_suffix());
+    $island->_props({%props});
+    $island->_child_renderers($self->_child_renderers);
+    $island->$_($self->$_) for qw(_scripts _script_seen _preloads _preload_seen _portal_elements);
+
+    my %vars = (%props, (ref $defaults eq 'HASH' ? _derive_stash_from_defaults($defaults, \%props) : ()));
+    $vars{searchParams} //= $self->search_params($self->backend->can('request_query')
+        ? $self->backend->request_query : '');
+
+    # The island is a root: `passed` answers from its own `_props`, not from
+    # an enclosing `render_child` call that happens to be on the stack.
+    local $CALLER_KEYS;
+    my $html = $self->backend->render_named($template, $island, \%vars);
+    chomp $html;
+    return $self->backend->mark_raw($html);
+}
+
+# The manifest this instance resolves islands against: `$config->{manifest}`
+# as a hashref, or the hashref a coderef there returns (undef when absent).
+sub _manifest ($self) {
+    my $m = ($self->config // {})->{manifest};
+    $m = $m->() if ref $m eq 'CODE';
+    return ref $m eq 'HASH' ? $m : undef;
+}
+
+# Register the manifest's child renderers on this instance once per request,
+# so an island's own `render_child` calls resolve. A root page that already
+# ran `register_components_from_manifest` is not registered again.
+sub _register_manifest_children_once ($self, $manifest) {
+    return if $self->{_manifest_children_registered};
+    $self->register_components_from_manifest($manifest);
+}
+
+# Register every component the build manifest lists as a child renderer,
+# under the snake_case key the compiled templates call, once per request, so
+# an island's `render_child` calls resolve: a component imported from another
+# source file (`Parent.tsx` -> `Child.tsx`) as well as one exported from the
+# island's own file (`ToggleItem` in `Toggle.tsx`). Each export's own
+# `components` row supplies its template and `ssrDefaults`; a file built
+# without that map registers its single row. `register_components_from_manifest`
+# covers only the `ui/<name>/index` registry. A renderer already held under a
+# key (registered by hand or from the registry) is kept.
+sub _register_manifest_components_once ($self, $manifest) {
+    return if $self->{_manifest_components_registered};
+    $self->{_manifest_components_registered} = 1;
+    for my $entry_name (sort keys %$manifest) {
+        next if $entry_name eq '__barefoot__';
+        my $entry = $manifest->{$entry_name};
+        next unless ref $entry eq 'HASH';
+        my $rows = ref $entry->{components} eq 'HASH' ? $entry->{components}
+                 : $entry_name =~ m{/} ? {}
+                 : { $entry_name => $entry };
+        for my $component (sort keys %$rows) {
+            my $row = $rows->{$component};
+            next unless ref $row eq 'HASH';
+            my $key = _snake_case($component);
+            next if $self->_child_renderers->{$key};
+            $self->_register_manifest_child($key, $row->{markedTemplate}, undef, $row->{ssrDefaults}, $component);
+        }
+    }
+}
+
+# The manifest row for component `$name`: the per-component row of a source
+# file named after it (`Counter` → `Counter.components.Counter`), the file's
+# own row when it has no `components` map, or else the per-component row of
+# whichever source file exports it (`ToggleItem` inside `Toggle.tsx`).
+# Returns undef when no source file exports `$name`.
+sub _island_entry ($manifest, $name) {
+    my $entry = $manifest->{$name};
+    if (ref $entry eq 'HASH') {
+        my $own = ref $entry->{components} eq 'HASH' ? $entry->{components}{$name} : undef;
+        return ref $own eq 'HASH' ? $own : $entry;
+    }
+    for my $key (sort keys %$manifest) {
+        my $components = ref $manifest->{$key} eq 'HASH' ? $manifest->{$key}{components} : undef;
+        next unless ref $components eq 'HASH' && ref $components->{$name} eq 'HASH';
+        return $components->{$name};
+    }
+    return undef;
+}
+
+# A manifest `markedTemplate` path as the backend's `render_named` name:
+# `templates/` prefix and the engine extension stripped
+# (`templates/ui/button/index.html.ep` → `ui/button/index`,
+# `LikeButton.tx` → `LikeButton`).
+sub _template_name_from_marked ($marked) {
+    return '' unless defined $marked;
+    my $name = $marked;
+    $name =~ s{^templates/}{};
+    $name =~ s{\.(?:html\.ep|tx)$}{};
+    return $name;
+}
+
 # Random suffix for a scope id with no slot to derive it from
 # (`<Template>_<suffix>`). Always six digits: stringifying `rand()` and
 # stripping its `0.` breaks when Perl prints a small value in exponent form
@@ -557,8 +699,11 @@ sub _snake_case ($name) {
 # Register one manifest-driven child renderer: `$slot_key` becomes the
 # `render_child` name, `$marked` locates the template, and `$signal_init`
 # / `$manifest_defaults` seed the child's template vars (see
-# `register_components_from_manifest` for the contract).
-sub _register_manifest_child ($self, $slot_key, $marked, $signal_init, $manifest_defaults) {
+# `register_components_from_manifest` for the contract). A child without a
+# slot id gets the scope id `<$scope_name>_<suffix>` (default: the template
+# name); the client hydrates such a root by that prefix, so it must be the
+# component's export name.
+sub _register_manifest_child ($self, $slot_key, $marked, $signal_init, $manifest_defaults, $scope_name = undef) {
     $marked //= '';
     return unless $marked;
     my $parent_scope = $self->_scope_id;
@@ -572,9 +717,8 @@ sub _register_manifest_child ($self, $slot_key, $marked, $signal_init, $manifest
     weaken(my $parent = $self);
 
     # `templates/ui/button/index.html.ep` → `ui/button/index`
-    my $template_name = $marked;
-    $template_name =~ s{^templates/}{};
-    $template_name =~ s{\.html\.ep$}{};
+    my $template_name = _template_name_from_marked($marked);
+    my $scope_prefix = $scope_name // $template_name;
 
     $self->register_child_renderer($slot_key, sub {
         # `$caller` is the instance whose template invoked
@@ -597,7 +741,7 @@ sub _register_manifest_child ($self, $slot_key, $marked, $signal_init, $manifest
         $child_bf->_data_key($data_key) unless _nullish($data_key);
         $child_bf->_scope_id(
             $slot_id ? $host_scope . '_' . $slot_id
-                     : $template_name . '_' . scope_id_suffix()
+                     : $scope_prefix . '_' . scope_id_suffix()
         );
         $child_bf->_is_child(1);
         # (#1249) Slot identity: host scope + slot id. Emitted as
@@ -2596,6 +2740,23 @@ That design lets the one runtime drive any backend. Shipping backends:
 The core itself pulls in only core Perl modules (C<POSIX>, C<Scalar::Util>);
 no template engine or web framework is loaded unless a backend that needs one
 is used.
+
+=head1 METHODS
+
+=head2 island
+
+    # Mojolicious (.html.ep)
+    <%= bf->island('LikeButton', id => 1, initial => 12) %>
+    # Text::Xslate (Kolon)
+    <: $bf.island('LikeButton', { id => 1, initial => 12 }) :>
+
+Renders a compiled component as a self-contained island inside a template the
+host application renders itself, and returns the HTML as the backend's
+raw-HTML value. Each call gives the island a fresh scope id, records the props
+for C<bf-p>, seeds the component's C<ssrDefaults> from the build manifest
+(C<< $config->{manifest} >>, a hashref or a coderef returning one), and shares
+this instance's script, preload and portal collectors, so one C<scripts> and
+one C<portals> in the layout emit every island's assets once.
 
 =head1 SEE ALSO
 

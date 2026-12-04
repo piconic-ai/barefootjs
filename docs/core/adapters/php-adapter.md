@@ -26,19 +26,31 @@ export default defineConfig({
 
 ## Render from your server
 
-Point a backend at the emitted templates, construct the runtime over it, and render by template name. Twig and Blade differ only in the backend class:
+Point a backend at the emitted templates, construct one runtime per request over it with the build manifest, and render a component with `island`. Twig and Blade differ only in the backend class:
 
 ```php
 use Barefoot\BarefootJS;
 use Barefoot\TwigBackend;   // or Barefoot\BladeBackend
 
 $backend = new TwigBackend(['paths' => ['dist/templates']]);
+$manifest = json_decode(file_get_contents('dist/templates/manifest.json'));
 
-$bf = new BarefootJS(null, ['backend' => $backend]);
-$bf->_scope_id('Counter_' . random_int(0, 999_999));
-$body = $backend->render_named('counter', $bf, ['initial' => 0]);
+$bf = new BarefootJS(null, ['backend' => $backend, 'manifest' => $manifest]);
+$body = $bf->island('Counter', ['initial' => 0]);
 $html = "<!doctype html><body>{$body}{$bf->scripts()}</body>";
 ```
+
+`island` also works from the app's own templates, so a page can keep its layout and markup and embed components where they are needed. Pass the same `$bf` to the host template:
+
+```twig
+{% for entry in entries %}
+  <h2>{{ entry.title }}</h2>
+  {{ bf.island('LikeButton', {id: entry.id, initial: entry.likes}) }}
+{% endfor %}
+{{ bf.scripts() | raw }}
+```
+
+In Blade the call is `{{ $bf->island('LikeButton', ['id' => $entry['id']]) }}`. Each call is its own hydration root; every island's scripts land in the one `scripts()` output. See [Partial adoption](../adapters.md#partial-adoption-islands-in-an-existing-app).
 
 ## Notes
 

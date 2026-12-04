@@ -3751,6 +3751,12 @@ func ScopeCommentEnd(props interface{}) template.HTML {
 // of an html/template set from inside a FuncMap function is safe: the
 // escape analysis over every define completes before the outer
 // Execute begins evaluating.
+//
+// bf_island renders a component as an island from a host template the app
+// owns: `{{bf_island "LikeButton" .Like $.Islands}}`, where `.Like` is the
+// component's Props value (built with its generated constructor) and
+// `$.Islands` the request's *Islands; see Renderer.Island. Emit
+// `{{$.Islands.ScriptTags}}` once near `</body>`.
 func TemplateFuncMap(t *template.Template) template.FuncMap {
 	return template.FuncMap{
 		"bf_tmpl": func(name string, data interface{}) (template.HTML, error) {
@@ -3759,6 +3765,9 @@ func TemplateFuncMap(t *template.Template) template.FuncMap {
 				return "", err
 			}
 			return template.HTML(buf.String()), nil
+		},
+		"bf_island": func(name string, props interface{}, islands *Islands) template.HTML {
+			return (&Renderer{templates: t}).Island(name, props, islands)
 		},
 	}
 }
@@ -4411,6 +4420,201 @@ func (r *Renderer) Render(opts RenderOptions) string {
 // as in Render.
 func (r *Renderer) RenderFragment(opts RenderOptions, scriptCollector *ScriptCollector, portalCollector *PortalCollector) template.HTML {
 	return r.renderComponentInto(opts, scriptCollector, portalCollector)
+}
+
+// =============================================================================
+// Islands: components rendered inside a host template the app owns
+// =============================================================================
+
+// Islands holds the per-request collectors every island on one page shares,
+// so a host template that places several components (partial adoption of an
+// existing app) emits each client script, preload and SSR portal once. Make
+// one per request with NewIslands, render each component with
+// Renderer.Island (Go code) or the `bf_island` template function
+// (TemplateFuncMap), then emit ScriptTags and PortalTags once near
+// `</body>`.
+type Islands struct {
+	Scripts *ScriptCollector
+	Portals *PortalCollector
+}
+
+// NewIslands returns an empty per-request island collector pair.
+func NewIslands() *Islands {
+	return &Islands{Scripts: NewScriptCollector(), Portals: NewPortalCollector()}
+}
+
+// ScriptTags renders every collected modulepreload hint and client script.
+func (i *Islands) ScriptTags() template.HTML {
+	if i == nil {
+		return ""
+	}
+	return BfScripts(i.Scripts)
+}
+
+// PortalTags renders every collected SSR portal element.
+func (i *Islands) PortalTags() template.HTML {
+	if i == nil || i.Portals == nil {
+		return ""
+	}
+	return i.Portals.Render()
+}
+
+// Island renders the component template `name` as a self-contained hydration
+// root (it emits `bf-r` and `bf-p`) into the page's shared collectors, and
+// returns its HTML.
+//
+// `props` is the component's Props value as its generated constructor builds
+// it (`NewLikeButtonProps(LikeButtonInput{ID: 1, Initial: 12})`): the
+// constructor seeds the defaults for every prop the caller left out and
+// records the caller's props for `bf-p`. Island renders a deep copy under a
+// fresh `<Name>_<suffix>` scope id on every call. Every component instance
+// inside the copy gets a fresh identity as well: an id the constructor derived
+// from an ancestor's (`<root>_s0`) follows that ancestor, and an id it minted
+// on its own (a loop row's `<Child>_<suffix>`) is minted again, with the ids
+// and parent links derived from it following. One Props value passed twice
+// therefore renders two hydration roots that share no scope id, and the
+// caller's value is left untouched.
+func (r *Renderer) Island(name string, props interface{}, islands *Islands) template.HTML {
+	if islands == nil {
+		islands = NewIslands()
+	}
+	root := rescopeIslandProps(props, name+"_"+randomScopeSuffix(6))
+	return r.renderComponentInto(RenderOptions{ComponentName: name, Props: root}, islands.Scripts, islands.Portals)
+}
+
+// rescopeIslandProps returns a pointer to a deep copy of a Props struct
+// (given by value or by pointer) whose ScopeID is newID, with every nested
+// instance re-identified as `Island` describes. A non-struct value passes
+// through unchanged.
+func rescopeIslandProps(props interface{}, newID string) interface{} {
+	v := reflect.ValueOf(props)
+	for v.Kind() == reflect.Ptr {
+		if v.IsNil() {
+			return props
+		}
+		v = v.Elem()
+	}
+	if v.Kind() != reflect.Struct {
+		return props
+	}
+	ids := &scopeRemap{}
+	if sf, ok := v.Type().FieldByName("ScopeID"); ok && isScopeMetaField(sf, "ScopeID") && len(sf.Index) == 1 {
+		if old := v.FieldByIndex(sf.Index).String(); old != "" {
+			ids.add(old, newID)
+		}
+	}
+	cp := reflect.New(v.Type())
+	cp.Elem().Set(ids.value(v))
+	if f := cp.Elem().FieldByName("ScopeID"); f.IsValid() && f.CanSet() && f.Kind() == reflect.String {
+		f.SetString(newID)
+	}
+	return cp.Interface()
+}
+
+// scopeRemap maps the scope ids of the original props onto those of the copy.
+type scopeRemap struct{ ids map[string]string }
+
+func (m *scopeRemap) add(oldID, newID string) {
+	if m.ids == nil {
+		m.ids = map[string]string{}
+	}
+	m.ids[oldID] = newID
+}
+
+// lookup moves id under the longest mapped id it equals or extends
+// (`<old>_...`), trying id and then each shorter `_`-delimited prefix, so a
+// lookup costs the id's segment count, not the number of mapped ids; ok is
+// false when no mapped id covers it.
+func (m *scopeRemap) lookup(id string) (string, bool) {
+	for prefix := id; prefix != ""; {
+		if moved, ok := m.ids[prefix]; ok {
+			return moved + id[len(prefix):], true
+		}
+		i := strings.LastIndex(prefix, "_")
+		if i < 0 {
+			break
+		}
+		prefix = prefix[:i]
+	}
+	return id, false
+}
+
+// scope gives the copy's id for an instance's own ScopeID: the mapped id
+// when an ancestor covers it, else a fresh `<prefix>_<suffix>`, recorded so
+// the ids and parent links derived from it follow.
+func (m *scopeRemap) scope(id string) string {
+	if id == "" {
+		return id
+	}
+	if moved, ok := m.lookup(id); ok {
+		return moved
+	}
+	prefix := id
+	if i := strings.LastIndex(id, "_"); i > 0 {
+		prefix = id[:i]
+	}
+	fresh := prefix + "_" + randomScopeSuffix(6)
+	m.add(id, fresh)
+	return fresh
+}
+
+// value deep-copies structs, pointers to structs and slices, re-identifying
+// ScopeID / BfParent strings. A struct's own ScopeID is settled before its
+// fields, so its descendants follow it. Other values are shared with the
+// original.
+func (m *scopeRemap) value(v reflect.Value) reflect.Value {
+	switch v.Kind() {
+	case reflect.Ptr:
+		if v.IsNil() || v.Elem().Kind() != reflect.Struct {
+			return v
+		}
+		cp := reflect.New(v.Elem().Type())
+		cp.Elem().Set(m.value(v.Elem()))
+		return cp
+	case reflect.Slice:
+		if v.IsNil() {
+			return v
+		}
+		cp := reflect.MakeSlice(v.Type(), v.Len(), v.Len())
+		for i := 0; i < v.Len(); i++ {
+			cp.Index(i).Set(m.value(v.Index(i)))
+		}
+		return cp
+	case reflect.Struct:
+		cp := reflect.New(v.Type()).Elem()
+		cp.Set(v)
+		// Settle the struct's own scope id first, so the fields below that
+		// derive from it follow.
+		for i := 0; i < cp.NumField(); i++ {
+			if isScopeMetaField(v.Type().Field(i), "ScopeID") && cp.Field(i).CanSet() {
+				cp.Field(i).SetString(m.scope(cp.Field(i).String()))
+			}
+		}
+		for i := 0; i < cp.NumField(); i++ {
+			f, sf := cp.Field(i), v.Type().Field(i)
+			if !f.CanSet() || isScopeMetaField(sf, "ScopeID") {
+				continue
+			}
+			if isScopeMetaField(sf, "BfParent") {
+				moved, _ := m.lookup(f.String())
+				f.SetString(moved)
+				continue
+			}
+			// An embedded component Props (a loop row's wrapper) is walked
+			// as its own struct, so its ScopeID is settled there, once.
+			f.Set(m.value(f))
+		}
+		return cp
+	}
+	return v
+}
+
+// isScopeMetaField reports whether sf is the generated scope metadata field
+// `name` that a component Props struct declares itself: a string tagged
+// `json:"-"`, not promoted from an embedded struct. A user model's own
+// JSON-visible `ScopeID` field is data and is left alone.
+func isScopeMetaField(sf reflect.StructField, name string) bool {
+	return sf.Name == name && !sf.Anonymous && sf.Type.Kind() == reflect.String && sf.Tag.Get("json") == "-"
 }
 
 // setScriptsField sets the Scripts field on a struct using reflection.
