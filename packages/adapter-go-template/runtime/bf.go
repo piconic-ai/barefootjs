@@ -4467,10 +4467,13 @@ func (i *Islands) PortalTags() template.HTML {
 // it (`NewLikeButtonProps(LikeButtonInput{ID: 1, Initial: 12})`): the
 // constructor seeds the defaults for every prop the caller left out and
 // records the caller's props for `bf-p`. Island renders a deep copy under a
-// fresh `<Name>_<suffix>` scope id on every call, rewriting the descendant
-// scope ids and parent links the constructor derived from the old root id
-// (`<root>_s0`), so one Props value passed twice renders two independent
-// hydration roots and the caller's value is left untouched.
+// fresh `<Name>_<suffix>` scope id on every call. Every component instance
+// inside the copy gets a fresh identity as well: an id the constructor derived
+// from an ancestor's (`<root>_s0`) follows that ancestor, and an id it minted
+// on its own (a loop row's `<Child>_<suffix>`) is minted again, with the ids
+// and parent links derived from it following. One Props value passed twice
+// therefore renders two hydration roots that share no scope id, and the
+// caller's value is left untouched.
 func (r *Renderer) Island(name string, props interface{}, islands *Islands) template.HTML {
 	if islands == nil {
 		islands = NewIslands()
@@ -4480,9 +4483,9 @@ func (r *Renderer) Island(name string, props interface{}, islands *Islands) temp
 }
 
 // rescopeIslandProps returns a pointer to a deep copy of a Props struct
-// (given by value or by pointer) whose ScopeID is newID. Every nested
-// ScopeID / BfParent equal to the old root id, or under it (`<old>_...`), is
-// moved under newID. A non-struct value passes through unchanged.
+// (given by value or by pointer) whose ScopeID is newID, with every nested
+// instance re-identified as `Island` describes. A non-struct value passes
+// through unchanged.
 func rescopeIslandProps(props interface{}, newID string) interface{} {
 	v := reflect.ValueOf(props)
 	for v.Kind() == reflect.Ptr {
@@ -4494,29 +4497,72 @@ func rescopeIslandProps(props interface{}, newID string) interface{} {
 	if v.Kind() != reflect.Struct {
 		return props
 	}
-	oldID := ""
-	if f := v.FieldByName("ScopeID"); f.IsValid() && f.Kind() == reflect.String {
-		oldID = f.String()
+	ids := &scopeRemap{}
+	if f := v.FieldByName("ScopeID"); f.IsValid() && f.Kind() == reflect.String && f.String() != "" {
+		ids.add(f.String(), newID)
 	}
 	cp := reflect.New(v.Type())
-	cp.Elem().Set(rescopeValue(v, oldID, newID))
+	cp.Elem().Set(ids.value(v))
 	if f := cp.Elem().FieldByName("ScopeID"); f.IsValid() && f.CanSet() && f.Kind() == reflect.String {
 		f.SetString(newID)
 	}
 	return cp.Interface()
 }
 
-// rescopeValue deep-copies structs, pointers to structs and slices, moving
-// ScopeID / BfParent strings from under oldID to under newID. Other values
-// are shared with the original.
-func rescopeValue(v reflect.Value, oldID, newID string) reflect.Value {
+// scopeRemap maps the scope ids of the original props onto those of the copy.
+type scopeRemap struct{ old, new []string }
+
+func (m *scopeRemap) add(oldID, newID string) {
+	m.old = append(m.old, oldID)
+	m.new = append(m.new, newID)
+}
+
+// lookup moves id under the longest mapped id it equals or extends
+// (`<old>_...`); ok is false when no mapped id covers it.
+func (m *scopeRemap) lookup(id string) (string, bool) {
+	best := -1
+	for i, o := range m.old {
+		if (id == o || strings.HasPrefix(id, o+"_")) && (best < 0 || len(o) > len(m.old[best])) {
+			best = i
+		}
+	}
+	if best < 0 {
+		return id, false
+	}
+	return m.new[best] + id[len(m.old[best]):], true
+}
+
+// scope gives the copy's id for an instance's own ScopeID: the mapped id
+// when an ancestor covers it, else a fresh `<prefix>_<suffix>`, recorded so
+// the ids and parent links derived from it follow.
+func (m *scopeRemap) scope(id string) string {
+	if id == "" {
+		return id
+	}
+	if moved, ok := m.lookup(id); ok {
+		return moved
+	}
+	prefix := id
+	if i := strings.LastIndex(id, "_"); i > 0 {
+		prefix = id[:i]
+	}
+	fresh := prefix + "_" + randomScopeSuffix(6)
+	m.add(id, fresh)
+	return fresh
+}
+
+// value deep-copies structs, pointers to structs and slices, re-identifying
+// ScopeID / BfParent strings. A struct's own ScopeID is settled before its
+// fields, so its descendants follow it. Other values are shared with the
+// original.
+func (m *scopeRemap) value(v reflect.Value) reflect.Value {
 	switch v.Kind() {
 	case reflect.Ptr:
 		if v.IsNil() || v.Elem().Kind() != reflect.Struct {
 			return v
 		}
 		cp := reflect.New(v.Elem().Type())
-		cp.Elem().Set(rescopeValue(v.Elem(), oldID, newID))
+		cp.Elem().Set(m.value(v.Elem()))
 		return cp
 	case reflect.Slice:
 		if v.IsNil() {
@@ -4524,41 +4570,31 @@ func rescopeValue(v reflect.Value, oldID, newID string) reflect.Value {
 		}
 		cp := reflect.MakeSlice(v.Type(), v.Len(), v.Len())
 		for i := 0; i < v.Len(); i++ {
-			cp.Index(i).Set(rescopeValue(v.Index(i), oldID, newID))
+			cp.Index(i).Set(m.value(v.Index(i)))
 		}
 		return cp
 	case reflect.Struct:
 		cp := reflect.New(v.Type()).Elem()
 		cp.Set(v)
+		if f := cp.FieldByName("ScopeID"); f.IsValid() && f.CanSet() && f.Kind() == reflect.String {
+			f.SetString(m.scope(f.String()))
+		}
 		for i := 0; i < cp.NumField(); i++ {
 			f := cp.Field(i)
-			if !f.CanSet() {
-				continue
-			}
 			name := v.Type().Field(i).Name
-			if f.Kind() == reflect.String && (name == "ScopeID" || name == "BfParent") {
-				f.SetString(rescopeID(f.String(), oldID, newID))
+			if !f.CanSet() || name == "ScopeID" {
 				continue
 			}
-			f.Set(rescopeValue(f, oldID, newID))
+			if f.Kind() == reflect.String && name == "BfParent" {
+				moved, _ := m.lookup(f.String())
+				f.SetString(moved)
+				continue
+			}
+			f.Set(m.value(f))
 		}
 		return cp
 	}
 	return v
-}
-
-// rescopeID moves id from under oldID to under newID; any other id is kept.
-func rescopeID(id, oldID, newID string) string {
-	if oldID == "" {
-		return id
-	}
-	if id == oldID {
-		return newID
-	}
-	if strings.HasPrefix(id, oldID+"_") {
-		return newID + id[len(oldID):]
-	}
-	return id
 }
 
 // setScriptsField sets the Scripts field on a struct using reflection.

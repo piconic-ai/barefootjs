@@ -226,7 +226,11 @@ $panelManifest = json_decode(json_encode(['Panel' => [
         'PanelItem' => ['markedTemplate' => 'PanelItem.blade.php', 'ssrDefaults' => ['on' => ['propName' => 'defaultOn', 'value' => false]]],
         'Panel' => ['markedTemplate' => 'Panel.blade.php'],
     ],
-], 'Wrapper' => ['markedTemplate' => 'Wrapper.blade.php']]));
+], 'Wrapper' => ['markedTemplate' => 'Wrapper.blade.php'], 'Shelf' => ['markedTemplate' => 'Shelf.blade.php'],
+'widgets/Chip' => ['markedTemplate' => 'widgets/Chip.blade.php', 'components' => ['Chip' => ['markedTemplate' => 'widgets/Chip.blade.php']]]]));
+file_put_contents($tmpDir . '/Shelf.blade.php', "<p bf-s=\"{{ \$bf->scope_attr() }}\">{!! \$bf->render_child('chip', []) !!}</p>\n");
+@mkdir($tmpDir . '/widgets');
+file_put_contents($tmpDir . '/widgets/Chip.blade.php', "<b bf-s=\"{{ \$bf->scope_attr() }}\">c</b>\n");
 
 bf_test('island: manifest components become child renderers', function () use ($backend, $panelManifest) {
     $root = new BarefootJS(null, ['backend' => $backend, 'manifest' => $panelManifest]);
@@ -234,6 +238,10 @@ bf_test('island: manifest components become child renderers', function () use ($
     bf_assert(preg_match('/^<div bf-s="Panel_\\d{6}"><i bf-s="PanelItem_[0-9a-f]{6}">a:off<\\/i><\\/div>$/', $out) === 1, $out);
     $wrapped = (string) $root->island('Wrapper');
     bf_assert(preg_match('/^<p bf-s="Wrapper_\\d{6}"><i bf-s="PanelItem_[0-9a-f]{6}">b:off<\\/i><\\/p>$/', $wrapped) === 1, "a child imported from another source file: {$wrapped}");
+    // A slotless child built under a subdirectory loads `widgets/Chip` but is
+    // scoped by its export name, the prefix the client hydrates by.
+    $shelf = (string) $root->island('Shelf');
+    bf_assert(preg_match('/^<p bf-s="Shelf_\\d{6}"><b bf-s="Chip_[0-9a-f]{6}">c<\\/b><\\/p>$/', $shelf) === 1, "a subdirectory child: {$shelf}");
 
     $kept = new BarefootJS(null, ['backend' => $backend, 'manifest' => $panelManifest]);
     $kept->register_child_renderer('panel_item', fn ($props, $caller = null) => 'kept');

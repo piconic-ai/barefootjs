@@ -640,7 +640,7 @@ sub _register_manifest_components_once ($self, $manifest) {
             next unless ref $row eq 'HASH';
             my $key = _snake_case($component);
             next if $self->_child_renderers->{$key};
-            $self->_register_manifest_child($key, $row->{markedTemplate}, undef, $row->{ssrDefaults});
+            $self->_register_manifest_child($key, $row->{markedTemplate}, undef, $row->{ssrDefaults}, $component);
         }
     }
 }
@@ -699,8 +699,11 @@ sub _snake_case ($name) {
 # Register one manifest-driven child renderer: `$slot_key` becomes the
 # `render_child` name, `$marked` locates the template, and `$signal_init`
 # / `$manifest_defaults` seed the child's template vars (see
-# `register_components_from_manifest` for the contract).
-sub _register_manifest_child ($self, $slot_key, $marked, $signal_init, $manifest_defaults) {
+# `register_components_from_manifest` for the contract). A child without a
+# slot id gets the scope id `<$scope_name>_<suffix>` (default: the template
+# name); the client hydrates such a root by that prefix, so it must be the
+# component's export name.
+sub _register_manifest_child ($self, $slot_key, $marked, $signal_init, $manifest_defaults, $scope_name = undef) {
     $marked //= '';
     return unless $marked;
     my $parent_scope = $self->_scope_id;
@@ -715,6 +718,7 @@ sub _register_manifest_child ($self, $slot_key, $marked, $signal_init, $manifest
 
     # `templates/ui/button/index.html.ep` → `ui/button/index`
     my $template_name = _template_name_from_marked($marked);
+    my $scope_prefix = $scope_name // $template_name;
 
     $self->register_child_renderer($slot_key, sub {
         # `$caller` is the instance whose template invoked
@@ -737,7 +741,7 @@ sub _register_manifest_child ($self, $slot_key, $marked, $signal_init, $manifest
         $child_bf->_data_key($data_key) unless _nullish($data_key);
         $child_bf->_scope_id(
             $slot_id ? $host_scope . '_' . $slot_id
-                     : $template_name . '_' . scope_id_suffix()
+                     : $scope_prefix . '_' . scope_id_suffix()
         );
         $child_bf->_is_child(1);
         # (#1249) Slot identity: host scope + slot id. Emitted as

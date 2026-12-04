@@ -612,12 +612,18 @@ final class BarefootJS
     /** A child renderer for `render_child` that renders `$templateName`
      * with `$manifestDefaults` (or `$signalInit`) seeding the template vars,
      * sharing this instance's registry and collectors. */
-    private function manifestChildRenderer(string $templateName, $signalInit, $manifestDefaults): \Closure
+    /**
+     * A child without a slot id gets the scope id `<$scopeName>_<suffix>`
+     * (default: the template name); the client hydrates such a root by that
+     * prefix, so it must be the component's export name.
+     */
+    private function manifestChildRenderer(string $templateName, $signalInit, $manifestDefaults, ?string $scopeName = null): \Closure
     {
+        $scopePrefix = $scopeName ?? $templateName;
         $parentScope = $this->_scope_id();
         $parent = $this;
 
-        return function (array $props, ?BarefootJS $caller = null) use ($parent, $parentScope, $templateName, $signalInit, $manifestDefaults) {
+        return function (array $props, ?BarefootJS $caller = null) use ($parent, $parentScope, $templateName, $scopePrefix, $signalInit, $manifestDefaults) {
             $host = $caller ?? $parent;
             $hostScope = $host->_scope_id() ?? $parentScope;
             // Child shares the parent's backend so nested renders go
@@ -635,7 +641,7 @@ final class BarefootJS
             if ($slotId) {
                 $childBf->_scope_id($hostScope . '_' . $slotId);
             } else {
-                $childBf->_scope_id($templateName . '_' . substr(bin2hex(random_bytes(4)), 0, 6));
+                $childBf->_scope_id($scopePrefix . '_' . substr(bin2hex(random_bytes(4)), 0, 6));
             }
             $childBf->_is_child(true);
             // (#1249) Slot identity: host scope + slot id.
@@ -850,7 +856,7 @@ final class BarefootJS
                 }
                 $this->register_child_renderer(
                     $key,
-                    $this->manifestChildRenderer(self::templateNameFromMarked($marked), null, $row['ssrDefaults'] ?? null)
+                    $this->manifestChildRenderer(self::templateNameFromMarked($marked), null, $row['ssrDefaults'] ?? null, (string) $component)
                 );
             }
         }

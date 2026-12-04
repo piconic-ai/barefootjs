@@ -158,7 +158,15 @@ type panelProps struct {
 	Portals       *PortalCollector       `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
 	Item          panelItemProps         `json:"-"`
-	Rows          []panelItemProps       `json:"-"`
+	Rows          []panelRowProps        `json:"-"`
+}
+
+// panelRowProps is a loop row as the generated constructor builds it: its own
+// constructor mints `PanelRow_<suffix>`, and its slotted child derives from it.
+type panelRowProps struct {
+	ScopeID  string         `json:"-"`
+	BfParent string         `json:"-"`
+	Child    panelItemProps `json:"-"`
 }
 
 func newPanelProps() panelProps {
@@ -167,7 +175,11 @@ func newPanelProps() panelProps {
 		ScopeID:       scopeID,
 		BfCallerProps: map[string]interface{}{},
 		Item:          panelItemProps{ScopeID: scopeID + "_s0", BfParent: scopeID, BfMount: "s0", Label: "a"},
-		Rows:          []panelItemProps{{ScopeID: "PanelItem_zzz999", BfParent: scopeID, Label: "row"}},
+		Rows: []panelRowProps{{
+			ScopeID:  "PanelRow_zzz999",
+			BfParent: scopeID,
+			Child:    panelItemProps{ScopeID: "PanelRow_zzz999_s1", BfParent: "PanelRow_zzz999", BfMount: "s1"},
+		}},
 	}
 }
 
@@ -175,7 +187,7 @@ func TestIslandRescopesConstructorBuiltProps(t *testing.T) {
 	root := template.New("").Funcs(FuncMap())
 	root.Funcs(TemplateFuncMap(root))
 	template.Must(root.Parse(`{{define "Panel" -}}
-<div bf-s="{{bfScopeAttr .}}">{{with .Item}}<i bf-s="{{.ScopeID}}" data-parent="{{.BfParent}}"></i>{{end}}{{range .Rows}}<b bf-s="{{.ScopeID}}" data-parent="{{.BfParent}}"></b>{{end}}</div>
+<div bf-s="{{bfScopeAttr .}}">{{with .Item}}<i bf-s="{{.ScopeID}}" data-parent="{{.BfParent}}"></i>{{end}}{{range .Rows}}<b bf-s="{{.ScopeID}}" data-parent="{{.BfParent}}"><u bf-s="{{.Child.ScopeID}}" data-parent="{{.Child.BfParent}}"></u></b>{{end}}</div>
 {{- end}}`))
 	r := NewRenderer(root, nil)
 	islands := NewIslands()
@@ -184,7 +196,7 @@ func TestIslandRescopesConstructorBuiltProps(t *testing.T) {
 	a := string(r.Island("Panel", props, islands))
 	b := string(r.Island("Panel", &props, islands))
 
-	re := regexp.MustCompile(`^<div bf-s="(Panel_[0-9a-z]+)"><i bf-s="([^"]+)" data-parent="([^"]+)"></i><b bf-s="([^"]+)" data-parent="([^"]+)"></b></div>$`)
+	re := regexp.MustCompile(`^<div bf-s="(Panel_[0-9a-z]+)"><i bf-s="([^"]+)" data-parent="([^"]+)"></i><b bf-s="([^"]+)" data-parent="([^"]+)"><u bf-s="([^"]+)" data-parent="([^"]+)"></u></b></div>$`)
 	ma, mb := re.FindStringSubmatch(a), re.FindStringSubmatch(b)
 	if ma == nil || mb == nil {
 		t.Fatalf("unexpected markup:\n%s\n%s", a, b)
@@ -196,11 +208,19 @@ func TestIslandRescopesConstructorBuiltProps(t *testing.T) {
 		if m[2] != m[1]+"_s0" || m[3] != m[1] {
 			t.Errorf("nested child not moved under its root: %v", m)
 		}
-		if m[4] != "PanelItem_zzz999" || m[5] != m[1] {
-			t.Errorf("loop row parent not moved under its root: %v", m)
+		if !regexp.MustCompile(`^PanelRow_[0-9a-z]{6}$`).MatchString(m[4]) || m[4] == "PanelRow_zzz999" || m[5] != m[1] {
+			t.Errorf("loop row not re-identified under its root: %v", m)
+		}
+		if m[6] != m[4]+"_s1" || m[7] != m[4] {
+			t.Errorf("a loop row's own child does not follow the row: %v", m)
 		}
 	}
-	if props.ScopeID != "Panel_abc123" || props.Item.ScopeID != "Panel_abc123_s0" || props.Rows[0].BfParent != "Panel_abc123" {
+	// A row owns portals and nested children by its scope id, which the
+	// client resolves document-wide: two renders must not share it.
+	if ma[4] == mb[4] {
+		t.Errorf("both renders share the loop row id %q", ma[4])
+	}
+	if props.ScopeID != "Panel_abc123" || props.Item.ScopeID != "Panel_abc123_s0" || props.Rows[0].BfParent != "Panel_abc123" || props.Rows[0].ScopeID != "PanelRow_zzz999" || props.Rows[0].Child.ScopeID != "PanelRow_zzz999_s1" {
 		t.Errorf("caller props mutated: %+v", props)
 	}
 }

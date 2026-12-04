@@ -57,6 +57,11 @@ my $manifest = {
         },
     },
     'ui/badge/index' => { markedTemplate => 'templates/ui/badge/index.html.ep' },
+    # A component built under a subdirectory (`widgets/Chip.tsx`).
+    'widgets/Chip' => {
+        markedTemplate => 'widgets/Chip.html.ep',
+        components     => { Chip => { markedTemplate => 'widgets/Chip.html.ep' } },
+    },
 };
 
 sub new_root {
@@ -117,6 +122,10 @@ subtest 'manifest components (same file or imported) become child renderers' => 
     is $child->{vars}{on}, JSON::PP::true, 'with its own ssrDefaults';
     ok $root->_child_renderers->{like_button}, 'a component from another source file is registered too';
     ok $root->_child_renderers->{badge}, 'the ui registry still registers under its slot key';
+    $root->_child_renderers->{chip}->({}, $root);
+    my $chip = $backend->{calls}[-1];
+    is $chip->{name}, 'widgets/Chip', 'a subdirectory component loads its build path';
+    like $chip->{bf}->_scope_id, qr/^Chip_\d{6}$/, 'and is scoped by its export name, the prefix the client hydrates by';
 
     my $other = new_root($backend);
     my $kept = sub { 'kept' };

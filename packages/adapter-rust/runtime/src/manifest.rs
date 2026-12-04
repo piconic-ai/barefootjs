@@ -401,7 +401,10 @@ pub(crate) fn register_manifest_components(session: &Arc<RenderSession>, manifes
             session.register_child_renderer(
                 registry_key,
                 ChildRendererSpec {
-                    component_name: template_name.clone(),
+                    // The scope prefix of a child without a slot id: the
+                    // client hydrates such a root by it, so it is the export
+                    // name, not the template path (`widgets/Child`).
+                    component_name: component.clone(),
                     template: template_name,
                     ssr_defaults,
                     rest_props_name,

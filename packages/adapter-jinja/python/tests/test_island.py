@@ -97,7 +97,10 @@ class IslandTest(unittest.TestCase):
             ("Panel", "<div bf-s=\"{{ bf.scope_attr() }}\">{{ bf.render_child('panel_item', {'label': 'a'}) | safe }}</div>\n"),
             ("Wrapper", "<p bf-s=\"{{ bf.scope_attr() }}\">{{ bf.render_child('like_button', {'initial': 0}) | safe }}</p>\n"),
             ("PanelItem", "<i bf-s=\"{{ bf.scope_attr() }}\">{{ label }}:{{ on }}</i>\n"),
+            ("Shelf", "<p bf-s=\"{{ bf.scope_attr() }}\">{{ bf.render_child('badge', {}) | safe }}</p>\n"),
+            ("widgets/Badge", "<b bf-s=\"{{ bf.scope_attr() }}\">b</b>\n"),
         ):
+            os.makedirs(os.path.dirname(os.path.join(self._dir.name, name)), exist_ok=True)
             with open(os.path.join(self._dir.name, f"{name}.jinja"), "w", encoding="utf-8") as f:
                 f.write(body)
         manifest = {
@@ -110,11 +113,16 @@ class IslandTest(unittest.TestCase):
                 },
             },
             "Wrapper": {"markedTemplate": "Wrapper.jinja"},
+            "Shelf": {"markedTemplate": "Shelf.jinja"},
+            "widgets/Badge": {"markedTemplate": "widgets/Badge.jinja", "components": {"Badge": {"markedTemplate": "widgets/Badge.jinja"}}},
         }
         bf = BarefootJS(None, {"backend": self.backend, "manifest": manifest})
         self.assertRegex(
             bf.island("Wrapper"), r'^<p bf-s="Wrapper_\d{6}"><button class="like" bf-s="LikeButton_[0-9a-f]{6}"\s*>♡ 0</button></p>$', "a child imported from another source file"
         )
+        # A slotless child from a subdirectory loads `widgets/Badge` but is
+        # scoped by its export name, the prefix the client hydrates by.
+        self.assertRegex(bf.island("Shelf"), r'^<p bf-s="Shelf_\d{6}"><b bf-s="Badge_[0-9a-f]{6}">b</b></p>$')
         kept = BarefootJS(None, {"backend": self.backend, "manifest": manifest})
         kept.register_child_renderer("panel_item", lambda props, caller=None: "kept")
 

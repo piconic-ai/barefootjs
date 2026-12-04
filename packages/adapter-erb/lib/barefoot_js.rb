@@ -501,6 +501,7 @@ module BarefootJS
 
           register_child_renderer(key, manifest_child_renderer(
             BarefootJS.template_name_from_marked(marked), nil, BarefootJS.manifest_key(row, :ssrDefaults),
+            component.to_s,
           ))
         end
       end
@@ -510,7 +511,11 @@ module BarefootJS
     # A child renderer for `render_child` that renders `template_name` with
     # `manifest_defaults` (or `sig_init`) seeding the template vars, sharing
     # this instance's registry and collectors.
-    def manifest_child_renderer(template_name, sig_init, manifest_defaults)
+    # A child without a slot id gets the scope id `<scope_name>_<suffix>`
+    # (default: the template name); the client hydrates such a root by that
+    # prefix, so it must be the component's export name.
+    def manifest_child_renderer(template_name, sig_init, manifest_defaults, scope_name = nil)
+      scope_prefix = scope_name || template_name
       parent_scope = _scope_id
       parent = self
       lambda do |props, caller|
@@ -521,7 +526,7 @@ module BarefootJS
         data_key = props.delete(:key)
         child_bf._data_key(data_key) unless BarefootJS.nullish?(data_key)
         child_bf._scope_id(
-          slot_id ? "#{host_scope}_#{slot_id}" : "#{template_name}_#{rand.to_s[2, 6]}",
+          slot_id ? "#{host_scope}_#{slot_id}" : "#{scope_prefix}_#{rand.to_s[2, 6]}",
         )
         child_bf._is_child(true)
         if slot_id

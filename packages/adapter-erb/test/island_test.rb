@@ -90,12 +90,17 @@ class IslandTest < Minitest::Test
         Panel: { markedTemplate: 'Panel.erb' },
       } },
       'Wrapper' => { markedTemplate: 'Wrapper.erb' },
+      'Shelf' => { markedTemplate: 'Shelf.erb' },
+      'widgets/Chip' => { markedTemplate: 'widgets/Chip.erb', components: { Chip: { markedTemplate: 'widgets/Chip.erb' } } },
     ), symbolize_names: true)
     Dir.mktmpdir do |dir|
       File.write(File.join(dir, 'Panel.erb'),
                  %(<div bf-s="<%= bf.scope_attr %>"><%= bf.render_child('panel_item', { label: 'a' }) %></div>\n))
       File.write(File.join(dir, 'Wrapper.erb'),
                  %(<p bf-s="<%= bf.scope_attr %>"><%= bf.render_child('panel_item', { label: 'b' }) %></p>\n))
+      File.write(File.join(dir, 'Shelf.erb'), %(<p bf-s="<%= bf.scope_attr %>"><%= bf.render_child('chip', {}) %></p>\n))
+      Dir.mkdir(File.join(dir, 'widgets'))
+      File.write(File.join(dir, 'widgets', 'Chip.erb'), %(<b bf-s="<%= bf.scope_attr %>">c</b>\n))
       File.write(File.join(dir, 'PanelItem.erb'), %(<i bf-s="<%= bf.scope_attr %>"><%= v[:label] %>:<%= v[:on] %></i>\n))
       backend = BarefootJS::Backend::Erb.new(path: dir)
 
@@ -103,6 +108,9 @@ class IslandTest < Minitest::Test
       assert_match(/\A<div bf-s="Panel_\d{6}"><i bf-s="PanelItem_\d+">a:false<\/i><\/div>\z/, bf.island('Panel'))
       assert_match(/\A<p bf-s="Wrapper_\d{6}"><i bf-s="PanelItem_\d+">b:false<\/i><\/p>\z/, bf.island('Wrapper'),
                    'a child imported from another source file')
+      # A slotless child built under a subdirectory loads `widgets/Chip` but
+      # is scoped by its export name, the prefix the client hydrates by.
+      assert_match(/\A<p bf-s="Shelf_\d{6}"><b bf-s="Chip_\d+">c<\/b><\/p>\z/, bf.island('Shelf'))
 
       kept = BarefootJS::Context.new(backend, manifest: panel_manifest)
       kept.register_child_renderer('panel_item', ->(_props, _caller) { 'kept' })

@@ -1034,10 +1034,15 @@ class BarefootJS:
         template_name: str,
         signal_init_fn: Optional[Callable],
         manifest_defaults: Optional[dict],
+        scope_name: Optional[str] = None,
     ) -> Callable:
         """A child renderer for `bf.render_child` that renders
         `template_name` with `manifest_defaults` (or `signal_init_fn`) seeding
-        the template vars, sharing this instance's registry and collectors."""
+        the template vars, sharing this instance's registry and collectors.
+        A child without a slot id gets the scope id `<scope_name>_<suffix>`
+        (default: `template_name`); the client hydrates such a root by that
+        prefix, so it must be the component's export name."""
+        scope_prefix = scope_name or template_name
         parent_scope = self._scope_id()
         parent = self  # see module divergence notes re: no weakref needed
 
@@ -1056,7 +1061,7 @@ class BarefootJS:
             if slot_id:
                 child_bf._scope_id(f"{host_scope}_{slot_id}")
             else:
-                child_bf._scope_id(f"{template_name}_{uuid.uuid4().hex[:6]}")
+                child_bf._scope_id(f"{scope_prefix}_{uuid.uuid4().hex[:6]}")
             child_bf._is_child(True)
             # (#1249) Slot identity: host scope + slot id.
             if slot_id:
@@ -1202,7 +1207,7 @@ class BarefootJS:
                     continue
                 template_name = _template_name_from_marked(row["markedTemplate"])
                 self.register_child_renderer(
-                    key, self._manifest_child_renderer(template_name, None, row.get("ssrDefaults"))
+                    key, self._manifest_child_renderer(template_name, None, row.get("ssrDefaults"), component)
                 )
 
     def _manifest(self) -> Optional[dict]:

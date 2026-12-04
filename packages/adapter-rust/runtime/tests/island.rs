@@ -122,12 +122,17 @@ fn manifest_components_render_as_children() {
     dir.write("Panel.j2", "<div bf-s=\"{{ bf.scope_attr() }}\">{{ bf.render_child('panel_item', {'label': 'a'}) }}</div>\n");
     dir.write("PanelItem.j2", "<i bf-s=\"{{ bf.scope_attr() }}\">{{ label }}:{{ 'on' if on else 'off' }}</i>\n");
     dir.write("Wrapper.j2", "<p bf-s=\"{{ bf.scope_attr() }}\">{{ bf.render_child('panel_item', {'label': 'b'}) }}</p>\n");
-    dir.write("index.j2", "{{ bf.island('Panel') }}|{{ bf.island('Wrapper') }}");
+    dir.write("Shelf.j2", "<p bf-s=\"{{ bf.scope_attr() }}\">{{ bf.render_child('chip', {}) }}</p>\n");
+    std::fs::create_dir_all(dir.0.join("widgets")).unwrap();
+    dir.write("widgets/Chip.j2", "<b bf-s=\"{{ bf.scope_attr() }}\">c</b>\n");
+    dir.write("index.j2", "{{ bf.island('Panel') }}|{{ bf.island('Wrapper') }}|{{ bf.island('Shelf') }}");
     let env = backend_minijinja::build_environment(&dir.0);
     let json = r#"{"Panel": {"markedTemplate": "PanelItem.j2", "components": {
         "PanelItem": {"markedTemplate": "PanelItem.j2", "ssrDefaults": {"on": {"propName": "defaultOn", "value": false}}},
         "Panel": {"markedTemplate": "Panel.j2"}}},
-        "Wrapper": {"markedTemplate": "Wrapper.j2", "components": {"Wrapper": {"markedTemplate": "Wrapper.j2"}}}}"#;
+        "Wrapper": {"markedTemplate": "Wrapper.j2", "components": {"Wrapper": {"markedTemplate": "Wrapper.j2"}}},
+        "Shelf": {"markedTemplate": "Shelf.j2", "components": {"Shelf": {"markedTemplate": "Shelf.j2"}}},
+        "widgets/Chip": {"markedTemplate": "widgets/Chip.j2", "components": {"Chip": {"markedTemplate": "widgets/Chip.j2"}}}}"#;
     let manifest = Arc::new(JsValue::from_json(&serde_json::from_str(json).unwrap()));
     let render = |session: Arc<RenderSession>| {
         let root = BfInstance::root(Arc::clone(&session), "");
@@ -138,7 +143,11 @@ fn manifest_components_render_as_children() {
     session.set_manifest(Arc::clone(&manifest));
     let html = render(Arc::clone(&session));
     assert!(html.starts_with("<div bf-s=\"Panel_") && html.contains("<i bf-s=\"PanelItem_"), "{html}");
-    let (panel, wrapper) = html.split_once('|').unwrap();
+    let mut parts = html.split('|');
+    let (panel, wrapper, shelf) = (parts.next().unwrap(), parts.next().unwrap(), parts.next().unwrap());
+    // A slotless child built under a subdirectory loads `widgets/Chip` but is
+    // scoped by its export name, the prefix the client hydrates by.
+    assert!(shelf.starts_with("<p bf-s=\"Shelf_") && shelf.contains("<b bf-s=\"Chip_"), "a subdirectory child: {shelf}");
     assert!(panel.ends_with(">a:off</i></div>"), "{panel}");
     assert!(
         wrapper.starts_with("<p bf-s=\"Wrapper_") && wrapper.ends_with(">b:off</i></p>"),
