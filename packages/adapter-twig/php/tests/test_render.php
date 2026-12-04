@@ -221,4 +221,47 @@ bf_test('autoescape vs. spread_attrs escaping on quote characters', function () 
     bf_assert(str_contains($out, 'title="quote&#34; and &#39;apos&#39;"'), "expected numeric-entity escaping from spread_attrs in: {$out}");
 });
 
+// `bf.island(name, props)` from a host template the app owns (partial
+// adoption): two instances of one component, each its own hydration root,
+// the returned Markup left unescaped by Twig's autoescape, and one
+// `bf.scripts()` collecting the script once. The component template mirrors
+// what `@barefootjs/twig` emits for `LikeButton({ id, initial })`.
+file_put_contents($tmpDir . '/LikeButton.twig',
+    "{% set _bf_reg0 = bf.register_script('/client/LikeButton.js') %}\n"
+    . "{% set likes = initial %}\n"
+    . '<button bf-s="{{ bf.scope_attr() }}" {{ bf.hydration_attrs() | raw }} {{ bf.props_attr() | raw }}>'
+    . "{% if liked %}{{ bf.string('♥') }}{% else %}{{ bf.string('♡') }}{% endif %} {{ bf.string(likes) }}</button>\n");
+file_put_contents($tmpDir . '/islands.twig',
+    "{% for e in entries %}<li>{{ e.title }} {{ bf.island('LikeButton', {id: e.id, initial: e.likes}) }}</li>\n{% endfor %}"
+    . '{{ bf.scripts() | raw }}');
+$islandManifest = json_decode(json_encode(['LikeButton' => [
+    'markedTemplate' => 'LikeButton.twig',
+    'components' => ['LikeButton' => [
+        'markedTemplate' => 'LikeButton.twig',
+        'ssrDefaults' => ['id' => ['propName' => 'id'], 'initial' => ['propName' => 'initial'], 'liked' => ['value' => false]],
+    ]],
+]]));
+
+bf_test('island: instances, bf-p, raw output, scripts once', function () use ($backend, $islandManifest) {
+    $root = new BarefootJS(null, ['backend' => $backend, 'manifest' => $islandManifest]);
+    $out = $backend->render_named('islands', $root, ['entries' => [
+        ['id' => 1, 'title' => '<A>', 'likes' => 12], ['id' => 2, 'title' => 'B', 'likes' => 3],
+    ]]);
+    preg_match_all('/bf-s="([^"]+)"/', $out, $m);
+    bf_assert_eq(count(array_unique($m[1])), 2, 'distinct scope ids');
+    bf_assert(preg_match('/<li>&lt;A&gt; <button bf-s="LikeButton_\d{6}" bf-r=""  bf-p=\'\{&#34;id&#34;:1,&#34;initial&#34;:12\}\'>♡ 12<\/button><\/li>/', $out) === 1, "got: {$out}");
+    bf_assert(str_contains($out, "bf-p='{&#34;id&#34;:2,&#34;initial&#34;:3}'>♡ 3</button>"), "got: {$out}");
+    bf_assert_eq(substr_count($out, '<script type="module" src="/client/LikeButton.js"></script>'), 1, 'script once');
+});
+
+bf_test('island: unknown component throws', function () use ($backend, $islandManifest) {
+    $root = new BarefootJS(null, ['backend' => $backend, 'manifest' => $islandManifest]);
+    try {
+        $root->island('Nope');
+        bf_assert(false, 'expected an exception');
+    } catch (\InvalidArgumentException $e) {
+        bf_assert(str_contains($e->getMessage(), 'island "Nope" is not a component in the build manifest'), $e->getMessage());
+    }
+});
+
 return bf_finish();

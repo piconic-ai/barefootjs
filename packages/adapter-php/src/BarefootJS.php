@@ -581,6 +581,7 @@ final class BarefootJS
     public function register_components_from_manifest($manifest, array $opts = []): void
     {
         $signalInits = $opts['signal_init'] ?? [];
+        $this->attrs['_manifest_children_registered'] = true;
         $parentScope = $this->_scope_id();
         $parent = $this;
 
@@ -598,16 +599,7 @@ final class BarefootJS
             if ($marked === '' || $marked === null) {
                 continue;
             }
-            $templateName = (string) $marked;
-            if (str_starts_with($templateName, 'templates/')) {
-                $templateName = substr($templateName, strlen('templates/'));
-            }
-            foreach (['.html.ep', '.tx', '.jinja', '.twig'] as $suffix) {
-                if (str_ends_with($templateName, $suffix)) {
-                    $templateName = substr($templateName, 0, -strlen($suffix));
-                    break;
-                }
-            }
+            $templateName = self::templateNameFromMarked($marked);
 
             $signalInit = $signalInits[$slotKey] ?? null;
             $manifestDefaults = $entryArr['ssrDefaults'] ?? null;
@@ -668,6 +660,157 @@ final class BarefootJS
 
             $this->register_child_renderer($slotKey, $renderer);
         }
+    }
+
+    /** A manifest `markedTemplate` path as `render_named`'s name: the
+     * `templates/` prefix and the engine extension stripped
+     * (`templates/ui/button/index.twig` -> `ui/button/index`). */
+    private static function templateNameFromMarked($marked): string
+    {
+        $name = is_string($marked) ? $marked : '';
+        if (str_starts_with($name, 'templates/')) {
+            $name = substr($name, strlen('templates/'));
+        }
+        foreach (['.html.ep', '.tx', '.jinja', '.twig', '.blade.php'] as $suffix) {
+            if (str_ends_with($name, $suffix)) {
+                return substr($name, 0, -strlen($suffix));
+            }
+        }
+        return $name;
+    }
+
+    // -----------------------------------------------------------------
+    // Islands: a component rendered inside a host template the app owns
+    // -----------------------------------------------------------------
+
+    /**
+     * Render the compiled component `$name` as a self-contained hydration
+     * root and return the HTML as the backend's raw-HTML value (Twig
+     * `Markup`, Blade `HtmlString`), so a host template drops any number of
+     * components into markup it renders itself:
+     *
+     *     {{ bf.island('LikeButton', {id: 1, initial: 12}) }}      (Twig)
+     *     {{ $bf->island('LikeButton', ['id' => 1, 'initial' => 12]) }}  (Blade)
+     *
+     * Each call gives the island a fresh scope id (`<Name>_<suffix>`),
+     * records the props for `bf-p` (so the client hydrates with the values
+     * the server rendered, including props no DOM attribute carries), seeds
+     * the component's `ssrDefaults` from the build manifest
+     * (`$config['manifest']`, decoded JSON or a callable returning it) for
+     * every template variable the caller did not pass, registers the
+     * manifest's child renderers once, and shares this instance's script /
+     * preload / portal collectors, so one `scripts()` / `portals()` in the
+     * layout emits each asset once. A plain-array collector is promoted to
+     * an `ArrayObject` first: PHP arrays are values, so only an object is
+     * shared between the page and its islands.
+     *
+     * Without a manifest the component's template is rendered under its own
+     * name with no seeded defaults; with one, a name the manifest does not
+     * list throws rather than rendering a silently empty island.
+     */
+    public function island(string $name, ...$args)
+    {
+        if (count($args) === 1 && (is_array($args[0]) || $args[0] instanceof \stdClass)) {
+            $props = $args[0] instanceof \stdClass ? get_object_vars($args[0]) : $args[0];
+        } else {
+            $props = [];
+            for ($i = 0; $i + 1 < count($args); $i += 2) {
+                $props[$args[$i]] = $args[$i + 1];
+            }
+        }
+        foreach ($props as $k => $v) {
+            $props[$k] = $this->backend->materialize($v);
+        }
+
+        foreach (['_scripts', '_script_seen', '_preloads', '_preload_seen', '_portal_elements'] as $collector) {
+            $current = $this->$collector();
+            if (!$current instanceof \ArrayObject) {
+                $this->$collector(new \ArrayObject(is_array($current) ? $current : []));
+            }
+        }
+
+        $template = $name;
+        $defaults = null;
+        $manifest = $this->config['manifest'] ?? null;
+        if ($manifest instanceof \Closure) {
+            $manifest = $manifest();
+        }
+        if ($manifest !== null) {
+            $found = self::islandEntry($manifest, $name);
+            if ($found === null) {
+                throw new \InvalidArgumentException("BarefootJS: island \"{$name}\" is not a component in the build manifest");
+            }
+            $marked = self::templateNameFromMarked($found['markedTemplate'] ?? '');
+            $template = $marked !== '' ? $marked : $name;
+            $defaults = $found['ssrDefaults'] ?? null;
+            if (empty($this->attrs['_manifest_children_registered'])) {
+                $this->register_components_from_manifest($manifest);
+            }
+        }
+
+        $island = new BarefootJS($this->c, array_merge($this->config, ['backend' => $this->backend]));
+        $island->_scope_id($name . '_' . sprintf('%06d', random_int(0, 999_999)));
+        $island->_props($props);
+        $island->_child_renderers($this->_child_renderers());
+        foreach (['_scripts', '_script_seen', '_preloads', '_preload_seen', '_portal_elements'] as $collector) {
+            $island->$collector($this->$collector());
+        }
+
+        $mangled = [];
+        foreach ($props as $k => $v) {
+            $mangled[$this->backend->ident((string) $k)] = $v;
+        }
+        $vars = $defaults !== null
+            ? array_merge($mangled, self::deriveStashFromDefaults($defaults, $mangled, $this->backend))
+            : $mangled;
+        if (!array_key_exists('searchParams', $vars)) {
+            $query = method_exists($this->backend, 'request_query') ? $this->backend->request_query() : '';
+            $vars['searchParams'] = self::search_params((string) $query);
+        }
+
+        // The island is a root: `passed` answers from its own props, not
+        // from an enclosing `render_child` call that happens to be on the
+        // stack.
+        $keys = [];
+        foreach (array_keys($props) as $k) {
+            $keys[(string) $k] = true;
+        }
+        self::$callerKeys[] = $keys;
+        try {
+            $html = $this->backend->render_named($template, $island, $vars);
+        } finally {
+            array_pop(self::$callerKeys);
+        }
+        if (is_string($html) && str_ends_with($html, "\n")) {
+            $html = substr($html, 0, -1);
+        }
+        return $this->backend->mark_raw($html);
+    }
+
+    /** The manifest row for component `$name`: the per-component row of a
+     * source file named after it (`Counter` -> `Counter.components.Counter`),
+     * the file's own row when it has no `components` map, or else the
+     * per-component row of whichever source file exports it (`ToggleItem`
+     * inside `Toggle.tsx`). `null` when no source file exports `$name`. */
+    private static function islandEntry($manifest, string $name): ?array
+    {
+        $rows = self::toAssoc($manifest);
+        if (array_key_exists($name, $rows) && ($rows[$name] instanceof \stdClass || is_array($rows[$name]))) {
+            $entry = self::toAssoc($rows[$name]);
+            $components = self::toAssoc($entry['components'] ?? null);
+            $own = $components[$name] ?? null;
+            return ($own instanceof \stdClass || is_array($own)) ? self::toAssoc($own) : $entry;
+        }
+        $keys = array_map('strval', array_keys($rows));
+        sort($keys, SORT_STRING);
+        foreach ($keys as $key) {
+            $components = self::toAssoc(self::toAssoc($rows[$key])['components'] ?? null);
+            $own = $components[$name] ?? null;
+            if ($own instanceof \stdClass || is_array($own)) {
+                return self::toAssoc($own);
+            }
+        }
+        return null;
     }
 
     /** `$manifest`/`$entry` values may arrive as `stdClass` (canonical) or
