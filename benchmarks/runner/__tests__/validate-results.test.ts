@@ -110,4 +110,13 @@ describe('assertCompleteSsrRun', () => {
       /missing framework\(s\) react, solid/,
     )
   })
+
+  test('names the heap bench when checking its results', () => {
+    expect(() =>
+      assertCompleteSsrRun(
+        { results: [{ framework: 'barefoot' }] },
+        { file: 'ssr-memory-latest.json', producer: 'bench-ssr-memory.ts' },
+      ),
+    ).toThrow(/ssr-memory-latest\.json .* rerun bench-ssr-memory\.ts unfiltered/)
+  })
 })
