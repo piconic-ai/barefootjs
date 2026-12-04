@@ -244,3 +244,142 @@ fn register_from_ui_prefixed_manifest_entry() {
     let html = backend_minijinja::render_named(&env, "root", root.as_mj_value(), &JsValue::Object(BTreeMap::new())).unwrap();
     assert_eq!(html.trim(), "btn");
 }
+
+/// A slotless child (a loop row's root) mints its own `<Name>_<suffix>`
+/// scope id, and the client hydrates it by that prefix, so a `ui/<name>/index`
+/// entry's child is scoped by its export name (`Badge`), not its template
+/// path (`ui/badge/Badge`); a build without `components` keeps the template
+/// name.
+#[test]
+fn slotless_ui_children_are_scoped_by_export_name() {
+    let dir = TempDir::new("ui-scope");
+    for d in ["ui/badge", "ui/toggle-group", "ui/legacy"] {
+        std::fs::create_dir_all(dir.0.join(d)).unwrap();
+    }
+    for t in ["ui/badge/Badge", "ui/toggle-group/ToggleGroup", "ui/toggle-group/ToggleGroupItem", "ui/legacy/index"] {
+        dir.write(&format!("{t}.j2"), "<b bf-s=\"{{ bf.scope_attr() }}\"></b>");
+    }
+    dir.write(
+        "root.j2",
+        "{{ bf.render_child('badge', {}) | safe }}|{{ bf.render_child('legacy', {}) | safe }}\
+         |{{ bf.render_child('toggle_group', {}) | safe }}|{{ bf.render_child('toggle_group_item', {}) | safe }}",
+    );
+
+    let row = |t: &str| obj(vec![("markedTemplate", JsValue::String(format!("templates/{t}.j2")))]);
+    let manifest = obj(vec![
+        (
+            "ui/badge/index",
+            obj(vec![
+                ("markedTemplate", JsValue::String("templates/ui/badge/Badge.j2".into())),
+                ("components", obj(vec![("Badge", row("ui/badge/Badge"))])),
+            ]),
+        ),
+        (
+            "ui/toggle-group/index",
+            obj(vec![
+                ("markedTemplate", JsValue::String("templates/ui/toggle-group/ToggleGroup.j2".into())),
+                (
+                    "components",
+                    obj(vec![
+                        ("ToggleGroupItem", row("ui/toggle-group/ToggleGroupItem")),
+                        ("ToggleGroup", row("ui/toggle-group/ToggleGroup")),
+                    ]),
+                ),
+            ]),
+        ),
+        ("ui/legacy/index", obj(vec![("markedTemplate", JsValue::String("templates/ui/legacy/index.j2".into()))])),
+    ]);
+
+    let session = RenderSession::new();
+    register_components_from_manifest(&session, &manifest, &HashMap::new());
+    let env = backend_minijinja::build_environment(&dir.0);
+    let root = BfInstance::root(Arc::clone(&session), "test".to_string());
+    let html = backend_minijinja::render_named(&env, "root", root.as_mj_value(), &JsValue::Object(BTreeMap::new())).unwrap();
+    let parts: Vec<&str> = html.trim().split('|').collect();
+    let [badge, legacy, group, item] = parts[..] else { panic!("four renders: {html}") };
+    assert!(badge.starts_with("<b bf-s=\"Badge_"), "directory key -> export: {badge}");
+    assert!(legacy.starts_with("<b bf-s=\"ui/legacy/index_"), "a build without components keeps the template name: {legacy}");
+    // The keys a compiled template calls each export of the module by.
+    assert!(group.starts_with("<b bf-s=\"ToggleGroup_"), "toggle_group: {group}");
+    assert!(item.starts_with("<b bf-s=\"ToggleGroupItem_"), "toggle_group_item: {item}");
+}
+
+/// A renderer the host registered before the bulk registration (which the
+/// first `island` call runs) is kept, and an export key wins over another
+/// module's directory key: `ui/header/index` sorts after `ui/cards/index`, so
+/// registering export keys entry by entry would let the directory key
+/// `header` shadow the export `Header` of `ui/cards/index`.
+#[test]
+fn held_renderers_are_kept_and_export_keys_win_across_modules() {
+    let dir = TempDir::new("ui-held");
+    for d in ["ui/cards", "ui/header", "ui/toggle-group", "ui/toast", "ui/alert"] {
+        std::fs::create_dir_all(dir.0.join(d)).unwrap();
+    }
+    for t in [
+        "ui/cards/Header",
+        "ui/header/SiteHeader",
+        "ui/toggle-group/ToggleGroup",
+        "ui/toast/ToastProvider",
+        "ui/toast/Toast",
+        "ui/alert/AlertProvider",
+        "ui/alert/Alert",
+    ] {
+        dir.write(&format!("{t}.j2"), "<b bf-s=\"{{ bf.scope_attr() }}\"></b>");
+    }
+    dir.write("custom.j2", "custom");
+    dir.write(
+        "root.j2",
+        "{{ bf.render_child('toggle_group', {}) | safe }}|{{ bf.render_child('header', {}) | safe }}\
+         |{{ bf.render_child('site_header', {}) | safe }}|{{ bf.render_child('toast', {}) | safe }}\
+         |{{ bf.render_child('alert', {}) | safe }}",
+    );
+
+    let module = |file: &str, export: &str| {
+        let row = obj(vec![("markedTemplate", JsValue::String(format!("templates/{file}.j2")))]);
+        obj(vec![
+            ("markedTemplate", JsValue::String(format!("templates/{file}.j2"))),
+            ("components", obj(vec![(export, row)])),
+        ])
+    };
+    let provider_module = |dir: &str, export: &str| {
+        let row = |name: &str| obj(vec![("markedTemplate", JsValue::String(format!("templates/{dir}/{name}.j2")))]);
+        obj(vec![
+            ("markedTemplate", JsValue::String(format!("templates/{dir}/{export}Provider.j2"))),
+            ("components", obj(vec![(&format!("{export}Provider"), row(&format!("{export}Provider"))), (export, row(export))])),
+        ])
+    };
+    let manifest = obj(vec![
+        ("ui/cards/index", module("ui/cards/Header", "Header")),
+        ("ui/header/index", module("ui/header/SiteHeader", "SiteHeader")),
+        ("ui/toggle-group/index", module("ui/toggle-group/ToggleGroup", "ToggleGroup")),
+        // The entry template is the provider; `toast` is both the directory
+        // key and the key of the `Toast` export.
+        ("ui/toast/index", provider_module("ui/toast", "Toast")),
+        ("ui/alert/index", provider_module("ui/alert", "Alert")),
+    ]);
+
+    let session = RenderSession::new();
+    let custom = || barefootjs::ChildRendererSpec {
+        component_name: "Custom".to_string(),
+        template: "custom".to_string(),
+        ssr_defaults: JsValue::Object(BTreeMap::new()),
+        rest_props_name: None,
+        param_names: Vec::new(),
+    };
+    session.register_child_renderer("toggle_group".to_string(), custom());
+    session.register_child_renderer("toast".to_string(), custom());
+    // A second registration (the first `island` call after the host ran it)
+    // keeps what the first one resolved.
+    register_components_from_manifest(&session, &manifest, &HashMap::new());
+    register_components_from_manifest(&session, &manifest, &HashMap::new());
+    let env = backend_minijinja::build_environment(&dir.0);
+    let root = BfInstance::root(Arc::clone(&session), "test".to_string());
+    let html = backend_minijinja::render_named(&env, "root", root.as_mj_value(), &JsValue::Object(BTreeMap::new())).unwrap();
+    let parts: Vec<&str> = html.trim().split('|').collect();
+    let [group, header, site, toast, alert] = parts[..] else { panic!("five renders: {html}") };
+    assert_eq!(group, "custom", "a renderer the host registered is kept");
+    assert_eq!(toast, "custom", "a held directory key is kept");
+    assert!(alert.starts_with("<b bf-s=\"Alert_"), "the export, after registering twice: {alert}");
+    assert!(header.starts_with("<b bf-s=\"Header_"), "the export, not ui/header/index: {header}");
+    assert!(site.starts_with("<b bf-s=\"SiteHeader_"), "site_header: {site}");
+}

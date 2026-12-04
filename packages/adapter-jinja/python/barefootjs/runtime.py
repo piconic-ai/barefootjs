@@ -626,6 +626,24 @@ _STRIPPED_TEMPLATE_SUFFIXES = (".html.ep", ".tx", ".jinja")
 _MANIFEST_ENTRY_RE = re.compile(r"^ui/([^/]+)/index$")
 
 
+def _primary_component_name(entry: Any) -> Optional[str]:
+    """The export a manifest entry's own row renders: the `components` row
+    whose template is the entry's `markedTemplate` (`ui/button/index` ->
+    `Button`). A slotless child is scoped by it, the prefix the client
+    hydrates by. None for a build without a `components` map."""
+    if not isinstance(entry, dict):
+        return None
+    components = entry.get("components")
+    marked = entry.get("markedTemplate")
+    if not isinstance(components, dict) or not marked:
+        return None
+    for name in sorted(components):
+        row = components[name]
+        if isinstance(row, dict) and row.get("markedTemplate") == marked:
+            return name
+    return None
+
+
 def _template_name_from_marked(marked: Any) -> str:
     """A manifest `markedTemplate` path as `render_named`'s name: the
     `templates/` prefix and the engine extension stripped
@@ -1000,14 +1018,20 @@ class BarefootJS:
         emits a manifest describing every component the page might invoke.
         This walks that manifest and registers one child
         renderer per UI registry entry -- the path shape `ui/<name>/index`
-        maps to the `<name>` slot key the generated template invokes via
-        `bf.render_child('<name>', ...)`.
+        maps to the `<name>` slot key -- and one per export the entry's
+        `components` map lists, under the snake_case key the generated
+        template invokes via `bf.render_child('<key>', ...)`.
 
         `signal_init` is an opt-in override dict keyed by slot key
         (`{slot_key: props -> dict}`) for cases the static ssrDefaults
         extractor can't see through."""
         signal_inits = signal_init or {}
         self._attrs["_manifest_children_registered"] = True
+        # A key registered before this call keeps its renderer, in both
+        # passes: the first `island` call runs this registration on a host
+        # that may already hold one, or that already ran it.
+        held = set(self._child_renderers())
+        exports = []
         for entry_name, entry in (manifest or {}).items():
             # `__barefoot__` is the runtime entry, not a component.
             if entry_name == "__barefoot__":
@@ -1024,9 +1048,38 @@ class BarefootJS:
             signal_init_fn = signal_inits.get(slot_key)
             manifest_defaults = (entry or {}).get("ssrDefaults") if isinstance(entry, dict) else None
 
+            if slot_key not in held:
+                self.register_child_renderer(
+                    slot_key,
+                    self._manifest_child_renderer(
+                        template_name, signal_init_fn, manifest_defaults, _primary_component_name(entry)
+                    ),
+                )
+            components = entry.get("components")
+            if isinstance(components, dict):
+                exports.extend(components.items())
+
+        # Each export of a module under the snake_case key the compiled
+        # templates call (`bf.render_child('toggle_group', ...)` for
+        # `ui/toggle-group/index`), with its own template, defaults and scope
+        # name. Registered after every directory key and winning over them,
+        # as the Perl runtime does: for `ui/toast/index` the key `toast` is
+        # Toast's own row, not the module's first template, and an export
+        # `Header` of `ui/cards/index` is not shadowed by `ui/header/index`.
+        for component, row in sorted(exports, key=lambda e: e[0]):
+            if not isinstance(row, dict) or not row.get("markedTemplate"):
+                continue
+            key = _snake_case(component)
+            if key in held:
+                continue
             self.register_child_renderer(
-                slot_key,
-                self._manifest_child_renderer(template_name, signal_init_fn, manifest_defaults),
+                key,
+                self._manifest_child_renderer(
+                    _template_name_from_marked(row["markedTemplate"]),
+                    signal_inits.get(key),
+                    row.get("ssrDefaults"),
+                    component,
+                ),
             )
 
     def _manifest_child_renderer(

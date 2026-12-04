@@ -582,6 +582,11 @@ final class BarefootJS
     {
         $signalInits = $opts['signal_init'] ?? [];
         $this->attrs['_manifest_children_registered'] = true;
+        // A key registered before this call keeps its renderer, in both
+        // passes: the first `island` call runs this registration on a host
+        // that may already hold one, or that already ran it.
+        $held = (array) $this->_child_renderers();
+        $exports = [];
 
         foreach (self::toAssoc($manifest) as $entryName => $entry) {
             // `__barefoot__` is the runtime entry, not a component.
@@ -602,17 +607,87 @@ final class BarefootJS
             $signalInit = $signalInits[$slotKey] ?? null;
             $manifestDefaults = $entryArr['ssrDefaults'] ?? null;
 
+            if (!array_key_exists($slotKey, $held)) {
+                $this->register_child_renderer(
+                    $slotKey,
+                    $this->manifestChildRenderer($templateName, $signalInit, $manifestDefaults, self::primaryComponentName($entryArr))
+                );
+            }
+
+            $components = $entryArr['components'] ?? null;
+            if ($components instanceof \stdClass || is_array($components)) {
+                foreach (self::toAssoc($components) as $component => $row) {
+                    $exports[(string) $component] = $row;
+                }
+            }
+        }
+
+        // Each export of a module under the snake_case key the compiled
+        // templates call (`bf.render_child('toggle_group', ...)` for
+        // `ui/toggle-group/index`), with its own template, defaults and scope
+        // name. Registered after every directory key and winning over them,
+        // as the Perl runtime does: for `ui/toast/index` the key `toast` is
+        // Toast's own row, not the module's first template, and an export
+        // `Header` of `ui/cards/index` is not shadowed by `ui/header/index`.
+        $componentNames = array_map('strval', array_keys($exports));
+        sort($componentNames, SORT_STRING);
+        foreach ($componentNames as $component) {
+            $row = self::toAssoc($exports[$component]);
+            $rowMarked = $row['markedTemplate'] ?? '';
+            if (!is_string($rowMarked) || $rowMarked === '') {
+                continue;
+            }
+            $key = self::snakeCase($component);
+            if (array_key_exists($key, $held)) {
+                continue;
+            }
             $this->register_child_renderer(
-                $slotKey,
-                $this->manifestChildRenderer($templateName, $signalInit, $manifestDefaults)
+                $key,
+                $this->manifestChildRenderer(
+                    self::templateNameFromMarked($rowMarked),
+                    $signalInits[$key] ?? null,
+                    $row['ssrDefaults'] ?? null,
+                    $component
+                )
             );
         }
     }
 
-    /** A child renderer for `render_child` that renders `$templateName`
-     * with `$manifestDefaults` (or `$signalInit`) seeding the template vars,
-     * sharing this instance's registry and collectors. */
+    /** The key a compiled template calls a component by: `ToggleGroup` -> `toggle_group`. */
+    private static function snakeCase(string $name): string
+    {
+        return strtolower(ltrim((string) preg_replace('/([A-Z])/', '_$1', $name), '_'));
+    }
+
     /**
+     * The export a manifest entry's own row renders: the `components` row
+     * whose template is the entry's `markedTemplate` (`ui/button/index` ->
+     * `Button`). A slotless child is scoped by it, the prefix the client
+     * hydrates by. Null for a build without a `components` map.
+     */
+    private static function primaryComponentName(array $entry): ?string
+    {
+        $marked = $entry['markedTemplate'] ?? null;
+        if (!isset($entry['components']) || !is_string($marked) || $marked === '') {
+            return null;
+        }
+        $components = self::toAssoc($entry['components']);
+        $names = array_map('strval', array_keys($components));
+        sort($names, SORT_STRING);
+        foreach ($names as $name) {
+            $row = self::toAssoc($components[$name]);
+            if (($row['markedTemplate'] ?? null) === $marked) {
+                return $name;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * A child renderer for `render_child` that renders `$templateName` with
+     * `$manifestDefaults` (or `$signalInit`) seeding the template vars,
+     * sharing this instance's registry and collectors.
+     *
      * A child without a slot id gets the scope id `<$scopeName>_<suffix>`
      * (default: the template name); the client hydrates such a root by that
      * prefix, so it must be the component's export name.
@@ -850,7 +925,7 @@ final class BarefootJS
                 if (!is_string($marked) || $marked === '') {
                     continue;
                 }
-                $key = strtolower(ltrim((string) preg_replace('/([A-Z])/', '_$1', $component), '_'));
+                $key = self::snakeCase($component);
                 if (array_key_exists($key, $this->_child_renderers())) {
                     continue;
                 }

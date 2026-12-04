@@ -229,6 +229,25 @@ fn component_name_for_entry(entry_name: &str) -> Option<String> {
     Some(entry_name.to_string())
 }
 
+/// The `components` row an entry registers: the one named after the entry,
+/// else the one whose template is the entry's own `markedTemplate` (a
+/// `ui/<name>/index` entry is named after its directory). `None` for a build
+/// without a `components` map.
+fn own_component_row<'a>(
+    entry: &'a BTreeMap<String, JsValue>,
+    component_name: &str,
+) -> Option<(String, &'a BTreeMap<String, JsValue>)> {
+    let components = entry.get("components")?.as_object()?;
+    if let Some(row) = components.get(component_name).and_then(|r| r.as_object()) {
+        return Some((component_name.to_string(), row));
+    }
+    let marked = entry.get("markedTemplate")?.as_str()?;
+    components.iter().find_map(|(name, row)| {
+        let row = row.as_object()?;
+        (row.get("markedTemplate")?.as_str()? == marked).then(|| (name.clone(), row))
+    })
+}
+
 /// Walk a `bf build` manifest (`manifest.json`, decoded to [`JsValue`] via
 /// [`JsValue::from_json`]) and register one [`ChildRendererSpec`] per
 /// component entry into `session`, so every compiled component (anything a
@@ -260,6 +279,12 @@ pub fn register_components_from_manifest(
         Some(m) => m,
         None => return,
     };
+    // A key registered before this call keeps its renderer, in both passes:
+    // the first `island` call runs this registration on a host that may
+    // already hold one, or that already ran it.
+    let held: std::collections::HashSet<String> =
+        session.child_renderers.lock().unwrap().keys().cloned().collect();
+    let mut exports: Vec<(&String, &BTreeMap<String, JsValue>)> = Vec::new();
     for (entry_name, entry) in entries {
         if entry_name == "__barefoot__" {
             continue;
@@ -277,71 +302,114 @@ pub fn register_components_from_manifest(
         // fields belong to the file's FIRST export, which need not be the
         // one the entry is named after (`Toggle.tsx` lists `ToggleItem`
         // first). Prefer the row named after the entry.
-        let entry_obj = entry_obj
-            .get("components")
-            .and_then(|c| c.as_object())
-            .and_then(|c| c.get(&component_name))
-            .and_then(|r| r.as_object())
-            .unwrap_or(entry_obj);
+        // A `ui/<name>/index` entry is named after its directory (`button`),
+        // so its row is the one whose template is the entry's own
+        // (`Button`). That row's key is the export name a slotless child is
+        // scoped by, the prefix the client hydrates by.
+        let (export_name, entry_obj) = match own_component_row(entry_obj, &component_name) {
+            Some((name, row)) => (Some(name), row),
+            None => (None, entry_obj),
+        };
         let marked = entry_obj.get("markedTemplate").and_then(|v| v.as_str()).unwrap_or("");
         if marked.is_empty() {
             continue;
         }
         let template_name = strip_manifest_template_path(marked);
+        let scope_name = export_name.unwrap_or_else(|| template_name.clone());
         let registry_key = to_template_name(&component_name);
 
-        let ssr_defaults = entry_obj.get("ssrDefaults").cloned().unwrap_or_else(|| JsValue::Object(BTreeMap::new()));
+        if !held.contains(&registry_key) {
+            register_manifest_row(session, registry_key, template_name, scope_name, entry_obj, signal_init);
+        }
 
-        // Apply any STATIC `signal_init` overrides by REPLACING the
-        // overridden key's entry with the bare override value --
-        // `resolve_child_vars`'s non-object-entry branch (`runtime.rs`) uses
-        // a bare value as-is, unconditionally (ignoring caller props), so an
-        // overridden key now WINS over a same-named caller prop. This is a
-        // DELIBERATE FLIP from the prior contract, not a preservation of it:
-        // previously this function flattened `ssr_defaults` against an EMPTY
-        // props document at registration time and `render_child` applied the
-        // caller's props LAST (`vars = defaults; vars.extend(props)`), so a
-        // caller prop always beat a `signal_init` override. Now
-        // `render_child` applies the RESOLVED extras last (`vars = props;
-        // vars.extend(extra)`), so an override -- and any `propName` that
-        // resolves against the real caller props -- wins instead. This
-        // matches the Python/PHP/Perl ports, where `signal_init_fn`'s
-        // returned `extra` (or the propName-resolved `_derive_stash_from_
-        // defaults` output) is merged LAST over `props`
-        // (`{**props, **extra}` / `props.merge(extra)`) rather than first.
-        // Resolution against the REAL caller props now happens PER-CALL,
-        // inside `render_child`, against these RAW (un-flattened) defaults
-        // -- registering with an EMPTY props document at THIS point (the
-        // pre-#2524-fix shape) is exactly the production bug: it flattened
-        // via `derive_stash_from_defaults` before any caller was known,
-        // discarding `propName` so an aliased destructured prop's
-        // CALLER-facing key could never later resolve.
-        let mut defaults_map = match &ssr_defaults {
-            JsValue::Object(m) => m.clone(),
-            _ => BTreeMap::new(),
-        };
-        if let Some(overrides) = signal_init.get(&registry_key) {
-            if let Some(over) = overrides.as_object() {
-                for (k, v) in over {
-                    defaults_map.insert(k.clone(), v.clone());
-                }
+        if !entry_name.starts_with("ui/") {
+            continue;
+        }
+        if let Some(components) = entry.as_object().and_then(|e| e.get("components")).and_then(|c| c.as_object()) {
+            exports.extend(components.iter().filter_map(|(name, row)| row.as_object().map(|row| (name, row))));
+        }
+    }
+
+    // Each export of a `ui/<name>/index` module under the snake_case key the
+    // compiled templates call (`bf.render_child('toggle_group', ...)` for
+    // `ui/toggle-group/index`), with its own template, defaults and scope
+    // name. Registered after every directory key and winning over them, as
+    // the Perl runtime does: for `ui/toast/index` the key `toast` is Toast's
+    // own row, not the module's first template, and an export `Header` of
+    // `ui/cards/index` is not shadowed by `ui/header/index`.
+    exports.sort_by(|a, b| a.0.cmp(b.0));
+    for (name, row) in exports {
+        let marked = row.get("markedTemplate").and_then(|v| v.as_str()).unwrap_or("");
+        let key = to_template_name(name);
+        if marked.is_empty() || held.contains(&key) {
+            continue;
+        }
+        register_manifest_row(session, key, strip_manifest_template_path(marked), name.clone(), row, signal_init);
+    }
+}
+
+/// Registers one manifest row (`markedTemplate` + `ssrDefaults`) as the child
+/// renderer `render_child` finds under `registry_key`, its instances scoped
+/// as `scope_name`.
+fn register_manifest_row(
+    session: &Arc<RenderSession>,
+    registry_key: String,
+    template_name: String,
+    scope_name: String,
+    row: &BTreeMap<String, JsValue>,
+    signal_init: &HashMap<String, JsValue>,
+) {
+    let ssr_defaults = row.get("ssrDefaults").cloned().unwrap_or_else(|| JsValue::Object(BTreeMap::new()));
+
+    // Apply any STATIC `signal_init` overrides by REPLACING the
+    // overridden key's entry with the bare override value --
+    // `resolve_child_vars`'s non-object-entry branch (`runtime.rs`) uses
+    // a bare value as-is, unconditionally (ignoring caller props), so an
+    // overridden key now WINS over a same-named caller prop. This is a
+    // DELIBERATE FLIP from the prior contract, not a preservation of it:
+    // previously this function flattened `ssr_defaults` against an EMPTY
+    // props document at registration time and `render_child` applied the
+    // caller's props LAST (`vars = defaults; vars.extend(props)`), so a
+    // caller prop always beat a `signal_init` override. Now
+    // `render_child` applies the RESOLVED extras last (`vars = props;
+    // vars.extend(extra)`), so an override -- and any `propName` that
+    // resolves against the real caller props -- wins instead. This
+    // matches the Python/PHP/Perl ports, where `signal_init_fn`'s
+    // returned `extra` (or the propName-resolved `_derive_stash_from_
+    // defaults` output) is merged LAST over `props`
+    // (`{**props, **extra}` / `props.merge(extra)`) rather than first.
+    // Resolution against the REAL caller props now happens PER-CALL,
+    // inside `render_child`, against these RAW (un-flattened) defaults
+    // -- registering with an EMPTY props document at THIS point (the
+    // pre-#2524-fix shape) is exactly the production bug: it flattened
+    // via `derive_stash_from_defaults` before any caller was known,
+    // discarding `propName` so an aliased destructured prop's
+    // CALLER-facing key could never later resolve.
+    let mut defaults_map = match &ssr_defaults {
+        JsValue::Object(m) => m.clone(),
+        _ => BTreeMap::new(),
+    };
+    if let Some(overrides) = signal_init.get(&registry_key) {
+        if let Some(over) = overrides.as_object() {
+            for (k, v) in over {
+                defaults_map.insert(k.clone(), v.clone());
             }
         }
-        let defaults = JsValue::Object(defaults_map);
-
-        let (rest_props_name, param_names) = rest_and_param_names(&ssr_defaults);
-
-        session.register_child_renderer(
-            registry_key,
-            ChildRendererSpec {
-                component_name: template_name.clone(),
-                template: template_name,
-                ssr_defaults: defaults,
-                rest_props_name,
-                param_names,
-            },
-        );
     }
+    let defaults = JsValue::Object(defaults_map);
+
+    let (rest_props_name, param_names) = rest_and_param_names(&ssr_defaults);
+
+    session.register_child_renderer(
+        registry_key,
+        ChildRendererSpec {
+            component_name: scope_name,
+            template: template_name,
+            ssr_defaults: defaults,
+            rest_props_name,
+            param_names,
+        },
+    );
 }
 
 /// The rest-bag name and the CALLER-facing declared param names (`propName`,

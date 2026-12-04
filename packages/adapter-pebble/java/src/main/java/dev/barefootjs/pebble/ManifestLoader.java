@@ -158,17 +158,35 @@ public final class ManifestLoader {
       JsonObject components = entryObj.has("components") && entryObj.get("components").isJsonObject()
           ? entryObj.getAsJsonObject("components")
           : null;
-      // (`ui/badge/index` names its `Badge` row by the snake_case key.)
+      // (`ui/badge/index` names its `Badge` row by the snake_case key; a
+      // `ui/toggle-group/index` entry's row is the one whose template is the
+      // entry's own.) The row's key is the export name: `ChildMeta.
+      // componentName` scopes a slotless child, and the client hydrates it
+      // by that prefix, so `badge` would not hydrate as `Badge`.
       JsonObject own = null;
+      String ownName = componentName;
       if (components != null) {
+        String marked = entryObj.get("markedTemplate").getAsString();
         for (Map.Entry<String, JsonElement> c : components.entrySet()) {
           if (c.getValue().isJsonObject() && toSnakeCase(c.getKey()).equals(toSnakeCase(componentName))) {
             own = c.getValue().getAsJsonObject();
+            ownName = c.getKey();
             break;
           }
         }
+        for (Map.Entry<String, JsonElement> c : components.entrySet()) {
+          if (own != null) {
+            break;
+          }
+          JsonObject row = c.getValue().isJsonObject() ? c.getValue().getAsJsonObject() : null;
+          if (row != null && row.has("markedTemplate") && !row.get("markedTemplate").isJsonNull()
+              && row.get("markedTemplate").getAsString().equals(marked)) {
+            own = row;
+            ownName = c.getKey();
+          }
+        }
       }
-      registerBuildManifestEntry(out, componentName, own != null ? own : entryObj);
+      registerBuildManifestEntry(out, componentName, ownName, own != null ? own : entryObj);
       if (components != null) {
         siblings.add(components);
       }
@@ -188,8 +206,17 @@ public final class ManifestLoader {
     return out;
   }
 
-  @SuppressWarnings("unchecked")
   private static void registerBuildManifestEntry(Map<String, ChildMeta> out, String componentName, JsonObject entryObj) {
+    registerBuildManifestEntry(out, componentName, componentName, entryObj);
+  }
+
+  /**
+   * Registers `entryObj` under `toSnakeCase(key)` (the name `render_child`
+   * looks up) as the component `exportName`, which scopes a slotless child.
+   */
+  @SuppressWarnings("unchecked")
+  private static void registerBuildManifestEntry(
+      Map<String, ChildMeta> out, String key, String exportName, JsonObject entryObj) {
     Object ssrDefaultsRaw = entryObj.has("ssrDefaults") ? JsonDecode.materializeManifest(entryObj.get("ssrDefaults")) : null;
     Map<String, Object> ssrDefaults = ssrDefaultsRaw instanceof Map
         ? (Map<String, Object>) ssrDefaultsRaw
@@ -215,8 +242,8 @@ public final class ManifestLoader {
     }
 
     out.put(
-        toSnakeCase(componentName),
-        new ChildMeta(componentName, ssrDefaults, restPropsName, paramNames, templateName(entryObj)));
+        toSnakeCase(key),
+        new ChildMeta(exportName, ssrDefaults, restPropsName, paramNames, templateName(entryObj)));
   }
 
   /**

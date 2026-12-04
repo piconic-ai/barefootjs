@@ -214,6 +214,36 @@ class ManifestLoaderTest {
   }
 
   @Test
+  void uiEntryRegistersItsExportName(@TempDir Path dir) throws Exception {
+    // A slotless child is scoped by `componentName`, and the client hydrates
+    // it by that prefix: the export (`Badge`), not the directory (`badge`).
+    Path manifest = writeManifest(dir, """
+        {
+          "ui/badge/index": {
+            "markedTemplate": "templates/ui/badge/Badge.peb",
+            "components": { "Badge": { "markedTemplate": "templates/ui/badge/Badge.peb" } }
+          },
+          "ui/toggle-group/index": {
+            "markedTemplate": "templates/ui/toggle-group/ToggleGroup.peb",
+            "components": {
+              "ToggleGroupItem": { "markedTemplate": "templates/ui/toggle-group/ToggleGroupItem.peb" },
+              "ToggleGroup": { "markedTemplate": "templates/ui/toggle-group/ToggleGroup.peb" }
+            }
+          }
+        }
+        """);
+    Map<String, ChildMeta> result = ManifestLoader.loadFromBuildManifest(manifest);
+    assertEquals("Badge", result.get("badge").componentName);
+    assertEquals("ToggleGroup", result.get("toggle-group").componentName, "the entry's primary export");
+    assertEquals("ui/toggle-group/ToggleGroup", result.get("toggle-group").template);
+    // The keys a compiled template calls each export of the module by.
+    assertEquals("ToggleGroup", result.get("toggle_group").componentName);
+    assertEquals("ui/toggle-group/ToggleGroup", result.get("toggle_group").template);
+    assertEquals("ToggleGroupItem", result.get("toggle_group_item").componentName);
+    assertEquals("ui/toggle-group/ToggleGroupItem", result.get("toggle_group_item").template);
+  }
+
+  @Test
   void toSnakeCase_singleWord() {
     assertEquals("counter", ManifestLoader.toSnakeCase("Counter"));
   }
