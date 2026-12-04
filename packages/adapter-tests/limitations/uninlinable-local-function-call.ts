@@ -13,5 +13,6 @@ export default defineLimitation({
     'signal-seed-uninlinable-local-function-hides-module-function',
     'signal-seed-const-from-uninlinable-local-function',
     'signal-seed-wrapped-uninlinable-local-function',
+    'loop-row-preamble-init-only-local',
   ],
 })

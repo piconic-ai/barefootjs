@@ -9,6 +9,7 @@ import type {
 import type {
   AttrMeta,
   IREvent,
+  IRLoop,
   IRLoopChildComponent,
   SignalInfo,
   MemoInfo,
@@ -740,6 +741,12 @@ export interface LoopChildConditional {
 export interface TopLevelLoop extends LoopCore {
   kind: 'top-level'
   slotId: string
+  /**
+   * The loop's IR, for a decision read off its whole subtree (the template's
+   * `loopRowsDeferToInit`). Optional so hand-built plan fixtures keep
+   * type-checking.
+   */
+  ir?: IRLoop
   index: string | null
   template: string
   /**

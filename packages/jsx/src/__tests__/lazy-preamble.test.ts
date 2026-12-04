@@ -25,6 +25,7 @@ function preamble(text: string, declaredNames: string[], builderNames: string[] 
     segments: [{ kind: 'js', text }],
     ssrText: tsxSourceText(text),
     declaredNames,
+    outerReads: [],
     builderNames,
   }
 }
@@ -132,6 +133,7 @@ describe('analyzeLazyPreamble — refusals', () => {
       segments: [{ kind: 'jsx', ir: { type: 'text', value: 'x' } as never }],
       ssrText: tsxSourceText(''),
       declaredNames: [],
+      outerReads: [],
       builderNames: [],
     }
     const r = analyzeLazyPreamble(p, SIGNALS)

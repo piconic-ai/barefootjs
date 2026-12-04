@@ -1603,6 +1603,20 @@ import { fixture as destructureDefaultParamArraySignalSeed } from './destructure
 import { fixture as destructureDefaultParamSharedModuleConst } from './destructure-default-param-shared-module-const'
 import { fixture as loopRowKeyRelayParamDefault } from './loop-row-key-relay-param-default'
 import { fixture as loopRowArrayLiteralChildProp } from './loop-row-array-literal-child-prop'
+import { fixture as loopRowPreambleModuleConst } from './loop-row-preamble-module-const'
+import { fixture as loopRowPreambleModuleConstReads } from './loop-row-preamble-module-const-reads'
+import { fixture as loopRowPreambleComponentConst } from './loop-row-preamble-component-const'
+import { fixture as loopRowPreambleModuleConstChain } from './loop-row-preamble-module-const-chain'
+import { fixture as loopRowPreambleModuleConstNested } from './loop-row-preamble-module-const-nested'
+import { fixture as loopRowPreambleMemo } from './loop-row-preamble-memo'
+import { fixture as loopRowPreambleParamDefault } from './loop-row-preamble-param-default'
+import { fixture as flatmapBodyModuleConst } from './flatmap-body-module-const'
+import { fixture as loopRowPreambleBuilderModuleConst } from './loop-row-preamble-builder-module-const'
+import { fixture as loopRowPreambleInitOnlyLocal } from './loop-row-preamble-init-only-local'
+import { fixture as loopRowPreambleModuleConstClient } from './loop-row-preamble-module-const-client'
+import { fixture as loopRowPreambleBuilderModuleConstClient } from './loop-row-preamble-builder-module-const-client'
+import { fixture as flatmapBodyModuleConstClient } from './flatmap-body-module-const-client'
+import { fixture as loopRowPreambleInitOnlyLocalClient } from './loop-row-preamble-init-only-local-client'
 import { fixture as destructureDefaultParamInlinedConstScopeLate } from './destructure-default-param-inlined-const-scope-late'
 import { fixture as destructureDefaultParamInlinedConstScopeSupplied } from './destructure-default-param-inlined-const-scope-supplied'
 import { fixture as destructureDefaultParamInlinedConstScopeLateSupplied } from './destructure-default-param-inlined-const-scope-late-supplied'
@@ -3082,6 +3096,20 @@ export const jsxFixtures: JSXFixture[] = [
   destructureDefaultParamSharedModuleConst,
   loopRowKeyRelayParamDefault,
   loopRowArrayLiteralChildProp,
+  loopRowPreambleModuleConst,
+  loopRowPreambleModuleConstReads,
+  loopRowPreambleComponentConst,
+  loopRowPreambleModuleConstChain,
+  loopRowPreambleModuleConstNested,
+  loopRowPreambleMemo,
+  loopRowPreambleParamDefault,
+  flatmapBodyModuleConst,
+  loopRowPreambleBuilderModuleConst,
+  loopRowPreambleInitOnlyLocal,
+  loopRowPreambleModuleConstClient,
+  loopRowPreambleBuilderModuleConstClient,
+  flatmapBodyModuleConstClient,
+  loopRowPreambleInitOnlyLocalClient,
   destructureDefaultParamInlinedConstScopeLate,
   destructureDefaultParamInlinedConstScopeSupplied,
   destructureDefaultParamInlinedConstScopeLateSupplied,

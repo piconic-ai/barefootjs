@@ -8402,6 +8402,14 @@
       }
     }
   ],
+  "flatmap-body-module-const": [
+    {
+      "name": "gen:groups:empty",
+      "props": {
+        "groups": []
+      }
+    }
+  ],
   "flatmap-expression-body": [
     {
       "name": "gen:items:empty",
@@ -11395,6 +11403,126 @@
       "name": "gen:rows:empty",
       "props": {
         "rows": []
+      }
+    }
+  ],
+  "loop-row-preamble-builder-module-const": [
+    {
+      "name": "gen:rows:empty",
+      "props": {
+        "rows": []
+      }
+    }
+  ],
+  "loop-row-preamble-component-const": [
+    {
+      "name": "gen:rows:empty",
+      "props": {
+        "rows": []
+      }
+    },
+    {
+      "name": "gen:tag:empty",
+      "props": {
+        "rows": [
+          "a",
+          "b"
+        ],
+        "tag": ""
+      }
+    },
+    {
+      "name": "gen:tag:markup",
+      "props": {
+        "rows": [
+          "a",
+          "b"
+        ],
+        "tag": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:tag:multibyte",
+      "props": {
+        "rows": [
+          "a",
+          "b"
+        ],
+        "tag": "日本語"
+      }
+    }
+  ],
+  "loop-row-preamble-init-only-local": [
+    {
+      "name": "gen:rows:empty",
+      "props": {
+        "rows": []
+      }
+    }
+  ],
+  "loop-row-preamble-init-only-local-client": [
+    {
+      "name": "gen:rows:empty",
+      "props": {
+        "rows": []
+      }
+    }
+  ],
+  "loop-row-preamble-memo": [
+    {
+      "name": "gen:rows:empty",
+      "props": {
+        "rows": []
+      }
+    }
+  ],
+  "loop-row-preamble-module-const": [
+    {
+      "name": "gen:rows:empty",
+      "props": {
+        "rows": []
+      }
+    }
+  ],
+  "loop-row-preamble-module-const-chain": [
+    {
+      "name": "gen:rows:empty",
+      "props": {
+        "rows": []
+      }
+    }
+  ],
+  "loop-row-preamble-module-const-nested": [
+    {
+      "name": "gen:rows:empty",
+      "props": {
+        "rows": []
+      }
+    }
+  ],
+  "loop-row-preamble-module-const-reads": [
+    {
+      "name": "gen:rows:empty",
+      "props": {
+        "rows": []
+      }
+    }
+  ],
+  "loop-row-preamble-param-default": [
+    {
+      "name": "gen:rows:empty",
+      "props": {
+        "rows": []
+      }
+    },
+    {
+      "name": "gen:marks:empty",
+      "props": {
+        "rows": [
+          "a",
+          "b"
+        ],
+        "marks": []
       }
     }
   ],

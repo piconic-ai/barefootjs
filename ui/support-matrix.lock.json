@@ -7420,6 +7420,12 @@
               ]
             },
             {
+              "fixture": "loop-row-preamble-init-only-local",
+              "limitations": [
+                "uninlinable-local-function-call"
+              ]
+            },
+            {
               "fixture": "memo-exponent-operator",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -7679,6 +7685,12 @@
               "fixture": "keyed-row-branch-call",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-init-only-local",
+              "limitations": [
+                "uninlinable-local-function-call"
               ]
             },
             {
@@ -8040,6 +8052,24 @@
               ]
             },
             {
+              "fixture": "loop-row-preamble-component-const",
+              "limitations": [
+                "loop-row-preamble-computed-const"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-init-only-local",
+              "limitations": [
+                "uninlinable-local-function-call"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-module-const-chain",
+              "limitations": [
+                "loop-row-preamble-computed-const"
+              ]
+            },
+            {
               "fixture": "memo-exponent-operator",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -8368,6 +8398,12 @@
               ]
             },
             {
+              "fixture": "loop-row-preamble-init-only-local",
+              "limitations": [
+                "uninlinable-local-function-call"
+              ]
+            },
+            {
               "fixture": "memo-exponent-operator",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -8642,6 +8678,12 @@
               ]
             },
             {
+              "fixture": "loop-row-preamble-init-only-local",
+              "limitations": [
+                "uninlinable-local-function-call"
+              ]
+            },
+            {
               "fixture": "memo-exponent-operator",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -8895,6 +8937,12 @@
               "fixture": "keyed-row-branch-call",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-init-only-local",
+              "limitations": [
+                "uninlinable-local-function-call"
               ]
             },
             {
@@ -9172,6 +9220,12 @@
               ]
             },
             {
+              "fixture": "loop-row-preamble-init-only-local",
+              "limitations": [
+                "uninlinable-local-function-call"
+              ]
+            },
+            {
               "fixture": "memo-exponent-operator",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -9437,6 +9491,12 @@
               "fixture": "keyed-row-branch-call",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-init-only-local",
+              "limitations": [
+                "uninlinable-local-function-call"
               ]
             },
             {
@@ -9711,6 +9771,12 @@
               "fixture": "keyed-row-branch-call",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-init-only-local",
+              "limitations": [
+                "uninlinable-local-function-call"
               ]
             },
             {
@@ -10220,6 +10286,12 @@
               "fixture": "keyed-row-branch-call",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-init-only-local",
+              "limitations": [
+                "uninlinable-local-function-call"
               ]
             },
             {
@@ -11046,6 +11118,12 @@
               "fixture": "keyed-row-branch-call",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-init-only-local",
+              "limitations": [
+                "uninlinable-local-function-call"
               ]
             },
             {
@@ -12004,6 +12082,12 @@
               "fixture": "loop-row-child-children-attrs",
               "limitations": [
                 "loop-row-child-children-attrs-frozen"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-init-only-local",
+              "limitations": [
+                "uninlinable-local-function-call"
               ]
             },
             {
@@ -12989,6 +13073,12 @@
               ]
             },
             {
+              "fixture": "loop-row-preamble-init-only-local",
+              "limitations": [
+                "uninlinable-local-function-call"
+              ]
+            },
+            {
               "fixture": "map-opaque-projection",
               "limitations": [
                 "callback-outside-evaluator"
@@ -13833,6 +13923,12 @@
               ]
             },
             {
+              "fixture": "loop-row-preamble-init-only-local",
+              "limitations": [
+                "uninlinable-local-function-call"
+              ]
+            },
+            {
               "fixture": "map-opaque-projection",
               "limitations": [
                 "callback-outside-evaluator"
@@ -14662,6 +14758,12 @@
               "fixture": "keyed-row-branch-call",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-init-only-local",
+              "limitations": [
+                "uninlinable-local-function-call"
               ]
             },
             {
@@ -15503,6 +15605,12 @@
               ]
             },
             {
+              "fixture": "loop-row-preamble-init-only-local",
+              "limitations": [
+                "uninlinable-local-function-call"
+              ]
+            },
+            {
               "fixture": "map-opaque-projection",
               "limitations": [
                 "callback-outside-evaluator"
@@ -16326,6 +16434,12 @@
               "fixture": "keyed-row-branch-call",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-init-only-local",
+              "limitations": [
+                "uninlinable-local-function-call"
               ]
             },
             {
@@ -17164,6 +17278,12 @@
               "fixture": "keyed-row-branch-call",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-init-only-local",
+              "limitations": [
+                "uninlinable-local-function-call"
               ]
             },
             {
@@ -19351,6 +19471,12 @@
               ]
             },
             {
+              "fixture": "flatmap-body-module-const",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
               "fixture": "flatmap-typeof-projection",
               "limitations": [
                 "off-subset-callback-body"
@@ -19378,6 +19504,24 @@
               "fixture": "keyed-row-branch-call",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-builder-module-const",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-init-only-local",
+              "limitations": [
+                "uninlinable-local-function-call"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-module-const",
+              "limitations": [
+                "statement-body-callback"
               ]
             },
             {
@@ -20477,6 +20621,12 @@
               ]
             },
             {
+              "fixture": "flatmap-body-module-const",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
               "fixture": "flatmap-typeof-projection",
               "limitations": [
                 "off-subset-callback-body"
@@ -20504,6 +20654,24 @@
               "fixture": "keyed-row-branch-call",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-builder-module-const",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-init-only-local",
+              "limitations": [
+                "uninlinable-local-function-call"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-module-const",
+              "limitations": [
+                "statement-body-callback"
               ]
             },
             {
@@ -21723,6 +21891,12 @@
               ]
             },
             {
+              "fixture": "flatmap-body-module-const",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
               "fixture": "flatmap-typeof-projection",
               "limitations": [
                 "off-subset-callback-body"
@@ -21876,6 +22050,36 @@
               "fixture": "loop-row-child-untyped-array-mismatched-keys",
               "limitations": [
                 "untyped-loop-array-no-row-struct"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-builder-module-const",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-component-const",
+              "limitations": [
+                "loop-row-preamble-computed-const"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-init-only-local",
+              "limitations": [
+                "uninlinable-local-function-call"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-module-const",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-module-const-chain",
+              "limitations": [
+                "loop-row-preamble-computed-const"
               ]
             },
             {
@@ -23215,6 +23419,12 @@
               ]
             },
             {
+              "fixture": "flatmap-body-module-const",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
               "fixture": "flatmap-typeof-projection",
               "limitations": [
                 "off-subset-callback-body"
@@ -23242,6 +23452,24 @@
               "fixture": "keyed-row-branch-call",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-builder-module-const",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-init-only-local",
+              "limitations": [
+                "uninlinable-local-function-call"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-module-const",
+              "limitations": [
+                "statement-body-callback"
               ]
             },
             {
@@ -24365,6 +24593,12 @@
               ]
             },
             {
+              "fixture": "flatmap-body-module-const",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
               "fixture": "flatmap-typeof-projection",
               "limitations": [
                 "off-subset-callback-body"
@@ -24392,6 +24626,24 @@
               "fixture": "keyed-row-branch-call",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-builder-module-const",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-init-only-local",
+              "limitations": [
+                "uninlinable-local-function-call"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-module-const",
+              "limitations": [
+                "statement-body-callback"
               ]
             },
             {
@@ -25503,6 +25755,12 @@
               ]
             },
             {
+              "fixture": "flatmap-body-module-const",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
               "fixture": "flatmap-typeof-projection",
               "limitations": [
                 "off-subset-callback-body"
@@ -25530,6 +25788,24 @@
               "fixture": "keyed-row-branch-call",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-builder-module-const",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-init-only-local",
+              "limitations": [
+                "uninlinable-local-function-call"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-module-const",
+              "limitations": [
+                "statement-body-callback"
               ]
             },
             {
@@ -26647,6 +26923,12 @@
               ]
             },
             {
+              "fixture": "flatmap-body-module-const",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
               "fixture": "flatmap-typeof-projection",
               "limitations": [
                 "off-subset-callback-body"
@@ -26674,6 +26956,24 @@
               "fixture": "keyed-row-branch-call",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-builder-module-const",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-init-only-local",
+              "limitations": [
+                "uninlinable-local-function-call"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-module-const",
+              "limitations": [
+                "statement-body-callback"
               ]
             },
             {
@@ -27761,6 +28061,12 @@
               ]
             },
             {
+              "fixture": "flatmap-body-module-const",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
               "fixture": "flatmap-typeof-projection",
               "limitations": [
                 "off-subset-callback-body"
@@ -27788,6 +28094,24 @@
               "fixture": "keyed-row-branch-call",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-builder-module-const",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-init-only-local",
+              "limitations": [
+                "uninlinable-local-function-call"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-module-const",
+              "limitations": [
+                "statement-body-callback"
               ]
             },
             {
@@ -28905,6 +29229,12 @@
               ]
             },
             {
+              "fixture": "flatmap-body-module-const",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
               "fixture": "flatmap-typeof-projection",
               "limitations": [
                 "off-subset-callback-body"
@@ -28932,6 +29262,24 @@
               "fixture": "keyed-row-branch-call",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-builder-module-const",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-init-only-local",
+              "limitations": [
+                "uninlinable-local-function-call"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-module-const",
+              "limitations": [
+                "statement-body-callback"
               ]
             },
             {
@@ -30534,6 +30882,12 @@
               ]
             },
             {
+              "fixture": "flatmap-body-module-const",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
               "fixture": "flatmap-typeof-projection",
               "limitations": [
                 "off-subset-callback-body"
@@ -30555,6 +30909,18 @@
               "fixture": "keyed-row-branch-call",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-builder-module-const",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-module-const",
+              "limitations": [
+                "statement-body-callback"
               ]
             },
             {
@@ -31402,6 +31768,12 @@
               ]
             },
             {
+              "fixture": "flatmap-body-module-const",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
               "fixture": "flatmap-typeof-projection",
               "limitations": [
                 "off-subset-callback-body"
@@ -31423,6 +31795,18 @@
               "fixture": "keyed-row-branch-call",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-builder-module-const",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-module-const",
+              "limitations": [
+                "statement-body-callback"
               ]
             },
             {
@@ -32396,6 +32780,12 @@
               ]
             },
             {
+              "fixture": "flatmap-body-module-const",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
               "fixture": "flatmap-typeof-projection",
               "limitations": [
                 "off-subset-callback-body"
@@ -32471,6 +32861,30 @@
               "fixture": "loop-row-child-untyped-array-mismatched-keys",
               "limitations": [
                 "untyped-loop-array-no-row-struct"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-builder-module-const",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-component-const",
+              "limitations": [
+                "loop-row-preamble-computed-const"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-module-const",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-module-const-chain",
+              "limitations": [
+                "loop-row-preamble-computed-const"
               ]
             },
             {
@@ -33522,6 +33936,12 @@
               ]
             },
             {
+              "fixture": "flatmap-body-module-const",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
               "fixture": "flatmap-typeof-projection",
               "limitations": [
                 "off-subset-callback-body"
@@ -33543,6 +33963,18 @@
               "fixture": "keyed-row-branch-call",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-builder-module-const",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-module-const",
+              "limitations": [
+                "statement-body-callback"
               ]
             },
             {
@@ -34408,6 +34840,12 @@
               ]
             },
             {
+              "fixture": "flatmap-body-module-const",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
               "fixture": "flatmap-typeof-projection",
               "limitations": [
                 "off-subset-callback-body"
@@ -34429,6 +34867,18 @@
               "fixture": "keyed-row-branch-call",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-builder-module-const",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-module-const",
+              "limitations": [
+                "statement-body-callback"
               ]
             },
             {
@@ -35294,6 +35744,12 @@
               ]
             },
             {
+              "fixture": "flatmap-body-module-const",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
               "fixture": "flatmap-typeof-projection",
               "limitations": [
                 "off-subset-callback-body"
@@ -35315,6 +35771,18 @@
               "fixture": "keyed-row-branch-call",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-builder-module-const",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-module-const",
+              "limitations": [
+                "statement-body-callback"
               ]
             },
             {
@@ -36186,6 +36654,12 @@
               ]
             },
             {
+              "fixture": "flatmap-body-module-const",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
               "fixture": "flatmap-typeof-projection",
               "limitations": [
                 "off-subset-callback-body"
@@ -36207,6 +36681,18 @@
               "fixture": "keyed-row-branch-call",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-builder-module-const",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-module-const",
+              "limitations": [
+                "statement-body-callback"
               ]
             },
             {
@@ -37048,6 +37534,12 @@
               ]
             },
             {
+              "fixture": "flatmap-body-module-const",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
               "fixture": "flatmap-typeof-projection",
               "limitations": [
                 "off-subset-callback-body"
@@ -37069,6 +37561,18 @@
               "fixture": "keyed-row-branch-call",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-builder-module-const",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-module-const",
+              "limitations": [
+                "statement-body-callback"
               ]
             },
             {
@@ -37922,6 +38426,12 @@
               ]
             },
             {
+              "fixture": "flatmap-body-module-const",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
               "fixture": "flatmap-typeof-projection",
               "limitations": [
                 "off-subset-callback-body"
@@ -37943,6 +38453,18 @@
               "fixture": "keyed-row-branch-call",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-builder-module-const",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-module-const",
+              "limitations": [
+                "statement-body-callback"
               ]
             },
             {
@@ -40801,6 +41323,12 @@
               ]
             },
             {
+              "fixture": "loop-row-preamble-module-const",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
               "fixture": "map-array-builder-body",
               "limitations": [
                 "statement-body-callback"
@@ -41654,6 +42182,12 @@
               "fixture": "keyed-row-branch-call",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-module-const",
+              "limitations": [
+                "statement-body-callback"
               ]
             },
             {
@@ -42735,6 +43269,24 @@
               ]
             },
             {
+              "fixture": "loop-row-preamble-component-const",
+              "limitations": [
+                "loop-row-preamble-computed-const"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-module-const",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-module-const-chain",
+              "limitations": [
+                "loop-row-preamble-computed-const"
+              ]
+            },
+            {
               "fixture": "map-array-builder-body",
               "limitations": [
                 "statement-body-callback"
@@ -43723,6 +44275,12 @@
               ]
             },
             {
+              "fixture": "loop-row-preamble-module-const",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
               "fixture": "map-array-builder-body",
               "limitations": [
                 "statement-body-callback"
@@ -44603,6 +45161,12 @@
               ]
             },
             {
+              "fixture": "loop-row-preamble-module-const",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
               "fixture": "map-array-builder-body",
               "limitations": [
                 "statement-body-callback"
@@ -45468,6 +46032,12 @@
               "fixture": "keyed-row-branch-call",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-module-const",
+              "limitations": [
+                "statement-body-callback"
               ]
             },
             {
@@ -46351,6 +46921,12 @@
               ]
             },
             {
+              "fixture": "loop-row-preamble-module-const",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
               "fixture": "map-array-builder-body",
               "limitations": [
                 "statement-body-callback"
@@ -47210,6 +47786,12 @@
               "fixture": "keyed-row-branch-call",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-module-const",
+              "limitations": [
+                "statement-body-callback"
               ]
             },
             {
@@ -48087,6 +48669,12 @@
               ]
             },
             {
+              "fixture": "loop-row-preamble-module-const",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
               "fixture": "map-array-builder-body",
               "limitations": [
                 "statement-body-callback"
@@ -48794,6 +49382,18 @@
               ]
             },
             {
+              "fixture": "loop-row-preamble-builder-module-const",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-module-const",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
               "fixture": "memo-block-called-function-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -49293,6 +49893,18 @@
               "fixture": "keyed-row-branch-call",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-builder-module-const",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-module-const",
+              "limitations": [
+                "statement-body-callback"
               ]
             },
             {
@@ -49813,6 +50425,30 @@
               "fixture": "loop-row-child-untyped-array-mismatched-keys",
               "limitations": [
                 "untyped-loop-array-no-row-struct"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-builder-module-const",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-component-const",
+              "limitations": [
+                "loop-row-preamble-computed-const"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-module-const",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-module-const-chain",
+              "limitations": [
+                "loop-row-preamble-computed-const"
               ]
             },
             {
@@ -50342,6 +50978,18 @@
               ]
             },
             {
+              "fixture": "loop-row-preamble-builder-module-const",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-module-const",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
               "fixture": "memo-block-called-function-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -50841,6 +51489,18 @@
               "fixture": "keyed-row-branch-call",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-builder-module-const",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-module-const",
+              "limitations": [
+                "statement-body-callback"
               ]
             },
             {
@@ -51349,6 +52009,18 @@
               "fixture": "keyed-row-branch-call",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-builder-module-const",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-module-const",
+              "limitations": [
+                "statement-body-callback"
               ]
             },
             {
@@ -51866,6 +52538,18 @@
               ]
             },
             {
+              "fixture": "loop-row-preamble-builder-module-const",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-module-const",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
               "fixture": "memo-block-called-function-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -52347,6 +53031,18 @@
               "fixture": "keyed-row-branch-call",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-builder-module-const",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-module-const",
+              "limitations": [
+                "statement-body-callback"
               ]
             },
             {
@@ -52849,6 +53545,18 @@
               "fixture": "keyed-row-branch-call",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-builder-module-const",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-module-const",
+              "limitations": [
+                "statement-body-callback"
               ]
             },
             {
@@ -58622,6 +59330,12 @@
               ]
             },
             {
+              "fixture": "loop-row-preamble-init-only-local",
+              "limitations": [
+                "uninlinable-local-function-call"
+              ]
+            },
+            {
               "fixture": "memo-typeof-through-memo",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -58689,6 +59403,12 @@
               "fixture": "keyed-row-branch-call",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-init-only-local",
+              "limitations": [
+                "uninlinable-local-function-call"
               ]
             },
             {
@@ -58783,6 +59503,24 @@
               "fixture": "loop-row-child-outer-state-key",
               "limitations": [
                 "loop-row-key-outer-state"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-component-const",
+              "limitations": [
+                "loop-row-preamble-computed-const"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-init-only-local",
+              "limitations": [
+                "uninlinable-local-function-call"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-module-const-chain",
+              "limitations": [
+                "loop-row-preamble-computed-const"
               ]
             },
             {
@@ -58898,6 +59636,12 @@
               ]
             },
             {
+              "fixture": "loop-row-preamble-init-only-local",
+              "limitations": [
+                "uninlinable-local-function-call"
+              ]
+            },
+            {
               "fixture": "memo-typeof-through-memo",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -58962,6 +59706,12 @@
               ]
             },
             {
+              "fixture": "loop-row-preamble-init-only-local",
+              "limitations": [
+                "uninlinable-local-function-call"
+              ]
+            },
+            {
               "fixture": "memo-typeof-through-memo",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -59023,6 +59773,12 @@
               "fixture": "keyed-row-branch-call",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-init-only-local",
+              "limitations": [
+                "uninlinable-local-function-call"
               ]
             },
             {
@@ -59096,6 +59852,12 @@
               ]
             },
             {
+              "fixture": "loop-row-preamble-init-only-local",
+              "limitations": [
+                "uninlinable-local-function-call"
+              ]
+            },
+            {
               "fixture": "memo-typeof-through-memo",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -59157,6 +59919,12 @@
               "fixture": "keyed-row-branch-call",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-init-only-local",
+              "limitations": [
+                "uninlinable-local-function-call"
               ]
             },
             {
@@ -59227,6 +59995,12 @@
               "fixture": "keyed-row-branch-call",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-init-only-local",
+              "limitations": [
+                "uninlinable-local-function-call"
               ]
             },
             {
@@ -62613,9 +63387,27 @@
               ]
             },
             {
+              "fixture": "flatmap-body-module-const",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
               "fixture": "keyed-row-branch-call",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-builder-module-const",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-module-const",
+              "limitations": [
+                "statement-body-callback"
               ]
             },
             {
@@ -62857,9 +63649,27 @@
               ]
             },
             {
+              "fixture": "flatmap-body-module-const",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
               "fixture": "keyed-row-branch-call",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-builder-module-const",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-module-const",
+              "limitations": [
+                "statement-body-callback"
               ]
             },
             {
@@ -63137,6 +63947,12 @@
               ]
             },
             {
+              "fixture": "flatmap-body-module-const",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
               "fixture": "keyed-row-branch-call",
               "limitations": [
                 "module-scope-helper-call"
@@ -63146,6 +63962,30 @@
               "fixture": "loop-row-absent-optional-member-attr-module-const",
               "limitations": [
                 "static-literal-loop-absent-row-field"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-builder-module-const",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-component-const",
+              "limitations": [
+                "loop-row-preamble-computed-const"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-module-const",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-module-const-chain",
+              "limitations": [
+                "loop-row-preamble-computed-const"
               ]
             },
             {
@@ -63441,9 +64281,27 @@
               ]
             },
             {
+              "fixture": "flatmap-body-module-const",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
               "fixture": "keyed-row-branch-call",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-builder-module-const",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-module-const",
+              "limitations": [
+                "statement-body-callback"
               ]
             },
             {
@@ -63691,9 +64549,27 @@
               ]
             },
             {
+              "fixture": "flatmap-body-module-const",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
               "fixture": "keyed-row-branch-call",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-builder-module-const",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-module-const",
+              "limitations": [
+                "statement-body-callback"
               ]
             },
             {
@@ -63953,9 +64829,27 @@
               ]
             },
             {
+              "fixture": "flatmap-body-module-const",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
               "fixture": "keyed-row-branch-call",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-builder-module-const",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-module-const",
+              "limitations": [
+                "statement-body-callback"
               ]
             },
             {
@@ -64215,9 +65109,27 @@
               ]
             },
             {
+              "fixture": "flatmap-body-module-const",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
               "fixture": "keyed-row-branch-call",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-builder-module-const",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-module-const",
+              "limitations": [
+                "statement-body-callback"
               ]
             },
             {
@@ -64453,9 +65365,27 @@
               ]
             },
             {
+              "fixture": "flatmap-body-module-const",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
               "fixture": "keyed-row-branch-call",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-builder-module-const",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-module-const",
+              "limitations": [
+                "statement-body-callback"
               ]
             },
             {
@@ -64703,9 +65633,27 @@
               ]
             },
             {
+              "fixture": "flatmap-body-module-const",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
               "fixture": "keyed-row-branch-call",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-builder-module-const",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-module-const",
+              "limitations": [
+                "statement-body-callback"
               ]
             },
             {
@@ -66885,6 +67833,12 @@
               "fixture": "loop-row-child-untyped-array-mismatched-keys",
               "limitations": [
                 "untyped-loop-array-no-row-struct"
+              ]
+            },
+            {
+              "fixture": "loop-row-preamble-component-const",
+              "limitations": [
+                "loop-row-preamble-computed-const"
               ]
             },
             {

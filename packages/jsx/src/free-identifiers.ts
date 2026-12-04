@@ -5,6 +5,8 @@
  */
 
 import ts from 'typescript'
+import { walkWithScope } from './scope/lexical-scope-walk.ts'
+import { isValueReferenceIdentifier } from './value-references.ts'
 
 /** A node that binds its parameters for its own extent (arrow, `function`, method, accessor, constructor). */
 function isParameterScope(n: ts.Node): n is ts.SignatureDeclaration & { parameters: ts.NodeArray<ts.ParameterDeclaration> } {
@@ -133,4 +135,52 @@ function mentionCounts(root: ts.Node): Map<string, number> {
   }
   visit(root)
   return counts
+}
+
+/**
+ * The names `nodes` read from a scope outside them, with JS scoping: a name
+ * a binding inside one of `nodes` declares (a nested function's parameter, a
+ * block's `let` / `const`, a `for` head, a catch variable) is not free where
+ * it is bound (`walkWithScope`), and neither is any of `declared`, the names
+ * the sequence declares at its own top level. Type positions are skipped, and
+ * so is every subtree `opaque` accepts. Each name maps to whether every read
+ * of it sits inside a function `deferred` accepts (one the caller knows runs
+ * only later, never while the nodes are evaluated).
+ */
+export function extractScopedFreeIdentifiers(
+  nodes: readonly ts.Node[],
+  declared: ReadonlySet<string>,
+  opaque: (n: ts.Node) => boolean,
+  deferred: (fn: ts.Node) => boolean = () => false,
+): Map<string, boolean> {
+  const ids = new Map<string, boolean>()
+  for (const root of nodes) {
+    walkWithScope(root, (ident, _parent, shadowed) => {
+      if (shadowed || declared.has(ident.text) || !isValueReferenceIdentifier(ident)) return
+      const position = readPosition(ident, root, opaque, deferred)
+      if (position === 'skipped') return
+      ids.set(ident.text, (ids.get(ident.text) ?? true) && position === 'deferred')
+    })
+  }
+  return ids
+}
+
+/**
+ * Where `n` sits below `root`: under a type position or an `opaque` subtree
+ * (`skipped`), inside a `deferred` function below `root` (`deferred`), or
+ * neither.
+ */
+function readPosition(
+  n: ts.Node,
+  root: ts.Node,
+  opaque: (n: ts.Node) => boolean,
+  deferred: (fn: ts.Node) => boolean,
+): 'skipped' | 'deferred' | 'direct' {
+  let inDeferred = false
+  for (let at: ts.Node | undefined = n.parent; at; at = at.parent) {
+    if (ts.isTypeNode(at) || opaque(at)) return 'skipped'
+    if (at === root) break
+    if (ts.isFunctionLike(at) && deferred(at)) inDeferred = true
+  }
+  return inDeferred ? 'deferred' : 'direct'
 }

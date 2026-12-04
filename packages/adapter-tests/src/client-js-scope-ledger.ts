@@ -15,12 +15,6 @@ export interface KnownHole {
 }
 
 export const KNOWN_UNDECLARED: Record<string, KnownHole> = {
-  // A signal read in a `.map()` row preamble (`row.name + suffix()`) is copied
-  // into the module-scope CSR template lambda, where the getter is not declared.
-  'keyed-row-branch-preamble-signal': {
-    names: ['suffix'],
-    limitation: 'csr-template-preamble-signal-read',
-  },
   // A parameter default reading a module const (`{ b = DEF.toUpperCase() }`)
   // beside a body const of the same name: the component's view of the file
   // hides the module const behind the body const, so no binding is declared
@@ -29,6 +23,11 @@ export const KNOWN_UNDECLARED: Record<string, KnownHole> = {
     names: ['DEF'],
     limitation: 'client-binding-named-like-module-binding',
   },
+  // #4076 (a component binding read in a `.map()` row preamble, which the
+  // module-scope CSR template splices verbatim: `row.name + suffix()`) is
+  // FIXED — the template binds each name the preamble reads
+  // (`MapCallbackPreamble.outerReads`) around the row, so
+  // `keyed-row-branch-preamble-signal` graduated.
   // #3531 (a destructure default reading an earlier param,
   // `{ off = false, on = off }`) is FIXED — the analyzer splits the default
   // at its reads of earlier bindings (`ParamInfo.defaultParts`) and

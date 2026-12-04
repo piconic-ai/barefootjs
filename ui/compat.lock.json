@@ -8548,6 +8548,125 @@
           }
         }
       },
+      "flatmap-body-module-const": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF021"
+          ],
+          "limitations": [
+            "statement-body-callback"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "flatmap-body-module-const-client"
+          }
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF021"
+          ],
+          "limitations": [
+            "statement-body-callback"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "flatmap-body-module-const-client"
+          }
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF021"
+          ],
+          "limitations": [
+            "statement-body-callback"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "flatmap-body-module-const-client"
+          }
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF021"
+          ],
+          "limitations": [
+            "statement-body-callback"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "flatmap-body-module-const-client"
+          }
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF021"
+          ],
+          "limitations": [
+            "statement-body-callback"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "flatmap-body-module-const-client"
+          }
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF021"
+          ],
+          "limitations": [
+            "statement-body-callback"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "flatmap-body-module-const-client"
+          }
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF021"
+          ],
+          "limitations": [
+            "statement-body-callback"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "flatmap-body-module-const-client"
+          }
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF021"
+          ],
+          "limitations": [
+            "statement-body-callback"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "flatmap-body-module-const-client"
+          }
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF021"
+          ],
+          "limitations": [
+            "statement-body-callback"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "flatmap-body-module-const-client"
+          }
+        }
+      },
       "flatmap-typeof-projection": {
         "blade": {
           "kind": "refusal",
@@ -9317,6 +9436,379 @@
             "state": "escapable",
             "twin": "loop-row-child-untyped-array-mismatched-keys-typed"
           }
+        }
+      },
+      "loop-row-preamble-builder-module-const": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF021"
+          ],
+          "limitations": [
+            "statement-body-callback"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "loop-row-preamble-builder-module-const-client"
+          }
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF021"
+          ],
+          "limitations": [
+            "statement-body-callback"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "loop-row-preamble-builder-module-const-client"
+          }
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF021"
+          ],
+          "limitations": [
+            "statement-body-callback"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "loop-row-preamble-builder-module-const-client"
+          }
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF021"
+          ],
+          "limitations": [
+            "statement-body-callback"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "loop-row-preamble-builder-module-const-client"
+          }
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF021"
+          ],
+          "limitations": [
+            "statement-body-callback"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "loop-row-preamble-builder-module-const-client"
+          }
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF021"
+          ],
+          "limitations": [
+            "statement-body-callback"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "loop-row-preamble-builder-module-const-client"
+          }
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF021"
+          ],
+          "limitations": [
+            "statement-body-callback"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "loop-row-preamble-builder-module-const-client"
+          }
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF021"
+          ],
+          "limitations": [
+            "statement-body-callback"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "loop-row-preamble-builder-module-const-client"
+          }
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF021"
+          ],
+          "limitations": [
+            "statement-body-callback"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "loop-row-preamble-builder-module-const-client"
+          }
+        }
+      },
+      "loop-row-preamble-component-const": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "loop-row-preamble-computed-const"
+          ]
+        }
+      },
+      "loop-row-preamble-init-only-local": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "uninlinable-local-function-call"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "loop-row-preamble-init-only-local-client"
+          }
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "uninlinable-local-function-call"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "loop-row-preamble-init-only-local-client"
+          }
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "uninlinable-local-function-call"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "loop-row-preamble-init-only-local-client"
+          }
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "uninlinable-local-function-call"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "loop-row-preamble-init-only-local-client"
+          }
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "uninlinable-local-function-call"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "loop-row-preamble-init-only-local-client"
+          }
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "uninlinable-local-function-call"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "loop-row-preamble-init-only-local-client"
+          }
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "uninlinable-local-function-call"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "loop-row-preamble-init-only-local-client"
+          }
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "uninlinable-local-function-call"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "loop-row-preamble-init-only-local-client"
+          }
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "uninlinable-local-function-call"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "loop-row-preamble-init-only-local-client"
+          }
+        }
+      },
+      "loop-row-preamble-module-const": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF021"
+          ],
+          "limitations": [
+            "statement-body-callback"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "loop-row-preamble-module-const-client"
+          }
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF021"
+          ],
+          "limitations": [
+            "statement-body-callback"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "loop-row-preamble-module-const-client"
+          }
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF021"
+          ],
+          "limitations": [
+            "statement-body-callback"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "loop-row-preamble-module-const-client"
+          }
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF021"
+          ],
+          "limitations": [
+            "statement-body-callback"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "loop-row-preamble-module-const-client"
+          }
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF021"
+          ],
+          "limitations": [
+            "statement-body-callback"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "loop-row-preamble-module-const-client"
+          }
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF021"
+          ],
+          "limitations": [
+            "statement-body-callback"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "loop-row-preamble-module-const-client"
+          }
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF021"
+          ],
+          "limitations": [
+            "statement-body-callback"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "loop-row-preamble-module-const-client"
+          }
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF021"
+          ],
+          "limitations": [
+            "statement-body-callback"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "loop-row-preamble-module-const-client"
+          }
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF021"
+          ],
+          "limitations": [
+            "statement-body-callback"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "loop-row-preamble-module-const-client"
+          }
+        }
+      },
+      "loop-row-preamble-module-const-chain": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "loop-row-preamble-computed-const"
+          ]
         }
       },
       "map-array-builder-body": {
@@ -23488,6 +23980,10 @@
         "description": "Off-subset `.find()` predicate (typeof) — JS-runtime faithful, DSL diagnostic",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/find-typeof-predicate.ts"
       },
+      "flatmap-body-module-const": {
+        "description": "A flatMap body reading a module const renders every leaf in the client template",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/flatmap-body-module-const.ts"
+      },
       "flatmap-typeof-projection": {
         "description": "Off-subset `.flatMap()` projection (typeof) — JS-runtime faithful, DSL diagnostic",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/flatmap-typeof-projection.ts"
@@ -23591,6 +24087,26 @@
       "loop-row-child-untyped-array-mismatched-keys": {
         "description": "A loop row calling a child component over an untyped object-literal array const whose rows have…",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/loop-row-child-untyped-array-mismatched-keys.ts"
+      },
+      "loop-row-preamble-builder-module-const": {
+        "description": "A loop row preamble building cells bounded by a module const renders every cell in the client…",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/loop-row-preamble-builder-module-const.ts"
+      },
+      "loop-row-preamble-component-const": {
+        "description": "A loop row preamble reading component consts, one over a prop, renders each row in the client…",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/loop-row-preamble-component-const.ts"
+      },
+      "loop-row-preamble-init-only-local": {
+        "description": "A loop row preamble reading an init-only const leaves the rows to init instead of throwing in the…",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/loop-row-preamble-init-only-local.ts"
+      },
+      "loop-row-preamble-module-const": {
+        "description": "A loop row preamble reading a module const renders each row in the client template",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/loop-row-preamble-module-const.ts"
+      },
+      "loop-row-preamble-module-const-chain": {
+        "description": "A loop row preamble reading module consts derived from other module consts renders each row",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/loop-row-preamble-module-const-chain.ts"
       },
       "map-array-builder-body": {
         "description": "imperative array-builder .map() body — JS-runtime verbatim, DSL refuses (BF021)",
@@ -24404,6 +24920,10 @@
         "description": "Off-subset `.find()` predicate deferred to the client via /* @client */",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/find-typeof-predicate-client.ts"
       },
+      "flatmap-body-module-const-client": {
+        "description": "The /* @client */ escape of a flatMap body reading a module const",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/flatmap-body-module-const-client.ts"
+      },
       "flatmap-typeof-projection-client": {
         "description": "Off-subset `.flatMap()` projection deferred to the client via /* @client */",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/flatmap-typeof-projection-client.ts"
@@ -24427,6 +24947,18 @@
       "loop-row-child-untyped-array-mismatched-keys-typed": {
         "description": "An explicit element type with an optional field lets a loop row calling a child component render…",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/loop-row-child-untyped-array-mismatched-keys-typed.ts"
+      },
+      "loop-row-preamble-builder-module-const-client": {
+        "description": "The /* @client */ escape of a loop row preamble building cells bounded by a module const",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/loop-row-preamble-builder-module-const-client.ts"
+      },
+      "loop-row-preamble-init-only-local-client": {
+        "description": "The /* @client */ escape of a loop row preamble reading an init-only const",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/loop-row-preamble-init-only-local-client.ts"
+      },
+      "loop-row-preamble-module-const-client": {
+        "description": "The /* @client */ escape of a loop row preamble reading a module const",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/loop-row-preamble-module-const-client.ts"
       },
       "map-array-builder-body-client": {
         "description": "Array-builder .map() body deferred to the client via /* @client */ — DSL BF021 suppressed",
@@ -25538,28 +26070,6 @@
         "xslate"
       ]
     },
-    "csr-template-preamble-signal-read": {
-      "title": "A signal read in a loop row preamble, in the CSR template",
-      "kind": "silent",
-      "given": "a `.map()` callback whose preamble local reads a component signal (`const label = row.name + suffix()`), in a component the page mounts from the client template instead of from server HTML",
-      "expected": "the template computes the local from the signal's initial value, as it does for a signal read in the row's JSX",
-      "actual": "emits the preamble statement into the module-scope template lambda unchanged, where the signal getter is not declared, so mounting the component throws a ReferenceError; a page hydrated from server HTML is not affected, since the template is not evaluated",
-      "fixtures": [
-        "keyed-row-branch-preamble-signal"
-      ],
-      "adapters": [
-        "hono",
-        "blade",
-        "erb",
-        "go-template",
-        "jinja",
-        "minijinja",
-        "mojolicious",
-        "pebble",
-        "twig",
-        "xslate"
-      ]
-    },
     "date-loop-row-receiver": {
       "title": "A catalogued Date method on a loop row",
       "kind": "refusal",
@@ -26009,6 +26519,20 @@
       ],
       "diagnostics": [
         "BF101"
+      ]
+    },
+    "loop-row-preamble-computed-const": {
+      "title": "A computed const read in a loop row preamble",
+      "kind": "silent",
+      "given": "a `.map()` row preamble local whose initializer reads a component or module const that is itself computed (`const next = base.k + 1`, `const prefix = tag + ':'`), not a literal",
+      "expected": "each row renders the local computed from the const's value, as a read of the const in the row's JSX does",
+      "actual": "throws while rendering: the template reads the const as a field of the component's props that the generated type does not declare",
+      "fixtures": [
+        "loop-row-preamble-component-const",
+        "loop-row-preamble-module-const-chain"
+      ],
+      "adapters": [
+        "go-template"
       ]
     },
     "loop-shadowed-const-alias-hop": {
@@ -26899,6 +27423,9 @@
       "expected": "the callback body runs and every row renders in the server HTML",
       "actual": "the compiler refuses with BF021",
       "fixtures": [
+        "flatmap-body-module-const",
+        "loop-row-preamble-builder-module-const",
+        "loop-row-preamble-module-const",
         "map-array-builder-body",
         "map-array-builder-escaping",
         "preamble-cells",
@@ -27036,6 +27563,7 @@
       "expected": "the function runs at render time and its result renders in the server HTML",
       "actual": "the compiler refuses with BF101",
       "fixtures": [
+        "loop-row-preamble-init-only-local",
         "markup-uninlinable-local-function-named-like-prop",
         "memo-uninlinable-local-function-named-like-prop",
         "signal-seed-const-from-uninlinable-local-function",
