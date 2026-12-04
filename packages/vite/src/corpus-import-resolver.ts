@@ -55,12 +55,24 @@ export interface CorpusImportResolverInput {
 /** Vite's default `resolve.extensions`, in the order it tries them. */
 const DEFAULT_VITE_EXTENSIONS = ['.mjs', '.js', '.mts', '.ts', '.jsx', '.tsx', '.json']
 
+/** The file a path names once symlinks are followed; the path itself when it names no file. */
+function realPathOf(path: string): string {
+  if (!ts.sys.realpath || !ts.sys.fileExists(path)) return path
+  return ts.sys.realpath(path)
+}
+
 /** A file the build would load → the source it stands for (a source itself, or its emitted copy). */
 function indexCorpus(files: CorpusImportResolverInput['files']): Map<string, string> {
   const sourceByFile = new Map<string, string>()
   // Sources first: a path that is both a source and another file's emitted
   // copy names the source.
   for (const file of files) sourceByFile.set(file.absPath, file.absPath)
+  // Vite answers with the real path of a symlinked file (its default,
+  // `resolve.preserveSymlinks: false`), while discovery lists the link.
+  for (const file of files) {
+    const real = realPathOf(file.absPath)
+    if (!sourceByFile.has(real)) sourceByFile.set(real, file.absPath)
+  }
   for (const file of files) {
     if (file.emittedPath !== undefined && !sourceByFile.has(file.emittedPath)) {
       sourceByFile.set(file.emittedPath, file.absPath)
