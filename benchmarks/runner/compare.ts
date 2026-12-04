@@ -328,7 +328,7 @@ export function formatReport(rows: Row[], samples: Samples, ctx: ReportContext):
     '<details>',
     '<summary>How to read this</summary>',
     '',
-    `Each side ran ${ctx.rounds} times; a value is the median of the runs' medians. ⚠️ / ✅ mark a timing or heap change where every run of this PR was slower (or faster) than every run of base, and the medians differ by at least ${MIN_CHANGE.time * 100} % (timings) or ${MIN_CHANGE.heap * 100} % (heap). Anything else is within noise. *Run-to-run spread* is how far one side's runs scattered, (max − min) / median: a change smaller than it is not measurable here. Sizes are exact, so every byte of difference is shown and marked. ❔ marks a metric that was not compared because a run failed on one side.`,
+    `Each side ran ${ctx.rounds} times; a value is the median of the runs' medians. ⚠️ / ✅ mark a timing or heap change where every run of this PR was slower (or faster) than every run of base, and the medians differ by at least ${MIN_CHANGE.time * 100} % (timings) or ${MIN_CHANGE.heap * 100} % (heap). Anything else is within noise. *Run-to-run spread* is how far one side's runs scattered, (max − min) / median: a change smaller than it is not measurable here. Sizes are exact, so every byte of difference is shown and marked. ❔ marks a timing or heap metric that was not compared because a run failed on one side; sizes are compared from any run that succeeded.`,
     '',
     'Only BarefootJS is measured: a PR does not change React or Solid. For how BarefootJS compares with them, see the results snapshot in `benchmarks/README.md`.',
     '',
