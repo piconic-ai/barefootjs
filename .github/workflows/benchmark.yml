@@ -33,9 +33,11 @@ on:
     # stacked PRs".
     branches: [main]
     # Every package the BarefootJS bench apps are built from: the runtime,
-    # and the compiler and Vite plugin that decide what code it runs.
+    # the compiler and Vite plugin that decide what code it runs, and the
+    # Hono adapter the SSR app renders with.
     paths:
       - 'packages/client/**'
+      - 'packages/adapter-hono/**'
       - 'packages/jsx/**'
       - 'packages/vite/**'
       - 'packages/shared/**'
@@ -105,9 +107,13 @@ jobs:
           build_tree .
           build_tree .bench-base
 
-      # After the installs, so bunx resolves the repo's pinned Playwright.
+      # After the installs, so bunx resolves each tree's pinned Playwright:
+      # every tree launches the Chromium its own Playwright expects, so a
+      # base on another Playwright needs its own browser (a no-op otherwise).
       - name: Install Playwright browsers
-        run: bunx playwright install --with-deps chromium
+        run: |
+          bunx playwright install --with-deps chromium
+          (cd .bench-base && bunx playwright install chromium)
 
       # Unit tests for the benchmark tooling (the compare rule, the README
       # generator's completeness checks). No other workflow runs them.

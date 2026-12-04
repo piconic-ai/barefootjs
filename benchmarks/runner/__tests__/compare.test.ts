@@ -150,6 +150,31 @@ describe('failures', () => {
   })
 })
 
+describe('incomplete rounds', () => {
+  test('a metric with fewer rounds than requested is never marked', () => {
+    // One surviving base round against five head rounds would otherwise separate.
+    const base = [{ op: { swap: [10] } }]
+    const head = [20, 20, 20, 20, 20].map((v) => ({ op: { swap: [v] } }))
+    const row = analyze(samplesOf(base, head), 5).find((r) => r.metric.key === 'dom.swap')!
+    expect(row.verdict).toBe('incomplete')
+    expect(row.head).toBe(20)
+  })
+
+  test('sizes still compare from a single round', () => {
+    const rows = analyze(samplesOf([{}], [{ shippedGzip: 13_001 }, {}]), 2)
+    expect(rows.find((r) => r.metric.key === 'dom.shippedGzip')!.verdict).toBe('worse')
+  })
+
+  test('a failed base never reads as "no change"', () => {
+    const samples = samplesOf([], [{}, {}])
+    samples.failures.base.push('no results written: latest.json')
+    const report = formatReport(analyze(samples, 2), samples, { baseLabel: 'b', headLabel: 'h', rounds: 2, harnessChanges: [] })
+    expect(report).not.toContain('No change beyond run-to-run noise.')
+    expect(report).toContain('❔ Not compared (a side has fewer than 2 good runs): create1k')
+    expect(report).toContain('❔ The base run reported failures: no results written: latest.json')
+  })
+})
+
 describe('formatReport', () => {
   const ctx = { baseLabel: 'abc', headLabel: 'def', rounds: 5, harnessChanges: [] as string[] }
 

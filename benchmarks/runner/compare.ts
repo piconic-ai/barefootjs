@@ -168,7 +168,12 @@ export function addRound(
 // Analysis
 // ---------------------------------------------------------------------------
 
-export type Verdict = 'worse' | 'better' | 'same' | 'missing'
+/**
+ * `incomplete`: a timing or heap metric with fewer rounds than requested on
+ * either side (a bench run failed). It is shown but never marked, since the
+ * separation rule's false-alarm rate holds only for full rounds.
+ */
+export type Verdict = 'worse' | 'better' | 'same' | 'incomplete' | 'missing'
 
 export interface Row {
   metric: MetricDef
@@ -192,12 +197,13 @@ function above(a: number[], b: number[]): boolean {
   return Math.min(...a) > Math.max(...b)
 }
 
-export function analyze(samples: Samples): Row[] {
+/** `rounds`: how many rounds each side was meant to have (default: the most either side got). */
+export function analyze(samples: Samples, rounds?: number): Row[] {
   return METRICS.map((metric) => {
     const entry = samples.values.get(metric.key)
-    const rounds = (side: Side) => (entry?.[side] ?? []).filter((r) => r.length > 0).map((r) => median(r))
-    const b = rounds('base')
-    const h = rounds('head')
+    const medians = (side: Side) => (entry?.[side] ?? []).filter((r) => r.length > 0).map((r) => median(r))
+    const b = medians('base')
+    const h = medians('head')
     if (b.length === 0 || h.length === 0) {
       return { metric, base: Number.NaN, head: Number.NaN, change: Number.NaN, spread: null, verdict: 'missing' }
     }
@@ -210,6 +216,8 @@ export function analyze(samples: Samples): Row[] {
       return { metric, base, head, change, spread: null, verdict }
     }
     const spread = Math.max(relSpread(b), relSpread(h))
+    const wanted = rounds ?? Math.max(b.length, h.length)
+    if (b.length < wanted || h.length < wanted) return { metric, base, head, change, spread, verdict: 'incomplete' }
     const big = Math.abs(change) >= MIN_CHANGE[metric.kind]
     const verdict: Verdict = big && above(h, b) ? 'worse' : big && above(b, h) ? 'better' : 'same'
     return { metric, base, head, change, spread, verdict }
@@ -243,7 +251,7 @@ function pct(change: number): string {
   return `${v > 0 ? '+' : '−'}${Math.abs(v).toFixed(1)} %`
 }
 
-const MARK: Record<Verdict, string> = { worse: '⚠️', better: '✅', same: '', missing: '❔' }
+const MARK: Record<Verdict, string> = { worse: '⚠️', better: '✅', same: '', incomplete: '❔', missing: '❔' }
 
 function fmtSpread(row: Row): string {
   if (row.spread === null) return 'exact'
@@ -282,7 +290,14 @@ export function formatReport(rows: Row[], samples: Samples, ctx: ReportContext):
   }
   if (worse.length > 0) summary.push(`⚠️ **Slower or larger than base:** ${describe(worse)}`)
   if (better.length > 0) summary.push(`✅ Faster or smaller than base: ${describe(better)}`)
-  if (worse.length === 0 && better.length === 0 && samples.failures.head.length === 0) {
+  const gaps = rows.filter((r) => r.verdict === 'incomplete' || r.verdict === 'missing')
+  if (gaps.length > 0) {
+    summary.push(
+      `❔ Not compared (a side has fewer than ${ctx.rounds} good runs): ${gaps.map((r) => r.metric.label).join(', ')}`,
+    )
+  }
+  const failed = samples.failures.head.length > 0 || samples.failures.base.length > 0
+  if (worse.length === 0 && better.length === 0 && gaps.length === 0 && !failed) {
     summary.push('No change beyond run-to-run noise.')
   }
 
@@ -313,7 +328,7 @@ export function formatReport(rows: Row[], samples: Samples, ctx: ReportContext):
     '<details>',
     '<summary>How to read this</summary>',
     '',
-    `Each side ran ${ctx.rounds} times; a value is the median of the runs' medians. ⚠️ / ✅ mark a timing or heap change where every run of this PR was slower (or faster) than every run of base, and the medians differ by at least ${MIN_CHANGE.time * 100} % (timings) or ${MIN_CHANGE.heap * 100} % (heap). Anything else is within noise. *Run-to-run spread* is how far one side's runs scattered, (max − min) / median: a change smaller than it is not measurable here. Sizes are exact, so every byte of difference is shown and marked.`,
+    `Each side ran ${ctx.rounds} times; a value is the median of the runs' medians. ⚠️ / ✅ mark a timing or heap change where every run of this PR was slower (or faster) than every run of base, and the medians differ by at least ${MIN_CHANGE.time * 100} % (timings) or ${MIN_CHANGE.heap * 100} % (heap). Anything else is within noise. *Run-to-run spread* is how far one side's runs scattered, (max − min) / median: a change smaller than it is not measurable here. Sizes are exact, so every byte of difference is shown and marked. ❔ marks a metric that was not compared because a run failed on one side.`,
     '',
     'Only BarefootJS is measured: a PR does not change React or Solid. For how BarefootJS compares with them, see the results snapshot in `benchmarks/README.md`.',
     '',
@@ -440,7 +455,7 @@ async function main() {
     rounds,
     harnessChanges: diffBlobIds(await blobIds(base), await blobIds(head)),
   }
-  const report = formatReport(analyze(samples), samples, ctx)
+  const report = formatReport(analyze(samples, rounds), samples, ctx)
   if (md) console.log(report)
   else console.error(`\n${report}`)
   if (samples.failures.head.length > 0) process.exitCode = 1

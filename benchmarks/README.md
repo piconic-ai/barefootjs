@@ -187,7 +187,8 @@ Two workflows:
   this marks nothing in practice. React and Solid are not run there; how
   BarefootJS compares with them is the Results snapshot below. It runs on
   main-based PRs touching the BarefootJS packages (`client`, `jsx`, `vite`,
-  `shared`, `streaming`) or `benchmarks/**`. A stacked PR (base is not
+  `shared`, `streaming`, `adapter-hono`) or `benchmarks/**`. A metric with a
+  failed run on either side is shown with ❔ and never marked. A stacked PR (base is not
   `main`) does not run it; dispatch it by hand against the branch when you
   need the numbers early, which compares with `main` (see AGENTS.md, "CI on
   stacked PRs"). Locally:
