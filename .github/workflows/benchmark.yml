@@ -119,9 +119,11 @@ jobs:
       # ("Matching delimiter not found") and masking the real error.
       - name: Compare BarefootJS with the base
         id: compare
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           set +e
-          bun benchmarks/runner/compare.ts --base=.bench-base --md > /tmp/bench-compare.md
+          bun benchmarks/runner/compare.ts --base=.bench-base --head-label="$HEAD_SHA" --md > /tmp/bench-compare.md
           status=$?
           {
             echo 'result<<BENCH_EOF'
@@ -156,4 +158,4 @@ jobs:
 
             ${{ steps.compare.outputs.result }}
 
-            [Job log](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}) · `${{ github.event.pull_request.head.sha }}`
+            [Job log](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})

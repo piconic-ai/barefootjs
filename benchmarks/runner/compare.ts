@@ -32,14 +32,16 @@
  * from the measurement rather than from the framework.
  *
  * Usage:
- *   bun benchmarks/runner/compare.ts --base=<checkout> [--head=<checkout>] [--rounds=5] [--md]
+ *   bun benchmarks/runner/compare.ts --base=<checkout> [--head=<checkout>] [--head-label=<sha>] [--rounds=5] [--md]
  *
- * --head defaults to this checkout. Both trees need `bun install`, the
+ * --head defaults to this checkout; --head-label names it in the report
+ * (default: its HEAD commit). Both trees need `bun install`, the
  * packages built, and `bun benchmarks/runner/build.ts --app=barefoot` plus
  * the three `benchmarks/ssr/apps/<fw>/build.ts` run first (see
  * benchmark.yml). Exits non-zero when a bench run fails, never because of
  * a regression: the comment informs a reviewer, it does not gate the merge.
  */
+import { rm } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import type { FullResults } from './report.ts'
 import { OP_ORDER } from './report.ts'
@@ -367,12 +369,13 @@ async function run(tree: string, script: string, args: string[]): Promise<boolea
   return (await proc.exited) === 0
 }
 
-async function readJson<T>(path: string): Promise<T> {
-  return JSON.parse(await Bun.file(path).text()) as T
-}
+const RESULT_FILES = ['latest.json', 'ssr-latest.json', 'ssr-memory-latest.json'] as const
 
 async function measureTree(tree: string, side: Side, samples: Samples): Promise<void> {
   const results = join(tree, 'benchmarks', 'results')
+  // Clear the previous round's files first: a bench that dies before writing
+  // must leave a gap, not let the last round's numbers count twice.
+  for (const f of RESULT_FILES) await rm(join(results, f), { force: true })
   const ok = [
     await run(tree, 'benchmarks/runner/bench-dom.ts', [`--framework=${FRAMEWORK}`]),
     await run(tree, 'benchmarks/ssr/bench-ssr.ts', [`--framework=${FRAMEWORK}`]),
@@ -381,13 +384,19 @@ async function measureTree(tree: string, side: Side, samples: Samples): Promise<
     await run(tree, 'benchmarks/ssr/bench-ssr-memory.ts', [`--framework=${FRAMEWORK}`]),
   ]
   if (ok.some((x) => !x)) samples.failures[side].push('a bench script exited non-zero (see the job log)')
-  addRound(
-    samples,
-    side,
-    await readJson<FullResults>(join(results, 'latest.json')),
-    await readJson<SsrJson>(join(results, 'ssr-latest.json')),
-    await readJson<SsrMemoryJson>(join(results, 'ssr-memory-latest.json')),
+  const files = await Promise.all(
+    RESULT_FILES.map(async (f) => {
+      const file = Bun.file(join(results, f))
+      return (await file.exists()) ? JSON.parse(await file.text()) : null
+    }),
   )
+  const missing = RESULT_FILES.filter((_, i) => files[i] === null)
+  if (missing.length > 0) {
+    samples.failures[side].push(`no results written: ${missing.join(', ')}`)
+    return
+  }
+  const [dom, ssr, mem] = files as [FullResults, SsrJson, SsrMemoryJson]
+  addRound(samples, side, dom, ssr, mem)
 }
 
 async function gitLabel(tree: string): Promise<string> {
@@ -402,7 +411,9 @@ async function main() {
   const arg = (name: string) => args.find((a) => a.startsWith(`--${name}=`))?.split('=').slice(1).join('=')
   const baseArg = arg('base')
   if (!baseArg) {
-    console.error('usage: bun benchmarks/runner/compare.ts --base=<checkout> [--head=<checkout>] [--rounds=5] [--md]')
+    console.error(
+      'usage: bun benchmarks/runner/compare.ts --base=<checkout> [--head=<checkout>] [--head-label=<sha>] [--rounds=5] [--md]',
+    )
     process.exit(2)
   }
   const base = resolve(baseArg)
@@ -423,7 +434,9 @@ async function main() {
 
   const ctx: ReportContext = {
     baseLabel: await gitLabel(base),
-    headLabel: await gitLabel(head),
+    // A pull_request checkout is GitHub's merge of the PR into its base, whose
+    // SHA names nothing the reader knows; benchmark.yml passes the PR head's.
+    headLabel: arg('head-label')?.slice(0, 10) || (await gitLabel(head)),
     rounds,
     harnessChanges: diffBlobIds(await blobIds(base), await blobIds(head)),
   }
