@@ -181,6 +181,7 @@ export { isBareStringLiteral, isLiteralIndex, isStringTypeInfo } from './adapter
 export { collectBooleanTypedProps, collectNullableOptionalProps, isBooleanTypedPropRef } from './adapters/prop-classes.ts'
 export type { BooleanTypedPropContext } from './adapters/prop-classes.ts'
 export { collectImportedLoopChildComponentErrors, hasClientInteractivity } from './adapters/component-tree.ts'
+export { isServerComponent } from './server-component.ts'
 export {
   ARRAY_METHOD_CATALOGUE,
   emitArrayMethod,

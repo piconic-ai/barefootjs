@@ -25,6 +25,7 @@
  */
 
 import type { ComponentIR, IRComponent } from './types.ts'
+import { isServerComponent } from './server-component.ts'
 
 /**
  * True when `ir`'s render root needs the comment-based scope marker pair:
@@ -41,7 +42,7 @@ import type { ComponentIR, IRComponent } from './types.ts'
 function needsComponentRootScopeComment(ir: ComponentIR): boolean {
   if (ir.root.type !== 'component') return false
   const hasClientInteractivity =
-    ir.metadata.isClientComponent || (ir.metadata.clientAnalysis?.needsInit ?? false)
+    !isServerComponent(ir) || (ir.metadata.clientAnalysis?.needsInit ?? false)
   return hasClientInteractivity
 }
 

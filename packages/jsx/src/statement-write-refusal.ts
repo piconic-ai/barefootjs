@@ -76,6 +76,7 @@
 
 import { mapParsedExpr, type ParsedExpr } from './expression-parser.ts'
 import { localBindings, type LocalBindingResolver } from './local-call-body.ts'
+import { isServerComponent } from './server-component.ts'
 import { walkServerReads } from './server-read-walk.ts'
 import type { CompilerError, ComponentIR, InitStatementInfo, IRMetadata, SourceLocation, TypeInfo } from './types.ts'
 import type { ValueUse } from './value-uses.ts'
@@ -153,7 +154,7 @@ export function checkStatementWrites(ir: ComponentIR, errors: CompilerError[]): 
       errors.push(error)
     },
   }
-  if (ir.metadata.isClientComponent) refuseInitReadsAfterWrite(check)
+  if (!isServerComponent(ir)) refuseInitReadsAfterWrite(check)
   refuseMarkupReads(check)
   refuseServerReadDeclarations(check)
 }
