@@ -5593,7 +5593,8 @@ export interface ClientImportCorpusRow {
  *
  *   - a discovered no-directive file exports a component under the
  *     imported name (first file wins on a duplicate name, the rule
- *     `@barefootjs/vite`'s name index uses to link child bundles), and
+ *     `@barefootjs/vite`'s name index uses to link child bundles; a default
+ *     import is looked up by its local name), and
  *   - the specifier, minus its first segment (the alias head), is the tail
  *     of that file's path, with the extension and a trailing `/index`
  *     dropped.
@@ -5621,7 +5622,10 @@ export function findAliasedClientImportsOfServerComponents(
     const byImport = new Map<string, { ref: ComponentImportRef; target: ClientImportCorpusRow; names: string[] }>()
     for (const ref of row.componentImports) {
       if (isResolvableComponentSource(ref.source)) continue
-      const target = byName.get(ref.importedName)
+      // A default import carries no export name, so its local name stands
+      // in (`import Card from '@/components/card'`).
+      const exportName = ref.importedName === 'default' ? ref.localName : ref.importedName
+      const target = byName.get(exportName)
       if (!target || target === row || target.isClient) continue
       if (!specifierNamesFile(ref.source, target.absPath)) continue
       const key = `${ref.loc.start.line}:${ref.loc.start.column}`

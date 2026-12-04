@@ -491,6 +491,32 @@ describe('BF003 — aliased imports, answered from the discovered corpus', () =>
     expect(errors[0].message).toContain("'FieldLabel'")
   })
 
+  test('follows a default import by its local name', () => {
+    const defaultLabel = row('/app/components/ui/label/index.tsx', `
+      export default function Label({ children }: { children?: unknown }) {
+        return <label>{children}</label>
+      }
+    `)
+    const errors = findAliasedClientImportsOfServerComponents([defaultLabel, form('@/components/ui/label', 'Label')])
+    expect(errors).toHaveLength(1)
+    expect(errors[0].message).toContain("'Label' from '@/components/ui/label'")
+  })
+
+  test('reports two bindings of one import declaration once', () => {
+    const pair = row('/app/components/ui/label/index.tsx', `
+      export function Label() { return <label>a</label> }
+      export function Hint() { return <small>b</small> }
+    `)
+    const both = row('/app/components/form.tsx', `
+      'use client'
+      import { Label, Hint } from '@/components/ui/label'
+      export function Form() { return <div><Label /><Hint /></div> }
+    `)
+    const errors = findAliasedClientImportsOfServerComponents([pair, both])
+    expect(errors).toHaveLength(1)
+    expect(errors[0].message).toContain("'Label', 'Hint'")
+  })
+
   test('does not fire when the target file has "use client"', () => {
     expect(findAliasedClientImportsOfServerComponents([clientLabel, form('@/components/ui/label')])).toEqual([])
   })
