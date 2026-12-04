@@ -83,6 +83,31 @@ describe('parseChangesetsChangelog', () => {
     expect(releases.get('0.41.3')!).toEqual({ version: '0.41.3', groups: [], notes: ['No changes in this release.'] })
   })
 
+  test('keeps an unindented (lazy) continuation line inside its item', () => {
+    const r = parseChangesetsChangelog(
+      [
+        '## 0.31.0',
+        '',
+        '### Minor Changes',
+        '',
+        '- abc1234: Every adapter emits a `<link rel="modulepreload"',
+        'crossorigin href="…">` before its scripts,',
+        '  in its own native form.',
+        '- def5678: Next item.',
+        '',
+      ].join('\n'),
+    )
+    expect(r.get('0.31.0')!.groups[0].items).toEqual([
+      [
+        'Every adapter emits a `<link rel="modulepreload"',
+        'crossorigin href="…">` before its scripts,',
+        'in its own native form.',
+      ],
+      ['Next item.'],
+    ])
+    expect(r.get('0.31.0')!.notes).toEqual([])
+  })
+
   test('does not mistake ordinary text before a colon for a hash', () => {
     const r = parseChangesetsChangelog('## 1.0.0\n\n### Patch Changes\n\n- Note: keep this prefix\n')
     expect(r.get('1.0.0')!.groups[0].items[0][0]).toBe('Note: keep this prefix')
@@ -174,14 +199,50 @@ describe('fillCpanChanges', () => {
 
 // The committed Changes files are what CPAN shows. Every release they list
 // must carry a body, so an empty entry (the state metacpan showed before
-// this was derived from CHANGELOG.md) fails here instead of on metacpan.
+// this was derived from CHANGELOG.md) fails here instead of on metacpan, and
+// a generated body that no longer matches what the renderer makes from
+// CHANGELOG.md (a parser fix that was never re-run over the backfill) fails
+// too. Hand-written bodies are not generated output and are left alone.
 describe('committed Perl Changes', () => {
   const root = fileURLToPath(new URL('../../..', import.meta.url))
   for (const dir of ['packages/adapter-perl', 'packages/adapter-mojolicious', 'packages/adapter-xslate']) {
-    test(`${dir}/Changes is in sync with its CHANGELOG.md`, () => {
-      const changes = readFileSync(join(root, dir, 'Changes'), 'utf8')
-      const changelog = parseChangesetsChangelog(readFileSync(join(root, dir, 'CHANGELOG.md'), 'utf8'))
+    const changes = readFileSync(join(root, dir, 'Changes'), 'utf8')
+    const changelog = parseChangesetsChangelog(readFileSync(join(root, dir, 'CHANGELOG.md'), 'utf8'))
+
+    test(`${dir}/Changes has no empty entry its CHANGELOG.md could fill`, () => {
       expect(fillCpanChanges(changes, changelog)).toBe(changes)
+    })
+
+    test(`${dir}/Changes generated entries match the current renderer`, () => {
+      for (const [version, body] of changesBodies(changes)) {
+        const notes = changelog.get(version)
+        if (!notes || !isGenerated(body)) continue
+        expect({ version, body }).toEqual({ version, body: renderCpanChangesBody(notes) })
+      }
     })
   }
 })
+
+/** version → body lines (trailing blank lines dropped) of a CPAN Changes file. */
+function changesBodies(changes: string): Map<string, string[]> {
+  const bodies = new Map<string, string[]>()
+  let body: string[] | undefined
+  for (const line of changes.split('\n')) {
+    const m = /^(\S+) - \d{4}-\d{2}-\d{2}$/.exec(line)
+    if (m) {
+      body = []
+      bodies.set(m[1], body)
+    } else if (body && (line === '' || /^\s/.test(line))) {
+      body.push(line)
+    }
+  }
+  for (const b of bodies.values()) {
+    while (b.length > 0 && b[b.length - 1] === '') b.pop()
+    while (b.length > 0 && b[0] === '') b.shift()
+  }
+  return bodies
+}
+
+function isGenerated(body: string[]): boolean {
+  return body.length > 0 && (/^ {4}\[.+\]$/.test(body[0]) || body[0] === `    - ${LOCKSTEP_NOTE}`)
+}

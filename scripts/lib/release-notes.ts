@@ -76,14 +76,15 @@ export function parseChangesetsChangelog(markdown: string): Map<string, ReleaseN
       group.items.push(item);
       continue;
     }
-    if (item && (line.startsWith('  ') || line.trim() === '')) {
-      item.push(line.trim() === '' ? '' : line.slice(2));
+    if (item) {
+      // Everything up to the next item or heading belongs to this item.
+      // Changesets indents a changeset's lines by two spaces, but a line the
+      // author wrapped inside inline code or a tag can reach the file
+      // unindented (a Markdown lazy continuation); it still continues the item.
+      item.push(line.trim() === '' ? '' : line.startsWith('  ') ? line.slice(2) : line);
       continue;
     }
-    if (line.trim() !== '') {
-      item = undefined;
-      release.notes.push(line.trim());
-    }
+    if (line.trim() !== '') release.notes.push(line.trim());
   }
 
   for (const r of releases.values()) {
