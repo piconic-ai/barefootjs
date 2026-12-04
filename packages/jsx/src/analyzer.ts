@@ -5618,27 +5618,51 @@ export function findAliasedClientImportsOfServerComponents(
   const errors: CompilerError[] = []
   for (const row of rows) {
     if (!row.isClient) continue
-    // One diagnostic per import declaration, like the per-file check.
-    const byImport = new Map<string, { ref: ComponentImportRef; target: ClientImportCorpusRow; names: string[] }>()
-    for (const ref of row.componentImports) {
-      if (isResolvableComponentSource(ref.source)) continue
-      // A default import carries no export name, so its local name stands
-      // in (`import Card from '@/components/card'`).
-      const exportName = ref.importedName === 'default' ? ref.localName : ref.importedName
-      const target = byName.get(exportName)
-      if (!target || target === row || target.isClient) continue
-      if (!specifierNamesFile(ref.source, target.absPath)) continue
-      const key = `${ref.loc.start.line}:${ref.loc.start.column}`
-      const entry = byImport.get(key)
-      if (entry) entry.names.push(ref.localName)
-      else byImport.set(key, { ref, target, names: [ref.localName] })
-    }
-    for (const { ref, target, names } of byImport.values()) {
+    for (const { ref, target, names } of aliasedServerImports(row, byName)) {
       const suggestionTarget = path.relative(path.dirname(row.absPath), target.absPath)
       errors.push(clientImportingServerError(names, ref.source, ref.loc, suggestionTarget))
     }
   }
   return errors
+}
+
+/** One import declaration of `row` that reaches a no-directive file, with the tags it binds. */
+interface AliasedServerImport {
+  ref: ComponentImportRef
+  target: ClientImportCorpusRow
+  names: string[]
+}
+
+/** `row`'s aliased imports of no-directive components, one entry per import declaration. */
+function aliasedServerImports(
+  row: ClientImportCorpusRow,
+  byName: ReadonlyMap<string, ClientImportCorpusRow>,
+): AliasedServerImport[] {
+  const byDeclaration = new Map<string, AliasedServerImport>()
+  for (const ref of row.componentImports) {
+    const target = aliasedServerTarget(ref, row, byName)
+    if (!target) continue
+    const key = `${ref.loc.start.line}:${ref.loc.start.column}`
+    const entry = byDeclaration.get(key)
+    if (entry) entry.names.push(ref.localName)
+    else byDeclaration.set(key, { ref, target, names: [ref.localName] })
+  }
+  return [...byDeclaration.values()]
+}
+
+/** The no-directive file `ref` imports through an alias, or `null`. */
+function aliasedServerTarget(
+  ref: ComponentImportRef,
+  importer: ClientImportCorpusRow,
+  byName: ReadonlyMap<string, ClientImportCorpusRow>,
+): ClientImportCorpusRow | null {
+  if (isResolvableComponentSource(ref.source)) return null
+  // A default import carries no export name, so its local name stands
+  // in (`import Card from '@/components/card'`).
+  const exportName = ref.importedName === 'default' ? ref.localName : ref.importedName
+  const target = byName.get(exportName)
+  if (!target || target === importer || target.isClient) return null
+  return specifierNamesFile(ref.source, target.absPath) ? target : null
 }
 
 /**
