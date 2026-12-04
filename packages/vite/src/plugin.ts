@@ -67,6 +67,7 @@ import { relative, resolve, sep } from 'node:path'
 import type { Plugin, ResolvedConfig, ViteDevServer } from 'vite'
 import {
   compileJSX,
+  findAliasedClientImportsOfServerComponents,
   formatError,
   type CompileResult,
 } from '@barefootjs/jsx'
@@ -119,6 +120,22 @@ function reportErrors(result: CompileResult, source: string, projectDir: string)
     const messages = errors.map(e => formatError(e, source, { projectDir })).join('\n\n')
     throw new Error(`[${PLUGIN_NAME}] compile failed:\n\n${messages}`)
   }
+}
+
+/**
+ * Errors only the whole discovered corpus can answer. Today that is BF003
+ * for an aliased import: a `'use client'` file importing a no-directive
+ * component through `@/…`, which a single-file compile cannot resolve.
+ * Thrown in the same shape as `reportErrors`, before any file compiles.
+ */
+function reportCorpusErrors(discovered: readonly DiscoveredComponent[], projectDir: string): void {
+  const errors = findAliasedClientImportsOfServerComponents(discovered)
+  if (errors.length === 0) return
+  const contentByPath = new Map(discovered.map(c => [c.absPath, c.content]))
+  const messages = errors
+    .map(e => formatError(e, contentByPath.get(e.loc.file) ?? '', { projectDir }))
+    .join('\n\n')
+  throw new Error(`[${PLUGIN_NAME}] compile failed:\n\n${messages}`)
 }
 
 /**
@@ -421,6 +438,7 @@ export function barefoot(options: BarefootViteOptions): Plugin {
     // one-root-at-a-time incremental rebuilds. A no-op when nothing
     // type-needing changed — the common case, mirroring `CompileCache`.
     corpusProgram.seed(discovered)
+    reportCorpusErrors(discovered, projectDir)
     for (const component of discovered) {
       const content = component.content
       const canonical = compileCanonical(component.absPath, content)

@@ -11,7 +11,7 @@ import { describe, test, expect, beforeAll, afterAll } from 'bun:test'
 import { mkdtempSync, writeFileSync, rmSync, mkdirSync } from 'fs'
 import { tmpdir } from 'os'
 import path from 'path'
-import { analyzeComponent } from '../analyzer'
+import { analyzeComponent, findAliasedClientImportsOfServerComponents, scanComponentFile, type ClientImportCorpusRow } from '../analyzer'
 import { ErrorCodes } from '../errors'
 
 let fixtureDir: string
@@ -433,5 +433,97 @@ describe('BF003 — client importing server component', () => {
       parentPath
     )
     expect(bf003Errors(ctx)).toHaveLength(0)
+  })
+})
+
+describe('BF003 — aliased imports, answered from the discovered corpus', () => {
+  // A single-file compile cannot resolve `@/…`, so the build tool hands the
+  // check every discovered file (`scanComponentFile` rows).
+  function row(absPath: string, source: string): ClientImportCorpusRow {
+    const scan = scanComponentFile(source, absPath)
+    return {
+      absPath,
+      isClient: source.includes(`'use client'`),
+      exportedComponents: scan.exports,
+      componentImports: scan.componentImports,
+    }
+  }
+  const label = row('/app/components/ui/label/index.tsx', `
+    export function Label({ children }: { children?: unknown }) {
+      return <label>{children}</label>
+    }
+  `)
+  const clientLabel = row('/app/components/ui/label/index.tsx', `
+    'use client'
+    export function Label({ children }: { children?: unknown }) {
+      return <label>{children}</label>
+    }
+  `)
+  const form = (specifier: string, binding = '{ Label }', tag = 'Label') => row('/app/components/form.tsx', `
+    'use client'
+    import ${binding} from '${specifier}'
+    export function Form() {
+      return <${tag}>name</${tag}>
+    }
+  `)
+
+  test('fires for a "use client" file importing a no-directive component through an alias', () => {
+    const errors = findAliasedClientImportsOfServerComponents([label, form('@/components/ui/label')])
+    expect(errors).toHaveLength(1)
+    expect(errors[0].code).toBe(ErrorCodes.CLIENT_IMPORTING_SERVER)
+    expect(errors[0].severity).toBe('error')
+    expect(errors[0].message).toContain("'Label' from '@/components/ui/label'")
+    expect(errors[0].loc.file).toBe('/app/components/form.tsx')
+    expect(errors[0].suggestion?.message).toContain('ui/label/index.tsx')
+  })
+
+  test('follows a scoped alias head and an explicit /index', () => {
+    expect(findAliasedClientImportsOfServerComponents([label, form('@ui/components/ui/label')])).toHaveLength(1)
+    expect(findAliasedClientImportsOfServerComponents([label, form('@/components/ui/label/index')])).toHaveLength(1)
+  })
+
+  test('reports the local tag name of a renamed import', () => {
+    const errors = findAliasedClientImportsOfServerComponents([
+      label,
+      form('@/components/ui/label', '{ Label as FieldLabel }', 'FieldLabel'),
+    ])
+    expect(errors).toHaveLength(1)
+    expect(errors[0].message).toContain("'FieldLabel'")
+  })
+
+  test('does not fire when the target file has "use client"', () => {
+    expect(findAliasedClientImportsOfServerComponents([clientLabel, form('@/components/ui/label')])).toEqual([])
+  })
+
+  test('does not fire when the importer has no directive', () => {
+    const page = row('/app/components/page.tsx', `
+      import { Label } from '@/components/ui/label'
+      export function Page() { return <Label>x</Label> }
+    `)
+    expect(findAliasedClientImportsOfServerComponents([label, page])).toEqual([])
+  })
+
+  test('does not fire for a package export that only shares the name', () => {
+    expect(findAliasedClientImportsOfServerComponents([label, form('some-ui-kit')])).toEqual([])
+    expect(findAliasedClientImportsOfServerComponents([label, form('@some/ui-kit/forms')])).toEqual([])
+  })
+
+  test('does not fire for a type-only import or a binding never used as a tag', () => {
+    const typeOnly = row('/app/components/form.tsx', `
+      'use client'
+      import type { Label } from '@/components/ui/label'
+      export function Form(props: { l?: Label }) { return <p>x</p> }
+    `)
+    const unused = row('/app/components/form.tsx', `
+      'use client'
+      import { Label } from '@/components/ui/label'
+      export function Form() { return <p>{String(Label)}</p> }
+    `)
+    expect(findAliasedClientImportsOfServerComponents([label, typeOnly])).toEqual([])
+    expect(findAliasedClientImportsOfServerComponents([label, unused])).toEqual([])
+  })
+
+  test('leaves relative imports to the per-file check', () => {
+    expect(findAliasedClientImportsOfServerComponents([label, form('./ui/label')])).toEqual([])
   })
 })

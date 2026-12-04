@@ -11,7 +11,7 @@
  */
 import { readdir } from 'node:fs/promises'
 import { basename, resolve } from 'node:path'
-import { scanComponentFile } from '@barefootjs/jsx'
+import { scanComponentFile, type ComponentImportRef } from '@barefootjs/jsx'
 
 /** Does `content` start with a `'use client'` / `"use client"` directive
  * (after skipping leading block/line comments)? */
@@ -140,6 +140,14 @@ export interface DiscoveredComponent {
    */
   referencedComponents: string[]
   /**
+   * The imports behind those tags (`scanComponentFile`'s
+   * `componentImports`). Read by the corpus-wide BF003 check
+   * (`findAliasedClientImportsOfServerComponents`), which reports a
+   * `'use client'` file importing a no-directive component through an
+   * aliased specifier.
+   */
+  componentImports: ComponentImportRef[]
+  /**
    * `CompileOptions.cssLayerPrefix` this file should compile with, carried
    * over unchanged from whichever `components` entry's `dir` this file was
    * discovered under (see `ResolvedComponentDirEntry.cssLayerPrefix`).
@@ -213,6 +221,7 @@ export async function discoverComponents(
         isClient,
         exportedComponents: scan.exports,
         referencedComponents: scan.referencedComponents,
+        componentImports: scan.componentImports,
         cssLayerPrefix: entry.cssLayerPrefix,
       })
     }

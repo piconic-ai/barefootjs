@@ -920,11 +920,27 @@ BF003 fires when:
   resolves to an on-disk file, **and**
 - The resolved file does not carry `"use client"`.
 
-Aliased imports (`@/...` and other tsconfig-paths shapes) and npm-package
-specifiers are not currently resolved at this layer; ensuring the
-boundary on those routes remains the responsibility of the framework
-registry (every registry component ships `"use client"`) and of the
-shared-program-aware build pipeline.
+A single-file compile cannot resolve an aliased import (`@/...` and other
+tsconfig-paths shapes): the alias is bundler or tsconfig configuration, and
+it commonly points at the compiled output, not at the source. Those imports
+are checked by the build tool, which has the whole component corpus:
+`@barefootjs/vite` runs `findAliasedClientImportsOfServerComponents`
+(`packages/jsx/src/analyzer.ts`) over every discovered file before its eager
+compile pass. That check reports BF003 when:
+- The importing file carries `"use client"`, **and**
+- The imported binding is used as a JSX tag in the same file, **and**
+- The import specifier is not a relative path, **and**
+- A discovered file without `"use client"` exports a component under the
+  imported name (the first discovered file wins on a duplicate name), **and**
+- The specifier, minus its first path segment (the alias head), is the tail
+  of that file's path with the extension and a trailing `/index` dropped
+  (`@/components/ui/card` names `<root>/components/ui/card.tsx` and
+  `<root>/components/ui/card/index.tsx`).
+
+The path condition keeps an npm-package export that only shares a name with
+a local component out of the report. Two shapes stay unchecked: an alias
+whose head spans more than one path segment, and a compile that does not go
+through `@barefootjs/vite` (it has no corpus to ask).
 
 **Known limitation — JSX-tag shadowing.** The "used as a JSX tag" check
 matches identifier names lexically, not via symbol resolution. If a

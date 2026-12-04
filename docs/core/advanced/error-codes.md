@@ -49,6 +49,8 @@ Add `"use client"` as the first line of the file. See [Component Authoring](../c
 
 A `"use client"` component imports a component from a file without the directive.
 
+Relative imports (`./card`) are checked on every compile. Aliased imports (`@/components/card`) are checked by the `@barefootjs/vite` build, which resolves the alias against the component files it discovered.
+
 #### Fix
 
 Add `"use client"` to the imported file, or import only types and constants from it.

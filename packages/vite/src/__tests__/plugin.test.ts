@@ -362,6 +362,50 @@ describe('writeBundle: manifest → scriptAssets resolution', () => {
   })
 })
 
+describe('BF003 through an aliased import', () => {
+  let dir: string
+
+  afterEach(async () => {
+    if (dir) await rm(dir, { recursive: true, force: true })
+  })
+
+  async function buildWith(labelSource: string): Promise<AnyPlugin> {
+    dir = await mkdtemp(join(tmpdir(), 'barefoot-plugin-bf003-alias-'))
+    await mkdir(join(dir, 'src/components/ui'), { recursive: true })
+    await writeFile(join(dir, 'src/components/ui/label.tsx'), labelSource)
+    await writeFile(
+      join(dir, 'src/components/Form.tsx'),
+      [
+        '\'use client\'',
+        'import { createSignal } from \'@barefootjs/client\'',
+        'import { Label } from \'@/components/ui/label\'',
+        'export function Form() {',
+        '  const [name] = createSignal(\'a\')',
+        '  return <Label text={name()} />',
+        '}',
+      ].join('\n'),
+    )
+    const plugin = makePlugin('src/components', 'internal/views', new GoTemplateAdapter({ packageName: 'main' }))
+    await plugin.config({ root: dir }, { command: 'build', mode: 'production' })
+    plugin.configResolved({ root: dir, base: '/', build: { outDir: 'dist', manifest: true } })
+    await mkdir(join(dir, 'dist/.vite'), { recursive: true })
+    await writeFile(join(dir, 'dist/.vite/manifest.json'), '{}')
+    return plugin
+  }
+
+  // The per-file compile cannot resolve `@/…`, so before the corpus check
+  // this built clean and `Label` never hydrated.
+  test('the eager pass refuses a "use client" file importing a no-directive component', async () => {
+    const plugin = await buildWith('export function Label(props: { text: string }) { return <label>{props.text}</label> }')
+    await expect(plugin.writeBundle()).rejects.toThrow(/BF003[\s\S]*'Label' from '@\/components\/ui\/label'/)
+  })
+
+  test('the same import builds once the target has "use client"', async () => {
+    const plugin = await buildWith('\'use client\'\nexport function Label(props: { text: string }) { return <label>{props.text}</label> }')
+    await expect(plugin.writeBundle()).resolves.toBeUndefined()
+  })
+})
+
 describe('#2992: cross-file type resolution is independent of file discovery order', () => {
   let dir: string
 
