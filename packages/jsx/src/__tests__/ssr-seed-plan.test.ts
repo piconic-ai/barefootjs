@@ -472,8 +472,27 @@ describe('computeSsrSeedPlan', () => {
     expect(constantOf('n')).toBe(true)
     expect(constantOf('k')).toBe(false)
     expect(constantOf('c')).toBe(false)
-    // A module array is no template variable, so its step is not derived at all.
-    expect(step(plan, 'm').kind).toBe('opaque')
+    // A module array is no template variable; its `.length` is read as the
+    // literal it holds (`projectLiteralConstMembers`), a constant step.
+    expect(constantOf('m')).toBe(true)
+  })
+
+  test('a literal const member read beside a prop is read as its value (#4057)', () => {
+    const plan = planFor(`
+      'use client'
+      import { createMemo } from '@barefootjs/client'
+      const o = { k: 1 }
+      function C(props: { s: string }) {
+        const m = createMemo(() => ({ k: o.k, s: props.s }))
+        return <p>{m().k}{m().s}</p>
+      }
+    `)
+    const m = step(plan, 'm')
+    expect(m.kind).toBe('derived')
+    if (m.kind === 'derived') {
+      expect(m.frees).toEqual(['props'])
+      expect(m.constant).toBe(false)
+    }
   })
 
   test('a destructure default reading an earlier prop re-binds the prop first, in parameter order (#3531)', () => {

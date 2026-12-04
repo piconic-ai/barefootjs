@@ -40,11 +40,13 @@ import {
   freeIdentifiers,
   inlineBinding,
   isSupportedValue,
+  mapParsedExpr,
   parseExpression,
   stringifyParsedExpr,
   type ParsedExpr,
 } from './expression-parser.ts'
 import { templatePropReadParams } from './props-binding.ts'
+import { lookupStaticConstMember, staticIndexKey } from './static-const-member.ts'
 import { evaluateSeeds, UNRESOLVED, type SeedEvaluation } from './ssr-defaults.ts'
 import { localCallBodies, type LocalCallBindings } from './local-call-body.ts'
 import { propDefaultResolver, type PropDefaultBindings, type ResolvedPropDefault } from './prop-default-resolution.ts'
@@ -244,6 +246,24 @@ function resolveThroughLocalConsts(
     if (!changed) break
   }
   return current
+}
+
+/**
+ * `parsed` with each read of a scalar member of a literal const
+ * (`o.k` of a module `const o = { k: 1 }`) replaced by the value it reads,
+ * so a seed mixing such a read with a prop (`{ k: o.k, s: props.s }`)
+ * classifies from the names it still reads. A name a callback param binds
+ * where the read sits is not the const.
+ */
+function projectLiteralConstMembers(parsed: ParsedExpr, metadata: IRMetadata): ParsedExpr {
+  const constants = metadata.localConstants
+  if (!constants?.length) return parsed
+  return mapParsedExpr(parsed, (e, enclosing) => {
+    if (e.kind !== 'member' && e.kind !== 'index-access') return null
+    const key = e.kind === 'member' ? e.property : staticIndexKey(e.index)
+    if (key === null) return null
+    return lookupStaticConstMember(e.object, key, constants, name => enclosing.has(name))
+  })
 }
 
 /**
@@ -491,7 +511,7 @@ export function computeSsrSeedPlan(metadata: IRMetadata): SsrSeedPlan {
             // parenthesised re-parse (not the bare string) keeps a signal
             // whose shape the analyzer's pass left unparsed (`signal.parsed`
             // undefined) equally safe.
-            resolveThroughLocalConsts(signal.parsed ?? parseExpression(`(${expr})`), localConsts),
+            projectLiteralConstMembers(resolveThroughLocalConsts(signal.parsed ?? parseExpression(`(${expr})`), localConsts), metadata),
             available,
             inlined,
           )
@@ -508,7 +528,7 @@ export function computeSsrSeedPlan(metadata: IRMetadata): SsrSeedPlan {
             memo.name,
             'memo',
             expr,
-            resolveThroughLocalConsts(memo.parsed ?? parseExpression(expr), localConsts),
+            projectLiteralConstMembers(resolveThroughLocalConsts(memo.parsed ?? parseExpression(expr), localConsts), metadata),
             available,
             inlined,
           )

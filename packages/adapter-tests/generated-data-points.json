@@ -3852,6 +3852,22 @@
       }
     }
   ],
+  "composite-row-child-derived-object-memo": [
+    {
+      "name": "gen:rows:empty",
+      "props": {
+        "rows": []
+      }
+    }
+  ],
+  "composite-row-child-derived-object-memo-bracket": [
+    {
+      "name": "gen:rows:empty",
+      "props": {
+        "rows": []
+      }
+    }
+  ],
   "composite-row-child-derived-prop": [
     {
       "name": "gen:rows:empty",
@@ -12587,6 +12603,77 @@
         "zero": 0,
         "on": true,
         "items": []
+      }
+    }
+  ],
+  "memo-object-body-named-type": [
+    {
+      "name": "gen:s:empty",
+      "props": {
+        "s": ""
+      }
+    },
+    {
+      "name": "gen:s:markup",
+      "props": {
+        "s": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:s:multibyte",
+      "props": {
+        "s": "日本語"
+      }
+    }
+  ],
+  "memo-object-body-named-type-null-collections": [
+    {
+      "name": "gen:tags:empty",
+      "props": {
+        "tags": [],
+        "meta": null,
+        "none": [],
+        "empty": {}
+      }
+    }
+  ],
+  "memo-object-body-nested-named-type": [
+    {
+      "name": "gen:s:empty",
+      "props": {
+        "s": ""
+      }
+    },
+    {
+      "name": "gen:s:markup",
+      "props": {
+        "s": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:s:multibyte",
+      "props": {
+        "s": "日本語"
+      }
+    }
+  ],
+  "memo-object-body-reads-prop": [
+    {
+      "name": "gen:x:empty",
+      "props": {
+        "x": ""
+      }
+    },
+    {
+      "name": "gen:x:markup",
+      "props": {
+        "x": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:x:multibyte",
+      "props": {
+        "x": "日本語"
       }
     }
   ],

@@ -9851,6 +9851,14 @@
           }
         }
       },
+      "memo-array-of-objects-named-type": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "memo-object-literal-rows"
+          ]
+        }
+      },
       "memo-block-branch-local-scope": {
         "go-template": {
           "kind": "render",
@@ -10462,6 +10470,35 @@
           }
         }
       },
+      "memo-object-body-computed-key-module-const": {
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "memo-object-literal-computed-key"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "memo-object-body-computed-key-module-const-client"
+          }
+        }
+      },
+      "memo-object-body-named-type-non-finite": {
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "object-member-non-finite-text"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "object-member-non-finite-text"
+          ]
+        }
+      },
       "memo-object-body-reads-typeof-const": {
         "blade": {
           "kind": "refusal",
@@ -10579,6 +10616,14 @@
             "state": "escapable",
             "twin": "memo-object-body-reads-typeof-const-client"
           }
+        }
+      },
+      "memo-object-rows-read-module-const-member": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "memo-object-literal-rows"
+          ]
         }
       },
       "memo-over-array-const-index": {
@@ -23612,6 +23657,10 @@
         "description": "Markup calling a local function named like a typed prop that a template cannot inline refuses…",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/markup-uninlinable-local-function-named-like-prop.ts"
       },
+      "memo-array-of-objects-named-type": {
+        "description": "A memo returning an array of object literals under a named element type renders each row",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-array-of-objects-named-type.ts"
+      },
       "memo-block-branch-local-scope": {
         "description": "A block memo reads a module const past a branch-local of the same name (#3981)",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-block-branch-local-scope.ts"
@@ -23640,9 +23689,21 @@
         "description": "A memo applying ** and ~ to a prop renders the computed numbers (#3981)",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-exponent-operator.ts"
       },
+      "memo-object-body-computed-key-module-const": {
+        "description": "A memo returning an object literal with a computed key reading a module const member renders it",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-object-body-computed-key-module-const.ts"
+      },
+      "memo-object-body-named-type-non-finite": {
+        "description": "A memo returning non-finite numbers under a named return type renders Infinity, -Infinity and NaN",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-object-body-named-type-non-finite.ts"
+      },
       "memo-object-body-reads-typeof-const": {
         "description": "A memo reading a const member that applies typeof renders the type name (#3981)",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-object-body-reads-typeof-const.ts"
+      },
+      "memo-object-rows-read-module-const-member": {
+        "description": "A memo of object rows reading a module const member renders it in each loop row",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-object-rows-read-module-const-member.ts"
       },
       "memo-over-array-const-index": {
         "description": "A memo over an element of an array const, and over the length of a nested one (#3953)",
@@ -24459,6 +24520,10 @@
       "memo-exponent-operator-client": {
         "description": "The client-directive escape of a memo applying ** and ~ to a prop",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-exponent-operator-client.ts"
+      },
+      "memo-object-body-computed-key-module-const-client": {
+        "description": "The client-directive escape of memo-object-body-computed-key-module-const",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-object-body-computed-key-module-const-client.ts"
       },
       "memo-object-body-reads-typeof-const-client": {
         "description": "The client-directive escape of memo-object-body-reads-typeof-const",
@@ -26066,6 +26131,36 @@
         "xslate"
       ]
     },
+    "memo-object-literal-computed-key": {
+      "title": "A memo returning an object literal with a computed key",
+      "kind": "refusal",
+      "given": "a memo whose body is an object literal with a computed key (`createMemo(() => ({ ['k']: o.k }))`), whose member the server render reads (`m().k`)",
+      "expected": "the read renders the value the member holds (`v`)",
+      "actual": "the compiler refuses with BF101",
+      "fixtures": [
+        "memo-object-body-computed-key-module-const"
+      ],
+      "adapters": [
+        "go-template"
+      ],
+      "diagnostics": [
+        "BF101"
+      ]
+    },
+    "memo-object-literal-rows": {
+      "title": "A memo whose value is an array of object-literal rows, rendered in a loop",
+      "kind": "silent",
+      "given": "a memo whose value is an array of object literals, mapped (`createMemo(() => ROWS.map(r => ({ id: r, k: o.k })))`) or written in place under a named row type (`createMemo<Row[]>(() => [{ id: 'a', k: o.k }])`), rendered by a `.map()` over the memo that reads the rows' members",
+      "expected": "every row renders with its members (`av`, `bv`; `a1`, `b2`)",
+      "actual": "renders no rows",
+      "fixtures": [
+        "memo-array-of-objects-named-type",
+        "memo-object-rows-read-module-const-member"
+      ],
+      "adapters": [
+        "go-template"
+      ]
+    },
     "memo-void-operand": {
       "title": "A memo body reading a `void` expression",
       "kind": "silent",
@@ -26374,6 +26469,20 @@
       ],
       "diagnostics": [
         "BF101"
+      ]
+    },
+    "object-member-non-finite-text": {
+      "title": "A non-finite number read as an object member, printed as text",
+      "kind": "silent",
+      "given": "an object whose member holds a non-finite number (`createMemo<Obj>(() => ({ inf: 1 / 0, neg: -1 / 0 }))`), read member by member as text (`{m().inf}`)",
+      "expected": "the text spells the number as JS does (`Infinity`, `-Infinity`)",
+      "actual": "renders `Inf` / `-Inf`",
+      "fixtures": [
+        "memo-object-body-named-type-non-finite"
+      ],
+      "adapters": [
+        "mojolicious",
+        "xslate"
       ]
     },
     "object-prop-member-boolean-text-child": {
