@@ -429,7 +429,7 @@ ${inputLines.length > 0 ? inputLines.join('\n') + '\n' : ''}	props := New${compo
 	// direct-ExecuteTemplate harness shape.
 	portalCollector := bf.NewPortalCollector()
 	bf.PropagatePortals(&props, portalCollector)
-${propsLines.length > 0 ? propsLines.join('\n') + '\n' : ''}${islandCalls !== undefined ? islandMainGo(componentName, islandCalls) : ''}	if err := tmpl.ExecuteTemplate(os.Stdout, "${componentName}", props); err != nil {
+${propsLines.length > 0 ? propsLines.join('\n') + '\n' : ''}${islandMainGo(componentName, islandCalls)}	if err := tmpl.ExecuteTemplate(os.Stdout, "${componentName}", props); err != nil {
 		os.Stderr.WriteString("template error: " + err.Error() + "\\n")
 		os.Exit(1)
 	}
@@ -1526,9 +1526,10 @@ function goMapLiteralFromObject(
  * The island-mode tail of the render program: render the constructor-built
  * props `calls` times through `Renderer.Island` (one shared `Islands`, as a
  * host page has), print the results as a JSON array, and exit before the
- * normal single render.
+ * normal single render. Empty outside island mode.
  */
-function islandMainGo(componentName: string, calls: number): string {
+function islandMainGo(componentName: string, calls: number | undefined): string {
+  if (calls === undefined) return ''
   return `\t{
 \t\trenderer := bf.NewRenderer(tmpl, nil)
 \t\tislands := bf.NewIslands()
