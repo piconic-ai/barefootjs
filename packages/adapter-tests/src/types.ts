@@ -421,6 +421,7 @@ export function createFixture(input: {
   hostStyles?: string
   escapes?: ReadonlyArray<{ kind: EscapeKind; fixture: string }>
   escapeNotOwed?: EscapeNotOwed
+  exposure?: ExposureExpectation
 }): JSXFixture {
   const trimmedComponents = input.components
     ? Object.fromEntries(

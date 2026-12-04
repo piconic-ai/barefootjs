@@ -25,8 +25,9 @@
  *                   is a definition, not an opinion: the reference adapter's
  *                   output IS the contract every other adapter is measured
  *                   against.
- *   - `actual`    — (`silent` only) what the affected adapter renders
- *                   instead. For `refusal` / `by-design` the actual outcome
+ *   - `actual`    — (`silent`, or a `by-design` output difference) what the
+ *                   affected adapter renders
+ *                   instead. For a `refusal` / `by-design` refusal the actual outcome
  *                   is fully determined by `diagnostic` ("the compiler
  *                   refuses with BF101") and is rendered from it.
  *   - `diagnostic` — (`refusal` / `by-design`) the code(s) the refusal
@@ -46,8 +47,12 @@
  *   - `silent`    — output silently differs from the contract. A defect.
  *   - `refusal`   — a loud, `/* @client *\/`-escapable compile-time refusal.
  *                   A capability gap; a faithful lowering may land later.
- *   - `by-design` — an accepted permanent position: refused on purpose,
- *                   with `reason` saying why. Never graduates.
+ *   - `by-design` — an accepted permanent position, with `reason` saying
+ *                   why. Usually a shape refused on purpose (`diagnostic`).
+ *                   It can instead be an output that differs on purpose
+ *                   (`actual`, no `diagnostic`): the CSR adapter has no
+ *                   server, so what the contract says about server
+ *                   components cannot hold for it. Never graduates.
  *
  * Entries are discovered from the directory listing (`limitations/index.ts`
  * is the loader, not a list): adding or deleting a file is the whole change.
@@ -79,21 +84,37 @@ export interface RefusalLimitation extends LimitationBase {
   kind: 'refusal'
   /** The diagnostic code(s) the refusal fires with, e.g. `'BF101'` or `['BF101', 'BF102']`. */
   diagnostic: string | readonly string[]
+  actual?: undefined
 }
 
 export interface SilentLimitation extends LimitationBase {
   kind: 'silent'
   /** What the affected adapter renders instead of `expected`. One line, starts with a verb. */
   actual: string
+  diagnostic?: undefined
 }
 
-export interface ByDesignLimitation extends LimitationBase {
+interface ByDesignBase extends LimitationBase {
   kind: 'by-design'
-  /** The diagnostic code(s) the refusal fires with. */
-  diagnostic: string | readonly string[]
-  /** Why the shape will never be lowered — the design decision. */
+  /** Why the position is permanent — the design decision. */
   reason: string
 }
+
+/** A shape refused on purpose. */
+export interface ByDesignRefusal extends ByDesignBase {
+  /** The diagnostic code(s) the refusal fires with. */
+  diagnostic: string | readonly string[]
+  actual?: undefined
+}
+
+/** A shape that renders, differently from `expected`, on purpose. */
+export interface ByDesignDifference extends ByDesignBase {
+  /** What the affected adapter renders instead of `expected`. One line, starts with a verb. */
+  actual: string
+  diagnostic?: undefined
+}
+
+export type ByDesignLimitation = ByDesignRefusal | ByDesignDifference
 
 export type LimitationSpec = RefusalLimitation | SilentLimitation | ByDesignLimitation
 
@@ -105,20 +126,20 @@ export function defineLimitation<T extends LimitationSpec>(spec: T): T {
   return spec
 }
 
-/** The diagnostic code(s) of a `refusal` / `by-design` entry as an array (sorted); `[]` for `silent`. */
+/** The diagnostic code(s) of an entry as an array (sorted); `[]` for one that declares `actual` instead. */
 export function limitationDiagnostics(spec: LimitationSpec): string[] {
-  if (spec.kind === 'silent') return []
+  if (spec.diagnostic === undefined) return []
   const codes = typeof spec.diagnostic === 'string' ? [spec.diagnostic] : [...spec.diagnostic]
   return codes.sort()
 }
 
 /**
- * The `actual` line every entry renders with: declared for `silent`,
- * derived from `diagnostic` for the two refusal kinds so it is never
+ * The `actual` line every entry renders with: declared where the entry
+ * has one, derived from `diagnostic` for a refusal so it is never
  * hand-written twice.
  */
 export function limitationActual(spec: LimitationSpec): string {
-  if (spec.kind === 'silent') return spec.actual
+  if (spec.actual !== undefined) return spec.kind === 'by-design' ? `${spec.actual} (by design)` : spec.actual
   const codes = limitationDiagnostics(spec)
   const suffix = spec.kind === 'by-design' ? ' (by design)' : ''
   return `the compiler refuses with ${codes.join(' / ')}${suffix}`
