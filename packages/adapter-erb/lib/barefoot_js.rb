@@ -465,6 +465,11 @@ module BarefootJS
     # opt-in override for defaults the static extractor can't see through.
     def register_components_from_manifest(manifest, signal_init: {})
       @manifest_children_registered = true
+      # A key the host registered before this call keeps its renderer: the
+      # first `island` call runs this registration on a host that may
+      # already hold one.
+      held = _child_renderers.keys
+      exports = []
 
       manifest.each do |entry_name, entry|
         next if entry_name.to_s == '__barefoot__'
@@ -484,25 +489,27 @@ module BarefootJS
           template_name, sig_init, manifest_defaults, BarefootJS.primary_component_name(entry),
         ))
 
-        # Each export of the module under the snake_case key the compiled
-        # templates call (`bf.render_child('toggle_group', ...)` for
-        # `ui/toggle-group/index`), with its own template, defaults and scope
-        # name. Registered after the directory key and winning on collision,
-        # as the Perl runtime does: for `ui/toast/index` the key `toast` is
-        # Toast's own row, not the module's first template.
         components = entry[:components]
-        next unless components.is_a?(Hash)
+        exports.concat(components.to_a) if components.is_a?(Hash)
+      end
 
-        components.keys.sort.each do |component|
-          row = components[component]
-          row_marked = row.is_a?(Hash) ? row[:markedTemplate] : nil
-          next if row_marked.nil? || row_marked.empty?
+      # Each export of a module under the snake_case key the compiled
+      # templates call (`bf.render_child('toggle_group', ...)` for
+      # `ui/toggle-group/index`), with its own template, defaults and scope
+      # name. Registered after every directory key and winning over them, as
+      # the Perl runtime does: for `ui/toast/index` the key `toast` is Toast's
+      # own row, not the module's first template, and an export `Header` of
+      # `ui/cards/index` is not shadowed by `ui/header/index`.
+      exports.sort_by { |component, _| component.to_s }.each do |component, row|
+        row_marked = row.is_a?(Hash) ? row[:markedTemplate] : nil
+        next if row_marked.nil? || row_marked.empty?
 
-          key = BarefootJS.snake_case(component)
-          register_child_renderer(key, manifest_child_renderer(
-            BarefootJS.template_name_from_marked(row_marked), signal_init[key], row[:ssrDefaults], component.to_s,
-          ))
-        end
+        key = BarefootJS.snake_case(component)
+        next if held.include?(key)
+
+        register_child_renderer(key, manifest_child_renderer(
+          BarefootJS.template_name_from_marked(row_marked), signal_init[key], row[:ssrDefaults], component.to_s,
+        ))
       end
     end
 

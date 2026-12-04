@@ -582,6 +582,11 @@ final class BarefootJS
     {
         $signalInits = $opts['signal_init'] ?? [];
         $this->attrs['_manifest_children_registered'] = true;
+        // A key the host registered before this call keeps its renderer: the
+        // first `island` call runs this registration on a host that may
+        // already hold one.
+        $held = (array) $this->_child_renderers();
+        $exports = [];
 
         foreach (self::toAssoc($manifest) as $entryName => $entry) {
             // `__barefoot__` is the runtime entry, not a component.
@@ -607,36 +612,42 @@ final class BarefootJS
                 $this->manifestChildRenderer($templateName, $signalInit, $manifestDefaults, self::primaryComponentName($entryArr))
             );
 
-            // Each export of the module under the snake_case key the compiled
-            // templates call (`bf.render_child('toggle_group', ...)` for
-            // `ui/toggle-group/index`), with its own template, defaults and
-            // scope name. Registered after the directory key and winning on
-            // collision, as the Perl runtime does: for `ui/toast/index` the
-            // key `toast` is Toast's own row, not the module's first template.
             $components = $entryArr['components'] ?? null;
-            if (!($components instanceof \stdClass || is_array($components))) {
+            if ($components instanceof \stdClass || is_array($components)) {
+                foreach (self::toAssoc($components) as $component => $row) {
+                    $exports[(string) $component] = $row;
+                }
+            }
+        }
+
+        // Each export of a module under the snake_case key the compiled
+        // templates call (`bf.render_child('toggle_group', ...)` for
+        // `ui/toggle-group/index`), with its own template, defaults and scope
+        // name. Registered after every directory key and winning over them,
+        // as the Perl runtime does: for `ui/toast/index` the key `toast` is
+        // Toast's own row, not the module's first template, and an export
+        // `Header` of `ui/cards/index` is not shadowed by `ui/header/index`.
+        $componentNames = array_map('strval', array_keys($exports));
+        sort($componentNames, SORT_STRING);
+        foreach ($componentNames as $component) {
+            $row = self::toAssoc($exports[$component]);
+            $rowMarked = $row['markedTemplate'] ?? '';
+            if (!is_string($rowMarked) || $rowMarked === '') {
                 continue;
             }
-            $rows = self::toAssoc($components);
-            $componentNames = array_map('strval', array_keys($rows));
-            sort($componentNames, SORT_STRING);
-            foreach ($componentNames as $component) {
-                $row = self::toAssoc($rows[$component]);
-                $rowMarked = $row['markedTemplate'] ?? '';
-                if (!is_string($rowMarked) || $rowMarked === '') {
-                    continue;
-                }
-                $key = self::snakeCase($component);
-                $this->register_child_renderer(
-                    $key,
-                    $this->manifestChildRenderer(
-                        self::templateNameFromMarked($rowMarked),
-                        $signalInits[$key] ?? null,
-                        $row['ssrDefaults'] ?? null,
-                        $component
-                    )
-                );
+            $key = self::snakeCase($component);
+            if (array_key_exists($key, $held)) {
+                continue;
             }
+            $this->register_child_renderer(
+                $key,
+                $this->manifestChildRenderer(
+                    self::templateNameFromMarked($rowMarked),
+                    $signalInits[$key] ?? null,
+                    $row['ssrDefaults'] ?? null,
+                    $component
+                )
+            );
         }
     }
 

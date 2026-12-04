@@ -303,3 +303,59 @@ fn slotless_ui_children_are_scoped_by_export_name() {
     assert!(group.starts_with("<b bf-s=\"ToggleGroup_"), "toggle_group: {group}");
     assert!(item.starts_with("<b bf-s=\"ToggleGroupItem_"), "toggle_group_item: {item}");
 }
+
+/// A renderer the host registered before the bulk registration (which the
+/// first `island` call runs) is kept, and an export key wins over another
+/// module's directory key: `ui/header/index` sorts after `ui/cards/index`, so
+/// registering export keys entry by entry would let the directory key
+/// `header` shadow the export `Header` of `ui/cards/index`.
+#[test]
+fn held_renderers_are_kept_and_export_keys_win_across_modules() {
+    let dir = TempDir::new("ui-held");
+    for d in ["ui/cards", "ui/header", "ui/toggle-group"] {
+        std::fs::create_dir_all(dir.0.join(d)).unwrap();
+    }
+    for t in ["ui/cards/Header", "ui/header/SiteHeader", "ui/toggle-group/ToggleGroup"] {
+        dir.write(&format!("{t}.j2"), "<b bf-s=\"{{ bf.scope_attr() }}\"></b>");
+    }
+    dir.write("custom.j2", "custom");
+    dir.write(
+        "root.j2",
+        "{{ bf.render_child('toggle_group', {}) | safe }}|{{ bf.render_child('header', {}) | safe }}\
+         |{{ bf.render_child('site_header', {}) | safe }}",
+    );
+
+    let module = |file: &str, export: &str| {
+        let row = obj(vec![("markedTemplate", JsValue::String(format!("templates/{file}.j2")))]);
+        obj(vec![
+            ("markedTemplate", JsValue::String(format!("templates/{file}.j2"))),
+            ("components", obj(vec![(export, row)])),
+        ])
+    };
+    let manifest = obj(vec![
+        ("ui/cards/index", module("ui/cards/Header", "Header")),
+        ("ui/header/index", module("ui/header/SiteHeader", "SiteHeader")),
+        ("ui/toggle-group/index", module("ui/toggle-group/ToggleGroup", "ToggleGroup")),
+    ]);
+
+    let session = RenderSession::new();
+    session.register_child_renderer(
+        "toggle_group".to_string(),
+        barefootjs::ChildRendererSpec {
+            component_name: "Custom".to_string(),
+            template: "custom".to_string(),
+            ssr_defaults: JsValue::Object(BTreeMap::new()),
+            rest_props_name: None,
+            param_names: Vec::new(),
+        },
+    );
+    register_components_from_manifest(&session, &manifest, &HashMap::new());
+    let env = backend_minijinja::build_environment(&dir.0);
+    let root = BfInstance::root(Arc::clone(&session), "test".to_string());
+    let html = backend_minijinja::render_named(&env, "root", root.as_mj_value(), &JsValue::Object(BTreeMap::new())).unwrap();
+    let parts: Vec<&str> = html.trim().split('|').collect();
+    let [custom, header, site] = parts[..] else { panic!("three renders: {html}") };
+    assert_eq!(custom, "custom", "a renderer the host registered is kept");
+    assert!(header.starts_with("<b bf-s=\"Header_"), "the export, not ui/header/index: {header}");
+    assert!(site.starts_with("<b bf-s=\"SiteHeader_"), "site_header: {site}");
+}

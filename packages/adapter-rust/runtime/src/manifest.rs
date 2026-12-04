@@ -279,6 +279,12 @@ pub fn register_components_from_manifest(
         Some(m) => m,
         None => return,
     };
+    // A key the host registered before this call keeps its renderer: the
+    // first `island` call runs this registration on a host that may already
+    // hold one.
+    let held: std::collections::HashSet<String> =
+        session.child_renderers.lock().unwrap().keys().cloned().collect();
+    let mut exports: Vec<(&String, &BTreeMap<String, JsValue>)> = Vec::new();
     for (entry_name, entry) in entries {
         if entry_name == "__barefoot__" {
             continue;
@@ -314,33 +320,29 @@ pub fn register_components_from_manifest(
 
         register_manifest_row(session, registry_key, template_name, scope_name, entry_obj, signal_init);
 
-        // Each export of a `ui/<name>/index` module under the snake_case key
-        // the compiled templates call (`bf.render_child('toggle_group', ...)`
-        // for `ui/toggle-group/index`), with its own template, defaults and
-        // scope name. Registered after the directory key and winning on
-        // collision, as the Perl runtime does: for `ui/toast/index` the key
-        // `toast` is Toast's own row, not the module's first template.
         if !entry_name.starts_with("ui/") {
             continue;
         }
-        let Some(components) = entry.as_object().and_then(|e| e.get("components")).and_then(|c| c.as_object()) else {
-            continue;
-        };
-        for (name, row) in components {
-            let Some(row) = row.as_object() else { continue };
-            let marked = row.get("markedTemplate").and_then(|v| v.as_str()).unwrap_or("");
-            if marked.is_empty() {
-                continue;
-            }
-            register_manifest_row(
-                session,
-                to_template_name(name),
-                strip_manifest_template_path(marked),
-                name.clone(),
-                row,
-                signal_init,
-            );
+        if let Some(components) = entry.as_object().and_then(|e| e.get("components")).and_then(|c| c.as_object()) {
+            exports.extend(components.iter().filter_map(|(name, row)| row.as_object().map(|row| (name, row))));
         }
+    }
+
+    // Each export of a `ui/<name>/index` module under the snake_case key the
+    // compiled templates call (`bf.render_child('toggle_group', ...)` for
+    // `ui/toggle-group/index`), with its own template, defaults and scope
+    // name. Registered after every directory key and winning over them, as
+    // the Perl runtime does: for `ui/toast/index` the key `toast` is Toast's
+    // own row, not the module's first template, and an export `Header` of
+    // `ui/cards/index` is not shadowed by `ui/header/index`.
+    exports.sort_by(|a, b| a.0.cmp(b.0));
+    for (name, row) in exports {
+        let marked = row.get("markedTemplate").and_then(|v| v.as_str()).unwrap_or("");
+        let key = to_template_name(name);
+        if marked.is_empty() || held.contains(&key) {
+            continue;
+        }
+        register_manifest_row(session, key, strip_manifest_template_path(marked), name.clone(), row, signal_init);
     }
 }
 

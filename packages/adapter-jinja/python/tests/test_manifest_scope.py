@@ -48,6 +48,37 @@ class ManifestScopeTest(unittest.TestCase):
                 str(renderers["legacy"]({}, bf)), r'^<b bf-s="ui/legacy/index_[0-9a-f]{6}"></b>', "a build without `components` keeps the template name"
             )
 
+    def test_held_renderers_and_cross_module_exports(self):
+        # A renderer the host registered before the bulk registration (which
+        # the first `island` call runs) is kept, and an export key wins over
+        # another module's directory key whatever order the manifest lists them.
+        with tempfile.TemporaryDirectory() as d:
+            for name in ("ui/cards/Header", "ui/header/SiteHeader", "ui/toggle-group/ToggleGroup"):
+                os.makedirs(os.path.join(d, os.path.dirname(name)), exist_ok=True)
+                with open(os.path.join(d, f"{name}.jinja"), "w", encoding="utf-8") as f:
+                    f.write(SCOPED)
+            bf = BarefootJS(None, {"backend": JinjaBackend(paths=[d])})
+            bf._scope_id("Root_test")
+            bf.register_child_renderer("toggle_group", lambda props, parent: "custom")
+            bf.register_components_from_manifest({
+                "ui/cards/index": {
+                    "markedTemplate": "ui/cards/Header.jinja",
+                    "components": {"Header": {"markedTemplate": "ui/cards/Header.jinja"}},
+                },
+                "ui/header/index": {
+                    "markedTemplate": "ui/header/SiteHeader.jinja",
+                    "components": {"SiteHeader": {"markedTemplate": "ui/header/SiteHeader.jinja"}},
+                },
+                "ui/toggle-group/index": {
+                    "markedTemplate": "ui/toggle-group/ToggleGroup.jinja",
+                    "components": {"ToggleGroup": {"markedTemplate": "ui/toggle-group/ToggleGroup.jinja"}},
+                },
+            })
+            renderers = bf._child_renderers()
+            self.assertEqual(renderers["toggle_group"]({}, bf), "custom", "a renderer the host registered is kept")
+            self.assertRegex(str(renderers["header"]({}, bf)), r'^<b bf-s="Header_[0-9a-f]{6}"></b>', "the export, not ui/header/index")
+            self.assertRegex(str(renderers["site_header"]({}, bf)), r'^<b bf-s="SiteHeader_[0-9a-f]{6}"></b>')
+
 
 if __name__ == "__main__":
     unittest.main()

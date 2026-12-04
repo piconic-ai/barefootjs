@@ -1027,6 +1027,11 @@ class BarefootJS:
         extractor can't see through."""
         signal_inits = signal_init or {}
         self._attrs["_manifest_children_registered"] = True
+        # A key the host registered before this call keeps its renderer: the
+        # first `island` call runs this registration on a host that may
+        # already hold one.
+        held = set(self._child_renderers())
+        exports = []
         for entry_name, entry in (manifest or {}).items():
             # `__barefoot__` is the runtime entry, not a component.
             if entry_name == "__barefoot__":
@@ -1049,30 +1054,32 @@ class BarefootJS:
                     template_name, signal_init_fn, manifest_defaults, _primary_component_name(entry)
                 ),
             )
-
-            # Each export of the module under the snake_case key the compiled
-            # templates call (`bf.render_child('toggle_group', ...)` for
-            # `ui/toggle-group/index`), with its own template, defaults and
-            # scope name. Registered after the directory key and winning on
-            # collision, as the Perl runtime does: for `ui/toast/index` the key
-            # `toast` is Toast's own row, not the module's first template.
             components = entry.get("components")
-            if not isinstance(components, dict):
+            if isinstance(components, dict):
+                exports.extend(components.items())
+
+        # Each export of a module under the snake_case key the compiled
+        # templates call (`bf.render_child('toggle_group', ...)` for
+        # `ui/toggle-group/index`), with its own template, defaults and scope
+        # name. Registered after every directory key and winning over them,
+        # as the Perl runtime does: for `ui/toast/index` the key `toast` is
+        # Toast's own row, not the module's first template, and an export
+        # `Header` of `ui/cards/index` is not shadowed by `ui/header/index`.
+        for component, row in sorted(exports, key=lambda e: e[0]):
+            if not isinstance(row, dict) or not row.get("markedTemplate"):
                 continue
-            for component in sorted(components):
-                row = components[component]
-                if not isinstance(row, dict) or not row.get("markedTemplate"):
-                    continue
-                key = _snake_case(component)
-                self.register_child_renderer(
-                    key,
-                    self._manifest_child_renderer(
-                        _template_name_from_marked(row["markedTemplate"]),
-                        signal_inits.get(key),
-                        row.get("ssrDefaults"),
-                        component,
-                    ),
-                )
+            key = _snake_case(component)
+            if key in held:
+                continue
+            self.register_child_renderer(
+                key,
+                self._manifest_child_renderer(
+                    _template_name_from_marked(row["markedTemplate"]),
+                    signal_inits.get(key),
+                    row.get("ssrDefaults"),
+                    component,
+                ),
+            )
 
     def _manifest_child_renderer(
         self,

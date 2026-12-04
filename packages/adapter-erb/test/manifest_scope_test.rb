@@ -39,4 +39,33 @@ class ManifestScopeTest < Minitest::Test
       assert_match(%r{\A<b bf-s="ui/legacy/index_\d+"></b>}, render.('legacy'), 'a build without `components` keeps the template name')
     end
   end
+
+  # A renderer the host registered before the bulk registration (which the
+  # first `island` call runs) is kept, and an export key wins over another
+  # module's directory key whatever order the manifest lists them.
+  def test_held_renderers_and_cross_module_exports
+    Dir.mktmpdir do |dir|
+      %w[ui/cards/Header ui/header/SiteHeader ui/toggle-group/ToggleGroup].each do |name|
+        FileUtils.mkdir_p(File.join(dir, File.dirname(name)))
+        File.write(File.join(dir, "#{name}.erb"), %(<b bf-s="<%= bf.scope_attr %>"></b>\n))
+      end
+      bf = BarefootJS::Context.new(BarefootJS::Backend::Erb.new(path: dir))
+      bf.register_child_renderer('toggle_group', ->(*) { 'custom' })
+      bf.register_components_from_manifest({
+        'ui/cards/index': { markedTemplate: 'ui/cards/Header.erb', components: { Header: { markedTemplate: 'ui/cards/Header.erb' } } },
+        'ui/header/index': {
+          markedTemplate: 'ui/header/SiteHeader.erb',
+          components: { SiteHeader: { markedTemplate: 'ui/header/SiteHeader.erb' } },
+        },
+        'ui/toggle-group/index': {
+          markedTemplate: 'ui/toggle-group/ToggleGroup.erb',
+          components: { ToggleGroup: { markedTemplate: 'ui/toggle-group/ToggleGroup.erb' } },
+        },
+      })
+      render = ->(key) { bf.render_child(key, {}).to_s }
+      assert_equal 'custom', render.('toggle_group'), 'a renderer the host registered is kept'
+      assert_match(/\A<b bf-s="Header_\d+"><\/b>/, render.('header'), 'the export, not ui/header/index')
+      assert_match(/\A<b bf-s="SiteHeader_\d+"><\/b>/, render.('site_header'))
+    end
+  end
 end
