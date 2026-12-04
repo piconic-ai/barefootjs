@@ -999,18 +999,19 @@ BF003 when:
   (a default import matches the file's default export, whatever the importer
   names it).
 
-The resolver applies Vite's `resolve.alias` first (the first matching entry
-decides, as in the bundler), then the project `tsconfig.json`'s `paths`
-through TypeScript's module resolution. An alias may name a source file or
-the path its compiled template is emitted at; the emitted path maps back to
-its source, whether or not a previous build wrote it. Each resolution ends at
-one file, picked the way the resolver it mirrors picks: an aliased path
-without an extension tries Vite's `resolve.extensions` in order (`.js` before
-`.tsx` by default), so a plain `card.js` beside a discovered `card.tsx` is
-the import's target and is not reported. A specifier that
-resolves anywhere else is never reported: an npm package, a file outside the
-discovered corpus, an alias no configuration defines. A file that only shares
-the imported name and a path suffix is not evidence of the import's target.
+The check does not imitate a resolver. It asks Vite where the specifier
+lands (the plugin context's `resolve` in a build, the client environment's
+plugin container in dev), so `resolve.alias`, `resolve.extensions`, the
+`.js` → `.tsx` fallback and any other plugin's `resolveId` are answered by
+Vite itself. When Vite has no answer, the project `tsconfig.json`'s `paths`
+decide, through TypeScript's module resolution; when Vite resolves the
+specifier to a file outside the corpus, that is the answer and `paths` are
+not consulted. An alias may name a source file or the path its compiled
+template is emitted at; the emitted path maps back to its source, whether
+or not a previous build wrote it. A specifier that resolves anywhere else
+is never reported: an npm package, a file outside the discovered corpus, an
+alias no configuration defines. A file that only shares the imported name
+and a path suffix is not evidence of the import's target.
 A compile that does not go through `@barefootjs/vite` stays unchecked (it
 has no corpus to ask).
 

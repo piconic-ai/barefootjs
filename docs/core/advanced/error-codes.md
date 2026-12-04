@@ -49,7 +49,7 @@ Add `"use client"` as the first line of the file. See [Component Authoring](../c
 
 A `"use client"` component imports a component from a file without the directive.
 
-Relative imports (`./card`) are checked on every compile. Aliased imports (`@/components/card`) are checked by the `@barefootjs/vite` build, which resolves the alias with Vite's `resolve.alias` and your `tsconfig.json` `paths`. An alias that neither defines is not checked.
+Relative imports (`./card`) are checked on every compile. Aliased imports (`@/components/card`) are checked by the `@barefootjs/vite` build, which resolves the alias the way Vite does, and with your `tsconfig.json` `paths` when Vite has no rule for it. An alias that neither defines is not checked.
 
 #### Fix
 

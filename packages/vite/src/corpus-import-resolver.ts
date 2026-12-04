@@ -3,42 +3,53 @@
  *
  * BF003 across an alias (`@/components/card`) needs the import's actual
  * target: a file that only shares its name and path suffix is not evidence
- * for a build error. Two configurations decide what such a specifier
- * means, and both are honored, in the order the build applies them:
+ * for a build error. This module does not imitate a resolver. It asks the
+ * two that decide what such a specifier means, in the order a build
+ * applies them:
  *
- *   1. Vite's `resolve.alias`, the rewrite the bundler itself performs.
- *   2. The project `tsconfig.json`'s `paths`, resolved by TypeScript's own
- *      module resolution (`ts.resolveModuleName`).
+ *   1. Vite itself (`ModuleResolver`: the plugin context's `resolve` in a
+ *      build, the client environment's plugin container in dev). Aliases,
+ *      `resolve.extensions`, the `.js` → `.ts` fallback and every other
+ *      plugin's `resolveId` are Vite's to answer.
+ *   2. When Vite has no answer, the project `tsconfig.json`'s `paths`,
+ *      through TypeScript's own `ts.resolveModuleName`. This repo's apps
+ *      map `@/*` there only; the server bundle follows it.
  *
- * An alias may point at the component sources or at the compiled templates
- * (this repo's apps map `@/*` to `./dist/*`). The compiled files may not
- * exist yet when the check runs, so the resolver knows each source's
- * emitted path up front and maps it back to the source. Each resolution
- * ends at one file, chosen the way the resolver it mirrors chooses
- * (Vite's `resolve.extensions` order; TypeScript's own), and only that
- * file is matched against the corpus. A specifier that resolves anywhere
- * else — a package, a directory outside the corpus, an
- * alias nobody configured — yields `null`, and no BF003 is raised for it.
+ * An alias may point at the compiled templates, which may not exist yet
+ * when the check runs. The resolver knows each source's emitted path up
+ * front. TypeScript sees those paths as present; for Vite, whose alias
+ * plugin hands back the rewritten path when no file is there, the path is
+ * matched against the emitted copies. A specifier that resolves anywhere
+ * else (a package, a file outside the corpus, an alias nobody configured)
+ * yields `null`, and no BF003 is raised for it.
  */
-import { dirname, isAbsolute, resolve } from 'node:path'
+import { dirname, isAbsolute } from 'node:path'
 import ts from 'typescript'
 import type { CorpusImportResolver } from '@barefootjs/jsx'
 
-/** One Vite `resolve.alias` entry, in the normalized form `ResolvedConfig` carries. */
-export interface AliasEntry {
-  find: string | RegExp
-  replacement: string
+/**
+ * Vite's answer for one specifier: the resolved module id, or `null` when
+ * nothing resolves it.
+ */
+export type ModuleResolver = (source: string, importerPath: string) => Promise<string | null>
+
+/** One non-relative import to place: the specifier and the file it is written in. */
+export interface CorpusImportRequest {
+  source: string
+  importerPath: string
 }
 
 export interface CorpusImportResolverInput {
-  /** Vite's resolved `root`: where relative alias replacements and `tsconfig.json` are looked up. */
+  /** Vite's resolved `root`: where `tsconfig.json` is looked up. */
   root: string
-  /** `ResolvedConfig.resolve.alias`. */
-  aliases: readonly AliasEntry[]
-  /** `ResolvedConfig.resolve.extensions`: the order Vite tries for an extensionless path. Defaults to Vite's own. */
+  /** `ResolvedConfig.resolve.extensions`: the order tried for an emitted copy no build has written yet. Defaults to Vite's own. */
   extensions?: readonly string[]
   /** Each discovered source file with the path its compiled module is emitted at, when it has one. */
   files: readonly { absPath: string; emittedPath?: string }[]
+  /** Vite's resolver. */
+  resolveModule: ModuleResolver
+  /** Every import the check will ask about. */
+  imports: readonly CorpusImportRequest[]
 }
 
 /** Vite's default `resolve.extensions`, in the order it tries them. */
@@ -58,18 +69,6 @@ function indexCorpus(files: CorpusImportResolverInput['files']): Map<string, str
   return sourceByFile
 }
 
-/** Vite's alias rule: a string `find` matches the whole specifier or a `find/` prefix; a RegExp replaces. */
-function applyAlias(source: string, alias: AliasEntry): string | null {
-  if (typeof alias.find !== 'string') {
-    return alias.find.test(source) ? source.replace(alias.find, alias.replacement) : null
-  }
-  if (source === alias.find) return alias.replacement
-  const prefix = alias.find.endsWith('/') ? alias.find : `${alias.find}/`
-  if (!source.startsWith(prefix)) return null
-  const replacement = alias.replacement.endsWith('/') ? alias.replacement : `${alias.replacement}/`
-  return replacement + source.slice(prefix.length)
-}
-
 function loadTsconfigOptions(root: string): ts.CompilerOptions | null {
   const configPath = ts.findConfigFile(root, ts.sys.fileExists)
   if (!configPath) return null
@@ -86,62 +85,72 @@ function loadTsconfigOptions(root: string): ts.CompilerOptions | null {
   return parsed.options.paths ? parsed.options : null
 }
 
-export function createCorpusImportResolver(input: CorpusImportResolverInput): CorpusImportResolver {
+/** A module id without the query Vite may append (`/abs/card.tsx?v=1`). */
+function withoutQuery(id: string): string {
+  const at = id.indexOf('?')
+  return at === -1 ? id : id.slice(0, at)
+}
+
+/**
+ * Resolve every import of `input.imports` once, and return the lookup
+ * `findAliasedClientImportsOfServerComponents` reads.
+ */
+export async function createCorpusImportResolver(input: CorpusImportResolverInput): Promise<CorpusImportResolver> {
   const sourceByFile = indexCorpus(input.files)
-  // The corpus is the file system as far as this resolution goes: emitted
-  // copies count as present whether or not a previous build wrote them.
+  // The corpus is the file system as far as TypeScript's resolution goes:
+  // emitted copies count as present whether or not a previous build wrote them.
   const corpusDirs = new Set<string>()
   for (const file of sourceByFile.keys()) {
     for (let dir = dirname(file); !corpusDirs.has(dir) && dir !== dirname(dir); dir = dirname(dir)) {
       corpusDirs.add(dir)
     }
   }
-  const fileExists = (path: string): boolean => sourceByFile.has(path) || ts.sys.fileExists(path)
   const extensions = input.extensions ?? DEFAULT_VITE_EXTENSIONS
 
   /**
-   * The file Vite loads for an extensionless path: the path itself, then
-   * each `resolve.extensions` entry in order, then the directory's index.
-   * The first hit decides, so `card.js` beside a discovered `card.tsx` wins
-   * under the default order and the import is not a corpus import at all.
+   * Vite's alias plugin returns the rewritten path when no file is there.
+   * Such a path names an emitted copy this build has yet to write, with the
+   * extension still to be chosen.
    */
-  const viteFileFor = (path: string): string | null => {
-    if (fileExists(path)) return path
+  const unbuiltEmittedCopy = (path: string): string | null => {
     for (const candidate of [path, `${path}/index`]) {
       for (const extension of extensions) {
-        if (fileExists(candidate + extension)) return candidate + extension
+        const source = sourceByFile.get(candidate + extension)
+        if (source !== undefined) return source
       }
     }
     return null
   }
 
-  const viaViteAlias = (source: string): string | null | undefined => {
-    for (const alias of input.aliases) {
-      const rewritten = applyAlias(source, alias)
-      if (rewritten === null) continue
-      // Vite applies the first matching alias and stops. A replacement that
-      // is not a filesystem path (another package name) is not in the corpus.
-      if (!isAbsolute(rewritten) && !rewritten.startsWith('.')) return null
-      const file = viteFileFor(resolve(input.root, rewritten))
-      return file === null ? null : (sourceByFile.get(file) ?? null)
-    }
-    return undefined
+  const viaVite = async (request: CorpusImportRequest): Promise<string | null | undefined> => {
+    const resolved = await input.resolveModule(request.source, request.importerPath)
+    if (resolved === null) return undefined
+    const file = withoutQuery(resolved)
+    const source = sourceByFile.get(file)
+    if (source !== undefined) return source
+    if (!isAbsolute(file) || ts.sys.fileExists(file)) return null
+    return unbuiltEmittedCopy(file)
   }
 
   const tsOptions = loadTsconfigOptions(input.root)
   const host: ts.ModuleResolutionHost = {
-    fileExists,
+    fileExists: path => sourceByFile.has(path) || ts.sys.fileExists(path),
     readFile: path => ts.sys.readFile(path),
     directoryExists: path => corpusDirs.has(path) || ts.sys.directoryExists(path),
   }
-  const viaTsconfigPaths = (source: string, importerPath: string): string | null => {
+  const viaTsconfigPaths = (request: CorpusImportRequest): string | null => {
     if (!tsOptions) return null
-    const resolved = ts.resolveModuleName(source, importerPath, tsOptions, host).resolvedModule
+    const resolved = ts.resolveModuleName(request.source, request.importerPath, tsOptions, host).resolvedModule
     return resolved ? (sourceByFile.get(resolved.resolvedFileName) ?? null) : null
   }
 
-  return (source, importerPath) => {
-    const aliased = viaViteAlias(source)
-    return aliased !== undefined ? aliased : viaTsconfigPaths(source, importerPath)
+  const keyOf = (source: string, importerPath: string): string => `${importerPath}\0${source}`
+  const placed = new Map<string, string | null>()
+  for (const request of input.imports) {
+    const key = keyOf(request.source, request.importerPath)
+    if (placed.has(key)) continue
+    const fromVite = await viaVite(request)
+    placed.set(key, fromVite !== undefined ? fromVite : viaTsconfigPaths(request))
   }
+  return (source, importerPath) => placed.get(keyOf(source, importerPath)) ?? null
 }
