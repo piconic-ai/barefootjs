@@ -1,0 +1,89 @@
+# frozen_string_literal: true
+
+require 'minitest/autorun'
+require 'tmpdir'
+require 'json'
+require 'barefoot_js'
+require 'barefoot_js/backend/erb'
+
+# `bf.island(name, props)` from a host template the app owns (partial
+# adoption): two instances of one component and one of another, each a
+# separate hydration root, with one `bf.scripts` collecting every script
+# once. The component templates mirror what `@barefootjs/erb` emits for
+# `LikeButton({ id, initial })` and `Counter({ start = 5 })`.
+class IslandTest < Minitest::Test
+  LIKE_BUTTON = <<~'ERB'
+    <%- bf.register_preload('/client/runtime.js') -%>
+    <%- bf.register_script('/client/LikeButton.js') -%>
+    <% v[:likes] = v[:initial] %><button class="like" bf-s="<%= bf.scope_attr %>" <%= bf.hydration_attrs %> <%= bf.props_attr %>><% if bf.truthy?(v[:liked]) %><%= bf.h('♥') %><% else %><%= bf.h('♡') %><% end %><%= bf.h(' ') %><%= bf.h(v[:likes]) %></button>
+  ERB
+  COUNTER = <<~'ERB'
+    <%- bf.register_preload('/client/runtime.js') -%>
+    <%- bf.register_script('/client/Counter.js') -%>
+    <% v[:count] = v[:start] %><button class="counter" bf-s="<%= bf.scope_attr %>" <%= bf.hydration_attrs %> <%= bf.props_attr %>><%= bf.h(v[:count]) %></button>
+  ERB
+  HOST = <<~'ERB'
+    <% v[:entries].each do |e| %><article><h2><%= bf.h(e[:title]) %></h2><%= bf.island('LikeButton', id: e[:id], initial: e[:likes]) %></article>
+    <% end %><%= bf.island('Counter') %>
+    <%= bf.scripts %>
+  ERB
+
+  def manifest
+    defaults = {
+      'LikeButton' => { id: { propName: 'id' }, initial: { propName: 'initial' }, liked: { value: false } },
+      'Counter' => { start: { propName: 'start', value: 5 } },
+    }
+    JSON.parse(JSON.generate(defaults.to_h do |name, d|
+      [name, { markedTemplate: "#{name}.erb", ssrDefaults: d,
+               components: { name => { markedTemplate: "#{name}.erb", ssrDefaults: d } } }]
+    end), symbolize_names: true)
+  end
+
+  def render_page(manifest_arg = manifest)
+    Dir.mktmpdir do |dir|
+      File.write(File.join(dir, 'LikeButton.erb'), LIKE_BUTTON)
+      File.write(File.join(dir, 'Counter.erb'), COUNTER)
+      File.write(File.join(dir, 'index.erb'), HOST)
+      backend = BarefootJS::Backend::Erb.new(path: dir)
+      bf = BarefootJS::Context.new(backend, manifest: manifest_arg)
+      entries = [{ id: 1, title: '<First>', likes: 12 }, { id: 2, title: 'Second', likes: 3 }]
+      [backend.render_named('index', bf, { entries: entries }), bf, backend]
+    end
+  end
+
+  def test_instances_get_their_own_scope_props_and_values
+    html, = render_page
+    scopes = html.scan(/bf-s="([^"]+)"/).flatten
+    assert_equal 3, scopes.length
+    assert_equal 3, scopes.uniq.length, 'every island has its own bf-s'
+    assert_match(/\ALikeButton_\d{6}\z/, scopes[0])
+    assert_includes html, %(bf-p='{&#34;id&#34;:1,&#34;initial&#34;:12}'>♡ 12</button>)
+    assert_includes html, %(bf-p='{&#34;id&#34;:2,&#34;initial&#34;:3}'>♡ 3</button>)
+    assert_match(%r{class="counter" bf-s="Counter_\d{6}" bf-r=""\s*>5</button>}, html, 'omitted prop takes its default')
+    assert_includes html, '<article><h2>&lt;First&gt;</h2><button', 'host markup untouched'
+  end
+
+  def test_scripts_are_collected_once
+    html, = render_page
+    assert_equal ['/client/LikeButton.js', '/client/Counter.js'],
+                 html.scan(%r{<script type="module" src="([^"]+)"}).flatten
+    assert_equal ['/client/runtime.js'], html.scan(/modulepreload" crossorigin href="([^"]+)"/).flatten
+  end
+
+  def test_returns_an_html_safe_string_and_a_callable_manifest_works
+    Dir.mktmpdir do |dir|
+      File.write(File.join(dir, 'Counter.erb'), COUNTER)
+      bf = BarefootJS::Context.new(BarefootJS::Backend::Erb.new(path: dir), manifest: -> { manifest })
+      out = bf.island('Counter', start: 2)
+      assert_kind_of BarefootJS::SafeString, out
+      assert out.html_safe?, 'ActionView emits it without escaping'
+      assert_match(/>2<\/button>\z/, out)
+    end
+  end
+
+  def test_unknown_component_raises
+    bf = BarefootJS::Context.new(BarefootJS::Backend::Erb.new(path: Dir.tmpdir), manifest: manifest)
+    err = assert_raises(ArgumentError) { bf.island('Nope') }
+    assert_match(/island "Nope" is not a component in the build manifest/, err.message)
+  end
+end

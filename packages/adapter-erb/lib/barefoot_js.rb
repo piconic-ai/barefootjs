@@ -40,6 +40,46 @@ module BarefootJS
   # `Backend::Erb#mark_raw`, which is what actually wraps a string in this
   # class.
   class SafeString < String
+    # Rails' ActionView (`<%= ... %>` in a host `.html.erb`) skips escaping
+    # for a value that answers `html_safe?`, so an island returned from
+    # `Context#island` drops into a Rails view as-is without this runtime
+    # depending on ActiveSupport.
+    def html_safe?
+      true
+    end
+  end
+
+  # A manifest row's field, whether the manifest was parsed with
+  # `symbolize_names: true` (symbol keys) or without (string keys).
+  def self.manifest_key(hash, key)
+    return nil unless hash.is_a?(Hash)
+
+    hash.key?(key.to_sym) ? hash[key.to_sym] : hash[key.to_s]
+  end
+
+  # The manifest row for component `name`: the per-component row of a
+  # source file named after it (`Counter` -> `Counter.components.Counter`),
+  # the file's own row when it has no `components` map, or else the
+  # per-component row of whichever source file exports it (`ToggleItem`
+  # inside `Toggle.tsx`). `nil` when no source file exports `name`.
+  def self.island_entry(manifest, name)
+    entry = manifest_key(manifest, name)
+    if entry.is_a?(Hash)
+      own = manifest_key(manifest_key(entry, :components), name)
+      return own.is_a?(Hash) ? own : entry
+    end
+    manifest.keys.map(&:to_s).sort.each do |key|
+      own = manifest_key(manifest_key(manifest_key(manifest, key), :components), name)
+      return own if own.is_a?(Hash)
+    end
+    nil
+  end
+
+  # A manifest `markedTemplate` path as `render_named`'s name: `templates/`
+  # prefix and `.erb` stripped (`templates/ui/button/index.erb` ->
+  # `ui/button/index`).
+  def self.template_name_from_marked(marked)
+    marked.to_s.sub(%r{\Atemplates/}, '').sub(/\.erb\z/, '')
   end
 
   # Context is the `bf` object every compiled `.erb` template receives as a
@@ -90,8 +130,12 @@ module BarefootJS
     bf_accessor :_data_key
     bf_accessor :_child_renderers, default: -> { {} }
 
-    def initialize(backend = nil)
+    # `manifest:` is the build manifest (`dist/templates/manifest.json`
+    # parsed with `symbolize_names: true`, or a callable returning it) that
+    # `island` resolves component names and `ssrDefaults` against.
+    def initialize(backend = nil, manifest: nil)
       @backend = backend
+      @manifest = manifest
     end
 
     # search_params(query = '') -- request-scoped reader for the reactive
@@ -388,6 +432,7 @@ module BarefootJS
     # defaults + signal/memo initial values). `signal_init[slot_key]` is an
     # opt-in override for defaults the static extractor can't see through.
     def register_components_from_manifest(manifest, signal_init: {})
+      @manifest_children_registered = true
       parent_scope = _scope_id
       parent = self
 
@@ -401,7 +446,7 @@ module BarefootJS
         marked = entry[:markedTemplate] || ''
         next if marked.empty?
 
-        template_name = marked.sub(%r{\Atemplates/}, '').sub(/\.erb\z/, '')
+        template_name = BarefootJS.template_name_from_marked(marked)
         sig_init = signal_init[slot_key]
         manifest_defaults = entry[:ssrDefaults]
 
@@ -450,6 +495,82 @@ module BarefootJS
         end)
       end
     end
+
+    # -----------------------------------------------------------------
+    # Islands: a component rendered inside a host template the app owns
+    # -----------------------------------------------------------------
+    #
+    # `bf.island(name, props)` renders the compiled component `name` as a
+    # self-contained hydration root and returns the HTML as a `SafeString`
+    # (`html_safe?`), so a host template drops any number of components
+    # into markup it renders itself:
+    #
+    #   <%= bf.island('LikeButton', id: 1, initial: 12) %>
+    #
+    # Each call
+    #   1. gives the island a fresh scope id (`<Name>_<suffix>`), so
+    #      instances of one component never share a `bf-s`;
+    #   2. records `props` for `bf-p`, so the client hydrates with the values
+    #      the server rendered, including props no DOM attribute carries;
+    #   3. seeds the component's `ssrDefaults` from the build manifest for
+    #      every template variable the caller did not pass (the resolution
+    #      `render_child` uses), and registers the manifest's child renderers;
+    #   4. shares this instance's script / preload / portal collectors, so one
+    #      `scripts` / `portals` at the end of the layout emits each asset once.
+    #
+    # Without a manifest the component's template is rendered under its own
+    # name with no seeded defaults; with one, a name the manifest does not
+    # list raises rather than rendering a silently empty island.
+    def island(name, *args)
+      props = (args.length == 1 && args[0].is_a?(Hash)) ? args[0].dup : Hash[*args]
+      props = props.transform_keys(&:to_sym)
+      props.each_key { |k| props[k] = backend.materialize(props[k]) }
+
+      template = name.to_s
+      defaults = nil
+      manifest = resolved_manifest
+      if manifest
+        found = BarefootJS.island_entry(manifest, name.to_s)
+        raise ArgumentError, %(BarefootJS: island "#{name}" is not a component in the build manifest) unless found
+
+        marked = BarefootJS.template_name_from_marked(BarefootJS.manifest_key(found, :markedTemplate))
+        template = marked unless marked.empty?
+        defaults = BarefootJS.manifest_key(found, :ssrDefaults)
+        register_components_from_manifest(manifest) unless @manifest_children_registered
+      end
+
+      island = self.class.new(backend, manifest: @manifest)
+      island._scope_id("#{name}_#{format('%06d', rand(1_000_000))}")
+      island._props(props)
+      island._child_renderers(_child_renderers)
+      %i[_scripts _script_seen _preloads _preload_seen _portal_elements].each do |c|
+        island.public_send(c, public_send(c))
+      end
+
+      vars = props.merge(defaults.is_a?(Hash) ? self.class.derive_vars_from_defaults(defaults, props) : {})
+      unless vars.key?(:searchParams)
+        query = backend.respond_to?(:request_query) ? backend.request_query : ''
+        vars[:searchParams] = search_params(query)
+      end
+
+      # The island is a root: `passed?` answers from its own props, not from
+      # an enclosing `render_child` call that happens to be on the stack.
+      stack = (Thread.current[:barefoot_js_caller_keys] ||= [])
+      stack.push(props.keys.map(&:to_s))
+      begin
+        html = backend.render_named(template, island, vars).to_s.chomp
+      ensure
+        stack.pop
+      end
+      backend.mark_raw(html)
+    end
+
+    def resolved_manifest
+      m = @manifest
+      m = m.call if m.respond_to?(:call)
+      m.is_a?(Hash) ? m : nil
+    end
+    private :resolved_manifest
 
     # Derive template-var kvs from a manifest entry's `ssrDefaults` section.
     # Each entry shape: `{ value:, propName:, isRestProps: }`. For

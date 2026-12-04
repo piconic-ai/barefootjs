@@ -626,6 +626,39 @@ _STRIPPED_TEMPLATE_SUFFIXES = (".html.ep", ".tx", ".jinja")
 _MANIFEST_ENTRY_RE = re.compile(r"^ui/([^/]+)/index$")
 
 
+def _template_name_from_marked(marked: Any) -> str:
+    """A manifest `markedTemplate` path as `render_named`'s name: the
+    `templates/` prefix and the engine extension stripped
+    (`templates/ui/button/index.jinja` -> `ui/button/index`)."""
+    name = marked if isinstance(marked, str) else ""
+    if name.startswith("templates/"):
+        name = name[len("templates/") :]
+    for suffix in _STRIPPED_TEMPLATE_SUFFIXES:
+        if name.endswith(suffix):
+            return name[: -len(suffix)]
+    return name
+
+
+def _island_entry(manifest: dict, name: str) -> Optional[dict]:
+    """The manifest row for component `name`: the per-component row of a
+    source file named after it (`Counter` -> `Counter.components.Counter`),
+    the file's own row when it has no `components` map, or else the
+    per-component row of whichever source file exports it (`ToggleItem`
+    inside `Toggle.tsx`). None when no source file exports `name`."""
+    entry = manifest.get(name)
+    if isinstance(entry, dict):
+        components = entry.get("components")
+        own = components.get(name) if isinstance(components, dict) else None
+        return own if isinstance(own, dict) else entry
+    for key in sorted(manifest):
+        row = manifest[key]
+        components = row.get("components") if isinstance(row, dict) else None
+        own = components.get(name) if isinstance(components, dict) else None
+        if isinstance(own, dict):
+            return own
+    return None
+
+
 # ---------------------------------------------------------------------------
 # Dual-purpose (get/set) accessor factory -- mirrors the Perl accessor base
 # (`for my $attr (qw(...)) { *{"BarefootJS::$attr"} = sub {...} }`): calling
@@ -968,6 +1001,7 @@ class BarefootJS:
         (`{slot_key: props -> dict}`) for cases the static ssrDefaults
         extractor can't see through."""
         signal_inits = signal_init or {}
+        self._attrs["_manifest_children_registered"] = True
         parent_scope = self._scope_id()
         parent = self  # see module divergence notes re: no weakref needed
 
@@ -982,13 +1016,7 @@ class BarefootJS:
             marked = (entry or {}).get("markedTemplate", "") if isinstance(entry, dict) else ""
             if not marked:
                 continue
-            template_name = marked
-            if template_name.startswith("templates/"):
-                template_name = template_name[len("templates/") :]
-            for suffix in _STRIPPED_TEMPLATE_SUFFIXES:
-                if template_name.endswith(suffix):
-                    template_name = template_name[: -len(suffix)]
-                    break
+            template_name = _template_name_from_marked(marked)
 
             signal_init_fn = signal_inits.get(slot_key)
             manifest_defaults = (entry or {}).get("ssrDefaults") if isinstance(entry, dict) else None
@@ -1053,6 +1081,85 @@ class BarefootJS:
                 return renderer
 
             self.register_child_renderer(slot_key, make_renderer())
+
+    # -----------------------------------------------------------------
+    # Islands: a component rendered inside a host template the app owns
+    # -----------------------------------------------------------------
+
+    def island(self, name: str, *args: Any, **kwargs: Any) -> Any:
+        """Render the compiled component `name` as a self-contained
+        hydration root and return the HTML as `Markup`, so a host template
+        drops any number of components into markup it renders itself:
+
+            {{ bf.island('LikeButton', {'id': 1, 'initial': 12}) }}
+            {{ bf.island('LikeButton', id=1, initial=12) }}
+
+        Each call gives the island a fresh scope id (`<Name>_<suffix>`),
+        records the props for `bf-p` (so the client hydrates with the values
+        the server rendered, including props no DOM attribute carries), seeds
+        the component's `ssrDefaults` from the build manifest
+        (`config["manifest"]`, a dict or a callable returning one) for every
+        template variable the caller did not pass, registers the manifest's
+        child renderers once, and shares this instance's script / preload /
+        portal collectors, so one `scripts()` / `portals()` in the layout
+        emits each asset once.
+
+        Without a manifest the component's template is rendered under its
+        own name with no seeded defaults; with one, a name the manifest does
+        not list raises rather than rendering a silently empty island."""
+        if len(args) == 1 and isinstance(args[0], dict) and not kwargs:
+            props = dict(args[0])
+        else:
+            props = {}
+            it = iter(args)
+            for k, v in zip(it, it):
+                props[k] = v
+            props.update(kwargs)
+        props = {k: self.backend.materialize(v) for k, v in props.items()}
+
+        template = name
+        defaults = None
+        manifest = self._manifest()
+        if manifest is not None:
+            found = _island_entry(manifest, name)
+            if found is None:
+                raise LookupError(f'BarefootJS: island "{name}" is not a component in the build manifest')
+            template = _template_name_from_marked(found.get("markedTemplate")) or name
+            defaults = found.get("ssrDefaults")
+            if not self._attrs.get("_manifest_children_registered"):
+                self.register_components_from_manifest(manifest)
+
+        island = BarefootJS(self.c, {**self.config, "backend": self.backend})
+        island._scope_id(f"{name}_{uuid.uuid4().int % 1_000_000:06d}")
+        island._props(props)
+        island._child_renderers(self._child_renderers())
+        for attr in ("_scripts", "_script_seen", "_preloads", "_preload_seen", "_portal_elements"):
+            getattr(island, attr)(getattr(self, attr)())
+
+        variables = {**props, **(_derive_stash_from_defaults(defaults, props) if isinstance(defaults, dict) else {})}
+        if "searchParams" not in variables:
+            request_query = getattr(self.backend, "request_query", None)
+            variables["searchParams"] = self.search_params(request_query() if callable(request_query) else "")
+
+        # The island is a root: `passed` answers from its own props, not from
+        # an enclosing `render_child` call that happens to be on the stack.
+        stack = _caller_keys_stack()
+        stack.append(frozenset(str(k) for k in props))
+        try:
+            html = self.backend.render_named(template, island, variables)
+        finally:
+            stack.pop()
+        if isinstance(html, str) and html.endswith("\n"):
+            html = html[:-1]
+        return self.backend.mark_raw(html)
+
+    def _manifest(self) -> Optional[dict]:
+        """The manifest `island` resolves against: `config["manifest"]`, or
+        the dict a callable there returns (None when absent)."""
+        m = self.config.get("manifest")
+        if callable(m):
+            m = m()
+        return m if isinstance(m, dict) else None
 
     # -----------------------------------------------------------------
     # Script Output
