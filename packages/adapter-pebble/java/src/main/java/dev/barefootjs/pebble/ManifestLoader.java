@@ -101,34 +101,27 @@ public final class ManifestLoader {
    * <p>Faithful Java port of the Rust runtime's production registration
    * path, {@code register_components_from_manifest}
    * (`packages/adapter-rust/runtime/src/manifest.rs`) — see that file's
-   * module doc comment for the full design rationale this port shares
-   * line-for-line: entries are looked up FLAT (`"Counter"`, `"ToggleItem"`,
+   * module doc comment for the design rationale this port shares: entries
+   * are looked up FLAT (`"Counter"`, `"ToggleItem"`,
    * ..., this repo's convention for a plain {@code components: [...]}
    * config) or `ui/<name>/index` (a component-library registry
-   * convention); `ssrDefaults` is read from the entry's TOP LEVEL only
-   * (the primary/first exported component of that source file — see
-   * `component-manifest.ts`'s own comment on why the top-level fields
-   * already cover the common one-component-per-file case), never from the
-   * per-`templatesPerComponent`-component {@code components} map; and
+   * convention); `ssrDefaults` is read from the entry's own row in the
+   * per-`templatesPerComponent`-component {@code components} map when it
+   * has one, else from the entry's TOP LEVEL (the source file's first
+   * export); and
    * {@code restPropsName}/{@code paramNames} are DERIVED by scanning
    * `ssrDefaults` for `isRestProps`/`propName` entries rather than being
-   * separate manifest fields (this Java runtime's {@link ChildMeta} has no
-   * separate `template` field the way Rust's `ChildRendererSpec` does —
-   * the registry key doubles as the `.peb` file's own base name, per
-   * `PebbleAdapter.toTemplateName`, so `markedTemplate`'s VALUE is only
-   * consulted as an is-this-entry-real presence check, never parsed for
-   * its path).
+   * separate manifest fields; and {@link ChildMeta#template} carries
+   * `markedTemplate` (without `.peb`), the file the build actually wrote, so
+   * `render_child` / `island` load it rather than a snake_case alias.
    *
-   * <p>Like Rust's port, a source file compiling multiple SIBLING
-   * components (e.g. `Toggle.tsx` exporting both `Toggle` and
-   * `ToggleItem`) only registers its PRIMARY export this way — the
-   * `components` map naming every sibling is present in the manifest but
-   * intentionally unread here. A host needing one of those siblings
-   * reachable via `bf.render_child(...)` (with no `ssrDefaults` of its
-   * own, since none of this repo's real sibling children need one beyond
-   * what their parent template's own `render_child(...)` call supplies
-   * inline) registers it directly instead — mirrors `render.rs`'s
-   * `EXTRA_CHILDREN` list; see `integrations/spring`'s `Render` class.
+   * <p>A source file compiling multiple SIBLING components (e.g.
+   * `Toggle.tsx` exporting both `Toggle` and `ToggleItem`) also registers
+   * each sibling from its {@code components} row, under the sibling's own
+   * snake_case key, unless a source file of that name already claimed it —
+   * so `bf.island('Toggle', ...)` renders its `ToggleItem` children with
+   * their own `ssrDefaults`. A host that registers one of those siblings
+   * itself (see `integrations/spring`'s `Render` class) overrides it.
    */
   public static Map<String, ChildMeta> loadFromBuildManifest(Path manifestJsonPath) throws IOException {
     if (!Files.exists(manifestJsonPath)) {
@@ -139,6 +132,7 @@ public final class ManifestLoader {
     if (doc == null) {
       return out;
     }
+    List<JsonObject> siblings = new ArrayList<>();
     for (Map.Entry<String, JsonElement> e : doc.entrySet()) {
       String entryName = e.getKey();
       if (entryName.equals("__barefoot__") || !e.getValue().isJsonObject()) {
@@ -155,13 +149,74 @@ public final class ManifestLoader {
       if (!hasMarkedTemplate) {
         continue;
       }
-      registerBuildManifestEntry(out, componentName, entryObj);
+      // A `templatesPerComponent` build lists every component the source
+      // file exports under `components`, each with its OWN ssrDefaults
+      // (the top-level ones belong to the file's first export, which need
+      // not be `componentName`: `Toggle.tsx` lists `ToggleItem` first).
+      // Prefer the row named after the entry, then register the file's
+      // other exports so `bf.island(...)` / `render_child` reach them.
+      JsonObject components = entryObj.has("components") && entryObj.get("components").isJsonObject()
+          ? entryObj.getAsJsonObject("components")
+          : null;
+      // (`ui/badge/index` names its `Badge` row by the snake_case key; a
+      // `ui/toggle-group/index` entry's row is the one whose template is the
+      // entry's own.) The row's key is the export name: `ChildMeta.
+      // componentName` scopes a slotless child, and the client hydrates it
+      // by that prefix, so `badge` would not hydrate as `Badge`.
+      JsonObject own = null;
+      String ownName = componentName;
+      if (components != null) {
+        String marked = entryObj.get("markedTemplate").getAsString();
+        for (Map.Entry<String, JsonElement> c : components.entrySet()) {
+          if (c.getValue().isJsonObject() && toSnakeCase(c.getKey()).equals(toSnakeCase(componentName))) {
+            own = c.getValue().getAsJsonObject();
+            ownName = c.getKey();
+            break;
+          }
+        }
+        for (Map.Entry<String, JsonElement> c : components.entrySet()) {
+          if (own != null) {
+            break;
+          }
+          JsonObject row = c.getValue().isJsonObject() ? c.getValue().getAsJsonObject() : null;
+          if (row != null && row.has("markedTemplate") && !row.get("markedTemplate").isJsonNull()
+              && row.get("markedTemplate").getAsString().equals(marked)) {
+            own = row;
+            ownName = c.getKey();
+          }
+        }
+      }
+      registerBuildManifestEntry(out, componentName, ownName, own != null ? own : entryObj);
+      if (components != null) {
+        siblings.add(components);
+      }
+    }
+    for (JsonObject components : siblings) {
+      for (Map.Entry<String, JsonElement> c : components.entrySet()) {
+        if (!c.getValue().isJsonObject() || out.containsKey(toSnakeCase(c.getKey()))) {
+          continue;
+        }
+        JsonObject row = c.getValue().getAsJsonObject();
+        if (row.has("markedTemplate") && !row.get("markedTemplate").isJsonNull()
+            && !row.get("markedTemplate").getAsString().isEmpty()) {
+          registerBuildManifestEntry(out, c.getKey(), row);
+        }
+      }
     }
     return out;
   }
 
-  @SuppressWarnings("unchecked")
   private static void registerBuildManifestEntry(Map<String, ChildMeta> out, String componentName, JsonObject entryObj) {
+    registerBuildManifestEntry(out, componentName, componentName, entryObj);
+  }
+
+  /**
+   * Registers `entryObj` under `toSnakeCase(key)` (the name `render_child`
+   * looks up) as the component `exportName`, which scopes a slotless child.
+   */
+  @SuppressWarnings("unchecked")
+  private static void registerBuildManifestEntry(
+      Map<String, ChildMeta> out, String key, String exportName, JsonObject entryObj) {
     Object ssrDefaultsRaw = entryObj.has("ssrDefaults") ? JsonDecode.materializeManifest(entryObj.get("ssrDefaults")) : null;
     Map<String, Object> ssrDefaults = ssrDefaultsRaw instanceof Map
         ? (Map<String, Object>) ssrDefaultsRaw
@@ -186,7 +241,28 @@ public final class ManifestLoader {
       }
     }
 
-    out.put(toSnakeCase(componentName), new ChildMeta(componentName, ssrDefaults, restPropsName, paramNames));
+    out.put(
+        toSnakeCase(key),
+        new ChildMeta(exportName, ssrDefaults, restPropsName, paramNames, templateName(entryObj)));
+  }
+
+  /**
+   * A manifest row's `markedTemplate` as a Pebble template name: a leading
+   * `templates/` and the `.peb` suffix stripped (`ui/button/Button.peb` ->
+   * `ui/button/Button`), or {@code null} when the row has none.
+   */
+  private static String templateName(JsonObject row) {
+    if (!row.has("markedTemplate") || row.get("markedTemplate").isJsonNull()) {
+      return null;
+    }
+    String name = row.get("markedTemplate").getAsString();
+    if (name.startsWith("templates/")) {
+      name = name.substring("templates/".length());
+    }
+    if (name.endsWith(".peb")) {
+      name = name.substring(0, name.length() - ".peb".length());
+    }
+    return name.isEmpty() ? null : name;
   }
 
   /**

@@ -103,9 +103,41 @@ fn decode_value(v: &JsonValue) -> JsValue {
     }
 }
 
+/// Island conformance payload (`{"island": {...}}`): render `host` -- a
+/// template the app owns that calls `bf.island(island_name, island_props)`
+/// -- once per entry of `calls`, against a session holding the build
+/// `manifest`, the way a host app renders islands from its own templates.
+#[derive(Deserialize)]
+struct IslandPayload {
+    templates_dir: String,
+    manifest: JsonValue,
+    host: String,
+    name: String,
+    calls: Vec<JsonValue>,
+}
+
+/// Renders an [`IslandPayload`]: one HTML string per call, as a JSON array.
+fn run_island(payload: IslandPayload) -> Result<String, String> {
+    let env = backend_minijinja::build_environment(&PathBuf::from(&payload.templates_dir));
+    let session = RenderSession::new();
+    session.set_manifest(Arc::new(JsValue::from_json(&payload.manifest)));
+    let root = BfInstance::root(Arc::clone(&session), "");
+    let mut out = Vec::with_capacity(payload.calls.len());
+    for props in &payload.calls {
+        let vars = JsValue::from_json(&serde_json::json!({ "island_name": payload.name, "island_props": props }));
+        out.push(backend_minijinja::render_named(&env, &payload.host, root.as_mj_value(), &vars).map_err(|e| format!("{e:#}"))?);
+    }
+    serde_json::to_string(&out).map_err(|e| e.to_string())
+}
+
 fn run(payload_path: &str) -> Result<String, String> {
     let text = std::fs::read_to_string(payload_path).map_err(|e| format!("failed to read {payload_path}: {e}"))?;
-    let payload: Payload = serde_json::from_str(&text).map_err(|e| format!("invalid payload JSON: {e}"))?;
+    let doc: JsonValue = serde_json::from_str(&text).map_err(|e| format!("invalid payload JSON: {e}"))?;
+    if let Some(island) = doc.get("island") {
+        let payload: IslandPayload = serde_json::from_value(island.clone()).map_err(|e| format!("invalid island payload: {e}"))?;
+        return run_island(payload);
+    }
+    let payload: Payload = serde_json::from_value(doc).map_err(|e| format!("invalid payload JSON: {e}"))?;
 
     let templates_dir = PathBuf::from(&payload.templates_dir);
     let env = backend_minijinja::build_environment(&templates_dir);

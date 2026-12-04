@@ -377,6 +377,63 @@ def toggle_route():
     )
 
 
+# Partial adoption: an app-owned Jinja template (ISLANDS_HOST, not compiled
+# by BarefootJS) embeds compiled components with `bf.island`. Each call is its
+# own hydration root; the page's one `bf.scripts()` emits every island's
+# scripts once.
+ISLANDS_HOST = backend.env.from_string(
+    """<section class="islands-host">
+    <p class="host-note">This markup belongs to the app's own template.</p>
+    <div class="island-slot" data-slot="a">{{ bf.island('Counter', {'initial': 3}) }}</div>
+    <div class="island-slot" data-slot="b">{{ bf.island('Counter', {'initial': 10}) }}</div>
+    <div class="island-slot" data-slot="c">{{ bf.island('Toggle', {'toggleItems': toggle_items}) }}</div>
+</section>"""
+)
+
+
+@bp.get("/islands")
+def islands_route():
+    bf = BarefootJS(None, {"backend": backend, "manifest": MANIFEST})
+    body = ISLANDS_HOST.render(
+        bf=bf,
+        toggle_items=[
+            {"label": "Setting 1", "defaultOn": True},
+            {"label": "Setting 2", "defaultOn": False},
+        ],
+    )
+    return html_response_cached(
+        layout(
+            title="Islands - BarefootJS",
+            heading="Islands in a host template",
+            body=body,
+            scripts=bf.scripts(),
+            portals=bf.portals(),
+        )
+    )
+
+
+# A UI-registry component (`components/ui/like-chip/index.tsx`) rendered as
+# loop rows of `ChipShelf` through the build manifest's bulk registration:
+# `register_components_from_manifest` is the only child wiring this page has.
+@bp.get("/ui-registry")
+def ui_registry_route():
+    props = {"labels": ["alpha", "beta", "gamma"]}
+    bf = BarefootJS(None, {"backend": backend})
+    bf._scope_id(f"ChipShelf_{rand_suffix()}")
+    bf._props(props)
+    bf.register_components_from_manifest(MANIFEST)
+    body = backend.render_named("ChipShelf", bf, stash_from_ssr_defaults("ChipShelf", props))
+    return html_response_cached(
+        layout(
+            title="UI registry - BarefootJS",
+            heading="UI registry children",
+            body=body,
+            scripts=bf.scripts(),
+            portals=bf.portals(),
+        )
+    )
+
+
 @bp.get("/form")
 def form_route():
     return html_response_cached(render_component("Form", heading="Form Example", props={}, stash={"accepted": False}))
@@ -844,6 +901,8 @@ under a plain Flask app.</p>
 <ul>
     <li><a href="{BASE}/counter">Counter</a></li>
     <li><a href="{BASE}/toggle">Toggle</a></li>
+    <li><a href="{BASE}/islands">Islands in a host template</a></li>
+    <li><a href="{BASE}/ui-registry">UI registry children</a></li>
     <li><a href="{BASE}/todos">Todo (@client)</a></li>
     <li><a href="{BASE}/todos-ssr">Todo (no @client markers)</a></li>
     <li><a href="{BASE}/todos-query">Todo (createQuery / createMutation)</a></li>

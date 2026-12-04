@@ -43,6 +43,7 @@ import { compileFixtureJSX } from '@barefootjs/adapter-tests/harness-program'
 import type { ComponentIR, SsrDefault } from '@barefootjs/jsx'
 import { mkdir, rm } from 'node:fs/promises'
 import { resolve } from 'node:path'
+import type { RenderIslandsOptions } from '@barefootjs/adapter-tests'
 
 const RENDER_TEMP_DIR = resolve(import.meta.dir, '../.render-temp')
 // The bundled PHP runtime (`Barefoot\BarefootJS` + `Barefoot\TwigBackend`)
@@ -812,4 +813,47 @@ function ssrDefaultEntryToPhp(d: SsrDefault): string {
   if (d.propName !== undefined) parts.push(`'propName' => ${phpStr(d.propName)}`)
   if (d.isRestProps) parts.push(`'isRestProps' => true`)
   return `[${parts.join(', ')}]`
+}
+
+/**
+ * Island conformance renderer: lays `options.project` out as a built app
+ * (templates + `manifest.json`), then calls `$bf->island(componentName, props)`
+ * once per call through a Twig backend reading that directory, and returns
+ * each call's HTML.
+ */
+export async function renderTwigIslands(options: RenderIslandsOptions): Promise<string[]> {
+  if (!isTwigAvailable()) {
+    throw new TwigNotAvailableError('php with Twig not found — skipping Twig rendering')
+  }
+  const tempDir = resolve(RENDER_TEMP_DIR, `twig-island-${Date.now()}-${Math.random().toString(36).slice(2)}`)
+  try {
+    for (const [relPath, content] of Object.entries(options.project.templates)) {
+      await Bun.write(resolve(tempDir, relPath), content)
+    }
+    await Bun.write(resolve(tempDir, 'manifest.json'), JSON.stringify(options.project.manifest))
+    await Bun.write(resolve(tempDir, 'calls.json'), JSON.stringify(options.calls))
+    await Bun.write(
+      resolve(tempDir, 'host.php'),
+      `<?php
+require ${phpStr(resolve(PHP_DIR, 'vendor/autoload.php'))};
+
+$dir = ${phpStr(tempDir)};
+$manifest = json_decode(file_get_contents($dir . '/manifest.json'), true);
+$calls = json_decode(file_get_contents($dir . '/calls.json'), true);
+$backend = new \\Barefoot\\TwigBackend(['paths' => [$dir]]);
+$bf = new \\Barefoot\\BarefootJS(null, ['backend' => $backend, 'manifest' => $manifest]);
+$out = [];
+foreach ($calls as $props) {
+    $out[] = (string) $bf->island(${phpStr(options.componentName)}, $props);
+}
+echo json_encode($out, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+`,
+    )
+    const proc = Bun.spawn(['php', 'host.php'], { cwd: tempDir, stdout: 'pipe', stderr: 'pipe' })
+    const [stdout, stderr] = await Promise.all([new Response(proc.stdout).text(), new Response(proc.stderr).text()])
+    if ((await proc.exited) !== 0) throw new Error(`php island render failed:\n${stderr}${stdout}`)
+    return JSON.parse(stdout) as string[]
+  } finally {
+    await rm(tempDir, { recursive: true, force: true }).catch(() => {})
+  }
 }

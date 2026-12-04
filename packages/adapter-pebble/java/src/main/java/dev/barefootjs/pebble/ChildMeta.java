@@ -43,10 +43,24 @@ public final class ChildMeta {
   /** Caller-facing (`sourceName ?? name`) declared param names — the rest-bag "keep" set. */
   public final List<String> paramNames;
 
+  /**
+   * The Pebble template name a build wrote this component to (a `bf build`
+   * manifest's `markedTemplate` without the `.peb` suffix, e.g. `Counter` or
+   * `ui/button/Button`), or {@code null} to load the template by its
+   * registry key (the conformance harness sidecar and hand-built metadata).
+   */
+  public final String template;
+
   public ChildMeta(String componentName, Map<String, Object> ssrDefaults, String restPropsName, List<String> paramNames) {
+    this(componentName, ssrDefaults, restPropsName, paramNames, null);
+  }
+
+  public ChildMeta(
+      String componentName, Map<String, Object> ssrDefaults, String restPropsName, List<String> paramNames, String template) {
     this.componentName = componentName;
     this.ssrDefaults = ssrDefaults;
     this.restPropsName = restPropsName;
     this.paramNames = paramNames;
+    this.template = template;
   }
 }

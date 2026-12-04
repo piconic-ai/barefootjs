@@ -22,6 +22,7 @@ import { compileFixtureJSX } from '@barefootjs/adapter-tests/harness-program'
 import type { ComponentIR, SsrDefault } from '@barefootjs/jsx'
 import { mkdir, rm } from 'node:fs/promises'
 import { resolve } from 'node:path'
+import type { RenderIslandsOptions } from '@barefootjs/adapter-tests'
 
 const RENDER_TEMP_DIR = resolve(import.meta.dir, '../.render-temp')
 // Xslate-specific lib (BarefootJS::Backend::Xslate) lives in this package; the
@@ -698,3 +699,48 @@ function toPerlLiteral(value: unknown): string {
   return 'undef'
 }
 
+
+/**
+ * Island conformance renderer: lays `options.project` out as a built app
+ * (templates + `manifest.json`), then calls `$bf->island(componentName, props)`
+ * once per call through an Xslate backend reading that directory, and
+ * returns each call's HTML.
+ */
+export async function renderXslateIslands(options: RenderIslandsOptions): Promise<string[]> {
+  if (!(await isXslateAvailable())) {
+    throw new XslateNotAvailableError('perl with Text::Xslate not found — skipping Xslate rendering')
+  }
+  const tempDir = resolve(RENDER_TEMP_DIR, `xslate-island-${Date.now()}-${Math.random().toString(36).slice(2)}`)
+  try {
+    for (const [relPath, content] of Object.entries(options.project.templates)) {
+      await Bun.write(resolve(tempDir, relPath), content)
+    }
+    await Bun.write(resolve(tempDir, 'manifest.json'), JSON.stringify(options.project.manifest))
+    await Bun.write(resolve(tempDir, 'calls.json'), JSON.stringify(options.calls))
+    await Bun.write(
+      resolve(tempDir, 'host.pl'),
+      `use strict;
+use warnings;
+use lib ${perlStringLiteral(LIB_DIR)}, ${perlStringLiteral(PERL_CORE_LIB_DIR)};
+use JSON::PP;
+use BarefootJS;
+use BarefootJS::Backend::Xslate;
+
+sub slurp { open my $fh, '<:raw', $_[0] or die "$_[0]: $!"; local $/; <$fh> }
+my $dir = ${perlStringLiteral(tempDir)};
+my $manifest = JSON::PP->new->decode(slurp("$dir/manifest.json"));
+my $calls = JSON::PP->new->decode(slurp("$dir/calls.json"));
+my $backend = BarefootJS::Backend::Xslate->new(path => [$dir]);
+my $bf = BarefootJS->new(undef, { backend => $backend, manifest => $manifest });
+my @out = map { "" . $bf->island(${perlStringLiteral(options.componentName)}, $_) } @$calls;
+print JSON::PP->new->utf8->encode([@out]);
+`,
+    )
+    const proc = Bun.spawn(['perl', 'host.pl'], { cwd: tempDir, stdout: 'pipe', stderr: 'pipe' })
+    const [stdout, stderr] = await Promise.all([new Response(proc.stdout).text(), new Response(proc.stderr).text()])
+    if ((await proc.exited) !== 0) throw new Error(`perl island render failed:\n${stderr}`)
+    return JSON.parse(stdout) as string[]
+  } finally {
+    await rm(tempDir, { recursive: true, force: true }).catch(() => {})
+  }
+}

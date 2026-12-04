@@ -5,6 +5,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -45,6 +46,7 @@ class ManifestLoaderTest {
     Map<String, ChildMeta> result = ManifestLoader.loadFromBuildManifest(manifest);
     assertTrue(result.containsKey("toggle_item"));
     assertEquals("ToggleItem", result.get("toggle_item").componentName);
+    assertEquals("ToggleItem", result.get("toggle_item").template, "templates/ and .peb stripped");
   }
 
   @Test
@@ -172,6 +174,73 @@ class ManifestLoaderTest {
     assertNull(meta.restPropsName);
     assertTrue(meta.paramNames.isEmpty());
     assertTrue(meta.ssrDefaults.containsKey("count"));
+  }
+
+  @Test
+  void componentsRowsGiveEachExportItsOwnDefaults(@TempDir Path dir) throws Exception {
+    // `Toggle.tsx` lists `ToggleItem` first, so the TOP-LEVEL ssrDefaults are
+    // ToggleItem's; `Toggle` takes its own row and `ToggleItem` registers too.
+    Path manifest = writeManifest(dir, """
+        {
+          "Toggle": {
+            "markedTemplate": "ToggleItem.peb",
+            "ssrDefaults": { "on": { "value": false, "propName": "defaultOn" } },
+            "components": {
+              "ToggleItem": {
+                "markedTemplate": "ToggleItem.peb",
+                "ssrDefaults": { "on": { "value": false, "propName": "defaultOn" } }
+              },
+              "Toggle": {
+                "markedTemplate": "Toggle.peb",
+                "ssrDefaults": { "toggleItems": { "propName": "toggleItems" } }
+              }
+            }
+          },
+          "Panel": {
+            "markedTemplate": "Panel.peb",
+            "components": { "Panel": { "markedTemplate": "Panel.peb" }, "Toggle": { "markedTemplate": "Other.peb" } }
+          }
+        }
+        """);
+    Map<String, ChildMeta> result = ManifestLoader.loadFromBuildManifest(manifest);
+    assertEquals("Toggle", result.get("toggle").componentName);
+    assertEquals(List.of("toggleItems"), result.get("toggle").paramNames);
+    assertEquals("ToggleItem", result.get("toggle_item").componentName);
+    assertEquals(List.of("defaultOn"), result.get("toggle_item").paramNames);
+    assertEquals("Toggle", result.get("toggle").template, "each export loads its own file");
+    assertEquals("ToggleItem", result.get("toggle_item").template);
+    assertTrue(result.containsKey("panel"));
+    assertEquals(List.of("toggleItems"), result.get("toggle").paramNames, "a source file of that name keeps its key");
+  }
+
+  @Test
+  void uiEntryRegistersItsExportName(@TempDir Path dir) throws Exception {
+    // A slotless child is scoped by `componentName`, and the client hydrates
+    // it by that prefix: the export (`Badge`), not the directory (`badge`).
+    Path manifest = writeManifest(dir, """
+        {
+          "ui/badge/index": {
+            "markedTemplate": "templates/ui/badge/Badge.peb",
+            "components": { "Badge": { "markedTemplate": "templates/ui/badge/Badge.peb" } }
+          },
+          "ui/toggle-group/index": {
+            "markedTemplate": "templates/ui/toggle-group/ToggleGroup.peb",
+            "components": {
+              "ToggleGroupItem": { "markedTemplate": "templates/ui/toggle-group/ToggleGroupItem.peb" },
+              "ToggleGroup": { "markedTemplate": "templates/ui/toggle-group/ToggleGroup.peb" }
+            }
+          }
+        }
+        """);
+    Map<String, ChildMeta> result = ManifestLoader.loadFromBuildManifest(manifest);
+    assertEquals("Badge", result.get("badge").componentName);
+    assertEquals("ToggleGroup", result.get("toggle-group").componentName, "the entry's primary export");
+    assertEquals("ui/toggle-group/ToggleGroup", result.get("toggle-group").template);
+    // The keys a compiled template calls each export of the module by.
+    assertEquals("ToggleGroup", result.get("toggle_group").componentName);
+    assertEquals("ui/toggle-group/ToggleGroup", result.get("toggle_group").template);
+    assertEquals("ToggleGroupItem", result.get("toggle_group_item").componentName);
+    assertEquals("ui/toggle-group/ToggleGroupItem", result.get("toggle_group_item").template);
   }
 
   @Test

@@ -28,16 +28,31 @@ export default defineConfig({
 Vendor `python/barefootjs/` from the npm package into your app; its only dependency is `jinja2`.
 
 ```python
+import json
+
 from barefootjs import BarefootJS
 from barefootjs.backend_jinja import JinjaBackend
 
 backend = JinjaBackend(paths=["dist/templates"])
+with open("dist/templates/manifest.json") as f:
+    manifest = json.load(f)
 
-bf = BarefootJS(None, {"backend": backend})
-bf._scope_id("Counter_0")
-body = backend.render_named("counter", bf, {"initial": 0})
+bf = BarefootJS(None, {"backend": backend, "manifest": manifest})
+body = bf.island("Counter", {"initial": 0})
 html = f"<!doctype html><body>{body}{bf.scripts()}</body>"
 ```
+
+Create one `BarefootJS` per request. `island` also works from the app's own Jinja templates, so an existing page can embed components where it needs them. Render the host template with the same `bf`:
+
+```jinja
+{% for entry in entries %}
+  <h2>{{ entry.title }}</h2>
+  {{ bf.island('LikeButton', {'id': entry.id, 'initial': entry.likes}) }}
+{% endfor %}
+{{ bf.scripts() | safe }}
+```
+
+Each call is its own hydration root; every island's scripts land in the one `bf.scripts()` output. See [Partial adoption](../adapters.md#partial-adoption-islands-in-an-existing-app).
 
 The templates assume four `Environment` settings. `JinjaBackend` applies all four by default when constructed with `paths=`; set all four yourself when you hand it a pre-built `Environment` via `env=` instead:
 

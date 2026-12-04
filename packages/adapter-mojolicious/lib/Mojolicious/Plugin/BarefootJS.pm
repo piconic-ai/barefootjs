@@ -1,5 +1,5 @@
 package Mojolicious::Plugin::BarefootJS;
-our $VERSION = "0.41.4";
+our $VERSION = "0.42.0";
 use Mojo::Base 'Mojolicious::Plugin', -signatures;
 
 use Mojo::File qw(path);
@@ -27,11 +27,12 @@ use BarefootJS;
 #     bf helper is still installed and callers can drive everything
 #     manually as before.
 sub register ($self, $app, $config = {}) {
-    $app->helper(bf => sub ($c) {
-        $c->stash->{'bf.instance'} //= BarefootJS->new($c, $config);
-    });
-
-    return if exists $config->{manifest_path} && !defined $config->{manifest_path};
+    if (exists $config->{manifest_path} && !defined $config->{manifest_path}) {
+        $app->helper(bf => sub ($c) {
+            $c->stash->{'bf.instance'} //= BarefootJS->new($c, $config);
+        });
+        return;
+    }
     my $manifest_path = path(
         $config->{manifest_path} // $app->home->child('dist/templates/manifest.json'));
 
@@ -82,6 +83,13 @@ sub register ($self, $app, $config = {}) {
         return $manifest;
     };
 
+    # The per-request instance resolves `bf->island(...)` against the same
+    # lazily reloaded manifest the auto-init hook below reads.
+    my $bf_config = { %$config, manifest => $load_manifest };
+    $app->helper(bf => sub ($c) {
+        $c->stash->{'bf.instance'} //= BarefootJS->new($c, $bf_config);
+    });
+
     $app->hook(before_render => sub ($c, $args) {
         my $template = $args->{template};
         return unless defined $template && length $template;
@@ -101,6 +109,10 @@ sub register ($self, $app, $config = {}) {
         # "manually managed" and leave it alone — same outcome as
         # before the plugin gained auto-init.
         my $bf = $c->bf;
+        # An island (`bf->island(...)`) renders its component template
+        # through this hook with its own instance bound; it is already
+        # initialised and must not mark the page's own auto-init as done.
+        return if $bf->{_island};
         if (defined $bf->_scope_id && length $bf->_scope_id) {
             $c->stash->{'bf.auto_init_done'} = 1;
             return;

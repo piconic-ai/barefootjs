@@ -16,6 +16,10 @@ runAdapterConformanceTests({
   name: 'hono',
   factory: () => new HonoAdapter(),
   render: renderHonoComponent,
+  // No `island(name, props)` API: a Hono app renders a compiled component as
+  // JSX (`<Counter initial={1} />`) wherever it wants one, which is the
+  // reference render itself.
+  renderIslands: null,
   // Hono's SSR runtime is JS — broad `acceptsTemplateCall` covers
   // every conformance case. `conformancePins` is empty (no pins) but
   // still wired through for uniformity with the other 7 adapters.

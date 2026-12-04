@@ -17,7 +17,7 @@ Gem::Specification.new do |s|
 
   s.required_ruby_version = '>= 3.1'
 
-  s.files = Dir['lib/**/*.rb'] + %w[README.md]
+  s.files = Dir['lib/**/*.rb'] + %w[README.md CHANGELOG.md]
 
   # #2344: named-IANA-zone resolution in `format_date` (tzdata via TZInfo;
   # falls back to the system zoneinfo directory when tzinfo-data isn't
@@ -32,5 +32,8 @@ Gem::Specification.new do |s|
 
   s.metadata['documentation_uri'] = 'https://barefootjs.dev'
   s.metadata['source_code_uri'] = 'https://github.com/piconic-ai/barefootjs/tree/main/packages/adapter-erb'
+  # Release notes: the Changesets CHANGELOG.md of @barefootjs/erb, written by
+  # the "Version Packages" PR and shipped in the gem (s.files above).
+  s.metadata['changelog_uri'] = 'https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-erb/CHANGELOG.md'
   s.metadata['rubygems_mfa_required'] = 'true'
 end

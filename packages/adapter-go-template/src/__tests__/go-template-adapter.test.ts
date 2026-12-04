@@ -7,7 +7,7 @@
 import { describe, test, expect } from 'bun:test'
 import { GoTemplateAdapter } from '../adapter/go-template-adapter'
 import { runAdapterConformanceTests, findLimitation } from '@barefootjs/adapter-tests'
-import { renderGoTemplateComponent, GoNotAvailableError } from '@barefootjs/go-template/test-render'
+import { renderGoTemplateComponent, renderGoTemplateIslands, GoNotAvailableError } from '@barefootjs/go-template/test-render'
 import {
   compileJSX,
   analyzeComponent,
@@ -24,6 +24,7 @@ runAdapterConformanceTests({
   name: 'go-template',
   factory: () => new GoTemplateAdapter(),
   render: renderGoTemplateComponent,
+  renderIslands: renderGoTemplateIslands,
   // Priority-12 edge-case sweep (炙り出し, #2168): render-level
   // divergences are declared in `../render-divergences` (exported from the
   // package index and published to `ui/compat.lock.json` / the docs

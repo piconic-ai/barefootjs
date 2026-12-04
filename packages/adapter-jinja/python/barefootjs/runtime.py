@@ -626,6 +626,63 @@ _STRIPPED_TEMPLATE_SUFFIXES = (".html.ep", ".tx", ".jinja")
 _MANIFEST_ENTRY_RE = re.compile(r"^ui/([^/]+)/index$")
 
 
+def _primary_component_name(entry: Any) -> Optional[str]:
+    """The export a manifest entry's own row renders: the `components` row
+    whose template is the entry's `markedTemplate` (`ui/button/index` ->
+    `Button`). A slotless child is scoped by it, the prefix the client
+    hydrates by. None for a build without a `components` map."""
+    if not isinstance(entry, dict):
+        return None
+    components = entry.get("components")
+    marked = entry.get("markedTemplate")
+    if not isinstance(components, dict) or not marked:
+        return None
+    for name in sorted(components):
+        row = components[name]
+        if isinstance(row, dict) and row.get("markedTemplate") == marked:
+            return name
+    return None
+
+
+def _template_name_from_marked(marked: Any) -> str:
+    """A manifest `markedTemplate` path as `render_named`'s name: the
+    `templates/` prefix and the engine extension stripped
+    (`templates/ui/button/index.jinja` -> `ui/button/index`)."""
+    name = marked if isinstance(marked, str) else ""
+    if name.startswith("templates/"):
+        name = name[len("templates/") :]
+    for suffix in _STRIPPED_TEMPLATE_SUFFIXES:
+        if name.endswith(suffix):
+            return name[: -len(suffix)]
+    return name
+
+
+def _snake_case(name: str) -> str:
+    """PascalCase -> snake_case, the child name the compiled templates call
+    (`ToggleItem` -> `toggle_item`), mirroring the adapter's `toTemplateName`."""
+    return re.sub(r"([A-Z])", r"_\1", name).lower().lstrip("_")
+
+
+def _island_entry(manifest: dict, name: str) -> Optional[dict]:
+    """The manifest row for component `name`: the per-component row of a
+    source file named after it (`Counter` -> `Counter.components.Counter`),
+    the file's own row when it has no `components` map, or else the
+    per-component row of whichever source file exports it (`ToggleItem`
+    inside `Toggle.tsx`). None when no source file exports `name`."""
+    entry = manifest.get(name)
+    if isinstance(entry, dict):
+        components = entry.get("components")
+        own = components.get(name) if isinstance(components, dict) else None
+        return own if isinstance(own, dict) else entry
+    for key in sorted(manifest):
+        row = manifest[key]
+        components = row.get("components") if isinstance(row, dict) else None
+        own = components.get(name) if isinstance(components, dict) else None
+        if isinstance(own, dict):
+            return own
+    return None
+
+
 # ---------------------------------------------------------------------------
 # Dual-purpose (get/set) accessor factory -- mirrors the Perl accessor base
 # (`for my $attr (qw(...)) { *{"BarefootJS::$attr"} = sub {...} }`): calling
@@ -961,16 +1018,20 @@ class BarefootJS:
         emits a manifest describing every component the page might invoke.
         This walks that manifest and registers one child
         renderer per UI registry entry -- the path shape `ui/<name>/index`
-        maps to the `<name>` slot key the generated template invokes via
-        `bf.render_child('<name>', ...)`.
+        maps to the `<name>` slot key -- and one per export the entry's
+        `components` map lists, under the snake_case key the generated
+        template invokes via `bf.render_child('<key>', ...)`.
 
         `signal_init` is an opt-in override dict keyed by slot key
         (`{slot_key: props -> dict}`) for cases the static ssrDefaults
         extractor can't see through."""
         signal_inits = signal_init or {}
-        parent_scope = self._scope_id()
-        parent = self  # see module divergence notes re: no weakref needed
-
+        self._attrs["_manifest_children_registered"] = True
+        # A key registered before this call keeps its renderer, in both
+        # passes: the first `island` call runs this registration on a host
+        # that may already hold one, or that already ran it.
+        held = set(self._child_renderers())
+        exports = []
         for entry_name, entry in (manifest or {}).items():
             # `__barefoot__` is the runtime entry, not a component.
             if entry_name == "__barefoot__":
@@ -982,77 +1043,233 @@ class BarefootJS:
             marked = (entry or {}).get("markedTemplate", "") if isinstance(entry, dict) else ""
             if not marked:
                 continue
-            template_name = marked
-            if template_name.startswith("templates/"):
-                template_name = template_name[len("templates/") :]
-            for suffix in _STRIPPED_TEMPLATE_SUFFIXES:
-                if template_name.endswith(suffix):
-                    template_name = template_name[: -len(suffix)]
-                    break
+            template_name = _template_name_from_marked(marked)
 
             signal_init_fn = signal_inits.get(slot_key)
             manifest_defaults = (entry or {}).get("ssrDefaults") if isinstance(entry, dict) else None
 
-            def make_renderer(
-                template_name: str = template_name,
-                signal_init_fn: Optional[Callable] = signal_init_fn,
-                manifest_defaults: Optional[dict] = manifest_defaults,
-            ) -> Callable:
-                def renderer(props: dict, caller: Optional["BarefootJS"] = None) -> str:
-                    host = caller or parent
-                    host_scope = host._scope_id() or parent_scope
-                    # Child shares the parent's backend so nested renders go
-                    # through the same engine.
-                    child_bf = BarefootJS(parent.c, {"backend": parent.backend})
-                    slot_id = props.pop("_bf_slot", None)
-                    # JSX `key` (a reserved prop) -> data-key on the child's
-                    # scope root for keyed-loop reconciliation.
-                    data_key = props.pop("key", None)
-                    if not is_nullish(data_key):
-                        child_bf._data_key(data_key)
-                    if slot_id:
-                        child_bf._scope_id(f"{host_scope}_{slot_id}")
-                    else:
-                        child_bf._scope_id(f"{template_name}_{uuid.uuid4().hex[:6]}")
-                    child_bf._is_child(True)
-                    # (#1249) Slot identity: host scope + slot id.
-                    if slot_id:
-                        child_bf._bf_parent(host_scope)
-                        child_bf._bf_mount(slot_id)
-                    # Share the root registry so the child's own template
-                    # can render further imported components (#1897).
-                    child_bf._child_renderers(parent._child_renderers())
-                    child_bf._scripts(parent._scripts())
-                    child_bf._script_seen(parent._script_seen())
-                    child_bf._preloads(parent._preloads())
-                    child_bf._preload_seen(parent._preload_seen())
-                    # Shares the SAME root-level list object as `_scripts`
-                    # above -- every child renderer registered here closes
-                    # over `parent` (the instance
-                    # `register_components_from_manifest` was called on, the
-                    # page root), so this reaches ANY "use client" nesting
-                    # depth for free, unlike the Go adapter's
-                    # `PropagatePortals`, which needed an explicit recursive
-                    # walk because Go structs copy fields by value rather
-                    # than sharing a mutable reference (#3119).
-                    child_bf._portal_elements(parent._portal_elements())
+            if slot_key not in held:
+                self.register_child_renderer(
+                    slot_key,
+                    self._manifest_child_renderer(
+                        template_name, signal_init_fn, manifest_defaults, _primary_component_name(entry)
+                    ),
+                )
+            components = entry.get("components")
+            if isinstance(components, dict):
+                exports.extend(components.items())
 
-                    extra: dict = {}
-                    if signal_init_fn:
-                        extra = signal_init_fn(props)
-                    elif manifest_defaults:
-                        extra = _derive_stash_from_defaults(manifest_defaults, props)
+        # Each export of a module under the snake_case key the compiled
+        # templates call (`bf.render_child('toggle_group', ...)` for
+        # `ui/toggle-group/index`), with its own template, defaults and scope
+        # name. Registered after every directory key and winning over them,
+        # as the Perl runtime does: for `ui/toast/index` the key `toast` is
+        # Toast's own row, not the module's first template, and an export
+        # `Header` of `ui/cards/index` is not shadowed by `ui/header/index`.
+        for component, row in sorted(exports, key=lambda e: e[0]):
+            if not isinstance(row, dict) or not row.get("markedTemplate"):
+                continue
+            key = _snake_case(component)
+            if key in held:
+                continue
+            self.register_child_renderer(
+                key,
+                self._manifest_child_renderer(
+                    _template_name_from_marked(row["markedTemplate"]),
+                    signal_inits.get(key),
+                    row.get("ssrDefaults"),
+                    component,
+                ),
+            )
 
-                    html = parent.backend.render_named(
-                        template_name, child_bf, {**props, **extra}
-                    )
-                    if isinstance(html, str) and html.endswith("\n"):
-                        html = html[:-1]  # chomp: remove at most one trailing newline
-                    return html
+    def _manifest_child_renderer(
+        self,
+        template_name: str,
+        signal_init_fn: Optional[Callable],
+        manifest_defaults: Optional[dict],
+        scope_name: Optional[str] = None,
+    ) -> Callable:
+        """A child renderer for `bf.render_child` that renders
+        `template_name` with `manifest_defaults` (or `signal_init_fn`) seeding
+        the template vars, sharing this instance's registry and collectors.
+        A child without a slot id gets the scope id `<scope_name>_<suffix>`
+        (default: `template_name`); the client hydrates such a root by that
+        prefix, so it must be the component's export name."""
+        scope_prefix = scope_name or template_name
+        parent_scope = self._scope_id()
+        parent = self  # see module divergence notes re: no weakref needed
 
-                return renderer
+        def renderer(props: dict, caller: Optional["BarefootJS"] = None) -> str:
+            host = caller or parent
+            host_scope = host._scope_id() or parent_scope
+            # Child shares the parent's backend so nested renders go
+            # through the same engine.
+            child_bf = BarefootJS(parent.c, {"backend": parent.backend})
+            slot_id = props.pop("_bf_slot", None)
+            # JSX `key` (a reserved prop) -> data-key on the child's
+            # scope root for keyed-loop reconciliation.
+            data_key = props.pop("key", None)
+            if not is_nullish(data_key):
+                child_bf._data_key(data_key)
+            if slot_id:
+                child_bf._scope_id(f"{host_scope}_{slot_id}")
+            else:
+                child_bf._scope_id(f"{scope_prefix}_{uuid.uuid4().hex[:6]}")
+            child_bf._is_child(True)
+            # (#1249) Slot identity: host scope + slot id.
+            if slot_id:
+                child_bf._bf_parent(host_scope)
+                child_bf._bf_mount(slot_id)
+            # Share the root registry so the child's own template
+            # can render further imported components (#1897).
+            child_bf._child_renderers(parent._child_renderers())
+            child_bf._scripts(parent._scripts())
+            child_bf._script_seen(parent._script_seen())
+            child_bf._preloads(parent._preloads())
+            child_bf._preload_seen(parent._preload_seen())
+            # Shares the SAME root-level list object as `_scripts`
+            # above -- every child renderer registered here closes
+            # over `parent` (the instance
+            # `register_components_from_manifest` was called on, the
+            # page root), so this reaches ANY "use client" nesting
+            # depth for free, unlike the Go adapter's
+            # `PropagatePortals`, which needed an explicit recursive
+            # walk because Go structs copy fields by value rather
+            # than sharing a mutable reference (#3119).
+            child_bf._portal_elements(parent._portal_elements())
 
-            self.register_child_renderer(slot_key, make_renderer())
+            extra: dict = {}
+            if signal_init_fn:
+                extra = signal_init_fn(props)
+            elif manifest_defaults:
+                extra = _derive_stash_from_defaults(manifest_defaults, props)
+
+            html = parent.backend.render_named(
+                template_name, child_bf, {**props, **extra}
+            )
+            if isinstance(html, str) and html.endswith("\n"):
+                html = html[:-1]  # chomp: remove at most one trailing newline
+            return html
+
+        return renderer
+
+    # -----------------------------------------------------------------
+    # Islands: a component rendered inside a host template the app owns
+    # -----------------------------------------------------------------
+
+    def island(self, name: str, *args: Any, **kwargs: Any) -> Any:
+        """Render the compiled component `name` as a self-contained
+        hydration root and return the HTML as `Markup`, so a host template
+        drops any number of components into markup it renders itself:
+
+            {{ bf.island('LikeButton', {'id': 1, 'initial': 12}) }}
+            {{ bf.island('LikeButton', id=1, initial=12) }}
+
+        Each call gives the island a fresh scope id (`<Name>_<suffix>`),
+        records the props for `bf-p` (so the client hydrates with the values
+        the server rendered, including props no DOM attribute carries), seeds
+        the component's `ssrDefaults` from the build manifest
+        (`config["manifest"]`, a dict or a callable returning one) for every
+        template variable the caller did not pass, registers the manifest's
+        child renderers once, and shares this instance's script / preload /
+        portal collectors, so one `scripts()` / `portals()` in the layout
+        emits each asset once.
+
+        Without a manifest the component's template is rendered under its
+        own name with no seeded defaults; with one, a name the manifest does
+        not list raises rather than rendering a silently empty island."""
+        if len(args) == 1 and isinstance(args[0], dict) and not kwargs:
+            props = dict(args[0])
+        else:
+            props = {}
+            it = iter(args)
+            for k, v in zip(it, it):
+                props[k] = v
+            props.update(kwargs)
+        props = {k: self.backend.materialize(v) for k, v in props.items()}
+
+        template = name
+        defaults = None
+        manifest = self._manifest()
+        if manifest is not None:
+            found = _island_entry(manifest, name)
+            if found is None:
+                raise LookupError(f'BarefootJS: island "{name}" is not a component in the build manifest')
+            template = _template_name_from_marked(found.get("markedTemplate")) or name
+            defaults = found.get("ssrDefaults")
+            if not self._attrs.get("_manifest_children_registered"):
+                self.register_components_from_manifest(manifest)
+            self._register_manifest_components_once(manifest)
+
+        island = BarefootJS(self.c, {**self.config, "backend": self.backend})
+        island._scope_id(f"{name}_{uuid.uuid4().int % 1_000_000:06d}")
+        island._props(props)
+        island._child_renderers(self._child_renderers())
+        for attr in ("_scripts", "_script_seen", "_preloads", "_preload_seen", "_portal_elements"):
+            getattr(island, attr)(getattr(self, attr)())
+
+        variables = {**props, **(_derive_stash_from_defaults(defaults, props) if isinstance(defaults, dict) else {})}
+        if "searchParams" not in variables:
+            request_query = getattr(self.backend, "request_query", None)
+            variables["searchParams"] = self.search_params(request_query() if callable(request_query) else "")
+
+        # The island is a root: `passed` answers from its own props, not from
+        # an enclosing `render_child` call that happens to be on the stack.
+        stack = _caller_keys_stack()
+        stack.append(frozenset(str(k) for k in props))
+        try:
+            html = self.backend.render_named(template, island, variables)
+        finally:
+            stack.pop()
+        if isinstance(html, str) and html.endswith("\n"):
+            html = html[:-1]
+        return self.backend.mark_raw(html)
+
+    def _register_manifest_components_once(self, manifest: dict) -> None:
+        """Register every component the build manifest lists as a child
+        renderer, under the snake_case key the compiled templates call, once
+        per request, so an island's `render_child` calls resolve: a component
+        imported from another source file (`Parent.tsx` -> `Child.tsx`) as
+        well as one exported from the island's own file (`ToggleItem` in
+        `Toggle.tsx`). Each export's own `components` row supplies its
+        template and `ssrDefaults`; a file built without that map registers
+        its single row. `register_components_from_manifest` covers only the
+        `ui/<name>/index` registry. A renderer already held under a key is
+        kept."""
+        if self._attrs.get("_manifest_components_registered"):
+            return
+        self._attrs["_manifest_components_registered"] = True
+        registry = self._child_renderers()
+        for entry_name in sorted(manifest):
+            entry = manifest[entry_name]
+            if entry_name == "__barefoot__" or not isinstance(entry, dict):
+                continue
+            components = entry.get("components")
+            if isinstance(components, dict):
+                rows = components
+            elif "/" in entry_name:
+                rows = {}
+            else:
+                rows = {entry_name: entry}
+            for component in sorted(rows):
+                row = rows[component]
+                if not isinstance(row, dict) or not row.get("markedTemplate"):
+                    continue
+                key = _snake_case(component)
+                if key in registry:
+                    continue
+                template_name = _template_name_from_marked(row["markedTemplate"])
+                self.register_child_renderer(
+                    key, self._manifest_child_renderer(template_name, None, row.get("ssrDefaults"), component)
+                )
+
+    def _manifest(self) -> Optional[dict]:
+        """The manifest `island` resolves against: `config["manifest"]`, or
+        the dict a callable there returns (None when absent)."""
+        m = self.config.get("manifest")
+        if callable(m):
+            m = m()
+        return m if isinstance(m, dict) else None
 
     # -----------------------------------------------------------------
     # Script Output

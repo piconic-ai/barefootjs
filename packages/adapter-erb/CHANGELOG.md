@@ -1,5 +1,34 @@
 # @barefootjs/erb
 
+## 0.42.0
+
+### Minor Changes
+
+- 93ccd4c: Add `island(name, props)` to the Perl runtime: render a compiled component as a self-contained island inside a template the host app already renders (partial adoption). Each call assigns a fresh scope id, records the props for `bf-p`, seeds the component's `ssrDefaults` from the build manifest, and shares the request's script / preload / portal collectors, so one `scripts` in the layout emits each asset once. It returns the engine's raw-HTML value, so `<%= bf->island('LikeButton', id => 1) %>` (Mojolicious) and `<: $bf.island('LikeButton', { id => 1 }) :>` (Kolon) work from a host template with no app-side helper. `Mojolicious::Plugin::BarefootJS` supplies the manifest to the `bf` helper; an Xslate/PSGI host passes `manifest => $hashref` to `BarefootJS->new`.
+  
+  The Ruby (`BarefootJS::Context#island`, returning an `html_safe?` string so a Rails view emits it as-is) and Python (`BarefootJS.island`, returning `Markup`) runtimes gain the same operation; pass the parsed manifest as `Context.new(backend, manifest: ...)` / `BarefootJS(None, {"backend": ..., "manifest": ...})`.
+  
+  The PHP runtime (`BarefootJS::island`) returns Twig `Markup` / Blade `HtmlString`; pass the decoded manifest as `new BarefootJS(null, ['backend' => $backend, 'manifest' => $manifest])`. The first island promotes the page's script / preload / portal collectors to `ArrayObject`, so they are shared by reference without the host seeding them.
+  
+  The Go runtime gains `bf.Islands` (`NewIslands`, `ScriptTags`, `PortalTags`), `Renderer.Island(name, props, islands)` and a `bf_island` function in `TemplateFuncMap(root)`: `{{bf_island "LikeButton" .Like $.Islands}}` renders a copy of the component's Props (built with its generated constructor, which seeds defaults and the `bf-p` payload) as its own hydration root into the request's shared collectors.
+  
+  The Rust runtime gains `bf.island(name, props)` as a template method: give the request's `RenderSession` the manifest with `session.set_manifest(Arc<JsValue>)` (and optionally `set_request_query`), and the island renders into the session's shared collectors.
+  
+  The Java runtime gains `Bf.island(name[, props])`, returning a Pebble `SafeString`: `{{ bf.island('LikeButton', {'id': 1}) }}` renders the component as its own hydration root through `Bf.newRoot`, sharing the page's collectors, with `ssrDefaults` from the manifest passed to `new Bf(scopeId, engine, manifest)`.
+  
+  In every runtime that resolves islands against the build manifest, the first island of a request registers every component the manifest lists as a child renderer (each export's own `components` row: template and `ssrDefaults`), so an island whose template calls `render_child` for a component from its own source file (`ToggleItem` in `Toggle.tsx`) or one imported from another file renders without hand-registering it. A renderer the request already holds under that name is kept. Rust's `register_components_from_manifest` and Java's `ManifestLoader.loadFromBuildManifest` now read the row named after each entry instead of the file's first export, and Java's `ChildMeta` carries the build's template path (`ui/button/Button`), so `island` and `render_child` load the file Vite wrote rather than a snake_case alias. Ruby accepts a manifest parsed without `symbolize_names`.
+  
+  Go's `Island` renders a deep copy of the props under a fresh scope id on every call and re-identifies every instance in it: ids the generated constructor derived from an ancestor follow it, ids it minted on its own (loop rows) are minted again, so one Props value rendered twice gives two hydration roots that share no scope id. A manifest-registered child without a slot id is scoped by its export name (`Chip_<suffix>`), not its template path, so the client hydrates it.
+
+### Patch Changes
+
+- 4375e9e: A component that reads its `children` through a body const holding a fallback (`const label = props.children ?? 'missing'`, `|| 'missing'`, `?? ''`, `?? false`, `?? 0`, over a destructured `children` too, and through a further `const d = label`) and renders it as text (`{label}`) now prints the children as markup on ERB and in the client template, as Hono does, where both printed the markup as escaped text (or, on ERB with a boolean fallback, nothing) before. The fallback is still escaped text. Phase 1 sets `IRExpression.childrenRead` on such a read. On ERB a `children ?? false` / `children || false` read, direct or through a const, now renders nothing for absent children instead of `false`.
+- 3b72ef2: On ERB, the JSX children a component is called with are now captured as markup (`BarefootJS::SafeString`), so a component that holds them in state and prints that state (`const [value] = createSignal(props.children)`, `createSignal(props.children ?? 'missing')` or `createMemo(() => props.children ?? 'missing')`, `{value()}`), or forwards them into a nested component's prop that does, renders the children as Hono does: an element child as that element, and text children that read the caller's data with the caller's text slot markers. Both printed the children's markup as escaped text before. A `children` attribute holding a string (`<Note children="a<b" />`) is still escaped text.
+  
+  A dynamic attribute value is now escaped through `bf.h_attr`, which escapes a `SafeString` too, so captured children or a JSX-valued prop bound into an attribute (`title={value()}`, `title={props.header}`) renders as escaped markup text, quotes included, as Hono renders it, instead of raw markup whose quotes ended the attribute value (a JSX-valued prop did that before this change as well).
+- Updated dependencies [0263c60]
+  - @barefootjs/shared@0.42.0
+
 ## 0.41.4
 
 ### Patch Changes

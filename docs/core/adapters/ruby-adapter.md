@@ -28,16 +28,29 @@ export default defineConfig({
 Vendor `lib/` (`barefoot_js.rb` and the `barefoot_js/` directory) from the npm package into your app. The runtime depends only on Ruby stdlib (`erb`, `json`).
 
 ```ruby
+require 'json'
 require 'barefoot_js'
 require 'barefoot_js/backend/erb'
 
 backend = BarefootJS::Backend::Erb.new(path: 'dist/templates')
+manifest = JSON.parse(File.read('dist/templates/manifest.json'), symbolize_names: true)
 
-bf = BarefootJS::Context.new(backend)
-bf._scope_id("Counter_#{rand(1_000_000)}")
-body = backend.render_named('Counter', bf, { initial: 0 })
+bf = BarefootJS::Context.new(backend, manifest: manifest)
+body = bf.island('Counter', initial: 0)
 html = "<!doctype html><body>#{body}#{bf.scripts}</body>"
 ```
+
+Create one `Context` per request. `island` also works from the app's own ERB templates, so an existing page can embed components where it needs them. Render the host template with the same `bf`:
+
+```erb
+<% entries.each do |entry| %>
+  <h2><%= bf.h(entry[:title]) %></h2>
+  <%= bf.island('LikeButton', id: entry[:id], initial: entry[:likes]) %>
+<% end %>
+<%= bf.scripts %>
+```
+
+Each call is its own hydration root; every island's scripts land in the one `bf.scripts` output. The return value is `html_safe?`, so Rails views print it without `raw`. See [Partial adoption](../adapters.md#partial-adoption-islands-in-an-existing-app).
 
 ## Notes
 

@@ -480,7 +480,11 @@ jobs:
             "$split_dir/composer.json" > "$split_dir/composer.json.tmp"
           mv "$split_dir/composer.json.tmp" "$split_dir/composer.json"
           composer validate --working-dir="$split_dir" --strict
-          git -C "$split_dir" add composer.json
+          # The split is packages/adapter-twig/php only; carry the package's
+          # Changesets CHANGELOG.md (written by the "Version Packages" PR) into
+          # the mirror, so its release notes ship with it.
+          cp packages/adapter-twig/CHANGELOG.md "$split_dir/CHANGELOG.md"
+          git -C "$split_dir" add composer.json CHANGELOG.md
           git -C "$split_dir" commit -m "chore: prepare barefootjs/twig ${version} for Packagist"
           split_ref=$(git -C "$split_dir" rev-parse HEAD)
 
@@ -565,7 +569,11 @@ jobs:
             "$split_dir/composer.json" > "$split_dir/composer.json.tmp"
           mv "$split_dir/composer.json.tmp" "$split_dir/composer.json"
           composer validate --working-dir="$split_dir" --strict
-          git -C "$split_dir" add composer.json
+          # The split is packages/adapter-blade/php only; carry the package's
+          # Changesets CHANGELOG.md (written by the "Version Packages" PR) into
+          # the mirror, so its release notes ship with it.
+          cp packages/adapter-blade/CHANGELOG.md "$split_dir/CHANGELOG.md"
+          git -C "$split_dir" add composer.json CHANGELOG.md
           git -C "$split_dir" commit -m "chore: prepare barefootjs/blade ${version} for Packagist"
           split_ref=$(git -C "$split_dir" rev-parse HEAD)
 

@@ -54,7 +54,27 @@ html := renderer.Render(bf.RenderOptions{
 })
 ```
 
-`Render` collects every client script the page needs and passes the `<script>` tags to the layout as `ctx.Scripts`, each at most once. Runnable examples for all four servers live under [`integrations/`](https://github.com/piconic-ai/barefootjs/tree/main/integrations).
+`Render` collects every client script the page needs and passes the `<script>` tags to the layout as `ctx.Scripts`, each at most once.
+
+To keep the app's own `html/template` pages and embed components inside them, call `bf_island` from the host template. It takes the component name, a props value built with the generated `New<Name>Props` constructor (which seeds the prop defaults), and the request's `*bf.Islands` collector:
+
+```go
+data := map[string]any{
+    "Like":    components.NewLikeButtonProps(components.LikeButtonInput{ID: 1, Initial: 12}),
+    "Islands": bf.NewIslands(), // one per request
+}
+root.ExecuteTemplate(w, "entries", data)
+```
+
+```html
+{{define "entries"}}
+<h2>First entry</h2>
+{{bf_island "LikeButton" .Like $.Islands}}
+{{$.Islands.ScriptTags}}
+{{end}}
+```
+
+Each call renders a copy of the props as its own hydration root with a fresh scope id, and every island's scripts land in the one `ScriptTags()` output (`PortalTags()` likewise for portals). From Go code, `renderer.Island(name, props, islands)` does the same. See [Partial adoption](../adapters.md#partial-adoption-islands-in-an-existing-app). Runnable examples for all four servers live under [`integrations/`](https://github.com/piconic-ai/barefootjs/tree/main/integrations).
 
 ## Options
 

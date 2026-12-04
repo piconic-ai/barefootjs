@@ -1,5 +1,5 @@
 package BarefootJS::Backend::Mojo;
-our $VERSION = "0.41.4";
+our $VERSION = "0.42.0";
 use Mojo::Base -base, -signatures;
 
 use Mojo::ByteStream qw(b);
@@ -72,6 +72,14 @@ sub mark_raw ($self, $str) {
 # through unchanged.
 sub materialize ($self, $value) {
     return ref($value) eq 'CODE' ? $value->() : $value;
+}
+
+# The current request's raw query string, which `BarefootJS::island` seeds
+# as the island's `$searchParams` reader (the same value the plugin's
+# page-level auto-init seeds). Empty without a controller.
+sub request_query ($self) {
+    my $c = $self->c or return '';
+    return $c->req->query_params->to_string;
 }
 
 # Render a named template with `$child_bf` bound as the active runtime

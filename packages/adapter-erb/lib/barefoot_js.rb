@@ -40,6 +40,77 @@ module BarefootJS
   # `Backend::Erb#mark_raw`, which is what actually wraps a string in this
   # class.
   class SafeString < String
+    # Rails' ActionView (`<%= ... %>` in a host `.html.erb`) skips escaping
+    # for a value that answers `html_safe?`, so an island returned from
+    # `Context#island` drops into a Rails view as-is without this runtime
+    # depending on ActiveSupport.
+    def html_safe?
+      true
+    end
+  end
+
+  # A manifest row's field, whether the manifest was parsed with
+  # `symbolize_names: true` (symbol keys) or without (string keys).
+  def self.manifest_key(hash, key)
+    return nil unless hash.is_a?(Hash)
+
+    hash.key?(key.to_sym) ? hash[key.to_sym] : hash[key.to_s]
+  end
+
+  # The manifest row for component `name`: the per-component row of a
+  # source file named after it (`Counter` -> `Counter.components.Counter`),
+  # the file's own row when it has no `components` map, or else the
+  # per-component row of whichever source file exports it (`ToggleItem`
+  # inside `Toggle.tsx`). `nil` when no source file exports `name`.
+  # A deep copy of `value` with every Hash key a Symbol.
+  def self.symbolize_keys(value)
+    case value
+    when Hash then value.to_h { |k, v| [k.to_sym, symbolize_keys(v)] }
+    when Array then value.map { |v| symbolize_keys(v) }
+    else value
+    end
+  end
+
+  # PascalCase -> snake_case, the child name the compiled templates call
+  # (`ToggleItem` -> `toggle_item`), mirroring the adapter's `toTemplateName`.
+  def self.snake_case(name)
+    name.to_s.gsub(/([A-Z])/) { "_#{Regexp.last_match(1)}" }.downcase.delete_prefix('_')
+  end
+
+  def self.island_entry(manifest, name)
+    entry = manifest_key(manifest, name)
+    if entry.is_a?(Hash)
+      own = manifest_key(manifest_key(entry, :components), name)
+      return own.is_a?(Hash) ? own : entry
+    end
+    manifest.keys.map(&:to_s).sort.each do |key|
+      own = manifest_key(manifest_key(manifest_key(manifest, key), :components), name)
+      return own if own.is_a?(Hash)
+    end
+    nil
+  end
+
+  # A manifest `markedTemplate` path as `render_named`'s name: `templates/`
+  # prefix and `.erb` stripped (`templates/ui/button/index.erb` ->
+  # `ui/button/index`).
+  # The export a manifest entry's own row renders: the `components` row
+  # whose template is the entry's `markedTemplate` (`ui/button/index` ->
+  # `Button`). A slotless child is scoped by it, the prefix the client
+  # hydrates by. nil for a build without a `components` map.
+  def self.primary_component_name(entry)
+    components = manifest_key(entry, :components)
+    marked = manifest_key(entry, :markedTemplate)
+    return nil unless components.is_a?(Hash) && marked
+
+    components.keys.sort_by(&:to_s).each do |name|
+      row = components[name]
+      return name.to_s if row.is_a?(Hash) && manifest_key(row, :markedTemplate) == marked
+    end
+    nil
+  end
+
+  def self.template_name_from_marked(marked)
+    marked.to_s.sub(%r{\Atemplates/}, '').sub(/\.erb\z/, '')
   end
 
   # Context is the `bf` object every compiled `.erb` template receives as a
@@ -90,8 +161,12 @@ module BarefootJS
     bf_accessor :_data_key
     bf_accessor :_child_renderers, default: -> { {} }
 
-    def initialize(backend = nil)
+    # `manifest:` is the build manifest (`dist/templates/manifest.json`
+    # parsed with `symbolize_names: true`, or a callable returning it) that
+    # `island` resolves component names and `ssrDefaults` against.
+    def initialize(backend = nil, manifest: nil)
       @backend = backend
+      @manifest = manifest
     end
 
     # search_params(query = '') -- request-scoped reader for the reactive
@@ -383,13 +458,18 @@ module BarefootJS
     # dist/templates/manifest.json describing every component the page
     # might invoke. This walks that manifest and
     # registers one child renderer per UI registry entry (`ui/<name>/index`
-    # -> slot key `<name>`), seeding each child's template vars from the
+    # -> slot key `<name>`) and one per export its `components` map lists
+    # (under the snake_case key the compiled templates call), seeding each child's template vars from the
     # manifest's statically-derived `ssrDefaults` (prop destructure
     # defaults + signal/memo initial values). `signal_init[slot_key]` is an
     # opt-in override for defaults the static extractor can't see through.
     def register_components_from_manifest(manifest, signal_init: {})
-      parent_scope = _scope_id
-      parent = self
+      @manifest_children_registered = true
+      # A key registered before this call keeps its renderer, in both
+      # passes: the first `island` call runs this registration on a host
+      # that may already hold one, or that already ran it.
+      held = _child_renderers.keys
+      exports = []
 
       manifest.each do |entry_name, entry|
         next if entry_name.to_s == '__barefoot__'
@@ -401,55 +481,222 @@ module BarefootJS
         marked = entry[:markedTemplate] || ''
         next if marked.empty?
 
-        template_name = marked.sub(%r{\Atemplates/}, '').sub(/\.erb\z/, '')
+        template_name = BarefootJS.template_name_from_marked(marked)
         sig_init = signal_init[slot_key]
         manifest_defaults = entry[:ssrDefaults]
 
-        register_child_renderer(slot_key, lambda do |props, caller|
-          host = caller || parent
-          host_scope = host._scope_id || parent_scope
-          child_bf = self.class.new(parent.backend)
-          slot_id = props.delete(:_bf_slot)
-          data_key = props.delete(:key)
-          child_bf._data_key(data_key) unless BarefootJS.nullish?(data_key)
-          child_bf._scope_id(
-            slot_id ? "#{host_scope}_#{slot_id}" : "#{template_name}_#{rand.to_s[2, 6]}",
-          )
-          child_bf._is_child(true)
-          if slot_id
-            child_bf._bf_parent(host_scope)
-            child_bf._bf_mount(slot_id)
-          end
-          # Share the root registry so the child's own template can render
-          # further imported components (#1897).
-          child_bf._child_renderers(parent._child_renderers)
-          child_bf._scripts(parent._scripts)
-          child_bf._script_seen(parent._script_seen)
-          child_bf._preloads(parent._preloads)
-          child_bf._preload_seen(parent._preload_seen)
-          # Shares the SAME root-level array object as `_scripts` above —
-          # every child renderer registered here closes over `parent` (the
-          # instance `register_components_from_manifest` was called on, the
-          # page root), so this reaches ANY "use client" nesting depth for
-          # free, unlike the Go adapter's `PropagatePortals`, which needed
-          # an explicit recursive walk because Go structs copy fields by
-          # value rather than sharing a mutable reference (#3119).
-          child_bf._portal_elements(parent._portal_elements)
+        unless held.include?(slot_key)
+          register_child_renderer(slot_key, manifest_child_renderer(
+            template_name, sig_init, manifest_defaults, BarefootJS.primary_component_name(entry),
+          ))
+        end
 
-          extra =
-            if sig_init
-              sig_init.call(props)
-            elsif manifest_defaults
-              self.class.send(:derive_vars_from_defaults, manifest_defaults, props)
-            else
-              {}
-            end
+        components = entry[:components]
+        exports.concat(components.to_a) if components.is_a?(Hash)
+      end
 
-          html = parent.backend.render_named(template_name, child_bf, props.merge(extra))
-          html.chomp
-        end)
+      # Each export of a module under the snake_case key the compiled
+      # templates call (`bf.render_child('toggle_group', ...)` for
+      # `ui/toggle-group/index`), with its own template, defaults and scope
+      # name. Registered after every directory key and winning over them, as
+      # the Perl runtime does: for `ui/toast/index` the key `toast` is Toast's
+      # own row, not the module's first template, and an export `Header` of
+      # `ui/cards/index` is not shadowed by `ui/header/index`.
+      exports.sort_by { |component, _| component.to_s }.each do |component, row|
+        row_marked = row.is_a?(Hash) ? row[:markedTemplate] : nil
+        next if row_marked.nil? || row_marked.empty?
+
+        key = BarefootJS.snake_case(component)
+        next if held.include?(key)
+
+        register_child_renderer(key, manifest_child_renderer(
+          BarefootJS.template_name_from_marked(row_marked), signal_init[key], row[:ssrDefaults], component.to_s,
+        ))
       end
     end
+
+    # Register every component the build manifest lists as a child renderer,
+    # under the snake_case key the compiled templates call, once per request,
+    # so an island's `render_child` calls resolve: a component imported from
+    # another source file (`Parent.tsx` -> `Child.tsx`) as well as one
+    # exported from the island's own file (`ToggleItem` in `Toggle.tsx`).
+    # Each export's own `components` row supplies its template and
+    # `ssrDefaults`; a file built without that map registers its single row.
+    # `register_components_from_manifest` covers only the `ui/<name>/index`
+    # registry. A renderer already held under a key is kept.
+    def register_manifest_components_once(manifest)
+      return if @manifest_components_registered
+
+      @manifest_components_registered = true
+      manifest.keys.map(&:to_s).sort.each do |entry_name|
+        next if entry_name == '__barefoot__'
+
+        entry = BarefootJS.manifest_key(manifest, entry_name)
+        next unless entry.is_a?(Hash)
+
+        components = BarefootJS.manifest_key(entry, :components)
+        rows = if components.is_a?(Hash) then components
+               elsif entry_name.include?('/') then {}
+               else { entry_name => entry }
+               end
+        rows.keys.map(&:to_s).sort.each do |component|
+          row = BarefootJS.manifest_key(rows, component)
+          marked = row.is_a?(Hash) ? BarefootJS.manifest_key(row, :markedTemplate) : nil
+          next if marked.nil? || marked.empty?
+
+          key = BarefootJS.snake_case(component)
+          next if _child_renderers.key?(key)
+
+          register_child_renderer(key, manifest_child_renderer(
+            BarefootJS.template_name_from_marked(marked), nil, BarefootJS.manifest_key(row, :ssrDefaults),
+            component.to_s,
+          ))
+        end
+      end
+    end
+    private :register_manifest_components_once
+
+    # A child renderer for `render_child` that renders `template_name` with
+    # `manifest_defaults` (or `sig_init`) seeding the template vars, sharing
+    # this instance's registry and collectors.
+    # A child without a slot id gets the scope id `<scope_name>_<suffix>`
+    # (default: the template name); the client hydrates such a root by that
+    # prefix, so it must be the component's export name.
+    def manifest_child_renderer(template_name, sig_init, manifest_defaults, scope_name = nil)
+      scope_prefix = scope_name || template_name
+      parent_scope = _scope_id
+      parent = self
+      lambda do |props, caller|
+        host = caller || parent
+        host_scope = host._scope_id || parent_scope
+        child_bf = self.class.new(parent.backend)
+        slot_id = props.delete(:_bf_slot)
+        data_key = props.delete(:key)
+        child_bf._data_key(data_key) unless BarefootJS.nullish?(data_key)
+        child_bf._scope_id(
+          slot_id ? "#{host_scope}_#{slot_id}" : "#{scope_prefix}_#{rand.to_s[2, 6]}",
+        )
+        child_bf._is_child(true)
+        if slot_id
+          child_bf._bf_parent(host_scope)
+          child_bf._bf_mount(slot_id)
+        end
+        # Share the root registry so the child's own template can render
+        # further imported components (#1897).
+        child_bf._child_renderers(parent._child_renderers)
+        child_bf._scripts(parent._scripts)
+        child_bf._script_seen(parent._script_seen)
+        child_bf._preloads(parent._preloads)
+        child_bf._preload_seen(parent._preload_seen)
+        # Shares the SAME root-level array object as `_scripts` above —
+        # every child renderer registered here closes over `parent` (the
+        # instance `register_components_from_manifest` was called on, the
+        # page root), so this reaches ANY "use client" nesting depth for
+        # free, unlike the Go adapter's `PropagatePortals`, which needed
+        # an explicit recursive walk because Go structs copy fields by
+        # value rather than sharing a mutable reference (#3119).
+        child_bf._portal_elements(parent._portal_elements)
+
+        extra =
+          if sig_init
+            sig_init.call(props)
+          elsif manifest_defaults
+            self.class.send(:derive_vars_from_defaults, manifest_defaults, props)
+          else
+            {}
+          end
+
+        html = parent.backend.render_named(template_name, child_bf, props.merge(extra))
+        html.chomp
+      end
+    end
+    private :manifest_child_renderer
+
+    # -----------------------------------------------------------------
+    # Islands: a component rendered inside a host template the app owns
+    # -----------------------------------------------------------------
+    #
+    # `bf.island(name, props)` renders the compiled component `name` as a
+    # self-contained hydration root and returns the HTML as a `SafeString`
+    # (`html_safe?`), so a host template drops any number of components
+    # into markup it renders itself:
+    #
+    #   <%= bf.island('LikeButton', id: 1, initial: 12) %>
+    #
+    # Each call
+    #   1. gives the island a fresh scope id (`<Name>_<suffix>`), so
+    #      instances of one component never share a `bf-s`;
+    #   2. records `props` for `bf-p`, so the client hydrates with the values
+    #      the server rendered, including props no DOM attribute carries;
+    #   3. seeds the component's `ssrDefaults` from the build manifest for
+    #      every template variable the caller did not pass (the resolution
+    #      `render_child` uses), and registers the manifest's child renderers;
+    #   4. shares this instance's script / preload / portal collectors, so one
+    #      `scripts` / `portals` at the end of the layout emits each asset once.
+    #
+    # Without a manifest the component's template is rendered under its own
+    # name with no seeded defaults; with one, a name the manifest does not
+    # list raises rather than rendering a silently empty island.
+    def island(name, *args)
+      props = (args.length == 1 && args[0].is_a?(Hash)) ? args[0].dup : Hash[*args]
+      props = props.transform_keys(&:to_sym)
+      props.each_key { |k| props[k] = backend.materialize(props[k]) }
+
+      template = name.to_s
+      defaults = nil
+      manifest = resolved_manifest
+      if manifest
+        found = BarefootJS.island_entry(manifest, name.to_s)
+        raise ArgumentError, %(BarefootJS: island "#{name}" is not a component in the build manifest) unless found
+
+        marked = BarefootJS.template_name_from_marked(BarefootJS.manifest_key(found, :markedTemplate))
+        template = marked unless marked.empty?
+        defaults = BarefootJS.manifest_key(found, :ssrDefaults)
+        register_components_from_manifest(manifest) unless @manifest_children_registered
+        register_manifest_components_once(manifest)
+      end
+
+      island = self.class.new(backend, manifest: @manifest)
+      island._scope_id("#{name}_#{format('%06d', rand(1_000_000))}")
+      island._props(props)
+      island._child_renderers(_child_renderers)
+      %i[_scripts _script_seen _preloads _preload_seen _portal_elements].each do |c|
+        island.public_send(c, public_send(c))
+      end
+
+      vars = props.merge(defaults.is_a?(Hash) ? self.class.derive_vars_from_defaults(defaults, props) : {})
+      unless vars.key?(:searchParams)
+        query = backend.respond_to?(:request_query) ? backend.request_query : ''
+        vars[:searchParams] = search_params(query)
+      end
+
+      # The island is a root: `passed?` answers from its own props, not from
+      # an enclosing `render_child` call that happens to be on the stack.
+      stack = (Thread.current[:barefoot_js_caller_keys] ||= [])
+      stack.push(props.keys.map(&:to_s))
+      begin
+        html = backend.render_named(template, island, vars).to_s.chomp
+      ensure
+        stack.pop
+      end
+      backend.mark_raw(html)
+    end
+
+    # The manifest with symbol keys throughout, whether the host parsed it
+    # with `symbolize_names: true` or not: `ssrDefaults` rows are read by
+    # symbol (`d[:propName]`) and their keys become template vars (`v[:on]`).
+    # Converted once per manifest object, so a callable that returns a fresh
+    # manifest after a rebuild is picked up.
+    def resolved_manifest
+      m = @manifest
+      m = m.call if m.respond_to?(:call)
+      return nil unless m.is_a?(Hash)
+      return @symbolized_manifest[1] if @symbolized_manifest && @symbolized_manifest[0].equal?(m)
+
+      @symbolized_manifest = [m, BarefootJS.symbolize_keys(m)]
+      @symbolized_manifest[1]
+    end
+    private :resolved_manifest
 
     # Derive template-var kvs from a manifest entry's `ssrDefaults` section.
     # Each entry shape: `{ value:, propName:, isRestProps: }`. For

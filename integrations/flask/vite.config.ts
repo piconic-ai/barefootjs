@@ -28,7 +28,7 @@ export default defineConfig({
     },
   },
   plugins: barefoot({
-    components: ['../shared/components', '../shared/blog', '../shared/query-todo'],
+    components: ['../shared/components', '../shared/blog', '../shared/query-todo', './components'],
     // `backend` (JinjaBackend) reads `dist/templates` directly; it is
     // never served over HTTP.
     templates: 'dist/templates',

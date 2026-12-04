@@ -33,6 +33,7 @@ import { compileFixtureJSX } from '@barefootjs/adapter-tests/harness-program'
 import type { ComponentIR, SsrDefault } from '@barefootjs/jsx'
 import { mkdir, rm } from 'node:fs/promises'
 import { resolve } from 'node:path'
+import type { RenderIslandsOptions } from '@barefootjs/adapter-tests'
 
 const RENDER_TEMP_DIR = resolve(import.meta.dir, '../.render-temp')
 // The Rust runtime crate (`barefootjs`, binary `bf-render`) lives alongside
@@ -564,4 +565,43 @@ function encodeSpecials(value: unknown): unknown {
     return out
   }
   return value
+}
+
+/** The host template the island renderer writes: the app's own markup. */
+const ISLAND_HOST = '__island_host'
+
+/**
+ * Island conformance renderer: lays `options.project` out as a built app
+ * (templates + manifest), then has `bf-render` render a host template that
+ * calls `bf.island(componentName, props)` once per call, and returns each
+ * call's HTML.
+ */
+export async function renderMinijinjaIslands(options: RenderIslandsOptions): Promise<string[]> {
+  if (!(await isCargoAvailable())) {
+    throw new RustNotAvailableError('cargo not found — skipping minijinja rendering')
+  }
+  await ensureBfRenderBuilt()
+  const tempDir = resolve(RENDER_TEMP_DIR, `minijinja-island-${Date.now()}-${Math.random().toString(36).slice(2)}`)
+  try {
+    for (const [relPath, content] of Object.entries(options.project.templates)) {
+      await Bun.write(resolve(tempDir, relPath), content)
+    }
+    await Bun.write(resolve(tempDir, `${ISLAND_HOST}.j2`), '{{ bf.island(island_name, island_props) }}')
+    const payload = {
+      island: {
+        templates_dir: tempDir,
+        manifest: options.project.manifest,
+        host: ISLAND_HOST,
+        name: options.componentName,
+        calls: options.calls,
+      },
+    }
+    await Bun.write(resolve(tempDir, 'payload.json'), JSON.stringify(payload))
+    const proc = Bun.spawn([BF_RENDER_BIN, resolve(tempDir, 'payload.json')], { stdout: 'pipe', stderr: 'pipe' })
+    const [stdout, stderr] = await Promise.all([new Response(proc.stdout).text(), new Response(proc.stderr).text()])
+    if ((await proc.exited) !== 0) throw new Error(`bf-render island render failed:\n${stderr}`)
+    return JSON.parse(stdout) as string[]
+  } finally {
+    await rm(tempDir, { recursive: true, force: true }).catch(() => {})
+  }
 }

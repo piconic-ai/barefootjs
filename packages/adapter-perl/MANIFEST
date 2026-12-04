@@ -18,6 +18,7 @@ t/eval_vectors.t
 t/evaluator.t
 t/format_date.t
 t/helper_vectors.t
+t/island.t
 t/lib/VectorUndefined.pm
 t/manifest_components.t
 t/meta_provides.t
