@@ -21,10 +21,17 @@
 //      same release. Never loosen this: generated templates call
 //      same-release BarefootJS runtime methods (#2305), and the fixed
 //      changeset group guarantees the same-version dist exists on CPAN.
+//   5. Fill the body of every Changes entry that has none with that
+//      version's section of the package's CHANGELOG.md, which the
+//      "Version Packages" PR wrote from the merged changesets
+//      (scripts/lib/release-notes.ts). Idempotent and always runs: an entry
+//      with a body is kept as written, so hand-written notes survive and
+//      every earlier release that shipped with an empty entry is backfilled.
 
 import { readFileSync, writeFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { join } from 'path';
+import { fillCpanChanges, parseChangesetsChangelog } from './lib/release-notes';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
@@ -106,34 +113,53 @@ for (const pkg of PACKAGES) {
 
   if (alreadyReleased) {
     console.log(`Skipping Changes/cpanfile for ${pkg.dir} — already at ${version}`);
-    continue;
+  } else {
+    pinCpanfile(pkg, pkgDir, version);
+    insertChangesEntry(pkg, pkgDir, version);
   }
+  fillChangesBodies(pkg, pkgDir);
+}
 
-  // Pin cpanfile dependency floors to this release (step 4 above).
-  if (pkg.cpanfileRequires?.length) {
-    const cpanfilePath = join(pkgDir, 'cpanfile');
-    let cpanfile = readFileSync(cpanfilePath, 'utf8');
-    for (const dep of pkg.cpanfileRequires) {
-      const pattern = new RegExp(`^requires '${dep}'.*;$`, 'm');
-      if (!pattern.test(cpanfile)) {
-        console.warn(`[warn] requires '${dep}' not found in ${pkg.dir}/cpanfile — skipping`);
-        continue;
-      }
-      cpanfile = cpanfile.replace(pattern, `requires '${dep}', '${version}';`);
-      console.log(`Updated cpanfile requires ${dep} → ${version} in ${pkg.dir}`);
+// Pin cpanfile dependency floors to this release (step 4 above).
+function pinCpanfile(pkg: PerlPackage, pkgDir: string, version: string): void {
+  if (!pkg.cpanfileRequires?.length) return;
+  const cpanfilePath = join(pkgDir, 'cpanfile');
+  let cpanfile = readFileSync(cpanfilePath, 'utf8');
+  for (const dep of pkg.cpanfileRequires) {
+    const pattern = new RegExp(`^requires '${dep}'.*;$`, 'm');
+    if (!pattern.test(cpanfile)) {
+      console.warn(`[warn] requires '${dep}' not found in ${pkg.dir}/cpanfile — skipping`);
+      continue;
     }
-    writeFileSync(cpanfilePath, cpanfile);
+    cpanfile = cpanfile.replace(pattern, `requires '${dep}', '${version}';`);
+    console.log(`Updated cpanfile requires ${dep} → ${version} in ${pkg.dir}`);
   }
+  writeFileSync(cpanfilePath, cpanfile);
+}
 
-  // Insert the versioned entry immediately after {{$NEXT}}, keeping the
-  // placeholder in place so it is ready for the next release cycle.
+// Insert the versioned entry immediately after {{$NEXT}}, keeping the
+// placeholder in place so it is ready for the next release cycle. Its body
+// is filled by fillChangesBodies.
+function insertChangesEntry(pkg: PerlPackage, pkgDir: string, version: string): void {
   const changesPath = join(pkgDir, 'Changes');
   const source = readFileSync(changesPath, 'utf8');
   if (!source.includes('{{$NEXT}}')) {
     console.warn(`[warn] {{$NEXT}} not found in ${pkg.dir}/Changes — skipping`);
-    continue;
+    return;
   }
   const updated = source.replace('{{$NEXT}}', `{{$NEXT}}\n\n${version} - ${today}`);
   writeFileSync(changesPath, updated);
   console.log(`Updated Changes → ${version} - ${today} in ${pkg.dir}/Changes`);
+}
+
+// Step 5: release notes from the package's Changesets CHANGELOG.md.
+function fillChangesBodies(pkg: PerlPackage, pkgDir: string): void {
+  const changesPath = join(pkgDir, 'Changes');
+  const source = readFileSync(changesPath, 'utf8');
+  const changelog = parseChangesetsChangelog(readFileSync(join(pkgDir, 'CHANGELOG.md'), 'utf8'));
+  const updated = fillCpanChanges(source, changelog);
+  if (updated !== source) {
+    writeFileSync(changesPath, updated);
+    console.log(`Filled release notes from CHANGELOG.md in ${pkg.dir}/Changes`);
+  }
 }
