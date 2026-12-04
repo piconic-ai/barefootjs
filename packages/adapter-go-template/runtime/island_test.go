@@ -158,15 +158,27 @@ type panelProps struct {
 	Portals       *PortalCollector       `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
 	Item          panelItemProps         `json:"-"`
-	Rows          []panelRowProps        `json:"-"`
+	Rows          []panelRow             `json:"-"`
 }
 
-// panelRowProps is a loop row as the generated constructor builds it: its own
-// constructor mints `PanelRow_<suffix>`, and its slotted child derives from it.
-type panelRowProps struct {
-	ScopeID  string         `json:"-"`
-	BfParent string         `json:"-"`
-	Child    panelItemProps `json:"-"`
+// PanelRowProps is a loop row's component Props: its own constructor mints
+// `PanelRow_<suffix>`. Customer is an ordinary model whose JSON-visible
+// `ScopeID` field is user data.
+type PanelRowProps struct {
+	ScopeID  string        `json:"-"`
+	BfParent string        `json:"-"`
+	Customer customerModel `json:"customer"`
+}
+
+type customerModel struct {
+	ScopeID string `json:"scopeID"`
+}
+
+// panelRow is the generated loop wrapper shape: the row's Props embedded by
+// value, plus a slot for the row body's child, which derives from the row.
+type panelRow struct {
+	PanelRowProps
+	Child panelItemProps `json:"-"`
 }
 
 func newPanelProps() panelProps {
@@ -175,10 +187,9 @@ func newPanelProps() panelProps {
 		ScopeID:       scopeID,
 		BfCallerProps: map[string]interface{}{},
 		Item:          panelItemProps{ScopeID: scopeID + "_s0", BfParent: scopeID, BfMount: "s0", Label: "a"},
-		Rows: []panelRowProps{{
-			ScopeID:  "PanelRow_zzz999",
-			BfParent: scopeID,
-			Child:    panelItemProps{ScopeID: "PanelRow_zzz999_s1", BfParent: "PanelRow_zzz999", BfMount: "s1"},
+		Rows: []panelRow{{
+			PanelRowProps: PanelRowProps{ScopeID: "PanelRow_zzz999", BfParent: scopeID, Customer: customerModel{ScopeID: "customer_123"}},
+			Child:         panelItemProps{ScopeID: "PanelRow_zzz999_s1", BfParent: "PanelRow_zzz999", BfMount: "s1"},
 		}},
 	}
 }
@@ -187,7 +198,7 @@ func TestIslandRescopesConstructorBuiltProps(t *testing.T) {
 	root := template.New("").Funcs(FuncMap())
 	root.Funcs(TemplateFuncMap(root))
 	template.Must(root.Parse(`{{define "Panel" -}}
-<div bf-s="{{bfScopeAttr .}}">{{with .Item}}<i bf-s="{{.ScopeID}}" data-parent="{{.BfParent}}"></i>{{end}}{{range .Rows}}<b bf-s="{{.ScopeID}}" data-parent="{{.BfParent}}"><u bf-s="{{.Child.ScopeID}}" data-parent="{{.Child.BfParent}}"></u></b>{{end}}</div>
+<div bf-s="{{bfScopeAttr .}}">{{with .Item}}<i bf-s="{{.ScopeID}}" data-parent="{{.BfParent}}"></i>{{end}}{{range .Rows}}<b bf-s="{{.ScopeID}}" data-parent="{{.BfParent}}"><u bf-s="{{.Child.ScopeID}}" data-parent="{{.Child.BfParent}}">{{.Customer.ScopeID}}</u></b>{{end}}</div>
 {{- end}}`))
 	r := NewRenderer(root, nil)
 	islands := NewIslands()
@@ -196,7 +207,7 @@ func TestIslandRescopesConstructorBuiltProps(t *testing.T) {
 	a := string(r.Island("Panel", props, islands))
 	b := string(r.Island("Panel", &props, islands))
 
-	re := regexp.MustCompile(`^<div bf-s="(Panel_[0-9a-z]+)"><i bf-s="([^"]+)" data-parent="([^"]+)"></i><b bf-s="([^"]+)" data-parent="([^"]+)"><u bf-s="([^"]+)" data-parent="([^"]+)"></u></b></div>$`)
+	re := regexp.MustCompile(`^<div bf-s="(Panel_[0-9a-z]+)"><i bf-s="([^"]+)" data-parent="([^"]+)"></i><b bf-s="([^"]+)" data-parent="([^"]+)"><u bf-s="([^"]+)" data-parent="([^"]+)">([^<]*)</u></b></div>$`)
 	ma, mb := re.FindStringSubmatch(a), re.FindStringSubmatch(b)
 	if ma == nil || mb == nil {
 		t.Fatalf("unexpected markup:\n%s\n%s", a, b)
@@ -211,8 +222,13 @@ func TestIslandRescopesConstructorBuiltProps(t *testing.T) {
 		if !regexp.MustCompile(`^PanelRow_[0-9a-z]{6}$`).MatchString(m[4]) || m[4] == "PanelRow_zzz999" || m[5] != m[1] {
 			t.Errorf("loop row not re-identified under its root: %v", m)
 		}
+		// The wrapper embeds the row's Props: its scope id is settled once,
+		// so the slotted child's id and host link name the emitted row.
 		if m[6] != m[4]+"_s1" || m[7] != m[4] {
 			t.Errorf("a loop row's own child does not follow the row: %v", m)
+		}
+		if m[8] != "customer_123" {
+			t.Errorf("a model's own ScopeID field is data and must be kept: %v", m)
 		}
 	}
 	// A row owns portals and nested children by its scope id, which the

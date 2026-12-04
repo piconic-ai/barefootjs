@@ -4498,8 +4498,10 @@ func rescopeIslandProps(props interface{}, newID string) interface{} {
 		return props
 	}
 	ids := &scopeRemap{}
-	if f := v.FieldByName("ScopeID"); f.IsValid() && f.Kind() == reflect.String && f.String() != "" {
-		ids.add(f.String(), newID)
+	if sf, ok := v.Type().FieldByName("ScopeID"); ok && isScopeMetaField(sf, "ScopeID") && len(sf.Index) == 1 {
+		if old := v.FieldByIndex(sf.Index).String(); old != "" {
+			ids.add(old, newID)
+		}
 	}
 	cp := reflect.New(v.Type())
 	cp.Elem().Set(ids.value(v))
@@ -4576,25 +4578,38 @@ func (m *scopeRemap) value(v reflect.Value) reflect.Value {
 	case reflect.Struct:
 		cp := reflect.New(v.Type()).Elem()
 		cp.Set(v)
-		if f := cp.FieldByName("ScopeID"); f.IsValid() && f.CanSet() && f.Kind() == reflect.String {
-			f.SetString(m.scope(f.String()))
+		// Settle the struct's own scope id first, so the fields below that
+		// derive from it follow.
+		for i := 0; i < cp.NumField(); i++ {
+			if isScopeMetaField(v.Type().Field(i), "ScopeID") && cp.Field(i).CanSet() {
+				cp.Field(i).SetString(m.scope(cp.Field(i).String()))
+			}
 		}
 		for i := 0; i < cp.NumField(); i++ {
-			f := cp.Field(i)
-			name := v.Type().Field(i).Name
-			if !f.CanSet() || name == "ScopeID" {
+			f, sf := cp.Field(i), v.Type().Field(i)
+			if !f.CanSet() || isScopeMetaField(sf, "ScopeID") {
 				continue
 			}
-			if f.Kind() == reflect.String && name == "BfParent" {
+			if isScopeMetaField(sf, "BfParent") {
 				moved, _ := m.lookup(f.String())
 				f.SetString(moved)
 				continue
 			}
+			// An embedded component Props (a loop row's wrapper) is walked
+			// as its own struct, so its ScopeID is settled there, once.
 			f.Set(m.value(f))
 		}
 		return cp
 	}
 	return v
+}
+
+// isScopeMetaField reports whether sf is the generated scope metadata field
+// `name` that a component Props struct declares itself: a string tagged
+// `json:"-"`, not promoted from an embedded struct. A user model's own
+// JSON-visible `ScopeID` field is data and is left alone.
+func isScopeMetaField(sf reflect.StructField, name string) bool {
+	return sf.Name == name && !sf.Anonymous && sf.Type.Kind() == reflect.String && sf.Tag.Get("json") == "-"
 }
 
 // setScriptsField sets the Scripts field on a struct using reflection.
