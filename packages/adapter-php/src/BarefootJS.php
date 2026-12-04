@@ -604,15 +604,40 @@ final class BarefootJS
 
             $this->register_child_renderer(
                 $slotKey,
-                $this->manifestChildRenderer($templateName, $signalInit, $manifestDefaults)
+                $this->manifestChildRenderer($templateName, $signalInit, $manifestDefaults, self::primaryComponentName($entryArr))
             );
         }
     }
 
-    /** A child renderer for `render_child` that renders `$templateName`
-     * with `$manifestDefaults` (or `$signalInit`) seeding the template vars,
-     * sharing this instance's registry and collectors. */
     /**
+     * The export a manifest entry's own row renders: the `components` row
+     * whose template is the entry's `markedTemplate` (`ui/button/index` ->
+     * `Button`). A slotless child is scoped by it, the prefix the client
+     * hydrates by. Null for a build without a `components` map.
+     */
+    private static function primaryComponentName(array $entry): ?string
+    {
+        $marked = $entry['markedTemplate'] ?? null;
+        if (!isset($entry['components']) || !is_string($marked) || $marked === '') {
+            return null;
+        }
+        $components = self::toAssoc($entry['components']);
+        $names = array_map('strval', array_keys($components));
+        sort($names, SORT_STRING);
+        foreach ($names as $name) {
+            $row = self::toAssoc($components[$name]);
+            if (($row['markedTemplate'] ?? null) === $marked) {
+                return $name;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * A child renderer for `render_child` that renders `$templateName` with
+     * `$manifestDefaults` (or `$signalInit`) seeding the template vars,
+     * sharing this instance's registry and collectors.
+     *
      * A child without a slot id gets the scope id `<$scopeName>_<suffix>`
      * (default: the template name); the client hydrates such a root by that
      * prefix, so it must be the component's export name.

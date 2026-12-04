@@ -626,6 +626,24 @@ _STRIPPED_TEMPLATE_SUFFIXES = (".html.ep", ".tx", ".jinja")
 _MANIFEST_ENTRY_RE = re.compile(r"^ui/([^/]+)/index$")
 
 
+def _primary_component_name(entry: Any) -> Optional[str]:
+    """The export a manifest entry's own row renders: the `components` row
+    whose template is the entry's `markedTemplate` (`ui/button/index` ->
+    `Button`). A slotless child is scoped by it, the prefix the client
+    hydrates by. None for a build without a `components` map."""
+    if not isinstance(entry, dict):
+        return None
+    components = entry.get("components")
+    marked = entry.get("markedTemplate")
+    if not isinstance(components, dict) or not marked:
+        return None
+    for name in sorted(components):
+        row = components[name]
+        if isinstance(row, dict) and row.get("markedTemplate") == marked:
+            return name
+    return None
+
+
 def _template_name_from_marked(marked: Any) -> str:
     """A manifest `markedTemplate` path as `render_named`'s name: the
     `templates/` prefix and the engine extension stripped
@@ -1026,7 +1044,9 @@ class BarefootJS:
 
             self.register_child_renderer(
                 slot_key,
-                self._manifest_child_renderer(template_name, signal_init_fn, manifest_defaults),
+                self._manifest_child_renderer(
+                    template_name, signal_init_fn, manifest_defaults, _primary_component_name(entry)
+                ),
             )
 
     def _manifest_child_renderer(

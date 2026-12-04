@@ -282,6 +282,26 @@ file_put_contents($tmpDir . '/Shelf.twig', "<p bf-s=\"{{ bf.scope_attr() }}\">{{
 @mkdir($tmpDir . '/widgets');
 file_put_contents($tmpDir . '/widgets/Chip.twig', "<b bf-s=\"{{ bf.scope_attr() }}\">c</b>\n");
 
+// A slotless child rendered through `register_components_from_manifest` (a
+// loop row's root) mints its own `<Name>_<suffix>` scope id, and the client
+// hydrates it by that prefix, so it must be the export name (`Badge`), not
+// the template path (`ui/badge/Badge`).
+foreach (['ui/badge/Badge', 'ui/legacy/index'] as $tplName) {
+    @mkdir($tmpDir . '/' . dirname($tplName), 0777, true);
+    file_put_contents($tmpDir . '/' . $tplName . '.twig', "<b bf-s=\"{{ bf.scope_attr() }}\"></b>\n");
+}
+bf_test('manifest: slotless ui children are scoped by their export name', function () use ($backend) {
+    $bf = new BarefootJS(null, ['backend' => $backend]);
+    $bf->register_components_from_manifest(json_decode(json_encode([
+        'ui/badge/index' => ['markedTemplate' => 'ui/badge/Badge.twig', 'components' => ['Badge' => ['markedTemplate' => 'ui/badge/Badge.twig']]],
+        'ui/legacy/index' => ['markedTemplate' => 'ui/legacy/index.twig'],
+    ])));
+    $badge = (string) $bf->render_child('badge', []);
+    bf_assert(preg_match('/^<b bf-s="Badge_[0-9a-f]{6}"><\/b>/', $badge) === 1, "directory key -> export: {$badge}");
+    $legacy = (string) $bf->render_child('legacy', []);
+    bf_assert(preg_match('#^<b bf-s="ui/legacy/index_[0-9a-f]{6}"></b>#', $legacy) === 1, "a build without components keeps the template name: {$legacy}");
+});
+
 bf_test('island: manifest components become child renderers', function () use ($backend, $panelManifest) {
     $root = new BarefootJS(null, ['backend' => $backend, 'manifest' => $panelManifest]);
     $out = (string) $root->island('Panel');

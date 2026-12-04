@@ -229,6 +229,25 @@ fn component_name_for_entry(entry_name: &str) -> Option<String> {
     Some(entry_name.to_string())
 }
 
+/// The `components` row an entry registers: the one named after the entry,
+/// else the one whose template is the entry's own `markedTemplate` (a
+/// `ui/<name>/index` entry is named after its directory). `None` for a build
+/// without a `components` map.
+fn own_component_row<'a>(
+    entry: &'a BTreeMap<String, JsValue>,
+    component_name: &str,
+) -> Option<(String, &'a BTreeMap<String, JsValue>)> {
+    let components = entry.get("components")?.as_object()?;
+    if let Some(row) = components.get(component_name).and_then(|r| r.as_object()) {
+        return Some((component_name.to_string(), row));
+    }
+    let marked = entry.get("markedTemplate")?.as_str()?;
+    components.iter().find_map(|(name, row)| {
+        let row = row.as_object()?;
+        (row.get("markedTemplate")?.as_str()? == marked).then(|| (name.clone(), row))
+    })
+}
+
 /// Walk a `bf build` manifest (`manifest.json`, decoded to [`JsValue`] via
 /// [`JsValue::from_json`]) and register one [`ChildRendererSpec`] per
 /// component entry into `session`, so every compiled component (anything a
@@ -277,17 +296,20 @@ pub fn register_components_from_manifest(
         // fields belong to the file's FIRST export, which need not be the
         // one the entry is named after (`Toggle.tsx` lists `ToggleItem`
         // first). Prefer the row named after the entry.
-        let entry_obj = entry_obj
-            .get("components")
-            .and_then(|c| c.as_object())
-            .and_then(|c| c.get(&component_name))
-            .and_then(|r| r.as_object())
-            .unwrap_or(entry_obj);
+        // A `ui/<name>/index` entry is named after its directory (`button`),
+        // so its row is the one whose template is the entry's own
+        // (`Button`). That row's key is the export name a slotless child is
+        // scoped by, the prefix the client hydrates by.
+        let (export_name, entry_obj) = match own_component_row(entry_obj, &component_name) {
+            Some((name, row)) => (Some(name), row),
+            None => (None, entry_obj),
+        };
         let marked = entry_obj.get("markedTemplate").and_then(|v| v.as_str()).unwrap_or("");
         if marked.is_empty() {
             continue;
         }
         let template_name = strip_manifest_template_path(marked);
+        let scope_name = export_name.unwrap_or_else(|| template_name.clone());
         let registry_key = to_template_name(&component_name);
 
         let ssr_defaults = entry_obj.get("ssrDefaults").cloned().unwrap_or_else(|| JsValue::Object(BTreeMap::new()));
@@ -334,7 +356,7 @@ pub fn register_components_from_manifest(
         session.register_child_renderer(
             registry_key,
             ChildRendererSpec {
-                component_name: template_name.clone(),
+                component_name: scope_name,
                 template: template_name,
                 ssr_defaults: defaults,
                 rest_props_name,

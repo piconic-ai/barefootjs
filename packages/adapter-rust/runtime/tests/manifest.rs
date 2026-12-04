@@ -244,3 +244,39 @@ fn register_from_ui_prefixed_manifest_entry() {
     let html = backend_minijinja::render_named(&env, "root", root.as_mj_value(), &JsValue::Object(BTreeMap::new())).unwrap();
     assert_eq!(html.trim(), "btn");
 }
+
+/// A slotless child (a loop row's root) mints its own `<Name>_<suffix>`
+/// scope id, and the client hydrates it by that prefix, so a `ui/<name>/index`
+/// entry's child is scoped by its export name (`Badge`), not its template
+/// path (`ui/badge/Badge`); a build without `components` keeps the template
+/// name.
+#[test]
+fn slotless_ui_children_are_scoped_by_export_name() {
+    let dir = TempDir::new("ui-scope");
+    std::fs::create_dir_all(dir.0.join("ui/badge")).unwrap();
+    std::fs::create_dir_all(dir.0.join("ui/legacy")).unwrap();
+    dir.write("ui/badge/Badge.j2", "<b bf-s=\"{{ bf.scope_attr() }}\"></b>");
+    dir.write("ui/legacy/index.j2", "<b bf-s=\"{{ bf.scope_attr() }}\"></b>");
+    dir.write("root.j2", "{{ bf.render_child('badge', {}) | safe }}|{{ bf.render_child('legacy', {}) | safe }}");
+
+    let badge_row = || obj(vec![("markedTemplate", JsValue::String("templates/ui/badge/Badge.j2".into()))]);
+    let manifest = obj(vec![
+        (
+            "ui/badge/index",
+            obj(vec![
+                ("markedTemplate", JsValue::String("templates/ui/badge/Badge.j2".into())),
+                ("components", obj(vec![("Badge", badge_row())])),
+            ]),
+        ),
+        ("ui/legacy/index", obj(vec![("markedTemplate", JsValue::String("templates/ui/legacy/index.j2".into()))])),
+    ]);
+
+    let session = RenderSession::new();
+    register_components_from_manifest(&session, &manifest, &HashMap::new());
+    let env = backend_minijinja::build_environment(&dir.0);
+    let root = BfInstance::root(Arc::clone(&session), "test".to_string());
+    let html = backend_minijinja::render_named(&env, "root", root.as_mj_value(), &JsValue::Object(BTreeMap::new())).unwrap();
+    let (badge, legacy) = html.trim().split_once('|').unwrap();
+    assert!(badge.starts_with("<b bf-s=\"Badge_"), "directory key -> export: {badge}");
+    assert!(legacy.starts_with("<b bf-s=\"ui/legacy/index_"), "a build without components keeps the template name: {legacy}");
+}

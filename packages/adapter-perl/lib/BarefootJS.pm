@@ -517,6 +517,7 @@ sub register_components_from_manifest ($self, $manifest, %opts) {
         $self->_register_manifest_child(
             $slot_key, $entry->{markedTemplate},
             $signal_inits->{$slot_key}, $entry->{ssrDefaults},
+            _primary_component_name($entry),
         );
 
         # Per-component registrations (#2132), keyed by the snake_cased
@@ -530,6 +531,7 @@ sub register_components_from_manifest ($self, $manifest, %opts) {
             $self->_register_manifest_child(
                 $component_key, $component->{markedTemplate},
                 $signal_inits->{$component_key}, $component->{ssrDefaults},
+                $component_name,
             );
         }
     }
@@ -643,6 +645,20 @@ sub _register_manifest_components_once ($self, $manifest) {
             $self->_register_manifest_child($key, $row->{markedTemplate}, undef, $row->{ssrDefaults}, $component);
         }
     }
+}
+
+# The export a manifest entry's own row renders: the `components` row whose
+# template is the entry's `markedTemplate` (`ui/button/index` → `Button`).
+# A slotless child is scoped by it, the prefix the client hydrates by.
+# Undef for a build without a `components` map.
+sub _primary_component_name ($entry) {
+    my $components = $entry->{components};
+    return undef unless ref $components eq 'HASH' && defined $entry->{markedTemplate};
+    for my $name (sort keys %$components) {
+        my $row = $components->{$name};
+        return $name if ref $row eq 'HASH' && ($row->{markedTemplate} // '') eq $entry->{markedTemplate};
+    }
+    return undef;
 }
 
 # The manifest row for component `$name`: the per-component row of a source

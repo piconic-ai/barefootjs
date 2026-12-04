@@ -198,4 +198,42 @@ subtest '_derive_stash_from_defaults seeds undefined for a prop without a defaul
     ok exists $seed{n} && !defined $seed{n}, 'an explicit null keeps null, not the default';
 };
 
+# A slotless child (a loop row's root) mints its own `<Name>_<suffix>`
+# scope id, and the client hydrates it by that prefix, so it must be the
+# export name (`Badge`), not the template path (`ui/badge/Badge`).
+{
+    package ScopeBackend;
+    our @scopes;
+    sub new { bless {}, shift }
+    sub encode_json { '{}' }
+    sub mark_raw    { $_[1] }
+    sub materialize { $_[1] }
+    sub render_named { push @scopes, $_[2]->_scope_id; '' }
+}
+
+subtest 'slotless ui children are scoped by their export name' => sub {
+    my $bf = BarefootJS->new(undef, { backend => ScopeBackend->new });
+    $bf->_scope_id('Root_test');
+    $bf->register_components_from_manifest({
+        'ui/badge/index' => {
+            markedTemplate => 'templates/ui/badge/Badge.html.ep',
+            components     => { Badge => { markedTemplate => 'templates/ui/badge/Badge.html.ep' } },
+        },
+        'ui/toggle-group/index' => {
+            markedTemplate => 'templates/ui/toggle-group/ToggleGroup.html.ep',
+            components     => {
+                ToggleGroup     => { markedTemplate => 'templates/ui/toggle-group/ToggleGroup.html.ep' },
+                ToggleGroupItem => { markedTemplate => 'templates/ui/toggle-group/ToggleGroupItem.html.ep' },
+            },
+        },
+        'ui/legacy/index' => { markedTemplate => 'templates/ui/legacy/index.html.ep' },
+    });
+    @ScopeBackend::scopes = ();
+    $bf->_child_renderers->{$_}->({}, $bf) for qw(badge toggle-group toggle_group_item legacy);
+    like $ScopeBackend::scopes[0], qr/^Badge_\d{6}$/, 'directory key `badge` → Badge';
+    like $ScopeBackend::scopes[1], qr/^ToggleGroup_\d{6}$/, 'directory key `toggle-group` → its primary export';
+    like $ScopeBackend::scopes[2], qr/^ToggleGroupItem_\d{6}$/, 'per-component key → that export';
+    like $ScopeBackend::scopes[3], qr{^ui/legacy/index_\d{6}$}, 'a build without `components` keeps the template name';
+};
+
 done_testing;

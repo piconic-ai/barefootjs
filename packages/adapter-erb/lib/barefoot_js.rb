@@ -93,6 +93,22 @@ module BarefootJS
   # A manifest `markedTemplate` path as `render_named`'s name: `templates/`
   # prefix and `.erb` stripped (`templates/ui/button/index.erb` ->
   # `ui/button/index`).
+  # The export a manifest entry's own row renders: the `components` row
+  # whose template is the entry's `markedTemplate` (`ui/button/index` ->
+  # `Button`). A slotless child is scoped by it, the prefix the client
+  # hydrates by. nil for a build without a `components` map.
+  def self.primary_component_name(entry)
+    components = manifest_key(entry, :components)
+    marked = manifest_key(entry, :markedTemplate)
+    return nil unless components.is_a?(Hash) && marked
+
+    components.keys.sort_by(&:to_s).each do |name|
+      row = components[name]
+      return name.to_s if row.is_a?(Hash) && manifest_key(row, :markedTemplate) == marked
+    end
+    nil
+  end
+
   def self.template_name_from_marked(marked)
     marked.to_s.sub(%r{\Atemplates/}, '').sub(/\.erb\z/, '')
   end
@@ -463,7 +479,9 @@ module BarefootJS
         sig_init = signal_init[slot_key]
         manifest_defaults = entry[:ssrDefaults]
 
-        register_child_renderer(slot_key, manifest_child_renderer(template_name, sig_init, manifest_defaults))
+        register_child_renderer(slot_key, manifest_child_renderer(
+          template_name, sig_init, manifest_defaults, BarefootJS.primary_component_name(entry),
+        ))
       end
     end
 

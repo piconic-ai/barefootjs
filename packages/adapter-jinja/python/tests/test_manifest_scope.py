@@ -1,0 +1,49 @@
+"""A slotless child rendered through `register_components_from_manifest`
+(a loop row's root) mints its own `<Name>_<suffix>` scope id, and the client
+hydrates it by that prefix, so it must be the export name (`Badge`), not the
+template path (`ui/badge/Badge`)."""
+
+from __future__ import annotations
+
+import os
+import tempfile
+import unittest
+
+from barefootjs import BarefootJS, JinjaBackend
+
+SCOPED = '<b bf-s="{{ bf.scope_attr() }}"></b>\n'
+
+
+class ManifestScopeTest(unittest.TestCase):
+    def test_slotless_ui_children_are_scoped_by_export_name(self):
+        with tempfile.TemporaryDirectory() as d:
+            for name in ("ui/badge/Badge", "ui/toggle-group/ToggleGroup", "ui/legacy/index"):
+                os.makedirs(os.path.join(d, os.path.dirname(name)), exist_ok=True)
+                with open(os.path.join(d, f"{name}.jinja"), "w", encoding="utf-8") as f:
+                    f.write(SCOPED)
+            bf = BarefootJS(None, {"backend": JinjaBackend(paths=[d])})
+            bf._scope_id("Root_test")
+            bf.register_components_from_manifest({
+                "ui/badge/index": {
+                    "markedTemplate": "ui/badge/Badge.jinja",
+                    "components": {"Badge": {"markedTemplate": "ui/badge/Badge.jinja"}},
+                },
+                "ui/toggle-group/index": {
+                    "markedTemplate": "ui/toggle-group/ToggleGroup.jinja",
+                    "components": {
+                        "ToggleGroupItem": {"markedTemplate": "ui/toggle-group/ToggleGroupItem.jinja"},
+                        "ToggleGroup": {"markedTemplate": "ui/toggle-group/ToggleGroup.jinja"},
+                    },
+                },
+                "ui/legacy/index": {"markedTemplate": "ui/legacy/index.jinja"},
+            })
+            renderers = bf._child_renderers()
+            self.assertRegex(str(renderers["badge"]({}, bf)), r'^<b bf-s="Badge_[0-9a-f]{6}"></b>', "directory key -> export")
+            self.assertRegex(str(renderers["toggle-group"]({}, bf)), r'^<b bf-s="ToggleGroup_[0-9a-f]{6}"></b>', "the entry's primary export")
+            self.assertRegex(
+                str(renderers["legacy"]({}, bf)), r'^<b bf-s="ui/legacy/index_[0-9a-f]{6}"></b>', "a build without `components` keeps the template name"
+            )
+
+
+if __name__ == "__main__":
+    unittest.main()
