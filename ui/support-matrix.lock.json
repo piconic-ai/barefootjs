@@ -11809,6 +11809,12 @@
               ]
             },
             {
+              "fixture": "client-parent-server-child",
+              "limitations": [
+                "server-component-props-serialized"
+              ]
+            },
+            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -21666,6 +21672,12 @@
               "fixture": "children-text-read-into-state",
               "limitations": [
                 "template-time-children-read-into-state"
+              ]
+            },
+            {
+              "fixture": "client-parent-server-child",
+              "limitations": [
+                "server-component-props-serialized"
               ]
             },
             {
@@ -32579,6 +32591,12 @@
               "fixture": "children-text-read-into-state",
               "limitations": [
                 "template-time-children-read-into-state"
+              ]
+            },
+            {
+              "fixture": "client-parent-server-child",
+              "limitations": [
+                "server-component-props-serialized"
               ]
             },
             {
@@ -62524,6 +62542,12 @@
               "fixture": "children-fallback-value-shapes",
               "limitations": [
                 "children-fallback-boolean-display"
+              ]
+            },
+            {
+              "fixture": "client-parent-server-child",
+              "limitations": [
+                "server-component-props-serialized"
               ]
             },
             {

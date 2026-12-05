@@ -1886,6 +1886,8 @@ import { fixture as serverComponentProps } from './server-component-props'
 import { fixture as serverComponentClientChild } from './server-component-client-child'
 import { fixture as serverComponentFragmentClientChild } from './server-component-fragment-client-child'
 import { fixture as serverComponentFragmentRoot } from './server-component-fragment-root'
+import { fixture as clientParentServerChild } from './client-parent-server-child'
+import { fixture as clientParentServerFragmentChild } from './client-parent-server-fragment-child'
 import { fixture as childrenAliasHop } from './children-alias-hop'
 import { fixture as childrenAliasHopFragmentRoot } from './children-alias-hop-fragment-root'
 import { fixture as childrenRenamedBesideChildrenLocal } from './children-renamed-beside-children-local'
@@ -3571,4 +3573,6 @@ export const jsxFixtures: JSXFixture[] = [
   serverComponentClientChild,
   serverComponentFragmentClientChild,
   serverComponentFragmentRoot,
+  clientParentServerChild,
+  clientParentServerFragmentChild,
 ]
