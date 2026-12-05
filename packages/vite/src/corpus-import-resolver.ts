@@ -44,6 +44,12 @@ export interface CorpusImportResolverInput {
   root: string
   /** `ResolvedConfig.resolve.extensions`: the order tried for an emitted copy no build has written yet. Defaults to Vite's own. */
   extensions?: readonly string[]
+  /**
+   * `ResolvedConfig.resolve.preserveSymlinks`. With it Vite answers with the
+   * path as written, so a symlink and its target are two modules and only
+   * the path itself is matched.
+   */
+  preserveSymlinks?: boolean
   /** Each discovered source file with the path its compiled module is emitted at, when it has one. */
   files: readonly { absPath: string; emittedPath?: string }[]
   /** Vite's resolver. */
@@ -62,16 +68,18 @@ function realPathOf(path: string): string {
 }
 
 /** A file the build would load → the source it stands for (a source itself, or its emitted copy). */
-function indexCorpus(files: CorpusImportResolverInput['files']): Map<string, string> {
+function indexCorpus(files: CorpusImportResolverInput['files'], preserveSymlinks: boolean): Map<string, string> {
   const sourceByFile = new Map<string, string>()
   // Sources first: a path that is both a source and another file's emitted
   // copy names the source.
   for (const file of files) sourceByFile.set(file.absPath, file.absPath)
   // Vite answers with the real path of a symlinked file (its default,
   // `resolve.preserveSymlinks: false`), while discovery lists the link.
-  for (const file of files) {
-    const real = realPathOf(file.absPath)
-    if (!sourceByFile.has(real)) sourceByFile.set(real, file.absPath)
+  if (!preserveSymlinks) {
+    for (const file of files) {
+      const real = realPathOf(file.absPath)
+      if (!sourceByFile.has(real)) sourceByFile.set(real, file.absPath)
+    }
   }
   for (const file of files) {
     if (file.emittedPath !== undefined && !sourceByFile.has(file.emittedPath)) {
@@ -108,7 +116,7 @@ function withoutQuery(id: string): string {
  * `findAliasedClientImportsOfServerComponents` reads.
  */
 export async function createCorpusImportResolver(input: CorpusImportResolverInput): Promise<CorpusImportResolver> {
-  const sourceByFile = indexCorpus(input.files)
+  const sourceByFile = indexCorpus(input.files, input.preserveSymlinks ?? false)
   // The corpus is the file system as far as TypeScript's resolution goes:
   // emitted copies count as present whether or not a previous build wrote them.
   const corpusDirs = new Set<string>()
