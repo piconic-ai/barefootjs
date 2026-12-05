@@ -1,5 +1,40 @@
 # @barefootjs/go-template
 
+## 0.43.0
+
+### Minor Changes
+
+- 8e95f5e: Go: a component without `"use client"` no longer sends its props to the browser, as on Hono. Its template emits no `bf-p` and no `bf-r`, no client JS is built for it, and each `"use client"` component it renders is a hydration root of its own that carries only the props passed to it.
+  
+  **Breaking.** A server component can no longer contain a function prop to a client component (`BF004`), an event handler or `ref` (`BF005`), a `/* @client */` expression (`BF006`) or a `Context.Provider` (`BF007`). Each error names the fix; adding `"use client"` to the file fixes all four.
+  
+  Upgrade the Go runtime (`github.com/barefootjs/runtime/bf`) together with the compiler, and regenerate the components file: compiled templates now call `bfServerHostAttrs`, `bfServerScopeComment` and `bf_from_server`, and the Props struct of a server component declares `BfNoHost`. `Renderer.Render`, `RenderFragment` and `Island` settle what those read. An app that executes a component template directly, without a `Renderer`, calls `bf.PropagateServer(&props, scripts)` first, as it calls `bf.PropagatePortals`.
+  
+  `bf_with_props` now also records the overridden field in the copy's hydration payload, so a client component rendered per row by a server component serializes the row's value.
+
+### Patch Changes
+
+- 9e06d2d: A loop-row component that hands a per-row prop to a component in its own template now renders that component with the row's value. `items.map(item => <Row key={item.id} n={item.n}><b>{item.label}</b></Row>)`, where `Row` renders `<RowCounter initial={n} />`, used to render every row's `RowCounter` with the zero value: the row's `n` was patched onto the already-built `RowProps`, after its constructor had built `RowCounter`'s props. The same held for a component inside an element row (`<li><Row n={item.n} /></li>`). Such a row component now has its constructor re-run per row (`bf_reprops`). A row component that can't be rebuilt (it collects a rest object, for example) is refused with `BF101` in place of the silently wrong render; mark the loop `/* @client */` to render it in the browser.
+  
+  Whether a component can be rebuilt per row no longer depends on the order a build compiles its files in, or on a same-file component being declared before the one that renders it. A cross-file component in an element row that seeds a signal from a per-row prop was refused with `BF101` for that reason alone.
+  
+  A row component whose destructure default reads a prop set per row (`function Row({ n, second = n })` rendered as `<Row n={item.n} />`) now computes the default from the row's `n`; it used to keep the value computed from the zero `n`. A rebuilt row component keeps a prop its caller left out as left out, so its default is computed again.
+  
+  Dynamic JSX passed to a prop that another prop's destructure default reads (`function Row({ header, fallback = header })` rendered as `<Row header={<i>{n}</i>} />`) is refused with `BF101`: the default is computed before the JSX is delivered, and `fallback` used to render empty. Passing `fallback` itself compiles as before.
+- 96a0c29: Test harness only, no runtime behavior change: each adapter's `test-render` gains an island renderer for the shared island conformance suite in `@barefootjs/adapter-tests`. The renderer calls the runtime's `island(name, props)` from a host the test owns, against a project laid out the way `vite build` writes it. The Rust `bf-render` binary and the Pebble runtime jar's `Main` gain an island mode for that renderer; their existing single-render mode is unchanged.
+- 8459ecd: Write a non-finite number prop as `null` in the hydration payload on every runtime.
+  
+  The payload (`bf-p`, and the JSON of a fragment root's `<!--bf-scope:…-->` comment) is `JSON.stringify` of the props on the Hono reference, where `NaN`, `Infinity` and `-Infinity` are `null` at any depth.
+  
+  - **Perl** (Mojolicious, Text::Xslate): the number went to the host's encoder as it was. `Mojo::JSON` wrote it as a string in Perl's own spelling (`"Inf"`, `"NaN"`), so the client hydrated with a string where the server printed a number, and `JSON::PP` wrote a bare `Inf` / `NaN`, which is not JSON, so the payload did not parse.
+  - **Ruby** (ERB): `JSON.generate` raised on the float, which aborted the render.
+  - **Go**: a non-finite float in a struct-typed prop (`range: { min: number; max: number }`) failed the render with `json: unsupported value: +Inf`, for a server-only component too. Top-level props, slices and maps already wrote `null`. The `JSON.stringify` helper takes the same encoding. A struct with an embedded field is not rebuilt and still reports the float.
+  - **Go**: a value of a recursive container type (`type Tree []Tree`, or `type A []B` with `type B []A`) overflowed the stack in `JSON` and the hydration payload, an empty one included. It is now written as the encoder writes it.
+  - **Python** (Jinja): the default encoder already wrote `null`; a host's own `json_encoder` now never receives the float.
+  
+  A string that spells such a number (`'Infinity'`, `'nan'`) stays a string. The server HTML still prints the number as JS does (`Infinity`, `-Infinity`, `NaN`).
+- @barefootjs/shared@0.43.0
+
 ## 0.42.0
 
 ### Minor Changes
