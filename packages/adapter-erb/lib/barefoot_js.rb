@@ -2121,12 +2121,15 @@ module BarefootJS
     end
 
     # `value` as `JSON.stringify` sees it: a member holding `undefined` is
-    # dropped and an `undefined` element is `null`, at any depth. A host's
-    # `encode_json` never receives `UNDEF`.
+    # dropped, an `undefined` element is `null`, and a non-finite number
+    # (`NaN`, `Infinity`, `-Infinity`) is `null`, at any depth. A host's
+    # `encode_json` never receives `UNDEF` or a float JSON cannot spell
+    # (Ruby's `JSON.generate` raises on one, which would abort the render).
     def json_ready(value)
       case value
       when Hash then value.each_with_object({}) { |(k, v), out| out[k] = json_ready(v) unless BarefootJS.undefined?(v) }
       when Array then value.map { |v| BarefootJS.undefined?(v) ? nil : json_ready(v) }
+      when Float then value.finite? ? value : nil
       else value
       end
     end

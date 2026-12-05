@@ -84,6 +84,29 @@ class RenderFromServerTest < Minitest::Test
     assert_includes out, "bf-p='{&#34;scope_id&#34;:&#34;database-scope&#34;}'"
   end
 
+  # A computed prop can be non-finite (`ratio={1 / denominator}`). JSON has
+  # no spelling for it, and `JSON.stringify` writes `null`; Ruby's
+  # `JSON.generate` would raise and abort the page render.
+  def test_a_non_finite_prop_is_null_in_the_payload
+    bf = new_bf
+    bf.register_child_renderer('metric', client_renderer('Metric'))
+    bf.register_child_renderer('pair', lambda { |props, caller|
+      child = child_of(caller, props)
+      child.client_root('Pair')
+      child.scope_comment + child.scope_comment_end
+    })
+    props = { ratio: Float::INFINITY, low: -Float::INFINITY, n: Float::NAN, nested: { xs: [Float::NAN, 1.5] }, _bf_slot: 's0' }
+
+    out = bf.render_from_server('metric', props.dup)
+    assert_includes(
+      out,
+      "bf-p='{&#34;ratio&#34;:null,&#34;low&#34;:null,&#34;n&#34;:null,&#34;nested&#34;:{&#34;xs&#34;:[null,1.5]}}'",
+    )
+
+    fragment = bf.render_from_server('pair', props.dup)
+    assert_includes fragment, '|{"ratio":null,"low":null,"n":null,"nested":{"xs":[null,1.5]}}-->'
+  end
+
   def test_captured_jsx_is_not_serialized
     bf = new_bf
     bf.register_child_renderer('card', client_renderer('Card'))

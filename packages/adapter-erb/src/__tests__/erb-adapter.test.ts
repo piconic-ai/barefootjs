@@ -928,3 +928,50 @@ describe('ErbAdapter - server components (#4100)', () => {
     expect(template).not.toContain('render_from_server')
   })
 })
+
+// A server component computes a prop that is not finite and passes it to a
+// client child. The child's `bf-p` is `JSON.stringify` of its props, where a
+// non-finite number is `null`; Ruby's `JSON.generate` raises on one, which
+// aborted the whole page render. Compiled TSX through real Ruby.
+describe('ErbAdapter - a non-finite prop from a server component (#4100)', () => {
+  const components = {
+    './metric.tsx': `
+'use client'
+export function Metric({ ratio }: { ratio: number }) {
+  return <output>{String(ratio)}</output>
+}
+`,
+    './pair.tsx': `
+'use client'
+export function Pair({ ratio }: { ratio: number }) {
+  return <><dt>ratio</dt><dd>{String(ratio)}</dd></>
+}
+`,
+  }
+  const source = `
+import { Metric } from './metric'
+import { Pair } from './pair'
+export function Report({ denominator }: { denominator: number }) {
+  return <section><Metric ratio={1 / denominator} /><Pair ratio={0 / denominator} /></section>
+}
+`
+
+  test('the child renders the number and serializes null', async () => {
+    let html: string
+    try {
+      html = await renderErbComponent({ source, adapter: new ErbAdapter(), props: { denominator: 0 }, components })
+    } catch (err) {
+      if (err instanceof ErbNotAvailableError) {
+        console.log(`Skipping: ${err.message}`)
+        return
+      }
+      throw err
+    }
+    // SSR keeps the real values.
+    expect(html).toContain('<!--bf:s0-->Infinity<!--/--></output>')
+    expect(html).toContain('<!--bf:s0-->NaN<!--/--></dd>')
+    // Element root: bf-p. Fragment root: the scope comment's JSON.
+    expect(html).toContain(`bf-p='{&#34;ratio&#34;:null}'`)
+    expect(html).toMatch(/<!--bf-scope:Pair_[^|]+\|\{"ratio":null\}-->/)
+  })
+})
