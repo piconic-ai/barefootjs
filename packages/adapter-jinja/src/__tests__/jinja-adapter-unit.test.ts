@@ -918,6 +918,19 @@ describe('JinjaAdapter - server components (#4100)', () => {
     expect(template).not.toContain('bf.scope_comment()')
   })
 
+  test('a no-directive component registers no client module of its own', () => {
+    // The default compile path (no `scriptAssets`): a dynamic prop or a
+    // client child used to register `<Name>.client.js`, a file that is not
+    // built for a server component.
+    const { template } = compileAndGenerate(`
+      import { Avatar } from './avatar'
+      export function Profile({ name }: { name: string }) {
+        return <section title={name}><Avatar name={name} /></section>
+      }
+    `)
+    expect(template).not.toContain('register_script')
+  })
+
   test('a "use client" component starts with client_root and keeps render_child', () => {
     const { template } = compileAndGenerate(`
       'use client'
@@ -928,7 +941,9 @@ describe('JinjaAdapter - server components (#4100)', () => {
         return <div onClick={() => setOpen(!open())}><Avatar name={name} /></div>
       }
     `)
-    expect(template).toContain("{% set _bf_root = bf.client_root('Panel') %}\n")
+    expect(template).toContain("{{ bf.client_root('Panel') }}")
+    // No template variable: a binding would shadow a prop of the same name.
+    expect(template).not.toContain('_bf_root')
     expect(template).toContain('{{ bf.hydration_attrs() | safe }} {{ bf.props_attr() | safe }}')
     expect(template).toContain("bf.render_child('avatar'")
     expect(template).not.toContain('render_from_server')

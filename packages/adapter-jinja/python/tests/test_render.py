@@ -165,10 +165,15 @@ class RenderTest(unittest.TestCase):
             encoding="utf-8",
         )
         self.bf._props({"token": "tok_SECRET"})
+        # Nested in another server component: the host/slot segment is for
+        # hydration too, so it is left out as well.
+        self.bf._bf_parent("Page_test")
+        self.bf._bf_mount("s0")
         out = self.backend.render_named("fragment_server", self.bf, {})
 
         self.assertTrue(out.startswith("<!--bf-scope:Widget_test-->"))
         self.assertNotIn("tok_SECRET", out)
+        self.assertNotIn("|h=", out)
 
     def test_keep_nonnil_spells_js_nullish_coalescing(self):
         """A value-position JS `l ?? r` renders as

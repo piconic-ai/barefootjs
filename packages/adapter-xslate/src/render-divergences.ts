@@ -35,6 +35,9 @@ import type { RenderDivergences } from '@barefootjs/jsx'
 // refuses loudly with BF101 instead of silently rendering empty — see
 // `conformance-pins.ts`.
 export const renderDivergences: RenderDivergences = {
+  // Children are rendered before the component they are passed to, so a
+  // consumer among them does not see the context that component provides.
+  'context-provider-component-children': { limitation: 'context-consumer-in-provider-component-children' },
   // #4100: a no-directive component serializes nothing and its client child
   // is its own root on the reference. This adapter still emits the parent's
   // bf-p and mounts the child as the parent's slot.

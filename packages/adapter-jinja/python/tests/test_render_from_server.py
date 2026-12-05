@@ -75,6 +75,16 @@ class RenderFromServerTest(unittest.TestCase):
         # Its own props, without the render-only keys.
         self.assertIn("bf-p='{&#34;name&#34;:&#34;Ada&#34;}'", html)
 
+    def test_a_caller_prop_named_scope_id_stays_in_the_payload(self):
+        """`props_attr` drops a `scope_id` key a host put among a root's
+        props. A root made by `client_root` holds the caller's props only."""
+        bf = new_bf()
+        register(bf, "avatar", client_template("Avatar"))
+
+        html = bf.render_from_server("avatar", {"scope_id": "database-scope", "_bf_slot": "s0"})
+
+        self.assertIn("bf-p='{&#34;scope_id&#34;:&#34;database-scope&#34;}'", html)
+
     def test_captured_jsx_is_not_serialized(self):
         bf = new_bf()
         register(bf, "avatar", client_template("Avatar"))

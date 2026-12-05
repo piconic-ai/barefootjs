@@ -2270,3 +2270,152 @@ export function initProductPage(__scope, _p = {}) {
 hydrate('ProductPage', { init: initProductPage, template: (_p) => \`<div><h1 bf="s1"><!--bf:s0-->\${escapeTextOrMarkup(_p.product.name)}<!--/--></h1><p bf="s3"><!--bf:s2-->\${escapeTextOrMarkup(_p.product.description)}<!--/--></p><img \${(_p.product.image) != null ? 'src="' + escapeAttr(_p.product.image) + '"' : ''} bf="s4" />\${renderChild('ReviewStars', {rating: _p.product.rating}, undefined, 's5')}\${renderChild('AddToCart', {productId: _p.product.id}, undefined, 's6')}</div>\` })
 export function ProductPage(_p, __bfKey) { return createComponent('ProductPage', _p, __bfKey) }"
 `;
+
+exports[`docs/core/components/component-authoring.md doc-examples L96 — (no label) 1`] = `
+"import { $, createComponent, createEffect, createSignal, escapeTextOrMarkup, escapeTextOrNode, hydrate, lazySlots } from '@barefootjs/client/runtime'
+
+
+export function initCounter(__scope, _p = {}) {
+  if (!__scope) return
+  const __scopeId = __scope.getAttribute('bf-s')
+
+  const [count, setCount] = createSignal(0)
+
+  const [_s1] = $(__scope, 's1')
+
+  const __bfw_s0 = lazySlots(__scope, [{ id: 's0', kind: 'markup', path: [] }])
+  createEffect(() => {
+    const __val = count()
+    __bfw_s0('s0', escapeTextOrNode(__val))
+  })
+
+  if (_s1) _s1.addEventListener('click', () => setCount(n => n + 1))
+}
+
+hydrate('Counter', { init: initCounter, template: (_p) => \`<button bf="s1">Count: <!--bf:s0-->\${escapeTextOrMarkup((0))}<!--/--></button>\` })
+export function Counter(_p, __bfKey) { return createComponent('Counter', _p, __bfKey) }"
+`;
+
+exports[`docs/core/components/component-authoring.md doc-examples L151 — (no label) 1`] = `
+"import { createComponent, createEffect, escapeTextOrMarkup, escapeTextOrNode, hydrate, lazySlots } from '@barefootjs/client/runtime'
+
+
+export function initGreeting(__scope, _p = {}) {
+  if (!__scope) return
+  const __scopeId = __scope.getAttribute('bf-s')
+
+  const __bfw_s0 = lazySlots(__scope, [{ id: 's0', kind: 'markup', path: [] }])
+  createEffect(() => {
+    const __val = _p.greeting ?? 'Hello'
+    __bfw_s0('s0', escapeTextOrNode(__val))
+  })
+
+  const __bfw_s1 = lazySlots(__scope, [{ id: 's1', kind: 'markup', path: [] }])
+  createEffect(() => {
+    const __val = _p.name
+    __bfw_s1('s1', escapeTextOrNode(__val))
+  })
+
+}
+
+hydrate('Greeting', { init: initGreeting, template: (_p) => \`<h1 bf="s2"><!--bf:s0-->\${escapeTextOrMarkup(_p.greeting ?? 'Hello')}<!--/-->, <!--bf:s1-->\${escapeTextOrMarkup(_p.name)}<!--/--></h1>\` })
+export function Greeting(_p, __bfKey) { return createComponent('Greeting', _p, __bfKey) }"
+`;
+
+exports[`docs/core/components/component-authoring.md doc-examples L164 — (no label) 1`] = `
+"import { createComponent, createEffect, createMemo, createSignal, hydrate, onCleanup, onMount, untrack } from '@barefootjs/client/runtime'
+
+function initStatementExample() {}
+
+hydrate('StatementExample', { init: initStatementExample, template: (_p) => \`<div></div>\` })
+export function StatementExample(_p, __bfKey) { return createComponent('StatementExample', _p, __bfKey) }"
+`;
+
+exports[`docs/core/components/component-authoring.md doc-examples L171 — (no label) 1`] = `
+"import { $, createComponent, createEffect, createSignal, escapeTextOrMarkup, escapeTextOrNode, hydrate, lazySlots } from '@barefootjs/client/runtime'
+
+
+export function initCounter(__scope, _p = {}) {
+  if (!__scope) return
+  const __scopeId = __scope.getAttribute('bf-s')
+
+  const [count, setCount] = createSignal(_p.initial === undefined ? 0 : _p.initial)
+  createEffect(() => {
+    const __val = (_p.initial === undefined ? 0 : _p.initial)
+    if (__val !== undefined) setCount(__val)
+  })
+
+  const [_s1] = $(__scope, 's1')
+
+  const __bfw_s0 = lazySlots(__scope, [{ id: 's0', kind: 'markup', path: [] }])
+  createEffect(() => {
+    const __val = count()
+    __bfw_s0('s0', escapeTextOrNode(__val))
+  })
+
+  if (_s1) _s1.addEventListener('click', () => setCount(n => n + 1))
+}
+
+hydrate('Counter', { init: initCounter, template: (_p) => \`<button bf="s1"><!--bf:s0-->\${escapeTextOrMarkup(((_p.initial === undefined ? 0 : _p.initial)))}<!--/--></button>\` })
+export function Counter(_p, __bfKey) { return createComponent('Counter', _p, __bfKey) }"
+`;
+
+exports[`docs/core/components/component-authoring.md doc-examples L183 — (no label) 1`] = `
+"import { $, applyRestAttrs, createComponent, createEffect, escapeAttr, hydrate, markupOrEmpty } from '@barefootjs/client/runtime'
+
+
+export function initButton(__scope, _p = {}) {
+  if (!__scope) return
+  const __scopeId = __scope.getAttribute('bf-s')
+  const classes = \`btn btn-\${(_p.variant ?? 'default')} \${_p.className ?? ''}\`
+
+  const [_s0] = $(__scope, 's0')
+
+  { const __l = []
+  createEffect(() => {
+    if (_s0) {
+      { const __x = classes
+      if (!(0 in __l) || !Object.is(__l[0], __x)) {
+        { const __v = __x; if (__v != null) _s0.setAttribute('class', String(__v)); else _s0.removeAttribute('class') }
+      }
+      __l[0] = __x }
+    }
+  }) }
+
+  if (_s0) applyRestAttrs(_s0, _p, ["class"])
+
+}
+
+hydrate('Button__b3c36eee', { init: initButton, template: (_p) => \`<button \${((\`btn btn-\${(_p.variant ?? 'default')} \${_p.className ?? ''}\`)) != null ? 'class="' + escapeAttr((\`btn btn-\${(_p.variant ?? 'default')} \${_p.className ?? ''}\`)) + '"' : ''} bf="s0">\${markupOrEmpty(_p.children)}</button>\`, name: 'Button' })
+export function Button(_p, __bfKey) { return createComponent('Button__b3c36eee', _p, __bfKey) }"
+`;
+
+exports[`docs/core/components/component-authoring.md doc-examples L203 — (no label) 1`] = `
+"import { $, createComponent, createEffect, hydrate } from '@barefootjs/client/runtime'
+
+
+export function initAutoFocus(__scope, _p = {}) {
+  if (!__scope) return
+  const __scopeId = __scope.getAttribute('bf-s')
+
+  const handleMount = (el) => {
+    el.focus()
+  }
+
+  const [_s0] = $(__scope, 's0')
+
+  if (_s0) (handleMount)(_s0)
+}
+
+hydrate('AutoFocus', { init: initAutoFocus, template: (_p) => \`<input placeholder="Focused on mount" bf="s0" />\` })
+export function AutoFocus(_p, __bfKey) { return createComponent('AutoFocus', _p, __bfKey) }"
+`;
+
+exports[`docs/core/components/component-authoring.md doc-examples L218 — (no label) 1`] = `
+"import { createComponent, createEffect, createMemo, createSignal, hydrate, onCleanup, onMount, untrack } from '@barefootjs/client/runtime'
+
+function initStatementExample() {}
+
+hydrate('StatementExample', { init: initStatementExample, template: (_p) => \`<div></div>\` })
+export function StatementExample(_p, __bfKey) { return createComponent('StatementExample', _p, __bfKey) }"
+`;

@@ -10115,6 +10115,12 @@
               ]
             },
             {
+              "fixture": "context-provider-component-children",
+              "limitations": [
+                "context-consumer-in-provider-component-children"
+              ]
+            },
+            {
               "fixture": "date-loop-row-member",
               "limitations": [
                 "date-loop-row-receiver"
@@ -10974,6 +10980,12 @@
               "fixture": "const-literal-identity-positions",
               "limitations": [
                 "array-self-equality"
+              ]
+            },
+            {
+              "fixture": "context-provider-component-children",
+              "limitations": [
+                "context-consumer-in-provider-component-children"
               ]
             },
             {
@@ -12929,6 +12941,12 @@
               ]
             },
             {
+              "fixture": "context-provider-component-children",
+              "limitations": [
+                "context-consumer-in-provider-component-children"
+              ]
+            },
+            {
               "fixture": "date-loop-row-member",
               "limitations": [
                 "date-loop-row-receiver"
@@ -13776,6 +13794,12 @@
               "fixture": "const-literal-identity-positions",
               "limitations": [
                 "array-self-equality"
+              ]
+            },
+            {
+              "fixture": "context-provider-component-children",
+              "limitations": [
+                "context-consumer-in-provider-component-children"
               ]
             },
             {
@@ -14647,6 +14671,12 @@
               ]
             },
             {
+              "fixture": "context-provider-component-children",
+              "limitations": [
+                "context-consumer-in-provider-component-children"
+              ]
+            },
+            {
               "fixture": "date-loop-row-member",
               "limitations": [
                 "date-loop-row-receiver"
@@ -15491,6 +15521,12 @@
               ]
             },
             {
+              "fixture": "context-provider-component-children",
+              "limitations": [
+                "context-consumer-in-provider-component-children"
+              ]
+            },
+            {
               "fixture": "date-loop-row-member",
               "limitations": [
                 "date-loop-row-receiver"
@@ -16326,6 +16362,12 @@
               "fixture": "const-literal-identity-positions",
               "limitations": [
                 "array-self-equality"
+              ]
+            },
+            {
+              "fixture": "context-provider-component-children",
+              "limitations": [
+                "context-consumer-in-provider-component-children"
               ]
             },
             {
@@ -17188,6 +17230,12 @@
               "fixture": "const-literal-identity-positions",
               "limitations": [
                 "array-self-equality"
+              ]
+            },
+            {
+              "fixture": "context-provider-component-children",
+              "limitations": [
+                "context-consumer-in-provider-component-children"
               ]
             },
             {
@@ -19363,6 +19411,12 @@
               ]
             },
             {
+              "fixture": "context-provider-component-children",
+              "limitations": [
+                "context-consumer-in-provider-component-children"
+              ]
+            },
+            {
               "fixture": "date-loop-row-member",
               "limitations": [
                 "date-loop-row-receiver"
@@ -20540,6 +20594,12 @@
               "fixture": "const-typeof-prop",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "context-provider-component-children",
+              "limitations": [
+                "context-consumer-in-provider-component-children"
               ]
             },
             {
@@ -23311,6 +23371,12 @@
               ]
             },
             {
+              "fixture": "context-provider-component-children",
+              "limitations": [
+                "context-consumer-in-provider-component-children"
+              ]
+            },
+            {
               "fixture": "date-loop-row-member",
               "limitations": [
                 "date-loop-row-receiver"
@@ -24464,6 +24530,12 @@
               "fixture": "const-typeof-prop",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "context-provider-component-children",
+              "limitations": [
+                "context-consumer-in-provider-component-children"
               ]
             },
             {
@@ -25659,6 +25731,12 @@
               ]
             },
             {
+              "fixture": "context-provider-component-children",
+              "limitations": [
+                "context-consumer-in-provider-component-children"
+              ]
+            },
+            {
               "fixture": "date-loop-row-member",
               "limitations": [
                 "date-loop-row-receiver"
@@ -26821,6 +26899,12 @@
               ]
             },
             {
+              "fixture": "context-provider-component-children",
+              "limitations": [
+                "context-consumer-in-provider-component-children"
+              ]
+            },
+            {
               "fixture": "date-loop-row-member",
               "limitations": [
                 "date-loop-row-receiver"
@@ -27950,6 +28034,12 @@
               "fixture": "const-typeof-prop",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "context-provider-component-children",
+              "limitations": [
+                "context-consumer-in-provider-component-children"
               ]
             },
             {
@@ -29136,6 +29226,12 @@
               "fixture": "const-typeof-prop",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "context-provider-component-children",
+              "limitations": [
+                "context-consumer-in-provider-component-children"
               ]
             },
             {
@@ -30816,6 +30912,12 @@
               ]
             },
             {
+              "fixture": "context-provider-component-children",
+              "limitations": [
+                "context-consumer-in-provider-component-children"
+              ]
+            },
+            {
               "fixture": "destructure-default-body-mutated-memo",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -31711,6 +31813,12 @@
               "fixture": "const-literal-identity-positions",
               "limitations": [
                 "array-self-equality"
+              ]
+            },
+            {
+              "fixture": "context-provider-component-children",
+              "limitations": [
+                "context-consumer-in-provider-component-children"
               ]
             },
             {
@@ -33852,6 +33960,12 @@
               ]
             },
             {
+              "fixture": "context-provider-component-children",
+              "limitations": [
+                "context-consumer-in-provider-component-children"
+              ]
+            },
+            {
               "fixture": "destructure-default-body-mutated-memo",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -34741,6 +34855,12 @@
               "fixture": "const-literal-identity-positions",
               "limitations": [
                 "array-self-equality"
+              ]
+            },
+            {
+              "fixture": "context-provider-component-children",
+              "limitations": [
+                "context-consumer-in-provider-component-children"
               ]
             },
             {
@@ -35660,6 +35780,12 @@
               ]
             },
             {
+              "fixture": "context-provider-component-children",
+              "limitations": [
+                "context-consumer-in-provider-component-children"
+              ]
+            },
+            {
               "fixture": "destructure-default-body-mutated-memo",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -36570,6 +36696,12 @@
               ]
             },
             {
+              "fixture": "context-provider-component-children",
+              "limitations": [
+                "context-consumer-in-provider-component-children"
+              ]
+            },
+            {
               "fixture": "destructure-default-body-mutated-memo",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -37435,6 +37567,12 @@
               "fixture": "const-literal-identity-positions",
               "limitations": [
                 "array-self-equality"
+              ]
+            },
+            {
+              "fixture": "context-provider-component-children",
+              "limitations": [
+                "context-consumer-in-provider-component-children"
               ]
             },
             {
@@ -38339,6 +38477,12 @@
               "fixture": "const-literal-identity-positions",
               "limitations": [
                 "array-self-equality"
+              ]
+            },
+            {
+              "fixture": "context-provider-component-children",
+              "limitations": [
+                "context-consumer-in-provider-component-children"
               ]
             },
             {
@@ -41227,6 +41371,12 @@
               ]
             },
             {
+              "fixture": "context-provider-component-children",
+              "limitations": [
+                "context-consumer-in-provider-component-children"
+              ]
+            },
+            {
               "fixture": "date-loop-row-member",
               "limitations": [
                 "date-loop-row-receiver"
@@ -42134,6 +42284,12 @@
               "fixture": "const-literal-identity-positions",
               "limitations": [
                 "array-self-equality"
+              ]
+            },
+            {
+              "fixture": "context-provider-component-children",
+              "limitations": [
+                "context-consumer-in-provider-component-children"
               ]
             },
             {
@@ -44233,6 +44389,12 @@
               ]
             },
             {
+              "fixture": "context-provider-component-children",
+              "limitations": [
+                "context-consumer-in-provider-component-children"
+              ]
+            },
+            {
               "fixture": "date-loop-row-member",
               "limitations": [
                 "date-loop-row-receiver"
@@ -45116,6 +45278,12 @@
               "fixture": "const-literal-identity-positions",
               "limitations": [
                 "array-self-equality"
+              ]
+            },
+            {
+              "fixture": "context-provider-component-children",
+              "limitations": [
+                "context-consumer-in-provider-component-children"
               ]
             },
             {
@@ -46041,6 +46209,12 @@
               ]
             },
             {
+              "fixture": "context-provider-component-children",
+              "limitations": [
+                "context-consumer-in-provider-component-children"
+              ]
+            },
+            {
               "fixture": "date-loop-row-member",
               "limitations": [
                 "date-loop-row-receiver"
@@ -46933,6 +47107,12 @@
               ]
             },
             {
+              "fixture": "context-provider-component-children",
+              "limitations": [
+                "context-consumer-in-provider-component-children"
+              ]
+            },
+            {
               "fixture": "date-loop-row-member",
               "limitations": [
                 "date-loop-row-receiver"
@@ -47816,6 +47996,12 @@
               "fixture": "const-literal-identity-positions",
               "limitations": [
                 "array-self-equality"
+              ]
+            },
+            {
+              "fixture": "context-provider-component-children",
+              "limitations": [
+                "context-consumer-in-provider-component-children"
               ]
             },
             {
@@ -48732,6 +48918,12 @@
               "fixture": "const-literal-identity-positions",
               "limitations": [
                 "array-self-equality"
+              ]
+            },
+            {
+              "fixture": "context-provider-component-children",
+              "limitations": [
+                "context-consumer-in-provider-component-children"
               ]
             },
             {
@@ -66112,6 +66304,12 @@
               ]
             },
             {
+              "fixture": "context-provider-component-children",
+              "limitations": [
+                "context-consumer-in-provider-component-children"
+              ]
+            },
+            {
               "fixture": "destructure-default-body-mutated-memo",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -66863,6 +67061,12 @@
               "fixture": "const-literal-identity-positions",
               "limitations": [
                 "array-self-equality"
+              ]
+            },
+            {
+              "fixture": "context-provider-component-children",
+              "limitations": [
+                "context-consumer-in-provider-component-children"
               ]
             },
             {
@@ -68674,6 +68878,12 @@
               ]
             },
             {
+              "fixture": "context-provider-component-children",
+              "limitations": [
+                "context-consumer-in-provider-component-children"
+              ]
+            },
+            {
               "fixture": "destructure-default-body-mutated-memo",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -69425,6 +69635,12 @@
               "fixture": "const-literal-identity-positions",
               "limitations": [
                 "array-self-equality"
+              ]
+            },
+            {
+              "fixture": "context-provider-component-children",
+              "limitations": [
+                "context-consumer-in-provider-component-children"
               ]
             },
             {
@@ -70188,6 +70404,12 @@
               ]
             },
             {
+              "fixture": "context-provider-component-children",
+              "limitations": [
+                "context-consumer-in-provider-component-children"
+              ]
+            },
+            {
               "fixture": "destructure-default-body-mutated-memo",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -70948,6 +71170,12 @@
               ]
             },
             {
+              "fixture": "context-provider-component-children",
+              "limitations": [
+                "context-consumer-in-provider-component-children"
+              ]
+            },
+            {
               "fixture": "destructure-default-body-mutated-memo",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -71669,6 +71897,12 @@
               "fixture": "const-literal-identity-positions",
               "limitations": [
                 "array-self-equality"
+              ]
+            },
+            {
+              "fixture": "context-provider-component-children",
+              "limitations": [
+                "context-consumer-in-provider-component-children"
               ]
             },
             {
@@ -72423,6 +72657,12 @@
               "fixture": "const-literal-identity-positions",
               "limitations": [
                 "array-self-equality"
+              ]
+            },
+            {
+              "fixture": "context-provider-component-children",
+              "limitations": [
+                "context-consumer-in-provider-component-children"
               ]
             },
             {

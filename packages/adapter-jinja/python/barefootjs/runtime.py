@@ -747,6 +747,9 @@ class BarefootJS:
     _bf_mount = _dual_accessor("_bf_mount")
     _props = _dual_accessor("_props")
     _data_key = _dual_accessor("_data_key")
+    # True once `client_root` made this instance a hydration root: its
+    # `_props` are then the caller's own props, every key of them included.
+    _caller_props = _dual_accessor("_caller_props", False)
 
     def __init__(self, c: Any = None, config: Optional[dict] = None):
         self._attrs: dict = {}
@@ -814,7 +817,12 @@ class BarefootJS:
         # key ends up in the props dict (found via the bf-p semantic-
         # comparison audit against the Hono reference adapter, which never
         # emits it).
-        client_props = {k: v for k, v in props.items() if str(k) != "scope_id"}
+        # A root a server component rendered holds the caller's props and
+        # nothing a host added, so a prop the caller named `scope_id` stays.
+        if self._caller_props():
+            client_props = props
+        else:
+            client_props = {k: v for k, v in props.items() if str(k) != "scope_id"}
         if not client_props:
             return ""
         # The JSON must be attribute-escaped: a raw `'` inside a string value
@@ -885,20 +893,23 @@ class BarefootJS:
     def text_end(self) -> str:
         return "<!--/-->"
 
-    def scope_comment(self, with_props: bool = True) -> str:
+    def scope_comment(self, hydratable: bool = True) -> str:
         """See spec/compiler.md "Slot identity" for the comment-scope wire
-        format. A server component's template passes `with_props=False`:
-        its comment is the scope id alone. `<` and `>` in the JSON are
-        written as `\\u003c` / `\\u003e`: nothing is decoded inside an
-        HTML comment, and a value holding `-->` would end it."""
+        format. A server component's template passes `hydratable=False`:
+        nothing hydrates it, so its comment is the scope id alone, with
+        neither the host/slot segment nor the props. `<` and `>` in the
+        JSON are written as `\\u003c` / `\\u003e`: nothing is decoded
+        inside an HTML comment, and a value holding `-->` would end it."""
         scope_id = self._scope_id() or ""
+        if not hydratable:
+            return f"<!--bf-scope:{scope_id}-->"
         host_segment = ""
         host = self._bf_parent()
         mount = self._bf_mount()
         if host:
             host_segment = f"|h={host}|m={mount or ''}"
         props_json = ""
-        props = self._props() if with_props else None
+        props = self._props()
         if props:
             encoded = self.backend.encode_json(_json_ready(props))
             props_json = "|" + encoded.replace("<", "\\u003c").replace(">", "\\u003e")
@@ -1021,6 +1032,7 @@ class BarefootJS:
         self._bf_parent(None)
         self._bf_mount(None)
         self._props(props)
+        self._caller_props(True)
         return ""
 
     def _render_child(self, name: str, args: tuple, kwargs: dict, from_server: bool) -> Any:
