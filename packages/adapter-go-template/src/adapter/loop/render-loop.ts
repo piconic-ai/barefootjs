@@ -145,7 +145,7 @@ export interface LoopRenderHost {
   /** The shape of a child component, by declared name. */
   childShape(declaredName: string): ChildComponentShape | undefined
   /** A child's constructor-derived fields and the fields each reads, by declared name. */
-  childDerivedFieldDeps(declaredName: string): Map<string, ReadonlySet<string>> | undefined
+  childDerivedFieldDeps(comp: IRComponent, declaredName: string): ReadonlyMap<string, ReadonlySet<string>> | undefined
   /**
    * The nested call through which the child `comp` calls (of `declaredName`)
    * hands its own prop `propName` on to a component it renders, or undefined.
@@ -1139,7 +1139,7 @@ function derivedFieldRebuild(
   declaredName: string,
   escaped: boolean,
 ): boolean | null {
-  const staleField = derivedFieldReading(host.childDerivedFieldDeps(declaredName), prop.name)
+  const staleField = derivedFieldReading(host.childDerivedFieldDeps(comp, declaredName), prop.name)
   const forward = staleField ? undefined : host.childNestedForward(comp, declaredName, prop.name)
   if (!staleField && !forward) return false
   if (host.childRepropsReady(declaredName)) return true

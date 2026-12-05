@@ -6,7 +6,9 @@ import { createFixture } from '../src/types'
  * default is computed from the row's own `n`: where the component renders
  * it itself, where it hands it to a component in its own template next to
  * `n`, and where it hands on only the defaulted value. A `second` the row
- * passes replaces the default.
+ * passes replaces the default, an `undefined` one does not, and a row
+ * component that also collects a rest object takes a passed `second` as it
+ * is.
  */
 export const fixture = createFixture({
   id: 'loop-row-child-dependent-default-row-prop',
@@ -25,6 +27,10 @@ function Plain({ n, second = n }: { n: number; second?: number }) {
 
 function Both({ n, second = n, children }: { n: number; second?: number; children?: any }) {
   return <li>{children}<Leaf n={n} second={second} /></li>
+}
+
+function Bag({ n, second = n, ...rest }: { n: number; second?: number; [key: string]: unknown }) {
+  return <p {...rest}>{n}/{second}</p>
 }
 
 function Only({ n, second = n }: { n: number; second?: number }) {
@@ -55,6 +61,16 @@ export function LoopRowChildDependentDefaultRowProp({ items }: { items: Item[] }
       <div class="passed">
         {items.map(o => (
           <div key={o.id}><Plain n={o.n} second={o.n * 10} /><Only n={o.n} second={9} /></div>
+        ))}
+      </div>
+      <div class="undefined">
+        {items.map(o => (
+          <div key={o.id}><Plain n={o.n} second={undefined} /></div>
+        ))}
+      </div>
+      <div class="bag">
+        {items.map(o => (
+          <div key={o.id}><Bag n={o.n} second={9} /></div>
         ))}
       </div>
     </section>
@@ -93,6 +109,14 @@ export function LoopRowChildDependentDefaultRowProp({ items }: { items: Item[] }
           <p bf-s="test_s7" bf="s2"><!--bf:s0-->5<!--/-->/<!--bf:s1-->50<!--/--></p>
           <p bf-s="test_s8"><span bf-s="test_s8_s0" bf="s2"><!--bf:s0-->0<!--/-->/<!--bf:s1-->9<!--/--></span></p>
         </div>
+      </div>
+      <div bf="s11" class="undefined">
+        <div data-key="a"><p bf-s="test_s10" bf="s2"><!--bf:s0-->3<!--/-->/<!--bf:s1-->3<!--/--></p></div>
+        <div data-key="b"><p bf-s="test_s10" bf="s2"><!--bf:s0-->5<!--/-->/<!--bf:s1-->5<!--/--></p></div>
+      </div>
+      <div bf="s13" class="bag">
+        <div data-key="a"><p bf-s="test_s12" bf="s2"><!--bf:s0-->3<!--/-->/<!--bf:s1-->9<!--/--></p></div>
+        <div data-key="b"><p bf-s="test_s12" bf="s2"><!--bf:s0-->5<!--/-->/<!--bf:s1-->9<!--/--></p></div>
       </div>
     </section>
   `,

@@ -241,6 +241,30 @@ export function Row({ n, children, ...rest }: { n: number; children?: any; [key:
     expect(compilePage(adapter)).toEqual(fresh)
   })
 
+  test('a parent compiled again no longer sees a dependency the row component dropped', () => {
+    const page = `
+import { Row } from './row'
+type Item = { id: string; n: number }
+export function Page({ items }: { items: Item[] }) {
+  return <ul>{items.map(item => <li key={item.id}><Row n={item.n} /></li>)}</ul>
+}
+`
+    const rowWith = (second: string) => `
+export function Row({ n, second = ${second}, ...rest }: { n: number; second?: number; [key: string]: unknown }) {
+  return <p {...rest}>{n}/{second}</p>
+}
+`
+    const paths = project({ 'page.tsx': page, 'row.tsx': rowWith('n') })
+    const codes = (adapter: GoTemplateAdapter) =>
+      compileJSX(page, paths['page.tsx'], { adapter, siblingTemplatesRegistered: true }).errors.map(e => e.code)
+    const adapter = new GoTemplateAdapter()
+    // The default reads the per-row `n`, and a rest object rules out a rebuild.
+    expect(codes(adapter)).toEqual(['BF101'])
+    writeFileSync(paths['row.tsx'], rowWith('9'))
+    expect(codes(new GoTemplateAdapter())).toEqual([])
+    expect(codes(adapter)).toEqual([])
+  })
+
   test("reading a child's shape keeps the parent's private-component registry keys file-scoped", () => {
     // The parent's non-exported `Helper` is registered under a file-scoped
     // key. Reading `icon.tsx` from inside the parent's `generate()` compiles
