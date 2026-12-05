@@ -13,9 +13,17 @@
  *
  *   - `roots`: every hydration root and every serialized payload in the
  *     document, in order. A root is an element carrying `bf-r`; its payload
- *     is its decoded `bf-p`. An element that carries `bf-p` without `bf-r`,
- *     and a `<!--bf-scope:id|json-->` comment payload, are listed too (with
- *     `root: false`), so a payload cannot hide outside a root.
+ *     is its decoded `bf-p`. A fragment-rooted component has no element of
+ *     its own, so its root is the `<!--bf-scope:id|json-->` comment: one
+ *     with a payload and no host segment (`|h=…|m=…`, a child its parent
+ *     initializes). The comment is read as a browser reads it: it ends at
+ *     the first `-->` and nothing in it is entity-decoded, so a payload
+ *     that a value could cut short shows up here as unparsable text. An
+ *     element that carries `bf-p` without `bf-r`, and a child comment's
+ *     payload, are listed too (with `root: false`), so a payload cannot
+ *     hide outside a root. A scope comment without a payload is not listed:
+ *     a server component's fragment root writes one with its scope id
+ *     alone, as its element root writes `bf-s`.
  *   - `absent`: strings that must not occur anywhere in the HTML, raw or
  *     entity-decoded: the values of the props that were never passed to a
  *     client component.
@@ -43,7 +51,7 @@ export interface ExposureExpectation {
   absent: ReadonlyArray<string>
 }
 
-const SCOPE_COMMENT = /^bf-scope:([^|]*)(?:\|([\s\S]*))?$/
+const SCOPE_COMMENT_PREFIX = 'bf-scope:'
 const ATTR_NAME_END = /[\s=/>]/
 
 /**
@@ -121,10 +129,23 @@ function scopeOfTag(tagText: string): ExposedScope | null {
   return scope
 }
 
+/**
+ * `<id>[|h=<host>][|m=<slot>][|<json>]`: the host segments come right after
+ * the id, so they are read by position and a `|h=` inside the JSON is data.
+ */
 function scopeOfComment(commentText: string): ExposedScope | null {
-  const m = SCOPE_COMMENT.exec(commentText)
-  if (!m || m[2] === undefined) return null
-  return { scope: normalizeBfSValue(m[1]), props: parsePayload(decodeHtmlEntities(m[2])), root: false }
+  if (!commentText.startsWith(SCOPE_COMMENT_PREFIX)) return null
+  const segments = commentText.slice(SCOPE_COMMENT_PREFIX.length).split('|')
+  let at = 1
+  let isChild = false
+  while (at < segments.length && (segments[at].startsWith('h=') || segments[at].startsWith('m='))) {
+    isChild = true
+    at++
+  }
+  if (at >= segments.length) return null
+  const scope: ExposedScope = { scope: normalizeBfSValue(segments[0]), props: parsePayload(segments.slice(at).join('|')) }
+  if (isChild) scope.root = false
+  return scope
 }
 
 /** Every hydration root and serialized payload in `html`, in document order. */

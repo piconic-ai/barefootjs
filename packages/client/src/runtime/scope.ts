@@ -420,3 +420,36 @@ export function getCommentScopeBoundary(commentNode: Comment): Node | null {
   }
   return legacyBoundary // null → end of parent's children
 }
+
+/** A `<!--bf-scope:…-->` start comment, split into its parts. */
+export interface ParsedCommentScope {
+  id: string
+  /** The host scope of a child (`h=`); null for a root. */
+  host: string | null
+  /** The slot of a child (`m=`); null for a root. */
+  mount: string | null
+  /** The props JSON text, `''` when the comment carries none. */
+  props: string
+}
+
+/**
+ * Split a `<!--bf-scope:<id>|h=<host>|m=<slot>|<props>-->` start comment into
+ * its scope id, slot identity and props JSON. The `h=`/`m=` segments come
+ * right after the id, before any props JSON, so reading segments in order
+ * until one is not `h=`/`m=` never looks inside the JSON: a prop value that
+ * holds `|h=` is data, not a host segment. Null for any other comment.
+ */
+export function parseCommentScope(value: string): ParsedCommentScope | null {
+  if (!value.startsWith(BF_SCOPE_COMMENT_PREFIX)) return null
+  const segments = value.slice(BF_SCOPE_COMMENT_PREFIX.length).split('|')
+  let host: string | null = null
+  let mount: string | null = null
+  let i = 1
+  for (; i < segments.length; i++) {
+    const seg = segments[i]
+    if (seg.startsWith('h=') && host === null) host = seg.slice(2)
+    else if (seg.startsWith('m=') && mount === null) mount = seg.slice(2)
+    else break
+  }
+  return { id: segments[0], host, mount, props: segments.slice(i).join('|') }
+}

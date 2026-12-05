@@ -10727,6 +10727,12 @@
               ]
             },
             {
+              "fixture": "server-component-fragment-client-child",
+              "limitations": [
+                "server-component-props-serialized"
+              ]
+            },
+            {
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
@@ -11554,6 +11560,12 @@
             },
             {
               "fixture": "server-component-client-child",
+              "limitations": [
+                "server-component-props-serialized"
+              ]
+            },
+            {
+              "fixture": "server-component-fragment-client-child",
               "limitations": [
                 "server-component-props-serialized"
               ]
@@ -12662,6 +12674,12 @@
             },
             {
               "fixture": "server-component-client-child",
+              "limitations": [
+                "server-component-props-serialized"
+              ]
+            },
+            {
+              "fixture": "server-component-fragment-client-child",
               "limitations": [
                 "server-component-props-serialized"
               ]
@@ -14373,6 +14391,12 @@
               ]
             },
             {
+              "fixture": "server-component-fragment-client-child",
+              "limitations": [
+                "server-component-props-serialized"
+              ]
+            },
+            {
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
@@ -15212,6 +15236,12 @@
             },
             {
               "fixture": "server-component-client-child",
+              "limitations": [
+                "server-component-props-serialized"
+              ]
+            },
+            {
+              "fixture": "server-component-fragment-client-child",
               "limitations": [
                 "server-component-props-serialized"
               ]
@@ -16067,6 +16097,12 @@
               ]
             },
             {
+              "fixture": "server-component-fragment-client-child",
+              "limitations": [
+                "server-component-props-serialized"
+              ]
+            },
+            {
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
@@ -16900,6 +16936,12 @@
             },
             {
               "fixture": "server-component-client-child",
+              "limitations": [
+                "server-component-props-serialized"
+              ]
+            },
+            {
+              "fixture": "server-component-fragment-client-child",
               "limitations": [
                 "server-component-props-serialized"
               ]
@@ -17750,6 +17792,12 @@
             },
             {
               "fixture": "server-component-client-child",
+              "limitations": [
+                "server-component-props-serialized"
+              ]
+            },
+            {
+              "fixture": "server-component-fragment-client-child",
               "limitations": [
                 "server-component-props-serialized"
               ]
@@ -20059,6 +20107,18 @@
               ]
             },
             {
+              "fixture": "server-component-fragment-client-child",
+              "limitations": [
+                "server-component-props-serialized"
+              ]
+            },
+            {
+              "fixture": "server-component-fragment-root",
+              "limitations": [
+                "server-component-props-serialized"
+              ]
+            },
+            {
               "fixture": "server-component-props",
               "limitations": [
                 "server-component-props-serialized"
@@ -21174,6 +21234,18 @@
             },
             {
               "fixture": "server-component-client-child",
+              "limitations": [
+                "server-component-props-serialized"
+              ]
+            },
+            {
+              "fixture": "server-component-fragment-client-child",
+              "limitations": [
+                "server-component-props-serialized"
+              ]
+            },
+            {
+              "fixture": "server-component-fragment-root",
               "limitations": [
                 "server-component-props-serialized"
               ]
@@ -22756,6 +22828,18 @@
             },
             {
               "fixture": "server-component-client-child",
+              "limitations": [
+                "server-component-props-serialized"
+              ]
+            },
+            {
+              "fixture": "server-component-fragment-client-child",
+              "limitations": [
+                "server-component-props-serialized"
+              ]
+            },
+            {
+              "fixture": "server-component-fragment-root",
               "limitations": [
                 "server-component-props-serialized"
               ]
@@ -25121,6 +25205,18 @@
               ]
             },
             {
+              "fixture": "server-component-fragment-client-child",
+              "limitations": [
+                "server-component-props-serialized"
+              ]
+            },
+            {
+              "fixture": "server-component-fragment-root",
+              "limitations": [
+                "server-component-props-serialized"
+              ]
+            },
+            {
               "fixture": "server-component-props",
               "limitations": [
                 "server-component-props-serialized"
@@ -26266,6 +26362,18 @@
             },
             {
               "fixture": "server-component-client-child",
+              "limitations": [
+                "server-component-props-serialized"
+              ]
+            },
+            {
+              "fixture": "server-component-fragment-client-child",
+              "limitations": [
+                "server-component-props-serialized"
+              ]
+            },
+            {
+              "fixture": "server-component-fragment-root",
               "limitations": [
                 "server-component-props-serialized"
               ]
@@ -27439,6 +27547,18 @@
               ]
             },
             {
+              "fixture": "server-component-fragment-client-child",
+              "limitations": [
+                "server-component-props-serialized"
+              ]
+            },
+            {
+              "fixture": "server-component-fragment-root",
+              "limitations": [
+                "server-component-props-serialized"
+              ]
+            },
+            {
               "fixture": "server-component-props",
               "limitations": [
                 "server-component-props-serialized"
@@ -28572,6 +28692,18 @@
             },
             {
               "fixture": "server-component-client-child",
+              "limitations": [
+                "server-component-props-serialized"
+              ]
+            },
+            {
+              "fixture": "server-component-fragment-client-child",
+              "limitations": [
+                "server-component-props-serialized"
+              ]
+            },
+            {
+              "fixture": "server-component-fragment-root",
               "limitations": [
                 "server-component-props-serialized"
               ]
@@ -29722,6 +29854,18 @@
             },
             {
               "fixture": "server-component-client-child",
+              "limitations": [
+                "server-component-props-serialized"
+              ]
+            },
+            {
+              "fixture": "server-component-fragment-client-child",
+              "limitations": [
+                "server-component-props-serialized"
+              ]
+            },
+            {
+              "fixture": "server-component-fragment-root",
               "limitations": [
                 "server-component-props-serialized"
               ]
@@ -31278,6 +31422,12 @@
               ]
             },
             {
+              "fixture": "server-component-fragment-client-child",
+              "limitations": [
+                "server-component-props-serialized"
+              ]
+            },
+            {
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
@@ -32153,6 +32303,12 @@
             },
             {
               "fixture": "server-component-client-child",
+              "limitations": [
+                "server-component-props-serialized"
+              ]
+            },
+            {
+              "fixture": "server-component-fragment-client-child",
               "limitations": [
                 "server-component-props-serialized"
               ]
@@ -33375,6 +33531,12 @@
             },
             {
               "fixture": "server-component-client-child",
+              "limitations": [
+                "server-component-props-serialized"
+              ]
+            },
+            {
+              "fixture": "server-component-fragment-client-child",
               "limitations": [
                 "server-component-props-serialized"
               ]
@@ -35188,6 +35350,12 @@
               ]
             },
             {
+              "fixture": "server-component-fragment-client-child",
+              "limitations": [
+                "server-component-props-serialized"
+              ]
+            },
+            {
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
@@ -36092,6 +36260,12 @@
               ]
             },
             {
+              "fixture": "server-component-fragment-client-child",
+              "limitations": [
+                "server-component-props-serialized"
+              ]
+            },
+            {
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
@@ -36990,6 +37164,12 @@
               ]
             },
             {
+              "fixture": "server-component-fragment-client-child",
+              "limitations": [
+                "server-component-props-serialized"
+              ]
+            },
+            {
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
@@ -37859,6 +38039,12 @@
             },
             {
               "fixture": "server-component-client-child",
+              "limitations": [
+                "server-component-props-serialized"
+              ]
+            },
+            {
+              "fixture": "server-component-fragment-client-child",
               "limitations": [
                 "server-component-props-serialized"
               ]
@@ -38751,6 +38937,12 @@
             },
             {
               "fixture": "server-component-client-child",
+              "limitations": [
+                "server-component-props-serialized"
+              ]
+            },
+            {
+              "fixture": "server-component-fragment-client-child",
               "limitations": [
                 "server-component-props-serialized"
               ]
@@ -41659,6 +41851,18 @@
               ]
             },
             {
+              "fixture": "server-component-fragment-client-child",
+              "limitations": [
+                "server-component-props-serialized"
+              ]
+            },
+            {
+              "fixture": "server-component-fragment-root",
+              "limitations": [
+                "server-component-props-serialized"
+              ]
+            },
+            {
               "fixture": "server-component-props",
               "limitations": [
                 "server-component-props-serialized"
@@ -42504,6 +42708,18 @@
             },
             {
               "fixture": "server-component-client-child",
+              "limitations": [
+                "server-component-props-serialized"
+              ]
+            },
+            {
+              "fixture": "server-component-fragment-client-child",
+              "limitations": [
+                "server-component-props-serialized"
+              ]
+            },
+            {
+              "fixture": "server-component-fragment-root",
               "limitations": [
                 "server-component-props-serialized"
               ]
@@ -43696,6 +43912,18 @@
             },
             {
               "fixture": "server-component-client-child",
+              "limitations": [
+                "server-component-props-serialized"
+              ]
+            },
+            {
+              "fixture": "server-component-fragment-client-child",
+              "limitations": [
+                "server-component-props-serialized"
+              ]
+            },
+            {
+              "fixture": "server-component-fragment-root",
               "limitations": [
                 "server-component-props-serialized"
               ]
@@ -45509,6 +45737,18 @@
               ]
             },
             {
+              "fixture": "server-component-fragment-client-child",
+              "limitations": [
+                "server-component-props-serialized"
+              ]
+            },
+            {
+              "fixture": "server-component-fragment-root",
+              "limitations": [
+                "server-component-props-serialized"
+              ]
+            },
+            {
               "fixture": "server-component-props",
               "limitations": [
                 "server-component-props-serialized"
@@ -46384,6 +46624,18 @@
             },
             {
               "fixture": "server-component-client-child",
+              "limitations": [
+                "server-component-props-serialized"
+              ]
+            },
+            {
+              "fixture": "server-component-fragment-client-child",
+              "limitations": [
+                "server-component-props-serialized"
+              ]
+            },
+            {
+              "fixture": "server-component-fragment-root",
               "limitations": [
                 "server-component-props-serialized"
               ]
@@ -47293,6 +47545,18 @@
               ]
             },
             {
+              "fixture": "server-component-fragment-client-child",
+              "limitations": [
+                "server-component-props-serialized"
+              ]
+            },
+            {
+              "fixture": "server-component-fragment-root",
+              "limitations": [
+                "server-component-props-serialized"
+              ]
+            },
+            {
               "fixture": "server-component-props",
               "limitations": [
                 "server-component-props-serialized"
@@ -48179,6 +48443,18 @@
               ]
             },
             {
+              "fixture": "server-component-fragment-client-child",
+              "limitations": [
+                "server-component-props-serialized"
+              ]
+            },
+            {
+              "fixture": "server-component-fragment-root",
+              "limitations": [
+                "server-component-props-serialized"
+              ]
+            },
+            {
               "fixture": "server-component-props",
               "limitations": [
                 "server-component-props-serialized"
@@ -49054,6 +49330,18 @@
             },
             {
               "fixture": "server-component-client-child",
+              "limitations": [
+                "server-component-props-serialized"
+              ]
+            },
+            {
+              "fixture": "server-component-fragment-client-child",
+              "limitations": [
+                "server-component-props-serialized"
+              ]
+            },
+            {
+              "fixture": "server-component-fragment-root",
               "limitations": [
                 "server-component-props-serialized"
               ]
@@ -62273,6 +62561,12 @@
               ]
             },
             {
+              "fixture": "server-component-fragment-client-child",
+              "limitations": [
+                "server-component-props-serialized"
+              ]
+            },
+            {
               "fixture": "spread-closed-rest-boolean-case-keys",
               "limitations": [
                 "rest-key-boolean-name-case"
@@ -62314,6 +62608,12 @@
             },
             {
               "fixture": "server-component-client-child",
+              "limitations": [
+                "server-component-props-serialized"
+              ]
+            },
+            {
+              "fixture": "server-component-fragment-client-child",
               "limitations": [
                 "server-component-props-serialized"
               ]
@@ -62396,6 +62696,12 @@
             },
             {
               "fixture": "server-component-client-child",
+              "limitations": [
+                "server-component-props-serialized"
+              ]
+            },
+            {
+              "fixture": "server-component-fragment-client-child",
               "limitations": [
                 "server-component-props-serialized"
               ]
@@ -62505,6 +62811,12 @@
               ]
             },
             {
+              "fixture": "server-component-fragment-client-child",
+              "limitations": [
+                "server-component-props-serialized"
+              ]
+            },
+            {
               "fixture": "spread-closed-rest-boolean-case-keys",
               "limitations": [
                 "rest-key-boolean-name-case"
@@ -62552,6 +62864,12 @@
             },
             {
               "fixture": "server-component-client-child",
+              "limitations": [
+                "server-component-props-serialized"
+              ]
+            },
+            {
+              "fixture": "server-component-fragment-client-child",
               "limitations": [
                 "server-component-props-serialized"
               ]
@@ -62621,6 +62939,12 @@
               ]
             },
             {
+              "fixture": "server-component-fragment-client-child",
+              "limitations": [
+                "server-component-props-serialized"
+              ]
+            },
+            {
               "fixture": "spread-closed-rest-boolean-case-keys",
               "limitations": [
                 "rest-key-boolean-name-case"
@@ -62673,6 +62997,12 @@
               ]
             },
             {
+              "fixture": "server-component-fragment-client-child",
+              "limitations": [
+                "server-component-props-serialized"
+              ]
+            },
+            {
               "fixture": "spread-closed-rest-boolean-case-keys",
               "limitations": [
                 "rest-key-boolean-name-case"
@@ -62720,6 +63050,12 @@
             },
             {
               "fixture": "server-component-client-child",
+              "limitations": [
+                "server-component-props-serialized"
+              ]
+            },
+            {
+              "fixture": "server-component-fragment-client-child",
               "limitations": [
                 "server-component-props-serialized"
               ]

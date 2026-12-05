@@ -6,7 +6,7 @@
  * nested scope boundaries and comment-based scopes.
  */
 
-import { closedCommentScopeEnd, commentScopeRegistry, getCommentScopeBoundary, relocatedDescendants, isInCommentScopeRange, isOwnedByScope, type CommentScopeInfo } from './scope.ts'
+import { closedCommentScopeEnd, commentScopeRegistry, getCommentScopeBoundary, parseCommentScope, relocatedDescendants, isInCommentScopeRange, isOwnedByScope, type CommentScopeInfo } from './scope.ts'
 import { hydratedScopes } from './hydration-state.ts'
 import { BF_SCOPE, BF_SLOT, BF_HOST, BF_AT, BF_COND, BF_LOOP_ITEM, BF_PARENT_OWNED_PREFIX, BF_SCOPE_COMMENT_PREFIX, BF_SCOPE_COMMENT_END_PREFIX } from '@barefootjs/shared'
 
@@ -1008,26 +1008,6 @@ function* slotChildScopes(container: Element, hostScopeId: string | null, slotId
     commentScopeRegistry.set(proxyEl, { commentNode: node as Comment, scopeId: scope.id })
     yield proxyEl
   }
-}
-
-/**
- * Split a `<!--bf-scope:<id>|h=<host>|m=<slot>|<props>-->` start comment into
- * its scope id and slot identity. The `h=`/`m=` segments come right after the
- * id, before any props JSON, so reading segments in order until one is not
- * `h=`/`m=` never looks inside the JSON. Null for any other comment.
- */
-function parseCommentScope(value: string): { id: string; host: string | null; mount: string | null } | null {
-  if (!value.startsWith(BF_SCOPE_COMMENT_PREFIX)) return null
-  const segments = value.slice(BF_SCOPE_COMMENT_PREFIX.length).split('|')
-  let host: string | null = null
-  let mount: string | null = null
-  for (let i = 1; i < segments.length; i++) {
-    const seg = segments[i]
-    if (seg.startsWith('h=') && host === null) host = seg.slice(2)
-    else if (seg.startsWith('m=') && mount === null) mount = seg.slice(2)
-    else break
-  }
-  return { id: segments[0], host, mount }
 }
 
 /**

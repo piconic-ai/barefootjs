@@ -885,9 +885,12 @@ class BarefootJS:
     def text_end(self) -> str:
         return "<!--/-->"
 
-    def scope_comment(self) -> str:
+    def scope_comment(self, with_props: bool = True) -> str:
         """See spec/compiler.md "Slot identity" for the comment-scope wire
-        format."""
+        format. A server component's template passes `with_props=False`:
+        its comment is the scope id alone. `<` and `>` in the JSON are
+        written as `\\u003c` / `\\u003e`: nothing is decoded inside an
+        HTML comment, and a value holding `-->` would end it."""
         scope_id = self._scope_id() or ""
         host_segment = ""
         host = self._bf_parent()
@@ -895,9 +898,10 @@ class BarefootJS:
         if host:
             host_segment = f"|h={host}|m={mount or ''}"
         props_json = ""
-        props = self._props()
+        props = self._props() if with_props else None
         if props:
-            props_json = "|" + self.backend.encode_json(_json_ready(props))
+            encoded = self.backend.encode_json(_json_ready(props))
+            props_json = "|" + encoded.replace("<", "\\u003c").replace(">", "\\u003e")
         return f"<!--bf-scope:{scope_id}{host_segment}{props_json}-->"
 
     def scope_comment_end(self) -> str:

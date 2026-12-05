@@ -942,7 +942,9 @@ export class JinjaAdapter extends DslTemplateAdapter implements IRNodeEmitter<Ji
    * own to carry bf-s/bf-p", so both lean on the same runtime helper pair.
    */
   private wrapComponentRootScopeComment(rendered: string): string {
-    return `{{ bf.scope_comment() | safe }}${rendered}{{ bf.scope_comment_end() | safe }}`
+    // A server component's comment is its scope id alone (#4100).
+    const open = this.serverOnly ? 'bf.scope_comment(false)' : 'bf.scope_comment()'
+    return `{{ ${open} | safe }}${rendered}{{ bf.scope_comment_end() | safe }}`
   }
 
   private renderSlot(_slot: IRSlot): string {

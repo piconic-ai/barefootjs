@@ -13,7 +13,7 @@ import { describe, test, expect } from 'bun:test'
 import { compileJSX } from '@barefootjs/jsx'
 import { resolve } from 'node:path'
 import { rm } from 'node:fs/promises'
-import { serializeHydrationProps } from '../utils'
+import { escapeCommentJson, serializeHydrationProps } from '../utils'
 import { renderHonoComponent } from '../test-render'
 import { HonoAdapter } from '../adapter/hono-adapter'
 
@@ -389,5 +389,31 @@ describe('JSX values in the payload (#4100)', () => {
     expect(serializeHydrationProps({ children: ['before', node], slot: { header: node }, n: 1 }, 'Card')).toBe(
       '{"children":["before",null],"slot":{},"n":1}',
     )
+  })
+
+  // Hono's `isValidElement` accepts any object with `tag` and `props` keys.
+  // A data record shaped that way is not a JSX node and must reach the
+  // client as the server rendered it.
+  test('a plain record with `tag` and `props` keys is data, not an element', async () => {
+    const { jsx, Fragment } = await import('hono/jsx')
+    const record = { tag: 'div', props: { x: 42 } }
+    expect(serializeHydrationProps({ block: record, blocks: [record], n: 1 }, 'Card')).toBe(
+      '{"block":{"tag":"div","props":{"x":42}},"blocks":[{"tag":"div","props":{"x":42}}],"n":1}',
+    )
+    // Every node kind `hono/jsx` builds is still dropped.
+    const Comp = () => jsx('p', {})
+    expect(
+      serializeHydrationProps({ a: jsx('p', {}), b: jsx(Comp, {}), c: jsx(Fragment, {}), n: 1 }, 'Card'),
+    ).toBe('{"n":1}')
+  })
+})
+
+describe('escapeCommentJson (#4100)', () => {
+  test('`<` and `>` become JSON escapes that parse back, so no value can end the comment', () => {
+    const json = JSON.stringify({ label: 'a-->b<!--c--!>', n: 1 })
+    const written = escapeCommentJson(json)
+    expect(written).not.toContain('>')
+    expect(written).not.toContain('<')
+    expect(JSON.parse(written)).toEqual({ label: 'a-->b<!--c--!>', n: 1 })
   })
 })

@@ -578,6 +578,7 @@ function Widget({ values }: { values: number[] }) {
 describe('JinjaAdapter - fragment-root scope comment end marker (#2289)', () => {
   test('renderFragment brackets a multi-root fragment with paired begin/end scope_comment calls', () => {
     const { template } = compileAndGenerate(`
+'use client'
 export function ChildFragment() {
   return <><button>add</button><p>hint</p></>
 }
@@ -905,6 +906,16 @@ describe('JinjaAdapter - server components (#4100)', () => {
     expect(template).not.toContain('bf.props_attr()')
     expect(template).not.toContain('bf.client_root(')
     expect(template).toContain("{{ bf.render_from_server('avatar', {'name': name, '_bf_slot': 's0'}) | safe }}")
+  })
+
+  test('a fragment-rooted no-directive component asks for its scope comment without props', () => {
+    const { template } = compileAndGenerate(`
+      export function Row({ token, name }: { token: string; name: string }) {
+        return <><dt data-sig={token.length}>name</dt><dd>{name}</dd></>
+      }
+    `)
+    expect(template).toContain('{{ bf.scope_comment(false) | safe }}')
+    expect(template).not.toContain('bf.scope_comment()')
   })
 
   test('a "use client" component starts with client_root and keeps render_child', () => {

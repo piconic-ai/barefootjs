@@ -123,6 +123,8 @@ export function bfRawText(tag: RawTextTag, value: unknown) {
  * already leaves out a prop whose whole value is one element; this covers
  * the element inside an array (several children) or an object. Strings
  * between the elements stay: they are the text the HTML already shows.
+ * A plain record that merely has `tag` and `props` keys is data and stays
+ * (see `isJsxNode`).
  */
 export function serializeHydrationProps(
   props: Record<string, unknown>,
@@ -177,6 +179,34 @@ export function serializeHydrationProps(
       )
     }
   }
-  return JSON.stringify(props, (_key, value) => (isValidElement(value) ? undefined : value))
+  return JSON.stringify(props, (_key, value) => (isJsxNode(value) ? undefined : value))
+}
+
+/**
+ * True for a node `hono/jsx` built. Hono's own `isValidElement` accepts any
+ * object with `tag` and `props` keys, which a plain data record can have
+ * (`{ tag: 'div', props: { x: 42 } }`), so the node's render method is
+ * required as well: data that crossed a JSON or database boundary holds no
+ * function. The method is checked rather than the class because `JSXNode`
+ * is not exported, and so that a second copy of `hono` in the app's
+ * dependency tree does not turn a JSX tree into serialized data.
+ */
+function isJsxNode(value: unknown): boolean {
+  return (
+    isValidElement(value) &&
+    typeof (value as { toStringToBuffer?: unknown }).toStringToBuffer === 'function'
+  )
+}
+
+/**
+ * A props JSON as it is written inside a `<!--bf-scope:…|<json>-->` comment.
+ * Nothing is decoded inside an HTML comment, and `-->` (or `--!>`) ends it,
+ * so a string value holding one would cut the payload short and let the
+ * rest of the value into the document as markup. `<` and `>` are written as
+ * JSON `\uXXXX` escapes, which only ever occur inside JSON strings and which
+ * `JSON.parse` reads back as the same characters.
+ */
+export function escapeCommentJson(json: string): string {
+  return json.replace(/</g, '\\u003c').replace(/>/g, '\\u003e')
 }
 

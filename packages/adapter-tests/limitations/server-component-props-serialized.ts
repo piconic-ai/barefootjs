@@ -9,5 +9,11 @@ export default defineLimitation({
     'no `bf-r` and no `bf-p` on the no-directive component, so the values of its props are absent from the HTML; the `"use client"` child is its own hydration root (`bf-s="Avatar_…"`, `bf-r`) whose `bf-p` holds only its own props (`{"name":"Ada"}`)',
   actual:
     'renders the no-directive component as a hydration root whose `bf-p` holds every prop it was rendered with (`token`, the whole `user`), and the `"use client"` child as a slot of that root (`bf-s="test_s0"`) with no payload of its own',
-  fixtures: ['server-component-props', 'server-component-client-child', 'children-body-const-fallback-read'],
+  fixtures: [
+    'server-component-props',
+    'server-component-client-child',
+    'server-component-fragment-client-child',
+    'server-component-fragment-root',
+    'children-body-const-fallback-read',
+  ],
 })

@@ -407,7 +407,7 @@ export class HonoAdapter extends JsxAdapter implements IRNodeEmitter<HonoRenderC
     // Only import bfComment/bfText/bfTextEnd/serializeHydrationProps utilities
     // that are actually used
     const utilImports: string[] = []
-    for (const util of ['bfComment', 'escapeCommentKey', 'bfText', 'bfTextEnd', 'bfRawText', 'serializeHydrationProps']) {
+    for (const util of ['bfComment', 'escapeCommentKey', 'escapeCommentJson', 'bfText', 'bfTextEnd', 'bfRawText', 'serializeHydrationProps']) {
       if (new RegExp(`\\b${util}\\b`).test(componentCode)) {
         utilImports.push(util)
       }
@@ -1494,7 +1494,13 @@ export class HonoAdapter extends JsxAdapter implements IRNodeEmitter<HonoRenderC
    * Shape (matches `hydrate.ts::hydrateCommentScope` / `scope.ts::getCommentScopeBoundary`):
    *   root:  <!--bf-scope:<scopeId>|<propsJson>-->…<!--bf-/scope:<scopeId>-->
    *   child: <!--bf-scope:<scopeId>|h=<host>|m=<slot>|<propsJson>-->…<!--bf-/scope:<scopeId>-->
-   * `<scopeId>` stays at the front so child detection can anchor on `|h=`.
+   * `<scopeId>` stays at the front and the `h=` / `m=` segments come right
+   * after it, so child detection reads them by position and never looks
+   * inside the JSON, which is written with `<` and `>` escaped
+   * (`escapeCommentJson`) so that no value can end the comment.
+   * A server component's fragment root keeps the pair with the scope id
+   * alone, as its element root keeps `bf-s`: no props, and no hydration (no
+   * component is registered under its name).
    * The end marker bounds the scope's sibling range — without it, queries
    * from the fragment scope leak onto later siblings owned by the parent
    * (#2289).
@@ -1502,7 +1508,7 @@ export class HonoAdapter extends JsxAdapter implements IRNodeEmitter<HonoRenderC
   private wrapWithScopeComment(body: string): string {
     const hostExpr = '${__bfParent ? `|h=${__bfParent}|m=${__bfMount}` : ""}'
     const propsExpr = this.currentComponentHasProps
-      ? '${__bfPropsJson ? `|${__bfPropsJson}` : ""}'
+      ? '${__bfPropsJson ? `|${escapeCommentJson(__bfPropsJson)}` : ""}'
       : ''
     return `<>{bfComment(\`scope:\${__scopeId}${hostExpr}${propsExpr}\`)}${body}{bfComment(\`/scope:\${__scopeId}\`)}</>`
   }
