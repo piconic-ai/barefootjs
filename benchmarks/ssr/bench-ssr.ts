@@ -101,11 +101,12 @@ async function measureServerRender(framework: Framework): Promise<{ iterations: 
   // A render built by `+` concatenation (Solid's compiled SSR templates)
   // returns a JSC rope: the string exists only as a tree of fragments until
   // something reads its characters, and flattening it then is real work of
-  // the render: it about doubles Solid's time for the 1,000-row page, while
-  // React's and BarefootJS's times stay within run-to-run noise. A server cannot skip it (it has to write bytes), so
-  // stopping the clock at the string would leave that work out for Solid
-  // and not for a renderer that already returns a flat string. Encoding is
-  // what forces it, and costs every framework the same per byte.
+  // the render. A server cannot skip it (it has to write bytes), so stopping
+  // the clock at the string left that work out for Solid alone. Encoding is
+  // what forces it. It also adds the encode itself to every framework, in
+  // proportion to its HTML: in benchmark.yml's comparison it raised
+  // BarefootJS's 1,000-row render from 3.7 ms to 4.6 ms, while Solid's about
+  // doubles (rope flattening plus the encode).
   const encoder = new TextEncoder()
   let html = ''
   for (let i = 0; i < WARMUP; i++) {

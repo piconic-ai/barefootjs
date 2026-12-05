@@ -341,11 +341,13 @@ column.
 string templates) is a genuine strength of its SSR design. Its render
 returns a lazily concatenated string, so the timing ends at the encoded
 UTF-8 bytes a server writes, not at the returned string; stopping at the
-string would leave out about half of Solid's work and none of the others'
-(see `ssr/bench-ssr.ts`). The 2026-11-30 snapshot above predates that
-change: its server-render figures stop at the returned string, so Solid's
-0.26 ms is about half what the current bench measures (~0.4 ms locally) and
-BarefootJS's and React's are unaffected. The next snapshot run replaces
+string left out about half of Solid's work (see `ssr/bench-ssr.ts`). Ending
+at the bytes also adds the encode itself to every framework, in proportion
+to its HTML. The 2026-11-30 snapshot above predates that change: its
+server-render figures stop at the returned string for all three. Under the
+current bench Solid's 0.26 ms is about 0.4 ms locally, and BarefootJS's
+render measured about 0.9 ms higher on CI (3.7 → 4.6 ms in `benchmark.yml`'s
+comparison); React's rises by its own encode. The next snapshot run replaces
 them; drop this caveat then. BarefootJS
 renders faster than React and hydrates between the two, with a client
 payload in Solid's range; its HTML is the largest because props ride in the
