@@ -1618,10 +1618,12 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
    * The constructor-derived fields of `declaredName` a value delivered after
    * construction (`bf_with_children` / `bf_with_props`) leaves wrong: every
    * derived field, plus a field named like a prop that transforms it
-   * (`childShadowTransformDeps`).
+   * (`childShadowTransformDeps`). With the call `comp` that delivers the
+   * value, also a prop whose default reads it and can run for that call
+   * (`derivedFieldDepsAt`).
    */
-  private lateDeliveryDerivedDeps(declaredName: string): ReadonlyMap<string, ReadonlySet<string>> | undefined {
-    const derived = this.childDerivedFieldDeps.get(declaredName)
+  private lateDeliveryDerivedDeps(declaredName: string, comp?: IRComponent): ReadonlyMap<string, ReadonlySet<string>> | undefined {
+    const derived = comp ? this.derivedFieldDepsAt(comp, declaredName) : this.childDerivedFieldDeps.get(declaredName)
     const shadow = this.childShadowTransformDeps.get(declaredName)
     if (!shadow) return derived
     return new Map([...(derived ?? []), ...shadow])
@@ -1643,7 +1645,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
    * component it forwards the value into (#3986). Returns whether it refused.
    */
   private refuseLateDelivery(comp: IRComponent, declaredName: string, propName: string, loc: SourceLocation): boolean {
-    if (refuseTemplateTimeDeliveryToDerivedField(this.state, comp.name, this.lateDeliveryDerivedDeps(declaredName), propName, loc)) return true
+    if (refuseTemplateTimeDeliveryToDerivedField(this.state, comp.name, this.lateDeliveryDerivedDeps(declaredName, comp), propName, loc)) return true
     const nested = nestedDerivedReading(
       declaredName,
       propName,

@@ -9672,6 +9672,18 @@
         "text"
       ]
     },
+    "jsx-prop-read-by-dependent-default": {
+      "kinds": [
+        "identifier",
+        "logical"
+      ],
+      "axes": [
+        "logical:??"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
     "jsx-prop-template-delimiters": {
       "kinds": [
         "identifier",

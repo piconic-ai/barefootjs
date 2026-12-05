@@ -21819,6 +21819,12 @@
               ]
             },
             {
+              "fixture": "jsx-prop-read-by-dependent-default",
+              "limitations": [
+                "template-time-children-read-into-state"
+              ]
+            },
+            {
               "fixture": "keyed-row-branch-call",
               "limitations": [
                 "module-scope-helper-call"
@@ -39159,6 +39165,12 @@
               ]
             },
             {
+              "fixture": "jsx-prop-read-by-dependent-default",
+              "limitations": [
+                "template-time-children-read-into-state"
+              ]
+            },
+            {
               "fixture": "memo-block-var-redeclare",
               "limitations": [
                 "block-memo-static-value-unseeded"
@@ -40349,9 +40361,9 @@
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L192"
       },
       "example": {
-        "fixture": "destructure-default-array-child",
-        "description": "An array prop defaulted to an earlier array prop reaches a child as passed, or as the earlier prop when omitted",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/destructure-default-array-child.ts"
+        "fixture": "jsx-prop-read-by-dependent-default",
+        "description": "A destructure default reads a JSX-valued prop the call passes as dynamic JSX",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/jsx-prop-read-by-dependent-default.ts"
       }
     },
     "member": {
@@ -72815,6 +72827,12 @@
               ]
             },
             {
+              "fixture": "jsx-prop-read-by-dependent-default",
+              "limitations": [
+                "template-time-children-read-into-state"
+              ]
+            },
+            {
               "fixture": "memo-block-var-redeclare",
               "limitations": [
                 "block-memo-static-value-unseeded"
@@ -73921,9 +73939,9 @@
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/src/coverage-map.ts#L153"
       },
       "example": {
-        "fixture": "destructure-default-array-child",
-        "description": "An array prop defaulted to an earlier array prop reaches a child as passed, or as the earlier prop when omitted",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/destructure-default-array-child.ts"
+        "fixture": "jsx-prop-read-by-dependent-default",
+        "description": "A destructure default reads a JSX-valued prop the call passes as dynamic JSX",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/jsx-prop-read-by-dependent-default.ts"
       }
     },
     "logical:||": {
