@@ -887,3 +887,39 @@ export function T({ obj, b = obj === DEF, c = b }: { obj: { x: number }; b?: boo
     expect(bf101(component('<Child v={b} />')).length).toBe(1)
   })
 })
+
+// =============================================================================
+// Server components stay on the server (#4100)
+// =============================================================================
+
+describe('JinjaAdapter - server components (#4100)', () => {
+  test('a no-directive component emits its scope id alone and renders children with render_from_server', () => {
+    const { template } = compileAndGenerate(`
+      import { Avatar } from './avatar'
+      export function Profile({ token, name }: { token: string; name: string }) {
+        return <section data-sig={token.length}><Avatar name={name} /></section>
+      }
+    `)
+    expect(template).toContain('bf-s="{{ bf.scope_attr() }}"')
+    expect(template).not.toContain('bf.hydration_attrs()')
+    expect(template).not.toContain('bf.props_attr()')
+    expect(template).not.toContain('bf.client_root(')
+    expect(template).toContain("{{ bf.render_from_server('avatar', {'name': name, '_bf_slot': 's0'}) | safe }}")
+  })
+
+  test('a "use client" component starts with client_root and keeps render_child', () => {
+    const { template } = compileAndGenerate(`
+      'use client'
+      import { createSignal } from '@barefootjs/client'
+      import { Avatar } from './avatar'
+      export function Panel({ name }: { name: string }) {
+        const [open, setOpen] = createSignal(false)
+        return <div onClick={() => setOpen(!open())}><Avatar name={name} /></div>
+      }
+    `)
+    expect(template).toContain("{% set _bf_root = bf.client_root('Panel') %}\n")
+    expect(template).toContain('{{ bf.hydration_attrs() | safe }} {{ bf.props_attr() | safe }}')
+    expect(template).toContain("bf.render_child('avatar'")
+    expect(template).not.toContain('render_from_server')
+  })
+})

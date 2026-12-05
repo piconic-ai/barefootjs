@@ -221,6 +221,8 @@ export class JinjaAdapter extends DslTemplateAdapter implements IRNodeEmitter<Ji
   name = 'jinja'
   extension = '.jinja'
   templatesPerComponent = true
+  /** A no-directive component is server output only; its client children are their own roots (#4100). */
+  serverComponentsStayOnServer = true
 
   /**
    * Identifier-path callees the Jinja runtime can render in template scope.
@@ -252,6 +254,10 @@ export class JinjaAdapter extends DslTemplateAdapter implements IRNodeEmitter<Ji
    */
   protected stringValueNamesFor(ir: ComponentIR): Set<string> {
     return collectStringValueNames(ir)
+  }
+
+  protected override clientRootEntry(componentName: string): string {
+    return `{% set _bf_root = bf.client_root('${componentName}') %}\n`
   }
 
   protected contextConsumerSeed(ir: ComponentIR): string {
@@ -890,7 +896,10 @@ export class JinjaAdapter extends DslTemplateAdapter implements IRNodeEmitter<Ji
       },
     })
     const dict = isEmptyComponentProps(segments) ? '' : `, ${this.combineComponentPropSegments(segments)}`
-    return `${captures.join('')}{{ bf.render_child('${tplName}'${dict}) | safe }}`
+    // A server component's child call says so: a "use client" child then
+    // renders as a hydration root of its own (#4100).
+    const call = this.serverOnly ? 'render_from_server' : 'render_child'
+    return `${captures.join('')}{{ bf.${call}('${tplName}'${dict}) | safe }}`
   }
 
   /** Uniquifies the `presenceOrUndefined` temp binding (`bf_puN`) so two
@@ -1100,6 +1109,9 @@ export class JinjaAdapter extends DslTemplateAdapter implements IRNodeEmitter<Ji
   renderScopeMarker(_instanceIdExpr: string): string {
     // bf-s is the addressable scope id. hydration_attrs adds bf-h / bf-m /
     // bf-r conditionally; props_attr adds bf-p when props are present.
+    // A server component keeps the scope id alone: it is no hydration root
+    // and its props stay on the server (#4100).
+    if (this.serverOnly) return `bf-s="{{ bf.scope_attr() }}"`
     return `bf-s="{{ bf.scope_attr() }}" {{ bf.hydration_attrs() | safe }} {{ bf.props_attr() | safe }}`
   }
 

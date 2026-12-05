@@ -17,6 +17,7 @@ import {
   type NullishAttrContext,
 } from '../nullable-signal-attr.ts'
 import { BindingScope } from '../scope/binding-scope.ts'
+import { isServerComponent, isServerOnlyComponent } from '../server-component.ts'
 import { declaredValueMayBeNil, declaredValueType, declaredValueTypes, loopRowType, type DeclaredValueTypes } from './loop-row-type.ts'
 import { collectOperandTyping, EMPTY_OPERAND_TYPING, factsOfType, type OperandTyping, type ScopedOperandTyping } from './operand-typing.ts'
 import { rootPropAliasesForLoop, rootPropAliasNames } from '../scope/root-prop-alias.ts'
@@ -111,6 +112,13 @@ export abstract class DslTemplateAdapter extends BaseAdapter {
   // ===========================================================================
 
   protected componentName: string = ''
+  /**
+   * Set by an adapter whose templates render a server component as server
+   * output only (`TemplateAdapter.serverComponentsStayOnServer`, #4100).
+   */
+  serverComponentsStayOnServer = false
+  /** The component being compiled is a server component this adapter renders as server output only (#4100). */
+  protected serverOnly = false
   /** Diagnostics collected while rendering, merged into `ir.errors` at the end. */
   protected errors: CompilerError[] = []
   /**
@@ -383,6 +391,17 @@ export abstract class DslTemplateAdapter extends BaseAdapter {
    */
   protected abstract derivedMemoSeed(ir: ComponentIR): string
 
+  /**
+   * The statement a `"use client"` component's template starts with, when
+   * the adapter renders server components as server output only
+   * (`serverComponentsStayOnServer`): it lets the runtime turn the
+   * component into a hydration root of its own when a server component's
+   * template is rendering it (#4100). Emits no output.
+   */
+  protected clientRootEntry(_componentName: string): string {
+    return ''
+  }
+
   generate(ir: ComponentIR, options?: AdapterGenerateOptions): AdapterOutput {
     this.resetCompileState(ir)
     this.collectCompileErrors(ir, options)
@@ -395,7 +414,10 @@ export abstract class DslTemplateAdapter extends BaseAdapter {
       : this.generateScriptRegistrations(ir, options?.scriptBaseName, options?.scriptAssets, options?.preloadAssets)
     const ctxSeed = this.contextConsumerSeed(ir)
     const memoSeed = this.derivedMemoSeed(ir)
-    const template = `${scriptReg}${ctxSeed}${memoSeed}${templateBody}\n`
+    const rootEntry = this.serverComponentsStayOnServer && !isServerComponent(ir)
+      ? this.clientRootEntry(ir.metadata.componentName)
+      : ''
+    const template = `${scriptReg}${rootEntry}${ctxSeed}${memoSeed}${templateBody}\n`
 
     if (this.errors.length > 0) {
       ir.errors.push(...this.errors)
@@ -415,6 +437,7 @@ export abstract class DslTemplateAdapter extends BaseAdapter {
 
   private resetCompileState(ir: ComponentIR): void {
     this.componentName = ir.metadata.componentName
+    this.serverOnly = isServerOnlyComponent(ir, this)
     this.propsObjectName = ir.metadata.propsObjectName ?? null
     this.restPropsName = ir.metadata.restPropsName ?? null
     // (#checkbox) Enumerate the props-object pattern's inherited attribute

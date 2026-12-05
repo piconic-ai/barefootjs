@@ -88,9 +88,24 @@ from .search_params import SearchParams
 _caller_keys = threading.local()
 
 
+class _ChildCall:
+    """One `render_child` / `render_from_server` / `island` call in
+    progress: the keys it passed (see `BarefootJS.passed`), and, for a call
+    a server component's template made, the props a `"use client"` child
+    takes as its own when it becomes a hydration root (see
+    `BarefootJS.client_root`). `island_props` is `None` for every other
+    call, and again once a child has taken them."""
+
+    __slots__ = ("keys", "island_props")
+
+    def __init__(self, keys: frozenset, island_props: Optional[dict] = None):
+        self.keys = keys
+        self.island_props = island_props
+
+
 def _caller_keys_stack() -> list:
-    """The per-thread stack of the keys each `render_child` call passed
-    (see `BarefootJS.passed`)."""
+    """The per-thread stack of `_ChildCall`s: one per child render in
+    progress, innermost last."""
     stack = getattr(_caller_keys, "stack", None)
     if stack is None:
         stack = []
@@ -124,6 +139,19 @@ def _is_omitted(value: Any) -> bool:
     """Whether an optional argument takes its JS default: omitted or
     `undefined`, never `null`."""
     return value is _OMITTED or is_undefined(value)
+
+
+def _island_props(props: dict) -> dict:
+    """The props a server component passed a child, as the child's `bf-p`
+    carries them when it is a hydration root: the caller's values, without
+    the render-only keys (`_bf_slot`, `key`) and without captured JSX
+    (`children`, a JSX-valued prop), which is markup already in the page
+    and not data."""
+    return {
+        k: v
+        for k, v in props.items()
+        if str(k) not in ("_bf_slot", "key") and not isinstance(v, Markup)
+    }
 
 
 def _json_ready(value: Any) -> Any:
@@ -959,6 +987,39 @@ class BarefootJS:
         and the single-dict form -- `bf.render_child(name, {'k': v})` -- the
         latter mirroring the Perl port's hashref form for callers that can't
         splat a hash into positional/keyword args."""
+        return self._render_child(name, args, kwargs, from_server=False)
+
+    def render_from_server(self, name: str, *args: Any, **kwargs: Any) -> Any:
+        """`render_child` as the template of a component without
+        `"use client"` calls it (#4100). Such a component never runs in the
+        browser, so nothing will hydrate the child on its behalf: a
+        `"use client"` child becomes a hydration root of its own, carrying
+        the props of this call (see `client_root`). A child that is itself a
+        server component renders as with `render_child`."""
+        return self._render_child(name, args, kwargs, from_server=True)
+
+    def client_root(self, name: str) -> str:
+        """Called first by the template of every `"use client"` component.
+        When a server component's template is rendering this one
+        (`render_from_server`), the instance turns into a hydration root:
+        its own `<name>_<suffix>` scope id (the one the client resolves the
+        component's init by), no host/slot identity, and the caller's props
+        as its `bf-p`. Rendered any other way (a page root, an island, a
+        child of a `"use client"` component) nothing changes. Returns ''."""
+        stack = _caller_keys_stack()
+        call = stack[-1] if stack else None
+        if call is None or call.island_props is None:
+            return ""
+        props = call.island_props
+        call.island_props = None
+        self._scope_id(f"{name}_{uuid.uuid4().int % 1_000_000:06d}")
+        self._is_child(False)
+        self._bf_parent(None)
+        self._bf_mount(None)
+        self._props(props)
+        return ""
+
+    def _render_child(self, name: str, args: tuple, kwargs: dict, from_server: bool) -> Any:
         renderer = self._child_renderers().get(name)
         if renderer is None:
             raise RuntimeError(f"No renderer registered for child component '{name}'")
@@ -981,7 +1042,7 @@ class BarefootJS:
         # rendering is synchronous, so its top is always the keys of the
         # component whose template is running.
         stack = _caller_keys_stack()
-        stack.append(frozenset(str(k) for k in props))
+        stack.append(_ChildCall(frozenset(str(k) for k in props), _island_props(props) if from_server else None))
         try:
             # Keyword mangling applied wherever a props dict becomes template
             # variables -- see the module docstring's divergence notes.
@@ -1001,7 +1062,7 @@ class BarefootJS:
         nil" test, decides."""
         stack = _caller_keys_stack()
         if stack:
-            return name in stack[-1]
+            return name in stack[-1].keys
         root_props = self._props()
         if isinstance(root_props, dict):
             return name in root_props
@@ -1216,7 +1277,7 @@ class BarefootJS:
         # The island is a root: `passed` answers from its own props, not from
         # an enclosing `render_child` call that happens to be on the stack.
         stack = _caller_keys_stack()
-        stack.append(frozenset(str(k) for k in props))
+        stack.append(_ChildCall(frozenset(str(k) for k in props)))
         try:
             html = self.backend.render_named(template, island, variables)
         finally:

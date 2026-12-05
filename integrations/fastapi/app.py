@@ -395,6 +395,35 @@ async def reactive_props_route() -> Response:
     )
 
 
+# A server component with client islands (#4100): `ServerIslands` has no
+# "use client", so `token` and `user.email` stay on the server. Only the
+# values it passes to its client children are sent.
+@router.get("/server-islands")
+async def server_islands_route() -> Response:
+    props = {
+        "token": "tok_4100_SECRET",
+        "user": {"name": "Ada", "email": "ada@example.test"},
+        "theme": "dark",
+        "items": [
+            {"id": "a", "label": "first", "count": 10},
+            {"id": "b", "label": "second", "count": 20},
+            {"id": "c", "label": "third", "count": 30},
+        ],
+    }
+    return html_response_cached(
+        render_component(
+            "ServerIslands",
+            heading="Server component with client islands",
+            children={
+                "island_counter": "IslandCounter",
+                "island_theme_provider": "IslandThemeProvider",
+                "island_theme_label": "IslandThemeLabel",
+            },
+            stash=props,
+        )
+    )
+
+
 @router.get("/props-reactivity")
 async def props_reactivity_route() -> Response:
     # Not in the task's headline route list, but required: the shared
@@ -841,6 +870,7 @@ under a plain FastAPI app.</p>
 <ul>
     <li><a href="{BASE}/counter">Counter</a></li>
     <li><a href="{BASE}/toggle">Toggle</a></li>
+    <li><a href="{BASE}/server-islands">Server component with client islands</a></li>
     <li><a href="{BASE}/todos">Todo (@client)</a></li>
     <li><a href="{BASE}/todos-ssr">Todo (no @client markers)</a></li>
     <li><a href="{BASE}/todos-query">Todo (createQuery / createMutation)</a></li>
