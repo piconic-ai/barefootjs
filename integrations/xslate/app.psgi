@@ -344,6 +344,30 @@ sub portal_route ($req) {
         'Cache-Control' => CACHEABLE_CACHE_CONTROL);
 }
 
+# A server component with client islands (#4100): `ServerIslands` has no
+# "use client", so `token` and `user.email` stay on the server. Only the
+# values it passes to its client children are sent.
+sub server_islands_route ($req) {
+    html_response(render_component('ServerIslands',
+        heading  => 'Server component with client islands',
+        children => {
+            island_counter        => 'IslandCounter',
+            island_theme_provider => 'IslandThemeProvider',
+            island_theme_label    => 'IslandThemeLabel',
+        },
+        stash => {
+            token => 'tok_4100_SECRET',
+            user  => { name => 'Ada', email => 'ada@example.test' },
+            theme => 'dark',
+            items => [
+                { id => 'a', label => 'first',  count => 10 },
+                { id => 'b', label => 'second', count => 20 },
+                { id => 'c', label => 'third',  count => 30 },
+            ],
+        }),
+        'Cache-Control' => CACHEABLE_CACHE_CONTROL);
+}
+
 sub ai_chat_route ($req) {
     html_response(render_component('AIChatInteractive',
         title     => 'AI Chat — SSE Streaming (Text::Xslate)',
@@ -670,6 +694,7 @@ my @ROUTES = (
     [ GET    => qr{^/conditional-return(-link)?$} => \&conditional_return_route ],
     [ GET    => qr{^/props-reactivity$}           => \&props_reactivity_route ],
     [ GET    => qr{^/portal$}                     => \&portal_route ],
+    [ GET    => qr{^/server-islands$}             => \&server_islands_route ],
     [ GET    => qr{^/todos(-ssr)?$}               => \&todos_route ],
     [ GET    => qr{^/todos-query$}                => \&todos_query_route ],
     [ GET    => qr{^/ai-chat$}                    => \&ai_chat_route ],

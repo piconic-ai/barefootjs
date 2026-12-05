@@ -10,7 +10,7 @@ use B ();
 use JSON::PP ();
 use POSIX ();
 use Time::Local ();
-use Scalar::Util qw(looks_like_number refaddr weaken);
+use Scalar::Util qw(blessed looks_like_number refaddr weaken);
 use BarefootJS::Undefined ();
 use BarefootJS::Evaluator ();
 
@@ -161,10 +161,16 @@ sub scope_attr ($self) {
 
 # Emits `bf-h="<host>" bf-m="<slot>" bf-r=""` conditionally.
 # See spec/compiler.md "Slot identity".
-sub hydration_attrs ($self) {
+#
+# A server component's template passes a false `$hydratable`: it is never a
+# root (no `bf-r`), and it names its host only below a `"use client"`
+# component, at any depth. Its scope id then starts with that component's
+# id, and `bf-h` is what keeps the hydration walk from resolving it as a
+# second instance of that component. With no client component above it, it
+# has no host (#4100).
+sub hydration_attrs ($self, $hydratable = 1) {
     my @parts;
-    my $host  = $self->_bf_parent;
-    my $mount = $self->_bf_mount;
+    my ($host, $mount) = $self->_host_link($hydratable);
     if (defined $host && length $host) {
         my $h = $host =~ s/"/&quot;/gr;
         push @parts, qq{bf-h="$h"};
@@ -173,7 +179,7 @@ sub hydration_attrs ($self) {
         my $m = $mount =~ s/"/&quot;/gr;
         push @parts, qq{bf-m="$m"};
     }
-    unless ($self->_is_child) {
+    if ($hydratable && !$self->_is_child) {
         push @parts, q{bf-r=""};
     }
     return join(' ', @parts);
@@ -309,17 +315,24 @@ sub text_end ($self) {
 }
 
 # See spec/compiler.md "Slot identity" for the comment-scope wire format.
-sub scope_comment ($self) {
+# A server component's template passes a false `$hydratable`: its comment
+# never carries props, and it names its host only below a `"use client"`
+# component (see `hydration_attrs`, #4100). `<` and `>` in the
+# JSON are written as `\u003c` / `\u003e`: nothing is decoded inside an
+# HTML comment, and a value holding `-->` would end it.
+sub scope_comment ($self, $hydratable = 1) {
     my $scope_id = $self->_scope_id // '';
     my $host_segment = '';
-    my $host  = $self->_bf_parent;
-    my $mount = $self->_bf_mount;
+    my ($host, $mount) = $self->_host_link($hydratable);
     if (defined $host && length $host) {
         $host_segment = "|h=$host|m=" . ($mount // '');
     }
     my $props_json = '';
-    if ($self->_props && %{$self->_props}) {
-        $props_json = '|' . $self->backend->encode_json(_json_ready($self->_props));
+    if ($hydratable && $self->_props && %{$self->_props}) {
+        my $json = $self->backend->encode_json(_json_ready($self->_props));
+        $json =~ s/</\\u003c/g;
+        $json =~ s/>/\\u003e/g;
+        $props_json = '|' . $json;
     }
     return "<!--bf-scope:$scope_id$host_segment$props_json-->";
 }
@@ -424,7 +437,74 @@ sub passed ($self, $name, $fallback = undef) {
     return $fallback ? 1 : 0;
 }
 
+# The props the innermost `render_from_server` call passed, until the child's
+# template takes them (see `client_root`); undef otherwise.
+our $ISLAND_PROPS;
+
+# Whether a server component rendered by the innermost child call in progress
+# names its host: true below a `"use client"` component, at any depth. Undef
+# outside any call (a page root).
+our $LINKED;
+
+# The (host, slot) this render names. None for a server component (a false
+# `$hydratable`) with no `"use client"` component above it: its scope id does
+# not start with a client component's.
+sub _host_link ($self, $hydratable) {
+    return (undef, undef) if !$hydratable && defined $LINKED && !$LINKED;
+    return ($self->_bf_parent, $self->_bf_mount);
+}
+
 sub render_child ($self, $name, @args) {
+    return $self->_render_child($name, 0, @args);
+}
+
+# `render_child` as the template of a component without `"use client"` calls
+# it (#4100). Such a component never runs in the browser, so nothing will
+# hydrate the child on its behalf: a `"use client"` child becomes a hydration
+# root of its own, carrying the props of this call (see `client_root`). A
+# child that is itself a server component renders as with `render_child`.
+sub render_from_server ($self, $name, @args) {
+    return $self->_render_child($name, 1, @args);
+}
+
+# Called first by the template of every `"use client"` component. When a
+# server component's template is rendering this one (`render_from_server`),
+# the instance turns into a hydration root: its own `<name>_<suffix>` scope id
+# (the one the client resolves the component's init by), no host/slot
+# identity, and the caller's props as its `bf-p`. Rendered any other way (a
+# page root, an island, a child of a `"use client"` component) nothing
+# changes. Returns ''.
+sub client_root ($self, $name) {
+    my $props = $ISLAND_PROPS;
+    return '' unless $props;
+    $ISLAND_PROPS = undef;
+    $self->_scope_id($name . '_' . scope_id_suffix());
+    $self->_is_child(0);
+    $self->_bf_parent(undef);
+    $self->_bf_mount(undef);
+    $self->_props($props);
+    return '';
+}
+
+# The props a server component passed a child, as the child's `bf-p` carries
+# them when it is a hydration root: the caller's values, without the
+# render-only keys (`_bf_slot`, `key`) and without captured JSX (`children`,
+# a JSX-valued prop: markup the engine already rendered), which is in the
+# page and is not data.
+sub _island_props ($props) {
+    my %out;
+    for my $key (keys %$props) {
+        next if $key eq '_bf_slot' || $key eq 'key';
+        my $value = $props->{$key};
+        next if ref($value) eq 'CODE';
+        next if blessed($value)
+            && ($value->isa('Mojo::ByteStream') || ref($value) eq 'Text::Xslate::Type::Raw');
+        $out{$key} = $value;
+    }
+    return \%out;
+}
+
+sub _render_child ($self, $name, $from_server, @args) {
     my $renderer = $self->_child_renderers->{$name};
     die "No renderer registered for child component '$name'" unless $renderer;
     # Accept both the Mojo list form — `bf->render_child($name, k => v, ...)`
@@ -449,6 +529,13 @@ sub render_child ($self, $name, @args) {
     # object; rendering is synchronous, so it always holds the keys of the
     # component whose template is running.
     local $CALLER_KEYS = { map { $_ => 1 } keys %props };
+    # A plain `render_child` clears the record, so a client component's own
+    # child never takes the props of the call that rendered its parent.
+    local $ISLAND_PROPS = $from_server ? _island_props(\%props) : undef;
+    # A client component's template (`render_child`) links what it renders.
+    # A server component's (`render_from_server`) passes on the link it has
+    # itself, and a page root has none.
+    local $LINKED = (!$from_server || $LINKED) ? 1 : 0;
     # Renderer contract (#1897): the renderer is invoked with TWO
     # arguments — the props hashref and the INVOKING instance. A renderer
     # registered on the root may be called from a nested child render
@@ -597,6 +684,12 @@ sub island ($self, $name, @args) {
     # The island is a root: `passed` answers from its own `_props`, not from
     # an enclosing `render_child` call that happens to be on the stack.
     local $CALLER_KEYS;
+    # For the same reason it takes no props from an enclosing
+    # `render_from_server` call, and it starts unlinked: a server component
+    # it renders names a host only once a client component's template has
+    # rendered something (`render_child`).
+    local $ISLAND_PROPS;
+    local $LINKED = 0;
     my $html = $self->backend->render_named($template, $island, \%vars);
     chomp $html;
     return $self->backend->mark_raw($html);

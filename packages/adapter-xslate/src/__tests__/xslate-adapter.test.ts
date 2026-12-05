@@ -116,6 +116,7 @@ describe('XslateAdapter - fragment scope comment begin/end pairing (#2289)', () 
   // pins the Kolon `renderFragment` mirror.
   test('emits scope_comment before and scope_comment_end after the fragment children', () => {
     const { template } = compileAndGenerate(`
+'use client'
 export function FragmentDemo() {
   return <><span>A</span><span>B</span></>
 }
@@ -905,5 +906,64 @@ export function C(props: { v?: number | null; title?: string }) {
     expect(template).toContain('$bf.to_number($v)')
     expect(template).toContain('!$bf.is_nullish(')
     expect(template).not.toContain('defined ')
+  })
+})
+
+// =============================================================================
+// Server components stay on the server (#4100)
+// =============================================================================
+
+describe('XslateAdapter - server components (#4100)', () => {
+  test('a no-directive component is no root, serializes nothing, and renders children with render_from_server', () => {
+    const { template } = compileAndGenerate(`
+      import { Avatar } from './avatar'
+      export function Profile({ token, name }: { token: string; name: string }) {
+        return <section data-sig={token.length}><Avatar name={name} /></section>
+      }
+    `)
+    // `hydration_attrs(0)`: the host link only, and only under a client parent.
+    expect(template).toContain('bf-s="<: $bf.scope_attr() :>" <: $bf.hydration_attrs(0) | mark_raw :>')
+    expect(template).not.toContain('$bf.hydration_attrs()')
+    expect(template).not.toContain('$bf.props_attr()')
+    expect(template).not.toContain('$bf.client_root(')
+    expect(template).toContain("<: $bf.render_from_server('avatar', { name => $name, _bf_slot => 's0' }) | mark_raw :>")
+  })
+
+  test('a fragment-rooted no-directive component asks for its scope comment without props', () => {
+    const { template } = compileAndGenerate(`
+      export function Row({ token, name }: { token: string; name: string }) {
+        return <><dt data-sig={token.length}>name</dt><dd>{name}</dd></>
+      }
+    `)
+    expect(template).toContain('<: $bf.scope_comment(0) | mark_raw :>')
+    expect(template).not.toContain('$bf.scope_comment()')
+  })
+
+  test('a no-directive component registers no client module of its own', () => {
+    // The default compile path (no `scriptAssets`): `<Name>.client.js` is
+    // not built for a server component, so nothing registers it.
+    const { template } = compileAndGenerate(`
+      import { Avatar } from './avatar'
+      export function Profile({ name }: { name: string }) {
+        return <section title={name}><Avatar name={name} /></section>
+      }
+    `)
+    expect(template).not.toContain('register_script')
+  })
+
+  test('a "use client" component starts with client_root and keeps render_child', () => {
+    const { template } = compileAndGenerate(`
+      'use client'
+      import { createSignal } from '@barefootjs/client'
+      import { Avatar } from './avatar'
+      export function Panel({ name }: { name: string }) {
+        const [open, setOpen] = createSignal(false)
+        return <div onClick={() => setOpen(!open())}><Avatar name={name} /></div>
+      }
+    `)
+    expect(template).toContain(": my $_bf_root = $bf.client_root('Panel');\n")
+    expect(template).toContain('<: $bf.hydration_attrs() | mark_raw :> <: $bf.props_attr() | mark_raw :>')
+    expect(template).toContain("$bf.render_child('avatar'")
+    expect(template).not.toContain('render_from_server')
   })
 })
