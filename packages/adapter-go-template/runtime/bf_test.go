@@ -2136,6 +2136,63 @@ func TestJSONCyclicContainer(t *testing.T) {
 // alone refuses the whole value. The rebuilt struct keeps its fields'
 // order, names and tags; a struct holding no such float is written by the
 // encoder untouched, `omitempty` included.
+// spelledFloat marshals itself through a pointer receiver, so the encoder
+// calls it only on a value it can address.
+type spelledFloat float64
+
+func (f *spelledFloat) MarshalJSON() ([]byte, error) {
+	return []byte(`"spelled"`), nil
+}
+
+// recursiveSlice is a named container type that contains itself.
+type recursiveSlice []recursiveSlice
+
+// TestJSONKeepsWhatTheEncoderAlreadyWrote pins that the non-finite walk
+// changes nothing the encoder accepted before it existed: a recursive
+// container type, and a pointer-receiver marshaler on an addressable value.
+func TestJSONKeepsWhatTheEncoderAlreadyWrote(t *testing.T) {
+	inf := math.Inf(1)
+	type holder struct {
+		Tree recursiveSlice
+	}
+	type spelled struct {
+		Own   spelledFloat
+		Plain float64
+	}
+	type outer struct {
+		First spelled
+		Rest  []spelled
+	}
+	cases := []struct {
+		name string
+		in   any
+		want string
+	}{
+		{"recursive slice type in a struct", holder{recursiveSlice{}}, `{"Tree":[]}`},
+		{"recursive slice type", recursiveSlice{{}}, `[[]]`},
+		{"recursive slice type in a map", map[string]any{"t": holder{recursiveSlice{}}}, `{"t":{"Tree":[]}}`},
+		{"pointer-receiver marshaler behind a pointer", &spelled{spelledFloat(inf), 1}, `{"Own":"spelled","Plain":1}`},
+		{"with a non-finite sibling", &spelled{spelledFloat(inf), inf}, `{"Own":"spelled","Plain":null}`},
+		{"finite, with a non-finite sibling", &spelled{2, inf}, `{"Own":"spelled","Plain":null}`},
+		{"in a slice element", []spelled{{spelledFloat(inf), inf}, {1, 1}}, `[{"Own":"spelled","Plain":null},{"Own":"spelled","Plain":1}]`},
+		{"in the first field of a struct behind a pointer", &outer{spelled{spelledFloat(inf), inf}, []spelled{{1, inf}}},
+			`{"First":{"Own":"spelled","Plain":null},"Rest":[{"Own":"spelled","Plain":null}]}`},
+		// Not addressable: the encoder reads the float, which is null in JS.
+		{"by value", spelled{spelledFloat(inf), 1}, `{"Own":null,"Plain":1}`},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := JSON(tc.in)
+			if err != nil {
+				t.Fatalf("JSON(%#v): %v", tc.in, err)
+			}
+			if got != tc.want {
+				t.Errorf("JSON(%#v) = %v, want %s", tc.in, got, tc.want)
+			}
+		})
+	}
+}
+
 func TestJSONNonFiniteInStruct(t *testing.T) {
 	type rng struct {
 		Min float64 `json:"min"`

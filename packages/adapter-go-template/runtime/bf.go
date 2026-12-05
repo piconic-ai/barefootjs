@@ -1913,6 +1913,7 @@ func marshalJS(v any) ([]byte, error) {
 type containerID struct {
 	ptr uintptr
 	len int
+	typ reflect.Type // a pointer's type; nil for a map or slice
 }
 
 // nullNonFinite returns v with every NaN / ±Inf float replaced by nil,
@@ -1975,6 +1976,9 @@ func nullNonFinite(v any, path map[containerID]bool) (any, error) {
 		}
 		path[id] = true
 		defer delete(path, id)
+		if elem := rv.Elem(); elem.Kind() == reflect.Struct {
+			return nullNonFiniteFields(elem, path)
+		}
 		return nullNonFinite(rv.Elem().Interface(), path)
 	case reflect.Struct:
 		if !holdsNonFinite(rv, map[containerID]bool{}) {
@@ -1987,8 +1991,9 @@ func nullNonFinite(v any, path map[containerID]bool) (any, error) {
 
 // pointerID identifies a pointer on a walk's path. Its length is -1, which
 // no slice has, so a pointer to an array and a slice of that array differ.
+// Its type tells a struct from its own first field, which share an address.
 func pointerID(rv reflect.Value) containerID {
-	return containerID{ptr: rv.Pointer(), len: -1}
+	return containerID{ptr: rv.Pointer(), len: -1, typ: rv.Type()}
 }
 
 var (
@@ -1996,6 +2001,41 @@ var (
 	textMarshalerType = reflect.TypeOf((*encoding.TextMarshaler)(nil)).Elem()
 	anyType           = reflect.TypeOf((*any)(nil)).Elem()
 )
+
+// marshalsItself reports whether `encoding/json` writes rv through its own
+// MarshalJSON / MarshalText instead of looking into it. As the encoder
+// does, it counts a pointer-receiver method when rv is addressable (a
+// field of a struct behind a pointer, a slice element).
+func marshalsItself(rv reflect.Value) bool {
+	t := rv.Type()
+	if t.Implements(jsonMarshalerType) || t.Implements(textMarshalerType) {
+		return true
+	}
+	if !rv.CanAddr() {
+		return false
+	}
+	pt := reflect.PointerTo(t)
+	return pt.Implements(jsonMarshalerType) || pt.Implements(textMarshalerType)
+}
+
+// walkOperand is rv as the `any` nullNonFinite takes. Interface() copies
+// the value, and the encoder calls a pointer-receiver marshaler only on a
+// value it can address. So an addressable struct, and an addressable value
+// whose pointer marshals, go as a pointer, which the encoder writes as the
+// value itself.
+func walkOperand(rv reflect.Value) any {
+	if !rv.CanAddr() {
+		return rv.Interface()
+	}
+	t := rv.Type()
+	if t == undefinedType || t.Implements(jsValuerType) {
+		return rv.Interface() // jsValue reads these by value
+	}
+	if rv.Kind() == reflect.Struct || marshalsItself(rv) && rv.Kind() != reflect.Pointer && rv.Kind() != reflect.Interface {
+		return rv.Addr().Interface()
+	}
+	return rv.Interface()
+}
 
 // holdsNonFinite reports whether `encoding/json` would meet a NaN / ±Inf
 // float while writing rv: at any depth of a pointer, an interface, a slice,
@@ -2006,7 +2046,7 @@ func holdsNonFinite(rv reflect.Value, seen map[containerID]bool) bool {
 	if !rv.IsValid() {
 		return false
 	}
-	if t := rv.Type(); t.Implements(jsonMarshalerType) || t.Implements(textMarshalerType) {
+	if marshalsItself(rv) {
 		return false
 	}
 	switch rv.Kind() {
@@ -2064,14 +2104,13 @@ func holdsNonFinite(rv reflect.Value, seen map[containerID]bool) bool {
 // canHoldFloat reports whether a value of type t can be or contain a
 // float at any depth: the type-level answer holdsNonFinite asks before it
 // reads the elements of a slice or map. seen holds the struct types being
-// walked, so a type that contains itself ends.
+// walked, so a type that contains itself (a struct through a field, a
+// named slice, map or pointer through its element) ends.
 func canHoldFloat(t reflect.Type, seen map[reflect.Type]bool) bool {
 	switch t.Kind() {
 	case reflect.Float32, reflect.Float64, reflect.Interface:
 		return true
-	case reflect.Pointer, reflect.Slice, reflect.Array, reflect.Map:
-		return canHoldFloat(t.Elem(), seen)
-	case reflect.Struct:
+	case reflect.Pointer, reflect.Slice, reflect.Array, reflect.Map, reflect.Struct:
 		if seen[t] {
 			return false
 		}
@@ -2079,6 +2118,11 @@ func canHoldFloat(t reflect.Type, seen map[reflect.Type]bool) bool {
 			seen = map[reflect.Type]bool{}
 		}
 		seen[t] = true
+	}
+	switch t.Kind() {
+	case reflect.Pointer, reflect.Slice, reflect.Array, reflect.Map:
+		return canHoldFloat(t.Elem(), seen)
+	case reflect.Struct:
 		for i := 0; i < t.NumField(); i++ {
 			if canHoldFloat(t.Field(i).Type, seen) {
 				return true
@@ -2120,7 +2164,7 @@ func nullNonFiniteFields(rv reflect.Value, path map[containerID]bool) (any, erro
 		field := reflect.StructField{Name: sf.Name, Type: sf.Type, Tag: sf.Tag}
 		value := rv.Field(i)
 		if jsonWritesField(sf) && holdsNonFinite(value, map[containerID]bool{}) {
-			prepared, err := nullNonFinite(value.Interface(), path)
+			prepared, err := nullNonFinite(walkOperand(value), path)
 			if err != nil {
 				return nil, err
 			}
@@ -2140,6 +2184,11 @@ func nullNonFiniteFields(rv reflect.Value, path map[containerID]bool) (any, erro
 		if value.IsValid() {
 			out.Field(i).Set(value)
 		}
+	}
+	if rv.CanAddr() {
+		// The encoder could address the original's fields, so it can
+		// address the copy's: a sibling's pointer-receiver marshaler runs.
+		return out.Addr().Interface(), nil
 	}
 	return out.Interface(), nil
 }
@@ -2172,7 +2221,7 @@ func nullNonFiniteElems(rv reflect.Value, path map[containerID]bool) (any, error
 	defer delete(path, id)
 	out := make([]any, rv.Len())
 	for i := range out {
-		if out[i], err = nullNonFinite(rv.Index(i).Interface(), path); err != nil {
+		if out[i], err = nullNonFinite(walkOperand(rv.Index(i)), path); err != nil {
 			return nil, err
 		}
 	}
@@ -2210,6 +2259,9 @@ func holdsFloat(t reflect.Type) bool {
 	case reflect.Float32, reflect.Float64, reflect.Interface:
 		return true
 	case reflect.Slice, reflect.Array, reflect.Map:
+		if t.Elem() == t {
+			return false // `type Nested []Nested` holds only itself
+		}
 		return holdsFloat(t.Elem())
 	}
 	return false
