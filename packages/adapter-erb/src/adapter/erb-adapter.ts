@@ -200,7 +200,7 @@ const LOOP_REFUSALS: Pick<LoopRefusalSpelling, 'destructureMessage' | 'destructu
 export class ErbAdapter extends DslTemplateAdapter implements IRNodeEmitter<ErbRenderCtx> {
   name = 'erb'
   /** A no-directive component is server output only; its client children are their own roots (#4100). */
-  serverComponentsStayOnServer = true
+  override serverComponentsStayOnServer = true
 
   // A statement tag, trimmed (`-%>`): the call returns '' and prints nothing.
   protected override clientRootEntry(componentName: string): string {
