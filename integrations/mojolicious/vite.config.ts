@@ -29,7 +29,7 @@ export default defineConfig({
     },
   },
   plugins: barefoot({
-    components: ['../shared/components', '../shared/blog', '../shared/query-todo'],
+    components: ['../shared/components', '../shared/server-islands', '../shared/blog', '../shared/query-todo'],
     // app.pl reads `dist/templates` directly; it is never served over
     // HTTP.
     templates: 'dist/templates',

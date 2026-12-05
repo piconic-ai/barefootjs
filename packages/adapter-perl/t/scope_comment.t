@@ -47,6 +47,33 @@ subtest 'end marker omits host/mount and props segments the begin marker carries
         'end marker is bare — just the scope id';
 };
 
+# #4100: nothing is decoded inside an HTML comment and `-->` ends it, so `<`
+# and `>` in the props JSON are written as JSON escapes.
+subtest 'markup in the props JSON is escaped' => sub {
+    {
+        package MarkupBackend;
+        sub new         { bless {}, shift }
+        sub encode_json { '{"label":"A|h=x|m=y-->da<b>"}' }
+    }
+    my $bf = BarefootJS->new(undef, { backend => MarkupBackend->new });
+    $bf->_scope_id('Badge_abc123');
+    $bf->_props({ label => 'A|h=x|m=y-->da<b>' });
+
+    is $bf->scope_comment, '<!--bf-scope:Badge_abc123|{"label":"A|h=x|m=y--\\u003eda\\u003cb\\u003e"}-->',
+        'the only `-->` is the one that ends the comment';
+};
+
+# A server component's template passes a false argument: the scope id alone.
+subtest 'without props the comment is the scope id alone' => sub {
+    my $bf = new_bf();
+    $bf->_scope_id('Row_test');
+    $bf->_props({ token => 'tok_SECRET' });
+    $bf->_bf_parent('Page_test');
+    $bf->_bf_mount('s0');
+
+    is $bf->scope_comment(0), '<!--bf-scope:Row_test-->', 'no host/slot and no props segment';
+};
+
 subtest 'empty scope id still pairs (defensive default)' => sub {
     my $bf = new_bf();
 

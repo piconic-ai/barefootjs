@@ -204,6 +204,13 @@ export class XslateAdapter extends DslTemplateAdapter implements IRNodeEmitter<X
   name = 'xslate'
   extension = '.tx'
   templatesPerComponent = true
+  /** A no-directive component is server output only; its client children are their own roots (#4100). */
+  serverComponentsStayOnServer = true
+
+  // The throwaway `my` keeps the call's return value out of the output.
+  protected override clientRootEntry(componentName: string): string {
+    return `: my $_bf_root = $bf.client_root('${componentName}');\n`
+  }
 
   /**
    * Identifier-path callees the Xslate runtime can render in template scope.
@@ -980,7 +987,10 @@ export class XslateAdapter extends DslTemplateAdapter implements IRNodeEmitter<X
         `($bf.passed(${kolonStringLiteral(name)}, !$bf.is_undefined($${name})) ? { ${name} => $${name} } : {})`,
     })
     const hashEntries = isEmptyComponentProps(segments) ? '' : `, ${this.combineComponentPropSegments(segments)}`
-    return `${captures.join('')}<: $bf.render_child('${tplName}'${hashEntries}) | mark_raw :>`
+    // A server component's child call says so: a "use client" child then
+    // renders as a hydration root of its own (#4100).
+    const call = this.serverOnly ? 'render_from_server' : 'render_child'
+    return `${captures.join('')}<: $bf.${call}('${tplName}'${hashEntries}) | mark_raw :>`
   }
   /** Memos declared under a renamed Kolon local (`collectMemoKolonRenames`, #3369). */
   private memoKolonNames: Map<string, string> = new Map()
@@ -1032,7 +1042,9 @@ export class XslateAdapter extends DslTemplateAdapter implements IRNodeEmitter<X
    * own to carry bf-s/bf-p", so both lean on the same runtime helper pair.
    */
   private wrapComponentRootScopeComment(rendered: string): string {
-    return `<: $bf.scope_comment() | mark_raw :>${rendered}<: $bf.scope_comment_end() | mark_raw :>`
+    // A server component's comment is its scope id alone (#4100).
+    const open = this.serverOnly ? '$bf.scope_comment(0)' : '$bf.scope_comment()'
+    return `<: ${open} | mark_raw :>${rendered}<: $bf.scope_comment_end() | mark_raw :>`
   }
 
   private renderSlot(_slot: IRSlot): string {
@@ -1209,6 +1221,9 @@ export class XslateAdapter extends DslTemplateAdapter implements IRNodeEmitter<X
   renderScopeMarker(_instanceIdExpr: string): string {
     // bf-s is the addressable scope id. hydration_attrs adds bf-h / bf-m /
     // bf-r conditionally; props_attr adds bf-p when props are present.
+    // A server component keeps the scope id alone: it is no hydration root
+    // and its props stay on the server (#4100).
+    if (this.serverOnly) return `bf-s="<: $bf.scope_attr() :>"`
     return `bf-s="<: $bf.scope_attr() :>" <: $bf.hydration_attrs() | mark_raw :> <: $bf.props_attr() | mark_raw :>`
   }
 

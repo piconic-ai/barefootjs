@@ -278,10 +278,8 @@ const SERVER_COMPONENT_PINNED_ADAPTERS = [
   'blade',
   'erb',
   'go-template',
-  'mojolicious',
   'pebble',
   'twig',
-  'xslate',
 ]
 
 describe('e2e quarantine citations', () => {
