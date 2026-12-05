@@ -1316,8 +1316,11 @@ class BarefootJS:
 
         # The island is a root: `passed` answers from its own props, not from
         # an enclosing `render_child` call that happens to be on the stack.
+        # It also starts unlinked: a server component it renders names a host
+        # only once a client component's template has rendered something
+        # (`render_child`).
         stack = _caller_keys_stack()
-        stack.append(_ChildCall(frozenset(str(k) for k in props)))
+        stack.append(_ChildCall(frozenset(str(k) for k in props), linked=False))
         try:
             html = self.backend.render_named(template, island, variables)
         finally:
