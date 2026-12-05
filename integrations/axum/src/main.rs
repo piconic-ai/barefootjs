@@ -21,7 +21,7 @@ use axum::{Router, ServiceExt};
 use barefootjs::backend_minijinja;
 use barefootjs::JsValue;
 use minijinja::Environment;
-use render::{empty_obj, jb, jobj, js, jn, new_session, render_component};
+use render::{empty_obj, jarr, jb, jobj, js, jn, new_session, render_component};
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -127,6 +127,7 @@ fn build_router(state: AppState, base: &str) -> Router {
         .route("/form", get(form_route))
         .route("/portal", get(portal_route))
         .route("/reactive-props", get(reactive_props_route))
+        .route("/server-islands", get(server_islands_route))
         .route("/props-reactivity", get(props_reactivity_route))
         .route("/conditional-return", get(conditional_return_route))
         .route("/conditional-return-link", get(conditional_return_link_route))
@@ -279,6 +280,7 @@ runtime crate (minijinja) as the rendering backend.</p>
 <ul>
     <li><a href="{base}/counter">Counter</a></li>
     <li><a href="{base}/toggle">Toggle</a></li>
+    <li><a href="{base}/server-islands">Server component with client islands</a></li>
     <li><a href="{base}/todos">Todo (@client)</a></li>
     <li><a href="{base}/todos-ssr">Todo (no @client markers)</a></li>
     <li><a href="{base}/todos-query">Todo (createQuery / createMutation)</a></li>
@@ -398,6 +400,35 @@ async fn reactive_props_route(State(state): State<AppState>) -> Response {
             LayoutOpts {
                 title: "Reactive Props - BarefootJS".to_string(),
                 heading: "Reactive Props Test".to_string(),
+                body,
+                scripts,
+                portals: session.portals(),
+                extra_css: String::new(),
+                back: None,
+            },
+        )),
+        Err(e) => render_error(e),
+    }
+}
+
+/// A server component with client islands (#4100): `ServerIslands` has no
+/// "use client", so `token` and `user.email` stay on the server. Only the
+/// values it passes to its client children are sent.
+async fn server_islands_route(State(state): State<AppState>) -> Response {
+    let item = |id: &str, label: &str, count: f64| jobj([("id", js(id)), ("label", js(label)), ("count", jn(count))]);
+    let props = jobj([
+        ("token", js("tok_4100_SECRET")),
+        ("user", jobj([("name", js("Ada")), ("email", js("ada@example.test"))])),
+        ("theme", js("dark")),
+        ("items", jarr(vec![item("a", "first", 10.0), item("b", "second", 20.0), item("c", "third", 30.0)])),
+    ]);
+    let session = new_session(&state, &Default::default());
+    match render_component(&state, &session, "ServerIslands", props, empty_obj()) {
+        Ok((body, scripts)) => html_response_cached(layout(
+            &state,
+            LayoutOpts {
+                title: "Server component with client islands - BarefootJS".to_string(),
+                heading: "Server component with client islands".to_string(),
                 body,
                 scripts,
                 portals: session.portals(),
