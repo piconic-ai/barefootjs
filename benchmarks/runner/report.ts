@@ -133,8 +133,8 @@ function shippedCell(results: FullResults, framework: string, md: boolean): stri
 
 /**
  * The DOM-suite table as GitHub-flavored markdown lines. Shared by `--md`
- * output (the CI PR comment) and `update-readme.ts` (the README snapshot) so
- * the two never disagree on a cell's format.
+ * output and `update-readme.ts` (the README snapshot) so the two never
+ * disagree on a cell's format.
  */
 export function formatReportMd(results: FullResults): string[] {
   const frameworks = inDisplayOrder(results.frameworks, (f) => f)
