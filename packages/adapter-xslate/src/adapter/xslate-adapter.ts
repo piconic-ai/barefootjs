@@ -205,7 +205,7 @@ export class XslateAdapter extends DslTemplateAdapter implements IRNodeEmitter<X
   extension = '.tx'
   templatesPerComponent = true
   /** A no-directive component is server output only; its client children are their own roots (#4100). */
-  serverComponentsStayOnServer = true
+  override serverComponentsStayOnServer = true
 
   // The throwaway `my` keeps the call's return value out of the output.
   protected override clientRootEntry(componentName: string): string {

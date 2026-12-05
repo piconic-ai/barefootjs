@@ -184,7 +184,7 @@ export class MojoAdapter extends DslTemplateAdapter implements IRNodeEmitter<Moj
   extension = '.html.ep'
   templatesPerComponent = true
   /** A no-directive component is server output only; its client children are their own roots (#4100). */
-  serverComponentsStayOnServer = true
+  override serverComponentsStayOnServer = true
 
   protected override clientRootEntry(componentName: string): string {
     return `% bf->client_root('${componentName}');\n`

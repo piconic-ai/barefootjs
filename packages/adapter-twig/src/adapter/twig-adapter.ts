@@ -264,7 +264,7 @@ const LOOP_REFUSALS: LoopRefusalSpelling = {
 export class TwigAdapter extends DslTemplateAdapter implements IRNodeEmitter<TwigRenderCtx> {
   name = 'twig'
   /** A no-directive component is server output only; its client children are their own roots (#4100). */
-  serverComponentsStayOnServer = true
+  override serverComponentsStayOnServer = true
 
   // An expression, not a `{% set %}`: the call returns '' and binds nothing.
   protected override clientRootEntry(componentName: string): string {
