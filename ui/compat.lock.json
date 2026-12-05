@@ -3846,12 +3846,6 @@
           "limitations": [
             "server-component-props-serialized"
           ]
-        },
-        "pebble": {
-          "kind": "render",
-          "limitations": [
-            "server-component-props-serialized"
-          ]
         }
       },
       "children-body-default-nullish-seed": {
@@ -19560,22 +19554,10 @@
           "limitations": [
             "server-component-props-serialized"
           ]
-        },
-        "pebble": {
-          "kind": "render",
-          "limitations": [
-            "server-component-props-serialized"
-          ]
         }
       },
       "server-component-fragment-client-child": {
         "go-template": {
-          "kind": "render",
-          "limitations": [
-            "server-component-props-serialized"
-          ]
-        },
-        "pebble": {
           "kind": "render",
           "limitations": [
             "server-component-props-serialized"
@@ -19588,22 +19570,10 @@
           "limitations": [
             "server-component-props-serialized"
           ]
-        },
-        "pebble": {
-          "kind": "render",
-          "limitations": [
-            "server-component-props-serialized"
-          ]
         }
       },
       "server-component-props": {
         "go-template": {
-          "kind": "render",
-          "limitations": [
-            "server-component-props-serialized"
-          ]
-        },
-        "pebble": {
           "kind": "render",
           "limitations": [
             "server-component-props-serialized"
@@ -25737,6 +25707,7 @@
         "jinja",
         "minijinja",
         "mojolicious",
+        "pebble",
         "twig",
         "xslate"
       ],
@@ -26993,8 +26964,7 @@
         "server-component-props"
       ],
       "adapters": [
-        "go-template",
-        "pebble"
+        "go-template"
       ]
     },
     "server-read-unlowered-operator": {

@@ -276,7 +276,6 @@ describe('limitation registry ↔ adapter declarations', () => {
 
 const SERVER_COMPONENT_PINNED_ADAPTERS = [
   'go-template',
-  'pebble',
 ]
 
 describe('e2e quarantine citations', () => {
