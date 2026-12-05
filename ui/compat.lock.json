@@ -5234,6 +5234,56 @@
           }
         }
       },
+      "context-provider-component-children": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "context-consumer-in-provider-component-children"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "context-consumer-in-provider-component-children"
+          ]
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "context-consumer-in-provider-component-children"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "context-consumer-in-provider-component-children"
+          ]
+        },
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "context-consumer-in-provider-component-children"
+          ]
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "context-consumer-in-provider-component-children"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "context-consumer-in-provider-component-children"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "context-consumer-in-provider-component-children"
+          ]
+        }
+      },
       "date-intersection-nested-narrowing": {
         "go-template": {
           "kind": "render",
@@ -23612,6 +23662,10 @@
         "description": "A const initialized from typeof of a prop renders the type name (#3981)",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/const-typeof-prop.ts"
       },
+      "context-provider-component-children": {
+        "description": "A consumer passed as children to a component that provides the context reads the provided value",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/context-provider-component-children.ts"
+      },
       "date-intersection-nested-narrowing": {
         "description": "Nested Date member declared as Date & Date | null across intersection arms renders via the date…",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/date-intersection-nested-narrowing.ts"
@@ -25811,6 +25865,26 @@
       ],
       "diagnostics": [
         "BF101"
+      ]
+    },
+    "context-consumer-in-provider-component-children": {
+      "title": "Context consumer passed as children to a component that provides the context",
+      "kind": "silent",
+      "given": "a component that wraps its `children` in `<Ctx.Provider value={…}>`, and a caller that passes a `useContext(Ctx)` consumer as those children (`<ThemeProvider value=\"dark\"><ThemeLabel /></ThemeProvider>`)",
+      "expected": "the consumer renders inside the provider, so it reads the provided value (`dark`)",
+      "actual": "renders the children before the component that provides the context, so the consumer reads the `createContext` default (`light`) on the server; the client reads the provided value once it hydrates",
+      "fixtures": [
+        "context-provider-component-children"
+      ],
+      "adapters": [
+        "blade",
+        "erb",
+        "jinja",
+        "minijinja",
+        "mojolicious",
+        "pebble",
+        "twig",
+        "xslate"
       ]
     },
     "csr-server-component-child-scope": {

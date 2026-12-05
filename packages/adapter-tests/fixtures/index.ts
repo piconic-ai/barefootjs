@@ -596,6 +596,8 @@ import { fixture as contextProvider } from './context-provider'
 // #2087: Provider value member falling back to an empty object literal via
 // `?? {}` — the exact chart `ChartConfigContext.Provider` shape.
 import { fixture as contextProviderNullishObjectFallback } from './context-provider-nullish-object-fallback'
+// A consumer passed as `children` to a component that provides the context.
+import { fixture as contextProviderComponentChildren } from './context-provider-component-children'
 import { fixture as asyncBoundary } from './async-boundary'
 import { fixture as regionBoundary } from './region-boundary'
 import { fixture as searchParamsFixture } from './search-params'
@@ -2396,6 +2398,7 @@ export const jsxFixtures: JSXFixture[] = [
   // Priority 9: Provider / Async (IR-kind coverage, #1252 Phase 0)
   contextProvider,
   contextProviderNullishObjectFallback,
+  contextProviderComponentChildren,
   asyncBoundary,
   regionBoundary,
   searchParamsFixture,
