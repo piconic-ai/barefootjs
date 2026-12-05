@@ -43,6 +43,7 @@ Route::prefix($base)->group(function (): void {
     Route::get('conditional-return', [PagesController::class, 'conditionalReturn']);
     Route::get('conditional-return-link', [PagesController::class, 'conditionalReturn']);
     Route::get('portal', [PagesController::class, 'portal']);
+    Route::get('server-islands', [PagesController::class, 'serverIslands']);
     Route::get('ai-chat', [PagesController::class, 'aiChat']);
 
     // --- AI chat SSE stream ---

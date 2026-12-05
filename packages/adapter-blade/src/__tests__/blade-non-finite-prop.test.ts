@@ -12,7 +12,9 @@ import { test, expect } from 'bun:test'
 import { BladeAdapter } from '../adapter'
 import { renderBladeComponent, BladeNotAvailableError } from '../test-render'
 
+// `"use client"`: the assertion on `bf-p` needs a component that serializes its props.
 const SOURCE = `
+'use client'
 export function Num({ n }: { n?: number }) {
   return <p>{String(n)}</p>
 }

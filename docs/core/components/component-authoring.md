@@ -85,7 +85,7 @@ On the template adapters (every adapter except Hono), `children` are rendered be
 
 Elements a server component passes as `children` are rendered on the server and are not sent as data. A client component can place them (`{props.children}`), but it cannot remove them and render them again later (`{open() && props.children}`). To show and hide such content, toggle an attribute or a class on a wrapper element.
 
-These rules apply to the Hono, Jinja, MiniJinja (Rust), Mojolicious and Text::Xslate adapters. The other template adapters (Go, ERB, and the rest) are being moved to the same behavior; until an adapter is moved, it still serializes a server component's props when the component renders a client component.
+These rules apply to the Hono, Jinja, MiniJinja (Rust), Mojolicious, Text::Xslate, Twig and Blade adapters. The other template adapters (Go, ERB and Pebble) are being moved to the same behavior; until an adapter is moved, it still serializes a server component's props when the component renders a client component.
 
 
 ## Client components

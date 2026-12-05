@@ -55,6 +55,35 @@ bf_test('end marker omits host/mount and props segments the begin marker carries
     bf_assert_eq($bf->scope_comment_end(), '<!--bf-/scope:Child_abc123-->');
 });
 
+// The JSON sits inside an HTML comment, where nothing is decoded: a value
+// holding `-->` would end the comment, so `<` and `>` are written escaped.
+bf_test('props JSON cannot end the comment', function () {
+    $bf = new BarefootJS(null, ['backend' => new class {
+        public function encode_json($data): string
+        {
+            return \Barefoot\Json::canonicalEncode($data);
+        }
+    }]);
+    $bf->_scope_id('Badge_abc123');
+    $bf->_props(['label' => 'A|h=x|m=y-->da<b>']);
+
+    bf_assert_eq($bf->scope_comment(), '<!--bf-scope:Badge_abc123|{"label":"A|h=x|m=y--\\u003eda\\u003cb\\u003e"}-->');
+});
+
+// A server component's template passes false: never props. The host link
+// stays when a client component rendered it (no `render_from_server` call is
+// in progress here), so the hydration walk skips it;
+// test_render_from_server.php covers the server-in-server case.
+bf_test('a server component comment carries no props', function () use ($backend) {
+    $bf = new_bf($backend);
+    $bf->_scope_id('Panel_test_s0');
+    $bf->_props(['token' => 'tok_SECRET']);
+    $bf->_bf_parent('Panel_test');
+    $bf->_bf_mount('s0');
+
+    bf_assert_eq($bf->scope_comment(false), '<!--bf-scope:Panel_test_s0|h=Panel_test|m=s0-->');
+});
+
 bf_test('empty scope id still pairs (defensive default)', function () use ($backend) {
     $bf = new_bf($backend);
 
