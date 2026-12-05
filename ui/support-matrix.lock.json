@@ -11887,6 +11887,12 @@
               ]
             },
             {
+              "fixture": "context-provider-component-children",
+              "limitations": [
+                "context-consumer-in-provider-component-children"
+              ]
+            },
+            {
               "fixture": "date-intersection-nested-narrowing",
               "limitations": [
                 "go-nested-inherited-date-member"
@@ -21822,6 +21828,12 @@
               "fixture": "const-typeof-prop",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "context-provider-component-children",
+              "limitations": [
+                "context-consumer-in-provider-component-children"
               ]
             },
             {
@@ -32828,6 +32840,12 @@
               ]
             },
             {
+              "fixture": "context-provider-component-children",
+              "limitations": [
+                "context-consumer-in-provider-component-children"
+              ]
+            },
+            {
               "fixture": "destructure-default-body-mutated-memo",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -43290,6 +43308,12 @@
               "fixture": "const-literal-identity-positions",
               "limitations": [
                 "array-self-equality"
+              ]
+            },
+            {
+              "fixture": "context-provider-component-children",
+              "limitations": [
+                "context-consumer-in-provider-component-children"
               ]
             },
             {
@@ -67989,6 +68013,12 @@
               "fixture": "const-literal-identity-positions",
               "limitations": [
                 "array-self-equality"
+              ]
+            },
+            {
+              "fixture": "context-provider-component-children",
+              "limitations": [
+                "context-consumer-in-provider-component-children"
               ]
             },
             {
