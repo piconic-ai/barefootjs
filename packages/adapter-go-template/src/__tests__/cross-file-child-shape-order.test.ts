@@ -343,10 +343,10 @@ describe('a cross-file child rebuilt per loop row', () => {
       expect(result.errors).toEqual([])
       return result.files.filter(f => f.type === 'types').map(f => f.content).join('\n').replace(/_[A-Za-z0-9]{6}"/g, '_RAND"')
     }
-    expect(compile(adapter, before)).toContain('b.Initial')
+    expect(compile(adapter, before)).toContain('in.Initial')
     for (const [name, source] of Object.entries(after)) writeFileSync(paths[name], source)
     const again = compile(adapter, after)
-    expect(again).toContain('b.Start')
+    expect(again).toContain('in.Start')
     expect(again).not.toContain('Initial')
     expect(again).toBe(compile(new GoTemplateAdapter(), after))
   })

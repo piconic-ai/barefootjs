@@ -815,45 +815,12 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
       scratch.resolvesCrossFileChildShapes = false
       try {
         const result = compileJSX(source, filePath, { adapter: scratch, outputIR: true, siblingTemplatesRegistered: true })
-        const irs = result.files.filter(f => f.type === 'ir').map(f => JSON.parse(f.content) as ComponentIR)
-        this.adoptRepropsSpecs(scratch, irs)
-        return irs
+        return result.files.filter(f => f.type === 'ir').map(f => JSON.parse(f.content) as ComponentIR)
       } catch {
         return []
       }
     },
     registerChildComponentShape: (ir) => this.registerChildComponentShape(ir),
-  }
-
-  /**
-   * Whether a scanned child has a props rebuilder (`childRepropsReady`) is
-   * part of what a parent knows of it: a prop it overrides per loop row is
-   * refused without one (`derivedFieldRebuild`). `recordRepropsSpec` only
-   * records it when the child's types are generated with the child's own
-   * shape registered, which a build that compiles file by file never did
-   * for a child in another file, whichever file compiled first. So it is
-   * settled here, on the scratch instance that compiled the scanned file.
-   *
-   * A file is scanned again when its content changed, and the answer is
-   * replaced each time, an absent one included: a spec kept from the first
-   * scan would name fields the child no longer has, or rebuild a child that
-   * can no longer be rebuilt.
-   */
-  private adoptRepropsSpecs(scratch: GoTemplateAdapter, irs: ComponentIR[]): void {
-    for (const ir of irs) scratch.registerChildComponentShape(ir)
-    for (const ir of irs) {
-      const name = ir.metadata.componentName
-      if (!name) continue
-      try {
-        scratch.generate(ir, { siblingTemplatesRegistered: true })
-        scratch.generateTypes(ir)
-      } catch {
-        continue
-      }
-      const spec = scratch.childRepropsReady.get(name)
-      if (spec) this.childRepropsReady.set(name, spec)
-      else this.childRepropsReady.delete(name)
-    }
   }
 
   /**
