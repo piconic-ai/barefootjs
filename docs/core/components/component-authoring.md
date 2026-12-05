@@ -18,6 +18,75 @@ export function Greeting({ name }: { name: string }) {
 }
 ```
 
+### What reaches the browser
+
+**The only data sent to the browser is the value of each prop passed to a `"use client"` component.** A server component's own props are never serialized, and it has no client code.
+
+```tsx
+// Row.tsx: no directive
+import { Avatar } from './Avatar' // "use client"
+
+export function Row({ token, user }: { token: string; user: User }) {
+  const res = lookup(token) // stays on the server
+  return (
+    <li>
+      {user.name}
+      <Avatar name={user.name} />
+    </li>
+  )
+}
+```
+
+The page contains the text `user.name` and `Avatar`'s props, `{"name":"Ada"}`. It does not contain `token`, `user.email`, or the rest of `user`. To keep a value on the server, do not pass it to a client component; passing a whole object (`<Avatar user={user} />`) sends every field of it.
+
+Each client component a server component renders hydrates on its own, with its own props. This works for a single child, for children inside `.map()`, and for client components nested as `children` of another client component.
+
+The body of a server component is evaluated for its declarations (`const total = price * qty`). Statements with side effects (`console.log(...)`, an assignment to an outer variable) do not run in the template backends, so do not rely on them. Compute values before rendering and pass them as props.
+
+### What a server component cannot contain
+
+These need the browser, so the build stops and the message says how to fix it:
+
+| In a server component | Error | Fix |
+|---|---|---|
+| A function passed to a client component (`<Button onClick={save} />`) | `BF004` | Pass the values the function needs and define it inside the client component, or wrap the child in a small `"use client"` component |
+| An event handler or `ref` on an element (`<button onClick={...}>`) | `BF005` | Move the element into a `"use client"` component |
+| A `/* @client */` expression | `BF006` | Move the expression into a `"use client"` component |
+| A context provider (`<Theme.Provider value={...}>`) | `BF007` | Use a `"use client"` component that takes the value as a prop, provides it, and renders its `children` |
+
+Adding `"use client"` to the file fixes all four. The component's props then go to the browser, so check that none of them is a secret.
+
+A provider wrapper looks like this:
+
+```tsx
+// ThemeProvider.tsx
+"use client"
+import { createContext, useContext } from '@barefootjs/client'
+
+const ThemeContext = createContext('light')
+
+export function ThemeProvider(props: { theme: string; children?: unknown }) {
+  return <ThemeContext.Provider value={props.theme}>{props.children}</ThemeContext.Provider>
+}
+
+export function ThemeLabel() {
+  return <span>{useContext(ThemeContext)}</span>
+}
+```
+
+```tsx
+// Page.tsx: no directive
+<ThemeProvider theme={settings.theme}>
+  <ThemeLabel />
+</ThemeProvider>
+```
+
+On the template adapters (every adapter except Hono), `children` are rendered before the component they are passed to. A consumer among them reads the `createContext` default in the server-rendered HTML (`light` above) and the provided value once the page hydrates. Hono renders the provided value on the server. This holds for a `"use client"` caller as well; it is tracked as the limitation `context-consumer-in-provider-component-children`.
+
+Elements a server component passes as `children` are rendered on the server and are not sent as data. A client component can place them (`{props.children}`), but it cannot remove them and render them again later (`{open() && props.children}`). To show and hide such content, toggle an attribute or a class on a wrapper element.
+
+These rules apply to the Hono adapter. The template adapters (Go, ERB, Jinja, and the others) are being moved to the same behavior; until an adapter is moved, it still serializes a server component's props when the component renders a client component.
+
 
 ## Client components
 

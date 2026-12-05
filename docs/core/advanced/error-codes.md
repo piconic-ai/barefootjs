@@ -22,7 +22,7 @@ error[BF001]: 'use client' directive required for components with createSignal
 
 ---
 
-## Directive Errors (BF001–BF003)
+## Directive Errors (BF001–BF007)
 
 <a id="bf001"></a>
 
@@ -54,6 +54,63 @@ Relative imports (`./card`) are checked on every compile. Aliased imports (`@/co
 #### Fix
 
 Add `"use client"` to the imported file, or import only types and constants from it.
+
+<a id="bf004"></a>
+
+### BF004 — Function Passed From a Server Component to a Client Component
+
+A component without `"use client"` passes a function to a `"use client"` component. A function cannot be sent to the browser, and the values it reads would have to be.
+
+```tsx
+// ❌ BF004: Page.tsx has no directive
+import { SaveButton } from './SaveButton' // "use client"
+export function Page({ id }: { id: string }) {
+  return <SaveButton onSave={() => save(id)} />
+}
+```
+
+The check covers a child imported through a relative path. A function passed to a child imported through an alias or from a package is not reported at build time; the Hono adapter then throws while rendering.
+
+#### Fix
+
+Pass the values the function needs and define the function inside the client component (`<SaveButton id={id} />`), or wrap the child in a small `"use client"` component that defines it. Or add `"use client"` to the file; its props then go to the browser.
+
+<a id="bf005"></a>
+
+### BF005 — Event Handler or `ref` in a Server Component
+
+A component without `"use client"` attaches an event handler or a `ref` to an element. A server component ships no JavaScript, so neither would ever run.
+
+```tsx
+// ❌ BF005
+export function Banner({ text }: { text: string }) {
+  return <button onClick={() => track('banner')}>{text}</button>
+}
+```
+
+#### Fix
+
+Move the element and its handler into a `"use client"` component. Or add `"use client"` to the file; its props then go to the browser.
+
+<a id="bf006"></a>
+
+### BF006 — `/* @client */` in a Server Component
+
+A component without `"use client"` contains an expression marked `/* @client */`. The marker defers evaluation to the browser, and a server component has no browser code.
+
+#### Fix
+
+Move the expression into a `"use client"` component. Or add `"use client"` to the file; its props then go to the browser.
+
+<a id="bf007"></a>
+
+### BF007 — Context Provider in a Server Component
+
+A component without `"use client"` renders `<Context.Provider>`. The value would be set on the server only, and a client component below it would read the context default after hydration.
+
+#### Fix
+
+Move the provider into a `"use client"` component that takes the value as a prop and renders its `children`, and use that component in the server component. See [Component Authoring](../components/component-authoring.md#what-a-server-component-cannot-contain). Or add `"use client"` to the file; its props then go to the browser.
 
 ---
 
@@ -479,6 +536,10 @@ export function Rows() {
 |------|-------------|
 | BF001 | Missing `"use client"` directive |
 | BF003 | Client component importing server component |
+| BF004 | Function passed from a server component to a client component |
+| BF005 | Event handler or `ref` in a server component |
+| BF006 | `/* @client */` in a server component |
+| BF007 | Context provider in a server component |
 | BF011 | Module-level reactive declaration without `/* @client */` |
 | BF013 | Reactive primitive called through a namespace import |
 | BF021 | Unsupported predicate/comparator shape |

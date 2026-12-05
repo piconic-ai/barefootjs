@@ -79,6 +79,8 @@ type TablePropsWithHydration = TableProps & {
   __bfParentProps?: string
   __bfParent?: string
   __bfMount?: string
+  __bfServerParent?: string
+  __bfServerMount?: string
   "data-key"?: string | number
 }
 
@@ -90,6 +92,8 @@ type TableHeaderPropsWithHydration = TableHeaderProps & {
   __bfParentProps?: string
   __bfParent?: string
   __bfMount?: string
+  __bfServerParent?: string
+  __bfServerMount?: string
   "data-key"?: string | number
 }
 
@@ -101,6 +105,8 @@ type TableBodyPropsWithHydration = TableBodyProps & {
   __bfParentProps?: string
   __bfParent?: string
   __bfMount?: string
+  __bfServerParent?: string
+  __bfServerMount?: string
   "data-key"?: string | number
 }
 
@@ -112,6 +118,8 @@ type TableFooterPropsWithHydration = TableFooterProps & {
   __bfParentProps?: string
   __bfParent?: string
   __bfMount?: string
+  __bfServerParent?: string
+  __bfServerMount?: string
   "data-key"?: string | number
 }
 
@@ -123,6 +131,8 @@ type TableRowPropsWithHydration = TableRowProps & {
   __bfParentProps?: string
   __bfParent?: string
   __bfMount?: string
+  __bfServerParent?: string
+  __bfServerMount?: string
   "data-key"?: string | number
 }
 
@@ -134,6 +144,8 @@ type TableHeadPropsWithHydration = TableHeadProps & {
   __bfParentProps?: string
   __bfParent?: string
   __bfMount?: string
+  __bfServerParent?: string
+  __bfServerMount?: string
   "data-key"?: string | number
 }
 
@@ -145,6 +157,8 @@ type TableCellPropsWithHydration = TableCellProps & {
   __bfParentProps?: string
   __bfParent?: string
   __bfMount?: string
+  __bfServerParent?: string
+  __bfServerMount?: string
   "data-key"?: string | number
 }
 
@@ -156,12 +170,14 @@ type TableCaptionPropsWithHydration = TableCaptionProps & {
   __bfParentProps?: string
   __bfParent?: string
   __bfMount?: string
+  __bfServerParent?: string
+  __bfServerMount?: string
   "data-key"?: string | number
 }
 
 export type { TableProps, TableHeaderProps, TableBodyProps, TableFooterProps, TableRowProps, TableHeadProps, TableCellProps, TableCaptionProps }
 
-export function Table({ children, className = '', __instanceId, __bfScope: _bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, "data-key": __dataKey, ...props }: TablePropsWithHydration = {} as TablePropsWithHydration) {
+export function Table({ children, className = '', __instanceId, __bfScope: _bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props }: TablePropsWithHydration = {} as TablePropsWithHydration) {
   const __scopeId = __instanceId || `Table_${Math.random().toString(36).slice(2, 8)}`
 
   // Serialize props for client hydration — root mounts only. A child's bf-p
@@ -182,7 +198,7 @@ export function Table({ children, className = '', __instanceId, __bfScope: _bfSc
   )
 }
 
-export function TableHeader({ children, className = '', __instanceId, __bfScope: _bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, "data-key": __dataKey, ...props }: TableHeaderPropsWithHydration = {} as TableHeaderPropsWithHydration) {
+export function TableHeader({ children, className = '', __instanceId, __bfScope: _bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props }: TableHeaderPropsWithHydration = {} as TableHeaderPropsWithHydration) {
   const __scopeId = __instanceId || `TableHeader_${Math.random().toString(36).slice(2, 8)}`
 
   // Serialize props for client hydration — root mounts only. A child's bf-p
@@ -203,7 +219,7 @@ export function TableHeader({ children, className = '', __instanceId, __bfScope:
   )
 }
 
-export function TableBody({ children, className = '', __instanceId, __bfScope: _bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, "data-key": __dataKey, ...props }: TableBodyPropsWithHydration = {} as TableBodyPropsWithHydration) {
+export function TableBody({ children, className = '', __instanceId, __bfScope: _bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props }: TableBodyPropsWithHydration = {} as TableBodyPropsWithHydration) {
   const __scopeId = __instanceId || `TableBody_${Math.random().toString(36).slice(2, 8)}`
 
   // Serialize props for client hydration — root mounts only. A child's bf-p
@@ -224,7 +240,7 @@ export function TableBody({ children, className = '', __instanceId, __bfScope: _
   )
 }
 
-export function TableFooter({ children, className = '', __instanceId, __bfScope: _bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, "data-key": __dataKey, ...props }: TableFooterPropsWithHydration = {} as TableFooterPropsWithHydration) {
+export function TableFooter({ children, className = '', __instanceId, __bfScope: _bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props }: TableFooterPropsWithHydration = {} as TableFooterPropsWithHydration) {
   const __scopeId = __instanceId || `TableFooter_${Math.random().toString(36).slice(2, 8)}`
 
   // Serialize props for client hydration — root mounts only. A child's bf-p
@@ -245,7 +261,7 @@ export function TableFooter({ children, className = '', __instanceId, __bfScope:
   )
 }
 
-export function TableRow({ children, className = '', __instanceId, __bfScope: _bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, "data-key": __dataKey, ...props }: TableRowPropsWithHydration = {} as TableRowPropsWithHydration) {
+export function TableRow({ children, className = '', __instanceId, __bfScope: _bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props }: TableRowPropsWithHydration = {} as TableRowPropsWithHydration) {
   const __scopeId = __instanceId || `TableRow_${Math.random().toString(36).slice(2, 8)}`
 
   // Serialize props for client hydration — root mounts only. A child's bf-p
@@ -266,7 +282,7 @@ export function TableRow({ children, className = '', __instanceId, __bfScope: _b
   )
 }
 
-export function TableHead({ children, className = '', __instanceId, __bfScope: _bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, "data-key": __dataKey, ...props }: TableHeadPropsWithHydration = {} as TableHeadPropsWithHydration) {
+export function TableHead({ children, className = '', __instanceId, __bfScope: _bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props }: TableHeadPropsWithHydration = {} as TableHeadPropsWithHydration) {
   const __scopeId = __instanceId || `TableHead_${Math.random().toString(36).slice(2, 8)}`
 
   // Serialize props for client hydration — root mounts only. A child's bf-p
@@ -287,7 +303,7 @@ export function TableHead({ children, className = '', __instanceId, __bfScope: _
   )
 }
 
-export function TableCell({ children, className = '', __instanceId, __bfScope: _bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, "data-key": __dataKey, ...props }: TableCellPropsWithHydration = {} as TableCellPropsWithHydration) {
+export function TableCell({ children, className = '', __instanceId, __bfScope: _bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props }: TableCellPropsWithHydration = {} as TableCellPropsWithHydration) {
   const __scopeId = __instanceId || `TableCell_${Math.random().toString(36).slice(2, 8)}`
 
   // Serialize props for client hydration — root mounts only. A child's bf-p
@@ -308,7 +324,7 @@ export function TableCell({ children, className = '', __instanceId, __bfScope: _
   )
 }
 
-export function TableCaption({ children, className = '', __instanceId, __bfScope: _bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, "data-key": __dataKey, ...props }: TableCaptionPropsWithHydration = {} as TableCaptionPropsWithHydration) {
+export function TableCaption({ children, className = '', __instanceId, __bfScope: _bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props }: TableCaptionPropsWithHydration = {} as TableCaptionPropsWithHydration) {
   const __scopeId = __instanceId || `TableCaption_${Math.random().toString(36).slice(2, 8)}`
 
   // Serialize props for client hydration — root mounts only. A child's bf-p

@@ -106,8 +106,8 @@ export function Leaf() {
         <li data-key="y">&lt;s&gt;row&lt;/s&gt;</li>
         <li data-key="y"><!--bf:s0-->y<!--/--></li>
       </ul>
-      <section bf-s="test_s14" bf="s1"><!--bf:s0-->0<!--/--><i>f</i></section>
-      <section bf-s="test_s15" bf="s1"><!--bf:s0-->0<!--/-->&lt;s&gt;live&lt;/s&gt;</section>
+      <section bf-s="Live_*" bf="s1"><!--bf:s0-->0<!--/--><i>f</i></section>
+      <section bf-s="Live_*" bf="s1"><!--bf:s0-->0<!--/-->&lt;s&gt;live&lt;/s&gt;</section>
     </div>
   `,
 })

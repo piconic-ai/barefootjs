@@ -5795,7 +5795,7 @@ export function resolveRelativeImportToFile(source: string, fromFile: string): s
   return null
 }
 
-function fileHasUseClientDirective(filePath: string): boolean {
+export function fileHasUseClientDirective(filePath: string): boolean {
   let content: string
   try {
     content = fs.readFileSync(filePath, 'utf8')

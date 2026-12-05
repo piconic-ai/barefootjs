@@ -260,13 +260,14 @@ describe('child components inside .map() (#344)', () => {
     expect(template!.content).toContain('__bfChild={true}')
   })
 
-  test('static array: SSR template includes __bfChild for stateless parent with client interactivity (#483)', () => {
-    // Parent has no "use client" but has static array with child components,
+  test('static array: SSR template includes __bfChild for a stateless "use client" parent (#483)', () => {
+    // The parent has no signals but a static array with child components,
     // which triggers needsClientInit (client JS with initChild calls).
     // Without __bfChild, child components hydrate with empty props before
     // the parent's initChild can pass correct props (including className).
     const honoAdapter = new HonoAdapter()
     const source = `
+      'use client'
       export function StaticList() {
         const items = [{ label: 'x' }, { label: 'y' }]
         return (
@@ -289,6 +290,31 @@ describe('child components inside .map() (#344)', () => {
     const clientJs = result.files.find(f => f.type === 'clientJs')
     expect(clientJs).toBeDefined()
     expect(clientJs!.content).toContain("initChild('ListItem'")
+  })
+
+  // #4100: the same parent without "use client" stays on the server. It
+  // ships no client JS, and each child is rendered without a parent to
+  // wait for, so it hydrates as its own root with its own props.
+  test('static array: a server parent neither defers its children nor ships client JS (#4100)', () => {
+    const source = `
+      export function StaticList() {
+        const items = [{ label: 'x' }, { label: 'y' }]
+        return (
+          <ul>
+            {items.map((item, i) => (
+              <ListItem key={i} label={item.label} className="text-sm" />
+            ))}
+          </ul>
+        )
+      }
+    `
+    const result = compileJSX(source, 'StaticList.tsx', { adapter: new HonoAdapter() })
+    expect(result.errors).toHaveLength(0)
+
+    const template = result.files.find(f => f.type === 'markedTemplate')
+    expect(template!.content).not.toContain('__bfChild={true}')
+    expect(template!.content).not.toContain('__bfParent=')
+    expect(result.files.find(f => f.type === 'clientJs')).toBeUndefined()
   })
 
   test('no duplicate variable declaration when .map() slot ID matches component slot ID (#360)', () => {

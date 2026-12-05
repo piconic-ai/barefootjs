@@ -1336,7 +1336,152 @@ hydrate('Greeting', { init: initGreeting, template: (_p) => \`<h1 bf="s1">Hello,
 export function Greeting(_p, __bfKey) { return createComponent('Greeting', _p, __bfKey) }"
 `;
 
-exports[`docs/core/components/component-authoring.md doc-examples L27 — (no label) 1`] = `
+exports[`docs/core/components/component-authoring.md doc-examples L29 — (no label) 1`] = `
+"import { $c, createComponent, createEffect, escapeTextOrMarkup, escapeTextOrNode, hydrate, initChild, lazySlots, renderChild } from '@barefootjs/client/runtime'
+import '/* @bf-child:Avatar */'
+
+
+export function initRow(__scope, _p = {}) {
+  if (!__scope) return
+  const __scopeId = __scope.getAttribute('bf-s')
+
+  const [_s1] = $c(__scope, 's1')
+
+  const __bfw_s0 = lazySlots(__scope, [{ id: 's0', kind: 'markup', path: [] }])
+  createEffect(() => {
+    const __val = (_p.user ?? {}).name
+    __bfw_s0('s0', escapeTextOrNode(__val))
+  })
+
+
+  // Reactive child component props
+  { const __l = []; const __m = []
+  createEffect(() => {
+    const [__Avatar_s1El] = $c(__scope, 's1')
+    if (__Avatar_s1El) {
+      { const __x = (_p.user ?? {}).name
+      if (!(0 in __l) || !Object.is(__l[0], __x)) {
+        if (__m[0] ??= __Avatar_s1El.hasAttribute('name')) { const __v = __x; if (__v != null) __Avatar_s1El.setAttribute('name', String(__v)); else __Avatar_s1El.removeAttribute('name') }
+      }
+      __l[0] = __x }
+    }
+  }) }
+
+  // Initialize child components with props
+  initChild('Avatar', _s1, { get name() { return (_p.user ?? {}).name } })
+}
+
+hydrate('Row', { init: initRow, template: (_p) => \`<li bf="s2"><!--bf:s0-->\${escapeTextOrMarkup(_p.user.name)}<!--/-->\${renderChild('Avatar', {name: _p.user.name}, undefined, 's1')}</li>\` })
+export function Row(_p, __bfKey) { return createComponent('Row', _p, __bfKey) }"
+`;
+
+exports[`docs/core/components/component-authoring.md doc-examples L66 — (no label) 1`] = `
+"import { createComponent, createEffect, createMemo, createSignal, hydrate, onCleanup, onMount, untrack } from '@barefootjs/client/runtime'
+
+function initStatementExample() {}
+
+hydrate('StatementExample', { init: initStatementExample, template: (_p) => \`<div></div>\` })
+export function StatementExample(_p, __bfKey) { return createComponent('StatementExample', _p, __bfKey) }"
+`;
+
+exports[`docs/core/components/component-authoring.md doc-examples L68 — (no label) 1`] = `
+"import { createComponent, hydrate, markupOrEmpty, provideContext } from '@barefootjs/client/runtime'
+
+
+export function initThemeProvider(__scope, _p = {}) {
+  if (!__scope) return
+  const __scopeId = __scope.getAttribute('bf-s')
+
+
+  // Provide context for child components
+  provideContext(ThemeContext, _p.theme)
+}
+
+hydrate('ThemeProvider', { init: initThemeProvider, template: (_p) => \`<div style="display:contents">\${markupOrEmpty(_p.children)}</div>\` })
+export function ThemeProvider(_p, __bfKey) { return createComponent('ThemeProvider', _p, __bfKey) }"
+`;
+
+exports[`docs/core/components/component-authoring.md doc-examples L72 — (no label) 1`] = `
+"import { createComponent, createEffect, escapeTextOrMarkup, escapeTextOrNode, hydrate, lazySlots, useContext } from '@barefootjs/client/runtime'
+
+
+export function initThemeLabel(__scope, _p = {}) {
+  if (!__scope) return
+  const __scopeId = __scope.getAttribute('bf-s')
+
+  const __bfw_s0 = lazySlots(__scope, [{ id: 's0', kind: 'markup', path: [] }])
+  createEffect(() => {
+    const __val = useContext(ThemeContext)
+    __bfw_s0('s0', escapeTextOrNode(__val))
+  })
+
+}
+
+hydrate('ThemeLabel', { init: initThemeLabel, template: (_p) => \`<span><!--bf:s0-->\${escapeTextOrMarkup(useContext(ThemeContext))}<!--/--></span>\` })
+export function ThemeLabel(_p, __bfKey) { return createComponent('ThemeLabel', _p, __bfKey) }"
+`;
+
+exports[`docs/core/components/component-authoring.md doc-examples L79 — Page.tsx: no directive 1`] = `
+"import { createComponent, createEffect, createSignal, escapeTextOrMarkup, escapeTextOrNode, hydrate, lazySlots, $c, initChild, renderChild } from '@barefootjs/client/runtime'
+import '/* @bf-child:ThemeProvider */'
+import '/* @bf-child:ThemeLabel */'
+
+export function initTodoItem(__scope, _p = {}) {
+  if (!__scope) return
+  const __scopeId = __scope.getAttribute('bf-s')
+
+  const __bfw_s0 = lazySlots(__scope, [{ id: 's0', kind: 'markup', path: [] }])
+  createEffect(() => {
+    const __val = String(_p.todo)
+    __bfw_s0('s0', escapeTextOrNode(__val))
+  })
+
+}
+
+hydrate('TodoItem__b3c36eee', { init: initTodoItem, template: (_p) => \`<li bf="s1"><!--bf:s0-->\${escapeTextOrMarkup(String(_p.todo))}<!--/--></li>\`, name: 'TodoItem' })
+export function TodoItem(_p, __bfKey) { return createComponent('TodoItem__b3c36eee', _p, __bfKey) }
+export function initItem(__scope, _p = {}) {
+  if (!__scope) return
+  const __scopeId = __scope.getAttribute('bf-s')
+
+  const __bfw_s0 = lazySlots(__scope, [{ id: 's0', kind: 'markup', path: [] }])
+  createEffect(() => {
+    const __val = String(_p.item)
+    __bfw_s0('s0', escapeTextOrNode(__val))
+  })
+
+}
+
+hydrate('Item__b3c36eee', { init: initItem, template: (_p) => \`<li bf="s1"><!--bf:s0-->\${escapeTextOrMarkup(String(_p.item))}<!--/--></li>\`, name: 'Item' })
+export function Item(_p, __bfKey) { return createComponent('Item__b3c36eee', _p, __bfKey) }
+function initDashboard() {}
+
+hydrate('Dashboard__b3c36eee', { init: initDashboard, template: (_p) => \`<div>D</div>\`, name: 'Dashboard' })
+export function Dashboard(_p, __bfKey) { return createComponent('Dashboard__b3c36eee', _p, __bfKey) }
+export function initExample(__scope, _p = {}) {
+  if (!__scope) return
+  const __scopeId = __scope.getAttribute('bf-s')
+  const [count, setCount] = createSignal(0)
+  const [isLoggedIn] = createSignal(false)
+  const [todos] = createSignal([])
+  const [items] = createSignal([])
+  const [filter] = createSignal('all')
+  const [accepted] = createSignal(false)
+  const [text, setText] = createSignal('')
+
+  const [_s1, _s0] = $c(__scope, 's1', 's0')
+
+
+  // Initialize child components with props
+  initChild('ThemeProvider', _s1, { get theme() { return settings.theme } })
+  initChild('ThemeLabel', _s0, {})
+}
+
+hydrate('Example', { init: initExample, template: (_p) => \`<div>\${renderChild('ThemeProvider', {theme: settings.theme, children: \`\${renderChild('ThemeLabel', {}, undefined, 's0')}\`}, undefined, 's1')}</div>\` })
+export function Example(_p, __bfKey) { return createComponent('Example', _p, __bfKey) }"
+`;
+
+exports[`docs/core/components/component-authoring.md doc-examples L96 — (no label) 1`] = `
 "import { $, createComponent, createEffect, createSignal, escapeTextOrMarkup, escapeTextOrNode, hydrate, lazySlots } from '@barefootjs/client/runtime'
 
 
@@ -1361,7 +1506,7 @@ hydrate('Counter', { init: initCounter, template: (_p) => \`<button bf="s1">Coun
 export function Counter(_p, __bfKey) { return createComponent('Counter', _p, __bfKey) }"
 `;
 
-exports[`docs/core/components/component-authoring.md doc-examples L82 — (no label) 1`] = `
+exports[`docs/core/components/component-authoring.md doc-examples L151 — (no label) 1`] = `
 "import { createComponent, createEffect, escapeTextOrMarkup, escapeTextOrNode, hydrate, lazySlots } from '@barefootjs/client/runtime'
 
 
@@ -1387,7 +1532,7 @@ hydrate('Greeting', { init: initGreeting, template: (_p) => \`<h1 bf="s2"><!--bf
 export function Greeting(_p, __bfKey) { return createComponent('Greeting', _p, __bfKey) }"
 `;
 
-exports[`docs/core/components/component-authoring.md doc-examples L95 — (no label) 1`] = `
+exports[`docs/core/components/component-authoring.md doc-examples L164 — (no label) 1`] = `
 "import { createComponent, createEffect, createMemo, createSignal, hydrate, onCleanup, onMount, untrack } from '@barefootjs/client/runtime'
 
 function initStatementExample() {}
@@ -1396,7 +1541,7 @@ hydrate('StatementExample', { init: initStatementExample, template: (_p) => \`<d
 export function StatementExample(_p, __bfKey) { return createComponent('StatementExample', _p, __bfKey) }"
 `;
 
-exports[`docs/core/components/component-authoring.md doc-examples L102 — (no label) 1`] = `
+exports[`docs/core/components/component-authoring.md doc-examples L171 — (no label) 1`] = `
 "import { $, createComponent, createEffect, createSignal, escapeTextOrMarkup, escapeTextOrNode, hydrate, lazySlots } from '@barefootjs/client/runtime'
 
 
@@ -1425,7 +1570,7 @@ hydrate('Counter', { init: initCounter, template: (_p) => \`<button bf="s1"><!--
 export function Counter(_p, __bfKey) { return createComponent('Counter', _p, __bfKey) }"
 `;
 
-exports[`docs/core/components/component-authoring.md doc-examples L114 — (no label) 1`] = `
+exports[`docs/core/components/component-authoring.md doc-examples L183 — (no label) 1`] = `
 "import { $, applyRestAttrs, createComponent, createEffect, escapeAttr, hydrate, markupOrEmpty } from '@barefootjs/client/runtime'
 
 
@@ -1455,7 +1600,7 @@ hydrate('Button__b3c36eee', { init: initButton, template: (_p) => \`<button \${(
 export function Button(_p, __bfKey) { return createComponent('Button__b3c36eee', _p, __bfKey) }"
 `;
 
-exports[`docs/core/components/component-authoring.md doc-examples L134 — (no label) 1`] = `
+exports[`docs/core/components/component-authoring.md doc-examples L203 — (no label) 1`] = `
 "import { $, createComponent, createEffect, hydrate } from '@barefootjs/client/runtime'
 
 
@@ -1476,7 +1621,7 @@ hydrate('AutoFocus', { init: initAutoFocus, template: (_p) => \`<input placehold
 export function AutoFocus(_p, __bfKey) { return createComponent('AutoFocus', _p, __bfKey) }"
 `;
 
-exports[`docs/core/components/component-authoring.md doc-examples L149 — (no label) 1`] = `
+exports[`docs/core/components/component-authoring.md doc-examples L218 — (no label) 1`] = `
 "import { createComponent, createEffect, createMemo, createSignal, hydrate, onCleanup, onMount, untrack } from '@barefootjs/client/runtime'
 
 function initStatementExample() {}

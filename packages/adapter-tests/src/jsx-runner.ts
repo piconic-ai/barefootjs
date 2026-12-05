@@ -13,6 +13,7 @@ import { compileFixtureJSX, registerFixtureSiblingShapes } from './harness-progr
 import { jsxFixtures } from '../fixtures'
 import type { ExpectedDiagnostic } from './types'
 import { normalizeHTML, stripConditionalMarkersForCrossAdapter } from './html-normalize'
+import { exposureViolations } from './exposure-conformance'
 
 export interface RenderOptions {
   /** JSX source code */
@@ -225,6 +226,17 @@ export function runJSXConformanceTests(options: RunJSXConformanceOptions): void 
               expect(obj.children).not.toMatch(/bf-s=/)
             }
           } catch { /* not JSON — skip */ }
+        }
+
+        // 2b. Exposure contract (#4100): the hydration roots, their
+        //     serialized props, and the values that must never reach the
+        //     browser. Read off the raw HTML, before `normalizeHTML` erases
+        //     `bf-r` and `bf-p`.
+        if (fixture.exposure) {
+          const violations = exposureViolations(html, fixture.exposure)
+          if (violations.length > 0) {
+            throw new Error(`[${fixture.id}] exposure contract broken:\n- ${violations.join('\n- ')}\n\nHTML:\n${html}`)
+          }
         }
 
         // 3. Compare HTML output against reference

@@ -19,6 +19,7 @@ import { ReactiveProps, PropsReactivityComparison } from '@/components/ReactiveP
 import { Form } from '@/components/Form'
 import { PortalExample } from '@/components/PortalExample'
 import ConditionalReturn from '@/components/ConditionalReturn'
+import { ServerIslands } from '@/components/ServerIslands'
 import { AIChatPage } from './components/AIChatPage'
 import { blog } from './blog'
 
@@ -256,6 +257,28 @@ app.get('/conditional-return-link', (c) => {
     <div>
       <h1>Conditional Return Example (Link)</h1>
       <ConditionalReturn variant="link" />
+      <p><a href={link('/')}>← Back</a></p>
+    </div>
+  )
+})
+
+// Server component + client islands (#4100): `ServerIslands` has no
+// "use client", so `token` and `user.email` stay on the server. Only the
+// values it passes to its client children are sent.
+app.get('/server-islands', (c) => {
+  return c.render(
+    <div>
+      <h1>Server component with client islands</h1>
+      <ServerIslands
+        token="tok_4100_SECRET"
+        user={{ name: 'Ada', email: 'ada@example.test' }}
+        theme="dark"
+        items={[
+          { id: 'a', label: 'first', count: 10 },
+          { id: 'b', label: 'second', count: 20 },
+          { id: 'c', label: 'third', count: 30 },
+        ]}
+      />
       <p><a href={link('/')}>← Back</a></p>
     </div>
   )

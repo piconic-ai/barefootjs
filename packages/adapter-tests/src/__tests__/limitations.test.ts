@@ -54,7 +54,7 @@ function textSlots(entry: Limitation): Array<[string, string]> {
     ['given', entry.given],
     ['expected', entry.expected],
   ]
-  if (entry.kind === 'silent') slots.push(['actual', entry.actual])
+  if (entry.actual !== undefined) slots.push(['actual', entry.actual])
   if (entry.kind === 'by-design') slots.push(['reason', entry.reason])
   return slots
 }
@@ -72,9 +72,13 @@ describe('limitation registry', () => {
     expect(limitations.length).toBeGreaterThan(0)
   })
 
+  // One fixture, one limitation. The exception is a `by-design` output
+  // difference: it describes what one render mode does with an input on
+  // purpose, and the same input can separately be a defect elsewhere.
   test('no fixture is claimed by two entries', () => {
     const owners = new Map<string, string[]>()
     for (const entry of limitations) {
+      if (entry.kind === 'by-design' && entry.actual !== undefined) continue
       for (const fixtureId of entry.fixtures) {
         owners.set(fixtureId, [...(owners.get(fixtureId) ?? []), entry.id])
       }
@@ -109,9 +113,10 @@ describe('limitation registry', () => {
         expect(named).toEqual([])
       })
 
-      if (entry.kind === 'silent') {
+      if (entry.actual !== undefined) {
+        const actual = entry.actual
         test('actual starts with a verb', () => {
-          const first = entry.actual.split(/\s+/)[0].toLowerCase()
+          const first = actual.split(/\s+/)[0].toLowerCase()
           expect(ACTUAL_VERBS).toContain(first)
         })
       } else {

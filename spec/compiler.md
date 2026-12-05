@@ -466,6 +466,17 @@ rendered outside the compiler pipeline. See piconic-ai/barefootjs#1915.
    queries onto later siblings. Every adapter must emit the pair from the
    same scope id.
 
+   The segments are positional: the scope id, then `h=<host>` and
+   `m=<slot>` together or not at all, then the props JSON as the rest of
+   the comment. A reader takes them in that order
+   (`parseCommentScope`, `packages/client/src/runtime/scope.ts`) and never
+   searches the whole comment for `|h=`, which a string inside the props
+   JSON can contain. Nothing is decoded inside an HTML comment and `-->`
+   ends it, so the writer escapes `<` and `>` in the JSON as `\u003c` /
+   `\u003e`; `JSON.parse` reads them back unchanged. A comment with a
+   props JSON and no `h=` segment is a hydration root, the comment
+   analogue of `bf-r` + `bf-p`.
+
    **CSR mirror + the two `comment: true` shapes (#2722).** The client JS
    `ComponentDef` passed to `hydrate()` carries `comment: true` whenever
    `emit-registration.ts`'s `isCommentScope` is true — two IR shapes, not
@@ -885,6 +896,82 @@ the rule is scoped to JSX-rendered component bindings, since they are
 the surface that carries hydration-marker emission and the surface the
 client bundle re-instantiates.
 
+### What a server component sends to the browser
+
+**The only data that reaches the browser is the value of each prop passed
+to a `"use client"` component** (#4100). A server component is a component
+whose file has no `"use client"` (`isServerComponent`,
+`packages/jsx/src/server-component.ts`, the one definition every site
+reads). On an adapter that renders it on the server
+(`isServerOnlyComponent`), its compiled output has:
+
+- no client JS (`clientJs` is undefined, and no `.client.js` file),
+- no props serialization (`bf-p`) and no root marker (`bf-r`),
+- no props in a scope comment: a fragment-rooted server component keeps
+  its comment pair, `<!--bf-scope:<scopeId>-->…<!--bf-/scope:<scopeId>-->`,
+  with the scope id alone. That pair is the fragment's `bf-s`.
+
+It keeps `bf-s` (or the comment pair) and its slot markers; nothing reads
+them in the browser. Removing them is a separate change.
+
+A `"use client"` component rendered by a server component is an
+**independent hydration root**: its own generated scope id, `bf-r`, and a
+`bf-p` holding its own props as the server evaluated them. The server
+component passes it no `bf-h` / `bf-m` and no parent props. For
+`<Avatar name={user.name} />` the page carries `{"name":"…"}` and nothing
+else of `user`. A JSX value among those props (an element passed as a prop
+or in `children`) is rendered on the server and dropped from `bf-p`
+(omitted from an object, `null` in an array), so a nested component's
+props do not leak through its parent's payload.
+
+A server component rendered below a `"use client"` component (in its slot,
+or deeper, through other server components) inherits a scope id that starts
+with that component's id, and the hydration walk resolves a scope's
+component by the name at the start of the id. So every such scope carries
+a host link: `bf-h` / `bf-m`, or the `|h=…|m=…` segment of its scope
+comment. The client component gives the link to the server component it
+renders, and a linked server component gives one to each server component
+it renders in turn (`__bfServerParent` / `__bfServerMount` on Hono, which a
+`"use client"` child ignores). The walk skips a linked scope; without the
+link it would run the client component's init on it. A server component
+with no client component above it carries no link.
+
+A `"use client"` parent and its `"use client"` children are unchanged:
+the parent serializes its props once and initializes the children
+(`initChild`, #2767). The CSR adapter (`emitsTemplates: false`) is
+unchanged: it has no server, so every component is built by client JS.
+
+`TemplateAdapter.serverComponentsStayOnServer` is a migration switch. The
+Hono adapter sets it. A template adapter sets it in the change that makes
+its templates render server components this way; until then the compiler
+keeps emitting the client JS that adapter's output relies on, and the
+known-limitation entry `server-component-props-serialized` pins it. The
+switch is deleted once every adapter sets it.
+
+Constructs that only work in the browser are refused in a server-only
+component, each with the fix in its message
+(`packages/jsx/src/server-component-boundary.ts`):
+
+| Code | Construct | Fix named in the message |
+|------|-----------|--------------------------|
+| BF004 | a function prop (an `on*` name, an inline arrow, a local function) passed to a `"use client"` child imported through a relative path | pass values and define the function in the child, or a `"use client"` wrapper |
+| BF005 | an event handler or `ref` on an element | move the element into a `"use client"` component |
+| BF006 | a `/* @client */` expression, attribute, conditional, loop or prop | move it into a `"use client"` component |
+| BF007 | `<Context.Provider>` | a `"use client"` wrapper that takes the value as a prop and renders `children` |
+
+Every message also offers adding `"use client"` to the file. BF004 does
+not resolve aliased or package imports; the Hono runtime
+(`serializeHydrationProps`) still throws when a live function reaches a
+root's props. Body statements are not an error: the template carries
+declarations only, so a statement with a side effect runs nowhere in a
+server-only component.
+
+Two tests hold the guarantee across adapters: fixtures with an `exposure`
+expectation (`packages/adapter-tests/src/exposure-conformance.ts`: which
+scopes are roots, their exact `bf-p`, and strings that must not appear in
+the HTML), and `packages/compat/src/__tests__/server-component-structure.test.ts`
+(no client JS and no props serialization in the compiled output).
+
 ### Why two tiers, not three
 
 A three-tier model (`client` / `universal` / `server-only`) was
@@ -975,6 +1062,10 @@ symbol of each JSX tag through to the resolver; tracked as a follow-up.
 |------|-------------|
 | BF001 | Missing 'use client' directive |
 | BF003 | Client component importing server component |
+| BF004 | A server component passes a function to a `"use client"` component it imports through a relative path (#4100) |
+| BF005 | A server component attaches an event handler or a `ref` to an element (#4100) |
+| BF006 | A server component contains a `/* @client */` expression (#4100) |
+| BF007 | A server component renders a `Context.Provider` (#4100) |
 | BF011 | Module-level reactive declaration without `/* @client */` |
 | BF013 | Reactive primitive (createSignal/createMemo/createEffect/onMount/onCleanup/createSearchParams) called through a namespace import of `@barefootjs/client` (`import * as ns from '@barefootjs/client'`) the analyzer could not resolve — only fires when no shared `ts.Program` was supplied (#2771) |
 | BF021 | Unsupported JSX pattern (e.g., filter predicate or sort comparator too complex for template compilation; method call on a host rich-typed prop with no catalogued lowering, #2273; a ternary or array literal wrapping JSX at a non-`children` component prop position, #2667) |

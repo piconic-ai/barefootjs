@@ -78,6 +78,7 @@ describe('#2640 — /* @client */ text: catalogued Date call does not throw at h
 
   test('renders the ISO string via date(), no TypeError', async () => {
     const source = `
+'use client'
 export function DateClientText({ createdAt }: { createdAt: Date }) {
   return <div>{/* @client */ createdAt.toISOString()}</div>
 }
@@ -96,6 +97,7 @@ describe('#2641 — reactive attribute: catalogued Date call does not throw at h
 
   test('/* @client */ attribute renders the ISO string via date(), no TypeError', async () => {
     const source = `
+'use client'
 export function DateClientAttr({ createdAt }: { createdAt: Date }) {
   return <div data-iso={/* @client */ createdAt.toISOString()} />
 }
@@ -108,6 +110,7 @@ export function DateClientAttr({ createdAt }: { createdAt: Date }) {
 
   test('non-@client reactive attribute keeps its correct value after the re-sync effect runs', async () => {
     const source = `
+'use client'
 export function DateAttrNoDirective({ createdAt, label }: { createdAt: Date; label: string }) {
   return <time data-iso={createdAt.toISOString()}>{label}</time>
 }

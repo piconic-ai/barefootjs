@@ -153,7 +153,7 @@ export function buildLimitationsSection(
       fixtures: [...entry.fixtures].sort(),
       adapters: adaptersCiting(entry.id, adapters, e2eCitations),
     }
-    if (entry.kind !== 'silent') published.diagnostics = limitationDiagnostics(entry)
+    if (entry.diagnostic !== undefined) published.diagnostics = limitationDiagnostics(entry)
     if (entry.kind === 'by-design') published.reason = entry.reason
     section[entry.id] = published
   }
