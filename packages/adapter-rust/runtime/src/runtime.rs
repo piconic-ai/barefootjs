@@ -1109,18 +1109,37 @@ impl BfInstance {
         self.scope_id.clone()
     }
 
-    fn hydration_attrs(&self) -> String {
+    /// A server component's template passes `hydratable = false`: it is
+    /// never a root (no `bf-r`), and it names its host only when a
+    /// `"use client"` component rendered it. That host's init owns the
+    /// slot, and `bf-h` is what keeps the hydration walk from resolving the
+    /// child's `<Host>_<suffix>_<slot>` id as a second instance of the
+    /// host. Rendered by a server component or as the page root, it has no
+    /// host (#4100).
+    fn hydration_attrs(&self, hydratable: bool) -> String {
         let mut parts = Vec::new();
-        if let Some(host) = &self.bf_parent {
+        let (host, mount) = self.host_link(hydratable);
+        if let Some(host) = host {
             parts.push(format!("bf-h=\"{}\"", host.replace('"', "&quot;")));
         }
-        if let Some(mount) = &self.bf_mount {
+        if let Some(mount) = mount {
             parts.push(format!("bf-m=\"{}\"", mount.replace('"', "&quot;")));
         }
-        if !self.is_child {
+        if hydratable && !self.is_child {
             parts.push("bf-r=\"\"".to_string());
         }
         parts.join(" ")
+    }
+
+    /// The `(host, slot)` this render names. None for a server component
+    /// (`hydratable = false`) that a server component's template rendered
+    /// (`island_props` is set on that instance and nothing took it):
+    /// nothing in the browser owns that slot.
+    fn host_link(&self, hydratable: bool) -> (Option<&String>, Option<&String>) {
+        if !hydratable && self.island_props.is_some() {
+            return (None, None);
+        }
+        (self.bf_parent.as_ref(), self.bf_mount.as_ref())
     }
 
     fn data_key_attr(&self) -> String {
@@ -1155,20 +1174,19 @@ impl BfInstance {
 
     /// See spec/compiler.md "Slot identity" for the comment-scope wire
     /// format. A server component's template passes `hydratable = false`:
-    /// nothing hydrates it, so its comment is the scope id alone, with
-    /// neither the host/slot segment nor the props. `<` and `>` in the JSON
-    /// are written as `\u003c` / `\u003e`: nothing is decoded inside an
-    /// HTML comment, and a value holding `-->` would end it.
+    /// its comment never carries props, and it names its host only when a
+    /// `"use client"` component rendered it (see `hydration_attrs`). `<`
+    /// and `>` in the JSON are written as `\u003c` / `\u003e`: nothing is
+    /// decoded inside an HTML comment, and a value holding `-->` would end
+    /// it.
     fn scope_comment(&self, hydratable: bool) -> String {
-        if !hydratable {
-            return format!("<!--bf-scope:{}-->", self.scope_id);
-        }
         let mut host_segment = String::new();
-        if let Some(host) = &self.bf_parent {
-            host_segment = format!("|h={}|m={}", host, self.bf_mount.clone().unwrap_or_default());
+        let (host, mount) = self.host_link(hydratable);
+        if let Some(host) = host {
+            host_segment = format!("|h={}|m={}", host, mount.cloned().unwrap_or_default());
         }
         let mut props_json = String::new();
-        if !self.props_is_empty() {
+        if hydratable && !self.props_is_empty() {
             let json = backend_minijinja::encode_json(self.props.as_ref().unwrap());
             props_json = format!("|{}", json.replace('<', "\\u003c").replace('>', "\\u003e"));
         }
@@ -1891,7 +1909,7 @@ impl Object for BfInstance {
         match method {
             // -- Scope & props ------------------------------------------
             "scope_attr" => Ok(MjValue::from(self.scope_attr())),
-            "hydration_attrs" => Ok(safe(self.hydration_attrs())),
+            "hydration_attrs" => Ok(safe(self.hydration_attrs(args.first().map(|v| v.is_true()).unwrap_or(true)))),
             "data_key_attr" => Ok(safe(self.data_key_attr())),
             "props_attr" => Ok(safe(self.props_attr())),
             "passed" => Ok(MjValue::from(self.passed(js_string(a(0)).as_str(), js_truthy(a(1))))),

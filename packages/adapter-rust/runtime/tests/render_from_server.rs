@@ -188,18 +188,42 @@ fn a_fragment_rooted_root_escapes_markup_in_its_comment_json() {
     );
 }
 
-/// A server component's template calls `scope_comment(false)`: the scope
-/// id alone, whatever props the instance holds.
+/// A server component's template calls `scope_comment(false)` and
+/// `hydration_attrs(false)`. Rendered by a server component, it names no
+/// host and writes no props.
 #[test]
-fn a_server_fragment_root_writes_its_scope_id_alone() {
-    let dir = TempDir::new("comment-bare");
-    dir.write("root.j2", "{{ bf.render_child('row', {'token': 'tok_SECRET', '_bf_slot': 's0'}) | safe }}");
+fn a_server_child_of_a_server_component_names_no_host() {
+    let dir = TempDir::new("server-in-server");
+    dir.write(
+        "root.j2",
+        "{{ bf.render_from_server('row', {'token': 'tok_SECRET', '_bf_slot': 's0'}) | safe }}{{ bf.render_from_server('cell', {'_bf_slot': 's1'}) | safe }}",
+    );
     dir.write("row.j2", "{{ bf.scope_comment(false) | safe }}<i></i>{{ bf.scope_comment_end() | safe }}");
+    dir.write("cell.j2", "<td bf-s=\"{{ bf.scope_attr() }}\" {{ bf.hydration_attrs(false) | safe }}></td>");
 
-    let out = render(&dir, session_with(&[("row", "Row")]), "Page_test");
+    let out = render(&dir, session_with(&[("row", "Row"), ("cell", "Cell")]), "Page_test");
 
-    // Nested in another component: the host/slot segment is for hydration
-    // too, so it is left out as well.
-    assert!(out.starts_with("<!--bf-scope:Page_test_s0-->"), "{out}");
-    assert!(!out.contains("tok_SECRET"), "{out}");
+    assert_eq!(out, "<!--bf-scope:Page_test_s0--><i></i><!--bf-/scope:Page_test_s0--><td bf-s=\"Page_test_s1\" ></td>");
+}
+
+/// Rendered in a `"use client"` component's slot, it keeps the host link:
+/// its id is the host's id plus the slot, so without it the hydration walk
+/// would resolve it as a second instance of the host. It is still no root
+/// and writes no props.
+#[test]
+fn a_server_child_of_a_client_component_keeps_its_host_link() {
+    let dir = TempDir::new("server-in-client");
+    dir.write(
+        "root.j2",
+        "{{ bf.render_child('row', {'token': 'tok_SECRET', '_bf_slot': 's0'}) | safe }}{{ bf.render_child('cell', {'_bf_slot': 's1'}) | safe }}",
+    );
+    dir.write("row.j2", "{{ bf.scope_comment(false) | safe }}<i></i>{{ bf.scope_comment_end() | safe }}");
+    dir.write("cell.j2", "<td bf-s=\"{{ bf.scope_attr() }}\" {{ bf.hydration_attrs(false) | safe }}></td>");
+
+    let out = render(&dir, session_with(&[("row", "Row"), ("cell", "Cell")]), "Panel_test");
+
+    assert_eq!(
+        out,
+        "<!--bf-scope:Panel_test_s0|h=Panel_test|m=s0--><i></i><!--bf-/scope:Panel_test_s0--><td bf-s=\"Panel_test_s1\" bf-h=\"Panel_test\" bf-m=\"s1\"></td>"
+    );
 }
