@@ -275,11 +275,9 @@ describe('limitation registry ↔ adapter declarations', () => {
 })
 
 const SERVER_COMPONENT_PINNED_ADAPTERS = [
-  'blade',
   'erb',
   'go-template',
   'pebble',
-  'twig',
 ]
 
 describe('e2e quarantine citations', () => {

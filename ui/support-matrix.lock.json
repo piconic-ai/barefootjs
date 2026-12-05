@@ -136,12 +136,6 @@
               ]
             },
             {
-              "fixture": "children-body-const-fallback-read",
-              "limitations": [
-                "server-component-props-serialized"
-              ]
-            },
-            {
               "fixture": "children-fallback-const-row-shadow",
               "limitations": [
                 "children-fallback-const-shadowed-read"
@@ -2705,12 +2699,6 @@
               "fixture": "child-undeclared-prop-whole-props-spread",
               "limitations": [
                 "whole-props-spread-undeclared-prop"
-              ]
-            },
-            {
-              "fixture": "children-body-const-fallback-read",
-              "limitations": [
-                "server-component-props-serialized"
               ]
             },
             {
@@ -10037,12 +10025,6 @@
               ]
             },
             {
-              "fixture": "children-body-const-fallback-read",
-              "limitations": [
-                "server-component-props-serialized"
-              ]
-            },
-            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -10706,18 +10688,6 @@
               "fixture": "reduce-typeof-body",
               "limitations": [
                 "off-subset-callback-body"
-              ]
-            },
-            {
-              "fixture": "server-component-client-child",
-              "limitations": [
-                "server-component-props-serialized"
-              ]
-            },
-            {
-              "fixture": "server-component-fragment-client-child",
-              "limitations": [
-                "server-component-props-serialized"
               ]
             },
             {
@@ -16275,12 +16245,6 @@
               ]
             },
             {
-              "fixture": "children-body-const-fallback-read",
-              "limitations": [
-                "server-component-props-serialized"
-              ]
-            },
-            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -16944,18 +16908,6 @@
               "fixture": "reduce-typeof-body",
               "limitations": [
                 "off-subset-callback-body"
-              ]
-            },
-            {
-              "fixture": "server-component-client-child",
-              "limitations": [
-                "server-component-props-serialized"
-              ]
-            },
-            {
-              "fixture": "server-component-fragment-client-child",
-              "limitations": [
-                "server-component-props-serialized"
               ]
             },
             {
@@ -19285,12 +19237,6 @@
               ]
             },
             {
-              "fixture": "children-body-const-fallback-read",
-              "limitations": [
-                "server-component-props-serialized"
-              ]
-            },
-            {
               "fixture": "children-fallback-const-row-shadow",
               "limitations": [
                 "children-fallback-const-shadowed-read"
@@ -20104,30 +20050,6 @@
               "fixture": "reserved-name-filter-param-and-internal-prop",
               "limitations": [
                 "reserved-name-collides-with-internal-name"
-              ]
-            },
-            {
-              "fixture": "server-component-client-child",
-              "limitations": [
-                "server-component-props-serialized"
-              ]
-            },
-            {
-              "fixture": "server-component-fragment-client-child",
-              "limitations": [
-                "server-component-props-serialized"
-              ]
-            },
-            {
-              "fixture": "server-component-fragment-root",
-              "limitations": [
-                "server-component-props-serialized"
-              ]
-            },
-            {
-              "fixture": "server-component-props",
-              "limitations": [
-                "server-component-props-serialized"
               ]
             },
             {
@@ -27875,12 +27797,6 @@
               ]
             },
             {
-              "fixture": "children-body-const-fallback-read",
-              "limitations": [
-                "server-component-props-serialized"
-              ]
-            },
-            {
               "fixture": "children-fallback-const-row-shadow",
               "limitations": [
                 "children-fallback-const-shadowed-read"
@@ -28694,30 +28610,6 @@
               "fixture": "reserved-name-filter-param-and-internal-prop",
               "limitations": [
                 "reserved-name-collides-with-internal-name"
-              ]
-            },
-            {
-              "fixture": "server-component-client-child",
-              "limitations": [
-                "server-component-props-serialized"
-              ]
-            },
-            {
-              "fixture": "server-component-fragment-client-child",
-              "limitations": [
-                "server-component-props-serialized"
-              ]
-            },
-            {
-              "fixture": "server-component-fragment-root",
-              "limitations": [
-                "server-component-props-serialized"
-              ]
-            },
-            {
-              "fixture": "server-component-props",
-              "limitations": [
-                "server-component-props-serialized"
               ]
             },
             {
@@ -30744,12 +30636,6 @@
               ]
             },
             {
-              "fixture": "children-body-const-fallback-read",
-              "limitations": [
-                "server-component-props-serialized"
-              ]
-            },
-            {
               "fixture": "children-fallback-const-row-shadow",
               "limitations": [
                 "children-fallback-const-shadowed-read"
@@ -31401,18 +31287,6 @@
               "fixture": "reduce-typeof-body",
               "limitations": [
                 "off-subset-callback-body"
-              ]
-            },
-            {
-              "fixture": "server-component-client-child",
-              "limitations": [
-                "server-component-props-serialized"
-              ]
-            },
-            {
-              "fixture": "server-component-fragment-client-child",
-              "limitations": [
-                "server-component-props-serialized"
               ]
             },
             {
@@ -37390,12 +37264,6 @@
               ]
             },
             {
-              "fixture": "children-body-const-fallback-read",
-              "limitations": [
-                "server-component-props-serialized"
-              ]
-            },
-            {
               "fixture": "children-fallback-const-row-shadow",
               "limitations": [
                 "children-fallback-const-shadowed-read"
@@ -38047,18 +37915,6 @@
               "fixture": "reduce-typeof-body",
               "limitations": [
                 "off-subset-callback-body"
-              ]
-            },
-            {
-              "fixture": "server-component-client-child",
-              "limitations": [
-                "server-component-props-serialized"
-              ]
-            },
-            {
-              "fixture": "server-component-fragment-client-child",
-              "limitations": [
-                "server-component-props-serialized"
               ]
             },
             {
@@ -39162,12 +39018,6 @@
         },
         "blade": {
           "gaps": [
-            {
-              "fixture": "children-body-const-fallback-read",
-              "limitations": [
-                "server-component-props-serialized"
-              ]
-            },
             {
               "fixture": "children-fallback-const-row-shadow",
               "limitations": [
@@ -40571,12 +40421,6 @@
         "twig": {
           "gaps": [
             {
-              "fixture": "children-body-const-fallback-read",
-              "limitations": [
-                "server-component-props-serialized"
-              ]
-            },
-            {
               "fixture": "children-fallback-const-row-shadow",
               "limitations": [
                 "children-fallback-const-shadowed-read"
@@ -41140,12 +40984,6 @@
               "fixture": "child-undeclared-prop-whole-props-spread",
               "limitations": [
                 "whole-props-spread-undeclared-prop"
-              ]
-            },
-            {
-              "fixture": "children-body-const-fallback-read",
-              "limitations": [
-                "server-component-props-serialized"
               ]
             },
             {
@@ -41830,30 +41668,6 @@
               "fixture": "reserved-name-filter-param-and-internal-prop",
               "limitations": [
                 "reserved-name-collides-with-internal-name"
-              ]
-            },
-            {
-              "fixture": "server-component-client-child",
-              "limitations": [
-                "server-component-props-serialized"
-              ]
-            },
-            {
-              "fixture": "server-component-fragment-client-child",
-              "limitations": [
-                "server-component-props-serialized"
-              ]
-            },
-            {
-              "fixture": "server-component-fragment-root",
-              "limitations": [
-                "server-component-props-serialized"
-              ]
-            },
-            {
-              "fixture": "server-component-props",
-              "limitations": [
-                "server-component-props-serialized"
               ]
             },
             {
@@ -47717,12 +47531,6 @@
               ]
             },
             {
-              "fixture": "children-body-const-fallback-read",
-              "limitations": [
-                "server-component-props-serialized"
-              ]
-            },
-            {
               "fixture": "children-fallback-const-row-shadow",
               "limitations": [
                 "children-fallback-const-shadowed-read"
@@ -48404,30 +48212,6 @@
               "fixture": "reserved-name-filter-param-and-internal-prop",
               "limitations": [
                 "reserved-name-collides-with-internal-name"
-              ]
-            },
-            {
-              "fixture": "server-component-client-child",
-              "limitations": [
-                "server-component-props-serialized"
-              ]
-            },
-            {
-              "fixture": "server-component-fragment-client-child",
-              "limitations": [
-                "server-component-props-serialized"
-              ]
-            },
-            {
-              "fixture": "server-component-fragment-root",
-              "limitations": [
-                "server-component-props-serialized"
-              ]
-            },
-            {
-              "fixture": "server-component-props",
-              "limitations": [
-                "server-component-props-serialized"
               ]
             },
             {
@@ -62501,18 +62285,6 @@
               ]
             },
             {
-              "fixture": "server-component-client-child",
-              "limitations": [
-                "server-component-props-serialized"
-              ]
-            },
-            {
-              "fixture": "server-component-fragment-client-child",
-              "limitations": [
-                "server-component-props-serialized"
-              ]
-            },
-            {
               "fixture": "spread-closed-rest-boolean-case-keys",
               "limitations": [
                 "rest-key-boolean-name-case"
@@ -62928,18 +62700,6 @@
               "fixture": "preamble-cells",
               "limitations": [
                 "statement-body-callback"
-              ]
-            },
-            {
-              "fixture": "server-component-client-child",
-              "limitations": [
-                "server-component-props-serialized"
-              ]
-            },
-            {
-              "fixture": "server-component-fragment-client-child",
-              "limitations": [
-                "server-component-props-serialized"
               ]
             },
             {
@@ -63434,12 +63194,6 @@
         },
         "blade": {
           "gaps": [
-            {
-              "fixture": "children-body-const-fallback-read",
-              "limitations": [
-                "server-component-props-serialized"
-              ]
-            },
             {
               "fixture": "children-fallback-const-row-shadow",
               "limitations": [
@@ -65299,12 +65053,6 @@
         "twig": {
           "gaps": [
             {
-              "fixture": "children-body-const-fallback-read",
-              "limitations": [
-                "server-component-props-serialized"
-              ]
-            },
-            {
               "fixture": "children-fallback-const-row-shadow",
               "limitations": [
                 "children-fallback-const-shadowed-read"
@@ -65983,12 +65731,6 @@
               "fixture": "child-undeclared-prop-whole-props-spread",
               "limitations": [
                 "whole-props-spread-undeclared-prop"
-              ]
-            },
-            {
-              "fixture": "children-body-const-fallback-read",
-              "limitations": [
-                "server-component-props-serialized"
               ]
             },
             {
@@ -71576,12 +71318,6 @@
               ]
             },
             {
-              "fixture": "children-body-const-fallback-read",
-              "limitations": [
-                "server-component-props-serialized"
-              ]
-            },
-            {
               "fixture": "children-fallback-const-row-shadow",
               "limitations": [
                 "children-fallback-const-shadowed-read"
@@ -73275,12 +73011,6 @@
         "blade": {
           "gaps": [
             {
-              "fixture": "children-body-const-fallback-read",
-              "limitations": [
-                "server-component-props-serialized"
-              ]
-            },
-            {
               "fixture": "children-fallback-const-row-shadow",
               "limitations": [
                 "children-fallback-const-shadowed-read"
@@ -74593,12 +74323,6 @@
         "twig": {
           "gaps": [
             {
-              "fixture": "children-body-const-fallback-read",
-              "limitations": [
-                "server-component-props-serialized"
-              ]
-            },
-            {
               "fixture": "children-fallback-const-row-shadow",
               "limitations": [
                 "children-fallback-const-shadowed-read"
@@ -74952,12 +74676,6 @@
         "blade": {
           "gaps": [
             {
-              "fixture": "children-body-const-fallback-read",
-              "limitations": [
-                "server-component-props-serialized"
-              ]
-            },
-            {
               "fixture": "children-fallback-value-shapes",
               "limitations": [
                 "children-fallback-boolean-display"
@@ -75087,12 +74805,6 @@
         },
         "twig": {
           "gaps": [
-            {
-              "fixture": "children-body-const-fallback-read",
-              "limitations": [
-                "server-component-props-serialized"
-              ]
-            },
             {
               "fixture": "children-fallback-value-shapes",
               "limitations": [

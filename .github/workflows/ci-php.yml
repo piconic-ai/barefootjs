@@ -12,6 +12,7 @@ on:
       - 'packages/adapter-tests/**'
       - 'integrations/php/**'
       - 'integrations/shared/query-todo/**'
+      - 'integrations/shared/server-islands/**'
       - 'integrations/shared/e2e/**'
       - '.github/workflows/ci-php.yml'
   pull_request:
@@ -29,6 +30,7 @@ on:
       - 'packages/adapter-tests/**'
       - 'integrations/php/**'
       - 'integrations/shared/query-todo/**'
+      - 'integrations/shared/server-islands/**'
       - 'integrations/shared/e2e/**'
       - '.github/workflows/ci-php.yml'
   # Nightly full-matrix data-point conformance (#2278): PR/push runs the

@@ -368,6 +368,13 @@ const LOOP_REFUSALS: LoopRefusalSpelling = {
  */
 export class BladeAdapter extends DslTemplateAdapter implements IRNodeEmitter<BladeRenderCtx> {
   name = 'blade'
+  /** A no-directive component is server output only; its client children are their own roots (#4100). */
+  serverComponentsStayOnServer = true
+
+  // A bare statement, like the script registrations: it emits no output.
+  protected override clientRootEntry(componentName: string): string {
+    return `@php($bf->client_root('${componentName}'))\n`
+  }
   extension = '.blade.php'
   templatesPerComponent = true
 
@@ -1077,7 +1084,10 @@ export class BladeAdapter extends DslTemplateAdapter implements IRNodeEmitter<Bl
         `($bf->passed(${bladeHashKey(name)}, !$bf->is_undefined(${bladeVar(name)} ?? null)) ? [${bladeHashKey(name)} => ${bladeVar(name)}] : [])`,
     })
     const dict = isEmptyComponentProps(segments) ? '' : `, ${this.combineComponentPropSegments(segments)}`
-    return `${captures.join('')}{!! $bf->render_child('${tplName}'${dict}) !!}`
+    // A server component's child call says so: a "use client" child then
+    // renders as a hydration root of its own (#4100).
+    const call = this.serverOnly ? 'render_from_server' : 'render_child'
+    return `${captures.join('')}{!! $bf->${call}('${tplName}'${dict}) !!}`
   }
 
   /** Uniquifies the `presenceOrUndefined` temp binding (`bf_puN`) so two
@@ -1120,7 +1130,10 @@ export class BladeAdapter extends DslTemplateAdapter implements IRNodeEmitter<Bl
    * own to carry bf-s/bf-p", so both lean on the same runtime helper pair.
    */
   private wrapComponentRootScopeComment(rendered: string): string {
-    return `{!! $bf->scope_comment() !!}${rendered}{!! $bf->scope_comment_end() !!}`
+    // A server component's comment carries no props, and its host only
+    // below a "use client" component (#4100).
+    const open = this.serverOnly ? '$bf->scope_comment(false)' : '$bf->scope_comment()'
+    return `{!! ${open} !!}${rendered}{!! $bf->scope_comment_end() !!}`
   }
 
   private renderSlot(_slot: IRSlot): string {
@@ -1294,6 +1307,10 @@ export class BladeAdapter extends DslTemplateAdapter implements IRNodeEmitter<Bl
   renderScopeMarker(_instanceIdExpr: string): string {
     // bf-s is the addressable scope id. hydration_attrs adds bf-h / bf-m /
     // bf-r conditionally; props_attr adds bf-p when props are present.
+    // A server component is no hydration root and its props stay on the
+    // server; it names its host only below a "use client" component,
+    // which the runtime decides (#4100).
+    if (this.serverOnly) return `bf-s="{!! e($bf->scope_attr()) !!}" {!! $bf->hydration_attrs(false) !!}`
     return `bf-s="{!! e($bf->scope_attr()) !!}" {!! $bf->hydration_attrs() !!} {!! $bf->props_attr() !!}`
   }
 

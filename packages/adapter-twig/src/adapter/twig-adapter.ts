@@ -263,6 +263,13 @@ const LOOP_REFUSALS: LoopRefusalSpelling = {
  */
 export class TwigAdapter extends DslTemplateAdapter implements IRNodeEmitter<TwigRenderCtx> {
   name = 'twig'
+  /** A no-directive component is server output only; its client children are their own roots (#4100). */
+  serverComponentsStayOnServer = true
+
+  // An expression, not a `{% set %}`: the call returns '' and binds nothing.
+  protected override clientRootEntry(componentName: string): string {
+    return `{{ bf.client_root('${componentName}') }}`
+  }
   extension = '.twig'
   templatesPerComponent = true
 
@@ -946,7 +953,10 @@ export class TwigAdapter extends DslTemplateAdapter implements IRNodeEmitter<Twi
         `(bf.passed(${twigHashKey(name)}, not bf.is_undefined(${twigIdent(name)})) ? {${twigHashKey(name)}: ${twigIdent(name)}} : {})`,
     })
     const dict = isEmptyComponentProps(segments) ? '' : `, ${this.combineComponentPropSegments(segments)}`
-    return `${captures.join('')}{{ bf.render_child('${tplName}'${dict}) | raw }}`
+    // A server component's child call says so: a "use client" child then
+    // renders as a hydration root of its own (#4100).
+    const call = this.serverOnly ? 'render_from_server' : 'render_child'
+    return `${captures.join('')}{{ bf.${call}('${tplName}'${dict}) | raw }}`
   }
 
   /** Uniquifies the `presenceOrUndefined` temp binding (`bf_puN`) so two
@@ -989,7 +999,10 @@ export class TwigAdapter extends DslTemplateAdapter implements IRNodeEmitter<Twi
    * own to carry bf-s/bf-p", so both lean on the same runtime helper pair.
    */
   private wrapComponentRootScopeComment(rendered: string): string {
-    return `{{ bf.scope_comment() | raw }}${rendered}{{ bf.scope_comment_end() | raw }}`
+    // A server component's comment carries no props, and its host only
+    // below a "use client" component (#4100).
+    const open = this.serverOnly ? 'bf.scope_comment(false)' : 'bf.scope_comment()'
+    return `{{ ${open} | raw }}${rendered}{{ bf.scope_comment_end() | raw }}`
   }
 
   private renderSlot(_slot: IRSlot): string {
@@ -1160,6 +1173,10 @@ export class TwigAdapter extends DslTemplateAdapter implements IRNodeEmitter<Twi
   renderScopeMarker(_instanceIdExpr: string): string {
     // bf-s is the addressable scope id. hydration_attrs adds bf-h / bf-m /
     // bf-r conditionally; props_attr adds bf-p when props are present.
+    // A server component is no hydration root and its props stay on the
+    // server; it names its host only below a "use client" component,
+    // which the runtime decides (#4100).
+    if (this.serverOnly) return `bf-s="{{ bf.scope_attr() }}" {{ bf.hydration_attrs(false) | raw }}`
     return `bf-s="{{ bf.scope_attr() }}" {{ bf.hydration_attrs() | raw }} {{ bf.props_attr() | raw }}`
   }
 

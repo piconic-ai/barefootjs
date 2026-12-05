@@ -95,6 +95,16 @@ final class BarefootJS
      * passed, innermost last (see `passed`). */
     private static array $callerKeys = [];
 
+    /** @var array<string, mixed>|null The props the innermost
+     * `render_from_server` call passed, until the child's template takes
+     * them (see `client_root`); null otherwise. */
+    private static ?array $islandProps = null;
+
+    /** @var bool|null Whether a server component rendered by the innermost
+     * child call in progress names its host: true below a `"use client"`
+     * component, at any depth. Null outside any call (a page root). */
+    private static ?bool $linked = null;
+
     /** @var list<string> Dual get/set (Perl accessor-base) attribute names that
      * default to `null` when unread. */
     private const SIMPLE_ACCESSORS = ['_scope_id', '_bf_parent', '_bf_mount', '_props', '_data_key'];
@@ -172,13 +182,20 @@ final class BarefootJS
         return $id !== null ? (string) $id : '';
     }
 
-    /** Emits `bf-h="<host>" bf-m="<slot>" bf-r=""` conditionally. See
-     * spec/compiler.md "Slot identity". */
-    public function hydration_attrs(): string
+    /**
+     * Emits `bf-h="<host>" bf-m="<slot>" bf-r=""` conditionally. See
+     * spec/compiler.md "Slot identity". A server component's template
+     * passes a false `$hydratable`: it is never a root (no `bf-r`), and it
+     * names its host only below a `"use client"` component, at any depth.
+     * Its scope id then starts with that component's id, and `bf-h` is
+     * what keeps the hydration walk from resolving it as a second instance
+     * of that component. With no client component above it, it has no host
+     * (#4100).
+     */
+    public function hydration_attrs(bool $hydratable = true): string
     {
         $parts = [];
-        $host = $this->_bf_parent();
-        $mount = $this->_bf_mount();
+        [$host, $mount] = $this->hostLink($hydratable);
         if ($host !== null && $host !== '') {
             $h = str_replace('"', '&quot;', $this->string($host));
             $parts[] = 'bf-h="' . $h . '"';
@@ -187,10 +204,25 @@ final class BarefootJS
             $m = str_replace('"', '&quot;', $this->string($mount));
             $parts[] = 'bf-m="' . $m . '"';
         }
-        if (!$this->_is_child()) {
+        if ($hydratable && !$this->_is_child()) {
             $parts[] = 'bf-r=""';
         }
         return implode(' ', $parts);
+    }
+
+    /**
+     * The `[host, slot]` this render names. None for a server component (a
+     * false `$hydratable`) with no `"use client"` component above it: its
+     * scope id does not start with a client component's.
+     *
+     * @return array{0: mixed, 1: mixed}
+     */
+    private function hostLink(bool $hydratable): array
+    {
+        if (!$hydratable && self::$linked === false) {
+            return [null, null];
+        }
+        return [$this->_bf_parent(), $this->_bf_mount()];
     }
 
     /** Emits ` data-key="<key>"` for a keyed loop item, else ''. */
@@ -347,20 +379,27 @@ final class BarefootJS
         return '<!--/-->';
     }
 
-    /** See spec/compiler.md "Slot identity" for the comment-scope wire format. */
-    public function scope_comment(): string
+    /**
+     * See spec/compiler.md "Slot identity" for the comment-scope wire format.
+     * A server component's template passes a false `$hydratable`: its
+     * comment never carries props, and it names its host only below a
+     * `"use client"` component (see `hydration_attrs`, #4100).
+     * `<` and `>` in the JSON are written as `\u003c` / `\u003e`: nothing is
+     * decoded inside an HTML comment, and a value holding `-->` would end it.
+     */
+    public function scope_comment(bool $hydratable = true): string
     {
         $scopeId = $this->_scope_id() ?? '';
         $hostSegment = '';
-        $host = $this->_bf_parent();
-        $mount = $this->_bf_mount();
+        [$host, $mount] = $this->hostLink($hydratable);
         if ($host !== null && $host !== '') {
             $hostSegment = '|h=' . $host . '|m=' . ($mount ?? '');
         }
         $propsJson = '';
         $props = $this->_props();
-        if (self::hasEntries($props)) {
-            $propsJson = '|' . $this->backend->encode_json(Json::ready($props));
+        if ($hydratable && self::hasEntries($props)) {
+            $json = $this->backend->encode_json(Json::ready($props));
+            $propsJson = '|' . str_replace(['<', '>'], ['\\u003c', '\\u003e'], $json);
         }
         return "<!--bf-scope:{$scopeId}{$hostSegment}{$propsJson}-->";
     }
@@ -493,6 +532,72 @@ final class BarefootJS
      */
     public function render_child(string $name, ...$args)
     {
+        return $this->renderChildAs($name, false, $args);
+    }
+
+    /**
+     * `render_child` as the template of a component without `"use client"`
+     * calls it (#4100). Such a component never runs in the browser, so
+     * nothing will hydrate the child on its behalf: a `"use client"` child
+     * becomes a hydration root of its own, carrying the props of this call
+     * (see `client_root`). A child that is itself a server component
+     * renders as with `render_child`.
+     */
+    public function render_from_server(string $name, ...$args)
+    {
+        return $this->renderChildAs($name, true, $args);
+    }
+
+    /**
+     * Called first by the template of every `"use client"` component. When
+     * a server component's template is rendering this one
+     * (`render_from_server`), the instance turns into a hydration root: its
+     * own `<name>_<suffix>` scope id (the one the client resolves the
+     * component's init by), no host/slot identity, and the caller's props
+     * as its `bf-p`. Rendered any other way (a page root, an island, a
+     * child of a `"use client"` component) nothing changes. Returns ''.
+     */
+    public function client_root(string $name): string
+    {
+        $props = self::$islandProps;
+        if ($props === null) {
+            return '';
+        }
+        self::$islandProps = null;
+        $this->_scope_id($name . '_' . substr(bin2hex(random_bytes(4)), 0, 6));
+        $this->_is_child(false);
+        $this->_bf_parent(null);
+        $this->_bf_mount(null);
+        $this->_props($props);
+        return '';
+    }
+
+    /**
+     * The props a server component passed a child, as the child's `bf-p`
+     * carries them when it is a hydration root: the caller's values,
+     * without the render-only keys (`_bf_slot`, `key`) and without captured
+     * JSX (`children`, a JSX-valued prop: markup the engine already
+     * rendered), which is in the page and is not data.
+     */
+    private static function islandPropsOf(array $props): array
+    {
+        $out = [];
+        foreach ($props as $key => $value) {
+            if ($key === '_bf_slot' || $key === 'key') {
+                continue;
+            }
+            // The engines' raw-markup values. `instanceof` loads no class,
+            // so naming both keeps this runtime free of either dependency.
+            if ($value instanceof \Closure || $value instanceof \Twig\Markup || $value instanceof \Illuminate\Contracts\Support\Htmlable) {
+                continue;
+            }
+            $out[$key] = $value;
+        }
+        return $out;
+    }
+
+    private function renderChildAs(string $name, bool $fromServer, array $args)
+    {
         $renderers = $this->_child_renderers();
         $renderer = $renderers[$name] ?? null;
         if ($renderer === null) {
@@ -531,9 +636,21 @@ final class BarefootJS
             $keys[(string) $k] = true;
         }
         self::$callerKeys[] = $keys;
+        // A plain `render_child` clears the record, so a client component's
+        // own child never takes the props of the call that rendered its
+        // parent.
+        $outerIslandProps = self::$islandProps;
+        $outerLinked = self::$linked;
+        self::$islandProps = $fromServer ? self::islandPropsOf($props) : null;
+        // A client component's template (`render_child`) links what it
+        // renders. A server component's (`render_from_server`) passes on
+        // the link it has itself, and a page root has none.
+        self::$linked = !$fromServer || $outerLinked === true;
         try {
             return $renderer($mangled, $this);
         } finally {
+            self::$islandProps = $outerIslandProps;
+            self::$linked = $outerLinked;
             array_pop(self::$callerKeys);
         }
     }
@@ -868,10 +985,20 @@ final class BarefootJS
             $keys[(string) $k] = true;
         }
         self::$callerKeys[] = $keys;
+        // For the same reason it takes no props from an enclosing
+        // `render_from_server` call, and it starts unlinked: a server
+        // component it renders names a host only once a client component's
+        // template has rendered something (`render_child`).
+        $outerIslandProps = self::$islandProps;
+        $outerLinked = self::$linked;
+        self::$islandProps = null;
+        self::$linked = false;
         try {
             $html = $this->backend->render_named($template, $island, $vars);
         } finally {
             array_pop(self::$callerKeys);
+            self::$islandProps = $outerIslandProps;
+            self::$linked = $outerLinked;
         }
         if (is_string($html) && str_ends_with($html, "\n")) {
             $html = substr($html, 0, -1);
