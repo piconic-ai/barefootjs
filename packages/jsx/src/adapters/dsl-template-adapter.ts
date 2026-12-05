@@ -409,9 +409,12 @@ export abstract class DslTemplateAdapter extends BaseAdapter {
     const templateBody = ir.root.type === 'if-statement'
       ? this.renderIfStatement(ir.root as IRIfStatement)
       : this.renderNode(ir.root)
-    // A server component has no client module of its own to register; its
-    // client children register theirs from their own templates (#4100).
-    const scriptReg = options?.skipScriptRegistration || this.serverOnly
+    // A server component has no client module of its own, so the fallback
+    // registration (`<Name>.client.js`) is skipped; its client children
+    // register theirs from their own templates (#4100). An explicit
+    // `scriptAssets` list is the host's resolved answer and stays as given.
+    const skipFallback = this.serverOnly && options?.scriptAssets === undefined
+    const scriptReg = options?.skipScriptRegistration || skipFallback
       ? ''
       : this.generateScriptRegistrations(ir, options?.scriptBaseName, options?.scriptAssets, options?.preloadAssets)
     const ctxSeed = this.contextConsumerSeed(ir)

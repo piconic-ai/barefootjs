@@ -931,6 +931,24 @@ describe('JinjaAdapter - server components (#4100)', () => {
     expect(template).not.toContain('register_script')
   })
 
+  test('a no-directive component keeps the script and preload URLs the host resolved', () => {
+    // `scriptAssets` is the build's resolved list (e.g. the page chunk that
+    // holds the client children); only the fallback registration is skipped.
+    const ir = compileToIR(`
+      import { Avatar } from './avatar'
+      export function Profile({ name }: { name: string }) {
+        return <section title={name}><Avatar name={name} /></section>
+      }
+    `)
+    const { template } = new JinjaAdapter().generate(ir, {
+      scriptAssets: ['/assets/page.js'],
+      preloadAssets: ['/assets/chunk.js'],
+    })
+    expect(template).toContain("bf.register_script('/assets/page.js')")
+    expect(template).toContain("bf.register_preload('/assets/chunk.js')")
+    expect(new JinjaAdapter().generate(ir, { scriptAssets: [] }).template).not.toContain('register_script')
+  })
+
   test('a "use client" component starts with client_root and keeps render_child', () => {
     const { template } = compileAndGenerate(`
       'use client'

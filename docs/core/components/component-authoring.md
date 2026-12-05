@@ -81,7 +81,7 @@ export function ThemeLabel() {
 </ThemeProvider>
 ```
 
-On the template adapters other than Go's, `children` are rendered before the component they are passed to. A consumer among them reads the `createContext` default in the server-rendered HTML (`light` above) and the provided value once the page hydrates. Hono and Go render the provided value on the server. This holds for a `"use client"` caller as well; it is tracked as the limitation `context-consumer-in-provider-component-children`.
+On the template adapters (every adapter except Hono), `children` are rendered before the component they are passed to. A consumer among them reads the `createContext` default in the server-rendered HTML (`light` above) and the provided value once the page hydrates. Hono renders the provided value on the server. This holds for a `"use client"` caller as well; it is tracked as the limitation `context-consumer-in-provider-component-children`.
 
 Elements a server component passes as `children` are rendered on the server and are not sent as data. A client component can place them (`{props.children}`), but it cannot remove them and render them again later (`{open() && props.children}`). To show and hide such content, toggle an attribute or a class on a wrapper element.
 

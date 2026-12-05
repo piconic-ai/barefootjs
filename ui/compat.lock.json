@@ -5235,6 +5235,12 @@
             "context-consumer-in-provider-component-children"
           ]
         },
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "context-consumer-in-provider-component-children"
+          ]
+        },
         "jinja": {
           "kind": "render",
           "limitations": [
@@ -25819,6 +25825,7 @@
       "adapters": [
         "blade",
         "erb",
+        "go-template",
         "jinja",
         "minijinja",
         "mojolicious",
