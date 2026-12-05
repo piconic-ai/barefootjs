@@ -247,13 +247,7 @@ const SYNTH_TYPE_LOC: SourceLocation = {
  */
 type PropsParam = ComponentIR['metadata']['propsParams'][number]
 
-/**
- * The destructured props of a component whose default reads another of its
- * props (`{ n, second = n }`), by local name, with the local names read. The
- * constructor computes such a prop when the caller leaves it out. Whether a
- * given caller passes it is not known to the component, so the prop it
- * reads counts as feeding the field for every caller.
- */
+/** Record `value` under `key`, or drop the entry when it is empty. */
 function setOrDelete<V extends { size: number }>(map: Map<string, V>, key: string, value: V): void {
   if (value.size > 0) map.set(key, value)
   else map.delete(key)
@@ -275,6 +269,12 @@ function callDefinesProp(comp: Pick<IRComponent, 'props'>, key: string): boolean
   return e.kind === 'literal' || e.kind === 'template-literal' || e.kind === 'binary' || (e.kind === 'unary' && e.op !== 'void')
 }
 
+/**
+ * The destructured props of a component whose default reads another of its
+ * props (`{ n, second = n }`), by local name, with the local names read. The
+ * constructor computes such a prop when the caller leaves it out or passes
+ * `undefined`; which calls do is decided per call (`callDefinesProp`).
+ */
 function dependentDefaultReads(
   meta: Pick<ComponentIR['metadata'], 'propsObjectName' | 'propsParams'>,
   paramNames: ReadonlySet<string>,

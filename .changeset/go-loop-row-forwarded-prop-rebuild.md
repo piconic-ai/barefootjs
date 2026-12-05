@@ -7,3 +7,5 @@ A loop-row component that hands a per-row prop to a component in its own templat
 Whether a component can be rebuilt per row no longer depends on the order a build compiles its files in, or on a same-file component being declared before the one that renders it. A cross-file component in an element row that seeds a signal from a per-row prop was refused with `BF101` for that reason alone.
 
 A row component whose destructure default reads a prop set per row (`function Row({ n, second = n })` rendered as `<Row n={item.n} />`) now computes the default from the row's `n`; it used to keep the value computed from the zero `n`. A rebuilt row component keeps a prop its caller left out as left out, so its default is computed again.
+
+Dynamic JSX passed to a prop that another prop's destructure default reads (`function Row({ header, fallback = header })` rendered as `<Row header={<i>{n}</i>} />`) is refused with `BF101`: the default is computed before the JSX is delivered, and `fallback` used to render empty. Passing `fallback` itself compiles as before.
