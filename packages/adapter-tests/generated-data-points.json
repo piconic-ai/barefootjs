@@ -14615,8 +14615,12 @@
       "props": {
         "samples": [
           1,
-          null,
-          null
+          {
+            "$num": "NaN"
+          },
+          {
+            "$num": "-Infinity"
+          }
         ],
         "label": ""
       }
@@ -14626,8 +14630,12 @@
       "props": {
         "samples": [
           1,
-          null,
-          null
+          {
+            "$num": "NaN"
+          },
+          {
+            "$num": "-Infinity"
+          }
         ],
         "label": "<b>&\"'</b>"
       }
@@ -14637,8 +14645,12 @@
       "props": {
         "samples": [
           1,
-          null,
-          null
+          {
+            "$num": "NaN"
+          },
+          {
+            "$num": "-Infinity"
+          }
         ],
         "label": "日本語"
       }
@@ -14660,7 +14672,9 @@
       "props": {
         "range": {
           "min": 0,
-          "max": null
+          "max": {
+            "$num": "Infinity"
+          }
         },
         "label": ""
       }
@@ -14670,7 +14684,9 @@
       "props": {
         "range": {
           "min": 0,
-          "max": null
+          "max": {
+            "$num": "Infinity"
+          }
         },
         "label": "<b>&\"'</b>"
       }
@@ -14680,7 +14696,9 @@
       "props": {
         "range": {
           "min": 0,
-          "max": null
+          "max": {
+            "$num": "Infinity"
+          }
         },
         "label": "日本語"
       }
@@ -14691,8 +14709,12 @@
       "name": "gen:ratio:zero",
       "props": {
         "ratio": 0,
-        "floor": null,
-        "score": null,
+        "floor": {
+          "$num": "-Infinity"
+        },
+        "score": {
+          "$num": "NaN"
+        },
         "count": 2
       }
     },
@@ -14700,8 +14722,12 @@
       "name": "gen:ratio:negative",
       "props": {
         "ratio": -7,
-        "floor": null,
-        "score": null,
+        "floor": {
+          "$num": "-Infinity"
+        },
+        "score": {
+          "$num": "NaN"
+        },
         "count": 2
       }
     },
@@ -14709,43 +14735,63 @@
       "name": "gen:ratio:large",
       "props": {
         "ratio": 1234567890,
-        "floor": null,
-        "score": null,
+        "floor": {
+          "$num": "-Infinity"
+        },
+        "score": {
+          "$num": "NaN"
+        },
         "count": 2
       }
     },
     {
       "name": "gen:floor:zero",
       "props": {
-        "ratio": null,
+        "ratio": {
+          "$num": "Infinity"
+        },
         "floor": 0,
-        "score": null,
+        "score": {
+          "$num": "NaN"
+        },
         "count": 2
       }
     },
     {
       "name": "gen:floor:negative",
       "props": {
-        "ratio": null,
+        "ratio": {
+          "$num": "Infinity"
+        },
         "floor": -7,
-        "score": null,
+        "score": {
+          "$num": "NaN"
+        },
         "count": 2
       }
     },
     {
       "name": "gen:floor:large",
       "props": {
-        "ratio": null,
+        "ratio": {
+          "$num": "Infinity"
+        },
         "floor": 1234567890,
-        "score": null,
+        "score": {
+          "$num": "NaN"
+        },
         "count": 2
       }
     },
     {
       "name": "gen:score:zero",
       "props": {
-        "ratio": null,
-        "floor": null,
+        "ratio": {
+          "$num": "Infinity"
+        },
+        "floor": {
+          "$num": "-Infinity"
+        },
         "score": 0,
         "count": 2
       }
@@ -14753,8 +14799,12 @@
     {
       "name": "gen:score:negative",
       "props": {
-        "ratio": null,
-        "floor": null,
+        "ratio": {
+          "$num": "Infinity"
+        },
+        "floor": {
+          "$num": "-Infinity"
+        },
         "score": -7,
         "count": 2
       }
@@ -14762,8 +14812,12 @@
     {
       "name": "gen:score:large",
       "props": {
-        "ratio": null,
-        "floor": null,
+        "ratio": {
+          "$num": "Infinity"
+        },
+        "floor": {
+          "$num": "-Infinity"
+        },
         "score": 1234567890,
         "count": 2
       }
@@ -14771,27 +14825,45 @@
     {
       "name": "gen:count:zero",
       "props": {
-        "ratio": null,
-        "floor": null,
-        "score": null,
+        "ratio": {
+          "$num": "Infinity"
+        },
+        "floor": {
+          "$num": "-Infinity"
+        },
+        "score": {
+          "$num": "NaN"
+        },
         "count": 0
       }
     },
     {
       "name": "gen:count:negative",
       "props": {
-        "ratio": null,
-        "floor": null,
-        "score": null,
+        "ratio": {
+          "$num": "Infinity"
+        },
+        "floor": {
+          "$num": "-Infinity"
+        },
+        "score": {
+          "$num": "NaN"
+        },
         "count": -7
       }
     },
     {
       "name": "gen:count:large",
       "props": {
-        "ratio": null,
-        "floor": null,
-        "score": null,
+        "ratio": {
+          "$num": "Infinity"
+        },
+        "floor": {
+          "$num": "-Infinity"
+        },
+        "score": {
+          "$num": "NaN"
+        },
         "count": 1234567890
       }
     }
@@ -14801,8 +14873,12 @@
       "name": "gen:ratio:zero",
       "props": {
         "ratio": 0,
-        "floor": null,
-        "score": null,
+        "floor": {
+          "$num": "-Infinity"
+        },
+        "score": {
+          "$num": "NaN"
+        },
         "count": 2
       }
     },
@@ -14810,8 +14886,12 @@
       "name": "gen:ratio:negative",
       "props": {
         "ratio": -7,
-        "floor": null,
-        "score": null,
+        "floor": {
+          "$num": "-Infinity"
+        },
+        "score": {
+          "$num": "NaN"
+        },
         "count": 2
       }
     },
@@ -14819,43 +14899,63 @@
       "name": "gen:ratio:large",
       "props": {
         "ratio": 1234567890,
-        "floor": null,
-        "score": null,
+        "floor": {
+          "$num": "-Infinity"
+        },
+        "score": {
+          "$num": "NaN"
+        },
         "count": 2
       }
     },
     {
       "name": "gen:floor:zero",
       "props": {
-        "ratio": null,
+        "ratio": {
+          "$num": "Infinity"
+        },
         "floor": 0,
-        "score": null,
+        "score": {
+          "$num": "NaN"
+        },
         "count": 2
       }
     },
     {
       "name": "gen:floor:negative",
       "props": {
-        "ratio": null,
+        "ratio": {
+          "$num": "Infinity"
+        },
         "floor": -7,
-        "score": null,
+        "score": {
+          "$num": "NaN"
+        },
         "count": 2
       }
     },
     {
       "name": "gen:floor:large",
       "props": {
-        "ratio": null,
+        "ratio": {
+          "$num": "Infinity"
+        },
         "floor": 1234567890,
-        "score": null,
+        "score": {
+          "$num": "NaN"
+        },
         "count": 2
       }
     },
     {
       "name": "gen:score:zero",
       "props": {
-        "ratio": null,
-        "floor": null,
+        "ratio": {
+          "$num": "Infinity"
+        },
+        "floor": {
+          "$num": "-Infinity"
+        },
         "score": 0,
         "count": 2
       }
@@ -14863,8 +14963,12 @@
     {
       "name": "gen:score:negative",
       "props": {
-        "ratio": null,
-        "floor": null,
+        "ratio": {
+          "$num": "Infinity"
+        },
+        "floor": {
+          "$num": "-Infinity"
+        },
         "score": -7,
         "count": 2
       }
@@ -14872,8 +14976,12 @@
     {
       "name": "gen:score:large",
       "props": {
-        "ratio": null,
-        "floor": null,
+        "ratio": {
+          "$num": "Infinity"
+        },
+        "floor": {
+          "$num": "-Infinity"
+        },
         "score": 1234567890,
         "count": 2
       }
@@ -14881,27 +14989,45 @@
     {
       "name": "gen:count:zero",
       "props": {
-        "ratio": null,
-        "floor": null,
-        "score": null,
+        "ratio": {
+          "$num": "Infinity"
+        },
+        "floor": {
+          "$num": "-Infinity"
+        },
+        "score": {
+          "$num": "NaN"
+        },
         "count": 0
       }
     },
     {
       "name": "gen:count:negative",
       "props": {
-        "ratio": null,
-        "floor": null,
-        "score": null,
+        "ratio": {
+          "$num": "Infinity"
+        },
+        "floor": {
+          "$num": "-Infinity"
+        },
+        "score": {
+          "$num": "NaN"
+        },
         "count": -7
       }
     },
     {
       "name": "gen:count:large",
       "props": {
-        "ratio": null,
-        "floor": null,
-        "score": null,
+        "ratio": {
+          "$num": "Infinity"
+        },
+        "floor": {
+          "$num": "-Infinity"
+        },
+        "score": {
+          "$num": "NaN"
+        },
         "count": 1234567890
       }
     }

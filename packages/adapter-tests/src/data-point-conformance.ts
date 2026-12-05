@@ -135,13 +135,22 @@ type GateResult = 'pass' | 'fail' | 'unavailable'
  * on a genuine `Date`, and each adapter's prop-baker sees an `instanceof
  * Date` value to transport as its ISO string. Runs after `structuredClone`,
  * which preserves both a `Date` and a plain-object envelope.
+ *
+ * A `{ $num: 'NaN' | 'Infinity' | '-Infinity' }` envelope, which the
+ * catalogue writes for a non-finite number JSON cannot hold, is revived to
+ * that number the same way.
  */
+const NON_FINITE_SPELLINGS: ReadonlySet<unknown> = new Set(['NaN', 'Infinity', '-Infinity'])
+
 function materializeDates(value: unknown): unknown {
   if (value instanceof Date || value === null || typeof value !== 'object') return value
   if (Array.isArray(value)) return value.map(materializeDates)
   const entries = Object.entries(value as Record<string, unknown>)
   if (entries.length === 1 && entries[0][0] === '$date' && typeof entries[0][1] === 'string') {
     return new Date(entries[0][1])
+  }
+  if (entries.length === 1 && entries[0][0] === '$num' && NON_FINITE_SPELLINGS.has(entries[0][1])) {
+    return Number(entries[0][1])
   }
   return Object.fromEntries(entries.map(([k, v]) => [k, materializeDates(v)]))
 }
