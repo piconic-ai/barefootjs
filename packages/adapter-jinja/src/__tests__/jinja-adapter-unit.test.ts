@@ -578,6 +578,7 @@ function Widget({ values }: { values: number[] }) {
 describe('JinjaAdapter - fragment-root scope comment end marker (#2289)', () => {
   test('renderFragment brackets a multi-root fragment with paired begin/end scope_comment calls', () => {
     const { template } = compileAndGenerate(`
+'use client'
 export function ChildFragment() {
   return <><button>add</button><p>hint</p></>
 }
@@ -885,5 +886,85 @@ export function T({ obj, b = obj === DEF, c = b }: { obj: { x: number }; b?: boo
 
   test('read by a child prop: refused', () => {
     expect(bf101(component('<Child v={b} />')).length).toBe(1)
+  })
+})
+
+// =============================================================================
+// Server components stay on the server (#4100)
+// =============================================================================
+
+describe('JinjaAdapter - server components (#4100)', () => {
+  test('a no-directive component is no root, serializes nothing, and renders children with render_from_server', () => {
+    const { template } = compileAndGenerate(`
+      import { Avatar } from './avatar'
+      export function Profile({ token, name }: { token: string; name: string }) {
+        return <section data-sig={token.length}><Avatar name={name} /></section>
+      }
+    `)
+    // `hydration_attrs(false)`: the host link only, and only under a client parent.
+    expect(template).toContain('bf-s="{{ bf.scope_attr() }}" {{ bf.hydration_attrs(false) | safe }}')
+    expect(template).not.toContain('bf.hydration_attrs()')
+    expect(template).not.toContain('bf.props_attr()')
+    expect(template).not.toContain('bf.client_root(')
+    expect(template).toContain("{{ bf.render_from_server('avatar', {'name': name, '_bf_slot': 's0'}) | safe }}")
+  })
+
+  test('a fragment-rooted no-directive component asks for its scope comment without props', () => {
+    const { template } = compileAndGenerate(`
+      export function Row({ token, name }: { token: string; name: string }) {
+        return <><dt data-sig={token.length}>name</dt><dd>{name}</dd></>
+      }
+    `)
+    expect(template).toContain('{{ bf.scope_comment(false) | safe }}')
+    expect(template).not.toContain('bf.scope_comment()')
+  })
+
+  test('a no-directive component registers no client module of its own', () => {
+    // The default compile path (no `scriptAssets`): a dynamic prop or a
+    // client child used to register `<Name>.client.js`, a file that is not
+    // built for a server component.
+    const { template } = compileAndGenerate(`
+      import { Avatar } from './avatar'
+      export function Profile({ name }: { name: string }) {
+        return <section title={name}><Avatar name={name} /></section>
+      }
+    `)
+    expect(template).not.toContain('register_script')
+  })
+
+  test('a no-directive component keeps the script and preload URLs the host resolved', () => {
+    // `scriptAssets` is the build's resolved list (e.g. the page chunk that
+    // holds the client children); only the fallback registration is skipped.
+    const ir = compileToIR(`
+      import { Avatar } from './avatar'
+      export function Profile({ name }: { name: string }) {
+        return <section title={name}><Avatar name={name} /></section>
+      }
+    `)
+    const { template } = new JinjaAdapter().generate(ir, {
+      scriptAssets: ['/assets/page.js'],
+      preloadAssets: ['/assets/chunk.js'],
+    })
+    expect(template).toContain("bf.register_script('/assets/page.js')")
+    expect(template).toContain("bf.register_preload('/assets/chunk.js')")
+    expect(new JinjaAdapter().generate(ir, { scriptAssets: [] }).template).not.toContain('register_script')
+  })
+
+  test('a "use client" component starts with client_root and keeps render_child', () => {
+    const { template } = compileAndGenerate(`
+      'use client'
+      import { createSignal } from '@barefootjs/client'
+      import { Avatar } from './avatar'
+      export function Panel({ name }: { name: string }) {
+        const [open, setOpen] = createSignal(false)
+        return <div onClick={() => setOpen(!open())}><Avatar name={name} /></div>
+      }
+    `)
+    expect(template).toContain("{{ bf.client_root('Panel') }}")
+    // No template variable: a binding would shadow a prop of the same name.
+    expect(template).not.toContain('_bf_root')
+    expect(template).toContain('{{ bf.hydration_attrs() | safe }} {{ bf.props_attr() | safe }}')
+    expect(template).toContain("bf.render_child('avatar'")
+    expect(template).not.toContain('render_from_server')
   })
 })

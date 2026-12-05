@@ -3859,12 +3859,6 @@
             "server-component-props-serialized"
           ]
         },
-        "jinja": {
-          "kind": "render",
-          "limitations": [
-            "server-component-props-serialized"
-          ]
-        },
         "minijinja": {
           "kind": "render",
           "limitations": [
@@ -19615,12 +19609,6 @@
             "server-component-props-serialized"
           ]
         },
-        "jinja": {
-          "kind": "render",
-          "limitations": [
-            "server-component-props-serialized"
-          ]
-        },
         "minijinja": {
           "kind": "render",
           "limitations": [
@@ -19666,12 +19654,6 @@
           ]
         },
         "go-template": {
-          "kind": "render",
-          "limitations": [
-            "server-component-props-serialized"
-          ]
-        },
-        "jinja": {
           "kind": "render",
           "limitations": [
             "server-component-props-serialized"
@@ -19727,12 +19709,6 @@
             "server-component-props-serialized"
           ]
         },
-        "jinja": {
-          "kind": "render",
-          "limitations": [
-            "server-component-props-serialized"
-          ]
-        },
         "minijinja": {
           "kind": "render",
           "limitations": [
@@ -19778,12 +19754,6 @@
           ]
         },
         "go-template": {
-          "kind": "render",
-          "limitations": [
-            "server-component-props-serialized"
-          ]
-        },
-        "jinja": {
           "kind": "render",
           "limitations": [
             "server-component-props-serialized"
@@ -25941,7 +25911,8 @@
         "server-component-client-child"
       ],
       "adapters": [
-        "hono"
+        "hono",
+        "jinja"
       ],
       "reason": "A no-directive component stays on the server only where a server renders it. A client-only render has no server: every component, with or without the directive, is built in the browser from its client JS, so the parent exists there and creates the child through the ordinary parent-to-child path. Nothing crosses a server boundary in that render, so the guarantee about which props reach the browser has no subject. Giving the child a root-style scope id there would change the mounted output of every client-only app for no effect."
     },
@@ -27199,7 +27170,6 @@
         "blade",
         "erb",
         "go-template",
-        "jinja",
         "minijinja",
         "mojolicious",
         "pebble",
