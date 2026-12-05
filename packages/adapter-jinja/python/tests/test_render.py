@@ -156,24 +156,23 @@ class RenderTest(unittest.TestCase):
             '<!--bf-scope:Widget_test|{"label":"A|h=x|m=y--\\u003eda\\u003cb\\u003e"}-->',
         )
 
-    def test_scope_comment_without_props_is_the_scope_id_alone(self):
+    def test_server_scope_comment_carries_no_props(self):
         """A server component's template calls `scope_comment(false)`: the
-        instance's props stay out of the comment (#4100)."""
+        instance's props stay out of the comment. Its host link stays when a
+        client component rendered it (no `render_from_server` call is in
+        progress here), so the hydration walk skips it (#4100)."""
         template_dir = Path(self._tmpdir.name)
         (template_dir / "fragment_server.jinja").write_text(
             FRAGMENT_TEMPLATE.replace("bf.scope_comment()", "bf.scope_comment(false)"),
             encoding="utf-8",
         )
         self.bf._props({"token": "tok_SECRET"})
-        # Nested in another server component: the host/slot segment is for
-        # hydration too, so it is left out as well.
-        self.bf._bf_parent("Page_test")
+        self.bf._bf_parent("Panel_test")
         self.bf._bf_mount("s0")
         out = self.backend.render_named("fragment_server", self.bf, {})
 
-        self.assertTrue(out.startswith("<!--bf-scope:Widget_test-->"))
+        self.assertTrue(out.startswith("<!--bf-scope:Widget_test|h=Panel_test|m=s0-->"))
         self.assertNotIn("tok_SECRET", out)
-        self.assertNotIn("|h=", out)
 
     def test_keep_nonnil_spells_js_nullish_coalescing(self):
         """A value-position JS `l ?? r` renders as

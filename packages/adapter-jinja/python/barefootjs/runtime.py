@@ -94,13 +94,16 @@ class _ChildCall:
     a server component's template made, the props a `"use client"` child
     takes as its own when it becomes a hydration root (see
     `BarefootJS.client_root`). `island_props` is `None` for every other
-    call, and again once a child has taken them."""
+    call, and again once a child has taken them. `from_server` stays set
+    for the whole call: a server component's template asks it whether a
+    host will initialize this render (see `BarefootJS.hydration_attrs`)."""
 
-    __slots__ = ("keys", "island_props")
+    __slots__ = ("keys", "island_props", "from_server")
 
     def __init__(self, keys: frozenset, island_props: Optional[dict] = None):
         self.keys = keys
         self.island_props = island_props
+        self.from_server = island_props is not None
 
 
 def _caller_keys_stack() -> list:
@@ -781,19 +784,34 @@ class BarefootJS:
         # bf-s is the addressable scope id only (#1249).
         return self._scope_id() or ""
 
-    def hydration_attrs(self) -> str:
+    def hydration_attrs(self, hydratable: bool = True) -> str:
         """Emits `bf-h="<host>" bf-m="<slot>" bf-r=""` conditionally. See
-        spec/compiler.md "Slot identity"."""
+        spec/compiler.md "Slot identity". A server component's template
+        passes `hydratable=False`: it is never a root (no `bf-r`), and it
+        names its host only when a `"use client"` component rendered it.
+        That host's init owns the slot, and `bf-h` is what keeps the
+        hydration walk from resolving the child's `<Host>_<suffix>_<slot>`
+        id as a second instance of the host. Rendered by a server component
+        or as the page root, it has no host (#4100)."""
         parts = []
-        host = self._bf_parent()
-        mount = self._bf_mount()
+        host, mount = self._host_link(hydratable)
         if host:
             parts.append(f'bf-h="{js_string(host).replace(chr(34), "&quot;")}"')
         if mount:
             parts.append(f'bf-m="{js_string(mount).replace(chr(34), "&quot;")}"')
-        if not self._is_child():
+        if hydratable and not self._is_child():
             parts.append('bf-r=""')
         return " ".join(parts)
+
+    def _host_link(self, hydratable: bool) -> tuple:
+        """The `(host, slot)` this render names. None for a server component
+        (`hydratable=False`) that a server component's template rendered:
+        nothing in the browser owns that slot."""
+        if not hydratable:
+            stack = _caller_keys_stack()
+            if stack and stack[-1].from_server:
+                return (None, None)
+        return (self._bf_parent(), self._bf_mount())
 
     def data_key_attr(self) -> str:
         """Emits ` data-key="<key>"` for a keyed loop item, else ''."""
@@ -896,20 +914,18 @@ class BarefootJS:
     def scope_comment(self, hydratable: bool = True) -> str:
         """See spec/compiler.md "Slot identity" for the comment-scope wire
         format. A server component's template passes `hydratable=False`:
-        nothing hydrates it, so its comment is the scope id alone, with
-        neither the host/slot segment nor the props. `<` and `>` in the
-        JSON are written as `\\u003c` / `\\u003e`: nothing is decoded
-        inside an HTML comment, and a value holding `-->` would end it."""
+        its comment never carries props, and it names its host only when a
+        `"use client"` component rendered it (see `hydration_attrs`). `<`
+        and `>` in the JSON are written as `\\u003c` / `\\u003e`: nothing
+        is decoded inside an HTML comment, and a value holding `-->` would
+        end it."""
         scope_id = self._scope_id() or ""
-        if not hydratable:
-            return f"<!--bf-scope:{scope_id}-->"
         host_segment = ""
-        host = self._bf_parent()
-        mount = self._bf_mount()
+        host, mount = self._host_link(hydratable)
         if host:
             host_segment = f"|h={host}|m={mount or ''}"
         props_json = ""
-        props = self._props()
+        props = self._props() if hydratable else None
         if props:
             encoded = self.backend.encode_json(_json_ready(props))
             props_json = "|" + encoded.replace("<", "\\u003c").replace(">", "\\u003e")

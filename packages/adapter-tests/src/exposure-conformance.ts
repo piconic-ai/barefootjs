@@ -27,6 +27,15 @@
  *   - `absent`: strings that must not occur anywhere in the HTML, raw or
  *     entity-decoded: the values of the props that were never passed to a
  *     client component.
+ *   - `hosted` (optional): every scope that names a host, in order: an
+ *     element carrying `bf-h`, or a scope comment with the `|h=…|m=…`
+ *     segment. The hydration walk skips exactly these (their host's init
+ *     owns them) and resolves every other scope by the component name its
+ *     id starts with. A server component rendered in a client component's
+ *     slot has the id `<Host>_<suffix>_<slot>`, so it must keep its host
+ *     link: without it the walk takes it for a second `<Host>` and runs
+ *     that init on the child's DOM. `normalizeHTML` erases `bf-h` / `bf-m`
+ *     too, so this is the only place that sees them.
  */
 
 import {
@@ -46,9 +55,17 @@ export interface ExposedScope {
   root?: false
 }
 
+/** A scope the hydration walk skips: it names the host whose init owns it. */
+export interface HostedScope {
+  scope: string
+  host: string
+  mount: string
+}
+
 export interface ExposureExpectation {
   roots: ReadonlyArray<ExposedScope>
   absent: ReadonlyArray<string>
+  hosted?: ReadonlyArray<HostedScope>
 }
 
 const SCOPE_COMMENT_PREFIX = 'bf-scope:'
@@ -148,9 +165,46 @@ function scopeOfComment(commentText: string): ExposedScope | null {
   return scope
 }
 
-/** Every hydration root and serialized payload in `html`, in document order. */
-export function extractExposedScopes(html: string): ExposedScope[] {
-  const scopes: ExposedScope[] = []
+function hostedOfTag(tagText: string): HostedScope | null {
+  const attrs = tagAttributes(tagText)
+  const host = attrs.get('bf-h')
+  if (host === undefined) return null
+  return {
+    scope: normalizeBfSValue(attrs.get('bf-s') ?? ''),
+    host: normalizeBfSValue(decodeHtmlEntities(host)),
+    mount: decodeHtmlEntities(attrs.get('bf-m') ?? ''),
+  }
+}
+
+function hostedOfComment(commentText: string): HostedScope | null {
+  if (!commentText.startsWith(SCOPE_COMMENT_PREFIX)) return null
+  const segments = commentText.slice(SCOPE_COMMENT_PREFIX.length).split('|')
+  if (segments.length < 2 || !segments[1].startsWith('h=')) return null
+  const mount = segments[2]?.startsWith('m=') ? segments[2].slice(2) : ''
+  return { scope: normalizeBfSValue(segments[0]), host: normalizeBfSValue(segments[1].slice(2)), mount }
+}
+
+/** Every scope in `html` that names a host, in document order. */
+export function extractHostedScopes(html: string): HostedScope[] {
+  const hosted: HostedScope[] = []
+  forEachTagAndComment(html, {
+    comment: text => {
+      const scope = hostedOfComment(text)
+      if (scope) hosted.push(scope)
+    },
+    tag: text => {
+      const scope = hostedOfTag(text)
+      if (scope) hosted.push(scope)
+    },
+  })
+  return hosted
+}
+
+/** Calls back for each comment's text and each opening tag's text, in document order. */
+function forEachTagAndComment(
+  html: string,
+  visit: { comment: (text: string) => void; tag: (text: string) => void },
+): void {
   const nextRe = /<!--|<[a-zA-Z]/g
   let i = 0
   while (i < html.length) {
@@ -160,17 +214,30 @@ export function extractExposedScopes(html: string): ExposedScope[] {
     if (m[0] === '<!--') {
       const end = html.indexOf('-->', m.index + 4)
       if (end === -1) break
-      const scope = scopeOfComment(html.slice(m.index + 4, end))
-      if (scope) scopes.push(scope)
+      visit.comment(html.slice(m.index + 4, end))
       i = end + 3
       continue
     }
     const tagEnd = findTagEnd(html, m.index)
     if (tagEnd === -1) break
-    const scope = scopeOfTag(html.slice(m.index, tagEnd))
-    if (scope) scopes.push(scope)
+    visit.tag(html.slice(m.index, tagEnd))
     i = tagEnd
   }
+}
+
+/** Every hydration root and serialized payload in `html`, in document order. */
+export function extractExposedScopes(html: string): ExposedScope[] {
+  const scopes: ExposedScope[] = []
+  forEachTagAndComment(html, {
+    comment: text => {
+      const scope = scopeOfComment(text)
+      if (scope) scopes.push(scope)
+    },
+    tag: text => {
+      const scope = scopeOfTag(text)
+      if (scope) scopes.push(scope)
+    },
+  })
   return scopes
 }
 
@@ -184,6 +251,14 @@ export function exposureViolations(html: string, expected: ExposureExpectation):
     violations.push(
       `hydration roots and payloads differ.\n  expected: ${JSON.stringify(expected.roots)}\n  actual:   ${JSON.stringify(actual)}`,
     )
+  }
+  if (expected.hosted) {
+    const hosted = extractHostedScopes(html)
+    if (!jsonDeepEqual(hosted, expected.hosted)) {
+      violations.push(
+        `scopes that name a host differ.\n  expected: ${JSON.stringify(expected.hosted)}\n  actual:   ${JSON.stringify(hosted)}`,
+      )
+    }
   }
   const decoded = decodeHtmlEntities(html)
   for (const value of expected.absent) {

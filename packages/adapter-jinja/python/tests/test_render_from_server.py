@@ -58,7 +58,15 @@ def client_template(component: str):
 
 
 def server_template(child, props):
-    return f'<i bf-s="{child.scope_attr()}">' + child.render_from_server("avatar", {"name": props["name"], "_bf_slot": "s0"}) + "</i>"
+    return (
+        f'<i bf-s="{child.scope_attr()}" {child.hydration_attrs(False)}>'
+        + child.render_from_server("avatar", {"name": props["name"], "_bf_slot": "s0"})
+        + "</i>"
+    )
+
+
+def server_fragment_template(child, props):
+    return child.scope_comment(False) + "<dt>name</dt>" + child.scope_comment_end()
 
 
 class RenderFromServerTest(unittest.TestCase):
@@ -114,9 +122,32 @@ class RenderFromServerTest(unittest.TestCase):
 
         html = bf.render_from_server("card", {"name": "Ada", "_bf_slot": "s3"})
 
-        self.assertIn('<i bf-s="Page_test_s3">', html)
+        self.assertIn('<i bf-s="Page_test_s3" >', html)
         self.assertRegex(html, r'<b bf-s="Avatar_\d{6}" bf-r=""')
         self.assertIn("bf-p='{&#34;name&#34;:&#34;Ada&#34;}'", html)
+
+    def test_server_child_of_a_client_component_keeps_its_host_link(self):
+        """Its id is the host's id plus the slot, so without `bf-h` the
+        hydration walk would resolve it as a second instance of the host."""
+        bf = new_bf("Panel_test")
+        register(bf, "avatar", client_template("Avatar"))
+        register(bf, "card", server_template)
+        register(bf, "pair", server_fragment_template)
+
+        html = bf.render_child("card", {"name": "Ada", "_bf_slot": "s3"})
+        self.assertIn('<i bf-s="Panel_test_s3" bf-h="Panel_test" bf-m="s3">', html)
+        self.assertNotIn('Panel_test_s3" bf-h="Panel_test" bf-m="s3" bf-r', html)
+
+        fragment = bf.render_child("pair", {"token": "tok_SECRET", "_bf_slot": "s4"})
+        self.assertTrue(fragment.startswith("<!--bf-scope:Panel_test_s4|h=Panel_test|m=s4-->"), fragment)
+
+    def test_server_child_of_a_server_component_names_no_host(self):
+        bf = new_bf()
+        register(bf, "pair", server_fragment_template)
+
+        fragment = bf.render_from_server("pair", {"token": "tok_SECRET", "_bf_slot": "s4"})
+
+        self.assertTrue(fragment.startswith("<!--bf-scope:Page_test_s4-->"), fragment)
 
     def test_a_root_client_component_is_unchanged(self):
         bf = new_bf("Avatar_root")
