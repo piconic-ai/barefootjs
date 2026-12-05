@@ -784,12 +784,17 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
    * shape registered, which a build that compiles file by file never did
    * for a child in another file, whichever file compiled first. So it is
    * settled here, on the scratch instance that compiled the scanned file.
+   *
+   * A file is scanned again when its content changed, and the answer is
+   * replaced each time, an absent one included: a spec kept from the first
+   * scan would name fields the child no longer has, or rebuild a child that
+   * can no longer be rebuilt.
    */
   private adoptRepropsSpecs(scratch: GoTemplateAdapter, irs: ComponentIR[]): void {
     for (const ir of irs) scratch.registerChildComponentShape(ir)
     for (const ir of irs) {
       const name = ir.metadata.componentName
-      if (!name || this.childRepropsReady.has(name)) continue
+      if (!name) continue
       try {
         scratch.generate(ir, { siblingTemplatesRegistered: true })
         scratch.generateTypes(ir)
@@ -798,6 +803,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
       }
       const spec = scratch.childRepropsReady.get(name)
       if (spec) this.childRepropsReady.set(name, spec)
+      else this.childRepropsReady.delete(name)
     }
   }
 

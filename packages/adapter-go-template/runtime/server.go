@@ -64,13 +64,18 @@ func isComponentProps(v reflect.Value) bool {
 // eachChildComponent calls fn with every component instance v holds in a
 // field: a Props struct, a pointer to one, or the elements of a slice of
 // either. An embedded Props (a loop row wrapper's own component) is v itself,
-// not a child.
+// not a child: its fields are walked as v's own, so the slots the row
+// component's template renders are reached with the row's state.
 func eachChildComponent(v reflect.Value, fn func(child reflect.Value)) {
 	for i := 0; i < v.NumField(); i++ {
+		f := v.Field(i)
 		if v.Type().Field(i).Anonymous {
+			if f.Kind() == reflect.Struct {
+				eachChildComponent(f, fn)
+			}
 			continue
 		}
-		visitChildComponent(v.Field(i), fn)
+		visitChildComponent(f, fn)
 	}
 }
 
@@ -155,8 +160,11 @@ func findScripts(v reflect.Value) *ScriptCollector {
 
 // adoptServerState gives a Props value rebuilt from base (bf_reprops re-runs
 // the constructor) the state PropagateServer had settled on base: the
-// constructor knows neither the host link nor the script collector.
-func adoptServerState(rebuilt, base interface{}) interface{} {
+// constructor knows neither the host link nor the script collector. The
+// hydration payload is carried too: the constructor resolves defaults and
+// reports them as passed, so the payload stays the caller's, with the row's
+// overrides (kv, as bf_reprops got them) applied.
+func adoptServerState(rebuilt, base interface{}, kv []interface{}) interface{} {
 	bv, ok := propsStruct(base)
 	if !ok {
 		return rebuilt
@@ -170,8 +178,31 @@ func adoptServerState(rebuilt, base interface{}) interface{} {
 	if isServerProps(cp) && isServerProps(bv) {
 		cp.FieldByName(serverMarkerField).SetBool(bv.FieldByName(serverMarkerField).Bool())
 	}
+	carryCallerProps(cp, bv, kv)
 	propagateServer(cp, findScripts(bv))
 	return cp.Interface()
+}
+
+// carryCallerProps sets cp's hydration payload to base's, patched with the
+// fields kv overrode.
+func carryCallerProps(cp, base reflect.Value, kv []interface{}) {
+	from, to := base.FieldByName("BfCallerProps"), cp.FieldByName("BfCallerProps")
+	if !from.IsValid() || !to.IsValid() || !to.CanSet() || from.Type() != to.Type() {
+		return
+	}
+	if payload, ok := from.Interface().(map[string]interface{}); !ok || payload == nil {
+		return
+	}
+	to.Set(from)
+	var overridden []string
+	values := make(map[string]interface{}, len(kv)/2)
+	for i := 0; i+1 < len(kv); i += 2 {
+		if name, ok := kv[i].(string); ok {
+			overridden = append(overridden, name)
+			values[name] = kv[i+1]
+		}
+	}
+	patchCallerProps(cp, overridden, values)
 }
 
 // ServerHostAttrs is what a server component's root element carries beside

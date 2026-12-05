@@ -285,3 +285,80 @@ func TestFromServerDoesNotSerializeMarkupProps(t *testing.T) {
 		t.Fatalf("the caller's payload was changed: %v", base.BfCallerProps)
 	}
 }
+
+// A loop row wrapper embeds its component's Props (the generated
+// `<Parent><Child>LoopBodyProps`): the row component's own child slots live
+// in the embedded struct, and are part of the row itself.
+type srvRowWrapper struct {
+	srvRowProps
+	Label string `json:"-"`
+}
+
+type srvPageProps struct {
+	ScopeID       string                 `json:"-"`
+	BfIsRoot      bool                   `json:"-"`
+	BfIsChild     bool                   `json:"-"`
+	BfNoHost      bool                   `json:"-"`
+	BfParent      string                 `json:"-"`
+	BfMount       string                 `json:"-"`
+	Scripts       *ScriptCollector       `json:"-"`
+	Portals       *PortalCollector       `json:"-"`
+	BfCallerProps map[string]interface{} `json:"-"`
+	Rows          []srvRowWrapper        `json:"-"`
+}
+
+func TestPropagateServerVisitsTheSlotsOfAnEmbeddedRowProps(t *testing.T) {
+	page := srvPageProps{
+		ScopeID: "Page_test",
+		Rows: []srvRowWrapper{
+			{srvRowProps: newSrvRow("Page_test_s0", "Page_test", "s0"), Label: "a"},
+		},
+	}
+	scripts := NewScriptCollector()
+	PropagateServer(&page, scripts)
+
+	row := page.Rows[0]
+	if !row.BfNoHost {
+		t.Fatalf("a server row of a server page names no host")
+	}
+	// The row's own slots, inside the embedded Props.
+	if !row.CellSlot0.BfNoHost {
+		t.Fatalf("a server child in the row's own template names no host in a server-only tree")
+	}
+	if row.AvatarSlot1.Scripts != scripts {
+		t.Fatalf("the client child in the row's own template did not get the script collector")
+	}
+}
+
+func TestRepropsKeepsTheCallersPayloadAndAppliesTheRowsOverride(t *testing.T) {
+	// The constructor a rebuilder re-runs resolves defaults, and reports them
+	// as if the caller had passed them. The payload is the caller's.
+	type counterProps struct {
+		ScopeID       string                 `json:"-"`
+		Scripts       *ScriptCollector       `json:"-"`
+		BfCallerProps map[string]interface{} `json:"-"`
+		Initial       int                    `json:"initial"`
+		Note          string                 `json:"note"`
+	}
+	RegisterReprops("srvRepropsCounter", func(base interface{}, kv ...interface{}) (interface{}, error) {
+		b := base.(counterProps)
+		b.Initial = kv[1].(int)
+		b.BfCallerProps = map[string]interface{}{"initial": b.Initial, "note": b.Note}
+		return b, nil
+	})
+	base := counterProps{
+		ScopeID: "Page_test_s0", Initial: 0, Note: "fallback",
+		BfCallerProps: map[string]interface{}{"initial": 0},
+	}
+	out, err := Reprops("srvRepropsCounter", base, "Initial", 7)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := out.(counterProps).BfCallerProps
+	if len(got) != 1 || got["initial"] != 7 {
+		t.Fatalf("want the caller's keys with the row's value, got %v", got)
+	}
+	if base.BfCallerProps["initial"] != 0 {
+		t.Fatalf("the shared instance's payload was changed: %v", base.BfCallerProps)
+	}
+}
