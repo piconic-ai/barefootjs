@@ -199,6 +199,13 @@ const LOOP_REFUSALS: Pick<LoopRefusalSpelling, 'destructureMessage' | 'destructu
  */
 export class ErbAdapter extends DslTemplateAdapter implements IRNodeEmitter<ErbRenderCtx> {
   name = 'erb'
+  /** A no-directive component is server output only; its client children are their own roots (#4100). */
+  serverComponentsStayOnServer = true
+
+  // A statement tag, trimmed (`-%>`): the call returns '' and prints nothing.
+  protected override clientRootEntry(componentName: string): string {
+    return `<%- bf.client_root('${componentName}') -%>\n`
+  }
   extension = '.erb'
   templatesPerComponent = true
 
@@ -1133,7 +1140,10 @@ export class ErbAdapter extends DslTemplateAdapter implements IRNodeEmitter<ErbR
     })
     const parts = segments.flatMap((s) => (s.kind === 'entries' ? s.parts : s.expr ? [s.expr] : []))
     const propsHash = parts.length > 0 ? `{ ${parts.join(', ')} }` : '{}'
-    return `${captures.join('')}<%= bf.render_child('${tplName}', ${propsHash}) %>`
+    // A server component's child call says so: a "use client" child then
+    // renders as a hydration root of its own (#4100).
+    const call = this.serverOnly ? 'render_from_server' : 'render_child'
+    return `${captures.join('')}<%= bf.${call}('${tplName}', ${propsHash}) %>`
   }
   // ===========================================================================
   // If-Statement (Conditional Return) Rendering
@@ -1174,7 +1184,10 @@ export class ErbAdapter extends DslTemplateAdapter implements IRNodeEmitter<ErbR
    * own to carry bf-s/bf-p", so both lean on the same runtime helper pair.
    */
   private wrapComponentRootScopeComment(rendered: string): string {
-    return `<%= bf.scope_comment %>${rendered}<%= bf.scope_comment_end %>`
+    // A server component's comment carries no props, and its host only
+    // below a "use client" component (#4100).
+    const open = this.serverOnly ? 'bf.scope_comment(false)' : 'bf.scope_comment'
+    return `<%= ${open} %>${rendered}<%= bf.scope_comment_end %>`
   }
 
   private renderSlot(_slot: IRSlot): string {
@@ -1377,6 +1390,10 @@ export class ErbAdapter extends DslTemplateAdapter implements IRNodeEmitter<ErbR
     // bf-r conditionally; props_attr adds bf-p when props are present.
     // These are all runtime-generated markup (raw helper output, not user
     // text), so no `bf.h` wrap — mirrors mojo's `<%==` raw-output tags.
+    // A server component is no hydration root and its props stay on the
+    // server; it names its host only below a "use client" component,
+    // which the runtime decides (#4100).
+    if (this.serverOnly) return `bf-s="<%= bf.scope_attr %>" <%= bf.hydration_attrs(false) %>`
     return `bf-s="<%= bf.scope_attr %>" <%= bf.hydration_attrs %> <%= bf.props_attr %>`
   }
 

@@ -498,6 +498,30 @@ class SinatraApp < Sinatra::Base
     render_component('PortalExample', heading: 'Portal Example', props: {}, stash: { open: false })
   end
 
+  # A server component with client islands (#4100): `ServerIslands` has no
+  # "use client", so `token` and `user[:email]` stay on the server. Only the
+  # values it passes to its client children are sent.
+  get '/server-islands' do
+    headers 'cache-control' => CACHE_CONTROL
+    render_component('ServerIslands',
+                      heading: 'Server component with client islands',
+                      children: {
+                        'island_counter' => 'IslandCounter',
+                        'island_theme_provider' => 'IslandThemeProvider',
+                        'island_theme_label' => 'IslandThemeLabel',
+                      },
+                      stash: {
+                        token: 'tok_4100_SECRET',
+                        user: { name: 'Ada', email: 'ada@example.test' },
+                        theme: 'dark',
+                        items: [
+                          { id: 'a', label: 'first', count: 10 },
+                          { id: 'b', label: 'second', count: 20 },
+                          { id: 'c', label: 'third', count: 30 },
+                        ],
+                      })
+  end
+
   get '/ai-chat' do
     headers 'cache-control' => CACHE_CONTROL
     render_component('AIChatInteractive',

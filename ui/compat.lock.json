@@ -3841,12 +3841,6 @@
         }
       },
       "children-body-const-fallback-read": {
-        "erb": {
-          "kind": "render",
-          "limitations": [
-            "server-component-props-serialized"
-          ]
-        },
         "go-template": {
           "kind": "render",
           "limitations": [
@@ -19561,12 +19555,6 @@
         }
       },
       "server-component-client-child": {
-        "erb": {
-          "kind": "render",
-          "limitations": [
-            "server-component-props-serialized"
-          ]
-        },
         "go-template": {
           "kind": "render",
           "limitations": [
@@ -19581,12 +19569,6 @@
         }
       },
       "server-component-fragment-client-child": {
-        "erb": {
-          "kind": "render",
-          "limitations": [
-            "server-component-props-serialized"
-          ]
-        },
         "go-template": {
           "kind": "render",
           "limitations": [
@@ -19601,12 +19583,6 @@
         }
       },
       "server-component-fragment-root": {
-        "erb": {
-          "kind": "render",
-          "limitations": [
-            "server-component-props-serialized"
-          ]
-        },
         "go-template": {
           "kind": "render",
           "limitations": [
@@ -19621,12 +19597,6 @@
         }
       },
       "server-component-props": {
-        "erb": {
-          "kind": "render",
-          "limitations": [
-            "server-component-props-serialized"
-          ]
-        },
         "go-template": {
           "kind": "render",
           "limitations": [
@@ -25763,6 +25733,7 @@
       "adapters": [
         "hono",
         "blade",
+        "erb",
         "jinja",
         "minijinja",
         "mojolicious",
@@ -27022,7 +26993,6 @@
         "server-component-props"
       ],
       "adapters": [
-        "erb",
         "go-template",
         "pebble"
       ]
