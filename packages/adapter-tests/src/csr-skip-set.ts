@@ -364,6 +364,10 @@ export const CSR_SKIP_FIXTURES: ReadonlySet<string> = new Set([
   'row-portal-ref-composite',
   'row-portal-ref-scope',
   'row-portal-ref-contents',
+  // Same harness gap for a portaled element of a component nested in a
+  // loop-row child; the per-row value it shows at SSR is what the fixture
+  // pins.
+  'loop-row-child-own-child-row-prop-portal',
   // A `/* @client */` prop on a component inside a loop row: the CSR
   // template omits it by design (it is deferred to `initChild`'s props
   // getters, `IRProp.clientOnly`), and this harness evaluates only the

@@ -1485,6 +1485,15 @@ import { fixture as loopRowChildChildrenNestedReactiveProp } from './loop-row-ch
 // on={highlight()}>`) — both built once per loop by backends that construct
 // a loop row's child components ahead of the rows.
 import { fixture as loopRowChildChildrenNestedRowProp } from './loop-row-child-children-nested-row-prop'
+import { fixture as loopRowChildChildrenOwnChildRowProp } from './loop-row-child-children-own-child-row-prop'
+import { fixture as loopElementRowChildOwnChildRowPropShapes } from './loop-element-row-child-own-child-row-prop-shapes'
+import { fixture as loopRowChildRestOwnChildRowProp } from './loop-row-child-rest-own-child-row-prop'
+import { fixture as loopRowChildRestOwnChildRowPropClient } from './loop-row-child-rest-own-child-row-prop-client'
+import { fixture as loopRowChildOwnChildRowPropPortal } from './loop-row-child-own-child-row-prop-portal'
+import { fixture as loopRowChildOwnChildRowPropPositions } from './loop-row-child-own-child-row-prop-positions'
+import { fixture as loopRowChildDependentDefaultRowProp } from './loop-row-child-dependent-default-row-prop'
+import { fixture as jsxPropReadByDependentDefault } from './jsx-prop-read-by-dependent-default'
+import { fixture as jsxPropDependentDefaultOverridden } from './jsx-prop-dependent-default-overridden'
 import { fixture as loopRowChildChildrenOwnReactiveProp } from './loop-row-child-children-own-reactive-prop'
 import { fixture as loopRowChildChildrenNestedIndexProp } from './loop-row-child-children-nested-index-prop'
 import { fixture as loopRowChildChildrenInnerLoopShadow } from './loop-row-child-children-inner-loop-shadow'
@@ -3006,6 +3015,15 @@ export const jsxFixtures: JSXFixture[] = [
   loopRowChildChildrenNestedShapes,
   loopRowChildChildrenNestedReactiveProp,
   loopRowChildChildrenNestedRowProp,
+  loopRowChildChildrenOwnChildRowProp,
+  loopElementRowChildOwnChildRowPropShapes,
+  loopRowChildRestOwnChildRowProp,
+  loopRowChildRestOwnChildRowPropClient,
+  loopRowChildOwnChildRowPropPortal,
+  loopRowChildOwnChildRowPropPositions,
+  loopRowChildDependentDefaultRowProp,
+  jsxPropReadByDependentDefault,
+  jsxPropDependentDefaultOverridden,
   loopRowChildChildrenOwnReactiveProp,
   loopRowChildChildrenNestedIndexProp,
   loopRowChildChildrenInnerLoopShadow,

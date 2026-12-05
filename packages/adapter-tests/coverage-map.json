@@ -9607,6 +9607,18 @@
         "text"
       ]
     },
+    "jsx-prop-dependent-default-overridden": {
+      "kinds": [
+        "identifier",
+        "logical"
+      ],
+      "axes": [
+        "logical:??"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
     "jsx-prop-loop-row": {
       "kinds": [
         "array-literal",
@@ -9737,6 +9749,18 @@
       ],
       "axes": [
         "literal:number"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "jsx-prop-read-by-dependent-default": {
+      "kinds": [
+        "identifier",
+        "logical"
+      ],
+      "axes": [
+        "logical:??"
       ],
       "contexts": [
         "text"
@@ -10744,6 +10768,26 @@
       "contexts": [
         "attribute",
         "loop"
+      ]
+    },
+    "loop-element-row-child-own-child-row-prop-shapes": {
+      "kinds": [
+        "binary",
+        "call",
+        "identifier",
+        "literal",
+        "member"
+      ],
+      "axes": [
+        "binary:*",
+        "binary:/",
+        "literal:number"
+      ],
+      "contexts": [
+        "attribute",
+        "condition",
+        "loop",
+        "text"
       ]
     },
     "loop-element-row-nested-children-click": {
@@ -11880,6 +11924,18 @@
         "text"
       ]
     },
+    "loop-row-child-children-own-child-row-prop": {
+      "kinds": [
+        "call",
+        "identifier",
+        "member"
+      ],
+      "axes": [],
+      "contexts": [
+        "loop",
+        "text"
+      ]
+    },
     "loop-row-child-children-own-reactive-prop": {
       "kinds": [
         "array-literal",
@@ -12023,6 +12079,25 @@
         "text"
       ]
     },
+    "loop-row-child-dependent-default-row-prop": {
+      "kinds": [
+        "binary",
+        "identifier",
+        "literal",
+        "logical",
+        "member"
+      ],
+      "axes": [
+        "binary:*",
+        "literal:number",
+        "logical:??"
+      ],
+      "contexts": [
+        "attribute",
+        "loop",
+        "text"
+      ]
+    },
     "loop-row-child-index-key": {
       "kinds": [
         "identifier",
@@ -12161,6 +12236,35 @@
         "text"
       ]
     },
+    "loop-row-child-own-child-row-prop-portal": {
+      "kinds": [
+        "call",
+        "identifier",
+        "member",
+        "unsupported"
+      ],
+      "axes": [],
+      "contexts": [
+        "loop",
+        "text"
+      ]
+    },
+    "loop-row-child-own-child-row-prop-positions": {
+      "kinds": [
+        "binary",
+        "call",
+        "identifier",
+        "member"
+      ],
+      "axes": [
+        "binary:+"
+      ],
+      "contexts": [
+        "attribute",
+        "loop",
+        "text"
+      ]
+    },
     "loop-row-child-prop-destinations": {
       "kinds": [
         "identifier",
@@ -12191,6 +12295,30 @@
       ],
       "axes": [],
       "contexts": [
+        "loop",
+        "text"
+      ]
+    },
+    "loop-row-child-rest-own-child-row-prop": {
+      "kinds": [
+        "identifier",
+        "member"
+      ],
+      "axes": [],
+      "contexts": [
+        "attribute",
+        "loop",
+        "text"
+      ]
+    },
+    "loop-row-child-rest-own-child-row-prop-client": {
+      "kinds": [
+        "identifier",
+        "member"
+      ],
+      "axes": [],
+      "contexts": [
+        "attribute",
         "loop",
         "text"
       ]

@@ -145,7 +145,12 @@ export interface LoopRenderHost {
   /** The shape of a child component, by declared name. */
   childShape(declaredName: string): ChildComponentShape | undefined
   /** A child's constructor-derived fields and the fields each reads, by declared name. */
-  childDerivedFieldDeps(declaredName: string): Map<string, ReadonlySet<string>> | undefined
+  childDerivedFieldDeps(comp: IRComponent, declaredName: string): ReadonlyMap<string, ReadonlySet<string>> | undefined
+  /**
+   * The nested call through which the child `comp` calls (of `declaredName`)
+   * hands its own prop `propName` on to a component it renders, or undefined.
+   */
+  childNestedForward(comp: IRComponent, declaredName: string, propName: string): { child: string; prop: string } | undefined
   /** Whether a child has a generated props rebuilder, by declared name. */
   childRepropsReady(declaredName: string): boolean
   /** A child's own Props field name for a JSX attribute, by declared name. */
@@ -1119,9 +1124,13 @@ function isUnreachableFromRowDefine(host: LoopRenderHost, free: ReadonlySet<stri
 }
 
 /**
- * #2448: whether overriding `prop` needs the child's rebuilder because a
- * constructor-derived field reads it, or null when that staleness is refused
- * (or skipped for a `@client` prop).
+ * Whether overriding `prop` needs the child's rebuilder, or null when the
+ * override is refused (or skipped for a `@client` prop). The child's
+ * constructor is the only place two things are computed from the prop: a
+ * constructor-derived field of its own (#2448), and the Props of a component
+ * it renders and hands the prop on to (`<Row n={row.n}>` whose template has
+ * `<Counter initial={n} />`). Patching the child's own field per row reaches
+ * neither.
  */
 function derivedFieldRebuild(
   host: LoopRenderHost,
@@ -1130,21 +1139,25 @@ function derivedFieldRebuild(
   declaredName: string,
   escaped: boolean,
 ): boolean | null {
-  const staleField = derivedFieldReading(host.childDerivedFieldDeps(declaredName), prop.name)
-  if (staleField && !host.childRepropsReady(declaredName)) {
-    if (escaped) return null
-    host.ctx.state.errors.push({
-      code: 'BF101',
-      severity: 'error',
-      message: `Prop '${prop.name}' on <${comp.name}> nested inside a dynamic loop row is overridden per row, but <${comp.name}>'s '${staleField}' field is computed from '${prop.name}' when the shared instance is first constructed and won't recompute per row — it would keep the first row's value on every row.`,
-      loc: prop.loc,
-      suggestion: {
-        message: `Mark this loop position '@client' to render <${comp.name}> client-side, or compute '${staleField}' in the parent and pass it to <${comp.name}> as a plain prop instead of deriving it inside <${comp.name}>.`,
-      },
-    })
-    return null
-  }
-  return !!staleField
+  const staleField = derivedFieldReading(host.childDerivedFieldDeps(comp, declaredName), prop.name)
+  const forward = staleField ? undefined : host.childNestedForward(comp, declaredName, prop.name)
+  if (!staleField && !forward) return false
+  if (host.childRepropsReady(declaredName)) return true
+  if (escaped) return null
+  host.ctx.state.errors.push({
+    code: 'BF101',
+    severity: 'error',
+    message: staleField
+      ? `Prop '${prop.name}' on <${comp.name}> nested inside a dynamic loop row is overridden per row, but <${comp.name}>'s '${staleField}' field is computed from '${prop.name}' when the shared instance is first constructed and won't recompute per row — it would keep the first row's value on every row.`
+      : `Prop '${prop.name}' on <${comp.name}> in a loop row is overridden per row, but <${comp.name}> passes '${prop.name}' to <${forward!.child}>'s '${forward!.prop}' prop when its props are constructed, and the Go template adapter cannot rebuild <${comp.name}> per row — <${forward!.child}> would not receive the row's value.`,
+    loc: prop.loc,
+    suggestion: {
+      message: staleField
+        ? `Mark this loop position '@client' to render <${comp.name}> client-side, or compute '${staleField}' in the parent and pass it to <${comp.name}> as a plain prop instead of deriving it inside <${comp.name}>.`
+        : `Mark this loop position '@client' to render <${comp.name}> client-side, or render <${forward!.child}> in the loop row itself instead of inside <${comp.name}>.`,
+    },
+  })
+  return null
 }
 
 /**

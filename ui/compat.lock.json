@@ -9131,6 +9131,20 @@
           ]
         }
       },
+      "jsx-prop-read-by-dependent-default": {
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "template-time-children-read-into-state"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        }
+      },
       "keyed-row-branch-call": {
         "blade": {
           "kind": "refusal",
@@ -9343,6 +9357,21 @@
           "escape": {
             "state": "escapable",
             "twin": "loop-row-child-outer-state-key-client"
+          }
+        }
+      },
+      "loop-row-child-rest-own-child-row-prop": {
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "loop-row-child-forwarded-row-prop-no-rebuild"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "loop-row-child-rest-own-child-row-prop-client"
           }
         }
       },
@@ -23612,6 +23641,10 @@
         "description": "A named JSX prop holding a nested component, forwarded by the receiving component to a grandchild…",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/jsx-prop-nested-component-forwarded.ts"
       },
+      "jsx-prop-read-by-dependent-default": {
+        "description": "A destructure default reads a JSX-valued prop the call passes as dynamic JSX",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/jsx-prop-read-by-dependent-default.ts"
+      },
       "keyed-row-branch-call": {
         "description": "keyed .map() row: a conditional branch that calls a function is re-rendered when the row is reused",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/keyed-row-branch-call.ts"
@@ -23643,6 +23676,10 @@
       "loop-row-child-outer-state-key": {
         "description": "A component loop row keyed by an expression reading outer state carries its value as data-key",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/loop-row-child-outer-state-key.ts"
+      },
+      "loop-row-child-rest-own-child-row-prop": {
+        "description": "A loop-row child with forwarded children and a rest object passes a per-row prop to a component in…",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/loop-row-child-rest-own-child-row-prop.ts"
       },
       "loop-row-child-scalar-row-wrapper-nested-component": {
         "description": "A wrapper component loop row over a string array prop whose forwarded children nest a component…",
@@ -24483,6 +24520,10 @@
       "loop-row-child-outer-state-key-client": {
         "description": "A component loop row keyed by an expression reading outer state, deferred to the client via /*…",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/loop-row-child-outer-state-key-client.ts"
+      },
+      "loop-row-child-rest-own-child-row-prop-client": {
+        "description": "/* @client */ twin of loop-row-child-rest-own-child-row-prop — the loop renders in the browser",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/loop-row-child-rest-own-child-row-prop-client.ts"
       },
       "loop-row-child-untyped-array-mismatched-keys-typed": {
         "description": "An explicit element type with an optional field lets a loop row calling a child component render…",
@@ -26064,6 +26105,22 @@
         "BF101"
       ]
     },
+    "loop-row-child-forwarded-row-prop-no-rebuild": {
+      "title": "A loop-row component with a rest object can't hand a per-row prop to a component of its own",
+      "kind": "refusal",
+      "given": "a loop row that passes a row-dependent prop to a component which has forwarded children or sits inside an element row, where that component collects a rest object and passes the prop on to a component in its own template (e.g. `items.map(item => <Badge key={item.id} label={item.label}><b>{item.label}</b></Badge>)` with `function Badge({ label, children, ...rest }) { return <em {...rest}><Dot tone={label} />{children}</em> }`)",
+      "expected": "every row's nested component renders with that row's value",
+      "actual": "the compiler refuses with BF101",
+      "fixtures": [
+        "loop-row-child-rest-own-child-row-prop"
+      ],
+      "adapters": [
+        "go-template"
+      ],
+      "diagnostics": [
+        "BF101"
+      ]
+    },
     "loop-row-child-scalar-row-nested-component": {
       "title": "A scalar loop row's forwarded children can't nest a component at SSR",
       "kind": "refusal",
@@ -27115,7 +27172,7 @@
     "template-time-children-read-into-state": {
       "title": "State computed from JSX children the server renders at template time",
       "kind": "refusal",
-      "given": "a component whose signal seed or memo reads its children or another JSX-valued prop (`createSignal(props.children ?? 'missing')`, or one named like the prop that transforms it, `const [children] = createSignal(props.children + '!')`), called with JSX children or a JSX prop that read the caller's data (`<Note>{props.label}!</Note>`, `header={<i>{props.label}</i>}`) or as the element a loop row returns, whatever its children (`items.map((x) => <Note key={x}>own</Note>)`); or a component that forwards such children or such a JSX prop into a prop of a nested component whose signal seed or memo reads it (`<Kid seed={props.children} />` with `createSignal(props.seed ?? 'none')` in `Kid`), directly or through further components",
+      "given": "a component whose signal seed or memo reads its children or another JSX-valued prop (`createSignal(props.children ?? 'missing')`, or one named like the prop that transforms it, `const [children] = createSignal(props.children + '!')`), or whose destructure default reads such a prop (`{ header, fallback = header }`), called with JSX children or a JSX prop that read the caller's data (`<Note>{props.label}!</Note>`, `header={<i>{props.label}</i>}`) or as the element a loop row returns, whatever its children (`items.map((x) => <Note key={x}>own</Note>)`); or a component that forwards such children or such a JSX prop into a prop of a nested component whose signal seed or memo reads it (`<Kid seed={props.children} />` with `createSignal(props.seed ?? 'none')` in `Kid`), directly or through further components",
       "expected": "the state holds the children the call passes (`hi!` for `<Note>{props.label}!</Note>`), not the fallback (`'missing'`); a nested component's state holds the children forwarded to it",
       "actual": "the compiler refuses with BF101",
       "fixtures": [
@@ -27125,6 +27182,7 @@
         "children-read-into-state-forms",
         "children-read-into-state-shadow-transform",
         "children-text-read-into-state",
+        "jsx-prop-read-by-dependent-default",
         "open-rest-spread-child-children"
       ],
       "adapters": [

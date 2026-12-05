@@ -207,7 +207,7 @@ import { collectNullableSeedStructFields } from "./value/prop-member-seed.ts"
 import { collectSpreadSlots, buildSpreadInitializer, collectRestBagSpreadFields } from "./spread/spread-codegen.ts"
 import { isPropsObjectSpread, refuseObjectSpreadsOntoChildren, survivingPropWriters } from "./props/props-spread.ts"
 import { derivedFieldReading, passthroughReadField, refuseTemplateTimeDeliveryToDerivedField, refuseTemplateTimeDeliveryToNestedDerivedField, refuseUndeliveredLoopRowJsxProp } from "./props/derived-field-delivery.ts"
-import { callWrites, collectNestedInputForwards, nestedDerivedReading, passedKeys, type NestedInputForward } from "./props/nested-input-forwards.ts"
+import { callWrites, collectNestedInputForwards, nestedDerivedReading, nestedForwardOf, passedKeys, type NestedInputForward } from "./props/nested-input-forwards.ts"
 import { buildPropTypeOverrides, dependentDefaultNormalization, optDefaultedInputRead, resolvePropGoType, collectNillablePropNames, collectNullableSignalSeedPropNames, seedPassthroughPropName } from "./props/prop-types.ts"
 import { collectStringValueNames } from "./props/prop-classes.ts"
 import { childInputFieldValue, childrenInputFieldValue, childrenInputRead, goOptType, isOptInputParam, optElemGoType, optInputRead } from "./props/input-opt.ts"
@@ -238,6 +238,51 @@ const SYNTH_TYPE_LOC: SourceLocation = {
   end: { line: 0, column: 0 },
 }
 
+type PropsParam = ComponentIR['metadata']['propsParams'][number]
+
+/** Record `value` under `key`, or drop the entry when it is empty. */
+function setOrDelete<V extends { size: number }>(map: Map<string, V>, key: string, value: V): void {
+  if (value.size > 0) map.set(key, value)
+  else map.delete(key)
+}
+
+/**
+ * Whether the call `comp` passes `key` a value that is never `undefined`,
+ * so the receiving component's default for it never runs: an explicit prop
+ * (no spread on the call, which could carry the key too) whose value is a
+ * literal, a template literal, an operator result, or JSX.
+ */
+function callDefinesProp(comp: Pick<IRComponent, 'props'>, key: string): boolean {
+  if (comp.props.some(p => p.value.kind === 'spread')) return false
+  const value = comp.props.find(p => p.name === key)?.value
+  if (!value) return false
+  if (value.kind !== 'expression') return true
+  const e = value.parsed
+  if (!e) return false
+  return e.kind === 'literal' || e.kind === 'template-literal' || e.kind === 'binary' || (e.kind === 'unary' && e.op !== 'void')
+}
+
+/**
+ * The destructured props of a component whose default reads another of its
+ * props (`{ n, second = n }`), by local name, with the local names read. The
+ * constructor computes such a prop when the caller leaves it out or passes
+ * `undefined`; which calls do is decided per call (`callDefinesProp`).
+ */
+function dependentDefaultReads(
+  meta: Pick<ComponentIR['metadata'], 'propsObjectName' | 'propsParams'>,
+  paramNames: ReadonlySet<string>,
+): Map<string, Set<string>> {
+  const out = new Map<string, Set<string>>()
+  if (meta.propsObjectName) return out
+  for (const p of meta.propsParams ?? []) {
+    if (!p.parsed) continue
+    const read = collectPropsReadByCtorInit(p.parsed, null, paramNames)
+    read.delete(p.name)
+    if (read.size > 0) out.set(p.name, read)
+  }
+  return out
+}
+
 /**
  * Everything needed to emit a component's #2448 props rebuilder, captured when
  * its own types are generated so a PARENT can emit the registration into its
@@ -246,7 +291,11 @@ const SYNTH_TYPE_LOC: SourceLocation = {
  * not enough (see `emitRepropsRegistration`).
  */
 type RepropsSpec = {
-  params: { propsField: string; inputField: string; opt: boolean }[]
+  /**
+   * `callerKey`: a `bf.Opt[T]` param's key in `BfCallerProps`, where it is
+   * present exactly when the caller passed the prop.
+   */
+  params: { propsField: string; inputField: string; opt: boolean; callerKey?: string }[]
   usesSearchParams: boolean
 }
 
@@ -766,45 +815,12 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
       scratch.resolvesCrossFileChildShapes = false
       try {
         const result = compileJSX(source, filePath, { adapter: scratch, outputIR: true, siblingTemplatesRegistered: true })
-        const irs = result.files.filter(f => f.type === 'ir').map(f => JSON.parse(f.content) as ComponentIR)
-        this.adoptRepropsSpecs(scratch, irs)
-        return irs
+        return result.files.filter(f => f.type === 'ir').map(f => JSON.parse(f.content) as ComponentIR)
       } catch {
         return []
       }
     },
     registerChildComponentShape: (ir) => this.registerChildComponentShape(ir),
-  }
-
-  /**
-   * Whether a scanned child has a props rebuilder (`childRepropsReady`) is
-   * part of what a parent knows of it: a prop it overrides per loop row is
-   * refused without one (`derivedFieldRebuild`). `recordRepropsSpec` only
-   * records it when the child's types are generated with the child's own
-   * shape registered, which a build that compiles file by file never did
-   * for a child in another file, whichever file compiled first. So it is
-   * settled here, on the scratch instance that compiled the scanned file.
-   *
-   * A file is scanned again when its content changed, and the answer is
-   * replaced each time, an absent one included: a spec kept from the first
-   * scan would name fields the child no longer has, or rebuild a child that
-   * can no longer be rebuilt.
-   */
-  private adoptRepropsSpecs(scratch: GoTemplateAdapter, irs: ComponentIR[]): void {
-    for (const ir of irs) scratch.registerChildComponentShape(ir)
-    for (const ir of irs) {
-      const name = ir.metadata.componentName
-      if (!name) continue
-      try {
-        scratch.generate(ir, { siblingTemplatesRegistered: true })
-        scratch.generateTypes(ir)
-      } catch {
-        continue
-      }
-      const spec = scratch.childRepropsReady.get(name)
-      if (spec) this.childRepropsReady.set(name, spec)
-      else this.childRepropsReady.delete(name)
-    }
   }
 
   /**
@@ -1434,6 +1450,51 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
   private childRepropsReady: Map<string, RepropsSpec> = new Map()
 
   /**
+   * component name -> each prop (the name a caller writes) whose destructure
+   * default reads other props of the component, with the caller-facing Input
+   * fields read (`{ n, second = n }` -> `second` reads `N`). The constructor
+   * computes such a prop when the caller leaves it out or passes
+   * `undefined`, so for that caller it is a constructor-derived field.
+   */
+  private childDefaultDeps: Map<string, Map<string, ReadonlySet<string>>> = new Map()
+
+  /**
+   * component name -> the IR its shape was last registered from, until
+   * `repropsSpec` has read a rebuilder spec off it.
+   */
+  private repropsProbeIrs: Map<string, Pick<ComponentIR, 'metadata' | 'root'>> = new Map()
+
+  /**
+   * The rebuilder spec of the component `name`, or undefined when it can't
+   * have one. The component's own `generateTypes` records it
+   * (`recordRepropsSpec`), which a parent can't wait for: `@barefootjs/vite`
+   * compiles every file onto one adapter in discovery order, and a parent
+   * reads a cross-file child's shape from the child's source before the
+   * child's own compile (`ensureCrossFileChildShapes`); a same-file child
+   * declared after its parent generates after it too. So a spec not recorded
+   * yet is read off the IR the shape was registered from, by generating its
+   * types on a separate instance whose output is discarded. The answer is
+   * then the same whatever order the components compile in.
+   */
+  private repropsSpec(name: string): RepropsSpec | undefined {
+    const recorded = this.childRepropsReady.get(name)
+    if (recorded) return recorded
+    const ir = this.repropsProbeIrs.get(name)
+    if (!ir) return undefined
+    // Once per registration, whatever the answer.
+    this.repropsProbeIrs.delete(name)
+    const probe = new GoTemplateAdapter(this.options)
+    probe.childComponentShapes = this.childComponentShapes
+    probe.childDerivedFieldDeps = this.childDerivedFieldDeps
+    probe.childDefaultDeps = this.childDefaultDeps
+    probe.childrenWithOwnChildren = this.childrenWithOwnChildren
+    probe.generateTypes(ir as ComponentIR)
+    const spec = probe.childRepropsReady.get(name)
+    if (spec) this.childRepropsReady.set(name, spec)
+    return spec
+  }
+
+  /**
    * Components that render a child component of their own
    * (`hasChildComponents`), by declared name: their constructor derives those
    * instances from its scope id, so a row that takes a fresh scope
@@ -1537,21 +1598,58 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
       const passthrough = passthroughReadField(init, ir.metadata.propsObjectName ?? null, canonical)
       if (passthrough !== capitalizeFieldName(field)) shadowDeps.set(field, new Set([...read].map(canonical)))
     }
-    if (deps.size > 0) this.childDerivedFieldDeps.set(name, deps)
-    if (shadowDeps.size > 0) this.childShadowTransformDeps.set(name, shadowDeps)
+    const defaults = new Map<string, ReadonlySet<string>>()
+    for (const [local, read] of dependentDefaultReads(ir.metadata, paramNames)) {
+      defaults.set(sourceOf.get(local) ?? local, new Set([...read].map(canonical)))
+    }
+    // Each replaces what an earlier registration of the same component left.
+    setOrDelete(this.childDerivedFieldDeps, name, deps)
+    setOrDelete(this.childShadowTransformDeps, name, shadowDeps)
+    setOrDelete(this.childDefaultDeps, name, defaults)
+  }
+
+  /**
+   * The constructor-derived fields of `declaredName` and the props each
+   * reads, as they stand for the call `comp`: its derived fields, plus each
+   * prop whose default reads another prop (`childDefaultDeps`) unless the
+   * call passes it a value that is never `undefined`, and through such a
+   * prop the derived fields that read it.
+   */
+  private derivedFieldDepsAt(comp: IRComponent, declaredName: string): ReadonlyMap<string, ReadonlySet<string>> | undefined {
+    const derived = this.childDerivedFieldDeps.get(declaredName)
+    const live = [...(this.childDefaultDeps.get(declaredName) ?? [])].filter(([key]) => !callDefinesProp(comp, key))
+    if (live.length === 0) return derived
+    const out = new Map<string, ReadonlySet<string>>(derived ?? [])
+    const add = (field: string, reads: ReadonlySet<string>) => out.set(field, new Set([...(out.get(field) ?? []), ...reads]))
+    for (const [key, reads] of live) {
+      for (const [field, fieldReads] of derived ?? []) if (fieldReads.has(capitalizeFieldName(key))) add(field, reads)
+      add(key, reads)
+    }
+    return out
   }
 
   /**
    * The constructor-derived fields of `declaredName` a value delivered after
    * construction (`bf_with_children` / `bf_with_props`) leaves wrong: every
    * derived field, plus a field named like a prop that transforms it
-   * (`childShadowTransformDeps`).
+   * (`childShadowTransformDeps`). With the call `comp` that delivers the
+   * value, also a prop whose default reads it and can run for that call
+   * (`derivedFieldDepsAt`).
    */
-  private lateDeliveryDerivedDeps(declaredName: string): ReadonlyMap<string, ReadonlySet<string>> | undefined {
-    const derived = this.childDerivedFieldDeps.get(declaredName)
+  private lateDeliveryDerivedDeps(declaredName: string, comp?: IRComponent): ReadonlyMap<string, ReadonlySet<string>> | undefined {
+    const derived = comp ? this.derivedFieldDepsAt(comp, declaredName) : this.childDerivedFieldDeps.get(declaredName)
     const shadow = this.childShadowTransformDeps.get(declaredName)
     if (!shadow) return derived
     return new Map([...(derived ?? []), ...shadow])
+  }
+
+  /**
+   * The keys the call `comp` in this component's template passes. Which keys
+   * this component's own caller passes is unknown here, so a key a spread
+   * carries from an optional param is not counted.
+   */
+  private rowCallPassedKeys(comp: IRComponent): ReadonlySet<string> {
+    return passedKeys(callWrites(comp, { propsObjectName: this.state.propsObjectName, propsParams: this.state.currentPropsParams }), new Set())
   }
 
   /**
@@ -1561,13 +1659,11 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
    * component it forwards the value into (#3986). Returns whether it refused.
    */
   private refuseLateDelivery(comp: IRComponent, declaredName: string, propName: string, loc: SourceLocation): boolean {
-    if (refuseTemplateTimeDeliveryToDerivedField(this.state, comp.name, this.lateDeliveryDerivedDeps(declaredName), propName, loc)) return true
+    if (refuseTemplateTimeDeliveryToDerivedField(this.state, comp.name, this.lateDeliveryDerivedDeps(declaredName, comp), propName, loc)) return true
     const nested = nestedDerivedReading(
       declaredName,
       propName,
-      // Which keys this component's own caller passes is unknown here, so
-      // a key a spread carries from an optional param is not counted.
-      passedKeys(callWrites(comp, { propsObjectName: this.state.propsObjectName, propsParams: this.state.currentPropsParams }), new Set()),
+      this.rowCallPassedKeys(comp),
       (component) => this.childNestedInputForwards.get(component),
       (component, prop) => derivedFieldReading(this.lateDeliveryDerivedDeps(component), prop),
     )
@@ -1605,6 +1701,10 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     augmentInheritedPropAccesses(ir as ComponentIR)
     if (hasChildComponents(ir.root)) this.childrenWithOwnChildren.add(name)
     else this.childrenWithOwnChildren.delete(name)
+    // A spec recorded from an earlier registration describes a source that
+    // may have changed since; it is read again off this one (`repropsSpec`).
+    this.childRepropsReady.delete(name)
+    this.repropsProbeIrs.set(name, ir)
     for (const key of collectNullableSeedStructFields(ir.metadata, ir.root)) this.fileNullableSeedStructFields.add(key)
     // Both sets on `ChildComponentShape` are looked up by a PARENT against the
     // name it wrote at the JSX call site, so they are keyed by
@@ -2008,7 +2108,8 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     nestedComponents: NestedComponentInfo[],
     spreadSlots: SpreadSlotInfo[],
   ): void {
-    if (!this.childDerivedFieldDeps.has(componentName) && !this.childrenWithOwnChildren.has(componentName)) return
+    const derives = this.childDerivedFieldDeps.has(componentName) || this.childDefaultDeps.has(componentName)
+    if (!derives && !this.childrenWithOwnChildren.has(componentName)) return
 
     const params = ir.metadata.propsParams ?? []
     const takenInput = new Set(this.propParamFieldNamesUnion(ir.metadata.propsParams ?? []))
@@ -2019,11 +2120,13 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
       this.nonCollidingContextConsumers(takenInput).length === 0
     if (!eligible) return
 
+    const callerKeys = this.callerPropKeys(params)
     this.childRepropsReady.set(componentName, {
       params: params.map(p => ({
         propsField: propsFieldName(p, ir.metadata),
         inputField: capitalizeFieldName(p.sourceName ?? p.name),
         opt: isOptInputParam(p),
+        callerKey: isOptInputParam(p) ? callerKeys.get(p) : undefined,
       })),
       usesSearchParams: this.usesSearchParams(ir),
     })
@@ -2049,7 +2152,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
   private emitOwnedReprops(lines: string[], owner: string): void {
     for (const [childName, ownerName] of this.repropsOwner) {
       if (ownerName !== owner) continue
-      const spec = this.childRepropsReady.get(childName)
+      const spec = this.repropsSpec(childName)
       if (!spec) continue
       this.emitRepropsRegistration(lines, childName, spec)
     }
@@ -2083,15 +2186,26 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     lines.push('\t\t\tBfParent: b.BfParent,')
     lines.push('\t\t\tBfMount: b.BfMount,')
     if (usesSearchParams) lines.push('\t\t\tSearchParams: b.SearchParams,')
-    for (const { propsField, inputField, opt } of params) {
+    for (const p of params) {
+      if (p.callerKey !== undefined) continue
       // A `bf.Opt[T]` field takes the Props field's JS value as its state.
       // The children slot carries a `null` across the rebuild (`childrenInputFieldValue`).
-      const value = opt ? childInputFieldValue(componentName, inputField, `b.${propsField}`, false)
-        : inputField === CHILDREN_FIELD ? childrenInputFieldValue(componentName, inputField, `b.${propsField}`)
-        : `b.${propsField}`
-      lines.push(`\t\t\t${inputField}: ${value},`)
+      const value = p.opt ? childInputFieldValue(componentName, p.inputField, `b.${p.propsField}`, false)
+        : p.inputField === CHILDREN_FIELD ? childrenInputFieldValue(componentName, p.inputField, `b.${p.propsField}`)
+        : `b.${p.propsField}`
+      lines.push(`\t\t\t${p.inputField}: ${value},`)
     }
     lines.push('\t\t}')
+    // A prop the caller left out stays left out, and one it passed keeps the
+    // value it passed (`undefined` included): the Props field holds what the
+    // constructor made of it (a destructure default, which may read a prop
+    // this row overrides), and handing that back would keep it.
+    for (const p of params) {
+      if (p.callerKey === undefined) continue
+      lines.push(`\t\tif v, passed := b.BfCallerProps[${JSON.stringify(p.callerKey)}]; passed {`)
+      lines.push(`\t\t\tin.${p.inputField} = ${childInputFieldValue(componentName, p.inputField, 'v', false)}`)
+      lines.push('\t\t}')
+    }
     lines.push('\t\tfor i := 0; i < len(kv); i += 2 {')
     lines.push('\t\t\tname, _ := kv[i].(string)')
     lines.push('\t\t\tvar err error')
@@ -2123,6 +2237,9 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     lines.push('\t\tp.BfIsRoot = b.BfIsRoot')
     lines.push('\t\tp.BfIsChild = b.BfIsChild')
     lines.push('\t\tp.BfDataKey = b.BfDataKey')
+    // The constructor builds the component's own children anew, so the
+    // collector goes to them as well as to the rebuilt props.
+    lines.push('\t\tbf.PropagatePortals(&p, b.Portals)')
     lines.push('\t\treturn p, nil')
     lines.push('\t})')
     lines.push('}')
@@ -2874,20 +2991,31 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
    * (the reference never serializes rest keys), except the closed-type rest
    * keys the client reads (#3845).
    */
+  /**
+   * Each prop param that has a key in `bfCallerProps`, with that key.
+   * `children` has none: it is DOM content, not hydration data (#1952),
+   * excluded the same way `emitPropsDataFields` excludes it from the Props
+   * struct. The key uses the tag algorithm `emitPropsDataFields` uses for
+   * the Props field's own `json:"…"` tag, re-derived against a FRESH set:
+   * props are always processed first, in the same order, over an empty set
+   * in BOTH places, so the two computations can't disagree. A param whose
+   * tag collides is dropped from the wire, as its Props field would be.
+   */
+  private callerPropKeys(params: readonly PropsParam[]): Map<PropsParam, string> {
+    const taken = new Set<string>()
+    const keys = new Map<PropsParam, string>()
+    for (const param of params) {
+      if (isChildrenPropParam(param)) continue
+      const key = this.claimJsonTag(this.toJsonTag(param.sourceName ?? param.name), taken)
+      if (key !== '-') keys.set(param, key)
+    }
+    return keys
+  }
+
   private emitCallerPropsInit(lines: string[], ir: ComponentIR): void {
     lines.push('\tbfCallerProps := map[string]interface{}{}')
-    const bfCallerPropsTakenTags = new Set<string>()
 
-    for (const param of ir.metadata.propsParams) {
-      // Children are DOM content, not hydration data (#1952) — excluded the
-      // same way `emitPropsDataFields` excludes them from the Props struct.
-      if (isChildrenPropParam(param)) continue
-      // Same tag algorithm `emitPropsDataFields` uses for the Props field's
-      // own `json:"…"` tag, re-derived against a FRESH set: props are always
-      // processed first, in the same order, over an empty set in BOTH
-      // places, so the two computations can't disagree.
-      const callerKey = this.claimJsonTag(this.toJsonTag(param.sourceName ?? param.name), bfCallerPropsTakenTags)
-      if (callerKey === '-') continue // tag collision — dropped from the wire, same as the Props field itself would be
+    for (const [param, callerKey] of this.callerPropKeys(ir.metadata.propsParams)) {
       if (isOptInputParam(param)) {
         // The caller's own `bf.Opt` field: its key is on the wire only when
         // it was passed, and its value is the JS value (`undefined`, which
@@ -7588,7 +7716,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     if (comp !== this.rangedRowRoot) return this.wrapLoopRowPropOverrides(slot, declaredName, overrides)
     let rowOverrides = overrides
     if (this.childrenWithOwnChildren.has(declaredName)) {
-      if (this.childRepropsReady.has(declaredName)) {
+      if (this.repropsSpec(declaredName)) {
         if (!this.repropsOwner.has(declaredName)) this.repropsOwner.set(declaredName, this.state.componentName)
         rowOverrides = { args: overrides?.args ?? '', helper: 'bf_reprops', bagEntries: overrides?.bagEntries ?? [] }
       } else {
@@ -8030,8 +8158,13 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     isLoopShadowedName: (name) => this.isLoopShadowedName(name),
     resolveChildName: (name) => this.resolveChildName(name),
     childShape: (declaredName) => this.childComponentShapes.get(declaredName),
-    childDerivedFieldDeps: (declaredName) => this.childDerivedFieldDeps.get(declaredName),
-    childRepropsReady: (declaredName) => this.childRepropsReady.has(declaredName),
+    childDerivedFieldDeps: (comp, declaredName) => this.derivedFieldDepsAt(comp, declaredName),
+    childRepropsReady: (declaredName) => this.repropsSpec(declaredName) !== undefined,
+    childNestedForward: (comp, declaredName, propName) => nestedForwardOf(
+      this.childNestedInputForwards.get(declaredName),
+      propName,
+      this.rowCallPassedKeys(comp),
+    ),
     childPropFieldName: (declaredName, propName) => this.childPropFieldNames.get(declaredName)?.get(propName),
     repropsOwner: () => this.repropsOwner,
     isTemplateFragment: (go, kind) => this.isTemplateFragment(go, kind),

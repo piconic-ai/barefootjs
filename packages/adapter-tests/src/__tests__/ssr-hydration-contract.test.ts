@@ -181,6 +181,11 @@ const statelessFixtures = new Set([
   // (`s0`) for the rows the client creates. The full-SSR base fixture
   // (`nested-loop-child-component-rest-own-child`) stays checked here.
   'nested-loop-child-component-rest-own-child-client',
+  // Same client-only row elision: the escape renders no rows at SSR, while
+  // the row component's own client JS wires its nested child's slot (`s0`)
+  // for the rows the client creates. The full-SSR base fixture
+  // (`loop-row-child-rest-own-child-row-prop`) stays checked here.
+  'loop-row-child-rest-own-child-row-prop-client',
 ])
 
 describe('SSR-Hydration Contract', () => {

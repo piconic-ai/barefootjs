@@ -1274,7 +1274,9 @@ func init() {
 			BfParent: b.BfParent,
 			BfMount: b.BfMount,
 			Label: b.Label,
-			Initial: bf.Coerce(IslandCounterInput{}.Initial, b.Initial),
+		}
+		if v, passed := b.BfCallerProps["initial"]; passed {
+			in.Initial = bf.Coerce(IslandCounterInput{}.Initial, v)
 		}
 		for i := 0; i < len(kv); i += 2 {
 			name, _ := kv[i].(string)
@@ -1297,6 +1299,7 @@ func init() {
 		p.BfIsRoot = b.BfIsRoot
 		p.BfIsChild = b.BfIsChild
 		p.BfDataKey = b.BfDataKey
+		bf.PropagatePortals(&p, b.Portals)
 		return p, nil
 	})
 }
