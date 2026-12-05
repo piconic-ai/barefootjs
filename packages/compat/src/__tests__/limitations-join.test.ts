@@ -274,10 +274,6 @@ describe('limitation registry ↔ adapter declarations', () => {
   }
 })
 
-const SERVER_COMPONENT_PINNED_ADAPTERS = [
-  'go-template',
-]
-
 describe('e2e quarantine citations', () => {
   const adapter = (id: string, fixture?: 'pin' | 'divergence'): LimitationsAdapterInput => ({
     id,
@@ -302,16 +298,7 @@ describe('e2e quarantine citations', () => {
   // drops out (a pin or render divergence on the fixture) is written down
   // here by name, `limitation id → fixture id → adapter ids`, so a shorter
   // list than expected goes red instead of publishing silently.
-  const FIXTURE_ROW_EXCLUSIONS: Readonly<Record<string, Readonly<Record<string, readonly string[]>>>> = {
-    // The template adapters still serve different markup for these two
-    // fixtures (`server-component-props-serialized`), so the client-only
-    // row is not established on them. An adapter leaves this list in the
-    // change that removes its render divergence.
-    'csr-server-component-child-scope': {
-      'server-component-client-child': SERVER_COMPONENT_PINNED_ADAPTERS,
-      'children-body-const-fallback-read': SERVER_COMPONENT_PINNED_ADAPTERS,
-    },
-  }
+  const FIXTURE_ROW_EXCLUSIONS: Readonly<Record<string, Readonly<Record<string, readonly string[]>>>> = {}
   const fixtureRows = new Map(
     e2eCitations.flatMap(c => (c.fixture === undefined ? [] : [[`${c.limitation}::${c.fixture}`, c] as const])),
   )

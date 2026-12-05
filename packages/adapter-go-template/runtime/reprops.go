@@ -103,7 +103,11 @@ func Reprops(name string, base interface{}, kv ...interface{}) (interface{}, err
 			name,
 		)
 	}
-	return fn(base, kv...)
+	rebuilt, err := fn(base, kv...)
+	if err != nil {
+		return nil, err
+	}
+	return adoptServerState(rebuilt, base), nil
 }
 
 // RepropsTypeError is the error a generated rebuilder returns when handed a

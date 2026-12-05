@@ -1042,8 +1042,8 @@ export class XslateAdapter extends DslTemplateAdapter implements IRNodeEmitter<X
    * own to carry bf-s/bf-p", so both lean on the same runtime helper pair.
    */
   private wrapComponentRootScopeComment(rendered: string): string {
-    // A server component's comment carries no props, and its host only when
-    // a "use client" component rendered it (#4100).
+    // A server component's comment carries no props, and its host only
+    // below a "use client" component (#4100).
     const open = this.serverOnly ? '$bf.scope_comment(0)' : '$bf.scope_comment()'
     return `<: ${open} | mark_raw :>${rendered}<: $bf.scope_comment_end() | mark_raw :>`
   }
@@ -1223,8 +1223,8 @@ export class XslateAdapter extends DslTemplateAdapter implements IRNodeEmitter<X
     // bf-s is the addressable scope id. hydration_attrs adds bf-h / bf-m /
     // bf-r conditionally; props_attr adds bf-p when props are present.
     // A server component is no hydration root and its props stay on the
-    // server; it names its host only when a "use client" component
-    // rendered it, which the runtime decides (#4100).
+    // server; it names its host only below a "use client" component, at
+    // any depth, which the runtime decides (#4100).
     if (this.serverOnly) return `bf-s="<: $bf.scope_attr() :>" <: $bf.hydration_attrs(0) | mark_raw :>`
     return `bf-s="<: $bf.scope_attr() :>" <: $bf.hydration_attrs() | mark_raw :> <: $bf.props_attr() | mark_raw :>`
   }

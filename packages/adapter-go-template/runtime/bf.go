@@ -265,6 +265,12 @@ func FuncMap() template.FuncMap {
 		"bf_reprops": Reprops,
 
 		// Scope comment for fragment roots
+		// Server components (#4100, server.go): a root that writes no bf-r
+		// and no props, and the call that makes a "use client" child a root.
+		"bfServerHostAttrs":    ServerHostAttrs,
+		"bfServerScopeComment": ServerScopeComment,
+		"bf_from_server":       FromServer,
+
 		"bfScopeComment":    ScopeComment,
 		"bfScopeCommentEnd": ScopeCommentEnd,
 
@@ -3845,6 +3851,8 @@ func WithProps(props interface{}, kv ...interface{}) (interface{}, error) {
 	}
 	copyPtr := reflect.New(v.Type())
 	copyPtr.Elem().Set(v)
+	var overridden []string
+	values := make(map[string]interface{}, len(kv)/2)
 	for i := 0; i < len(kv); i += 2 {
 		name, ok := kv[i].(string)
 		if !ok {
@@ -3857,7 +3865,10 @@ func WithProps(props interface{}, kv ...interface{}) (interface{}, error) {
 		if err := setStructFieldValue(target, kv[i+1]); err != nil {
 			return nil, fmt.Errorf("bf_with_props: field %s: %w", name, err)
 		}
+		overridden = append(overridden, name)
+		values[name] = kv[i+1]
 	}
+	patchCallerProps(copyPtr.Elem(), overridden, values)
 	return copyPtr.Elem().Interface(), nil
 }
 
@@ -4317,30 +4328,12 @@ func renderTemplateErrorPanel(componentName string, err error) string {
 // (one fresh collector pair per page) and RenderFragment (a shared pair across
 // several islands) funnel through here so their wiring stays identical.
 func (r *Renderer) renderComponentInto(opts RenderOptions, scriptCollector *ScriptCollector, portalCollector *PortalCollector) template.HTML {
-	// Inject the shared collectors into the props.
-	setScriptsField(opts.Props, scriptCollector)
 	// Portals propagate RECURSIVELY (PropagatePortals), not just to direct
 	// children like Scripts below — see that function's docstring (#3119).
 	PropagatePortals(opts.Props, portalCollector)
-
-	// Auto-detect and process child component props (slices)
-	childSlices := findChildComponentSlices(opts.Props)
-	for _, slice := range childSlices {
-		setScopeIDsOnSlice(slice)
-		setScriptsOnSlice(slice, scriptCollector)
-		setBoolOnSlice(slice, "BfIsChild", true)
-	}
-
-	// Auto-detect and process single child component props
-	singleChildren := findSingleChildComponents(opts.Props)
-	for _, child := range singleChildren {
-		setScopeIDOnSingle(child)
-		setScriptsOnSingle(child, scriptCollector)
-		setBoolField(child, "BfIsChild", true)
-	}
-
-	// Mark the root component so BfPropsAttr emits bf-p only for it
-	setBoolField(opts.Props, "BfIsRoot", true)
+	wireRoot(opts.Props, scriptCollector)
+	// What a server component's template reads at any depth (#4100).
+	PropagateServer(opts.Props, scriptCollector)
 
 	// Render the component template.
 	//
@@ -4370,6 +4363,34 @@ func (r *Renderer) renderComponentInto(opts RenderOptions, scriptCollector *Scri
 	}
 
 	return template.HTML(componentBuf.String())
+}
+
+// wireRoot marks props as a hydration root and wires its direct children:
+// the script collector on the root and on each direct child, a scope id for
+// a child that has none, and the child flag. Shared by the page root
+// (renderComponentInto) and a "use client" component a server component
+// renders (FromServer), so the two kinds of root cannot drift.
+func wireRoot(props interface{}, scriptCollector *ScriptCollector) {
+	setScriptsField(props, scriptCollector)
+
+	// Auto-detect and process child component props (slices)
+	childSlices := findChildComponentSlices(props)
+	for _, slice := range childSlices {
+		setScopeIDsOnSlice(slice)
+		setScriptsOnSlice(slice, scriptCollector)
+		setBoolOnSlice(slice, "BfIsChild", true)
+	}
+
+	// Auto-detect and process single child component props
+	singleChildren := findSingleChildComponents(props)
+	for _, child := range singleChildren {
+		setScopeIDOnSingle(child)
+		setScriptsOnSingle(child, scriptCollector)
+		setBoolField(child, "BfIsChild", true)
+	}
+
+	// Mark the root component so BfPropsAttr emits bf-p only for it
+	setBoolField(props, "BfIsRoot", true)
 }
 
 func (r *Renderer) Render(opts RenderOptions) string {
@@ -4498,7 +4519,10 @@ func rescopeIslandProps(props interface{}, newID string) interface{} {
 		return props
 	}
 	ids := &scopeRemap{}
-	if sf, ok := v.Type().FieldByName("ScopeID"); ok && isScopeMetaField(sf, "ScopeID") && len(sf.Index) == 1 {
+	// A loop row wrapper embeds its component's Props, so its ScopeID is a
+	// promoted field: map that id too, or the instances below would follow a
+	// freshly minted id and not newID.
+	if sf, ok := v.Type().FieldByName("ScopeID"); ok && isScopeMetaField(sf, "ScopeID") {
 		if old := v.FieldByIndex(sf.Index).String(); old != "" {
 			ids.add(old, newID)
 		}
@@ -4566,6 +4590,13 @@ func (m *scopeRemap) value(v reflect.Value) reflect.Value {
 	switch v.Kind() {
 	case reflect.Ptr:
 		if v.IsNil() || v.Elem().Kind() != reflect.Struct {
+			return v
+		}
+		// The request's collectors are shared, never copied: a copy would
+		// take the registrations of everything rendered from it (a client
+		// component a server component renders, FromServer).
+		switch v.Interface().(type) {
+		case *ScriptCollector, *PortalCollector:
 			return v
 		}
 		cp := reflect.New(v.Elem().Type())

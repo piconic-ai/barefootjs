@@ -282,6 +282,7 @@ func main() {
 	mux.HandleFunc("GET "+basePath, indexHandler)
 	mux.HandleFunc("GET "+basePath+"/{$}", indexHandler)
 	mux.HandleFunc("GET "+basePath+"/counter", counterHandler)
+	mux.HandleFunc("GET "+basePath+"/server-islands", serverIslandsHandler)
 	mux.HandleFunc("GET "+basePath+"/toggle", toggleHandler)
 	mux.HandleFunc("GET "+basePath+"/todos", todosHandler)
 	mux.HandleFunc("GET "+basePath+"/todos-ssr", todosSSRHandler)
@@ -369,6 +370,28 @@ func indexHandler(w http.ResponseWriter, _ *http.Request) {
 %s%s
 </body>
 </html>`, basePath, basePath, basePath, siteHeaderHTML, body)
+}
+
+// serverIslandsHandler renders a server component (no "use client") that
+// renders client components. `Token` and `User.Email` stay on the server:
+// the page carries only the props each client component was given (#4100).
+func serverIslandsHandler(w http.ResponseWriter, _ *http.Request) {
+	w.Header().Set("Cache-Control", cacheableCacheControl)
+	props := NewServerIslandsProps(ServerIslandsInput{
+		Token: "tok_4100_SECRET",
+		User:  ServerIslandsUser{Name: "Ada", Email: "ada@example.test"},
+		Theme: "dark",
+		Items: []ServerIslandsItem{
+			{ID: "a", Label: "first", Count: 10},
+			{ID: "b", Label: "second", Count: 20},
+			{ID: "c", Label: "third", Count: 30},
+		},
+	})
+	render(w, http.StatusOK, "ServerIslands", bf.RenderOptions{
+		Props:   &props,
+		Title:   "Server islands - BarefootJS",
+		Heading: "Server component with client islands",
+	})
 }
 
 func counterHandler(w http.ResponseWriter, _ *http.Request) {

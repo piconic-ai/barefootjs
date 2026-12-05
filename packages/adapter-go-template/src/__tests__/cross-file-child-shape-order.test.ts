@@ -173,3 +173,38 @@ export function Page() { return <div><Helper /><Icon /></div> }
     expect(cold).not.toContain("renderChild('Helper',")
   })
 })
+
+// A child in another file whose constructor derives a field from a prop the
+// parent overrides per loop row: the parent calls its props rebuilder
+// (`bf_reprops`). Whether the child has one used to be recorded only when its
+// types were generated with its shape already registered, which a file-by-file
+// build never did for a child in another file, so the parent was refused
+// (BF101) in every order.
+const rowCounter = `
+'use client'
+import { createSignal } from '@barefootjs/client'
+export function RowCounter(props: { label: string; initial?: number }) {
+  const [count, setCount] = createSignal(props.initial ?? 0)
+  return <button onClick={() => setCount(n => n + 1)}>{props.label}:{count()}</button>
+}
+`
+const rowList = `
+'use client'
+import { createSignal } from '@barefootjs/client'
+import { RowCounter } from './row-counter'
+type Row = { id: string; label: string; n: number }
+export function RowList(props: { rows: Row[] }) {
+  const [rows] = createSignal<Row[]>(props.rows)
+  return <ul>{rows().map(row => <li key={row.id}><RowCounter label={row.label} initial={row.n} /></li>)}</ul>
+}
+`
+
+describe('a cross-file child rebuilt per loop row', () => {
+  test('the parent calls its rebuilder in every compile order', () => {
+    const out = expectOrderIndependent({ 'row-list.tsx': rowList, 'row-counter.tsx': rowCounter })
+    expect(out['row-list.tsx']).not.toContain('BF101')
+    expect(out['row-list.tsx']).toContain('(bf_reprops "RowCounter" $.RowCounterSlot')
+    // The rebuilder lands in the parent's type block, as for a same-file child.
+    expect(out['row-list.tsx']).toContain('bf.RegisterReprops("RowCounter"')
+  })
+})

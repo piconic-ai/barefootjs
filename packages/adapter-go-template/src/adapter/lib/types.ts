@@ -285,7 +285,7 @@ export function restBagBinding(
 
 /** Fields every generated `<C>Input` / `<C>Props` struct may carry besides the component's own. */
 const GENERATED_STRUCT_FIELDS: ReadonlySet<string> = new Set([
-  'ScopeID', 'BfParent', 'BfMount', 'BfDataKey', 'BfCallerProps', 'BfIsChild', 'BfIsRoot',
+  'ScopeID', 'BfParent', 'BfMount', 'BfDataKey', 'BfCallerProps', 'BfIsChild', 'BfIsRoot', 'BfNoHost',
   'BfRowVars', 'BfLoopItem', 'Scripts', 'Portals', 'SearchParams',
 ])
 
