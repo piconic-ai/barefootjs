@@ -238,13 +238,6 @@ const SYNTH_TYPE_LOC: SourceLocation = {
   end: { line: 0, column: 0 },
 }
 
-/**
- * Everything needed to emit a component's #2448 props rebuilder, captured when
- * its own types are generated so a PARENT can emit the registration into its
- * own type block (`emitOwnedReprops`). `propsField` (LOCAL) and `inputField`
- * (caller-facing) diverge only for an aliased destructured prop — one name is
- * not enough (see `emitRepropsRegistration`).
- */
 type PropsParam = ComponentIR['metadata']['propsParams'][number]
 
 /** Record `value` under `key`, or drop the entry when it is empty. */
@@ -290,6 +283,13 @@ function dependentDefaultReads(
   return out
 }
 
+/**
+ * Everything needed to emit a component's #2448 props rebuilder, captured when
+ * its own types are generated so a PARENT can emit the registration into its
+ * own type block (`emitOwnedReprops`). `propsField` (LOCAL) and `inputField`
+ * (caller-facing) diverge only for an aliased destructured prop — one name is
+ * not enough (see `emitRepropsRegistration`).
+ */
 type RepropsSpec = {
   /**
    * `callerKey`: a `bf.Opt[T]` param's key in `BfCallerProps`, where it is
