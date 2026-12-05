@@ -443,7 +443,8 @@ export function Parent() {
 }
 `)
     expect(template).toContain('{% set bf_prop_0 %}')
-    expect(template).toContain("'data-slot': bf_prop_0")
+    // `Parent` is a server component, so its call marks the capture as markup.
+    expect(template).toContain("'data-slot': bf.backend.mark_raw(bf_prop_0)")
     expect(template).not.toContain('data-slot %}')
     expect(template).not.toContain('data-slot_')
   })
