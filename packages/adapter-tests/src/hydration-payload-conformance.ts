@@ -50,6 +50,16 @@ export const FULL_HYDRATION_PAYLOAD_FIXTURES: ReadonlySet<string> = new Set([
   'non-finite-object-member-prop-hydration-payload',
 ])
 
+/**
+ * The fixtures above whose root is a fragment: no element owns the scope,
+ * so the payload rides the root's `<!--bf-scope:id|{…}-->` opener instead
+ * of a `bf-p` attribute.
+ */
+export const FRAGMENT_ROOT_PAYLOAD_FIXTURES: ReadonlySet<string> = new Set(['non-finite-prop-fragment-scope-payload'])
+
+/** Where a root component's hydration payload is written. */
+export type PayloadCarrier = 'attribute' | 'scope-comment'
+
 export interface RunHydrationPayloadConformanceOptions {
   factory: () => TemplateAdapter
   render: (opts: RenderOptions) => Promise<string>
@@ -77,7 +87,8 @@ export function runHydrationPayloadConformance(opts: RunHydrationPayloadConforma
           if (canSkipRenderError(err, fixture.id, opts.onRenderError)) return
           throw err
         }
-        const root = rootPayload(html)
+        const carrier = FRAGMENT_ROOT_PAYLOAD_FIXTURES.has(fixture.id) ? 'scope-comment' : 'attribute'
+        const root = rootPayload(html, carrier)
         expect(root?.parseError).toBeUndefined()
         expect(root?.value).toEqual(expectedPayload(fixture.props))
       })
@@ -92,20 +103,34 @@ export interface RootPayload {
 }
 
 /**
- * The root component's hydration payload: the first `bf-p` attribute, or,
- * for a fragment root (no element carries `bf-p`), the JSON segment of the
- * first `<!--bf-scope:id|{…}-->` comment. `undefined` when the document
- * carries neither.
+ * The root component's hydration payload, read from the carrier the root's
+ * shape calls for and from nowhere else: the `bf-p` attribute of the
+ * document's first element (`attribute`), or the JSON segment of the
+ * `<!--bf-scope:id|{…}-->` comment the document opens with
+ * (`scope-comment`, a fragment root). `undefined` when that carrier holds
+ * no payload, even if the other one does.
  */
-export function rootPayload(html: string): RootPayload | undefined {
-  const [attr] = extractBfPOccurrences(html)
-  if (attr) return attr
-  const open = html.indexOf('<!--bf-scope:')
-  if (open < 0) return undefined
-  const close = html.indexOf('-->', open)
-  const body = html.slice(open + '<!--bf-scope:'.length, close < 0 ? undefined : close)
-  // `id|{json}` for a root, `id|h=<host>|m=<slot>|{json}` for a child: the
-  // payload is the last segment and starts at the first `|{`.
+export function rootPayload(html: string, carrier: PayloadCarrier): RootPayload | undefined {
+  const doc = html.trimStart()
+  return carrier === 'attribute' ? rootAttributePayload(doc) : rootScopeCommentPayload(doc)
+}
+
+function rootAttributePayload(doc: string): RootPayload | undefined {
+  if (!/^<[a-zA-Z]/.test(doc)) return undefined
+  const at = doc.search(/\sbf-p=/)
+  if (at < 0) return undefined
+  // The attribute is the root's when no tag closes before it. A `>` inside
+  // an earlier quoted attribute value is not a tag end.
+  if (doc.slice(0, at).replace(/"[^"]*"|'[^']*'/g, '').includes('>')) return undefined
+  return extractBfPOccurrences(doc)[0]
+}
+
+function rootScopeCommentPayload(doc: string): RootPayload | undefined {
+  const opener = '<!--bf-scope:'
+  if (!doc.startsWith(opener)) return undefined
+  const close = doc.indexOf('-->')
+  const body = doc.slice(opener.length, close < 0 ? undefined : close)
+  // `id|{json}`: the payload is the last segment and starts at the first `|{`.
   const jsonStart = body.indexOf('|{')
   if (jsonStart < 0) return undefined
   try {

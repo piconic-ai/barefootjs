@@ -712,17 +712,27 @@ export default __html
 
 /**
  * The caller's props as a JS expression for the generated harness module.
- * It is `JSON.stringify` output, except that a non-finite number, which
- * JSON writes as `null`, travels as `{"__bf_special": "NaN" | "Infinity" |
- * "-Infinity"}` and is read back by a reviver: a client-side mount receives
- * the caller's actual number.
+ * It evaluates to what `JSON.parse(JSON.stringify(props))` would, except
+ * that a non-finite number, which JSON writes as `null`, is written as the
+ * number itself: a client-side mount receives the caller's actual value.
+ * No in-band marker is used, so no caller object can be mistaken for one.
  */
 function jsPropsLiteral(props: Record<string, unknown>): string {
-  const json = JSON.stringify(props, (_key, v) =>
-    typeof v === 'number' && !Number.isFinite(v) ? { __bf_special: String(v) } : v,
-  )
-  if (!json.includes('__bf_special')) return json
-  const reviver =
-    "(_k, v) => v && typeof v === 'object' && typeof v.__bf_special === 'string' && Object.keys(v).length === 1 ? Number(v.__bf_special) : v"
-  return `JSON.parse(${JSON.stringify(json)}, ${reviver})`
+  return jsLiteral(props) ?? '{}'
+}
+
+/** `value` as a JS expression; `undefined` where JSON omits the value. */
+function jsLiteral(value: unknown): string | undefined {
+  if (typeof value === 'number' && !Number.isFinite(value)) return `(${String(value)})`
+  if (Array.isArray(value)) return `[${value.map(item => jsLiteral(item) ?? 'null').join(',')}]`
+  if (value !== null && typeof value === 'object' && typeof (value as { toJSON?: unknown }).toJSON !== 'function') {
+    const members: string[] = []
+    for (const [key, member] of Object.entries(value)) {
+      const literal = jsLiteral(member)
+      // A computed key: a plain `"__proto__": …` member would set the prototype.
+      if (literal !== undefined) members.push(`[${JSON.stringify(key)}]:${literal}`)
+    }
+    return `({${members.join(',')}})`
+  }
+  return JSON.stringify(value)
 }
