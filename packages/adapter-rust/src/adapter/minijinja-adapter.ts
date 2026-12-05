@@ -268,7 +268,7 @@ export class MinijinjaAdapter extends DslTemplateAdapter implements IRNodeEmitte
   extension = '.j2'
   templatesPerComponent = true
   /** A no-directive component is server output only; its client children are their own roots (#4100). */
-  serverComponentsStayOnServer = true
+  override serverComponentsStayOnServer = true
 
   /**
    * Identifier-path callees the Jinja runtime can render in template scope.
