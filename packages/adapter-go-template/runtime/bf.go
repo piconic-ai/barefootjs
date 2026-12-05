@@ -264,13 +264,13 @@ func FuncMap() template.FuncMap {
 		// time rather than merged into this map.
 		"bf_reprops": Reprops,
 
-		// Scope comment for fragment roots
 		// Server components (#4100, server.go): a root that writes no bf-r
 		// and no props, and the call that makes a "use client" child a root.
 		"bfServerHostAttrs":    ServerHostAttrs,
 		"bfServerScopeComment": ServerScopeComment,
 		"bf_from_server":       FromServer,
 
+		// Scope comment for fragment roots
 		"bfScopeComment":    ScopeComment,
 		"bfScopeCommentEnd": ScopeCommentEnd,
 
