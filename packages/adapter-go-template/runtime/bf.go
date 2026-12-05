@@ -2032,12 +2032,18 @@ func holdsNonFinite(rv reflect.Value, seen map[containerID]bool) bool {
 	case reflect.Pointer:
 		return holdsNonFinite(rv.Elem(), seen)
 	case reflect.Slice, reflect.Array:
+		if !canHoldFloat(rv.Type().Elem(), nil) {
+			return false // a []string is not read element by element
+		}
 		for i := 0; i < rv.Len(); i++ {
 			if holdsNonFinite(rv.Index(i), seen) {
 				return true
 			}
 		}
 	case reflect.Map:
+		if !canHoldFloat(rv.Type().Elem(), nil) {
+			return false
+		}
 		iter := rv.MapRange()
 		for iter.Next() {
 			if holdsNonFinite(iter.Value(), seen) {
@@ -2048,6 +2054,33 @@ func holdsNonFinite(rv reflect.Value, seen map[containerID]bool) bool {
 		t := rv.Type()
 		for i := 0; i < t.NumField(); i++ {
 			if sf := t.Field(i); jsonWritesField(sf) && holdsNonFinite(rv.Field(i), seen) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// canHoldFloat reports whether a value of type t can be or contain a
+// float at any depth: the type-level answer holdsNonFinite asks before it
+// reads the elements of a slice or map. seen holds the struct types being
+// walked, so a type that contains itself ends.
+func canHoldFloat(t reflect.Type, seen map[reflect.Type]bool) bool {
+	switch t.Kind() {
+	case reflect.Float32, reflect.Float64, reflect.Interface:
+		return true
+	case reflect.Pointer, reflect.Slice, reflect.Array, reflect.Map:
+		return canHoldFloat(t.Elem(), seen)
+	case reflect.Struct:
+		if seen[t] {
+			return false
+		}
+		if seen == nil {
+			seen = map[reflect.Type]bool{}
+		}
+		seen[t] = true
+		for i := 0; i < t.NumField(); i++ {
+			if canHoldFloat(t.Field(i).Type, seen) {
 				return true
 			}
 		}
