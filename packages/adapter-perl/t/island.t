@@ -134,6 +134,34 @@ subtest 'manifest components (same file or imported) become child renderers' => 
     is $other->_child_renderers->{toggle_item}, $kept, 'a renderer the request already holds is kept';
 };
 
+subtest 'a server-only tree in an island names no host' => sub {
+    {
+        package ServerTreeBackend;
+        our @ISA = ('RecordingBackend');
+        sub render_named {
+            my ($self, $name, $bf, $vars) = @_;
+            my $open = '<i bf-s="' . $bf->scope_attr . '" ' . $bf->hydration_attrs(0) . '>';
+            return $open . 'row</i>' if $name eq 'Row';
+            return $open . $bf->render_from_server('row', _bf_slot => 's0') . '</i>';
+        }
+    }
+    my $backend = ServerTreeBackend->new;
+    my $root = BarefootJS->new(undef, {
+        backend  => $backend,
+        manifest => { Page => { markedTemplate => 'Page', components => {
+            Page => { markedTemplate => 'Page' }, Row => { markedTemplate => 'Row' } } } },
+    });
+
+    # As if a client component's template were rendering: an enclosing
+    # `render_child` call is linked, and an enclosing `render_from_server`
+    # call holds props. The island takes neither.
+    local $BarefootJS::LINKED = 1;
+    local $BarefootJS::ISLAND_PROPS = { leaked => 1 };
+    my $html = $root->island('Page')->{html};
+
+    like $html, qr/^<i bf-s="Page_\d{6}" ><i bf-s="Page_\d{6}_s0" >row<\/i><\/i>$/, 'no bf-h, no bf-m';
+};
+
 subtest 'an omitted prop is reported as not passed' => sub {
     my $backend = RecordingBackend->new;
     my $root = new_root($backend);

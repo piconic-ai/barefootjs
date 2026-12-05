@@ -63,15 +63,18 @@ subtest 'markup in the props JSON is escaped' => sub {
         'the only `-->` is the one that ends the comment';
 };
 
-# A server component's template passes a false argument: the scope id alone.
-subtest 'without props the comment is the scope id alone' => sub {
+# A server component's template passes a false argument: never props. The
+# host link stays when a client component rendered it (no
+# `render_from_server` call is in progress here), so the hydration walk
+# skips it; render_from_server.t covers the server-in-server case.
+subtest 'a server component comment carries no props' => sub {
     my $bf = new_bf();
-    $bf->_scope_id('Row_test');
+    $bf->_scope_id('Panel_test_s0');
     $bf->_props({ token => 'tok_SECRET' });
-    $bf->_bf_parent('Page_test');
+    $bf->_bf_parent('Panel_test');
     $bf->_bf_mount('s0');
 
-    is $bf->scope_comment(0), '<!--bf-scope:Row_test-->', 'no host/slot and no props segment';
+    is $bf->scope_comment(0), '<!--bf-scope:Panel_test_s0|h=Panel_test|m=s0-->', 'host link, no props segment';
 };
 
 subtest 'empty scope id still pairs (defensive default)' => sub {

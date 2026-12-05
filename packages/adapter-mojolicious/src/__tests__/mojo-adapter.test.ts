@@ -2459,15 +2459,16 @@ export function C(props: { v?: number | null; title?: string }) {
 // =============================================================================
 
 describe('MojoAdapter - server components (#4100)', () => {
-  test('a no-directive component emits its scope id alone and renders children with render_from_server', () => {
+  test('a no-directive component is no root, serializes nothing, and renders children with render_from_server', () => {
     const { template } = compileAndGenerate(`
       import { Avatar } from './avatar'
       export function Profile({ token, name }: { token: string; name: string }) {
         return <section data-sig={token.length}><Avatar name={name} /></section>
       }
     `)
-    expect(template).toContain('bf-s="<%= bf->scope_attr %>"')
-    expect(template).not.toContain('bf->hydration_attrs')
+    // `hydration_attrs(0)`: the host link only, and only under a client parent.
+    expect(template).toContain('bf-s="<%= bf->scope_attr %>" <%== bf->hydration_attrs(0) %>')
+    expect(template).not.toContain('bf->hydration_attrs %>')
     expect(template).not.toContain('bf->props_attr')
     expect(template).not.toContain('bf->client_root(')
     expect(template).toContain("<%== bf->render_from_server('avatar', name => $name, _bf_slot => 's0') %>")

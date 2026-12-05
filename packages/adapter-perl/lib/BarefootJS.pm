@@ -161,10 +161,16 @@ sub scope_attr ($self) {
 
 # Emits `bf-h="<host>" bf-m="<slot>" bf-r=""` conditionally.
 # See spec/compiler.md "Slot identity".
-sub hydration_attrs ($self) {
+#
+# A server component's template passes a false `$hydratable`: it is never a
+# root (no `bf-r`), and it names its host only below a `"use client"`
+# component, at any depth. Its scope id then starts with that component's
+# id, and `bf-h` is what keeps the hydration walk from resolving it as a
+# second instance of that component. With no client component above it, it
+# has no host (#4100).
+sub hydration_attrs ($self, $hydratable = 1) {
     my @parts;
-    my $host  = $self->_bf_parent;
-    my $mount = $self->_bf_mount;
+    my ($host, $mount) = $self->_host_link($hydratable);
     if (defined $host && length $host) {
         my $h = $host =~ s/"/&quot;/gr;
         push @parts, qq{bf-h="$h"};
@@ -173,7 +179,7 @@ sub hydration_attrs ($self) {
         my $m = $mount =~ s/"/&quot;/gr;
         push @parts, qq{bf-m="$m"};
     }
-    unless ($self->_is_child) {
+    if ($hydratable && !$self->_is_child) {
         push @parts, q{bf-r=""};
     }
     return join(' ', @parts);
@@ -309,22 +315,20 @@ sub text_end ($self) {
 }
 
 # See spec/compiler.md "Slot identity" for the comment-scope wire format.
-# A server component's template passes a false `$hydratable`: nothing
-# hydrates it, so its comment is the scope id alone, with neither the
-# host/slot segment nor the props (#4100). `<` and `>` in the JSON are written as
-# `\u003c` / `\u003e`: nothing is decoded inside an HTML comment, and a
-# value holding `-->` would end it.
+# A server component's template passes a false `$hydratable`: its comment
+# never carries props, and it names its host only below a `"use client"`
+# component (see `hydration_attrs`, #4100). `<` and `>` in the
+# JSON are written as `\u003c` / `\u003e`: nothing is decoded inside an
+# HTML comment, and a value holding `-->` would end it.
 sub scope_comment ($self, $hydratable = 1) {
     my $scope_id = $self->_scope_id // '';
-    return "<!--bf-scope:$scope_id-->" unless $hydratable;
     my $host_segment = '';
-    my $host  = $self->_bf_parent;
-    my $mount = $self->_bf_mount;
+    my ($host, $mount) = $self->_host_link($hydratable);
     if (defined $host && length $host) {
         $host_segment = "|h=$host|m=" . ($mount // '');
     }
     my $props_json = '';
-    if ($self->_props && %{$self->_props}) {
+    if ($hydratable && $self->_props && %{$self->_props}) {
         my $json = $self->backend->encode_json(_json_ready($self->_props));
         $json =~ s/</\\u003c/g;
         $json =~ s/>/\\u003e/g;
@@ -437,6 +441,19 @@ sub passed ($self, $name, $fallback = undef) {
 # template takes them (see `client_root`); undef otherwise.
 our $ISLAND_PROPS;
 
+# Whether a server component rendered by the innermost child call in progress
+# names its host: true below a `"use client"` component, at any depth. Undef
+# outside any call (a page root).
+our $LINKED;
+
+# The (host, slot) this render names. None for a server component (a false
+# `$hydratable`) with no `"use client"` component above it: its scope id does
+# not start with a client component's.
+sub _host_link ($self, $hydratable) {
+    return (undef, undef) if !$hydratable && defined $LINKED && !$LINKED;
+    return ($self->_bf_parent, $self->_bf_mount);
+}
+
 sub render_child ($self, $name, @args) {
     return $self->_render_child($name, 0, @args);
 }
@@ -515,6 +532,10 @@ sub _render_child ($self, $name, $from_server, @args) {
     # A plain `render_child` clears the record, so a client component's own
     # child never takes the props of the call that rendered its parent.
     local $ISLAND_PROPS = $from_server ? _island_props(\%props) : undef;
+    # A client component's template (`render_child`) links what it renders.
+    # A server component's (`render_from_server`) passes on the link it has
+    # itself, and a page root has none.
+    local $LINKED = (!$from_server || $LINKED) ? 1 : 0;
     # Renderer contract (#1897): the renderer is invoked with TWO
     # arguments — the props hashref and the INVOKING instance. A renderer
     # registered on the root may be called from a nested child render
@@ -663,6 +684,12 @@ sub island ($self, $name, @args) {
     # The island is a root: `passed` answers from its own `_props`, not from
     # an enclosing `render_child` call that happens to be on the stack.
     local $CALLER_KEYS;
+    # For the same reason it takes no props from an enclosing
+    # `render_from_server` call, and it starts unlinked: a server component
+    # it renders names a host only once a client component's template has
+    # rendered something (`render_child`).
+    local $ISLAND_PROPS;
+    local $LINKED = 0;
     my $html = $self->backend->render_named($template, $island, \%vars);
     chomp $html;
     return $self->backend->mark_raw($html);

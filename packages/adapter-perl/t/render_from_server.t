@@ -123,15 +123,75 @@ subtest 'a server child keeps the slot scope and its client child is a root' => 
     $bf->register_child_renderer('row', sub {
         my ($props, $caller) = @_;
         my $child = child_of($caller, $props);
-        return '<li bf-s="' . $child->scope_attr . '">'
+        return '<li bf-s="' . $child->scope_attr . '" ' . $child->hydration_attrs(0) . '>'
             . $child->render_from_server('avatar', name => $props->{name}, _bf_slot => 's0') . '</li>';
     });
 
     my $out = $bf->render_from_server('row', name => 'Ada', token => 'tok_SECRET', _bf_slot => 's3');
 
-    like $out, qr/\A<li bf-s="Page_test_s3"><b bf-s="Avatar_\d{6}" bf-r="" bf-p='\{&#34;name&#34;:&#34;Ada&#34;\}'><\/b><\/li>\z/,
+    like $out, qr/\A<li bf-s="Page_test_s3" ><b bf-s="Avatar_\d{6}" bf-r="" bf-p='\{&#34;name&#34;:&#34;Ada&#34;\}'><\/b><\/li>\z/,
         'server row on its slot scope, client child a root';
     unlike $out, qr/tok_SECRET/, 'the server child serializes nothing';
+};
+
+# A server component's template: `hydration_attrs(0)` on an element root,
+# `scope_comment(0)` on a fragment root.
+sub server_renderer {
+    return sub {
+        my ($props, $caller) = @_;
+        my $child = child_of($caller, $props);
+        return '<td bf-s="' . $child->scope_attr . '" ' . $child->hydration_attrs(0) . '></td>'
+            . $child->scope_comment(0) . '<i></i>' . $child->scope_comment_end;
+    };
+}
+
+subtest 'a server child of a client component keeps its host link' => sub {
+    my $bf = new_bf();
+    $bf->_scope_id('Panel_test');
+    $bf->register_child_renderer('cell', server_renderer());
+
+    my $out = $bf->render_child('cell', token => 'tok_SECRET', _bf_slot => 's0');
+
+    is $out,
+        '<td bf-s="Panel_test_s0" bf-h="Panel_test" bf-m="s0"></td>'
+        . '<!--bf-scope:Panel_test_s0|h=Panel_test|m=s0--><i></i><!--bf-/scope:Panel_test_s0-->',
+        'the walk skips it: its id starts with the host name; no bf-r, no props';
+};
+
+subtest 'a server grandchild of a client component keeps a host link' => sub {
+    my $bf = new_bf();
+    $bf->_scope_id('Panel_test');
+    $bf->register_child_renderer('cell', server_renderer());
+    $bf->register_child_renderer('avatar', client_renderer('Avatar'));
+    $bf->register_child_renderer('section', sub {
+        my ($props, $caller) = @_;
+        my $child = child_of($caller, $props);
+        return '<section bf-s="' . $child->scope_attr . '" ' . $child->hydration_attrs(0) . '>'
+            . $child->render_from_server('cell', _bf_slot => 's0')
+            . $child->render_from_server('avatar', name => 'Ada', _bf_slot => 's1')
+            . '</section>';
+    });
+
+    my $out = $bf->render_child('section', _bf_slot => 's2');
+
+    like $out, qr/^<section bf-s="Panel_test_s2" bf-h="Panel_test" bf-m="s2">/, 'the child names its host';
+    like $out,
+        qr/<td bf-s="Panel_test_s2_s0" bf-h="Panel_test_s2" bf-m="s0"><\/td><!--bf-scope:Panel_test_s2_s0\|h=Panel_test_s2\|m=s0-->/,
+        'the grandchild does too, element and comment: its id still starts with the client component\'s';
+    like $out, qr/<b bf-s="Avatar_[0-9a-z]{6}" bf-r="" bf-p=/, 'a client child down there is still its own root';
+    is scalar(() = $out =~ /bf-r/g), 1, 'and the only root';
+};
+
+subtest 'a server child of a server component names no host' => sub {
+    my $bf = new_bf();
+    $bf->_scope_id('Page_test');
+    $bf->register_child_renderer('cell', server_renderer());
+
+    my $out = $bf->render_from_server('cell', token => 'tok_SECRET', _bf_slot => 's0');
+
+    is $out,
+        '<td bf-s="Page_test_s0" ></td><!--bf-scope:Page_test_s0--><i></i><!--bf-/scope:Page_test_s0-->',
+        'nothing in the browser owns that slot';
 };
 
 subtest 'a root client component is unchanged' => sub {
