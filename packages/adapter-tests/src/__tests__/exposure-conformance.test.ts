@@ -27,9 +27,30 @@ describe('extractExposedScopes', () => {
     ])
   })
 
-  test('a scope comment payload is listed; a scope comment without one is not', () => {
+  test('a scope comment with a payload and no host segment is a root; one without a payload is not listed', () => {
     expect(extractExposedScopes('<!--bf-scope:Row_ab12cd|{"token":"t"}--><!--bf-scope:Row_ab12cd-->')).toEqual([
-      { scope: 'Row_*', props: { token: 't' }, root: false },
+      { scope: 'Row_*', props: { token: 't' } },
+    ])
+  })
+
+  test('a child scope comment (host segment after the id) is a payload outside a root', () => {
+    expect(extractExposedScopes('<!--bf-scope:Form_ab12cd_s0|h=Form_ab12cd|m=s0|{"name":"a"}-->')).toEqual([
+      { scope: 'Form_*_s0', props: { name: 'a' }, root: false },
+    ])
+  })
+
+  test('`|h=` inside the JSON is data, and JSON escapes for `<` / `>` read back', () => {
+    expect(extractExposedScopes('<!--bf-scope:Row_ab12cd|{"name":"a|h=b--\\u003e"}-->')).toEqual([
+      { scope: 'Row_*', props: { name: 'a|h=b-->' } },
+    ])
+  })
+
+  test('a comment is not entity-decoded, and a `-->` in a value cuts the payload short', () => {
+    expect(extractExposedScopes('<!--bf-scope:Row_ab12cd|{"name":"&amp;"}-->')).toEqual([
+      { scope: 'Row_*', props: { name: '&amp;' } },
+    ])
+    expect(extractExposedScopes('<!--bf-scope:Row_ab12cd|{"name":"a-->b"}-->')).toEqual([
+      { scope: 'Row_*', props: '{"name":"a' },
     ])
   })
 

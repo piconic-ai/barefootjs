@@ -466,6 +466,17 @@ rendered outside the compiler pipeline. See piconic-ai/barefootjs#1915.
    queries onto later siblings. Every adapter must emit the pair from the
    same scope id.
 
+   The segments are positional: the scope id, then `h=<host>` and
+   `m=<slot>` together or not at all, then the props JSON as the rest of
+   the comment. A reader takes them in that order
+   (`parseCommentScope`, `packages/client/src/runtime/scope.ts`) and never
+   searches the whole comment for `|h=`, which a string inside the props
+   JSON can contain. Nothing is decoded inside an HTML comment and `-->`
+   ends it, so the writer escapes `<` and `>` in the JSON as `\u003c` /
+   `\u003e`; `JSON.parse` reads them back unchanged. A comment with a
+   props JSON and no `h=` segment is a hydration root, the comment
+   analogue of `bf-r` + `bf-p`.
+
    **CSR mirror + the two `comment: true` shapes (#2722).** The client JS
    `ComponentDef` passed to `hydrate()` carries `comment: true` whenever
    `emit-registration.ts`'s `isCommentScope` is true — two IR shapes, not
@@ -896,10 +907,12 @@ reads). On an adapter that renders it on the server
 
 - no client JS (`clientJs` is undefined, and no `.client.js` file),
 - no props serialization (`bf-p`) and no root marker (`bf-r`),
-- no root scope comment (`<!--bf-scope:…-->`).
+- no props in a scope comment: a fragment-rooted server component keeps
+  its comment pair, `<!--bf-scope:<scopeId>-->…<!--bf-/scope:<scopeId>-->`,
+  with the scope id alone. That pair is the fragment's `bf-s`.
 
-It keeps `bf-s` and its slot markers; nothing reads them in the browser.
-Removing them is a separate change.
+It keeps `bf-s` (or the comment pair) and its slot markers; nothing reads
+them in the browser. Removing them is a separate change.
 
 A `"use client"` component rendered by a server component is an
 **independent hydration root**: its own generated scope id, `bf-r`, and a

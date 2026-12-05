@@ -45,6 +45,8 @@ export const renderDivergences: RenderDivergences = {
   // bf-p and mounts the child as the parent's slot.
   'server-component-props': { limitation: 'server-component-props-serialized' },
   'server-component-client-child': { limitation: 'server-component-props-serialized' },
+  'server-component-fragment-client-child': { limitation: 'server-component-props-serialized' },
+  'server-component-fragment-root': { limitation: 'server-component-props-serialized' },
   'children-body-const-fallback-read': { limitation: 'server-component-props-serialized' },
   // A block memo computing `typeof` in a local before its `return`: the
   // memo is left uncomputed, so the slot renders empty.

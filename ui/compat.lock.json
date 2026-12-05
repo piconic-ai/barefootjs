@@ -19572,6 +19572,118 @@
           ]
         }
       },
+      "server-component-fragment-client-child": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "server-component-props-serialized"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "server-component-props-serialized"
+          ]
+        },
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "server-component-props-serialized"
+          ]
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "server-component-props-serialized"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "server-component-props-serialized"
+          ]
+        },
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "server-component-props-serialized"
+          ]
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "server-component-props-serialized"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "server-component-props-serialized"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "server-component-props-serialized"
+          ]
+        }
+      },
+      "server-component-fragment-root": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "server-component-props-serialized"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "server-component-props-serialized"
+          ]
+        },
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "server-component-props-serialized"
+          ]
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "server-component-props-serialized"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "server-component-props-serialized"
+          ]
+        },
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "server-component-props-serialized"
+          ]
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "server-component-props-serialized"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "server-component-props-serialized"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "server-component-props-serialized"
+          ]
+        }
+      },
       "server-component-props": {
         "blade": {
           "kind": "render",
@@ -24256,6 +24368,14 @@
         "description": "A client child of a no-directive component is its own root with its own props",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-component-client-child.ts"
       },
+      "server-component-fragment-client-child": {
+        "description": "A fragment-rooted client child of a no-directive component is a comment-scope root with its own…",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-component-fragment-client-child.ts"
+      },
+      "server-component-fragment-root": {
+        "description": "A fragment-rooted no-directive component writes its scope comment without a props payload",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-component-fragment-root.ts"
+      },
       "server-component-props": {
         "description": "A no-directive component serializes none of its props",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-component-props.ts"
@@ -26951,6 +27071,8 @@
       "fixtures": [
         "children-body-const-fallback-read",
         "server-component-client-child",
+        "server-component-fragment-client-child",
+        "server-component-fragment-root",
         "server-component-props"
       ],
       "adapters": [

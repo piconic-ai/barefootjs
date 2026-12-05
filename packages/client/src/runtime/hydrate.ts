@@ -38,7 +38,7 @@
  */
 
 import { setCurrentScope } from './context.ts'
-import { commentScopeRegistry } from './scope.ts'
+import { commentScopeRegistry, parseCommentScope } from './scope.ts'
 import { hydratedScopes } from './hydration-state.ts'
 import { registerComponent } from './registry.ts'
 import { registerTemplate } from './template.ts'
@@ -374,22 +374,22 @@ function hydrateElementScope(el: Element): void {
 }
 
 function hydrateCommentScope(comment: Comment): void {
-  const value = comment.nodeValue
-  if (!value?.startsWith(BF_SCOPE_COMMENT_PREFIX)) return
+  const parsed = parseCommentScope(comment.nodeValue ?? '')
+  if (!parsed) return
 
-  const rest = value.slice(BF_SCOPE_COMMENT_PREFIX.length)
   // Comment-scope child detection: child fragment scopes embed host metadata
   // as a `|h=<hostBfs>|m=<slot>` segment after the scope id. Their parent's
   // initChild call owns hydration; the walker must skip them.
-  // Root scopes have only `|<propsJson>` (no `h=` segment).
-  if (rest.includes('|h=')) return
+  // Root scopes have only `|<propsJson>` (no `h=` segment). The segment is
+  // read by position: a root whose props JSON holds the text `|h=` is still
+  // a root (#4100).
+  if (parsed.host !== null) return
 
   const flagged = comment as unknown as { __bfInitialized?: boolean }
   if (flagged.__bfInitialized) return
 
-  const pipeIdx = rest.indexOf('|')
-  const scopeId = pipeIdx >= 0 ? rest.slice(0, pipeIdx) : rest
-  const propsJson = pipeIdx >= 0 ? rest.slice(pipeIdx + 1) : ''
+  const scopeId = parsed.id
+  const propsJson = parsed.props
 
   const name = scopeName(scopeId)
   if (!name) return
