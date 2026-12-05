@@ -11,7 +11,8 @@ name: Update Benchmark Results
 #
 # This workflow runs the four benches in FULL (never --quick), regenerates
 # the block between the `benchmark-results` markers in benchmarks/README.md
-# via benchmarks/runner/update-readme.ts, and opens (or refreshes) a PR with
+# and the charts it embeds (benchmarks/charts/*.svg) via
+# benchmarks/runner/update-readme.ts, and opens (or refreshes) a PR with
 # the diff. It opens a PR rather than committing to main because the numbers
 # are noisy on shared runners: a human should eyeball the diff against the
 # previous snapshot before it is published as the README.
@@ -109,16 +110,20 @@ jobs:
       - name: Run reactive primitives benchmark
         run: bun benchmarks/reactive.ts
 
-      - name: Regenerate the README results block
+      - name: Regenerate the README results block and charts
         run: bun benchmarks/runner/update-readme.ts
 
       - name: Check for changes
         id: diff
         run: |
-          if git diff --quiet -- benchmarks/README.md; then
+          # --intent-to-add makes a chart file that is new to the tree show
+          # up in `git diff` like a changed one.
+          git add --intent-to-add benchmarks/charts
+          if git diff --quiet -- benchmarks/README.md benchmarks/charts; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
             echo "changed=true" >> "$GITHUB_OUTPUT"
+            git --no-pager diff --stat -- benchmarks/README.md benchmarks/charts
             git --no-pager diff -- benchmarks/README.md
           fi
 
@@ -128,7 +133,7 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git config user.name "github-actions[bot]"
           git checkout -B "$RESULTS_BRANCH"
-          git add benchmarks/README.md
+          git add benchmarks/README.md benchmarks/charts
           git commit -m "docs(benchmarks): refresh README results snapshot"
           # The branch holds exactly one generated commit on top of main;
           # force-pushing it is how the open PR is refreshed in place.
@@ -145,7 +150,8 @@ jobs:
           cat > "$body_file" <<BODY
           ## Summary
 
-          Refreshes the results snapshot in \`benchmarks/README.md\` from a full run of the
+          Refreshes the results snapshot in \`benchmarks/README.md\` and its charts
+          (\`benchmarks/charts/*.svg\`) from a full run of the
           four benches (DOM update suite, SSR + hydration, SSR post-hydration heap, reactive
           primitives) on \`main\` at \`${GITHUB_SHA}\`.
 
