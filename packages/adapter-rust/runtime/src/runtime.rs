@@ -1066,6 +1066,12 @@ pub struct BfInstance {
     /// as its own when it becomes a hydration root. `None` otherwise. See
     /// [`BfInstance::client_root`].
     pub island_props: Option<Arc<BTreeMap<String, MjValue>>>,
+    /// Whether a server component rendered on this instance names its
+    /// host. True below a `"use client"` component, at any depth: a client
+    /// component's template (`render_child`) links what it renders, and a
+    /// server component's (`render_from_server`) passes on its own link.
+    /// See [`BfInstance::hydration_attrs`].
+    pub linked: bool,
 }
 
 impl BfInstance {
@@ -1080,6 +1086,7 @@ impl BfInstance {
             data_key: None,
             caller_keys: None,
             island_props: None,
+            linked: false,
         }
     }
 
@@ -1110,12 +1117,11 @@ impl BfInstance {
     }
 
     /// A server component's template passes `hydratable = false`: it is
-    /// never a root (no `bf-r`), and it names its host only when a
-    /// `"use client"` component rendered it. That host's init owns the
-    /// slot, and `bf-h` is what keeps the hydration walk from resolving the
-    /// child's `<Host>_<suffix>_<slot>` id as a second instance of the
-    /// host. Rendered by a server component or as the page root, it has no
-    /// host (#4100).
+    /// never a root (no `bf-r`), and it names its host only below a
+    /// `"use client"` component, at any depth. Its scope id then starts
+    /// with that component's id, and `bf-h` is what keeps the hydration
+    /// walk from resolving it as a second instance of that component.
+    /// With no client component above it, it has no host (#4100).
     fn hydration_attrs(&self, hydratable: bool) -> String {
         let mut parts = Vec::new();
         let (host, mount) = self.host_link(hydratable);
@@ -1132,11 +1138,10 @@ impl BfInstance {
     }
 
     /// The `(host, slot)` this render names. None for a server component
-    /// (`hydratable = false`) that a server component's template rendered
-    /// (`island_props` is set on that instance and nothing took it):
-    /// nothing in the browser owns that slot.
+    /// (`hydratable = false`) with no `"use client"` component above it:
+    /// its scope id does not start with a client component's.
     fn host_link(&self, hydratable: bool) -> (Option<&String>, Option<&String>) {
-        if !hydratable && self.island_props.is_some() {
+        if !hydratable && !self.linked {
             return (None, None);
         }
         (self.bf_parent.as_ref(), self.bf_mount.as_ref())
@@ -1174,8 +1179,8 @@ impl BfInstance {
 
     /// See spec/compiler.md "Slot identity" for the comment-scope wire
     /// format. A server component's template passes `hydratable = false`:
-    /// its comment never carries props, and it names its host only when a
-    /// `"use client"` component rendered it (see `hydration_attrs`). `<`
+    /// its comment never carries props, and it names its host only below
+    /// a `"use client"` component (see `hydration_attrs`). `<`
     /// and `>` in the JSON are written as `\u003c` / `\u003e`: nothing is
     /// decoded inside an HTML comment, and a value holding `-->` would end
     /// it.
@@ -1353,6 +1358,7 @@ impl BfInstance {
             data_key: self.data_key.clone(),
             caller_keys: self.caller_keys.clone(),
             island_props: None,
+            linked: false,
         }
     }
 
@@ -1423,6 +1429,7 @@ impl BfInstance {
             data_key,
             caller_keys: Some(caller_keys),
             island_props,
+            linked: !from_server || self.linked,
         };
 
         // Seed template vars through `resolve_child_vars`, resolving each
@@ -1514,6 +1521,7 @@ impl BfInstance {
             data_key: None,
             caller_keys: None,
             island_props: None,
+            linked: false,
         };
 
         let map: BTreeMap<String, MjValue> = props.into_iter().map(|(k, v)| (mangle_ident(&k), v)).collect();
