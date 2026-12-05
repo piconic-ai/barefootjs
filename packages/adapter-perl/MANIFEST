@@ -27,6 +27,7 @@ t/primitive_vectors.t
 t/props_attr.t
 t/query.t
 t/render_child.t
+t/render_from_server.t
 t/scope_comment.t
 t/scope_id_suffix.t
 t/search_params.t
