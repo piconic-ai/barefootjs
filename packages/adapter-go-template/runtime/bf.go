@@ -2106,9 +2106,9 @@ func holdsNonFinite(rv reflect.Value, seen map[containerID]bool) bool {
 
 // canHoldFloat reports whether a value of type t can be or contain a
 // float at any depth: the type-level answer holdsNonFinite asks before it
-// reads the elements of a slice or map. seen holds the struct types being
-// walked, so a type that contains itself (a struct through a field, a
-// named slice, map or pointer through its element) ends.
+// reads the elements of a slice or map. seen holds the composite types
+// (struct, pointer, slice, array, map) being walked, so a type that
+// contains itself, directly or through another, ends.
 func canHoldFloat(t reflect.Type, seen map[reflect.Type]bool) bool {
 	switch t.Kind() {
 	case reflect.Float32, reflect.Float64, reflect.Interface:
