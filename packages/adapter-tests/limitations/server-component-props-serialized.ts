@@ -16,5 +16,7 @@ export default defineLimitation({
     'server-component-fragment-root',
     'children-body-const-fallback-read',
     'client-parent-server-child',
+    'client-parent-server-grandchild',
+    'client-parent-server-fragment-grandchild',
   ],
 })

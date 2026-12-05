@@ -128,8 +128,10 @@ export const renderDivergences: RenderDivergences = {
   'server-component-fragment-client-child': { limitation: 'server-component-props-serialized' },
   'server-component-fragment-root': { limitation: 'server-component-props-serialized' },
   'children-body-const-fallback-read': { limitation: 'server-component-props-serialized' },
-  // The no-directive child in a client component's slot carries `bf-r`.
+  // A no-directive component below a client component carries `bf-r`.
   'client-parent-server-child': { limitation: 'server-component-props-serialized' },
+  'client-parent-server-grandchild': { limitation: 'server-component-props-serialized' },
+  'client-parent-server-fragment-grandchild': { limitation: 'server-component-props-serialized' },
   // A block memo no template lowers whose value only the static evaluator
   // computes: the constructor leaves it unseeded, so the slot renders empty.
   'memo-block-branch-local-scope': { limitation: 'block-memo-static-value-unseeded' },
