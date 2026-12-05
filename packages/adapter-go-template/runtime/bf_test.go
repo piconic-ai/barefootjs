@@ -2132,6 +2132,116 @@ func TestJSONCyclicContainer(t *testing.T) {
 	}
 }
 
+// A NaN / ±Inf float inside a struct is `null` too, where `encoding/json`
+// alone refuses the whole value. The rebuilt struct keeps its fields'
+// order, names and tags; a struct holding no such float is written by the
+// encoder untouched, `omitempty` included.
+func TestJSONNonFiniteInStruct(t *testing.T) {
+	type rng struct {
+		Min float64 `json:"min"`
+		Max float64 `json:"max"`
+	}
+	type tagged struct {
+		Plain   float64
+		Renamed float64 `json:"renamed,omitempty"`
+		Zero    float64 `json:"zero,omitempty"`
+		Skipped float64 `json:"-"`
+		hidden  float64
+		Label   string `json:"label,omitempty"`
+		Empty   string `json:"empty,omitempty"`
+	}
+	type node struct {
+		Value float64 `json:"value"`
+		Next  *node   `json:"next,omitempty"`
+	}
+	inf, nan := math.Inf(1), math.NaN()
+	cases := []struct {
+		name string
+		in   any
+		want string
+	}{
+		{"struct", rng{0, inf}, `{"min":0,"max":null}`},
+		{"finite struct", rng{0, 1.5}, `{"min":0,"max":1.5}`},
+		{"pointer", &rng{math.Inf(-1), nan}, `{"min":null,"max":null}`},
+		{"struct in map", map[string]any{"range": rng{0, inf}, "label": "load"}, `{"label":"load","range":{"min":0,"max":null}}`},
+		{"struct in typed map", map[string]rng{"a": {0, inf}}, `{"a":{"min":0,"max":null}}`},
+		{"struct in slice", []rng{{0, 1}, {nan, 2}}, `[{"min":0,"max":1},{"min":null,"max":2}]`},
+		{"pointer in slice", []*rng{{0, inf}, nil}, `[{"min":0,"max":null},null]`},
+		{"nested struct", struct {
+			Range   rng       `json:"range"`
+			Samples []float64 `json:"samples"`
+		}{rng{0, inf}, []float64{1, nan}}, `{"range":{"min":0,"max":null},"samples":[1,null]}`},
+		// The null field keeps its name and loses `omitempty`; the other
+		// fields keep theirs, and `-` / unexported fields stay unwritten.
+		{"tags", tagged{Plain: nan, Renamed: inf, Skipped: inf, hidden: inf, Label: "x"}, `{"Plain":null,"renamed":null,"label":"x"}`},
+		{"tags, finite", tagged{Plain: 1, Skipped: inf, hidden: inf}, `{"Plain":1}`},
+		{"linked", &node{inf, &node{2, nil}}, `{"value":null,"next":{"value":2}}`},
+	}
+	for _, c := range cases {
+		got, err := JSON(c.in)
+		if err != nil {
+			t.Errorf("JSON(%s) unexpected err: %v", c.name, err)
+		}
+		if got != c.want {
+			t.Errorf("JSON(%s) = %v, want %v", c.name, got, c.want)
+		}
+	}
+
+	// The input is not mutated.
+	in := &rng{0, inf}
+	if _, err := JSON(in); err != nil || !math.IsInf(in.Max, 1) {
+		t.Errorf("JSON mutated its struct input: %v, %v", in, err)
+	}
+
+	// A pointer cycle through a struct is the encoder's cycle error, not a
+	// stack overflow.
+	defer debug.SetMaxStack(debug.SetMaxStack(64 << 20))
+	loop := &node{Value: inf}
+	loop.Next = loop
+	if got, err := JSON(loop); err == nil || !strings.Contains(err.Error(), "encountered a cycle") {
+		t.Errorf("JSON(cyclic struct) = %q, %v; want a cycle error", got, err)
+	}
+
+	// A struct with an embedded field is not rebuilt: the encoder still
+	// reports the float.
+	type embedding struct {
+		rng
+		Extra float64
+	}
+	if got, err := JSON(embedding{rng{0, inf}, 1}); err == nil {
+		t.Errorf("JSON(embedding) = %q, want the encoder's error", got)
+	}
+}
+
+// The bf-p payload goes through the same encoding: a non-finite float in a
+// struct-typed prop is `null`, not a render error.
+func TestBfPropsAttrNullsNonFiniteStructMember(t *testing.T) {
+	type rng struct {
+		Min float64 `json:"min"`
+		Max float64 `json:"max"`
+	}
+	type props struct {
+		BfIsRoot      bool
+		ScopeID       string
+		BfCallerProps map[string]interface{}
+	}
+	p := props{BfIsRoot: true, ScopeID: "Gauge_x", BfCallerProps: map[string]interface{}{"range": rng{0, math.Inf(1)}, "ratio": math.NaN()}}
+	got, err := BfPropsAttr(p)
+	if err != nil {
+		t.Fatalf("BfPropsAttr unexpected err: %v", err)
+	}
+	if want := `bf-p="{&#34;range&#34;:{&#34;min&#34;:0,&#34;max&#34;:null},&#34;ratio&#34;:null}"`; string(got) != want {
+		t.Errorf("BfPropsAttr = %q, want %q", got, want)
+	}
+	comment, err := ScopeComment(p)
+	if err != nil {
+		t.Fatalf("ScopeComment unexpected err: %v", err)
+	}
+	if want := `<!--bf-scope:Gauge_x|{"range":{"min":0,"max":null},"ratio":null}-->`; string(comment) != want {
+		t.Errorf("ScopeComment = %q, want %q", comment, want)
+	}
+}
+
 func TestJSONPropagatesError(t *testing.T) {
 	// Cyclic / unsupported values must surface as a real error so
 	// `template.Execute` aborts loudly. Channels aren't marshallable.

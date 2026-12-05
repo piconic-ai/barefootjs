@@ -134,6 +134,11 @@ def _json_ready(value: Any) -> Any:
         return {k: _json_ready(v) for k, v in value.items() if not is_undefined(v)}
     if isinstance(value, (list, tuple)):
         return [None if is_undefined(v) else _json_ready(v) for v in value]
+    # A non-finite number is `null` too. The default encoder writes it that
+    # way already; a host's own `json_encoder` (plain `json.dumps` writes a
+    # bare `Infinity` / `NaN`, which is not JSON) never receives one.
+    if isinstance(value, float) and not math.isfinite(value):
+        return None
     return value
 
 

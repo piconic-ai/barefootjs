@@ -4,6 +4,7 @@ package bf
 
 import (
 	"bytes"
+	"encoding"
 	"encoding/json"
 	"fmt"
 	"html/template"
@@ -1915,7 +1916,7 @@ type containerID struct {
 }
 
 // nullNonFinite returns v with every NaN / ±Inf float replaced by nil,
-// at any depth of a slice or a string-keyed map, and JS `undefined` laid
+// at any depth of a slice, a string-keyed map or a struct, and JS `undefined` laid
 // out as `JSON.stringify` does: an Opt reads as its JS value, a map entry
 // holding Undefined is dropped, and a slice element holding it becomes nil.
 // A slice or map is copied (as []any / map[string]any) only when it can
@@ -1925,6 +1926,12 @@ type containerID struct {
 // reported with `encoding/json`'s own error instead of recursing until
 // the stack overflows. A container reached twice on different paths is
 // not a cycle.
+//
+// A struct, a pointer, and a slice or map whose element type is one of
+// them go to the encoder as they are, unless a non-finite float sits
+// inside (holdsNonFinite), which the encoder refuses. Only then is the
+// value rebuilt, so every value the encoder accepts is still written by
+// the encoder alone.
 func nullNonFinite(v any, path map[containerID]bool) (any, error) {
 	v = jsValue(v)
 	if isUndefined(v) {
@@ -1943,17 +1950,165 @@ func nullNonFinite(v any, path map[containerID]bool) (any, error) {
 		if rv.Kind() == reflect.Slice && (rv.IsNil() || rv.Type().Elem().Kind() == reflect.Uint8) {
 			return v, nil // nil encodes as `null`, []byte as a base64 string
 		}
-		if !holdsFloat(rv.Type().Elem()) {
+		if !holdsFloat(rv.Type().Elem()) && !holdsNonFinite(rv, map[containerID]bool{}) {
 			return v, nil
 		}
 		return nullNonFiniteElems(rv, path)
 	case reflect.Map:
-		if rv.IsNil() || rv.Type().Key().Kind() != reflect.String || !holdsFloat(rv.Type().Elem()) {
+		if rv.IsNil() || rv.Type().Key().Kind() != reflect.String {
+			return v, nil
+		}
+		if !holdsFloat(rv.Type().Elem()) && !holdsNonFinite(rv, map[containerID]bool{}) {
 			return v, nil
 		}
 		return nullNonFiniteEntries(rv, path)
+	case reflect.Pointer:
+		if rv.IsNil() || !holdsNonFinite(rv, map[containerID]bool{}) {
+			return v, nil
+		}
+		id := pointerID(rv)
+		if path[id] {
+			return nil, &json.UnsupportedValueError{Value: rv, Str: fmt.Sprintf("encountered a cycle via %s", rv.Type())}
+		}
+		if path == nil {
+			path = map[containerID]bool{}
+		}
+		path[id] = true
+		defer delete(path, id)
+		return nullNonFinite(rv.Elem().Interface(), path)
+	case reflect.Struct:
+		if !holdsNonFinite(rv, map[containerID]bool{}) {
+			return v, nil
+		}
+		return nullNonFiniteFields(rv, path)
 	}
 	return v, nil
+}
+
+// pointerID identifies a pointer on a walk's path. Its length is -1, which
+// no slice has, so a pointer to an array and a slice of that array differ.
+func pointerID(rv reflect.Value) containerID {
+	return containerID{ptr: rv.Pointer(), len: -1}
+}
+
+var (
+	jsonMarshalerType = reflect.TypeOf((*json.Marshaler)(nil)).Elem()
+	textMarshalerType = reflect.TypeOf((*encoding.TextMarshaler)(nil)).Elem()
+	anyType           = reflect.TypeOf((*any)(nil)).Elem()
+)
+
+// holdsNonFinite reports whether `encoding/json` would meet a NaN / ±Inf
+// float while writing rv: at any depth of a pointer, an interface, a slice,
+// an array, a map or the fields of a struct it writes. A value that spells
+// itself (a Marshaler) is not looked into. seen holds the pointers, maps
+// and slices already visited, so a cyclic value ends.
+func holdsNonFinite(rv reflect.Value, seen map[containerID]bool) bool {
+	if !rv.IsValid() {
+		return false
+	}
+	if t := rv.Type(); t.Implements(jsonMarshalerType) || t.Implements(textMarshalerType) {
+		return false
+	}
+	switch rv.Kind() {
+	case reflect.Float32, reflect.Float64:
+		f := rv.Float()
+		return math.IsNaN(f) || math.IsInf(f, 0)
+	case reflect.Interface:
+		return !rv.IsNil() && holdsNonFinite(rv.Elem(), seen)
+	case reflect.Pointer, reflect.Map, reflect.Slice:
+		if rv.IsNil() {
+			return false
+		}
+		id := pointerID(rv)
+		if rv.Kind() == reflect.Slice {
+			id.len = rv.Len()
+		}
+		if seen[id] {
+			return false
+		}
+		seen[id] = true
+	}
+	switch rv.Kind() {
+	case reflect.Pointer:
+		return holdsNonFinite(rv.Elem(), seen)
+	case reflect.Slice, reflect.Array:
+		for i := 0; i < rv.Len(); i++ {
+			if holdsNonFinite(rv.Index(i), seen) {
+				return true
+			}
+		}
+	case reflect.Map:
+		iter := rv.MapRange()
+		for iter.Next() {
+			if holdsNonFinite(iter.Value(), seen) {
+				return true
+			}
+		}
+	case reflect.Struct:
+		t := rv.Type()
+		for i := 0; i < t.NumField(); i++ {
+			if sf := t.Field(i); jsonWritesField(sf) && holdsNonFinite(rv.Field(i), seen) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// jsonWritesField reports whether `encoding/json` writes the struct field:
+// not one tagged `json:"-"`, and not an unexported one unless it is
+// embedded (the exported fields of an embedded struct are promoted).
+func jsonWritesField(sf reflect.StructField) bool {
+	return sf.Tag.Get("json") != "-" && (sf.IsExported() || sf.Anonymous)
+}
+
+// nullNonFiniteFields returns the struct rv, which holds a non-finite
+// float, as a struct the encoder accepts: the same fields in the same
+// order under the same `json` tags, where each field holding such a float
+// becomes an `any` field with the float (at any depth) replaced by nil.
+// That field's tag keeps its name alone: `omitempty` would drop the `null`
+// JS writes.
+//
+// A struct with an embedded field cannot be rebuilt this way (promotion
+// follows the embedded type), so it is returned as it is and the encoder
+// reports the float.
+func nullNonFiniteFields(rv reflect.Value, path map[containerID]bool) (any, error) {
+	t := rv.Type()
+	fields := make([]reflect.StructField, 0, t.NumField())
+	values := make([]reflect.Value, 0, t.NumField())
+	for i := 0; i < t.NumField(); i++ {
+		sf := t.Field(i)
+		if sf.Anonymous {
+			return rv.Interface(), nil
+		}
+		if !sf.IsExported() {
+			continue // the encoder does not write it
+		}
+		field := reflect.StructField{Name: sf.Name, Type: sf.Type, Tag: sf.Tag}
+		value := rv.Field(i)
+		if jsonWritesField(sf) && holdsNonFinite(value, map[containerID]bool{}) {
+			prepared, err := nullNonFinite(value.Interface(), path)
+			if err != nil {
+				return nil, err
+			}
+			name, _, _ := strings.Cut(sf.Tag.Get("json"), ",")
+			if name == "" {
+				name = sf.Name
+			}
+			field.Type = anyType
+			field.Tag = reflect.StructTag("json:" + strconv.Quote(name))
+			value = reflect.ValueOf(prepared) // invalid for nil: the field stays nil
+		}
+		fields = append(fields, field)
+		values = append(values, value)
+	}
+	out := reflect.New(reflect.StructOf(fields)).Elem()
+	for i, value := range values {
+		if value.IsValid() {
+			out.Field(i).Set(value)
+		}
+	}
+	return out.Interface(), nil
 }
 
 // enterContainer adds rv (a map or slice) to path, or reports the cycle
