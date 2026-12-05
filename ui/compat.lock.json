@@ -17928,6 +17928,20 @@
           ]
         }
       },
+      "object-prop-member-non-finite-text": {
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "object-prop-member-non-finite-text"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "object-prop-member-non-finite-text"
+          ]
+        }
+      },
       "object-spread-branch-child": {
         "go-template": {
           "kind": "refusal",
@@ -23928,6 +23942,10 @@
         "description": "A boolean member of an object-typed prop renders nothing as a text child",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/object-prop-member-boolean-text-child.ts"
       },
+      "object-prop-member-non-finite-text": {
+        "description": "A non-finite number member of an object prop prints as Infinity, -Infinity or NaN",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/object-prop-member-non-finite-text.ts"
+      },
       "object-spread-branch-child": {
         "description": "an object spread inside an untaken early-return branch is not evaluated at init (#3861)",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/object-spread-branch-child.ts"
@@ -26394,6 +26412,20 @@
         "mojolicious",
         "pebble",
         "twig",
+        "xslate"
+      ]
+    },
+    "object-prop-member-non-finite-text": {
+      "title": "Non-finite number member of an object-typed prop as a text child",
+      "kind": "silent",
+      "given": "a member of an object-typed prop holding `Infinity` or `-Infinity`, read as a text child (`{props.range.max}`)",
+      "expected": "the text is `Infinity` / `-Infinity`, as for a top-level number prop",
+      "actual": "renders the runtime language's own spelling: `Inf` / `-Inf`",
+      "fixtures": [
+        "object-prop-member-non-finite-text"
+      ],
+      "adapters": [
+        "mojolicious",
         "xslate"
       ]
     },

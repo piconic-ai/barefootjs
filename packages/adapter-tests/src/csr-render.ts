@@ -680,11 +680,11 @@ const __mainComponent = ${componentName ? JSON.stringify(componentName) : '__las
 if (!__templates.has(__mainComponent)) throw new Error('CSR harness: no template registered for ' + __mainComponent)
 
 // --- Run main component init (so Provider state is set, child inits cascade) ---
-__runInit(__mainComponent, ${JSON.stringify(componentProps)})
+__runInit(__mainComponent, ${jsPropsLiteral(componentProps)})
 
 // --- Evaluate main component template ---
 const __templateFn = __templates.get(__mainComponent)
-let __html = __templateFn ? __templateFn(${JSON.stringify(componentProps)}) : ''
+let __html = __templateFn ? __templateFn(${jsPropsLiteral(componentProps)}) : ''
 // #1320: resolve any hoisted-children placeholder that didn't pass
 // through a nested renderChild. The outer bf-s="test" injection
 // below runs second, so this substitution must precede it.
@@ -708,4 +708,21 @@ if (__html.match(/^<[a-zA-Z][^\\s/>]*[^>]* bf="/)) {
 }
 export default __html
 `
+}
+
+/**
+ * The caller's props as a JS expression for the generated harness module.
+ * It is `JSON.stringify` output, except that a non-finite number, which
+ * JSON writes as `null`, travels as `{"__bf_special": "NaN" | "Infinity" |
+ * "-Infinity"}` and is read back by a reviver: a client-side mount receives
+ * the caller's actual number.
+ */
+function jsPropsLiteral(props: Record<string, unknown>): string {
+  const json = JSON.stringify(props, (_key, v) =>
+    typeof v === 'number' && !Number.isFinite(v) ? { __bf_special: String(v) } : v,
+  )
+  if (!json.includes('__bf_special')) return json
+  const reviver =
+    "(_k, v) => v && typeof v === 'object' && typeof v.__bf_special === 'string' && Object.keys(v).length === 1 ? Number(v.__bf_special) : v"
+  return `JSON.parse(${JSON.stringify(json)}, ${reviver})`
 }

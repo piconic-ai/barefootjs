@@ -386,10 +386,15 @@ function rootSeedRuby(restPropsName: string | null | undefined): string {
   const restDelete = restPropsName ? `# The rest bag is routed into \`props\` already.\nroot_seed.delete(${rubySymbolLiteral(restPropsName)})\n` : ''
   return `# A fixture's \`undefined\` crosses the JSON boundary as
 # \`{"__bf_special": "undefined"}\` and is the runtime's \`UNDEF\` here; a
-# fixture's \`null\` is \`nil\`. (Harness-only: the runtime never walks
-# decoded data.)
+# fixture's \`null\` is \`nil\`, and \`NaN\` / \`Infinity\` / \`-Infinity\` cross
+# as \`{"__bf_special": "NaN"}\` (...) and are Ruby's non-finite Floats.
+# (Harness-only: the runtime never walks decoded data.)
+BF_SPECIAL_NUMBERS = { 'NaN' => Float::NAN, 'Infinity' => Float::INFINITY, '-Infinity' => -Float::INFINITY }.freeze
 def bf_decode(value)
   return BarefootJS::UNDEF if value == { __bf_special: 'undefined' }
+  if value.is_a?(Hash) && value.size == 1 && BF_SPECIAL_NUMBERS.key?(value[:__bf_special])
+    return BF_SPECIAL_NUMBERS[value[:__bf_special]]
+  end
   return value.map { |v| bf_decode(v) } if value.is_a?(Array)
   return value.transform_values { |v| bf_decode(v) } if value.is_a?(Hash)
 
@@ -564,10 +569,16 @@ function toSnakeCase(name: string): string {
  * holding it, or an array element) written as `{"__bf_special":
  * "undefined"}`, which the script decodes to the runtime's `UNDEF`. Plain
  * `JSON.stringify` would drop the key, which is an absent prop, not a
- * present `undefined` one.
+ * present `undefined` one. A non-finite number goes as `{"__bf_special":
+ * "NaN" | "Infinity" | "-Infinity"}` and is decoded to Ruby's `Float::NAN` /
+ * `±Float::INFINITY`; plain `JSON.stringify` writes it as `null`.
  */
 function toRubyJson(value: unknown): string {
-  return JSON.stringify(value, (_key, v) => (v === undefined ? { __bf_special: 'undefined' } : v))
+  return JSON.stringify(value, (_key, v) => {
+    if (v === undefined) return { __bf_special: 'undefined' }
+    if (typeof v === 'number' && !Number.isFinite(v)) return { __bf_special: String(v) }
+    return v
+  })
 }
 
 /**

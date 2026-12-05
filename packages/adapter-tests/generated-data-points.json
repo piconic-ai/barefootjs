@@ -14602,6 +14602,310 @@
       }
     }
   ],
+  "non-finite-array-prop-hydration-payload": [
+    {
+      "name": "gen:samples:empty",
+      "props": {
+        "samples": [],
+        "label": "load"
+      }
+    },
+    {
+      "name": "gen:label:empty",
+      "props": {
+        "samples": [
+          1,
+          null,
+          null
+        ],
+        "label": ""
+      }
+    },
+    {
+      "name": "gen:label:markup",
+      "props": {
+        "samples": [
+          1,
+          null,
+          null
+        ],
+        "label": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:label:multibyte",
+      "props": {
+        "samples": [
+          1,
+          null,
+          null
+        ],
+        "label": "日本語"
+      }
+    }
+  ],
+  "non-finite-object-member-prop-hydration-payload": [
+    {
+      "name": "gen:range:object:minimal",
+      "props": {
+        "range": {
+          "min": 0,
+          "max": 0
+        },
+        "label": "load"
+      }
+    },
+    {
+      "name": "gen:label:empty",
+      "props": {
+        "range": {
+          "min": 0,
+          "max": null
+        },
+        "label": ""
+      }
+    },
+    {
+      "name": "gen:label:markup",
+      "props": {
+        "range": {
+          "min": 0,
+          "max": null
+        },
+        "label": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:label:multibyte",
+      "props": {
+        "range": {
+          "min": 0,
+          "max": null
+        },
+        "label": "日本語"
+      }
+    }
+  ],
+  "non-finite-prop-fragment-scope-payload": [
+    {
+      "name": "gen:ratio:zero",
+      "props": {
+        "ratio": 0,
+        "floor": null,
+        "score": null,
+        "count": 2
+      }
+    },
+    {
+      "name": "gen:ratio:negative",
+      "props": {
+        "ratio": -7,
+        "floor": null,
+        "score": null,
+        "count": 2
+      }
+    },
+    {
+      "name": "gen:ratio:large",
+      "props": {
+        "ratio": 1234567890,
+        "floor": null,
+        "score": null,
+        "count": 2
+      }
+    },
+    {
+      "name": "gen:floor:zero",
+      "props": {
+        "ratio": null,
+        "floor": 0,
+        "score": null,
+        "count": 2
+      }
+    },
+    {
+      "name": "gen:floor:negative",
+      "props": {
+        "ratio": null,
+        "floor": -7,
+        "score": null,
+        "count": 2
+      }
+    },
+    {
+      "name": "gen:floor:large",
+      "props": {
+        "ratio": null,
+        "floor": 1234567890,
+        "score": null,
+        "count": 2
+      }
+    },
+    {
+      "name": "gen:score:zero",
+      "props": {
+        "ratio": null,
+        "floor": null,
+        "score": 0,
+        "count": 2
+      }
+    },
+    {
+      "name": "gen:score:negative",
+      "props": {
+        "ratio": null,
+        "floor": null,
+        "score": -7,
+        "count": 2
+      }
+    },
+    {
+      "name": "gen:score:large",
+      "props": {
+        "ratio": null,
+        "floor": null,
+        "score": 1234567890,
+        "count": 2
+      }
+    },
+    {
+      "name": "gen:count:zero",
+      "props": {
+        "ratio": null,
+        "floor": null,
+        "score": null,
+        "count": 0
+      }
+    },
+    {
+      "name": "gen:count:negative",
+      "props": {
+        "ratio": null,
+        "floor": null,
+        "score": null,
+        "count": -7
+      }
+    },
+    {
+      "name": "gen:count:large",
+      "props": {
+        "ratio": null,
+        "floor": null,
+        "score": null,
+        "count": 1234567890
+      }
+    }
+  ],
+  "non-finite-prop-hydration-payload": [
+    {
+      "name": "gen:ratio:zero",
+      "props": {
+        "ratio": 0,
+        "floor": null,
+        "score": null,
+        "count": 2
+      }
+    },
+    {
+      "name": "gen:ratio:negative",
+      "props": {
+        "ratio": -7,
+        "floor": null,
+        "score": null,
+        "count": 2
+      }
+    },
+    {
+      "name": "gen:ratio:large",
+      "props": {
+        "ratio": 1234567890,
+        "floor": null,
+        "score": null,
+        "count": 2
+      }
+    },
+    {
+      "name": "gen:floor:zero",
+      "props": {
+        "ratio": null,
+        "floor": 0,
+        "score": null,
+        "count": 2
+      }
+    },
+    {
+      "name": "gen:floor:negative",
+      "props": {
+        "ratio": null,
+        "floor": -7,
+        "score": null,
+        "count": 2
+      }
+    },
+    {
+      "name": "gen:floor:large",
+      "props": {
+        "ratio": null,
+        "floor": 1234567890,
+        "score": null,
+        "count": 2
+      }
+    },
+    {
+      "name": "gen:score:zero",
+      "props": {
+        "ratio": null,
+        "floor": null,
+        "score": 0,
+        "count": 2
+      }
+    },
+    {
+      "name": "gen:score:negative",
+      "props": {
+        "ratio": null,
+        "floor": null,
+        "score": -7,
+        "count": 2
+      }
+    },
+    {
+      "name": "gen:score:large",
+      "props": {
+        "ratio": null,
+        "floor": null,
+        "score": 1234567890,
+        "count": 2
+      }
+    },
+    {
+      "name": "gen:count:zero",
+      "props": {
+        "ratio": null,
+        "floor": null,
+        "score": null,
+        "count": 0
+      }
+    },
+    {
+      "name": "gen:count:negative",
+      "props": {
+        "ratio": null,
+        "floor": null,
+        "score": null,
+        "count": -7
+      }
+    },
+    {
+      "name": "gen:count:large",
+      "props": {
+        "ratio": null,
+        "floor": null,
+        "score": null,
+        "count": 1234567890
+      }
+    }
+  ],
   "nullish-boolean-output-positions": [
     {
       "name": "gen:off:absent",
@@ -16664,6 +16968,19 @@
       "props": {
         "cfg": {
           "missing": false
+        }
+      }
+    }
+  ],
+  "object-prop-member-non-finite-text": [
+    {
+      "name": "gen:range:object:minimal",
+      "props": {
+        "range": {
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "step": 0
         }
       }
     }

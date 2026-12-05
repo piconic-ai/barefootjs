@@ -25983,6 +25983,12 @@
               ]
             },
             {
+              "fixture": "object-prop-member-non-finite-text",
+              "limitations": [
+                "object-prop-member-non-finite-text"
+              ]
+            },
+            {
               "fixture": "opaque-local-accessor-call",
               "limitations": [
                 "opaque-local-accessor-call"
@@ -29382,6 +29388,12 @@
               "fixture": "object-prop-member-boolean-text-child",
               "limitations": [
                 "object-prop-member-boolean-text-child"
+              ]
+            },
+            {
+              "fixture": "object-prop-member-non-finite-text",
+              "limitations": [
+                "object-prop-member-non-finite-text"
               ]
             },
             {
@@ -45825,6 +45837,12 @@
               ]
             },
             {
+              "fixture": "object-prop-member-non-finite-text",
+              "limitations": [
+                "object-prop-member-non-finite-text"
+              ]
+            },
+            {
               "fixture": "open-body-rest-spread-child-omits-keys",
               "limitations": [
                 "open-body-rest-declared-key"
@@ -48438,6 +48456,12 @@
               "fixture": "object-prop-member-boolean-text-child",
               "limitations": [
                 "object-prop-member-boolean-text-child"
+              ]
+            },
+            {
+              "fixture": "object-prop-member-non-finite-text",
+              "limitations": [
+                "object-prop-member-non-finite-text"
               ]
             },
             {

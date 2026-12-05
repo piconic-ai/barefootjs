@@ -704,7 +704,7 @@ function buildPerlProps(
       } else if (typeof value === 'string') {
         literal = perlStringLiteral(value)
       } else if (typeof value === 'number') {
-        literal = `${value}`
+        literal = perlNumberLiteral(value)
       } else if (typeof value === 'boolean') {
         // Mojo::JSON sentinels so BarefootJS helpers can detect
         // booleans via ref() (see toPerlLiteral / spread_attrs).
@@ -859,13 +859,25 @@ function ssrDefaultEntryToPerl(d: SsrDefault): string {
   return `{${parts.join(', ')}}`
 }
 
+/**
+ * A JS number as a Perl expression. `Infinity` and `NaN` are not Perl
+ * barewords: `9**9**9` is Perl's portable infinity (the spelling the runtime
+ * tests against), and infinity minus itself is NaN.
+ */
+function perlNumberLiteral(n: number): string {
+  if (Number.isNaN(n)) return '(9**9**9 - 9**9**9)'
+  if (n === Infinity) return '(9**9**9)'
+  if (n === -Infinity) return '(-(9**9**9))'
+  return String(n)
+}
+
 function toPerlLiteral(value: unknown): string {
   // A fixture's `undefined` (a present key holding it, an array element) is
   // the runtime's `UNDEF`; its `null` is `undef`.
   if (value === undefined) return '$BarefootJS::UNDEF'
   if (value === null) return 'undef'
   if (typeof value === 'string') return perlStringLiteral(value)
-  if (typeof value === 'number') return String(value)
+  if (typeof value === 'number') return perlNumberLiteral(value)
   // JS booleans → Mojo::JSON sentinel objects so `BarefootJS::spread_attrs`
   // can detect them via `ref()` and apply boolean-attr semantics
   // (true → bare attribute, false → omitted). Emitting plain Perl

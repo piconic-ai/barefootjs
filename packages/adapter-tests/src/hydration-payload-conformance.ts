@@ -10,8 +10,14 @@
  * whose client code reads every prop the caller passes, so the root
  * component's decoded `bf-p` must equal the fixture's `props` (less the
  * `__` plumbing keys): keys reached
- * only through a `{...rest}` / `{...props}` spread, and props read only in
- * a `.filter()` predicate.
+ * only through a `{...rest}` / `{...props}` spread, props read only in
+ * a `.filter()` predicate, and non-finite number props.
+ *
+ * The payload is `JSON.stringify` of the props on the reference adapter, so
+ * the expected value is the props after a JSON round trip: `NaN`,
+ * `Infinity` and `-Infinity` are `null`, at any depth. A fragment-rooted
+ * component has no root element; its payload is the JSON segment of its
+ * `<!--bf-scope:id|{…}-->` comment.
  *
  * Every adapter runs it through `runAdapterConformanceTests`, and the test
  * names carry the fixture id, so `fixtures:smoke <id>` selects them.
@@ -38,6 +44,10 @@ export const FULL_HYDRATION_PAYLOAD_FIXTURES: ReadonlySet<string> = new Set([
   'filter-predicate-block-shadowed-prop',
   'inline-object-prop-index-signature-named-owner',
   'intersection-member-index-signature-named-owner',
+  'non-finite-prop-hydration-payload',
+  'non-finite-prop-fragment-scope-payload',
+  'non-finite-array-prop-hydration-payload',
+  'non-finite-object-member-prop-hydration-payload',
 ])
 
 export interface RunHydrationPayloadConformanceOptions {
@@ -67,12 +77,51 @@ export function runHydrationPayloadConformance(opts: RunHydrationPayloadConforma
           if (canSkipRenderError(err, fixture.id, opts.onRenderError)) return
           throw err
         }
-        const [root] = extractBfPOccurrences(html)
+        const root = rootPayload(html)
         expect(root?.parseError).toBeUndefined()
-        expect(root?.value).toEqual(callerProps(fixture.props))
+        expect(root?.value).toEqual(expectedPayload(fixture.props))
       })
     }
   })
+}
+
+/** The decoded hydration payload of the first component in `html`. */
+export interface RootPayload {
+  value?: unknown
+  parseError?: string
+}
+
+/**
+ * The root component's hydration payload: the first `bf-p` attribute, or,
+ * for a fragment root (no element carries `bf-p`), the JSON segment of the
+ * first `<!--bf-scope:id|{…}-->` comment. `undefined` when the document
+ * carries neither.
+ */
+export function rootPayload(html: string): RootPayload | undefined {
+  const [attr] = extractBfPOccurrences(html)
+  if (attr) return attr
+  const open = html.indexOf('<!--bf-scope:')
+  if (open < 0) return undefined
+  const close = html.indexOf('-->', open)
+  const body = html.slice(open + '<!--bf-scope:'.length, close < 0 ? undefined : close)
+  // `id|{json}` for a root, `id|h=<host>|m=<slot>|{json}` for a child: the
+  // payload is the last segment and starts at the first `|{`.
+  const jsonStart = body.indexOf('|{')
+  if (jsonStart < 0) return undefined
+  try {
+    return { value: JSON.parse(body.slice(jsonStart + 1)) }
+  } catch (err) {
+    return { parseError: err instanceof Error ? err.message : String(err) }
+  }
+}
+
+/**
+ * What the reference writes for `props`: `JSON.stringify` of the caller's
+ * props, read back. A non-finite number is `null`.
+ */
+export function expectedPayload(props: Record<string, unknown> | undefined): unknown {
+  const caller = callerProps(props)
+  return caller === undefined ? undefined : JSON.parse(JSON.stringify(caller))
 }
 
 /**
