@@ -308,7 +308,7 @@ func callerPropKey(sf reflect.StructField) string {
 	return tag
 }
 
-// patchCallerProps records a field bf_with_props overrode in the copy's
+// patchCallerProps records a field bf_with_props / bf_reprops overrode in the copy's
 // caller-props payload, so a "use client" child a server component renders
 // per row serializes the row's value, not the shared instance's. The map is
 // cloned first: the base instance keeps its own.
@@ -342,6 +342,14 @@ func patchCallerProps(cp reflect.Value, overridden []string, values map[string]i
 		// a root drops it (dropMarkupFromCallerProps).
 		if markup, isMarkup := values[name].(template.HTML); isMarkup {
 			patched[key] = markup
+			continue
+		}
+		// A row with no value for the prop (`initial={row.initial}` over a
+		// row without the field) passes nothing, as a direct call passing
+		// undefined does: the key is absent, whatever default the field
+		// resolved to.
+		if isUndefined(jsValue(values[name])) {
+			delete(patched, key)
 			continue
 		}
 		patched[key] = JSValue(cp.FieldByIndex(sf.Index).Interface())

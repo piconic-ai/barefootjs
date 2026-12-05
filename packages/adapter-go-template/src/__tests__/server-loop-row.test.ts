@@ -67,4 +67,39 @@ describe('a server row with forwarded children, in a server loop (#4100)', () =>
     expect(payloads).toEqual([{ initial: 7 }, { initial: 7 }])
     expect(html.match(/ bf-r=""/g)).toHaveLength(2)
   })
+
+  test('a row with no value for a defaulted prop leaves it out of the payload', async () => {
+    const list = `
+import { Stepper } from './stepper'
+type Item = { id: string; initial?: number }
+export function List({ items }: { items: Item[] }) {
+  return <ul>{items.map(item => <li key={item.id}><Stepper initial={item.initial} /></li>)}</ul>
+}
+`
+    const stepper = `
+'use client'
+import { createSignal } from '@barefootjs/client'
+export function Stepper({ initial = 7 }: { initial?: number }) {
+  const [count, setCount] = createSignal(initial)
+  return <button onClick={() => setCount(c => c + 1)}>{count()}</button>
+}
+`
+    let html: string
+    try {
+      html = await renderGoTemplateComponent({
+        source: list,
+        components: { './stepper.tsx': stepper },
+        adapter: new GoTemplateAdapter(),
+        props: { items: [{ id: 'a', initial: 3 }, { id: 'b' }] },
+        componentName: 'List',
+      })
+    } catch (err) {
+      if (err instanceof GoNotAvailableError) return // Go toolchain not installed on this host
+      throw err
+    }
+    const buttons = [...html.matchAll(/<button[^>]* bf-p="([^"]*)"[^>]*>(?:<!--[^>]*-->)*(\d+)/g)]
+    expect(buttons.map(m => JSON.parse(m[1].replaceAll('&#34;', '"')))).toEqual([{ initial: 3 }, {}])
+    // The second row renders the default all the same.
+    expect(buttons.map(m => m[2])).toEqual(['3', '7'])
+  })
 })

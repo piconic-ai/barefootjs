@@ -362,3 +362,44 @@ func TestRepropsKeepsTheCallersPayloadAndAppliesTheRowsOverride(t *testing.T) {
 		t.Fatalf("the shared instance's payload was changed: %v", base.BfCallerProps)
 	}
 }
+
+func TestRepropsLeavesOutAnOverrideTheRowDidNotPass(t *testing.T) {
+	// A row with no value for the prop passes nothing, as a direct call
+	// passing undefined does: the field keeps the resolved default and the
+	// key is absent from the payload.
+	type counterProps struct {
+		ScopeID       string                 `json:"-"`
+		Scripts       *ScriptCollector       `json:"-"`
+		BfCallerProps map[string]interface{} `json:"-"`
+		Label         string                 `json:"label"`
+		Initial       int                    `json:"initial"`
+	}
+	RegisterReprops("srvRepropsUnpassed", func(base interface{}, kv ...interface{}) (interface{}, error) {
+		b := base.(counterProps)
+		// As a generated rebuilder: the Input is seeded from the base's
+		// resolved field, so the constructor reports the default as passed.
+		if !IsUndefined(kv[1]) {
+			b.Initial = kv[1].(int)
+		}
+		b.BfCallerProps = map[string]interface{}{"label": b.Label, "initial": b.Initial}
+		return b, nil
+	})
+	base := counterProps{
+		ScopeID: "Page_test_s0", Label: "a", Initial: 7,
+		BfCallerProps: map[string]interface{}{"label": "a", "initial": 3},
+	}
+	out, err := Reprops("srvRepropsUnpassed", base, "Initial", Undefined)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := out.(counterProps).BfCallerProps
+	if _, has := got["initial"]; has || got["label"] != "a" {
+		t.Fatalf("want the unpassed key left out, got %v", got)
+	}
+	if out.(counterProps).Initial != 7 {
+		t.Fatalf("want the resolved default on the field, got %d", out.(counterProps).Initial)
+	}
+	if base.BfCallerProps["initial"] != 3 {
+		t.Fatalf("the shared instance's payload was changed: %v", base.BfCallerProps)
+	}
+}
