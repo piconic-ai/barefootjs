@@ -297,6 +297,7 @@ export function barefoot(options: BarefootViteOptions): Plugin {
     return createCorpusImportResolver({
       root: resolvedConfig?.root ?? process.cwd(),
       extensions: resolvedConfig?.resolve?.extensions,
+      preserveSymlinks: resolvedConfig?.resolve?.preserveSymlinks,
       files: discovered.map(component => ({
         absPath: component.absPath,
         emittedPath:
