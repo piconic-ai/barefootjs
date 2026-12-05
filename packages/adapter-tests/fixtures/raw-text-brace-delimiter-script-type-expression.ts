@@ -10,6 +10,7 @@ export const fixture = createFixture({
   id: 'raw-text-brace-delimiter-script-type-expression',
   description: 'A tag-opening brace in <script> text prints as written when the type is an expression or a ternary',
   source: `
+'use client'
 export function RawTextBraceDelimiterScriptTypeExpression({ kind, on }: { kind: string; on: boolean }) {
   return (
     <div>

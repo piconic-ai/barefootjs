@@ -13,6 +13,7 @@ export const fixture = createFixture({
   id: 'query-href-src',
   description: 'queryHref(base, {…}) lowers to the query helper in a non-href (src) attribute',
   source: `
+'use client'
 import { queryHref } from '@barefootjs/client'
 
 function QueryHrefImage({ base, w }: { base: string; w: string }) {

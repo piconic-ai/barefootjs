@@ -24,6 +24,7 @@ export const fixture = createFixture({
   description:
     'string consts and literals holding a carriage return keep it in attribute, text, comparison, loop and child-prop positions',
   source: `
+'use client'
 import { CrChild, CrPropsChild } from './cr-child'
 const CTRL = 'a\\u0001b\\rc'
 const CRLF = 'x\\r\\ny'
@@ -66,6 +67,7 @@ export function StringConstCarriageReturn({ got = 'none', rows = [], pick = 'a' 
 `,
   components: {
     './cr-child.tsx': `
+'use client'
 export function CrChild({ text, want, got }: { text: string; want: string; got: string }) {
   return (
     <em title={text} data-m={got === want ? 'same' : 'diff'}>

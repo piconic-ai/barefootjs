@@ -29,6 +29,7 @@ export function DestructureDefaultReaders({ off = false, on = off, rows }: { off
 `,
   components: {
     './mark.tsx': `
+'use client'
 export function Mark({ value }: { value?: boolean }) {
   return <span>{String(value)}</span>
 }

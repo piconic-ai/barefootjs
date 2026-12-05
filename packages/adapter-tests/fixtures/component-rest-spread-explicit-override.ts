@@ -11,6 +11,7 @@ export const fixture = createFixture({
   id: 'component-rest-spread-explicit-override',
   description: 'A rest spread plus an explicit same-key prop on a child component: the later one wins',
   source: `
+'use client'
 import { Chip } from './chip'
 import { Bag } from './bag'
 export function RestSpreadOverride({ label, items, ...rest }: { label: string; items: string[]; tone?: string }) {
@@ -34,11 +35,13 @@ export function RestSpreadOverride({ label, items, ...rest }: { label: string; i
 `,
   components: {
     './chip.tsx': `
+'use client'
 export function Chip(props: { label: string; tone?: string }) {
   return <span className={props.tone}>{props.label}</span>
 }
 `,
     './bag.tsx': `
+'use client'
 export function Bag({ label, ...attrs }: { label: string; tone?: string }) {
   return <b {...attrs}>{label}</b>
 }

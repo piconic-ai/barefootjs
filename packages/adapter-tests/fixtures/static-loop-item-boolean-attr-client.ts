@@ -15,6 +15,7 @@ export const fixture = createFixture({
   id: 'static-loop-item-boolean-attr-client',
   description: 'static array + item-bound boolean attribute + /* @client */ suppresses the BF101 refusal (#2898, #2911)',
   source: `
+'use client'
 type Item = { id: number; label: string; disabled: boolean }
 export function StaticLoopItemBooleanAttrClient() {
   const items: Item[] = []

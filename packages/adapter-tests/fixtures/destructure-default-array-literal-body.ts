@@ -12,6 +12,7 @@ export const fixture = createFixture({
   id: 'destructure-default-array-literal-body',
   description: 'A body destructure default that is a non-empty array literal applies to an absent prop only',
   source: `
+'use client'
 export function DestructureDefaultArrayLiteralBody(props: { h?: string[] }) {
   const { h = ['p'] } = props
   return (

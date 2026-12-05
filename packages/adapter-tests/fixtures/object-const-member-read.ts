@@ -13,6 +13,7 @@ export const fixture = createFixture({
   id: 'object-const-member-read',
   description: 'a member read of a local or module const object reads the value the object holds',
   source: `
+'use client'
 const MODULE_FLAGS = { wide: true, label: 'mod' }
 export function ObjectConstMemberRead({ n, name }: { n: number; name: string }) {
   const flags = { big: n > 1, label: 'L' + n, zero: 0, name }

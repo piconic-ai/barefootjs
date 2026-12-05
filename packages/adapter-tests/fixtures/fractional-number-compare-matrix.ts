@@ -12,6 +12,7 @@ export const fixture = createFixture({
   id: 'fractional-number-compare-matrix',
   description: 'Fractional and integer number-array elements compare numerically with every operator',
   source: `
+'use client'
 export function FractionCompareMatrix(props: { values: number[] }) {
   return (
     <div>

@@ -10,6 +10,7 @@ export const fixture = createFixture({
   id: 'number-prop-fraction-default',
   description: 'A fractional number prop with an integer destructure default keeps its fraction (1.5, 4.5)',
   source: `
+'use client'
 export function NumberPropFractionDefault({ n = 2 }: { n?: number }) {
   return (
     <p data-n={n}>

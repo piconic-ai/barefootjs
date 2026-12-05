@@ -10,6 +10,7 @@ export const fixture = createFixture({
   id: 'rest-binding-shadowed-by-loop-row',
   description: 'A loop row named like the component rest binding shadows it in spreads, keys and reads',
   source: `
+'use client'
 import { Chip } from './chip'
 export function RestRowShadow({ rows, ...rest }: { rows: { id: string; label: string }[]; tone?: string }) {
   return (
@@ -22,6 +23,7 @@ export function RestRowShadow({ rows, ...rest }: { rows: { id: string; label: st
 `,
   components: {
     './chip.tsx': `
+'use client'
 export function Chip(props: { label?: string }) {
   return <span>{props.label}</span>
 }

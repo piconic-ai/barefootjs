@@ -17,6 +17,7 @@ export const fixture = createFixture({
   id: 'raw-text-split-boundary',
   description: 'An end tag split across the children of <style> / <script> is still rewritten',
   source: `
+'use client'
 export function RawTextSplitBoundary({ tail, head, rest, sTail, sHead, sRest }: { tail: string; head: string; rest: string; sTail: string; sHead: string; sRest: string }) {
   return (
     <div>

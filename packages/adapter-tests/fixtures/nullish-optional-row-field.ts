@@ -10,6 +10,7 @@ export const fixture = createFixture({
   id: 'nullish-optional-row-field',
   description: 'An omitted optional row field takes the ?? fallback and a present "" or 0 is kept',
   source: `
+'use client'
 export function NullishOptionalRowField(props: { rows: { k: string; s?: string; m?: number }[] }) {
   return (
     <div>

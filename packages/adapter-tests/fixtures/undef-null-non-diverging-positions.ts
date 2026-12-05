@@ -15,6 +15,7 @@ export const fixture = createFixture({
   id: 'undef-null-non-diverging-positions',
   description: 'Text, attribute, ??, || and truthiness render null and undefined the same',
   source: `
+'use client'
 import { Same } from './same'
 export function UndefNullNonDivergingPositions(props: { n?: string | null; u?: string | null }) {
   return (
@@ -31,6 +32,7 @@ export function UndefNullNonDivergingPositions(props: { n?: string | null; u?: s
 `,
   components: {
     './same.tsx': `
+'use client'
 export function Same(props: { v?: string | null }) {
   return <i title={props.v}>[{props.v}]|{props.v ?? 'd'}|{props.v || 'o'}|{props.v && 'and'}|{props.v ? 't' : 'f'}</i>
 }

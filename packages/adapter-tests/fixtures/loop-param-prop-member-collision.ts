@@ -4,6 +4,7 @@ export const fixture = createFixture({
   id: 'loop-param-prop-member-collision',
   description: 'An explicit prop member remains a root value when a loop binds the same name',
   source: `
+'use client'
 export function PropMember(props: { values: string[]; value: number }) {
   return <ul>{props.values.map(value => <li key={value}>
     {props.value === 4 ? 'on' : 'off'}

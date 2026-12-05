@@ -12,6 +12,7 @@ export const fixture = createFixture({
   id: 'children-fallback-reactive-read',
   description: 'A fallback read of the children prop with a reactive fallback keeps present children markup',
   source: `
+'use client'
 import { Alt, Live } from './note'
 export function Host() {
   return (

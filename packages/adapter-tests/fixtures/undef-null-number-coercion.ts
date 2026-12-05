@@ -15,6 +15,7 @@ export const fixture = createFixture({
   id: 'undef-null-number-coercion',
   description: 'Number() / unary + / arithmetic / Math read null as 0 and undefined as NaN',
   source: `
+'use client'
 import { Num } from './num'
 export function UndefNullNumberCoercion(props: { n?: number | null; u?: number | null }) {
   return (
@@ -30,6 +31,7 @@ export function UndefNullNumberCoercion(props: { n?: number | null; u?: number |
 `,
   components: {
     './num.tsx': `
+'use client'
 export function Num(props: { v?: number | null }) {
   return <i data-v={Number(props.v)}>{Number(props.v)}|{+props.v}|{props.v + 1}|{props.v * 2}|{-props.v}|{Math.max(props.v, 1)}|{Math.round(props.v)}</i>
 }

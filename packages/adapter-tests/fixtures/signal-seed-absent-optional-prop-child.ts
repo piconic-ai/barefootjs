@@ -21,6 +21,7 @@ export function SignalSeedAbsentOptionalPropChild(props: { a?: string; b?: strin
 `,
   components: {
     './child.tsx': `
+'use client'
 export function Child(props: { value: string }) {
   return <p>{props.value}</p>
 }

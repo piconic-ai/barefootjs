@@ -20,6 +20,7 @@ export const fixture = createFixture({
   id: 'date-catalogued',
   description: 'Date-typed prop: toISOString() and getUTCFullYear() render via the catalogued date helper',
   source: `
+'use client'
 function DateCatalogued({ createdAt }: { createdAt: Date }) {
   return (
     <div>

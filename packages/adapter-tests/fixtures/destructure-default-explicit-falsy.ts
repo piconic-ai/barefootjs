@@ -33,6 +33,7 @@ export function DestructureDefaultExplicitFalsy({ tag = 'z', n = 2, on = true }:
 `,
   components: {
     './label.tsx': `
+'use client'
 export function Label({ value }: { value: string }) {
   return <em>{value}</em>
 }

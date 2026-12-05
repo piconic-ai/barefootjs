@@ -9,6 +9,7 @@ export const fixture = createFixture({
   id: 'children-named-loop-row-escaped',
   description: 'A loop row named children is escaped text, not the children prop',
   source: `
+'use client'
 export function ChildrenNamedLoopRow(props: { kids: string[]; rows: { children: string }[] }) {
   return (
     <div>

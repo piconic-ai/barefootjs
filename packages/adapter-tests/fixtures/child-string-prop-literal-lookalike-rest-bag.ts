@@ -10,6 +10,7 @@ export const fixture = createFixture({
   id: 'child-string-prop-literal-lookalike-rest-bag',
   description: 'Boolean- and number-looking quoted literals routed into a child rest object',
   source: `
+'use client'
 import { Box } from './Box'
 export function ChildStringPropLiteralLookalikeRestBag() {
   return (
@@ -21,6 +22,7 @@ export function ChildStringPropLiteralLookalikeRestBag() {
 `,
   components: {
     './Box': `
+'use client'
 export function Box({ label, ...rest }: { label: string; [key: string]: any }) {
   return <b {...rest}>{label}</b>
 }

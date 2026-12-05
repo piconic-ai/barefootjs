@@ -15,6 +15,7 @@ export const fixture = createFixture({
   id: 'loop-param-named-props-member-positions',
   description: 'A .map() row parameter named props reads its own members in attributes, branches, child props and nested loops',
   source: `
+'use client'
 function Tag({ text }: { text: string }) {
   return <b>{text}</b>
 }

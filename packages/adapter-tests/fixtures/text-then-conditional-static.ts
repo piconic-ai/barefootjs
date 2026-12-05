@@ -9,6 +9,7 @@ export const fixture = createFixture({
   id: 'text-then-conditional-static',
   description: 'Text directly followed by a prop-driven ternary renders with no whitespace between them',
   source: `
+'use client'
 export function TextThenConditionalStatic(props: { on?: boolean }) {
   return <p>x:{props.on ? 'on' : 'off'}</p>
 }

@@ -30,6 +30,7 @@ export function NullishConcreteFieldPositionsDestructured({ flag, label, count, 
 `,
   components: {
     './label.tsx': `
+'use client'
 export function Label({ value }: { value: string }) {
   return <i data-v={value}>{value}</i>
 }

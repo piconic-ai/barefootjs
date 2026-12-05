@@ -17,6 +17,7 @@ export const fixture = createFixture({
   id: 'child-forwarded-omitted-optional-number',
   description: 'an omitted optional number prop forwarded into a child\'s optional number prop read with ??',
   source: `
+'use client'
 function RelayD({ count }: { count?: number }) {
   return <Show value={count} />
 }

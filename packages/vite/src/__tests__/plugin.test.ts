@@ -362,6 +362,118 @@ describe('writeBundle: manifest → scriptAssets resolution', () => {
   })
 })
 
+describe('BF003 through an aliased import', () => {
+  let dir: string
+
+  afterEach(async () => {
+    if (dir) await rm(dir, { recursive: true, force: true })
+  })
+
+  const SERVER_LABEL = 'export function Label(props: { text: string }) { return <label>{props.text}</label> }'
+  const CLIENT_LABEL = `'use client'\n${SERVER_LABEL}`
+
+  function formSource(importLine: string, tag = 'Label'): string {
+    return [
+      '\'use client\'',
+      'import { createSignal } from \'@barefootjs/client\'',
+      importLine,
+      'export function Form() {',
+      '  const [name] = createSignal(\'a\')',
+      `  return <${tag} text={name()} />`,
+      '}',
+    ].join('\n')
+  }
+
+  interface Project {
+    /** Files under the project root. */
+    files: Record<string, string>
+    /** `compilerOptions.paths` of the project `tsconfig.json`; omitted writes no tsconfig. */
+    tsconfigPaths?: Record<string, string[]>
+  }
+
+  // The plugin asks Vite for each aliased specifier through the hook
+  // context. These projects configure no Vite alias, so Vite has no answer
+  // (`null`) and the project's tsconfig `paths` decide. What Vite itself
+  // resolves is covered by real builds in `e2e-vite-alias.test.ts`.
+  const viteHasNoAnswer = { resolve: async () => null }
+
+  async function buildWith(project: Project): Promise<() => Promise<void>> {
+    dir = await mkdtemp(join(tmpdir(), 'barefoot-plugin-bf003-alias-'))
+    for (const [rel, content] of Object.entries(project.files)) {
+      await mkdir(join(dir, rel, '..'), { recursive: true })
+      await writeFile(join(dir, rel), content)
+    }
+    if (project.tsconfigPaths) {
+      await writeFile(
+        join(dir, 'tsconfig.json'),
+        JSON.stringify({ compilerOptions: { baseUrl: '.', paths: project.tsconfigPaths } }),
+      )
+    }
+    const plugin = makePlugin('src/components', 'internal/views', new GoTemplateAdapter({ packageName: 'main' }))
+    await plugin.config({ root: dir }, { command: 'build', mode: 'production' })
+    plugin.configResolved({ root: dir, base: '/', build: { outDir: 'dist', manifest: true } })
+    await mkdir(join(dir, 'dist/.vite'), { recursive: true })
+    await writeFile(join(dir, 'dist/.vite/manifest.json'), '{}')
+    return () => plugin.writeBundle.call(viteHasNoAnswer)
+  }
+
+  const labelProject = (label: string, extra: Partial<Project>): Project => ({
+    files: {
+      'src/components/ui/label.tsx': label,
+      'src/components/Form.tsx': formSource('import { Label } from \'@/components/ui/label\''),
+    },
+    ...extra,
+  })
+
+  // The per-file compile cannot resolve `@/…`, so before the corpus check
+  // this built clean and `Label` never hydrated.
+  test('the eager pass refuses a "use client" file importing a no-directive component (tsconfig paths to the sources)', async () => {
+    const writeBundle = await buildWith(labelProject(SERVER_LABEL, { tsconfigPaths: { '@/*': ['./src/*'] } }))
+    await expect(writeBundle()).rejects.toThrow(/BF003[\s\S]*'Label' from '@\/components\/ui\/label'/)
+  })
+
+  // This repo's apps map the alias to the compiled templates, which may not
+  // exist yet when the check runs. The emitted path maps back to its source.
+  test('tsconfig paths to the emitted templates resolve back to the source', async () => {
+    const writeBundle = await buildWith(
+      labelProject(SERVER_LABEL, { tsconfigPaths: { '@/components/*': ['./internal/views/*'] } }),
+    )
+    await expect(writeBundle()).rejects.toThrow(/BF003[\s\S]*'Label' from '@\/components\/ui\/label'/)
+  })
+
+  test('the same import builds once the target has "use client"', async () => {
+    const writeBundle = await buildWith(labelProject(CLIENT_LABEL, { tsconfigPaths: { '@/*': ['./src/*'] } }))
+    await expect(writeBundle()).resolves.toBeUndefined()
+  })
+
+  // Discovery and the per-file compile agree on what counts as the directive.
+  test('a target whose "use client" follows another directive builds', async () => {
+    const writeBundle = await buildWith(
+      labelProject(`'use strict'\n${CLIENT_LABEL}`, { tsconfigPaths: { '@/*': ['./src/*'] } }),
+    )
+    await expect(writeBundle()).resolves.toBeUndefined()
+  })
+
+  // Without a configuration that says where `@/…` points, a file sharing
+  // the name and the path suffix is not evidence of the import's target.
+  test('an alias nobody configured is not reported', async () => {
+    const writeBundle = await buildWith(labelProject(SERVER_LABEL, {}))
+    await expect(writeBundle()).resolves.toBeUndefined()
+  })
+
+  test('a default import is matched to the default export whatever its local name', async () => {
+    const writeBundle = await buildWith({
+      files: {
+        'src/components/ui/label.tsx':
+          'export default function Label(props: { text: string }) { return <label>{props.text}</label> }',
+        'src/components/Form.tsx': formSource('import FieldLabel from \'@/components/ui/label\'', 'FieldLabel'),
+      },
+      tsconfigPaths: { '@/*': ['./src/*'] },
+    })
+    await expect(writeBundle()).rejects.toThrow(/BF003[\s\S]*'FieldLabel' from '@\/components\/ui\/label'/)
+  })
+})
+
 describe('#2992: cross-file type resolution is independent of file discovery order', () => {
   let dir: string
 

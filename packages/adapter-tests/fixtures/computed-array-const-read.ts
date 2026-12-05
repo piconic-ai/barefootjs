@@ -12,6 +12,7 @@ export const fixture = createFixture({
   id: 'computed-array-const-read',
   description: 'A component-scope array const with prop-derived elements is read through its length, an index and a join (#3954)',
   source: `
+'use client'
 function Kid(props: { n: number }) {
   return <i>{props.n}</i>
 }

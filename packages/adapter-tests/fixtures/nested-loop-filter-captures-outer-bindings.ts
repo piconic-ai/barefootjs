@@ -12,6 +12,7 @@ export const fixture = createFixture({
   id: 'nested-loop-filter-captures-outer-bindings',
   description: 'A filter predicate captures an enclosing item param and an outer destructure binding',
   source: `
+'use client'
 export function NestedLoopFilterCapturesOuterBindings(props: { groups: { name: string }[]; tags: string[] }) {
   return (
     <ul>{props.groups.map(({ name }) => (

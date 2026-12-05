@@ -18,6 +18,7 @@ export const fixture = createFixture({
   id: 'static-array-children',
   description: 'Static array with child components preserves className (#483)',
   source: `
+'use client'
 import { ListItem } from './list-item'
 export function StaticList() {
   const items = [{ label: 'Alpha' }, { label: 'Beta' }]
@@ -32,6 +33,7 @@ export function StaticList() {
 `,
   components: {
     './list-item.tsx': `
+'use client'
 export function ListItem({ label, className }: { label: string; className?: string }) {
   return <li className={className}>{label}</li>
 }

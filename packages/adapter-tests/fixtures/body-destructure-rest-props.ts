@@ -9,6 +9,7 @@ export const fixture = createFixture({
   id: 'body-destructure-rest-props',
   description: 'a body destructure of the rest props binds the props the caller passed',
   source: `
+'use client'
 export function BodyDestructureRestProps({ title, ...rest }: { title: string; tone: string; size?: string; n: number }) {
   const { tone, size, n } = rest
   return (

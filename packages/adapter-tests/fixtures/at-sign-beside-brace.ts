@@ -14,6 +14,7 @@ export const fixture = createFixture({
   id: 'at-sign-beside-brace',
   description: 'A literal @ beside a literal brace, bang, @ or newline in static text and literal attribute values',
   source: `
+'use client'
 export function AtSignBesideBrace(props: { b: string }) {
   return (
     <div title="{@" data-a="@}" data-d="@@" data-e="@" data-f="{!!@" data-g="@!!}">

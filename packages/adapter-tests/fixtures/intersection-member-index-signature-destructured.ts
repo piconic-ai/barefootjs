@@ -7,6 +7,7 @@ export const fixture = createFixture({
   id: 'intersection-member-index-signature-destructured',
   description: 'Members of a destructured prop typed as an inline intersection with an index-signature constituent render their values',
   source: `
+'use client'
 type A = { [key: string]: string }
 type B = { label: string }
 function IntersectionMemberIndexSignatureDestructured({ data }: { data: A & B }) {

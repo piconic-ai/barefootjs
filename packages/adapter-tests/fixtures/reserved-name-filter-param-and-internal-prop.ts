@@ -10,6 +10,7 @@ export const fixture = createFixture({
   id: 'reserved-name-filter-param-and-internal-prop',
   description: 'A filter param named loop next to a prop named __bf_loop filters by the item, or the adapter refuses',
   source: `
+'use client'
 export function ReservedNameFilterParamAndInternalProp(props: {
   items: { visible: boolean; label: string }[]
   __bf_loop: { visible: boolean }

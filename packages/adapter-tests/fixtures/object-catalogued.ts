@@ -20,6 +20,7 @@ export const fixture = createFixture({
   id: 'object-catalogued',
   description: 'Object-typed prop ({ id: number; label?: string }) rendering its fields',
   source: `
+'use client'
 function ConfigObject(props: { cfg: { id: number; label?: string } }) {
   return (
     <div>

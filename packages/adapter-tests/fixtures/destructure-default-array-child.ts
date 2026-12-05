@@ -9,6 +9,7 @@ export const fixture = createFixture({
   id: 'destructure-default-array-child',
   description: 'An array prop defaulted to an earlier array prop reaches a child as passed, or as the earlier prop when omitted',
   source: `
+'use client'
 import { Child } from './child'
 export function DestructureDefaultArrayChild({ a, b = a }: { a: string[]; b?: string[] }) {
   return <div><Child rows={b} /></div>
@@ -16,6 +17,7 @@ export function DestructureDefaultArrayChild({ a, b = a }: { a: string[]; b?: st
 `,
   components: {
     './child.tsx': `
+'use client'
 export function Child({ rows }: { rows: string[] }) {
   return <p>{rows.length}</p>
 }

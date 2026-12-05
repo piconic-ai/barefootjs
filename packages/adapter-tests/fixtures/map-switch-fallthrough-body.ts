@@ -15,6 +15,7 @@ export const fixture = createFixture({
   id: 'map-switch-fallthrough-body',
   description: 'switch with fallthrough case labels as a .map() body folds with an OR condition',
   source: `
+'use client'
 function MapSwitchFallthrough({ items }: { items: { id: string; kind: string }[] }) {
   return (
     <ul>

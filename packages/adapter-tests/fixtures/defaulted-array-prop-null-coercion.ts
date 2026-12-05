@@ -12,6 +12,7 @@ export const fixture = createFixture({
   id: 'defaulted-array-prop-null-coercion',
   description: 'A defaulted array prop set to null reads as null in String(), a template literal, JSON.stringify, a truthiness test and ?.length',
   source: `
+'use client'
 export function DefaultedArrayPropNullCoercion({ items = [] }: { items?: string[] | null }) {
   return (
     <p>

@@ -14,6 +14,7 @@ export const fixture = createFixture({
   id: 'spread-open-bag-literal-other-spelling-after',
   description: 'An attribute after an open bag carrying its crossOrigin / tabIndex / viewbox spelling renders once, with the later write',
   source: `
+'use client'
 type P = { [key: string]: unknown }
 export function SpreadOpenBagLiteralOtherSpellingAfter({ ...rest }: P) {
   return (

@@ -13,6 +13,7 @@ export const fixture = createFixture({
   id: 'undef-null-optional-method-args',
   description: 'slice / join / padStart take the default for an undefined argument and coerce a null one',
   source: `
+'use client'
 import { Args } from './args'
 export function UndefNullOptionalMethodArgs(props: { nums: number[]; s: string; n?: number | null; u?: number | null; sn?: string | null; su?: string | null }) {
   return (
@@ -28,6 +29,7 @@ export function UndefNullOptionalMethodArgs(props: { nums: number[]; s: string; 
 `,
   components: {
     './args.tsx': `
+'use client'
 export function Args(props: { nums: number[]; s: string; end?: number | null; sep?: string | null }) {
   return <i>[{props.nums.slice(0, props.end).join(',')}]|[{props.nums.join(props.sep)}]|[{props.s.padStart(5, props.sep)}]</i>
 }

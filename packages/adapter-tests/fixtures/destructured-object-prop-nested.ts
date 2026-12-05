@@ -29,6 +29,7 @@ export const fixture = createFixture({
   id: 'destructured-object-prop-nested',
   description: 'Destructured plain-object prop with nested array and nested object properties renders every field',
   source: `
+'use client'
 function ProfileCard({ user }: { user: { name: string; tags: string[]; address: { city: string } } }) {
   return <div>{user.name} ({user.tags.join(', ')}) — {user.address.city}</div>
 }

@@ -10,6 +10,7 @@ export const fixture = createFixture({
   id: 'undef-null-row-field-coercion',
   description: 'An omitted row field reads undefined and a null one reads null under String / template literal / JSON',
   source: `
+'use client'
 type Row = { id: string; v?: string | null }
 export function UndefNullRowFieldCoercion(props: { rows: Row[] }) {
   return (

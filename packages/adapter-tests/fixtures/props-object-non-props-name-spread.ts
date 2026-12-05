@@ -9,6 +9,7 @@ export const fixture = createFixture({
   id: 'props-object-non-props-name-spread',
   description: 'A props object parameter named scopeID or bfParent spreads onto an element and reads its members',
   source: `
+'use client'
 function Kid(scopeID: { label: string }) {
   return <i {...scopeID}>{scopeID.label}</i>
 }

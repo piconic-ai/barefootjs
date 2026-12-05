@@ -16,6 +16,7 @@ export const fixture = createFixture({
   id: 'search-params',
   description: 'createSearchParams() env signal renders its empty-query default at SSR',
   source: `
+'use client'
 import { createSearchParams } from '@barefootjs/client'
 export function SortLabel() {
   const [searchParams] = createSearchParams()

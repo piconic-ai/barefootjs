@@ -13,6 +13,7 @@ export const fixture = createFixture({
   id: 'undef-null-array-search',
   description: 'includes / indexOf tell an undefined needle or element from a null one',
   source: `
+'use client'
 import { Find } from './find'
 export function UndefNullArraySearch(props: { items: (string | null)[]; n?: string | null; u?: string | null }) {
   return (
@@ -29,6 +30,7 @@ export function UndefNullArraySearch(props: { items: (string | null)[]; n?: stri
 `,
   components: {
     './find.tsx': `
+'use client'
 export function Find(props: { items: (string | null)[]; needle?: string | null }) {
   return <i>{props.items.includes(props.needle) ? 'y' : 'n'}|{props.items.indexOf(props.needle)}</i>
 }

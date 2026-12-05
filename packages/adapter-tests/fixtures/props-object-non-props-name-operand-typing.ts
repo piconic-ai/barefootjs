@@ -10,6 +10,7 @@ export const fixture = createFixture({
   id: 'props-object-non-props-name-operand-typing',
   description: 'A props object named p types its string, number and boolean props in +, || and attribute positions',
   source: `
+'use client'
 export function PropsObjectNonPropsNameOperandTyping(p: { label: string; on: boolean; n: number }) {
   return (
     <div>

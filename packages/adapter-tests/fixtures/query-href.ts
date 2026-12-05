@@ -14,6 +14,7 @@ export const fixture = createFixture({
   id: 'query-href',
   description: 'queryHref(base, {…}) lowers to the query helper via the builtin plugin registry',
   source: `
+'use client'
 import { queryHref } from '@barefootjs/client'
 
 function QueryHrefLink({ base, tag, page }: { base: string; tag: string; page: string }) {

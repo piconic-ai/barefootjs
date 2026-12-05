@@ -12,6 +12,7 @@ export const fixture = createFixture({
   description: 'a const record indexed by a prop of unknown keys reads inherited keys too',
   escapes: [{ kind: 'client-directive', fixture: 'record-const-index-inherited-key-client' }],
   source: `
+'use client'
 export function RecordConstIndexInheritedKey({ kind }: { kind: string }) {
   const labels: Record<string, string> = { ok: 'Fine' }
   return <p>{labels[kind] ? 'yes' : 'no'}</p>

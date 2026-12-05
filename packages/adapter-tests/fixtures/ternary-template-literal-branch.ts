@@ -25,6 +25,7 @@ export const fixture = createFixture({
   id: 'ternary-template-literal-branch',
   description: 'A ternary consequent that is a multi-part template literal, in attribute position (#2863)',
   source: `
+'use client'
 export function TernaryTemplateLiteralBranch({ ok, a, b }: { ok: boolean; a: string; b: string }) {
   return <span title={ok ? \`\${a}–\${b}\` : a}>x</span>
 }

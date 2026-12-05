@@ -12,6 +12,7 @@ export const fixture = createFixture({
   id: 'undefined-alternate-ternary-attr-test-question-mark',
   description: 'An undefined-alternate attribute ternary lowers a test containing `?.`, `??` or a `?` in a string',
   source: `
+'use client'
 export function QuestionMarkTest(props: { item?: { active: boolean }; mode?: string; fallback?: string }) {
   return (
     <div>

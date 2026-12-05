@@ -10,6 +10,7 @@ export const fixture = createFixture({
   id: 'csr-const-literal-method-call-shadow',
   description: 'A literal-method const and a same-named loop row binding each render their own value',
   source: `
+'use client'
 export function Shadow(props: { kind: string }) {
   const label = ['doc', 'api'].includes(props.kind) ? 'known' : 'other'
   return (

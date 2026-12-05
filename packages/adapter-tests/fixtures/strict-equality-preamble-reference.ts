@@ -12,6 +12,7 @@ export const fixture = createFixture({
   id: 'strict-equality-preamble-reference',
   description: '=== between an object and itself in a loop preamble const is true',
   source: `
+'use client'
 export function StrictEqualityPreambleReference({ rows, obj }: { rows: number[]; obj: { id: number } }) {
   return (
     <div>

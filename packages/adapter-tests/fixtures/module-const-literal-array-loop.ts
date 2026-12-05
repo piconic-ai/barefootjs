@@ -10,6 +10,7 @@ export const fixture = createFixture({
   id: 'module-const-literal-array-loop',
   description: 'A module-const literal array loop with a row ternary and a prop read renders every row (#3798)',
   source: `
+'use client'
 const QS = ['x', 'y']
 export function ModuleConstLiteralArrayLoop(props: { on: boolean; label: string }) {
   return (

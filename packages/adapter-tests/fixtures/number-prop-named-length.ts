@@ -11,6 +11,7 @@ export const fixture = createFixture({
   id: 'number-prop-named-length',
   description: 'A number prop named `length` prints in decimal (1500000), beside an array .length',
   source: `
+'use client'
 export function NumberPropNamedLength(props: { length: number; items: string[] }) {
   return (
     <p data-n={props.length} data-count={props.items.length}>

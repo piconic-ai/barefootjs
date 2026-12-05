@@ -12,6 +12,7 @@ export const fixture = createFixture({
   description: 'A loop filter predicate with no template form refuses (BF101) instead of rendering every row (#3534)',
   escapes: [{ kind: 'client-directive', fixture: 'filter-predicate-shape-loop-client' }],
   source: `
+'use client'
 export function FilterShapes(props: { items: { name: string; done: boolean; a: boolean; b: boolean }[] }) {
   return (
     <div>

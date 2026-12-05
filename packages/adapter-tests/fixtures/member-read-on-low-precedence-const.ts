@@ -8,6 +8,7 @@ export const fixture = createFixture({
   id: 'member-read-on-low-precedence-const',
   description: 'A member / call / index read on a const whose initializer is a conditional, logical or binary expression keeps its grouping (#3965)',
   source: `
+'use client'
 export function MemberReadOnLowPrecedenceConst(props: { on?: boolean; a: string; b: string; n: number; m: number }) {
   const pick = props.on ? props.a : props.b
   const either = props.a || props.b

@@ -56,11 +56,13 @@ export function BooleanValuePositions(props: { n: number; on: boolean; items: nu
 `,
   components: {
     './bool-label.tsx': `
+'use client'
 export function BoolLabel(props: { value: boolean }) {
   return <i data-v={String(props.value)}>{String(props.value)}|{props.value ? 'y' : 'n'}|{props.value}</i>
 }
 `,
     './value-label.tsx': `
+'use client'
 export function ValueLabel(props: { value: unknown }) {
   return <b data-v={\`\${props.value}\`}>{\`\${props.value}\`}|{JSON.stringify(props.value)}</b>
 }

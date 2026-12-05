@@ -10,6 +10,7 @@ export const fixture = createFixture({
   id: 'children-markup-nullish-memo',
   description: 'Markup children read through a ?? memo render as markup',
   source: `
+'use client'
 import { Note } from './note'
 export function Host() {
   return <div><Note /><Note><i>m</i></Note></div>

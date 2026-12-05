@@ -15,6 +15,7 @@ export const fixture = createFixture({
   id: 'foreign-title-slot',
   description: 'A dynamic child of an SVG <title> / <textarea> keeps its slot markers',
   source: `
+'use client'
 export function ForeignTitleSlot({ label, n }: { label: string; n: number }) {
   return (
     <div>

@@ -41,6 +41,7 @@ export const fixture = createFixture({
     { kind: 'client-directive', fixture: 'static-loop-item-conditional-client' },
   ],
   source: `
+'use client'
 type Item = { id: number; label: string; active: boolean; tag: string | null }
 
 export function StaticLoopItemConditional() {

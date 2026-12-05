@@ -23,6 +23,7 @@ export const fixture = createFixture({
   id: 'date-catalogued-attr',
   description: 'A catalogued Date method (toISOString) in attribute position, no /* @client */ — reactive re-sync effect must also route through date()',
   source: `
+'use client'
 export function DateCataloguedAttr({ createdAt }: { createdAt: Date }) {
   return <time data-iso={createdAt.toISOString()}>{createdAt.toISOString()}</time>
 }

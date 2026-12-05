@@ -10,6 +10,7 @@ export const fixture = createFixture({
   id: 'strict-equality-untyped-operands-props-object',
   description: '=== / !== between untyped props read off a props object keeps JS strict semantics',
   source: `
+'use client'
 export function StrictEqualityPropsObject(props: { a: string | number; b: string | number; n: string | number; m: string | number }) {
   return (
     <div data-eq={String(props.a === props.b)}>

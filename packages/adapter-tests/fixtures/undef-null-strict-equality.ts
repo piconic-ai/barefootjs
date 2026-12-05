@@ -12,6 +12,7 @@ export const fixture = createFixture({
   id: 'undef-null-strict-equality',
   description: '=== undefined / === null tell null and undefined apart; == null does not',
   source: `
+'use client'
 import { Eq } from './eq'
 export function UndefNullStrictEquality(props: { n?: string | null; u?: string | null }) {
   return (
@@ -28,6 +29,7 @@ export function UndefNullStrictEquality(props: { n?: string | null; u?: string |
 `,
   components: {
     './eq.tsx': `
+'use client'
 export function Eq(props: { v?: string | null }) {
   return <i data-k={props.v === null ? 'null' : props.v === undefined ? 'undef' : 'value'}>{props.v === undefined ? 'U' : 'n'}|{props.v === null ? 'N' : 'n'}|{props.v != null ? 'x' : 'L'}</i>
 }

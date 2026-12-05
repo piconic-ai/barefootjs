@@ -17,6 +17,7 @@ export const fixture = createFixture({
   id: 'record-index-lookup-via-child-prop',
   description: 'Object literal indexed by a prop, passed to a child component prop',
   source: `
+'use client'
 import { Slot } from './slot'
 export function V({ variant }: { variant: 'a' | 'b' }) {
   const classes: Record<'a' | 'b', string> = {
@@ -28,6 +29,7 @@ export function V({ variant }: { variant: 'a' | 'b' }) {
 `,
   components: {
     './slot.tsx': `
+'use client'
 export function Slot({ className, children }: { className: string; children: any }) {
   return <span className={className}>{children}</span>
 }

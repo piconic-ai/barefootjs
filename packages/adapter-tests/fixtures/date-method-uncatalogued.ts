@@ -56,6 +56,7 @@ export const fixture = createFixture({
   id: 'date-method-uncatalogued',
   description: 'Method call on a Date-typed prop refuses with BF021 (no catalogued lowering)',
   source: `
+'use client'
 export function DateMethodUncatalogued({ createdAt }: { createdAt: Date }) {
   return <div>{createdAt.toLocaleDateString()}</div>
 }

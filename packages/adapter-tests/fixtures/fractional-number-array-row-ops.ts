@@ -9,6 +9,7 @@ export const fixture = createFixture({
   id: 'fractional-number-array-row-ops',
   description: 'Fractional number-array elements work in row comparisons and arithmetic',
   source: `
+'use client'
 export function FractionRows(props: { values: number[] }) {
   return (
     <ul>

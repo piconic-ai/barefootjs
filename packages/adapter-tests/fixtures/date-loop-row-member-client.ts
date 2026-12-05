@@ -11,6 +11,7 @@ export const fixture = createFixture({
   id: 'date-loop-row-member-client',
   description: 'BF021 escape for a Date read on a loop row: /* @client */ with an explicit new Date(...) revival',
   source: `
+'use client'
 type Row = { id: string; at: Date }
 export function DateLoopRowMemberClient(props: { rows: Row[] }) {
   return <ul>{props.rows.map(r => <li key={r.id}>{/* @client */ new Date(r.at).getUTCFullYear()}</li>)}</ul>

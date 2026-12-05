@@ -4,6 +4,7 @@ export const fixture = createFixture({
   id: 'nested-loop-string-addition',
   description: 'String addition of outer and inner row bindings preserves both values in attributes and conditions',
   source: `
+'use client'
 export function Pair(props: { groups: string[]; choices: string[] }) {
   return <div>{props.groups.map(group => <div key={group}>
     {props.choices.map(choice => <span key={choice} data-pair={group + choice}>

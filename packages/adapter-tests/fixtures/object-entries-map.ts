@@ -11,6 +11,7 @@ export const fixture = createFixture({
   id: 'object-entries-map',
   description: 'Object.entries(prop).map with tuple destructure',
   source: `
+'use client'
 function ObjectEntriesMap({ counts }: { counts: Record<string, number> }) {
   return (
     <ul>

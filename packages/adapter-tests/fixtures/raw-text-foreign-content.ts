@@ -18,6 +18,7 @@ export const fixture = createFixture({
   id: 'raw-text-foreign-content',
   description: 'A component-rooted <style> / <script> placed in an <svg> holds no markup',
   source: `
+'use client'
 function Css({ css }: { css: string }) {
   return <style>{'<'}{css}</style>
 }

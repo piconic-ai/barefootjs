@@ -8,6 +8,7 @@ export const fixture = createFixture({
   id: 'record-const-index-early-return',
   description: 'a const record indexed by a prop reads the value of that key in an early return',
   source: `
+'use client'
 export function RecordConstIndexEarlyReturn({ kind, empty }: { kind: 'ok' | 'err'; empty?: boolean }) {
   const labels: Record<'ok' | 'err', string> = { ok: 'Fine', err: 'Broken' }
   if (empty) {

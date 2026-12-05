@@ -23,6 +23,7 @@ export const fixture = createFixture({
   description:
     'string consts and literals with a newline or a quote stay valid template syntax and are HTML-escaped in attribute, text, condition, loop and child-prop positions',
   source: `
+'use client'
 import { QuoteChild, QuotePropsChild } from './quote-child'
 const QS = ['q1\\nq2', 'w"x']
 const Q = 'say "hi" <now> & \\'go\\''
@@ -71,6 +72,7 @@ l2" on={false} alt="m'n" />
 `,
   components: {
     './quote-child.tsx': `
+'use client'
 export function QuoteChild({ text, on }: { text: string; on: boolean }) {
   return (
     <em title={text} data-a={on ? 'c"d' : 'e'}>

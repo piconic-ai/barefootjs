@@ -2,35 +2,17 @@
  * Component discovery: which `.tsx` files live under the configured
  * `components` dirs, and which of those carry a `'use client'` directive.
  *
- * `hasUseClientDirective` and `discoverComponentFiles` are implemented
- * standalone rather than imported from `@barefootjs/cli` — that package's
- * `exports` map only publishes the `bf` binary entry point, not an
- * internal module path, and pulling in the CLI's whole dependency graph
- * for two small pure functions would be the wrong shape for a Vite
- * plugin. See CLAUDE.md: "reuse or port it, don't reinvent."
+ * `discoverComponentFiles` is implemented standalone rather than imported
+ * from `@barefootjs/cli` — that package's `exports` map only publishes the
+ * `bf` binary entry point, not an internal module path, and pulling in the
+ * CLI's whole dependency graph for one small pure function would be the
+ * wrong shape for a Vite plugin. Whether a file carries the directive is
+ * the compiler's answer (`scanComponentFile`'s `isClient`), not a second
+ * test of the file's leading text.
  */
 import { readdir } from 'node:fs/promises'
 import { basename, resolve } from 'node:path'
-import { scanComponentFile } from '@barefootjs/jsx'
-
-/** Does `content` start with a `'use client'` / `"use client"` directive
- * (after skipping leading block/line comments)? */
-export function hasUseClientDirective(content: string): boolean {
-  let trimmed = content.trimStart()
-  // Skip block comments
-  while (trimmed.startsWith('/*')) {
-    const endIndex = trimmed.indexOf('*/')
-    if (endIndex === -1) break
-    trimmed = trimmed.slice(endIndex + 2).trimStart()
-  }
-  // Skip line comments
-  while (trimmed.startsWith('//')) {
-    const endIndex = trimmed.indexOf('\n')
-    if (endIndex === -1) break
-    trimmed = trimmed.slice(endIndex + 1).trimStart()
-  }
-  return trimmed.startsWith('"use client"') || trimmed.startsWith("'use client'")
-}
+import { scanComponentFile, type ComponentImportRef } from '@barefootjs/jsx'
 
 /**
  * Is `name` (a bare filename, not a path) a component source file this
@@ -140,6 +122,16 @@ export interface DiscoveredComponent {
    */
   referencedComponents: string[]
   /**
+   * The imports behind those tags (`scanComponentFile`'s
+   * `componentImports`). Read by the corpus-wide BF003 check
+   * (`findAliasedClientImportsOfServerComponents`), which reports a
+   * `'use client'` file importing a no-directive component through an
+   * aliased specifier.
+   */
+  componentImports: ComponentImportRef[]
+  /** Whether the module has a default export; a default import across an alias is matched against it. */
+  hasDefaultExport: boolean
+  /**
    * `CompileOptions.cssLayerPrefix` this file should compile with, carried
    * over unchanged from whichever `components` entry's `dir` this file was
    * discovered under (see `ResolvedComponentDirEntry.cssLayerPrefix`).
@@ -200,7 +192,6 @@ export async function discoverComponents(
       if (seen.has(absPath)) continue
       seen.add(absPath)
       const content = await readFile(absPath)
-      const isClient = hasUseClientDirective(content)
       // One parse gets both the export list AND the JSX tags this file
       // references — every file needs both now, not just client ones:
       // `computeClientEntryPaths` walks the instantiation graph across
@@ -210,9 +201,13 @@ export async function discoverComponents(
       out.push({
         absPath,
         content,
-        isClient,
+        // The compiler's own directive rule, so discovery and the per-file
+        // compile never classify one file two ways.
+        isClient: scan.isClient,
+        hasDefaultExport: scan.hasDefaultExport,
         exportedComponents: scan.exports,
         referencedComponents: scan.referencedComponents,
+        componentImports: scan.componentImports,
         cssLayerPrefix: entry.cssLayerPrefix,
       })
     }

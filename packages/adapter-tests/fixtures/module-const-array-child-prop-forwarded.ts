@@ -11,6 +11,7 @@ export const fixture = createFixture({
   id: 'module-const-array-child-prop-forwarded',
   description: 'a module array const passed whole in a loop row and through a forwarding child reaches the child',
   source: `
+'use client'
 import { Kid, Mid } from './fwd-kids'
 const QS = ['a', 'b']
 const PS = ['mod0', 'mod1', 'mod2']
@@ -33,6 +34,7 @@ export function ModuleConstArrayChildPropForwarded({ PS }: { PS: string[] }) {
 `,
   components: {
     './fwd-kids.tsx': `
+'use client'
 export function Kid({ xs }: { xs: string[] }) {
   return <i data-x={xs[1]}>{xs.length}</i>
 }

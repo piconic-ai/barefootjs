@@ -9,6 +9,7 @@ export const fixture = createFixture({
   id: 'destructure-default-param-computed-array',
   description: 'A parameter destructure default computing an array from an earlier binding takes the computed array',
   source: `
+'use client'
 export function DestructureDefaultParamComputedArray({ a, b = a.slice(1) }: { a: string[]; b?: string[] }) {
   return <p>{b.length}</p>
 }

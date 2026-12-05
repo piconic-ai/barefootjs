@@ -21,6 +21,7 @@ export const fixture = createFixture({
   id: 'local-record-union-index',
   description: 'Function-local const Record indexed by a union prop, used as a class value',
   source: `
+'use client'
 export function PlacementUnion(props: { placement: 'top' | 'right' | 'bottom' }) {
   const placementClasses: Record<'top' | 'right' | 'bottom', string> = {
     top: 'placement-top',

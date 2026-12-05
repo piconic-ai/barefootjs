@@ -12,6 +12,7 @@ export const fixture = createFixture({
   id: 'record-const-index-text',
   description: 'a const record indexed by a prop reads the value of that key in text and conditions',
   source: `
+'use client'
 export function RecordConstIndexText({ kind, other }: { kind: 'ok' | 'err'; other: 'ok' | 'err' | 'nope' }) {
   const labels: Record<string, string> = { ok: 'Fine', err: 'Broken' }
   return (

@@ -10,6 +10,7 @@ export const fixture = createFixture({
   id: 'loop-row-absent-optional-member-attr-module-const-precomputed',
   description: 'prop-precompute twin of loop-row-absent-optional-member-attr-module-const — the rows come in as props',
   source: `
+'use client'
 type Row = { id: number; tone?: string | null }
 export function LoopRowAbsentOptionalMemberAttrModuleConstPrecomputed(props: { rows: Row[]; raw: Row[] }) {
   return (

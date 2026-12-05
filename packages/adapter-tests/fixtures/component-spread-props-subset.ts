@@ -9,6 +9,7 @@ export const fixture = createFixture({
   id: 'component-spread-props-subset',
   description: "A props spread onto a child that declares only some of the parent's params",
   source: `
+'use client'
 import { Tag } from './tag'
 export function SpreadSubset(props: { label?: string; size?: string; own?: string }) {
   return <p data-own={props.own}><Tag size="s" {...props} /></p>
@@ -16,6 +17,7 @@ export function SpreadSubset(props: { label?: string; size?: string; own?: strin
 `,
   components: {
     './tag.tsx': `
+'use client'
 export function Tag(props: { label?: string; size?: string }) {
   return <b data-size={props.size}>{props.label}</b>
 }

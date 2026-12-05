@@ -11,6 +11,7 @@ export const fixture = createFixture({
   id: 'child-primitive-props',
   description: 'Numeric and boolean literal props on a child component',
   source: `
+'use client'
 import { Badge } from './Badge'
 export function ChildPrimitiveProps() {
   return (
@@ -23,6 +24,7 @@ export function ChildPrimitiveProps() {
 `,
   components: {
     './Badge': `
+'use client'
 export function Badge(props: { label: string; count: number; active: boolean }) {
   return (
     <span data-active={props.active}>

@@ -13,6 +13,7 @@ export const fixture = createFixture({
   id: 'loop-param-named-props-spread-element',
   description: 'A row binding named props spreads the row, not the component props, onto an element',
   source: `
+'use client'
 type Row = { label: string; title: string }
 type Group = { id: string; props: Row }
 type Block = { id: string; rows: Row[] }

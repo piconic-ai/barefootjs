@@ -11,6 +11,7 @@ export const fixture = createFixture({
   id: 'loop-row-child-absent-optional-field-attr',
   description: 'A loop-row child fed an absent optional row field omits the attributes bound to it',
   source: `
+'use client'
 import { Item } from './item'
 type Row = { id: number; label: string; tone?: string }
 export function LoopRowChildAbsentOptionalFieldAttr(props: { rows: Row[] }) {
@@ -19,6 +20,7 @@ export function LoopRowChildAbsentOptionalFieldAttr(props: { rows: Row[] }) {
 `,
   components: {
     './item.tsx': `
+'use client'
 export function Item({ label, tone }: { label: string; tone?: string }) {
   return <li class={tone} data-tone={tone}>{label}</li>
 }

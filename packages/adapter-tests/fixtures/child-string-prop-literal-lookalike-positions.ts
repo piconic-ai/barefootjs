@@ -11,6 +11,7 @@ export const fixture = createFixture({
   id: 'child-string-prop-literal-lookalike-positions',
   description: 'Boolean- and number-looking quoted literals to optional and number child props',
   source: `
+'use client'
 import { Opt } from './Opt'
 import { Num } from './Num'
 export function ChildStringPropLiteralLookalikePositions(props: { show?: boolean }) {
@@ -27,11 +28,13 @@ export function ChildStringPropLiteralLookalikePositions(props: { show?: boolean
 `,
   components: {
     './Opt': `
+'use client'
 export function Opt(props: { v?: string }) {
   return <i data-v={props.v}>{props.v ?? 'none'}|{props.v ? 'y' : 'n'}</i>
 }
 `,
     './Num': `
+'use client'
 export function Num(props: { n: number }) {
   return <u>{props.n}</u>
 }

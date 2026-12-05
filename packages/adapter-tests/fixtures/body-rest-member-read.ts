@@ -11,6 +11,7 @@ export const fixture = createFixture({
   id: 'body-rest-member-read',
   description: 'Member reads of a props-object body rest read the props it holds',
   source: `
+'use client'
 import { Chip } from './chip'
 export function BodyRestRead(props: { label: string; id?: string; title?: string; items: string[] }) {
   const { label, ...rest } = props
@@ -26,6 +27,7 @@ export function BodyRestRead(props: { label: string; id?: string; title?: string
 `,
   components: {
     './chip.tsx': `
+'use client'
 export function Chip(props: { tone?: string }) {
   return <span>{props.tone}</span>
 }

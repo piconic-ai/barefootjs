@@ -12,6 +12,7 @@ export const fixture = createFixture({
   id: 'child-prop-typeof',
   description: 'A child prop passed typeof of a prop in place renders the type name (#3981)',
   source: `
+'use client'
 function Kid(props: { v: unknown }) {
   return <i>{String(props.v)}</i>
 }

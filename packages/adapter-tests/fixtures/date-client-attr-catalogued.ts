@@ -21,6 +21,7 @@ export const fixture = createFixture({
   id: 'date-client-attr-catalogued',
   description: '/* @client */ attribute binding with a catalogued Date method (toISOString) — hydrate-safe via date(), attribute omitted at SSR',
   source: `
+'use client'
 export function DateClientAttrCatalogued({ createdAt }: { createdAt: Date }) {
   return <div data-iso={/* @client */ createdAt.toISOString()} />
 }

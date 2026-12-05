@@ -16,6 +16,7 @@ export const fixture = createFixture({
   id: 'spread-closed-rest-repeated-omitted',
   description: 'A repeated closed rest spread, or a rest key read inside a larger value, renders no attribute for an omitted key',
   source: `
+'use client'
 import { Child } from './child'
 type P = { id?: string; title?: string; tabIndex?: number; hidden?: boolean; on?: boolean; rows?: { k: number }[] }
 export function SpreadClosedRestRepeatedOmitted({ on, rows = [{ k: 1 }], ...rest }: P) {
@@ -32,6 +33,7 @@ export function SpreadClosedRestRepeatedOmitted({ on, rows = [{ k: 1 }], ...rest
 `,
   components: {
     './child.tsx': `
+'use client'
 export function Child({ id, title }: { id?: string; title?: string }) {
   return <span id={id} title={title}>c</span>
 }

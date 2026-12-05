@@ -10,6 +10,7 @@ export const fixture = createFixture({
   id: 'children-body-default-nullish-seed',
   description: 'A defaulted body-destructured children binding seeding a signal through ?? renders the default or the children',
   source: `
+'use client'
 import { Note } from './note'
 export function Host() {
   return <div><Note /><Note>t</Note></div>

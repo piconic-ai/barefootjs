@@ -4,6 +4,7 @@ export const fixture = createFixture({
   id: 'nested-loop-addition-shadowing',
   description: 'Numeric inner rows shadow a string outer row, whose concat type is restored after the inner loop',
   source: `
+'use client'
 export function ScopedPairs(props: { groups: string[]; values: number[] }) {
   return <section>{props.groups.map(value => {
     const __bf_saved_l0_0 = value + '!'

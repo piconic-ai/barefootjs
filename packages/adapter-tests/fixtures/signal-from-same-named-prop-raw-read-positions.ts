@@ -29,6 +29,7 @@ export function SignalFromSameNamedPropRawReadPositions(props: { label?: string;
 `,
   components: {
     './echo.tsx': `
+'use client'
 export function Echo(props: { v?: string }) {
   return <em>{props.v}</em>
 }

@@ -46,11 +46,13 @@ export function Getter() {
 }
 `,
     './props-object.tsx': `
+'use client'
 export function PropsObject(props: { title?: string; lang?: string }) {
   return <p title="lit" lang="en" {...props}>3</p>
 }
 `,
     './taken.tsx': `
+'use client'
 export function Taken({ label, lang, ...rest }: { label?: string; [key: string]: unknown }) {
   return <p title="lit" lang="en" {...rest}>{label}{lang}</p>
 }

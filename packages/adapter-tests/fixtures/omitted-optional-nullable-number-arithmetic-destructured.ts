@@ -12,6 +12,7 @@ export const fixture = createFixture({
   id: 'omitted-optional-nullable-number-arithmetic-destructured',
   description: 'Arithmetic over an omitted destructured optional prop typed number | null',
   source: `
+'use client'
 export function OmittedOptionalNullableNumberArithmeticDestructured({ n }: { n?: number | null }) {
   return (
     <p data-n={n * 2}>

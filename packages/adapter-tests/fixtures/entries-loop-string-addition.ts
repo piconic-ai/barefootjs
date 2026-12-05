@@ -4,6 +4,7 @@ export const fixture = createFixture({
   id: 'entries-loop-string-addition',
   description: 'Normalized array and object entries row values retain scalar string evidence',
   source: `
+'use client'
 export function EntriesPairs(props: { values: string[]; labels: Record<string, string> }) {
   return <section>
     <ul>{props.values.entries().map(([i, value]) => <li key={i} data-pair={value + value}>{value + value}</li>)}</ul>

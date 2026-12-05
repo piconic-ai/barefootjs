@@ -26,6 +26,7 @@ export function SignalNamedLikePropPositions(props: { label?: string; b?: string
 `,
   components: {
     './echo.tsx': `
+'use client'
 export function Echo(props: { v?: string }) {
   return <em>{props.v}</em>
 }

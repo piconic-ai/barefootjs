@@ -10,6 +10,7 @@ export const fixture = createFixture({
   id: 'nested-loop-keys-shadows-row-binding',
   description: 'An inner keys() callback param named like an outer row binding leaves the binding intact',
   source: `
+'use client'
 export function NestedLoopKeysShadowsRowBinding(props: { groups: { name: string; tags: string[] }[] }) {
   return (
     <ul>{props.groups.map(({ name, tags }) => (

@@ -12,6 +12,7 @@ export const fixture = createFixture({
   id: 'omitted-optional-number-element-access',
   description: 'An omitted optional number prop read only through props[\'x\']',
   source: `
+'use client'
 export function OmittedOptionalNumberElementAccess(props: { count?: number; items: string[] }) {
   return (
     <div data-s={props['count']}>

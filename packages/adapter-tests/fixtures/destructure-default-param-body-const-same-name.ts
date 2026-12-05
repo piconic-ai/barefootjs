@@ -15,6 +15,7 @@ export const fixture = createFixture({
   id: 'destructure-default-param-body-const-same-name',
   description: 'A parameter default reads the module const, not a body const of the same name',
   source: `
+'use client'
 const DEF = 'm'
 
 export function DestructureDefaultParamBodyConstSameName({ b = DEF.toUpperCase(), c = DEF }: { b?: string; c?: string }) {

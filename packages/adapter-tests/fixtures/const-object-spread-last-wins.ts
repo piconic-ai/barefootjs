@@ -29,6 +29,7 @@ export function ConstObjectSpreadLastWins({ label }: { label: string }) {
 `,
   components: {
     './chip.tsx': `
+'use client'
 export function Chip(props: { label?: string; title?: string; lang?: string; dir?: string }) {
   return <span title={props.title} lang={props.lang} dir={props.dir}>{props.label}</span>
 }

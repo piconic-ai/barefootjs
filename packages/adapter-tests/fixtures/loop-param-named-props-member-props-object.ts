@@ -16,6 +16,7 @@ export const fixture = createFixture({
   id: 'loop-param-named-props-member-props-object',
   description: 'A .map() row parameter named props shadows a props-object component\'s props inside the row only',
   source: `
+'use client'
 type Row = { label: string; tone?: string }
 type Group = { id: string; props: Row }
 export function LoopParamNamedPropsMemberPropsObject(props: { rows: Row[]; groups: Group[]; label: string; tone?: string }) {

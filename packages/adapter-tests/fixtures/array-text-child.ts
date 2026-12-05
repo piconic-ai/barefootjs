@@ -9,6 +9,7 @@ export const fixture = createFixture({
   id: 'array-text-child',
   description: 'An array in child position renders its items one after another',
   source: `
+'use client'
 export function ArrayTextChild({ xs }: { xs: string[] }) {
   return <p>{xs}</p>
 }

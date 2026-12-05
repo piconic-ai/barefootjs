@@ -15,6 +15,7 @@ export const fixture = createFixture({
   id: 'module-const-array-child-prop',
   description: 'a module array const passed whole as a child prop reaches the child as the array',
   source: `
+'use client'
 import { Kid, PropsKid, Nums } from './kids'
 const QS = ['a', 'b"c']
 const NS = [1e3, .5, 2]
@@ -32,6 +33,7 @@ export function ModuleConstArrayChildProp() {
 `,
   components: {
     './kids.tsx': `
+'use client'
 export function Kid({ xs }: { xs: string[] }) {
   return <i data-x={xs[1]}>{xs.length}|{xs.join(',')}</i>
 }

@@ -13,6 +13,7 @@ export const fixture = createFixture({
   id: 'foreign-title-bare-text',
   description: 'Literal and constant text in an SVG <title> / <textarea>, and HTML titles under integration points, render without a refusal',
   source: `
+'use client'
 export function ForeignTitleBareText({ label }: { label: string }) {
   return (
     <div>

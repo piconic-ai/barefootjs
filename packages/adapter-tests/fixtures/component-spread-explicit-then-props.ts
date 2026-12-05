@@ -9,6 +9,7 @@ export const fixture = createFixture({
   id: 'component-spread-explicit-then-props',
   description: 'An explicit prop, then a props spread onto a child component that overrides it',
   source: `
+'use client'
 import { Tag } from './tag'
 export function ExplicitThenSpread(props: { tone?: string; size?: string; label?: string }) {
   return <p><Tag tone="first" size="s" {...props} /></p>
@@ -16,6 +17,7 @@ export function ExplicitThenSpread(props: { tone?: string; size?: string; label?
 `,
   components: {
     './tag.tsx': `
+'use client'
 export function Tag(props: { tone?: string; size?: string; label?: string }) {
   return <b data-tone={props.tone} data-size={props.size}>{props.label}</b>
 }

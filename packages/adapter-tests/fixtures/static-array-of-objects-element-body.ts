@@ -13,6 +13,7 @@ export const fixture = createFixture({
   id: 'static-array-of-objects-element-body',
   description: 'Static array-of-objects local const mapped over a plain element body (#2224)',
   source: `
+'use client'
 export function StaticList() {
   const items = [{ label: 'Alpha' }, { label: 'Beta' }]
   return (

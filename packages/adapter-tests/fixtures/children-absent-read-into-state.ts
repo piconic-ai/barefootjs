@@ -11,6 +11,7 @@ export const fixture = createFixture({
   id: 'children-absent-read-into-state',
   description: 'A component called without children reads props.children as undefined, and children={null} as null',
   source: `
+'use client'
 import { Check, Seeded, Destructured, IsNull } from './note'
 export function Host() {
   return (

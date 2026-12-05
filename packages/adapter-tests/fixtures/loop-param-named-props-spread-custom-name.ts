@@ -9,6 +9,7 @@ export const fixture = createFixture({
   id: 'loop-param-named-props-spread-custom-name',
   description: 'A row binding named like a custom props object name spreads the row, not the component props',
   source: `
+'use client'
 type Row = { label: string; title: string }
 export function LoopParamNamedPropsSpreadCustomName(p: { label: string; rows: Row[] }) {
   return (

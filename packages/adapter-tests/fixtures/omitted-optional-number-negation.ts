@@ -9,6 +9,7 @@ export const fixture = createFixture({
   id: 'omitted-optional-number-negation',
   description: 'Unary minus over an omitted optional number prop (-undefined → NaN)',
   source: `
+'use client'
 export function OmittedOptionalNumberNegation(props: { missing?: number; zero?: number; nothing: number | null }) {
   return (
     <p data-missing={-props.missing}>

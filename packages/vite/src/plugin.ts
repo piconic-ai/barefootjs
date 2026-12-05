@@ -67,12 +67,15 @@ import { relative, resolve, sep } from 'node:path'
 import type { Plugin, ResolvedConfig, ViteDevServer } from 'vite'
 import {
   compileJSX,
+  findAliasedClientImportsOfServerComponents,
   formatError,
   type CompileResult,
+  type CorpusImportResolver,
 } from '@barefootjs/jsx'
 import type { BarefootPluginApi, BarefootViteOptions } from './types.ts'
 import { CompileCache } from './compile-cache.ts'
 import { CorpusProgramManager } from './corpus-program.ts'
+import { createCorpusImportResolver, type ModuleResolver } from './corpus-import-resolver.ts'
 import { BF_CHILD_NOOP_ID, bfChildMarkerName } from './child-marker.ts'
 import {
   buildChildNameIndex,
@@ -119,6 +122,26 @@ function reportErrors(result: CompileResult, source: string, projectDir: string)
     const messages = errors.map(e => formatError(e, source, { projectDir })).join('\n\n')
     throw new Error(`[${PLUGIN_NAME}] compile failed:\n\n${messages}`)
   }
+}
+
+/**
+ * Errors only the whole discovered corpus can answer. Today that is BF003
+ * for an aliased import: a `'use client'` file importing a no-directive
+ * component through `@/…`, which a single-file compile cannot resolve.
+ * Thrown in the same shape as `reportErrors`, before any file compiles.
+ */
+function reportCorpusErrors(
+  discovered: readonly DiscoveredComponent[],
+  resolveImport: CorpusImportResolver,
+  projectDir: string,
+): void {
+  const errors = findAliasedClientImportsOfServerComponents(discovered, resolveImport)
+  if (errors.length === 0) return
+  const contentByPath = new Map(discovered.map(c => [c.absPath, c.content]))
+  const messages = errors
+    .map(e => formatError(e, contentByPath.get(e.loc.file) ?? '', { projectDir }))
+    .join('\n\n')
+  throw new Error(`[${PLUGIN_NAME}] compile failed:\n\n${messages}`)
 }
 
 /**
@@ -259,6 +282,36 @@ export function barefoot(options: BarefootViteOptions): Plugin {
     if (templatesDir === undefined) return importPath => importPath
     const outputPathGuess = resolve(templatesDir, relativeUnderComponentDir(absPath, componentDirs))
     return buildRelativeImportRewriter(absPath, outputPathGuess, componentDirs, templatesDir)
+  }
+
+  // Where each aliased import of a `'use client'` file lands in
+  // `discovered`, for the corpus-wide BF003 check. Vite resolves the
+  // specifier (`resolveModule`). Each source is paired with the path its
+  // compiled module is emitted at (the same guess `rewriterFor` re-anchors
+  // imports against), because an alias may name the emitted copy.
+  function corpusImportResolverFor(
+    discovered: readonly DiscoveredComponent[],
+    resolveModule: ModuleResolver,
+  ): Promise<CorpusImportResolver> {
+    const dir = templatesDir
+    return createCorpusImportResolver({
+      root: resolvedConfig?.root ?? process.cwd(),
+      extensions: resolvedConfig?.resolve?.extensions,
+      preserveSymlinks: resolvedConfig?.resolve?.preserveSymlinks,
+      files: discovered.map(component => ({
+        absPath: component.absPath,
+        emittedPath:
+          dir === undefined ? undefined : resolve(dir, relativeUnderComponentDir(component.absPath, componentDirs)),
+      })),
+      resolveModule,
+      imports: discovered
+        .filter(component => component.isClient)
+        .flatMap(component =>
+          component.componentImports
+            .filter(ref => !ref.source.startsWith('.'))
+            .map(ref => ({ source: ref.source, importerPath: component.absPath })),
+        ),
+    })
   }
 
   /**
@@ -408,6 +461,7 @@ export function barefoot(options: BarefootViteOptions): Plugin {
     discovered: DiscoveredComponent[],
     projectDir: string,
     resolveAssetsFor: (component: DiscoveredComponent) => { scriptAssets: string[]; preloadAssets: string[] },
+    resolveModule: ModuleResolver,
   ): Promise<Map<string, string>> {
     const types = new Map<string, string>()
     // Combined `manifest.json` row per source file — see
@@ -421,6 +475,7 @@ export function barefoot(options: BarefootViteOptions): Plugin {
     // one-root-at-a-time incremental rebuilds. A no-op when nothing
     // type-needing changed — the common case, mirroring `CompileCache`.
     corpusProgram.seed(discovered)
+    reportCorpusErrors(discovered, await corpusImportResolverFor(discovered, resolveModule), projectDir)
     for (const component of discovered) {
       const content = component.content
       const canonical = compileCanonical(component.absPath, content)
@@ -523,7 +578,7 @@ export function barefoot(options: BarefootViteOptions): Plugin {
    * must be reflected in `@bf-child:` marker resolution the same way it's
    * reflected in everything else this pass recomputes from scratch).
    */
-  async function runDevEagerPass(devOrigin: string): Promise<void> {
+  async function runDevEagerPass(devOrigin: string, resolveModule: ModuleResolver): Promise<void> {
     const config = resolvedConfig
     if (!config) return
 
@@ -537,7 +592,7 @@ export function barefoot(options: BarefootViteOptions): Plugin {
       // to preload. Emitting hints here would just be noise the browser
       // has to fetch and discard.
       preloadAssets: [],
-    }))
+    }), resolveModule)
 
     // Both the marker and `afterEmit` exist to annotate/post-process
     // `templatesDir` — neither has anything to do when there isn't one
@@ -706,7 +761,7 @@ export function barefoot(options: BarefootViteOptions): Plugin {
           scriptAssets: resolveScriptAssets(manifest, manifestKey, config.base),
           preloadAssets: resolvePreloadAssets(manifest, manifestKey, config.base),
         }
-      })
+      }, async (source, importer) => (await this.resolve(source, importer))?.id ?? null)
 
       // No `templates` dir configured (the CSR degenerate case) — nothing
       // was written for `emitTemplatesFor` to have staled, and `afterEmit`
@@ -746,6 +801,10 @@ export function barefoot(options: BarefootViteOptions): Plugin {
       }
 
       let devOrigin: string | undefined
+      // Dev resolution goes through the client environment, the one that
+      // serves the component modules.
+      const resolveModule: ModuleResolver = async (source, importer) =>
+        (await server.environments.client.pluginContainer.resolveId(source, importer))?.id ?? null
       // Deleted files queued for cleanup by the `'unlink'` handler,
       // drained by the runner's own task the next time it actually runs —
       // NOT deleted synchronously in the handler, so an unlink that lands
@@ -767,7 +826,7 @@ export function barefoot(options: BarefootViteOptions): Plugin {
           if (!devOrigin) return // initial pass (below) will cover current disk state once it runs
           await removeEmitsFor(pendingUnlinks)
           pendingUnlinks.clear()
-          await runDevEagerPass(devOrigin)
+          await runDevEagerPass(devOrigin, resolveModule)
           server.ws.send({ type: 'full-reload' })
         },
         DEV_WATCH_DEBOUNCE_MS,
@@ -776,7 +835,7 @@ export function barefoot(options: BarefootViteOptions): Plugin {
 
       async function runInitialPass(): Promise<void> {
         devOrigin = resolveDevOrigin(server)
-        await runDevEagerPass(devOrigin)
+        await runDevEagerPass(devOrigin, resolveModule)
       }
 
       if (server.httpServer) {

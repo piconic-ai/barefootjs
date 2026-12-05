@@ -23,6 +23,7 @@ export const fixture = createFixture({
   id: 'map-array-builder-escaping',
   description: 'special characters in array-builder leaf text escape identically at SSR and CSR',
   source: `
+'use client'
 function EscapeTable({ rows }: { rows: { id: string; cells: string[] }[] }) {
   return (
     <table>

@@ -12,6 +12,7 @@ export const fixture = createFixture({
   id: 'body-rest-props-name-shadowed',
   description: 'A body rest read or spread inside a row that shadows the props name is refused',
   source: `
+'use client'
 export function BodyRestShadowedProps(props: { id?: string; rows: { key: string }[] }) {
   const { rows, ...rest } = props
   return (

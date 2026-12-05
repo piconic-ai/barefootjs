@@ -14,6 +14,7 @@ export const fixture = createFixture({
   id: 'omitted-optional-nullable-number-arithmetic',
   description: 'Arithmetic over an omitted optional prop typed number | null (undefined → NaN)',
   source: `
+'use client'
 export function OmittedOptionalNullableNumberArithmetic(props: { missing?: number | null }) {
   return (
     <p data-missing={props.missing * 2}>

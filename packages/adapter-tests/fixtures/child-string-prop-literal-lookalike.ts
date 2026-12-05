@@ -12,6 +12,7 @@ export const fixture = createFixture({
   id: 'child-string-prop-literal-lookalike',
   description: 'Quoted literals that look like booleans or numbers, passed to a child string prop',
   source: `
+'use client'
 import { Tag } from './Tag'
 import { Note } from './Note'
 export function ChildStringPropLiteralLookalike() {
@@ -31,6 +32,7 @@ export function ChildStringPropLiteralLookalike() {
 `,
   components: {
     './Tag': `
+'use client'
 export function Tag({ label }: { label: string }) {
   return (
     <span title={label} data-x={\`[\${label}]\`}>
@@ -40,6 +42,7 @@ export function Tag({ label }: { label: string }) {
 }
 `,
     './Note': `
+'use client'
 export function Note(props: { text: string }) {
   return <em data-n={props.text}>{props.text}|{props.text.length}</em>
 }

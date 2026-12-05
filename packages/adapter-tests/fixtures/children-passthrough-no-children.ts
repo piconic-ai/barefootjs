@@ -22,6 +22,7 @@ export const fixture = createFixture({
   id: 'children-passthrough-no-children',
   description: 'An unguarded {props.children} renders nothing when the caller passes no children',
   source: `
+'use client'
 import { Card } from './card'
 export function Page() {
   return <Card header="H" />
@@ -29,6 +30,7 @@ export function Page() {
 `,
   components: {
     './card.tsx': `
+'use client'
 export function Card(props: { header?: unknown; children?: unknown }) {
   return (
     <div class="card">

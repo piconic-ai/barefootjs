@@ -920,11 +920,43 @@ BF003 fires when:
   resolves to an on-disk file, **and**
 - The resolved file does not carry `"use client"`.
 
-Aliased imports (`@/...` and other tsconfig-paths shapes) and npm-package
-specifiers are not currently resolved at this layer; ensuring the
-boundary on those routes remains the responsibility of the framework
-registry (every registry component ships `"use client"`) and of the
-shared-program-aware build pipeline.
+A single-file compile cannot resolve an aliased import (`@/...` and other
+tsconfig-paths shapes): the alias is bundler or tsconfig configuration, and
+it commonly points at the compiled output, not at the source. Those imports
+are checked by the build tool, which has the whole component corpus and the
+alias configuration: `@barefootjs/vite` runs
+`findAliasedClientImportsOfServerComponents` (`packages/jsx/src/analyzer.ts`)
+over every discovered file before its eager compile pass, handing it a
+resolver (`packages/vite/src/corpus-import-resolver.ts`). That check reports
+BF003 when:
+- The importing file carries `"use client"`, **and**
+- The imported binding is used as a JSX tag in the same file, **and**
+- The import specifier is not a relative path, **and**
+- The resolver places the specifier on a discovered file, **and**
+- That file does not carry `"use client"` and exports the imported binding
+  (a default import matches the file's default export, whatever the importer
+  names it).
+
+The check does not imitate a resolver. It asks Vite where the specifier
+lands (the plugin context's `resolve` in a build, the client environment's
+plugin container in dev), so `resolve.alias`, `resolve.extensions`, the
+`.js` → `.tsx` fallback and any other plugin's `resolveId` are answered by
+Vite itself. When Vite has no answer, the project `tsconfig.json`'s `paths`
+decide, through TypeScript's module resolution; when Vite resolves the
+specifier to a file outside the corpus, that is the answer and `paths` are
+not consulted. An alias may name a source file or the path its compiled
+template is emitted at; the emitted path maps back to its source, whether
+or not a previous build wrote it. A specifier that resolves anywhere else
+is never reported: an npm package, a file outside the discovered corpus, an
+alias no configuration defines. A file that only shares the imported name
+and a path suffix is not evidence of the import's target.
+A compile that does not go through `@barefootjs/vite` stays unchecked (it
+has no corpus to ask).
+
+Both checks classify a file by the same rule: a top-level `'use client'`
+expression statement anywhere among the file's statements.
+`scanComponentFile` reports it as `isClient`, and Vite discovery reads that
+instead of testing the file's leading text.
 
 **Known limitation — JSX-tag shadowing.** The "used as a JSX tag" check
 matches identifier names lexically, not via symbol resolution. If a

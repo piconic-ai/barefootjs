@@ -10,6 +10,7 @@ export const fixture = createFixture({
   id: 'loop-row-boolean-member-attr',
   description: 'A boolean loop-row member as an attribute value renders true / false and is omitted when absent',
   source: `
+'use client'
 type Row = { id: number; off?: boolean }
 export function LoopRowBooleanMemberAttr(props: { rows: Row[] }) {
   return <ul>{props.rows.map((r) => <li key={r.id} data-off={r.off}>{r.id}</li>)}</ul>

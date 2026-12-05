@@ -52,6 +52,7 @@ export function Counter() {
     // numeric `+`, which used to compile clean but fatal at PHP render
     // time (`Unsupported operand types: string + string`).
     './button.tsx': `
+'use client'
 export function Button({ children, className = '', onClick }: { children?: unknown; className?: string; onClick?: () => void }) {
   return <button className={'btn ' + className} onClick={onClick}>{children}</button>
 }

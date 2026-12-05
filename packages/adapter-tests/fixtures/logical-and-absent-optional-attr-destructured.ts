@@ -10,6 +10,7 @@ export const fixture = createFixture({
   id: 'logical-and-absent-optional-attr-destructured',
   description: 'An attribute bound to && over an absent optional prop is omitted',
   source: `
+'use client'
 import { Label } from './label'
 export function LogicalAndAbsentOptionalAttrDestructured({ on, label, count, off, items }: { on?: boolean; label?: string; count?: number; off?: boolean; items: string[] }) {
   return (
@@ -22,6 +23,7 @@ export function LogicalAndAbsentOptionalAttrDestructured({ on, label, count, off
 `,
   components: {
     './label.tsx': `
+'use client'
 export function Label({ value }: { value?: boolean | string }) {
   return <i data-v={value}>x</i>
 }

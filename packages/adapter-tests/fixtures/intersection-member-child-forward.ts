@@ -8,6 +8,7 @@ export const fixture = createFixture({
   id: 'intersection-member-child-forward',
   description: 'A prop typed as an inline intersection forwarded to a child with the same intersection type renders its members there',
   source: `
+'use client'
 import { Show } from './show'
 type A = { label: string }
 type B = { count: number }
@@ -18,6 +19,7 @@ export { IntersectionMemberChildForward }
 `,
   components: {
     './show.tsx': `
+'use client'
 type A = { label: string }
 type B = { count: number }
 export function Show({ data }: { data: A & B }) {

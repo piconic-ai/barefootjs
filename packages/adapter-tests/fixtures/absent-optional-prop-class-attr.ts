@@ -35,6 +35,7 @@ export function AbsentOptionalPropClassAttr(props: { tone?: string; hue?: string
 `,
   components: {
     './item.tsx': `
+'use client'
 export function Item({ label, tone }: { label: string; tone?: string }) {
   return <li class={tone}>{label}</li>
 }

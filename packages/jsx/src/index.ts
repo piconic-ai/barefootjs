@@ -98,7 +98,7 @@ export type {
 export { isElidedFactoryGetter, isChildrenPropParam } from './types.ts'
 
 // Analyzer
-export { analyzeComponent, listComponentFunctions, listComponentFunctions as listExportedComponents, scanComponentFile, createProgramForFile, createAnchoredProgram, needsTypeBasedDetection, resolveRelativeImportToFile, REACTIVE_PRIMITIVES, CLIENT_EXPORTS, BROWSER_ONLY_CLIENT_APIS, type AnalyzerContext, type ComponentFileScan } from './analyzer.ts'
+export { analyzeComponent, listComponentFunctions, listComponentFunctions as listExportedComponents, scanComponentFile, findAliasedClientImportsOfServerComponents, createProgramForFile, createAnchoredProgram, needsTypeBasedDetection, resolveRelativeImportToFile, REACTIVE_PRIMITIVES, CLIENT_EXPORTS, BROWSER_ONLY_CLIENT_APIS, type AnalyzerContext, type ComponentFileScan, type ComponentImportRef, type ClientImportCorpusRow, type CorpusImportResolver } from './analyzer.ts'
 export { createProgramForCorpus, type SharedProgramOptions } from './shared-program.ts'
 
 // JSX to IR transformer
@@ -181,6 +181,7 @@ export { isBareStringLiteral, isLiteralIndex, isStringTypeInfo } from './adapter
 export { collectBooleanTypedProps, collectNullableOptionalProps, isBooleanTypedPropRef } from './adapters/prop-classes.ts'
 export type { BooleanTypedPropContext } from './adapters/prop-classes.ts'
 export { collectImportedLoopChildComponentErrors, hasClientInteractivity } from './adapters/component-tree.ts'
+export { isServerComponent } from './server-component.ts'
 export {
   ARRAY_METHOD_CATALOGUE,
   emitArrayMethod,

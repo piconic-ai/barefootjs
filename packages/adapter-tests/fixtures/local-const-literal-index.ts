@@ -24,6 +24,7 @@ export const fixture = createFixture({
   id: 'local-const-literal-index',
   description: 'a component-local array or record const read with a literal key renders the value in every position',
   source: `
+'use client'
 import { LocalIdxChild, LocalIdxPropsChild } from './local-idx-child'
 export function LocalConstLiteralIndex({ on = true, PS, RS }: { on?: boolean; PS: string[]; RS: Array<{ id: string; REC: { k: string } }> }) {
   const QS = ['a1', 'b"c', 'l1\\nl2']
@@ -69,6 +70,7 @@ export function LocalConstLiteralIndex({ on = true, PS, RS }: { on?: boolean; PS
 `,
   components: {
     './local-idx-child.tsx': `
+'use client'
 export function LocalIdxChild({ v, n }: { v: string; n: number }) {
   const CS = ['c0', 'c"1']
   const CR = { k: 'cr' }

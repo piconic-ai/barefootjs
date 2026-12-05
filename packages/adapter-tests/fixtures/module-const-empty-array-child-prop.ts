@@ -12,6 +12,7 @@ export const fixture = createFixture({
   id: 'module-const-empty-array-child-prop',
   description: 'an empty array passed as a child prop, in place or through a const, reaches the child empty',
   source: `
+'use client'
 import { ObjKid, PropsObjKid, StrKid } from './empty-kids'
 const NO_ROWS: { id: string }[] = []
 const NO_STRS: string[] = []
@@ -34,6 +35,7 @@ export function ModuleConstEmptyArrayChildProp() {
 `,
   components: {
     './empty-kids.tsx': `
+'use client'
 export function ObjKid({ xs }: { xs: { id: string }[] }) {
   return <ul data-n={xs.length}>{xs.map(x => <li key={x.id}>{x.id}</li>)}</ul>
 }

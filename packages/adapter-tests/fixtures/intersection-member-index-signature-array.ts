@@ -7,6 +7,7 @@ export const fixture = createFixture({
   id: 'intersection-member-index-signature-array',
   description: 'Rows of an array prop whose element type is an inline intersection with an index-signature constituent render their members',
   source: `
+'use client'
 type A = { [key: string]: string }
 type B = { id: string; label: string }
 function IntersectionMemberIndexSignatureArray(props: { items: (A & B)[] }) {

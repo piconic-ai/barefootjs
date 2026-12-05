@@ -11,6 +11,7 @@ export const fixture = createFixture({
   id: 'foreign-title-markup-child',
   description: 'An element child of an SVG <title> with a dynamic attribute',
   source: `
+'use client'
 export function ForeignTitleMarkupChild({ label }: { label: string }) {
   return (
     <svg>

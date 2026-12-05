@@ -10,6 +10,7 @@ export const fixture = createFixture({
   id: 'loop-param-named-props-member',
   description: 'A .map() row parameter named props reads its own item members, not the component props',
   source: `
+'use client'
 export function LoopParamNamedPropsMember({ rows }: { rows: { label: string }[] }) {
   return (
     <ul>

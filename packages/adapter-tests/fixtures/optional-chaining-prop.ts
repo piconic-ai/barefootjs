@@ -9,6 +9,7 @@ export const fixture = createFixture({
   id: 'optional-chaining-prop',
   description: 'Optional chaining into an object prop with nullish fallback',
   source: `
+'use client'
 type User = { name: string }
 function OptionalChainingProp({ user, owner }: { user?: User; owner?: User }) {
   return (

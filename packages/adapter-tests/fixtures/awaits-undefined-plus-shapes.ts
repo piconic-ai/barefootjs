@@ -20,6 +20,7 @@ export const fixture = createFixture({
   id: 'awaits-undefined-plus-shapes',
   description: 'A + or template literal over an either-nil string, a dynamic + over an omitted number, and an untyped nil part (await undefined support)',
   source: `
+'use client'
 export function AwaitsUndefinedPlusShapes(props: { c?: string | null; n?: number; x: any; items: string[] }) {
   return (
     <p data-c={'btn ' + props.c} data-t={\`btn \${props.c}\`}>

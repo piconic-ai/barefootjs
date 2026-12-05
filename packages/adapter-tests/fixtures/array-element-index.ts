@@ -16,6 +16,7 @@ export const fixture = createFixture({
   id: 'array-element-index',
   description: 'numeric index reads on a prop array, a nested array and an array-typed loop row',
   source: `
+'use client'
 export function ArrayElementIndex({ pair, groups }: { pair: string[]; groups: string[][] }) {
   return (
     <div>

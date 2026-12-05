@@ -9,6 +9,7 @@ export const fixture = createFixture({
   id: 'string-length-text',
   description: 'String .length in text content',
   source: `
+'use client'
 function StringLengthText({ word }: { word: string }) {
   return <div>{word.length} chars in {word}</div>
 }

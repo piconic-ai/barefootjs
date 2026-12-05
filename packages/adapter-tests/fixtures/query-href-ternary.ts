@@ -14,6 +14,7 @@ export const fixture = createFixture({
   id: 'query-href-ternary',
   description: 'queryHref(base, {…}) inside a ternary attribute branch (non-undefined alternate) lowers through the query helper',
   source: `
+'use client'
 import { queryHref } from '@barefootjs/client'
 
 function QueryHrefTernaryLink({ ok, base, tag }: { ok: boolean; base: string; tag: string }) {

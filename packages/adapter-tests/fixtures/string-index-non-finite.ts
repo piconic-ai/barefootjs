@@ -12,6 +12,7 @@ export const fixture = createFixture({
   id: 'string-index-non-finite',
   description: 'String .at / .startsWith / .endsWith read NaN as 0 and ±Infinity as out of range or clamped',
   source: `
+'use client'
 export function StringIndexNonFinite(props: { word: string; zero: number }) {
   return (
     <p>

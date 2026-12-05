@@ -7,6 +7,7 @@ export const fixture = createFixture({
   id: 'parenthesized-member-array',
   description: 'Rows of a props member typed as an array of a parenthesized type render their fields',
   source: `
+'use client'
 type Row = { label: string; count: number }
 function ParenthesizedMemberArray(props: { items: (Row)[] }) {
   return <ul>{props.items.map((item) => <li key={item.label}>{item.label}:{item.count}</li>)}</ul>

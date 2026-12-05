@@ -9,6 +9,7 @@ export const fixture = createFixture({
   id: 'destructure-default-param-method-call',
   description: 'A parameter default calling a method on a literal applies the call result when the prop is omitted',
   source: `
+'use client'
 export function DestructureDefaultParamMethodCall({ parts = 'a-b'.split('-') }: { parts?: string[] }) {
   return <p>{parts.length}</p>
 }

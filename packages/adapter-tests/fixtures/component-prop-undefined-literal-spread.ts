@@ -9,6 +9,7 @@ export const fixture = createFixture({
   id: 'component-prop-undefined-literal-spread',
   description: 'A child prop written as the literal undefined still passes its key to a props spread',
   source: `
+'use client'
 import { Mid } from './mid'
 export function PropUndefinedLiteralSpread(props: { other?: string }) {
   return <div data-other={props.other}><Mid label={undefined} /></div>
@@ -16,11 +17,13 @@ export function PropUndefinedLiteralSpread(props: { other?: string }) {
 `,
   components: {
     './tag.tsx': `
+'use client'
 export function Tag(props: { label?: string }) {
   return <b>{props.label ?? 'fallback'}</b>
 }
 `,
     './mid.tsx': `
+'use client'
 import { Tag } from './tag'
 export function Mid(props: { label?: string }) {
   return <p><Tag label="first" {...props} /></p>

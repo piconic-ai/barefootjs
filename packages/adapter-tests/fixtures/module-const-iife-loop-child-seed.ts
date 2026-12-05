@@ -28,6 +28,7 @@ export function ModuleConstIifeLoopChildSeed() {
 `,
   components: {
     './kid.tsx': `
+'use client'
 export function Kid({ label }: { label: string }) {
   return <i>{label}</i>
 }

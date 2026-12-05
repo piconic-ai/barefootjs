@@ -20,6 +20,7 @@ export const fixture = createFixture({
   id: 'dangerous-inner-html-dynamic',
   description: 'dangerouslySetInnerHTML with a prop-derived value renders on Hono/CSR, refuses on template adapters',
   source: `
+'use client'
 function DangerousInnerHtmlDynamic({ html }: { html: string }) {
   return <div dangerouslySetInnerHTML={{ __html: html }} />
 }

@@ -14,6 +14,7 @@ export const fixture = createFixture({
   id: 'omitted-optional-nullable-number-unary-plus',
   description: 'Unary plus over an omitted optional prop typed number | null (+undefined → NaN)',
   source: `
+'use client'
 export function OmittedOptionalNullableNumberUnaryPlus(props: { missing?: number | null }) {
   return (
     <p data-plus={+props.missing}>

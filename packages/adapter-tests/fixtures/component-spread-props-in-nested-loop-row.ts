@@ -35,6 +35,7 @@ export function List(props: { groups: Group[]; tone?: string; size?: string; lab
 `,
   components: {
     './tag.tsx': `
+'use client'
 export function Tag(props: { tone?: string; size?: string; label?: string }) {
   return (
     <span data-tone={props.tone} data-size={props.size} title={\`row-\${props.label}\`}>

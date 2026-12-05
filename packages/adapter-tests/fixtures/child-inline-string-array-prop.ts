@@ -10,6 +10,7 @@ export const fixture = createFixture({
   id: 'child-inline-string-array-prop',
   description: 'Inline scalar array literals passed to typed child array props',
   source: `
+'use client'
 import { Kid } from './Kid'
 import { List } from './List'
 import { Nums } from './Nums'
@@ -25,16 +26,19 @@ export function ChildInlineStringArrayProp() {
 `,
   components: {
     './Kid': `
+'use client'
 export function Kid(props: { xs: string[] }) {
   return <i title={props.xs[1]}>{props.xs[0]}|{props.xs.length}</i>
 }
 `,
     './List.tsx': `
+'use client'
 export function List({ items }: { items: string[] }) {
   return <ul>{items.map(item => <li key={item}>{item}</li>)}</ul>
 }
 `,
     './Nums': `
+'use client'
 export function Nums({ ns, bs }: { ns: number[]; bs: boolean[] }) {
   return <p data-n={ns[2]}>{ns.join(',')}|{ns[0] + 1}|{bs[0] ? 'y' : 'n'}|{bs[1] ? 'y' : 'n'}|{bs.length}</p>
 }

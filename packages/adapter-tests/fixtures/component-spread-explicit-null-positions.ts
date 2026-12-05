@@ -9,6 +9,7 @@ export const fixture = createFixture({
   id: 'component-spread-explicit-null-positions',
   description: 'A props spread whose explicit null overrides an earlier explicit prop under a condition and in a loop',
   source: `
+'use client'
 import { Tag } from './tag'
 export function SpreadExplicitNullPositions(props: { label?: string | null; items: string[]; show: boolean }) {
   return (
@@ -22,6 +23,7 @@ export function SpreadExplicitNullPositions(props: { label?: string | null; item
 `,
   components: {
     './tag.tsx': `
+'use client'
 export function Tag(props: { label?: string | null }) {
   return <b>{props.label ?? 'fallback'}</b>
 }

@@ -19,6 +19,7 @@ import { stripClientBuiltinImports } from './builtins.ts'
 import { generateClientJs, generateClientJsWithSourceMap, analyzeClientNeeds } from './ir-to-client-js/index.ts'
 import { decideClientOnlyElision } from './ir-to-client-js/client-only-elision.ts'
 import { decideComponentRootScopeComment } from './component-root-scope-comment.ts'
+import { isServerComponent } from './server-component.ts'
 import { emitModuleLevelDeclarations } from './ir-to-client-js/emit-module-level.ts'
 import { RUNTIME_MODULE, detectUsedImports as detectUsedImportsFromCode, makeValueUsageTest, renderUsedImportLines, mergeCompiledClientJsImports } from './ir-to-client-js/imports.ts'
 import { setActiveComponentScope, computeFileScope } from './ir-to-client-js/component-scope.ts'
@@ -270,7 +271,7 @@ function compileMultipleComponents(
   // non-client file an uncompiled sibling is preserved verbatim (that is
   // the escape hatch the message below recommends), so flagging it there
   // would fail exactly the programs the fix tells users to write.
-  if (entries.some(e => e.componentIR.metadata.isClientComponent)) {
+  if (entries.some(e => !isServerComponent(e.componentIR))) {
     const topLevelNames = new Set<string>()
     {
       const sf = ts.createSourceFile(filePath, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)

@@ -34,6 +34,7 @@ export const fixture = createFixture({
   id: 'date-client-revival',
   description: 'BF021 escape: /* @client */ with an explicit new Date(...) revival wrapper, hydrate-safe unlike a bare @client call',
   source: `
+'use client'
 export function DateClientRevival({ createdAt }: { createdAt: Date }) {
   return <div>{/* @client */ new Date(createdAt).getUTCFullYear()}</div>
 }

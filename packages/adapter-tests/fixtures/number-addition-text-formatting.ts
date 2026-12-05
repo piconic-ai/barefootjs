@@ -4,6 +4,7 @@ export const fixture = createFixture({
   id: 'number-addition-text-formatting',
   description: 'A large fractional addition in text uses JavaScript number spelling',
   source: `
+'use client'
 export function NumericText(props: { value: number }) {
   return <div>{props.value + 0.5}</div>
 }

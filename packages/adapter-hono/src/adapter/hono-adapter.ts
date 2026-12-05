@@ -39,6 +39,7 @@ import {
   buildLoopChainExpr,
   propsDestructureBinding,
   isHydrationPayloadPropName,
+  isServerComponent,
   rawTextChildError,
 } from '@barefootjs/jsx'
 
@@ -554,7 +555,7 @@ export class HonoAdapter extends JsxAdapter implements IRNodeEmitter<HonoRenderC
       ir.metadata.effects.length > 0 ||
       ir.metadata.onMounts.length > 0
 
-    if (hasReactivePrimitives && !ir.metadata.isClientComponent) {
+    if (hasReactivePrimitives && isServerComponent(ir)) {
       throw new Error(
         `Component "${name}" has reactive primitives (signals, memos, effects, or onMounts) ` +
         `but is not marked as a client component. Add "use client" directive at the top of the file.`
@@ -564,7 +565,7 @@ export class HonoAdapter extends JsxAdapter implements IRNodeEmitter<HonoRenderC
     // A component needs client interactivity if it has "use client" OR if it has event handlers
     // that need client JS wiring (detected by analyzeClientNeeds)
     const needsClientInit = ir.metadata.clientAnalysis?.needsInit ?? false
-    const hasClientInteractivity = ir.metadata.isClientComponent || needsClientInit
+    const hasClientInteractivity = !isServerComponent(ir) || needsClientInit
     this.hasClientInteractivity = hasClientInteractivity
 
     // Check if component uses props object pattern (SolidJS-style)

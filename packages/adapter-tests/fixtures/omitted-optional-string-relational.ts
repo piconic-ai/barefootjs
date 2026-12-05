@@ -14,6 +14,7 @@ export const fixture = createFixture({
   id: 'omitted-optional-string-relational',
   description: 'A comparison over an omitted optional string or boolean prop is false (undefined → NaN)',
   source: `
+'use client'
 export function OmittedOptionalStringRelational(props: { missing?: string; flag?: boolean; present?: string }) {
   return (
     <p data-lt={props.missing < 1 ? 'T' : 'F'} data-flag={props.flag < 1 ? 'T' : 'F'}>

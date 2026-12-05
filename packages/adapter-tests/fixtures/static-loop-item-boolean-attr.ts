@@ -28,6 +28,7 @@ export const fixture = createFixture({
     { kind: 'client-directive', fixture: 'static-loop-item-boolean-attr-client' },
   ],
   source: `
+'use client'
 type Item = { id: number; label: string; disabled: boolean }
 
 export function StaticLoopItemBooleanAttr() {

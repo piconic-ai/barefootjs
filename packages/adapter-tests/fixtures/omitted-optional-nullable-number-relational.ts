@@ -16,6 +16,7 @@ export const fixture = createFixture({
   id: 'omitted-optional-nullable-number-relational',
   description: 'A comparison over an omitted optional prop typed number | null (undefined → NaN → false)',
   source: `
+'use client'
 export function OmittedOptionalNullableNumberRelational(props: { missing?: number | null }) {
   return (
     <p data-lt={props.missing < 1 ? 'T' : 'F'}>

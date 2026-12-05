@@ -9,6 +9,7 @@ export const fixture = createFixture({
   id: 'children-markup-nullish-seed',
   description: 'Markup children seeding a signal through ?? render as markup',
   source: `
+'use client'
 import { Note } from './note'
 export function Host() {
   return <div><Note /><Note><i>e</i></Note></div>

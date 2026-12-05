@@ -12,6 +12,7 @@ export const fixture = createFixture({
   id: 'json-stringify-compared-string-prop',
   description: 'JSON.stringify of a numeric-looking string prop stays quoted after a numeric comparison',
   source: `
+'use client'
 function ShowJson(props: { v: string }) {
   return <i data-neg={props.v < 0 ? 'neg' : 'pos'} data-j={JSON.stringify(props.v)}>{JSON.stringify([props.v])}</i>
 }

@@ -16,6 +16,7 @@ export const fixture = createFixture({
   id: 'at-sign-before-dynamic-text',
   description: 'A literal @ directly before a dynamic text expression in text, attribute, branch and loop positions (destructured props)',
   source: `
+'use client'
 import { Tag } from './Tag'
 export function AtSignBeforeDynamicText({ a, b, show, items }: { a: string; b: string; show: boolean; items: string[] }) {
   return (
@@ -34,6 +35,7 @@ export function AtSignBeforeDynamicText({ a, b, show, items }: { a: string; b: s
 `,
   components: {
     './Tag': `
+'use client'
 export function Tag(props: { label: string; children?: any }) {
   return <span data-label={props.label}>{props.label}@{props.children}</span>
 }
