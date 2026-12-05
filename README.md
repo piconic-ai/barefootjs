@@ -86,8 +86,21 @@ Once installed, the agent can use the `bf` CLI, write IR tests, trace signal gra
 
 - **Backend Freedom** — Same JSX works with Hono, Go, Mojolicious, etc. No Node.js lock-in.
 - **MPA-style development** — Add interactivity to existing server apps without an SPA framework.
-- **Fine-grained reactivity** — Signal-based, only affected DOM nodes update. SolidJS-equivalent performance.
+- **Fine-grained reactivity** — Signal-based, only affected DOM nodes update. Performance in the same band as SolidJS.
 - **AI-native development** — IR enables browser-free testing. CLI for component discovery. AI agents can develop autonomously.
+
+---
+
+## Performance
+
+On a standard DOM update suite, BarefootJS stays close to hand-written vanilla JS on every operation, in the same band as SolidJS.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="benchmarks/charts/dom-dark.svg">
+  <img alt="DOM update suite: median time per operation relative to Vanilla JS, for BarefootJS, React and Solid" src="benchmarks/charts/dom.svg" width="600">
+</picture>
+
+Lower is better; 1.0x is vanilla JS. The chart is regenerated weekly from a full run in CI. See [benchmarks](./benchmarks/README.md) for the exact numbers, SSR and hydration, memory and payload size, and how they are measured.
 
 ---
 
