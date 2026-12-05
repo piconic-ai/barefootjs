@@ -245,8 +245,36 @@ const SYNTH_TYPE_LOC: SourceLocation = {
  * (caller-facing) diverge only for an aliased destructured prop — one name is
  * not enough (see `emitRepropsRegistration`).
  */
+type PropsParam = ComponentIR['metadata']['propsParams'][number]
+
+/**
+ * The destructured props of a component whose default reads another of its
+ * props (`{ n, second = n }`), by local name, with the local names read. The
+ * constructor computes such a prop when the caller leaves it out. Whether a
+ * given caller passes it is not known to the component, so the prop it
+ * reads counts as feeding the field for every caller.
+ */
+function dependentDefaultReads(
+  meta: Pick<ComponentIR['metadata'], 'propsObjectName' | 'propsParams'>,
+  paramNames: ReadonlySet<string>,
+): Map<string, Set<string>> {
+  const out = new Map<string, Set<string>>()
+  if (meta.propsObjectName) return out
+  for (const p of meta.propsParams ?? []) {
+    if (!p.parsed) continue
+    const read = collectPropsReadByCtorInit(p.parsed, null, paramNames)
+    read.delete(p.name)
+    if (read.size > 0) out.set(p.name, read)
+  }
+  return out
+}
+
 type RepropsSpec = {
-  params: { propsField: string; inputField: string; opt: boolean }[]
+  /**
+   * `callerKey`: a `bf.Opt[T]` param's key in `BfCallerProps`, where it is
+   * present exactly when the caller passed the prop.
+   */
+  params: { propsField: string; inputField: string; opt: boolean; callerKey?: string }[]
   usesSearchParams: boolean
 }
 
@@ -1525,6 +1553,9 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
       const passthrough = passthroughReadField(init, ir.metadata.propsObjectName ?? null, canonical)
       if (passthrough !== capitalizeFieldName(field)) shadowDeps.set(field, new Set([...read].map(canonical)))
     }
+    for (const [field, read] of dependentDefaultReads(ir.metadata, paramNames)) {
+      deps.set(field, new Set([...(deps.get(field) ?? []), ...[...read].map(canonical)]))
+    }
     if (deps.size > 0) this.childDerivedFieldDeps.set(name, deps)
     if (shadowDeps.size > 0) this.childShadowTransformDeps.set(name, shadowDeps)
   }
@@ -1600,6 +1631,9 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     augmentInheritedPropAccesses(ir as ComponentIR)
     if (hasChildComponents(ir.root)) this.childrenWithOwnChildren.add(name)
     else this.childrenWithOwnChildren.delete(name)
+    // A spec recorded from an earlier registration describes a source that
+    // may have changed since; it is read again off this one (`repropsSpec`).
+    this.childRepropsReady.delete(name)
     this.repropsProbeIrs.set(name, ir)
     for (const key of collectNullableSeedStructFields(ir.metadata, ir.root)) this.fileNullableSeedStructFields.add(key)
     // Both sets on `ChildComponentShape` are looked up by a PARENT against the
@@ -2015,11 +2049,13 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
       this.nonCollidingContextConsumers(takenInput).length === 0
     if (!eligible) return
 
+    const callerKeys = this.callerPropKeys(params)
     this.childRepropsReady.set(componentName, {
       params: params.map(p => ({
         propsField: propsFieldName(p, ir.metadata),
         inputField: capitalizeFieldName(p.sourceName ?? p.name),
         opt: isOptInputParam(p),
+        callerKey: isOptInputParam(p) ? callerKeys.get(p) : undefined,
       })),
       usesSearchParams: this.usesSearchParams(ir),
     })
@@ -2079,15 +2115,26 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     lines.push('\t\t\tBfParent: b.BfParent,')
     lines.push('\t\t\tBfMount: b.BfMount,')
     if (usesSearchParams) lines.push('\t\t\tSearchParams: b.SearchParams,')
-    for (const { propsField, inputField, opt } of params) {
+    const inputValue = (p: RepropsSpec['params'][number]): string =>
       // A `bf.Opt[T]` field takes the Props field's JS value as its state.
       // The children slot carries a `null` across the rebuild (`childrenInputFieldValue`).
-      const value = opt ? childInputFieldValue(componentName, inputField, `b.${propsField}`, false)
-        : inputField === CHILDREN_FIELD ? childrenInputFieldValue(componentName, inputField, `b.${propsField}`)
-        : `b.${propsField}`
-      lines.push(`\t\t\t${inputField}: ${value},`)
+      p.opt ? childInputFieldValue(componentName, p.inputField, `b.${p.propsField}`, false)
+        : p.inputField === CHILDREN_FIELD ? childrenInputFieldValue(componentName, p.inputField, `b.${p.propsField}`)
+        : `b.${p.propsField}`
+    for (const p of params) {
+      if (p.callerKey === undefined) lines.push(`\t\t\t${p.inputField}: ${inputValue(p)},`)
     }
     lines.push('\t\t}')
+    // A prop the caller left out stays left out: its Props field holds what
+    // the constructor made of the absence (a destructure default, which may
+    // read a prop this row overrides), and handing that back as a passed
+    // value would keep it.
+    for (const p of params) {
+      if (p.callerKey === undefined) continue
+      lines.push(`\t\tif _, passed := b.BfCallerProps[${JSON.stringify(p.callerKey)}]; passed {`)
+      lines.push(`\t\t\tin.${p.inputField} = ${inputValue(p)}`)
+      lines.push('\t\t}')
+    }
     lines.push('\t\tfor i := 0; i < len(kv); i += 2 {')
     lines.push('\t\t\tname, _ := kv[i].(string)')
     lines.push('\t\t\tvar err error')
@@ -2873,20 +2920,31 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
    * (the reference never serializes rest keys), except the closed-type rest
    * keys the client reads (#3845).
    */
+  /**
+   * Each prop param that has a key in `bfCallerProps`, with that key.
+   * `children` has none: it is DOM content, not hydration data (#1952),
+   * excluded the same way `emitPropsDataFields` excludes it from the Props
+   * struct. The key uses the tag algorithm `emitPropsDataFields` uses for
+   * the Props field's own `json:"…"` tag, re-derived against a FRESH set:
+   * props are always processed first, in the same order, over an empty set
+   * in BOTH places, so the two computations can't disagree. A param whose
+   * tag collides is dropped from the wire, as its Props field would be.
+   */
+  private callerPropKeys(params: readonly PropsParam[]): Map<PropsParam, string> {
+    const taken = new Set<string>()
+    const keys = new Map<PropsParam, string>()
+    for (const param of params) {
+      if (isChildrenPropParam(param)) continue
+      const key = this.claimJsonTag(this.toJsonTag(param.sourceName ?? param.name), taken)
+      if (key !== '-') keys.set(param, key)
+    }
+    return keys
+  }
+
   private emitCallerPropsInit(lines: string[], ir: ComponentIR): void {
     lines.push('\tbfCallerProps := map[string]interface{}{}')
-    const bfCallerPropsTakenTags = new Set<string>()
 
-    for (const param of ir.metadata.propsParams) {
-      // Children are DOM content, not hydration data (#1952) — excluded the
-      // same way `emitPropsDataFields` excludes them from the Props struct.
-      if (isChildrenPropParam(param)) continue
-      // Same tag algorithm `emitPropsDataFields` uses for the Props field's
-      // own `json:"…"` tag, re-derived against a FRESH set: props are always
-      // processed first, in the same order, over an empty set in BOTH
-      // places, so the two computations can't disagree.
-      const callerKey = this.claimJsonTag(this.toJsonTag(param.sourceName ?? param.name), bfCallerPropsTakenTags)
-      if (callerKey === '-') continue // tag collision — dropped from the wire, same as the Props field itself would be
+    for (const [param, callerKey] of this.callerPropKeys(ir.metadata.propsParams)) {
       if (isOptInputParam(param)) {
         // The caller's own `bf.Opt` field: its key is on the wire only when
         // it was passed, and its value is the JS value (`undefined`, which

@@ -11985,6 +11985,25 @@
         "text"
       ]
     },
+    "loop-row-child-dependent-default-row-prop": {
+      "kinds": [
+        "binary",
+        "identifier",
+        "literal",
+        "logical",
+        "member"
+      ],
+      "axes": [
+        "binary:*",
+        "literal:number",
+        "logical:??"
+      ],
+      "contexts": [
+        "attribute",
+        "loop",
+        "text"
+      ]
+    },
     "loop-row-child-index-key": {
       "kinds": [
         "identifier",

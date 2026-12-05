@@ -1489,6 +1489,7 @@ import { fixture as loopRowChildRestOwnChildRowProp } from './loop-row-child-res
 import { fixture as loopRowChildRestOwnChildRowPropClient } from './loop-row-child-rest-own-child-row-prop-client'
 import { fixture as loopRowChildOwnChildRowPropPortal } from './loop-row-child-own-child-row-prop-portal'
 import { fixture as loopRowChildOwnChildRowPropPositions } from './loop-row-child-own-child-row-prop-positions'
+import { fixture as loopRowChildDependentDefaultRowProp } from './loop-row-child-dependent-default-row-prop'
 import { fixture as loopRowChildChildrenOwnReactiveProp } from './loop-row-child-children-own-reactive-prop'
 import { fixture as loopRowChildChildrenNestedIndexProp } from './loop-row-child-children-nested-index-prop'
 import { fixture as loopRowChildChildrenInnerLoopShadow } from './loop-row-child-children-inner-loop-shadow'
@@ -3007,6 +3008,7 @@ export const jsxFixtures: JSXFixture[] = [
   loopRowChildRestOwnChildRowPropClient,
   loopRowChildOwnChildRowPropPortal,
   loopRowChildOwnChildRowPropPositions,
+  loopRowChildDependentDefaultRowProp,
   loopRowChildChildrenOwnReactiveProp,
   loopRowChildChildrenNestedIndexProp,
   loopRowChildChildrenInnerLoopShadow,

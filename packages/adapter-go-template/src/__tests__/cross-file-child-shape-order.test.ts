@@ -217,6 +217,30 @@ export function CheckIcon({ size }: { size?: string }) {
     expect(compileBox()).not.toContain('"data-slot": "indicator"')
   })
 
+  test('a parent compiled again reads whether a row component can still be rebuilt per row', () => {
+    const files = { 'page.tsx': rowPage, 'row.tsx': row, 'row-counter.tsx': rowCounter }
+    const paths = project(files)
+    const compilePage = (adapter: GoTemplateAdapter) => {
+      const result = compileJSX(rowPage, paths['page.tsx'], { adapter, siblingTemplatesRegistered: true })
+      const template = result.files.find(f => f.type === 'markedTemplate')?.content ?? ''
+      return { rebuilt: template.includes('bf_reprops "Row"'), codes: result.errors.map(e => e.code) }
+    }
+    const adapter = new GoTemplateAdapter()
+    expect(compilePage(adapter)).toEqual({ rebuilt: true, codes: [] })
+    // The row component now collects undeclared props, which a rebuilder
+    // can't carry.
+    writeFileSync(paths['row.tsx'], `
+'use client'
+import { RowCounter } from './row-counter'
+export function Row({ n, children, ...rest }: { n: number; children?: any; [key: string]: unknown }) {
+  return <li {...rest}>{children}<RowCounter initial={n} /></li>
+}
+`)
+    const fresh = compilePage(new GoTemplateAdapter())
+    expect(fresh).toEqual({ rebuilt: false, codes: ['BF101'] })
+    expect(compilePage(adapter)).toEqual(fresh)
+  })
+
   test("reading a child's shape keeps the parent's private-component registry keys file-scoped", () => {
     // The parent's non-exported `Helper` is registered under a file-scoped
     // key. Reading `icon.tsx` from inside the parent's `generate()` compiles
