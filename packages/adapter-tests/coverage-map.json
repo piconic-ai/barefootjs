@@ -9537,6 +9537,18 @@
         "text"
       ]
     },
+    "jsx-prop-dependent-default-overridden": {
+      "kinds": [
+        "identifier",
+        "logical"
+      ],
+      "axes": [
+        "logical:??"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
     "jsx-prop-loop-row": {
       "kinds": [
         "array-literal",

@@ -263,12 +263,12 @@ function setOrDelete<V extends { size: number }>(map: Map<string, V>, key: strin
  * Whether the call `comp` passes `key` a value that is never `undefined`,
  * so the receiving component's default for it never runs: an explicit prop
  * (no spread on the call, which could carry the key too) whose value is a
- * literal, a template literal, or an operator result.
+ * literal, a template literal, an operator result, or JSX.
  */
 function callDefinesProp(comp: Pick<IRComponent, 'props'>, key: string): boolean {
   if (comp.props.some(p => p.value.kind === 'spread')) return false
   const value = comp.props.find(p => p.name === key)?.value
-  if (!value || value.kind === 'jsx-children') return false
+  if (!value) return false
   if (value.kind !== 'expression') return true
   const e = value.parsed
   if (!e) return false

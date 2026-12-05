@@ -40361,9 +40361,9 @@
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L192"
       },
       "example": {
-        "fixture": "jsx-prop-read-by-dependent-default",
-        "description": "A destructure default reads a JSX-valued prop the call passes as dynamic JSX",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/jsx-prop-read-by-dependent-default.ts"
+        "fixture": "jsx-prop-dependent-default-overridden",
+        "description": "A prop whose destructure default reads a JSX-valued prop is itself passed JSX",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/jsx-prop-dependent-default-overridden.ts"
       }
     },
     "member": {
@@ -73939,9 +73939,9 @@
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/src/coverage-map.ts#L153"
       },
       "example": {
-        "fixture": "jsx-prop-read-by-dependent-default",
-        "description": "A destructure default reads a JSX-valued prop the call passes as dynamic JSX",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/jsx-prop-read-by-dependent-default.ts"
+        "fixture": "jsx-prop-dependent-default-overridden",
+        "description": "A prop whose destructure default reads a JSX-valued prop is itself passed JSX",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/jsx-prop-dependent-default-overridden.ts"
       }
     },
     "logical:||": {
