@@ -924,6 +924,18 @@ or in `children`) is rendered on the server and dropped from `bf-p`
 (omitted from an object, `null` in an array), so a nested component's
 props do not leak through its parent's payload.
 
+A server component rendered below a `"use client"` component (in its slot,
+or deeper, through other server components) inherits a scope id that starts
+with that component's id, and the hydration walk resolves a scope's
+component by the name at the start of the id. So every such scope carries
+a host link: `bf-h` / `bf-m`, or the `|h=…|m=…` segment of its scope
+comment. The client component gives the link to the server component it
+renders, and a linked server component gives one to each server component
+it renders in turn (`__bfServerParent` / `__bfServerMount` on Hono, which a
+`"use client"` child ignores). The walk skips a linked scope; without the
+link it would run the client component's init on it. A server component
+with no client component above it carries no link.
+
 A `"use client"` parent and its `"use client"` children are unchanged:
 the parent serializes its props once and initializes the children
 (`initChild`, #2767). The CSR adapter (`emitsTemplates: false`) is

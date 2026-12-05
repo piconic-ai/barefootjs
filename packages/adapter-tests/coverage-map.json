@@ -3060,6 +3060,62 @@
         "text"
       ]
     },
+    "client-parent-server-child": {
+      "kinds": [
+        "call",
+        "identifier",
+        "literal"
+      ],
+      "axes": [
+        "literal:boolean"
+      ],
+      "contexts": [
+        "condition",
+        "text"
+      ]
+    },
+    "client-parent-server-fragment-child": {
+      "kinds": [
+        "call",
+        "identifier",
+        "literal"
+      ],
+      "axes": [
+        "literal:boolean"
+      ],
+      "contexts": [
+        "condition",
+        "text"
+      ]
+    },
+    "client-parent-server-fragment-grandchild": {
+      "kinds": [
+        "call",
+        "identifier",
+        "literal"
+      ],
+      "axes": [
+        "literal:boolean"
+      ],
+      "contexts": [
+        "condition",
+        "text"
+      ]
+    },
+    "client-parent-server-grandchild": {
+      "kinds": [
+        "call",
+        "identifier",
+        "literal"
+      ],
+      "axes": [
+        "literal:boolean"
+      ],
+      "contexts": [
+        "condition",
+        "text"
+      ]
+    },
     "client-template-static-delimiters": {
       "kinds": [
         "array-literal",

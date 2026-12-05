@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { extractExposedScopes, exposureViolations } from '../exposure-conformance'
+import { extractExposedScopes, extractHostedScopes, exposureViolations } from '../exposure-conformance'
 
 describe('extractExposedScopes', () => {
   test('a server component with a scope but no bf-r and no bf-p is not listed', () => {
@@ -87,5 +87,39 @@ describe('exposureViolations', () => {
     expect(exposureViolations(`${avatar}<i>tok_SECRET</i>`, expected)).toHaveLength(1)
     expect(exposureViolations(`${avatar}<i data-x="ada@example.test"></i>`, expected)).toHaveLength(1)
     expect(exposureViolations(`${avatar}<i data-x="ada&#64;example.test"></i>`, expected)).toHaveLength(1)
+  })
+})
+
+describe('extractHostedScopes', () => {
+  test('an element with bf-h is listed with its host and slot, ids collapsed', () => {
+    const html = '<div bf-s="Panel_ab12cd" bf-r=""><span bf-s="Panel_ab12cd_s0" bf-h="Panel_ab12cd" bf-m="s0">A</span></div>'
+    expect(extractHostedScopes(html)).toEqual([{ scope: 'Panel_*_s0', host: 'Panel_*', mount: 's0' }])
+  })
+
+  test('a scope comment with the host segment is listed; one without is not', () => {
+    const html = '<!--bf-scope:test_s0|h=test|m=s0--><dt>a</dt><!--bf-/scope:test_s0--><!--bf-scope:Row_ab12cd--><dd>b</dd>'
+    expect(extractHostedScopes(html)).toEqual([{ scope: 'test_s0', host: 'test', mount: 's0' }])
+  })
+
+  test('`|h=` inside a root comment payload is data', () => {
+    expect(extractHostedScopes('<!--bf-scope:Badge_ab12cd|{"label":"A|h=x|m=y"}-->')).toEqual([])
+  })
+})
+
+describe('exposureViolations: hosted', () => {
+  const html = '<div bf-s="test" bf-r=""><span bf-s="test_s0">A</span></div>'
+
+  test('reports a slot child that lost its host link', () => {
+    const violations = exposureViolations(html, {
+      roots: [{ scope: 'test' }],
+      absent: [],
+      hosted: [{ scope: 'test_s0', host: 'test', mount: 's0' }],
+    })
+    expect(violations).toHaveLength(1)
+    expect(violations[0]).toContain('scopes that name a host differ')
+  })
+
+  test('is not checked when the fixture declares none', () => {
+    expect(exposureViolations(html, { roots: [{ scope: 'test' }], absent: [] })).toEqual([])
   })
 })

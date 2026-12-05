@@ -90,6 +90,8 @@ const HYDRATION_PROP_DECLS = [
   '__bfParentProps?: string',
   '__bfParent?: string',
   '__bfMount?: string',
+  '__bfServerParent?: string',
+  '__bfServerMount?: string',
   '"data-key"?: string | number',
 ] as const
 
@@ -652,10 +654,12 @@ export class HonoAdapter extends JsxAdapter implements IRNodeEmitter<HonoRenderC
     const scopeIdLine = hasClientInteractivity
       ? `__instanceId`
       : `__bfScope || __instanceId`
+    const hostLink = this.serverHostLink(fullBodyText)
     const bodyRefText = [
       fullBodyText,
       signalInits,
       scopeIdLine,
+      hostLink.refs,
       // Props serialization references __bfParentProps
       (hasPropsToSerialize || (hasClientInteractivity && isRootComponent)) ? '__bfParentProps' : '',
       // Props serialization is gated `if (!__bfChild && !__bfNoSerialize)`.
@@ -676,10 +680,10 @@ export class HonoAdapter extends JsxAdapter implements IRNodeEmitter<HonoRenderC
     const dataKeyAlias = /\b__dataKey\b/.test(bodyRefText) ? '"data-key": __dataKey' : '"data-key": _dataKey'
 
     if (propsObjectName) {
-      propsExtraction = `  const { __instanceId, ${bfScopeAlias}, ${bfChildAlias}, ${bfNoSerializeAlias}, ${bfParentPropsAlias}, ${bfParentAlias}, ${bfMountAlias}, ${dataKeyAlias}, ...${propsObjectName} } = __allProps`
+      propsExtraction = `  const { __instanceId, ${bfScopeAlias}, ${bfChildAlias}, ${bfNoSerializeAlias}, ${bfParentPropsAlias}, ${bfParentAlias}, ${bfMountAlias}, ${hostLink.aliases}, ${dataKeyAlias}, ...${propsObjectName} } = __allProps`
         + bodyRestDeclaration(ir.metadata.restPropsName, ir.metadata.restPropsOmittedKeys, propsObjectName)
     } else {
-      const hydrationProps = `__instanceId, ${bfScopeAlias}, ${bfChildAlias}, ${bfNoSerializeAlias}, ${bfParentPropsAlias}, ${bfParentAlias}, ${bfMountAlias}, ${dataKeyAlias}`
+      const hydrationProps = `__instanceId, ${bfScopeAlias}, ${bfChildAlias}, ${bfNoSerializeAlias}, ${bfParentPropsAlias}, ${bfParentAlias}, ${bfMountAlias}, ${hostLink.aliases}, ${dataKeyAlias}`
       const parts: string[] = []
       // Rename-aware `key: local` bindings (b4f5075), shared with
       // TestAdapter via `propsDestructureBinding` — see its docstring for
@@ -759,6 +763,7 @@ export class HonoAdapter extends JsxAdapter implements IRNodeEmitter<HonoRenderC
       // Non-interactive components can inherit parent's scope or use fallback
       lines.push(`  const __scopeId = __bfScope || __instanceId || \`${name}_\${Math.random().toString(36).slice(2, 8)}\``)
     }
+    lines.push(...hostLink.declarations)
 
     if (signalInits) {
       lines.push(signalInits)
@@ -928,8 +933,9 @@ export class HonoAdapter extends JsxAdapter implements IRNodeEmitter<HonoRenderC
       //   bf-r = root-of-client-component marker
       //   bf-p = serialized props (root only; children receive props via initChild)
       hydrationAttrs += ` ${BF_SCOPE}={__scopeId}`
-      hydrationAttrs += ` {...(__bfParent ? { "${BF_HOST}": __bfParent } : {})}`
-      hydrationAttrs += ` {...(__bfMount ? { "${BF_AT}": __bfMount } : {})}`
+      const { host, mount } = this.hostLinkNames()
+      hydrationAttrs += ` {...(${host} ? { "${BF_HOST}": ${host} } : {})}`
+      hydrationAttrs += ` {...(${mount} ? { "${BF_AT}": ${mount} } : {})}`
       if (this.hasClientInteractivity) {
         hydrationAttrs += ` {...(!__bfChild ? { "${BF_ROOT}": "" } : {})}`
       }
@@ -1415,7 +1421,15 @@ export class HonoAdapter extends JsxAdapter implements IRNodeEmitter<HonoRenderC
       // down as `__bfScope`, which a client child ignores (it takes its own
       // `Name_xxxxxx` id, the one the walk resolves its init by) and a
       // server child inherits.
-      scopeAttr = comp.slotId ? ` __bfScope={\`\${__scopeId}_${comp.slotId}\`}` : ' __bfScope={__scopeId}'
+      //
+      // When this component is itself linked to a host, its scope id starts
+      // with a client component's name, and so does the id a server child
+      // inherits. That child needs a link too, or the walk would run the
+      // client component's init on it. `__bfServerParent` /
+      // `__bfServerMount` carry it: a server child reads them, a client
+      // child does not.
+      const serverLink = ` {...(__bfHost ? { __bfServerParent: __scopeId, __bfServerMount: '${comp.slotId}' } : {})}`
+      scopeAttr = comp.slotId ? ` __bfScope={\`\${__scopeId}_${comp.slotId}\`}${serverLink}` : ' __bfScope={__scopeId}'
     } else if (ctx?.isRootOfClientComponent) {
       // Root component: if it has a slotId, include it so client JS can find it
       // with [bf-s$="_sX"] selector. Otherwise pass parent's scope directly.
@@ -1505,8 +1519,52 @@ export class HonoAdapter extends JsxAdapter implements IRNodeEmitter<HonoRenderC
    * from the fragment scope leak onto later siblings owned by the parent
    * (#2289).
    */
+  /**
+   * What a component's function needs for the host link of a server
+   * component (#4100). A client component that renders a server component
+   * passes it `__bfParent` / `__bfMount`; a server component that is itself
+   * linked passes `__bfServerParent` / `__bfServerMount`, which a client
+   * child ignores. Either way the scope id starts with the client
+   * component's name, and the link is what keeps the hydration walk from
+   * taking the scope for an instance of that component.
+   *
+   * A server component whose template reads the link merges the two pairs
+   * into `__bfHost` / `__bfHostMount` (`declarations`), and `refs` names
+   * the props that merge reads. Every other component only takes the two
+   * new props out of its rest props (`aliases`).
+   */
+  private serverHostLink(bodyText: string): { refs: string; aliases: string; declarations: string[] } {
+    if (this.hasClientInteractivity || !/\b__bfHost\b/.test(bodyText)) {
+      return {
+        refs: '',
+        aliases: '__bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount',
+        declarations: [],
+      }
+    }
+    return {
+      refs: '__bfParent __bfMount __bfServerParent __bfServerMount',
+      aliases: '__bfServerParent, __bfServerMount',
+      declarations: [
+        '  const __bfHost = __bfParent || __bfServerParent',
+        '  const __bfHostMount = __bfMount || __bfServerMount',
+      ],
+    }
+  }
+
+  /**
+   * The names a component's template reads its host link by: the props a
+   * client component gets from its parent, or the merged pair a server
+   * component declares (see `serverHostLink` in `generateComponent`).
+   */
+  private hostLinkNames(): { host: string; mount: string } {
+    return this.hasClientInteractivity
+      ? { host: '__bfParent', mount: '__bfMount' }
+      : { host: '__bfHost', mount: '__bfHostMount' }
+  }
+
   private wrapWithScopeComment(body: string): string {
-    const hostExpr = '${__bfParent ? `|h=${__bfParent}|m=${__bfMount}` : ""}'
+    const { host, mount } = this.hostLinkNames()
+    const hostExpr = `\${${host} ? \`|h=\${${host}}|m=\${${mount}}\` : ""}`
     const propsExpr = this.currentComponentHasProps
       ? '${__bfPropsJson ? `|${escapeCommentJson(__bfPropsJson)}` : ""}'
       : ''
