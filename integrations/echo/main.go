@@ -273,6 +273,7 @@ func main() {
 	g.GET("/counter", counterHandler)
 	g.GET("/toggle", toggleHandler)
 	g.GET("/islands", islandsHandler)
+	g.GET("/server-islands", serverIslandsHandler)
 	g.GET("/todos", todosHandler)
 	g.GET("/todos-ssr", todosSSRHandler)
 	g.GET("/todos-query", todosQueryHandler)
@@ -340,6 +341,28 @@ func indexHandler(c echo.Context) error {
 %s%s
 </body>
 </html>`, basePath, basePath, basePath, siteHeaderHTML, body))
+}
+
+// serverIslandsHandler renders a server component (no "use client") that
+// renders client components. `Token` and `User.Email` stay on the server:
+// the page carries only the props each client component was given (#4100).
+func serverIslandsHandler(c echo.Context) error {
+	c.Response().Header().Set("Cache-Control", cacheableCacheControl)
+	props := NewServerIslandsProps(ServerIslandsInput{
+		Token: "tok_4100_SECRET",
+		User:  ServerIslandsUser{Name: "Ada", Email: "ada@example.test"},
+		Theme: "dark",
+		Items: []ServerIslandsItem{
+			{ID: "a", Label: "first", Count: 10},
+			{ID: "b", Label: "second", Count: 20},
+			{ID: "c", Label: "third", Count: 30},
+		},
+	})
+	return c.Render(http.StatusOK, "ServerIslands", bf.RenderOptions{
+		Props:   &props,
+		Title:   "Server islands - BarefootJS",
+		Heading: "Server component with client islands",
+	})
 }
 
 func counterHandler(c echo.Context) error {

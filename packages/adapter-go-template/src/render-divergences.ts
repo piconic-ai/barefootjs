@@ -120,18 +120,6 @@ export const renderDivergences: RenderDivergences = {
   // Children are rendered before the component they are passed to, so a
   // consumer among them does not see the context that component provides.
   'context-provider-component-children': { limitation: 'context-consumer-in-provider-component-children' },
-  // #4100: a no-directive component serializes nothing and its client child
-  // is its own root on the reference. This adapter still emits the parent's
-  // bf-p and mounts the child as the parent's slot.
-  'server-component-props': { limitation: 'server-component-props-serialized' },
-  'server-component-client-child': { limitation: 'server-component-props-serialized' },
-  'server-component-fragment-client-child': { limitation: 'server-component-props-serialized' },
-  'server-component-fragment-root': { limitation: 'server-component-props-serialized' },
-  'children-body-const-fallback-read': { limitation: 'server-component-props-serialized' },
-  // A no-directive component below a client component carries `bf-r`.
-  'client-parent-server-child': { limitation: 'server-component-props-serialized' },
-  'client-parent-server-grandchild': { limitation: 'server-component-props-serialized' },
-  'client-parent-server-fragment-grandchild': { limitation: 'server-component-props-serialized' },
   // A block memo no template lowers whose value only the static evaluator
   // computes: the constructor leaves it unseeded, so the slot renders empty.
   'memo-block-branch-local-scope': { limitation: 'block-memo-static-value-unseeded' },

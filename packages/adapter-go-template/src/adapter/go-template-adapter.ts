@@ -36,7 +36,7 @@ import type {
   JsSourceText,
 } from '@barefootjs/jsx'
 import {
-  collectAbsentPropSeedReads, compileJSX, isElidedFactoryGetter, loopValueTypeAt, type LoopValueType } from '@barefootjs/jsx'
+  collectAbsentPropSeedReads, compileJSX, isElidedFactoryGetter, isServerOnlyComponent, loopValueTypeAt, type LoopValueType } from '@barefootjs/jsx'
 import {
   BaseAdapter,
   type AdapterOutput,
@@ -402,6 +402,17 @@ function inputShadowTypeName(componentName: string): string {
 export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter, IRNodeEmitter<GoRenderCtx> {
   name = 'go-template'
   extension = '.tmpl'
+  /**
+   * A component without `"use client"` compiles to server output only
+   * (`TemplateAdapter.serverComponentsStayOnServer`, #4100).
+   */
+  serverComponentsStayOnServer = true
+  /**
+   * The component being generated is a server component: its root writes no
+   * `bf-r` and no props, it registers no client script of its own, and it
+   * passes each child's Props through `bf_from_server`. Set in `generate`.
+   */
+  private serverOnly = false
 
   // Sentinel marking a parent-scope `bf-s` slot inside a hoisted-JSX children
   // bake (see `extractScopedHtmlChildren`). Can't appear in real HTML text.
@@ -755,12 +766,45 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
       scratch.resolvesCrossFileChildShapes = false
       try {
         const result = compileJSX(source, filePath, { adapter: scratch, outputIR: true, siblingTemplatesRegistered: true })
-        return result.files.filter(f => f.type === 'ir').map(f => JSON.parse(f.content) as ComponentIR)
+        const irs = result.files.filter(f => f.type === 'ir').map(f => JSON.parse(f.content) as ComponentIR)
+        this.adoptRepropsSpecs(scratch, irs)
+        return irs
       } catch {
         return []
       }
     },
     registerChildComponentShape: (ir) => this.registerChildComponentShape(ir),
+  }
+
+  /**
+   * Whether a scanned child has a props rebuilder (`childRepropsReady`) is
+   * part of what a parent knows of it: a prop it overrides per loop row is
+   * refused without one (`derivedFieldRebuild`). `recordRepropsSpec` only
+   * records it when the child's types are generated with the child's own
+   * shape registered, which a build that compiles file by file never did
+   * for a child in another file, whichever file compiled first. So it is
+   * settled here, on the scratch instance that compiled the scanned file.
+   *
+   * A file is scanned again when its content changed, and the answer is
+   * replaced each time, an absent one included: a spec kept from the first
+   * scan would name fields the child no longer has, or rebuild a child that
+   * can no longer be rebuilt.
+   */
+  private adoptRepropsSpecs(scratch: GoTemplateAdapter, irs: ComponentIR[]): void {
+    for (const ir of irs) scratch.registerChildComponentShape(ir)
+    for (const ir of irs) {
+      const name = ir.metadata.componentName
+      if (!name) continue
+      try {
+        scratch.generate(ir, { siblingTemplatesRegistered: true })
+        scratch.generateTypes(ir)
+      } catch {
+        continue
+      }
+      const spec = scratch.childRepropsReady.get(name)
+      if (spec) this.childRepropsReady.set(name, spec)
+      else this.childRepropsReady.delete(name)
+    }
   }
 
   /**
@@ -1010,6 +1054,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
   generate(ir: ComponentIR, options?: AdapterGenerateOptions): AdapterOutput {
     this.ensureCrossFileChildShapes(ir.metadata.imports)
     this.state.componentName = ir.metadata.componentName
+    this.serverOnly = isServerOnlyComponent(ir, this)
     this.state.errors = []
     this.state.referencedDerivedConsts = new Set()
     this.state.templateReadRootFields = new Set()
@@ -1291,7 +1336,9 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
 
     const hasInteractivity = hasClientInteractivity(ir)
 
-    if (!hasInteractivity) {
+    // A server component has no client script of its own. A client component
+    // it renders registers its own, as a root (`bf_from_server`).
+    if (!hasInteractivity || this.serverOnly) {
       return ''
     }
 
@@ -3734,6 +3781,10 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     lines.push('\tScopeID string `json:"-"`')
     lines.push('\tBfIsRoot bool `json:"-"`')
     lines.push('\tBfIsChild bool `json:"-"`')
+    // A server component (#4100): the field's presence marks the type for the
+    // runtime (`runtime/server.go`), and its value says the instance names no
+    // host, which is the case with no client component above it.
+    if (isServerOnlyComponent(ir, this)) lines.push('\tBfNoHost bool `json:"-"`')
     // Slot identity for child scopes: host scope id + slot id. Emitted as bf-h /
     // bf-m HTML attributes by `bfHydrationAttrs`.
     lines.push('\tBfParent string `json:"-"`')
@@ -7643,9 +7694,9 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
       const base = this.wrapperRowChildProps(comp, declaredName)
       const loopBodyDefine = this.queueLoopBodyChildrenDefine(comp, true)
       if (loopBodyDefine) {
-        templateCall = `{{template "${declaredName}" (bf_with_children ${base} (bf_tmpl "${loopBodyDefine}" ${this.wrapperRowDefineData(loopBodyDefine)}))}}`
+        templateCall = this.childTemplateCall(declaredName, `(bf_with_children ${base} (bf_tmpl "${loopBodyDefine}" ${this.wrapperRowDefineData(loopBodyDefine)}))`)
       } else {
-        templateCall = `{{template "${declaredName}" ${base}}}`
+        templateCall = this.childTemplateCall(declaredName, base)
       }
     } else if (this.inLoop && comp.slotId) {
       // Non-wrapper loop (component nested inside an element item, #2130):
@@ -7671,13 +7722,16 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
       // Either way the props helper stays INNER — `bf_with_children` applies
       // the row's children last, on the rebuilt value.
       const base = this.rangedRowInstance(comp, `$.${comp.name}${suffix}`, declaredName, overrides)
-      templateCall = loopBodyDefine
-        ? `{{template "${declaredName}" (bf_with_children ${base} (bf_tmpl "${loopBodyDefine}" ${this.rangeRowDefineData.get(loopBodyDefine)}))}}`
-        : `{{template "${declaredName}" ${base}}}`
+      templateCall = this.childTemplateCall(
+        declaredName,
+        loopBodyDefine
+          ? `(bf_with_children ${base} (bf_tmpl "${loopBodyDefine}" ${this.rangeRowDefineData.get(loopBodyDefine)}))`
+          : base,
+      )
     } else if (this.inLoop) {
       // Loop-nested component without a slotId: no parent field to route
       // through — legacy passthrough of the current dot.
-      templateCall = `{{template "${declaredName}" .}}`
+      templateCall = this.childTemplateCall(declaredName, '.')
     } else if (comp.slotId) {
       // Static children with slotId: unique field name based on slotId.
       const suffix = slotIdToFieldSuffix(comp.slotId)
@@ -7717,12 +7771,13 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
       if (this.renderingWrapperRowChildren) {
         base = this.wrapLoopRowPropOverrides(base, declaredName, loopRowChildPropOverrides(this.loopRenderHost, comp, true))
       }
-      templateCall = childrenDefine
-        ? `{{template "${declaredName}" (bf_with_children ${base} (bf_tmpl "${childrenDefine}" .))}}`
-        : `{{template "${declaredName}" ${base}}}`
+      templateCall = this.childTemplateCall(
+        declaredName,
+        childrenDefine ? `(bf_with_children ${base} (bf_tmpl "${childrenDefine}" .))` : base,
+      )
     } else {
       // Static children without slotId: fall back to .ComponentName.
-      templateCall = `{{template "${declaredName}" .${comp.name}}}`
+      templateCall = this.childTemplateCall(declaredName, `.${comp.name}`)
     }
 
     // A root component in a client component needs a scope comment for the
@@ -7763,13 +7818,29 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
   }
 
   /**
+   * `{{template "<name>" <props>}}` for a child component. A server component
+   * passes the child's Props through `bf_from_server` (#4100): the runtime
+   * leaves a server child as it is and makes a `"use client"` child a
+   * hydration root of its own, with its own scope id and its own props. The
+   * helper is the outermost call, so the root's payload is the Props every
+   * other helper (`bf_with_props`, `bf_reprops`, `bf_with_children`) settled.
+   */
+  private childTemplateCall(declaredName: string, props: string): string {
+    const data = this.serverOnly ? `(bf_from_server "${declaredName}" ${props})` : props
+    return `{{template "${declaredName}" ${data}}}`
+  }
+
+  /**
    * Wrap already-rendered output in the comment-based scope marker pair.
    * Shared by a `needsScopeComment` fragment root and a root component call
    * (#3141) — both are "this scope has no DOM element of its own to carry
    * a struct-derived scope id", so both lean on the same runtime helpers.
    */
   private wrapComponentRootScopeComment(rendered: string): string {
-    return `{{bfScopeComment .}}${rendered}{{bfScopeCommentEnd .}}`
+    // A server component's comment carries its scope id (and its host link
+    // below a client component), never props.
+    const open = this.serverOnly ? '{{bfServerScopeComment .}}' : '{{bfScopeComment .}}'
+    return `${open}${rendered}{{bfScopeCommentEnd .}}`
   }
 
   private renderSlot(slot: IRSlot): string {
@@ -7994,6 +8065,9 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     // bfScopeAttr returns the bare scope id (no `~` prefix). bfHydrationAttrs
     // emits bf-h / bf-m / bf-r conditionally (slot identity +
     // root-of-client-component marker).
+    // A server component is no root and serializes nothing: `bf-s`, and the
+    // host link below a client component (`bfServerHostAttrs`).
+    if (this.serverOnly) return `bf-s="{{bfScopeAttr .}}" {{bfServerHostAttrs .}}`
     return `bf-s="{{bfScopeAttr .}}" {{bfHydrationAttrs .}} {{bfPropsAttr .}}`
   }
 

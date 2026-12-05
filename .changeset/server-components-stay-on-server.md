@@ -17,4 +17,4 @@ Before, a server component that rendered a client component became a hydration r
 
 Adding `"use client"` to the file fixes all four; its props then go to the browser. A `"use client"` parent with `"use client"` children, and the CSR adapter, behave as before.
 
-The template adapters keep the old behavior for now. `TemplateAdapter.serverComponentsStayOnServer` marks an adapter that has moved; `@barefootjs/jsx` exports `isServerOnlyComponent`, and `discoverComponents` in `@barefootjs/vite` takes it into account when deciding which files need a client entry.
+Every template adapter in this repository behaves this way (each has its own entry). `TemplateAdapter.serverComponentsStayOnServer` is how an adapter declares it, and an adapter that does not set it keeps the old behavior; `@barefootjs/jsx` exports `isServerOnlyComponent`, and `discoverComponents` in `@barefootjs/vite` takes it into account when deciding which files need a client entry.

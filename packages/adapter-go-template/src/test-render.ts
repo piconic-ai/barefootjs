@@ -429,6 +429,10 @@ ${inputLines.length > 0 ? inputLines.join('\n') + '\n' : ''}	props := New${compo
 	// direct-ExecuteTemplate harness shape.
 	portalCollector := bf.NewPortalCollector()
 	bf.PropagatePortals(&props, portalCollector)
+	// Also renderComponentInto's: what a server component's template reads
+	// (its host link, #4100). No script collector, as in the rest of this
+	// harness.
+	bf.PropagateServer(&props, nil)
 ${propsLines.length > 0 ? propsLines.join('\n') + '\n' : ''}${islandMainGo(componentName, islandCalls)}	if err := tmpl.ExecuteTemplate(os.Stdout, "${componentName}", props); err != nil {
 		os.Stderr.WriteString("template error: " + err.Error() + "\\n")
 		os.Exit(1)

@@ -36,7 +36,8 @@ export function Parent() {
   return <Card header={<span>x<Badge label="a" /></span>} />
 }`)
     expect(errors).toEqual([])
-    expect(template).toContain('{{template "Badge" .BadgeSlot0}}')
+    // `Parent` has no directive, so the call goes through `bf_from_server` (#4100).
+    expect(template).toContain('{{template "Badge" (bf_from_server "Badge" .BadgeSlot0)}}')
     expect(types).toContain('\tBadgeSlot0 BadgeProps `json:"-"`')
     expect(types).toContain('BadgeSlot0: NewBadgeProps(BadgeInput{')
   })

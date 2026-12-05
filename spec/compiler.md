@@ -941,12 +941,14 @@ the parent serializes its props once and initializes the children
 (`initChild`, #2767). The CSR adapter (`emitsTemplates: false`) is
 unchanged: it has no server, so every component is built by client JS.
 
-`TemplateAdapter.serverComponentsStayOnServer` is a migration switch. The
-Hono adapter sets it. A template adapter sets it in the change that makes
-its templates render server components this way; until then the compiler
-keeps emitting the client JS that adapter's output relies on, and the
-known-limitation entry `server-component-props-serialized` pins it. The
-switch is deleted once every adapter sets it.
+`TemplateAdapter.serverComponentsStayOnServer` is how a template adapter
+declares that its templates render server components this way. Every
+adapter in this repository sets it. Without it the compiler keeps emitting
+the client JS that an adapter's output relies on, which is what an adapter
+outside this repository gets until its runtime takes the rendering up, and
+what the compiler's own test adapter gets. Making it the default for every
+template adapter (and deleting the switch) needs the directive on the
+no-directive sources those tests compile; that has not been done.
 
 Constructs that only work in the browser are refused in a server-only
 component, each with the fix in its message

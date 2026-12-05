@@ -173,3 +173,83 @@ export function Page() { return <div><Helper /><Icon /></div> }
     expect(cold).not.toContain("renderChild('Helper',")
   })
 })
+
+// A child in another file whose constructor derives a field from a prop the
+// parent overrides per loop row: the parent calls its props rebuilder
+// (`bf_reprops`). Whether the child has one used to be recorded only when its
+// types were generated with its shape already registered, which a file-by-file
+// build never did for a child in another file, so the parent was refused
+// (BF101) in every order.
+const rowCounter = `
+'use client'
+import { createSignal } from '@barefootjs/client'
+export function RowCounter(props: { label: string; initial?: number }) {
+  const [count, setCount] = createSignal(props.initial ?? 0)
+  return <button onClick={() => setCount(n => n + 1)}>{props.label}:{count()}</button>
+}
+`
+const rowList = `
+'use client'
+import { createSignal } from '@barefootjs/client'
+import { RowCounter } from './row-counter'
+type Row = { id: string; label: string; n: number }
+export function RowList(props: { rows: Row[] }) {
+  const [rows] = createSignal<Row[]>(props.rows)
+  return <ul>{rows().map(row => <li key={row.id}><RowCounter label={row.label} initial={row.n} /></li>)}</ul>
+}
+`
+
+describe('a cross-file child rebuilt per loop row', () => {
+  test('the parent calls its rebuilder in every compile order', () => {
+    const out = expectOrderIndependent({ 'row-list.tsx': rowList, 'row-counter.tsx': rowCounter })
+    expect(out['row-list.tsx']).not.toContain('BF101')
+    expect(out['row-list.tsx']).toContain('(bf_reprops "RowCounter" $.RowCounterSlot')
+    // The rebuilder lands in the parent's type block, as for a same-file child.
+    expect(out['row-list.tsx']).toContain('bf.RegisterReprops("RowCounter"')
+  })
+
+  test('a parent compiled again takes the rebuilder of the child as it is now', () => {
+    // One adapter for the whole build, as in a dev server: the child's prop
+    // is renamed, then the parent is compiled again.
+    const before = { 'row-list.tsx': rowList, 'row-counter.tsx': rowCounter }
+    const after = {
+      'row-list.tsx': rowList.replace('initial={row.n}', 'start={row.n}'),
+      'row-counter.tsx': rowCounter.replaceAll('initial', 'start'),
+    }
+    const paths = project(before)
+    const adapter = new GoTemplateAdapter()
+    const compile = (on: GoTemplateAdapter, files: Record<string, string>) => {
+      const result = compileJSX(files['row-list.tsx'], paths['row-list.tsx'], { adapter: on, siblingTemplatesRegistered: true })
+      expect(result.errors).toEqual([])
+      return result.files.filter(f => f.type === 'types').map(f => f.content).join('\n').replace(/_[A-Za-z0-9]{6}"/g, '_RAND"')
+    }
+    expect(compile(adapter, before)).toContain('b.Initial')
+    for (const [name, source] of Object.entries(after)) writeFileSync(paths[name], source)
+    const again = compile(adapter, after)
+    expect(again).toContain('b.Start')
+    expect(again).not.toContain('Initial')
+    expect(again).toBe(compile(new GoTemplateAdapter(), after))
+  })
+
+  test('a child that stops being rebuildable loses its rebuilder on the next compile', () => {
+    const before = { 'row-list.tsx': rowList, 'row-counter.tsx': rowCounter }
+    // A rest bag makes the child ineligible (`recordRepropsSpec`).
+    const restCounter = rowCounter
+      .replace('props: { label: string; initial?: number }', '{ label, initial, ...rest }: { label: string; initial?: number; title?: string }')
+      .replace('props.initial ?? 0', 'initial ?? 0')
+      .replace('<button onClick', '<button {...rest} onClick')
+      .replace('{props.label}', '{label}')
+    const paths = project(before)
+    const adapter = new GoTemplateAdapter()
+    const compile = (on: GoTemplateAdapter) => {
+      const result = compileJSX(rowList, paths['row-list.tsx'], { adapter: on, siblingTemplatesRegistered: true })
+      const emitted = result.files.filter(f => f.type === 'markedTemplate' || f.type === 'types').map(f => f.content)
+      return [...emitted, ...result.errors.map(e => `${e.code} ${e.message}`)].join('\n').replace(/_[A-Za-z0-9]{6}"/g, '_RAND"')
+    }
+    expect(compile(adapter)).toContain('bf.RegisterReprops("RowCounter"')
+    writeFileSync(paths['row-counter.tsx'], restCounter)
+    const again = compile(adapter)
+    expect(again).not.toContain('bf.RegisterReprops("RowCounter"')
+    expect(again).toBe(compile(new GoTemplateAdapter()))
+  })
+})

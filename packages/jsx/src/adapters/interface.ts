@@ -268,11 +268,11 @@ export interface TemplateAdapter {
    * emits no client JS for such a component and refuses the constructs that
    * need one (BF004 to BF007); see `isServerOnlyComponent`.
    *
-   * A migration flag, not a design axis: the reference adapter sets it, each
-   * template adapter sets it in the change that teaches its templates the
-   * same rendering, and the flag is deleted when the last one has. Until an
-   * adapter sets it, its server components keep the previous behaviour
-   * (parent init + `initChild`), so a client child of one still hydrates.
+   * Every adapter in this repository sets it. An adapter that does not (one
+   * outside this repository whose runtime has not taken the rendering up,
+   * or a test adapter) keeps the previous behaviour for its server
+   * components (parent init + `initChild`), so a client child of one still
+   * hydrates. See `spec/compiler.md` on making it the default.
    */
   serverComponentsStayOnServer?: boolean
   /**

@@ -8236,7 +8236,9 @@ export function NestedNames() {
   })
 
   test('real go-run render: bf-p carries camelCase keys for an inline array-element prop (case i)', async () => {
+    // `"use client"`: a component without it serializes no props (#4100).
     const source = `
+'use client'
 function TaggedList(props: { items: { title: string; tags: string[] }[] }) {
   return <ul>{props.items.map((p) => <li key={p.title}>{p.title}</li>)}</ul>
 }
@@ -8615,5 +8617,66 @@ export function FindRefused() {
     expect(adapter.unsupported('a.b()', 'no lowering')).toBe('""')
     expect(state.errors.map(e => e.code)).toEqual(['BF101'])
     expect(state.errors[0].message).toContain("'a.b()'")
+  })
+})
+
+// =============================================================================
+// Server components stay on the server (#4100)
+// =============================================================================
+
+describe('GoTemplateAdapter - server components (#4100)', () => {
+  test('a no-directive component is no root, serializes nothing, and passes children through bf_from_server', () => {
+    const { template, types } = compileAndGenerate(`
+      import { Avatar } from './avatar'
+      export function Profile({ token, name }: { token: string; name: string }) {
+        return <section data-sig={token.length}><Avatar name={name} /></section>
+      }
+    `)
+    // `bfServerHostAttrs`: the host link only, and only under a client parent.
+    expect(template).toContain('bf-s="{{bfScopeAttr .}}" {{bfServerHostAttrs .}}')
+    expect(template).not.toContain('bfHydrationAttrs')
+    expect(template).not.toContain('bfPropsAttr')
+    expect(template).toContain('{{template "Avatar" (bf_from_server "Avatar" .AvatarSlot0)}}')
+    // The marker the runtime reads to tell a server component's Props.
+    expect(types).toContain('\tBfNoHost bool `json:"-"`')
+  })
+
+  test('a fragment-rooted no-directive component writes its scope id alone', () => {
+    const { template } = compileAndGenerate(`
+      export function Row({ token, name }: { token: string; name: string }) {
+        return <><dt data-sig={token.length}>name</dt><dd>{name}</dd></>
+      }
+    `)
+    expect(template).toContain('{{bfServerScopeComment .}}')
+    expect(template).not.toContain('{{bfScopeComment .}}')
+  })
+
+  test('a no-directive component registers no client module of its own', () => {
+    // The default compile path (no `scriptAssets`): `<Name>.client.js` is
+    // not built for a server component, so nothing registers it.
+    const { template } = compileAndGenerate(`
+      import { Avatar } from './avatar'
+      export function Profile({ name }: { name: string }) {
+        return <section title={name}><Avatar name={name} /></section>
+      }
+    `)
+    expect(template).not.toContain('.Scripts.Register')
+  })
+
+  test('a "use client" component keeps its root attributes and calls children directly', () => {
+    const { template, types } = compileAndGenerate(`
+      'use client'
+      import { createSignal } from '@barefootjs/client'
+      import { Avatar } from './avatar'
+      export function Panel({ name }: { name: string }) {
+        const [open, setOpen] = createSignal(false)
+        return <div onClick={() => setOpen(!open())}><Avatar name={name} /></div>
+      }
+    `)
+    expect(template).toContain('{{bfHydrationAttrs .}} {{bfPropsAttr .}}')
+    expect(template).toContain('{{template "Avatar" .AvatarSlot0}}')
+    expect(template).not.toContain('bf_from_server')
+    expect(template).toContain('{{.Scripts.Register "/static/client/Panel.client.js"}}')
+    expect(types).not.toContain('BfNoHost')
   })
 })

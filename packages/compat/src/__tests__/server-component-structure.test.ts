@@ -7,19 +7,12 @@
  * run makes on the same fixtures. This is the structural half: it reads the
  * compile result, so it holds for every render of the component, not only
  * for the props one fixture happens to pass.
- *
- * An adapter that has not taken up the rendering yet pins these fixtures in
- * its `renderDivergences` under `server-component-props-serialized`. For a
- * pinned adapter the test asserts the violation is still there, so a pin
- * cannot outlive its fix.
  */
 import { describe, expect, test } from 'bun:test'
 import { fixture as serverComponentClientChild } from '../../../adapter-tests/fixtures/server-component-client-child'
 import { fixture as serverComponentProps } from '../../../adapter-tests/fixtures/server-component-props'
 import { compileFixtureJSX, registerFixtureSiblingShapes } from '../../../adapter-tests/src/harness-program'
 import { loadCompatAdapters, COMPAT_ADAPTER_PACKAGES } from '../adapter-registry'
-
-const LIMITATION = 'server-component-props-serialized'
 
 /**
  * How a template asks for the props payload: the DSL runtimes' helper
@@ -39,9 +32,7 @@ describe('a no-directive component compiles to server output only', () => {
 
   for (const adapter of loaded) {
     for (const fixture of fixtures) {
-      const pinned = adapter.renderDivergences[fixture.id]?.limitation === LIMITATION
-
-      test(`[${adapter.id}] ${fixture.id}${pinned ? ' (pinned: still serializes)' : ''}`, () => {
+      test(`[${adapter.id}] ${fixture.id}`, () => {
         const instance = adapter.factory()
         const siblingTemplatesRegistered = Boolean(fixture.components)
         if (fixture.components) {
@@ -58,11 +49,6 @@ describe('a no-directive component compiles to server output only', () => {
         const hasClientJs = result.files.some(f => f.type === 'clientJs')
         const serializesProps = PROPS_SERIALIZATION.test(template!.content)
 
-        if (pinned) {
-          // Graduation: when this adapter stops serializing, delete its pin.
-          expect({ hasClientJs, serializesProps }).not.toEqual({ hasClientJs: false, serializesProps: false })
-          return
-        }
         expect({ hasClientJs, serializesProps }).toEqual({ hasClientJs: false, serializesProps: false })
       })
     }
