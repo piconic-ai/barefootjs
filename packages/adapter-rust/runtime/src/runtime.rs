@@ -1061,6 +1061,17 @@ pub struct BfInstance {
     /// for a child; `None` for a root, whose caller's keys are `props`'s.
     /// See [`BfInstance::passed`].
     pub caller_keys: Option<BTreeSet<String>>,
+    /// Set on an instance a server component's template rendered
+    /// (`render_from_server`): the props a `"use client"` component takes
+    /// as its own when it becomes a hydration root. `None` otherwise. See
+    /// [`BfInstance::client_root`].
+    pub island_props: Option<Arc<BTreeMap<String, MjValue>>>,
+    /// Whether a server component rendered on this instance names its
+    /// host. True below a `"use client"` component, at any depth: a client
+    /// component's template (`render_child`) links what it renders, and a
+    /// server component's (`render_from_server`) passes on its own link.
+    /// See [`BfInstance::hydration_attrs`].
+    pub linked: bool,
 }
 
 impl BfInstance {
@@ -1074,6 +1085,8 @@ impl BfInstance {
             props: None,
             data_key: None,
             caller_keys: None,
+            island_props: None,
+            linked: false,
         }
     }
 
@@ -1103,18 +1116,35 @@ impl BfInstance {
         self.scope_id.clone()
     }
 
-    fn hydration_attrs(&self) -> String {
+    /// A server component's template passes `hydratable = false`: it is
+    /// never a root (no `bf-r`), and it names its host only below a
+    /// `"use client"` component, at any depth. Its scope id then starts
+    /// with that component's id, and `bf-h` is what keeps the hydration
+    /// walk from resolving it as a second instance of that component.
+    /// With no client component above it, it has no host (#4100).
+    fn hydration_attrs(&self, hydratable: bool) -> String {
         let mut parts = Vec::new();
-        if let Some(host) = &self.bf_parent {
+        let (host, mount) = self.host_link(hydratable);
+        if let Some(host) = host {
             parts.push(format!("bf-h=\"{}\"", host.replace('"', "&quot;")));
         }
-        if let Some(mount) = &self.bf_mount {
+        if let Some(mount) = mount {
             parts.push(format!("bf-m=\"{}\"", mount.replace('"', "&quot;")));
         }
-        if !self.is_child {
+        if hydratable && !self.is_child {
             parts.push("bf-r=\"\"".to_string());
         }
         parts.join(" ")
+    }
+
+    /// The `(host, slot)` this render names. None for a server component
+    /// (`hydratable = false`) with no `"use client"` component above it:
+    /// its scope id does not start with a client component's.
+    fn host_link(&self, hydratable: bool) -> (Option<&String>, Option<&String>) {
+        if !hydratable && !self.linked {
+            return (None, None);
+        }
+        (self.bf_parent.as_ref(), self.bf_mount.as_ref())
     }
 
     fn data_key_attr(&self) -> String {
@@ -1147,14 +1177,23 @@ impl BfInstance {
         format!(" bf-p='{j}'")
     }
 
-    fn scope_comment(&self) -> String {
+    /// See spec/compiler.md "Slot identity" for the comment-scope wire
+    /// format. A server component's template passes `hydratable = false`:
+    /// its comment never carries props, and it names its host only below
+    /// a `"use client"` component (see `hydration_attrs`). `<`
+    /// and `>` in the JSON are written as `\u003c` / `\u003e`: nothing is
+    /// decoded inside an HTML comment, and a value holding `-->` would end
+    /// it.
+    fn scope_comment(&self, hydratable: bool) -> String {
         let mut host_segment = String::new();
-        if let Some(host) = &self.bf_parent {
-            host_segment = format!("|h={}|m={}", host, self.bf_mount.clone().unwrap_or_default());
+        let (host, mount) = self.host_link(hydratable);
+        if let Some(host) = host {
+            host_segment = format!("|h={}|m={}", host, mount.cloned().unwrap_or_default());
         }
         let mut props_json = String::new();
-        if !self.props_is_empty() {
-            props_json = format!("|{}", backend_minijinja::encode_json(self.props.as_ref().unwrap()));
+        if hydratable && !self.props_is_empty() {
+            let json = backend_minijinja::encode_json(self.props.as_ref().unwrap());
+            props_json = format!("|{}", json.replace('<', "\\u003c").replace('>', "\\u003e"));
         }
         format!("<!--bf-scope:{}{host_segment}{props_json}-->", self.scope_id)
     }
@@ -1284,6 +1323,52 @@ impl BfInstance {
     /// genuinely needs `js_string` JS-stringification semantics for a
     /// scalar attribute value, not safe-value semantics.
     pub fn render_child(&self, state: &State, name: &str, props: BTreeMap<String, MjValue>) -> Result<String, Error> {
+        self.render_child_as(state, name, props, false)
+    }
+
+    /// `render_child` as the template of a component without `"use client"`
+    /// calls it (#4100). Such a component never runs in the browser, so
+    /// nothing will hydrate the child on its behalf: a `"use client"` child
+    /// becomes a hydration root of its own, carrying the props of this call
+    /// (see [`BfInstance::client_root`]). A child that is itself a server
+    /// component renders as with `render_child`.
+    pub fn render_from_server(&self, state: &State, name: &str, props: BTreeMap<String, MjValue>) -> Result<String, Error> {
+        self.render_child_as(state, name, props, true)
+    }
+
+    /// The instance a `"use client"` component's template renders with; the
+    /// template rebinds `bf` to it first thing. When a server component's
+    /// template is rendering this component (`render_from_server`), that is
+    /// a hydration root: its own `<name>_<suffix>` scope id (the one the
+    /// client resolves the component's init by), no host/slot identity, and
+    /// the caller's props as its `bf-p`. Rendered any other way (a page
+    /// root, an island, a child of a `"use client"` component) it is this
+    /// instance unchanged.
+    pub fn client_root(&self, name: &str) -> BfInstance {
+        let Some(props) = &self.island_props else {
+            return self.clone();
+        };
+        BfInstance {
+            session: Arc::clone(&self.session),
+            scope_id: format!("{name}_{}", self.session.next_rand_hex6()),
+            is_child: false,
+            bf_parent: None,
+            bf_mount: None,
+            props: Some(island_props_to_js(props)),
+            data_key: self.data_key.clone(),
+            caller_keys: self.caller_keys.clone(),
+            island_props: None,
+            linked: false,
+        }
+    }
+
+    fn render_child_as(
+        &self,
+        state: &State,
+        name: &str,
+        props: BTreeMap<String, MjValue>,
+        from_server: bool,
+    ) -> Result<String, Error> {
         let spec = {
             let renderers = self.session.child_renderers.lock().unwrap();
             renderers.get(name).cloned()
@@ -1291,6 +1376,7 @@ impl BfInstance {
         .ok_or_else(|| Error::new(ErrorKind::InvalidOperation, format!("No renderer registered for child component '{name}'")))?;
 
         let caller_keys: BTreeSet<String> = props.keys().cloned().collect();
+        let island_props = from_server.then(|| island_props_of(&props));
         let mut map: BTreeMap<String, MjValue> = props.into_iter().map(|(k, v)| (mangle_ident(&k), v)).collect();
 
         // Rest-bag routing -- mirrors
@@ -1342,6 +1428,8 @@ impl BfInstance {
             props: None,
             data_key,
             caller_keys: Some(caller_keys),
+            island_props,
+            linked: !from_server || self.linked,
         };
 
         // Seed template vars through `resolve_child_vars`, resolving each
@@ -1432,6 +1520,8 @@ impl BfInstance {
             props: Some(js_props),
             data_key: None,
             caller_keys: None,
+            island_props: None,
+            linked: false,
         };
 
         let map: BTreeMap<String, MjValue> = props.into_iter().map(|(k, v)| (mangle_ident(&k), v)).collect();
@@ -1684,6 +1774,28 @@ pub(crate) fn raw_text(tag: &str, text: &str) -> String {
     out
 }
 
+/// The props a server component passed a child, as the child's `bf-p`
+/// carries them when it is a hydration root: the caller's values, without
+/// the render-only keys (`_bf_slot`, `key`) and without captured JSX
+/// (`children`, a JSX-valued prop: a SAFE value), which is markup already
+/// in the page and not data. The values stay as the engine holds them (a
+/// shallow copy): only a `"use client"` child serializes them, in
+/// [`BfInstance::client_root`], so a server child that passes a large
+/// value on does not pay for a conversion it never uses.
+fn island_props_of(props: &BTreeMap<String, MjValue>) -> Arc<BTreeMap<String, MjValue>> {
+    Arc::new(
+        props
+            .iter()
+            .filter(|(k, v)| k.as_str() != "_bf_slot" && k.as_str() != "key" && !v.is_safe())
+            .map(|(k, v)| (k.clone(), v.clone()))
+            .collect(),
+    )
+}
+
+fn island_props_to_js(props: &BTreeMap<String, MjValue>) -> JsValue {
+    JsValue::Object(props.iter().map(|(k, v)| (k.clone(), mj_to_js(v))).collect())
+}
+
 impl Object for BfInstance {
     fn call_method(self: &Arc<Self>, state: &State<'_, '_>, method: &str, args: &[MjValue]) -> Result<MjValue, Error> {
         // render_child needs special argument handling (dict-literal
@@ -1718,7 +1830,14 @@ impl Object for BfInstance {
             let html = self.island(state, &name, props)?;
             return Ok(safe(html));
         }
-        if method == "render_child" {
+        if method == "client_root" {
+            let name = args
+                .first()
+                .and_then(|v| v.as_str())
+                .ok_or_else(|| Error::new(ErrorKind::MissingArgument, "client_root requires a component name"))?;
+            return Ok(self.client_root(name).as_mj_value());
+        }
+        if method == "render_child" || method == "render_from_server" {
             let name = args
                 .first()
                 .and_then(|v| v.as_str())
@@ -1737,7 +1856,7 @@ impl Object for BfInstance {
                 }
                 map
             };
-            let html = self.render_child(state, &name, props)?;
+            let html = self.render_child_as(state, &name, props, method == "render_from_server")?;
             return Ok(safe(html));
         }
 
@@ -1798,7 +1917,7 @@ impl Object for BfInstance {
         match method {
             // -- Scope & props ------------------------------------------
             "scope_attr" => Ok(MjValue::from(self.scope_attr())),
-            "hydration_attrs" => Ok(safe(self.hydration_attrs())),
+            "hydration_attrs" => Ok(safe(self.hydration_attrs(args.first().map(|v| v.is_true()).unwrap_or(true)))),
             "data_key_attr" => Ok(safe(self.data_key_attr())),
             "props_attr" => Ok(safe(self.props_attr())),
             "passed" => Ok(MjValue::from(self.passed(js_string(a(0)).as_str(), js_truthy(a(1))))),
@@ -1845,7 +1964,7 @@ impl Object for BfInstance {
             }
             "text_start" => Ok(safe(format!("<!--bf:{}-->", js_string(a(0))))),
             "text_end" => Ok(safe("<!--/-->".to_string())),
-            "scope_comment" => Ok(safe(self.scope_comment())),
+            "scope_comment" => Ok(safe(self.scope_comment(args.first().map(|v| v.is_true()).unwrap_or(true)))),
             "scope_comment_end" => Ok(safe(self.scope_comment_end())),
 
             // -- Script registration ---------------------------------------

@@ -116,6 +116,8 @@ const EXTRA_CHILDREN: &[(&str, &str)] = &[
     ("reactive_child", "ReactiveChild"),
     ("props_style_child", "PropsStyleChild"),
     ("destructured_style_child", "DestructuredStyleChild"),
+    ("island_theme_provider", "IslandThemeProvider"),
+    ("island_theme_label", "IslandThemeLabel"),
 ];
 
 pub fn new_session(state: &AppState, signal_init: &HashMap<String, JsValue>) -> Arc<RenderSession> {

@@ -267,6 +267,8 @@ export class MinijinjaAdapter extends DslTemplateAdapter implements IRNodeEmitte
   name = 'minijinja'
   extension = '.j2'
   templatesPerComponent = true
+  /** A no-directive component is server output only; its client children are their own roots (#4100). */
+  override serverComponentsStayOnServer = true
 
   /**
    * Identifier-path callees the Jinja runtime can render in template scope.
@@ -298,6 +300,12 @@ export class MinijinjaAdapter extends DslTemplateAdapter implements IRNodeEmitte
    */
   protected stringValueNamesFor(ir: ComponentIR): Set<string> {
     return collectStringValueNames(ir)
+  }
+
+  // The runtime's `bf` is a value, so the template rebinds it: `client_root`
+  // returns the instance the rest of the template renders with.
+  protected override clientRootEntry(componentName: string): string {
+    return `{% set bf = bf.client_root('${componentName}') %}\n`
   }
 
   protected contextConsumerSeed(ir: ComponentIR): string {
@@ -948,7 +956,10 @@ export class MinijinjaAdapter extends DslTemplateAdapter implements IRNodeEmitte
       },
     })
     const dict = isEmptyComponentProps(segments) ? '' : `, ${this.combineComponentPropSegments(segments)}`
-    return `${captures.join('')}{{ bf.render_child('${tplName}'${dict}) | safe }}`
+    // A server component's child call says so: a "use client" child then
+    // renders as a hydration root of its own (#4100).
+    const call = this.serverOnly ? 'render_from_server' : 'render_child'
+    return `${captures.join('')}{{ bf.${call}('${tplName}'${dict}) | safe }}`
   }
 
   /** Uniquifies the `presenceOrUndefined` temp binding (`bf_puN`) so two
@@ -991,7 +1002,10 @@ export class MinijinjaAdapter extends DslTemplateAdapter implements IRNodeEmitte
    * own to carry bf-s/bf-p", so both lean on the same runtime helper pair.
    */
   private wrapComponentRootScopeComment(rendered: string): string {
-    return `{{ bf.scope_comment() | safe }}${rendered}{{ bf.scope_comment_end() | safe }}`
+    // A server component's comment carries no props, and its host only when
+    // a "use client" component rendered it (#4100).
+    const open = this.serverOnly ? 'bf.scope_comment(false)' : 'bf.scope_comment()'
+    return `{{ ${open} | safe }}${rendered}{{ bf.scope_comment_end() | safe }}`
   }
 
   private renderSlot(_slot: IRSlot): string {
@@ -1158,6 +1172,10 @@ export class MinijinjaAdapter extends DslTemplateAdapter implements IRNodeEmitte
   renderScopeMarker(_instanceIdExpr: string): string {
     // bf-s is the addressable scope id. hydration_attrs adds bf-h / bf-m /
     // bf-r conditionally; props_attr adds bf-p when props are present.
+    // A server component is no hydration root and its props stay on the
+    // server; it names its host only when a "use client" component
+    // rendered it, which the runtime decides (#4100).
+    if (this.serverOnly) return `bf-s="{{ bf.scope_attr() }}" {{ bf.hydration_attrs(false) | safe }}`
     return `bf-s="{{ bf.scope_attr() }}" {{ bf.hydration_attrs() | safe }} {{ bf.props_attr() | safe }}`
   }
 

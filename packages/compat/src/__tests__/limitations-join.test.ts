@@ -278,7 +278,6 @@ const SERVER_COMPONENT_PINNED_ADAPTERS = [
   'blade',
   'erb',
   'go-template',
-  'minijinja',
   'mojolicious',
   'pebble',
   'twig',

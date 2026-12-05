@@ -577,6 +577,7 @@ describe('MinijinjaAdapter - fragment-root scope comment end marker (#2289)', ()
   // the parent. See `scope_comment_end` in `runtime/src/runtime.rs`.
   test('emits a bf-/scope end marker with the same scope id as the begin marker', () => {
     const { template } = compileAndGenerate(`
+'use client'
 export function Wrapper({ children }: { children?: any }) {
   return (
     <>
@@ -800,5 +801,62 @@ export function C(props: { v?: number | null; n: number }) {
     expect(template).toContain('bf.sub(v, 1)')
     expect(template).toContain('bf.mul(v, n)')
     expect(template).toContain('n - 1')
+  })
+})
+
+// =============================================================================
+// Server components stay on the server (#4100)
+// =============================================================================
+
+describe('MinijinjaAdapter - server components (#4100)', () => {
+  test('a no-directive component is no root, serializes nothing, and renders children with render_from_server', () => {
+    const { template } = compileAndGenerate(`
+      import { Avatar } from './avatar'
+      export function Profile({ token, name }: { token: string; name: string }) {
+        return <section data-sig={token.length}><Avatar name={name} /></section>
+      }
+    `)
+    // `hydration_attrs(false)`: the host link only, and only under a client parent.
+    expect(template).toContain('bf-s="{{ bf.scope_attr() }}" {{ bf.hydration_attrs(false) | safe }}')
+    expect(template).not.toContain('bf.hydration_attrs()')
+    expect(template).not.toContain('bf.props_attr()')
+    expect(template).not.toContain('bf.client_root(')
+    expect(template).toContain("{{ bf.render_from_server('avatar', {'name': name, '_bf_slot': 's0'}) | safe }}")
+  })
+
+  test('a fragment-rooted no-directive component asks for its scope comment without props', () => {
+    const { template } = compileAndGenerate(`
+      export function Row({ token, name }: { token: string; name: string }) {
+        return <><dt data-sig={token.length}>name</dt><dd>{name}</dd></>
+      }
+    `)
+    expect(template).toContain('{{ bf.scope_comment(false) | safe }}')
+    expect(template).not.toContain('bf.scope_comment()')
+  })
+
+  test('a no-directive component registers no client module of its own', () => {
+    const { template } = compileAndGenerate(`
+      import { Avatar } from './avatar'
+      export function Profile({ name }: { name: string }) {
+        return <section title={name}><Avatar name={name} /></section>
+      }
+    `)
+    expect(template).not.toContain('register_script')
+  })
+
+  test('a "use client" component rebinds bf to client_root and keeps render_child', () => {
+    const { template } = compileAndGenerate(`
+      'use client'
+      import { createSignal } from '@barefootjs/client'
+      import { Avatar } from './avatar'
+      export function Panel({ name }: { name: string }) {
+        const [open, setOpen] = createSignal(false)
+        return <div onClick={() => setOpen(!open())}><Avatar name={name} /></div>
+      }
+    `)
+    expect(template).toContain("{% set bf = bf.client_root('Panel') %}\n")
+    expect(template).toContain('{{ bf.hydration_attrs() | safe }} {{ bf.props_attr() | safe }}')
+    expect(template).toContain("bf.render_child('avatar'")
+    expect(template).not.toContain('render_from_server')
   })
 })

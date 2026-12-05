@@ -170,3 +170,30 @@ fn manifest_components_render_as_children() {
     let html = render(kept);
     assert!(html.split('|').next().unwrap().ends_with(">kept</div>"), "a renderer the session holds is kept: {html}");
 }
+
+/// An island starts unlinked: a server component names a host only below a
+/// `"use client"` component (#4100). A server-only tree rendered through an
+/// island writes no `bf-h` / `bf-m`, as a direct render of it writes none.
+#[test]
+fn a_server_only_tree_in_an_island_names_no_host() {
+    let dir = TempDir::new("server-only");
+    dir.write(
+        "Page.j2",
+        "<main bf-s=\"{{ bf.scope_attr() }}\" {{ bf.hydration_attrs(false) | safe }}>{{ bf.render_from_server('row', {'_bf_slot': 's0'}) | safe }}</main>\n",
+    );
+    dir.write("Row.j2", "<p bf-s=\"{{ bf.scope_attr() }}\" {{ bf.hydration_attrs(false) | safe }}>r</p>\n");
+    dir.write("index.j2", "{{ bf.island('Page') }}");
+    let env = backend_minijinja::build_environment(&dir.0);
+    let json = r#"{"Page": {"markedTemplate": "Page.j2", "components": {
+        "Page": {"markedTemplate": "Page.j2"}, "Row": {"markedTemplate": "Row.j2"}}}}"#;
+    let session = RenderSession::new();
+    session.set_manifest(Arc::new(JsValue::from_json(&serde_json::from_str(json).unwrap())));
+    let root = BfInstance::root(Arc::clone(&session), "");
+
+    let html =
+        backend_minijinja::render_named(&env, "index", root.as_mj_value(), &JsValue::Object(BTreeMap::new())).unwrap();
+
+    assert!(html.starts_with("<main bf-s=\"Page_"), "{html}");
+    assert!(html.contains("_s0\" >r</p>"), "{html}");
+    assert!(!html.contains("bf-h") && !html.contains("bf-m"), "{html}");
+}
