@@ -1065,7 +1065,7 @@ pub struct BfInstance {
     /// (`render_from_server`): the props a `"use client"` component takes
     /// as its own when it becomes a hydration root. `None` otherwise. See
     /// [`BfInstance::client_root`].
-    pub island_props: Option<JsValue>,
+    pub island_props: Option<Arc<BTreeMap<String, MjValue>>>,
 }
 
 impl BfInstance {
@@ -1331,7 +1331,7 @@ impl BfInstance {
             is_child: false,
             bf_parent: None,
             bf_mount: None,
-            props: Some(props.clone()),
+            props: Some(island_props_to_js(props)),
             data_key: self.data_key.clone(),
             caller_keys: self.caller_keys.clone(),
             island_props: None,
@@ -1752,15 +1752,22 @@ pub(crate) fn raw_text(tag: &str, text: &str) -> String {
 /// carries them when it is a hydration root: the caller's values, without
 /// the render-only keys (`_bf_slot`, `key`) and without captured JSX
 /// (`children`, a JSX-valued prop: a SAFE value), which is markup already
-/// in the page and not data.
-fn island_props_of(props: &BTreeMap<String, MjValue>) -> JsValue {
-    JsValue::Object(
+/// in the page and not data. The values stay as the engine holds them (a
+/// shallow copy): only a `"use client"` child serializes them, in
+/// [`BfInstance::client_root`], so a server child that passes a large
+/// value on does not pay for a conversion it never uses.
+fn island_props_of(props: &BTreeMap<String, MjValue>) -> Arc<BTreeMap<String, MjValue>> {
+    Arc::new(
         props
             .iter()
             .filter(|(k, v)| k.as_str() != "_bf_slot" && k.as_str() != "key" && !v.is_safe())
-            .map(|(k, v)| (k.clone(), mj_to_js(v)))
+            .map(|(k, v)| (k.clone(), v.clone()))
             .collect(),
     )
+}
+
+fn island_props_to_js(props: &BTreeMap<String, MjValue>) -> JsValue {
+    JsValue::Object(props.iter().map(|(k, v)| (k.clone(), mj_to_js(v))).collect())
 }
 
 impl Object for BfInstance {
