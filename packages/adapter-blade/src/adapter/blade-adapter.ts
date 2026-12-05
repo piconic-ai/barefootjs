@@ -369,7 +369,7 @@ const LOOP_REFUSALS: LoopRefusalSpelling = {
 export class BladeAdapter extends DslTemplateAdapter implements IRNodeEmitter<BladeRenderCtx> {
   name = 'blade'
   /** A no-directive component is server output only; its client children are their own roots (#4100). */
-  serverComponentsStayOnServer = true
+  override serverComponentsStayOnServer = true
 
   // A bare statement, like the script registrations: it emits no output.
   protected override clientRootEntry(componentName: string): string {
