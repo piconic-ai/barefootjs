@@ -8,4 +8,4 @@ ERB: a component without `"use client"` no longer sends its props to the browser
 
 Upgrade `barefoot_js.rb` together with the compiler: compiled templates now call `client_root(...)` and `render_from_server(...)` on the runtime. A child renderer registered with `register_child_renderer` needs no change.
 
-`scope_comment` writes `<` and `>` in its props JSON as `<` / `>`, so a prop value containing `-->` can no longer end the comment of a fragment-rooted component.
+`scope_comment` writes `<` and `>` in its props JSON as `\u003c` / `\u003e`, so a prop value containing `-->` can no longer end the comment of a fragment-rooted component.
