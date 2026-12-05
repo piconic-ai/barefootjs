@@ -227,3 +227,31 @@ fn a_server_child_of_a_client_component_keeps_its_host_link() {
         "<!--bf-scope:Panel_test_s0|h=Panel_test|m=s0--><i></i><!--bf-/scope:Panel_test_s0--><td bf-s=\"Panel_test_s1\" bf-h=\"Panel_test\" bf-m=\"s1\"></td>"
     );
 }
+
+/// A server component passes on the link it has. Two levels below a
+/// `"use client"` component the scope id still starts with that
+/// component's id, so the grandchild names its host too, element-rooted or
+/// fragment-rooted. A `"use client"` child down there is still its own root.
+#[test]
+fn a_server_grandchild_of_a_client_component_keeps_a_host_link() {
+    let dir = TempDir::new("server-grandchild");
+    dir.write("root.j2", "{{ bf.render_child('section', {'_bf_slot': 's2'}) | safe }}");
+    dir.write(
+        "section.j2",
+        "<section bf-s=\"{{ bf.scope_attr() }}\" {{ bf.hydration_attrs(false) | safe }}>{{ bf.render_from_server('cell', {'_bf_slot': 's0'}) | safe }}{{ bf.render_from_server('row', {'_bf_slot': 's1'}) | safe }}{{ bf.render_from_server('avatar', {'name': 'Ada', '_bf_slot': 's3'}) | safe }}</section>",
+    );
+    dir.write("row.j2", "{{ bf.scope_comment(false) | safe }}<i></i>{{ bf.scope_comment_end() | safe }}");
+    dir.write("cell.j2", "<td bf-s=\"{{ bf.scope_attr() }}\" {{ bf.hydration_attrs(false) | safe }}></td>");
+    dir.write("avatar.j2", AVATAR);
+
+    let session = session_with(&[("section", "Section"), ("row", "Row"), ("cell", "Cell"), ("avatar", "Avatar")]);
+    let out = render(&dir, session, "Panel_test");
+
+    let suffix = suffix_after(&out, "bf-s=\"Avatar_");
+    assert_eq!(
+        out,
+        format!(
+            "<section bf-s=\"Panel_test_s2\" bf-h=\"Panel_test\" bf-m=\"s2\"><td bf-s=\"Panel_test_s2_s0\" bf-h=\"Panel_test_s2\" bf-m=\"s0\"></td><!--bf-scope:Panel_test_s2_s1|h=Panel_test_s2|m=s1--><i></i><!--bf-/scope:Panel_test_s2_s1--><b bf-s=\"Avatar_{suffix}\" bf-r=\"\" bf-p='{{&#34;name&#34;:&#34;Ada&#34;}}'></b></section>"
+        )
+    );
+}

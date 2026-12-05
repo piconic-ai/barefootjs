@@ -2705,6 +2705,46 @@
       }
     }
   ],
+  "client-parent-server-fragment-grandchild": [
+    {
+      "name": "gen:name:empty",
+      "props": {
+        "name": ""
+      }
+    },
+    {
+      "name": "gen:name:markup",
+      "props": {
+        "name": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:name:multibyte",
+      "props": {
+        "name": "日本語"
+      }
+    }
+  ],
+  "client-parent-server-grandchild": [
+    {
+      "name": "gen:name:empty",
+      "props": {
+        "name": ""
+      }
+    },
+    {
+      "name": "gen:name:markup",
+      "props": {
+        "name": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:name:multibyte",
+      "props": {
+        "name": "日本語"
+      }
+    }
+  ],
   "component-const-iife": [
     {
       "name": "gen:label:empty",

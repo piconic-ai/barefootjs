@@ -94,16 +94,17 @@ class _ChildCall:
     a server component's template made, the props a `"use client"` child
     takes as its own when it becomes a hydration root (see
     `BarefootJS.client_root`). `island_props` is `None` for every other
-    call, and again once a child has taken them. `from_server` stays set
-    for the whole call: a server component's template asks it whether a
-    host will initialize this render (see `BarefootJS.hydration_attrs`)."""
+    call, and again once a child has taken them. `linked` says whether a
+    server component rendered by this call names its host: it does below a
+    `"use client"` component, at any depth (see
+    `BarefootJS.hydration_attrs`)."""
 
-    __slots__ = ("keys", "island_props", "from_server")
+    __slots__ = ("keys", "island_props", "linked")
 
-    def __init__(self, keys: frozenset, island_props: Optional[dict] = None):
+    def __init__(self, keys: frozenset, island_props: Optional[dict] = None, linked: bool = True):
         self.keys = keys
         self.island_props = island_props
-        self.from_server = island_props is not None
+        self.linked = linked
 
 
 def _caller_keys_stack() -> list:
@@ -788,11 +789,11 @@ class BarefootJS:
         """Emits `bf-h="<host>" bf-m="<slot>" bf-r=""` conditionally. See
         spec/compiler.md "Slot identity". A server component's template
         passes `hydratable=False`: it is never a root (no `bf-r`), and it
-        names its host only when a `"use client"` component rendered it.
-        That host's init owns the slot, and `bf-h` is what keeps the
-        hydration walk from resolving the child's `<Host>_<suffix>_<slot>`
-        id as a second instance of the host. Rendered by a server component
-        or as the page root, it has no host (#4100)."""
+        names its host only below a `"use client"` component, at any depth.
+        Its scope id then starts with that component's id, and `bf-h` is
+        what keeps the hydration walk from resolving it as a second
+        instance of that component. With no client component above it, it
+        has no host (#4100)."""
         parts = []
         host, mount = self._host_link(hydratable)
         if host:
@@ -805,11 +806,11 @@ class BarefootJS:
 
     def _host_link(self, hydratable: bool) -> tuple:
         """The `(host, slot)` this render names. None for a server component
-        (`hydratable=False`) that a server component's template rendered:
-        nothing in the browser owns that slot."""
+        (`hydratable=False`) with no `"use client"` component above it:
+        its scope id does not start with a client component's."""
         if not hydratable:
             stack = _caller_keys_stack()
-            if stack and stack[-1].from_server:
+            if stack and not stack[-1].linked:
                 return (None, None)
         return (self._bf_parent(), self._bf_mount())
 
@@ -1074,7 +1075,14 @@ class BarefootJS:
         # rendering is synchronous, so its top is always the keys of the
         # component whose template is running.
         stack = _caller_keys_stack()
-        stack.append(_ChildCall(frozenset(str(k) for k in props), _island_props(props) if from_server else None))
+        # A client component's template (`render_child`) links what it
+        # renders. A server component's (`render_from_server`) passes on the
+        # link it has itself: the call that is rendering it is the top of
+        # the stack, and a page root has none.
+        linked = not from_server or (bool(stack) and stack[-1].linked)
+        stack.append(
+            _ChildCall(frozenset(str(k) for k in props), _island_props(props) if from_server else None, linked)
+        )
         try:
             # Keyword mangling applied wherever a props dict becomes template
             # variables -- see the module docstring's divergence notes.

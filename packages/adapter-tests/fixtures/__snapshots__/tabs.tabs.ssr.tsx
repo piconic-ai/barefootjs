@@ -61,6 +61,8 @@ type TabsPropsWithHydration = TabsProps & {
   __bfParentProps?: string
   __bfParent?: string
   __bfMount?: string
+  __bfServerParent?: string
+  __bfServerMount?: string
   "data-key"?: string | number
 }
 
@@ -72,12 +74,14 @@ type TabsListPropsWithHydration = TabsListProps & {
   __bfParentProps?: string
   __bfParent?: string
   __bfMount?: string
+  __bfServerParent?: string
+  __bfServerMount?: string
   "data-key"?: string | number
 }
 
 export type { TabsProps, TabsListProps, TabsTriggerProps, TabsContentProps }
 
-export function Tabs({ className = '', value, defaultValue, children, __instanceId, __bfScope: _bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, "data-key": __dataKey, ...props }: TabsPropsWithHydration = {} as TabsPropsWithHydration) {
+export function Tabs({ className = '', value, defaultValue, children, __instanceId, __bfScope: _bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props }: TabsPropsWithHydration = {} as TabsPropsWithHydration) {
   const __scopeId = __instanceId || `Tabs_${Math.random().toString(36).slice(2, 8)}`
 
   // Serialize props for client hydration — root mounts only. A child's bf-p
@@ -100,7 +104,7 @@ export function Tabs({ className = '', value, defaultValue, children, __instance
   )
 }
 
-export function TabsList({ className = '', children, __instanceId, __bfScope: _bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, "data-key": __dataKey, ...props }: TabsListPropsWithHydration = {} as TabsListPropsWithHydration) {
+export function TabsList({ className = '', children, __instanceId, __bfScope: _bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props }: TabsListPropsWithHydration = {} as TabsListPropsWithHydration) {
   const __scopeId = __instanceId || `TabsList_${Math.random().toString(36).slice(2, 8)}`
 
   // Serialize props for client hydration — root mounts only. A child's bf-p
@@ -121,8 +125,8 @@ export function TabsList({ className = '', children, __instanceId, __bfScope: _b
   )
 }
 
-export function TabsTrigger(__allProps: TabsTriggerProps & { __instanceId?: string; __bfScope?: string; __bfChild?: boolean; __bfNoSerialize?: boolean; __bfParentProps?: string; __bfParent?: string; __bfMount?: string; "data-key"?: string | number }) {
-  const { __instanceId, __bfScope: _bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, "data-key": __dataKey, ...props } = __allProps
+export function TabsTrigger(__allProps: TabsTriggerProps & { __instanceId?: string; __bfScope?: string; __bfChild?: boolean; __bfNoSerialize?: boolean; __bfParentProps?: string; __bfParent?: string; __bfMount?: string; __bfServerParent?: string; __bfServerMount?: string; "data-key"?: string | number }) {
+  const { __instanceId, __bfScope: _bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props } = __allProps
   const __scopeId = __instanceId || `TabsTrigger_${Math.random().toString(36).slice(2, 8)}`
 
   // Serialize props for client hydration — root mounts only. A child's bf-p
@@ -144,8 +148,8 @@ export function TabsTrigger(__allProps: TabsTriggerProps & { __instanceId?: stri
   )
 }
 
-export function TabsContent(__allProps: TabsContentProps & { __instanceId?: string; __bfScope?: string; __bfChild?: boolean; __bfNoSerialize?: boolean; __bfParentProps?: string; __bfParent?: string; __bfMount?: string; "data-key"?: string | number }) {
-  const { __instanceId, __bfScope: _bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, "data-key": __dataKey, ...props } = __allProps
+export function TabsContent(__allProps: TabsContentProps & { __instanceId?: string; __bfScope?: string; __bfChild?: boolean; __bfNoSerialize?: boolean; __bfParentProps?: string; __bfParent?: string; __bfMount?: string; __bfServerParent?: string; __bfServerMount?: string; "data-key"?: string | number }) {
+  const { __instanceId, __bfScope: _bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props } = __allProps
   const __scopeId = __instanceId || `TabsContent_${Math.random().toString(36).slice(2, 8)}`
 
   // Serialize props for client hydration — root mounts only. A child's bf-p

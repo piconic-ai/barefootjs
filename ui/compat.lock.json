@@ -4102,6 +4102,22 @@
           ]
         }
       },
+      "client-parent-server-fragment-grandchild": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "server-component-props-serialized"
+          ]
+        }
+      },
+      "client-parent-server-grandchild": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "server-component-props-serialized"
+          ]
+        }
+      },
       "component-const-iife-block-body": {
         "blade": {
           "kind": "refusal",
@@ -23512,6 +23528,14 @@
         "description": "A no-directive child in a client component slot keeps its host link and is no root",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/client-parent-server-child.ts"
       },
+      "client-parent-server-fragment-grandchild": {
+        "description": "A fragment-rooted no-directive component two levels below a client component keeps a host link in…",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/client-parent-server-fragment-grandchild.ts"
+      },
+      "client-parent-server-grandchild": {
+        "description": "A no-directive component two levels below a client component keeps a host link",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/client-parent-server-grandchild.ts"
+      },
       "component-const-iife-block-body": {
         "description": "a component const initialized by an immediately invoked arrow with a block body renders what the…",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/component-const-iife-block-body.ts"
@@ -27048,6 +27072,8 @@
       "fixtures": [
         "children-body-const-fallback-read",
         "client-parent-server-child",
+        "client-parent-server-fragment-grandchild",
+        "client-parent-server-grandchild",
         "server-component-client-child",
         "server-component-fragment-client-child",
         "server-component-fragment-root",

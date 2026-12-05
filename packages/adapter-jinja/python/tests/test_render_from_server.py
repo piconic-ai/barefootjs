@@ -141,6 +141,33 @@ class RenderFromServerTest(unittest.TestCase):
         fragment = bf.render_child("pair", {"token": "tok_SECRET", "_bf_slot": "s4"})
         self.assertTrue(fragment.startswith("<!--bf-scope:Panel_test_s4|h=Panel_test|m=s4-->"), fragment)
 
+    def test_server_grandchild_of_a_client_component_keeps_a_host_link(self):
+        """A server component passes on the link it has: two levels below a
+        client component the scope id still starts with that component's
+        id. A `"use client"` child down there is still its own root."""
+        bf = new_bf("Panel_test")
+        register(bf, "avatar", client_template("Avatar"))
+        register(bf, "card", server_template)
+        register(bf, "pair", server_fragment_template)
+
+        def section_template(child, props):
+            return (
+                f'<section bf-s="{child.scope_attr()}" {child.hydration_attrs(False)}>'
+                + child.render_from_server("card", {"name": "Ada", "_bf_slot": "s0"})
+                + child.render_from_server("pair", {"_bf_slot": "s1"})
+                + "</section>"
+            )
+
+        register(bf, "section", section_template)
+
+        html = bf.render_child("section", {"_bf_slot": "s2"})
+
+        self.assertIn('<section bf-s="Panel_test_s2" bf-h="Panel_test" bf-m="s2">', html)
+        self.assertIn('<i bf-s="Panel_test_s2_s0" bf-h="Panel_test_s2" bf-m="s0">', html)
+        self.assertIn("<!--bf-scope:Panel_test_s2_s1|h=Panel_test_s2|m=s1-->", html)
+        self.assertRegex(html, r'<b bf-s="Avatar_\d{6}" bf-r="" bf-p=')
+        self.assertEqual(html.count("bf-r"), 1)
+
     def test_server_child_of_a_server_component_names_no_host(self):
         bf = new_bf()
         register(bf, "pair", server_fragment_template)
