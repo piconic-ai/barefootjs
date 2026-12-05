@@ -10,6 +10,7 @@ export const fixture = createFixture({
   id: 'reserved-name-and-internal-twin',
   description: 'Props named loop and __bf_loop render their own values, or the adapter refuses',
   source: `
+'use client'
 export function ReservedNameAndInternalTwin(props: { loop: string; __bf_loop: string }) {
   return <div>{props.loop}:{props.__bf_loop}</div>
 }

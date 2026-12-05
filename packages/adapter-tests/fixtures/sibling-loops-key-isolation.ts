@@ -11,6 +11,7 @@ export const fixture = createFixture({
   id: 'sibling-loops-key-isolation',
   description: 'Two sibling top-level loops each render plain data-key',
   source: `
+'use client'
 function SiblingLoopsKeyIsolation({ fruits, veggies }: { fruits: string[]; veggies: string[] }) {
   return (
     <div>

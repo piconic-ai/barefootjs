@@ -24,6 +24,7 @@ export const fixture = createFixture({
   id: 'flatmap-expression-body',
   description: 'JSX-returning `.flatMap()` projection — neutral nested-loop IR on every adapter',
   source: `
+'use client'
 function TagList({ items }: { items: { id: string; tags: string[] }[] }) {
   return <ul>{items.flatMap((it) => it.tags.map((tag) => <li key={\`\${it.id}:\${tag}\`}>{tag}</li>))}</ul>
 }

@@ -12,6 +12,7 @@ export const fixture = createFixture({
   id: 'undef-null-optional-chain-result',
   description: '?. over a nullish receiver yields undefined, never null',
   source: `
+'use client'
 type O = { k?: string | null }
 export function UndefNullOptionalChainResult(props: { n?: O | null; u?: O | null; e: O; z: O }) {
   return (

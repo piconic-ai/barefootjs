@@ -12,6 +12,7 @@ export const fixture = createFixture({
   id: 'search-params-derived-const',
   description: 'A const derived from createSearchParams() renders its value on a CSR mount',
   source: `
+'use client'
 import { createSearchParams } from '@barefootjs/client'
 export function SortBadge(props: { param: string }) {
   const [sp] = createSearchParams()

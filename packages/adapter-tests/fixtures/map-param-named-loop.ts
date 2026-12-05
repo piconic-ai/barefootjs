@@ -9,6 +9,7 @@ export const fixture = createFixture({
   id: 'map-param-named-loop',
   description: 'A map item param named loop renders like any other name',
   source: `
+'use client'
 export function MapParamNamedLoop(props: { tags: string[] }) {
   return <ul>{props.tags.map((loop, i) => <li key={loop} data-i={i}>{loop}</li>)}</ul>
 }

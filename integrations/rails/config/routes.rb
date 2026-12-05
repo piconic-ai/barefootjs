@@ -17,6 +17,7 @@ Rails.application.routes.draw do
   get 'conditional-return-link', to: 'pages#conditional_return', defaults: { link: '1' }
   get 'props-reactivity', to: 'pages#props_reactivity'
   get 'portal', to: 'pages#portal'
+  get 'server-islands', to: 'pages#server_islands'
   get 'ai-chat', to: 'pages#ai_chat'
 
   # AI chat SSE stream — its own ActionController::Live controller.

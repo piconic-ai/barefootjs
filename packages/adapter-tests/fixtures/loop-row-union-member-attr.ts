@@ -15,6 +15,7 @@ export const fixture = createFixture({
   id: 'loop-row-union-member-attr',
   description: 'A union-typed loop-row member renders a boolean as true / false in an attribute',
   source: `
+'use client'
 type Row = { id: string; v?: string | number | boolean | null }
 export function LoopRowUnionMemberAttr(props: { rows: Row[] }) {
   return <ul>{props.rows.map(r => <li key={r.id} data-v={r.v} title={\`v=\${r.v ?? 'none'}\`}>{r.id}:{r.v}</li>)}</ul>

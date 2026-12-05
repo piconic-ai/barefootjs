@@ -12,6 +12,7 @@ export const fixture = createFixture({
   id: 'style-object-nil-property',
   description: 'A null or undefined style object property is dropped',
   source: `
+'use client'
 import { Box } from './box'
 export function StyleObjectNilProperty(props: { n?: string | null; u?: string | null }) {
   return (
@@ -28,6 +29,7 @@ export function StyleObjectNilProperty(props: { n?: string | null; u?: string | 
 `,
   components: {
     './box.tsx': `
+'use client'
 export function Box(props: { c?: string | null }) {
   return <i style={{ color: props.c }}>x</i>
 }

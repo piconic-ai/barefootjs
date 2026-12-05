@@ -7,6 +7,7 @@ export const fixture = createFixture({
   id: 'date-parenthesized-member-destructured',
   description: 'Date reached through a destructured prop typed as a parenthesized inline object type renders via the date helper',
   source: `
+'use client'
 function DateParenthesizedMemberDestructured({ data }: { data: ({ at: Date; label: string }) }) {
   return <p>{data.label}:{data.at.getUTCFullYear()}</p>
 }

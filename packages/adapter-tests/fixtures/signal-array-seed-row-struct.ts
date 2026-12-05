@@ -62,6 +62,7 @@ export function SignalArraySeedRowStruct() {
 `,
   components: {
     './chip.tsx': `
+'use client'
 export function Chip({ label }: { label: string }) {
   return <span>{label}</span>
 }

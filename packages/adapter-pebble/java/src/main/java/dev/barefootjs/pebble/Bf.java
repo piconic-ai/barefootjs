@@ -74,7 +74,7 @@ public final class Bf {
       .create();
 
   /** This render's own scope id (`bf.scope_attr()`), e.g. "ComponentName_test". */
-  private final String rootScopeId;
+  private String rootScopeId;
 
   /** Shared across every `Bf` instance in one render tree (root + every `render_child` descendant) — needed to resolve `bf.render_child(...)` against sibling `.peb` files. `null` for a `Bf` built without one (every hand-written-`.peb`-template smoke test and golden-vector test in this package) — `render_child` throws a clear error rather than a `NullPointerException` in that case. */
   private final PebbleEngine engine;
@@ -83,22 +83,28 @@ public final class Bf {
   private final Map<String, ChildMeta> manifest;
 
   /** True for every `Bf` `render_child` mints; false for the render's own root instance. Drives `bf-r` (hydration_attrs) and nothing else. */
-  private final boolean isChild;
+  private boolean isChild;
 
   /** `_bf_parent` — the HOST component's scope id, when this scope is slot-attached (`bf-h`). `null` for a loop-item / non-slot child, and for the root. */
-  private final String bfHost;
+  private String bfHost;
 
   /** `_bf_mount` — the slot id inside the host where this scope is mounted (`bf-m`). `null` unless `bfHost` is also set. */
-  private final String bfMount;
+  private String bfMount;
 
   /** JSX `key` prop popped by `render_child`, threaded onto `data_key_attr()`. `null` unless this is a keyed loop-row child. */
   private final Object dataKey;
 
   /** Props payload for `props_attr()`/`scope_comment()`'s `bf-p`/props-JSON segment. Never populated by `render_child` (mirrors the Jinja/Rust ports, where the equivalent field is likewise always absent for a CHILD — see this class's own render-state-helpers header); every helper vector / hand-written-`.peb` smoke test in this package also leaves it `null`. A REAL root render DOES need it set — see the `(String, PebbleEngine, Map, Object)` constructor and {@link #newRoot(String, Bf, Object)}, both added for exactly that (`integrations/spring`'s `Render.renderRoot`; the conformance harness's `Main` seeds it the same way from `vars.json`'s reserved `__bf_root_props` key). */
-  private final Object markerProps;
+  private Object markerProps;
 
   /** The keys this instance's caller passed, recorded by `render_child` for a child; `null` for a root, whose caller's keys are `markerProps`'s. See {@link #passed}. */
   private Set<String> callerKeys;
+
+  /** The props a `render_from_server` call passed this instance, until its template takes them ({@link #client_root}); `null` otherwise. */
+  private Map<String, Object> islandProps;
+
+  /** Whether a server component rendered with this instance names its host: true below a `"use client"` component, at any depth. False for a root and an island. */
+  private boolean linked;
 
   /**
    * `provide_context`/`revoke_context`/`use_context`'s backing store —
@@ -1892,14 +1898,28 @@ public final class Bf {
    * Mirrors the Jinja/Rust ports' `hydration_attrs` byte-for-byte.
    */
   public String hydration_attrs() {
+    return hydration_attrs(true);
+  }
+
+  /**
+   * A server component's template passes a false {@code hydratable}: it is
+   * never a root (no `bf-r`), and it names its host only below a
+   * `"use client"` component, at any depth. Its scope id then starts with
+   * that component's id, and `bf-h` is what keeps the hydration walk from
+   * resolving it as a second instance of that component. With no client
+   * component above it, it has no host (#4100).
+   */
+  public String hydration_attrs(Object hydratable) {
+    boolean h = truthy(hydratable);
+    boolean named = h || linked;
     List<String> parts = new ArrayList<>();
-    if (bfHost != null) {
+    if (named && bfHost != null) {
       parts.add("bf-h=\"" + htmlEscape(bfHost) + "\"");
     }
-    if (bfMount != null) {
+    if (named && bfMount != null) {
       parts.add("bf-m=\"" + htmlEscape(bfMount) + "\"");
     }
-    if (!isChild) {
+    if (h && !isChild) {
       parts.add("bf-r=\"\"");
     }
     return String.join(" ", parts);
@@ -1972,15 +1992,27 @@ public final class Bf {
   }
 
   /** See `spec/compiler.md` "Slot identity" for the comment-scope wire format. Mirrors the Jinja/Rust ports' `scope_comment` byte-for-byte. */
-  @SuppressWarnings("unchecked")
   public String scope_comment() {
+    return scope_comment(true);
+  }
+
+  /**
+   * A server component's template passes a false {@code hydratable}: its
+   * comment never carries props, and it names its host only below a
+   * `"use client"` component (see {@link #hydration_attrs(Object)}, #4100).
+   * `<` and `>` in the JSON are written as their `u003c` / `u003e` escapes: nothing is
+   * decoded inside an HTML comment, and a value holding `-->` would end it.
+   */
+  @SuppressWarnings("unchecked")
+  public String scope_comment(Object hydratable) {
+    boolean h = truthy(hydratable);
     String hostSegment = "";
-    if (bfHost != null) {
+    if ((h || linked) && bfHost != null) {
       hostSegment = "|h=" + bfHost + "|m=" + (bfMount == null ? "" : bfMount);
     }
     String propsJson = "";
-    if (markerProps instanceof Map && !((Map<String, Object>) markerProps).isEmpty()) {
-      propsJson = "|" + jsonString(markerProps);
+    if (h && markerProps instanceof Map && !((Map<String, Object>) markerProps).isEmpty()) {
+      propsJson = "|" + jsonString(markerProps).replace("<", "\\u003c").replace(">", "\\u003e");
     }
     return "<!--bf-scope:" + rootScopeId + hostSegment + propsJson + "-->";
   }
@@ -2223,8 +2255,69 @@ public final class Bf {
     return render_child(name, Map.of());
   }
 
-  @SuppressWarnings("unchecked")
   public String render_child(Object name, Object propsObj) {
+    return renderChildAs(name, propsObj, false);
+  }
+
+  /**
+   * `render_child` as the template of a component without `"use client"`
+   * calls it (#4100). Such a component never runs in the browser, so
+   * nothing will hydrate the child on its behalf: a `"use client"` child
+   * becomes a hydration root of its own, carrying the props of this call
+   * (see {@link #client_root}). A child that is itself a server component
+   * renders as with `render_child`.
+   */
+  public String render_from_server(Object name) {
+    return render_from_server(name, Map.of());
+  }
+
+  public String render_from_server(Object name, Object propsObj) {
+    return renderChildAs(name, propsObj, true);
+  }
+
+  /**
+   * Called first by the template of every `"use client"` component. When a
+   * server component's template is rendering this one
+   * (`render_from_server`), the instance turns into a hydration root: its
+   * own `<name>_<suffix>` scope id (the one the client resolves the
+   * component's init by), no host/slot identity, and the caller's props as
+   * its `bf-p`. Rendered any other way (a page root, an island, a child of
+   * a `"use client"` component) nothing changes. Returns "".
+   */
+  public String client_root(Object name) {
+    if (islandProps == null) {
+      return "";
+    }
+    rootScopeId = JsValue.jsString(name) + "_" + UUID.randomUUID().toString().replace("-", "").substring(0, 6);
+    isChild = false;
+    bfHost = null;
+    bfMount = null;
+    markerProps = islandProps;
+    islandProps = null;
+    return "";
+  }
+
+  /**
+   * The props a server component passed a child, as the child's `bf-p`
+   * carries them when it is a hydration root: the caller's values, without
+   * the render-only keys (`_bf_slot`, `key`) and without captured JSX
+   * (`children`, a JSX-valued prop: markup the engine already rendered),
+   * which is in the page and is not data.
+   */
+  private static Map<String, Object> islandPropsOf(Map<String, Object> raw) {
+    Map<String, Object> out = new LinkedHashMap<>();
+    for (Map.Entry<String, Object> e : raw.entrySet()) {
+      String k = e.getKey();
+      if (k.equals("_bf_slot") || k.equals("key") || e.getValue() instanceof SafeString) {
+        continue;
+      }
+      out.put(k, e.getValue());
+    }
+    return out;
+  }
+
+  @SuppressWarnings("unchecked")
+  private String renderChildAs(Object name, Object propsObj, boolean fromServer) {
     String tplName = JsValue.jsString(name);
     if (engine == null) {
       throw new IllegalStateException(
@@ -2298,6 +2391,13 @@ public final class Bf {
         childScopeId, engine, manifest, true, childBfHost, childBfMount, dataKeyValue, null,
         contextStacks, scripts, scriptSeen, preloads, preloadSeen, portalElements);
     child.callerKeys = new HashSet<>(raw.keySet());
+    // A client component's template (`render_child`) links what it renders.
+    // A server component's (`render_from_server`) passes on the link it has
+    // itself; a page root and an island have none. A plain `render_child`
+    // records no props, so a client component's own child never takes the
+    // props of the call that rendered its parent.
+    child.islandProps = fromServer ? islandPropsOf(raw) : null;
+    child.linked = !fromServer || this.linked;
 
     Map<String, Object> vars = new LinkedHashMap<>(props);
     if (meta != null) {

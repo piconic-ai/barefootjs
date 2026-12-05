@@ -10,6 +10,7 @@ export const fixture = createFixture({
   id: 'json-stringify-boolean-literal-destructured',
   description: 'A boolean inside JSON.stringify prints true / false',
   source: `
+'use client'
 export function JsonStringifyBooleanLiteralDestructured({ n, items }: { n: number; items: string[] }) {
   return (
     <div data-j={JSON.stringify([n, true, false])}>

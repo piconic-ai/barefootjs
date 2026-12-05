@@ -11,6 +11,7 @@ export const fixture = createFixture({
   id: 'destructure-default-local-const-prop-hop',
   description: 'A default reading a local const that reads an earlier defaulted prop is applied after that prop',
   source: `
+'use client'
 export function DestructureDefaultLocalConstPropHop(props: { c?: string; b?: string; a?: string }) {
   const { a = 'x'.toUpperCase() } = props
   const L = a + '!'

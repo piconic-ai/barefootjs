@@ -11,6 +11,7 @@ export const fixture = createFixture({
   id: 'nested-loop-filter-reads-outer-destructure-list',
   description: 'A nested filter reads the outer row destructure list and a shadowing inner param',
   source: `
+'use client'
 export function NestedLoopFilterReadsOuterDestructureList(props: { groups: { name: string; tags: string[] }[] }) {
   return (
     <ul>{props.groups.map(({ name, tags }) => (

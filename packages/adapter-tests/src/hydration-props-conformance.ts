@@ -151,7 +151,7 @@ export interface BfPOccurrence {
  * Returns the end index (exclusive, i.e. one past the closing `>`),
  * or -1 if the tag never closes (malformed input — caller stops).
  */
-function findTagEnd(html: string, start: number): number {
+export function findTagEnd(html: string, start: number): number {
   let i = start + 1 // skip '<'
   while (i < html.length) {
     const c = html[i]

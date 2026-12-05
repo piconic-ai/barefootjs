@@ -42,6 +42,8 @@ type DataTableColumnHeaderPropsWithHydration = DataTableColumnHeaderProps & {
   __bfParentProps?: string
   __bfParent?: string
   __bfMount?: string
+  __bfServerParent?: string
+  __bfServerMount?: string
   "data-key"?: string | number
 }
 
@@ -53,12 +55,14 @@ type DataTablePaginationPropsWithHydration = DataTablePaginationProps & {
   __bfParentProps?: string
   __bfParent?: string
   __bfMount?: string
+  __bfServerParent?: string
+  __bfServerMount?: string
   "data-key"?: string | number
 }
 
 export type { DataTableColumnHeaderProps, DataTablePaginationProps, SortDirection }
 
-export function DataTableColumnHeader({ title, sorted = false, onSort, className = '', __instanceId, __bfScope: _bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, "data-key": __dataKey, ...props }: DataTableColumnHeaderPropsWithHydration) {
+export function DataTableColumnHeader({ title, sorted = false, onSort, className = '', __instanceId, __bfScope: _bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props }: DataTableColumnHeaderPropsWithHydration) {
   const __scopeId = __instanceId || `DataTableColumnHeader_${Math.random().toString(36).slice(2, 8)}`
 
   // Serialize props for client hydration — root mounts only. A child's bf-p
@@ -80,7 +84,7 @@ export function DataTableColumnHeader({ title, sorted = false, onSort, className
   )
 }
 
-export function DataTablePagination({ canPrev, canNext, onPrev, onNext, children, className = '', __instanceId, __bfScope: _bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, "data-key": __dataKey, ...props }: DataTablePaginationPropsWithHydration) {
+export function DataTablePagination({ canPrev, canNext, onPrev, onNext, children, className = '', __instanceId, __bfScope: _bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props }: DataTablePaginationPropsWithHydration) {
   const __scopeId = __instanceId || `DataTablePagination_${Math.random().toString(36).slice(2, 8)}`
 
   // Serialize props for client hydration — root mounts only. A child's bf-p

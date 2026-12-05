@@ -11,6 +11,7 @@ export const fixture = createFixture({
   id: 'style-object-shorthand',
   description: 'A style object with shorthand properties renders as a CSS string on every adapter (#3541)',
   source: `
+'use client'
 export function StyleObjectShorthand({ color, padding }: { color: string; padding: string }) {
   return <div style={{ color, padding, marginTop: '4px' }}>Hello</div>
 }

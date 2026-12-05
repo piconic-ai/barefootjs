@@ -27,6 +27,9 @@ import type { RenderDivergences } from '@barefootjs/jsx'
 // runtime's shape-check method, `java/.../Bf.java`) ahead of `call()`'s
 // generic fallback, so it never reaches the refusal at all.
 export const renderDivergences: RenderDivergences = {
+  // Children are rendered before the component they are passed to, so a
+  // consumer among them does not see the context that component provides.
+  'context-provider-component-children': { limitation: 'context-consumer-in-provider-component-children' },
   // A block memo computing `typeof` in a local before its `return`: the
   // memo is left uncomputed, so the slot renders empty.
   'memo-typeof-block-statements': { limitation: 'memo-block-unlowered-operator' },

@@ -15,6 +15,7 @@ export function Dashboard() {
 `,
   components: {
     './status.tsx': `
+'use client'
 export function Status({ label, count }: { label: string; count: number }) {
   return <span>{label}: {count}</span>
 }

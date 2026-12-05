@@ -8,6 +8,7 @@ export const fixture = createFixture({
   id: 'component-spread-rest',
   description: 'A rest spread onto a child component forwards the remaining props',
   source: `
+'use client'
 import { Tag } from './tag'
 export function SpreadRest({ title, ...rest }: { title: string; tone?: string; size?: string; label?: string }) {
   return <p title={title}><Tag {...rest} /></p>
@@ -15,6 +16,7 @@ export function SpreadRest({ title, ...rest }: { title: string; tone?: string; s
 `,
   components: {
     './tag.tsx': `
+'use client'
 export function Tag(props: { tone?: string; size?: string; label?: string }) {
   return <b data-tone={props.tone} data-size={props.size}>{props.label}</b>
 }

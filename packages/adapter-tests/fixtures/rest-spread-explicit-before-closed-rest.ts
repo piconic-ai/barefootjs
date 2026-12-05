@@ -12,6 +12,7 @@ export const fixture = createFixture({
   id: 'rest-spread-explicit-before-closed-rest',
   description: 'An explicit attribute before a closed rest spread survives when the caller omitted that key',
   source: `
+'use client'
 import { Chip } from './chip'
 export function RestExplicitBefore({ label, items, ...rest }: { label: string; items: string[]; tone?: string; title?: string }) {
   return (
@@ -33,6 +34,7 @@ export function RestExplicitBefore({ label, items, ...rest }: { label: string; i
 `,
   components: {
     './chip.tsx': `
+'use client'
 export function Chip(props: { label: string; tone?: string }) {
   return <span className={props.tone}>{props.label}</span>
 }

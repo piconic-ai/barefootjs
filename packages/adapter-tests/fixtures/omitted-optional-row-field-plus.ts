@@ -10,6 +10,7 @@ export const fixture = createFixture({
   id: 'omitted-optional-row-field-plus',
   description: 'A + over an optional string row field renders undefined / NaN when the row omits it and concatenates when it has it',
   source: `
+'use client'
 type Opt = { id?: string; n: number }
 
 export function OmittedOptionalRowFieldPlus(props: { opts: Opt[] }) {

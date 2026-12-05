@@ -13,6 +13,7 @@ export const fixture = createFixture({
   id: 'string-literal-union-alias-shapes',
   description: 'String-literal union aliases in every quoting and layout type their props on every adapter (#3542)',
   source: `
+'use client'
 export type Mode =
   | 'light'
   | 'dark'

@@ -12,6 +12,7 @@ export const fixture = createFixture({
   id: 'component-prop-undefined-literal-positions',
   description: 'A literal undefined child prop overrides an earlier props-spread value in several positions',
   source: `
+'use client'
 import { Tag } from './tag'
 import { DMid } from './dmid'
 export function PropUndefinedLiteralPositions(props: { label?: string; items: string[]; show: boolean }) {
@@ -28,11 +29,13 @@ export function PropUndefinedLiteralPositions(props: { label?: string; items: st
 `,
   components: {
     './tag.tsx': `
+'use client'
 export function Tag(props: { label?: string }) {
   return <b data-l={props.label ?? 'none'}>{props.label ?? 'fallback'}</b>
 }
 `,
     './dmid.tsx': `
+'use client'
 import { Tag } from './tag'
 export function DMid({ label = 'dflt' }: { label?: string }) {
   return <s><Tag label={label} /></s>

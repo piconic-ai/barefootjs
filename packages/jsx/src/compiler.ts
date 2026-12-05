@@ -19,6 +19,8 @@ import { stripClientBuiltinImports } from './builtins.ts'
 import { generateClientJs, generateClientJsWithSourceMap, analyzeClientNeeds } from './ir-to-client-js/index.ts'
 import { decideClientOnlyElision } from './ir-to-client-js/client-only-elision.ts'
 import { decideComponentRootScopeComment } from './component-root-scope-comment.ts'
+import { isServerComponent, isServerOnlyComponent } from './server-component.ts'
+import { checkServerComponentBoundary } from './server-component-boundary.ts'
 import { emitModuleLevelDeclarations } from './ir-to-client-js/emit-module-level.ts'
 import { RUNTIME_MODULE, detectUsedImports as detectUsedImportsFromCode, makeValueUsageTest, renderUsedImportLines, mergeCompiledClientJsImports } from './ir-to-client-js/imports.ts'
 import { setActiveComponentScope, computeFileScope } from './ir-to-client-js/component-scope.ts'
@@ -160,6 +162,20 @@ export function mergeTemplateImports(lines: string[]): string {
 // Multiple Component Compilation
 // =============================================================================
 
+/**
+ * One component's client JS in a multi-component file: none for a server
+ * component, which ships no JavaScript (`isServerOnlyComponent`).
+ */
+function clientJsOfComponent(
+  componentIR: ComponentIR,
+  adapter: TemplateAdapter,
+  generate: () => string,
+): string | undefined {
+  if (isServerOnlyComponent(componentIR, adapter)) return undefined
+  return generate() || undefined
+}
+
+
 function compileMultipleComponents(
   source: string,
   filePath: string,
@@ -228,11 +244,12 @@ function compileMultipleComponents(
     checkAuthoredFormatDateCalls(componentIR.root, componentIR.metadata, errors)
     checkAsyncActionReads(componentIR.root, componentIR.metadata, errors)
     checkStatementWrites(componentIR, errors)
+    checkServerComponentBoundary(componentIR, adapter, filePath, errors)
 
     // #3141: decide once whether a component-call render root needs the
     // comment-based scope marker pair, same "right after clientAnalysis"
     // timing as Step B below.
-    decideComponentRootScopeComment(componentIR)
+    decideComponentRootScopeComment(componentIR, adapter)
 
     // Slot unification Step B — see the single-component path's identical
     // call for why this must run before adapter.generate/generateClientJs.
@@ -270,7 +287,7 @@ function compileMultipleComponents(
   // non-client file an uncompiled sibling is preserved verbatim (that is
   // the escape hatch the message below recommends), so flagging it there
   // would fail exactly the programs the fix tells users to write.
-  if (entries.some(e => e.componentIR.metadata.isClientComponent)) {
+  if (entries.some(e => !isServerComponent(e.componentIR))) {
     const topLevelNames = new Set<string>()
     {
       const sf = ts.createSourceFile(filePath, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
@@ -474,14 +491,16 @@ function compileMultipleComponents(
       types,
       moduleExports: moduleExports || '',
       component,
-      clientJs: generateClientJs(
-        componentIR,
-        componentNames,
-        options.localImportPrefixes,
-        undefined,
-        multiAdapterCaps,
-        options.profile,
-      ) || undefined,
+      clientJs: clientJsOfComponent(componentIR, adapter, () =>
+        generateClientJs(
+          componentIR,
+          componentNames,
+          options.localImportPrefixes,
+          undefined,
+          multiAdapterCaps,
+          options.profile,
+        ),
+      ),
       adapterTypes: adapterOutput.types || undefined,
     })
     errors.push(...componentIR.errors)
@@ -843,11 +862,12 @@ export function compileJSX(
   checkAuthoredFormatDateCalls(componentIR.root, componentIR.metadata, errors)
   checkAsyncActionReads(componentIR.root, componentIR.metadata, errors)
   checkStatementWrites(componentIR, errors)
+  checkServerComponentBoundary(componentIR, options.adapter, filePath, errors)
 
   // #3141: decide once whether a component-call render root needs the
   // comment-based scope marker pair, same "right after clientAnalysis"
   // timing as Step B below.
-  decideComponentRootScopeComment(componentIR)
+  decideComponentRootScopeComment(componentIR, options.adapter)
 
   // Slot unification Step B (`spec/slot-unification.md` §5 Step B): decide
   // marker elision ONCE, mutating `componentIR.root` in place, before either
@@ -957,6 +977,29 @@ export function compileJSX(
     })
   }
 
+  emitSingleComponentClientJs(componentIR, filePath, options, files, errors)
+
+  return { files, errors }
+}
+
+/**
+ * Append a single-component file's client JS (and its source map) to
+ * `files`, and the errors its generation raised to `errors`. A server
+ * component ships no client JS (`isServerOnlyComponent`), so only its
+ * errors are carried over.
+ */
+function emitSingleComponentClientJs(
+  componentIR: ComponentIR,
+  filePath: string,
+  options: CompileOptionsWithAdapter,
+  files: FileOutput[],
+  errors: CompileResult['errors'],
+): void {
+  if (isServerOnlyComponent(componentIR, options.adapter)) {
+    errors.push(...componentIR.errors)
+    return
+  }
+
   const clientJsPath = filePath.replace(/\.tsx?$/, '.client.js')
   // Single-component file: only the component itself can collide. Scope it
   // when it's non-exported so a private helper can't be overwritten by an
@@ -1014,7 +1057,6 @@ export function compileJSX(
     setActiveComponentScope(outerScope)
   }
 
-  return { files, errors }
 }
 
 // =============================================================================

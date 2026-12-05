@@ -12,6 +12,7 @@ export const fixture = createFixture({
   id: 'loop-param-prop-member-collision-shapes',
   description: 'An explicit prop member stays the root value under nested, sibling and index loop bindings of the same name',
   source: `
+'use client'
 export function PropMemberShapes(props: { values: string[]; value: string; index: string }) {
   return (
     <div>

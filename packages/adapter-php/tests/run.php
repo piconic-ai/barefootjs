@@ -33,6 +33,7 @@ $testFiles = [
     'test_omit.php',
     'test_props_attr.php',
     'test_render_child.php',
+    'test_render_from_server.php',
     'test_scope_comment.php',
     'test_undefined.php',
 ];

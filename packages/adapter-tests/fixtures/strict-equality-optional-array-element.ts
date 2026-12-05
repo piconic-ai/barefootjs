@@ -11,6 +11,7 @@ export const fixture = createFixture({
   id: 'strict-equality-optional-array-element',
   description: '=== between an element of an optional object array and itself is true',
   source: `
+'use client'
 interface Row { id: number }
 
 export function StrictEqualityOptionalArrayElement({ rows }: { rows?: Row[] }) {

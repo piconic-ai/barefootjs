@@ -54,6 +54,25 @@ public class DemoController {
     return renderPage("PortalExample", Render.emptyObj(), Render.obj("open", false), "Portal - BarefootJS", "Portal Example");
   }
 
+  /**
+   * A server component with client islands (#4100): `ServerIslands` has no
+   * "use client", so `token` and `user.email` stay on the server. Only the
+   * values it passes to its client children are sent.
+   */
+  @GetMapping("${app.base-path}/server-islands")
+  public ResponseEntity<String> serverIslands() {
+    Map<String, Object> stash = Render.obj(
+        "token", "tok_4100_SECRET",
+        "user", Render.obj("name", "Ada", "email", "ada@example.test"),
+        "theme", "dark",
+        "items", Render.arr(
+            Render.obj("id", "a", "label", "first", "count", 10.0),
+            Render.obj("id", "b", "label", "second", "count", 20.0),
+            Render.obj("id", "c", "label", "third", "count", 30.0)));
+    return renderPage(
+        "ServerIslands", Render.emptyObj(), stash, "Server Islands - BarefootJS", "Server component with client islands");
+  }
+
   @GetMapping("${app.base-path}/reactive-props")
   public ResponseEntity<String> reactiveProps() {
     Map<String, Object> stash = Render.obj("count", 0.0, "doubled", 0.0);

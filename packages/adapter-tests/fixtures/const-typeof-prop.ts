@@ -12,6 +12,7 @@ export const fixture = createFixture({
   description: 'A const initialized from typeof of a prop renders the type name (#3981)',
   escapes: [{ kind: 'client-directive', fixture: 'const-typeof-prop-client' }],
   source: `
+'use client'
 export function ConstTypeofProp(props: { x: string }) {
   const kind = typeof props.x
   return <p>{kind}</p>

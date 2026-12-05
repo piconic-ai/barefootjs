@@ -109,11 +109,21 @@ describe('ToggleGroupItem', () => {
       for (const cls of [token, `layer-components:${token}`]) {
         const { css, matched } = await uno.generate(new Set([cls]), { preflights: false })
         expect(matched.has(cls)).toBe(true)
-        expect(css).toContain(`&:is(:where(.group\\/toggle-group)[data-${attr}=${value}] *){`)
-        // Match the whole CSS, not one line of it: the stacked pseudo-class
-        // must close the token's own class selector, however UnoCSS wraps it.
-        if (pseudo) expect(css).toMatch(new RegExp(String.raw`toggle-group\\:\S*${pseudo}\s*\{`))
-        else expect(css).not.toMatch(/:(hover|first-child)\s*\{/)
+        const underGroup = `&:is(:where(.group\\/toggle-group)[data-${attr}=${value}] *)`
+        expect(css).toContain(underGroup)
+        // A stacked pseudo-class must land on the rule exactly once. UnoCSS
+        // releases up to 66.13.0 close the token's own class selector with
+        // it (`.token:hover{ &:is(…){…} }`); 66.13.1 puts it on the nested
+        // selector (`.token{ &:is(…):hover{…} }`). Both select the same
+        // elements, and `unocss` floats on `^66.0.0`, so accept either.
+        // Match the whole CSS, not one line of it, however UnoCSS wraps it.
+        const onClassSelector = new RegExp(String.raw`toggle-group\\:\S*${pseudo}\s*\{`).test(css)
+        const onNestedSelector = css.includes(`${underGroup}${pseudo}{`)
+        if (pseudo) expect(onClassSelector !== onNestedSelector).toBe(true)
+        else {
+          expect(css).toContain(`${underGroup}{`)
+          expect(css).not.toMatch(/:(hover|first-child)\s*\{/)
+        }
       }
     }
   })

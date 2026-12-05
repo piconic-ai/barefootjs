@@ -7,6 +7,7 @@ export const fixture = createFixture({
   id: 'date-inherited-prop-inline-intersection-destructured',
   description: 'Date prop destructured from an inline intersection props type renders via the date helper',
   source: `
+'use client'
 interface Base { at: Date }
 function DateInlineIntersectionDestructured({ label, at }: Base & { label: string }) {
   return <p>{label}:{at.getUTCFullYear()}</p>

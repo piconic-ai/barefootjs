@@ -7,6 +7,7 @@ export const fixture = createFixture({
   id: 'intersection-member-mapped-arm',
   description: 'Members of an inline intersection whose constituent is a mapped type render their values',
   source: `
+'use client'
 type K = 'extra'
 type A = { [P in K]: string }
 type B = { label: string }

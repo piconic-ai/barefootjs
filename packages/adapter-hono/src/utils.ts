@@ -1,5 +1,6 @@
 import { escapeRawText, type RawTextTag } from '@barefootjs/shared'
 import { raw } from 'hono/html'
+import { isValidElement } from 'hono/jsx'
 
 /**
  * Output HTML comment marker for conditional reconciliation.
@@ -111,6 +112,19 @@ export function bfRawText(tag: RawTextTag, value: unknown) {
  * Generated code calls this only for a mount that actually reads bf-p, so
  * the throw can't fire for a component that is always someone's compiled
  * child — the case BF049's declaration-time check cannot tell apart.
+ *
+ * A JSX value (`children`, or any prop holding an element) is never
+ * serialized, at any depth. A JSX node is an un-rendered tree that still
+ * holds the props of every component inside it, so `JSON.stringify` on it
+ * would copy a server component's props (`<Card><Profile user={user} /></Card>`)
+ * into the payload of the client component that only receives the rendered
+ * result. It is dropped the way `JSON.stringify` drops a function: omitted
+ * as an object member, `null` as an array element. The generated code
+ * already leaves out a prop whose whole value is one element; this covers
+ * the element inside an array (several children) or an object. Strings
+ * between the elements stay: they are the text the HTML already shows.
+ * A plain record that merely has `tag` and `props` keys is data and stays
+ * (see `isJsxNode`).
  */
 export function serializeHydrationProps(
   props: Record<string, unknown>,
@@ -128,7 +142,7 @@ export function serializeHydrationProps(
         `[barefootjs] Cannot serialize prop '${key}' of <${componentName}> for hydration: it is declared ` +
           `\`${declaredType}\` and read by the component's client code, but a function cannot cross the bf-p ` +
           `JSON boundary (the client would hydrate against \`undefined\` and throw). A function-typed prop can ` +
-          `only reach <${componentName}> live — render <${componentName}> from a compiled parent component ` +
+          `only reach <${componentName}> live — render <${componentName}> from a "use client" parent component ` +
           `(initChild) or mount it client-side (createComponent); from a route handler pass the data and let the ` +
           `component own the accessor.`,
       )
@@ -165,6 +179,34 @@ export function serializeHydrationProps(
       )
     }
   }
-  return JSON.stringify(props)
+  return JSON.stringify(props, (_key, value) => (isJsxNode(value) ? undefined : value))
+}
+
+/**
+ * True for a node `hono/jsx` built. Hono's own `isValidElement` accepts any
+ * object with `tag` and `props` keys, which a plain data record can have
+ * (`{ tag: 'div', props: { x: 42 } }`), so the node's render method is
+ * required as well: data that crossed a JSON or database boundary holds no
+ * function. The method is checked rather than the class because `JSXNode`
+ * is not exported, and so that a second copy of `hono` in the app's
+ * dependency tree does not turn a JSX tree into serialized data.
+ */
+function isJsxNode(value: unknown): boolean {
+  return (
+    isValidElement(value) &&
+    typeof (value as { toStringToBuffer?: unknown }).toStringToBuffer === 'function'
+  )
+}
+
+/**
+ * A props JSON as it is written inside a `<!--bf-scope:…|<json>-->` comment.
+ * Nothing is decoded inside an HTML comment, and `-->` (or `--!>`) ends it,
+ * so a string value holding one would cut the payload short and let the
+ * rest of the value into the document as markup. `<` and `>` are written as
+ * JSON `\uXXXX` escapes, which only ever occur inside JSON strings and which
+ * `JSON.parse` reads back as the same characters.
+ */
+export function escapeCommentJson(json: string): string {
+  return json.replace(/</g, '\\u003c').replace(/>/g, '\\u003e')
 }
 

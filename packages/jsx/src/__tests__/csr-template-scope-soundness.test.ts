@@ -278,6 +278,7 @@ export function Titles({ title }: { title: string }) {
 
   test('a loop-shadowed record const is not folded into a template span', () => {
     const clientJs = clientJsOf(`
+'use client'
 const tone = { a: 'outer-a', b: 'outer-b' }
 
 export function Tones({ items, k }: { items: { id: number; a: string; b: string }[]; k: string }) {

@@ -7,6 +7,7 @@ export const fixture = createFixture({
   id: 'intersection-member-generic-arm',
   description: 'Members of an inline intersection with a generic constituent render their values',
   source: `
+'use client'
 type Box<T> = { value: T }
 type B = { label: string }
 function IntersectionMemberGenericArm(props: { data: Box<string> & B }) {

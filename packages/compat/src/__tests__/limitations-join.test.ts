@@ -130,7 +130,7 @@ describe('limitation registry ↔ adapter declarations', () => {
 
   describe('CSR render divergences', () => {
     for (const [fixtureId, row] of Object.entries(CSR_RENDER_DIVERGENCES)) {
-      test(`[csr:${fixtureId}] cites a registered silent limitation listing this fixture`, () => {
+      test(`[csr:${fixtureId}] cites a registered limitation that declares an output difference and lists this fixture`, () => {
         const entry = findLimitation(row.limitation)
         if (!entry) {
           throw new Error(
@@ -138,7 +138,9 @@ describe('limitation registry ↔ adapter declarations', () => {
               `which has no entry under packages/adapter-tests/limitations/`,
           )
         }
-        expect(entry.kind).toBe('silent')
+        // A defect (`silent`) or an accepted permanent difference
+        // (`by-design` with `actual`); never a refusal, which renders nothing.
+        expect(entry.actual).toBeDefined()
         expect(entry.fixtures).toContain(fixtureId)
       })
     }

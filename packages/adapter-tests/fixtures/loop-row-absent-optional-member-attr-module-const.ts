@@ -16,6 +16,7 @@ export const fixture = createFixture({
     { kind: 'client-directive', fixture: 'loop-row-absent-optional-member-attr-module-const-client' },
   ],
   source: `
+'use client'
 type Row = { id: number; tone?: string }
 const ROWS: Row[] = [{ id: 1, tone: 'k' }, { id: 2 }]
 const RAW = [{ id: 1, tone: 'k' }, { id: 2 }, { id: 3, tone: null }]

@@ -10,6 +10,7 @@ export const fixture = createFixture({
   id: 'nested-loop-filter-captures-shadowing-param',
   description: 'A filter predicate captures the inner item param that shadows an outer row binding',
   source: `
+'use client'
 export function NestedLoopFilterCapturesShadowingParam(props: { groups: { name: string }[]; tags: string[] }) {
   return (
     <ul>{props.groups.map(({ name }) => (

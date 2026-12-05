@@ -8,6 +8,7 @@ export const fixture = createFixture({
   id: 'module-const-array-spread-child-prop',
   description: 'A child prop reading a module-level array const built with a spread renders the length (#3979)',
   source: `
+'use client'
 const BASE = ['y']
 const ALL = [...BASE, 'z']
 function Kid(props: { n: number }) {

@@ -8,6 +8,7 @@ export const fixture = createFixture({
   id: 'number-tofixed',
   description: '.toFixed(2) formats a numeric prop with rounding and zero-padding',
   source: `
+'use client'
 function NumberToFixed({ price }: { price: number }) {
   return <div>¥{price.toFixed(2)}</div>
 }

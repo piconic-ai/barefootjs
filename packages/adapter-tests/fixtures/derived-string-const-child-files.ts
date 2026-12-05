@@ -12,6 +12,7 @@ export const fixture = createFixture({
   id: 'derived-string-const-child-files',
   description: 'Components in separate files each render their own derived string const',
   source: `
+'use client'
 import { Crumb } from './crumb'
 import { Badge } from './badge'
 
@@ -29,12 +30,14 @@ export function Panel(props: { kind: string; step: string; tone: string }) {
 `,
   components: {
     './crumb.tsx': `
+'use client'
 export function Crumb(props: { step: string }) {
   const here = ['a', 'b'].includes(props.step) ? 'early' : 'late'
   return <i title={here}>{here}</i>
 }
 `,
     './badge.tsx': `
+'use client'
 export function Badge(props: { tone: string }) {
   const tag = ['warn', 'error'].includes(props.tone) ? 'loud' : 'quiet'
   return <em title={tag}>{tag}</em>

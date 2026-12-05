@@ -8,6 +8,7 @@ export const fixture = createFixture({
   id: 'at-sign-before-dynamic-text-props-object',
   description: 'A literal @ directly before a dynamic text expression in text, attribute, branch and loop positions (props object)',
   source: `
+'use client'
 export function AtSignBeforeDynamicTextPropsObject(props: { a: string; b: string; show: boolean; items: string[] }) {
   return (
     <div title={\`@\${props.b}\`}>

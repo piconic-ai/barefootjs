@@ -88,9 +88,28 @@ from .search_params import SearchParams
 _caller_keys = threading.local()
 
 
+class _ChildCall:
+    """One `render_child` / `render_from_server` / `island` call in
+    progress: the keys it passed (see `BarefootJS.passed`), and, for a call
+    a server component's template made, the props a `"use client"` child
+    takes as its own when it becomes a hydration root (see
+    `BarefootJS.client_root`). `island_props` is `None` for every other
+    call, and again once a child has taken them. `linked` says whether a
+    server component rendered by this call names its host: it does below a
+    `"use client"` component, at any depth (see
+    `BarefootJS.hydration_attrs`)."""
+
+    __slots__ = ("keys", "island_props", "linked")
+
+    def __init__(self, keys: frozenset, island_props: Optional[dict] = None, linked: bool = True):
+        self.keys = keys
+        self.island_props = island_props
+        self.linked = linked
+
+
 def _caller_keys_stack() -> list:
-    """The per-thread stack of the keys each `render_child` call passed
-    (see `BarefootJS.passed`)."""
+    """The per-thread stack of `_ChildCall`s: one per child render in
+    progress, innermost last."""
     stack = getattr(_caller_keys, "stack", None)
     if stack is None:
         stack = []
@@ -124,6 +143,19 @@ def _is_omitted(value: Any) -> bool:
     """Whether an optional argument takes its JS default: omitted or
     `undefined`, never `null`."""
     return value is _OMITTED or is_undefined(value)
+
+
+def _island_props(props: dict) -> dict:
+    """The props a server component passed a child, as the child's `bf-p`
+    carries them when it is a hydration root: the caller's values, without
+    the render-only keys (`_bf_slot`, `key`) and without captured JSX
+    (`children`, a JSX-valued prop), which is markup already in the page
+    and not data."""
+    return {
+        k: v
+        for k, v in props.items()
+        if str(k) not in ("_bf_slot", "key") and not isinstance(v, Markup)
+    }
 
 
 def _json_ready(value: Any) -> Any:
@@ -719,6 +751,9 @@ class BarefootJS:
     _bf_mount = _dual_accessor("_bf_mount")
     _props = _dual_accessor("_props")
     _data_key = _dual_accessor("_data_key")
+    # True once `client_root` made this instance a hydration root: its
+    # `_props` are then the caller's own props, every key of them included.
+    _caller_props = _dual_accessor("_caller_props", False)
 
     def __init__(self, c: Any = None, config: Optional[dict] = None):
         self._attrs: dict = {}
@@ -750,19 +785,34 @@ class BarefootJS:
         # bf-s is the addressable scope id only (#1249).
         return self._scope_id() or ""
 
-    def hydration_attrs(self) -> str:
+    def hydration_attrs(self, hydratable: bool = True) -> str:
         """Emits `bf-h="<host>" bf-m="<slot>" bf-r=""` conditionally. See
-        spec/compiler.md "Slot identity"."""
+        spec/compiler.md "Slot identity". A server component's template
+        passes `hydratable=False`: it is never a root (no `bf-r`), and it
+        names its host only below a `"use client"` component, at any depth.
+        Its scope id then starts with that component's id, and `bf-h` is
+        what keeps the hydration walk from resolving it as a second
+        instance of that component. With no client component above it, it
+        has no host (#4100)."""
         parts = []
-        host = self._bf_parent()
-        mount = self._bf_mount()
+        host, mount = self._host_link(hydratable)
         if host:
             parts.append(f'bf-h="{js_string(host).replace(chr(34), "&quot;")}"')
         if mount:
             parts.append(f'bf-m="{js_string(mount).replace(chr(34), "&quot;")}"')
-        if not self._is_child():
+        if hydratable and not self._is_child():
             parts.append('bf-r=""')
         return " ".join(parts)
+
+    def _host_link(self, hydratable: bool) -> tuple:
+        """The `(host, slot)` this render names. None for a server component
+        (`hydratable=False`) with no `"use client"` component above it:
+        its scope id does not start with a client component's."""
+        if not hydratable:
+            stack = _caller_keys_stack()
+            if stack and not stack[-1].linked:
+                return (None, None)
+        return (self._bf_parent(), self._bf_mount())
 
     def data_key_attr(self) -> str:
         """Emits ` data-key="<key>"` for a keyed loop item, else ''."""
@@ -786,7 +836,12 @@ class BarefootJS:
         # key ends up in the props dict (found via the bf-p semantic-
         # comparison audit against the Hono reference adapter, which never
         # emits it).
-        client_props = {k: v for k, v in props.items() if str(k) != "scope_id"}
+        # A root a server component rendered holds the caller's props and
+        # nothing a host added, so a prop the caller named `scope_id` stays.
+        if self._caller_props():
+            client_props = props
+        else:
+            client_props = {k: v for k, v in props.items() if str(k) != "scope_id"}
         if not client_props:
             return ""
         # The JSON must be attribute-escaped: a raw `'` inside a string value
@@ -857,19 +912,24 @@ class BarefootJS:
     def text_end(self) -> str:
         return "<!--/-->"
 
-    def scope_comment(self) -> str:
+    def scope_comment(self, hydratable: bool = True) -> str:
         """See spec/compiler.md "Slot identity" for the comment-scope wire
-        format."""
+        format. A server component's template passes `hydratable=False`:
+        its comment never carries props, and it names its host only when a
+        `"use client"` component rendered it (see `hydration_attrs`). `<`
+        and `>` in the JSON are written as `\\u003c` / `\\u003e`: nothing
+        is decoded inside an HTML comment, and a value holding `-->` would
+        end it."""
         scope_id = self._scope_id() or ""
         host_segment = ""
-        host = self._bf_parent()
-        mount = self._bf_mount()
+        host, mount = self._host_link(hydratable)
         if host:
             host_segment = f"|h={host}|m={mount or ''}"
         props_json = ""
-        props = self._props()
+        props = self._props() if hydratable else None
         if props:
-            props_json = "|" + self.backend.encode_json(_json_ready(props))
+            encoded = self.backend.encode_json(_json_ready(props))
+            props_json = "|" + encoded.replace("<", "\\u003c").replace(">", "\\u003e")
         return f"<!--bf-scope:{scope_id}{host_segment}{props_json}-->"
 
     def scope_comment_end(self) -> str:
@@ -959,6 +1019,40 @@ class BarefootJS:
         and the single-dict form -- `bf.render_child(name, {'k': v})` -- the
         latter mirroring the Perl port's hashref form for callers that can't
         splat a hash into positional/keyword args."""
+        return self._render_child(name, args, kwargs, from_server=False)
+
+    def render_from_server(self, name: str, *args: Any, **kwargs: Any) -> Any:
+        """`render_child` as the template of a component without
+        `"use client"` calls it (#4100). Such a component never runs in the
+        browser, so nothing will hydrate the child on its behalf: a
+        `"use client"` child becomes a hydration root of its own, carrying
+        the props of this call (see `client_root`). A child that is itself a
+        server component renders as with `render_child`."""
+        return self._render_child(name, args, kwargs, from_server=True)
+
+    def client_root(self, name: str) -> str:
+        """Called first by the template of every `"use client"` component.
+        When a server component's template is rendering this one
+        (`render_from_server`), the instance turns into a hydration root:
+        its own `<name>_<suffix>` scope id (the one the client resolves the
+        component's init by), no host/slot identity, and the caller's props
+        as its `bf-p`. Rendered any other way (a page root, an island, a
+        child of a `"use client"` component) nothing changes. Returns ''."""
+        stack = _caller_keys_stack()
+        call = stack[-1] if stack else None
+        if call is None or call.island_props is None:
+            return ""
+        props = call.island_props
+        call.island_props = None
+        self._scope_id(f"{name}_{uuid.uuid4().int % 1_000_000:06d}")
+        self._is_child(False)
+        self._bf_parent(None)
+        self._bf_mount(None)
+        self._props(props)
+        self._caller_props(True)
+        return ""
+
+    def _render_child(self, name: str, args: tuple, kwargs: dict, from_server: bool) -> Any:
         renderer = self._child_renderers().get(name)
         if renderer is None:
             raise RuntimeError(f"No renderer registered for child component '{name}'")
@@ -981,7 +1075,14 @@ class BarefootJS:
         # rendering is synchronous, so its top is always the keys of the
         # component whose template is running.
         stack = _caller_keys_stack()
-        stack.append(frozenset(str(k) for k in props))
+        # A client component's template (`render_child`) links what it
+        # renders. A server component's (`render_from_server`) passes on the
+        # link it has itself: the call that is rendering it is the top of
+        # the stack, and a page root has none.
+        linked = not from_server or (bool(stack) and stack[-1].linked)
+        stack.append(
+            _ChildCall(frozenset(str(k) for k in props), _island_props(props) if from_server else None, linked)
+        )
         try:
             # Keyword mangling applied wherever a props dict becomes template
             # variables -- see the module docstring's divergence notes.
@@ -1001,7 +1102,7 @@ class BarefootJS:
         nil" test, decides."""
         stack = _caller_keys_stack()
         if stack:
-            return name in stack[-1]
+            return name in stack[-1].keys
         root_props = self._props()
         if isinstance(root_props, dict):
             return name in root_props
@@ -1215,8 +1316,11 @@ class BarefootJS:
 
         # The island is a root: `passed` answers from its own props, not from
         # an enclosing `render_child` call that happens to be on the stack.
+        # It also starts unlinked: a server component it renders names a host
+        # only once a client component's template has rendered something
+        # (`render_child`).
         stack = _caller_keys_stack()
-        stack.append(frozenset(str(k) for k in props))
+        stack.append(_ChildCall(frozenset(str(k) for k in props), linked=False))
         try:
             html = self.backend.render_named(template, island, variables)
         finally:

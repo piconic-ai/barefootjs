@@ -10,6 +10,7 @@ export const fixture = createFixture({
   id: 'number-arithmetic-attr-exponent-boundaries',
   description: 'Attribute arithmetic spells numbers as JavaScript does at the 1e-6 and 1e21 boundaries',
   source: `
+'use client'
 export function NumberArithmeticAttrExponent(props: { value: number }) {
   return (
     <div

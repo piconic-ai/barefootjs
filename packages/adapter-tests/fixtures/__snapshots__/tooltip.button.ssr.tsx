@@ -54,12 +54,14 @@ type ButtonPropsWithHydration = ButtonProps & {
   __bfParentProps?: string
   __bfParent?: string
   __bfMount?: string
+  __bfServerParent?: string
+  __bfServerMount?: string
   "data-key"?: string | number
 }
 
 export type { ButtonVariant, ButtonSize, ButtonProps }
 
-export function Button({ className = '', variant = 'default', size = 'default', asChild = false, children, __instanceId, __bfScope: _bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, "data-key": __dataKey, ...props }: ButtonPropsWithHydration = {} as ButtonPropsWithHydration) {
+export function Button({ className = '', variant = 'default', size = 'default', asChild = false, children, __instanceId, __bfScope: _bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props }: ButtonPropsWithHydration = {} as ButtonPropsWithHydration) {
   const __scopeId = __instanceId || `Button_${Math.random().toString(36).slice(2, 8)}`
 
   // Serialize props for client hydration — root mounts only. A child's bf-p

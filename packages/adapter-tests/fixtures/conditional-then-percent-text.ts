@@ -10,6 +10,7 @@ export const fixture = createFixture({
   id: 'conditional-then-percent-text',
   description: 'Text starting with a percent sign right after a ternary renders verbatim',
   source: `
+'use client'
 export function ConditionalThenPercentText(props: { on?: boolean }) {
   return <p>{props.on ? 'on' : 'off'} %y</p>
 }

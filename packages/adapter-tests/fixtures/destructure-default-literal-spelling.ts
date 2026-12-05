@@ -13,6 +13,7 @@ export const fixture = createFixture({
   id: 'destructure-default-literal-spelling',
   description: "Exponent, hex, leading-dot and escaped-string destructure defaults apply their value when absent and keep an explicit 0 / ''",
   source: `
+'use client'
 export function DestructureDefaultLiteralSpelling({ n = 1e3, h = 0x10, f = .5, s = 'x\\u0041' }: { n?: number; h?: number; f?: number; s?: string }) {
   return (
     <p data-n={n} data-s={s}>

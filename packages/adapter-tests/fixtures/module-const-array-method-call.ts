@@ -10,6 +10,7 @@ export const fixture = createFixture({
   id: 'module-const-array-method-call',
   description: 'a method call on a module array const renders its result',
   source: `
+'use client'
 const QS = ['a', 'b']
 export function ModuleConstArrayMethodCall() {
   return <p>{QS.join('-')}|{QS.includes('a') ? 'y' : 'n'}</p>

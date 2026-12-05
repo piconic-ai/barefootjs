@@ -35,6 +35,7 @@ export function AttrSpreadKeyOverlap({ label, ...rest }: P) {
 `,
   components: {
     './named.tsx': `
+'use client'
 export function Named({ size, ...props }: { size?: string; [key: string]: unknown }) {
   return <p title="lit" {...props}>{size}</p>
 }

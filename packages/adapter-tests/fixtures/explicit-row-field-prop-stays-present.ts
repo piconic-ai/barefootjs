@@ -11,6 +11,7 @@ export const fixture = createFixture({
   id: 'explicit-row-field-prop-stays-present',
   description: "An explicit attribute reading a row's omitted optional field passes undefined, which a later props spread carries over an earlier literal",
   source: `
+'use client'
 function Leaf(props: { tone?: string }) {
   return <b>{String(props.tone)}</b>
 }

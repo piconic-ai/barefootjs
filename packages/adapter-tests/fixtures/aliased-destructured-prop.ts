@@ -50,6 +50,7 @@ export const fixture = createFixture({
   id: 'aliased-destructured-prop',
   description: 'Aliased destructured prop ({ n: count }) keeps the rename (#2524)',
   source: `
+'use client'
 export function Badge({ text, n: count }: { text: string; n: number }) {
   return <span>{text}:{count}</span>
 }

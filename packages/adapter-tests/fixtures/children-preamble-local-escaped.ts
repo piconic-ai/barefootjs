@@ -9,6 +9,7 @@ export const fixture = createFixture({
   id: 'children-preamble-local-escaped',
   description: 'A loop preamble local named children is escaped text, not the children prop',
   source: `
+'use client'
 export function ChildrenPreambleLocal({ children, rows }: { children?: unknown; rows: { label: string }[] }) {
   return (
     <div>

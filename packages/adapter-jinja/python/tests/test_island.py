@@ -130,6 +130,28 @@ class IslandTest(unittest.TestCase):
         self.assertIn("like_button", bf._child_renderers(), "a component from another source file is registered too")
         self.assertRegex(kept.island("Panel"), r">kept</div>$", "a renderer the request holds is kept")
 
+    def test_a_server_only_tree_in_an_island_names_no_host(self):
+        """An island starts unlinked: a server component names a host only
+        below a `"use client"` component (#4100)."""
+        for name, body in (
+            ("Page", "<main bf-s=\"{{ bf.scope_attr() }}\" {{ bf.hydration_attrs(false) | safe }}>{{ bf.render_from_server('row', {'_bf_slot': 's0'}) | safe }}</main>\n"),
+            ("Row", "<p bf-s=\"{{ bf.scope_attr() }}\" {{ bf.hydration_attrs(false) | safe }}>r</p>\n"),
+        ):
+            with open(os.path.join(self._dir.name, f"{name}.jinja"), "w", encoding="utf-8") as f:
+                f.write(body)
+        manifest = {
+            **_manifest(),
+            "Page": {
+                "markedTemplate": "Page.jinja",
+                "components": {"Page": {"markedTemplate": "Page.jinja"}, "Row": {"markedTemplate": "Row.jinja"}},
+            },
+        }
+        bf = BarefootJS(None, {"backend": self.backend, "manifest": manifest})
+
+        html = bf.island("Page")
+
+        self.assertRegex(html, r'^<main bf-s="Page_\d{6}" ><p bf-s="Page_\d{6}_s0" >r</p></main>$')
+
 
 if __name__ == "__main__":
     unittest.main()

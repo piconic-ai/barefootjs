@@ -11,6 +11,7 @@ export const fixture = createFixture({
   id: 'props-object-non-props-name-row-binding-props',
   description: 'A loop row binding named props keeps its own field types in a component whose props object is named p',
   source: `
+'use client'
 export function PropsObjectNonPropsNameRowBindingProps(p: { value: string; rows: { id: string; value: number }[] }) {
   return (
     <div>

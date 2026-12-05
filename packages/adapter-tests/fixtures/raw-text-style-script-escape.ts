@@ -18,6 +18,7 @@ export const fixture = createFixture({
   id: 'raw-text-style-script-escape',
   description: 'Dynamic <style> / <script> text prints unescaped, with each markup-opening < rewritten',
   source: `
+'use client'
 export function RawTextStyleScriptEscape({ sel, name, json }: { sel: string; name: string; json: string }) {
   return (
     <div>

@@ -9,6 +9,7 @@ export const fixture = createFixture({
   id: 'rest-member-ternary-shapes',
   description: 'Conditions on destructure-rest members: absent, numeric and `&&` reads, and a loop row that shadows the rest binding',
   source: `
+'use client'
 export function RestMemberTernaryShapes({ rows, ...rest }: { rows: { tone?: string }[]; tone?: string; count?: number }) {
   return (
     <div className={rest.tone ? 'has' : 'none'} data-many={rest.count > 1 ? 'yes' : 'no'}>

@@ -14,6 +14,7 @@ export const fixture = createFixture({
   description: 'an optional-chained computed read of a const with an unresolved spread refuses (BF101)',
   escapes: [{ kind: 'client-directive', fixture: 'module-const-object-spread-unresolved-computed-client' }],
   source: `
+'use client'
 const B = { ...JSON.parse('{"k":"v"}') }
 export function ModuleConstObjectSpreadUnresolvedComputedOptional({ field }: { field: string }) {
   return <p>{B?.[field]}</p>

@@ -12,6 +12,7 @@ export const fixture = createFixture({
   id: 'undef-null-string-coercion',
   description: 'String() / template literal / + render null and undefined as "null" and "undefined"',
   source: `
+'use client'
 import { Show } from './show'
 export function UndefNullStringCoercion(props: { n?: string | null; u?: string | null }) {
   return (
@@ -28,6 +29,7 @@ export function UndefNullStringCoercion(props: { n?: string | null; u?: string |
 `,
   components: {
     './show.tsx': `
+'use client'
 export function Show(props: { v?: string | null }) {
   return <i data-v={String(props.v)}>{String(props.v)}|{\`\${props.v}\`}|{props.v + 'x'}</i>
 }

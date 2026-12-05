@@ -10,6 +10,7 @@ export const fixture = createFixture({
   id: 'grandchild-composition',
   description: 'Three-level composition threading a prop through each level',
   source: `
+'use client'
 import { Middle } from './Middle'
 export function GrandchildComposition() {
   return (
@@ -21,12 +22,14 @@ export function GrandchildComposition() {
 `,
   components: {
     './Middle': `
+'use client'
 import { Leaf } from './Leaf'
 export function Middle(props: { label: string }) {
   return <section><Leaf text={props.label} /></section>
 }
 `,
     './Leaf': `
+'use client'
 export function Leaf(props: { text: string }) {
   return <span>{props.text}</span>
 }

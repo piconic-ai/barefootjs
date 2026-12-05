@@ -11,6 +11,7 @@ export const fixture = createFixture({
   id: 'index-key-canonical-form-callback',
   description: 'A list index inside a map callback reads element 1 for 1 and "1" but nothing for "01", "-0" or "1e0"',
   source: `
+'use client'
 type Props = { rows: string[][]; one: string; padded: string; negZero: string; exp: string; num: number }
 
 export function IndexKeyCanonicalFormCallback({ rows, one, padded, negZero, exp, num }: Props) {

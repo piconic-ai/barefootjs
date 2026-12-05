@@ -16,6 +16,7 @@ export const fixture = createFixture({
     'A child component whose signal (`filter`) or prop (`filter`) is a template-language reserved word must ' +
     'SSR its value: the child context is keyed by the name the compiled template reads (#3250).',
   source: `
+'use client'
 import { FilterLink } from './filter-link'
 import { SeededLink } from './seeded-link'
 export function Filters() {

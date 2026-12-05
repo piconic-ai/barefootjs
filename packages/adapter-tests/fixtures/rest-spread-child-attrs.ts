@@ -35,6 +35,7 @@ export function InputAttrProbe() {
 `,
   components: {
     './text-input.tsx': `
+'use client'
 interface TextInputProps {
   className?: string
   type?: string

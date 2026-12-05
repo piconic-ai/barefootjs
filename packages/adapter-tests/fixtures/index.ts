@@ -596,6 +596,8 @@ import { fixture as contextProvider } from './context-provider'
 // #2087: Provider value member falling back to an empty object literal via
 // `?? {}` — the exact chart `ChartConfigContext.Provider` shape.
 import { fixture as contextProviderNullishObjectFallback } from './context-provider-nullish-object-fallback'
+// A consumer passed as `children` to a component that provides the context.
+import { fixture as contextProviderComponentChildren } from './context-provider-component-children'
 import { fixture as asyncBoundary } from './async-boundary'
 import { fixture as regionBoundary } from './region-boundary'
 import { fixture as searchParamsFixture } from './search-params'
@@ -1889,6 +1891,14 @@ import { fixture as childrenFallbackValueShapes } from './children-fallback-valu
 import { fixture as childrenFallbackReactiveRead } from './children-fallback-reactive-read'
 import { fixture as childrenFallbackConstRowShadow } from './children-fallback-const-row-shadow'
 import { fixture as childrenBodyConstFallbackRead } from './children-body-const-fallback-read'
+import { fixture as serverComponentProps } from './server-component-props'
+import { fixture as serverComponentClientChild } from './server-component-client-child'
+import { fixture as serverComponentFragmentClientChild } from './server-component-fragment-client-child'
+import { fixture as serverComponentFragmentRoot } from './server-component-fragment-root'
+import { fixture as clientParentServerChild } from './client-parent-server-child'
+import { fixture as clientParentServerFragmentChild } from './client-parent-server-fragment-child'
+import { fixture as clientParentServerGrandchild } from './client-parent-server-grandchild'
+import { fixture as clientParentServerFragmentGrandchild } from './client-parent-server-fragment-grandchild'
 import { fixture as childrenAliasHop } from './children-alias-hop'
 import { fixture as childrenAliasHopFragmentRoot } from './children-alias-hop-fragment-root'
 import { fixture as childrenRenamedBesideChildrenLocal } from './children-renamed-beside-children-local'
@@ -2401,6 +2411,7 @@ export const jsxFixtures: JSXFixture[] = [
   // Priority 9: Provider / Async (IR-kind coverage, #1252 Phase 0)
   contextProvider,
   contextProviderNullishObjectFallback,
+  contextProviderComponentChildren,
   asyncBoundary,
   regionBoundary,
   searchParamsFixture,
@@ -3578,4 +3589,12 @@ export const jsxFixtures: JSXFixture[] = [
   signalSeedSameNamedTransformLoopRow,
   signalSeedSameNamedFalsyFallback,
   memoSameNamedPropFallback,
+  serverComponentProps,
+  serverComponentClientChild,
+  serverComponentFragmentClientChild,
+  serverComponentFragmentRoot,
+  clientParentServerChild,
+  clientParentServerFragmentChild,
+  clientParentServerGrandchild,
+  clientParentServerFragmentGrandchild,
 ]

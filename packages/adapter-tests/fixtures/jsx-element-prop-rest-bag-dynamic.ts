@@ -36,6 +36,7 @@ export function JsxElementPropRestBagDynamic() {
 `,
   components: {
     './Card': `
+'use client'
 export function Card({ children, ...rest }: { children?: any; [key: string]: any }) {
   return (
     <section>

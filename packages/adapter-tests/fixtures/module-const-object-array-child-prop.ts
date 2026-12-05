@@ -9,6 +9,7 @@ export const fixture = createFixture({
   id: 'module-const-object-array-child-prop',
   description: 'a module array-of-objects const passed whole as a child prop reaches the child',
   source: `
+'use client'
 import { ItemsKid, PropsItemsKid } from './items-kids'
 const ITEMS = [{ id: 'x', label: 'Ex' }, { id: 'y', label: 'Why' }]
 export function ModuleConstObjectArrayChildProp() {
@@ -22,6 +23,7 @@ export function ModuleConstObjectArrayChildProp() {
 `,
   components: {
     './items-kids.tsx': `
+'use client'
 export function ItemsKid({ items }: { items: { id: string; label: string }[] }) {
   return <ul>{items.map(it => <li key={it.id} data-id={it.id}>{it.label}</li>)}</ul>
 }

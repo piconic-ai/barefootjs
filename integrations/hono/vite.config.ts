@@ -23,7 +23,10 @@ export default defineConfig({
     },
   },
   plugins: barefoot({
-    components: ['components', '../shared/components', '../shared/blog', '../shared/query-todo'],
+    // `../shared/server-islands` is a server component rendering client
+    // components (#4100). It is its own directory because an adapter that
+    // does not keep server components on the server yet cannot build it.
+    components: ['components', '../shared/components', '../shared/server-islands', '../shared/blog', '../shared/query-todo'],
     // `tsconfig.json`'s `@/components/*` path points here, and
     // `server.tsx` / `blog.tsx` import compiled components from it.
     templates: 'dist/components',

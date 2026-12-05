@@ -40,6 +40,7 @@ export function JsxElementPropRenamedDestructure() {
 `,
   components: {
     './Card': `
+'use client'
 export function Card({ header: h, children }: { header?: any; children?: any }) {
   return (
     <section>

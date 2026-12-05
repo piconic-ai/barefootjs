@@ -3060,6 +3060,62 @@
         "text"
       ]
     },
+    "client-parent-server-child": {
+      "kinds": [
+        "call",
+        "identifier",
+        "literal"
+      ],
+      "axes": [
+        "literal:boolean"
+      ],
+      "contexts": [
+        "condition",
+        "text"
+      ]
+    },
+    "client-parent-server-fragment-child": {
+      "kinds": [
+        "call",
+        "identifier",
+        "literal"
+      ],
+      "axes": [
+        "literal:boolean"
+      ],
+      "contexts": [
+        "condition",
+        "text"
+      ]
+    },
+    "client-parent-server-fragment-grandchild": {
+      "kinds": [
+        "call",
+        "identifier",
+        "literal"
+      ],
+      "axes": [
+        "literal:boolean"
+      ],
+      "contexts": [
+        "condition",
+        "text"
+      ]
+    },
+    "client-parent-server-grandchild": {
+      "kinds": [
+        "call",
+        "identifier",
+        "literal"
+      ],
+      "axes": [
+        "literal:boolean"
+      ],
+      "contexts": [
+        "condition",
+        "text"
+      ]
+    },
     "client-template-static-delimiters": {
       "kinds": [
         "array-literal",
@@ -4696,6 +4752,20 @@
         "call",
         "identifier",
         "literal"
+      ],
+      "axes": [
+        "literal:string"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "context-provider-component-children": {
+      "kinds": [
+        "call",
+        "identifier",
+        "literal",
+        "member"
       ],
       "axes": [
         "literal:string"
@@ -21748,6 +21818,60 @@
       ],
       "contexts": [
         "attribute"
+      ]
+    },
+    "server-component-client-child": {
+      "kinds": [
+        "call",
+        "identifier",
+        "literal",
+        "member"
+      ],
+      "axes": [
+        "literal:boolean"
+      ],
+      "contexts": [
+        "attribute",
+        "condition",
+        "text"
+      ]
+    },
+    "server-component-fragment-client-child": {
+      "kinds": [
+        "call",
+        "identifier",
+        "literal",
+        "member"
+      ],
+      "axes": [
+        "literal:boolean"
+      ],
+      "contexts": [
+        "attribute",
+        "condition",
+        "text"
+      ]
+    },
+    "server-component-fragment-root": {
+      "kinds": [
+        "identifier",
+        "member"
+      ],
+      "axes": [],
+      "contexts": [
+        "attribute",
+        "text"
+      ]
+    },
+    "server-component-props": {
+      "kinds": [
+        "identifier",
+        "member"
+      ],
+      "axes": [],
+      "contexts": [
+        "attribute",
+        "text"
       ]
     },
     "sibling-loops-key-isolation": {

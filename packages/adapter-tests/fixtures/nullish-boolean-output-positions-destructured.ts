@@ -32,6 +32,7 @@ export function NullishBooleanOutputPositionsDestructured({ off, on, missing, it
 `,
   components: {
     './flag-label.tsx': `
+'use client'
 export function FlagLabel({ value }: { value: boolean | string }) {
   return <i data-v={value}>{\`\${value}\`}</i>
 }

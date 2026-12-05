@@ -12,6 +12,7 @@ export const fixture = createFixture({
   id: 'undef-null-sort',
   description: 'A numeric sort puts null as 0 and undefined elements last',
   source: `
+'use client'
 type Row = { v?: number | null }
 export function UndefNullSort(props: { nums: (number | null)[]; rows: Row[] }) {
   return (

@@ -14,6 +14,7 @@ export const fixture = createFixture({
   id: 'undef-null-destructure-default',
   description: 'A destructure default applies to an omitted or undefined prop, not to an explicit null',
   source: `
+'use client'
 import { D } from './d'
 export function UndefNullDestructureDefault({ n = 'N', u = 'U' }: { n?: string | null; u?: string | null }) {
   return (
@@ -30,6 +31,7 @@ export function UndefNullDestructureDefault({ n = 'N', u = 'U' }: { n?: string |
 `,
   components: {
     './d.tsx': `
+'use client'
 export function D({ v = 'D' }: { v?: string | null }) {
   return <i data-v={v}>{v}</i>
 }

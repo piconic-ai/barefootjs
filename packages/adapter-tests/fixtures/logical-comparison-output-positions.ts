@@ -11,6 +11,7 @@ export const fixture = createFixture({
   id: 'logical-comparison-output-positions',
   description: 'A comparison returned by && / || prints true / false in attributes, template literals and concatenation',
   source: `
+'use client'
 export function LogicalComparisonOutputPositions(props: { items: string[]; n: number }) {
   return (
     <div data-and={props.items.length > 0 && 'y'} data-eq={props.n === 1 && 'y'} data-not={!props.n && 'y'} data-or={props.n > 0 || 'y'} data-pick={props.n ? (props.n < 0 && 'y') : 'x'} data-tpl={\`v=\${props.items.length > 0 && 'y'}\`} data-cat={'v=' + (props.n === 1 && 'y')} data-nn={(props.n > 1) ?? 'y'} data-right={props.items.length || props.n > 5}>

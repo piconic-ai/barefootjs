@@ -2665,6 +2665,86 @@
       }
     }
   ],
+  "client-parent-server-child": [
+    {
+      "name": "gen:name:empty",
+      "props": {
+        "name": ""
+      }
+    },
+    {
+      "name": "gen:name:markup",
+      "props": {
+        "name": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:name:multibyte",
+      "props": {
+        "name": "日本語"
+      }
+    }
+  ],
+  "client-parent-server-fragment-child": [
+    {
+      "name": "gen:name:empty",
+      "props": {
+        "name": ""
+      }
+    },
+    {
+      "name": "gen:name:markup",
+      "props": {
+        "name": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:name:multibyte",
+      "props": {
+        "name": "日本語"
+      }
+    }
+  ],
+  "client-parent-server-fragment-grandchild": [
+    {
+      "name": "gen:name:empty",
+      "props": {
+        "name": ""
+      }
+    },
+    {
+      "name": "gen:name:markup",
+      "props": {
+        "name": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:name:multibyte",
+      "props": {
+        "name": "日本語"
+      }
+    }
+  ],
+  "client-parent-server-grandchild": [
+    {
+      "name": "gen:name:empty",
+      "props": {
+        "name": ""
+      }
+    },
+    {
+      "name": "gen:name:markup",
+      "props": {
+        "name": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:name:multibyte",
+      "props": {
+        "name": "日本語"
+      }
+    }
+  ],
   "component-const-iife": [
     {
       "name": "gen:label:empty",
@@ -20406,6 +20486,182 @@
       "name": "gen:items:empty",
       "props": {
         "items": []
+      }
+    }
+  ],
+  "server-component-client-child": [
+    {
+      "name": "gen:token:empty",
+      "props": {
+        "token": "",
+        "user": {
+          "name": "Ada",
+          "email": "ada@example.test"
+        }
+      }
+    },
+    {
+      "name": "gen:token:markup",
+      "props": {
+        "token": "<b>&\"'</b>",
+        "user": {
+          "name": "Ada",
+          "email": "ada@example.test"
+        }
+      }
+    },
+    {
+      "name": "gen:token:multibyte",
+      "props": {
+        "token": "日本語",
+        "user": {
+          "name": "Ada",
+          "email": "ada@example.test"
+        }
+      }
+    }
+  ],
+  "server-component-fragment-client-child": [
+    {
+      "name": "gen:token:empty",
+      "props": {
+        "token": "",
+        "user": {
+          "name": "A|h=x|m=y-->da<b>",
+          "email": "ada@example.test"
+        }
+      }
+    },
+    {
+      "name": "gen:token:markup",
+      "props": {
+        "token": "<b>&\"'</b>",
+        "user": {
+          "name": "A|h=x|m=y-->da<b>",
+          "email": "ada@example.test"
+        }
+      }
+    },
+    {
+      "name": "gen:token:multibyte",
+      "props": {
+        "token": "日本語",
+        "user": {
+          "name": "A|h=x|m=y-->da<b>",
+          "email": "ada@example.test"
+        }
+      }
+    }
+  ],
+  "server-component-fragment-root": [
+    {
+      "name": "gen:token:empty",
+      "props": {
+        "token": "",
+        "user": {
+          "name": "Ada",
+          "email": "ada@example.test"
+        },
+        "debug": false
+      }
+    },
+    {
+      "name": "gen:token:markup",
+      "props": {
+        "token": "<b>&\"'</b>",
+        "user": {
+          "name": "Ada",
+          "email": "ada@example.test"
+        },
+        "debug": false
+      }
+    },
+    {
+      "name": "gen:token:multibyte",
+      "props": {
+        "token": "日本語",
+        "user": {
+          "name": "Ada",
+          "email": "ada@example.test"
+        },
+        "debug": false
+      }
+    },
+    {
+      "name": "gen:debug:absent",
+      "props": {
+        "token": "tok_4100_SECRET",
+        "user": {
+          "name": "Ada",
+          "email": "ada@example.test"
+        }
+      }
+    },
+    {
+      "name": "gen:debug:true",
+      "props": {
+        "token": "tok_4100_SECRET",
+        "user": {
+          "name": "Ada",
+          "email": "ada@example.test"
+        },
+        "debug": true
+      }
+    }
+  ],
+  "server-component-props": [
+    {
+      "name": "gen:token:empty",
+      "props": {
+        "token": "",
+        "user": {
+          "name": "Ada",
+          "email": "ada@example.test"
+        },
+        "debug": false
+      }
+    },
+    {
+      "name": "gen:token:markup",
+      "props": {
+        "token": "<b>&\"'</b>",
+        "user": {
+          "name": "Ada",
+          "email": "ada@example.test"
+        },
+        "debug": false
+      }
+    },
+    {
+      "name": "gen:token:multibyte",
+      "props": {
+        "token": "日本語",
+        "user": {
+          "name": "Ada",
+          "email": "ada@example.test"
+        },
+        "debug": false
+      }
+    },
+    {
+      "name": "gen:debug:absent",
+      "props": {
+        "token": "tok_4100_SECRET",
+        "user": {
+          "name": "Ada",
+          "email": "ada@example.test"
+        }
+      }
+    },
+    {
+      "name": "gen:debug:true",
+      "props": {
+        "token": "tok_4100_SECRET",
+        "user": {
+          "name": "Ada",
+          "email": "ada@example.test"
+        },
+        "debug": true
       }
     }
   ],

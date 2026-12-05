@@ -420,6 +420,31 @@ $r->get('/portal' => sub ($c) {
     );
 });
 
+# A server component with client islands (#4100): `ServerIslands` has no
+# "use client", so `token` and `user.email` stay on the server. Only the
+# values it passes to its client children are sent.
+$r->get('/server-islands' => sub ($c) {
+    $c->res->headers->cache_control(CACHEABLE_CACHE_CONTROL);
+    $c->render_component('ServerIslands',
+        children => {
+            island_counter        => 'IslandCounter',
+            island_theme_provider => 'IslandThemeProvider',
+            island_theme_label    => 'IslandThemeLabel',
+        },
+        stash => {
+            token => 'tok_4100_SECRET',
+            user  => { name => 'Ada', email => 'ada@example.test' },
+            theme => 'dark',
+            items => [
+                { id => 'a', label => 'first',  count => 10 },
+                { id => 'b', label => 'second', count => 20 },
+                { id => 'c', label => 'third',  count => 30 },
+            ],
+        },
+        heading => 'Server component with client islands',
+    );
+});
+
 # ---------------------------------------------------------------------------
 # AI Chat — SSE Streaming Example
 # ---------------------------------------------------------------------------

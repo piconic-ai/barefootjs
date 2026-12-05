@@ -18,6 +18,7 @@ export const fixture = createFixture({
   id: 'raw-text-backslash-escape',
   description: 'A backslash before a rewritten < / & in <style> / <script> keeps the text it spelled',
   source: `
+'use client'
 export function RawTextBackslashEscape({ bs, lt, amp, whole }: { bs: string; lt: string; amp: string; whole: string }) {
   return (
     <div>

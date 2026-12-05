@@ -27,6 +27,7 @@ export const fixture = createFixture({
   id: 'date-tolocale-datestyle',
   description: 'toLocaleDateString dateStyle options lower to name-token patterns + shipped name tables',
   source: `
+'use client'
 function DateToLocaleDateStyle({ createdAt }: { createdAt: Date }) {
   return (
     <div>

@@ -14,6 +14,7 @@ export const fixture = createFixture({
   id: 'undef-null-json-stringify',
   description: 'JSON.stringify writes an undefined array element as null and gives nothing for a top-level undefined',
   source: `
+'use client'
 import { Json } from './json'
 export function UndefNullJsonStringify(props: { n?: string | null; u?: string | null }) {
   return (
@@ -30,6 +31,7 @@ export function UndefNullJsonStringify(props: { n?: string | null; u?: string | 
 `,
   components: {
     './json.tsx': `
+'use client'
 export function Json(props: { v?: string | null }) {
   return <i data-j={JSON.stringify([props.v, 1])}>{JSON.stringify([props.v])}|{JSON.stringify(props.v)}</i>
 }

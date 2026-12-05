@@ -17,6 +17,7 @@ export const fixture = createFixture({
   id: 'loop-row-absent-optional-member-attr',
   description: 'An absent or null optional loop-row member bound to an attribute omits the attribute',
   source: `
+'use client'
 type Meta = { tone?: string }
 type Row = { id: number; tone?: string | null; n?: number; off?: boolean; meta: Meta; extra?: Meta }
 export function LoopRowAbsentOptionalMemberAttr(props: { rows: Row[] }) {

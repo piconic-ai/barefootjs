@@ -9,6 +9,7 @@ export const fixture = createFixture({
   id: 'undefined-identifier-nullish',
   description: 'undefined ?? x renders x in text and attribute position (#3860)',
   source: `
+'use client'
 export function UndefinedIdentifierNullish(props: { on: boolean }) {
   return (
     <div>

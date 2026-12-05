@@ -12,6 +12,7 @@ export const fixture = createFixture({
   id: 'module-const-literal-array-loop-shapes',
   description: 'A literal-array loop row reads the row and a prop together in attribute, text and conditional positions (#3798)',
   source: `
+'use client'
 const QS = ['x', 'q']
 const NS = [0, 1.5, 2]
 export function ModuleConstLiteralArrayLoopShapes(props: { label: string; count: number; on: boolean }) {

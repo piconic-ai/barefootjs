@@ -27,6 +27,7 @@ export const fixture = createFixture({
   id: 'date-tolocale-literal',
   description: 'toLocaleDateString with literal locale + timeZone compiles to the format_date helper',
   source: `
+'use client'
 function DateToLocaleLiteral({ createdAt }: { createdAt: Date }) {
   return (
     <div>

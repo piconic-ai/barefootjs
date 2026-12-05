@@ -10,6 +10,7 @@ export const fixture = createFixture({
   id: 'loop-param-named-props-spread-child',
   description: 'A row binding named props is spread onto a child component as the row, not the component props',
   source: `
+'use client'
 import { Tag } from './tag'
 type Row = { label: string; title: string }
 export function LoopParamNamedPropsSpreadChild(props: { label: string; rows: Row[] }) {
@@ -22,6 +23,7 @@ export function LoopParamNamedPropsSpreadChild(props: { label: string; rows: Row
 `,
   components: {
     './tag.tsx': `
+'use client'
 export function Tag(props: { label: string; title?: string }) {
   return <b title={props.title}>{props.label}</b>
 }

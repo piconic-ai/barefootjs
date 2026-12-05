@@ -11,6 +11,7 @@ export const fixture = createFixture({
   id: 'spread-open-props-object-literal-alias-after',
   description: 'An attribute after a spread of an open props object carrying its htmlFor spread key renders once, with the later write',
   source: `
+'use client'
 export function SpreadOpenPropsObjectLiteralAliasAfter(props: Record<string, unknown>) {
   return <label {...props} htmlFor="explicit">x</label>
 }

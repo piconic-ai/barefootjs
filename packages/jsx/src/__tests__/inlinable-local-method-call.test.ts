@@ -20,7 +20,7 @@ import { HonoAdapter } from '../../../adapter-hono/src/adapter/hono-adapter'
 const SIGNAL_PRELUDE = "'use client'\nimport { createSignal } from '@barefootjs/client'\n"
 
 function compile(body: string, { prelude = '', signal = false } = {}) {
-  const head = signal ? `${SIGNAL_PRELUDE}${prelude}` : prelude
+  const head = signal ? `${SIGNAL_PRELUDE}${prelude}` : `'use client'\n${prelude}`
   const signalDecl = signal ? 'const [count] = createSignal(0)\n' : ''
   const source = `${head}export function S(props: { label?: string }) {\n${signalDecl}${body}\n}`
   const result = compileJSX(source, 'S.tsx', { adapter: new HonoAdapter() })

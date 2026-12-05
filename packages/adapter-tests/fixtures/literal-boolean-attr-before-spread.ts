@@ -28,6 +28,7 @@ export function LiteralBooleanAttrBeforeSpread() {
 `,
   components: {
     './probe.tsx': `
+'use client'
 export function Probe({ ...rest }: { [key: string]: unknown }) {
   return (
     <section>

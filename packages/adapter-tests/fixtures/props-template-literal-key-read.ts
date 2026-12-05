@@ -14,6 +14,7 @@ export const fixture = createFixture({
   id: 'props-template-literal-key-read',
   description: 'A no-substitution template-literal key read on props (props[`title`]) renders like props.title',
   source: `
+'use client'
 import { Badge } from './badge'
 import { Tag } from './tag'
 export function PropsTemplateLiteralKeyRead(props: { title: string; count: number; on: boolean; items: string[]; rows: { name: string }[] }) {
@@ -34,11 +35,13 @@ export function PropsTemplateLiteralKeyRead(props: { title: string; count: numbe
 `,
   components: {
     './badge.tsx': `
+'use client'
 export function Badge(props: { label?: string }) {
   return <span>{props[\`label\`]}</span>
 }
 `,
     './tag.tsx': `
+'use client'
 export function Tag({ text, meta }: { text?: string; meta: { k: string } }) {
   return <em data-k={meta[\`k\`]}>{text}|{meta[\`k\`]}</em>
 }

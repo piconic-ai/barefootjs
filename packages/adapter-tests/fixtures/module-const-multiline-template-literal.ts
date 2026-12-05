@@ -12,6 +12,7 @@ export const fixture = createFixture({
   id: 'module-const-multiline-template-literal',
   description: 'module consts holding a newline, a tab and backslash/quote characters render in text, attribute, ternary, &&, child prop, loop row and template-literal positions',
   source: `
+'use client'
 const text = \`before
 after\`
 const tabbed = 'a\\tb\\nc'

@@ -28,6 +28,7 @@ export const fixture = createFixture({
   id: 'map-preamble-branch-body',
   description: 'const preamble + if/else as a .map() body — folded, with the preamble as a per-row local',
   source: `
+'use client'
 function MapPreambleBranch({ items }: { items: { id: string; on: boolean; kind: string }[] }) {
   return (
     <ul>

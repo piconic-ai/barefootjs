@@ -117,6 +117,9 @@ import type { RenderDivergences } from '@barefootjs/jsx'
 // in markup outside a `{{…}}` action, so a `"` no longer closes the
 // surrounding attribute.
 export const renderDivergences: RenderDivergences = {
+  // Children are rendered before the component they are passed to, so a
+  // consumer among them does not see the context that component provides.
+  'context-provider-component-children': { limitation: 'context-consumer-in-provider-component-children' },
   // A block memo no template lowers whose value only the static evaluator
   // computes: the constructor leaves it unseeded, so the slot renders empty.
   'memo-block-branch-local-scope': { limitation: 'block-memo-static-value-unseeded' },

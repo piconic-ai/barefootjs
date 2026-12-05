@@ -13,6 +13,7 @@ export const fixture = createFixture({
   id: 'percent-delimiter-string-literal',
   description: 'String literals spelling %> / <% in expression positions print as written (destructured props)',
   source: `
+'use client'
 import { Tag } from './Tag'
 export function PercentDelimiterStringLiteral({ a, show }: { a: string; show: boolean }) {
   return (
@@ -30,6 +31,7 @@ export function PercentDelimiterStringLiteral({ a, show }: { a: string; show: bo
 `,
   components: {
     './Tag': `
+'use client'
 export function Tag(props: { label: string; note: string }) {
   return <span data-label={props.label}>{props.note}</span>
 }

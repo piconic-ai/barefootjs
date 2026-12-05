@@ -7,6 +7,7 @@ export const fixture = createFixture({
   id: 'date-parenthesized-member-nullable',
   description: 'Date reached through a props member typed as a nullable union of a parenthesized type renders via the date helper',
   source: `
+'use client'
 type AB = { at: Date; label: string }
 function DateParenthesizedMemberNullable(props: { data: (AB) | null }) {
   return <p>{props.data ? props.data.at.getUTCFullYear() : 'none'}</p>

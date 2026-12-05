@@ -10,6 +10,7 @@ export const fixture = createFixture({
   id: 'nil-reading-concrete-zero-row-field',
   description: 'An optional row field supplied as the empty string and omitted, under a string concatenation',
   source: `
+'use client'
 type Row = { id?: string }
 
 export function NilReadingConcreteZeroRowField(props: { rows: Row[] }) {

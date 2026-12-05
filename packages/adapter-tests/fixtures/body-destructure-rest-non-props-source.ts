@@ -10,6 +10,7 @@ export const fixture = createFixture({
   id: 'body-destructure-rest-non-props-source',
   description: 'A body destructure with a rest element from a const object is refused',
   source: `
+'use client'
 const conf = { a: 'A', b: 'B', c: 'C' }
 export function DestructureRestConf(props: { label: string }) {
   const { a, ...more } = conf

@@ -15,6 +15,7 @@ export const fixture = createFixture({
   id: 'body-destructure-const-object',
   description: 'a body destructure of a local or module const object binds what the object holds',
   source: `
+'use client'
 const MODULE_CONF = { accent: 'blue', inner: { mode: 'dark' } }
 export function BodyDestructureConstObject({ title, items }: { title: string; items: string[] }) {
   const conf = { tone: 'info', size: 'md', count: 3, on: false }

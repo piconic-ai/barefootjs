@@ -12,6 +12,7 @@ export const fixture = createFixture({
   id: 'static-loop-client-only-nested-client',
   description: 'Escape twin: the whole static outer loop marked /* @client */ compiles clean everywhere',
   source: `
+'use client'
 type Child = { id: number }
 type Item = { id: number; children: Child[] }
 

@@ -13,6 +13,7 @@ export const fixture = createFixture({
   id: 'literal-const-conditional-shapes',
   description: 'Literal consts select the right branch in every conditional shape; a same-named loop param reads the row',
   source: `
+'use client'
 const enabled = false
 const limit = 2
 const missing = null

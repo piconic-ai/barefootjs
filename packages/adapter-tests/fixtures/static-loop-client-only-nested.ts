@@ -28,6 +28,7 @@ export const fixture = createFixture({
     { kind: 'client-directive', fixture: 'static-loop-client-only-nested-client' },
   ],
   source: `
+'use client'
 type Child = { id: number }
 type Item = { id: number; children: Child[] }
 

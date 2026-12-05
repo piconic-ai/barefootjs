@@ -10,6 +10,7 @@ export const fixture = createFixture({
   id: 'component-spread-forwarded-absent',
   description: 'An omitted prop forwarded through two props spreads keeps the earlier explicit prop',
   source: `
+'use client'
 import { Mid } from './mid'
 export function SpreadForwardedAbsent(props: { label?: string | null; tone?: string }) {
   return <div><Mid {...props} /></div>
@@ -17,11 +18,13 @@ export function SpreadForwardedAbsent(props: { label?: string | null; tone?: str
 `,
   components: {
     './tag.tsx': `
+'use client'
 export function Tag(props: { label?: string | null; tone?: string }) {
   return <b data-tone={props.tone}>{props.label ?? 'fallback'}</b>
 }
 `,
     './mid.tsx': `
+'use client'
 import { Tag } from './tag'
 export function Mid(props: { label?: string | null; tone?: string }) {
   return <p><Tag label="first" {...props} /></p>

@@ -8,6 +8,7 @@ export const fixture = createFixture({
   id: 'inline-object-prop-nullable-member',
   description: 'A props member typed as a nullable inline object type renders its member when present',
   source: `
+'use client'
 function InlineObjectPropNullableMember(props: { data: { label: string; count: number } | null }) {
   return <p>{props.data ? props.data.label : 'none'}</p>
 }

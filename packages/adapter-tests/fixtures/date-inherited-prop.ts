@@ -11,6 +11,7 @@ export const fixture = createFixture({
   id: 'date-inherited-prop',
   description: 'Date prop inherited via interface extends: getUTCFullYear() renders via the date helper',
   source: `
+'use client'
 interface Base { at: Date }
 interface Props extends Base { label: string }
 function DateInheritedProp(props: Props) {

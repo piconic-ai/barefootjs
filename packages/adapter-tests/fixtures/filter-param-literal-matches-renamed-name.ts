@@ -10,6 +10,7 @@ export const fixture = createFixture({
   id: 'filter-param-literal-matches-renamed-name',
   description: 'A filter param named loop compared with literals spelled like its renamed forms keeps the literals',
   source: `
+'use client'
 export function FilterParamLiteralMatchesRenamedName(props: { items: string[] }) {
   return <ul>{props.items.filter(loop => loop === '__bf_loop' || loop === '$loop_').map(item => <li key={item}>{item}</li>)}</ul>
 }

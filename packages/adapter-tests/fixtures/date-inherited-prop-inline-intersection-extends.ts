@@ -7,6 +7,7 @@ export const fixture = createFixture({
   id: 'date-inherited-prop-inline-intersection-extends',
   description: 'Date prop inherited through extends of an inline intersection arm renders via the date helper',
   source: `
+'use client'
 interface Base { at: Date }
 interface Mid extends Base { id: string }
 function DateInlineIntersectionExtends(props: Mid & { label: string }) {

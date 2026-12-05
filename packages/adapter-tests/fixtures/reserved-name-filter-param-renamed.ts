@@ -9,6 +9,7 @@ export const fixture = createFixture({
   id: 'reserved-name-filter-param-renamed',
   description: 'A filter param renamed away from loop filters by the item next to a prop named __bf_loop',
   source: `
+'use client'
 export function ReservedNameFilterParamRenamed(props: {
   items: { visible: boolean; label: string }[]
   __bf_loop: { visible: boolean }

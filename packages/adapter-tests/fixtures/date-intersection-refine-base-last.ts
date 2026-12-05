@@ -7,6 +7,7 @@ export const fixture = createFixture({
   id: 'date-intersection-refine-base-last',
   description: 'Intersection where the Date arm comes before Base.at: unknown: renders the year',
   source: `
+'use client'
 interface Base { at: unknown }
 type Props = { at: Date; label: string } & Base
 function DateIntersectionRefineBaseLast(props: Props) {

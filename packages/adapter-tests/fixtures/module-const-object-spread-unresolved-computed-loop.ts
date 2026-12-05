@@ -14,6 +14,7 @@ export const fixture = createFixture({
   description: 'a computed read of a const with an unresolved spread by a loop row refuses (BF101)',
   escapes: [{ kind: 'client-directive', fixture: 'module-const-object-spread-unresolved-computed-client' }],
   source: `
+'use client'
 const B = { ...JSON.parse('{"k":"v"}') }
 export function ModuleConstObjectSpreadUnresolvedComputedLoop({ keys }: { keys: string[] }) {
   return <ul>{keys.map(key => <li key={key}>{B[key]}</li>)}</ul>

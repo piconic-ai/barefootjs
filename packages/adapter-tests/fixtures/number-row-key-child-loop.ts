@@ -12,6 +12,7 @@ export const fixture = createFixture({
   id: 'number-row-key-child-loop',
   description: 'A keyed child-component loop over number row fields keeps decimal keys and fractions (1700000000000, 2.5)',
   source: `
+'use client'
 type Item = { id: number; label: string }
 function Row(props: { id: number; label: string }) {
   return <li data-id={props.id}>{props.label} {props.id}</li>

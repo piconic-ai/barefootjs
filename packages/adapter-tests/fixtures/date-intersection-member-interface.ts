@@ -7,6 +7,7 @@ export const fixture = createFixture({
   id: 'date-intersection-member-interface',
   description: 'Date reached through an interface member typed as an inline intersection renders via the date helper',
   source: `
+'use client'
 interface A { at: Date }
 interface B { label: string }
 interface Props { data: A & B }

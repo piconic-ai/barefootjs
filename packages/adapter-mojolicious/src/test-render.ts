@@ -435,8 +435,14 @@ function buildChildRenderers(
     // PascalCase component name is what `normalizeHTML` canonicalises to
     // `<ComponentName>_*`.
     lines.push(`    my $slot = delete $child_props->{_bf_slot};`)
+    // A child is no root, and a slotted one names its host, as the
+    // production `BarefootJS::_render_child` sets them. `normalizeHTML`
+    // strips `bf-h` / `bf-m`; the exposure check reads them (#4100).
+    lines.push(`    $child_bf->_is_child(1);`)
     lines.push(`    if (defined $slot) {`)
     lines.push(`      $child_bf->_scope_id($host_scope . "_$slot");`)
+    lines.push(`      $child_bf->_bf_parent($host_scope);`)
+    lines.push(`      $child_bf->_bf_mount($slot);`)
     lines.push(`    } else {`)
     lines.push(`      $child_bf->_scope_id('${componentName}_' . BarefootJS::scope_id_suffix());`)
     lines.push(`    }`)

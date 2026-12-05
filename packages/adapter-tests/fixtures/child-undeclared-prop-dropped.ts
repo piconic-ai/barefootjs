@@ -33,11 +33,13 @@ export function ChildUndeclaredPropDropped() {
 `,
   components: {
     './Tag': `
+'use client'
 export function Tag({ label }: { label: string }) {
   return <span>{label}</span>
 }
 `,
     './Note': `
+'use client'
 export function Note(props: { text: string }) {
   return <em>{props.text}</em>
 }

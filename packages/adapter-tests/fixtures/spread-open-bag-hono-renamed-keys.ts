@@ -12,6 +12,7 @@ export const fixture = createFixture({
   id: 'spread-open-bag-hono-renamed-keys',
   description: 'Open rest bag renames only the spread keys the reference renames and writes other camelCase keys as they are',
   source: `
+'use client'
 type P = { [key: string]: unknown }
 export function SpreadOpenBagHonoRenamedKeys({ ...rest }: P) {
   return <p {...rest}>x</p>

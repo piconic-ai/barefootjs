@@ -11,6 +11,7 @@ export const fixture = createFixture({
   id: 'boolean-text-child-destructured',
   description: 'A boolean text child renders nothing',
   source: `
+'use client'
 import { FlagText } from './flag-text'
 export function BooleanTextChildDestructured({ flag, off, on, missing, items }: { flag: boolean; off?: boolean; on?: boolean; missing?: boolean; items: string[] }) {
   return (
@@ -29,6 +30,7 @@ export function BooleanTextChildDestructured({ flag, off, on, missing, items }: 
 `,
   components: {
     './flag-text.tsx': `
+'use client'
 export function FlagText({ value }: { value: boolean | string }) {
   return <i>{value}</i>
 }

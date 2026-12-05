@@ -11,6 +11,7 @@ export const fixture = createFixture({
   id: 'raw-text-host-dynamic',
   description: 'A dynamic child of <textarea> and <title> renders without slot markers',
   source: `
+'use client'
 export function RawTextHostDynamic({ label, n }: { label: string; n: number }) {
   return (
     <div>

@@ -262,6 +262,20 @@ export interface TemplateAdapter {
    */
   emitsTemplates?: boolean
   /**
+   * `true` when this adapter renders a component without `"use client"` as
+   * server output only: no hydration root, no serialized props, and its
+   * `"use client"` children as roots of their own (#4100). The compiler then
+   * emits no client JS for such a component and refuses the constructs that
+   * need one (BF004 to BF007); see `isServerOnlyComponent`.
+   *
+   * Every adapter in this repository sets it. An adapter that does not (one
+   * outside this repository whose runtime has not taken the rendering up,
+   * or a test adapter) keeps the previous behaviour for its server
+   * components (parent init + `initChild`), so a client child of one still
+   * hydrates. See `spec/compiler.md` on making it the default.
+   */
+  serverComponentsStayOnServer?: boolean
+  /**
    * Module specifier of the SSR shim for `@barefootjs/client` (and
    * `/runtime`). When set, the compiler rewrites client-package imports in
    * SSR templates to point at this shim instead of stripping them. The shim

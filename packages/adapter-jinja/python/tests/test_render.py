@@ -142,6 +142,38 @@ class RenderTest(unittest.TestCase):
         self.assertIn("<!--bf-scope:Widget_test_s2|h=Widget_test|m=s2-->", out)
         self.assertIn("<!--bf-/scope:Widget_test_s2-->", out)
 
+    def test_scope_comment_escapes_markup_in_the_props_json(self):
+        """Nothing is decoded inside an HTML comment and `-->` ends it, so
+        `<` and `>` in the props JSON are written as JSON escapes (#4100)."""
+        template_dir = Path(self._tmpdir.name)
+        (template_dir / "fragment_root.jinja").write_text(FRAGMENT_TEMPLATE, encoding="utf-8")
+        self.bf._props({"label": "A|h=x|m=y-->da<b>"})
+        out = self.backend.render_named("fragment_root", self.bf, {})
+
+        begin = out[: out.index("-->") + 3]
+        self.assertEqual(
+            begin,
+            '<!--bf-scope:Widget_test|{"label":"A|h=x|m=y--\\u003eda\\u003cb\\u003e"}-->',
+        )
+
+    def test_server_scope_comment_carries_no_props(self):
+        """A server component's template calls `scope_comment(false)`: the
+        instance's props stay out of the comment. Its host link stays when a
+        client component rendered it (no `render_from_server` call is in
+        progress here), so the hydration walk skips it (#4100)."""
+        template_dir = Path(self._tmpdir.name)
+        (template_dir / "fragment_server.jinja").write_text(
+            FRAGMENT_TEMPLATE.replace("bf.scope_comment()", "bf.scope_comment(false)"),
+            encoding="utf-8",
+        )
+        self.bf._props({"token": "tok_SECRET"})
+        self.bf._bf_parent("Panel_test")
+        self.bf._bf_mount("s0")
+        out = self.backend.render_named("fragment_server", self.bf, {})
+
+        self.assertTrue(out.startswith("<!--bf-scope:Widget_test|h=Panel_test|m=s0-->"))
+        self.assertNotIn("tok_SECRET", out)
+
     def test_keep_nonnil_spells_js_nullish_coalescing(self):
         """A value-position JS `l ?? r` renders as
         `(bf.keep_nonnil(l) or [r])[0]` (#3839): only `None` and Jinja's

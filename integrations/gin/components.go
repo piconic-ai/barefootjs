@@ -987,6 +987,129 @@ type QueryTodoItemProps struct {
 	Draft string `json:"-"`
 }
 
+// IslandCounterInput is the user-facing input type.
+type IslandCounterInput struct {
+	ScopeID string // Optional: if empty, random ID is generated
+	BfParent string // Optional: parent scope id
+	BfMount string // Optional: slot id in parent
+	Label string
+	Initial bf.Opt[float64] `json:"initial,omitzero"`
+}
+
+// IslandCounterProps is the props type for the IslandCounter component.
+type IslandCounterProps struct {
+	ScopeID string `json:"-"`
+	BfIsRoot bool `json:"-"`
+	BfIsChild bool `json:"-"`
+	BfParent string `json:"-"`
+	BfMount string `json:"-"`
+	BfDataKey string `json:"-"`
+	Scripts *bf.ScriptCollector `json:"-"`
+	Portals *bf.PortalCollector `json:"-"`
+	BfCallerProps map[string]interface{} `json:"-"`
+	Label string `json:"label"`
+	Initial interface{} `json:"initial"`
+	Count float64 `json:"-"`
+}
+
+// ThemeContextValue represents a themecontextvalue.
+type ThemeContextValue struct {
+	Theme interface{} `json:"theme"`
+}
+
+// IslandThemeProviderInput is the user-facing input type.
+type IslandThemeProviderInput struct {
+	ScopeID string // Optional: if empty, random ID is generated
+	BfParent string // Optional: parent scope id
+	BfMount string // Optional: slot id in parent
+	Initial string
+	Children interface{}
+}
+
+// IslandThemeProviderProps is the props type for the IslandThemeProvider component.
+type IslandThemeProviderProps struct {
+	ScopeID string `json:"-"`
+	BfIsRoot bool `json:"-"`
+	BfIsChild bool `json:"-"`
+	BfParent string `json:"-"`
+	BfMount string `json:"-"`
+	BfDataKey string `json:"-"`
+	Scripts *bf.ScriptCollector `json:"-"`
+	Portals *bf.PortalCollector `json:"-"`
+	BfCallerProps map[string]interface{} `json:"-"`
+	Initial string `json:"initial"`
+	Children interface{} `json:"-"`
+	Theme string `json:"-"`
+}
+
+// IslandThemeLabelInput is the user-facing input type.
+type IslandThemeLabelInput struct {
+	ScopeID string // Optional: if empty, random ID is generated
+	BfParent string // Optional: parent scope id
+	BfMount string // Optional: slot id in parent
+	Ctx map[string]interface{}
+}
+
+// IslandThemeLabelProps is the props type for the IslandThemeLabel component.
+type IslandThemeLabelProps struct {
+	ScopeID string `json:"-"`
+	BfIsRoot bool `json:"-"`
+	BfIsChild bool `json:"-"`
+	BfParent string `json:"-"`
+	BfMount string `json:"-"`
+	BfDataKey string `json:"-"`
+	Scripts *bf.ScriptCollector `json:"-"`
+	Portals *bf.PortalCollector `json:"-"`
+	BfCallerProps map[string]interface{} `json:"-"`
+	Ctx map[string]interface{} `json:"-"`
+}
+
+// ServerIslandsUser represents a serverislandsuser.
+type ServerIslandsUser struct {
+	Name string `json:"name"`
+	Email string `json:"email"`
+}
+
+// ServerIslandsItem represents a serverislandsitem.
+type ServerIslandsItem struct {
+	ID string `json:"id"`
+	Label string `json:"label"`
+	Count float64 `json:"count"`
+}
+
+// ServerIslandsInput is the user-facing input type.
+type ServerIslandsInput struct {
+	ScopeID string // Optional: if empty, random ID is generated
+	BfParent string // Optional: parent scope id
+	BfMount string // Optional: slot id in parent
+	Token string
+	User ServerIslandsUser
+	Theme string
+	Items []ServerIslandsItem
+}
+
+// ServerIslandsProps is the props type for the ServerIslands component.
+type ServerIslandsProps struct {
+	ScopeID string `json:"-"`
+	BfIsRoot bool `json:"-"`
+	BfIsChild bool `json:"-"`
+	BfNoHost bool `json:"-"`
+	BfParent string `json:"-"`
+	BfMount string `json:"-"`
+	BfDataKey string `json:"-"`
+	Scripts *bf.ScriptCollector `json:"-"`
+	Portals *bf.PortalCollector `json:"-"`
+	BfCallerProps map[string]interface{} `json:"-"`
+	Token string `json:"token"`
+	User ServerIslandsUser `json:"user"`
+	Theme string `json:"theme"`
+	Items []ServerIslandsItem `json:"items"`
+	IslandCounterSlot2 IslandCounterProps `json:"-"`
+	IslandCounterSlot3 IslandCounterProps `json:"-"`
+	IslandThemeProviderSlot6 IslandThemeProviderProps `json:"-"`
+	IslandThemeLabelSlot5 IslandThemeLabelProps `json:"-"`
+}
+
 // bfBodyLiveChildIn is BodyLiveChildInput as NewBodyLiveChildProps reads it: each
 // bf.Opt field as its JS value.
 type bfBodyLiveChildIn struct {
@@ -1112,6 +1235,70 @@ type bfQueryTodoAppIn struct {
 	BfParent string // Optional: parent scope id
 	BfMount string // Optional: slot id in parent
 	InitialTodos interface{}
+}
+
+// bfIslandCounterIn is IslandCounterInput as NewIslandCounterProps reads it: each
+// bf.Opt field as its JS value.
+type bfIslandCounterIn struct {
+	ScopeID string // Optional: if empty, random ID is generated
+	BfParent string // Optional: parent scope id
+	BfMount string // Optional: slot id in parent
+	Label string
+	Initial interface{}
+}
+
+// bfIslandThemeProviderIn is IslandThemeProviderInput as NewIslandThemeProviderProps reads it: each
+// bf.Opt field as its JS value.
+type bfIslandThemeProviderIn struct {
+	ScopeID string // Optional: if empty, random ID is generated
+	BfParent string // Optional: parent scope id
+	BfMount string // Optional: slot id in parent
+	Initial string
+	Children interface{}
+}
+
+// IslandCounter computes at least one field from an input prop when its
+// props are constructed, so a per-row override inside a composite loop row
+// cannot be applied by patching fields — the derived field would keep the
+// shared instance's one-shot value on every row (#2448). This rebuilder
+// re-runs NewIslandCounterProps with the row's overrides folded into the
+// Input; the parent calls it through bf_reprops.
+func init() {
+	bf.RegisterReprops("IslandCounter", func(base interface{}, kv ...interface{}) (interface{}, error) {
+		b, ok := base.(IslandCounterProps)
+		if !ok {
+			return nil, bf.RepropsTypeError("IslandCounter", base)
+		}
+		in := IslandCounterInput{
+			ScopeID: b.ScopeID,
+			BfParent: b.BfParent,
+			BfMount: b.BfMount,
+			Label: b.Label,
+			Initial: bf.Coerce(IslandCounterInput{}.Initial, b.Initial),
+		}
+		for i := 0; i < len(kv); i += 2 {
+			name, _ := kv[i].(string)
+			var err error
+			switch name {
+			case "Label":
+				err = bf.RepropsAssign("IslandCounter", "Label", &in.Label, kv[i+1])
+			case "Initial":
+				err = bf.RepropsAssign("IslandCounter", "Initial", &in.Initial, kv[i+1])
+			default:
+				err = bf.RepropsUnknownFieldError("IslandCounter", name)
+			}
+			if err != nil {
+				return nil, err
+			}
+		}
+		p := NewIslandCounterProps(in)
+		// Props-only state, absent from Input and therefore not rebuilt.
+		p.Scripts = b.Scripts
+		p.BfIsRoot = b.BfIsRoot
+		p.BfIsChild = b.BfIsChild
+		p.BfDataKey = b.BfDataKey
+		return p, nil
+	})
 }
 
 // NewAIChatInteractiveProps creates AIChatInteractiveProps from AIChatInteractiveInput.
@@ -2158,5 +2345,135 @@ func NewQueryTodoItemProps(in QueryTodoItemInput) QueryTodoItemProps {
 		Todo: in.Todo,
 		Editing: false,
 		Draft: "",
+	}
+}
+
+// NewIslandCounterProps creates IslandCounterProps from IslandCounterInput.
+func NewIslandCounterProps(input IslandCounterInput) IslandCounterProps {
+	in := bfIslandCounterIn{
+		Initial: input.Initial.V(),
+		ScopeID: input.ScopeID,
+		BfParent: input.BfParent,
+		BfMount: input.BfMount,
+		Label: input.Label,
+	}
+	scopeID := in.ScopeID
+	if scopeID == "" {
+		scopeID = "IslandCounter_" + randomID(6)
+	}
+
+	var initial float64 = 0
+	if !bf.IsNullish(in.Initial) {
+		initial = bf.ToFloat64(in.Initial)
+	}
+
+	bfCallerProps := map[string]interface{}{}
+	bfCallerProps["label"] = in.Label
+	if input.Initial.Passed() {
+		bfCallerProps["initial"] = input.Initial.V()
+	}
+
+	return IslandCounterProps{
+		ScopeID: scopeID,
+		BfParent: in.BfParent,
+		BfMount: in.BfMount,
+		BfCallerProps: bfCallerProps,
+		Label: in.Label,
+		Initial: in.Initial,
+		Count: initial,
+	}
+}
+
+// NewIslandThemeProviderProps creates IslandThemeProviderProps from IslandThemeProviderInput.
+func NewIslandThemeProviderProps(input IslandThemeProviderInput) IslandThemeProviderProps {
+	in := bfIslandThemeProviderIn{
+		ScopeID: input.ScopeID,
+		BfParent: input.BfParent,
+		BfMount: input.BfMount,
+		Initial: input.Initial,
+		Children: bf.ChildrenIn(input.Children),
+	}
+	scopeID := in.ScopeID
+	if scopeID == "" {
+		scopeID = "IslandThemeProvider_" + randomID(6)
+	}
+
+	bfCallerProps := map[string]interface{}{}
+	bfCallerProps["initial"] = in.Initial
+
+	return IslandThemeProviderProps{
+		ScopeID: scopeID,
+		BfParent: in.BfParent,
+		BfMount: in.BfMount,
+		BfCallerProps: bfCallerProps,
+		Initial: in.Initial,
+		Children: in.Children,
+		Theme: in.Initial,
+	}
+}
+
+// NewIslandThemeLabelProps creates IslandThemeLabelProps from IslandThemeLabelInput.
+func NewIslandThemeLabelProps(in IslandThemeLabelInput) IslandThemeLabelProps {
+	scopeID := in.ScopeID
+	if scopeID == "" {
+		scopeID = "IslandThemeLabel_" + randomID(6)
+	}
+
+	bfCallerProps := map[string]interface{}{}
+
+	return IslandThemeLabelProps{
+		ScopeID: scopeID,
+		BfParent: in.BfParent,
+		BfMount: in.BfMount,
+		BfCallerProps: bfCallerProps,
+		Ctx: in.Ctx,
+	}
+}
+
+// NewServerIslandsProps creates ServerIslandsProps from ServerIslandsInput.
+func NewServerIslandsProps(in ServerIslandsInput) ServerIslandsProps {
+	scopeID := in.ScopeID
+	if scopeID == "" {
+		scopeID = "ServerIslands_" + randomID(6)
+	}
+
+	bfCallerProps := map[string]interface{}{}
+	bfCallerProps["token"] = in.Token
+	bfCallerProps["user"] = in.User
+	bfCallerProps["theme"] = in.Theme
+	bfCallerProps["items"] = in.Items
+
+	return ServerIslandsProps{
+		ScopeID: scopeID,
+		BfParent: in.BfParent,
+		BfMount: in.BfMount,
+		BfCallerProps: bfCallerProps,
+		Token: in.Token,
+		User: in.User,
+		Theme: in.Theme,
+		Items: in.Items,
+		IslandCounterSlot2: NewIslandCounterProps(IslandCounterInput{
+			ScopeID: scopeID + "_s2",
+			BfParent: scopeID,
+			BfMount: "s2",
+			Label: bf.String(bf.EvalExpr("{\"kind\":\"member\",\"object\":{\"kind\":\"identifier\",\"name\":\"user\"},\"property\":\"name\"}", map[string]any{"user": in.User})),
+			Initial: bf.Coerce(IslandCounterInput{}.Initial, 1),
+		}),
+		IslandCounterSlot3: NewIslandCounterProps(IslandCounterInput{
+			ScopeID: scopeID + "_s3",
+			BfParent: scopeID,
+			BfMount: "s3",
+		}),
+		IslandThemeProviderSlot6: NewIslandThemeProviderProps(IslandThemeProviderInput{
+			ScopeID: scopeID + "_s6",
+			BfParent: scopeID,
+			BfMount: "s6",
+			Initial: in.Theme,
+		}),
+		IslandThemeLabelSlot5: NewIslandThemeLabelProps(IslandThemeLabelInput{
+			ScopeID: scopeID + "_s5",
+			BfParent: scopeID,
+			BfMount: "s5",
+		}),
 	}
 }

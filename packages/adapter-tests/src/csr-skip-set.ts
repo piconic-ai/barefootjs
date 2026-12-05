@@ -406,6 +406,11 @@ export const CSR_SKIP_FIXTURES: ReadonlySet<string> = new Set([
  * and that the entry lists the fixture.
  */
 export const CSR_RENDER_DIVERGENCES: Readonly<Record<string, { limitation: string }>> = {
+  // A `"use client"` child of a no-directive parent: the reference renders
+  // it as its own root (`Avatar_*`); a client-only render builds the parent
+  // in the browser too, so the child stays a slot of it (`test_s0`).
+  'server-component-client-child': { limitation: 'csr-server-component-child-scope' },
+  'children-body-const-fallback-read': { limitation: 'csr-server-component-child-scope' },
   // An object const holding an arrow, read for a listed key in markup: the
   // CSR template does not carry the const, so `{H.safe}` renders empty.
   'module-const-inherited-key-object-safe': { limitation: 'csr-template-object-const-function-property' },

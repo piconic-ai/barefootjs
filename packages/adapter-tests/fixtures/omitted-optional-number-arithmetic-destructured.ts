@@ -9,6 +9,7 @@ export const fixture = createFixture({
   id: 'omitted-optional-number-arithmetic-destructured',
   description: 'Arithmetic over an omitted destructured optional number prop (undefined → NaN)',
   source: `
+'use client'
 export function OmittedOptionalNumberArithmeticDestructured({ n, zero }: { n?: number; zero?: number }) {
   return (
     <p data-n={n * 2} data-zero={zero - 1}>

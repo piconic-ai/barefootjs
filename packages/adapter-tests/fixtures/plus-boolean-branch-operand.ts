@@ -11,6 +11,7 @@ export const fixture = createFixture({
   id: 'plus-boolean-branch-operand',
   description: 'A dynamic + over an operand that yields a comparison boolean prints and adds the boolean as JS does',
   source: `
+'use client'
 export function PlusBooleanBranchOperand(props: { zero: number; one: number; x: string | number; k: string | number }) {
   return (
     <p data-v={(props.zero > 0 && 2) + props.x}>

@@ -16,6 +16,7 @@ export const fixture = createFixture({
   id: 'module-const-loop-source-child-component',
   description: 'A module-scope const array `.map()`\'d over a child component renders on every adapter (#2946)',
   source: `
+'use client'
 import { ListItem } from './list-item'
 
 const items = [{ label: 'Alpha' }, { label: 'Beta' }]
@@ -32,6 +33,7 @@ export function ModuleConstLoopSourceChildComponent() {
 `,
   components: {
     './list-item.tsx': `
+'use client'
 export function ListItem({ label, className }: { label: string; className?: string }) {
   return <li className={className}>{label}</li>
 }

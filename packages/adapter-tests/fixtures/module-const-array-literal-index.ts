@@ -19,6 +19,7 @@ export const fixture = createFixture({
   id: 'module-const-array-literal-index',
   description: 'a module array const read with a literal index renders the element in every position',
   source: `
+'use client'
 import { IdxChild, IdxPropsChild } from './idx-child'
 const QS = ['a1', 'b"c', 'l1\\nl2', \`m1
 m2\`]
@@ -61,6 +62,7 @@ export function ModuleConstArrayLiteralIndex({ on = true, PS }: { on?: boolean; 
 `,
   components: {
     './idx-child.tsx': `
+'use client'
 const CS = ['c0', 'c"1']
 export function IdxChild({ v, n }: { v: string; n: number }) {
   return (

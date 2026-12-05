@@ -10,6 +10,7 @@ export const fixture = createFixture({
   id: 'nullish-coalesce-array-matrix',
   description: '`??` over an optional array keeps a present empty array and falls back only when absent or null',
   source: `
+'use client'
 type Props = { a: number[]; absent?: number[]; nul?: number[] | null; empty?: number[]; full?: number[] }
 
 export function NullishCoalesceArrayMatrix(props: Props) {

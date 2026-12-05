@@ -7,6 +7,7 @@ export const fixture = createFixture({
   id: 'intersection-member-record-arm',
   description: 'A key read through an inline intersection with a Record constituent renders its value',
   source: `
+'use client'
 type B = { label: string }
 function IntersectionMemberRecordArm(props: { data: Record<string, string> & B }) {
   return <p>{props.data.label}:{props.data['extra']}</p>

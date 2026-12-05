@@ -10,6 +10,7 @@ export const fixture = createFixture({
   id: 'string-concat-plus',
   description: 'String concatenation via the + operator',
   source: `
+'use client'
 function StringConcatPlus({ name }: { name: string }) {
   return <div>{'Hello, ' + name + '!'}</div>
 }

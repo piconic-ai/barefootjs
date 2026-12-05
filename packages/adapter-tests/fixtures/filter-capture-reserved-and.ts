@@ -9,6 +9,7 @@ export const fixture = createFixture({
   id: 'filter-capture-reserved-and',
   description: 'A filter capture named like a template keyword reads the enclosing value',
   source: `
+'use client'
 export function FilterCaptureReservedAnd(props: { tags: string[] }) {
   return (
     <ul>{props.tags.map(and => (

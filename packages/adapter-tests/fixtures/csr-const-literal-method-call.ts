@@ -13,6 +13,7 @@ export const fixture = createFixture({
   id: 'csr-const-literal-method-call',
   description: 'A const computed by a method on a literal renders on a CSR mount',
   source: `
+'use client'
 export function Tags(props: { kind: string; word: string; slot: string }) {
   const known = ['doc', 'api'].includes(props.kind)
   const label = known ? 'known' : 'other'

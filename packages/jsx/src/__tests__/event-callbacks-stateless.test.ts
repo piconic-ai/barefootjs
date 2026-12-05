@@ -128,8 +128,21 @@ describe('event callbacks on stateless components', () => {
     expect(ctx.hasUseClientDirective).toBe(false)
   })
 
+  // #4100: without "use client" the handler would never be attached, since
+  // a server component ships no JavaScript on Hono. The build says so.
+  test('HonoAdapter refuses an event handler in a component without "use client" (BF005)', () => {
+    const source = `
+      export function SortHeader({ label, onSort }: { label: string; onSort: () => void }) {
+        return <th onClick={onSort}>{label}</th>
+      }
+    `
+    const result = compileJSX(source, 'SortHeader.tsx', { adapter: new HonoAdapter() })
+    expect(result.errors.map(e => e.code)).toEqual(['BF005'])
+  })
+
   test('HonoAdapter does not throw for stateless event-wiring components', () => {
     const source = `
+      'use client'
       interface SortHeaderProps {
         label: string
         onSort: () => void

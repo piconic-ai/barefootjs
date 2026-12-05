@@ -10,6 +10,7 @@ export const fixture = createFixture({
   id: 'template-delimiter-contextual-escape',
   description: 'A tag-opening brace in a template-literal URL attribute and in style element text prints as written',
   source: `
+'use client'
 export function TemplateDelimiterContextualEscape({ a }: { a: string }) {
   return (
     <div>

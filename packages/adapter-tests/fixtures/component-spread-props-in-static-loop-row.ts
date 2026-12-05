@@ -9,6 +9,7 @@ export const fixture = createFixture({
   id: 'component-spread-props-in-static-loop-row',
   description: 'A props spread onto a child component in a static-array loop row',
   source: `
+'use client'
 import { Tag } from './tag'
 export function StaticList(props: { tone?: string; size?: string; label?: string }) {
   const fixed = ['x', 'y']
@@ -17,6 +18,7 @@ export function StaticList(props: { tone?: string; size?: string; label?: string
 `,
   components: {
     './tag.tsx': `
+'use client'
 export function Tag(props: { tone?: string; size?: string; label?: string }) {
   return <span data-tone={props.tone} data-size={props.size}>{props.label}:{props.tone ? 'toned' : 'plain'}</span>
 }

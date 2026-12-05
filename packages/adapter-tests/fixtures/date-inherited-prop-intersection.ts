@@ -8,6 +8,7 @@ export const fixture = createFixture({
   id: 'date-inherited-prop-intersection',
   description: 'Date prop reached through an intersection type: getUTCFullYear() renders via the date helper',
   source: `
+'use client'
 interface Base { at: Date }
 type Props = Base & { label: string }
 function DateInheritedPropIntersection(props: Props) {

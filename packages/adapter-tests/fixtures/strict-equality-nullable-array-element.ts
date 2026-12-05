@@ -11,6 +11,7 @@ export const fixture = createFixture({
   id: 'strict-equality-nullable-array-element',
   description: '!== between an element of a nullable object array and itself is false',
   source: `
+'use client'
 interface Row { id: number }
 
 export function StrictEqualityNullableArrayElement({ rows }: { rows: Row[] | null }) {

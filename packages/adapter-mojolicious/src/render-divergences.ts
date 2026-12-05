@@ -27,6 +27,9 @@ import type { RenderDivergences } from '@barefootjs/jsx'
 // refuses loudly with BF101 at compile time instead of silently crashing
 // Perl `strict`-mode template execution — see `conformance-pins.ts`.
 export const renderDivergences: RenderDivergences = {
+  // Children are rendered before the component they are passed to, so a
+  // consumer among them does not see the context that component provides.
+  'context-provider-component-children': { limitation: 'context-consumer-in-provider-component-children' },
   // A block memo computing `typeof` in a local before its `return`: the
   // memo is left uncomputed, so the slot renders empty.
   'memo-typeof-block-statements': { limitation: 'memo-block-unlowered-operator' },

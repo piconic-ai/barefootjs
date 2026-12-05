@@ -7,6 +7,7 @@ export const fixture = createFixture({
   id: 'date-intersection-member-destructured',
   description: 'Date reached through a destructured prop typed as an inline intersection renders via the date helper',
   source: `
+'use client'
 type A = { at: Date }
 type B = { label: string }
 function DateIntersectionMemberDestructured({ data }: { data: A & B }) {

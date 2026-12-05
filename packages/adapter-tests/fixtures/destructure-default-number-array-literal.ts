@@ -11,6 +11,7 @@ export const fixture = createFixture({
   id: 'destructure-default-number-array-literal',
   description: 'A parameter destructure default that is a number array literal applies to an absent prop only',
   source: `
+'use client'
 export function DestructureDefaultNumberArrayLiteral({ n = [1, 2] }: { n?: number[] }) {
   return (
     <div data-n={n.join(',')}>

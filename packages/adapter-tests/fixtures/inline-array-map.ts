@@ -10,6 +10,7 @@ export const fixture = createFixture({
   id: 'inline-array-map',
   description: '.map() directly over an inline array literal',
   source: `
+'use client'
 export function InlineArrayMap() {
   return (
     <ul>

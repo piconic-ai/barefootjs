@@ -4,6 +4,7 @@ export const fixture = createFixture({
   id: 'fractional-number-array-prop',
   description: 'A number-array prop preserves fractional values in loop rows',
   source: `
+'use client'
 export function Fractions(props: { values: number[] }) {
   return <div>{props.values.map(value => <span key={value}>{value}</span>)}</div>
 }

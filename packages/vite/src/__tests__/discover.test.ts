@@ -5,36 +5,9 @@ import { join } from 'node:path'
 import {
   buildChildNameIndex,
   computeClientEntryPaths,
-  hasUseClientDirective,
   discoverComponentFiles,
   discoverComponents,
 } from '../discover.ts'
-
-describe('hasUseClientDirective', () => {
-  test('detects a leading double-quoted directive', () => {
-    expect(hasUseClientDirective('"use client"\nexport function A() {}')).toBe(true)
-  })
-
-  test('detects a leading single-quoted directive', () => {
-    expect(hasUseClientDirective("'use client'\nexport function A() {}")).toBe(true)
-  })
-
-  test('skips leading block comments before the directive', () => {
-    expect(hasUseClientDirective('/* c */\n\'use client\'\nexport function A() {}')).toBe(true)
-  })
-
-  test('skips leading line comments before the directive', () => {
-    expect(hasUseClientDirective('// c\n\'use client\'\nexport function A() {}')).toBe(true)
-  })
-
-  test('returns false for a server-only file', () => {
-    expect(hasUseClientDirective('export function A() { return <div/> }')).toBe(false)
-  })
-
-  test('returns false when the directive is not the first statement', () => {
-    expect(hasUseClientDirective('const x = 1\n\'use client\'')).toBe(false)
-  })
-})
 
 describe('discoverComponentFiles', () => {
   let dir: string
@@ -82,6 +55,35 @@ describe('discoverComponents', () => {
     expect(byName['Server.tsx']).toBe(false)
   })
 
+  // The classification is the compiler's (`scanComponentFile`): any
+  // top-level `'use client'` statement counts, in either quote style, after
+  // comments or another directive. A second, text-prefix rule here used to
+  // call the last two server-only while the per-file compile called them
+  // client.
+  test('classifies the directive the way the compiler does', async () => {
+    dir = await mkdtemp(join(tmpdir(), 'barefoot-discover-directive-'))
+    const sources: Record<string, string> = {
+      'Double.tsx': '"use client"\nexport function Double() {}',
+      'BlockComment.tsx': '/* c */\n\'use client\'\nexport function BlockComment() {}',
+      'LineComment.tsx': '// c\n\'use client\'\nexport function LineComment() {}',
+      'AfterStrict.tsx': '\'use strict\'\n\'use client\'\nexport function AfterStrict() {}',
+      'AfterStatement.tsx': 'const x = 1\n\'use client\'\nexport function AfterStatement() {}',
+      'InString.tsx': 'export const s = "\'use client\'"\nexport function InString() {}',
+    }
+    for (const [name, source] of Object.entries(sources)) await writeFile(join(dir, name), source)
+
+    const found = await discoverComponents([dir], p => Bun.file(p).text())
+    const byName = Object.fromEntries(found.map(f => [f.absPath.slice(dir.length + 1), f.isClient]))
+    expect(byName).toEqual({
+      'Double.tsx': true,
+      'BlockComment.tsx': true,
+      'LineComment.tsx': true,
+      'AfterStrict.tsx': true,
+      'AfterStatement.tsx': true,
+      'InString.tsx': false,
+    })
+  })
+
   // #2767: a plain server file that renders a 'use client' descendant needs
   // its OWN client bundle too — it's the file whose compiled init actually
   // owns the `initChild(...)` call reaching that descendant. Exercises the
@@ -101,6 +103,22 @@ describe('discoverComponents', () => {
     expect(byName['Child.tsx']).toBe(true)
     expect(byName['Parent.tsx']).toBe(true)
     expect(byName['Leaf.tsx']).toBe(false)
+  })
+
+  // #4100: on an adapter that keeps server components on the server, the
+  // parent emits no client JS and the child is a hydration root of its own,
+  // so the parent has nothing to bundle.
+  test('with serverComponentsStayOnServer, only the client child needs an entry', async () => {
+    dir = await mkdtemp(join(tmpdir(), 'barefoot-discover-entry-server-'))
+    await writeFile(join(dir, 'Child.tsx'), '\'use client\'\nexport function Child() { return <span/> }')
+    await writeFile(
+      join(dir, 'Parent.tsx'),
+      "import { Child } from './Child'\nexport function Parent() { return <div><Child/></div> }",
+    )
+
+    const found = await discoverComponents([dir], p => Bun.file(p).text(), { serverComponentsStayOnServer: true })
+    const byName = Object.fromEntries(found.map(f => [f.absPath.slice(dir.length + 1), f.needsClientEntry]))
+    expect(byName).toEqual({ 'Child.tsx': true, 'Parent.tsx': false })
   })
 })
 

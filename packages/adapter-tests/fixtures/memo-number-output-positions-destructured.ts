@@ -37,6 +37,7 @@ export function MemoNumberOutputPositionsDestructured({ n, zero, on, items }: { 
 `,
   components: {
     './number-label.tsx': `
+'use client'
 export function NumberLabel({ value }: { value: number }) {
   return <i>{value}</i>
 }

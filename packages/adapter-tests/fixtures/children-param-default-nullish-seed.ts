@@ -9,6 +9,7 @@ export const fixture = createFixture({
   id: 'children-param-default-nullish-seed',
   description: 'A defaulted children parameter seeding a signal through ?? renders the default or the markup',
   source: `
+'use client'
 import { Note } from './note'
 export function Host() {
   return <div><Note /><Note><i>p</i></Note></div>

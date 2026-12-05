@@ -44,6 +44,7 @@ export function RootIsChildCall() {
 `,
   components: {
     './row.tsx': `
+'use client'
 export function Row({ children, ...rest }: { children?: unknown; [key: string]: unknown }) {
   return <div {...rest}>{children}</div>
 }

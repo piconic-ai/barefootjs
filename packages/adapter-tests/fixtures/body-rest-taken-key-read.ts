@@ -9,6 +9,7 @@ export const fixture = createFixture({
   id: 'body-rest-taken-key-read',
   description: 'A read of a taken key through a props-object body rest is refused',
   source: `
+'use client'
 export function BodyRestTaken(props: { label: string; id?: string }) {
   const { label, ...rest } = props
   return <p>{label}[{rest.label}]</p>

@@ -118,6 +118,32 @@ class IslandTest < Minitest::Test
     end
   end
 
+  # #4100: an island starts unlinked. A server-only tree in it names no
+  # host, even when the island is rendered while a client component's
+  # template runs (an enclosing, linked `render_child` call).
+  def test_a_server_only_tree_in_an_island_names_no_host
+    page_manifest = JSON.parse(JSON.generate(
+      'Page' => { markedTemplate: 'Page.erb', components: {
+        Page: { markedTemplate: 'Page.erb' },
+        Row: { markedTemplate: 'Row.erb' },
+      } },
+    ), symbolize_names: true)
+    Dir.mktmpdir do |dir|
+      File.write(File.join(dir, 'Page.erb'),
+                 %(<i bf-s="<%= bf.scope_attr %>" <%= bf.hydration_attrs(false) %>><%= bf.render_from_server('row', { _bf_slot: 's0' }) %></i>\n))
+      File.write(File.join(dir, 'Row.erb'), %(<b bf-s="<%= bf.scope_attr %>" <%= bf.hydration_attrs(false) %>>row</b>\n))
+      backend = BarefootJS::Backend::Erb.new(path: dir)
+      root = BarefootJS::Context.new(backend, manifest: page_manifest)
+      root._scope_id('Panel_test')
+      root.register_child_renderer('host', ->(_props, _caller) { root.island('Page') })
+
+      out = root.render_child('host', { _bf_slot: 's0' })
+
+      assert_match(/\A<i bf-s="(Page_\d{6})" ><b bf-s="\1_s0" >row<\/b><\/i>\z/, out)
+      refute_match(/bf-h=|bf-m=|bf-r=|bf-p=/, out)
+    end
+  end
+
   def test_string_keyed_manifest_seeds_defaults
     # `JSON.parse` without `symbolize_names:` -- the plain way to read it.
     Dir.mktmpdir do |dir|

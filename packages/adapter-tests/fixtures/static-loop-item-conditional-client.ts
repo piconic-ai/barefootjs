@@ -18,6 +18,7 @@ export const fixture = createFixture({
   id: 'static-loop-item-conditional-client',
   description: 'static array + item-bound conditional + /* @client */ suppresses the BF101 refusal (#2898, #2911)',
   source: `
+'use client'
 type Item = { id: number; label: string; active: boolean; tag: string | null }
 export function StaticLoopItemConditionalClient() {
   const items: Item[] = []

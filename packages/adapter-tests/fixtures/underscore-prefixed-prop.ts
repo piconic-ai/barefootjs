@@ -9,6 +9,7 @@ export const fixture = createFixture({
   id: 'underscore-prefixed-prop',
   description: 'Props named with one or more leading underscores render their values',
   source: `
+'use client'
 export function UnderscoreProp(props: { value: string; _value: string; __bf_root_value: string }) {
   return <p data-plain={props.value} data-one={props._value} data-other={props.__bf_root_value}>{props._value}</p>
 }

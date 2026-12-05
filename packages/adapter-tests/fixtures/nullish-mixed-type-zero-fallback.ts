@@ -28,6 +28,7 @@ export const fixture = createFixture({
   id: 'nullish-mixed-type-zero-fallback',
   description: 'An omitted prop takes a zero fallback of another type, and an omitted alias prop inside a ?? chain reaches the fallback',
   source: `
+'use client'
 type Tone = 'warm' | 'cool'
 
 export function NullishMixedTypeZeroFallback(props: {

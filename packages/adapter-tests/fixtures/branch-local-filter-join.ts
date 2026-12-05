@@ -32,6 +32,7 @@ export const fixture = createFixture({
   id: 'branch-local-filter-join',
   description: 'Branch-local .filter(Boolean).join() chain inlined at an attribute',
   source: `
+'use client'
 function BranchLocalFilterJoin({ on, label }: { on?: boolean; label?: string }) {
   if (on) {
     const merged = [label, 'extra'].filter(Boolean).join(' ')

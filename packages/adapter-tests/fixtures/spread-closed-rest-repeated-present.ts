@@ -11,6 +11,7 @@ export const fixture = createFixture({
   id: 'spread-closed-rest-repeated-present',
   description: 'A rest key read inside a larger value renders an empty string and 0',
   source: `
+'use client'
 type P = { id?: string; title?: string; n?: number; on?: boolean }
 export function SpreadClosedRestRepeatedPresent({ on, ...rest }: P) {
   return (

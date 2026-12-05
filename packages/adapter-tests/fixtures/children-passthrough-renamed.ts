@@ -30,6 +30,7 @@ export const fixture = createFixture({
   id: 'children-passthrough-renamed',
   description: 'A renamed children destructure renders nothing when the caller passes no children',
   source: `
+'use client'
 import { Panel } from './panel'
 export function Page() {
   return <Panel title="T" />
@@ -37,6 +38,7 @@ export function Page() {
 `,
   components: {
     './panel.tsx': `
+'use client'
 export function Panel(props: { title?: unknown; children?: unknown }) {
   const { children: kids } = props
   return (

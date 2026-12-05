@@ -10,6 +10,7 @@ export const fixture = createFixture({
   id: 'loop-param-shadows-inlined-const',
   description: 'An item param named like an inlined literal constant leaves the constant intact after the loop',
   source: `
+'use client'
 export function LoopParamShadowsInlinedConst(props: { rows: string[] }) {
   const label = 'outer'
   return (

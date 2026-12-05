@@ -40,6 +40,7 @@ export const fixture = createFixture({
   id: 'date-client-catalogued',
   description: '/* @client */ with a catalogued Date method (toISOString) — no revival wrapper needed, hydrate-safe via date()',
   source: `
+'use client'
 export function DateClientCatalogued({ createdAt }: { createdAt: Date }) {
   return <div>{/* @client */ createdAt.toISOString()}</div>
 }

@@ -5178,6 +5178,62 @@
           }
         }
       },
+      "context-provider-component-children": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "context-consumer-in-provider-component-children"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "context-consumer-in-provider-component-children"
+          ]
+        },
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "context-consumer-in-provider-component-children"
+          ]
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "context-consumer-in-provider-component-children"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "context-consumer-in-provider-component-children"
+          ]
+        },
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "context-consumer-in-provider-component-children"
+          ]
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "context-consumer-in-provider-component-children"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "context-consumer-in-provider-component-children"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "context-consumer-in-provider-component-children"
+          ]
+        }
+      },
       "date-intersection-nested-narrowing": {
         "go-template": {
           "kind": "render",
@@ -23357,6 +23413,10 @@
         "description": "A const initialized from typeof of a prop renders the type name (#3981)",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/const-typeof-prop.ts"
       },
+      "context-provider-component-children": {
+        "description": "A consumer passed as children to a component that provides the context reads the provided value",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/context-provider-component-children.ts"
+      },
       "date-intersection-nested-narrowing": {
         "description": "Nested Date member declared as Date & Date | null across intersection arms renders via the date…",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/date-intersection-nested-narrowing.ts"
@@ -25553,6 +25613,51 @@
       "diagnostics": [
         "BF101"
       ]
+    },
+    "context-consumer-in-provider-component-children": {
+      "title": "Context consumer passed as children to a component that provides the context",
+      "kind": "silent",
+      "given": "a component that wraps its `children` in `<Ctx.Provider value={…}>`, and a caller that passes a `useContext(Ctx)` consumer as those children (`<ThemeProvider value=\"dark\"><ThemeLabel /></ThemeProvider>`)",
+      "expected": "the consumer renders inside the provider, so it reads the provided value (`dark`)",
+      "actual": "renders the children before the component that provides the context, so the consumer reads the `createContext` default (`light`) on the server; the client reads the provided value once it hydrates",
+      "fixtures": [
+        "context-provider-component-children"
+      ],
+      "adapters": [
+        "blade",
+        "erb",
+        "go-template",
+        "jinja",
+        "minijinja",
+        "mojolicious",
+        "pebble",
+        "twig",
+        "xslate"
+      ]
+    },
+    "csr-server-component-child-scope": {
+      "title": "Client child of a no-directive component as a slot of its parent in a client-only render",
+      "kind": "by-design",
+      "given": "a component without `\"use client\"` that renders a `\"use client\"` component",
+      "expected": "the `\"use client\"` child is its own hydration root with a scope id of its own (`bf-s=\"Avatar_…\"`), and the no-directive parent ships no client code",
+      "actual": "renders the child as a slot of the parent (`bf-s=\"test_s0\"`), because the parent itself is built by client JS and mounts the child (by design)",
+      "fixtures": [
+        "children-body-const-fallback-read",
+        "server-component-client-child"
+      ],
+      "adapters": [
+        "hono",
+        "blade",
+        "erb",
+        "go-template",
+        "jinja",
+        "minijinja",
+        "mojolicious",
+        "pebble",
+        "twig",
+        "xslate"
+      ],
+      "reason": "A no-directive component stays on the server only where a server renders it. A client-only render has no server: every component, with or without the directive, is built in the browser from its client JS, so the parent exists there and creates the child through the ordinary parent-to-child path. Nothing crosses a server boundary in that render, so the guarantee about which props reach the browser has no subject. Giving the child a root-style scope id there would change the mounted output of every client-only app for no effect."
     },
     "csr-template-object-const-function-property": {
       "title": "CSR template reading an object const that holds a function",

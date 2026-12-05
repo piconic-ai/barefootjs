@@ -8,6 +8,7 @@ export const fixture = createFixture({
   id: 'intersection-member-index-signature',
   description: 'A key read through an inline intersection member with an index-signature constituent renders its value',
   source: `
+'use client'
 type A = { [key: string]: string }
 type B = { label: string }
 function IntersectionMemberIndexSignature(props: { data: A & B }) {

@@ -12,6 +12,7 @@ export const fixture = createFixture({
   id: 'pre-whitespace',
   description: '<pre>/<code> with interior spacing and a dynamic slot',
   source: `
+'use client'
 function PreWhitespace({ snippet }: { snippet: string }) {
   return (
     <pre><code>const x = 1;  {snippet}</code></pre>

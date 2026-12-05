@@ -14,6 +14,7 @@ export function Parent() {
 `,
   components: {
     './label.tsx': `
+'use client'
 export function Label({ value }: { value: string }) {
   return <span>{value}</span>
 }

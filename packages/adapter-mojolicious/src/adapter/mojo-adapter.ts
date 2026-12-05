@@ -183,6 +183,12 @@ export class MojoAdapter extends DslTemplateAdapter implements IRNodeEmitter<Moj
   name = 'mojolicious'
   extension = '.html.ep'
   templatesPerComponent = true
+  /** A no-directive component is server output only; its client children are their own roots (#4100). */
+  override serverComponentsStayOnServer = true
+
+  protected override clientRootEntry(componentName: string): string {
+    return `% bf->client_root('${componentName}');\n`
+  }
 
   /**
    * Identifier-path callees the Mojo runtime can render in template
@@ -984,7 +990,10 @@ export class MojoAdapter extends DslTemplateAdapter implements IRNodeEmitter<Moj
     })
     const parts = segments.flatMap((s) => (s.kind === 'entries' ? s.parts : s.expr ? [s.expr] : []))
     const propsStr = parts.length > 0 ? `, ${parts.join(', ')}` : ''
-    return `${captures.join('')}<%== bf->render_child('${tplName}'${propsStr}) %>`
+    // A server component's child call says so: a "use client" child then
+    // renders as a hydration root of its own (#4100).
+    const call = this.serverOnly ? 'render_from_server' : 'render_child'
+    return `${captures.join('')}<%== bf->${call}('${tplName}'${propsStr}) %>`
   }
 
   /** Uniquifies the `presenceOrUndefined` temp binding (`$bf_puN`) so two
@@ -1027,7 +1036,10 @@ export class MojoAdapter extends DslTemplateAdapter implements IRNodeEmitter<Moj
    * own to carry bf-s/bf-p", so both lean on the same runtime helper pair.
    */
   private wrapComponentRootScopeComment(rendered: string): string {
-    return `<%== bf->scope_comment %>${rendered}<%== bf->scope_comment_end %>`
+    // A server component's comment carries no props, and its host only
+    // below a "use client" component (#4100).
+    const open = this.serverOnly ? 'bf->scope_comment(0)' : 'bf->scope_comment'
+    return `<%== ${open} %>${rendered}<%== bf->scope_comment_end %>`
   }
 
   private renderSlot(_slot: IRSlot): string {
@@ -1213,6 +1225,10 @@ export class MojoAdapter extends DslTemplateAdapter implements IRNodeEmitter<Moj
   renderScopeMarker(_instanceIdExpr: string): string {
     // bf-s is the addressable scope id (#1249 — bare, no `~` prefix).
     // hydration_attrs adds bf-h / bf-m / bf-r conditionally.
+    // A server component is no hydration root and its props stay on the
+    // server; it names its host only below a "use client" component, at
+    // any depth, which the runtime decides (#4100).
+    if (this.serverOnly) return `bf-s="<%= bf->scope_attr %>" <%== bf->hydration_attrs(0) %>`
     return `bf-s="<%= bf->scope_attr %>" <%== bf->hydration_attrs %> <%== bf->props_attr %>`
   }
 

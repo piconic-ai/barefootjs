@@ -10,6 +10,7 @@ export const fixture = createFixture({
   id: 'destructure-default-body-renamed',
   description: 'A renamed body destructure default reading an earlier binding leaves a raw read of the same prop untouched',
   source: `
+'use client'
 export function DestructureDefaultBodyRenamed(props: { a?: string; b?: string }) {
   const { a = 'x', b: local = a } = props
   return <p>{local}|{props.b ?? 'raw-missing'}</p>

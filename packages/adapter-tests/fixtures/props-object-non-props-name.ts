@@ -15,6 +15,7 @@ export const fixture = createFixture({
   id: 'props-object-non-props-name',
   description: 'A props object parameter named p, scopeID or bfParent reads the component props in every position',
   source: `
+'use client'
 function Tag({ text }: { text: string }) {
   return <b>{text}</b>
 }

@@ -7,6 +7,7 @@ export const fixture = createFixture({
   id: 'date-intersection-member-literal-arm',
   description: 'Date declared on the object literal arm of a member intersection renders via the date helper',
   source: `
+'use client'
 interface Named { label: string }
 function DateIntersectionMemberLiteralArm(props: { data: (Named & { id: string }) & { at: Date } }) {
   return <p>{props.data.label}:{props.data.at.getUTCFullYear()}</p>

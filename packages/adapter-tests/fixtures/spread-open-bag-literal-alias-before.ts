@@ -15,6 +15,7 @@ export const fixture = createFixture({
   id: 'spread-open-bag-literal-alias-before',
   description: 'A literal htmlFor before an open bag carrying htmlFor renders the bag value once; literals the bag lacks stay',
   source: `
+'use client'
 type P = { [key: string]: unknown }
 export function SpreadOpenBagLiteralAliasBefore({ ...rest }: P) {
   return (

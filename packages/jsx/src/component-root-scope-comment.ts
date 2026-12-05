@@ -25,24 +25,24 @@
  */
 
 import type { ComponentIR, IRComponent } from './types.ts'
+import type { TemplateAdapter } from './adapters/interface.ts'
+import { isServerComponent, isServerOnlyComponent } from './server-component.ts'
 
 /**
  * True when `ir`'s render root needs the comment-based scope marker pair:
  * the root is a single component call (no wrapping element) AND the
- * component is client-interactive (owns a `'use client'` directive, or the
- * client-JS pre-pass determined it needs an init call regardless).
- *
- * Matches the Hono reference's existing `hasClientInteractivity` formula
- * exactly (`isClientComponent || needsInit`) — this function REPLACES that
- * adapter-local computation for the one decision it fed (the scope-comment
- * wrap), not the adapter's other, still-adapter-owned uses of the same two
- * inputs (namespaced prop passthrough to the child, `bf-p` presence).
+ * component hydrates. The pair is what gives such a component a scope for
+ * the hydration walk to find, and it carries the component's serialized
+ * props, so a server component (`isServerOnlyComponent`) gets none: it
+ * does not hydrate, and its props stay on the server (#4100).
  */
-function needsComponentRootScopeComment(ir: ComponentIR): boolean {
+function needsComponentRootScopeComment(
+  ir: ComponentIR,
+  adapter: Pick<TemplateAdapter, 'emitsTemplates'>,
+): boolean {
   if (ir.root.type !== 'component') return false
-  const hasClientInteractivity =
-    ir.metadata.isClientComponent || (ir.metadata.clientAnalysis?.needsInit ?? false)
-  return hasClientInteractivity
+  if (isServerOnlyComponent(ir, adapter)) return false
+  return !isServerComponent(ir) || (ir.metadata.clientAnalysis?.needsInit ?? false)
 }
 
 /**
@@ -53,7 +53,10 @@ function needsComponentRootScopeComment(ir: ComponentIR): boolean {
  * `compileMultipleComponents` and the single-component path can call it
  * identically right after `metadata.clientAnalysis` is set.
  */
-export function decideComponentRootScopeComment(ir: ComponentIR): void {
-  if (!needsComponentRootScopeComment(ir)) return
+export function decideComponentRootScopeComment(
+  ir: ComponentIR,
+  adapter: Pick<TemplateAdapter, 'emitsTemplates'>,
+): void {
+  if (!needsComponentRootScopeComment(ir, adapter)) return
   ;(ir.root as IRComponent).needsScopeComment = true
 }

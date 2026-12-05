@@ -14,6 +14,7 @@ export const fixture = createFixture({
   id: 'raw-text-brace-delimiter-script-type',
   description: 'A tag-opening brace in <script> text prints as written when the type is a template literal or a const',
   source: `
+'use client'
 const MODULE_TYPE = 'module'
 
 export function RawTextBraceDelimiterScriptType({ prefix }: { prefix: string }) {

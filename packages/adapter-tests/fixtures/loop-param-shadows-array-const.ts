@@ -18,6 +18,7 @@ export const fixture = createFixture({
   id: 'loop-param-shadows-array-const',
   description: '.map() param shadowing a computed array const iterates the row value, not the outer const',
   source: `
+'use client'
 export function ArrayConstShadow({ groups, labels }: { groups: string[][]; labels: Record<string, string> }) {
   const entries = Object.keys(labels)
   return (

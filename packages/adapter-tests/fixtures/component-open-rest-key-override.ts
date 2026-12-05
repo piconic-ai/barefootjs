@@ -12,6 +12,7 @@ export const fixture = createFixture({
   id: 'component-open-rest-key-override',
   description: 'A component prop beside an open rest carrying the same htmlFor / crossOrigin key renders the last write once',
   source: `
+'use client'
 import { Parent } from './parent'
 export function ComponentOpenRestKeyOverride() {
   return (
@@ -24,11 +25,13 @@ export function ComponentOpenRestKeyOverride() {
 `,
   components: {
     './named.tsx': `
+'use client'
 export function Named(props: { htmlFor?: string; crossOrigin?: string; tabIndex?: number; tabindex?: string }) {
   return <label htmlFor={props.htmlFor} crossOrigin={props.crossOrigin} tabIndex={props.tabIndex} data-lower={props.tabindex}>n</label>
 }
 `,
     './parent.tsx': `
+'use client'
 import { Named } from './named'
 export function Parent({ ...rest }: { [key: string]: unknown }) {
   return (

@@ -11,7 +11,7 @@ import { describe, test, expect, beforeAll, afterAll } from 'bun:test'
 import { mkdtempSync, writeFileSync, rmSync, mkdirSync } from 'fs'
 import { tmpdir } from 'os'
 import path from 'path'
-import { analyzeComponent } from '../analyzer'
+import { analyzeComponent, findAliasedClientImportsOfServerComponents, scanComponentFile, type ClientImportCorpusRow, type CorpusImportResolver } from '../analyzer'
 import { ErrorCodes } from '../errors'
 
 let fixtureDir: string
@@ -433,5 +433,168 @@ describe('BF003 — client importing server component', () => {
       parentPath
     )
     expect(bf003Errors(ctx)).toHaveLength(0)
+  })
+})
+
+describe('BF003 — aliased imports, answered from the discovered corpus', () => {
+  // A single-file compile cannot resolve `@/…`, so the build tool hands the
+  // check every discovered file (`scanComponentFile` rows) and a resolver
+  // that says which of them a specifier lands on.
+  function row(absPath: string, source: string): ClientImportCorpusRow {
+    const scan = scanComponentFile(source, absPath)
+    return {
+      absPath,
+      isClient: scan.isClient,
+      exportedComponents: scan.exports,
+      hasDefaultExport: scan.hasDefaultExport,
+      componentImports: scan.componentImports,
+    }
+  }
+  const LABEL_PATH = '/app/components/ui/label/index.tsx'
+  // `@/…` and `@ui/…` both point at `/app`; nothing else resolves.
+  const resolveImport: CorpusImportResolver = source => {
+    for (const head of ['@/', '@ui/']) {
+      if (!source.startsWith(head)) continue
+      const tail = source.slice(head.length)
+      return tail === 'components/ui/label' || tail === 'components/ui/label/index' ? LABEL_PATH : null
+    }
+    return null
+  }
+  const check = (rows: ClientImportCorpusRow[]) => findAliasedClientImportsOfServerComponents(rows, resolveImport)
+  const label = row('/app/components/ui/label/index.tsx', `
+    export function Label({ children }: { children?: unknown }) {
+      return <label>{children}</label>
+    }
+  `)
+  const clientLabel = row('/app/components/ui/label/index.tsx', `
+    'use client'
+    export function Label({ children }: { children?: unknown }) {
+      return <label>{children}</label>
+    }
+  `)
+  const form = (specifier: string, binding = '{ Label }', tag = 'Label') => row('/app/components/form.tsx', `
+    'use client'
+    import ${binding} from '${specifier}'
+    export function Form() {
+      return <${tag}>name</${tag}>
+    }
+  `)
+
+  test('fires for a "use client" file importing a no-directive component through an alias', () => {
+    const errors = check([label, form('@/components/ui/label')])
+    expect(errors).toHaveLength(1)
+    expect(errors[0].code).toBe(ErrorCodes.CLIENT_IMPORTING_SERVER)
+    expect(errors[0].severity).toBe('error')
+    expect(errors[0].message).toContain("'Label' from '@/components/ui/label'")
+    expect(errors[0].loc.file).toBe('/app/components/form.tsx')
+    expect(errors[0].suggestion?.message).toContain('ui/label/index.tsx')
+  })
+
+  test('follows a scoped alias head and an explicit /index', () => {
+    expect(check([label, form('@ui/components/ui/label')])).toHaveLength(1)
+    expect(check([label, form('@/components/ui/label/index')])).toHaveLength(1)
+  })
+
+  test('reports the local tag name of a renamed import', () => {
+    const errors = check([
+      label,
+      form('@/components/ui/label', '{ Label as FieldLabel }', 'FieldLabel'),
+    ])
+    expect(errors).toHaveLength(1)
+    expect(errors[0].message).toContain("'FieldLabel'")
+  })
+
+  test('follows a default import to the default export, whatever the importer calls it', () => {
+    const defaultLabel = row('/app/components/ui/label/index.tsx', `
+      export default function Label({ children }: { children?: unknown }) {
+        return <label>{children}</label>
+      }
+    `)
+    const errors = check([defaultLabel, form('@/components/ui/label', 'Label')])
+    expect(errors).toHaveLength(1)
+    expect(errors[0].message).toContain("'Label' from '@/components/ui/label'")
+    const renamed = check([defaultLabel, form('@/components/ui/label', 'FieldLabel', 'FieldLabel')])
+    expect(renamed).toHaveLength(1)
+    expect(renamed[0].message).toContain("'FieldLabel' from '@/components/ui/label'")
+  })
+
+  test('does not match a default import against a module without a default export', () => {
+    expect(check([label, form('@/components/ui/label', 'Label')])).toEqual([])
+  })
+
+  test('does not match a named import the resolved module does not export', () => {
+    expect(check([label, form('@/components/ui/label', '{ Hint }', 'Hint')])).toEqual([])
+  })
+
+  // The resolver is the only evidence of where a specifier points: a file
+  // that shares the imported name and the path suffix is not the target.
+  test('does not fire for a same-named file the specifier does not resolve to', () => {
+    const other = row('/elsewhere/components/ui/label/index.tsx', `
+      export function Label() { return <label>other</label> }
+    `)
+    const toClient: CorpusImportResolver = () => '/app/components/ui/label/index.tsx'
+    expect(findAliasedClientImportsOfServerComponents([other, clientLabel, form('@/components/ui/label')], toClient)).toEqual([])
+    expect(findAliasedClientImportsOfServerComponents([label, form('@/components/ui/label')], () => null)).toEqual([])
+  })
+
+  test('classifies the directive the way the compiler does', () => {
+    const strictClient = row('/app/components/ui/label/index.tsx', `
+      'use strict'
+      'use client'
+      export function Label() { return <label>a</label> }
+    `)
+    expect(strictClient.isClient).toBe(true)
+    expect(check([strictClient, form('@/components/ui/label')])).toEqual([])
+  })
+
+  test('reports two bindings of one import declaration once', () => {
+    const pair = row('/app/components/ui/label/index.tsx', `
+      export function Label() { return <label>a</label> }
+      export function Hint() { return <small>b</small> }
+    `)
+    const both = row('/app/components/form.tsx', `
+      'use client'
+      import { Label, Hint } from '@/components/ui/label'
+      export function Form() { return <div><Label /><Hint /></div> }
+    `)
+    const errors = check([pair, both])
+    expect(errors).toHaveLength(1)
+    expect(errors[0].message).toContain("'Label', 'Hint'")
+  })
+
+  test('does not fire when the target file has "use client"', () => {
+    expect(check([clientLabel, form('@/components/ui/label')])).toEqual([])
+  })
+
+  test('does not fire when the importer has no directive', () => {
+    const page = row('/app/components/page.tsx', `
+      import { Label } from '@/components/ui/label'
+      export function Page() { return <Label>x</Label> }
+    `)
+    expect(check([label, page])).toEqual([])
+  })
+
+  test('does not fire for a package export that only shares the name', () => {
+    expect(check([label, form('some-ui-kit')])).toEqual([])
+    expect(check([label, form('@some/ui-kit/forms')])).toEqual([])
+  })
+
+  test('does not fire for a type-only import or a binding never used as a tag', () => {
+    const typeOnly = row('/app/components/form.tsx', `
+      'use client'
+      import type { Label } from '@/components/ui/label'
+      export function Form(props: { l?: Label }) { return <p>x</p> }
+    `)
+    const unused = row('/app/components/form.tsx', `
+      'use client'
+      import { Label } from '@/components/ui/label'
+      export function Form() { return <p>{String(Label)}</p> }
+    `)
+    expect(check([label, typeOnly])).toEqual([])
+    expect(check([label, unused])).toEqual([])
+  })
+
+  test('leaves relative imports to the per-file check', () => {
+    expect(check([label, form('./ui/label')])).toEqual([])
   })
 })

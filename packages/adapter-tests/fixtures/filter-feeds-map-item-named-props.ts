@@ -10,6 +10,7 @@ export const fixture = createFixture({
   id: 'filter-feeds-map-item-named-props',
   description: 'A filter feeding a map item named props tests each row',
   source: `
+'use client'
 export function FilterFeedsMapItemNamedProps({ items }: { items: { visible: boolean }[] }) {
   return <ul>{items.filter(t => t.visible).map((props, i) => <li key={i}>keep</li>)}</ul>
 }

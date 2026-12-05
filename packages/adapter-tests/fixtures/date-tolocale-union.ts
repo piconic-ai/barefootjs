@@ -21,6 +21,7 @@ export const fixture = createFixture({
   id: 'date-tolocale-union',
   description: 'toLocaleDateString with a union-typed runtime locale lowers to a build-time pattern ternary',
   source: `
+'use client'
 function DateToLocaleUnion({ createdAt, locale }: { createdAt: Date; locale: 'en-US' | 'ja-JP' }) {
   return (
     <div>

@@ -9,6 +9,7 @@ export const fixture = createFixture({
   id: 'date-loop-row-member-precomputed',
   description: 'BF021 escape for a Date read on a loop row: the year pre-computed into a number field per row',
   source: `
+'use client'
 type Row = { id: string; year: number }
 export function DateLoopRowMemberPrecomputed(props: { rows: Row[] }) {
   return <ul>{props.rows.map(r => <li key={r.id}>{r.year}</li>)}</ul>

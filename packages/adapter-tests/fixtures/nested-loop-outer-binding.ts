@@ -11,6 +11,7 @@ export const fixture = createFixture({
   id: 'nested-loop-outer-binding',
   description: 'Inner loop body reads the outer loop variable',
   source: `
+'use client'
 type Group = { name: string; items: string[] }
 function NestedLoopOuterBinding({ groups }: { groups: Group[] }) {
   return (

@@ -8,6 +8,7 @@ export const fixture = createFixture({
   id: 'date-tolocale-union-grouped',
   description: 'toLocaleDateString with a locale typed as a grouped string-literal union lowers like the flat union',
   source: `
+'use client'
 function DateToLocaleUnionGrouped({ createdAt, locale }: { createdAt: Date; locale: ('en-US' | 'ja-JP') | 'en-GB' }) {
   return (
     <div>

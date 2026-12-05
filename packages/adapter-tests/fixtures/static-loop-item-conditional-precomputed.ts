@@ -21,6 +21,7 @@ export const fixture = createFixture({
   id: 'static-loop-item-conditional-precomputed',
   description: 'prop-precompute twin of static-loop-item-conditional — items moved to a prop, full SSR (#2898, #2911)',
   source: `
+'use client'
 type Item = { id: number; label: string; active: boolean; tag: string | null }
 
 export function StaticLoopItemConditionalPrecomputed(props: { items: Item[] }) {

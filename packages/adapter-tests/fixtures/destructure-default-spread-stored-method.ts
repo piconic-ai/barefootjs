@@ -11,6 +11,7 @@ export const fixture = createFixture({
   id: 'destructure-default-spread-stored-method',
   description: 'A spread array const captured only by an uncalled method is not read on the server (#3954)',
   source: `
+'use client'
 export function DestructureDefaultSpreadStoredMethod(props: { b?: string[] }) {
   const { b = ['y'] } = props
   const local = [...b, 'z']

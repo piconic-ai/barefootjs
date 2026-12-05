@@ -12,6 +12,7 @@ export const fixture = createFixture({
   id: 'nested-destructured-rows-read-outer-list',
   description: 'A destructured middle row reads the outer destructured row label and iterates its list',
   source: `
+'use client'
 export function NestedDestructuredRowsReadOuterList(props: {
   groups: { id: string; label: string; tags: string[]; rows: { id: string }[] }[]
 }) {
