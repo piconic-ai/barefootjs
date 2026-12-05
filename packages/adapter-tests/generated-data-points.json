@@ -14690,6 +14690,436 @@
       }
     }
   ],
+  "non-finite-array-prop-hydration-payload": [
+    {
+      "name": "gen:samples:empty",
+      "props": {
+        "samples": [],
+        "label": "load"
+      }
+    },
+    {
+      "name": "gen:label:empty",
+      "props": {
+        "samples": [
+          1,
+          {
+            "$num": "NaN"
+          },
+          {
+            "$num": "-Infinity"
+          }
+        ],
+        "label": ""
+      }
+    },
+    {
+      "name": "gen:label:markup",
+      "props": {
+        "samples": [
+          1,
+          {
+            "$num": "NaN"
+          },
+          {
+            "$num": "-Infinity"
+          }
+        ],
+        "label": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:label:multibyte",
+      "props": {
+        "samples": [
+          1,
+          {
+            "$num": "NaN"
+          },
+          {
+            "$num": "-Infinity"
+          }
+        ],
+        "label": "日本語"
+      }
+    }
+  ],
+  "non-finite-object-member-prop-hydration-payload": [
+    {
+      "name": "gen:range:object:minimal",
+      "props": {
+        "range": {
+          "min": 0,
+          "max": 0
+        },
+        "label": "load"
+      }
+    },
+    {
+      "name": "gen:label:empty",
+      "props": {
+        "range": {
+          "min": 0,
+          "max": {
+            "$num": "Infinity"
+          }
+        },
+        "label": ""
+      }
+    },
+    {
+      "name": "gen:label:markup",
+      "props": {
+        "range": {
+          "min": 0,
+          "max": {
+            "$num": "Infinity"
+          }
+        },
+        "label": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:label:multibyte",
+      "props": {
+        "range": {
+          "min": 0,
+          "max": {
+            "$num": "Infinity"
+          }
+        },
+        "label": "日本語"
+      }
+    }
+  ],
+  "non-finite-prop-fragment-scope-payload": [
+    {
+      "name": "gen:ratio:zero",
+      "props": {
+        "ratio": 0,
+        "floor": {
+          "$num": "-Infinity"
+        },
+        "score": {
+          "$num": "NaN"
+        },
+        "count": 2
+      }
+    },
+    {
+      "name": "gen:ratio:negative",
+      "props": {
+        "ratio": -7,
+        "floor": {
+          "$num": "-Infinity"
+        },
+        "score": {
+          "$num": "NaN"
+        },
+        "count": 2
+      }
+    },
+    {
+      "name": "gen:ratio:large",
+      "props": {
+        "ratio": 1234567890,
+        "floor": {
+          "$num": "-Infinity"
+        },
+        "score": {
+          "$num": "NaN"
+        },
+        "count": 2
+      }
+    },
+    {
+      "name": "gen:floor:zero",
+      "props": {
+        "ratio": {
+          "$num": "Infinity"
+        },
+        "floor": 0,
+        "score": {
+          "$num": "NaN"
+        },
+        "count": 2
+      }
+    },
+    {
+      "name": "gen:floor:negative",
+      "props": {
+        "ratio": {
+          "$num": "Infinity"
+        },
+        "floor": -7,
+        "score": {
+          "$num": "NaN"
+        },
+        "count": 2
+      }
+    },
+    {
+      "name": "gen:floor:large",
+      "props": {
+        "ratio": {
+          "$num": "Infinity"
+        },
+        "floor": 1234567890,
+        "score": {
+          "$num": "NaN"
+        },
+        "count": 2
+      }
+    },
+    {
+      "name": "gen:score:zero",
+      "props": {
+        "ratio": {
+          "$num": "Infinity"
+        },
+        "floor": {
+          "$num": "-Infinity"
+        },
+        "score": 0,
+        "count": 2
+      }
+    },
+    {
+      "name": "gen:score:negative",
+      "props": {
+        "ratio": {
+          "$num": "Infinity"
+        },
+        "floor": {
+          "$num": "-Infinity"
+        },
+        "score": -7,
+        "count": 2
+      }
+    },
+    {
+      "name": "gen:score:large",
+      "props": {
+        "ratio": {
+          "$num": "Infinity"
+        },
+        "floor": {
+          "$num": "-Infinity"
+        },
+        "score": 1234567890,
+        "count": 2
+      }
+    },
+    {
+      "name": "gen:count:zero",
+      "props": {
+        "ratio": {
+          "$num": "Infinity"
+        },
+        "floor": {
+          "$num": "-Infinity"
+        },
+        "score": {
+          "$num": "NaN"
+        },
+        "count": 0
+      }
+    },
+    {
+      "name": "gen:count:negative",
+      "props": {
+        "ratio": {
+          "$num": "Infinity"
+        },
+        "floor": {
+          "$num": "-Infinity"
+        },
+        "score": {
+          "$num": "NaN"
+        },
+        "count": -7
+      }
+    },
+    {
+      "name": "gen:count:large",
+      "props": {
+        "ratio": {
+          "$num": "Infinity"
+        },
+        "floor": {
+          "$num": "-Infinity"
+        },
+        "score": {
+          "$num": "NaN"
+        },
+        "count": 1234567890
+      }
+    }
+  ],
+  "non-finite-prop-hydration-payload": [
+    {
+      "name": "gen:ratio:zero",
+      "props": {
+        "ratio": 0,
+        "floor": {
+          "$num": "-Infinity"
+        },
+        "score": {
+          "$num": "NaN"
+        },
+        "count": 2
+      }
+    },
+    {
+      "name": "gen:ratio:negative",
+      "props": {
+        "ratio": -7,
+        "floor": {
+          "$num": "-Infinity"
+        },
+        "score": {
+          "$num": "NaN"
+        },
+        "count": 2
+      }
+    },
+    {
+      "name": "gen:ratio:large",
+      "props": {
+        "ratio": 1234567890,
+        "floor": {
+          "$num": "-Infinity"
+        },
+        "score": {
+          "$num": "NaN"
+        },
+        "count": 2
+      }
+    },
+    {
+      "name": "gen:floor:zero",
+      "props": {
+        "ratio": {
+          "$num": "Infinity"
+        },
+        "floor": 0,
+        "score": {
+          "$num": "NaN"
+        },
+        "count": 2
+      }
+    },
+    {
+      "name": "gen:floor:negative",
+      "props": {
+        "ratio": {
+          "$num": "Infinity"
+        },
+        "floor": -7,
+        "score": {
+          "$num": "NaN"
+        },
+        "count": 2
+      }
+    },
+    {
+      "name": "gen:floor:large",
+      "props": {
+        "ratio": {
+          "$num": "Infinity"
+        },
+        "floor": 1234567890,
+        "score": {
+          "$num": "NaN"
+        },
+        "count": 2
+      }
+    },
+    {
+      "name": "gen:score:zero",
+      "props": {
+        "ratio": {
+          "$num": "Infinity"
+        },
+        "floor": {
+          "$num": "-Infinity"
+        },
+        "score": 0,
+        "count": 2
+      }
+    },
+    {
+      "name": "gen:score:negative",
+      "props": {
+        "ratio": {
+          "$num": "Infinity"
+        },
+        "floor": {
+          "$num": "-Infinity"
+        },
+        "score": -7,
+        "count": 2
+      }
+    },
+    {
+      "name": "gen:score:large",
+      "props": {
+        "ratio": {
+          "$num": "Infinity"
+        },
+        "floor": {
+          "$num": "-Infinity"
+        },
+        "score": 1234567890,
+        "count": 2
+      }
+    },
+    {
+      "name": "gen:count:zero",
+      "props": {
+        "ratio": {
+          "$num": "Infinity"
+        },
+        "floor": {
+          "$num": "-Infinity"
+        },
+        "score": {
+          "$num": "NaN"
+        },
+        "count": 0
+      }
+    },
+    {
+      "name": "gen:count:negative",
+      "props": {
+        "ratio": {
+          "$num": "Infinity"
+        },
+        "floor": {
+          "$num": "-Infinity"
+        },
+        "score": {
+          "$num": "NaN"
+        },
+        "count": -7
+      }
+    },
+    {
+      "name": "gen:count:large",
+      "props": {
+        "ratio": {
+          "$num": "Infinity"
+        },
+        "floor": {
+          "$num": "-Infinity"
+        },
+        "score": {
+          "$num": "NaN"
+        },
+        "count": 1234567890
+      }
+    }
+  ],
   "nullish-boolean-output-positions": [
     {
       "name": "gen:off:absent",
@@ -16752,6 +17182,19 @@
       "props": {
         "cfg": {
           "missing": false
+        }
+      }
+    }
+  ],
+  "object-prop-member-non-finite-text": [
+    {
+      "name": "gen:range:object:minimal",
+      "props": {
+        "range": {
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "step": 0
         }
       }
     }

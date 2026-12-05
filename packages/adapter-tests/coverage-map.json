@@ -17549,6 +17549,66 @@
         "text"
       ]
     },
+    "non-finite-array-prop-hydration-payload": {
+      "kinds": [
+        "call",
+        "identifier",
+        "literal",
+        "member"
+      ],
+      "axes": [
+        "literal:boolean"
+      ],
+      "contexts": [
+        "attribute",
+        "text"
+      ]
+    },
+    "non-finite-object-member-prop-hydration-payload": {
+      "kinds": [
+        "call",
+        "identifier",
+        "literal",
+        "member"
+      ],
+      "axes": [
+        "literal:boolean"
+      ],
+      "contexts": [
+        "attribute",
+        "text"
+      ]
+    },
+    "non-finite-prop-fragment-scope-payload": {
+      "kinds": [
+        "call",
+        "identifier",
+        "literal",
+        "member"
+      ],
+      "axes": [
+        "literal:boolean"
+      ],
+      "contexts": [
+        "attribute",
+        "text"
+      ]
+    },
+    "non-finite-prop-hydration-payload": {
+      "kinds": [
+        "call",
+        "identifier",
+        "literal",
+        "member"
+      ],
+      "axes": [
+        "literal:boolean"
+      ],
+      "contexts": [
+        "attribute",
+        "text"
+      ]
+    },
     "nullable-member-signal-seed-destructured": {
       "kinds": [
         "binary",
@@ -18575,6 +18635,16 @@
         "literal:string",
         "logical:??"
       ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "object-prop-member-non-finite-text": {
+      "kinds": [
+        "identifier",
+        "member"
+      ],
+      "axes": [],
       "contexts": [
         "text"
       ]

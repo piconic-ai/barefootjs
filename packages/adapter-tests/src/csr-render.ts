@@ -680,11 +680,11 @@ const __mainComponent = ${componentName ? JSON.stringify(componentName) : '__las
 if (!__templates.has(__mainComponent)) throw new Error('CSR harness: no template registered for ' + __mainComponent)
 
 // --- Run main component init (so Provider state is set, child inits cascade) ---
-__runInit(__mainComponent, ${JSON.stringify(componentProps)})
+__runInit(__mainComponent, ${jsPropsLiteral(componentProps)})
 
 // --- Evaluate main component template ---
 const __templateFn = __templates.get(__mainComponent)
-let __html = __templateFn ? __templateFn(${JSON.stringify(componentProps)}) : ''
+let __html = __templateFn ? __templateFn(${jsPropsLiteral(componentProps)}) : ''
 // #1320: resolve any hoisted-children placeholder that didn't pass
 // through a nested renderChild. The outer bf-s="test" injection
 // below runs second, so this substitution must precede it.
@@ -708,4 +708,34 @@ if (__html.match(/^<[a-zA-Z][^\\s/>]*[^>]* bf="/)) {
 }
 export default __html
 `
+}
+
+/**
+ * The caller's props as a JS expression for the generated harness module.
+ * It evaluates to what `JSON.parse(JSON.stringify(props))` would, except
+ * that a non-finite number, which JSON writes as `null`, is written as the
+ * number itself: a client-side mount receives the caller's actual value.
+ * No in-band marker is used, so no caller object can be mistaken for one.
+ */
+function jsPropsLiteral(props: Record<string, unknown>): string {
+  return jsLiteral(props) ?? '{}'
+}
+
+/** `value` as a JS expression; `undefined` where JSON omits the value. */
+function jsLiteral(value: unknown): string | undefined {
+  if (typeof value === 'number' && !Number.isFinite(value)) return `(${String(value)})`
+  if (Array.isArray(value)) {
+    // By index, not `map`: a hole is `null` in JSON, and `map` skips it.
+    return `[${Array.from({ length: value.length }, (_, i) => jsLiteral(value[i]) ?? 'null').join(',')}]`
+  }
+  if (value !== null && typeof value === 'object' && typeof (value as { toJSON?: unknown }).toJSON !== 'function') {
+    const members: string[] = []
+    for (const [key, member] of Object.entries(value)) {
+      const literal = jsLiteral(member)
+      // A computed key: a plain `"__proto__": …` member would set the prototype.
+      if (literal !== undefined) members.push(`[${JSON.stringify(key)}]:${literal}`)
+    }
+    return `({${members.join(',')}})`
+  }
+  return JSON.stringify(value)
 }

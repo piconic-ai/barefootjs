@@ -186,6 +186,10 @@ export const renderDivergences: RenderDivergences = {
   // A boolean member of an object-typed prop as a text child (`{props.cfg.on}`)
   // prints the boolean where JSX renders nothing.
   'object-prop-member-boolean-text-child': { limitation: 'object-prop-member-boolean-text-child' },
+  // A member of an object-typed prop holding an infinity as a text child
+  // (`{props.range.max}`): the member is not known to be a number, so it
+  // prints with Perl's spelling (`Inf` / `-Inf`) instead of through `string`.
+  'object-prop-member-non-finite-text': { limitation: 'object-prop-member-non-finite-text' },
   // A closed rest declaring `tabIndex` and `tabindex`, then a later
   // `tabindex`: the rest's `tabIndex` still renders, first.
   'spread-closed-rest-both-cases-later-write': { limitation: 'closed-rest-both-cases-later-write' },

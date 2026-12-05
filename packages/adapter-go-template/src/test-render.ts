@@ -746,7 +746,8 @@ function loopItemPropertyName(parsed: ParsedExpr, row: LoopRowBinding): string |
 /** Go scalar literal for a JS value, or null when `value` isn't a scalar this harness's baked rows need to express. */
 function goScalarLiteral(value: unknown): string | null {
   if (typeof value === 'string') return goStringLit(value)
-  if (typeof value === 'number' || typeof value === 'boolean') return String(value)
+  if (typeof value === 'number') return goNumberLit(value)
+  if (typeof value === 'boolean') return String(value)
   return null
 }
 
@@ -1127,7 +1128,7 @@ function constantParsedGoValue(parsed: ParsedExpr): string | null {
  * the JS value's type anyway.
  */
 function constantScalarGoValue(value: string | number | boolean | null): string | null {
-  if (typeof value === 'number') return `float64(${String(value)})`
+  if (typeof value === 'number') return `float64(${goNumberLit(value)})`
   return goScalarLiteral(value)
 }
 
@@ -1287,7 +1288,8 @@ function goTypedSliceLiteralFromArray(arr: unknown[], elemType: string, goTypes?
       return goStructLiteral(v as Record<string, unknown>, elemType, goTypes)
     }
     if (typeof v === 'string') return goStringLit(v)
-    if (typeof v === 'number' || typeof v === 'boolean') return String(v)
+    if (typeof v === 'number') return goNumberLit(v)
+    if (typeof v === 'boolean') return String(v)
     // An `undefined` element is a slot JS still iterates, like `null` (#3610).
     if (v === null || v === undefined) return 'nil'
     return goArrayLiteralFromArray(v as unknown[])
@@ -1313,7 +1315,8 @@ function goTypedMapSliceLiteralFromArray(arr: unknown[], elemType: string): stri
       return goMapLiteralFromObject(v as Record<string, unknown>, true)
     }
     if (typeof v === 'string') return goStringLit(v)
-    if (typeof v === 'number' || typeof v === 'boolean') return String(v)
+    if (typeof v === 'number') return goNumberLit(v)
+    if (typeof v === 'boolean') return String(v)
     // An `undefined` element is a slot JS still iterates, like `null` (#3610).
     if (v === null || v === undefined) return 'nil'
     return goArrayLiteralFromArray(v as unknown[])
@@ -1467,7 +1470,7 @@ function goArrayLiteralFromArray(arr: unknown[]): string {
   const entries: string[] = []
   for (const v of arr) {
     if (typeof v === 'string') entries.push(goStringLit(v))
-    else if (typeof v === 'number') entries.push(String(v))
+    else if (typeof v === 'number') entries.push(goNumberLit(v))
     else if (typeof v === 'boolean') entries.push(String(v))
     // An `undefined` element is a slot JS still iterates and renders as an
     // empty row, like `null`; dropping it lost the row (#3610).
@@ -1508,7 +1511,7 @@ function goMapLiteralFromObject(
     const emittedKey = capitalizeKeys ? goFieldNameForKey(k) : k
     const key = JSON.stringify(emittedKey)
     if (typeof v === 'string') entries.push(`${key}: ${goStringLit(v)}`)
-    else if (typeof v === 'number') entries.push(`${key}: ${v}`)
+    else if (typeof v === 'number') entries.push(`${key}: ${goNumberLit(v)}`)
     else if (typeof v === 'boolean') entries.push(`${key}: ${v}`)
     else if (v === null) entries.push(`${key}: nil`)
     else if (v instanceof Date) entries.push(`${key}: ${goStringLit(v.toISOString())}`)

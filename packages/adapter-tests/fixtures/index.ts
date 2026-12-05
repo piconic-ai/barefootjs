@@ -379,6 +379,11 @@ import { fixture as lazyFallbackNameCollision } from './lazy-fallback-name-colli
 import { fixture as jsonStringifyComparedStringProp } from './json-stringify-compared-string-prop'
 import { fixture as numberDivisionZeroDivisor } from './number-division-zero-divisor'
 import { fixture as memoDivisionZeroDivisor } from './memo-division-zero-divisor'
+import { fixture as nonFinitePropHydrationPayload } from './non-finite-prop-hydration-payload'
+import { fixture as nonFinitePropFragmentScopePayload } from './non-finite-prop-fragment-scope-payload'
+import { fixture as nonFiniteArrayPropHydrationPayload } from './non-finite-array-prop-hydration-payload'
+import { fixture as nonFiniteObjectMemberPropHydrationPayload } from './non-finite-object-member-prop-hydration-payload'
+import { fixture as objectPropMemberNonFiniteText } from './object-prop-member-non-finite-text'
 import { fixture as memoNumberOutputPositions } from './memo-number-output-positions'
 import { fixture as memoNumberOutputPositionsDestructured } from './memo-number-output-positions-destructured'
 import { fixture as unionPropZeroFallbackSignalSeed } from './union-prop-zero-fallback-signal-seed'
@@ -2209,6 +2214,11 @@ export const jsxFixtures: JSXFixture[] = [
   jsonStringifyComparedStringProp,
   numberDivisionZeroDivisor,
   memoDivisionZeroDivisor,
+  nonFinitePropHydrationPayload,
+  nonFinitePropFragmentScopePayload,
+  nonFiniteArrayPropHydrationPayload,
+  nonFiniteObjectMemberPropHydrationPayload,
+  objectPropMemberNonFiniteText,
   memoNumberOutputPositions,
   memoNumberOutputPositionsDestructured,
   unionPropZeroFallbackSignalSeed,

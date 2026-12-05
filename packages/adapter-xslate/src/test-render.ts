@@ -578,7 +578,7 @@ function buildPerlProps(
       } else if (typeof value === 'string') {
         entries.push(`${key} => '${value.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`)
       } else if (typeof value === 'number') {
-        entries.push(`${key} => ${value}`)
+        entries.push(`${key} => ${perlNumberLiteral(value)}`)
       } else if (typeof value === 'boolean') {
         // JSON::PP boolean sentinels so BarefootJS::spread_attrs can
         // detect them via `ref() eq 'JSON::PP::Boolean'`.
@@ -667,13 +667,25 @@ function perlStringLiteral(s: string): string {
   return `"${s.replace(/[\\"$@\r]/g, ch => (ch === '\r' ? '\\r' : `\\${ch}`))}"`
 }
 
+/**
+ * A JS number as a Perl expression. `Infinity` and `NaN` are not Perl
+ * barewords: `9**9**9` is Perl's portable infinity (the spelling the runtime
+ * tests against), and infinity minus itself is NaN.
+ */
+function perlNumberLiteral(n: number): string {
+  if (Number.isNaN(n)) return '(9**9**9 - 9**9**9)'
+  if (n === Infinity) return '(9**9**9)'
+  if (n === -Infinity) return '(-(9**9**9))'
+  return String(n)
+}
+
 function toPerlLiteral(value: unknown): string {
   // A fixture's `undefined` (a present key holding it, an array element) is
   // the runtime's `UNDEF`; its `null` is `undef`.
   if (value === undefined) return '$BarefootJS::UNDEF'
   if (value === null) return 'undef'
   if (typeof value === 'string') return perlStringLiteral(value)
-  if (typeof value === 'number') return String(value)
+  if (typeof value === 'number') return perlNumberLiteral(value)
   // JS booleans → JSON::PP sentinels so `spread_attrs` can detect them
   // via `ref()` and apply boolean-attr semantics.
   if (typeof value === 'boolean') return value ? 'JSON::PP::true' : 'JSON::PP::false'

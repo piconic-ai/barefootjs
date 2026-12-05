@@ -49,6 +49,41 @@ class PropsAttrTest(unittest.TestCase):
         )
         self.assertEqual(json.loads(decoded), {"note": "it's <b> & co"})
 
+    # A non-finite number is `null` in the payload, as `JSON.stringify`
+    # writes it, at any depth and whatever encoder the host supplies: plain
+    # `json.dumps` would write a bare `Infinity` / `NaN`, which is not JSON.
+    def test_non_finite_number_is_null_for_a_host_encoder(self):
+        class PlainDumpsBackend:
+            def encode_json(self, data):
+                return json.dumps(data)
+
+        bf = BarefootJS(None, {"backend": PlainDumpsBackend()})
+        bf._props(
+            {
+                "ratio": float("inf"),
+                "floor": float("-inf"),
+                "score": float("nan"),
+                "count": 2,
+                "range": {"min": 0, "max": float("inf")},
+                "samples": [1, float("nan"), float("-inf")],
+                "label": "Infinity",
+            }
+        )
+        expected = {
+            "ratio": None,
+            "floor": None,
+            "score": None,
+            "count": 2,
+            "range": {"min": 0, "max": None},
+            "samples": [1, None, None],
+            "label": "Infinity",
+        }
+        value = re.search(r"bf-p='([^']*)'", bf.props_attr()).group(1)
+        self.assertEqual(json.loads(value.replace("&#34;", '"'), parse_constant=self.fail), expected)
+        bf._scope_id("Gauge_x")
+        comment = bf.scope_comment()
+        self.assertEqual(json.loads(comment[len("<!--bf-scope:Gauge_x|") : -len("-->")], parse_constant=self.fail), expected)
+
 
 if __name__ == "__main__":
     unittest.main()

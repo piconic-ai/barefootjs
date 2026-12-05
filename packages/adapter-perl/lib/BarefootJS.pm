@@ -1028,9 +1028,13 @@ sub json ($self, $value) {
 # that was only stringified keeps the private flag alone (Perl 5.36+) and
 # stays a number.
 # `$value` as `JSON.stringify` sees it, for a host encoder: a member holding
-# `undefined` is dropped and an `undefined` element is `null`, at any depth.
+# `undefined` is dropped, an `undefined` element is `null`, and a non-finite
+# number (`NaN`, `Infinity`, `-Infinity`) is `null`, at any depth.
 # The encoder (JSON::PP dies on `UNDEF`, Mojo::JSON writes `""`) never
-# receives `UNDEF`. A JSON boolean and any other leaf pass through.
+# receives `UNDEF`, nor a number JSON cannot spell (JSON::PP writes a bare
+# `Inf` / `NaN`, which is not JSON; Mojo::JSON writes it as a string, in
+# Perl's own spelling). A string that reads like one (`'Infinity'`, `'nan'`)
+# is a string and stays. A JSON boolean and any other leaf pass through.
 sub _json_ready ($value) {
     my $ref = ref $value;
     if ($ref eq 'HASH') {
@@ -1040,6 +1044,7 @@ sub _json_ready ($value) {
         return [ map { _undef_p($_) ? undef : _json_ready($_) } @$value ];
     }
     return undef if _undef_p($value);
+    return undef if _json_is_number($value) && (_is_nan($value) || _is_inf($value));
     return $value;
 }
 

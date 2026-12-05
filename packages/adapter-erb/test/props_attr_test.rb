@@ -39,4 +39,27 @@ class PropsAttrTest < Minitest::Test
     decoded = value.gsub('&#34;', '"').gsub('&#39;', "'").gsub('&lt;', '<').gsub('&gt;', '>').gsub('&amp;', '&')
     assert_equal({ 'note' => "it's <b> & co" }, JSON.parse(decoded))
   end
+
+  # A non-finite Float is `null` in the payload, as `JSON.stringify` writes
+  # it, at any depth. `JSON.generate` raises on one, which aborted the render.
+  def test_non_finite_number_is_null
+    attr = bf_with({ 'ratio' => Float::INFINITY, 'floor' => -Float::INFINITY, 'score' => Float::NAN, 'count' => 2 }).props_attr
+    assert_equal " bf-p='{&#34;ratio&#34;:null,&#34;floor&#34;:null,&#34;score&#34;:null,&#34;count&#34;:2}'", attr
+  end
+
+  def test_nested_non_finite_number_is_null
+    attr = bf_with({ 'range' => { 'min' => 0, 'max' => Float::INFINITY }, 'samples' => [1, Float::NAN, -Float::INFINITY] }).props_attr
+    assert_equal " bf-p='{&#34;range&#34;:{&#34;min&#34;:0,&#34;max&#34;:null},&#34;samples&#34;:[1,null,null]}'", attr
+  end
+
+  def test_string_spelling_a_non_finite_number_stays_a_string
+    attr = bf_with({ 'a' => 'Infinity', 'b' => 'NaN' }).props_attr
+    assert_equal " bf-p='{&#34;a&#34;:&#34;Infinity&#34;,&#34;b&#34;:&#34;NaN&#34;}'", attr
+  end
+
+  def test_scope_comment_carries_null_for_a_non_finite_number
+    bf = bf_with({ 'ratio' => Float::INFINITY, 'score' => Float::NAN })
+    bf._scope_id('Gauge_x')
+    assert_equal '<!--bf-scope:Gauge_x|{"ratio":null,"score":null}-->', bf.scope_comment
+  end
 end

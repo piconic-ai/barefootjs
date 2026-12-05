@@ -118,9 +118,14 @@ function baseTypeName(raw: string): string {
  * props here also keeps a `Date` carried from `fixture.props` into a point
  * that varies some OTHER prop envelope-shaped, so the freshness deepEquals
  * (a real `Date` in memory vs a string in the JSON) can never diverge.
+ *
+ * A non-finite number gets the same treatment, as `{ $num: 'NaN' |
+ * 'Infinity' | '-Infinity' }`: JSON writes it as `null`, so a point varying
+ * some other prop would render the base's `Infinity` prop as `null`.
  */
 function toDateEnvelopes(value: unknown): unknown {
   if (value instanceof Date) return { $date: value.toISOString() }
+  if (typeof value === 'number' && !Number.isFinite(value)) return { $num: String(value) }
   if (Array.isArray(value)) return value.map(toDateEnvelopes)
   if (value && typeof value === 'object') {
     return Object.fromEntries(
