@@ -140,6 +140,7 @@ describe('ErbAdapter - fragment-root scope comment end marker (#2289)', () => {
   // the parent. See `scope_comment_end` in `lib/barefoot_js.rb`.
   test('template emits both bf.scope_comment and bf.scope_comment_end, in order', () => {
     const { template } = compileAndGenerate(`
+'use client'
 export function Wrapper({ children }: { children?: any }) {
   return (
     <>
@@ -867,4 +868,110 @@ describe('ErbAdapter - children fallback read diagnostics', () => {
       expect(errorCodes(`const label = props.children ${op} false\n  return <p>{label}</p>`)).toEqual([])
     })
   }
+})
+
+// =============================================================================
+// Server components stay on the server (#4100)
+// =============================================================================
+
+describe('ErbAdapter - server components (#4100)', () => {
+  test('a no-directive component is no root, serializes nothing, and renders children with render_from_server', () => {
+    const { template } = compileAndGenerate(`
+      import { Avatar } from './avatar'
+      export function Profile({ token, name }: { token: string; name: string }) {
+        return <section data-sig={token.length}><Avatar name={name} /></section>
+      }
+    `)
+    // `hydration_attrs(false)`: the host link only, and only under a client parent.
+    expect(template).toContain('bf-s="<%= bf.scope_attr %>" <%= bf.hydration_attrs(false) %>')
+    expect(template).not.toContain('<%= bf.hydration_attrs %>')
+    expect(template).not.toContain('bf.props_attr')
+    expect(template).not.toContain('bf.client_root(')
+    expect(template).toContain("bf.render_from_server('avatar'")
+  })
+
+  test('a fragment-rooted no-directive component asks for its scope id alone', () => {
+    const { template } = compileAndGenerate(`
+      export function Row({ token, name }: { token: string; name: string }) {
+        return <><dt data-sig={token.length}>name</dt><dd>{name}</dd></>
+      }
+    `)
+    expect(template).toContain('<%= bf.scope_comment(false) %>')
+    expect(template).not.toContain('<%= bf.scope_comment %>')
+  })
+
+  test('a no-directive component registers no client module of its own', () => {
+    // The default compile path (no `scriptAssets`): `<Name>.client.js` is
+    // not built for a server component, so nothing registers it.
+    const { template } = compileAndGenerate(`
+      import { Avatar } from './avatar'
+      export function Profile({ name }: { name: string }) {
+        return <section title={name}><Avatar name={name} /></section>
+      }
+    `)
+    expect(template).not.toContain('register_script')
+  })
+
+  test('a "use client" component starts with client_root and keeps render_child', () => {
+    const { template } = compileAndGenerate(`
+      'use client'
+      import { createSignal } from '@barefootjs/client'
+      import { Avatar } from './avatar'
+      export function Panel({ name }: { name: string }) {
+        const [open, setOpen] = createSignal(false)
+        return <div onClick={() => setOpen(!open())}><Avatar name={name} /></div>
+      }
+    `)
+    expect(template).toContain("<%- bf.client_root('Panel') -%>")
+    expect(template).toContain('<%= bf.hydration_attrs %> <%= bf.props_attr %>')
+    expect(template).toContain("bf.render_child('avatar'")
+    expect(template).not.toContain('render_from_server')
+  })
+})
+
+// A server component computes a prop that is not finite and passes it to a
+// client child. The child's `bf-p` is `JSON.stringify` of its props, where a
+// non-finite number is `null`; Ruby's `JSON.generate` raises on one, which
+// aborted the whole page render. Compiled TSX through real Ruby.
+describe('ErbAdapter - a non-finite prop from a server component (#4100)', () => {
+  const components = {
+    './metric.tsx': `
+'use client'
+export function Metric({ ratio }: { ratio: number }) {
+  return <output>{String(ratio)}</output>
+}
+`,
+    './pair.tsx': `
+'use client'
+export function Pair({ ratio }: { ratio: number }) {
+  return <><dt>ratio</dt><dd>{String(ratio)}</dd></>
+}
+`,
+  }
+  const source = `
+import { Metric } from './metric'
+import { Pair } from './pair'
+export function Report({ denominator }: { denominator: number }) {
+  return <section><Metric ratio={1 / denominator} /><Pair ratio={0 / denominator} /></section>
+}
+`
+
+  test('the child renders the number and serializes null', async () => {
+    let html: string
+    try {
+      html = await renderErbComponent({ source, adapter: new ErbAdapter(), props: { denominator: 0 }, components })
+    } catch (err) {
+      if (err instanceof ErbNotAvailableError) {
+        console.log(`Skipping: ${err.message}`)
+        return
+      }
+      throw err
+    }
+    // SSR keeps the real values.
+    expect(html).toContain('<!--bf:s0-->Infinity<!--/--></output>')
+    expect(html).toContain('<!--bf:s0-->NaN<!--/--></dd>')
+    // Element root: bf-p. Fragment root: the scope comment's JSON.
+    expect(html).toContain(`bf-p='{&#34;ratio&#34;:null}'`)
+    expect(html).toMatch(/<!--bf-scope:Pair_[^|]+\|\{"ratio":null\}-->/)
+  })
 })

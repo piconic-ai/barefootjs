@@ -49,6 +49,18 @@ module BarefootJS
     end
   end
 
+  # One child call in progress (`render_child`, `render_from_server`,
+  # `island`): the props a `render_from_server` call passed, until the
+  # child's template takes them (`Context#client_root`), and whether a
+  # server component rendered by this call names its host: true below a
+  # `"use client"` component, at any depth. Kept on a per-thread stack,
+  # like the caller keys; no entry means a page root.
+  ChildCall = Struct.new(:island_props, :linked)
+
+  def self.current_child_call
+    Thread.current[:barefoot_js_child_calls]&.last
+  end
+
   # A manifest row's field, whether the manifest was parsed with
   # `symbolize_names: true` (symbol keys) or without (string keys).
   def self.manifest_key(hash, key)
@@ -187,16 +199,32 @@ module BarefootJS
     end
 
     # Emits `bf-h="<host>" bf-m="<slot>" bf-r=""` conditionally. See
-    # spec/compiler.md "Slot identity".
-    def hydration_attrs
+    # spec/compiler.md "Slot identity". A server component's template
+    # passes a false `hydratable`: it is never a root (no `bf-r`), and it
+    # names its host only below a `"use client"` component, at any depth.
+    # Its scope id then starts with that component's id, and `bf-h` is what
+    # keeps the hydration walk from resolving it as a second instance of
+    # that component. With no client component above it, it has no host
+    # (#4100).
+    def hydration_attrs(hydratable = true)
       parts = []
-      host = _bf_parent
-      mount = _bf_mount
+      host, mount = host_link(hydratable)
       parts << %(bf-h="#{host.gsub('"', '&quot;')}") if host && !host.empty?
       parts << %(bf-m="#{mount.gsub('"', '&quot;')}") if mount && !mount.empty?
-      parts << 'bf-r=""' unless _is_child
+      parts << 'bf-r=""' if hydratable && !_is_child
       parts.join(' ')
     end
+
+    # The `[host, slot]` this render names. None for a server component (a
+    # false `hydratable`) with no `"use client"` component above it: its
+    # scope id does not start with a client component's.
+    def host_link(hydratable)
+      call = BarefootJS.current_child_call
+      return [nil, nil] if !hydratable && call && !call.linked
+
+      [_bf_parent, _bf_mount]
+    end
+    private :host_link
 
     # Emits ` data-key="<key>"` for a keyed loop item, else ''. See
     # BarefootJS.pm's docstring on the client reconciliation contract.
@@ -221,7 +249,9 @@ module BarefootJS
       # excluded no matter how a `scope_id` key ends up in the props Hash
       # (found via the bf-p semantic-comparison audit against the Hono
       # reference adapter, which never emits it).
-      client_props = props.reject { |k, _| k.to_s == 'scope_id' }
+      # A root made by `client_root` holds the caller's props only, so a
+      # prop the caller named `scope_id` is data there and stays.
+      client_props = @island_root ? props : props.reject { |k, _| k.to_s == 'scope_id' }
       return '' if client_props.empty?
 
       # The JSON must be attribute-escaped: a raw `'` inside a string value
@@ -310,14 +340,21 @@ module BarefootJS
     end
 
     # See spec/compiler.md "Slot identity" for the comment-scope wire format.
-    def scope_comment
+    # A server component's template passes a false `hydratable`: its comment
+    # never carries props, and it names its host only below a `"use client"`
+    # component (see `hydration_attrs`, #4100).
+    # `<` and `>` in the JSON are written as `\u003c` / `\u003e`: nothing is
+    # decoded inside an HTML comment, and a value holding `-->` would end it.
+    def scope_comment(hydratable = true)
       scope_id = _scope_id || ''
       host_segment = ''
-      host = _bf_parent
-      mount = _bf_mount
+      host, mount = host_link(hydratable)
       host_segment = "|h=#{host}|m=#{mount || ''}" if host && !host.empty?
       props_json = ''
-      props_json = "|#{backend.encode_json(json_ready(_props))}" if _props && !_props.empty?
+      if hydratable && _props && !_props.empty?
+        json = backend.encode_json(json_ready(_props)).gsub('<', '\\u003c').gsub('>', '\\u003e')
+        props_json = "|#{json}"
+      end
       "<!--bf-scope:#{scope_id}#{host_segment}#{props_json}-->"
     end
 
@@ -410,6 +447,42 @@ module BarefootJS
     end
 
     def render_child(name, *args)
+      render_child_as(name, false, args)
+    end
+
+    # `render_child` as the template of a component without `"use client"`
+    # calls it (#4100). Such a component never runs in the browser, so
+    # nothing will hydrate the child on its behalf: a `"use client"` child
+    # becomes a hydration root of its own, carrying the props of this call
+    # (see `client_root`). A child that is itself a server component renders
+    # as with `render_child`.
+    def render_from_server(name, *args)
+      render_child_as(name, true, args)
+    end
+
+    # Called first by the template of every `"use client"` component. When a
+    # server component's template is rendering this one
+    # (`render_from_server`), the instance turns into a hydration root: its
+    # own `<name>_<suffix>` scope id (the one the client resolves the
+    # component's init by), no host/slot identity, and the caller's props as
+    # its `bf-p`. Rendered any other way (a page root, an island, a child of
+    # a `"use client"` component) nothing changes. Returns ''.
+    def client_root(name)
+      call = BarefootJS.current_child_call
+      props = call&.island_props
+      return '' unless props
+
+      call.island_props = nil
+      _scope_id("#{name}_#{format('%06d', rand(1_000_000))}")
+      _is_child(false)
+      _bf_parent(nil)
+      _bf_mount(nil)
+      _props(props)
+      @island_root = true
+      ''
+    end
+
+    def render_child_as(name, from_server, args)
       renderer = _child_renderers[name]
       raise "No renderer registered for child component '#{name}'" unless renderer
 
@@ -429,12 +502,36 @@ module BarefootJS
       # component whose template is running.
       stack = (Thread.current[:barefoot_js_caller_keys] ||= [])
       stack.push(props.keys.map(&:to_s))
+      # A client component's template (`render_child`) links what it
+      # renders. A server component's (`render_from_server`) passes on the
+      # link it has itself, and a page root has none. A plain `render_child`
+      # records no props, so a client component's own child never takes the
+      # props of the call that rendered its parent.
+      calls = (Thread.current[:barefoot_js_child_calls] ||= [])
+      linked = !from_server || (calls.last&.linked ? true : false)
+      calls.push(ChildCall.new(from_server ? island_props_of(props) : nil, linked))
       begin
         renderer.call(props, self)
       ensure
+        calls.pop
         stack.pop
       end
     end
+    private :render_child_as
+
+    # The props a server component passed a child, as the child's `bf-p`
+    # carries them when it is a hydration root: the caller's values, without
+    # the render-only keys (`_bf_slot`, `key`) and without captured JSX
+    # (`children`, a JSX-valued prop: markup the engine already rendered),
+    # which is in the page and is not data.
+    def island_props_of(props)
+      props.reject do |key, value|
+        k = key.to_s
+        k == '_bf_slot' || k == 'key' || value.is_a?(Proc) || value.is_a?(SafeString) ||
+          (value.is_a?(String) && value.respond_to?(:html_safe?) && value.html_safe?)
+      end
+    end
+    private :island_props_of
 
     # Whether this component's caller passed the prop `name`, even as `nil`
     # (`null`) or `UNDEF`: JS's `name in props`, which a template can't ask of
@@ -674,9 +771,16 @@ module BarefootJS
       # an enclosing `render_child` call that happens to be on the stack.
       stack = (Thread.current[:barefoot_js_caller_keys] ||= [])
       stack.push(props.keys.map(&:to_s))
+      # For the same reason it takes no props from an enclosing
+      # `render_from_server` call, and it starts unlinked: a server
+      # component it renders names a host only once a client component's
+      # template has rendered something (`render_child`).
+      calls = (Thread.current[:barefoot_js_child_calls] ||= [])
+      calls.push(ChildCall.new(nil, false))
       begin
         html = backend.render_named(template, island, vars).to_s.chomp
       ensure
+        calls.pop
         stack.pop
       end
       backend.mark_raw(html)
@@ -2017,12 +2121,15 @@ module BarefootJS
     end
 
     # `value` as `JSON.stringify` sees it: a member holding `undefined` is
-    # dropped and an `undefined` element is `null`, at any depth. A host's
-    # `encode_json` never receives `UNDEF`.
+    # dropped, an `undefined` element is `null`, and a non-finite number
+    # (`NaN`, `Infinity`, `-Infinity`) is `null`, at any depth. A host's
+    # `encode_json` never receives `UNDEF` or a float JSON cannot spell
+    # (Ruby's `JSON.generate` raises on one, which would abort the render).
     def json_ready(value)
       case value
       when Hash then value.each_with_object({}) { |(k, v), out| out[k] = json_ready(v) unless BarefootJS.undefined?(v) }
       when Array then value.map { |v| BarefootJS.undefined?(v) ? nil : json_ready(v) }
+      when Float then value.finite? ? value : nil
       else value
       end
     end

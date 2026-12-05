@@ -275,7 +275,6 @@ describe('limitation registry ↔ adapter declarations', () => {
 })
 
 const SERVER_COMPONENT_PINNED_ADAPTERS = [
-  'erb',
   'go-template',
   'pebble',
 ]
