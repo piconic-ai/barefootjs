@@ -4106,6 +4106,14 @@
           }
         }
       },
+      "client-parent-server-child": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "server-component-props-serialized"
+          ]
+        }
+      },
       "component-const-iife-block-body": {
         "blade": {
           "kind": "refusal",
@@ -23560,6 +23568,10 @@
         "description": "Dynamic text children a component prints from state render as the children node",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/children-text-read-into-state.ts"
       },
+      "client-parent-server-child": {
+        "description": "A no-directive child in a client component slot keeps its host link and is no root",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/client-parent-server-child.ts"
+      },
       "component-const-iife-block-body": {
         "description": "a component const initialized by an immediately invoked arrow with a block body renders what the…",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/component-const-iife-block-body.ts"
@@ -27093,6 +27105,7 @@
       "actual": "renders the no-directive component as a hydration root whose `bf-p` holds every prop it was rendered with (`token`, the whole `user`), and the `\"use client\"` child as a slot of that root (`bf-s=\"test_s0\"`) with no payload of its own",
       "fixtures": [
         "children-body-const-fallback-read",
+        "client-parent-server-child",
         "server-component-client-child",
         "server-component-fragment-client-child",
         "server-component-fragment-root",
