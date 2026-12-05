@@ -257,7 +257,9 @@ export class JinjaAdapter extends DslTemplateAdapter implements IRNodeEmitter<Ji
   }
 
   protected override clientRootEntry(componentName: string): string {
-    return `{% set _bf_root = bf.client_root('${componentName}') %}\n`
+    // An expression, not a `{% set %}`: a binding would shadow a prop of
+    // the same name. `client_root` returns '', so nothing is written.
+    return `{{ bf.client_root('${componentName}') }}`
   }
 
   protected contextConsumerSeed(ir: ComponentIR): string {

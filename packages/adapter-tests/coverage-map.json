@@ -4704,6 +4704,20 @@
         "text"
       ]
     },
+    "context-provider-component-children": {
+      "kinds": [
+        "call",
+        "identifier",
+        "literal",
+        "member"
+      ],
+      "axes": [
+        "literal:string"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
     "context-provider-nullish-object-fallback": {
       "kinds": [
         "call",

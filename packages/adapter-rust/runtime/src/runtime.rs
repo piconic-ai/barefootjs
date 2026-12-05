@@ -1154,17 +1154,21 @@ impl BfInstance {
     }
 
     /// See spec/compiler.md "Slot identity" for the comment-scope wire
-    /// format. A server component's template passes `with_props = false`:
-    /// its comment is the scope id alone. `<` and `>` in the JSON are
-    /// written as `\u003c` / `\u003e`: nothing is decoded inside an HTML
-    /// comment, and a value holding `-->` would end it.
-    fn scope_comment(&self, with_props: bool) -> String {
+    /// format. A server component's template passes `hydratable = false`:
+    /// nothing hydrates it, so its comment is the scope id alone, with
+    /// neither the host/slot segment nor the props. `<` and `>` in the JSON
+    /// are written as `\u003c` / `\u003e`: nothing is decoded inside an
+    /// HTML comment, and a value holding `-->` would end it.
+    fn scope_comment(&self, hydratable: bool) -> String {
+        if !hydratable {
+            return format!("<!--bf-scope:{}-->", self.scope_id);
+        }
         let mut host_segment = String::new();
         if let Some(host) = &self.bf_parent {
             host_segment = format!("|h={}|m={}", host, self.bf_mount.clone().unwrap_or_default());
         }
         let mut props_json = String::new();
-        if with_props && !self.props_is_empty() {
+        if !self.props_is_empty() {
             let json = backend_minijinja::encode_json(self.props.as_ref().unwrap());
             props_json = format!("|{}", json.replace('<', "\\u003c").replace('>', "\\u003e"));
         }

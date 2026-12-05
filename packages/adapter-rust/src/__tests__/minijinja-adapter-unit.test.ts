@@ -833,6 +833,16 @@ describe('MinijinjaAdapter - server components (#4100)', () => {
     expect(template).not.toContain('bf.scope_comment()')
   })
 
+  test('a no-directive component registers no client module of its own', () => {
+    const { template } = compileAndGenerate(`
+      import { Avatar } from './avatar'
+      export function Profile({ name }: { name: string }) {
+        return <section title={name}><Avatar name={name} /></section>
+      }
+    `)
+    expect(template).not.toContain('register_script')
+  })
+
   test('a "use client" component rebinds bf to client_root and keeps render_child', () => {
     const { template } = compileAndGenerate(`
       'use client'

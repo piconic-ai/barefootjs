@@ -198,6 +198,8 @@ fn a_server_fragment_root_writes_its_scope_id_alone() {
 
     let out = render(&dir, session_with(&[("row", "Row")]), "Page_test");
 
-    assert!(out.starts_with("<!--bf-scope:Page_test_s0|h=Page_test|m=s0-->"), "{out}");
+    // Nested in another component: the host/slot segment is for hydration
+    // too, so it is left out as well.
+    assert!(out.starts_with("<!--bf-scope:Page_test_s0-->"), "{out}");
     assert!(!out.contains("tok_SECRET"), "{out}");
 }

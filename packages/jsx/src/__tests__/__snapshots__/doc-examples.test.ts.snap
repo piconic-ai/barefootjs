@@ -1481,7 +1481,7 @@ hydrate('Example', { init: initExample, template: (_p) => \`<div>\${renderChild(
 export function Example(_p, __bfKey) { return createComponent('Example', _p, __bfKey) }"
 `;
 
-exports[`docs/core/components/component-authoring.md doc-examples L94 — (no label) 1`] = `
+exports[`docs/core/components/component-authoring.md doc-examples L96 — (no label) 1`] = `
 "import { $, createComponent, createEffect, createSignal, escapeTextOrMarkup, escapeTextOrNode, hydrate, lazySlots } from '@barefootjs/client/runtime'
 
 
@@ -1506,7 +1506,7 @@ hydrate('Counter', { init: initCounter, template: (_p) => \`<button bf="s1">Coun
 export function Counter(_p, __bfKey) { return createComponent('Counter', _p, __bfKey) }"
 `;
 
-exports[`docs/core/components/component-authoring.md doc-examples L149 — (no label) 1`] = `
+exports[`docs/core/components/component-authoring.md doc-examples L151 — (no label) 1`] = `
 "import { createComponent, createEffect, escapeTextOrMarkup, escapeTextOrNode, hydrate, lazySlots } from '@barefootjs/client/runtime'
 
 
@@ -1532,7 +1532,7 @@ hydrate('Greeting', { init: initGreeting, template: (_p) => \`<h1 bf="s2"><!--bf
 export function Greeting(_p, __bfKey) { return createComponent('Greeting', _p, __bfKey) }"
 `;
 
-exports[`docs/core/components/component-authoring.md doc-examples L162 — (no label) 1`] = `
+exports[`docs/core/components/component-authoring.md doc-examples L164 — (no label) 1`] = `
 "import { createComponent, createEffect, createMemo, createSignal, hydrate, onCleanup, onMount, untrack } from '@barefootjs/client/runtime'
 
 function initStatementExample() {}
@@ -1541,7 +1541,7 @@ hydrate('StatementExample', { init: initStatementExample, template: (_p) => \`<d
 export function StatementExample(_p, __bfKey) { return createComponent('StatementExample', _p, __bfKey) }"
 `;
 
-exports[`docs/core/components/component-authoring.md doc-examples L169 — (no label) 1`] = `
+exports[`docs/core/components/component-authoring.md doc-examples L171 — (no label) 1`] = `
 "import { $, createComponent, createEffect, createSignal, escapeTextOrMarkup, escapeTextOrNode, hydrate, lazySlots } from '@barefootjs/client/runtime'
 
 
@@ -1570,7 +1570,7 @@ hydrate('Counter', { init: initCounter, template: (_p) => \`<button bf="s1"><!--
 export function Counter(_p, __bfKey) { return createComponent('Counter', _p, __bfKey) }"
 `;
 
-exports[`docs/core/components/component-authoring.md doc-examples L181 — (no label) 1`] = `
+exports[`docs/core/components/component-authoring.md doc-examples L183 — (no label) 1`] = `
 "import { $, applyRestAttrs, createComponent, createEffect, escapeAttr, hydrate, markupOrEmpty } from '@barefootjs/client/runtime'
 
 
@@ -1600,7 +1600,7 @@ hydrate('Button__b3c36eee', { init: initButton, template: (_p) => \`<button \${(
 export function Button(_p, __bfKey) { return createComponent('Button__b3c36eee', _p, __bfKey) }"
 `;
 
-exports[`docs/core/components/component-authoring.md doc-examples L201 — (no label) 1`] = `
+exports[`docs/core/components/component-authoring.md doc-examples L203 — (no label) 1`] = `
 "import { $, createComponent, createEffect, hydrate } from '@barefootjs/client/runtime'
 
 
@@ -1621,7 +1621,7 @@ hydrate('AutoFocus', { init: initAutoFocus, template: (_p) => \`<input placehold
 export function AutoFocus(_p, __bfKey) { return createComponent('AutoFocus', _p, __bfKey) }"
 `;
 
-exports[`docs/core/components/component-authoring.md doc-examples L216 — (no label) 1`] = `
+exports[`docs/core/components/component-authoring.md doc-examples L218 — (no label) 1`] = `
 "import { createComponent, createEffect, createMemo, createSignal, hydrate, onCleanup, onMount, untrack } from '@barefootjs/client/runtime'
 
 function initStatementExample() {}
