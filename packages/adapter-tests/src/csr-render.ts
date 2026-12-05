@@ -724,7 +724,10 @@ function jsPropsLiteral(props: Record<string, unknown>): string {
 /** `value` as a JS expression; `undefined` where JSON omits the value. */
 function jsLiteral(value: unknown): string | undefined {
   if (typeof value === 'number' && !Number.isFinite(value)) return `(${String(value)})`
-  if (Array.isArray(value)) return `[${value.map(item => jsLiteral(item) ?? 'null').join(',')}]`
+  if (Array.isArray(value)) {
+    // By index, not `map`: a hole is `null` in JSON, and `map` skips it.
+    return `[${Array.from({ length: value.length }, (_, i) => jsLiteral(value[i]) ?? 'null').join(',')}]`
+  }
   if (value !== null && typeof value === 'object' && typeof (value as { toJSON?: unknown }).toJSON !== 'function') {
     const members: string[] = []
     for (const [key, member] of Object.entries(value)) {

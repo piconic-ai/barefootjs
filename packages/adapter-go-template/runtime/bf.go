@@ -1976,8 +1976,11 @@ func nullNonFinite(v any, path map[containerID]bool) (any, error) {
 		}
 		path[id] = true
 		defer delete(path, id)
-		if elem := rv.Elem(); elem.Kind() == reflect.Struct {
+		switch elem := rv.Elem(); elem.Kind() {
+		case reflect.Struct:
 			return nullNonFiniteFields(elem, path)
+		case reflect.Array:
+			return nullNonFiniteElems(elem, path) // its elements stay addressable
 		}
 		return nullNonFinite(rv.Elem().Interface(), path)
 	case reflect.Struct:
@@ -2020,7 +2023,7 @@ func marshalsItself(rv reflect.Value) bool {
 
 // walkOperand is rv as the `any` nullNonFinite takes. Interface() copies
 // the value, and the encoder calls a pointer-receiver marshaler only on a
-// value it can address. So an addressable struct, and an addressable value
+// value it can address. So an addressable struct or array, and an addressable value
 // whose pointer marshals, go as a pointer, which the encoder writes as the
 // value itself.
 func walkOperand(rv reflect.Value) any {
@@ -2031,7 +2034,7 @@ func walkOperand(rv reflect.Value) any {
 	if t == undefinedType || t.Implements(jsValuerType) {
 		return rv.Interface() // jsValue reads these by value
 	}
-	if rv.Kind() == reflect.Struct || marshalsItself(rv) && rv.Kind() != reflect.Pointer && rv.Kind() != reflect.Interface {
+	if rv.Kind() == reflect.Struct || rv.Kind() == reflect.Array || marshalsItself(rv) && rv.Kind() != reflect.Pointer && rv.Kind() != reflect.Interface {
 		return rv.Addr().Interface()
 	}
 	return rv.Interface()
@@ -2252,6 +2255,10 @@ func nullNonFiniteEntries(rv reflect.Value, path map[containerID]bool) (any, err
 // that nullNonFinite rewrites: a float, an Opt or Undefined (an interface may
 // hold anything).
 func holdsFloat(t reflect.Type) bool {
+	return holdsFloatIn(t, nil)
+}
+
+func holdsFloatIn(t reflect.Type, seen map[reflect.Type]bool) bool {
 	if t.Implements(jsValuerType) || t == undefinedType {
 		return true
 	}
@@ -2259,10 +2266,16 @@ func holdsFloat(t reflect.Type) bool {
 	case reflect.Float32, reflect.Float64, reflect.Interface:
 		return true
 	case reflect.Slice, reflect.Array, reflect.Map:
-		if t.Elem() == t {
-			return false // `type Nested []Nested` holds only itself
+		// A container type met again on its own walk (`type A []B`,
+		// `type B []A`) holds nothing but itself.
+		if seen[t] {
+			return false
 		}
-		return holdsFloat(t.Elem())
+		if seen == nil {
+			seen = map[reflect.Type]bool{}
+		}
+		seen[t] = true
+		return holdsFloatIn(t.Elem(), seen)
 	}
 	return false
 }

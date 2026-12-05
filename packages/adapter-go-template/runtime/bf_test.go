@@ -2147,6 +2147,14 @@ func (f *spelledFloat) MarshalJSON() ([]byte, error) {
 // recursiveSlice is a named container type that contains itself.
 type recursiveSlice []recursiveSlice
 
+// mutualA and mutualB are container types that contain each other.
+type (
+	mutualA []mutualB
+	mutualB []mutualA
+	mutualM map[string]mutualS
+	mutualS []mutualM
+)
+
 // TestJSONKeepsWhatTheEncoderAlreadyWrote pins that the non-finite walk
 // changes nothing the encoder accepted before it existed: a recursive
 // container type, and a pointer-receiver marshaler on an addressable value.
@@ -2170,6 +2178,10 @@ func TestJSONKeepsWhatTheEncoderAlreadyWrote(t *testing.T) {
 	}{
 		{"recursive slice type in a struct", holder{recursiveSlice{}}, `{"Tree":[]}`},
 		{"recursive slice type", recursiveSlice{{}}, `[[]]`},
+		{"mutually recursive slice types", mutualA{}, `[]`},
+		{"mutually recursive slice types, nested", mutualA{mutualB{mutualA{}}}, `[[[]]]`},
+		{"mutually recursive types in a struct", struct{ T mutualA }{mutualA{{}}}, `{"T":[[]]}`},
+		{"mutually recursive map and slice", mutualM{"a": mutualS{mutualM{}}}, `{"a":[{}]}`},
 		{"recursive slice type in a map", map[string]any{"t": holder{recursiveSlice{}}}, `{"t":{"Tree":[]}}`},
 		{"pointer-receiver marshaler behind a pointer", &spelled{spelledFloat(inf), 1}, `{"Own":"spelled","Plain":1}`},
 		{"with a non-finite sibling", &spelled{spelledFloat(inf), inf}, `{"Own":"spelled","Plain":null}`},
@@ -2177,6 +2189,9 @@ func TestJSONKeepsWhatTheEncoderAlreadyWrote(t *testing.T) {
 		{"in a slice element", []spelled{{spelledFloat(inf), inf}, {1, 1}}, `[{"Own":"spelled","Plain":null},{"Own":"spelled","Plain":1}]`},
 		{"in the first field of a struct behind a pointer", &outer{spelled{spelledFloat(inf), inf}, []spelled{{1, inf}}},
 			`{"First":{"Own":"spelled","Plain":null},"Rest":[{"Own":"spelled","Plain":null}]}`},
+		{"in an array field of a struct behind a pointer", &struct{ Rows [2]spelled }{[2]spelled{{2, inf}, {3, 1}}},
+			`{"Rows":[{"Own":"spelled","Plain":null},{"Own":"spelled","Plain":1}]}`},
+		{"in a pointer to an array", &[1]spelled{{2, inf}}, `[{"Own":"spelled","Plain":null}]`},
 		// Not addressable: the encoder reads the float, which is null in JS.
 		{"by value", spelled{spelledFloat(inf), 1}, `{"Own":null,"Plain":1}`},
 	}
