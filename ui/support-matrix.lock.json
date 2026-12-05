@@ -21867,6 +21867,12 @@
               ]
             },
             {
+              "fixture": "loop-row-child-rest-own-child-row-prop",
+              "limitations": [
+                "loop-row-child-forwarded-row-prop-no-rebuild"
+              ]
+            },
+            {
               "fixture": "loop-row-child-scalar-row-wrapper-nested-component",
               "limitations": [
                 "loop-row-child-scalar-row-nested-component"
@@ -42720,6 +42726,12 @@
               "fixture": "loop-row-child-outer-state-key",
               "limitations": [
                 "loop-row-key-outer-state"
+              ]
+            },
+            {
+              "fixture": "loop-row-child-rest-own-child-row-prop",
+              "limitations": [
+                "loop-row-child-forwarded-row-prop-no-rebuild"
               ]
             },
             {

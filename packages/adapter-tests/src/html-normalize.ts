@@ -153,6 +153,9 @@ export function normalizeHTML(html: string): string {
     //   bf-s="ComponentName_abc123_s10"      → bf-s="ComponentName_*_s10"
     //   bf-s="ParentName_xyz_s10"            → bf-s="ParentName_*_s10"
     .replace(/bf-s="([A-Z][a-zA-Z]*)_[a-z0-9]+((?:_s\d+)*)"/g, 'bf-s="$1_*$2"')
+    // A portaled element names its owner's scope id (`bf-po`), which is
+    // one of the ids above when the owner is a child component.
+    .replace(/bf-po="([A-Z][a-zA-Z]*)_[a-z0-9]+((?:_s\d+)*)"/g, 'bf-po="$1_*$2"')
     // HTML5 boolean attribute canonicalisation (#1466 follow-up).
     // For `disabled={!ok()}` (true), Hono emits `disabled=""` while
     // Mojo / Go emit bare `disabled`. Both are spec-equivalent

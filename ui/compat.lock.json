@@ -9290,6 +9290,21 @@
           }
         }
       },
+      "loop-row-child-rest-own-child-row-prop": {
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "loop-row-child-forwarded-row-prop-no-rebuild"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "loop-row-child-rest-own-child-row-prop-client"
+          }
+        }
+      },
       "loop-row-child-scalar-row-wrapper-nested-component": {
         "go-template": {
           "kind": "refusal",
@@ -23584,6 +23599,10 @@
         "description": "A component loop row keyed by an expression reading outer state carries its value as data-key",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/loop-row-child-outer-state-key.ts"
       },
+      "loop-row-child-rest-own-child-row-prop": {
+        "description": "A loop-row child with forwarded children and a rest object passes a per-row prop to a component in…",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/loop-row-child-rest-own-child-row-prop.ts"
+      },
       "loop-row-child-scalar-row-wrapper-nested-component": {
         "description": "A wrapper component loop row over a string array prop whose forwarded children nest a component…",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/loop-row-child-scalar-row-wrapper-nested-component.ts"
@@ -24423,6 +24442,10 @@
       "loop-row-child-outer-state-key-client": {
         "description": "A component loop row keyed by an expression reading outer state, deferred to the client via /*…",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/loop-row-child-outer-state-key-client.ts"
+      },
+      "loop-row-child-rest-own-child-row-prop-client": {
+        "description": "/* @client */ twin of loop-row-child-rest-own-child-row-prop — the loop renders in the browser",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/loop-row-child-rest-own-child-row-prop-client.ts"
       },
       "loop-row-child-untyped-array-mismatched-keys-typed": {
         "description": "An explicit element type with an optional field lets a loop row calling a child component render…",
@@ -25951,6 +25974,22 @@
       "actual": "the compiler refuses with BF101",
       "fixtures": [
         "loop-row-child-children-attrs"
+      ],
+      "adapters": [
+        "go-template"
+      ],
+      "diagnostics": [
+        "BF101"
+      ]
+    },
+    "loop-row-child-forwarded-row-prop-no-rebuild": {
+      "title": "A loop-row component with a rest object can't hand a per-row prop to a component of its own",
+      "kind": "refusal",
+      "given": "a loop row that passes a row-dependent prop to a component which has forwarded children or sits inside an element row, where that component collects a rest object and passes the prop on to a component in its own template (e.g. `items.map(item => <Badge key={item.id} label={item.label}><b>{item.label}</b></Badge>)` with `function Badge({ label, children, ...rest }) { return <em {...rest}><Dot tone={label} />{children}</em> }`)",
+      "expected": "every row's nested component renders with that row's value",
+      "actual": "the compiler refuses with BF101",
+      "fixtures": [
+        "loop-row-child-rest-own-child-row-prop"
       ],
       "adapters": [
         "go-template"

@@ -358,6 +358,17 @@ export const conformancePins: ConformancePins = {
   'nested-loop-child-component-rest-own-child': [
     { code: 'BF101', severity: 'error', limitation: 'nested-loop-row-child-own-child-no-rebuild' },
   ],
+  // A row component rendered from an already-built instance (a wrapper row
+  // with forwarded children, a component inside an element row) gets its
+  // per-row props patched onto that instance, which does not reach the
+  // Props of a component it renders and hands the prop on to. Its
+  // constructor has to be re-run for the row, and a rest object keeps it
+  // from getting a props rebuilder (`derivedFieldRebuild`,
+  // `recordRepropsSpec`). Escape twin:
+  // `loop-row-child-rest-own-child-row-prop-client`.
+  'loop-row-child-rest-own-child-row-prop': [
+    { code: 'BF101', severity: 'error', limitation: 'loop-row-child-forwarded-row-prop-no-rebuild' },
+  ],
   // #3063: a client-interactive component with a multi-return chain
   // where one branch is a bare JSX fragment refuses ahead of
   // `adapter.generate()` in the shared jsx-to-ir.ts phase (the client

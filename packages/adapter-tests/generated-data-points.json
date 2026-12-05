@@ -11398,6 +11398,14 @@
       }
     }
   ],
+  "loop-row-child-children-own-child-row-prop": [
+    {
+      "name": "gen:items:empty",
+      "props": {
+        "items": []
+      }
+    }
+  ],
   "loop-row-union-member-attr": [
     {
       "name": "gen:rows:empty",

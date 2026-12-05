@@ -129,6 +129,78 @@ export function Leaf(props: { text: string }) {
     expect(out['middle.tsx']).toContain('Text: in.Label,')
   })
 
+  // A row component rendered from an already-built instance is rebuilt per
+  // row (`bf_reprops`) when a per-row prop feeds something only its
+  // constructor computes. Whether it has a rebuilder used to be known only
+  // once its own types had been generated on the same adapter after its
+  // shape was registered, which no order of a cross-file build provides.
+  const rowPage = `
+'use client'
+import { Row } from './row'
+type Item = { id: string; label: string; n: number }
+export function Page({ items }: { items: Item[] }) {
+  return <ul>{items.map(item => <Row key={item.id} n={item.n}><b>{item.label}</b></Row>)}</ul>
+}
+`
+  const row = `
+'use client'
+import { RowCounter } from './row-counter'
+export function Row({ n, children }: { n: number; children?: any }) {
+  return <li>{children}<RowCounter initial={n} /></li>
+}
+`
+  const rowCounter = `
+'use client'
+import { createSignal } from '@barefootjs/client'
+export function RowCounter(props: { initial: number }) {
+  const [count, setCount] = createSignal(props.initial)
+  return <button onClick={() => setCount(c => c + 1)}>{count()}</button>
+}
+`
+
+  test('a row component that hands a per-row prop to its own child is rebuilt per row in every order', () => {
+    const out = expectOrderIndependent({ 'page.tsx': rowPage, 'row.tsx': row, 'row-counter.tsx': rowCounter })
+    for (const name of ['page.tsx', 'row.tsx', 'row-counter.tsx']) expect(out[name]).not.toContain('BF101')
+    expect(out['page.tsx']).toContain('(bf_reprops "Row" .RowProps "N" .N)')
+    expect(out['page.tsx']).toContain('bf.RegisterReprops("Row", ')
+    // Six orders of three client components.
+  }, 30_000)
+
+  test('a component in an element row that seeds a signal from a per-row prop is rebuilt per row in every order', () => {
+    const out = expectOrderIndependent({
+      'list.tsx': `
+'use client'
+import { RowCounter } from './row-counter'
+type Item = { id: string; n: number }
+export function List({ items }: { items: Item[] }) {
+  return <ul>{items.map(item => <li key={item.id}><RowCounter initial={item.n} /></li>)}</ul>
+}
+`,
+      'row-counter.tsx': rowCounter,
+    })
+    expect(out['list.tsx']).not.toContain('BF101')
+    expect(out['list.tsx']).toContain('(bf_reprops "RowCounter" $.RowCounterSlot0 "Initial" .N)')
+  })
+
+  test('a same-file row component declared after its parent is rebuilt per row too', () => {
+    const source = `
+'use client'
+import { createSignal } from '@barefootjs/client'
+type Item = { id: string; n: number }
+export function List({ items }: { items: Item[] }) {
+  return <ul>{items.map(item => <li key={item.id}><Counter initial={item.n} /></li>)}</ul>
+}
+function Counter(props: { initial: number }) {
+  const [count, setCount] = createSignal(props.initial)
+  return <button onClick={() => setCount(c => c + 1)}>{count()}</button>
+}
+`
+    const result = compileJSX(source, project({ 'list.tsx': source })['list.tsx'], { adapter: new GoTemplateAdapter() })
+    expect(result.errors).toEqual([])
+    const template = result.files.find(f => f.type === 'markedTemplate')?.content ?? ''
+    expect(template).toContain('(bf_reprops "Counter" ')
+  })
+
   test('a parent compiled again reads the child as it is now, not as it was first read', () => {
     const files = { 'box.tsx': box, 'icon.tsx': checkIcon }
     const paths = project(files)

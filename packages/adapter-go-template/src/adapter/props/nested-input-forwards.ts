@@ -335,6 +335,21 @@ export function nestedDerivedReading(
 }
 
 /**
+ * The first nested call a component with `forwards` hands its own prop
+ * `propName` to, when it is itself called passing `incoming`, or undefined.
+ * The nested component's Props are built from that value by the
+ * component's constructor, whatever the nested component does with it.
+ */
+export function nestedForwardOf(
+  forwards: readonly NestedInputForward[] | undefined,
+  propName: string,
+  incoming: ReadonlySet<string>,
+): NestedInputForward | undefined {
+  const field = capitalizeFieldName(propName)
+  return forwards?.find(f => reaches(f, field, incoming))
+}
+
+/**
  * Whether `field` reaches `f`'s nested prop when the component holding `f`
  * is called passing `incoming`: always for a plain read, and for a fallback read
  * unless that call definitely passes one of the keys that override it.

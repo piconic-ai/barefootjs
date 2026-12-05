@@ -309,6 +309,8 @@ export function extractTemplateMarkerIds(template: string): MarkerIdSets {
   for (const m of template.matchAll(/bfText\("(\^?[\w-]+)"\)/g)) out.slots.add(m[1])
   for (const m of template.matchAll(/text_start\("(\^?[\w-]+)"\)/g)) out.slots.add(m[1])
   for (const m of template.matchAll(/bfTextStart\s+"(\^?[\w-]+)"/g)) out.slots.add(m[1])
+  // A text slot inside such a string-literal element (the escaped twin of the line above).
+  for (const m of template.matchAll(/bfTextStart\s+\\"(\^?[\w-]+)\\"/g)) out.slots.add(m[1])
   for (const m of template.matchAll(/\bbf-c="(\^?[\w-]+)"/g)) out.conds.add(m[1])
   for (const m of template.matchAll(/\bbf-c=\\"(\^?[\w-]+)\\"/g)) out.conds.add(m[1])
   for (const m of template.matchAll(/cond-start:(\^?[\w-]+)/g)) out.conds.add(m[1])
