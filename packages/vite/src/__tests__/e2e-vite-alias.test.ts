@@ -39,6 +39,7 @@ interface Project {
   /** What `@` points at, relative to the project root. */
   alias: string
   extensions?: string[]
+  preserveSymlinks?: boolean
   /** Symlinks under `src/components`: link → target, both relative to the project root. */
   links?: Record<string, string>
   /** Files outside `src/components`, relative to the project root. */
@@ -76,6 +77,7 @@ describe('e2e: vite build, BF003 follows the file Vite resolves', () => {
       resolve: {
         alias: [{ find: '@', replacement: join(root, project.alias) }],
         ...(project.extensions ? { extensions: project.extensions } : {}),
+        ...(project.preserveSymlinks ? { preserveSymlinks: true } : {}),
       },
       build: { outDir: join(root, 'dist'), emptyOutDir: true },
       plugins: [
@@ -168,5 +170,32 @@ describe('e2e: vite build, BF003 follows the file Vite resolves', () => {
         alias: 'src/components',
       }),
     ).resolves.toBeUndefined()
+  }, 60_000)
+
+  // With `preserveSymlinks`, Vite keeps the path as written: `@/card` is
+  // `shared/card.tsx`, a file outside the corpus, and the link to it under
+  // `src/components` is another module.
+  test('with preserveSymlinks, an import of a file outside the corpus is not matched to a link to it', async () => {
+    await expect(
+      buildProject({
+        files: { 'Form.tsx': form('@/card') },
+        links: { 'card.tsx': 'shared/card.tsx' },
+        outside: { 'shared/card.tsx': SERVER_CARD },
+        alias: 'shared',
+        preserveSymlinks: true,
+      }),
+    ).resolves.toBeUndefined()
+  }, 60_000)
+
+  test('with preserveSymlinks, an alias to the link itself is still refused', async () => {
+    await expect(
+      buildProject({
+        files: { 'Form.tsx': form('@/card') },
+        links: { 'card.tsx': 'shared/card.tsx' },
+        outside: { 'shared/card.tsx': SERVER_CARD },
+        alias: 'src/components',
+        preserveSymlinks: true,
+      }),
+    ).rejects.toThrow(BF003)
   }, 60_000)
 })
