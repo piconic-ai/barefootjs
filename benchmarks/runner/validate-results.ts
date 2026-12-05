@@ -66,15 +66,22 @@ export function assertCompleteDomRun(dom: FullResults): void {
   }
 }
 
-/** Throws unless `ssr` carries every framework `bench-ssr.ts` compares. */
-export function assertCompleteSsrRun(ssr: SsrResultsLike): void {
+/**
+ * Throws unless `ssr` carries every framework the SSR benches compare. The
+ * same check covers `bench-ssr.ts` (the default) and `bench-ssr-memory.ts`,
+ * which both take `--framework=`.
+ */
+export function assertCompleteSsrRun(
+  ssr: SsrResultsLike,
+  source: { file: string; producer: string } = { file: 'ssr-latest.json', producer: 'bench-ssr.ts' },
+): void {
   const absent = missing(
     EXPECTED_SSR_FRAMEWORKS,
     ssr.results.map((r) => r.framework),
   )
   if (absent.length > 0) {
     throw new Error(
-      `results/ssr-latest.json is missing framework(s) ${absent.join(', ')} — a --framework= run cannot be published; rerun bench-ssr.ts unfiltered`,
+      `results/${source.file} is missing framework(s) ${absent.join(', ')} — a --framework= run cannot be published; rerun ${source.producer} unfiltered`,
     )
   }
 }

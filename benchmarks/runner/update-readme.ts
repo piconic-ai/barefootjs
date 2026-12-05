@@ -59,6 +59,7 @@ async function main() {
   const re = await loadJson<ReactiveResults>('reactive-latest.json', 'benchmarks/reactive.ts')
   assertCompleteDomRun(dom)
   assertCompleteSsrRun(ssr)
+  assertCompleteSsrRun(mem, { file: 'ssr-memory-latest.json', producer: 'bench-ssr-memory.ts' })
 
   const readme = await Bun.file(readmePath).text()
   const start = readme.indexOf(START)

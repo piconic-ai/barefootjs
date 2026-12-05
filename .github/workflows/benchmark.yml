@@ -16,7 +16,15 @@ name: Benchmark
 #
 # `workflow_dispatch` exists so this can be run on demand against any ref —
 # the escape hatch for a stacked PR's numbers, and how a workflow edit gets
-# verified.
+# verified. A dispatched run compares the ref with main and writes the
+# report to the job summary instead of a PR comment.
+#
+# What it measures: BarefootJS on the PR against BarefootJS on the PR's
+# base, both built and benchmarked in this job, alternating over several
+# rounds (benchmarks/runner/compare.ts explains the method and the rule for
+# flagging a change). React and Solid are not run: a PR does not change
+# them, and how BarefootJS compares with them is the README snapshot's job
+# (update-benchmark-results.yml).
 on:
   pull_request:
     # Heavy set: main-based PRs only, default activity types. A stacked PR
@@ -24,8 +32,16 @@ on:
     # retargeted onto main until a push runs it. See AGENTS.md, "CI on
     # stacked PRs".
     branches: [main]
+    # Every package the BarefootJS bench apps are built from: the runtime,
+    # the compiler and Vite plugin that decide what code it runs, and the
+    # Hono adapter the SSR app renders with.
     paths:
       - 'packages/client/**'
+      - 'packages/adapter-hono/**'
+      - 'packages/jsx/**'
+      - 'packages/vite/**'
+      - 'packages/shared/**'
+      - 'packages/streaming/**'
       - 'benchmarks/**'
       - '.github/workflows/benchmark.yml'
   workflow_dispatch:
@@ -42,94 +58,93 @@ jobs:
   benchmark:
     if: github.event_name != 'pull_request' || (github.base_ref == 'main' && (github.event.pull_request.stack == null || github.event.pull_request.stack.position <= 1)) || (github.event.pull_request.stack.base.ref == 'main' && github.event.pull_request.stack.position >= github.event.pull_request.stack.size)
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # Two trees to install and build, then 5 rounds a side of BarefootJS's
+    # DOM suite + SSR benches (~45-60 s per run).
+    timeout-minutes: 35
+
+    env:
+      SKIP_INSTALL_SIMPLE_GIT_HOOKS: '1'
+      # The base to compare with: the PR's base commit, or main for a dispatch
+      # and for a GitHub native stack (whose checkout is the stack applied
+      # onto main).
+      BASE_REF: ${{ github.event_name == 'pull_request' && github.event.pull_request.stack == null && github.event.pull_request.base.sha || 'main' }}
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
+      - name: Check out the base
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ env.BASE_REF }}
+          path: .bench-base
+          persist-credentials: false
+
       - name: Setup Bun
         uses: ./.github/actions/setup-bun
 
-      - name: Install dependencies
-        run: bun install
-
-      - name: Install Playwright browsers
-        run: bunx playwright install --with-deps chromium
-
-      - name: Build packages (benchmark apps bundle from published dists)
+      # The same steps in both trees: install, build the packages the bench
+      # apps bundle from, build the BarefootJS DOM app and the three SSR apps
+      # (a base that predates bench-ssr-memory.ts's --framework= measures all
+      # three).
+      - name: Build head and base
         run: |
-          bun run --filter '@barefootjs/shared' build
-          bun run --filter '@barefootjs/streaming' build
-          bun run --filter '@barefootjs/jsx' build
-          bun run --filter '@barefootjs/vite' build
-          bun run --filter '@barefootjs/client' build
+          build_tree() {
+            (
+              cd "$1"
+              bun install
+              bun run --filter '@barefootjs/shared' build
+              bun run --filter '@barefootjs/streaming' build
+              bun run --filter '@barefootjs/jsx' build
+              bun run --filter '@barefootjs/vite' build
+              bun run --filter '@barefootjs/client' build
+              bun benchmarks/runner/build.ts --app=barefoot
+              for f in react solid barefoot; do
+                bun "benchmarks/ssr/apps/$f/build.ts"
+              done
+              test -f benchmarks/apps/barefoot/dist/index.html
+            )
+          }
+          build_tree .
+          build_tree .bench-base
 
-      # Unit test for the results-completeness checks update-readme.ts
-      # relies on (benchmarks/runner/validate-results.ts). No other workflow
-      # runs benchmarks/ tests, and these are what stop a filtered local
-      # rerun from being published as the README snapshot.
+      # After the installs, so bunx resolves each tree's pinned Playwright:
+      # every tree launches the Chromium its own Playwright expects, so a
+      # base on another Playwright needs its own browser (a no-op otherwise).
+      - name: Install Playwright browsers
+        run: |
+          bunx playwright install --with-deps chromium
+          (cd .bench-base && bunx playwright install chromium)
+
+      # Unit tests for the benchmark tooling (the compare rule, the README
+      # generator's completeness checks). No other workflow runs them.
       - name: Test benchmark runner
         run: bun test benchmarks/runner
 
-      - name: Build benchmark apps
-        run: |
-          bun benchmarks/runner/build.ts
-          for f in react solid barefoot; do
-            bun "benchmarks/ssr/apps/$f/build.ts"
-          done
-
-      # Write the result into GITHUB_OUTPUT even when the bench itself
-      # fails: `bash -e` would otherwise abort mid-heredoc, truncating the
-      # multiline block ("Matching delimiter not found") and masking the
-      # real error.
-      - name: Run DOM benchmark (quick)
-        id: bench
+      # Write the report into GITHUB_OUTPUT even when the run fails: `bash -e`
+      # would otherwise abort mid-heredoc, truncating the multiline block
+      # ("Matching delimiter not found") and masking the real error.
+      - name: Compare BarefootJS with the base
+        id: compare
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           set +e
-          bun benchmarks/runner/bench-dom.ts --quick --md > /tmp/bench-dom.out 2>&1
+          bun benchmarks/runner/compare.ts --base=.bench-base --head-label="$HEAD_SHA" --md > /tmp/bench-compare.md
           status=$?
           {
             echo 'result<<BENCH_EOF'
-            cat /tmp/bench-dom.out
+            cat /tmp/bench-compare.md
             echo 'BENCH_EOF'
           } >> "$GITHUB_OUTPUT"
-          cat /tmp/bench-dom.out
-          exit $status
-
-      - name: Run SSR benchmark
-        id: bench_ssr
-        run: |
-          set +e
-          bun benchmarks/ssr/bench-ssr.ts --md > /tmp/bench-ssr.out 2>&1
-          status=$?
           {
-            echo 'result<<BENCH_EOF'
-            cat /tmp/bench-ssr.out
-            echo 'BENCH_EOF'
-          } >> "$GITHUB_OUTPUT"
-          cat /tmp/bench-ssr.out
-          exit $status
-
-      # Post-hydration JS heap is the metric the lazy row graph
-      # (spec/slot-unification.md §9) moves most — 2718KB -> ~1810KB over that
-      # series — and it was measured only by hand until now. Guard it here so
-      # a regression shows up on the PR that causes it, like every other
-      # column in this comment.
-      - name: Run SSR post-hydration heap benchmark
-        id: bench_ssr_memory
-        run: |
-          set +e
-          bun benchmarks/ssr/bench-ssr-memory.ts --md > /tmp/bench-ssr-memory.out 2>&1
-          status=$?
-          {
-            echo 'result<<BENCH_EOF'
-            cat /tmp/bench-ssr-memory.out
-            echo 'BENCH_EOF'
-          } >> "$GITHUB_OUTPUT"
-          cat /tmp/bench-ssr-memory.out
+            echo '## Benchmark Results'
+            echo
+            cat /tmp/bench-compare.md
+          } >> "$GITHUB_STEP_SUMMARY"
           exit $status
 
       - name: Find existing benchmark comment
+        if: always() && github.event_name == 'pull_request' && steps.compare.outputs.result != ''
         uses: peter-evans/find-comment@b30e6a3c0ed37e7c023ccd3f1db5c6c0b0c23aad # v4.0.0
         id: find-comment
         with:
@@ -138,6 +153,7 @@ jobs:
           body-includes: '## Benchmark Results'
 
       - name: Post benchmark results
+        if: always() && github.event_name == 'pull_request' && steps.compare.outputs.result != ''
         uses: peter-evans/create-or-update-comment@e8674b075228eee787fea43ef493e45ece1004c9 # v5.0.0
         with:
           issue-number: ${{ github.event.pull_request.number }}
@@ -146,25 +162,6 @@ jobs:
           body: |
             ## Benchmark Results
 
-            > Quick mode (reduced iterations) on shared CI hardware — treat as a
-            > smoke check for regressions, not as publishable numbers. Run the
-            > full suite locally per `benchmarks/README.md` for real comparisons.
+            ${{ steps.compare.outputs.result }}
 
-            ### DOM update suite
-
-            ${{ steps.bench.outputs.result }}
-
-            ### SSR + hydration
-
-            ${{ steps.bench_ssr.outputs.result }}
-
-            ### SSR post-hydration JS heap
-
-            > Absolute heap after hydration with forced GC — not comparable to
-            > the DOM suite's `memory` row, which is a heap DELTA around a
-            > client-side create of 1,000 rows. This isolates each framework's
-            > per-row hydration bookkeeping for the same server-rendered DOM.
-
-            ${{ steps.bench_ssr_memory.outputs.result }}
-
-            [Job log](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}) · `${{ github.event.pull_request.head.sha }}`
+            [Job log](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})

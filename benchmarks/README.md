@@ -146,7 +146,8 @@ bun benchmarks/reactive.ts              # reactive primitives microbench
 ```
 
 Every bench accepts `--md` (GitHub-flavored markdown instead of the plain
-table); `bench-dom.ts` and `bench-ssr.ts` also take `--framework=a,b`, and
+table); `bench-dom.ts`, `bench-ssr.ts` and `bench-ssr-memory.ts` also take
+`--framework=a,b`, and
 `bench-dom.ts` takes `--op=x,y`. The `@barefootjs/vite` build is required:
 the BarefootJS apps are compiled through its `barefoot()` plugin.
 
@@ -180,13 +181,24 @@ otherwise Playwright's own install (`bunx playwright install chromium`).
 
 Two workflows:
 
-- **`.github/workflows/benchmark.yml`** runs the quick DOM suite, the SSR
-  bench and the SSR post-hydration heap bench on main-based PRs touching
-  `packages/client/**` or `benchmarks/**`, and posts the tables as a PR
-  comment. It is a regression smoke check, not a source of publishable
-  numbers. A stacked PR (base is not `main`) does not run it; dispatch it by
-  hand against the branch when you need the numbers early (see AGENTS.md,
-  "CI on stacked PRs").
+- **`.github/workflows/benchmark.yml`** checks a PR for regressions. It
+  builds BarefootJS from the PR and from the PR's base in the same job, runs
+  the full DOM suite, the SSR bench and the SSR heap bench for BarefootJS
+  alone on each, alternating base and PR over 5 rounds, and posts
+  `runner/compare.ts`'s report as a PR comment: base, this PR, the change and
+  the run-to-run spread per metric. A timing is marked only when every PR
+  round is beyond every base round and the medians differ by at least 5 %
+  (1 % for heap); sizes are exact, so any byte is marked. On identical code
+  this marks nothing in practice. React and Solid are not run there; how
+  BarefootJS compares with them is the Results snapshot below. It runs on
+  main-based PRs touching the BarefootJS packages (`client`, `jsx`, `vite`,
+  `shared`, `streaming`, `adapter-hono`) or `benchmarks/**`. A timing or heap
+  metric with a failed run on either side is shown with ❔ and never marked;
+  sizes are exact, so they are still compared from any run that succeeded. A stacked PR (base is not
+  `main`) does not run it; dispatch it by hand against the branch when you
+  need the numbers early, which compares with `main` (see AGENTS.md, "CI on
+  stacked PRs"). Locally:
+  `bun benchmarks/runner/compare.ts --base=<checkout of the base, built>`.
 - **`.github/workflows/update-benchmark-results.yml`** runs all four benches
   in full weekly (and on `workflow_dispatch`), regenerates the Results block
   below with `runner/update-readme.ts`, and opens or refreshes a PR on the

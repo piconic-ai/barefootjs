@@ -28,7 +28,7 @@
  * number, not as comparable to the DOM-suite figures.
  *
  * Usage:
- *   bun benchmarks/ssr/bench-ssr-memory.ts [--md]
+ *   bun benchmarks/ssr/bench-ssr-memory.ts [--md] [--framework=a,b]
  *
  * Besides the table, the run is persisted to
  * `benchmarks/results/ssr-memory-latest.json` so `runner/update-readme.ts`
@@ -44,7 +44,7 @@ import { startServer } from './serve.ts'
 const ssrDir = import.meta.dirname
 const resultsDir = join(ssrDir, '..', 'results')
 
-const FRAMEWORKS = ['react', 'solid', 'barefoot'] as const
+const ALL_FRAMEWORKS = ['react', 'solid', 'barefoot'] as const
 const ITERS = 3
 
 /** Shape of `benchmarks/results/ssr-memory-latest.json`. */
@@ -93,7 +93,13 @@ function fmtBytes(n: number): string {
  * the one the lazy row graph (`spec/slot-unification.md` §9) moves most, so
  * it needs an automated guard rather than local runs only.
  */
-const mdMode = process.argv.slice(2).includes('--md')
+const args = process.argv.slice(2)
+const mdMode = args.includes('--md')
+// Same filter as bench-dom.ts / bench-ssr.ts. runner/compare.ts measures
+// BarefootJS alone; update-readme.ts refuses a filtered run, as it does
+// the other benches' (validate-results.ts).
+const frameworkFilter = args.find((a) => a.startsWith('--framework='))?.split('=')[1]?.split(',')
+const FRAMEWORKS = ALL_FRAMEWORKS.filter((f) => !frameworkFilter || frameworkFilter.includes(f))
 
 async function main() {
   const server = startServer(0)
