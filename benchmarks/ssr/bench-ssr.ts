@@ -10,11 +10,12 @@
  *
  * Four metrics, each framework (react / solid / barefoot):
  *   1. Server render time — pure Bun, no browser. Median of 20 iterations
- *      (5 warmup) calling each framework's real SSR render function
+ *      (50 warmup) calling each framework's real SSR render function
  *      directly (react-dom/server's renderToString, solid-js/web's
  *      renderToString over a `generate: 'ssr'` compile, BarefootJS's
  *      compileJSX + HonoAdapter + renderToHtml — see each app's
- *      lib/render-server.ts or src/render-server.ts).
+ *      lib/render-server.ts or src/render-server.ts), up to and including
+ *      the UTF-8 bytes a server would write to the socket.
  *   2. Hydration time — browser. 10 fresh-page iterations; each app's
  *      client bundle marks `hydrate-start` at the top of its script,
  *      hydrates via the framework's real API, fences on a double-rAF,
@@ -40,6 +41,7 @@ import { chromium, type Browser, type Page } from '@playwright/test'
 import { chromiumLaunchOptions } from '../runner/chromium.ts'
 import { median, computeStats, type Stats } from '../runner/stats.ts'
 import { computeShippedJsSize } from '../runner/build.ts'
+import { displayName, inDisplayOrder } from '../runner/frameworks.ts'
 import { startServer } from './serve.ts'
 import rows from './data.json'
 
@@ -95,15 +97,28 @@ async function measureServerRender(framework: Framework): Promise<{ iterations: 
   const WARMUP = 50
   const MEASURE = 20
 
+  // The timed region ends at the encoded bytes, not at the returned string.
+  // A render built by `+` concatenation (Solid's compiled SSR templates)
+  // returns a JSC rope: the string exists only as a tree of fragments until
+  // something reads its characters, and flattening it then is real work of
+  // the render. A server cannot skip it (it has to write bytes), so stopping
+  // the clock at the string left that work out for Solid alone. Encoding is
+  // what forces it. It also adds the encode itself to every framework, in
+  // proportion to its HTML: in benchmark.yml's comparison it raised
+  // BarefootJS's 1,000-row render from 3.7 ms to 4.6 ms, while Solid's about
+  // doubles (rope flattening plus the encode).
+  const encoder = new TextEncoder()
   let html = ''
   for (let i = 0; i < WARMUP; i++) {
     html = await mod.renderPage(rows)
+    encoder.encode(html)
   }
 
   const iterations: number[] = []
   for (let i = 0; i < MEASURE; i++) {
     const t0 = performance.now()
     html = await mod.renderPage(rows)
+    encoder.encode(html)
     iterations.push(performance.now() - t0)
   }
 
@@ -271,8 +286,9 @@ function fmtBytes(n: number): string {
   return `${(n / 1024).toFixed(1)}KB`
 }
 
-function printReport(results: FrameworkResult[], opts: { md: boolean }): void {
-  const frameworks = results.map((r) => r.framework)
+function printReport(unordered: FrameworkResult[], opts: { md: boolean }): void {
+  const results = inDisplayOrder(unordered, (r) => r.framework)
+  const frameworks = results.map((r) => displayName(r.framework))
 
   const rowsOut: Array<{ label: string; cells: string[] }> = [
     {

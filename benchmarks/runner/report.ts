@@ -3,6 +3,7 @@
  * results. No editorializing — numbers only.
  */
 import { join } from 'node:path'
+import { displayName, inDisplayOrder } from './frameworks.ts'
 import type { Stats } from './stats.ts'
 
 export const OP_ORDER = [
@@ -132,13 +133,13 @@ function shippedCell(results: FullResults, framework: string, md: boolean): stri
 
 /**
  * The DOM-suite table as GitHub-flavored markdown lines. Shared by `--md`
- * output (the CI PR comment) and `update-readme.ts` (the README snapshot) so
- * the two never disagree on a cell's format.
+ * output and `update-readme.ts` (the README snapshot) so the two never
+ * disagree on a cell's format.
  */
 export function formatReportMd(results: FullResults): string[] {
-  const { frameworks } = results
+  const frameworks = inDisplayOrder(results.frameworks, (f) => f)
   const lines: string[] = []
-  lines.push(`| Operation | ${frameworks.join(' | ')} |`)
+  lines.push(`| Operation | ${frameworks.map(displayName).join(' | ')} |`)
   lines.push(`|---|${frameworks.map(() => '---').join('|')}|`)
   for (const op of OP_ORDER) {
     const cells = frameworks.map((f) => opCellMd(results, op, f))
@@ -151,7 +152,7 @@ export function formatReportMd(results: FullResults): string[] {
 }
 
 export function printReport(results: FullResults, opts: { md: boolean }): void {
-  const { frameworks } = results
+  const frameworks = inDisplayOrder(results.frameworks, (f) => f)
   const rowLabel = (op: string) => op
 
   if (opts.md) {
@@ -161,7 +162,7 @@ export function printReport(results: FullResults, opts: { md: boolean }): void {
 
   const opW = 16
   const colW = 34
-  const header = 'Operation'.padEnd(opW) + frameworks.map((f) => f.padStart(colW)).join('')
+  const header = 'Operation'.padEnd(opW) + frameworks.map((f) => displayName(f).padStart(colW)).join('')
   console.log('')
   console.log(header)
   console.log('-'.repeat(header.length))
