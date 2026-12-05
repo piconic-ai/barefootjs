@@ -1,5 +1,38 @@
 # @barefootjs/erb
 
+## 0.43.0
+
+### Minor Changes
+
+- 88b3454: ERB: a component without `"use client"` no longer sends its props to the browser, as on Hono. Its template emits no `bf-p` and no `bf-r`, no client JS is built for it, and each `"use client"` component it renders is a hydration root of its own that carries only the props passed to it.
+  
+  **Breaking.** A server component can no longer contain a function prop to a client component (`BF004`), an event handler or `ref` (`BF005`), a `/* @client */` expression (`BF006`) or a `Context.Provider` (`BF007`). Each error names the fix; adding `"use client"` to the file fixes all four.
+  
+  Upgrade `barefoot_js.rb` together with the compiler: compiled templates now call `client_root(...)` and `render_from_server(...)` on the runtime. A child renderer registered with `register_child_renderer` needs no change.
+  
+  `scope_comment` writes `<` and `>` in its props JSON as `\u003c` / `\u003e`, so a prop value containing `-->` can no longer end the comment of a fragment-rooted component.
+
+### Patch Changes
+
+- 96a0c29: Test harness only, no runtime behavior change: each adapter's `test-render` gains an island renderer for the shared island conformance suite in `@barefootjs/adapter-tests`. The renderer calls the runtime's `island(name, props)` from a host the test owns, against a project laid out the way `vite build` writes it. The Rust `bf-render` binary and the Pebble runtime jar's `Main` gain an island mode for that renderer; their existing single-render mode is unchanged.
+- 922ef25: The packages on native registries now ship their release notes, taken from the package's `CHANGELOG.md` that the release PR writes. The CPAN dists (`BarefootJS`, `Mojolicious::Plugin::BarefootJS`, `BarefootJS::Backend::Xslate`) fill each `Changes` entry from it, and every earlier release that shipped with an empty entry is backfilled. The `barefoot_js` gem includes `CHANGELOG.md` and links it as `changelog_uri`, the `barefootjs` PyPI project links it as `Changelog`, and the `barefootjs/twig` and `barefootjs/blade` Packagist mirrors carry it (`barefootjs/php` already did).
+- 8459ecd: Write a non-finite number prop as `null` in the hydration payload on every runtime.
+  
+  The payload (`bf-p`, and the JSON of a fragment root's `<!--bf-scope:…-->` comment) is `JSON.stringify` of the props on the Hono reference, where `NaN`, `Infinity` and `-Infinity` are `null` at any depth.
+  
+  - **Perl** (Mojolicious, Text::Xslate): the number went to the host's encoder as it was. `Mojo::JSON` wrote it as a string in Perl's own spelling (`"Inf"`, `"NaN"`), so the client hydrated with a string where the server printed a number, and `JSON::PP` wrote a bare `Inf` / `NaN`, which is not JSON, so the payload did not parse.
+  - **Ruby** (ERB): `JSON.generate` raised on the float, which aborted the render.
+  - **Go**: a non-finite float in a struct-typed prop (`range: { min: number; max: number }`) failed the render with `json: unsupported value: +Inf`, for a server-only component too. Top-level props, slices and maps already wrote `null`. The `JSON.stringify` helper takes the same encoding. A struct with an embedded field is not rebuilt and still reports the float.
+  - **Go**: a value of a recursive container type (`type Tree []Tree`, or `type A []B` with `type B []A`) overflowed the stack in `JSON` and the hydration payload, an empty one included. It is now written as the encoder writes it.
+  - **Python** (Jinja): the default encoder already wrote `null`; a host's own `json_encoder` now never receives the float.
+  
+  A string that spells such a number (`'Infinity'`, `'nan'`) stays a string. The server HTML still prints the number as JS does (`Infinity`, `-Infinity`, `NaN`).
+- 490f0f8: Resolve every export of a `ui/<name>/index` manifest entry, scoped by its export name.
+  
+  - `register_components_from_manifest` (Python, Ruby, PHP, Rust) registered such an entry only under its directory name, so a compiled template's `bf.render_child('toggle_group', ...)` for `ui/toggle-group/index` (and any second export of the module) failed with "no renderer registered". Each export in the entry's `components` map is now also registered under the snake_case key compiled templates call, with its own template and `ssrDefaults`, as the Perl runtime and Java `ManifestLoader` already did. An export key wins over another module's directory key whatever order the manifest lists them, and a renderer registered under a key before the bulk registration runs (by the host, or by an earlier registration the first `island` call repeats) is kept.
+  - A slotless child (a loop row's root) minted its scope id from its template path (`ui/badge/Badge_<suffix>`) or, in Java, from the directory name (`badge_<suffix>`). It is now scoped by its export name (`Badge_<suffix>`), the `<Name>_<suffix>` form every other render path emits; a build whose manifest has no `components` map keeps the template name.
+- @barefootjs/shared@0.43.0
+
 ## 0.42.0
 
 ### Minor Changes
