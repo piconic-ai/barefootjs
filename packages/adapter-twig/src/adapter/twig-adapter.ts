@@ -923,7 +923,12 @@ export class TwigAdapter extends DslTemplateAdapter implements IRNodeEmitter<Twi
       const body = this.renderChildren(children)
       const captured = name()
       captures.push(`{% set ${captured} %}${body}{% endset %}`)
-      return captured
+      // Twig's set-block yields a plain '' for an empty body, not a
+      // `Markup`. A server component's call marks the capture as markup
+      // whatever its length, so the runtime leaves it out of the client
+      // child's props (`islandPropsOf`) and still keeps a data prop that
+      // is an empty string (#4100).
+      return this.serverOnly ? `bf.backend.mark_raw(${captured})` : captured
     }
     const plan = planComponentProps(comp, {
       propsObjectName: this.propsObjectName,
