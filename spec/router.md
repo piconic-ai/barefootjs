@@ -137,7 +137,8 @@ swap carries the portal, so the region inside it is not swapped again, unless th
 through a permanent node that morph keeps (predicted with morph's own matching,
 `matchPermanents`): then the portal stays and the inner region is swapped on its own. Likewise a
 region nested inside a permanent node that morph keeps keeps its own swap: the enclosing swap
-carries that node forward live instead of replacing it. `packages/router/src/portals.ts`.
+carries that node forward live instead of replacing it. Both regions are then committed, but
+`rehydrate` receives only the outermost root, so each inserted node is visited once. `packages/router/src/portals.ts`.
 
 ## The wedge: environment signals (`searchParams` first)
 
