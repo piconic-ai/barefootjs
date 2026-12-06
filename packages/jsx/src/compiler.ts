@@ -14,7 +14,7 @@ import type {
 import ts from 'typescript'
 import type { TemplateAdapter } from './adapters/interface.ts'
 import { analyzeComponent, listComponentFunctions, createProgramForFile, needsTypeBasedDetection } from './analyzer.ts'
-import { jsxToIR } from './jsx-to-ir.ts'
+import { createRegionIdState, jsxToIR } from './jsx-to-ir.ts'
 import { stripClientBuiltinImports } from './builtins.ts'
 import { generateClientJs, generateClientJsWithSourceMap, analyzeClientNeeds } from './ir-to-client-js/index.ts'
 import { decideClientOnlyElision } from './ir-to-client-js/client-only-elision.ts'
@@ -217,6 +217,8 @@ function compileMultipleComponents(
   // verdict via its default inference from `options.program`.
   const programIsShared = options.program !== undefined
 
+  // One file, one set of `<Region>` ids: numbered and checked across components.
+  const regions = createRegionIdState()
   for (const componentName of componentNames) {
     const ctx = analyzeComponent(source, filePath, componentName, program, adapter.acceptsCallbackBody, programIsShared)
 
@@ -227,7 +229,7 @@ function compileMultipleComponents(
 
     ctx.spreadKeyRenames = adapter.spreadKeyRenames
     ctx.spreadKeysVerbatim = adapter.spreadKeysVerbatim
-    const ir = jsxToIR(ctx)
+    const ir = jsxToIR(ctx, regions)
     errors.push(...ctx.errors)
     if (!ir) continue
 

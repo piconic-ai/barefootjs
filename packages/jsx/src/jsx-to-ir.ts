@@ -182,10 +182,13 @@ export interface TransformContext {
   loopDepth: number
   /** Counter for async boundary IDs (a0, a1, ...) */
   asyncIdCounter: number
-  /** Counter for <Region> structural index (0, 1, ...) within a file. */
-  regionIdCounter: number
-  /** The region ids already used in this transform, to refuse a duplicate (BF028). */
-  regionIds: Set<string>
+  /**
+   * The file's `<Region>` ids: the structural index counter and the ids used so
+   * far. Shared by every component the file compiles (`jsxToIR`'s `regions`), so
+   * derived ids do not restart per component and a duplicate across exports is
+   * BF028.
+   */
+  regions: RegionIdState
   /** Counter for loop marker IDs (l0, l1, ...) — separate from slot IDs so element bf="sN" numbering stays stable across versions (#1087). */
   loopMarkerCounter: number
   /**
@@ -821,7 +824,19 @@ function getDestructuredPropAliases(ctx: TransformContext): Map<string, string> 
 }
 
 /** @internal exported for the per-decision loop tests (`map-call-decisions.test.ts`). */
-export function createTransformContext(analyzer: AnalyzerContext): TransformContext {
+/** The `<Region>` ids of one source file, shared across the components it compiles. */
+export interface RegionIdState {
+  /** The next structural index (`<file scope>:<index>`). */
+  counter: number
+  /** The ids used so far, to refuse a duplicate (BF028). */
+  ids: Set<string>
+}
+
+export function createRegionIdState(): RegionIdState {
+  return { counter: 0, ids: new Set() }
+}
+
+export function createTransformContext(analyzer: AnalyzerContext, regions: RegionIdState = createRegionIdState()): TransformContext {
   // Shared by `patterns.props` (regex matching) and `boundPropNames`
   // (exact-name binding checks, #2835) so both agree on which prop
   // params are in play — `children` excluded from both the same way.
@@ -832,8 +847,7 @@ export function createTransformContext(analyzer: AnalyzerContext): TransformCont
     filePath: analyzer.filePath,
     slotIdCounter: 0,
     asyncIdCounter: 0,
-    regionIdCounter: 0,
-    regionIds: new Set(),
+    regions,
     loopMarkerCounter: 0,
     spreadIdCounter: 0,
     isRoot: true,
@@ -1497,8 +1511,12 @@ function resolveRootKeyAttr(node: IRNode | null): void {
   }
 }
 
-export function jsxToIR(analyzer: AnalyzerContext): IRNode | null {
-  const ctx = createTransformContext(analyzer)
+/**
+ * Lower a component to IR. Pass one `regions` state to every component of a
+ * file, so `<Region>` ids are numbered and checked for duplicates per file.
+ */
+export function jsxToIR(analyzer: AnalyzerContext, regions: RegionIdState = createRegionIdState()): IRNode | null {
+  const ctx = createTransformContext(analyzer, regions)
   const root = buildIRRoot(analyzer, ctx)
   if (root) {
     reportRefAttrsAbsentAtSsr(root, ctx)
@@ -2461,23 +2479,21 @@ function readRegionProps(attrs: ts.JsxAttributes, ctx: TransformContext): Region
 
 /** The region id: the explicit one, else `<file scope>:<index>`. The index advances either way. */
 function regionId(node: ts.Node, props: RegionProps, ctx: TransformContext): string {
-  const derived = `${computeFileScope(ctx.filePath)}:${ctx.regionIdCounter++}`
+  const derived = `${computeFileScope(ctx.filePath)}:${ctx.regions.counter++}`
   const id = props.id ?? derived
-  if (ctx.regionIds.has(id)) {
+  if (ctx.regions.ids.has(id)) {
     reportRegion(ctx, node, `Two <Region>s in this file have the id "${id}".`,
       'Give each <Region> a distinct id: the router matches regions by id.')
   }
-  ctx.regionIds.add(id)
+  ctx.regions.ids.add(id)
   return id
-}
-
-function isBlankText(node: IRNode): boolean {
-  return node.type === 'text' && node.value.trim() === ''
 }
 
 /** `<Region asChild>`: the single element child, marked as the region. */
 function regionOnChild(node: ts.JsxElement, id: string, ctx: TransformContext): IRElement | null {
-  const kids = transformChildren(node.children, ctx).filter(n => !isBlankText(n))
+  // `transformChildren` already drops JSX formatting whitespace; any text left
+  // (an `&nbsp;`, a `{' '}`) renders, so it counts as a child.
+  const kids = transformChildren(node.children, ctx)
   const only = kids[0]
   if (kids.length === 1 && only.type === 'element' && only.regionId === undefined) {
     return { ...only, regionId: id }

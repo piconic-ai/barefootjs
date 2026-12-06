@@ -10,6 +10,7 @@ import {
   analyzeComponent,
   buildMetadata,
   jsxToIR,
+  createRegionIdState,
   generateClientJs,
   analyzeClientNeeds,
   listComponentFunctions,
@@ -115,13 +116,15 @@ function compileToClientJs(source: string, filePath: string): string {
   }
 
   const outputs: string[] = []
+  // As `compileJSX`: the file's `<Region>` ids are numbered across components.
+  const regions = createRegionIdState()
   for (const componentName of componentNames) {
     const ctx = analyzeComponent(source, filePath, componentName, program, csrAcceptsCallbackBody)
     if (!ctx.jsxReturn) {
       throwIfErrors(ctx, filePath)
       continue
     }
-    const ir = jsxToIR(ctx)
+    const ir = jsxToIR(ctx, regions)
     if (!ir) continue
     throwIfErrors(ctx, filePath)
     // Slot unification Step B — see the fallback branch above for why.

@@ -325,3 +325,32 @@ describe('@barefootjs/router v2 — nested / sibling regions', () => {
     })
   }
 })
+
+describe('@barefootjs/router v2 — the region element persists', () => {
+  // A swap replaces a region's children, not the region element. With
+  // `<Region asChild>` that element is the author's own (`<main class=…>`), so
+  // its attributes belong to the persistent shell, like the scope it carries:
+  // a per-page attribute goes on an element inside the region.
+  test('a host attribute change alone swaps nothing, and a swap keeps the live host', async () => {
+    document.body.innerHTML = '<main id="host" bf-region="content" class="page-a"><p id="c">A</p></main>'
+    mockFetch(fullDoc('<main id="host" bf-region="content" class="page-b"><p id="c">A</p></main>'))
+    router = startRouter({ rehydrate: () => {}, dispose: () => {} })
+    tag('host')
+    tag('c')
+    await navigate('/b')
+    await flush()
+    expect(marker('host')).toBe(MARK)
+    expect(marker('c')).toBe(MARK) // unchanged content: not swapped
+    expect(document.getElementById('host')?.className).toBe('page-a')
+    router.stop()
+
+    mockFetch(fullDoc('<main id="host" bf-region="content" class="page-c"><p id="c">C</p></main>'))
+    router = startRouter({ rehydrate: () => {}, dispose: () => {} })
+    await navigate('/c')
+    await flush()
+    expect(marker('host')).toBe(MARK)
+    expect(marker('c')).toBeUndefined() // swapped
+    expect(document.getElementById('c')?.textContent).toBe('C')
+    expect(document.getElementById('host')?.className).toBe('page-a')
+  })
+})

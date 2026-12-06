@@ -58,7 +58,8 @@ export interface RegionProps {
   id?: string
   /**
    * Put the region marker on the single HTML element child instead of a
-   * wrapper `<div>`.
+   * wrapper `<div>`. A navigation swaps the region's children and keeps that
+   * element, so its own attributes stay as first rendered.
    *
    * @since 0.43.0
    */

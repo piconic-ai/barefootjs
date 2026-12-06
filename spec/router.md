@@ -71,9 +71,12 @@ string-matched). From the IR it already has, the compiler derives:
   index of the other regions in the file is unchanged.
 - **`asChild`** = `<Region asChild><aside>…</aside></Region>` puts the marker on the
   single HTML element child instead of a wrapper `<div>` (the Slot pattern), so a
-  layout keeps its own element. Any other prop, a non-literal `id` / `asChild`, two
-  regions with one id in a file, or `asChild` without exactly one HTML element child
-  is `BF028`.
+  layout keeps its own element. A swap replaces the region's children, never the
+  region element, so that element's own attributes belong to the persistent shell
+  (as a scope it carries does): a per-page attribute goes on an element inside the
+  region. Any other prop, a non-literal `id` / `asChild`, two regions with one id
+  in a file (across all its components; derived indices are numbered per file too),
+  or `asChild` without exactly one HTML element child is `BF028`.
 - **Scope ownership** = each `bf-s` scope belongs to its nearest enclosing
   `[bf-region]`. A swap disposes exactly those scopes, then re-hydrates the incoming
   subtree via `rehydrateScope(root)` (O(subtree), `packages/client/src/runtime/hydrate.ts`).

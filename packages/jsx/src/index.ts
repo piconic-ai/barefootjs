@@ -102,7 +102,7 @@ export { analyzeComponent, listComponentFunctions, listComponentFunctions as lis
 export { createProgramForCorpus, type SharedProgramOptions } from './shared-program.ts'
 
 // JSX to IR transformer
-export { jsxToIR } from './jsx-to-ir.ts'
+export { jsxToIR, createRegionIdState, type RegionIdState } from './jsx-to-ir.ts'
 export { decideClientOnlyElision } from './ir-to-client-js/client-only-elision.ts'
 export { checkStatementWrites } from './statement-write-refusal.ts'
 export { checkRichTypeMethodCalls } from './rich-type-refusal.ts'

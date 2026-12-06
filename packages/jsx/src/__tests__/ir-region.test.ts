@@ -122,6 +122,20 @@ describe('<Region> id and asChild', () => {
     expect(nested.template).toMatch(/<section[^>]*bf-region="i"/)
   })
 
+  test('two exports of one file share the region ids: derived indices continue, a duplicate id is BF028', () => {
+    const source = `import { Region } from '@barefootjs/client'
+export function A(props: { children?: unknown }) { return <div><Region>{props.children}</Region></div> }
+export function B(props: { children?: unknown }) { return <div><Region>{props.children}</Region><Region id="nav"><p /></Region></div> }
+export function C(props: { children?: unknown }) { return <div><Region id="nav"><p /></Region></div> }`
+    const result = compileJSX(source, 'Shells.tsx', { adapter: new HonoAdapter() })
+    const bf028 = result.errors.filter(e => e.code === 'BF028')
+    expect(bf028).toHaveLength(1)
+    expect(bf028[0].message).toMatch(/id "nav"/)
+    const all = result.files.filter(f => f.type === 'markedTemplate').map(f => f.content).join('\n')
+    expect(all).toMatch(/bf-region="[0-9a-f]{8}:0"/)
+    expect(all).toMatch(/bf-region="[0-9a-f]{8}:1"/)
+  })
+
   test('asChild={false} keeps the wrapper div', () => {
     const { errors, template } = compileShell('<div><Region asChild={false}><aside /></Region></div>')
     expect(errors).toHaveLength(0)
@@ -139,6 +153,8 @@ describe('<Region> id and asChild', () => {
     ['asChild with a component child', '<div><Region asChild><Shell /></Region></div>', /exactly one HTML element child/],
     ['asChild with an expression child', '<div><Region asChild>{props.children}</Region></div>', /exactly one HTML element child/],
     ['asChild with text', '<div><Region asChild>hi</Region></div>', /exactly one HTML element child/],
+    ['asChild with rendered whitespace beside the element', '<div><Region asChild>&nbsp;<aside /></Region></div>', /exactly one HTML element child/],
+    ['asChild with an explicit space beside the element', "<div><Region asChild>{' '}<aside /></Region></div>", /exactly one HTML element child/],
     ['asChild on a region child', '<div><Region asChild><Region><p /></Region></Region></div>', /exactly one HTML element child/],
     ['self-closing asChild', '<div><Region asChild /></div>', /exactly one HTML element child/],
   ]
