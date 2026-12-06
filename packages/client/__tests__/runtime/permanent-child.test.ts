@@ -221,4 +221,32 @@ test('a permanent child mounted through a wrapper whose root is its placeholder 
   setTick(3)
   expect(leaf.textContent).toBe('2')
   expect(leafCleanups).toBe(1)
+
+  // Reinserted later, the same element can be initialized again.
+  const again = document.createElement('main')
+  again.append(leaf)
+  document.body.appendChild(again)
+  rehydrateScope(again)
+  setTick(4)
+  expect(leaf.textContent).toBe('4')
+})
+
+test('every root a re-run init makes on one permanent element is disposed', () => {
+  // A top-level reconcile (`upsertChild`) re-runs `init` on the same element.
+  setTick(0)
+  cleanups.length = 0
+  const box = document.createElement('section')
+  box.innerHTML = '<p bf-s="PChild_r" data-bf-permanent="re"></p>'
+  document.body.appendChild(box)
+  const el = box.firstElementChild!
+  initChild('PChild', el, {})
+  initChild('PChild', el, {})
+  setTick(1)
+  expect(el.textContent).toBe('1')
+
+  disposeScope(box)
+  el.textContent = 'stopped'
+  setTick(2)
+  expect(el.textContent).toBe('stopped') // neither root's effect reacts
+  expect(cleanups).toEqual(['PChild_r', 'PChild_r'])
 })

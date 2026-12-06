@@ -17,6 +17,7 @@
  */
 
 import { __bfCurrentOwner, __bfDetachableRoot, onCleanup } from '@barefootjs/client/reactive'
+import { hydratedScopes } from './hydration-state.ts'
 
 /** The attribute a router keys live-node preservation on. */
 const PERMANENT_ATTR = 'data-bf-permanent'
@@ -29,8 +30,13 @@ interface PermanentChild {
   ownedBy: (owners: ReadonlySet<object>) => boolean
 }
 
-/** Live permanent child scopes; an entry leaves when its root is disposed. */
-const live = new Map<Element, PermanentChild>()
+/**
+ * Live permanent child scopes, by element; a root leaves when it is disposed.
+ * One element can carry more than one root: a top-level reconcile
+ * (`upsertChild`) re-runs `init` on the same element, and every root it made
+ * must stay reachable until it is disposed.
+ */
+const live = new Map<Element, PermanentChild[]>()
 
 /**
  * Run a child scope's `init`. The one door for both mount paths, `initChild`
@@ -50,17 +56,27 @@ export function runChildInit(el: Element, init: () => void): void {
 function runPermanentChild(el: Element, init: () => void): void {
   __bfDetachableRoot((dispose, detach, ownedBy) => {
     const child: PermanentChild = { root: __bfCurrentOwner(), detach, dispose, ownedBy }
-    live.set(el, child)
-    onCleanup(() => {
-      if (live.get(el) === child) live.delete(el)
-    })
+    const roots = live.get(el)
+    if (roots) roots.push(child)
+    else live.set(el, [child])
+    onCleanup(() => forget(el, child))
     init()
   })
 }
 
-/** The root of the permanent child scope at `el`, if any (an owner handle). */
-export function permanentRootOf(el: Element): object | null {
-  return live.get(el)?.root ?? null
+function forget(el: Element, child: PermanentChild): void {
+  const roots = live.get(el)
+  if (!roots) return
+  const rest = roots.filter(r => r !== child)
+  if (rest.length > 0) live.set(el, rest)
+  else live.delete(el)
+}
+
+/** The roots of the permanent child scopes at `el` (owner handles). */
+export function permanentRootsOf(el: Element): object[] {
+  const roots: object[] = []
+  for (const child of live.get(el) ?? []) if (child.root) roots.push(child.root)
+  return roots
 }
 
 /**
@@ -70,7 +86,12 @@ export function permanentRootOf(el: Element): object | null {
  * comment-rooted wrapper whose only child it is, and both roots must go.
  */
 export function disposePermanentChild(el: Element): void {
-  live.get(el)?.dispose()
+  const roots = live.get(el)
+  if (!roots) return
+  for (const child of [...roots]) child.dispose()
+  // Let `rehydrateScope` initialize the same element again if it is ever
+  // reinserted: a permanent child without `bf-h` keeps no other reset path.
+  hydratedScopes.delete(el)
 }
 
 /**
@@ -82,7 +103,8 @@ export function disposePermanentChild(el: Element): void {
  */
 export function releaseMovedPermanents(root: Element, owners: ReadonlySet<object>): void {
   if (owners.size === 0) return
-  for (const [el, child] of live) {
-    if (el.isConnected && !root.contains(el) && child.ownedBy(owners)) child.detach()
+  for (const [el, roots] of live) {
+    if (!el.isConnected || root.contains(el)) continue
+    for (const child of roots) if (child.ownedBy(owners)) child.detach()
   }
 }

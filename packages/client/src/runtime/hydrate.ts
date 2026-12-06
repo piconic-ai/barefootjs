@@ -40,7 +40,7 @@
 import { setCurrentScope } from './context.ts'
 import { commentScopeRegistry, parseCommentScope } from './scope.ts'
 import { hydratedScopes } from './hydration-state.ts'
-import { disposePermanentChild, permanentRootOf, releaseMovedPermanents } from './permanent.ts'
+import { disposePermanentChild, permanentRootsOf, releaseMovedPermanents } from './permanent.ts'
 import { registerComponent } from './registry.ts'
 import { registerTemplate } from './template.ts'
 import { BF_SCOPE, BF_PROPS, BF_HOST, BF_SCOPE_COMMENT_PREFIX } from '@barefootjs/shared'
@@ -251,8 +251,7 @@ function rootsIn(root: Element): Set<object> {
   const add = (el: Element): void => {
     const top = scopeRoots.get(el)
     if (top) roots.add(top)
-    const permanent = permanentRootOf(el)
-    if (permanent) roots.add(permanent)
+    for (const permanent of permanentRootsOf(el)) roots.add(permanent)
   }
   add(root)
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT)
