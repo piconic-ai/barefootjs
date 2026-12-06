@@ -18,7 +18,7 @@
  */
 
 /** Stable key for a permanent element: its `data-bf-permanent` value, else `id`. */
-function permanentKey(el: Element): string | null {
+export function permanentKey(el: Element): string | null {
   const attr = el.getAttribute('data-bf-permanent')
   if (attr) return attr
   if (el.id) return el.id

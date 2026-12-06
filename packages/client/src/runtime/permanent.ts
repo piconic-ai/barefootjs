@@ -68,8 +68,15 @@ function forget(el: Element, child: PermanentChild): void {
   const roots = live.get(el)
   if (!roots) return
   const rest = roots.filter(r => r !== child)
-  if (rest.length > 0) live.set(el, rest)
-  else live.delete(el)
+  if (rest.length > 0) {
+    live.set(el, rest)
+    return
+  }
+  live.delete(el)
+  // The last root is gone, however it was disposed (directly, or by its
+  // parent's disposal reaching it first): let `rehydrateScope` initialize the
+  // element again if it is ever reinserted.
+  hydratedScopes.delete(el)
 }
 
 /** The roots of the permanent child scopes at `el` (owner handles). */
@@ -89,9 +96,6 @@ export function disposePermanentChild(el: Element): void {
   const roots = live.get(el)
   if (!roots) return
   for (const child of [...roots]) child.dispose()
-  // Let `rehydrateScope` initialize the same element again if it is ever
-  // reinserted: a permanent child without `bf-h` keeps no other reset path.
-  hydratedScopes.delete(el)
 }
 
 /**

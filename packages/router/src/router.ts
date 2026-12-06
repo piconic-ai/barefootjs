@@ -318,7 +318,7 @@ export async function navigate(url: string, options: NavigateOptions = {}): Prom
     // across both documents, swap only the deepest regions whose owned content
     // differs (nested/sibling, spec v2); otherwise fall back to the single
     // broadest region (v0).
-    const plan = planRegionSwaps(document, incomingDoc, state.regionSelector, state.regionBaselines)
+    const plan = planRegionSwaps(document, incomingDoc, state.regionSelector, state.regionBaselines, state.morph)
     let targets: RegionSwap[]
     if (plan.mode === 'regions') {
       targets = plan.targets

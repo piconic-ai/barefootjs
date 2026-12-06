@@ -77,8 +77,9 @@ function portalOwner(el: Element): string | null {
  * returned portal is not returned separately: it moves with its container.
  * Returned in document order.
  *
- * With `boundary` (a region selector), ownership does not pass through a
- * region rendered inside a portal: that region's scopes own their portals.
+ * With `boundary` (a region selector), ownership does not pass through the
+ * children of a region rendered inside a portal: their scopes own their
+ * portals. A scope on that region element itself still counts here.
  */
 export function portalsOwnedBy(
   owners: ReadonlySet<string>,
@@ -95,8 +96,15 @@ export function portalsOwnedBy(
     for (const el of candidates) {
       if (taken.has(el) || !ids.has(portalOwner(el) ?? '')) continue
       taken.add(el)
-      const skip = new Set(boundary ? Array.from(el.querySelectorAll(boundary)) : [])
-      for (const id of scopeIdsIn(el, skip)) ids.add(id)
+      const regions = boundary ? Array.from(el.querySelectorAll(boundary)) : []
+      for (const id of scopeIdsIn(el, new Set(regions))) ids.add(id)
+      // A region element inside the portal is replaced with the portal, so a
+      // scope it carries itself still belongs here; only its children are
+      // the inner region's own.
+      for (const region of regions) {
+        const own = region.getAttribute(BF_SCOPE)
+        if (own) ids.add(own)
+      }
       grew = true
     }
   }

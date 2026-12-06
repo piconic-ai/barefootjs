@@ -22,6 +22,7 @@ import {
   BF_SCOPE_COMMENT_END_PREFIX,
 } from '@barefootjs/shared'
 import { childScopeIds, portalsOwnedBy } from './portals.ts'
+import { permanentKey } from './morph.ts'
 import type { RouterState } from './types.ts'
 
 /** Parse a fetched page's HTML into a detached document. */
@@ -245,6 +246,7 @@ export function planRegionSwaps(
   incomingRoot: ParentNode,
   selector: string,
   baselines: ReadonlyMap<string, string>,
+  morph = true,
 ): SwapPlan {
   const cur = indexRegions(currentRoot, selector)
   const inc = indexRegions(incomingRoot, selector)
@@ -259,25 +261,42 @@ export function planRegionSwaps(
     const baseline = baselines.get(id) ?? ownedContentKey(current, selector)
     if (incomingKey !== baseline) candidates.push({ current, incoming })
   }
-  return { mode: 'regions', targets: topmostCandidates(candidates), incomingKeys }
+  return { mode: 'regions', targets: topmostCandidates(candidates, morph), incomingKeys }
 }
 
 /**
  * Drop any candidate that another candidate's swap replaces anyway: one nested
  * inside it (in the live document), or one rendered inside a portal it owns
- * (the swap carries its portals, `swapPortals`).
+ * (the swap carries its portals, `swapPortals`). A portal owned through a
+ * permanent node that morph keeps is not replaced, so it does not count.
  */
-function topmostCandidates(candidates: RegionSwap[]): RegionSwap[] {
+function topmostCandidates(candidates: RegionSwap[], morph: boolean): RegionSwap[] {
   const replaced = new Set<Element>()
   for (const o of candidates) {
     const doc = o.current.ownerDocument
-    const portals = doc ? portalsOwnedBy(childScopeIds(o.current), doc, o.current) : []
+    const kept = morph ? keptPermanents(o) : new Set<Element>()
+    const portals = doc ? portalsOwnedBy(childScopeIds(o.current, kept), doc, o.current) : []
     for (const c of candidates) {
       if (c === o) continue
       if (o.current.contains(c.current) || portals.some((p) => p.contains(c.current))) replaced.add(c.current)
     }
   }
   return candidates.filter((c) => !replaced.has(c.current))
+}
+
+/** The live permanent nodes in a swap that morph will keep: their key is also in the incoming region. */
+function keptPermanents(swap: RegionSwap): Set<Element> {
+  const incoming = new Set<string>()
+  for (const el of swap.incoming.querySelectorAll('[data-bf-permanent]')) {
+    const key = permanentKey(el)
+    if (key) incoming.add(key)
+  }
+  const kept = new Set<Element>()
+  for (const el of swap.current.querySelectorAll('[data-bf-permanent]')) {
+    const key = permanentKey(el)
+    if (key && incoming.has(key)) kept.add(el)
+  }
+  return kept
 }
 
 /**

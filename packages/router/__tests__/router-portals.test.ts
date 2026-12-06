@@ -193,5 +193,33 @@ describe('@barefootjs/router — portals in the region diff', () => {
     expect(Array.from(document.querySelectorAll('.sub'), el => el.textContent)).toEqual(['sub inner B'])
     expect(document.querySelector('button')?.textContent).toBe('open B')
   })
+
+  // The outer region's portal is owned by a permanent node that morph keeps,
+  // so the outer swap leaves the live portal in place.
+  const keptOwner = (scope: string, outer: string, inner: string) =>
+    `<!doctype html><html><head><title>p</title></head><body><div bf-region="outer:0"><p class="outer">${outer}</p><div data-bf-permanent="player" bf-s="${scope}">player</div></div><div class="panel" bf-po="${scope}"><div bf-region="inner:0"><p class="inner">${inner}</p></div></div></body></html>`
+
+  test('when both change and morph keeps the portal, the inner region is still swapped', async () => {
+    load(keptOwner('Player_a', 'outer A', 'inner A'))
+    const panel = document.querySelector('.panel')
+    await go(keptOwner('Player_b', 'outer B', 'inner B'))
+
+    expect(document.querySelector('.outer')?.textContent).toBe('outer B')
+    expect(document.querySelector('.panel')).toBe(panel) // the live portal kept its identity
+    expect(document.querySelectorAll('.panel')).toHaveLength(1)
+    expect(document.querySelector('.inner')?.textContent).toBe('inner B')
+  })
+
+  // The inner region element itself carries a scope that owns a second portal.
+  const scopedInner = (second: string) =>
+    `<!doctype html><html><head><title>p</title></head><body><div bf-region="outer:0"><button bf-s="Dlg_a">open</button></div><div class="panel" bf-po="Dlg_a"><div bf-region="inner:0" bf-s="Panel_a"><p class="inner">inner</p></div></div><div class="second" bf-po="Panel_a">${second}</div></body></html>`
+
+  test('a change only in a portal owned by a region element inside a portal swaps the enclosing region', async () => {
+    load(scopedInner('second A'))
+    await go(scopedInner('second B'))
+
+    expect(Array.from(document.querySelectorAll('.second'), el => el.textContent)).toEqual(['second B'])
+    expect(document.querySelectorAll('.panel')).toHaveLength(1)
+  })
 })
 
