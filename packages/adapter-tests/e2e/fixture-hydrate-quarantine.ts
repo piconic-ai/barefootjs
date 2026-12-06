@@ -36,6 +36,14 @@ export interface HydrateQuarantineEntry {
 }
 
 export const FIXTURE_HYDRATE_QUARANTINE: Readonly<Record<string, HydrateQuarantineEntry>> = {
+  'server-component-toggled-children-open': {
+    reason: 'the children a server component passed are not in the client component\'s payload, so hydrating `{open() && props.children}` re-renders the shown branch empty and the first `expectText` finds no element',
+    limitation: 'server-component-children-toggled-by-client',
+  },
+  'server-component-toggled-children-closed': {
+    reason: 'the children a server component passed are not in the client component\'s payload, so opening `{open() && props.children}` renders nothing',
+    limitation: 'server-component-children-toggled-by-client',
+  },
   // #3107/#3143: `loop-row-child-children-attrs` used to be quarantined
   // here too — the forwarded `<a>`'s href/data-current attributes never
   // patched after the toggle click, because the component-root loop

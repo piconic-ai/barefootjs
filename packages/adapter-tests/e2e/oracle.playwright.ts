@@ -49,7 +49,7 @@ import type { JSXFixture } from '../src/types'
 import { startFixtureServer } from './fixture-host'
 import { ORACLE_QUARANTINE, type OracleKind } from './oracle-quarantine'
 import { actionStepsOf } from './interaction-runner'
-import { CSR_MOUNT_EXCLUDED, IDEMPOTENCE_EXCLUDED } from './oracle-exclusions'
+import { idempotenceExclusion, threePointExclusion } from './oracle-exclusions'
 import { runIdempotenceOracle, runSnapOracle, runThreePointOracle } from './oracle-core'
 
 let server: Server
@@ -105,7 +105,7 @@ for (const fixture of oracleFixtures) {
     await runQuarantined(fixture.id, 'snap', () => runSnapOracle(page, fixture, baseUrl))
   })
 
-  const csrExcludeReason = CSR_MOUNT_EXCLUDED.get(fixture.id)
+  const csrExcludeReason = threePointExclusion(fixture.id)
   test(`[three-point] ${fixture.id}: SSR ≡ hydrated ≡ csr-mount`, async ({ page }) => {
     test.skip(!!csrExcludeReason, csrExcludeReason)
     await runQuarantined(fixture.id, 'three-point', () => runThreePointOracle(page, fixture, baseUrl))
@@ -118,7 +118,7 @@ for (const fixture of oracleFixtures) {
     // replay, so this fixture gets no idempotence test.
     continue
   }
-  const idempotenceExcludeReason = IDEMPOTENCE_EXCLUDED.get(fixture.id)
+  const idempotenceExcludeReason = idempotenceExclusion(fixture.id)
   test(`[idempotence] ${fixture.id}: replayed actions agree between hydrated and csr-mount`, async ({ page }) => {
     test.skip(!!idempotenceExcludeReason, idempotenceExcludeReason)
     // Two legs, each replaying up to a handful of 5s-bounded actions

@@ -37,6 +37,11 @@ export interface QuarantineEntry {
 }
 
 export const ORACLE_QUARANTINE: Readonly<Record<string, QuarantineEntry>> = {
+  'server-component-toggled-children-open': {
+    oracles: ['snap'],
+    reason: 'hydration re-renders the shown `{open() && props.children}` branch from a payload without the server-rendered children, so the children disappear',
+    limitation: 'server-component-children-toggled-by-client',
+  },
   'keyed-row-branch-preamble-signal': {
     oracles: ['three-point', 'idempotence'],
     reason: 'the row preamble reads an outer signal (`row.name + suffix()`); the csr-mount leg copies it into the module-scope template, where `suffix` is not declared, and throws a ReferenceError',

@@ -13,7 +13,7 @@ import { resolve } from 'node:path'
 import ts from 'typescript'
 import { renderHonoComponent } from '@barefootjs/hono/test-render'
 import { HonoAdapter } from '@barefootjs/hono/adapter'
-import { combineParentChildClientJs } from '@barefootjs/jsx'
+import { combineParentChildClientJs, scanComponentFile } from '@barefootjs/jsx'
 import { compileFixtureJSX } from './harness-program'
 import {
   SNAPSHOT_DIR,
@@ -129,6 +129,12 @@ async function compileClientJs(root: FixtureSourceRoot, basename: string): Promi
 function compileClientJsFromSource(source: string, basename: string): string {
   const compiled = compileFixtureJSX(source, `${basename}.tsx`, { adapter: new HonoAdapter() })
   const file = compiled.files.find(f => f.type === 'clientJs')
+  if (!file && compiled.errors.length === 0 && !scanComponentFile(source, `${basename}.tsx`).isClient) {
+    // A component without the directive ships no client JS (#4100). Its
+    // client children are independent roots, hydrated from their own
+    // bundles; the siblings branch below loads them.
+    return ''
+  }
   if (!file) {
     const errs = compiled.errors.map(e => `${e.severity}: ${e.message}`).join('\n')
     throw new Error(`No clientJs file in compileJSX output for ${basename}.tsx:\n${errs}`)
@@ -350,6 +356,12 @@ export async function generateSharedComponentSnapshotCore(
     )
     for (const extra of extras) {
       files.set(extra, await compileClientJs(siblingSourceRoot(root), extra))
+    }
+    // A server-component root has no bundle to inline its children into:
+    // stand in a parent that only loads them, as `bf build` does for the
+    // client roots a server page renders.
+    if (files.get(sourceBasename) === '') {
+      files.set(sourceBasename, extras.map(e => `import '/* @bf-child:${e} */'`).join('\n'))
     }
     const combined = combineParentChildClientJs(files)
     clientJs = combined.get(sourceBasename) ?? files.get(sourceBasename)!
