@@ -10,28 +10,43 @@
  * rot-checked; an excluded pair cannot be compared at all.
  */
 
+import { scanComponentFile } from '@barefootjs/jsx'
+import type { JSXFixture } from '../src/types'
+
 /**
  * Fixtures excluded from the `'csr-mount'` leg (and therefore from
  * `'three-point'` and `'idempotence'`, the two oracles that mount it), by
- * declared id, with a reason. Reserved for a fixture the csr-mount boot
- * script cannot build at all:
+ * declared id, with a reason. Reserved for a fixture whose `props` can't
+ * survive the JSON round-trip `fixture-host.ts`'s csr-mount boot script
+ * embeds them with: none yet (their props already cross the SSR `bf-p`
+ * JSON boundary, which demands the same domain), but a function prop
+ * would need it.
  *
- *   - a fixture whose `props` can't survive the JSON round-trip
- *     `fixture-host.ts`'s boot script embeds them with (none yet: their
- *     props already cross the SSR `bf-p` JSON boundary, which demands the
- *     same domain; a function prop would);
- *   - a fixture whose root is a server component (no `"use client"`). It
- *     ships no client JS and registers nothing (#4100), so
- *     `createComponent(name, props)` has nothing to build; only the server
- *     renders it.
+ * A fixture whose root is a server component is excluded too, but not by
+ * listing it here: `csrMountExclusion` derives it from the root's source.
  */
+export const CSR_MOUNT_EXCLUDED: ReadonlyMap<string, string> = new Map([])
+
 const SERVER_COMPONENT_ROOT =
   'the root is a server component: it ships no client JS and registers nothing (#4100), so the csr-mount leg has nothing to build; only the server renders it'
 
-export const CSR_MOUNT_EXCLUDED: ReadonlyMap<string, string> = new Map([
-  ['server-component-toggled-children-open', SERVER_COMPONENT_ROOT],
-  ['server-component-toggled-children-closed', SERVER_COMPONENT_ROOT],
-])
+/** The fields of a fixture these decisions read. */
+type ExcludableFixture = Pick<JSXFixture, 'id' | 'source'>
+
+/**
+ * True when the fixture's root file has no `"use client"` directive, by the
+ * compiler's own rule (`scanComponentFile`), so a root added to the corpus
+ * is classified the same way the compiler builds it, with no list to keep.
+ */
+export function hasServerComponentRoot(fixture: ExcludableFixture): boolean {
+  return !scanComponentFile(fixture.source, `${fixture.id}.tsx`).isClient
+}
+
+/** Why the csr-mount leg cannot run for `fixture`, or `undefined`. */
+function csrMountExclusion(fixture: ExcludableFixture): string | undefined {
+  if (hasServerComponentRoot(fixture)) return SERVER_COMPONENT_ROOT
+  return CSR_MOUNT_EXCLUDED.get(fixture.id)
+}
 
 /**
  * Fixtures excluded from the `'idempotence'` oracle, by declared id, with
@@ -63,18 +78,18 @@ export const IDEMPOTENCE_EXCLUDED: ReadonlyMap<string, string> = new Map([
 ])
 
 /**
- * Why `fixtureId` is excluded from `'three-point'`, or `undefined`. The
+ * Why `fixture` is excluded from `'three-point'`, or `undefined`. The
  * oracle and mutation suites both ask here, so they skip the same pairs.
  */
-export function threePointExclusion(fixtureId: string): string | undefined {
-  return CSR_MOUNT_EXCLUDED.get(fixtureId)
+export function threePointExclusion(fixture: ExcludableFixture): string | undefined {
+  return csrMountExclusion(fixture)
 }
 
 /**
- * Why `fixtureId` is excluded from `'idempotence'`, or `undefined`. The
+ * Why `fixture` is excluded from `'idempotence'`, or `undefined`. The
  * oracle replays the actions on a csr-mount page too, so a fixture
  * excluded from that leg is excluded here as well.
  */
-export function idempotenceExclusion(fixtureId: string): string | undefined {
-  return CSR_MOUNT_EXCLUDED.get(fixtureId) ?? IDEMPOTENCE_EXCLUDED.get(fixtureId)
+export function idempotenceExclusion(fixture: ExcludableFixture): string | undefined {
+  return csrMountExclusion(fixture) ?? IDEMPOTENCE_EXCLUDED.get(fixture.id)
 }

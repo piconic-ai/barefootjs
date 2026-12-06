@@ -105,7 +105,7 @@ for (const fixture of oracleFixtures) {
     await runQuarantined(fixture.id, 'snap', () => runSnapOracle(page, fixture, baseUrl))
   })
 
-  const csrExcludeReason = threePointExclusion(fixture.id)
+  const csrExcludeReason = threePointExclusion(fixture)
   test(`[three-point] ${fixture.id}: SSR ≡ hydrated ≡ csr-mount`, async ({ page }) => {
     test.skip(!!csrExcludeReason, csrExcludeReason)
     await runQuarantined(fixture.id, 'three-point', () => runThreePointOracle(page, fixture, baseUrl))
@@ -118,7 +118,7 @@ for (const fixture of oracleFixtures) {
     // replay, so this fixture gets no idempotence test.
     continue
   }
-  const idempotenceExcludeReason = idempotenceExclusion(fixture.id)
+  const idempotenceExcludeReason = idempotenceExclusion(fixture)
   test(`[idempotence] ${fixture.id}: replayed actions agree between hydrated and csr-mount`, async ({ page }) => {
     test.skip(!!idempotenceExcludeReason, idempotenceExcludeReason)
     // Two legs, each replaying up to a handful of 5s-bounded actions

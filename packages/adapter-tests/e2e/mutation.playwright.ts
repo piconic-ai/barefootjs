@@ -39,6 +39,7 @@ import { runIdempotenceOracle, runSnapOracle, runThreePointOracle } from './orac
 import { actionStepsOf } from './interaction-runner'
 import { idempotenceExclusion, threePointExclusion } from './oracle-exclusions'
 import type { ManifestEntry } from '../scripts/mutation-generate'
+import { loadAllSharedFixtures } from '../fixtures/_helpers'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const MUTANTS_DIR = resolve(HERE, '../.mutants')
@@ -50,6 +51,10 @@ function loadManifest(): ManifestEntry[] | undefined {
 }
 
 const manifest = loadManifest()
+
+// A mutant's own fixture has a derived id and no source, so the exclusion
+// questions are asked about the base fixture it was generated from.
+const baseFixtures = new Map((await loadAllSharedFixtures()).map(f => [f.id, f]))
 
 test.describe('mutation sweep', () => {
   test.skip(
@@ -132,6 +137,7 @@ test.describe('mutation sweep', () => {
 
   for (const entry of mutants) {
     const fixture = loadMutantFixture(entry)
+    const base = baseFixtures.get(entry.fixtureId) ?? { id: entry.fixtureId, source: '' }
     const label = `${entry.fixtureId} × ${entry.mutationId}`
 
     test(`[snap] ${label}: hydration is a no-op on SSR state`, async ({ page }) => {
@@ -139,7 +145,7 @@ test.describe('mutation sweep', () => {
       await runQuarantined(entry.fixtureId, entry.mutationId, 'snap', () => runSnapOracle(page, fixture, baseUrl))
     })
 
-    const threePointExcludeReason = threePointExclusion(entry.fixtureId)
+    const threePointExcludeReason = threePointExclusion(base)
     test(`[three-point] ${label}: SSR ≡ hydrated ≡ csr-mount`, async ({ page }) => {
       test.skip(!!threePointExcludeReason, threePointExcludeReason)
       test.skip(
@@ -153,7 +159,7 @@ test.describe('mutation sweep', () => {
     // A mutant replays its base fixture's action steps on the same host
     // page, so a base fixture excluded from this oracle (`carousel`'s
     // pointer-position-dependent drag) is excluded for its mutants too.
-    const idempotenceExcludeReason = idempotenceExclusion(entry.fixtureId)
+    const idempotenceExcludeReason = idempotenceExclusion(base)
     test(`[idempotence] ${label}: replayed actions agree between hydrated and csr-mount`, async ({ page }) => {
       test.skip(!!idempotenceExcludeReason, idempotenceExcludeReason)
       test.skip(
