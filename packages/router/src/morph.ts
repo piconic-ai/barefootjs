@@ -18,7 +18,7 @@
  */
 
 /** Stable key for a permanent element: its `data-bf-permanent` value, else `id`. */
-function permanentKey(el: Element): string | null {
+export function permanentKey(el: Element): string | null {
   const attr = el.getAttribute('data-bf-permanent')
   if (attr) return attr
   if (el.id) return el.id
@@ -38,32 +38,43 @@ function permanentKey(el: Element): string | null {
 export function buildMorphedContent(current: Element, incoming: Node[]): DocumentFragment {
   const fragment = document.createDocumentFragment()
   for (const node of incoming) fragment.appendChild(node)
+  // Moves each `live` node out of `current` and into the new tree at its
+  // placeholder's position; the freshly-parsed placeholder is discarded.
+  for (const [placeholder, live] of matchPermanents(current, fragment)) placeholder.replaceWith(live)
+  return fragment
+}
 
+/**
+ * Pair each incoming `[data-bf-permanent]` placeholder under `incoming` with
+ * the live node under `current` that morph puts in its place, in document
+ * order: one live node per key (the first), and no placeholder inside an
+ * already matched one (it is discarded with its ancestor, whose live node
+ * brings its own nested permanents). Reads only, so the region diff can tell
+ * which live nodes a swap keeps by the same rules `buildMorphedContent` uses.
+ */
+export function matchPermanents(current: ParentNode, incoming: ParentNode): Map<Element, Element> {
+  const pairs = new Map<Element, Element>()
   // Index the live permanent nodes currently mounted in the region.
   const liveByKey = new Map<string, Element>()
   for (const el of current.querySelectorAll('[data-bf-permanent]')) {
     const key = permanentKey(el)
     if (key && !liveByKey.has(key)) liveByKey.set(key, el)
   }
-  if (liveByKey.size === 0) return fragment
+  if (liveByKey.size === 0) return pairs
 
-  // For each incoming placeholder with a matching key, swap in the live node.
-  for (const placeholder of Array.from(fragment.querySelectorAll('[data-bf-permanent]'))) {
-    // Nested permanents: this list is a snapshot. Once an *outer* placeholder is
-    // replaced by a live node, its descendant placeholders detach from
-    // `fragment` — and that live node already carries its own nested permanents
-    // from the old tree, so we must NOT then yank those out into a stale
-    // placeholder. Skip any placeholder no longer rooted in `fragment`.
-    if (!fragment.contains(placeholder)) continue
+  for (const placeholder of incoming.querySelectorAll('[data-bf-permanent]')) {
+    if (insideMatched(placeholder, pairs)) continue
     const key = permanentKey(placeholder)
     if (!key) continue
     const live = liveByKey.get(key)
     if (!live) continue
-    // Moves `live` out of `current` and into the new tree at the placeholder's
-    // position; the freshly-parsed placeholder is discarded.
-    placeholder.replaceWith(live)
+    pairs.set(placeholder, live)
     liveByKey.delete(key) // one live node per key
   }
+  return pairs
+}
 
-  return fragment
+function insideMatched(el: Element, pairs: ReadonlyMap<Element, Element>): boolean {
+  for (let p = el.parentElement; p; p = p.parentElement) if (pairs.has(p)) return true
+  return false
 }

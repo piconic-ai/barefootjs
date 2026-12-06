@@ -22,6 +22,7 @@ import {
   BF_SCOPE_COMMENT_END_PREFIX,
 } from '@barefootjs/shared'
 import { childScopeIds, portalsOwnedBy } from './portals.ts'
+import { matchPermanents } from './morph.ts'
 import type { RouterState } from './types.ts'
 
 /** Parse a fetched page's HTML into a detached document. */
@@ -109,27 +110,44 @@ function indexRegions(root: ParentNode, selector: string): Map<string, Element> 
  */
 export function ownedContentKey(region: Element, selector: string): string {
   const clone = region.cloneNode(true) as Element
-  // `querySelectorAll` on the clone returns descendants only (not the clone
-  // itself), so this masks nested regions, not this one.
+  maskNestedRegions(clone, selector)
+  const portals = ownedPortalsKey(region, clone, selector)
+  stripVolatileHydration(clone)
+  return portals ? `${clone.innerHTML}<!--bf-region-portals-->${portals}` : clone.innerHTML
+}
+
+/**
+ * Replace every region nested under `clone` with an id-keyed placeholder.
+ * `querySelectorAll` returns descendants only (not `clone` itself), so this
+ * masks nested regions, not `clone`.
+ */
+function maskNestedRegions(clone: Element, selector: string): void {
   for (const nested of Array.from(clone.querySelectorAll(selector))) {
     // A deeper region already vanished when its ancestor region was masked.
     if (!clone.contains(nested)) continue
     const mask = (clone.ownerDocument ?? document).createElement('bf-region-mask')
     mask.setAttribute('data-id', nested.getAttribute(BF_REGION) ?? '')
+    // The enclosing swap replaces the nested region element, so a scope it
+    // carries (and the portals that scope owns) stays the enclosing region's.
+    // The key strips it with the other volatile ids.
+    const scope = nested.getAttribute(BF_SCOPE)
+    if (scope) mask.setAttribute(BF_SCOPE, scope)
     nested.replaceWith(mask)
   }
-  const portals = ownedPortalsKey(region, clone)
-  stripVolatileHydration(clone)
-  return portals ? `${clone.innerHTML}<!--bf-region-portals-->${portals}` : clone.innerHTML
 }
 
-/** The normalized markup of the portals owned by `masked`'s scopes (a masked clone of `region`). */
-function ownedPortalsKey(region: Element, masked: Element): string {
+/**
+ * The normalized markup of the portals owned by `masked`'s scopes (a masked
+ * clone of `region`). A region rendered inside one of those portals is masked
+ * like a nested region, and its own portals belong to it.
+ */
+function ownedPortalsKey(region: Element, masked: Element, selector: string): string {
   const doc = region.ownerDocument
   if (!doc) return ''
   let key = ''
-  for (const portal of portalsOwnedBy(childScopeIds(masked), doc, region)) {
+  for (const portal of portalsOwnedBy(childScopeIds(masked), doc, region, selector)) {
     const clone = portal.cloneNode(true) as Element
+    maskNestedRegions(clone, selector)
     stripVolatileHydration(clone)
     key += clone.outerHTML
   }
@@ -233,6 +251,7 @@ export function planRegionSwaps(
   incomingRoot: ParentNode,
   selector: string,
   baselines: ReadonlyMap<string, string>,
+  morph = true,
 ): SwapPlan {
   const cur = indexRegions(currentRoot, selector)
   const inc = indexRegions(incomingRoot, selector)
@@ -247,12 +266,41 @@ export function planRegionSwaps(
     const baseline = baselines.get(id) ?? ownedContentKey(current, selector)
     if (incomingKey !== baseline) candidates.push({ current, incoming })
   }
-  // Drop any candidate nested inside another candidate (in the live document):
-  // swapping the ancestor replaces it anyway.
-  const targets = candidates.filter(
-    (c) => !candidates.some((o) => o !== c && o.current.contains(c.current)),
-  )
-  return { mode: 'regions', targets, incomingKeys }
+  return { mode: 'regions', targets: topmostCandidates(candidates, morph), incomingKeys }
+}
+
+/**
+ * Drop any candidate that another candidate's swap replaces anyway: one nested
+ * inside it (in the live document), or one rendered inside a portal it owns
+ * (the swap carries its portals, `swapPortals`). A permanent node that morph
+ * keeps is carried forward live, not replaced: a region inside it keeps its
+ * own swap, and a portal owned through it does not count.
+ */
+function topmostCandidates(candidates: RegionSwap[], morph: boolean): RegionSwap[] {
+  const replaced = new Set<Element>()
+  for (const o of candidates) {
+    const doc = o.current.ownerDocument
+    const kept = morph ? keptPermanents(o) : new Set<Element>()
+    const portals = doc ? portalsOwnedBy(childScopeIds(o.current, kept), doc, o.current) : []
+    for (const c of candidates) {
+      if (c === o) continue
+      if (replacedBy(o.current, kept, portals, c.current)) replaced.add(c.current)
+    }
+  }
+  return candidates.filter((c) => !replaced.has(c.current))
+}
+
+/** Whether a swap of `region` (keeping `kept`, carrying `portals`) replaces `target`. */
+function replacedBy(region: Element, kept: ReadonlySet<Element>, portals: Element[], target: Element): boolean {
+  if (portals.some((p) => p.contains(target))) return true
+  if (!region.contains(target)) return false
+  for (const el of kept) if (el.contains(target)) return false
+  return true
+}
+
+/** The live permanent nodes in a swap that morph will keep, matched by morph's own rules. */
+function keptPermanents(swap: RegionSwap): Set<Element> {
+  return new Set(matchPermanents(swap.current, swap.incoming).values())
 }
 
 /**

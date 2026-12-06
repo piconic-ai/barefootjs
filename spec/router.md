@@ -128,7 +128,16 @@ replaced, so a scope it carries keeps its live portals. A morph-preserved
 `[data-bf-permanent]` node keeps its live portals too, and the incoming copies for it are not
 imported. Portals owned by anything outside the swapped region (the shell) are untouched.
 Step 2's diff counts a region's portals as its owned content, so a page that changes only a
-panel behind an unchanged trigger swaps that region. `packages/router/src/portals.ts`.
+panel behind an unchanged trigger swaps that region. A region rendered inside a portal is a
+boundary, as a nested region is: it is masked out of the owning region's portal content and the
+portals of its children belong to it. A scope on that region element itself (on a nested region
+too) is replaced with the enclosing region's swap, so its portals stay with the enclosing region;
+a region nested deeper belongs to the region around it. When both change, the owning region's
+swap carries the portal, so the region inside it is not swapped again, unless the portal is owned
+through a permanent node that morph keeps (predicted with morph's own matching,
+`matchPermanents`): then the portal stays and the inner region is swapped on its own. Likewise a
+region nested inside a permanent node that morph keeps keeps its own swap: the enclosing swap
+carries that node forward live instead of replacing it. `packages/router/src/portals.ts`.
 
 ## The wedge: environment signals (`searchParams` first)
 

@@ -166,4 +166,116 @@ describe('@barefootjs/router — portals in the region diff', () => {
     expect(document.querySelector('button')).toBe(button)
     expect(disposed).toHaveLength(0)
   })
+
+  // The inner region, rendered inside the outer region's portal, owns a
+  // portal of its own (`.sub`).
+  const regionInPortal = (scope: string, trigger: string, inner: string) =>
+    `<!doctype html><html><head><title>p</title></head><body><div bf-region="outer:0"><button bf-s="${scope}">${trigger}</button></div><div class="panel" bf-po="${scope}"><div bf-region="inner:0"><p class="inner" bf-s="In_${scope}">${inner}</p></div></div><div class="sub" bf-po="In_${scope}">sub ${inner}</div></body></html>`
+
+  test('a change only inside a region rendered in a portal swaps that region alone', async () => {
+    load(regionInPortal('Dlg_a', 'open', 'inner A'))
+    const button = document.querySelector('button')
+    await go(regionInPortal('Dlg_b', 'open', 'inner B'))
+
+    expect(document.querySelectorAll('.panel')).toHaveLength(1)
+    expect(document.querySelector('.inner')?.textContent).toBe('inner B')
+    expect(Array.from(document.querySelectorAll('.sub'), el => el.textContent)).toEqual(['sub inner B'])
+    expect(document.querySelector('button')).toBe(button) // the outer region stayed mounted
+  })
+
+  test('when both change, the outer swap carries the portal and its inner region once', async () => {
+    load(regionInPortal('Dlg_a', 'open A', 'inner A'))
+    await go(regionInPortal('Dlg_b', 'open B', 'inner B'))
+
+    expect(document.querySelectorAll('.panel')).toHaveLength(1)
+    expect(document.querySelectorAll('[bf-region="inner:0"]')).toHaveLength(1)
+    expect(document.querySelector('.inner')?.textContent).toBe('inner B')
+    expect(Array.from(document.querySelectorAll('.sub'), el => el.textContent)).toEqual(['sub inner B'])
+    expect(document.querySelector('button')?.textContent).toBe('open B')
+  })
+
+  // The outer region's portal is owned by a permanent node that morph keeps,
+  // so the outer swap leaves the live portal in place.
+  const keptOwner = (scope: string, outer: string, inner: string) =>
+    `<!doctype html><html><head><title>p</title></head><body><div bf-region="outer:0"><p class="outer">${outer}</p><div data-bf-permanent="player" bf-s="${scope}">player</div></div><div class="panel" bf-po="${scope}"><div bf-region="inner:0"><p class="inner">${inner}</p></div></div></body></html>`
+
+  test('when both change and morph keeps the portal, the inner region is still swapped', async () => {
+    load(keptOwner('Player_a', 'outer A', 'inner A'))
+    const panel = document.querySelector('.panel')
+    await go(keptOwner('Player_b', 'outer B', 'inner B'))
+
+    expect(document.querySelector('.outer')?.textContent).toBe('outer B')
+    expect(document.querySelector('.panel')).toBe(panel) // the live portal kept its identity
+    expect(document.querySelectorAll('.panel')).toHaveLength(1)
+    expect(document.querySelector('.inner')?.textContent).toBe('inner B')
+  })
+
+  // The inner region element itself carries a scope that owns a second portal.
+  const scopedInner = (second: string) =>
+    `<!doctype html><html><head><title>p</title></head><body><div bf-region="outer:0"><button bf-s="Dlg_a">open</button></div><div class="panel" bf-po="Dlg_a"><div bf-region="inner:0" bf-s="Panel_a"><p class="inner">inner</p></div></div><div class="second" bf-po="Panel_a">${second}</div></body></html>`
+
+  test('a change only in a portal owned by a region element inside a portal swaps the enclosing region', async () => {
+    load(scopedInner('second A'))
+    await go(scopedInner('second B'))
+
+    expect(Array.from(document.querySelectorAll('.second'), el => el.textContent)).toEqual(['second B'])
+    expect(document.querySelectorAll('.panel')).toHaveLength(1)
+  })
+
+  test('a change only in a portal owned by a nested region element swaps the enclosing region', async () => {
+    const scopedNested = (second: string) =>
+      `<!doctype html><html><head><title>p</title></head><body><div bf-region="outer:0"><div bf-region="inner:0" bf-s="Nest_a"><p>inner</p></div></div><div class="second" bf-po="Nest_a">${second}</div></body></html>`
+    load(scopedNested('second A'))
+    await go(scopedNested('second B'))
+
+    expect(Array.from(document.querySelectorAll('.second'), el => el.textContent)).toEqual(['second B'])
+  })
+
+  test('a region inside a kept permanent wrapper is still swapped when its enclosing region swaps', async () => {
+    // The nested scoped region's outlet changes, so the enclosing region swaps;
+    // morph carries the permanent wrapper forward live, so the region inside it
+    // needs its own swap.
+    const wrapped = (out: string, inner: string) =>
+      `<!doctype html><html><head><title>p</title></head><body><div bf-region="outer:0"><div bf-region="nest:0" bf-s="Nest_a"><p>nest</p></div><div data-bf-permanent="wrap"><div bf-region="inner:0"><p class="inner">${inner}</p></div></div></div><div class="out" bf-po="Nest_a">${out}</div></body></html>`
+    load(wrapped('out A', 'inner A'))
+    const wrap = document.querySelector('[data-bf-permanent="wrap"]')
+    await go(wrapped('out B', 'inner B'))
+
+    expect(Array.from(document.querySelectorAll('.out'), el => el.textContent)).toEqual(['out B'])
+    expect(document.querySelector('.inner')?.textContent).toBe('inner B')
+    expect(document.querySelector('[data-bf-permanent="wrap"]')).toBe(wrap)
+  })
+
+  test('a region nested deeper in a portal belongs to the region around it', async () => {
+    // The portal holds a middle region, which holds a scoped deep region that
+    // owns an outlet. The middle swap covers both changes; the outer region
+    // that owns the portal stays mounted.
+    const deep = (mid: string, out: string) =>
+      `<!doctype html><html><head><title>p</title></head><body><div bf-region="outer:0"><button bf-s="Dlg_a">open</button></div><div class="panel" bf-po="Dlg_a"><div bf-region="mid:0"><p class="mid">${mid}</p><div bf-region="deep:0" bf-s="Deep_a"><p>deep</p></div></div></div><div class="out" bf-po="Deep_a">${out}</div></body></html>`
+    load(deep('mid A', 'out A'))
+    const button = document.querySelector('button')
+    const panel = document.querySelector('.panel')
+    await go(deep('mid B', 'out B'))
+
+    expect(document.querySelector('button')).toBe(button)
+    expect(document.querySelector('.panel')).toBe(panel)
+    expect(document.querySelector('.mid')?.textContent).toBe('mid B')
+    expect(Array.from(document.querySelectorAll('.out'), el => el.textContent)).toEqual(['out B'])
+  })
+
+  test('the region diff predicts kept permanent nodes by morph\'s own rules', async () => {
+    // The portal's owner is permanent, but in the incoming page its
+    // placeholder sits inside another permanent wrapper. Morph keeps the live
+    // wrapper and discards that placeholder, so the owner is not kept: the
+    // outer swap replaces the portal, and the inner region inside it must not
+    // be swapped again.
+    load(`<!doctype html><html><head><title>p</title></head><body><div bf-region="outer:0"><p class="outer">outer A</p><div data-bf-permanent="wrap">wrap</div><div data-bf-permanent="owner" bf-s="Own_live">owner</div></div><div class="panel" bf-po="Own_live"><div bf-region="inner:0"><p class="inner" bf-s="In_a">inner A</p></div></div><div class="sub" bf-po="In_a">sub A</div></body></html>`)
+    await go(`<!doctype html><html><head><title>p</title></head><body><div bf-region="outer:0"><p class="outer">outer B</p><div data-bf-permanent="wrap">wrap<div data-bf-permanent="owner" bf-s="Own_new">owner</div></div><span bf-s="Fresh_b">fresh</span></div><div class="panel" bf-po="Fresh_b"><div bf-region="inner:0"><p class="inner" bf-s="In_b">inner B</p></div></div><div class="sub" bf-po="In_b">sub B</div></body></html>`)
+
+    expect(document.querySelector('.outer')?.textContent).toBe('outer B')
+    expect(document.querySelectorAll('.panel')).toHaveLength(1)
+    expect(document.querySelector('.inner')?.textContent).toBe('inner B')
+    expect(Array.from(document.querySelectorAll('.sub'), el => el.textContent)).toEqual(['sub B'])
+  })
 })
+

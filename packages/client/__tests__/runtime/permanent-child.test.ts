@@ -221,4 +221,83 @@ test('a permanent child mounted through a wrapper whose root is its placeholder 
   setTick(3)
   expect(leaf.textContent).toBe('2')
   expect(leafCleanups).toBe(1)
+
+  // Reinserted later, the same element can be initialized again.
+  const again = document.createElement('main')
+  again.append(leaf)
+  document.body.appendChild(again)
+  rehydrateScope(again)
+  setTick(4)
+  expect(leaf.textContent).toBe('4')
+})
+
+test('every root a re-run init makes on one permanent element is disposed', () => {
+  // A top-level reconcile (`upsertChild`) re-runs `init` on the same element.
+  setTick(0)
+  cleanups.length = 0
+  const box = document.createElement('section')
+  box.innerHTML = '<p bf-s="PChild_r" data-bf-permanent="re"></p>'
+  document.body.appendChild(box)
+  const el = box.firstElementChild!
+  initChild('PChild', el, {})
+  initChild('PChild', el, {})
+  setTick(1)
+  expect(el.textContent).toBe('1')
+
+  disposeScope(box)
+  el.textContent = 'stopped'
+  setTick(2)
+  expect(el.textContent).toBe('stopped') // neither root's effect reacts
+  expect(cleanups).toEqual(['PChild_r', 'PChild_r'])
+})
+
+test('a permanent child disposed with its parent (parent first) is initialized again when reinserted', () => {
+  // Its parent's disposal reaches the child's root before the disposal walk
+  // reaches the child element; the element must still be released for a
+  // later `rehydrateScope`.
+  setTick(0)
+  hydrate('PLeaf2', {
+    name: 'PLeaf2',
+    init: (scope) => {
+      createEffect(() => {
+        scope.textContent = String(tick())
+      })
+    },
+    template: () => '<p data-bf-permanent="leaf2"></p>',
+  })
+  // As above, a wrapper whose root is the leaf's placeholder leaves the leaf
+  // without `bf-h`, so `rehydrateScope` is its only way back.
+  hydrate('PRootWrap2', {
+    name: 'PRootWrap2',
+    comment: true,
+    init: (scope) => {
+      upsertChild(scope, 'PLeaf2', 's0', {})
+    },
+    template: () => '<div data-bf-ph="s0"></div>',
+  })
+  hydrate('PIsland2', {
+    name: 'PIsland2',
+    init: (scope) => {
+      upsertChild(scope, 'PRootWrap2', 'w0', {})
+    },
+  })
+  flushHydration()
+  const region = document.createElement('main')
+  region.innerHTML = '<div bf-s="PIsland2_a"><span data-bf-ph="w0"></span></div>'
+  document.body.appendChild(region)
+  rehydrateScope(region)
+  const leaf = region.querySelector('[data-bf-permanent="leaf2"]')!
+  setTick(1)
+  expect(leaf.textContent).toBe('1')
+
+  disposeScope(region)
+  setTick(2)
+  expect(leaf.textContent).toBe('1')
+
+  const again = document.createElement('main')
+  again.append(leaf)
+  document.body.appendChild(again)
+  rehydrateScope(again)
+  setTick(3)
+  expect(leaf.textContent).toBe('3')
 })

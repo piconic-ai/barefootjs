@@ -76,8 +76,18 @@ function portalOwner(el: Element): string | null {
  * owners' own subtree) are not candidates. A portal nested inside another
  * returned portal is not returned separately: it moves with its container.
  * Returned in document order.
+ *
+ * With `boundary` (a region selector), ownership does not pass through the
+ * children of a region rendered inside a portal: their scopes own their
+ * portals. A scope on the outermost such region element itself still counts
+ * here; one on a region nested deeper belongs to the region around it.
  */
-export function portalsOwnedBy(owners: ReadonlySet<string>, doc: ParentNode, exclude: Node): Element[] {
+export function portalsOwnedBy(
+  owners: ReadonlySet<string>,
+  doc: ParentNode,
+  exclude: Node,
+  boundary?: string,
+): Element[] {
   const ids = new Set(owners)
   const candidates = Array.from(doc.querySelectorAll(`[${BF_PORTAL_OWNER}]`)).filter(el => !exclude.contains(el))
   const taken = new Set<Element>()
@@ -87,11 +97,24 @@ export function portalsOwnedBy(owners: ReadonlySet<string>, doc: ParentNode, exc
     for (const el of candidates) {
       if (taken.has(el) || !ids.has(portalOwner(el) ?? '')) continue
       taken.add(el)
-      for (const id of scopeIdsIn(el)) ids.add(id)
+      const regions = boundary ? outermost(Array.from(el.querySelectorAll(boundary))) : []
+      for (const id of scopeIdsIn(el, new Set(regions))) ids.add(id)
+      // A region element inside the portal is replaced with the portal, so a
+      // scope it carries itself still belongs here; only its children are
+      // the inner region's own (a region nested deeper belongs to that one).
+      for (const region of regions) {
+        const own = region.getAttribute(BF_SCOPE)
+        if (own) ids.add(own)
+      }
       grew = true
     }
   }
   return candidates.filter(el => taken.has(el) && !hasTakenAncestor(el, taken))
+}
+
+/** The elements of `els` that are not inside another one of them. */
+function outermost(els: Element[]): Element[] {
+  return els.filter(el => !els.some(other => other !== el && other.contains(el)))
 }
 
 function hasTakenAncestor(el: Element, taken: ReadonlySet<Element>): boolean {
