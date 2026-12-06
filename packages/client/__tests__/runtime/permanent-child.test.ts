@@ -12,7 +12,7 @@ import { test, expect, beforeAll, beforeEach } from 'bun:test'
 import { GlobalRegistrator } from '@happy-dom/global-registrator'
 import { createSignal, createEffect, onCleanup } from '../../src/reactive'
 import { hydrate, rehydrateScope, disposeScope, flushHydration } from '../../src/runtime/hydrate'
-import { initChild } from '../../src/runtime/registry'
+import { initChild, upsertChild } from '../../src/runtime/registry'
 
 beforeAll(() => {
   if (typeof window === 'undefined') GlobalRegistrator.register()
@@ -94,4 +94,77 @@ test('an unmarked child stops with its parent, moved or not', () => {
   swapKeeping(region, child)
   setTick(7)
   expect(child.textContent).toBe('0')
+})
+
+test('a permanent child that is a comment-rooted wrapper\'s proxy: both roots are disposed', () => {
+  // The wrapper renders no element of its own, so its proxy element is the
+  // child's root, and both scopes keep a disposer keyed on that element.
+  setTick(0)
+  cleanups.length = 0
+  let wrapperRuns = 0
+  hydrate('PWrap', {
+    name: 'PWrap',
+    comment: true,
+    init: (scope) => {
+      createEffect(() => {
+        tick()
+        wrapperRuns += 1
+      })
+      initChild('PChild', scope, {})
+    },
+  })
+  flushHydration()
+  const region = document.createElement('main')
+  region.innerHTML =
+    '<!--bf-scope:PWrap_w--><p bf-s="PChild_w" bf-h="PWrap_w" bf-m="s0" data-bf-permanent="np"></p>'
+  document.body.appendChild(region)
+  rehydrateScope(region)
+  const child = region.querySelector('p')!
+  setTick(1)
+  expect(child.textContent).toBe('1')
+  const runs = wrapperRuns
+
+  disposeScope(region)
+  setTick(2)
+  expect(child.textContent).toBe('1') // the child's root is gone
+  expect(wrapperRuns).toBe(runs) // and so is the wrapper's
+  expect(cleanups).toEqual(['PChild_w']) // the child's cleanup ran once
+})
+
+test('a permanent child the client materializes from a placeholder survives a swap too', () => {
+  setTick(0)
+  hydrate('PCsrChild', {
+    name: 'PCsrChild',
+    init: (scope) => {
+      createEffect(() => {
+        scope.textContent = String(tick())
+      })
+    },
+    template: () => '<p data-bf-permanent="csr"></p>',
+  })
+  hydrate('PCsrParent', {
+    name: 'PCsrParent',
+    init: (scope) => {
+      upsertChild(scope, 'PCsrChild', 's0', {})
+    },
+  })
+  flushHydration()
+  const region = document.createElement('main')
+  region.innerHTML = '<div bf-s="PCsrParent_a"><span data-bf-ph="s0"></span></div>'
+  document.body.appendChild(region)
+  rehydrateScope(region)
+  const child = region.querySelector('[data-bf-permanent]')!
+  expect(child.hasAttribute('bf-h')).toBe(true)
+  setTick(1)
+  expect(child.textContent).toBe('1')
+
+  swapKeeping(region, child)
+  setTick(2)
+  expect(child.textContent).toBe('2')
+
+  const outgoing = document.createElement('main')
+  outgoing.append(child)
+  disposeScope(outgoing)
+  setTick(3)
+  expect(child.textContent).toBe('2')
 })

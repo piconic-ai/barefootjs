@@ -10,7 +10,7 @@ import { hydratedScopes } from './hydration-state.ts'
 import { setCurrentScope } from './context.ts'
 import { createComponent } from './component.ts'
 import { findSsrScopeBySlotIn, buildSlotInfo } from './slot-resolver.ts'
-import { isPermanentChild, runPermanentChild } from './permanent.ts'
+import { runChildInit } from './permanent.ts'
 import type { InitFn } from './types.ts'
 
 /**
@@ -99,8 +99,7 @@ export function initChild(
 
   const prevScope = setCurrentScope(childScope)
   try {
-    if (isPermanentChild(childScope)) runPermanentChild(childScope, prevScope, () => init(childScope, props))
-    else init(childScope, props)
+    runChildInit(childScope, prevScope, () => init(childScope, props))
   } finally {
     setCurrentScope(prevScope)
   }

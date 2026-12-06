@@ -8,6 +8,7 @@
 import { evalTemplateFn, getTemplate } from './template.ts'
 import { isSlotMarker, type SlotMarker } from '../slot.ts'
 import { getComponentInit } from './registry.ts'
+import { runChildInit } from './permanent.ts'
 import { getRegisteredDef } from './hydrate.ts'
 import { hydratedScopes } from './hydration-state.ts'
 import { untrack } from '@barefootjs/client/reactive'
@@ -636,7 +637,7 @@ function materializeComponent(
     // Pass original props (with getters) for reactivity. For a root
     // deferred placeholder, init's `upsertChild(element, ...)` matches the
     // placeholder element itself and replaces it inside the wrapper.
-    initFn(element, props)
+    runChildInit(element, prevScope, () => initFn(element, props))
   }
 
   if (rootIsDeferredPlaceholder && placeholderWrapper) {
