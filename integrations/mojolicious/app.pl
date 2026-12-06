@@ -430,6 +430,8 @@ $r->get('/server-islands' => sub ($c) {
             island_counter        => 'IslandCounter',
             island_theme_provider => 'IslandThemeProvider',
             island_theme_label    => 'IslandThemeLabel',
+            island_dialog         => 'IslandDialog',
+            server_islands_note   => 'ServerIslandsNote',
         },
         stash => {
             token => 'tok_4100_SECRET',

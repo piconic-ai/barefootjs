@@ -20,14 +20,18 @@ import { Form } from '@/components/Form'
 import { PortalExample } from '@/components/PortalExample'
 import ConditionalReturn from '@/components/ConditionalReturn'
 import { ServerIslands } from '@/components/ServerIslands'
+import { BfAsync } from '@barefootjs/hono/async'
 import { AIChatPage } from './components/AIChatPage'
 import { blog } from './blog'
+import { Assets } from './dist/bf-assets'
 
 const BASE_PATH = process.env.BASE_PATH ?? '/integrations/hono'
 const link = (path: string) => `${BASE_PATH}${path}`
 
 type Bindings = {
   ASSETS: { fetch: (req: Request) => Promise<Response> }
+  /** Set to '1' by the e2e server only: enables the test-only stream gate. */
+  BF_E2E_GATES?: string
 }
 
 const app = new Hono<{ Bindings: Bindings }>().basePath(BASE_PATH)
@@ -280,6 +284,82 @@ app.get('/server-islands', (c) => {
         ]}
       />
       <p><a href={link('/')}>← Back</a></p>
+    </div>
+  )
+})
+
+// #4100: the server component and its islands arrive in a streamed chunk
+// (BfAsync). Pinned by e2e/server-islands-nav.spec.ts.
+//
+// `?gate=<id>` holds the boundary until `/server-islands-stream/release/<id>`
+// is requested, so the delivery test can see the fallback arrive before it
+// lets the islands go, however slow the runner is. Only the e2e server
+// (playwright.config.ts passes `--var BF_E2E_GATES:1`) honours either; the
+// deployed Worker ignores `gate` and has no release route. Without a gate
+// the boundary resolves after a short delay.
+//
+// The gate is polled on a timer: a promise only another request settles
+// reads to the Workers runtime as a hung request, which it cancels. A
+// release is recorded only for a gate a request is waiting on, and a wait
+// ends after 10 s, so the sets hold no more than the gated requests in
+// flight.
+const waitingGates = new Set<string>()
+const releasedGates = new Set<string>()
+async function waitForGate(id: string): Promise<void> {
+  waitingGates.add(id)
+  const until = Date.now() + 10_000
+  while (!releasedGates.has(id) && Date.now() < until) {
+    await new Promise((r) => setTimeout(r, 20))
+  }
+  waitingGates.delete(id)
+  releasedGates.delete(id)
+}
+async function Delayed({ gate, children }: { gate?: string; children: any }) {
+  await (gate ? waitForGate(gate) : new Promise((r) => setTimeout(r, 400)))
+  return children
+}
+const e2eGates = (env: Bindings) => env.BF_E2E_GATES === '1'
+app.get('/server-islands-stream/release/:id', (c) => {
+  const id = c.req.param('id')
+  if (!e2eGates(c.env) || !waitingGates.has(id)) return c.notFound()
+  releasedGates.add(id)
+  return c.text('released')
+})
+app.get('/server-islands-stream', (c) => {
+  const gate = e2eGates(c.env) ? c.req.query('gate') : undefined
+  return c.render(
+    <div>
+      <h1>Streamed server component</h1>
+      <BfAsync fallback={<p className="stream-fallback">Loading…</p>}>
+        <Delayed gate={gate}>
+          <ServerIslands
+            token="tok_4100_SECRET"
+            user={{ name: 'Ada', email: 'ada@example.test' }}
+            theme="dark"
+            items={[{ id: 'a', label: 'first', count: 10 }]}
+          />
+        </Delayed>
+      </BfAsync>
+    </div>
+  )
+})
+
+// #4100: the router swaps a region holding a server component and its islands.
+// Pinned by e2e/server-islands-nav.spec.ts.
+const ROUTER_PAGES: Record<string, { name: string; items: { id: string; label: string; count: number }[]; next: string }> = {
+  a: { name: 'Ada', items: [{ id: 'a1', label: 'alpha', count: 10 }, { id: 'a2', label: 'beta', count: 20 }], next: 'b' },
+  b: { name: 'Bob', items: [{ id: 'b1', label: 'gamma', count: 30 }], next: 'a' },
+}
+app.get('/server-islands-router/:page', (c) => {
+  const p = ROUTER_PAGES[c.req.param('page')] ?? ROUTER_PAGES.a
+  return c.render(
+    <div>
+      <div bf-region="ri:0">
+        <h1 className="ri-title">Page {p.name}</h1>
+        <a className="ri-next" href={link(`/server-islands-router/${p.next}`)}>Go to {p.next}</a>
+        <ServerIslands token="tok_4100_SECRET" user={{ name: p.name, email: 'ada@example.test' }} theme="dark" items={p.items} />
+      </div>
+      <script type="module" src={Assets.RouterEntry} />
     </div>
   )
 })

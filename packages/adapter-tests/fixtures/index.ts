@@ -1898,6 +1898,8 @@ import { fixture as childrenFallbackConstRowShadow } from './children-fallback-c
 import { fixture as childrenBodyConstFallbackRead } from './children-body-const-fallback-read'
 import { fixture as serverComponentProps } from './server-component-props'
 import { fixture as serverComponentClientChild } from './server-component-client-child'
+import { fixture as serverComponentAsyncClientChild } from './server-component-async-client-child'
+import { fixture as serverComponentClientChildJsxChildren } from './server-component-client-child-jsx-children'
 import { fixture as serverComponentFragmentClientChild } from './server-component-fragment-client-child'
 import { fixture as serverComponentFragmentRoot } from './server-component-fragment-root'
 import { fixture as clientParentServerChild } from './client-parent-server-child'
@@ -3601,6 +3603,8 @@ export const jsxFixtures: JSXFixture[] = [
   memoSameNamedPropFallback,
   serverComponentProps,
   serverComponentClientChild,
+  serverComponentAsyncClientChild,
+  serverComponentClientChildJsxChildren,
   serverComponentFragmentClientChild,
   serverComponentFragmentRoot,
   clientParentServerChild,

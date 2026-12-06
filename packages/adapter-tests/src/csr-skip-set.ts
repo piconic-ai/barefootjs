@@ -410,6 +410,8 @@ export const CSR_RENDER_DIVERGENCES: Readonly<Record<string, { limitation: strin
   // it as its own root (`Avatar_*`); a client-only render builds the parent
   // in the browser too, so the child stays a slot of it (`test_s0`).
   'server-component-client-child': { limitation: 'csr-server-component-child-scope' },
+  'server-component-async-client-child': { limitation: 'csr-server-component-child-scope' },
+  'server-component-client-child-jsx-children': { limitation: 'csr-server-component-child-scope' },
   'children-body-const-fallback-read': { limitation: 'csr-server-component-child-scope' },
   // An object const holding an arrow, read for a listed key in markup: the
   // CSR template does not carry the const, so `{H.safe}` renders empty.

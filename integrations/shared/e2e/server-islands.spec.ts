@@ -4,8 +4,9 @@
  *
  * `ServerIslands` has no "use client" directive, so it never runs in the
  * browser: each client component it renders is its own hydration root. The
- * three shapes covered: a single child, children inside a server-side
- * `.map()`, and a provider + consumer pair the server component composed.
+ * shapes covered: a single child, children inside a server-side `.map()`, a
+ * client child the server component put inside a portaled client dialog, and
+ * a provider + consumer pair the server component composed.
  */
 
 import { test, expect } from '@playwright/test'
@@ -56,6 +57,41 @@ export function serverIslandsTests(baseUrl: string) {
       await counters.nth(2).locator('.island-counter-increment').click()
       await expect(counters.locator('.island-counter-value')).toHaveText(['10', '21', '32'])
       // The single child above is a different root and did not move.
+      await expect(page.locator('.server-islands-single .island-counter-value')).toHaveText('1')
+    })
+
+    test('a client child inside a portaled dialog is its own root and works at the portal destination', async ({ page }) => {
+      const dialog = page.locator('.server-islands .island-dialog')
+      // The JSX children are rendered into the document, not sent. Hono writes
+      // them as `children: [null, null]`; the template adapters leave the key
+      // out (limitation `jsx-children-dropped-from-client-payload`). Only
+      // `title` is data.
+      const { children, ...data } = JSON.parse((await dialog.getAttribute('bf-p'))!)
+      expect(data).toEqual({ title: 'Ada' })
+      for (const child of children ?? []) expect(child).toBeNull()
+
+      // The panel is at the end of <body>, out of the server component's
+      // section, whether the server or the client moved it there.
+      const panel = page.locator('.island-dialog-panel')
+      await expect(panel).toHaveCount(1)
+      expect(await panel.evaluate(el => el.parentElement === document.body)).toBe(true)
+      await expect(panel).toBeHidden()
+      await expect(panel.locator('.island-dialog-note')).toHaveText('3 items')
+
+      const counter = panel.locator('.island-counter')
+      await expect(counter).toHaveAttribute('bf-r', /.*/)
+      expect(JSON.parse((await counter.getAttribute('bf-p'))!)).toEqual({ label: 'Ada in dialog', initial: 5 })
+
+      await dialog.locator('.island-dialog-open').click()
+      await expect(panel).toBeVisible()
+      await expect(panel.locator('.island-dialog-title')).toHaveText('Ada')
+      await counter.locator('.island-counter-increment').click()
+      await counter.locator('.island-counter-increment').click()
+      await expect(counter.locator('.island-counter-value')).toHaveText('7')
+
+      await panel.locator('.island-dialog-close').click()
+      await expect(panel).toBeHidden()
+      // The counters outside the dialog are other roots and did not move.
       await expect(page.locator('.server-islands-single .island-counter-value')).toHaveText('1')
     })
 

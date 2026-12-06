@@ -19559,6 +19559,62 @@
           ]
         }
       },
+      "server-component-client-child-jsx-children": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "jsx-children-dropped-from-client-payload"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "jsx-children-dropped-from-client-payload"
+          ]
+        },
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "jsx-children-dropped-from-client-payload"
+          ]
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "jsx-children-dropped-from-client-payload"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "jsx-children-dropped-from-client-payload"
+          ]
+        },
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "jsx-children-dropped-from-client-payload"
+          ]
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "jsx-children-dropped-from-client-payload"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "jsx-children-dropped-from-client-payload"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "jsx-children-dropped-from-client-payload"
+          ]
+        }
+      },
       "signal-const-object-child-prop": {
         "blade": {
           "kind": "render",
@@ -24195,6 +24251,10 @@
         "description": "A Map-typed prop used by client code (even via a method call, since BF021 never sees a handler…",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/rich-prop-client-read.ts"
       },
+      "server-component-client-child-jsx-children": {
+        "description": "JSX children a no-directive component passes to a client component are rendered, not serialized",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-component-client-child-jsx-children.ts"
+      },
       "signal-const-object-child-prop": {
         "description": "A const object that reads a signal, passed as a child prop, renders its value in the child",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/signal-const-object-child-prop.ts"
@@ -25661,7 +25721,9 @@
       "actual": "renders the child as a slot of the parent (`bf-s=\"test_s0\"`), because the parent itself is built by client JS and mounts the child (by design)",
       "fixtures": [
         "children-body-const-fallback-read",
-        "server-component-client-child"
+        "server-component-async-client-child",
+        "server-component-client-child",
+        "server-component-client-child-jsx-children"
       ],
       "adapters": [
         "hono",
@@ -26034,6 +26096,27 @@
       ],
       "adapters": [
         "hono",
+        "blade",
+        "erb",
+        "go-template",
+        "jinja",
+        "minijinja",
+        "mojolicious",
+        "pebble",
+        "twig",
+        "xslate"
+      ]
+    },
+    "jsx-children-dropped-from-client-payload": {
+      "title": "JSX children a component without the directive passes to a client component are left out of its payload",
+      "kind": "silent",
+      "given": "a component without \"use client\" rendering a \"use client\" component with several JSX children (`<Panel title={…}><p>…</p><Avatar … /></Panel>`)",
+      "expected": "the client component's `bf-p` keeps `children` with each JSX value written as `null` (`{\"title\":\"Ada\",\"children\":[null,null]}`)",
+      "actual": "omits the `children` key from `bf-p` (`{\"title\":\"Ada\"}`)",
+      "fixtures": [
+        "server-component-client-child-jsx-children"
+      ],
+      "adapters": [
         "blade",
         "erb",
         "go-template",

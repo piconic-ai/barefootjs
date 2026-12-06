@@ -5,5 +5,6 @@
  */
 
 import { portalTests } from '../../shared/e2e/portal.spec'
+import { E2E_BASE } from './server'
 
-portalTests('http://localhost:3001/integrations/hono')
+portalTests(E2E_BASE)

@@ -1,4 +1,6 @@
 import { IslandCounter } from './IslandCounter'
+import { IslandDialog } from './IslandDialog'
+import { ServerIslandsNote } from './ServerIslandsNote'
 import { IslandThemeLabel, IslandThemeProvider } from './IslandTheme'
 
 interface ServerIslandsUser {
@@ -40,6 +42,11 @@ export function ServerIslands({ token, user, theme, items }: ServerIslandsProps)
           </li>
         ))}
       </ul>
+
+      <IslandDialog title={user.name}>
+        <ServerIslandsNote summary={`${items.length} items`} />
+        <IslandCounter label={`${user.name} in dialog`} initial={5} />
+      </IslandDialog>
 
       <IslandThemeProvider initial={theme}>
         <IslandThemeLabel />

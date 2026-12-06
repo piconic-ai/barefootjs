@@ -5,5 +5,6 @@
  */
 
 import { toggleTests } from '../../shared/e2e/toggle.spec'
+import { E2E_BASE } from './server'
 
-toggleTests('http://localhost:3001/integrations/hono')
+toggleTests(E2E_BASE)

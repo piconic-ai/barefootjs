@@ -4,5 +4,6 @@
  */
 
 import { todoAppTests } from '../../shared/e2e/todo-app.spec'
+import { E2E_BASE } from './server'
 
-todoAppTests('http://localhost:3001/integrations/hono', '/todos-query')
+todoAppTests(E2E_BASE, '/todos-query')

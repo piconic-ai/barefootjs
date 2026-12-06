@@ -5,5 +5,6 @@
  */
 
 import { reactivePropsTests } from '../../shared/e2e/reactive-props.spec'
+import { E2E_BASE } from './server'
 
-reactivePropsTests('http://localhost:3001/integrations/hono')
+reactivePropsTests(E2E_BASE)
