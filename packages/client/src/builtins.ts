@@ -48,6 +48,22 @@ export interface AsyncProps {
  * @stability beta
  */
 export interface RegionProps {
+  /**
+   * The region id, as a string literal (letters, digits, `_ . : -`). The
+   * router matches a region across pages by it. Omitted, the compiler derives
+   * one from the file and the region's position in it.
+   *
+   * @since 0.43.0
+   */
+  id?: string
+  /**
+   * Put the region marker on the single HTML element child instead of a
+   * wrapper `<div>`. A navigation swaps the region's children and keeps that
+   * element, so its own attributes stay as first rendered.
+   *
+   * @since 0.43.0
+   */
+  asChild?: boolean
   /** The page-lifecycle subtree the router disposes / re-hydrates on navigation. */
   children?: unknown
 }

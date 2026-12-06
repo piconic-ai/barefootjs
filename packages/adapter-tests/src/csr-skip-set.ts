@@ -252,8 +252,9 @@ export const CSR_SKIP_FIXTURES: ReadonlySet<string> = new Set([
   // `bf-region` is emitted by the adapters' SSR `renderElement`; the CSR
   // template path deliberately omits it — client-built-DOM markers belong to
   // the deferred runtime region work (spec/router.md), not this lowering
-  // spike. SSR emit is pinned by the `region-boundary` JSX conformance test.
+  // spike. SSR emit is pinned by the `region-boundary` / `region-as-child` JSX conformance tests.
   'region-boundary',
+  'region-as-child',
   // `conditional-return-fragment-branch` graduated out of this set (#3063):
   // the shape now refuses to compile (BF029) instead of silently diverging
   // between SSR and a pure client mount, so the fixture carries no

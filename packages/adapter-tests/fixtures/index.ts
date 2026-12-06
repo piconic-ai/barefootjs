@@ -605,6 +605,7 @@ import { fixture as contextProviderNullishObjectFallback } from './context-provi
 import { fixture as contextProviderComponentChildren } from './context-provider-component-children'
 import { fixture as asyncBoundary } from './async-boundary'
 import { fixture as regionBoundary } from './region-boundary'
+import { fixture as regionAsChild } from './region-as-child'
 import { fixture as searchParamsFixture } from './search-params'
 import { fixture as searchParamsDerivedMemo } from './search-params-derived-memo'
 import { fixture as searchParamsDerivedMemoBare } from './search-params-derived-memo-bare'
@@ -2428,6 +2429,7 @@ export const jsxFixtures: JSXFixture[] = [
   contextProviderComponentChildren,
   asyncBoundary,
   regionBoundary,
+  regionAsChild,
   searchParamsFixture,
   searchParamsDerivedMemo,
   searchParamsDerivedMemoBare,

@@ -42,7 +42,7 @@ export const ErrorCodes = {
   // JSX errors (BF021-BF029). BF022 was retired (see
   // `invalid-jsx-attribute.audit.test.ts`) and BF026 is reserved by
   // `spec/callback-fidelity.md` for a future `.map()`-callback-shape
-  // diagnostic — BF029 is the next free slot.
+  // diagnostic. The JSX range is full.
   UNSUPPORTED_JSX_PATTERN: 'BF021',
   MISSING_KEY_IN_LIST: 'BF023',
   MISSING_KEY_IN_NESTED_LIST: 'BF024',
@@ -71,6 +71,12 @@ export const ErrorCodes = {
   // branch's own events never bind). See
   // `packages/adapter-tests/limitations/fragment-wrapped-conditional-return-branch-scope.ts`.
   FRAGMENT_WRAPPED_CONDITIONAL_RETURN_BRANCH: 'BF029',
+  // A `<Region>` the compiler cannot lower as written: a prop other than a
+  // literal `id` / `asChild`, an id with characters an attribute cannot hold
+  // verbatim, two regions with one id in a file, or `asChild` without exactly
+  // one HTML element child. Before this code, unknown props on `<Region>`
+  // (including `id`) were dropped silently.
+  INVALID_REGION_USAGE: 'BF028',
 
   // Component errors (BF043-BF049). BF043 is retired (it warned that props
   // destructuring broke reactivity, which it no longer does) and is the next
@@ -280,6 +286,9 @@ const errorMessages: Record<ErrorCode, string> = {
 
   [ErrorCodes.FRAGMENT_WRAPPED_CONDITIONAL_RETURN_BRANCH]:
     'A fragment-wrapped branch of a multi-return client component is never hydrated: the client only decides once per component whether its root scope is comment-based, so this branch renders correctly at SSR and on a fresh client mount, but its events never bind after hydrating existing server HTML. Wrap this branch\'s JSX in a real element instead of a bare fragment (`<>…</>` → `<div>…</div>`), or add /* @client */ immediately before the fragment to compile it anyway and accept the known hydration gap.',
+
+  [ErrorCodes.INVALID_REGION_USAGE]:
+    '<Region> takes only a literal id (letters, digits, _ . : -, unique in the file) and a literal asChild; with asChild it needs exactly one HTML element child.',
 
   [ErrorCodes.SIGNAL_GETTER_NOT_CALLED]:
     'Signal/memo getter passed without calling it. Use getter() to read the value.',

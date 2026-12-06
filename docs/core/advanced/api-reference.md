@@ -465,6 +465,8 @@ Props of the `<Region>` built-in.
 
 | Field | Since | Status | Description |
 |---|---|---|---|
+| `id` | 0.43.0 | **Beta** | The region id, as a string literal (letters, digits, `_ . : -`). |
+| `asChild` | 0.43.0 | **Beta** | Put the region marker on the single HTML element child instead of a wrapper `<div>`. |
 | `children` | 0.15.0 | **Beta** | The page-lifecycle subtree the router disposes / re-hydrates on navigation. |
 
 ### `Renderable`

@@ -182,8 +182,13 @@ export interface TransformContext {
   loopDepth: number
   /** Counter for async boundary IDs (a0, a1, ...) */
   asyncIdCounter: number
-  /** Counter for <Region> structural index (0, 1, ...) within a file. */
-  regionIdCounter: number
+  /**
+   * The file's `<Region>` ids: the structural index counter and the ids used so
+   * far. Shared by every component the file compiles (`jsxToIR`'s `regions`), so
+   * derived ids do not restart per component and a duplicate across exports is
+   * BF028.
+   */
+  regions: RegionIdState
   /** Counter for loop marker IDs (l0, l1, ...) — separate from slot IDs so element bf="sN" numbering stays stable across versions (#1087). */
   loopMarkerCounter: number
   /**
@@ -819,7 +824,19 @@ function getDestructuredPropAliases(ctx: TransformContext): Map<string, string> 
 }
 
 /** @internal exported for the per-decision loop tests (`map-call-decisions.test.ts`). */
-export function createTransformContext(analyzer: AnalyzerContext): TransformContext {
+/** The `<Region>` ids of one source file, shared across the components it compiles. */
+export interface RegionIdState {
+  /** The next structural index (`<file scope>:<index>`). */
+  counter: number
+  /** The ids used so far, to refuse a duplicate (BF028). */
+  ids: Set<string>
+}
+
+export function createRegionIdState(): RegionIdState {
+  return { counter: 0, ids: new Set() }
+}
+
+export function createTransformContext(analyzer: AnalyzerContext, regions: RegionIdState = createRegionIdState()): TransformContext {
   // Shared by `patterns.props` (regex matching) and `boundPropNames`
   // (exact-name binding checks, #2835) so both agree on which prop
   // params are in play — `children` excluded from both the same way.
@@ -830,7 +847,7 @@ export function createTransformContext(analyzer: AnalyzerContext): TransformCont
     filePath: analyzer.filePath,
     slotIdCounter: 0,
     asyncIdCounter: 0,
-    regionIdCounter: 0,
+    regions,
     loopMarkerCounter: 0,
     spreadIdCounter: 0,
     isRoot: true,
@@ -1494,8 +1511,12 @@ function resolveRootKeyAttr(node: IRNode | null): void {
   }
 }
 
-export function jsxToIR(analyzer: AnalyzerContext): IRNode | null {
-  const ctx = createTransformContext(analyzer)
+/**
+ * Lower a component to IR. Pass one `regions` state to every component of a
+ * file, so `<Region>` ids are numbered and checked for duplicates per file.
+ */
+export function jsxToIR(analyzer: AnalyzerContext, regions: RegionIdState = createRegionIdState()): IRNode | null {
+  const ctx = createTransformContext(analyzer, regions)
   const root = buildIRRoot(analyzer, ctx)
   if (root) {
     reportRefAttrsAbsentAtSsr(root, ctx)
@@ -2374,60 +2395,159 @@ function transformSelfClosingAsyncElement(
  * `bf-region` marker (spec/router.md "Regions"). The id is deterministic —
  * `<file scope>:<index>` — so a layout that compiles to one shared partial
  * emits the *same* id across every page that composes it, which is what the
- * client router matches on. `<Region>` is recognised by its `@barefootjs/client`
- * import (import-scoped, not a bare tag-name match — #1915).
+ * client router matches on. An explicit `id="…"` (a string literal) is used
+ * instead. `<Region asChild>` puts the marker on its single element child
+ * rather than a wrapper `<div>`. `<Region>` is recognised by its
+ * `@barefootjs/client` import (import-scoped, not a bare tag-name match —
+ * #1915). Any other prop, or a child `asChild` cannot mark, is BF028.
  */
-function regionId(ctx: TransformContext): string {
-  return `${computeFileScope(ctx.filePath)}:${ctx.regionIdCounter++}`
+interface RegionProps {
+  id: string | null
+  asChild: boolean
+}
+
+/** The characters a region id may hold: it is written into an attribute verbatim by every adapter. */
+const REGION_ID_PATTERN = /^[A-Za-z0-9_.:-]+$/
+
+function reportRegion(ctx: TransformContext, node: ts.Node, message: string, suggestion: string): void {
+  ctx.analyzer.errors.push(
+    createError(ErrorCodes.INVALID_REGION_USAGE, getSourceLocation(node, ctx.sourceFile, ctx.filePath), {
+      severity: 'error',
+      message,
+      suggestion: { message: suggestion },
+    }),
+  )
+}
+
+/** A static string from an attribute initializer: `id="x"` or `id={'x'}`. */
+function staticAttrString(init: ts.JsxAttributeValue | undefined): string | null {
+  if (!init) return null
+  if (ts.isStringLiteral(init)) return init.text
+  if (ts.isJsxExpression(init) && init.expression) {
+    const e = init.expression
+    if (ts.isStringLiteral(e) || ts.isNoSubstitutionTemplateLiteral(e)) return e.text
+  }
+  return null
+}
+
+/** `asChild`, `asChild={true}` → true; `asChild={false}` → false; anything else → null. */
+function staticAttrBoolean(init: ts.JsxAttributeValue | undefined): boolean | null {
+  if (!init) return true
+  if (!ts.isJsxExpression(init) || !init.expression) return null
+  if (init.expression.kind === ts.SyntaxKind.TrueKeyword) return true
+  if (init.expression.kind === ts.SyntaxKind.FalseKeyword) return false
+  return null
+}
+
+function readRegionProp(attr: ts.JsxAttribute, props: RegionProps, ctx: TransformContext): void {
+  const name = attr.name.getText(ctx.sourceFile)
+  if (name === 'id') {
+    const id = staticAttrString(attr.initializer)
+    if (id === null) {
+      reportRegion(ctx, attr, '<Region> id must be a string literal.', 'Write the id as a literal, e.g. id="nav".')
+    } else if (!REGION_ID_PATTERN.test(id)) {
+      reportRegion(ctx, attr, `<Region> id "${id}" may only contain letters, digits, '_', '.', ':' and '-'.`,
+        'Use an id made of letters, digits, _ . : -.')
+    } else {
+      props.id = id
+    }
+    return
+  }
+  if (name === 'asChild') {
+    const value = staticAttrBoolean(attr.initializer)
+    if (value === null) {
+      reportRegion(ctx, attr, '<Region> asChild must be a literal true or false.', 'Write asChild or asChild={false}.')
+    } else {
+      props.asChild = value
+    }
+    return
+  }
+  reportRegion(ctx, attr, `<Region> does not take a "${name}" prop.`, '<Region> takes only id and asChild; put other attributes on an element inside it.')
+}
+
+function readRegionProps(attrs: ts.JsxAttributes, ctx: TransformContext): RegionProps {
+  const props: RegionProps = { id: null, asChild: false }
+  for (const attr of attrs.properties) {
+    if (ts.isJsxAttribute(attr)) {
+      readRegionProp(attr, props, ctx)
+    } else {
+      reportRegion(ctx, attr, '<Region> does not take spread props.', '<Region> takes only id and asChild, written as literals.')
+    }
+  }
+  return props
+}
+
+/** The region id: the explicit one, else `<file scope>:<index>`. The index advances either way. */
+function regionId(node: ts.Node, props: RegionProps, ctx: TransformContext): string {
+  const derived = `${computeFileScope(ctx.filePath)}:${ctx.regions.counter++}`
+  const id = props.id ?? derived
+  if (ctx.regions.ids.has(id)) {
+    reportRegion(ctx, node, `Two <Region>s in this file have the id "${id}".`,
+      'Give each <Region> a distinct id: the router matches regions by id.')
+  }
+  ctx.regions.ids.add(id)
+  return id
+}
+
+/** `<Region asChild>`: the single element child, marked as the region. */
+function regionOnChild(node: ts.JsxElement, id: string, ctx: TransformContext): IRElement | null {
+  // `transformChildren` already drops JSX formatting whitespace; any text left
+  // (an `&nbsp;`, a `{' '}`) renders, so it counts as a child.
+  const kids = transformChildren(node.children, ctx)
+  const only = kids[0]
+  if (kids.length === 1 && only.type === 'element' && only.regionId === undefined) {
+    return { ...only, regionId: id }
+  }
+  reportRegion(ctx, node, '<Region asChild> needs exactly one HTML element child (not a component, an expression or text).',
+    'Wrap the content in one element, or drop asChild to get a wrapper <div>.')
+  return null
+}
+
+function regionWrapper(node: ts.Node, id: string, children: (ctx: TransformContext) => IRNode[], ctx: TransformContext): IRElement {
+  // Mirror transformHtmlElement's isRoot bookkeeping so the region's children
+  // are not mistaken for component roots.
+  const needsScope = ctx.isRoot
+  ctx.isRoot = false
+
+  return {
+    type: 'element',
+    tag: 'div',
+    attrs: [],
+    events: [],
+    ref: null,
+    children: children(ctx),
+    slotId: null,
+    needsScope,
+    regionId: id,
+    loc: getSourceLocation(node, ctx.sourceFile, ctx.filePath),
+  }
 }
 
 function transformRegionElement(
   node: ts.JsxElement,
   ctx: TransformContext
 ): IRElement {
-  const id = regionId(ctx)
-
-  // Mirror transformHtmlElement's isRoot bookkeeping so the region's children
-  // are not mistaken for component roots.
-  const needsScope = ctx.isRoot
-  ctx.isRoot = false
-
-  const children = transformChildren(node.children, ctx)
-
-  return {
-    type: 'element',
-    tag: 'div',
-    attrs: [],
-    events: [],
-    ref: null,
-    children,
-    slotId: null,
-    needsScope,
-    regionId: id,
-    loc: getSourceLocation(node, ctx.sourceFile, ctx.filePath),
+  const props = readRegionProps(node.openingElement.attributes, ctx)
+  const id = regionId(node, props, ctx)
+  if (props.asChild) {
+    const marked = regionOnChild(node, id, ctx)
+    if (marked) return marked
+    return regionWrapper(node, id, () => [], ctx)
   }
+  return regionWrapper(node, id, c => transformChildren(node.children, c), ctx)
 }
 
 function transformSelfClosingRegionElement(
   node: ts.JsxSelfClosingElement,
   ctx: TransformContext
 ): IRElement {
-  const id = regionId(ctx)
-  const needsScope = ctx.isRoot
-  ctx.isRoot = false
-
-  return {
-    type: 'element',
-    tag: 'div',
-    attrs: [],
-    events: [],
-    ref: null,
-    children: [],
-    slotId: null,
-    needsScope,
-    regionId: id,
-    loc: getSourceLocation(node, ctx.sourceFile, ctx.filePath),
+  const props = readRegionProps(node.attributes, ctx)
+  const id = regionId(node, props, ctx)
+  if (props.asChild) {
+    reportRegion(ctx, node, '<Region asChild> needs exactly one HTML element child (not a component, an expression or text).',
+      'Wrap the content in one element, or drop asChild to get a wrapper <div>.')
   }
+  return regionWrapper(node, id, () => [], ctx)
 }
 
 // =============================================================================
