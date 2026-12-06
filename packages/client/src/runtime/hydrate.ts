@@ -39,7 +39,8 @@
 
 import { setCurrentScope } from './context.ts'
 import { commentScopeRegistry, parseCommentScope } from './scope.ts'
-import { hydratedScopes } from './hydration-state.ts'
+import { hydratedScopes, scopeDisposers } from './hydration-state.ts'
+import { releaseMovedPermanents } from './permanent.ts'
 import { registerComponent } from './registry.ts'
 import { registerTemplate } from './template.ts'
 import { BF_SCOPE, BF_PROPS, BF_HOST, BF_SCOPE_COMMENT_PREFIX } from '@barefootjs/shared'
@@ -226,6 +227,7 @@ export function rehydrateScope(root: Element): void {
  */
 export function disposeScope(root: Element): void {
   if (typeof document === 'undefined') return
+  releaseMovedPermanents(root)
   disposeOneScope(root)
   clearChildScopeMark(root)
   const walker = document.createTreeWalker(
@@ -320,19 +322,6 @@ function parseProps(json: string | null, where: string): Record<string, unknown>
     return {}
   }
 }
-
-/**
- * Per-scope disposal registry. Each scope's `init` runs inside a
- * `createRoot`, so all the effects/memos it (and its `initChild`-mounted
- * descendants) create are owned by one root. `disposeScope(root)` calls
- * the stored dispose fn to tear them down — enabling a client router to
- * release the islands leaving the page precisely, instead of leaking
- * timers/listeners or relying on GC (see `disposeScope`).
- *
- * Keyed by the scope element; a `WeakMap` so detached scopes are
- * reclaimed even if `disposeScope` is never called.
- */
-const scopeDisposers = new WeakMap<Element, () => void>()
 
 function runInit(scope: Element, def: ComponentDef, props: Record<string, unknown>): void {
   const prevScope = setCurrentScope(scope)

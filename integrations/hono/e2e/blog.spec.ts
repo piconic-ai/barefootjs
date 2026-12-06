@@ -72,6 +72,28 @@ test('v1: data-bf-permanent keeps the player live across a post→post swap', as
   expect(Number(await page.locator('.now-playing-bar .np-time').innerText())).toBeGreaterThanOrEqual(elapsed)
 })
 
+test('v1: a player opened on a post keeps playing across a post→post swap', async ({ page }) => {
+  // Opened directly, the player is a child of the post's <PostArticle> island,
+  // so its effects are owned through that parent. The swap moves the live node
+  // into the next post and disposes the outgoing article; the player has to
+  // outlive it rather than stay on the page frozen.
+  test.setTimeout(15000)
+  await page.goto(BLOG, { waitUntil: 'networkidle' })
+  const href = await page.locator('.sortable-list li:first-child .item-link').getAttribute('href')
+  await page.goto(href!, { waitUntil: 'networkidle' })
+  await page.click('.now-playing-bar .np-toggle') // ▶ play
+  await page.waitForTimeout(600)
+  await mark(page, '[data-bf-permanent="now-playing"]')
+  await page.click('.pager a.pager-link[href*="/posts/"]')
+  await settled(page)
+  expect(await marker(page, '[data-bf-permanent="now-playing"]')).toBe('KEEP') // same live node
+  const time = page.locator('.now-playing-bar .np-time')
+  const before = Number(await time.innerText())
+  await expect.poll(async () => Number(await time.innerText())).toBeGreaterThan(before) // still ticking
+  await page.click('.now-playing-bar .np-toggle') // ⏸ pause: its handler is live too
+  await expect(page.locator('.now-playing-bar .np-toggle')).toHaveAttribute('aria-label', 'play')
+})
+
 test('v2 sibling: the sidebar region persists while content swaps', async ({ page }) => {
   await page.goto(BLOG, { waitUntil: 'networkidle' })
   await page.click('.sidebar-pin')
