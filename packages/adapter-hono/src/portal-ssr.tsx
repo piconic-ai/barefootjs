@@ -28,22 +28,25 @@ import { Fragment } from 'hono/jsx'
 import type { Child } from 'hono/jsx'
 import { collectPortal, isPortalsRendered } from './portals.tsx'
 
-let portalCounter = 0
-
 /**
- * Generate unique portal ID for SSR/hydration matching.
- * Counter resets per request in production (new context per request).
+ * The next portal id for this request (`bf-portal-1`, `bf-portal-2`, …). The
+ * count lives on the request context, so every request starts at 1 and the
+ * same page renders the same ids; a module-level counter grew for the life of
+ * the process and made each render's HTML differ.
  */
-function generatePortalId(): string {
-  return `bf-portal-${++portalCounter}`
+function nextPortalId(c: { get(key: string): unknown; set(key: string, value: unknown): void }): string {
+  const n = ((c.get('bfPortalCounter') as number | undefined) ?? 0) + 1
+  c.set('bfPortalCounter', n)
+  return `bf-portal-${n}`
 }
 
 /**
- * Reset portal counter (for testing or explicit reset).
+ * Kept for compatibility. Portal ids are counted per request, so there is no
+ * process-wide counter to reset.
+ *
+ * @deprecated No longer needed: portal ids restart at 1 for every request.
  */
-export function resetPortalCounter(): void {
-  portalCounter = 0
-}
+export function resetPortalCounter(): void {}
 
 export interface PortalProps {
   children: Child
@@ -62,11 +65,9 @@ export interface PortalProps {
  * - Renders children normally (createPortal moves them later)
  */
 export function Portal(props: PortalProps) {
-  const portalId = generatePortalId()
-
   try {
-    // Check if we're in SSR context (will throw if not)
-    useRequestContext()
+    // Throws outside a request (client-side rendering), handled below.
+    const portalId = nextPortalId(useRequestContext())
 
     if (isPortalsRendered()) {
       // BfPortals already rendered (e.g., inside Suspense boundary)
