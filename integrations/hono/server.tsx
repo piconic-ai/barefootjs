@@ -21,6 +21,7 @@ import { PortalExample } from '@/components/PortalExample'
 import ConditionalReturn from '@/components/ConditionalReturn'
 import { ServerIslands } from '@/components/ServerIslands'
 import { BfAsync } from '@barefootjs/hono/async'
+import { Region } from '@barefootjs/client'
 import { AIChatPage } from './components/AIChatPage'
 import { blog } from './blog'
 import { Assets } from './dist/bf-assets'
@@ -354,11 +355,11 @@ app.get('/server-islands-router/:page', (c) => {
   const p = ROUTER_PAGES[c.req.param('page')] ?? ROUTER_PAGES.a
   return c.render(
     <div>
-      <div bf-region="ri:0">
+      <Region id="ri:0">
         <h1 className="ri-title">Page {p.name}</h1>
         <a className="ri-next" href={link(`/server-islands-router/${p.next}`)}>Go to {p.next}</a>
         <ServerIslands token="tok_4100_SECRET" user={{ name: p.name, email: 'ada@example.test' }} theme="dark" items={p.items} />
-      </div>
+      </Region>
       <script type="module" src={Assets.RouterEntry} />
     </div>
   )
@@ -376,11 +377,11 @@ app.get('/portal-nav/:page', (c) => {
   const p = PORTAL_NAV_PAGES[c.req.param('page')] ?? PORTAL_NAV_PAGES.a
   return c.render(
     <div>
-      <div bf-region="pn:0">
+      <Region id="pn:0">
         <h1 className="pn-title">{p.title}</h1>
         <a className="pn-next" href={link(`/portal-nav/${p.next}`)}>Next</a>
         {p.portal ? <PortalExample /> : null}
-      </div>
+      </Region>
       <script type="module" src={Assets.RouterEntry} />
     </div>
   )
