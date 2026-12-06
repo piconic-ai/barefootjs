@@ -20932,6 +20932,38 @@
       }
     }
   ],
+  "server-component-async-client-child": [
+    {
+      "name": "gen:token:empty",
+      "props": {
+        "token": "",
+        "user": {
+          "name": "Ada",
+          "email": "ada@example.test"
+        }
+      }
+    },
+    {
+      "name": "gen:token:markup",
+      "props": {
+        "token": "<b>&\"'</b>",
+        "user": {
+          "name": "Ada",
+          "email": "ada@example.test"
+        }
+      }
+    },
+    {
+      "name": "gen:token:multibyte",
+      "props": {
+        "token": "日本語",
+        "user": {
+          "name": "Ada",
+          "email": "ada@example.test"
+        }
+      }
+    }
+  ],
   "server-component-client-child": [
     {
       "name": "gen:token:empty",
