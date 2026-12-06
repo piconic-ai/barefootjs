@@ -1,0 +1,387 @@
+{
+  "version": 1,
+  "generator": "packages/adapter-tests/vectors/scope-ids-generate.ts",
+  "spec": "spec/scope-ids.md",
+  "hash": [
+    {
+      "note": "empty",
+      "text": "",
+      "expect": 2166136261
+    },
+    {
+      "note": "a",
+      "text": "a",
+      "expect": 3826002220
+    },
+    {
+      "note": "foobar",
+      "text": "foobar",
+      "expect": 3214735720
+    },
+    {
+      "note": "nul inside",
+      "text": "a\u0000b",
+      "expect": 284404690
+    },
+    {
+      "note": "utf8 1-4 bytes",
+      "text": "aé日😀",
+      "expect": 1618777827
+    }
+  ],
+  "ids": [
+    {
+      "note": "root, top of document",
+      "name": "Counter",
+      "position": {
+        "kind": "root",
+        "namespace": ""
+      },
+      "k": 0,
+      "input": "r\u0000\u0000Counter\u00000",
+      "expect": "Counter_kaabjn"
+    },
+    {
+      "note": "root, second occurrence",
+      "name": "Counter",
+      "position": {
+        "kind": "root",
+        "namespace": ""
+      },
+      "k": 1,
+      "input": "r\u0000\u0000Counter\u00001",
+      "expect": "Counter_k0apuo"
+    },
+    {
+      "note": "root in a region",
+      "name": "Counter",
+      "position": {
+        "kind": "root",
+        "namespace": "nav:0"
+      },
+      "k": 0,
+      "input": "r\u0000nav:0\u0000Counter\u00000",
+      "expect": "Counter_szk96m"
+    },
+    {
+      "note": "root in a derived region id",
+      "name": "Counter",
+      "position": {
+        "kind": "root",
+        "namespace": "e6a68a47:0"
+      },
+      "k": 0,
+      "input": "r\u0000e6a68a47:0\u0000Counter\u00000",
+      "expect": "Counter_oixr7f"
+    },
+    {
+      "note": "root, non-ascii namespace",
+      "name": "Counter",
+      "position": {
+        "kind": "root",
+        "namespace": "aé日😀"
+      },
+      "k": 0,
+      "input": "r\u0000aé日😀\u0000Counter\u00000",
+      "expect": "Counter_urkgdd"
+    },
+    {
+      "note": "child outside loops",
+      "name": "Toggle",
+      "position": {
+        "kind": "child",
+        "parent": "Page_k3x9qa_s2",
+        "row": []
+      },
+      "k": 0,
+      "input": "c\u0000Page_k3x9qa_s2\u0000\u0000Toggle\u00000",
+      "expect": "Toggle_omk0r3"
+    },
+    {
+      "note": "child, unkeyed row index 0",
+      "name": "Toggle",
+      "position": {
+        "kind": "child",
+        "parent": "Page_k3x9qa_s2",
+        "row": [
+          0
+        ]
+      },
+      "k": 0,
+      "input": "c\u0000Page_k3x9qa_s2\u00001:0\u0000Toggle\u00000",
+      "expect": "Toggle_v9o9o6"
+    },
+    {
+      "note": "child, unkeyed row index 10",
+      "name": "Toggle",
+      "position": {
+        "kind": "child",
+        "parent": "Page_k3x9qa_s2",
+        "row": [
+          10
+        ]
+      },
+      "k": 0,
+      "input": "c\u0000Page_k3x9qa_s2\u00002:10\u0000Toggle\u00000",
+      "expect": "Toggle_dmey1w"
+    },
+    {
+      "note": "child, string key",
+      "name": "Toggle",
+      "position": {
+        "kind": "child",
+        "parent": "Page_k3x9qa_s2",
+        "row": [
+          "post-1"
+        ]
+      },
+      "k": 0,
+      "input": "c\u0000Page_k3x9qa_s2\u00006:post-1\u0000Toggle\u00000",
+      "expect": "Toggle_oouiaj"
+    },
+    {
+      "note": "child, numeric string key",
+      "name": "Toggle",
+      "position": {
+        "kind": "child",
+        "parent": "Page_k3x9qa_s2",
+        "row": [
+          "7"
+        ]
+      },
+      "k": 0,
+      "input": "c\u0000Page_k3x9qa_s2\u00001:7\u0000Toggle\u00000",
+      "expect": "Toggle_5ydn4p"
+    },
+    {
+      "note": "child, nested loops",
+      "name": "Toggle",
+      "position": {
+        "kind": "child",
+        "parent": "Page_k3x9qa_s2",
+        "row": [
+          "a",
+          3
+        ]
+      },
+      "k": 0,
+      "input": "c\u0000Page_k3x9qa_s2\u00001:a1:3\u0000Toggle\u00000",
+      "expect": "Toggle_mwo8ix"
+    },
+    {
+      "note": "child, key text with a colon",
+      "name": "Toggle",
+      "position": {
+        "kind": "child",
+        "parent": "Page_k3x9qa_s2",
+        "row": [
+          "1:a"
+        ]
+      },
+      "k": 0,
+      "input": "c\u0000Page_k3x9qa_s2\u00003:1:a\u0000Toggle\u00000",
+      "expect": "Toggle_391lti"
+    },
+    {
+      "note": "child, key text with nul",
+      "name": "Toggle",
+      "position": {
+        "kind": "child",
+        "parent": "Page_k3x9qa_s2",
+        "row": [
+          "a\u0000b"
+        ]
+      },
+      "k": 0,
+      "input": "c\u0000Page_k3x9qa_s2\u00003:a\u0000b\u0000Toggle\u00000",
+      "expect": "Toggle_u4sglv"
+    },
+    {
+      "note": "child, non-ascii key",
+      "name": "Toggle",
+      "position": {
+        "kind": "child",
+        "parent": "Page_k3x9qa_s2",
+        "row": [
+          "aé日😀"
+        ]
+      },
+      "k": 0,
+      "input": "c\u0000Page_k3x9qa_s2\u000010:aé日😀\u0000Toggle\u00000",
+      "expect": "Toggle_bg7eog"
+    },
+    {
+      "note": "child, negative integer key",
+      "name": "Toggle",
+      "position": {
+        "kind": "child",
+        "parent": "Page_k3x9qa_s2",
+        "row": [
+          -7
+        ]
+      },
+      "k": 0,
+      "input": "c\u0000Page_k3x9qa_s2\u00002:-7\u0000Toggle\u00000",
+      "expect": "Toggle_plj6nj"
+    },
+    {
+      "note": "child, empty string key",
+      "name": "Toggle",
+      "position": {
+        "kind": "child",
+        "parent": "Page_k3x9qa_s2",
+        "row": [
+          ""
+        ]
+      },
+      "k": 0,
+      "input": "c\u0000Page_k3x9qa_s2\u00000:\u0000Toggle\u00000",
+      "expect": "Toggle_61cb49"
+    },
+    {
+      "note": "child, duplicate key, second occurrence",
+      "name": "Toggle",
+      "position": {
+        "kind": "child",
+        "parent": "Page_k3x9qa_s2",
+        "row": [
+          "dup"
+        ]
+      },
+      "k": 1,
+      "input": "c\u0000Page_k3x9qa_s2\u00003:dup\u0000Toggle\u00001",
+      "expect": "Toggle_dyrlyo"
+    },
+    {
+      "note": "child of a nested slot",
+      "name": "Item",
+      "position": {
+        "kind": "child",
+        "parent": "Page_k3x9qa_s2_s0",
+        "row": []
+      },
+      "k": 0,
+      "input": "c\u0000Page_k3x9qa_s2_s0\u0000\u0000Item\u00000",
+      "expect": "Item_9akw1k"
+    }
+  ],
+  "mint": [
+    {
+      "note": "same root twice advances k",
+      "mints": [
+        {
+          "name": "Counter",
+          "position": {
+            "kind": "root",
+            "namespace": ""
+          }
+        },
+        {
+          "name": "Counter",
+          "position": {
+            "kind": "root",
+            "namespace": ""
+          }
+        },
+        {
+          "name": "Counter",
+          "position": {
+            "kind": "root",
+            "namespace": ""
+          }
+        }
+      ],
+      "expect": [
+        "Counter_kaabjn",
+        "Counter_k0apuo",
+        "Counter_ku9ixl"
+      ]
+    },
+    {
+      "note": "different names at one position do not advance k",
+      "mints": [
+        {
+          "name": "Counter",
+          "position": {
+            "kind": "root",
+            "namespace": ""
+          }
+        },
+        {
+          "name": "Toggle",
+          "position": {
+            "kind": "root",
+            "namespace": ""
+          }
+        }
+      ],
+      "expect": [
+        "Counter_kaabjn",
+        "Toggle_seq2z9"
+      ]
+    },
+    {
+      "note": "one root in two regions does not advance k",
+      "mints": [
+        {
+          "name": "Counter",
+          "position": {
+            "kind": "root",
+            "namespace": "a:0"
+          }
+        },
+        {
+          "name": "Counter",
+          "position": {
+            "kind": "root",
+            "namespace": "b:0"
+          }
+        }
+      ],
+      "expect": [
+        "Counter_7csfdg",
+        "Counter_8wrsll"
+      ]
+    },
+    {
+      "note": "duplicate loop keys advance k",
+      "mints": [
+        {
+          "name": "Toggle",
+          "position": {
+            "kind": "child",
+            "parent": "Page_k3x9qa_s2",
+            "row": [
+              "dup"
+            ]
+          }
+        },
+        {
+          "name": "Toggle",
+          "position": {
+            "kind": "child",
+            "parent": "Page_k3x9qa_s2",
+            "row": [
+              "other"
+            ]
+          }
+        },
+        {
+          "name": "Toggle",
+          "position": {
+            "kind": "child",
+            "parent": "Page_k3x9qa_s2",
+            "row": [
+              "dup"
+            ]
+          }
+        }
+      ],
+      "expect": [
+        "Toggle_e8r7nn",
+        "Toggle_gc79z0",
+        "Toggle_dyrlyo"
+      ]
+    }
+  ]
+}

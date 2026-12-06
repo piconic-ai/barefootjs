@@ -16,6 +16,9 @@ like the JS reference. Three corpora live here:
   `gt`, `ge`, `plus`, `neg`), the runtime half of the shared
   primitive helpers. Normative spec: `spec/js-primitive-semantics.md`,
   "Conformance". See "Primitive vectors" below.
+- **`scope-ids.json`** — the scope-id hash, derivation and occurrence
+  rule every runtime that mints `bf-s` ids follows. Normative spec:
+  `spec/scope-ids.md`.
 
 All of these are **generated and committed, never hand-edited**. A
 freshness test in `packages/adapter-tests/src/__tests__/` fails CI
@@ -29,6 +32,7 @@ when a committed file drifts from its case definitions.
 | `eval-cases.ts` + `eval-reference.ts` | `eval-generate.ts` | `eval-vectors.json` |
 | `primitives/<op>.ts` (listed in `primitives/index.ts`) | `primitives/generate.ts` | `primitives/<op>.json` |
 | the adapters' `NATIVE_SAFE` tables | `primitives/native-safe.ts` | `primitives-native-safe.json` (see "Primitive vectors" below) |
+| `scope-ids-generate.ts` (reference: `@barefootjs/shared`) | `scope-ids-generate.ts` | `scope-ids.json` |
 | — (hand-maintained) | — | `<backend package>/vector-divergences.json` (see "Divergence declarations" below) |
 
 Regenerate:
@@ -38,6 +42,7 @@ cd packages/adapter-tests
 bun run generate:helper-vectors
 bun run generate:eval-vectors
 bun run generate:primitive-vectors
+bun run generate:scope-id-vectors
 ```
 
 ## Encoding rules
