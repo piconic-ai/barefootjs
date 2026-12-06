@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'bun:test'
-import { fnv1a32, mintScopeId, rowKeyText, scopeId, scopeIdInput } from '../scope-id.ts'
+import { fnv1a32, mintScopeId, rowKeyText, rowPath, scopeId, scopeIdInput } from '../scope-id.ts'
 
 describe('fnv1a32', () => {
   // Published FNV-1a 32-bit test values (http://www.isthe.com/chongo/tech/comp/fnv/).
@@ -20,7 +20,7 @@ describe('fnv1a32', () => {
 })
 
 describe('scopeId', () => {
-  const pos = { kind: 'child', parent: 'Page_k3x9qa_s2', row: [] } as const
+  const pos = { kind: 'child', parent: 'Page_k3x9qa_s2', row: '' } as const
 
   test('is Name_ plus 6 base36 chars', () => {
     expect(scopeId('Toggle', pos)).toMatch(/^Toggle_[a-z0-9]{6}$/)
@@ -28,21 +28,25 @@ describe('scopeId', () => {
   })
 
   test('is a function of position only', () => {
-    expect(scopeId('Toggle', pos)).toBe(scopeId('Toggle', { ...pos, row: [] }))
-    expect(scopeId('Toggle', { ...pos, row: [1] })).not.toBe(scopeId('Toggle', { ...pos, row: [2] }))
+    expect(scopeId('Toggle', pos)).toBe(scopeId('Toggle', { ...pos, row: rowPath('') }))
+    expect(scopeId('Toggle', { ...pos, row: rowPath('', 1) })).not.toBe(scopeId('Toggle', { ...pos, row: rowPath('', 2) }))
     expect(scopeId('Toggle', pos, 0)).not.toBe(scopeId('Toggle', pos, 1))
   })
 
   test('a root and a child never share an input', () => {
     expect(scopeIdInput('X', { kind: 'root', namespace: 'a' }, 0))
-      .not.toBe(scopeIdInput('X', { kind: 'child', parent: 'a', row: [] }, 0))
+      .not.toBe(scopeIdInput('X', { kind: 'child', parent: 'a', row: '' }, 0))
   })
 
   test('row keys are length-prefixed, so their text cannot run together', () => {
-    const at = (row: Array<string | number>) => scopeIdInput('X', { kind: 'child', parent: 'p', row }, 0)
-    expect(at(['ab', 'c'])).not.toBe(at(['a', 'bc']))
-    expect(at(['1:a'])).not.toBe(at([1, 'a']))
-    expect(at(['10'])).toBe(at([10]))
+    expect(rowPath('', 'ab', 'c')).not.toBe(rowPath('', 'a', 'bc'))
+    expect(rowPath('', '1:a')).not.toBe(rowPath('', 1, 'a'))
+    expect(rowPath('', '10')).toBe(rowPath('', 10))
+    expect(rowPath('', 'é')).toBe('2:é')
+  })
+
+  test('appending to a received path equals encoding the whole list', () => {
+    expect(rowPath(rowPath('', 'a'), 3)).toBe(rowPath('', 'a', 3))
   })
 
   test('refuses a non-finite row key', () => {

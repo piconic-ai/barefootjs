@@ -31,9 +31,13 @@ An instance is in one of two positions.
 
 - **Child.** A compiled parent rendered it. Its position is the parent's slot scope (the
   `__bfScope` the parent passes, e.g. `Page_k3x9qa_s2`) and its **row path**: the key of
-  every loop between that slot and the call, outermost first, or the row index when a loop
-  has no key. The row path is empty outside loops. It must hold *every* enclosing loop:
-  keying only the innermost row still repeats ids across the outer rows.
+  every loop around the call since the nearest instance that minted its own id, outermost
+  first, or the row index when a loop has no key. The row path is empty outside loops. It
+  must hold *every* such loop: keying only the innermost row still repeats ids across the
+  outer rows. A component that takes its host's scope instead of minting one (a
+  non-interactive component) does not reset the path: it passes the path it received on to
+  its children, extended by its own loops, because its children's slot scopes are the same
+  in every row.
 - **Root.** Nothing compiled placed it: a component written directly in a hand-written
   template, or the top of a compiled tree. Its position is its **id namespace** and its name.
   The namespace is `''` at the top of a document. `<Region>` opens a namespace named by its
@@ -53,7 +57,9 @@ The hash input for a position and an occurrence number `k`. Fields are joined by
 | root | `r`, namespace, name, `k` |
 
 The row path is the concatenation of `<n>:<text>` for each key, where `<text>` is the key's
-text and `<n>` its UTF-8 byte length. A string key is its own text; an integer key (or row
+text and `<n>` its UTF-8 byte length. Appending keys to a received path therefore equals
+encoding the whole list (`rowPath` in the reference), so a component can pass the encoded
+path down as an opaque string. A string key is its own text; an integer key (or row
 index) is its decimal form, so the string `'10'` and the integer `10` are the same key.
 Keys that are not strings or safe integers are stringified with JS `String()`; ids built from
 such keys are deterministic per adapter but not guaranteed equal across adapters. A
@@ -81,11 +87,11 @@ deterministic if they sit in distinct namespaces.
 
 ## Reference and vectors
 
-The reference implementation is `packages/shared/src/scope-id.ts` (`fnv1a32`, `scopeId`,
-`mintScopeId`). `packages/adapter-tests/vectors/scope-ids.json` is generated from it
-(`bun run generate:scope-id-vectors` in `packages/adapter-tests`) and pins the hash, the id
-for each position kind and the occurrence rule. Every adapter runtime that mints ids is held
-to that file.
+The reference implementation is `packages/shared/src/scope-id.ts` (`fnv1a32`, `rowPath`,
+`scopeId`, `mintScopeId`). `packages/adapter-tests/vectors/scope-ids.json` is generated from it
+(`bun run generate:scope-id-vectors` in `packages/adapter-tests`) and pins the hash, the
+row-path encoding, the id for each position kind and the occurrence rule. Every adapter
+runtime that mints ids is held to that file.
 
 ## Status
 

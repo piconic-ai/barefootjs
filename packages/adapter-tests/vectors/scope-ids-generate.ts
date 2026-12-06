@@ -12,7 +12,7 @@
  */
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { fnv1a32, mintScopeId, scopeId, scopeIdInput } from '@barefootjs/shared'
+import { fnv1a32, mintScopeId, rowPath, scopeId, scopeIdInput } from '@barefootjs/shared'
 import type { ScopePosition } from '@barefootjs/shared'
 
 export const SCOPE_ID_VECTORS_PATH = join(dirname(fileURLToPath(import.meta.url)), 'scope-ids.json')
@@ -28,10 +28,22 @@ export const hashCases: Array<{ note: string; text: string }> = [
   { note: 'utf8 1-4 bytes', text: MIXED },
 ]
 
-const child = (parent: string, row: Array<string | number>): ScopePosition => ({ kind: 'child', parent, row })
-const root = (namespace: string): ScopePosition => ({ kind: 'root', namespace })
+type RowKey = string | number
+type Case = { kind: 'child'; parent: string; rowKeys: RowKey[] } | { kind: 'root'; namespace: string }
+const child = (parent: string, rowKeys: RowKey[]): Case => ({ kind: 'child', parent, rowKeys })
+const root = (namespace: string): Case => ({ kind: 'root', namespace })
 
-export const idCases: Array<{ note: string; name: string; position: ScopePosition; k: number }> = [
+/** The position a case describes, its row keys encoded with `rowPath`. */
+function position(c: Case): ScopePosition {
+  return c.kind === 'child' ? { kind: 'child', parent: c.parent, row: rowPath('', ...c.rowKeys) } : c
+}
+
+/** A case as written to the file: the row keys and their encoding both, so a harness checks `rowPath` too. */
+function encode(c: Case): Case & { row?: string } {
+  return c.kind === 'child' ? { ...c, row: rowPath('', ...c.rowKeys) } : c
+}
+
+export const idCases: Array<{ note: string; name: string; position: Case; k: number }> = [
   { note: 'root, top of document', name: 'Counter', position: root(''), k: 0 },
   { note: 'root, second occurrence', name: 'Counter', position: root(''), k: 1 },
   { note: 'root in a region', name: 'Counter', position: root('nav:0'), k: 0 },
@@ -44,6 +56,9 @@ export const idCases: Array<{ note: string; name: string; position: ScopePositio
   // A key is its text: the string '10' is the same position as the integer 10.
   { note: 'child, numeric string key', name: 'Toggle', position: child('Page_k3x9qa_s2', ['7']), k: 0 },
   { note: 'child, nested loops', name: 'Toggle', position: child('Page_k3x9qa_s2', ['a', 3]), k: 0 },
+  // A non-interactive child in row 'a' takes its host's scope and passes the
+  // path on: its own loop's row 3 then extends it, giving the same position.
+  { note: 'child, path carried through a non-interactive child', name: 'Item', position: child('Page_k3x9qa_s2_s0', ['a', 3]), k: 0 },
   { note: 'child, key text with a colon', name: 'Toggle', position: child('Page_k3x9qa_s2', ['1:a']), k: 0 },
   { note: 'child, key text with nul', name: 'Toggle', position: child('Page_k3x9qa_s2', ['a\0b']), k: 0 },
   { note: 'child, non-ascii key', name: 'Toggle', position: child('Page_k3x9qa_s2', [MIXED]), k: 0 },
@@ -57,7 +72,7 @@ export const idCases: Array<{ note: string; name: string; position: ScopePositio
  * Sequences minted into one used-set, in order. They pin when `k` advances:
  * only on an id already taken, never by counting.
  */
-export const mintCases: Array<{ note: string; mints: Array<{ name: string; position: ScopePosition }> }> = [
+export const mintCases: Array<{ note: string; mints: Array<{ name: string; position: Case }> }> = [
   {
     note: 'same root twice advances k',
     mints: [
@@ -95,8 +110,8 @@ export interface ScopeIdVectorFile {
   generator: string
   spec: string
   hash: Array<{ note: string; text: string; expect: number }>
-  ids: Array<{ note: string; name: string; position: ScopePosition; k: number; input: string; expect: string }>
-  mint: Array<{ note: string; mints: Array<{ name: string; position: ScopePosition }>; expect: string[] }>
+  ids: Array<{ note: string; name: string; position: Case & { row?: string }; k: number; input: string; expect: string }>
+  mint: Array<{ note: string; mints: Array<{ name: string; position: Case & { row?: string } }>; expect: string[] }>
 }
 
 export function buildScopeIdVectors(): ScopeIdVectorFile {
@@ -105,10 +120,19 @@ export function buildScopeIdVectors(): ScopeIdVectorFile {
     generator: 'packages/adapter-tests/vectors/scope-ids-generate.ts',
     spec: 'spec/scope-ids.md',
     hash: hashCases.map(c => ({ ...c, expect: fnv1a32(c.text) })),
-    ids: idCases.map(c => ({ ...c, input: scopeIdInput(c.name, c.position, c.k), expect: scopeId(c.name, c.position, c.k) })),
+    ids: idCases.map(c => ({
+      ...c,
+      position: encode(c.position),
+      input: scopeIdInput(c.name, position(c.position), c.k),
+      expect: scopeId(c.name, position(c.position), c.k),
+    })),
     mint: mintCases.map(c => {
       const used = new Set<string>()
-      return { ...c, expect: c.mints.map(m => mintScopeId(used, m.name, m.position)) }
+      return {
+        note: c.note,
+        mints: c.mints.map(m => ({ name: m.name, position: encode(m.position) })),
+        expect: c.mints.map(m => mintScopeId(used, m.name, position(m.position))),
+      }
     }),
   }
 }

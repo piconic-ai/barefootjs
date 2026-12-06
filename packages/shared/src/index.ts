@@ -59,6 +59,7 @@ export {
   SCOPE_ID_SUFFIX_LENGTH,
   fnv1a32,
   rowKeyText,
+  rowPath,
   scopeIdInput,
   scopeId,
   mintScopeId,

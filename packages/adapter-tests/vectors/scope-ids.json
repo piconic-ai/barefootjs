@@ -91,7 +91,8 @@
       "position": {
         "kind": "child",
         "parent": "Page_k3x9qa_s2",
-        "row": []
+        "rowKeys": [],
+        "row": ""
       },
       "k": 0,
       "input": "c\u0000Page_k3x9qa_s2\u0000\u0000Toggle\u00000",
@@ -103,9 +104,10 @@
       "position": {
         "kind": "child",
         "parent": "Page_k3x9qa_s2",
-        "row": [
+        "rowKeys": [
           0
-        ]
+        ],
+        "row": "1:0"
       },
       "k": 0,
       "input": "c\u0000Page_k3x9qa_s2\u00001:0\u0000Toggle\u00000",
@@ -117,9 +119,10 @@
       "position": {
         "kind": "child",
         "parent": "Page_k3x9qa_s2",
-        "row": [
+        "rowKeys": [
           10
-        ]
+        ],
+        "row": "2:10"
       },
       "k": 0,
       "input": "c\u0000Page_k3x9qa_s2\u00002:10\u0000Toggle\u00000",
@@ -131,9 +134,10 @@
       "position": {
         "kind": "child",
         "parent": "Page_k3x9qa_s2",
-        "row": [
+        "rowKeys": [
           "post-1"
-        ]
+        ],
+        "row": "6:post-1"
       },
       "k": 0,
       "input": "c\u0000Page_k3x9qa_s2\u00006:post-1\u0000Toggle\u00000",
@@ -145,9 +149,10 @@
       "position": {
         "kind": "child",
         "parent": "Page_k3x9qa_s2",
-        "row": [
+        "rowKeys": [
           "7"
-        ]
+        ],
+        "row": "1:7"
       },
       "k": 0,
       "input": "c\u0000Page_k3x9qa_s2\u00001:7\u0000Toggle\u00000",
@@ -159,14 +164,31 @@
       "position": {
         "kind": "child",
         "parent": "Page_k3x9qa_s2",
-        "row": [
+        "rowKeys": [
           "a",
           3
-        ]
+        ],
+        "row": "1:a1:3"
       },
       "k": 0,
       "input": "c\u0000Page_k3x9qa_s2\u00001:a1:3\u0000Toggle\u00000",
       "expect": "Toggle_mwo8ix"
+    },
+    {
+      "note": "child, path carried through a non-interactive child",
+      "name": "Item",
+      "position": {
+        "kind": "child",
+        "parent": "Page_k3x9qa_s2_s0",
+        "rowKeys": [
+          "a",
+          3
+        ],
+        "row": "1:a1:3"
+      },
+      "k": 0,
+      "input": "c\u0000Page_k3x9qa_s2_s0\u00001:a1:3\u0000Item\u00000",
+      "expect": "Item_8ibhb2"
     },
     {
       "note": "child, key text with a colon",
@@ -174,9 +196,10 @@
       "position": {
         "kind": "child",
         "parent": "Page_k3x9qa_s2",
-        "row": [
+        "rowKeys": [
           "1:a"
-        ]
+        ],
+        "row": "3:1:a"
       },
       "k": 0,
       "input": "c\u0000Page_k3x9qa_s2\u00003:1:a\u0000Toggle\u00000",
@@ -188,9 +211,10 @@
       "position": {
         "kind": "child",
         "parent": "Page_k3x9qa_s2",
-        "row": [
+        "rowKeys": [
           "a\u0000b"
-        ]
+        ],
+        "row": "3:a\u0000b"
       },
       "k": 0,
       "input": "c\u0000Page_k3x9qa_s2\u00003:a\u0000b\u0000Toggle\u00000",
@@ -202,9 +226,10 @@
       "position": {
         "kind": "child",
         "parent": "Page_k3x9qa_s2",
-        "row": [
+        "rowKeys": [
           "aé日😀"
-        ]
+        ],
+        "row": "10:aé日😀"
       },
       "k": 0,
       "input": "c\u0000Page_k3x9qa_s2\u000010:aé日😀\u0000Toggle\u00000",
@@ -216,9 +241,10 @@
       "position": {
         "kind": "child",
         "parent": "Page_k3x9qa_s2",
-        "row": [
+        "rowKeys": [
           -7
-        ]
+        ],
+        "row": "2:-7"
       },
       "k": 0,
       "input": "c\u0000Page_k3x9qa_s2\u00002:-7\u0000Toggle\u00000",
@@ -230,9 +256,10 @@
       "position": {
         "kind": "child",
         "parent": "Page_k3x9qa_s2",
-        "row": [
+        "rowKeys": [
           ""
-        ]
+        ],
+        "row": "0:"
       },
       "k": 0,
       "input": "c\u0000Page_k3x9qa_s2\u00000:\u0000Toggle\u00000",
@@ -244,9 +271,10 @@
       "position": {
         "kind": "child",
         "parent": "Page_k3x9qa_s2",
-        "row": [
+        "rowKeys": [
           "dup"
-        ]
+        ],
+        "row": "3:dup"
       },
       "k": 1,
       "input": "c\u0000Page_k3x9qa_s2\u00003:dup\u0000Toggle\u00001",
@@ -258,7 +286,8 @@
       "position": {
         "kind": "child",
         "parent": "Page_k3x9qa_s2_s0",
-        "row": []
+        "rowKeys": [],
+        "row": ""
       },
       "k": 0,
       "input": "c\u0000Page_k3x9qa_s2_s0\u0000\u0000Item\u00000",
@@ -351,9 +380,10 @@
           "position": {
             "kind": "child",
             "parent": "Page_k3x9qa_s2",
-            "row": [
+            "rowKeys": [
               "dup"
-            ]
+            ],
+            "row": "3:dup"
           }
         },
         {
@@ -361,9 +391,10 @@
           "position": {
             "kind": "child",
             "parent": "Page_k3x9qa_s2",
-            "row": [
+            "rowKeys": [
               "other"
-            ]
+            ],
+            "row": "5:other"
           }
         },
         {
@@ -371,9 +402,10 @@
           "position": {
             "kind": "child",
             "parent": "Page_k3x9qa_s2",
-            "row": [
+            "rowKeys": [
               "dup"
-            ]
+            ],
+            "row": "3:dup"
           }
         }
       ],
