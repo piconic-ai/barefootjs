@@ -84,3 +84,70 @@ describe('<Region> page-lifecycle boundary', () => {
     expect(a).not.toBe(b)
   })
 })
+
+function compileShell(body: string, path = 'Shell.tsx') {
+  const source = `import { Region } from '@barefootjs/client'\nexport function Shell(props: { children?: unknown }) {\n  return ${body}\n}`
+  const result = compileJSX(source, path, { adapter: new HonoAdapter() })
+  const template = result.files.find(f => f.type === 'markedTemplate')?.content ?? ''
+  return { errors: result.errors, template }
+}
+
+describe('<Region> id and asChild', () => {
+  test('an explicit literal id is used', () => {
+    const { errors, template } = compileShell('<div><Region id="nav">{props.children}</Region></div>')
+    expect(errors).toHaveLength(0)
+    expect(template).toContain('bf-region="nav"')
+  })
+
+  test('an explicit id leaves the other regions\' derived indices where they were', () => {
+    const { errors, template } = compileShell('<div><Region id="nav"><aside /></Region><Region><main /></Region></div>')
+    expect(errors).toHaveLength(0)
+    expect(template).toMatch(/bf-region="[0-9a-f]{8}:1"/)
+  })
+
+  test('asChild marks the single element child, with no wrapper div', () => {
+    const { errors, template } = compileShell('<div><Region asChild><aside className="side">{props.children}</aside></Region></div>')
+    expect(errors).toHaveLength(0)
+    expect(template).toMatch(/<aside className="side"[^>]*bf-region="[0-9a-f]{8}:0"/)
+    expect(template).not.toMatch(/<div[^>]*bf-region/)
+  })
+
+  test('asChild with id, as the component root and nested', () => {
+    const root = compileShell('<Region id="main" asChild><main>{props.children}</main></Region>')
+    expect(root.errors).toHaveLength(0)
+    expect(root.template).toMatch(/<main[^>]*bf-region="main"/)
+    const nested = compileShell('<div><Region id="o" asChild><main><Region id="i" asChild><section>{props.children}</section></Region></main></Region></div>')
+    expect(nested.errors).toHaveLength(0)
+    expect(nested.template).toMatch(/<main[^>]*bf-region="o"/)
+    expect(nested.template).toMatch(/<section[^>]*bf-region="i"/)
+  })
+
+  test('asChild={false} keeps the wrapper div', () => {
+    const { errors, template } = compileShell('<div><Region asChild={false}><aside /></Region></div>')
+    expect(errors).toHaveLength(0)
+    expect(template).toMatch(/<div[^>]*bf-region="[0-9a-f]{8}:0"><aside/)
+  })
+
+  const refused: Array<[string, string, RegExp]> = [
+    ['a non-literal id', '<div><Region id={props.x as string}><p /></Region></div>', /string literal/],
+    ['an id an attribute cannot hold verbatim', '<div><Region id={\'a"b\'}><p /></Region></div>', /may only contain/],
+    ['an unknown prop', '<div><Region className="x"><p /></Region></div>', /"className"/],
+    ['a spread', '<div><Region {...props}><p /></Region></div>', /spread/],
+    ['a non-literal asChild', '<div><Region asChild={!!props.children}><p /></Region></div>', /literal true or false/],
+    ['two regions with one id', '<div><Region id="x"><p /></Region><Region id="x"><p /></Region></div>', /id "x"/],
+    ['asChild with two children', '<div><Region asChild><p /><p /></Region></div>', /exactly one HTML element child/],
+    ['asChild with a component child', '<div><Region asChild><Shell /></Region></div>', /exactly one HTML element child/],
+    ['asChild with an expression child', '<div><Region asChild>{props.children}</Region></div>', /exactly one HTML element child/],
+    ['asChild with text', '<div><Region asChild>hi</Region></div>', /exactly one HTML element child/],
+    ['asChild on a region child', '<div><Region asChild><Region><p /></Region></Region></div>', /exactly one HTML element child/],
+    ['self-closing asChild', '<div><Region asChild /></div>', /exactly one HTML element child/],
+  ]
+  for (const [name, body, message] of refused) {
+    test(`refuses ${name} with BF028`, () => {
+      const { errors } = compileShell(body)
+      const bf028 = errors.filter(e => e.code === 'BF028')
+      expect(bf028).toHaveLength(1)
+      expect(bf028[0].message).toMatch(message)
+    })
+  }
+})

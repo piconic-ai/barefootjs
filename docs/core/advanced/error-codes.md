@@ -210,6 +210,29 @@ A `.map()` loop renders elements without a `key`.
 
 See [List rendering](../rendering/jsx-compatibility.md#list-rendering).
 
+<a id="bf028"></a>
+
+### BF028 — Invalid `<Region>` Usage
+
+`<Region>` takes only two props, both written as literals: `id` (letters, digits, `_ . : -`, unique among the regions in the file) and `asChild`. With `asChild` it needs exactly one HTML element child, which receives the region marker.
+
+```tsx
+// ❌ BF028
+<Region id={props.name}>{props.children}</Region>
+<Region className="content">{props.children}</Region>
+<Region asChild>{props.children}</Region>
+```
+
+#### Fix
+
+```tsx
+// ✅ Fixed
+<Region id="content">{props.children}</Region>
+<Region asChild>
+  <main className="content">{props.children}</main>
+</Region>
+```
+
 <a id="bf029"></a>
 
 ### BF029 — Fragment-Wrapped Conditional Return Branch
@@ -544,6 +567,7 @@ export function Rows() {
 | BF013 | Reactive primitive called through a namespace import |
 | BF021 | Unsupported predicate/comparator shape |
 | BF023 | Missing key in list |
+| BF028 | Invalid `<Region>` usage |
 | BF029 | Fragment-wrapped conditional return branch never hydrates |
 | BF044 | Signal/memo getter passed without calling it |
 | BF049 | Rich-typed prop not hydratable |
