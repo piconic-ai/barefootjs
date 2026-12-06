@@ -440,7 +440,7 @@ Phantom brand for compile-time reactivity detection. The compiler checks for the
 
 `function` · **Beta** since 0.15.0 · `@barefootjs/client`
 
-Page-lifecycle boundary (spec/router.md). Lowered by the compiler to a wrapper element carrying a deterministic `bf-region` marker the client router matches on. Compiled away — never executes at runtime.
+Page-lifecycle boundary (spec/router.md). Lowered by the compiler to a wrapper element carrying a deterministic `bf-region` marker the client router matches on. In a compiled tree it is compiled away. In a hand-written template (no compiler) it renders through the adapter's runtime renderer and needs an explicit `id`.
 
 ```tsx
 import { Region } from '@barefootjs/client'

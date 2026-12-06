@@ -33,6 +33,8 @@ import { createDevReloader } from './dev-worker.ts'
 // Side-effect import: auto-wires request-scoped `searchParams()` for SSR so any
 // Hono app rendering the BarefootJS scripts gets it without an opt-in step.
 import './search-params-ssr.ts'
+// Side-effect import: `<Region>` in a hand-written template renders through it.
+import './region-ssr.ts'
 
 const DEV_RELOAD_ENDPOINT_KEY = 'bfDevReloadEndpoint'
 

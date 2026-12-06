@@ -218,6 +218,17 @@ export const BF_ASYNC_RESOLVE = 'bf-async-resolve'
  */
 export const BF_REGION = 'bf-region'
 
+/**
+ * Whether `id` may be an authored region id: letters, digits, `_ . : -`.
+ * Adapters write the id into the `bf-region` attribute verbatim, so it holds
+ * nothing an attribute or a template language would treat specially. The one
+ * rule both the compiler (`<Region id>`, BF028) and an adapter's runtime
+ * `<Region>` (hand-written templates) apply.
+ */
+export function isValidRegionId(id: string): boolean {
+  return /^[A-Za-z0-9_.:-]+$/.test(id)
+}
+
 // ---------------------------------------------------------------------------
 // Hoisted-children scope placeholder (#1320)
 // ---------------------------------------------------------------------------

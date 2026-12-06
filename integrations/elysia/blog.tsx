@@ -16,6 +16,7 @@
 // fetch runs inside `withRequestEnv` (see server.tsx), so the index render of a
 // `?sort=` / `?tag=` URL resolves the query per-request with no manual priming.
 
+import { Region } from '@barefootjs/client'
 import { Sidebar } from '@/components/Sidebar'
 import { PageShell } from '@/components/PageShell'
 import { ThemeToggle } from '@/components/ThemeToggle'
@@ -56,17 +57,20 @@ function BlogLayout({ base, title, children }: LayoutProps) {
           </div>
         </header>
         {/*
-          Two ways to author a region, side by side. The sidebar's
-          `bf-region="nav:0"` is hand-written (this is a plain hono/jsx template,
-          not a `bf build`-compiled tree, so `<Region>` would not lower here).
-          The content area is a compiled `<PageShell>` whose nested `<Region>`s
-          the compiler lowers to deterministic `bf-region="<file scope>:<index>"`
-          ids. The router matches both by string equality.
+          Two ways to author a region, side by side. The sidebar is a
+          hand-written `<Region id="nav:0" asChild>`: this is a plain hono/jsx template,
+          not a `bf build`-compiled tree, so `<Region>` renders at runtime and
+          needs an explicit id. The content area is a compiled `<PageShell>`
+          whose nested `<Region>`s the compiler lowers to deterministic
+          `bf-region="<file scope>:<index>"` ids. The router matches both by
+          string equality.
         */}
         <div className="layout">
-          <aside bf-region="nav:0">
-            <Sidebar />
-          </aside>
+          <Region id="nav:0" asChild>
+            <aside>
+              <Sidebar />
+            </aside>
+          </Region>
           <main>
             <PageShell>{children}</PageShell>
           </main>

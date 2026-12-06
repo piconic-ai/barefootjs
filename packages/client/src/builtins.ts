@@ -98,7 +98,9 @@ export function Async(_props: AsyncProps): any {
 /**
  * Page-lifecycle boundary (spec/router.md). Lowered by the compiler to a
  * wrapper element carrying a deterministic `bf-region` marker the client
- * router matches on. Compiled away — never executes at runtime.
+ * router matches on. In a compiled tree it is compiled away. In a
+ * hand-written template (no compiler) it renders through the adapter's
+ * runtime renderer and needs an explicit `id`.
  *
  * @example
  * ```tsx
@@ -121,6 +123,11 @@ export function Async(_props: AsyncProps): any {
  */
 // Return type is `any` so the built-in satisfies every adapter's
 // `JSX.Element` regardless of the active `jsxImportSource`.
-export function Region(_props: RegionProps): any {
+export function Region(props: RegionProps): any {
+  // A hand-written template (no compiler) renders through the renderer its
+  // adapter publishes on this seam (`@barefootjs/hono` does, in
+  // `region-ssr.ts`). Without one, `<Region>` was meant to be compiled away.
+  const render = (globalThis as { __bf_regionRenderer?: (props: RegionProps) => unknown }).__bf_regionRenderer
+  if (typeof render === 'function') return render(props)
   return compiledAway('Region')
 }

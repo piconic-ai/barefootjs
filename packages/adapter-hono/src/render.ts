@@ -19,6 +19,8 @@
  */
 
 import { renderToReadableStream } from 'hono/jsx/streaming'
+// Side-effect import: `<Region>` in a hand-written template renders through it.
+import './region-ssr.ts'
 
 /**
  * Render a hono/jsx node to a complete HTML string.

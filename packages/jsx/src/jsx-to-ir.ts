@@ -75,7 +75,7 @@ import { extractFreeIdentifiersFromNode, initializerShapeContainsJsx, extractMul
 import { iterateJsTokens, replaceInExprContexts } from './scanner/js-scanner.ts'
 import { reconstructAsSegments, reconstructWithoutTypes } from './strip-types.ts'
 import { templatePartsToJsExpr } from './template-parts.ts'
-import { toHTMLAttrName, toSpreadAttrName, spreadKeysRenamedTo, spreadKeysInOtherCase, spreadKeysAliasingAttr, foldAttrName, jsxAttrKey, isBooleanAttr, decodeEntities, BF_KEY, keyAttrName } from '@barefootjs/shared'
+import { toHTMLAttrName, toSpreadAttrName, spreadKeysRenamedTo, spreadKeysInOtherCase, spreadKeysAliasingAttr, foldAttrName, jsxAttrKey, isBooleanAttr, decodeEntities, BF_KEY, keyAttrName, isValidRegionId } from '@barefootjs/shared'
 import { BindingScope, propsObjectIdentifier } from './scope/binding-scope.ts'
 import { readsCallerValue } from './caller-value-reach.ts'
 import { identifierPattern, identifierCallPattern } from './identifier-pattern.ts'
@@ -2406,9 +2406,6 @@ interface RegionProps {
   asChild: boolean
 }
 
-/** The characters a region id may hold: it is written into an attribute verbatim by every adapter. */
-const REGION_ID_PATTERN = /^[A-Za-z0-9_.:-]+$/
-
 function reportRegion(ctx: TransformContext, node: ts.Node, message: string, suggestion: string): void {
   ctx.analyzer.errors.push(
     createError(ErrorCodes.INVALID_REGION_USAGE, getSourceLocation(node, ctx.sourceFile, ctx.filePath), {
@@ -2445,7 +2442,7 @@ function readRegionProp(attr: ts.JsxAttribute, props: RegionProps, ctx: Transfor
     const id = staticAttrString(attr.initializer)
     if (id === null) {
       reportRegion(ctx, attr, '<Region> id must be a string literal.', 'Write the id as a literal, e.g. id="nav".')
-    } else if (!REGION_ID_PATTERN.test(id)) {
+    } else if (!isValidRegionId(id)) {
       reportRegion(ctx, attr, `<Region> id "${id}" may only contain letters, digits, '_', '.', ':' and '-'.`,
         'Use an id made of letters, digits, _ . : -.')
     } else {

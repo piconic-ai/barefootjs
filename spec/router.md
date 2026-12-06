@@ -77,6 +77,16 @@ string-matched). From the IR it already has, the compiler derives:
   region. Any other prop, a non-literal `id` / `asChild`, two regions with one id
   in a file (across all its components; derived indices are numbered per file too),
   or `asChild` without exactly one HTML element child is `BF028`.
+- **Hand-written templates** = a layout that is not compiled (a Hono `jsxRenderer`
+  shell, a page rendered with `renderToHtml`) calls the `@barefootjs/client`
+  `Region` export at render time. It delegates to the renderer the adapter publishes
+  on the `globalThis.__bf_regionRenderer` seam (`@barefootjs/hono`:
+  `region-ssr.ts`, loaded by `app.ts` / `render.ts`). With no file to derive an id
+  from, `id` is required; `asChild` works the same way. A missing or invalid id,
+  or `asChild` without exactly one HTML element child, throws at render.
+  `isValidRegionId` (`@barefootjs/shared`) is the one id rule both paths apply.
+  Template-language backends (Go, Jinja, …) still write the `bf-region` attribute
+  themselves.
 - **Scope ownership** = each `bf-s` scope belongs to its nearest enclosing
   `[bf-region]`. A swap disposes exactly those scopes, then re-hydrates the incoming
   subtree via `rehydrateScope(root)` (O(subtree), `packages/client/src/runtime/hydrate.ts`).
