@@ -37,7 +37,7 @@ export interface HydrateQuarantineEntry {
 
 export const FIXTURE_HYDRATE_QUARANTINE: Readonly<Record<string, HydrateQuarantineEntry>> = {
   'server-component-toggled-children-open': {
-    reason: 'the children a server component passed are not in the client component\'s payload, so hydrating `{open() && props.children}` re-renders the shown branch empty and the first `expectText` finds no element',
+    reason: 'the children a server component passed are not in the client component\'s payload, so hydrating `{open() && props.children}` re-renders the shown branch empty and the first `expectVisible` finds no element',
     limitation: 'server-component-children-toggled-by-client',
   },
   'server-component-toggled-children-closed': {

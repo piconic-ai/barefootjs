@@ -21,10 +21,12 @@ export const spec: SharedFixtureSpec = {
   description: 'a client component toggles the JSX children a server component passed it; starts open: the server-rendered children stay through hydration and come back after a close and an open',
   props: { name: 'Ada', open: true },
   interactions: [
+    { type: 'expectVisible', selector: 'p.note' },
     { type: 'expectText', selector: 'p.note', text: 'Ada' },
     { type: 'click', selector: 'button' },
     { type: 'expectHidden', selector: 'p.note' },
     { type: 'click', selector: 'button' },
+    { type: 'expectVisible', selector: 'p.note' },
     { type: 'expectText', selector: 'p.note', text: 'Ada' },
   ],
 }

@@ -116,25 +116,53 @@ async function writeUiChildModules(
   return map
 }
 
-async function compileClientJs(root: FixtureSourceRoot, basename: string): Promise<string> {
+async function compileClientJs(root: FixtureSourceRoot, basename: string): Promise<string | null> {
   const source = await Bun.file(componentPath(root, basename)).text()
   return compileClientJsFromSource(source, basename)
+}
+
+/**
+ * The bundle a server-component root stands in with: one `@bf-child`
+ * placeholder per component its client siblings export.
+ */
+async function serverRootLoader(root: FixtureSourceRoot, siblings: readonly string[]): Promise<string> {
+  const sources: Array<{ path: string; source: string }> = []
+  for (const sibling of siblings) {
+    const path = componentPath(siblingSourceRoot(root), sibling)
+    sources.push({ path, source: await Bun.file(path).text() })
+  }
+  return serverRootLoaderFromSources(sources)
+}
+
+/** `serverRootLoader` over sources already read. Exported for its unit test. */
+export function serverRootLoaderFromSources(siblings: ReadonlyArray<{ path: string; source: string }>): string {
+  return siblings
+    .flatMap(({ path, source }) => scanComponentFile(source, path).exports)
+    .map(name => `import '/* @bf-child:${name} */'`)
+    .join('\n')
+}
+
+/** A sibling's client JS. Siblings are client components; a server one is an error. */
+async function compileSiblingClientJs(root: FixtureSourceRoot, basename: string): Promise<string> {
+  const clientJs = await compileClientJs(root, basename)
+  if (clientJs === null) {
+    throw new Error(`Sibling ${basename}.tsx has no "use client" directive, so it ships no client JS to load.`)
+  }
+  return clientJs
 }
 
 /**
  * `compileClientJs` minus the disk read — the mutation sweep already has
  * the (mutated) source text in memory and must not read the original
  * on-disk file back over it.
+ *
+ * Returns `null` for a component without the directive: a server component
+ * ships no client JS (#4100).
  */
-function compileClientJsFromSource(source: string, basename: string): string {
+function compileClientJsFromSource(source: string, basename: string): string | null {
   const compiled = compileFixtureJSX(source, `${basename}.tsx`, { adapter: new HonoAdapter() })
   const file = compiled.files.find(f => f.type === 'clientJs')
-  if (!file && compiled.errors.length === 0 && !scanComponentFile(source, `${basename}.tsx`).isClient) {
-    // A component without the directive ships no client JS (#4100). Its
-    // client children are independent roots, hydrated from their own
-    // bundles; the siblings branch below loads them.
-    return ''
-  }
+  if (!file && compiled.errors.length === 0 && !scanComponentFile(source, `${basename}.tsx`).isClient) return null
   if (!file) {
     const errs = compiled.errors.map(e => `${e.severity}: ${e.message}`).join('\n')
     throw new Error(`No clientJs file in compileJSX output for ${basename}.tsx:\n${errs}`)
@@ -341,8 +369,17 @@ export async function generateSharedComponentSnapshotCore(
 
   let clientJs: string
   const extras = resolveSiblingBasenames(spec)
+  const rootClientJs = isOverride
+    ? compileClientJsFromSource(source, sourceBasename)
+    : await compileClientJs(root, sourceBasename)
+  if (rootClientJs === null && extras.length === 0) {
+    throw new Error(
+      `${spec.id}: the root ${sourceBasename}.tsx is a server component and ships no client JS, and the fixture ` +
+        `names no client children (additionalComponents) to hydrate. The page would load an empty script.`,
+    )
+  }
   if (extras.length === 0) {
-    clientJs = isOverride ? await compileClientJsFromSource(source, sourceBasename) : await compileClientJs(root, sourceBasename)
+    clientJs = rootClientJs!
   } else {
     // Use `combineParentChildClientJs` (same helper `bf build` uses) to
     // inline child component bundles into the parent and resolve the
@@ -350,19 +387,15 @@ export async function generateSharedComponentSnapshotCore(
     // Raw concat would leave the placeholders intact and the browser
     // would 404 on `/* @bf-child:... */` URLs.
     const files = new Map<string, string>()
-    files.set(
-      sourceBasename,
-      isOverride ? await compileClientJsFromSource(source, sourceBasename) : await compileClientJs(root, sourceBasename),
-    )
     for (const extra of extras) {
-      files.set(extra, await compileClientJs(siblingSourceRoot(root), extra))
+      files.set(extra, await compileSiblingClientJs(siblingSourceRoot(root), extra))
     }
-    // A server-component root has no bundle to inline its children into:
-    // stand in a parent that only loads them, as `bf build` does for the
-    // client roots a server page renders.
-    if (files.get(sourceBasename) === '') {
-      files.set(sourceBasename, extras.map(e => `import '/* @bf-child:${e} */'`).join('\n'))
-    }
+    // A server-component root has no bundle of its own, so it gets one that
+    // only loads its client children. The placeholders name the children's
+    // components, which are identifiers like the ones the compiler writes
+    // into a placeholder; the combiner finds each one's bundle by the
+    // component it registers, whatever the file is called.
+    files.set(sourceBasename, rootClientJs ?? (await serverRootLoader(root, extras)))
     const combined = combineParentChildClientJs(files)
     clientJs = combined.get(sourceBasename) ?? files.get(sourceBasename)!
     // The compiler sometimes keeps a *value* import for a sibling
