@@ -415,8 +415,11 @@ export async function navigate(url: string, options: NavigateOptions = {}): Prom
     // Re-hydrate the freshly inserted islands (subtree-scoped, per region),
     // sequentially in document order — like `dispose`, `rehydrate` is
     // user-overridable and may touch shared global state, so parallel runs are
-    // avoided (the region count is small).
-    for (const { region } of swapped) await state.rehydrate(region)
+    // avoided (the region count is small). A region inside a kept permanent
+    // node can be committed beside the region enclosing it (#4122), so only
+    // the outermost roots are passed: a custom `rehydrate` that scans each
+    // subtree must see every inserted node once.
+    for (const region of outermostRoots(swapped.map(({ region }) => region))) await state.rehydrate(region)
     // `rehydrate` may await (a dynamic import); a newer navigation could have
     // superseded us in the meantime — don't run a11y side effects on what is
     // now stale content.
@@ -558,4 +561,12 @@ function onPointerDown(event: MouseEvent): void {
   if (event.button !== 0) return
   const anchor = prefetchableAnchor(event)
   if (anchor) prefetch(anchor.href)
+}
+
+/**
+ * The roots not contained in another root, in their original order. Swaps
+ * commit before rehydration, so containment is read from the committed DOM.
+ */
+function outermostRoots(roots: Element[]): Element[] {
+  return roots.filter(root => !roots.some(other => other !== root && other.contains(root)))
 }
