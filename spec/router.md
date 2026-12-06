@@ -121,9 +121,14 @@ describe.
 outgoing content, so step 3's dispose tears them down with their owners, and imports the
 incoming document's portals owned by the committed region's scopes (at the first outgoing
 portal's position, else at the end of `<body>`). Ownership is transitive: a scope rendered
-inside a portal can own a portal of its own. A morph-preserved `[data-bf-permanent]` node
-keeps its live portals, and the incoming copies for it are not imported. Portals owned by
-anything outside the swapped region (the shell) are untouched. `packages/router/src/portals.ts`.
+inside a portal can own a portal of its own. A portal's owner is read as the runtime's
+`logicalHost` reads it: `bf-h` for a portaled child component (whose `bf-po` is its own id),
+else `bf-po`. The owners are the scopes of the region's children; the region element is not
+replaced, so a scope it carries keeps its live portals. A morph-preserved
+`[data-bf-permanent]` node keeps its live portals too, and the incoming copies for it are not
+imported. Portals owned by anything outside the swapped region (the shell) are untouched.
+Step 2's diff counts a region's portals as its owned content, so a page that changes only a
+panel behind an unchanged trigger swaps that region. `packages/router/src/portals.ts`.
 
 ## The wedge: environment signals (`searchParams` first)
 

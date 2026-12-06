@@ -10,7 +10,18 @@
  * region, so they are collected from the whole parsed document.
  */
 
-import { BF_HOST, BF_PROPS, BF_REGION, BF_SCOPE, BF_SCOPE_COMMENT_PREFIX, BF_SCOPE_COMMENT_END_PREFIX } from '@barefootjs/shared'
+import {
+  BF_HOST,
+  BF_PORTAL_ID,
+  BF_PORTAL_OWNER,
+  BF_PORTAL_PLACEHOLDER,
+  BF_PROPS,
+  BF_REGION,
+  BF_SCOPE,
+  BF_SCOPE_COMMENT_PREFIX,
+  BF_SCOPE_COMMENT_END_PREFIX,
+} from '@barefootjs/shared'
+import { childScopeIds, portalsOwnedBy } from './portals.ts'
 import type { RouterState } from './types.ts'
 
 /** Parse a fetched page's HTML into a detached document. */
@@ -89,6 +100,12 @@ function indexRegions(root: ParentNode, selector: string): Map<string, Element> 
  * scope-id-carrying markers (`bf-s`, `bf-h`, and the id inside `bf-scope:`
  * comments); the structural markers (`bf` slot refs, `bf-m` slot ids, `bf-r`)
  * and any props stay, so a real content/prop change is still detected.
+ *
+ * The portals the owned content renders outside the region (at the
+ * `<BfPortals />` outlet) are owned content too: a page that changes only a
+ * panel behind an unchanged trigger is a changed region. They are appended to
+ * the key, normalized the same way. A nested region's portals belong to it,
+ * since its scopes are masked out before the owners are read.
  */
 export function ownedContentKey(region: Element, selector: string): string {
   const clone = region.cloneNode(true) as Element
@@ -101,12 +118,29 @@ export function ownedContentKey(region: Element, selector: string): string {
     mask.setAttribute('data-id', nested.getAttribute(BF_REGION) ?? '')
     nested.replaceWith(mask)
   }
+  const portals = ownedPortalsKey(region, clone)
   stripVolatileHydration(clone)
-  return clone.innerHTML
+  return portals ? `${clone.innerHTML}<!--bf-region-portals-->${portals}` : clone.innerHTML
 }
 
-/** Hydration attributes carrying a per-render-random scope id — ignored by the diff. */
-const VOLATILE_ATTRS = [BF_SCOPE, BF_HOST]
+/** The normalized markup of the portals owned by `masked`'s scopes (a masked clone of `region`). */
+function ownedPortalsKey(region: Element, masked: Element): string {
+  const doc = region.ownerDocument
+  if (!doc) return ''
+  let key = ''
+  for (const portal of portalsOwnedBy(childScopeIds(masked), doc, region)) {
+    const clone = portal.cloneNode(true) as Element
+    stripVolatileHydration(clone)
+    key += clone.outerHTML
+  }
+  return key
+}
+
+/**
+ * Hydration attributes carrying a per-render scope id or portal id — ignored by
+ * the diff. `bf-po` names a scope; `bf-pi` / `bf-pp` carry the portal's id.
+ */
+const VOLATILE_ATTRS = [BF_SCOPE, BF_HOST, BF_PORTAL_OWNER, BF_PORTAL_ID, BF_PORTAL_PLACEHOLDER]
 
 /** Strip per-render-volatile hydration scaffolding so the diff compares content, not scope ids. */
 function stripVolatileHydration(root: Element): void {

@@ -123,4 +123,47 @@ describe('@barefootjs/router — portals across a swap', () => {
 
     expect(portalIds()).toEqual(['live'])
   })
+
+  test('a portaled child component is owned through its host (bf-h)', async () => {
+    // A compiled portaled child stamps its own id in bf-po and its host in bf-h.
+    load(page('<div bf-s="Page_a">A</div>', '<div id="pa" bf-s="Panel_a" bf-po="Panel_a" bf-h="Page_a">panel A</div>'))
+    await go(page('<div bf-s="Page_b">B</div>', '<div id="pb" bf-s="Panel_b" bf-po="Panel_b" bf-h="Page_b">panel B</div>'))
+
+    expect(portalIds()).toEqual(['pb'])
+  })
+
+  test('a portal owned by the region element itself stays', async () => {
+    // Only the region's children are replaced, so the scope the region element
+    // carries stays, and so does its live portal.
+    const withRegionScope = (scope: string, child: string, outlet: string) =>
+      `<!doctype html><html><head><title>p</title></head><body><main bf-region bf-s="${scope}">${child}</main>${outlet}</body></html>`
+    load(withRegionScope('Region_live', '<div bf-s="Dialog_a">A</div>',
+      '<div id="live" bf-po="Region_live">region panel</div><div id="pa" bf-po="Dialog_a">panel A</div>'))
+    await go(withRegionScope('Region_new', '<div bf-s="Dialog_b">B</div>',
+      '<div id="fresh" bf-po="Region_new">region panel</div><div id="pb" bf-po="Dialog_b">panel B</div>'))
+
+    expect(portalIds()).toEqual(['live', 'pb'])
+  })
+})
+
+describe('@barefootjs/router — portals in the region diff', () => {
+  const named = (scope: string, panel: string) =>
+    `<!doctype html><html><head><title>p</title></head><body><div bf-region="r:0"><button bf-s="${scope}">open</button></div><div id="panel" bf-pi="bf-portal-1" bf-po="${scope}">${panel}</div></body></html>`
+
+  test('a change only in a portal swaps the region that owns it', async () => {
+    load(named('Dlg_a', 'panel A'))
+    await go(named('Dlg_b', 'panel B'))
+
+    expect(document.getElementById('panel')?.textContent).toBe('panel B')
+    expect(document.querySelectorAll('[bf-po]')).toHaveLength(1)
+  })
+
+  test('a portal that differs only in its ids leaves the region mounted', async () => {
+    load(named('Dlg_a', 'same panel'))
+    const button = document.querySelector('button')
+    await go(named('Dlg_b', 'same panel').replace('bf-portal-1', 'bf-portal-7'))
+
+    expect(document.querySelector('button')).toBe(button)
+    expect(disposed).toHaveLength(0)
+  })
 })

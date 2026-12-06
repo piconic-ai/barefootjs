@@ -9,9 +9,12 @@
  *
  * Ownership is transitive: a scope rendered inside a portal can own a portal
  * of its own, so both collections close over portals owned through portals.
+ * A portal's owner is read the way the runtime's `logicalHost` reads it: a
+ * portaled child component stamps its own id in `bf-po` and names its owner in
+ * `bf-h`; an explicit `<Portal>` wrapper names its owner in `bf-po`.
  */
 
-import { BF_PORTAL_OWNER, BF_SCOPE, BF_SCOPE_COMMENT_PREFIX } from '@barefootjs/shared'
+import { BF_HOST, BF_PORTAL_OWNER, BF_SCOPE, BF_SCOPE_COMMENT_PREFIX } from '@barefootjs/shared'
 
 const COMMENT_NODE = 8
 
@@ -42,6 +45,32 @@ export function scopeIdsIn(root: Node, skip: ReadonlySet<Element> = new Set()): 
 }
 
 /**
+ * The scope ids rendered under `root`'s children. `root` itself is left out: a
+ * region swap replaces only a region element's children, so a scope the region
+ * element carries stays.
+ */
+export function childScopeIds(root: Element, skip: ReadonlySet<Element> = new Set()): Set<string> {
+  const ids = new Set<string>()
+  for (let child = root.firstChild; child; child = child.nextSibling) {
+    for (const id of scopeIdsIn(child, skip)) ids.add(id)
+  }
+  return ids
+}
+
+/**
+ * The scope a portal element belongs to: `bf-h` when it names another scope (a
+ * portaled child component, whose `bf-po` is its own id), else a `bf-po` that
+ * names another scope (an explicit `<Portal>` wrapper).
+ */
+function portalOwner(el: Element): string | null {
+  const own = el.getAttribute(BF_SCOPE)
+  const host = el.getAttribute(BF_HOST)
+  if (host && host !== own) return host
+  const owner = el.getAttribute(BF_PORTAL_OWNER)
+  return owner && owner !== own ? owner : null
+}
+
+/**
  * The portal elements in `doc` owned by a scope in `owners`, directly or
  * through a portal that one of them owns. Portals inside `exclude` (the
  * owners' own subtree) are not candidates. A portal nested inside another
@@ -56,7 +85,7 @@ export function portalsOwnedBy(owners: ReadonlySet<string>, doc: ParentNode, exc
   while (grew) {
     grew = false
     for (const el of candidates) {
-      if (taken.has(el) || !ids.has(el.getAttribute(BF_PORTAL_OWNER) ?? '')) continue
+      if (taken.has(el) || !ids.has(portalOwner(el) ?? '')) continue
       taken.add(el)
       for (const id of scopeIdsIn(el)) ids.add(id)
       grew = true
@@ -75,7 +104,9 @@ function hasTakenAncestor(el: Element, taken: ReadonlySet<Element>): boolean {
  * committed and before the outgoing content is disposed.
  *
  * - The portals owned by `outgoing`'s scopes move into `outgoing`, so the
- *   dispose that tears down their owners also tears them down.
+ *   dispose that tears down their owners also tears them down. The scopes are
+ *   those of the region's children: the region element itself stays, and so
+ *   do the portals it owns.
  * - The incoming document's portals owned by the committed region's scopes
  *   are imported, at the position of the first outgoing portal, else at the
  *   end of `<body>` (where the outlet renders them). Scopes inside `kept`
@@ -88,8 +119,8 @@ export function swapPortals(
   incomingDoc: Document,
   kept: ReadonlySet<Element>,
 ): void {
-  const leaving = portalsOwnedBy(scopeIdsIn(outgoing), document, region)
-  const arriving = portalsOwnedBy(scopeIdsIn(region, kept), incomingDoc, incomingRegion)
+  const leaving = portalsOwnedBy(childScopeIds(outgoing), document, region)
+  const arriving = portalsOwnedBy(childScopeIds(region, kept), incomingDoc, incomingRegion)
   const anchor = leaving[0] ?? null
   for (const el of arriving) {
     const node = document.importNode(el, true)
