@@ -63,8 +63,9 @@ export function serverIslandsTests(baseUrl: string) {
     test('a client child inside a portaled dialog is its own root and works at the portal destination', async ({ page }) => {
       const dialog = page.locator('.server-islands .island-dialog')
       // The JSX children are rendered into the document, not sent. Hono writes
-      // them as `children: [null, null]` (`serializeHydrationProps`); the
-      // template adapters leave the key out. Only `title` is data.
+      // them as `children: [null, null]`; the template adapters leave the key
+      // out (limitation `jsx-children-dropped-from-client-payload`). Only
+      // `title` is data.
       const { children, ...data } = JSON.parse((await dialog.getAttribute('bf-p'))!)
       expect(data).toEqual({ title: 'Ada' })
       for (const child of children ?? []) expect(child).toBeNull()

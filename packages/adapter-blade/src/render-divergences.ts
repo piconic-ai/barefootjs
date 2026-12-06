@@ -41,6 +41,10 @@ import type { RenderDivergences } from '@barefootjs/jsx'
 // same way `module-const-arrow-helper` / `module-function-helper-chain`
 // already do — see `conformance-pins.ts`.
 export const renderDivergences: RenderDivergences = {
+  // JSX children a component without the directive passes to a client
+  // component: the payload leaves `children` out, where the reference
+  // writes each JSX value as `null`.
+  'server-component-client-child-jsx-children': { limitation: 'jsx-children-dropped-from-client-payload' },
   // Children are rendered before the component they are passed to, so a
   // consumer among them does not see the context that component provides.
   'context-provider-component-children': { limitation: 'context-consumer-in-provider-component-children' },

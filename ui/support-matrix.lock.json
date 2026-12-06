@@ -10673,6 +10673,12 @@
               ]
             },
             {
+              "fixture": "server-component-client-child-jsx-children",
+              "limitations": [
+                "jsx-children-dropped-from-client-payload"
+              ]
+            },
+            {
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
@@ -11496,6 +11502,12 @@
               "fixture": "reduce-typeof-body",
               "limitations": [
                 "off-subset-callback-body"
+              ]
+            },
+            {
+              "fixture": "server-component-client-child-jsx-children",
+              "limitations": [
+                "jsx-children-dropped-from-client-payload"
               ]
             },
             {
@@ -12601,6 +12613,12 @@
               ]
             },
             {
+              "fixture": "server-component-client-child-jsx-children",
+              "limitations": [
+                "jsx-children-dropped-from-client-payload"
+              ]
+            },
+            {
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
@@ -13457,6 +13475,12 @@
               ]
             },
             {
+              "fixture": "server-component-client-child-jsx-children",
+              "limitations": [
+                "jsx-children-dropped-from-client-payload"
+              ]
+            },
+            {
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
@@ -14307,6 +14331,12 @@
               ]
             },
             {
+              "fixture": "server-component-client-child-jsx-children",
+              "limitations": [
+                "jsx-children-dropped-from-client-payload"
+              ]
+            },
+            {
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
@@ -15142,6 +15172,12 @@
               "fixture": "reduce-typeof-body",
               "limitations": [
                 "off-subset-callback-body"
+              ]
+            },
+            {
+              "fixture": "server-component-client-child-jsx-children",
+              "limitations": [
+                "jsx-children-dropped-from-client-payload"
               ]
             },
             {
@@ -15989,6 +16025,12 @@
               ]
             },
             {
+              "fixture": "server-component-client-child-jsx-children",
+              "limitations": [
+                "jsx-children-dropped-from-client-payload"
+              ]
+            },
+            {
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
@@ -16818,6 +16860,12 @@
               "fixture": "reduce-typeof-body",
               "limitations": [
                 "off-subset-callback-body"
+              ]
+            },
+            {
+              "fixture": "server-component-client-child-jsx-children",
+              "limitations": [
+                "jsx-children-dropped-from-client-payload"
               ]
             },
             {
@@ -17662,6 +17710,12 @@
               "fixture": "reduce-typeof-body",
               "limitations": [
                 "off-subset-callback-body"
+              ]
+            },
+            {
+              "fixture": "server-component-client-child-jsx-children",
+              "limitations": [
+                "jsx-children-dropped-from-client-payload"
               ]
             },
             {
@@ -19963,6 +20017,12 @@
               ]
             },
             {
+              "fixture": "server-component-client-child-jsx-children",
+              "limitations": [
+                "jsx-children-dropped-from-client-payload"
+              ]
+            },
+            {
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
@@ -21068,6 +21128,12 @@
               "fixture": "reduce-typeof-body",
               "limitations": [
                 "off-subset-callback-body"
+              ]
+            },
+            {
+              "fixture": "server-component-client-child-jsx-children",
+              "limitations": [
+                "jsx-children-dropped-from-client-payload"
               ]
             },
             {
@@ -22653,6 +22719,12 @@
               ]
             },
             {
+              "fixture": "server-component-client-child-jsx-children",
+              "limitations": [
+                "jsx-children-dropped-from-client-payload"
+              ]
+            },
+            {
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
@@ -23851,6 +23923,12 @@
               ]
             },
             {
+              "fixture": "server-component-client-child-jsx-children",
+              "limitations": [
+                "jsx-children-dropped-from-client-payload"
+              ]
+            },
+            {
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
@@ -25007,6 +25085,12 @@
               ]
             },
             {
+              "fixture": "server-component-client-child-jsx-children",
+              "limitations": [
+                "jsx-children-dropped-from-client-payload"
+              ]
+            },
+            {
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
@@ -26148,6 +26232,12 @@
               "fixture": "reduce-typeof-body",
               "limitations": [
                 "off-subset-callback-body"
+              ]
+            },
+            {
+              "fixture": "server-component-client-child-jsx-children",
+              "limitations": [
+                "jsx-children-dropped-from-client-payload"
               ]
             },
             {
@@ -27307,6 +27397,12 @@
               ]
             },
             {
+              "fixture": "server-component-client-child-jsx-children",
+              "limitations": [
+                "jsx-children-dropped-from-client-payload"
+              ]
+            },
+            {
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
@@ -28430,6 +28526,12 @@
               "fixture": "reserved-name-filter-param-and-internal-prop",
               "limitations": [
                 "reserved-name-collides-with-internal-name"
+              ]
+            },
+            {
+              "fixture": "server-component-client-child-jsx-children",
+              "limitations": [
+                "jsx-children-dropped-from-client-payload"
               ]
             },
             {
@@ -29574,6 +29676,12 @@
               "fixture": "reduce-typeof-body",
               "limitations": [
                 "off-subset-callback-body"
+              ]
+            },
+            {
+              "fixture": "server-component-client-child-jsx-children",
+              "limitations": [
+                "jsx-children-dropped-from-client-payload"
               ]
             },
             {
@@ -31116,6 +31224,12 @@
               ]
             },
             {
+              "fixture": "server-component-client-child-jsx-children",
+              "limitations": [
+                "jsx-children-dropped-from-client-payload"
+              ]
+            },
+            {
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
@@ -31987,6 +32101,12 @@
               "fixture": "reduce-typeof-body",
               "limitations": [
                 "off-subset-callback-body"
+              ]
+            },
+            {
+              "fixture": "server-component-client-child-jsx-children",
+              "limitations": [
+                "jsx-children-dropped-from-client-payload"
               ]
             },
             {
@@ -33206,6 +33326,12 @@
               ]
             },
             {
+              "fixture": "server-component-client-child-jsx-children",
+              "limitations": [
+                "jsx-children-dropped-from-client-payload"
+              ]
+            },
+            {
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
@@ -34122,6 +34248,12 @@
               ]
             },
             {
+              "fixture": "server-component-client-child-jsx-children",
+              "limitations": [
+                "jsx-children-dropped-from-client-payload"
+              ]
+            },
+            {
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
@@ -35011,6 +35143,12 @@
               "fixture": "reduce-typeof-body",
               "limitations": [
                 "off-subset-callback-body"
+              ]
+            },
+            {
+              "fixture": "server-component-client-child-jsx-children",
+              "limitations": [
+                "jsx-children-dropped-from-client-payload"
               ]
             },
             {
@@ -35912,6 +36050,12 @@
               ]
             },
             {
+              "fixture": "server-component-client-child-jsx-children",
+              "limitations": [
+                "jsx-children-dropped-from-client-payload"
+              ]
+            },
+            {
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
@@ -36804,6 +36948,12 @@
               ]
             },
             {
+              "fixture": "server-component-client-child-jsx-children",
+              "limitations": [
+                "jsx-children-dropped-from-client-payload"
+              ]
+            },
+            {
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
@@ -37669,6 +37819,12 @@
               "fixture": "reduce-typeof-body",
               "limitations": [
                 "off-subset-callback-body"
+              ]
+            },
+            {
+              "fixture": "server-component-client-child-jsx-children",
+              "limitations": [
+                "jsx-children-dropped-from-client-payload"
               ]
             },
             {
@@ -38555,6 +38711,12 @@
               "fixture": "reduce-typeof-body",
               "limitations": [
                 "off-subset-callback-body"
+              ]
+            },
+            {
+              "fixture": "server-component-client-child-jsx-children",
+              "limitations": [
+                "jsx-children-dropped-from-client-payload"
               ]
             },
             {
@@ -41413,6 +41575,12 @@
               ]
             },
             {
+              "fixture": "server-component-client-child-jsx-children",
+              "limitations": [
+                "jsx-children-dropped-from-client-payload"
+              ]
+            },
+            {
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
@@ -42248,6 +42416,12 @@
               "fixture": "reduce-typeof-body",
               "limitations": [
                 "off-subset-callback-body"
+              ]
+            },
+            {
+              "fixture": "server-component-client-child-jsx-children",
+              "limitations": [
+                "jsx-children-dropped-from-client-payload"
               ]
             },
             {
@@ -43437,6 +43611,12 @@
               ]
             },
             {
+              "fixture": "server-component-client-child-jsx-children",
+              "limitations": [
+                "jsx-children-dropped-from-client-payload"
+              ]
+            },
+            {
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
@@ -44353,6 +44533,12 @@
               ]
             },
             {
+              "fixture": "server-component-client-child-jsx-children",
+              "limitations": [
+                "jsx-children-dropped-from-client-payload"
+              ]
+            },
+            {
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
@@ -45239,6 +45425,12 @@
               ]
             },
             {
+              "fixture": "server-component-client-child-jsx-children",
+              "limitations": [
+                "jsx-children-dropped-from-client-payload"
+              ]
+            },
+            {
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
@@ -46110,6 +46302,12 @@
               "fixture": "reduce-typeof-body",
               "limitations": [
                 "off-subset-callback-body"
+              ]
+            },
+            {
+              "fixture": "server-component-client-child-jsx-children",
+              "limitations": [
+                "jsx-children-dropped-from-client-payload"
               ]
             },
             {
@@ -47005,6 +47203,12 @@
               ]
             },
             {
+              "fixture": "server-component-client-child-jsx-children",
+              "limitations": [
+                "jsx-children-dropped-from-client-payload"
+              ]
+            },
+            {
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
@@ -47879,6 +48083,12 @@
               ]
             },
             {
+              "fixture": "server-component-client-child-jsx-children",
+              "limitations": [
+                "jsx-children-dropped-from-client-payload"
+              ]
+            },
+            {
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
@@ -48750,6 +48960,12 @@
               "fixture": "reduce-typeof-body",
               "limitations": [
                 "off-subset-callback-body"
+              ]
+            },
+            {
+              "fixture": "server-component-client-child-jsx-children",
+              "limitations": [
+                "jsx-children-dropped-from-client-payload"
               ]
             },
             {
@@ -61955,6 +62171,12 @@
               ]
             },
             {
+              "fixture": "server-component-client-child-jsx-children",
+              "limitations": [
+                "jsx-children-dropped-from-client-payload"
+              ]
+            },
+            {
               "fixture": "spread-closed-rest-boolean-case-keys",
               "limitations": [
                 "rest-key-boolean-name-case"
@@ -61992,6 +62214,12 @@
               "fixture": "preamble-cells",
               "limitations": [
                 "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "server-component-client-child-jsx-children",
+              "limitations": [
+                "jsx-children-dropped-from-client-payload"
               ]
             },
             {
@@ -62071,6 +62299,12 @@
               ]
             },
             {
+              "fixture": "server-component-client-child-jsx-children",
+              "limitations": [
+                "jsx-children-dropped-from-client-payload"
+              ]
+            },
+            {
               "fixture": "signal-object-spread-init",
               "limitations": [
                 "derived-object-literal-signal"
@@ -62123,6 +62357,12 @@
               ]
             },
             {
+              "fixture": "server-component-client-child-jsx-children",
+              "limitations": [
+                "jsx-children-dropped-from-client-payload"
+              ]
+            },
+            {
               "fixture": "spread-closed-rest-boolean-case-keys",
               "limitations": [
                 "rest-key-boolean-name-case"
@@ -62169,6 +62409,12 @@
               ]
             },
             {
+              "fixture": "server-component-client-child-jsx-children",
+              "limitations": [
+                "jsx-children-dropped-from-client-payload"
+              ]
+            },
+            {
               "fixture": "spread-closed-rest-boolean-case-keys",
               "limitations": [
                 "rest-key-boolean-name-case"
@@ -62212,6 +62458,12 @@
               "fixture": "preamble-cells",
               "limitations": [
                 "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "server-component-client-child-jsx-children",
+              "limitations": [
+                "jsx-children-dropped-from-client-payload"
               ]
             },
             {
@@ -62273,6 +62525,12 @@
               ]
             },
             {
+              "fixture": "server-component-client-child-jsx-children",
+              "limitations": [
+                "jsx-children-dropped-from-client-payload"
+              ]
+            },
+            {
               "fixture": "spread-closed-rest-boolean-case-keys",
               "limitations": [
                 "rest-key-boolean-name-case"
@@ -62319,6 +62577,12 @@
               ]
             },
             {
+              "fixture": "server-component-client-child-jsx-children",
+              "limitations": [
+                "jsx-children-dropped-from-client-payload"
+              ]
+            },
+            {
               "fixture": "spread-closed-rest-boolean-case-keys",
               "limitations": [
                 "rest-key-boolean-name-case"
@@ -62362,6 +62626,12 @@
               "fixture": "preamble-cells",
               "limitations": [
                 "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "server-component-client-child-jsx-children",
+              "limitations": [
+                "jsx-children-dropped-from-client-payload"
               ]
             },
             {

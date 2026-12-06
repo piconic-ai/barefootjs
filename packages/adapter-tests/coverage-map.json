@@ -21922,6 +21922,22 @@
         "text"
       ]
     },
+    "server-component-client-child-jsx-children": {
+      "kinds": [
+        "call",
+        "identifier",
+        "literal",
+        "member"
+      ],
+      "axes": [
+        "literal:boolean"
+      ],
+      "contexts": [
+        "attribute",
+        "condition",
+        "text"
+      ]
+    },
     "server-component-fragment-client-child": {
       "kinds": [
         "call",
