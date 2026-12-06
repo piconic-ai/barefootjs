@@ -25,6 +25,14 @@ describe('<Region> in a hand-written template', () => {
     )).toBe('<aside class="side" data-x="1" bf-region="nav"><a href="/">A</a></aside>')
   })
 
+  test('asChild accepts the intrinsics Hono builds as function nodes (form, button)', async () => {
+    expect(await renderToHtml(
+      <Region id="editor" asChild><form method="post"><input name="q" /></form></Region>,
+    )).toBe('<form method="post" bf-region="editor"><input name="q"/></form>')
+    expect(await renderToHtml(<Region id="b" asChild><button type="button">Go</button></Region>))
+      .toBe('<button type="button" bf-region="b">Go</button>')
+  })
+
   test('nested regions', async () => {
     expect(await renderToHtml(
       <Region id="o" asChild><main><Region id="i" asChild><section>in</section></Region></main></Region>,
@@ -37,6 +45,8 @@ describe('<Region> in a hand-written template', () => {
     ['asChild with two children', () => <Region id="x" asChild><p /><p /></Region>, /exactly one HTML element child/],
     ['asChild with a component child', () => <Region id="x" asChild><Comp /></Region>, /exactly one HTML element child/],
     ['asChild with text', () => <Region id="x" asChild>hi</Region>, /exactly one HTML element child/],
+    ['asChild with an element and a non-breaking space', () => <Region id="x" asChild><span>t</span>{'\u00a0'}</Region>, /exactly one HTML element child/],
+    ['asChild with an element and a space', () => <Region id="x" asChild><span>t</span>{' '}</Region>, /exactly one HTML element child/],
   ]
   for (const [name, render, message] of refused) {
     test(`refuses ${name}`, async () => {

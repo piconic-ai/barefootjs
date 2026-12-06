@@ -31,12 +31,35 @@ function regionError(message: string): Error {
   return new Error(`[barefootjs] ${message} (spec/router.md "Regions")`)
 }
 
-/** The single element child of `<Region asChild>`, blank text ignored. */
+/**
+ * Hono builds a few intrinsic tags (`<form>`, `<button>`, `<link>`, …) as
+ * function-backed nodes so it can hoist or enhance them. Their `tag` is then
+ * Hono's own function, not a string. The set holds those functions by
+ * identity (asked of `jsx` itself, so a minifier renaming them is harmless);
+ * any other function tag is a user component.
+ */
+const FUNCTION_BACKED_INTRINSICS: ReadonlySet<unknown> = new Set(
+  ['form', 'button', 'input', 'link', 'meta', 'script', 'style', 'title']
+    .map(name => (jsx(name, {}) as { tag: unknown }).tag)
+    .filter(tag => typeof tag === 'function'),
+)
+
+function isHtmlElement(node: unknown): boolean {
+  if (!isValidElement(node)) return false
+  const tag = (node as { tag?: unknown }).tag
+  return typeof tag === 'string' ? tag !== '' : FUNCTION_BACKED_INTRINSICS.has(tag)
+}
+
+/**
+ * The single element child of `<Region asChild>`. The JSX transform already
+ * drops formatting whitespace, so any text that reaches here was written on
+ * purpose and counts as a child, as the compiler counts it (BF028).
+ */
 function onlyElementChild(children: unknown): unknown {
   const list = (Array.isArray(children) ? children.flat(Infinity) : [children])
-    .filter(c => c !== null && c !== undefined && c !== false && !(typeof c === 'string' && c.trim() === ''))
+    .filter(c => c !== null && c !== undefined && typeof c !== 'boolean' && c !== '')
   const only = list[0]
-  if (list.length !== 1 || !isValidElement(only) || typeof (only as { tag?: unknown }).tag !== 'string') {
+  if (list.length !== 1 || !isHtmlElement(only)) {
     throw regionError('<Region asChild> needs exactly one HTML element child')
   }
   return only
