@@ -83,7 +83,7 @@ export function ThemeLabel() {
 
 On the template adapters (every adapter except Hono), `children` are rendered before the component they are passed to. A consumer among them reads the `createContext` default in the server-rendered HTML (`light` above) and the provided value once the page hydrates. Hono renders the provided value on the server. This holds for a `"use client"` caller as well; it is tracked as the limitation `context-consumer-in-provider-component-children`.
 
-Elements a server component passes as `children` are rendered on the server and are not sent as data. A client component can place them (`{props.children}`), but it cannot remove them and render them again later (`{open() && props.children}`). To show and hide such content, toggle an attribute or a class on a wrapper element.
+Elements a server component passes as `children` are rendered on the server and are not sent as data. A client component can place them (`{props.children}`), but it cannot remove them and render them again later (`{open() && props.children}`). To show and hide such content, toggle an attribute or a class on a wrapper element. Nothing reports the `&&` form yet: hydration removes children that started shown, and showing them renders nothing. This is tracked as the limitation `server-component-children-toggled-by-client`.
 
 These rules apply to every adapter that renders templates on a server. The CSR adapter has no server, so every component is built by client JS there.
 

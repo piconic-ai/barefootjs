@@ -21172,6 +21172,74 @@
       }
     }
   ],
+  "server-component-toggled-children-closed": [
+    {
+      "name": "gen:name:empty",
+      "props": {
+        "name": "",
+        "open": false,
+        "__instanceId": "ServerToggledChildren_test"
+      }
+    },
+    {
+      "name": "gen:name:markup",
+      "props": {
+        "name": "<b>&\"'</b>",
+        "open": false,
+        "__instanceId": "ServerToggledChildren_test"
+      }
+    },
+    {
+      "name": "gen:name:multibyte",
+      "props": {
+        "name": "日本語",
+        "open": false,
+        "__instanceId": "ServerToggledChildren_test"
+      }
+    },
+    {
+      "name": "gen:open:true",
+      "props": {
+        "name": "Ada",
+        "open": true,
+        "__instanceId": "ServerToggledChildren_test"
+      }
+    }
+  ],
+  "server-component-toggled-children-open": [
+    {
+      "name": "gen:name:empty",
+      "props": {
+        "name": "",
+        "open": true,
+        "__instanceId": "ServerToggledChildren_test"
+      }
+    },
+    {
+      "name": "gen:name:markup",
+      "props": {
+        "name": "<b>&\"'</b>",
+        "open": true,
+        "__instanceId": "ServerToggledChildren_test"
+      }
+    },
+    {
+      "name": "gen:name:multibyte",
+      "props": {
+        "name": "日本語",
+        "open": true,
+        "__instanceId": "ServerToggledChildren_test"
+      }
+    },
+    {
+      "name": "gen:open:false",
+      "props": {
+        "name": "Ada",
+        "open": false,
+        "__instanceId": "ServerToggledChildren_test"
+      }
+    }
+  ],
   "sibling-loops-key-isolation": [
     {
       "name": "gen:fruits:empty",

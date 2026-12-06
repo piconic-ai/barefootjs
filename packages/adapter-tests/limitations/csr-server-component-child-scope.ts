@@ -14,6 +14,8 @@ export default defineLimitation({
     'server-component-client-child',
     'server-component-async-client-child',
     'server-component-client-child-jsx-children',
+    'server-component-toggled-children-open',
+    'server-component-toggled-children-closed',
     'children-body-const-fallback-read',
   ],
 })

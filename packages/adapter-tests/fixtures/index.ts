@@ -1900,6 +1900,8 @@ import { fixture as serverComponentProps } from './server-component-props'
 import { fixture as serverComponentClientChild } from './server-component-client-child'
 import { fixture as serverComponentAsyncClientChild } from './server-component-async-client-child'
 import { fixture as serverComponentClientChildJsxChildren } from './server-component-client-child-jsx-children'
+import { fixture as serverComponentToggledChildrenOpen } from './server-component-toggled-children-open'
+import { fixture as serverComponentToggledChildrenClosed } from './server-component-toggled-children-closed'
 import { fixture as serverComponentFragmentClientChild } from './server-component-fragment-client-child'
 import { fixture as serverComponentFragmentRoot } from './server-component-fragment-root'
 import { fixture as clientParentServerChild } from './client-parent-server-child'
@@ -3605,6 +3607,8 @@ export const jsxFixtures: JSXFixture[] = [
   serverComponentClientChild,
   serverComponentAsyncClientChild,
   serverComponentClientChildJsxChildren,
+  serverComponentToggledChildrenOpen,
+  serverComponentToggledChildrenClosed,
   serverComponentFragmentClientChild,
   serverComponentFragmentRoot,
   clientParentServerChild,
