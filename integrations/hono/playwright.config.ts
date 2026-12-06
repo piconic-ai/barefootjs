@@ -23,7 +23,8 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'bun run build && bunx wrangler dev',
+    // BF_E2E_GATES enables the test-only stream gate (server.tsx).
+    command: 'bun run build && bunx wrangler dev --var BF_E2E_GATES:1',
     url: 'http://localhost:3001/integrations/hono',
     reuseExistingServer: !process.env.CI,
     timeout: 30000,
