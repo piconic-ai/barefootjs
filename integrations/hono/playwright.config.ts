@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test'
+import { E2E_BASE, E2E_ORIGIN, E2E_PORT } from './e2e/server'
 
 export default defineConfig({
   testDir: './e2e',
@@ -10,7 +11,7 @@ export default defineConfig({
   workers: process.env.CI ? 1 : undefined,
   reporter: 'html',
   use: {
-    baseURL: 'http://localhost:3001',
+    baseURL: E2E_ORIGIN,
     trace: 'on-first-retry',
     // Honour a non-standard Chromium location for local runs; unset in CI, where
     // Playwright's managed browser is installed.
@@ -23,9 +24,10 @@ export default defineConfig({
     },
   ],
   webServer: {
-    // BF_E2E_GATES enables the test-only stream gate (server.tsx).
-    command: 'bun run build && bunx wrangler dev --var BF_E2E_GATES:1',
-    url: 'http://localhost:3001/integrations/hono',
+    // Its own port (e2e/server.ts), so `bun run dev` on 3001 is never reused
+    // for the suite; BF_E2E_GATES enables the test-only stream gate (server.tsx).
+    command: `bun run build && bunx wrangler dev --port ${E2E_PORT} --var BF_E2E_GATES:1`,
+    url: E2E_BASE,
     reuseExistingServer: !process.env.CI,
     timeout: 30000,
   },

@@ -1,3 +1,4 @@
 import { blogSsrTests } from '../../shared/e2e/blog-ssr.spec'
+import { E2E_BASE } from './server'
 
-blogSsrTests('http://localhost:3001/integrations/hono/blog')
+blogSsrTests(`${E2E_BASE}/blog`)

@@ -5,5 +5,6 @@
  */
 
 import { serverIslandsTests } from '../../shared/e2e/server-islands.spec'
+import { E2E_BASE } from './server'
 
-serverIslandsTests('http://localhost:3001/integrations/hono')
+serverIslandsTests(E2E_BASE)

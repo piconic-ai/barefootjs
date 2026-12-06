@@ -3,5 +3,6 @@
  */
 
 import { queryTodoAppTests } from '../../shared/e2e/query-todo-app.spec'
+import { E2E_BASE } from './server'
 
-queryTodoAppTests('http://localhost:3001/integrations/hono')
+queryTodoAppTests(E2E_BASE)

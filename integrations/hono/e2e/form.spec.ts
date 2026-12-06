@@ -5,5 +5,6 @@
  */
 
 import { formTests } from '../../shared/e2e/form.spec'
+import { E2E_BASE } from './server'
 
-formTests('http://localhost:3001/integrations/hono')
+formTests(E2E_BASE)

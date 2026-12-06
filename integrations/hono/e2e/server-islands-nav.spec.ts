@@ -12,8 +12,9 @@
 
 import { test, expect, type Page } from '@playwright/test'
 import { SERVER_ONLY_VALUES } from '../../shared/e2e/server-islands.spec'
+import { E2E_BASE } from './server'
 
-const BASE = 'http://localhost:3001/integrations/hono'
+const BASE = E2E_BASE
 
 function collectErrors(page: Page): string[] {
   const errors: string[] = []

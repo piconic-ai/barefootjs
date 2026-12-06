@@ -5,5 +5,6 @@
  */
 
 import { counterTests } from '../../shared/e2e/counter.spec'
+import { E2E_BASE } from './server'
 
-counterTests('http://localhost:3001/integrations/hono')
+counterTests(E2E_BASE)
