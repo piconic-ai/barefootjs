@@ -817,6 +817,47 @@ export function createRoot<T>(fn: (dispose: () => void) => T): T {
 }
 
 /**
+ * `createRoot` whose root can later be **detached** from the owner it was
+ * created under, so the owner's disposal no longer reaches it. The root then
+ * lives until its own `dispose` runs. `ownedBy` answers whether one of the
+ * given roots (`__bfCurrentOwner()` handles) owns this root, directly or
+ * through its owner chain.
+ *
+ * Not an authoring API: the runtime uses it for a `data-bf-permanent` child
+ * scope, whose live node a router can move out of its parent's subtree
+ * before disposing that parent.
+ *
+ * @internal
+ */
+export function __bfDetachableRoot<T>(
+  fn: (dispose: () => void, detach: () => void, ownedBy: (owners: ReadonlySet<object>) => boolean) => T,
+): T {
+  return createRoot((dispose) => {
+    const root = Owner!
+    const detach = (): void => {
+      if (root.disposed || !root.owner) return
+      root.owner.children?.delete(root)
+      root.owner = null
+    }
+    const ownedBy = (owners: ReadonlySet<object>): boolean => {
+      for (let node = root.owner; node; node = node.owner) if (owners.has(node)) return true
+      return false
+    }
+    return fn(dispose, detach, ownedBy)
+  })
+}
+
+/**
+ * The current reactive owner, as an opaque handle for `__bfDetachableRoot`'s
+ * `ownedBy`. Read it inside a `createRoot` to name that root.
+ *
+ * @internal
+ */
+export function __bfCurrentOwner(): object | null {
+  return Owner
+}
+
+/**
  * Create an effect that can be explicitly disposed (unsubscribed from all signals).
  * Used for effects inside conditional branches that need cleanup on branch switch.
  *

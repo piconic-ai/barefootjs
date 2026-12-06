@@ -188,6 +188,10 @@ at `@barefootjs/client/runtime` (`disposeScope`/`rehydrateScope`). Neither may s
 - **v0.5 — `searchParams` done right.** ✅ Shipped. In `@barefootjs/client` (lazy,
   side-effect-free, router-driven); request-scoped SSR; `"sideEffects": false`. Cookies later.
 - **v1 — persistence within a region.** ✅ Shipped. `data-bf-permanent` + idiomorph-style morphing.
+  A permanent node that is a child component's root runs its init in a root of its own, under
+  its parent's owner: before a swap disposes the outgoing content, a permanent root that one of
+  the outgoing roots owns (read from the reactive owner chain) and whose node has moved into the
+  live document is detached, so the node keeps reacting (`packages/client/src/runtime/permanent.ts`).
 - **v2 — compiler-derived nested regions.** ✅ Shipped. `BF_REGION` + `IRElement.regionId`
   + `<Region>` lowering in `jsx-to-ir.ts` (compiler) and the matching runtime in
   `@barefootjs/router`: on a navigation the router matches `[bf-region]` ids between the
