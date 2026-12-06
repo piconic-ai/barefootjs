@@ -218,19 +218,24 @@ See [List rendering](../rendering/jsx-compatibility.md#list-rendering).
 
 ```tsx
 // ❌ BF028
-<Region id={props.name}>{props.children}</Region>
-<Region className="content">{props.children}</Region>
-<Region asChild>{props.children}</Region>
+import { Region } from '@barefootjs/client'
+export function Shell(props: { name: string; children?: unknown }) {
+  return <Region asChild>{props.children}</Region>
+}
 ```
 
 #### Fix
 
 ```tsx
 // ✅ Fixed
-<Region id="content">{props.children}</Region>
-<Region asChild>
-  <main className="content">{props.children}</main>
-</Region>
+import { Region } from '@barefootjs/client'
+export function Shell(props: { children?: unknown }) {
+  return (
+    <Region id="content" asChild>
+      <main className="content">{props.children}</main>
+    </Region>
+  )
+}
 ```
 
 <a id="bf029"></a>
