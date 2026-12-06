@@ -40,11 +40,11 @@
 import { setCurrentScope } from './context.ts'
 import { commentScopeRegistry, parseCommentScope } from './scope.ts'
 import { hydratedScopes } from './hydration-state.ts'
-import { disposePermanentChild, releaseMovedPermanents } from './permanent.ts'
+import { disposePermanentChild, permanentRootOf, releaseMovedPermanents } from './permanent.ts'
 import { registerComponent } from './registry.ts'
 import { registerTemplate } from './template.ts'
 import { BF_SCOPE, BF_PROPS, BF_HOST, BF_SCOPE_COMMENT_PREFIX } from '@barefootjs/shared'
-import { createRoot } from '@barefootjs/client/reactive'
+import { __bfCurrentOwner, createRoot } from '@barefootjs/client/reactive'
 import { scheduleMicrotask } from '../schedule-microtask.ts'
 import type { ComponentDef } from './types.ts'
 
@@ -227,7 +227,7 @@ export function rehydrateScope(root: Element): void {
  */
 export function disposeScope(root: Element): void {
   if (typeof document === 'undefined') return
-  releaseMovedPermanents(root)
+  releaseMovedPermanents(root, rootsIn(root))
   disposeOneScope(root)
   clearChildScopeMark(root)
   const walker = document.createTreeWalker(
@@ -243,6 +243,21 @@ export function disposeScope(root: Element): void {
       clearCommentScopeFlag(node as Comment)
     }
   }
+}
+
+/** The reactive roots of the scopes inside `root` (and `root` itself), as owner handles. */
+function rootsIn(root: Element): Set<object> {
+  const roots = new Set<object>()
+  const add = (el: Element): void => {
+    const top = scopeRoots.get(el)
+    if (top) roots.add(top)
+    const permanent = permanentRootOf(el)
+    if (permanent) roots.add(permanent)
+  }
+  add(root)
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT)
+  while (walker.nextNode()) add(walker.currentNode as Element)
+  return roots
 }
 
 function disposeOneScope(el: Element): void {
@@ -339,6 +354,9 @@ function parseProps(json: string | null, where: string): Record<string, unknown>
  */
 const scopeDisposers = new WeakMap<Element, () => void>()
 
+/** Each scope's root, as an owner handle: what `disposeScope` is about to dispose. */
+const scopeRoots = new WeakMap<Element, object>()
+
 function runInit(scope: Element, def: ComponentDef, props: Record<string, unknown>): void {
   const prevScope = setCurrentScope(scope)
   try {
@@ -347,6 +365,8 @@ function runInit(scope: Element, def: ComponentDef, props: Record<string, unknow
     // unless `disposeScope` is called, so existing lifetimes are unchanged.
     createRoot((dispose) => {
       scopeDisposers.set(scope, dispose)
+      const root = __bfCurrentOwner()
+      if (root) scopeRoots.set(scope, root)
       def.init(scope, props)
     })
   } finally {

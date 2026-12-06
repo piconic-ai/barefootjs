@@ -637,7 +637,7 @@ function materializeComponent(
     // Pass original props (with getters) for reactivity. For a root
     // deferred placeholder, init's `upsertChild(element, ...)` matches the
     // placeholder element itself and replaces it inside the wrapper.
-    runChildInit(element, prevScope, () => initFn(element, props))
+    runChildInit(element, () => initFn(element, props))
   }
 
   if (rootIsDeferredPlaceholder && placeholderWrapper) {

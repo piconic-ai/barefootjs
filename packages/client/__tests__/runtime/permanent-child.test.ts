@@ -168,3 +168,57 @@ test('a permanent child the client materializes from a placeholder survives a sw
   setTick(3)
   expect(child.textContent).toBe('2')
 })
+
+test('a permanent child mounted through a wrapper whose root is its placeholder survives a swap', () => {
+  // The wrapper renders nothing but the child's placeholder, so the child
+  // replaces the wrapper's own root: no host element is left to point at.
+  // Ownership is read from the reactive owner chain instead.
+  setTick(0)
+  let leafCleanups = 0
+  hydrate('PLeaf', {
+    name: 'PLeaf',
+    init: (scope) => {
+      createEffect(() => {
+        scope.textContent = String(tick())
+      })
+      onCleanup(() => {
+        leafCleanups += 1
+      })
+    },
+    template: () => '<p data-bf-permanent="leaf"></p>',
+  })
+  hydrate('PRootWrap', {
+    name: 'PRootWrap',
+    comment: true,
+    init: (scope) => {
+      upsertChild(scope, 'PLeaf', 's0', {})
+    },
+    template: () => '<div data-bf-ph="s0"></div>',
+  })
+  hydrate('PIsland', {
+    name: 'PIsland',
+    init: (scope) => {
+      upsertChild(scope, 'PRootWrap', 'w0', {})
+    },
+  })
+  flushHydration()
+  const region = document.createElement('main')
+  region.innerHTML = '<div bf-s="PIsland_a"><span data-bf-ph="w0"></span></div>'
+  document.body.appendChild(region)
+  rehydrateScope(region)
+  const leaf = region.querySelector('[data-bf-permanent="leaf"]')!
+  setTick(1)
+  expect(leaf.textContent).toBe('1')
+
+  swapKeeping(region, leaf)
+  setTick(2)
+  expect(leaf.textContent).toBe('2')
+  expect(leafCleanups).toBe(0)
+
+  const outgoing = document.createElement('main')
+  outgoing.append(leaf)
+  disposeScope(outgoing)
+  setTick(3)
+  expect(leaf.textContent).toBe('2')
+  expect(leafCleanups).toBe(1)
+})

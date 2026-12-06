@@ -16,29 +16,21 @@
  * subtree that holds the node itself.
  */
 
-import { __bfDetachableRoot, onCleanup } from '@barefootjs/client/reactive'
-import { BF_HOST } from '@barefootjs/shared'
+import { __bfCurrentOwner, __bfDetachableRoot, onCleanup } from '@barefootjs/client/reactive'
 
 /** The attribute a router keys live-node preservation on. */
 const PERMANENT_ATTR = 'data-bf-permanent'
 
 interface PermanentChild {
-  /** The scope element whose init mounted this child, until detached. */
-  host: Element | null
+  /** This child's own root, as a `__bfCurrentOwner()` handle. */
+  root: object | null
   detach: () => void
   dispose: () => void
+  ownedBy: (owners: ReadonlySet<object>) => boolean
 }
 
 /** Live permanent child scopes; an entry leaves when its root is disposed. */
 const live = new Map<Element, PermanentChild>()
-
-/**
- * A child scope (`bf-h`) marked permanent. A top-level scope already owns a
- * root of its own (`runInit` in hydrate.ts).
- */
-function isPermanentChild(el: Element): boolean {
-  return el.hasAttribute(PERMANENT_ATTR) && el.hasAttribute(BF_HOST)
-}
 
 /**
  * Run a child scope's `init`. The one door for both mount paths, `initChild`
@@ -46,8 +38,8 @@ function isPermanentChild(el: Element): boolean {
  * materializes from a placeholder): a permanent child runs in a root of its
  * own, any other child under its parent's current owner.
  */
-export function runChildInit(el: Element, host: Element | null, init: () => void): void {
-  if (isPermanentChild(el)) runPermanentChild(el, host, init)
+export function runChildInit(el: Element, init: () => void): void {
+  if (el.hasAttribute(PERMANENT_ATTR)) runPermanentChild(el, init)
   else init()
 }
 
@@ -55,15 +47,20 @@ export function runChildInit(el: Element, host: Element | null, init: () => void
  * Run a permanent child scope's `init` in a detachable root under the current
  * owner, and keep that root's dispose for `disposeScope`.
  */
-function runPermanentChild(el: Element, host: Element | null, init: () => void): void {
-  __bfDetachableRoot((dispose, detach) => {
-    const child: PermanentChild = { host, detach, dispose }
+function runPermanentChild(el: Element, init: () => void): void {
+  __bfDetachableRoot((dispose, detach, ownedBy) => {
+    const child: PermanentChild = { root: __bfCurrentOwner(), detach, dispose, ownedBy }
     live.set(el, child)
     onCleanup(() => {
       if (live.get(el) === child) live.delete(el)
     })
     init()
   })
+}
+
+/** The root of the permanent child scope at `el`, if any (an owner handle). */
+export function permanentRootOf(el: Element): object | null {
+  return live.get(el)?.root ?? null
 }
 
 /**
@@ -77,14 +74,15 @@ export function disposePermanentChild(el: Element): void {
 }
 
 /**
- * Before `root` is disposed: detach every permanent child scope whose host is
- * inside `root` but which has itself been moved out of it.
+ * Before `root` is disposed: detach every permanent child scope that one of
+ * `owners` (the roots about to be disposed) owns but that has been moved out
+ * of `root` into the live document. Ownership is read from the reactive owner
+ * chain, not the DOM: a child mounted through a wrapper's placeholder has no
+ * host element left to point at.
  */
-export function releaseMovedPermanents(root: Element): void {
+export function releaseMovedPermanents(root: Element, owners: ReadonlySet<object>): void {
+  if (owners.size === 0) return
   for (const [el, child] of live) {
-    if (child.host && root.contains(child.host) && !root.contains(el)) {
-      child.detach()
-      child.host = null
-    }
+    if (el.isConnected && !root.contains(el) && child.ownedBy(owners)) child.detach()
   }
 }

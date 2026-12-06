@@ -99,7 +99,7 @@ export function initChild(
 
   const prevScope = setCurrentScope(childScope)
   try {
-    runChildInit(childScope, prevScope, () => init(childScope, props))
+    runChildInit(childScope, () => init(childScope, props))
   } finally {
     setCurrentScope(prevScope)
   }
