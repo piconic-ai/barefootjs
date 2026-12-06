@@ -135,7 +135,9 @@ too) is replaced with the enclosing region's swap, so its portals stay with the 
 a region nested deeper belongs to the region around it. When both change, the owning region's
 swap carries the portal, so the region inside it is not swapped again, unless the portal is owned
 through a permanent node that morph keeps (predicted with morph's own matching,
-`matchPermanents`): then the portal stays and the inner region is swapped on its own. `packages/router/src/portals.ts`.
+`matchPermanents`): then the portal stays and the inner region is swapped on its own. Likewise a
+region nested inside a permanent node that morph keeps keeps its own swap: the enclosing swap
+carries that node forward live instead of replacing it. `packages/router/src/portals.ts`.
 
 ## The wedge: environment signals (`searchParams` first)
 

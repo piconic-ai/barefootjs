@@ -272,8 +272,9 @@ export function planRegionSwaps(
 /**
  * Drop any candidate that another candidate's swap replaces anyway: one nested
  * inside it (in the live document), or one rendered inside a portal it owns
- * (the swap carries its portals, `swapPortals`). A portal owned through a
- * permanent node that morph keeps is not replaced, so it does not count.
+ * (the swap carries its portals, `swapPortals`). A permanent node that morph
+ * keeps is carried forward live, not replaced: a region inside it keeps its
+ * own swap, and a portal owned through it does not count.
  */
 function topmostCandidates(candidates: RegionSwap[], morph: boolean): RegionSwap[] {
   const replaced = new Set<Element>()
@@ -283,10 +284,18 @@ function topmostCandidates(candidates: RegionSwap[], morph: boolean): RegionSwap
     const portals = doc ? portalsOwnedBy(childScopeIds(o.current, kept), doc, o.current) : []
     for (const c of candidates) {
       if (c === o) continue
-      if (o.current.contains(c.current) || portals.some((p) => p.contains(c.current))) replaced.add(c.current)
+      if (replacedBy(o.current, kept, portals, c.current)) replaced.add(c.current)
     }
   }
   return candidates.filter((c) => !replaced.has(c.current))
+}
+
+/** Whether a swap of `region` (keeping `kept`, carrying `portals`) replaces `target`. */
+function replacedBy(region: Element, kept: ReadonlySet<Element>, portals: Element[], target: Element): boolean {
+  if (portals.some((p) => p.contains(target))) return true
+  if (!region.contains(target)) return false
+  for (const el of kept) if (el.contains(target)) return false
+  return true
 }
 
 /** The live permanent nodes in a swap that morph will keep, matched by morph's own rules. */

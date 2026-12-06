@@ -231,6 +231,21 @@ describe('@barefootjs/router — portals in the region diff', () => {
     expect(Array.from(document.querySelectorAll('.second'), el => el.textContent)).toEqual(['second B'])
   })
 
+  test('a region inside a kept permanent wrapper is still swapped when its enclosing region swaps', async () => {
+    // The nested scoped region's outlet changes, so the enclosing region swaps;
+    // morph carries the permanent wrapper forward live, so the region inside it
+    // needs its own swap.
+    const wrapped = (out: string, inner: string) =>
+      `<!doctype html><html><head><title>p</title></head><body><div bf-region="outer:0"><div bf-region="nest:0" bf-s="Nest_a"><p>nest</p></div><div data-bf-permanent="wrap"><div bf-region="inner:0"><p class="inner">${inner}</p></div></div></div><div class="out" bf-po="Nest_a">${out}</div></body></html>`
+    load(wrapped('out A', 'inner A'))
+    const wrap = document.querySelector('[data-bf-permanent="wrap"]')
+    await go(wrapped('out B', 'inner B'))
+
+    expect(Array.from(document.querySelectorAll('.out'), el => el.textContent)).toEqual(['out B'])
+    expect(document.querySelector('.inner')?.textContent).toBe('inner B')
+    expect(document.querySelector('[data-bf-permanent="wrap"]')).toBe(wrap)
+  })
+
   test('a region nested deeper in a portal belongs to the region around it', async () => {
     // The portal holds a middle region, which holds a scoped deep region that
     // owns an outlet. The middle swap covers both changes; the outer region
