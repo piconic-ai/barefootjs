@@ -29,38 +29,42 @@ function collectErrors(page: Page): string[] {
 }
 
 /**
- * The response body as it arrives: each chunk's text, in order. A streamed
- * boundary arrives in a later chunk than the shell that holds its fallback.
+ * When each marker first appears in the response body, in milliseconds
+ * since the request. The body is accumulated across reads, so a marker
+ * split over two reads is still found, and is timed by the read that
+ * completed it.
  */
-async function readChunks(url: string): Promise<string[]> {
+async function markerArrivals(url: string, markers: string[]): Promise<Map<string, number>> {
+  const start = Date.now()
   const res = await fetch(url)
   const reader = res.body!.getReader()
   const decoder = new TextDecoder()
-  const chunks: string[] = []
+  const seen = new Map<string, number>()
+  let body = ''
   for (;;) {
     const { done, value } = await reader.read()
     if (done) break
-    chunks.push(decoder.decode(value, { stream: true }))
+    body += decoder.decode(value, { stream: true })
+    for (const m of markers) if (!seen.has(m) && body.includes(m)) seen.set(m, Date.now() - start)
   }
-  return chunks
+  return seen
 }
 
 test.describe('Server component in a streamed chunk', () => {
-  test('the fallback is sent first, and the islands arrive in a later chunk', async () => {
-    const chunks = await readChunks(`${BASE}/server-islands-stream`)
-    const fallbackAt = chunks.findIndex(c => c.includes('stream-fallback'))
-    const islandsAt = chunks.findIndex(c => c.includes('class="server-islands'))
-    expect(fallbackAt).toBeGreaterThanOrEqual(0)
-    expect(islandsAt).toBeGreaterThan(fallbackAt)
-    // The shell that carries the fallback does not carry the islands.
-    expect(chunks.slice(0, islandsAt).join('')).not.toContain('island-counter')
+  test('the fallback is sent first, and the islands arrive once the boundary resolves', async ({ request }) => {
+    // The route's boundary resolves after 400 ms. A buffered response would
+    // deliver both markers together; a streamed one delivers the fallback
+    // first and the islands only after the delay.
+    const at = await markerArrivals(`${BASE}/server-islands-stream`, ['stream-fallback', 'class="server-islands'])
+    expect(at.has('stream-fallback')).toBe(true)
+    expect(at.has('class="server-islands')).toBe(true)
+    expect(at.get('class="server-islands')! - at.get('stream-fallback')!).toBeGreaterThanOrEqual(200)
 
-    const html = chunks.join('')
+    const html = await (await request.get(`${BASE}/server-islands-stream`)).text()
     for (const value of SERVER_ONLY_VALUES) expect(html).not.toContain(value)
   })
 
   test('the streamed islands hydrate', async ({ page }) => {
-
     const errors = collectErrors(page)
     await page.goto(`${BASE}/server-islands-stream`)
     await expect(page.locator('.stream-fallback')).toHaveCount(0)
