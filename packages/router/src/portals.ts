@@ -79,7 +79,8 @@ function portalOwner(el: Element): string | null {
  *
  * With `boundary` (a region selector), ownership does not pass through the
  * children of a region rendered inside a portal: their scopes own their
- * portals. A scope on that region element itself still counts here.
+ * portals. A scope on the outermost such region element itself still counts
+ * here; one on a region nested deeper belongs to the region around it.
  */
 export function portalsOwnedBy(
   owners: ReadonlySet<string>,
@@ -96,11 +97,11 @@ export function portalsOwnedBy(
     for (const el of candidates) {
       if (taken.has(el) || !ids.has(portalOwner(el) ?? '')) continue
       taken.add(el)
-      const regions = boundary ? Array.from(el.querySelectorAll(boundary)) : []
+      const regions = boundary ? outermost(Array.from(el.querySelectorAll(boundary))) : []
       for (const id of scopeIdsIn(el, new Set(regions))) ids.add(id)
       // A region element inside the portal is replaced with the portal, so a
       // scope it carries itself still belongs here; only its children are
-      // the inner region's own.
+      // the inner region's own (a region nested deeper belongs to that one).
       for (const region of regions) {
         const own = region.getAttribute(BF_SCOPE)
         if (own) ids.add(own)
@@ -109,6 +110,11 @@ export function portalsOwnedBy(
     }
   }
   return candidates.filter(el => taken.has(el) && !hasTakenAncestor(el, taken))
+}
+
+/** The elements of `els` that are not inside another one of them. */
+function outermost(els: Element[]): Element[] {
+  return els.filter(el => !els.some(other => other !== el && other.contains(el)))
 }
 
 function hasTakenAncestor(el: Element, taken: ReadonlySet<Element>): boolean {

@@ -22,7 +22,7 @@ import {
   BF_SCOPE_COMMENT_END_PREFIX,
 } from '@barefootjs/shared'
 import { childScopeIds, portalsOwnedBy } from './portals.ts'
-import { permanentKey } from './morph.ts'
+import { matchPermanents } from './morph.ts'
 import type { RouterState } from './types.ts'
 
 /** Parse a fetched page's HTML into a detached document. */
@@ -127,6 +127,11 @@ function maskNestedRegions(clone: Element, selector: string): void {
     if (!clone.contains(nested)) continue
     const mask = (clone.ownerDocument ?? document).createElement('bf-region-mask')
     mask.setAttribute('data-id', nested.getAttribute(BF_REGION) ?? '')
+    // The enclosing swap replaces the nested region element, so a scope it
+    // carries (and the portals that scope owns) stays the enclosing region's.
+    // The key strips it with the other volatile ids.
+    const scope = nested.getAttribute(BF_SCOPE)
+    if (scope) mask.setAttribute(BF_SCOPE, scope)
     nested.replaceWith(mask)
   }
 }
@@ -284,19 +289,9 @@ function topmostCandidates(candidates: RegionSwap[], morph: boolean): RegionSwap
   return candidates.filter((c) => !replaced.has(c.current))
 }
 
-/** The live permanent nodes in a swap that morph will keep: their key is also in the incoming region. */
+/** The live permanent nodes in a swap that morph will keep, matched by morph's own rules. */
 function keptPermanents(swap: RegionSwap): Set<Element> {
-  const incoming = new Set<string>()
-  for (const el of swap.incoming.querySelectorAll('[data-bf-permanent]')) {
-    const key = permanentKey(el)
-    if (key) incoming.add(key)
-  }
-  const kept = new Set<Element>()
-  for (const el of swap.current.querySelectorAll('[data-bf-permanent]')) {
-    const key = permanentKey(el)
-    if (key && incoming.has(key)) kept.add(el)
-  }
-  return kept
+  return new Set(matchPermanents(swap.current, swap.incoming).values())
 }
 
 /**

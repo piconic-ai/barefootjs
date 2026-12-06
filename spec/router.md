@@ -130,11 +130,12 @@ imported. Portals owned by anything outside the swapped region (the shell) are u
 Step 2's diff counts a region's portals as its owned content, so a page that changes only a
 panel behind an unchanged trigger swaps that region. A region rendered inside a portal is a
 boundary, as a nested region is: it is masked out of the owning region's portal content and the
-portals of its children belong to it. A scope on that region element itself is replaced with the
-portal, so its portals stay with the owning region. When both change, the owning region's swap
-carries the portal, so the region inside it is not swapped again, unless the portal is owned
-through a permanent node that morph keeps: then the portal stays and the inner region is swapped
-on its own. `packages/router/src/portals.ts`.
+portals of its children belong to it. A scope on that region element itself (on a nested region
+too) is replaced with the enclosing region's swap, so its portals stay with the enclosing region;
+a region nested deeper belongs to the region around it. When both change, the owning region's
+swap carries the portal, so the region inside it is not swapped again, unless the portal is owned
+through a permanent node that morph keeps (predicted with morph's own matching,
+`matchPermanents`): then the portal stays and the inner region is swapped on its own. `packages/router/src/portals.ts`.
 
 ## The wedge: environment signals (`searchParams` first)
 
