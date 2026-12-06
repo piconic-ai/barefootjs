@@ -288,16 +288,35 @@ app.get('/server-islands', (c) => {
 
 // #4100: the server component and its islands arrive in a streamed chunk
 // (BfAsync). Pinned by e2e/server-islands-nav.spec.ts.
-async function Delayed({ ms, children }: { ms: number; children: any }) {
-  await new Promise((r) => setTimeout(r, ms))
+//
+// `?gate=<id>` holds the boundary until `/server-islands-stream/release/<id>`
+// is requested, so the delivery test can see the fallback arrive before it
+// lets the islands go, however slow the runner is. Without it the boundary
+// resolves after a short delay.
+// The gate is polled on a timer: a promise only another request settles
+// reads to the Workers runtime as a hung request, which it cancels.
+const releasedGates = new Set<string>()
+async function waitForGate(id: string): Promise<void> {
+  const until = Date.now() + 10_000
+  while (!releasedGates.delete(id) && Date.now() < until) {
+    await new Promise((r) => setTimeout(r, 20))
+  }
+}
+async function Delayed({ gate, children }: { gate?: string; children: any }) {
+  await (gate ? waitForGate(gate) : new Promise((r) => setTimeout(r, 400)))
   return children
 }
+app.get('/server-islands-stream/release/:id', (c) => {
+  releasedGates.add(c.req.param('id'))
+  return c.text('released')
+})
 app.get('/server-islands-stream', (c) => {
+  const gate = c.req.query('gate')
   return c.render(
     <div>
       <h1>Streamed server component</h1>
       <BfAsync fallback={<p className="stream-fallback">Loading…</p>}>
-        <Delayed ms={400}>
+        <Delayed gate={gate}>
           <ServerIslands
             token="tok_4100_SECRET"
             user={{ name: 'Ada', email: 'ada@example.test' }}

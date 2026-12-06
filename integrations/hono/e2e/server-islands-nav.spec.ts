@@ -28,40 +28,33 @@ function collectErrors(page: Page): string[] {
   return errors
 }
 
-/**
- * When each marker first appears in the response body, in milliseconds
- * since the request. The body is accumulated across reads, so a marker
- * split over two reads is still found, and is timed by the read that
- * completed it.
- */
-async function markerArrivals(url: string, markers: string[]): Promise<Map<string, number>> {
-  const start = Date.now()
-  const res = await fetch(url)
-  const reader = res.body!.getReader()
-  const decoder = new TextDecoder()
-  const seen = new Map<string, number>()
-  let body = ''
-  for (;;) {
-    const { done, value } = await reader.read()
-    if (done) break
-    body += decoder.decode(value, { stream: true })
-    for (const m of markers) if (!seen.has(m) && body.includes(m)) seen.set(m, Date.now() - start)
-  }
-  return seen
-}
-
 test.describe('Server component in a streamed chunk', () => {
-  test('the fallback is sent first, and the islands arrive once the boundary resolves', async ({ request }) => {
-    // The route's boundary resolves after 400 ms. A buffered response would
-    // deliver both markers together; a streamed one delivers the fallback
-    // first and the islands only after the delay.
-    const at = await markerArrivals(`${BASE}/server-islands-stream`, ['stream-fallback', 'class="server-islands'])
-    expect(at.has('stream-fallback')).toBe(true)
-    expect(at.has('class="server-islands')).toBe(true)
-    expect(at.get('class="server-islands')! - at.get('stream-fallback')!).toBeGreaterThanOrEqual(200)
+  test('the fallback is sent first, and the islands arrive only once the boundary resolves', async () => {
+    // The route holds the boundary until the test releases it, so the
+    // islands cannot be in the body before the release, however the bytes
+    // are split into reads and however slow the runner is. A buffered
+    // response never shows the fallback without the islands, and blocks.
+    const gate = `g${Date.now()}${Math.random().toString(36).slice(2)}`
+    const res = await fetch(`${BASE}/server-islands-stream?gate=${gate}`)
+    const reader = res.body!.getReader()
+    const decoder = new TextDecoder()
+    let body = ''
+    while (!body.includes('stream-fallback')) {
+      const { done, value } = await reader.read()
+      expect(done).toBe(false)
+      body += decoder.decode(value, { stream: true })
+    }
+    expect(body).not.toContain('class="server-islands')
 
-    const html = await (await request.get(`${BASE}/server-islands-stream`)).text()
-    for (const value of SERVER_ONLY_VALUES) expect(html).not.toContain(value)
+    const release = await fetch(`${BASE}/server-islands-stream/release/${gate}`)
+    expect(release.status).toBe(200)
+    for (;;) {
+      const { done, value } = await reader.read()
+      if (done) break
+      body += decoder.decode(value, { stream: true })
+    }
+    expect(body).toContain('class="server-islands')
+    for (const value of SERVER_ONLY_VALUES) expect(body).not.toContain(value)
   })
 
   test('the streamed islands hydrate', async ({ page }) => {
