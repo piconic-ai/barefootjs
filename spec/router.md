@@ -115,6 +115,16 @@ Query-only navigations short-circuit before step 2, abort any in-flight swap
 set the attribute: nothing is re-rendered, so there is no interactivity gap to
 describe.
 
+**Portals follow their owners.** A portaled element sits outside its owner's region
+(at the `<BfPortals />` outlet, or under `document.body`) and records the owning scope in
+`bf-po`. In step 5 the swap moves the portals owned by the outgoing scopes into the
+outgoing content, so step 3's dispose tears them down with their owners, and imports the
+incoming document's portals owned by the committed region's scopes (at the first outgoing
+portal's position, else at the end of `<body>`). Ownership is transitive: a scope rendered
+inside a portal can own a portal of its own. A morph-preserved `[data-bf-permanent]` node
+keeps its live portals, and the incoming copies for it are not imported. Portals owned by
+anything outside the swapped region (the shell) are untouched. `packages/router/src/portals.ts`.
+
 ## The wedge: environment signals (`searchParams` first)
 
 `searchParams()` is a reactive read of the query string: a same-route, query-only
