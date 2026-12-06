@@ -76,8 +76,16 @@ function portalOwner(el: Element): string | null {
  * owners' own subtree) are not candidates. A portal nested inside another
  * returned portal is not returned separately: it moves with its container.
  * Returned in document order.
+ *
+ * With `boundary` (a region selector), ownership does not pass through a
+ * region rendered inside a portal: that region's scopes own their portals.
  */
-export function portalsOwnedBy(owners: ReadonlySet<string>, doc: ParentNode, exclude: Node): Element[] {
+export function portalsOwnedBy(
+  owners: ReadonlySet<string>,
+  doc: ParentNode,
+  exclude: Node,
+  boundary?: string,
+): Element[] {
   const ids = new Set(owners)
   const candidates = Array.from(doc.querySelectorAll(`[${BF_PORTAL_OWNER}]`)).filter(el => !exclude.contains(el))
   const taken = new Set<Element>()
@@ -87,7 +95,8 @@ export function portalsOwnedBy(owners: ReadonlySet<string>, doc: ParentNode, exc
     for (const el of candidates) {
       if (taken.has(el) || !ids.has(portalOwner(el) ?? '')) continue
       taken.add(el)
-      for (const id of scopeIdsIn(el)) ids.add(id)
+      const skip = new Set(boundary ? Array.from(el.querySelectorAll(boundary)) : [])
+      for (const id of scopeIdsIn(el, skip)) ids.add(id)
       grew = true
     }
   }

@@ -166,4 +166,32 @@ describe('@barefootjs/router — portals in the region diff', () => {
     expect(document.querySelector('button')).toBe(button)
     expect(disposed).toHaveLength(0)
   })
+
+  // The inner region, rendered inside the outer region's portal, owns a
+  // portal of its own (`.sub`).
+  const regionInPortal = (scope: string, trigger: string, inner: string) =>
+    `<!doctype html><html><head><title>p</title></head><body><div bf-region="outer:0"><button bf-s="${scope}">${trigger}</button></div><div class="panel" bf-po="${scope}"><div bf-region="inner:0"><p class="inner" bf-s="In_${scope}">${inner}</p></div></div><div class="sub" bf-po="In_${scope}">sub ${inner}</div></body></html>`
+
+  test('a change only inside a region rendered in a portal swaps that region alone', async () => {
+    load(regionInPortal('Dlg_a', 'open', 'inner A'))
+    const button = document.querySelector('button')
+    await go(regionInPortal('Dlg_b', 'open', 'inner B'))
+
+    expect(document.querySelectorAll('.panel')).toHaveLength(1)
+    expect(document.querySelector('.inner')?.textContent).toBe('inner B')
+    expect(Array.from(document.querySelectorAll('.sub'), el => el.textContent)).toEqual(['sub inner B'])
+    expect(document.querySelector('button')).toBe(button) // the outer region stayed mounted
+  })
+
+  test('when both change, the outer swap carries the portal and its inner region once', async () => {
+    load(regionInPortal('Dlg_a', 'open A', 'inner A'))
+    await go(regionInPortal('Dlg_b', 'open B', 'inner B'))
+
+    expect(document.querySelectorAll('.panel')).toHaveLength(1)
+    expect(document.querySelectorAll('[bf-region="inner:0"]')).toHaveLength(1)
+    expect(document.querySelector('.inner')?.textContent).toBe('inner B')
+    expect(Array.from(document.querySelectorAll('.sub'), el => el.textContent)).toEqual(['sub inner B'])
+    expect(document.querySelector('button')?.textContent).toBe('open B')
+  })
 })
+

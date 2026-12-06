@@ -109,8 +109,18 @@ function indexRegions(root: ParentNode, selector: string): Map<string, Element> 
  */
 export function ownedContentKey(region: Element, selector: string): string {
   const clone = region.cloneNode(true) as Element
-  // `querySelectorAll` on the clone returns descendants only (not the clone
-  // itself), so this masks nested regions, not this one.
+  maskNestedRegions(clone, selector)
+  const portals = ownedPortalsKey(region, clone, selector)
+  stripVolatileHydration(clone)
+  return portals ? `${clone.innerHTML}<!--bf-region-portals-->${portals}` : clone.innerHTML
+}
+
+/**
+ * Replace every region nested under `clone` with an id-keyed placeholder.
+ * `querySelectorAll` returns descendants only (not `clone` itself), so this
+ * masks nested regions, not `clone`.
+ */
+function maskNestedRegions(clone: Element, selector: string): void {
   for (const nested of Array.from(clone.querySelectorAll(selector))) {
     // A deeper region already vanished when its ancestor region was masked.
     if (!clone.contains(nested)) continue
@@ -118,18 +128,20 @@ export function ownedContentKey(region: Element, selector: string): string {
     mask.setAttribute('data-id', nested.getAttribute(BF_REGION) ?? '')
     nested.replaceWith(mask)
   }
-  const portals = ownedPortalsKey(region, clone)
-  stripVolatileHydration(clone)
-  return portals ? `${clone.innerHTML}<!--bf-region-portals-->${portals}` : clone.innerHTML
 }
 
-/** The normalized markup of the portals owned by `masked`'s scopes (a masked clone of `region`). */
-function ownedPortalsKey(region: Element, masked: Element): string {
+/**
+ * The normalized markup of the portals owned by `masked`'s scopes (a masked
+ * clone of `region`). A region rendered inside one of those portals is masked
+ * like a nested region, and its own portals belong to it.
+ */
+function ownedPortalsKey(region: Element, masked: Element, selector: string): string {
   const doc = region.ownerDocument
   if (!doc) return ''
   let key = ''
-  for (const portal of portalsOwnedBy(childScopeIds(masked), doc, region)) {
+  for (const portal of portalsOwnedBy(childScopeIds(masked), doc, region, selector)) {
     const clone = portal.cloneNode(true) as Element
+    maskNestedRegions(clone, selector)
     stripVolatileHydration(clone)
     key += clone.outerHTML
   }
@@ -247,12 +259,25 @@ export function planRegionSwaps(
     const baseline = baselines.get(id) ?? ownedContentKey(current, selector)
     if (incomingKey !== baseline) candidates.push({ current, incoming })
   }
-  // Drop any candidate nested inside another candidate (in the live document):
-  // swapping the ancestor replaces it anyway.
-  const targets = candidates.filter(
-    (c) => !candidates.some((o) => o !== c && o.current.contains(c.current)),
-  )
-  return { mode: 'regions', targets, incomingKeys }
+  return { mode: 'regions', targets: topmostCandidates(candidates), incomingKeys }
+}
+
+/**
+ * Drop any candidate that another candidate's swap replaces anyway: one nested
+ * inside it (in the live document), or one rendered inside a portal it owns
+ * (the swap carries its portals, `swapPortals`).
+ */
+function topmostCandidates(candidates: RegionSwap[]): RegionSwap[] {
+  const replaced = new Set<Element>()
+  for (const o of candidates) {
+    const doc = o.current.ownerDocument
+    const portals = doc ? portalsOwnedBy(childScopeIds(o.current), doc, o.current) : []
+    for (const c of candidates) {
+      if (c === o) continue
+      if (o.current.contains(c.current) || portals.some((p) => p.contains(c.current))) replaced.add(c.current)
+    }
+  }
+  return candidates.filter((c) => !replaced.has(c.current))
 }
 
 /**
