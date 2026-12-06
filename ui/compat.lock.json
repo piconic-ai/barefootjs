@@ -25661,6 +25661,7 @@
       "actual": "renders the child as a slot of the parent (`bf-s=\"test_s0\"`), because the parent itself is built by client JS and mounts the child (by design)",
       "fixtures": [
         "children-body-const-fallback-read",
+        "server-component-async-client-child",
         "server-component-client-child"
       ],
       "adapters": [
