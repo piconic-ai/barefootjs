@@ -2,6 +2,7 @@ package bf
 
 import (
 	"html/template"
+	"net/http/httptest"
 	"regexp"
 	"strings"
 	"testing"
@@ -401,5 +402,50 @@ func TestRepropsLeavesOutAnOverrideTheRowDidNotPass(t *testing.T) {
 	}
 	if base.BfCallerProps["initial"] != 3 {
 		t.Fatalf("the shared instance's payload was changed: %v", base.BfCallerProps)
+	}
+}
+
+// A server component rendered into a streamed boundary (StreamRenderer +
+// RenderFragment) gets the same treatment as a page render: its props stay on
+// the server and its client child arrives as its own root.
+func TestServerComponentInAStreamedBoundary(t *testing.T) {
+	r := serverRenderer(t)
+	sr := NewStreamRenderer(r.templates, func(ctx *RenderContext) string {
+		return "<html><body>" + string(ctx.ComponentHTML) + "</body></html>"
+	})
+
+	scripts := NewScriptCollector()
+	rec := httptest.NewRecorder()
+	w := &mockFlusher{ResponseRecorder: rec}
+	err := sr.Stream(w, StreamOptions{
+		ComponentName: "Cell",
+		Props:         &srvCellProps{ScopeID: "Cell_page", BfCallerProps: map[string]interface{}{}},
+		Boundaries: []AsyncBoundary{{
+			ID:           "a0",
+			FallbackHTML: "<p>Loading...</p>",
+			Resolve: func() (string, error) {
+				props := newSrvRow("Row_stream", "", "")
+				html := r.RenderFragment(RenderOptions{ComponentName: "Row", Props: &props}, scripts, NewPortalCollector())
+				return string(html) + string(BfScripts(scripts)), nil
+			},
+		}},
+	})
+	if err != nil {
+		t.Fatalf("Stream: %v", err)
+	}
+	body := rec.Body.String()
+	chunk := body[strings.Index(body, `<template bf-async-resolve="a0">`):]
+	if strings.Contains(body, "tok_SECRET") {
+		t.Fatalf("the server component's prop reached the stream:\n%s", body)
+	}
+	if !strings.Contains(chunk, `<li bf-s="Row_stream" >`) {
+		t.Fatalf("server root in the chunk: want bf-s alone, got:\n%s", chunk)
+	}
+	avatar := regexp.MustCompile(`<b bf-s="Avatar_[a-z0-9]{6}" bf-r="" bf-p="\{&#34;name&#34;:&#34;Ada&#34;\}"></b>`)
+	if !avatar.MatchString(chunk) || strings.Count(chunk, "bf-r") != 1 {
+		t.Fatalf("client child in the chunk: want one root with its own props, got:\n%s", chunk)
+	}
+	if !strings.Contains(chunk, `/client/Avatar.js`) {
+		t.Fatalf("the client child's script did not reach the chunk:\n%s", chunk)
 	}
 }

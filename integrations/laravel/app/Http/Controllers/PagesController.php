@@ -136,7 +136,12 @@ HTML;
                 'island_counter' => 'IslandCounter',
                 'island_theme_provider' => 'IslandThemeProvider',
                 'island_theme_label' => 'IslandThemeLabel',
+                'island_dialog' => 'IslandDialog',
+                'server_islands_note' => 'ServerIslandsNote',
             ],
+            // The dialog's `open` signal has no prop to read; seed it from
+            // the manifest's ssrDefaults as the todo routes do.
+            signalInit: ['island_dialog' => static fn (array $p) => ExampleApp::stashFromSsrDefaults('IslandDialog', $p)],
             stash: [
                 'token' => 'tok_4100_SECRET',
                 'user' => ['name' => 'Ada', 'email' => 'ada@example.test'],

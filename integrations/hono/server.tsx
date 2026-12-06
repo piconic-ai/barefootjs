@@ -20,8 +20,10 @@ import { Form } from '@/components/Form'
 import { PortalExample } from '@/components/PortalExample'
 import ConditionalReturn from '@/components/ConditionalReturn'
 import { ServerIslands } from '@/components/ServerIslands'
+import { BfAsync } from '@barefootjs/hono/async'
 import { AIChatPage } from './components/AIChatPage'
 import { blog } from './blog'
+import { Assets } from './dist/bf-assets'
 
 const BASE_PATH = process.env.BASE_PATH ?? '/integrations/hono'
 const link = (path: string) => `${BASE_PATH}${path}`
@@ -280,6 +282,50 @@ app.get('/server-islands', (c) => {
         ]}
       />
       <p><a href={link('/')}>← Back</a></p>
+    </div>
+  )
+})
+
+// #4100: the server component and its islands arrive in a streamed chunk
+// (BfAsync). Pinned by e2e/server-islands-nav.spec.ts.
+async function Delayed({ ms, children }: { ms: number; children: any }) {
+  await new Promise((r) => setTimeout(r, ms))
+  return children
+}
+app.get('/server-islands-stream', (c) => {
+  return c.render(
+    <div>
+      <h1>Streamed server component</h1>
+      <BfAsync fallback={<p className="stream-fallback">Loading…</p>}>
+        <Delayed ms={400}>
+          <ServerIslands
+            token="tok_4100_SECRET"
+            user={{ name: 'Ada', email: 'ada@example.test' }}
+            theme="dark"
+            items={[{ id: 'a', label: 'first', count: 10 }]}
+          />
+        </Delayed>
+      </BfAsync>
+    </div>
+  )
+})
+
+// #4100: the router swaps a region holding a server component and its islands.
+// Pinned by e2e/server-islands-nav.spec.ts.
+const ROUTER_PAGES: Record<string, { name: string; items: { id: string; label: string; count: number }[]; next: string }> = {
+  a: { name: 'Ada', items: [{ id: 'a1', label: 'alpha', count: 10 }, { id: 'a2', label: 'beta', count: 20 }], next: 'b' },
+  b: { name: 'Bob', items: [{ id: 'b1', label: 'gamma', count: 30 }], next: 'a' },
+}
+app.get('/server-islands-router/:page', (c) => {
+  const p = ROUTER_PAGES[c.req.param('page')] ?? ROUTER_PAGES.a
+  return c.render(
+    <div>
+      <div bf-region="ri:0">
+        <h1 className="ri-title">Page {p.name}</h1>
+        <a className="ri-next" href={link(`/server-islands-router/${p.next}`)}>Go to {p.next}</a>
+        <ServerIslands token="tok_4100_SECRET" user={{ name: p.name, email: 'ada@example.test' }} theme="dark" items={p.items} />
+      </div>
+      <script type="module" src={Assets.RouterEntry} />
     </div>
   )
 })
