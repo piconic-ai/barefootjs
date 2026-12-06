@@ -364,6 +364,28 @@ app.get('/server-islands-router/:page', (c) => {
   )
 })
 
+// A portal island inside a router region. Its SSR-placed portal sits at the
+// `<BfPortals />` outlet, outside the region, so a swap must move portals with
+// their owners. Pinned by e2e/portal-nav.spec.ts.
+const PORTAL_NAV_PAGES: Record<string, { title: string; portal: boolean; next: string }> = {
+  a: { title: 'With portal A', portal: true, next: 'b' },
+  b: { title: 'With portal B', portal: true, next: 'c' },
+  c: { title: 'Without portal', portal: false, next: 'a' },
+}
+app.get('/portal-nav/:page', (c) => {
+  const p = PORTAL_NAV_PAGES[c.req.param('page')] ?? PORTAL_NAV_PAGES.a
+  return c.render(
+    <div>
+      <div bf-region="pn:0">
+        <h1 className="pn-title">{p.title}</h1>
+        <a className="pn-next" href={link(`/portal-nav/${p.next}`)}>Next</a>
+        {p.portal ? <PortalExample /> : null}
+      </div>
+      <script type="module" src={Assets.RouterEntry} />
+    </div>
+  )
+})
+
 app.get('/ai-chat', (c) => {
   return c.render(<AIChatPage />)
 })

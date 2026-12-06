@@ -4,10 +4,9 @@
  * server component's subtree, and `/server-islands-router/:page` puts it in a
  * `bf-region` the client router swaps.
  *
- * The portaled dialog `ServerIslands` renders is not exercised across a swap:
- * an SSR-portaled panel lives outside the region, which the router does not
- * carry over (spec/router.md, Limitations). That is unrelated to the parent
- * being a server component; a "use client" parent behaves the same.
+ * The portaled dialog `ServerIslands` renders is not exercised across a swap
+ * here: carrying SSR-placed portals with their owners is the router's job
+ * whatever the parent is, and `e2e/portal-nav.spec.ts` pins it.
  */
 
 import { test, expect, type Page } from '@playwright/test'

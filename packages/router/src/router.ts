@@ -23,6 +23,7 @@ import {
   type RegionSwap,
 } from './region.ts'
 import { buildMorphedContent } from './morph.ts'
+import { swapPortals } from './portals.ts'
 import {
   defaultDispose,
   defaultRehydrate,
@@ -126,6 +127,30 @@ export function startRouter(options: RouterOptions = {}): Router {
 
   active = state
   return { stop: state.stop, navigate, prefetch: (url) => prefetch(url) }
+}
+
+/**
+ * Replace one region's children with the incoming region's, synchronously, and
+ * return the outgoing content: a shallow clone of the region element holding
+ * the old children, ready for `dispose`. With `morph`, matched
+ * `[data-bf-permanent]` live nodes are moved into the new tree instead.
+ *
+ * Portals live outside the region, so they follow their owners here: the
+ * outgoing ones join the returned content (disposed with it) and the incoming
+ * page's are imported. A morph-preserved permanent node keeps its own.
+ */
+function swapRegionContent(current: Element, incoming: Element, incomingDoc: Document, morph: boolean): Element {
+  const livePermanents = morph ? Array.from(current.querySelectorAll('[data-bf-permanent]')) : []
+  const nodes = importRegionChildren(incoming)
+  const fragment = morph ? buildMorphedContent(current, nodes) : toFragment(nodes)
+  const outgoing = current.cloneNode(false) as Element
+  // An explicit drain (rather than `append(...current.childNodes)`) is
+  // unambiguous about not skipping nodes while the live `childNodes` shrinks.
+  while (current.firstChild) outgoing.append(current.firstChild)
+  current.replaceChildren(fragment)
+  const kept = new Set(livePermanents.filter(el => current.contains(el)))
+  swapPortals(current, outgoing, incoming, incomingDoc, kept)
+  return outgoing
 }
 
 /** Collect nodes into a fragment (the non-morph swap path). */
@@ -330,14 +355,7 @@ export async function navigate(url: string, options: NavigateOptions = {}): Prom
     // single region this is exactly the v0 `replaceChildren` swap.
     const swapped: { region: Element; outgoing: Element }[] = []
     for (const { current, incoming } of targets) {
-      const nodes = importRegionChildren(incoming)
-      const fragment = state.morph ? buildMorphedContent(current, nodes) : toFragment(nodes)
-      const outgoing = current.cloneNode(false) as Element
-      // An explicit drain (rather than `append(...current.childNodes)`) is
-      // unambiguous about not skipping nodes while the live `childNodes` shrinks.
-      while (current.firstChild) outgoing.append(current.firstChild)
-      current.replaceChildren(fragment)
-      swapped.push({ region: current, outgoing })
+      swapped.push({ region: current, outgoing: swapRegionContent(current, incoming, incomingDoc, state.morph) })
     }
     // Commit the page's identity: the title (also handed to the route
     // announcement below) and the allowlisted `<head>` metadata — description,
