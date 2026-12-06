@@ -19,16 +19,47 @@ function collectErrors(page: Page): string[] {
   const errors: string[] = []
   page.on('pageerror', e => errors.push(String(e)))
   page.on('console', m => {
-    if (m.type() === 'error') errors.push(m.text())
+    if (m.type() !== 'error') return
+    // The browser's own favicon probe: the integration serves none, and a
+    // Chromium build that requests it logs the 404 as a console error.
+    if (new URL(m.location().url || 'about:blank').pathname.endsWith('/favicon.ico')) return
+    errors.push(m.text())
   })
   return errors
 }
 
+/**
+ * The response body as it arrives: each chunk's text, in order. A streamed
+ * boundary arrives in a later chunk than the shell that holds its fallback.
+ */
+async function readChunks(url: string): Promise<string[]> {
+  const res = await fetch(url)
+  const reader = res.body!.getReader()
+  const decoder = new TextDecoder()
+  const chunks: string[] = []
+  for (;;) {
+    const { done, value } = await reader.read()
+    if (done) break
+    chunks.push(decoder.decode(value, { stream: true }))
+  }
+  return chunks
+}
+
 test.describe('Server component in a streamed chunk', () => {
-  test('the streamed islands carry no server-only value and hydrate', async ({ page, request }) => {
-    const html = await (await request.get(`${BASE}/server-islands-stream`)).text()
-    expect(html).toContain('class="server-islands')
+  test('the fallback is sent first, and the islands arrive in a later chunk', async () => {
+    const chunks = await readChunks(`${BASE}/server-islands-stream`)
+    const fallbackAt = chunks.findIndex(c => c.includes('stream-fallback'))
+    const islandsAt = chunks.findIndex(c => c.includes('class="server-islands'))
+    expect(fallbackAt).toBeGreaterThanOrEqual(0)
+    expect(islandsAt).toBeGreaterThan(fallbackAt)
+    // The shell that carries the fallback does not carry the islands.
+    expect(chunks.slice(0, islandsAt).join('')).not.toContain('island-counter')
+
+    const html = chunks.join('')
     for (const value of SERVER_ONLY_VALUES) expect(html).not.toContain(value)
+  })
+
+  test('the streamed islands hydrate', async ({ page }) => {
 
     const errors = collectErrors(page)
     await page.goto(`${BASE}/server-islands-stream`)
