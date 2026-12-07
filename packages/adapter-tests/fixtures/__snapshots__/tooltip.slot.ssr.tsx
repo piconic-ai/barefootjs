@@ -27,28 +27,29 @@ type SlotPropsWithHydration = SlotProps & {
   __bfUnit?: string
   __bfServerParent?: string
   __bfServerMount?: string
+  __bfUnsendable?: Record<string, string>
   "data-key"?: string | number
 }
 
 export type { SlotProps }
 
-export function Slot({ children, className, __instanceId, __bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfRow: __bfRowIn, __bfUnit, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": _dataKey, ...props }: SlotPropsWithHydration = {} as SlotPropsWithHydration) {
-  const __bf = bfScope('Slot', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit })
+export function Slot({ children, className, __instanceId, __bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfRow: __bfRowIn, __bfUnit, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, __bfUnsendable, "data-key": _dataKey, ...props }: SlotPropsWithHydration = {} as SlotPropsWithHydration) {
+  const __bf = bfScope('Slot', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit, link: { child: __bfChild, noSerialize: __bfNoSerialize, parentProps: __bfParentProps, host: __bfParent, mount: __bfMount }, unsendable: __bfUnsendable })
   const __scopeId = __bf.id
   // The loops around a call extend this path; see renderLoop.
   const __bfRow = __bf.row
 
   // Serialize props for client hydration — root mounts only. A child's bf-p
-  // is never read (it gets props live via initChild), and __bfNoSerialize
+  // is never read (it gets props live via initChild), and noSerialize
   // says the same for a component that is its parent's entire JSX body, so
   // neither one pays for — or can fail SSR on — a value nothing will read.
-  let __bfPropsJson = __bfParentProps
-  if (!__bfChild && !__bfNoSerialize) {
+  let __bfPropsJson = __bf.link.parentProps
+  if (!__bf.link.child && !__bf.link.noSerialize) {
     const __hydrateProps: Record<string, unknown> = {}
     for (const [__k, __v] of Object.entries(props)) if (!(typeof __v === 'object' && __v !== null && 'isEscaped' in __v)) __hydrateProps[__k] = __v
     if (!(typeof children === 'object' && children !== null && 'isEscaped' in children)) __hydrateProps['children'] = children
     if (!(typeof className === 'object' && className !== null && 'isEscaped' in className)) __hydrateProps['className'] = className
-    __bfPropsJson = __bfParentProps || serializeHydrationProps(__hydrateProps, 'Slot', {})
+    __bfPropsJson = __bf.link.parentProps || serializeHydrationProps(__hydrateProps, 'Slot', {})
   }
 
   if (children && isValidElement(children)) {

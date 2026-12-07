@@ -46,6 +46,7 @@ type KbdPropsWithHydration = KbdProps & {
   __bfUnit?: string
   __bfServerParent?: string
   __bfServerMount?: string
+  __bfUnsendable?: Record<string, string>
   "data-key"?: string | number
 }
 
@@ -61,29 +62,30 @@ type KbdGroupPropsWithHydration = KbdGroupProps & {
   __bfUnit?: string
   __bfServerParent?: string
   __bfServerMount?: string
+  __bfUnsendable?: Record<string, string>
   "data-key"?: string | number
 }
 
 export type { KbdProps, KbdGroupProps }
 
-export function Kbd({ className = '', asChild = false, children, __instanceId, __bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfRow: __bfRowIn, __bfUnit, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props }: KbdPropsWithHydration = {} as KbdPropsWithHydration) {
-  const __bf = bfScope('Kbd', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit })
+export function Kbd({ className = '', asChild = false, children, __instanceId, __bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfRow: __bfRowIn, __bfUnit, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, __bfUnsendable, "data-key": __dataKey, ...props }: KbdPropsWithHydration = {} as KbdPropsWithHydration) {
+  const __bf = bfScope('Kbd', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit, link: { child: __bfChild, noSerialize: __bfNoSerialize, parentProps: __bfParentProps, host: __bfParent, mount: __bfMount }, unsendable: __bfUnsendable })
   const __scopeId = __bf.id
   // The loops around a call extend this path; see renderLoop.
   const __bfRow = __bf.row
 
   // Serialize props for client hydration — root mounts only. A child's bf-p
-  // is never read (it gets props live via initChild), and __bfNoSerialize
+  // is never read (it gets props live via initChild), and noSerialize
   // says the same for a component that is its parent's entire JSX body, so
   // neither one pays for — or can fail SSR on — a value nothing will read.
-  let __bfPropsJson = __bfParentProps
-  if (!__bfChild && !__bfNoSerialize) {
+  let __bfPropsJson = __bf.link.parentProps
+  if (!__bf.link.child && !__bf.link.noSerialize) {
     const __hydrateProps: Record<string, unknown> = {}
     for (const [__k, __v] of Object.entries(props)) if (!(typeof __v === 'object' && __v !== null && 'isEscaped' in __v)) __hydrateProps[__k] = __v
     if (!(typeof className === 'object' && className !== null && 'isEscaped' in className)) __hydrateProps['className'] = className
     if (!(typeof asChild === 'object' && asChild !== null && 'isEscaped' in asChild)) __hydrateProps['asChild'] = asChild
     if (!(typeof children === 'object' && children !== null && 'isEscaped' in children)) __hydrateProps['children'] = children
-    __bfPropsJson = __bfParentProps || serializeHydrationProps(__hydrateProps, 'Kbd', {})
+    __bfPropsJson = __bf.link.parentProps || serializeHydrationProps(__hydrateProps, 'Kbd', {})
   }
 
   if (asChild) {
@@ -92,28 +94,28 @@ export function Kbd({ className = '', asChild = false, children, __instanceId, _
     )
   }
   return (
-    <kbd data-slot="kbd" className={`pointer-events-none inline-flex h-5 w-fit min-w-5 items-center justify-center gap-1 rounded-sm border bg-muted px-1 font-sans text-xs font-medium text-muted-foreground select-none [&_svg:not([class*=size-])]:size-3 ${className}`} {...props} bf-s={__scopeId} {...(__bfParent ? { "bf-h": __bfParent } : {})} {...(__bfMount ? { "bf-m": __bfMount } : {})} {...(!__bfChild ? { "bf-r": "" } : {})} {...(!__bfChild && __bfPropsJson ? { "bf-p": __bfPropsJson } : {})} {...(__dataKey !== undefined ? { "data-key": __dataKey } : {})} bf="s0">{children}</kbd>
+    <kbd data-slot="kbd" className={`pointer-events-none inline-flex h-5 w-fit min-w-5 items-center justify-center gap-1 rounded-sm border bg-muted px-1 font-sans text-xs font-medium text-muted-foreground select-none [&_svg:not([class*=size-])]:size-3 ${className}`} {...props} bf-s={__scopeId} {...(__bf.link.host ? { "bf-h": __bf.link.host } : {})} {...(__bf.link.mount ? { "bf-m": __bf.link.mount } : {})} {...(!__bf.link.child ? { "bf-r": "" } : {})} {...(!__bf.link.child && __bfPropsJson ? { "bf-p": __bfPropsJson } : {})} {...(__dataKey !== undefined ? { "data-key": __dataKey } : {})} bf="s0">{children}</kbd>
   )
 }
 
-export function KbdGroup({ className = '', asChild = false, children, __instanceId, __bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfRow: __bfRowIn, __bfUnit, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props }: KbdGroupPropsWithHydration = {} as KbdGroupPropsWithHydration) {
-  const __bf = bfScope('KbdGroup', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit })
+export function KbdGroup({ className = '', asChild = false, children, __instanceId, __bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfRow: __bfRowIn, __bfUnit, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, __bfUnsendable, "data-key": __dataKey, ...props }: KbdGroupPropsWithHydration = {} as KbdGroupPropsWithHydration) {
+  const __bf = bfScope('KbdGroup', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit, link: { child: __bfChild, noSerialize: __bfNoSerialize, parentProps: __bfParentProps, host: __bfParent, mount: __bfMount }, unsendable: __bfUnsendable })
   const __scopeId = __bf.id
   // The loops around a call extend this path; see renderLoop.
   const __bfRow = __bf.row
 
   // Serialize props for client hydration — root mounts only. A child's bf-p
-  // is never read (it gets props live via initChild), and __bfNoSerialize
+  // is never read (it gets props live via initChild), and noSerialize
   // says the same for a component that is its parent's entire JSX body, so
   // neither one pays for — or can fail SSR on — a value nothing will read.
-  let __bfPropsJson = __bfParentProps
-  if (!__bfChild && !__bfNoSerialize) {
+  let __bfPropsJson = __bf.link.parentProps
+  if (!__bf.link.child && !__bf.link.noSerialize) {
     const __hydrateProps: Record<string, unknown> = {}
     for (const [__k, __v] of Object.entries(props)) if (!(typeof __v === 'object' && __v !== null && 'isEscaped' in __v)) __hydrateProps[__k] = __v
     if (!(typeof className === 'object' && className !== null && 'isEscaped' in className)) __hydrateProps['className'] = className
     if (!(typeof asChild === 'object' && asChild !== null && 'isEscaped' in asChild)) __hydrateProps['asChild'] = asChild
     if (!(typeof children === 'object' && children !== null && 'isEscaped' in children)) __hydrateProps['children'] = children
-    __bfPropsJson = __bfParentProps || serializeHydrationProps(__hydrateProps, 'KbdGroup', {})
+    __bfPropsJson = __bf.link.parentProps || serializeHydrationProps(__hydrateProps, 'KbdGroup', {})
   }
 
   if (asChild) {
@@ -122,6 +124,6 @@ export function KbdGroup({ className = '', asChild = false, children, __instance
     )
   }
   return (
-    <kbd data-slot="kbd-group" className={`inline-flex items-center gap-1 ${className}`} {...props} bf-s={__scopeId} {...(__bfParent ? { "bf-h": __bfParent } : {})} {...(__bfMount ? { "bf-m": __bfMount } : {})} {...(!__bfChild ? { "bf-r": "" } : {})} {...(!__bfChild && __bfPropsJson ? { "bf-p": __bfPropsJson } : {})} {...(__dataKey !== undefined ? { "data-key": __dataKey } : {})} bf="s0">{children}</kbd>
+    <kbd data-slot="kbd-group" className={`inline-flex items-center gap-1 ${className}`} {...props} bf-s={__scopeId} {...(__bf.link.host ? { "bf-h": __bf.link.host } : {})} {...(__bf.link.mount ? { "bf-m": __bf.link.mount } : {})} {...(!__bf.link.child ? { "bf-r": "" } : {})} {...(!__bf.link.child && __bfPropsJson ? { "bf-p": __bfPropsJson } : {})} {...(__dataKey !== undefined ? { "data-key": __dataKey } : {})} bf="s0">{children}</kbd>
   )
 }
