@@ -81,15 +81,24 @@ function portalOwner(el: Element): string | null {
  * children of a region rendered inside a portal: their scopes own their
  * portals. A scope on the outermost such region element itself still counts
  * here; one on a region nested deeper belongs to the region around it.
+ *
+ * `kept` (the navigation's morph-preserved `[data-bf-permanent]` nodes) is a
+ * complete boundary: a kept node survives the swap wherever it goes, so its
+ * scopes never become owners, also when it sits inside a portal that is taken
+ * (ownership does not pass through it to its own portals), and a portal inside
+ * a kept node is not a candidate (it travels with the node).
  */
 export function portalsOwnedBy(
   owners: ReadonlySet<string>,
   doc: ParentNode,
   exclude: Node,
   boundary?: string,
+  kept: ReadonlySet<Element> = new Set(),
 ): Element[] {
   const ids = new Set(owners)
-  const candidates = Array.from(doc.querySelectorAll(`[${BF_PORTAL_OWNER}]`)).filter(el => !exclude.contains(el))
+  const candidates = Array.from(doc.querySelectorAll(`[${BF_PORTAL_OWNER}]`)).filter(
+    el => !exclude.contains(el) && !insideAny(el, kept),
+  )
   const taken = new Set<Element>()
   let grew = true
   while (grew) {
@@ -97,19 +106,35 @@ export function portalsOwnedBy(
     for (const el of candidates) {
       if (taken.has(el) || !ids.has(portalOwner(el) ?? '')) continue
       taken.add(el)
-      const regions = boundary ? outermost(Array.from(el.querySelectorAll(boundary))) : []
-      for (const id of scopeIdsIn(el, new Set(regions))) ids.add(id)
-      // A region element inside the portal is replaced with the portal, so a
-      // scope it carries itself still belongs here; only its children are
-      // the inner region's own (a region nested deeper belongs to that one).
-      for (const region of regions) {
-        const own = region.getAttribute(BF_SCOPE)
-        if (own) ids.add(own)
-      }
+      for (const id of portalScopeIds(el, boundary, kept)) ids.add(id)
       grew = true
     }
   }
   return candidates.filter(el => taken.has(el) && !hasTakenAncestor(el, taken))
+}
+
+/**
+ * The scope ids a taken portal adds to the owners: those rendered inside it,
+ * minus the children of a region inside it (`boundary`) and minus the
+ * subtrees of kept nodes.
+ */
+function portalScopeIds(portal: Element, boundary: string | undefined, kept: ReadonlySet<Element>): Set<string> {
+  const regions = boundary ? outermost(Array.from(portal.querySelectorAll(boundary))) : []
+  const ids = scopeIdsIn(portal, new Set([...regions, ...kept]))
+  // A region element inside the portal is replaced with the portal, so a
+  // scope it carries itself still belongs here; only its children are
+  // the inner region's own (a region nested deeper belongs to that one).
+  for (const region of regions) {
+    const own = region.getAttribute(BF_SCOPE)
+    if (own) ids.add(own)
+  }
+  return ids
+}
+
+/** Whether `el` is one of `nodes` or inside one. */
+function insideAny(el: Element, nodes: ReadonlySet<Element>): boolean {
+  for (const node of nodes) if (node.contains(el)) return true
+  return false
 }
 
 /** The elements of `els` that are not inside another one of them. */
@@ -147,7 +172,7 @@ export function swapPortals(
   incomingDoc: Document,
   kept: ReadonlySet<Element>,
 ): void {
-  const leaving = portalsOwnedBy(childScopeIds(outgoing, kept), document, region)
+  const leaving = portalsOwnedBy(childScopeIds(outgoing, kept), document, region, undefined, kept)
   const arriving = portalsOwnedBy(childScopeIds(region, kept), incomingDoc, incomingRegion)
   const anchor = leaving[0] ?? null
   for (const el of arriving) {

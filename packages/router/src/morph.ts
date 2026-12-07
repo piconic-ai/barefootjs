@@ -84,8 +84,9 @@ export function buildMorphedContent(
  * Rules, in order of the swaps and of each swap's placeholders: one live node
  * per key (the first under `live` in document order); no placeholder inside an
  * already matched one within the same incoming region (it is discarded with its
- * ancestor, whose live node brings its own nested permanents); and never a live
- * node that encloses the region it would move into. Reads only, so the region
+ * ancestor, whose live node brings its own nested permanents); never a live
+ * node that encloses the region it would move into; and no set of moves that
+ * together would put a live node inside itself (`dropCycles`). Reads only, so the region
  * diff can tell which live nodes a navigation keeps by the same rules
  * `buildMorphedContent` applies.
  */
@@ -93,8 +94,54 @@ export function matchPermanents(live: ParentNode, swaps: readonly PermanentSwap[
   const pairs = new Map<Element, Element>()
   const liveByKey = indexLivePermanents(live)
   if (liveByKey.size === 0) return pairs
-  for (const swap of swaps) matchSwap(swap, liveByKey, pairs)
+  const destination = new Map<Element, Element>() // live node → the region it moves into
+  for (const swap of swaps) matchSwap(swap, liveByKey, pairs, destination)
+  dropCycles(pairs, destination)
   return pairs
+}
+
+/**
+ * Drop the pairs whose moves, taken together, would put a live node inside
+ * itself, so the placeholder renders fresh instead and no swap throws midway.
+ * Each pair alone is checked when matched (a node never moves into a region it
+ * encloses), but two can form a cycle: live P wraps region A and Q wraps B, and
+ * the incoming page puts Q's placeholder in A and P's in B. Of each cycle, the
+ * pair matched last is dropped, so the result is deterministic.
+ */
+function dropCycles(pairs: Map<Element, Element>, destination: Map<Element, Element>): void {
+  for (let node = findCycleMember(destination); node; node = findCycleMember(destination)) {
+    destination.delete(node)
+    for (const [placeholder, live] of pairs) if (live === node) pairs.delete(placeholder)
+  }
+}
+
+/**
+ * A live node on a cycle of planned moves (the one matched last on it), or
+ * null. After the moves, a node's nearest moving ancestor is the nearest moving
+ * node around its destination region, so following that link from a node and
+ * arriving back at it is a cycle.
+ */
+function findCycleMember(destination: ReadonlyMap<Element, Element>): Element | null {
+  const order = Array.from(destination.keys())
+  const parentOf = (node: Element): Element | null => {
+    for (let p: Element | null = destination.get(node) ?? null; p; p = p.parentElement) {
+      if (destination.has(p)) return p
+    }
+    return null
+  }
+  for (const start of order) {
+    const path: Element[] = []
+    let node: Element | null = start
+    while (node && !path.includes(node)) {
+      path.push(node)
+      node = parentOf(node)
+    }
+    if (node) {
+      const cycle = path.slice(path.indexOf(node))
+      return cycle.reduce((a, b) => (order.indexOf(b) > order.indexOf(a) ? b : a))
+    }
+  }
+  return null
 }
 
 /** The first live permanent node per key under `root`, in document order. */
@@ -108,13 +155,19 @@ function indexLivePermanents(root: ParentNode): Map<string, Element> {
 }
 
 /** Match one swap's placeholders against the still-unclaimed live nodes, claiming each match. */
-function matchSwap(swap: PermanentSwap, liveByKey: Map<string, Element>, pairs: Map<Element, Element>): void {
+function matchSwap(
+  swap: PermanentSwap,
+  liveByKey: Map<string, Element>,
+  pairs: Map<Element, Element>,
+  destination: Map<Element, Element>,
+): void {
   for (const placeholder of swap.incoming.querySelectorAll(PERMANENT_SELECTOR)) {
     if (pairs.has(placeholder) || insideMatched(placeholder, swap.incoming, pairs)) continue
     const key = permanentKey(placeholder)
     const node = key ? liveByKey.get(key) : undefined
     if (!key || !node || node.contains(swap.current)) continue
     pairs.set(placeholder, node)
+    destination.set(node, swap.current)
     liveByKey.delete(key) // one live node per key
   }
 }

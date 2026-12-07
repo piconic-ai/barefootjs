@@ -144,6 +144,56 @@ describe('@barefootjs/router — portals across a swap', () => {
     for (const out of disposed) expect(out.querySelector('#live')).toBeNull()
   })
 
+  // A kept permanent rendered inside an outgoing portal: the portal leaves with
+  // its owner (Host_a), but ownership does not pass through the kept player to
+  // the player's own, separate outlet.
+  const hostedPlayer = (a: string, b: string, outlet: string) =>
+    `<!doctype html><html><head><title>p</title></head><body><div bf-region="a:0">${a}</div><div bf-region="b:0">${b}</div>${outlet}</body></html>`
+
+  test('a kept permanent inside an outgoing portal keeps its own outlet', async () => {
+    load(hostedPlayer(
+      '<div bf-s="Host_a">host</div>',
+      '<p>B</p>',
+      '<div id="hostout" bf-po="Host_a"><div data-bf-permanent="player" bf-s="Player_a">player</div></div>' +
+        '<div id="playerout" bf-po="Player_a">player panel</div>',
+    ))
+    const player = document.querySelector('[data-bf-permanent="player"]')
+    const playerOut = document.getElementById('playerout')
+    await go(hostedPlayer(
+      '<p>A2</p>',
+      '<p>B2</p><div data-bf-permanent="player" bf-s="Player_b">player</div>',
+      '<div id="newout" bf-po="Player_b">fresh panel</div>',
+    ))
+
+    expect(document.querySelector('[data-bf-permanent="player"]')).toBe(player)
+    expect(document.querySelector('[bf-region="b:0"]')?.contains(player)).toBe(true)
+    expect(document.getElementById('playerout')).toBe(playerOut)
+    expect(portalIds()).toEqual(['playerout'])
+    for (const out of disposed) {
+      expect(out.contains(playerOut)).toBe(false)
+      expect(out.contains(player)).toBe(false)
+    }
+  })
+
+  test('a region in the surviving outlet of such a kept permanent is still swapped on its own', async () => {
+    load(hostedPlayer(
+      '<div bf-s="Host_a">host</div>',
+      '<p>B</p>',
+      '<div id="hostout" bf-po="Host_a"><div data-bf-permanent="player" bf-s="Player_a">player</div></div>' +
+        '<div id="playerout" bf-po="Player_a"><div bf-region="pout:0"><p class="pout">X</p></div></div>',
+    ))
+    const playerOut = document.getElementById('playerout')
+    await go(hostedPlayer(
+      '<p>A2</p>',
+      '<p>B2</p><div data-bf-permanent="player" bf-s="Player_b">player</div>',
+      '<div id="newout" bf-po="Player_b"><div bf-region="pout:0"><p class="pout">Y</p></div></div>',
+    ))
+
+    expect(document.getElementById('playerout')).toBe(playerOut)
+    expect(Array.from(document.querySelectorAll('.pout'), el => el.textContent)).toEqual(['Y'])
+    expect(portalIds()).toEqual(['playerout'])
+  })
+
   test('a portaled child component is owned through its host (bf-h)', async () => {
     // A compiled portaled child stamps its own id in bf-po and its host in bf-h.
     load(page('<div bf-s="Page_a">A</div>', '<div id="pa" bf-s="Panel_a" bf-po="Panel_a" bf-h="Page_a">panel A</div>'))

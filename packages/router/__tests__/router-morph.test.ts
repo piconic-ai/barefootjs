@@ -288,4 +288,36 @@ describe('@barefootjs/router — data-bf-permanent matched document-wide across 
     expect(document.querySelectorAll('#player').length).toBe(1)
     for (const out of disposed) expect(out.contains(player)).toBe(false)
   })
+
+  test('two permanents that wrap each other\'s destination region: the cycle is broken, both regions swap', async () => {
+    // Live P wraps region A and Q wraps region B; the incoming page puts Q in A
+    // and P in B. Each move alone is legal, but both together would put P
+    // inside itself. The pair matched last (P → B) is dropped: its placeholder
+    // renders fresh, Q moves into A, and no swap throws midway.
+    document.body.innerHTML =
+      '<div data-bf-permanent="p" id="P"><div bf-region="r:0" id="ra"><p>a</p></div></div>' +
+      '<div data-bf-permanent="q" id="Q"><div bf-region="r:1" id="rb"><p>b</p></div></div>'
+    const p = document.getElementById('P') as Element
+    const q = document.getElementById('Q') as Element
+    mockFetch(() =>
+      `<!doctype html><html><head><title>p</title></head><body>${twoRegions(
+        '<p>a2</p><div data-bf-permanent="q">fresh q</div>',
+        '<p>b2</p><div data-bf-permanent="p">fresh p</div>',
+      )}</body></html>`,
+    )
+    router = startRouter({ rehydrate: () => {}, dispose: () => {} })
+    await navigate('/b')
+    await flush()
+
+    const ra = document.getElementById('ra') as Element
+    const rb = document.getElementById('rb') as Element
+    expect(ra.textContent).toContain('a2')
+    expect(rb.textContent).toContain('b2')
+    // Q moved into A (inside P), keeping its live node; P stays where it was.
+    expect(ra.contains(q)).toBe(true)
+    expect(p.contains(ra)).toBe(true)
+    expect(document.contains(p)).toBe(true)
+    // P's placeholder in B rendered fresh.
+    expect(rb.querySelector('[data-bf-permanent="p"]')?.textContent).toBe('fresh p')
+  })
 })
