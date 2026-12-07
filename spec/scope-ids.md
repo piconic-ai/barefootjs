@@ -120,18 +120,25 @@ A region's or fragment's content is replaced on its own, while the instance that
 can stay in the shell. A host link (`bf-h`, `bf-m`) across that boundary would point the new
 content at a host whose init already ran: the hydration walk skips a linked instance and waits
 for its host to call `initChild`, which never happens again. So the boundary is also an
-ownership boundary:
+ownership boundary.
 
-- An interactive instance whose unit is a region or a fragment, rendered by a parent in
-  another unit, is an **independent root**. It carries no host link, serializes its own props
-  (`bf-p`), and initializes itself when it is hydrated or swapped in, as a client component
-  under a server component already does.
+An instance's **swap context** is the innermost region or fragment around it, or the document
+when there is none. A permanent node does not start a swap context: it sits in the one around
+it, because that is where the router inserts it the first time it appears.
+
+- An interactive instance rendered by a parent in another swap context is an **independent
+  root**. It carries no host link, serializes its own props (`bf-p`), and initializes itself
+  when it is hydrated or inserted, as a client component under a server component already does.
 - Its props must therefore be serializable. A function, a signal, a memo or any other reactive
-  value passed to it from the other unit is an error at render time, naming the component, the
-  prop and the region (or fragment). The compiler marks such call sites so the check costs
-  nothing elsewhere.
-- A **permanent** node keeps host links: the live node is kept, and its host is in the shell
-  that is kept with it.
+  value passed to it from the other swap context is an error at render time, naming the
+  component, the prop and the region (or fragment). The compiler marks such call sites so the
+  check costs nothing elsewhere.
+- This holds for a permanent node too. A permanent node in a region, rendered by a parent in
+  the shell, is an independent root: the first navigation that brings its key inserts it
+  fresh, and it initializes itself; a later navigation that keeps it moves the live node,
+  already initialized, which the walk skips. A permanent node in the same swap context as its
+  host keeps its host links: the host and the node are inserted, and the host initialized,
+  together.
 
 Ways to keep a shape that the error refuses:
 
@@ -140,7 +147,7 @@ Ways to keep a shape that the error refuses:
 | state the region child alone uses, passed in from the page | state created inside the child; pass it data only |
 | state the shell and the region child share | `provideContext` in the interactive layout, `useContext` in the child (the child's lookup walks the DOM up into the kept shell) |
 | state that outlives a navigation | a signal created at module scope, which a soft navigation does not reload |
-| a part that should outlive a navigation | render it outside the region, or as a permanent node |
+| a part that should outlive a navigation | render it outside the region; a permanent node keeps its state across navigations, and takes host state only from its own swap context |
 
 An interactive page component that wraps the layout lives in the shell, so it stays for the
 life of the document: its effects keep running after a navigation to another page, and the

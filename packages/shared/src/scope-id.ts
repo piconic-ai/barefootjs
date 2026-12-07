@@ -213,11 +213,13 @@ export function scopeId(name: string, position: ScopePosition, k = 0): string {
  * settle cannot move `k`; the async tag keeps their ids apart.
  */
 export function mintScopeId(used: Set<string>, name: string, position: ScopePosition): string {
+  // Validate the tag before recording anything, so a refused position leaves `used` as it was.
+  const tag = scopeIdTag(position)
   let k = 0
   let base = scopeIdBase(name, position, k)
   while (used.has(base)) base = scopeIdBase(name, position, ++k)
   used.add(base)
-  return base + scopeIdTag(position)
+  return base + tag
 }
 
 /**

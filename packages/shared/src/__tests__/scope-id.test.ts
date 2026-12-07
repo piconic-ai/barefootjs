@@ -178,6 +178,13 @@ describe('async domains', () => {
     expect(() => asyncTag([-1])).toThrow()
     expect(() => asyncTag([1.5])).toThrow()
   })
+
+  test('a refused mint leaves the used-set as it was', () => {
+    const used = new Set<string>()
+    expect(() => mintScopeId(used, 'Counter', { ...a, async: [-1] })).toThrow()
+    expect(used.size).toBe(0)
+    expect(mintScopeId(used, 'Counter', a)).toBe('Counter_fikoa3')
+  })
 })
 
 describe('browserScopeId', () => {
