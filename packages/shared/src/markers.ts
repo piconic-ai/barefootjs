@@ -229,6 +229,46 @@ export function isValidRegionId(id: string): boolean {
   return /^[A-Za-z0-9_.:-]+$/.test(id)
 }
 
+/**
+ * Whether `scopeId` is a slot-derived child scope id: a parent scope id
+ * (`Name_<suffix>`) followed by one or more `_s<N>` slot segments
+ * (`TodoApp_xyz123_s5`, `TodoApp_xyz123_s5_s2`). The slot segments must end
+ * the id and a `Name_<suffix>` base must precede them, so a root id whose
+ * suffix merely begins with `s<digit>` (`Counter_s1x9ab`, `Counter_s12345`) is
+ * not mistaken for one.
+ *
+ * This is a check of the id's shape only, and the shape is ambiguous: a root
+ * id whose component name itself contains `_` and whose suffix is `s` plus
+ * digits (`My_Comp_s12345`) reads the same as base `My_Comp` plus slot
+ * segment `_s12345`, and passes. A `true` result means "has the shape of a
+ * slot-derived id", not "was minted from a slot". In `findScope` a positive
+ * result makes the parent element itself count as the requested child's
+ * scope, so such a root id can still be taken for a different component's
+ * scope there; this check narrows that case, it does not close it.
+ *
+ * A single backwards scan, linear in the id's length: ids come from the
+ * document, and a backtracking regex for this shape is polynomial. The
+ * function is self-contained (no outer references) because the compiler's test
+ * adapter emits its source into generated code.
+ */
+export function isSlotDerivedScopeId(scopeId: string): boolean {
+  let end = scopeId.length
+  let segments = 0
+  for (;;) {
+    let i = end - 1
+    while (i >= 0 && scopeId.charCodeAt(i) >= 48 && scopeId.charCodeAt(i) <= 57) i--
+    if (i === end - 1 || i < 1 || scopeId[i] !== 's' || scopeId[i - 1] !== '_') break
+    end = i - 1
+    segments++
+  }
+  if (segments === 0 || end === 0) return false
+  // `Name_<suffix>`: an underscore with something on both sides. When more
+  // than one slot segment was stripped, the innermost one can serve as the
+  // base's suffix instead (`X_s1_s2` reads as base `X_s1` plus `_s2`).
+  const underscore = scopeId.lastIndexOf('_', end - 1)
+  return (underscore > 0 && underscore < end - 1) || segments >= 2
+}
+
 // ---------------------------------------------------------------------------
 // Hoisted-children scope placeholder (#1320)
 // ---------------------------------------------------------------------------
