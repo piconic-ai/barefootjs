@@ -79,7 +79,19 @@ export interface RunScopeIdConformanceOptions {
   skipReason?: string
   /** The inputs to run; the whole corpus by default. */
   inputs?: readonly ScopeIdInput[]
+  /**
+   * Run the renders one after another instead of concurrently. For a run
+   * that starts every adapter at once (`scope-id-cross-adapter.test.ts` in
+   * the generic test shards, which do not pin `--max-concurrency` as each
+   * adapter's own workflow does): the renders of nine adapters, with a cold
+   * Go build among them, would otherwise starve each other past the render
+   * budget.
+   */
+  serial?: boolean
 }
+
+/** A serial render waits for no one, but the first one of an adapter builds its runtime. */
+const SERIAL_TIMEOUT_MS = 300_000
 
 function fixtureOf(input: ScopeIdInput) {
   const fixture = jsxFixtures.find(f => f.id === input.fixture)
@@ -226,9 +238,9 @@ async function checkInput(opts: RunScopeIdConformanceOptions, ledger: ScopeIdLed
   return { differs }
 }
 
-function registerReference(name: string, inputs: readonly ScopeIdInput[]): void {
+function registerReference(name: string, inputs: readonly ScopeIdInput[], register: RegisterRender): void {
   for (const input of inputs) {
-    renderTest(`${titleOf(input)} is unique and deterministic`, async () => {
+    register(`${titleOf(input)} is unique and deterministic`, async () => {
       const reference = await referenceRender(input)
       checkUnique(name, input, reference.html)
       if (reference.again !== reference.html) {
@@ -241,7 +253,9 @@ function registerReference(name: string, inputs: readonly ScopeIdInput[]): void 
   }
 }
 
-function registerAdapter(opts: RunScopeIdConformanceOptions, ledger: ScopeIdLedger): void {
+type RegisterRender = (name: string, fn: () => Promise<void>) => void
+
+function registerAdapter(opts: RunScopeIdConformanceOptions, ledger: ScopeIdLedger, register: RegisterRender): void {
   const inputs = opts.inputs ?? SCOPE_ID_CORPUS
   const outcomes = new Map<string, Promise<Outcome>>()
   const outcomeOf = (input: ScopeIdInput): Promise<Outcome> => {
@@ -256,13 +270,13 @@ function registerAdapter(opts: RunScopeIdConformanceOptions, ledger: ScopeIdLedg
     if (opts.skipReason) {
       test.skip(`${titleOf(input)} (${opts.skipReason})`, () => {})
     } else {
-      renderTest(titleOf(input), async () => {
+      register(titleOf(input), async () => {
         await outcomeOf(input)
       })
     }
   }
   if (opts.skipReason || !ledger.pending) return
-  renderTest('pending is still needed: some input differs from the reference', async () => {
+  register('pending is still needed: some input differs from the reference', async () => {
     const settled = await Promise.all(
       // A failing input is reported by its own test; here it only counts as "differs".
       inputs.map(input => outcomeOf(input).catch(() => ({ differs: true }))),
@@ -280,7 +294,10 @@ function registerAdapter(opts: RunScopeIdConformanceOptions, ledger: ScopeIdLedg
 /** Registers the scope-id suite for one adapter (or, with `ledger: null`, for the reference). */
 export function runScopeIdConformance(opts: RunScopeIdConformanceOptions): void {
   describe(`${opts.name} scope ids`, () => {
-    if (opts.ledger === null) return registerReference(opts.name, opts.inputs ?? SCOPE_ID_CORPUS)
+    const register: RegisterRender = opts.serial
+      ? (name, fn) => test(name, fn, SERIAL_TIMEOUT_MS)
+      : (name, fn) => renderTest(name, fn)
+    if (opts.ledger === null) return registerReference(opts.name, opts.inputs ?? SCOPE_ID_CORPUS, register)
     const ledger = opts.ledger
     // That each declaration cites a registry entry listing the input is the join test's
     // (`packages/compat/src/__tests__/limitations-join.test.ts`).
@@ -288,6 +305,6 @@ export function runScopeIdConformance(opts: RunScopeIdConformanceOptions): void 
       const corpus = new Set(SCOPE_ID_CORPUS.map(input => input.fixture))
       expect(Object.keys(ledger.byDesign ?? {}).filter(fixture => !corpus.has(fixture))).toEqual([])
     })
-    registerAdapter(opts, ledger)
+    registerAdapter(opts, ledger, register)
   })
 }

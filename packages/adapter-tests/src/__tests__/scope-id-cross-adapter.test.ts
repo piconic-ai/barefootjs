@@ -95,6 +95,7 @@ runScopeIdConformance({
   render: renderHonoComponent,
   renderIslands: null,
   ledger: null,
+  serial: true,
 })
 
 for (const adapter of ADAPTERS) {
@@ -104,6 +105,7 @@ for (const adapter of ADAPTERS) {
     render: adapter.render,
     renderIslands: adapter.renderIslands,
     ledger: adapter.ledger,
+    serial: true,
     onRenderError: err => err instanceof adapter.notAvailable || (adapter.alsoMissing?.test(err.message) ?? false),
   })
 }
