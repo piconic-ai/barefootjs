@@ -278,10 +278,12 @@ export function planRegionSwaps(
  */
 function topmostCandidates(candidates: RegionSwap[], morph: boolean): RegionSwap[] {
   const replaced = new Set<Element>()
+  const doc = candidates[0]?.current.ownerDocument
+  // The live permanent nodes the navigation keeps, by morph's own document-wide
+  // match over every candidate, wherever each one sits (a region, or a portal).
+  const kept = morph && doc ? new Set(matchPermanents(doc, candidates).values()) : new Set<Element>()
   for (const o of candidates) {
-    const doc = o.current.ownerDocument
-    const kept = morph ? keptPermanents(o) : new Set<Element>()
-    const portals = doc ? portalsOwnedBy(childScopeIds(o.current, kept), doc, o.current) : []
+    const portals = doc ? portalsOwnedBy(childScopeIds(o.current, kept), doc, o.current, undefined, kept) : []
     for (const c of candidates) {
       if (c === o) continue
       if (replacedBy(o.current, kept, portals, c.current)) replaced.add(c.current)
@@ -290,17 +292,15 @@ function topmostCandidates(candidates: RegionSwap[], morph: boolean): RegionSwap
   return candidates.filter((c) => !replaced.has(c.current))
 }
 
-/** Whether a swap of `region` (keeping `kept`, carrying `portals`) replaces `target`. */
+/**
+ * Whether a swap of `region` (carrying `portals`) replaces `target`. A target
+ * inside a kept node is carried forward live with it, whether the node sits in
+ * the region or in one of its portals (one around the region itself does not
+ * count: the swap replaces what is inside the region either way).
+ */
 function replacedBy(region: Element, kept: ReadonlySet<Element>, portals: Element[], target: Element): boolean {
-  if (portals.some((p) => p.contains(target))) return true
-  if (!region.contains(target)) return false
-  for (const el of kept) if (el.contains(target)) return false
-  return true
-}
-
-/** The live permanent nodes in a swap that morph will keep, matched by morph's own rules. */
-function keptPermanents(swap: RegionSwap): Set<Element> {
-  return new Set(matchPermanents(swap.current, swap.incoming).values())
+  for (const el of kept) if (el.contains(target) && !el.contains(region)) return false
+  return portals.some((p) => p.contains(target)) || region.contains(target)
 }
 
 /**
