@@ -225,3 +225,76 @@ describe('useContext — self-owner portaled child, multiple instances (#3059 fo
     expect(result).toBe('global')
   })
 })
+
+describe('provideContext — a moved permanent component keeps its first provider', () => {
+  // `provideContext` seeds the scope elements below its own, and `useContext` reads
+  // an element's own seed before it walks the DOM up. A router that moves a kept
+  // permanent node under another layout therefore leaves the node, and everything
+  // below it, with the value of the provider it was first initialized under.
+  // spec/scope-ids.md "Ways to keep a shape that the error refuses".
+  test('a moved permanent component keeps its first context provider', () => {
+    const ctx = createContext<string>()
+    document.body.innerHTML = `
+      <div bf-s="LayoutA_a1" id="first">
+        <div bf-s="Player_p1~now" id="moved" data-bf-permanent="now"><span bf-s="Inner_i1~now" id="inner"></span></div>
+      </div>
+      <div bf-s="LayoutB_b1" id="second"></div>`
+    const el = (id: string) => document.getElementById(id) as HTMLElement
+    const readIn = (scope: Element): string | undefined => {
+      const prev = setCurrentScope(scope)
+      try {
+        return useContext(ctx)
+      } finally {
+        setCurrentScope(prev)
+      }
+    }
+    const provideIn = (scope: Element, value: string): void => {
+      const prev = setCurrentScope(scope)
+      try {
+        provideContext(ctx, value)
+      } finally {
+        setCurrentScope(prev)
+      }
+    }
+
+    provideIn(el('first'), 'from-first')
+    expect(readIn(el('moved'))).toBe('from-first')
+
+    // The router moves the live node under the other layout, which provides another value.
+    el('second').append(el('moved'))
+    provideIn(el('second'), 'from-second')
+
+    expect(readIn(el('moved'))).toBe('from-first')
+    expect(readIn(el('inner'))).toBe('from-first')
+
+    // A component first initialized under the second layout reads the second layout's value.
+    const fresh = document.createElement('div')
+    fresh.setAttribute('bf-s', 'Fresh_f1')
+    el('second').append(fresh)
+    expect(readIn(fresh)).toBe('from-second')
+  })
+
+  test('the provider a moved node keeps is the first, even when the second provides before the move', () => {
+    const ctx = createContext<string>()
+    document.body.innerHTML = `
+      <div bf-s="LayoutA_a2" id="first2"><div bf-s="Player_p2~now" id="moved2" data-bf-permanent="now"></div></div>
+      <div bf-s="LayoutB_b2" id="second2"></div>`
+    const el = (id: string) => document.getElementById(id) as HTMLElement
+    const scoped = (scope: Element, fn: () => void): void => {
+      const prev = setCurrentScope(scope)
+      try {
+        fn()
+      } finally {
+        setCurrentScope(prev)
+      }
+    }
+    scoped(el('first2'), () => provideContext(ctx, 'one'))
+    scoped(el('second2'), () => provideContext(ctx, 'two'))
+    el('second2').append(el('moved2'))
+    let read: string | undefined
+    scoped(el('moved2'), () => {
+      read = useContext(ctx)
+    })
+    expect(read).toBe('one')
+  })
+})

@@ -57,7 +57,7 @@ type HonoRenderCtx = {
   isRootOfClientComponent?: boolean
   isLoopItemRoot?: boolean
 }
-import { BF_SCOPE, BF_HOST, BF_AT, BF_ROOT, BF_PROPS, BF_REGION, BF_PORTAL_OWNER, BF_KEY, SPREAD_KEY_ATTR_NAMES, escapeHtml, isRawTextTag, jsxAttrKey, type RawTextTag } from '@barefootjs/shared'
+import { BF_SCOPE, BF_HOST, BF_AT, BF_CALL, BF_ROOT, BF_PROPS, BF_REGION, BF_PORTAL_OWNER, BF_KEY, SPREAD_KEY_ATTR_NAMES, escapeHtml, isRawTextTag, jsxAttrKey, type RawTextTag } from '@barefootjs/shared'
 
 /**
  * True when an author attribute on a `.map()` row root has the same name as
@@ -98,8 +98,20 @@ const HYDRATION_PROP_DECLS = [
   '__bfUnit?: string',
   '__bfServerParent?: string',
   '__bfServerMount?: string',
+  '__bfUnsendable?: Record<string, string>',
   '"data-key"?: string | number',
 ] as const
+
+/**
+ * How a component takes the link its server host passed (`__bfServerParent`,
+ * `__bfServerMount`, #4100) out of its props: a server component names it (it
+ * mints from it), a client one ignores it.
+ */
+function serverLinkAliasesOf(interactive: boolean): string {
+  return interactive
+    ? '__bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount'
+    : '__bfServerParent, __bfServerMount'
+}
 
 /**
  * Inline form of `HYDRATION_PROP_DECLS`, intersected with the user's own
@@ -669,13 +681,11 @@ export class HonoAdapter extends JsxAdapter implements IRNodeEmitter<HonoRenderC
 
     // Determine which hydration params are actually used in the generated body
     // Include scopeId line content for accurate reference checking
-    const scopeIdLine = this.scopeMintCall(name, ir, hasClientInteractivity)
-    const hostLink = this.serverHostLink(fullBodyText)
+    const scopeIdLine = this.scopeMintCall(name, ir, hasClientInteractivity, hasPropsToSerialize, isRootComponent)
     const bodyRefText = [
       fullBodyText,
       signalInits,
       scopeIdLine,
-      hostLink.refs,
       // Props serialization references __bfParentProps
       (hasPropsToSerialize || (hasClientInteractivity && isRootComponent)) ? '__bfParentProps' : '',
       // Props serialization is gated `if (!__bfChild && !__bfNoSerialize)`.
@@ -694,12 +704,13 @@ export class HonoAdapter extends JsxAdapter implements IRNodeEmitter<HonoRenderC
     const bfParentAlias = /\b__bfParent\b/.test(bodyRefText) ? '__bfParent' : '__bfParent: _bfParent'
     const bfMountAlias = /\b__bfMount\b/.test(bodyRefText) ? '__bfMount' : '__bfMount: _bfMount'
     const dataKeyAlias = /\b__dataKey\b/.test(bodyRefText) ? '"data-key": __dataKey' : '"data-key": _dataKey'
+    const serverLinkAliases = serverLinkAliasesOf(hasClientInteractivity)
 
     if (propsObjectName) {
-      propsExtraction = `  const { __instanceId, ${bfScopeAlias}, ${bfChildAlias}, ${bfNoSerializeAlias}, ${bfParentPropsAlias}, ${bfParentAlias}, ${bfMountAlias}, __bfRow: __bfRowIn, __bfUnit, ${hostLink.aliases}, ${dataKeyAlias}, ...${propsObjectName} } = __allProps`
+      propsExtraction = `  const { __instanceId, ${bfScopeAlias}, ${bfChildAlias}, ${bfNoSerializeAlias}, ${bfParentPropsAlias}, ${bfParentAlias}, ${bfMountAlias}, __bfRow: __bfRowIn, __bfUnit, ${serverLinkAliases}, __bfUnsendable, ${dataKeyAlias}, ...${propsObjectName} } = __allProps`
         + bodyRestDeclaration(ir.metadata.restPropsName, ir.metadata.restPropsOmittedKeys, propsObjectName)
     } else {
-      const hydrationProps = `__instanceId, ${bfScopeAlias}, ${bfChildAlias}, ${bfNoSerializeAlias}, ${bfParentPropsAlias}, ${bfParentAlias}, ${bfMountAlias}, __bfRow: __bfRowIn, __bfUnit, ${hostLink.aliases}, ${dataKeyAlias}`
+      const hydrationProps = `__instanceId, ${bfScopeAlias}, ${bfChildAlias}, ${bfNoSerializeAlias}, ${bfParentPropsAlias}, ${bfParentAlias}, ${bfMountAlias}, __bfRow: __bfRowIn, __bfUnit, ${serverLinkAliases}, __bfUnsendable, ${dataKeyAlias}`
       const parts: string[] = []
       // Rename-aware `key: local` bindings (b4f5075), shared with
       // TestAdapter via `propsDestructureBinding` — see its docstring for
@@ -770,8 +781,6 @@ export class HonoAdapter extends JsxAdapter implements IRNodeEmitter<HonoRenderC
       lines.push(propsExtraction)
     }
 
-    lines.push(...hostLink.declarations)
-
     if (signalInits) {
       lines.push(signalInits)
     }
@@ -787,22 +796,10 @@ export class HonoAdapter extends JsxAdapter implements IRNodeEmitter<HonoRenderC
 
     // Generate props serialization code (flat format)
     // Only the outermost component reads bf-p via hydrate(); children get props via initChild().
-    if (hasPropsToSerialize) {
+    // An independent root (`__bf.link` is empty) is no host's child: it serializes its own.
+    if (hasPropsToSerialize || (hasClientInteractivity && isRootComponent)) {
       lines.push('')
-      lines.push(`  // Serialize props for client hydration — root mounts only. A child's bf-p`)
-      lines.push(`  // is never read (it gets props live via initChild), and __bfNoSerialize`)
-      lines.push(`  // says the same for a component that is its parent's entire JSX body, so`)
-      lines.push(`  // neither one pays for — or can fail SSR on — a value nothing will read.`)
-      lines.push(`  let __bfPropsJson = __bfParentProps`)
-      lines.push(`  if (!__bfChild && !__bfNoSerialize) {`)
-      lines.push(`    const __hydrateProps: Record<string, unknown> = {}`)
-      lines.push(...hydrationPayloadLines)
-      lines.push(`    __bfPropsJson = __bfParentProps || serializeHydrationProps(__hydrateProps, '${name}', ${JSON.stringify(liveOnlyProps)})`)
-      lines.push(`  }`)
-    } else if (hasClientInteractivity && isRootComponent) {
-      // No own props, but root is a component — pass through parent's props
-      lines.push('')
-      lines.push(`  const __bfPropsJson = __bfParentProps`)
+      lines.push(...this.propsJsonLines(name, hasPropsToSerialize, hydrationPayloadLines, liveOnlyProps))
     }
 
     lines.push('')
@@ -832,6 +829,50 @@ export class HonoAdapter extends JsxAdapter implements IRNodeEmitter<HonoRenderC
     lines.push(`}`)
 
     return lines.join('\n')
+  }
+
+  /**
+   * The lines that declare `__bfPropsJson`, the `bf-p` payload this instance
+   * carries: its parent's when it was handed one, else its own props
+   * serialized. The decision reads the host link of the minted scope
+   * (`__bf.link`), which is empty for an independent root, so such an
+   * instance serializes whatever its parent passed it as a live value.
+   *
+   * A component whose root branches open different units mints again in the
+   * unit of the branch that renders (`BfRootAt`), and that scope decides
+   * ownership, so the payload is a function of the scope there
+   * (`__bfPropsOf`), evaluated for the context-unit mint here and again by
+   * each branch.
+   */
+  private propsJsonLines(
+    name: string,
+    serialize: boolean,
+    payload: readonly string[],
+    liveOnlyProps: Record<string, string>,
+  ): string[] {
+    const body: string[] = serialize
+      ? [
+          `  // Serialize props for client hydration — root mounts only. A child's bf-p`,
+          `  // is never read (it gets props live via initChild), and noSerialize`,
+          `  // says the same for a component that is its parent's entire JSX body, so`,
+          `  // neither one pays for — or can fail SSR on — a value nothing will read.`,
+          `  let __bfPropsJson = __bf.link.parentProps`,
+          `  if (!__bf.link.child && !__bf.link.noSerialize) {`,
+          `    const __hydrateProps: Record<string, unknown> = {}`,
+          ...payload,
+          `    __bfPropsJson = __bf.link.parentProps || serializeHydrationProps(__hydrateProps, '${name}', ${JSON.stringify(liveOnlyProps)})`,
+          `  }`,
+        ]
+      : [`  const __bfPropsJson = __bf.link.parentProps`]
+    if (!this.currentRootVaries) return body
+    const lines = serialize ? body : [`  let __bfPropsJson = __bf.link.parentProps`]
+    return [
+      `  const __bfPropsOf = (__bf: ReturnType<typeof bfScope>) => {`,
+      ...lines.map(line => `  ${line}`),
+      `    return __bfPropsJson`,
+      `  }`,
+      `  const __bfPropsJson = __bfPropsOf(__bf)`,
+    ]
   }
 
   // ===========================================================================
@@ -946,7 +987,8 @@ export class HonoAdapter extends JsxAdapter implements IRNodeEmitter<HonoRenderC
   private atRootUnit(element: IRElement, rendered: string): string {
     const unit = this.currentRootVaries && element.needsScope ? unitOpenedByElement(element) : null
     if (!unit) return rendered
-    return `<BfRootAt from={__bf} unit={${this.unitJs(unit)}} render={(__bf) => { const __scopeId = __bf.id; const __bfRow = __bf.row; return (${rendered}) }} />`
+    const props = this.currentComponentHasProps ? ' const __bfPropsJson = __bfPropsOf(__bf);' : ''
+    return `<BfRootAt from={__bf} unit={${this.unitJs(unit)}} render={(__bf) => { const __scopeId = __bf.id; const __bfRow = __bf.row;${props} return (${rendered}) }} />`
   }
 
   private renderElementIn(element: IRElement, ctx?: { isLoopItemRoot?: boolean }): string {
@@ -970,10 +1012,11 @@ export class HonoAdapter extends JsxAdapter implements IRNodeEmitter<HonoRenderC
       hydrationAttrs += ` {...(${host} ? { "${BF_HOST}": ${host} } : {})}`
       hydrationAttrs += ` {...(${mount} ? { "${BF_AT}": ${mount} } : {})}`
       if (this.hasClientInteractivity) {
-        hydrationAttrs += ` {...(!__bfChild ? { "${BF_ROOT}": "" } : {})}`
+        hydrationAttrs += ` {...(__bf.callSite ? { "${BF_CALL}": __bf.callSite } : {})}`
+        hydrationAttrs += ` {...(!__bf.link.child ? { "${BF_ROOT}": "" } : {})}`
       }
       if (this.currentComponentHasProps) {
-        hydrationAttrs += ` {...(!__bfChild && __bfPropsJson ? { "${BF_PROPS}": __bfPropsJson } : {})}`
+        hydrationAttrs += ` {...(!__bf.link.child && __bfPropsJson ? { "${BF_PROPS}": __bfPropsJson } : {})}`
       }
     }
     // #2753: `element.keyAttr` is the ONE IR-resolved decision for this
@@ -1495,7 +1538,7 @@ export class HonoAdapter extends JsxAdapter implements IRNodeEmitter<HonoRenderC
       // client component's init on it. `__bfServerParent` /
       // `__bfServerMount` carry it: a server child reads them, a client
       // child does not.
-      const serverLink = ` {...(__bfHost ? { __bfServerParent: __scopeId, __bfServerMount: '${comp.slotId}' } : {})}`
+      const serverLink = ` {...(__bf.link.host ? { __bfServerParent: __scopeId, __bfServerMount: '${comp.slotId}' } : {})}`
       scopeAttr = comp.slotId ? ` __bfScope={\`\${__scopeId}_${comp.slotId}\`}${serverLink}` : ' __bfScope={__scopeId}'
     } else if (ctx?.isRootOfClientComponent) {
       // Root component: if it has a slotId, include it so client JS can find it
@@ -1558,6 +1601,12 @@ export class HonoAdapter extends JsxAdapter implements IRNodeEmitter<HonoRenderC
     // Where this call sits, for the callee's id (spec/scope-ids.md "Positions"):
     // the loops around it since this instance minted, and this instance's unit.
     scopeAttr += ' __bfRow={__bfRow} __bfUnit={__bf.unit}'
+    // A call that may cross a unit tells its callee which props the compiler found
+    // cannot be serialized; the callee refuses them if the call does cross (scope-ids.ts).
+    if (comp.unsendableProps?.length) {
+      const props = comp.unsendableProps.map(p => `${codeSafeStringLiteral(p.name)}: ${codeSafeStringLiteral(p.why)}`)
+      scopeAttr += ` __bfUnsendable={{ ${props.join(', ')} }}`
+    }
 
     const call = children
       ? `<${comp.name}${props}${scopeAttr}>${children}</${comp.name}>`
@@ -1595,11 +1644,34 @@ export class HonoAdapter extends JsxAdapter implements IRNodeEmitter<HonoRenderC
    * applies is known only to the branch that renders, so the instance is
    * minted in the unit around the call.
    */
-  private scopeMintCall(name: string, ir: ComponentIR, interactive: boolean): string {
+  private scopeMintCall(
+    name: string,
+    ir: ComponentIR,
+    interactive: boolean,
+    serializes: boolean,
+    rootIsComponent: boolean,
+  ): string {
     const root = ir.metadata.scopeUnits?.root
     const own = root ? `, own: ${this.unitJs(root)}` : ''
     const host = interactive ? '' : ', hostScope: true'
-    return `bfScope('${name}', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit${own}${host} })`
+    // The link the parent passed is the minted scope's to keep or drop
+    // (`MintedScope.link`, scope-ids.ts): across a unit the instance is an
+    // independent root and keeps none of it.
+    const link = interactive
+      ? [
+          'child: __bfChild',
+          ...(serializes ? ['noSerialize: __bfNoSerialize'] : []),
+          ...(serializes || rootIsComponent ? ['parentProps: __bfParentProps'] : []),
+          'host: __bfParent',
+          'mount: __bfMount',
+        ].join(', ')
+      : 'host: __bfParent || __bfServerParent, mount: __bfMount || __bfServerMount'
+    // Whether a call crosses a unit is known where it renders, and what crosses is
+    // what the caller passed, not what the compiler read off the call: a handler
+    // name can hold `undefined`, and a spread can carry a function no mark names.
+    // `arguments[0]` is the props as the caller passed them, before any default.
+    const received = interactive ? 'arguments[0] ?? {}' : ''
+    return `bfScope('${name}', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit${own}${host}, link: { ${link} }, unsendable: __bfUnsendable${received ? `, received: ${received}` : ''} })`
   }
 
   private renderFragment(fragment: IRFragment): string {
@@ -1627,46 +1699,16 @@ export class HonoAdapter extends JsxAdapter implements IRNodeEmitter<HonoRenderC
    * (#2289).
    */
   /**
-   * What a component's function needs for the host link of a server
-   * component (#4100). A client component that renders a server component
-   * passes it `__bfParent` / `__bfMount`; a server component that is itself
-   * linked passes `__bfServerParent` / `__bfServerMount`, which a client
-   * child ignores. Either way the scope id starts with the client
-   * component's name, and the link is what keeps the hydration walk from
-   * taking the scope for an instance of that component.
-   *
-   * A server component whose template reads the link merges the two pairs
-   * into `__bfHost` / `__bfHostMount` (`declarations`), and `refs` names
-   * the props that merge reads. Every other component only takes the two
-   * new props out of its rest props (`aliases`).
-   */
-  private serverHostLink(bodyText: string): { refs: string; aliases: string; declarations: string[] } {
-    if (this.hasClientInteractivity || !/\b__bfHost\b/.test(bodyText)) {
-      return {
-        refs: '',
-        aliases: '__bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount',
-        declarations: [],
-      }
-    }
-    return {
-      refs: '__bfParent __bfMount __bfServerParent __bfServerMount',
-      aliases: '__bfServerParent, __bfServerMount',
-      declarations: [
-        '  const __bfHost = __bfParent || __bfServerParent',
-        '  const __bfHostMount = __bfMount || __bfServerMount',
-      ],
-    }
-  }
-
-  /**
-   * The names a component's template reads its host link by: the props a
-   * client component gets from its parent, or the merged pair a server
-   * component declares (see `serverHostLink` in `generateComponent`).
+   * The names a component's template reads its host link by: the minted
+   * scope's link (`__bf.link`), which holds nothing for an independent root.
+   * A client component reads the link its parent passed it (`__bfParent` /
+   * `__bfMount`); a server component's is the one its own host passed, if it
+   * was linked (#4100: a server component's scope id starts with the client
+   * component's name, and the link is what keeps the hydration walk from taking
+   * it for an instance of that component).
    */
   private hostLinkNames(): { host: string; mount: string } {
-    return this.hasClientInteractivity
-      ? { host: '__bfParent', mount: '__bfMount' }
-      : { host: '__bfHost', mount: '__bfHostMount' }
+    return { host: '__bf.link.host', mount: '__bf.link.mount' }
   }
 
   private wrapWithScopeComment(body: string): string {

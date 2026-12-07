@@ -235,6 +235,13 @@ at `@barefootjs/client/runtime` (`disposeScope`/`rehydrateScope`). Neither may s
   its parent's owner: before a swap disposes the outgoing content, a permanent root that one of
   the outgoing roots owns (read from the reactive owner chain) and whose node has moved into the
   live document is detached, so the node keeps reacting (`packages/client/src/runtime/permanent.ts`).
+  This is now the exception, not the rule: a permanent node that Hono renders is an independent
+  root (`spec/scope-ids.md`, "Ownership across units"), with no host link, its own `bf-p`, and an
+  init the hydration walk runs, so no host can be disposed under it and nothing is detached. The
+  detach handling stays for the two cases where a host still initializes a permanent child: a
+  component the client creates from a template (`createComponent`), and a child that a template
+  adapter renders until that adapter renders independent roots. Both are covered by
+  `packages/client/__tests__/runtime/permanent-child.test.ts`.
 - **v2 — compiler-derived nested regions.** ✅ Shipped. `BF_REGION` + `IRElement.regionId`
   + `<Region>` lowering in `jsx-to-ir.ts` (compiler) and the matching runtime in
   `@barefootjs/router`: on a navigation the router matches `[bf-region]` ids between the

@@ -170,6 +170,7 @@ type CommandListPropsWithHydration = CommandListProps & {
   __bfUnit?: string
   __bfServerParent?: string
   __bfServerMount?: string
+  __bfUnsendable?: Record<string, string>
   "data-key"?: string | number
 }
 
@@ -185,6 +186,7 @@ type CommandSeparatorPropsWithHydration = CommandSeparatorProps & {
   __bfUnit?: string
   __bfServerParent?: string
   __bfServerMount?: string
+  __bfUnsendable?: Record<string, string>
   "data-key"?: string | number
 }
 
@@ -200,13 +202,14 @@ type CommandShortcutPropsWithHydration = CommandShortcutProps & {
   __bfUnit?: string
   __bfServerParent?: string
   __bfServerMount?: string
+  __bfUnsendable?: Record<string, string>
   "data-key"?: string | number
 }
 
 export type { CommandProps, CommandInputProps, CommandListProps, CommandEmptyProps, CommandGroupProps, CommandItemProps, CommandSeparatorProps, CommandShortcutProps, CommandDialogProps }
 
-export function Command(__allProps: CommandProps & { __instanceId?: string; __bfScope?: string; __bfChild?: boolean; __bfNoSerialize?: boolean; __bfParentProps?: string; __bfParent?: string; __bfMount?: string; __bfRow?: string; __bfUnit?: string; __bfServerParent?: string; __bfServerMount?: string; "data-key"?: string | number }) {
-  const { __instanceId, __bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfRow: __bfRowIn, __bfUnit, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props } = __allProps
+export function Command(__allProps: CommandProps & { __instanceId?: string; __bfScope?: string; __bfChild?: boolean; __bfNoSerialize?: boolean; __bfParentProps?: string; __bfParent?: string; __bfMount?: string; __bfRow?: string; __bfUnit?: string; __bfServerParent?: string; __bfServerMount?: string; __bfUnsendable?: Record<string, string>; "data-key"?: string | number }) {
+  const { __instanceId, __bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfRow: __bfRowIn, __bfUnit, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, __bfUnsendable, "data-key": __dataKey, ...props } = __allProps
   const search = () => ''
   const setSearch: (valueOrFn: string | ((prev: string) => string)) => void = () => {}
   const selectedValue = () => ''
@@ -231,21 +234,21 @@ export function Command(__allProps: CommandProps & { __instanceId?: string; __bf
     return byGroup
   }
   const matches = (entry: CommandItemEntry, s: string): boolean => filterFn()(entry.value(), s, entry.keywords())
-  const __bf = bfScope('Command', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit })
+  const __bf = bfScope('Command', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit, link: { child: __bfChild, noSerialize: __bfNoSerialize, parentProps: __bfParentProps, host: __bfParent, mount: __bfMount }, unsendable: __bfUnsendable, received: arguments[0] ?? {} })
   const __scopeId = __bf.id
   // The loops around a call extend this path; see renderLoop.
   const __bfRow = __bf.row
 
   // Serialize props for client hydration — root mounts only. A child's bf-p
-  // is never read (it gets props live via initChild), and __bfNoSerialize
+  // is never read (it gets props live via initChild), and noSerialize
   // says the same for a component that is its parent's entire JSX body, so
   // neither one pays for — or can fail SSR on — a value nothing will read.
-  let __bfPropsJson = __bfParentProps
-  if (!__bfChild && !__bfNoSerialize) {
+  let __bfPropsJson = __bf.link.parentProps
+  if (!__bf.link.child && !__bf.link.noSerialize) {
     const __hydrateProps: Record<string, unknown> = {}
     if (!(typeof props.filter === 'object' && props.filter !== null && 'isEscaped' in props.filter)) __hydrateProps['filter'] = props.filter
     if (!(typeof props.children === 'object' && props.children !== null && 'isEscaped' in props.children)) __hydrateProps['children'] = props.children
-    __bfPropsJson = __bfParentProps || serializeHydrationProps(__hydrateProps, 'Command', {"filter":"(value: string, search: string, keywords?: string[]) => boolean"})
+    __bfPropsJson = __bf.link.parentProps || serializeHydrationProps(__hydrateProps, 'Command', {"filter":"(value: string, search: string, keywords?: string[]) => boolean"})
   }
 
   return (
@@ -263,201 +266,201 @@ export function Command(__allProps: CommandProps & { __instanceId?: string; __bf
       visibleItems,
       itemsInGroup: (group: HTMLElement) => itemsByGroup().get(group) ?? [],
       isVisible: (entry: CommandItemEntry) => matches(entry, search()),
-    }, <><div data-slot="command" id={props.id} className={`${commandRootClasses} ${props.className ?? ''}`} bf-s={__scopeId} {...(__bfParent ? { "bf-h": __bfParent } : {})} {...(__bfMount ? { "bf-m": __bfMount } : {})} {...(!__bfChild ? { "bf-r": "" } : {})} {...(!__bfChild && __bfPropsJson ? { "bf-p": __bfPropsJson } : {})} {...(__dataKey !== undefined ? { "data-key": __dataKey } : {})} bf="s0">{props.children}</div></>)}</>
+    }, <><div data-slot="command" id={props.id} className={`${commandRootClasses} ${props.className ?? ''}`} bf-s={__scopeId} {...(__bf.link.host ? { "bf-h": __bf.link.host } : {})} {...(__bf.link.mount ? { "bf-m": __bf.link.mount } : {})} {...(__bf.callSite ? { "bf-call": __bf.callSite } : {})} {...(!__bf.link.child ? { "bf-r": "" } : {})} {...(!__bf.link.child && __bfPropsJson ? { "bf-p": __bfPropsJson } : {})} {...(__dataKey !== undefined ? { "data-key": __dataKey } : {})} bf="s0">{props.children}</div></>)}</>
   )
 }
 
-export function CommandInput(__allProps: CommandInputProps & { __instanceId?: string; __bfScope?: string; __bfChild?: boolean; __bfNoSerialize?: boolean; __bfParentProps?: string; __bfParent?: string; __bfMount?: string; __bfRow?: string; __bfUnit?: string; __bfServerParent?: string; __bfServerMount?: string; "data-key"?: string | number }) {
-  const { __instanceId, __bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfRow: __bfRowIn, __bfUnit, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props } = __allProps
-  const __bf = bfScope('CommandInput', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit })
+export function CommandInput(__allProps: CommandInputProps & { __instanceId?: string; __bfScope?: string; __bfChild?: boolean; __bfNoSerialize?: boolean; __bfParentProps?: string; __bfParent?: string; __bfMount?: string; __bfRow?: string; __bfUnit?: string; __bfServerParent?: string; __bfServerMount?: string; __bfUnsendable?: Record<string, string>; "data-key"?: string | number }) {
+  const { __instanceId, __bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfRow: __bfRowIn, __bfUnit, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, __bfUnsendable, "data-key": __dataKey, ...props } = __allProps
+  const __bf = bfScope('CommandInput', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit, link: { child: __bfChild, noSerialize: __bfNoSerialize, parentProps: __bfParentProps, host: __bfParent, mount: __bfMount }, unsendable: __bfUnsendable, received: arguments[0] ?? {} })
   const __scopeId = __bf.id
   // The loops around a call extend this path; see renderLoop.
   const __bfRow = __bf.row
 
   // Serialize props for client hydration — root mounts only. A child's bf-p
-  // is never read (it gets props live via initChild), and __bfNoSerialize
+  // is never read (it gets props live via initChild), and noSerialize
   // says the same for a component that is its parent's entire JSX body, so
   // neither one pays for — or can fail SSR on — a value nothing will read.
-  let __bfPropsJson = __bfParentProps
-  if (!__bfChild && !__bfNoSerialize) {
+  let __bfPropsJson = __bf.link.parentProps
+  if (!__bf.link.child && !__bf.link.noSerialize) {
     const __hydrateProps: Record<string, unknown> = {}
     if (!(typeof props.placeholder === 'object' && props.placeholder !== null && 'isEscaped' in props.placeholder)) __hydrateProps['placeholder'] = props.placeholder
     if (!(typeof props.disabled === 'object' && props.disabled !== null && 'isEscaped' in props.disabled)) __hydrateProps['disabled'] = props.disabled
-    __bfPropsJson = __bfParentProps || serializeHydrationProps(__hydrateProps, 'CommandInput', {})
+    __bfPropsJson = __bf.link.parentProps || serializeHydrationProps(__hydrateProps, 'CommandInput', {})
   }
 
   return (
-    <div data-slot="command-input-wrapper" className={`flex items-center border-b px-3`} bf-s={__scopeId} {...(__bfParent ? { "bf-h": __bfParent } : {})} {...(__bfMount ? { "bf-m": __bfMount } : {})} {...(!__bfChild ? { "bf-r": "" } : {})} {...(!__bfChild && __bfPropsJson ? { "bf-p": __bfPropsJson } : {})} {...(__dataKey !== undefined ? { "data-key": __dataKey } : {})} bf="s2"><SearchIcon className="mr-2 size-4 shrink-0 opacity-50" __instanceId={`${__scopeId}_s0`} __bfChild={true} __bfParent={__scopeId} __bfMount={'s0'} __bfRow={__bfRow} __bfUnit={__bf.unit} /><input data-slot="command-input" id={props.id} type="text" placeholder={props.placeholder} disabled={(props.disabled ?? false) || undefined} className={`${commandInputClasses} ${props.className ?? ''}`} autocomplete="off" bf="s1" /></div>
+    <div data-slot="command-input-wrapper" className={`flex items-center border-b px-3`} bf-s={__scopeId} {...(__bf.link.host ? { "bf-h": __bf.link.host } : {})} {...(__bf.link.mount ? { "bf-m": __bf.link.mount } : {})} {...(__bf.callSite ? { "bf-call": __bf.callSite } : {})} {...(!__bf.link.child ? { "bf-r": "" } : {})} {...(!__bf.link.child && __bfPropsJson ? { "bf-p": __bfPropsJson } : {})} {...(__dataKey !== undefined ? { "data-key": __dataKey } : {})} bf="s2"><SearchIcon className="mr-2 size-4 shrink-0 opacity-50" __instanceId={`${__scopeId}_s0`} __bfChild={true} __bfParent={__scopeId} __bfMount={'s0'} __bfRow={__bfRow} __bfUnit={__bf.unit} /><input data-slot="command-input" id={props.id} type="text" placeholder={props.placeholder} disabled={(props.disabled ?? false) || undefined} className={`${commandInputClasses} ${props.className ?? ''}`} autocomplete="off" bf="s1" /></div>
   )
 }
 
-export function CommandList({ className = '', children, __instanceId, __bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfRow: __bfRowIn, __bfUnit, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props }: CommandListPropsWithHydration = {} as CommandListPropsWithHydration) {
-  const __bf = bfScope('CommandList', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit })
+export function CommandList({ className = '', children, __instanceId, __bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfRow: __bfRowIn, __bfUnit, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, __bfUnsendable, "data-key": __dataKey, ...props }: CommandListPropsWithHydration = {} as CommandListPropsWithHydration) {
+  const __bf = bfScope('CommandList', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit, link: { child: __bfChild, noSerialize: __bfNoSerialize, parentProps: __bfParentProps, host: __bfParent, mount: __bfMount }, unsendable: __bfUnsendable, received: arguments[0] ?? {} })
   const __scopeId = __bf.id
   // The loops around a call extend this path; see renderLoop.
   const __bfRow = __bf.row
 
   // Serialize props for client hydration — root mounts only. A child's bf-p
-  // is never read (it gets props live via initChild), and __bfNoSerialize
+  // is never read (it gets props live via initChild), and noSerialize
   // says the same for a component that is its parent's entire JSX body, so
   // neither one pays for — or can fail SSR on — a value nothing will read.
-  let __bfPropsJson = __bfParentProps
-  if (!__bfChild && !__bfNoSerialize) {
+  let __bfPropsJson = __bf.link.parentProps
+  if (!__bf.link.child && !__bf.link.noSerialize) {
     const __hydrateProps: Record<string, unknown> = {}
     for (const [__k, __v] of Object.entries(props)) if (!(typeof __v === 'object' && __v !== null && 'isEscaped' in __v)) __hydrateProps[__k] = __v
     if (!(typeof className === 'object' && className !== null && 'isEscaped' in className)) __hydrateProps['className'] = className
     if (!(typeof children === 'object' && children !== null && 'isEscaped' in children)) __hydrateProps['children'] = children
-    __bfPropsJson = __bfParentProps || serializeHydrationProps(__hydrateProps, 'CommandList', {})
+    __bfPropsJson = __bf.link.parentProps || serializeHydrationProps(__hydrateProps, 'CommandList', {})
   }
 
   return (
-    <div data-slot="command-list" role="listbox" className={`${commandListClasses} ${className}`} {...props} bf-s={__scopeId} {...(__bfParent ? { "bf-h": __bfParent } : {})} {...(__bfMount ? { "bf-m": __bfMount } : {})} {...(!__bfChild ? { "bf-r": "" } : {})} {...(!__bfChild && __bfPropsJson ? { "bf-p": __bfPropsJson } : {})} {...(__dataKey !== undefined ? { "data-key": __dataKey } : {})} bf="s0">{children}</div>
+    <div data-slot="command-list" role="listbox" className={`${commandListClasses} ${className}`} {...props} bf-s={__scopeId} {...(__bf.link.host ? { "bf-h": __bf.link.host } : {})} {...(__bf.link.mount ? { "bf-m": __bf.link.mount } : {})} {...(__bf.callSite ? { "bf-call": __bf.callSite } : {})} {...(!__bf.link.child ? { "bf-r": "" } : {})} {...(!__bf.link.child && __bfPropsJson ? { "bf-p": __bfPropsJson } : {})} {...(__dataKey !== undefined ? { "data-key": __dataKey } : {})} bf="s0">{children}</div>
   )
 }
 
-export function CommandEmpty(__allProps: CommandEmptyProps & { __instanceId?: string; __bfScope?: string; __bfChild?: boolean; __bfNoSerialize?: boolean; __bfParentProps?: string; __bfParent?: string; __bfMount?: string; __bfRow?: string; __bfUnit?: string; __bfServerParent?: string; __bfServerMount?: string; "data-key"?: string | number }) {
-  const { __instanceId, __bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfRow: __bfRowIn, __bfUnit, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props } = __allProps
-  const __bf = bfScope('CommandEmpty', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit })
+export function CommandEmpty(__allProps: CommandEmptyProps & { __instanceId?: string; __bfScope?: string; __bfChild?: boolean; __bfNoSerialize?: boolean; __bfParentProps?: string; __bfParent?: string; __bfMount?: string; __bfRow?: string; __bfUnit?: string; __bfServerParent?: string; __bfServerMount?: string; __bfUnsendable?: Record<string, string>; "data-key"?: string | number }) {
+  const { __instanceId, __bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfRow: __bfRowIn, __bfUnit, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, __bfUnsendable, "data-key": __dataKey, ...props } = __allProps
+  const __bf = bfScope('CommandEmpty', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit, link: { child: __bfChild, noSerialize: __bfNoSerialize, parentProps: __bfParentProps, host: __bfParent, mount: __bfMount }, unsendable: __bfUnsendable, received: arguments[0] ?? {} })
   const __scopeId = __bf.id
   // The loops around a call extend this path; see renderLoop.
   const __bfRow = __bf.row
 
   // Serialize props for client hydration — root mounts only. A child's bf-p
-  // is never read (it gets props live via initChild), and __bfNoSerialize
+  // is never read (it gets props live via initChild), and noSerialize
   // says the same for a component that is its parent's entire JSX body, so
   // neither one pays for — or can fail SSR on — a value nothing will read.
-  let __bfPropsJson = __bfParentProps
-  if (!__bfChild && !__bfNoSerialize) {
+  let __bfPropsJson = __bf.link.parentProps
+  if (!__bf.link.child && !__bf.link.noSerialize) {
     const __hydrateProps: Record<string, unknown> = {}
     if (!(typeof props.children === 'object' && props.children !== null && 'isEscaped' in props.children)) __hydrateProps['children'] = props.children
-    __bfPropsJson = __bfParentProps || serializeHydrationProps(__hydrateProps, 'CommandEmpty', {})
+    __bfPropsJson = __bf.link.parentProps || serializeHydrationProps(__hydrateProps, 'CommandEmpty', {})
   }
 
   return (
-    <div data-slot="command-empty" id={props.id} hidden className={`${commandEmptyClasses} ${props.className ?? ''}`} bf-s={__scopeId} {...(__bfParent ? { "bf-h": __bfParent } : {})} {...(__bfMount ? { "bf-m": __bfMount } : {})} {...(!__bfChild ? { "bf-r": "" } : {})} {...(!__bfChild && __bfPropsJson ? { "bf-p": __bfPropsJson } : {})} {...(__dataKey !== undefined ? { "data-key": __dataKey } : {})} bf="s0">{props.children}</div>
+    <div data-slot="command-empty" id={props.id} hidden className={`${commandEmptyClasses} ${props.className ?? ''}`} bf-s={__scopeId} {...(__bf.link.host ? { "bf-h": __bf.link.host } : {})} {...(__bf.link.mount ? { "bf-m": __bf.link.mount } : {})} {...(__bf.callSite ? { "bf-call": __bf.callSite } : {})} {...(!__bf.link.child ? { "bf-r": "" } : {})} {...(!__bf.link.child && __bfPropsJson ? { "bf-p": __bfPropsJson } : {})} {...(__dataKey !== undefined ? { "data-key": __dataKey } : {})} bf="s0">{props.children}</div>
   )
 }
 
-export function CommandGroup(__allProps: CommandGroupProps & { __instanceId?: string; __bfScope?: string; __bfChild?: boolean; __bfNoSerialize?: boolean; __bfParentProps?: string; __bfParent?: string; __bfMount?: string; __bfRow?: string; __bfUnit?: string; __bfServerParent?: string; __bfServerMount?: string; "data-key"?: string | number }) {
-  const { __instanceId, __bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfRow: __bfRowIn, __bfUnit, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props } = __allProps
-  const __bf = bfScope('CommandGroup', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit })
+export function CommandGroup(__allProps: CommandGroupProps & { __instanceId?: string; __bfScope?: string; __bfChild?: boolean; __bfNoSerialize?: boolean; __bfParentProps?: string; __bfParent?: string; __bfMount?: string; __bfRow?: string; __bfUnit?: string; __bfServerParent?: string; __bfServerMount?: string; __bfUnsendable?: Record<string, string>; "data-key"?: string | number }) {
+  const { __instanceId, __bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfRow: __bfRowIn, __bfUnit, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, __bfUnsendable, "data-key": __dataKey, ...props } = __allProps
+  const __bf = bfScope('CommandGroup', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit, link: { child: __bfChild, noSerialize: __bfNoSerialize, parentProps: __bfParentProps, host: __bfParent, mount: __bfMount }, unsendable: __bfUnsendable, received: arguments[0] ?? {} })
   const __scopeId = __bf.id
   // The loops around a call extend this path; see renderLoop.
   const __bfRow = __bf.row
 
   // Serialize props for client hydration — root mounts only. A child's bf-p
-  // is never read (it gets props live via initChild), and __bfNoSerialize
+  // is never read (it gets props live via initChild), and noSerialize
   // says the same for a component that is its parent's entire JSX body, so
   // neither one pays for — or can fail SSR on — a value nothing will read.
-  let __bfPropsJson = __bfParentProps
-  if (!__bfChild && !__bfNoSerialize) {
+  let __bfPropsJson = __bf.link.parentProps
+  if (!__bf.link.child && !__bf.link.noSerialize) {
     const __hydrateProps: Record<string, unknown> = {}
     if (!(typeof props.heading === 'object' && props.heading !== null && 'isEscaped' in props.heading)) __hydrateProps['heading'] = props.heading
     if (!(typeof props.children === 'object' && props.children !== null && 'isEscaped' in props.children)) __hydrateProps['children'] = props.children
-    __bfPropsJson = __bfParentProps || serializeHydrationProps(__hydrateProps, 'CommandGroup', {})
+    __bfPropsJson = __bf.link.parentProps || serializeHydrationProps(__hydrateProps, 'CommandGroup', {})
   }
 
   return (
-    <div data-slot="command-group" id={props.id} role="group" className={`${commandGroupClasses} ${props.className ?? ''}`} bf-s={__scopeId} {...(__bfParent ? { "bf-h": __bfParent } : {})} {...(__bfMount ? { "bf-m": __bfMount } : {})} {...(!__bfChild ? { "bf-r": "" } : {})} {...(!__bfChild && __bfPropsJson ? { "bf-p": __bfPropsJson } : {})} {...(__dataKey !== undefined ? { "data-key": __dataKey } : {})} bf="s3">{props.heading ? <div bf-c="s0" data-slot="command-group-heading" aria-hidden="true" bf="s2">{bfText("s1")}{props.heading}{bfTextEnd()}</div> : <>{bfComment("cond-start:s0")}{bfComment("cond-end:s0")}</>}{props.children}</div>
+    <div data-slot="command-group" id={props.id} role="group" className={`${commandGroupClasses} ${props.className ?? ''}`} bf-s={__scopeId} {...(__bf.link.host ? { "bf-h": __bf.link.host } : {})} {...(__bf.link.mount ? { "bf-m": __bf.link.mount } : {})} {...(__bf.callSite ? { "bf-call": __bf.callSite } : {})} {...(!__bf.link.child ? { "bf-r": "" } : {})} {...(!__bf.link.child && __bfPropsJson ? { "bf-p": __bfPropsJson } : {})} {...(__dataKey !== undefined ? { "data-key": __dataKey } : {})} bf="s3">{props.heading ? <div bf-c="s0" data-slot="command-group-heading" aria-hidden="true" bf="s2">{bfText("s1")}{props.heading}{bfTextEnd()}</div> : <>{bfComment("cond-start:s0")}{bfComment("cond-end:s0")}</>}{props.children}</div>
   )
 }
 
-export function CommandItem(__allProps: CommandItemProps & { __instanceId?: string; __bfScope?: string; __bfChild?: boolean; __bfNoSerialize?: boolean; __bfParentProps?: string; __bfParent?: string; __bfMount?: string; __bfRow?: string; __bfUnit?: string; __bfServerParent?: string; __bfServerMount?: string; "data-key"?: string | number }) {
-  const { __instanceId, __bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfRow: __bfRowIn, __bfUnit, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props } = __allProps
+export function CommandItem(__allProps: CommandItemProps & { __instanceId?: string; __bfScope?: string; __bfChild?: boolean; __bfNoSerialize?: boolean; __bfParentProps?: string; __bfParent?: string; __bfMount?: string; __bfRow?: string; __bfUnit?: string; __bfServerParent?: string; __bfServerMount?: string; __bfUnsendable?: Record<string, string>; "data-key"?: string | number }) {
+  const { __instanceId, __bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfRow: __bfRowIn, __bfUnit, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, __bfUnsendable, "data-key": __dataKey, ...props } = __allProps
   const isDisabled = () => props.disabled ?? false
-  const __bf = bfScope('CommandItem', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit })
+  const __bf = bfScope('CommandItem', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit, link: { child: __bfChild, noSerialize: __bfNoSerialize, parentProps: __bfParentProps, host: __bfParent, mount: __bfMount }, unsendable: __bfUnsendable, received: arguments[0] ?? {} })
   const __scopeId = __bf.id
   // The loops around a call extend this path; see renderLoop.
   const __bfRow = __bf.row
 
   // Serialize props for client hydration — root mounts only. A child's bf-p
-  // is never read (it gets props live via initChild), and __bfNoSerialize
+  // is never read (it gets props live via initChild), and noSerialize
   // says the same for a component that is its parent's entire JSX body, so
   // neither one pays for — or can fail SSR on — a value nothing will read.
-  let __bfPropsJson = __bfParentProps
-  if (!__bfChild && !__bfNoSerialize) {
+  let __bfPropsJson = __bf.link.parentProps
+  if (!__bf.link.child && !__bf.link.noSerialize) {
     const __hydrateProps: Record<string, unknown> = {}
     if (!(typeof props.value === 'object' && props.value !== null && 'isEscaped' in props.value)) __hydrateProps['value'] = props.value
     if (!(typeof props.keywords === 'object' && props.keywords !== null && 'isEscaped' in props.keywords)) __hydrateProps['keywords'] = props.keywords
     if (!(typeof props.disabled === 'object' && props.disabled !== null && 'isEscaped' in props.disabled)) __hydrateProps['disabled'] = props.disabled
     if (!(typeof props.defaultSelected === 'object' && props.defaultSelected !== null && 'isEscaped' in props.defaultSelected)) __hydrateProps['defaultSelected'] = props.defaultSelected
     if (!(typeof props.children === 'object' && props.children !== null && 'isEscaped' in props.children)) __hydrateProps['children'] = props.children
-    __bfPropsJson = __bfParentProps || serializeHydrationProps(__hydrateProps, 'CommandItem', {})
+    __bfPropsJson = __bf.link.parentProps || serializeHydrationProps(__hydrateProps, 'CommandItem', {})
   }
 
   return (
-    <div data-slot="command-item" id={props.id} role="option" data-disabled={(isDisabled()) || undefined} data-value={props.value} data-selected={`${props.defaultSelected ? 'true' : 'false'}`} className={`${commandItemClasses} ${props.className ?? ''}`} bf-s={__scopeId} {...(__bfParent ? { "bf-h": __bfParent } : {})} {...(__bfMount ? { "bf-m": __bfMount } : {})} {...(!__bfChild ? { "bf-r": "" } : {})} {...(!__bfChild && __bfPropsJson ? { "bf-p": __bfPropsJson } : {})} {...(__dataKey !== undefined ? { "data-key": __dataKey } : {})} bf="s0">{props.children}</div>
+    <div data-slot="command-item" id={props.id} role="option" data-disabled={(isDisabled()) || undefined} data-value={props.value} data-selected={`${props.defaultSelected ? 'true' : 'false'}`} className={`${commandItemClasses} ${props.className ?? ''}`} bf-s={__scopeId} {...(__bf.link.host ? { "bf-h": __bf.link.host } : {})} {...(__bf.link.mount ? { "bf-m": __bf.link.mount } : {})} {...(__bf.callSite ? { "bf-call": __bf.callSite } : {})} {...(!__bf.link.child ? { "bf-r": "" } : {})} {...(!__bf.link.child && __bfPropsJson ? { "bf-p": __bfPropsJson } : {})} {...(__dataKey !== undefined ? { "data-key": __dataKey } : {})} bf="s0">{props.children}</div>
   )
 }
 
-export function CommandSeparator({ className = '', __instanceId, __bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfRow: __bfRowIn, __bfUnit, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props }: CommandSeparatorPropsWithHydration = {} as CommandSeparatorPropsWithHydration) {
-  const __bf = bfScope('CommandSeparator', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit })
+export function CommandSeparator({ className = '', __instanceId, __bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfRow: __bfRowIn, __bfUnit, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, __bfUnsendable, "data-key": __dataKey, ...props }: CommandSeparatorPropsWithHydration = {} as CommandSeparatorPropsWithHydration) {
+  const __bf = bfScope('CommandSeparator', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit, link: { child: __bfChild, noSerialize: __bfNoSerialize, parentProps: __bfParentProps, host: __bfParent, mount: __bfMount }, unsendable: __bfUnsendable, received: arguments[0] ?? {} })
   const __scopeId = __bf.id
   // The loops around a call extend this path; see renderLoop.
   const __bfRow = __bf.row
 
   // Serialize props for client hydration — root mounts only. A child's bf-p
-  // is never read (it gets props live via initChild), and __bfNoSerialize
+  // is never read (it gets props live via initChild), and noSerialize
   // says the same for a component that is its parent's entire JSX body, so
   // neither one pays for — or can fail SSR on — a value nothing will read.
-  let __bfPropsJson = __bfParentProps
-  if (!__bfChild && !__bfNoSerialize) {
+  let __bfPropsJson = __bf.link.parentProps
+  if (!__bf.link.child && !__bf.link.noSerialize) {
     const __hydrateProps: Record<string, unknown> = {}
     for (const [__k, __v] of Object.entries(props)) if (!(typeof __v === 'object' && __v !== null && 'isEscaped' in __v)) __hydrateProps[__k] = __v
     if (!(typeof className === 'object' && className !== null && 'isEscaped' in className)) __hydrateProps['className'] = className
-    __bfPropsJson = __bfParentProps || serializeHydrationProps(__hydrateProps, 'CommandSeparator', {})
+    __bfPropsJson = __bf.link.parentProps || serializeHydrationProps(__hydrateProps, 'CommandSeparator', {})
   }
 
   return (
-    <div data-slot="command-separator" role="separator" className={`${commandSeparatorClasses} ${className}`} {...props} bf-s={__scopeId} {...(__bfParent ? { "bf-h": __bfParent } : {})} {...(__bfMount ? { "bf-m": __bfMount } : {})} {...(!__bfChild ? { "bf-r": "" } : {})} {...(!__bfChild && __bfPropsJson ? { "bf-p": __bfPropsJson } : {})} {...(__dataKey !== undefined ? { "data-key": __dataKey } : {})} bf="s0" />
+    <div data-slot="command-separator" role="separator" className={`${commandSeparatorClasses} ${className}`} {...props} bf-s={__scopeId} {...(__bf.link.host ? { "bf-h": __bf.link.host } : {})} {...(__bf.link.mount ? { "bf-m": __bf.link.mount } : {})} {...(__bf.callSite ? { "bf-call": __bf.callSite } : {})} {...(!__bf.link.child ? { "bf-r": "" } : {})} {...(!__bf.link.child && __bfPropsJson ? { "bf-p": __bfPropsJson } : {})} {...(__dataKey !== undefined ? { "data-key": __dataKey } : {})} bf="s0" />
   )
 }
 
-export function CommandShortcut({ className = '', children, __instanceId, __bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfRow: __bfRowIn, __bfUnit, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props }: CommandShortcutPropsWithHydration = {} as CommandShortcutPropsWithHydration) {
-  const __bf = bfScope('CommandShortcut', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit })
+export function CommandShortcut({ className = '', children, __instanceId, __bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfRow: __bfRowIn, __bfUnit, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, __bfUnsendable, "data-key": __dataKey, ...props }: CommandShortcutPropsWithHydration = {} as CommandShortcutPropsWithHydration) {
+  const __bf = bfScope('CommandShortcut', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit, link: { child: __bfChild, noSerialize: __bfNoSerialize, parentProps: __bfParentProps, host: __bfParent, mount: __bfMount }, unsendable: __bfUnsendable, received: arguments[0] ?? {} })
   const __scopeId = __bf.id
   // The loops around a call extend this path; see renderLoop.
   const __bfRow = __bf.row
 
   // Serialize props for client hydration — root mounts only. A child's bf-p
-  // is never read (it gets props live via initChild), and __bfNoSerialize
+  // is never read (it gets props live via initChild), and noSerialize
   // says the same for a component that is its parent's entire JSX body, so
   // neither one pays for — or can fail SSR on — a value nothing will read.
-  let __bfPropsJson = __bfParentProps
-  if (!__bfChild && !__bfNoSerialize) {
+  let __bfPropsJson = __bf.link.parentProps
+  if (!__bf.link.child && !__bf.link.noSerialize) {
     const __hydrateProps: Record<string, unknown> = {}
     for (const [__k, __v] of Object.entries(props)) if (!(typeof __v === 'object' && __v !== null && 'isEscaped' in __v)) __hydrateProps[__k] = __v
     if (!(typeof className === 'object' && className !== null && 'isEscaped' in className)) __hydrateProps['className'] = className
     if (!(typeof children === 'object' && children !== null && 'isEscaped' in children)) __hydrateProps['children'] = children
-    __bfPropsJson = __bfParentProps || serializeHydrationProps(__hydrateProps, 'CommandShortcut', {})
+    __bfPropsJson = __bf.link.parentProps || serializeHydrationProps(__hydrateProps, 'CommandShortcut', {})
   }
 
   return (
-    <span data-slot="command-shortcut" className={`${commandShortcutClasses} ${className}`} {...props} bf-s={__scopeId} {...(__bfParent ? { "bf-h": __bfParent } : {})} {...(__bfMount ? { "bf-m": __bfMount } : {})} {...(!__bfChild ? { "bf-r": "" } : {})} {...(!__bfChild && __bfPropsJson ? { "bf-p": __bfPropsJson } : {})} {...(__dataKey !== undefined ? { "data-key": __dataKey } : {})} bf="s0">{children}</span>
+    <span data-slot="command-shortcut" className={`${commandShortcutClasses} ${className}`} {...props} bf-s={__scopeId} {...(__bf.link.host ? { "bf-h": __bf.link.host } : {})} {...(__bf.link.mount ? { "bf-m": __bf.link.mount } : {})} {...(__bf.callSite ? { "bf-call": __bf.callSite } : {})} {...(!__bf.link.child ? { "bf-r": "" } : {})} {...(!__bf.link.child && __bfPropsJson ? { "bf-p": __bfPropsJson } : {})} {...(__dataKey !== undefined ? { "data-key": __dataKey } : {})} bf="s0">{children}</span>
   )
 }
 
-export function CommandDialog(__allProps: CommandDialogProps & { __instanceId?: string; __bfScope?: string; __bfChild?: boolean; __bfNoSerialize?: boolean; __bfParentProps?: string; __bfParent?: string; __bfMount?: string; __bfRow?: string; __bfUnit?: string; __bfServerParent?: string; __bfServerMount?: string; "data-key"?: string | number }) {
-  const { __instanceId, __bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfRow: __bfRowIn, __bfUnit, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": _dataKey, ...props } = __allProps
-  const __bf = bfScope('CommandDialog', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit })
+export function CommandDialog(__allProps: CommandDialogProps & { __instanceId?: string; __bfScope?: string; __bfChild?: boolean; __bfNoSerialize?: boolean; __bfParentProps?: string; __bfParent?: string; __bfMount?: string; __bfRow?: string; __bfUnit?: string; __bfServerParent?: string; __bfServerMount?: string; __bfUnsendable?: Record<string, string>; "data-key"?: string | number }) {
+  const { __instanceId, __bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfRow: __bfRowIn, __bfUnit, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, __bfUnsendable, "data-key": _dataKey, ...props } = __allProps
+  const __bf = bfScope('CommandDialog', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit, link: { child: __bfChild, noSerialize: __bfNoSerialize, parentProps: __bfParentProps, host: __bfParent, mount: __bfMount }, unsendable: __bfUnsendable, received: arguments[0] ?? {} })
   const __scopeId = __bf.id
   // The loops around a call extend this path; see renderLoop.
   const __bfRow = __bf.row
 
   // Serialize props for client hydration — root mounts only. A child's bf-p
-  // is never read (it gets props live via initChild), and __bfNoSerialize
+  // is never read (it gets props live via initChild), and noSerialize
   // says the same for a component that is its parent's entire JSX body, so
   // neither one pays for — or can fail SSR on — a value nothing will read.
-  let __bfPropsJson = __bfParentProps
-  if (!__bfChild && !__bfNoSerialize) {
+  let __bfPropsJson = __bf.link.parentProps
+  if (!__bf.link.child && !__bf.link.noSerialize) {
     const __hydrateProps: Record<string, unknown> = {}
     if (!(typeof props.open === 'object' && props.open !== null && 'isEscaped' in props.open)) __hydrateProps['open'] = props.open
     if (!(typeof props.filter === 'object' && props.filter !== null && 'isEscaped' in props.filter)) __hydrateProps['filter'] = props.filter
     if (!(typeof props.children === 'object' && props.children !== null && 'isEscaped' in props.children)) __hydrateProps['children'] = props.children
-    __bfPropsJson = __bfParentProps || serializeHydrationProps(__hydrateProps, 'CommandDialog', {"filter":"(value: string, search: string, keywords?: string[]) => boolean"})
+    __bfPropsJson = __bf.link.parentProps || serializeHydrationProps(__hydrateProps, 'CommandDialog', {"filter":"(value: string, search: string, keywords?: string[]) => boolean"})
   }
 
   return (
-    <>{bfComment(`scope:${__scopeId}${__bfParent ? `|h=${__bfParent}|m=${__bfMount}` : ""}${__bfPropsJson ? `|${escapeCommentJson(__bfPropsJson)}` : ""}`)}<Dialog open={props.open ?? false} onOpenChange={props.onOpenChange ?? (() => {})} __instanceId={`${__scopeId}_s3`} __bfParentProps={__bfPropsJson} __bfNoSerialize={true} __bfParent={__scopeId} __bfMount={'s3'} bf-s={__scopeId} __bfRow={__bfRow} __bfUnit={__bf.unit}><DialogOverlay __instanceId={`${__scopeId}_s0`} __bfChild={true} __bfParent={__scopeId} __bfMount={'s0'} __bfRow={__bfRow} __bfUnit={__bf.unit} /><DialogContent className={`${commandDialogContentClasses} max-w-lg p-0`} __instanceId={`${__scopeId}_s2`} __bfChild={true} __bfParent={__scopeId} __bfMount={'s2'} __bfRow={__bfRow} __bfUnit={__bf.unit}><Command id={props.id} filter={props.filter} className={`[&_[data-slot=command-input-wrapper]]:h-12`} __instanceId={`${__scopeId}_s1`} __bfChild={true} __bfParent={__scopeId} __bfMount={'s1'} __bfRow={__bfRow} __bfUnit={__bf.unit}>{props.children}</Command></DialogContent></Dialog>{bfComment(`/scope:${__scopeId}`)}</>
+    <>{bfComment(`scope:${__scopeId}${__bf.link.host ? `|h=${__bf.link.host}|m=${__bf.link.mount}` : ""}${__bfPropsJson ? `|${escapeCommentJson(__bfPropsJson)}` : ""}`)}<Dialog open={props.open ?? false} onOpenChange={props.onOpenChange ?? (() => {})} __instanceId={`${__scopeId}_s3`} __bfParentProps={__bfPropsJson} __bfNoSerialize={true} __bfParent={__scopeId} __bfMount={'s3'} bf-s={__scopeId} __bfRow={__bfRow} __bfUnit={__bf.unit}><DialogOverlay __instanceId={`${__scopeId}_s0`} __bfChild={true} __bfParent={__scopeId} __bfMount={'s0'} __bfRow={__bfRow} __bfUnit={__bf.unit} /><DialogContent className={`${commandDialogContentClasses} max-w-lg p-0`} __instanceId={`${__scopeId}_s2`} __bfChild={true} __bfParent={__scopeId} __bfMount={'s2'} __bfRow={__bfRow} __bfUnit={__bf.unit}><Command id={props.id} filter={props.filter} className={`[&_[data-slot=command-input-wrapper]]:h-12`} __instanceId={`${__scopeId}_s1`} __bfChild={true} __bfParent={__scopeId} __bfMount={'s1'} __bfRow={__bfRow} __bfUnit={__bf.unit}>{props.children}</Command></DialogContent></Dialog>{bfComment(`/scope:${__scopeId}`)}</>
   )
 }

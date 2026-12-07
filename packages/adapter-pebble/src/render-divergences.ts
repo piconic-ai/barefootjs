@@ -27,6 +27,12 @@ import type { RenderDivergences } from '@barefootjs/jsx'
 // runtime's shape-check method, `java/.../Bf.java`) ahead of `call()`'s
 // generic fallback, so it never reaches the refusal at all.
 export const renderDivergences: RenderDivergences = {
+  // A client child in a region or a permanent node whose host is outside it:
+  // it stays a slot of its host (`bf-h` / `bf-m`, no payload of its own), where
+  // the reference renders an independent root.
+  'unit-region-child-independent-root': { limitation: 'independent-root-across-units' },
+  'unit-permanent-child-independent-root': { limitation: 'independent-root-across-units' },
+  'unit-same-unit-child-keeps-host-link': { limitation: 'independent-root-across-units' },
   // JSX children a component without the directive passes to a client
   // component: the payload leaves `children` out, where the reference
   // writes each JSX value as `null`.

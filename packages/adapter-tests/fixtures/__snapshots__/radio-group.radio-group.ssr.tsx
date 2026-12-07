@@ -56,31 +56,31 @@ interface RadioGroupItemProps extends ButtonHTMLAttributes {
 
 export type { RadioGroupProps, RadioGroupItemProps }
 
-export function RadioGroup(__allProps: RadioGroupProps & { __instanceId?: string; __bfScope?: string; __bfChild?: boolean; __bfNoSerialize?: boolean; __bfParentProps?: string; __bfParent?: string; __bfMount?: string; __bfRow?: string; __bfUnit?: string; __bfServerParent?: string; __bfServerMount?: string; "data-key"?: string | number }) {
-  const { __instanceId, __bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfRow: __bfRowIn, __bfUnit, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props } = __allProps
+export function RadioGroup(__allProps: RadioGroupProps & { __instanceId?: string; __bfScope?: string; __bfChild?: boolean; __bfNoSerialize?: boolean; __bfParentProps?: string; __bfParent?: string; __bfMount?: string; __bfRow?: string; __bfUnit?: string; __bfServerParent?: string; __bfServerMount?: string; __bfUnsendable?: Record<string, string>; "data-key"?: string | number }) {
+  const { __instanceId, __bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfRow: __bfRowIn, __bfUnit, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, __bfUnsendable, "data-key": __dataKey, ...props } = __allProps
   const internalValue = () => props.defaultValue ?? ''
   const setInternalValue: (valueOrFn: string | ((prev: string) => string)) => void = () => {}
   const controlledValue = () => props.value as string | undefined
   const setControlledValue: (valueOrFn: string | undefined | ((prev: string | undefined) => string | undefined)) => void = () => {}
   const isControlled = () => props.value !== undefined
   const currentValue = () => isControlled() ? (controlledValue() ?? '') : internalValue()
-  const __bf = bfScope('RadioGroup', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit })
+  const __bf = bfScope('RadioGroup', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit, link: { child: __bfChild, noSerialize: __bfNoSerialize, parentProps: __bfParentProps, host: __bfParent, mount: __bfMount }, unsendable: __bfUnsendable, received: arguments[0] ?? {} })
   const __scopeId = __bf.id
   // The loops around a call extend this path; see renderLoop.
   const __bfRow = __bf.row
 
   // Serialize props for client hydration — root mounts only. A child's bf-p
-  // is never read (it gets props live via initChild), and __bfNoSerialize
+  // is never read (it gets props live via initChild), and noSerialize
   // says the same for a component that is its parent's entire JSX body, so
   // neither one pays for — or can fail SSR on — a value nothing will read.
-  let __bfPropsJson = __bfParentProps
-  if (!__bfChild && !__bfNoSerialize) {
+  let __bfPropsJson = __bf.link.parentProps
+  if (!__bf.link.child && !__bf.link.noSerialize) {
     const __hydrateProps: Record<string, unknown> = {}
     if (!(typeof props.defaultValue === 'object' && props.defaultValue !== null && 'isEscaped' in props.defaultValue)) __hydrateProps['defaultValue'] = props.defaultValue
     if (!(typeof props.value === 'object' && props.value !== null && 'isEscaped' in props.value)) __hydrateProps['value'] = props.value
     if (!(typeof props.disabled === 'object' && props.disabled !== null && 'isEscaped' in props.disabled)) __hydrateProps['disabled'] = props.disabled
     if (!(typeof props.children === 'object' && props.children !== null && 'isEscaped' in props.children)) __hydrateProps['children'] = props.children
-    __bfPropsJson = __bfParentProps || serializeHydrationProps(__hydrateProps, 'RadioGroup', {})
+    __bfPropsJson = __bf.link.parentProps || serializeHydrationProps(__hydrateProps, 'RadioGroup', {})
   }
 
   return (
@@ -95,31 +95,31 @@ export function RadioGroup(__allProps: RadioGroupProps & { __instanceId?: string
         props.onValueChange?.(newValue)
       },
       disabled: () => props.disabled ?? false,
-    }, <><div data-slot="radio-group" role="radiogroup" id={props.id} className={`grid gap-3 ${props.className ?? ''}`} bf-s={__scopeId} {...(__bfParent ? { "bf-h": __bfParent } : {})} {...(__bfMount ? { "bf-m": __bfMount } : {})} {...(!__bfChild ? { "bf-r": "" } : {})} {...(!__bfChild && __bfPropsJson ? { "bf-p": __bfPropsJson } : {})} {...(__dataKey !== undefined ? { "data-key": __dataKey } : {})}>{props.children}</div></>)}</>
+    }, <><div data-slot="radio-group" role="radiogroup" id={props.id} className={`grid gap-3 ${props.className ?? ''}`} bf-s={__scopeId} {...(__bf.link.host ? { "bf-h": __bf.link.host } : {})} {...(__bf.link.mount ? { "bf-m": __bf.link.mount } : {})} {...(__bf.callSite ? { "bf-call": __bf.callSite } : {})} {...(!__bf.link.child ? { "bf-r": "" } : {})} {...(!__bf.link.child && __bfPropsJson ? { "bf-p": __bfPropsJson } : {})} {...(__dataKey !== undefined ? { "data-key": __dataKey } : {})}>{props.children}</div></>)}</>
   )
 }
 
-export function RadioGroupItem(__allProps: RadioGroupItemProps & { __instanceId?: string; __bfScope?: string; __bfChild?: boolean; __bfNoSerialize?: boolean; __bfParentProps?: string; __bfParent?: string; __bfMount?: string; __bfRow?: string; __bfUnit?: string; __bfServerParent?: string; __bfServerMount?: string; "data-key"?: string | number }) {
-  const { __instanceId, __bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfRow: __bfRowIn, __bfUnit, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props } = __allProps
-  const __bf = bfScope('RadioGroupItem', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit })
+export function RadioGroupItem(__allProps: RadioGroupItemProps & { __instanceId?: string; __bfScope?: string; __bfChild?: boolean; __bfNoSerialize?: boolean; __bfParentProps?: string; __bfParent?: string; __bfMount?: string; __bfRow?: string; __bfUnit?: string; __bfServerParent?: string; __bfServerMount?: string; __bfUnsendable?: Record<string, string>; "data-key"?: string | number }) {
+  const { __instanceId, __bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfRow: __bfRowIn, __bfUnit, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, __bfUnsendable, "data-key": __dataKey, ...props } = __allProps
+  const __bf = bfScope('RadioGroupItem', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit, link: { child: __bfChild, noSerialize: __bfNoSerialize, parentProps: __bfParentProps, host: __bfParent, mount: __bfMount }, unsendable: __bfUnsendable, received: arguments[0] ?? {} })
   const __scopeId = __bf.id
   // The loops around a call extend this path; see renderLoop.
   const __bfRow = __bf.row
 
   // Serialize props for client hydration — root mounts only. A child's bf-p
-  // is never read (it gets props live via initChild), and __bfNoSerialize
+  // is never read (it gets props live via initChild), and noSerialize
   // says the same for a component that is its parent's entire JSX body, so
   // neither one pays for — or can fail SSR on — a value nothing will read.
-  let __bfPropsJson = __bfParentProps
-  if (!__bfChild && !__bfNoSerialize) {
+  let __bfPropsJson = __bf.link.parentProps
+  if (!__bf.link.child && !__bf.link.noSerialize) {
     const __hydrateProps: Record<string, unknown> = {}
     if (!(typeof props.value === 'object' && props.value !== null && 'isEscaped' in props.value)) __hydrateProps['value'] = props.value
     if (!(typeof props.disabled === 'object' && props.disabled !== null && 'isEscaped' in props.disabled)) __hydrateProps['disabled'] = props.disabled
     if (!(typeof props.defaultChecked === 'object' && props.defaultChecked !== null && 'isEscaped' in props.defaultChecked)) __hydrateProps['defaultChecked'] = props.defaultChecked
-    __bfPropsJson = __bfParentProps || serializeHydrationProps(__hydrateProps, 'RadioGroupItem', {})
+    __bfPropsJson = __bf.link.parentProps || serializeHydrationProps(__hydrateProps, 'RadioGroupItem', {})
   }
 
   return (
-    <button data-slot="radio-group-item" data-state={`${props.defaultChecked ? 'checked' : 'unchecked'}`} role="radio" aria-checked={`${props.defaultChecked ? 'true' : 'false'}`} disabled={(props.disabled ?? false) || undefined} id={props.id} className={`${itemClasses} ${props.className ?? ''}`} bf-s={__scopeId} {...(__bfParent ? { "bf-h": __bfParent } : {})} {...(__bfMount ? { "bf-m": __bfMount } : {})} {...(!__bfChild ? { "bf-r": "" } : {})} {...(!__bfChild && __bfPropsJson ? { "bf-p": __bfPropsJson } : {})} {...(__dataKey !== undefined ? { "data-key": __dataKey } : {})} bf="s1"><span data-slot="radio-group-indicator" className="flex size-4 items-center justify-center" style={`${props.defaultChecked ? 'display:flex' : 'display:none'}`} bf="s0"><span className="absolute top-1/2 left-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary-foreground" /></span></button>
+    <button data-slot="radio-group-item" data-state={`${props.defaultChecked ? 'checked' : 'unchecked'}`} role="radio" aria-checked={`${props.defaultChecked ? 'true' : 'false'}`} disabled={(props.disabled ?? false) || undefined} id={props.id} className={`${itemClasses} ${props.className ?? ''}`} bf-s={__scopeId} {...(__bf.link.host ? { "bf-h": __bf.link.host } : {})} {...(__bf.link.mount ? { "bf-m": __bf.link.mount } : {})} {...(__bf.callSite ? { "bf-call": __bf.callSite } : {})} {...(!__bf.link.child ? { "bf-r": "" } : {})} {...(!__bf.link.child && __bfPropsJson ? { "bf-p": __bfPropsJson } : {})} {...(__dataKey !== undefined ? { "data-key": __dataKey } : {})} bf="s1"><span data-slot="radio-group-indicator" className="flex size-4 items-center justify-center" style={`${props.defaultChecked ? 'display:flex' : 'display:none'}`} bf="s0"><span className="absolute top-1/2 left-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary-foreground" /></span></button>
   )
 }

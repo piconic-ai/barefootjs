@@ -3,6 +3,7 @@ export {
   BF_SLOT,
   BF_HOST,
   BF_AT,
+  BF_CALL,
   BF_ROOT,
   BF_PROPS,
   BF_COND,
@@ -73,6 +74,8 @@ export {
   browserScopeId,
 } from './scope-id.ts'
 export type { ScopeRowKey, ScopePosition, ScopeUnit } from './scope-id.ts'
+export { describeScopeUnit, ownershipWaysOut, unsendableCrossingMessage } from './unit-ownership.ts'
+export type { UnsendableProp } from './unit-ownership.ts'
 export { resolveJsxChildrenProp } from './jsx-children-prop.ts'
 export type { ChildrenSlotPropLike } from './jsx-children-prop.ts'
 

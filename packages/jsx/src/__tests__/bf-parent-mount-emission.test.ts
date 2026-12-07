@@ -51,10 +51,13 @@ describe('bf-h / bf-m emission (Hono adapter)', () => {
     expect(ssrTemplate!.content).toContain('__bfParent={__scopeId}')
     expect(ssrTemplate!.content).toContain("__bfMount={'s")
 
-    // 2. The child's root element emits bf-h / bf-m when those
-    //    props are present (rendered conditionally via {...(__bfParent ? ... : {})}).
-    expect(ssrTemplate!.content).toContain('"bf-h": __bfParent')
-    expect(ssrTemplate!.content).toContain('"bf-m": __bfMount')
+    // 2. The child hands the link it received to `bfScope`, which keeps it when
+    //    the child renders in its host's unit and drops it across a unit
+    //    (spec/scope-ids.md "Ownership across units"), and the root element
+    //    emits bf-h / bf-m from what the minted scope kept.
+    expect(ssrTemplate!.content).toContain('host: __bfParent, mount: __bfMount')
+    expect(ssrTemplate!.content).toContain('"bf-h": __bf.link.host')
+    expect(ssrTemplate!.content).toContain('"bf-m": __bf.link.mount')
   })
 
   test('child component inside a reactive .map() loop body passes __scope to upsertChild', () => {

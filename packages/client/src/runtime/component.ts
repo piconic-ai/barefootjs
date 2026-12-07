@@ -16,6 +16,7 @@ import { setCurrentScope } from './context.ts'
 import { commentScopeRegistry } from './scope.ts'
 import {
   BF_SCOPE,
+  BF_CALL,
   BF_KEY,
   BF_HOST,
   BF_AT,
@@ -38,6 +39,57 @@ let _parentScopeId: string | null = null
 
 export function setParentScopeId(id: string | null): void {
   _parentScopeId = id
+}
+
+/**
+ * Independent roots (spec/scope-ids.md "Ownership across units") the server
+ * rendered inside a conditional that the first hydration rebuilds. A child
+ * rendered in another unit than its host initializes on its own and carries no
+ * host link, so the hosted rebuild a branch template would make for it is the
+ * wrong node: it would be a second instance, owned by the host. While a branch
+ * template is evaluated for that first pass, `renderChild` hands such a child
+ * back as the node the server rendered (`<!--bf-adopt:N-->`), and the caller
+ * splices it in by identity.
+ *
+ * The node of a call is the one whose `bf-call` is the id the host's template
+ * gives that call (`<host scope id>_<slot>`), and, for a row of a keyed loop,
+ * whose `data-key` is the row's key: the server writes them from what its host
+ * passed, the client derives them from the same facts. A call that crossed no
+ * unit has no such node and is rebuilt as before.
+ */
+let _adoptable: { roots: Element[]; taken: Element[] } | null = null
+
+/**
+ * Run `fn` with `roots` (the independent roots of the server's content, in
+ * document order) available to `renderChild`. Returns what `fn` returned and
+ * the roots it took, in the order of their `<!--bf-adopt:N-->` markers.
+ */
+export function withAdoptableRoots<T>(roots: Element[], fn: () => T): { value: T; taken: Element[] } {
+  const previous = _adoptable
+  const context = { roots: [...roots], taken: [] as Element[] }
+  _adoptable = context
+  try {
+    return { value: fn(), taken: context.taken }
+  } finally {
+    _adoptable = previous
+  }
+}
+
+/**
+ * The marker standing in for the server's independent root of the call at slot
+ * `slotSuffix` of the host being rendered, if there is one left. A row of a keyed
+ * loop shares its call site with its siblings and is told apart by its key, the
+ * `data-key` the server wrote on it.
+ */
+function adoptIndependentRoot(slotSuffix: string | undefined, key: string | number | undefined): string | null {
+  if (!_adoptable || !_parentScopeId || !slotSuffix) return null
+  const callSite = `${_parentScopeId}_${slotSuffix}`
+  const at = _adoptable.roots.findIndex(root =>
+    root.getAttribute(BF_CALL) === callSite && (key === undefined || root.getAttribute(BF_KEY) === String(key)))
+  if (at < 0) return null
+  const [root] = _adoptable.roots.splice(at, 1)
+  _adoptable.taken.push(root)
+  return `<!--bf-adopt:${_adoptable.taken.length - 1}-->`
 }
 
 /**
@@ -771,6 +823,8 @@ export function renderChild(
   // ID generation" (#2518).
   const def = getRegisteredDef(name)
   const displayName = def?.name ?? name
+  const adopted = adoptIndependentRoot(slotSuffix, key)
+  if (adopted !== null) return adopted
   // A genuine fragment-root child (#2722) carries NO `bf-s`/`bf-h`/`bf-m`
   // element attributes at all — SSR moves them into a wrapping
   // `<!--bf-scope:-->` comment instead (`wrapWithScopeComment`, hono-

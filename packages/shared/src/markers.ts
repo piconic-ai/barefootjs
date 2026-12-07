@@ -52,6 +52,16 @@ export const BF_HOST = 'bf-h'
 export const BF_AT = 'bf-m'
 
 /**
+ * The call site an independent root was written at: `bf-call="Gate_ab12cd_s1"`,
+ * the id its host would have given it (`<host scope id>_<slot>`). An independent
+ * root carries no host link (spec/scope-ids.md "Ownership across units"), so when
+ * a host rebuilds the content around it (the first hydration of a conditional) this
+ * is what tells the host's template call from the server's node, structurally:
+ * both sides derive it from the host's scope id and the call's slot.
+ */
+export const BF_CALL = 'bf-call'
+
+/**
  * Root-of-client-component marker: `bf-r`. Present (as a boolean attribute)
  * on the SSR root of a stateful component that's the entry point of a
  * client-side island — what Hono's adapter calls `isRootOfClientComponent`.

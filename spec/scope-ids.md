@@ -151,20 +151,43 @@ compiler reports it at build time (BF121) wherever it can prove the call crosses
 callee initializes on its own: a child written inside a `<Region>` or a permanent node, or
 placed there by a layout of the same file, whose callee is in the same file or a relative import
 of a `"use client"` file. It also marks every call that may cross (`opens`, `inUnit`,
-`passedVia`, or a callee of the same file that opens a unit at its root) with the props that cannot cross, and the render-time error is raised at those
-calls and nowhere else, so the check costs nothing elsewhere. The render-time error stays for
-what no earlier check can see: a callee, or a layout that places the call, compiled in another
-build or imported through an alias or a package.
+`passedVia`, or a callee of the same file that opens a unit at its root) with the props that
+cannot cross, and the render-time error is raised at those calls and nowhere else, so the check
+costs nothing elsewhere. The render-time error stays for what no earlier check can see: a callee,
+or a layout that places the call, compiled in another build or imported through an alias or a
+package, a callee that opens a unit at its own root with nothing in the caller marking the
+call, and a function that arrives through a spread. The callee looks at the props it received, as
+the caller passed them and before any default: a handler the compiler marked by its name is
+refused only if the caller passed a function (`onLike={undefined}` crosses nothing), and a
+function no mark names is refused when it arrives. The error is a thrown `TypeError`, never
+a log: markup that would render a handler nobody can run is worse than a failed render. What it
+cannot see is a value read from a signal or a memo (`count()`): at a marked call the compiler has
+named it and it is refused like a function (it would be frozen at the server's value); at a call
+nothing marks, the callee sees only a function, because a value read is data by the time it
+arrives.
 
-This replaces today's handling, where a permanent child scope keeps running its host's
-callbacks in a detached root (`spec/router.md`, v1), once the adapters adopt this contract.
+The render-time rule is decided by the child, where both units are known: the component that
+rendered it passes the unit it is in, and the child compares it with the unit it renders in (its
+own root's, or the one the context holds). So a layout that places its children inside a region is
+decided when it renders, and the same call placed where there is no region keeps its host link.
+The words of the error live in `packages/shared/src/unit-ownership.ts`, one source for the
+compiler and the runtime.
+
+Hono (the reference) renders this contract. A template adapter keeps a host link across a unit
+until its own layer lands; each such gap is a `silent` entry in the limitation registry
+(`independent-root-across-units`).
+
+The detached root of a permanent child scope (`spec/router.md`, v1) stays for what a host still
+initializes: a component the client creates from a template (`createComponent`), and a template
+adapter's server-rendered child until that adapter renders independent roots. A server-rendered
+tree from Hono never reaches it.
 
 Ways to keep a shape that the error refuses:
 
 | Instead of | Use |
 |---|---|
 | state the region child alone uses, passed in from the page | state created inside the child; pass it data only |
-| state the shell and the region child share | `provideContext` in the interactive layout, `useContext` in the child (the child's lookup walks the DOM up into the kept shell) |
+| state the shell and the region child share | `provideContext` in the interactive layout, `useContext` in the child (the child's lookup walks the DOM up into the kept shell). A provider is read when the child initializes, and a node that moves keeps what it read: a permanent component moved under another layout keeps its **first** provider (`provideContext` seeds the scope elements below it and `useContext` reads an element's own seed before it walks up). When the provider can be replaced, use a module-scope signal |
 | state that outlives a navigation | a signal created at module scope, which a soft navigation does not reload |
 | a part that should outlive a navigation | a permanent node keeps its own state across navigations and takes data props only from outside it; share anything else through context or a module-scope signal |
 
@@ -294,11 +317,28 @@ it). The link from a returned subtree to its call lives on the node, so one preb
 two async components that settle in the same tick takes the path of the one that settled last: do not
 share a node that contains a component call between components.
 
+Ownership is rendered by Hono (`bfScope` takes the host link and the call's unsendable props;
+`packages/adapter-hono/src/scope-ids.ts`): an instance whose unit differs from its host's is an
+independent root (no `bf-h` / `bf-m`, `bf-r`, its own `bf-p`), and an unsendable prop at such a
+call throws. The hydration walk initializes an element without `bf-h`, and a host's `initChild`
+for an element that is not its own is a no-op. The one place the client acts on it is the first
+hydration of a conditional, which may rebuild the content the server rendered: a call there that
+crossed a unit is not the host's to rebuild, so the node the server rendered is kept (moved, never
+cloned) and is initialized once from its own payload. Which call a node belongs to is written on
+it, not guessed from its component name or its place: the server gives an independent root
+`bf-call="<host scope id>_<slot>"`, the id its host would have given the call, and the host's
+template derives the same id from its own scope id and the call's slot. The rows of a keyed loop
+share one call site, so a row is told apart by its key, the `data-key` the server writes on it. A call that crossed no
+unit has no such node and is rebuilt as the host's own, so a hosted and an independent call of one
+component in one conditional are told apart in either order. The router and the runtime keep the
+detached-root handling of a permanent child that a host does initialize (a client-created child; a
+template adapter's child until its layer). Template adapters are the remaining work: a template
+adapter that renders an independent root writes `bf-call` too, or its conditionals rebuild that
+root as a hosted child on the first hydration.
+
 Not covered yet: Hono's own `Suspense` retry and `ErrorBoundary` fallback (their element ids and
 re-renders are Hono's), JSX stringified by user code, `hono/jsx` used directly (roots there have
 an empty call path and are told apart by the occurrence number), and byte-identity of a streamed
 render. Hosts' explicit scope ids (`__instanceId` on a call inside a compiled tree) are honoured
-only where they belong to the instance's own unit. Ownership across units (host links, `bf-p`,
-independent roots, the render-time error for an unsendable prop) is the next step; so are the
-template adapters. Until a template adapter adopts the placement the compiler gives it, it keeps
-minting random suffixes.
+only where they belong to the instance's own unit. The template adapters are the next step: until
+a template adapter adopts the placement the compiler gives it, it keeps minting random suffixes.

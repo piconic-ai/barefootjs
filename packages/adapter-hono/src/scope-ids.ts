@@ -44,12 +44,15 @@ import {
   BF_PERMANENT,
   BF_REGION,
   DOCUMENT_UNIT,
+  describeScopeUnit,
   mintScopeId,
   permanentKeyOf,
   rowPath,
   unitTag,
+  unsendableCrossingMessage,
   type ScopePosition,
   type ScopeUnit,
+  type UnsendableProp,
 } from '@barefootjs/shared'
 import { ErrorBoundary, Fragment, createContext, isValidElement, jsx, useContext } from 'hono/jsx'
 import type { Child } from 'hono/jsx'
@@ -410,6 +413,25 @@ export function scopeUnitProps(props: Record<string, unknown>): Record<string, u
 // Minting
 // ---------------------------------------------------------------------------
 
+/**
+ * The link a compiled parent gives a child it will initialize
+ * (spec/scope-ids.md "Ownership across units"). It is honoured only while the
+ * child is in the unit of its host: across a unit the child is an independent
+ * root and none of it applies (`MintedScope.link`).
+ */
+export interface HostLink {
+  /** `__bfChild`: the host calls `initChild` for this instance, so it serializes no props of its own. */
+  child?: boolean
+  /** `__bfNoSerialize`: the enclosing component's init always drives this one. */
+  noSerialize?: boolean
+  /** `__bfParentProps`: the enclosing wrapper's own serialized props, which this instance carries. */
+  parentProps?: string
+  /** The host scope id the instance names with `bf-h`. */
+  host?: string
+  /** The slot of the host the instance is mounted at, `bf-m`. */
+  mount?: string
+}
+
 /** What a compiled component knows about where it is rendered. */
 export interface ScopeInput {
   /** `__instanceId`: the id a compiled parent gives a slotted child. */
@@ -424,6 +446,21 @@ export interface ScopeInput {
   own?: ScopeUnit | null
   /** A component that takes its host's scope instead of minting (a non-interactive component). */
   hostScope?: boolean
+  /** The host link the parent passed. */
+  link?: HostLink
+  /**
+   * `__bfUnsendable`: the props of this call the compiler found cannot be
+   * serialized (`IRComponent.unsendableProps`), by name. Present only at a call
+   * that may cross a unit; read only when the call does.
+   */
+  unsendable?: Readonly<Record<string, string>>
+  /**
+   * The props this component received, as the caller passed them (before any
+   * default): a call nothing in the caller marks (a callee of another build, a
+   * spread) can still cross, and only the callee knows. Only a function is
+   * recognizable here, not a value read from a signal.
+   */
+  received?: Readonly<Record<string, unknown>> | null
 }
 
 /** The id of an instance, and what it passes to the components it renders. */
@@ -433,6 +470,20 @@ export interface MintedScope {
   row: string
   /** Its unit tag, for its children to compare with their own. */
   unit: string
+  /**
+   * Whether the instance renders in another unit than the component that
+   * rendered it: an independent root, which initializes itself, carries its
+   * own `bf-p` and no host link.
+   */
+  independent: boolean
+  /** The host link the instance keeps: empty for an independent root. */
+  link: HostLink
+  /**
+   * The call site of an independent root: the id its host would have given it
+   * (`__instanceId`, or `__bfScope` for the root of a loop row), written as
+   * `bf-call`. Empty for an instance that keeps its link.
+   */
+  callSite: string
   /**
    * The same instance minted in `own` instead: for a component whose root
    * branches open different units, the one that renders names it
@@ -445,6 +496,8 @@ function randomSuffix(): string {
   return Math.random().toString(36).slice(2, 8).padEnd(6, '0')
 }
 
+const NO_LINK: HostLink = Object.freeze({})
+
 /**
  * The scope id of the component instance being rendered
  * (spec/scope-ids.md "Positions", "Crossing a unit boundary").
@@ -452,6 +505,10 @@ function randomSuffix(): string {
  * It adopts the id its parent gave it when that id belongs to its own unit;
  * otherwise it mints. A minted id is a child (`parent`, `row`) when a compiled
  * parent placed it, a root (`callPath`) when nothing did.
+ *
+ * An instance in another unit than the component that rendered it is an
+ * independent root (spec/scope-ids.md "Ownership across units"): the host link
+ * is dropped, and a function, signal or memo among its props is refused here.
  */
 export function bfScope(name: string, input: ScopeInput): MintedScope {
   return mintAt(name, input, RUNNING.call)
@@ -462,19 +519,71 @@ function mintAt(name: string, input: ScopeInput, call: unknown): MintedScope {
   const unit = input.own ?? useContext(UnitContext)
   const tag = unitTag(unit)
   const at = (own: ScopeUnit | null): MintedScope => mintAt(name, { ...input, own }, call)
+  // A received id with no received unit comes from a caller that is no compiled parent
+  // (a test harness, a benchmark calling the function): there is nothing to compare,
+  // and there is no host to be independent of.
+  const crossed = input.unit !== undefined && input.unit !== tag
+  const kept = {
+    independent: crossed,
+    link: crossed ? NO_LINK : input.link ?? NO_LINK,
+    callSite: crossed && !input.hostScope ? input.instance || input.scope || '' : '',
+  }
+  if (crossed && !input.hostScope) refuseUnsendable(name, unit, input)
   const parent = input.hostScope ? input.scope || input.instance : input.instance || input.scope
   const adoptable = input.hostScope ? parent : input.instance
-  // A received id with no received unit comes from a caller that is no compiled parent
-  // (a test harness, a benchmark calling the function): there is nothing to compare, it is adopted.
-  if (adoptable && (input.unit === undefined || input.unit === tag)) {
-    return { id: adoptable, row: input.row ?? '', unit: tag, at }
-  }
+  if (adoptable && !crossed) return { id: adoptable, row: input.row ?? '', unit: tag, ...kept, at }
   const domain = currentDomain()
-  if (!domain) return { id: `${name}_${randomSuffix()}${tag}`, row: '', unit: tag, at }
+  if (!domain) return { id: `${name}_${randomSuffix()}${tag}`, row: '', unit: tag, ...kept, at }
   const position: ScopePosition = parent
     ? { kind: 'child', unit, parent, row: input.row ?? '', async: domain.ordinals }
     : { kind: 'root', unit, path: callPath(call), async: domain.ordinals }
-  return { id: mintScopeId(domain.used, name, position), row: '', unit: tag, at }
+  return { id: mintScopeId(domain.used, name, position), row: '', unit: tag, ...kept, at }
+}
+
+/**
+ * The props of this call that cannot be serialized: the functions the callee
+ * received, and the marks the compiler made that a received value cannot show.
+ * A handler the compiler marked by its name (`onLike={maybe}`) is refused only
+ * if the caller passed a function; a signal, a memo and a value read from one
+ * are refused as marked, since the value that arrives looks like plain data.
+ * With nothing received (a callee of an older build), every mark stands.
+ */
+function unsendableOf(input: ScopeInput): UnsendableProp[] {
+  const received = input.received
+  const marked = Object.entries(input.unsendable ?? {})
+    .filter(([name, why]) => why !== 'function' || !received || typeof received[name] === 'function')
+    .map(([name, why]) => ({ name, why }))
+  const named = new Set(Object.keys(input.unsendable ?? {}))
+  const spread = Object.entries(received ?? {})
+    .filter(([name, value]) => typeof value === 'function' && !named.has(name))
+    .map(([name]) => ({ name, why: 'function' }))
+  return [...marked, ...spread]
+}
+
+/** The component that rendered the instance, read from the scope id it passed (`Name_xxxxxx[_sN]`). */
+function hostNameOf(input: ScopeInput): string | undefined {
+  const id = input.scope || input.instance
+  const end = id ? id.indexOf('_') : -1
+  return id && end > 0 ? id.slice(0, end) : undefined
+}
+
+/**
+ * An independent root takes props that can be serialized only: a function, a
+ * signal or a memo belongs to the host it would have been linked to. This is
+ * a render-time error because nothing earlier can see it for a call the
+ * compiler did not prove (a callee or a layout from another build, an aliased
+ * or package import); where it can prove the crossing it is BF121.
+ */
+function refuseUnsendable(name: string, unit: ScopeUnit, input: ScopeInput): void {
+  const props = unsendableOf(input)
+  if (props.length === 0) return
+  const { message, suggestion } = unsendableCrossingMessage({
+    component: name,
+    unit: describeScopeUnit(unit),
+    host: hostNameOf(input),
+    props,
+  })
+  throw new TypeError(`[barefootjs] ${message} ${suggestion}`)
 }
 
 /**

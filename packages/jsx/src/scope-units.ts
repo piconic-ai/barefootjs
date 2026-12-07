@@ -24,6 +24,7 @@
  * for the literal permanent keys seen so far.
  */
 
+import { describeScopeUnit, unsendableCrossingMessage } from '@barefootjs/shared'
 import type { TemplateAdapter } from './adapters/interface.ts'
 import { createError, ErrorCodes } from './errors.ts'
 import { parseExpression } from './expression-parser.ts'
@@ -525,22 +526,23 @@ export function crossesUnit(resolved: ResolvedUnit, hostRoot: IRScopeUnit | unde
 // =============================================================================
 
 function describeUnit(unit: IRScopeUnit): string {
-  if (unit.kind === 'region') return `the region "${unit.id}"`
-  return unit.key.kind === 'literal' ? `the permanent node "${unit.key.value}"` : 'a permanent node'
+  if (unit.kind === 'region') return describeScopeUnit({ kind: 'region', id: unit.id })
+  // A computed key has no name the compiler knows.
+  return unit.key.kind === 'literal' ? describeScopeUnit({ kind: 'permanent', key: unit.key.value }) : 'a permanent node'
 }
 
 function crossingError(host: string, call: IRComponent, unit: IRScopeUnit): CompilerError {
-  const props = (call.unsendableProps ?? []).map(p => `'${p.name}' (${p.why})`).join(', ')
+  // The words are shared with the render-time check (`@barefootjs/shared`, `unit-ownership.ts`).
+  const { message, suggestion } = unsendableCrossingMessage({
+    component: call.name,
+    unit: describeUnit(unit),
+    host,
+    props: call.unsendableProps ?? [],
+  })
   return createError(ErrorCodes.UNIT_CROSSING_UNSENDABLE_PROP, call.loc, {
     severity: 'error',
-    message:
-      `<${call.name}> is rendered in ${describeUnit(unit)}, outside the unit of '${host}'. It initializes on its own there and takes props that can be serialized; ` +
-      `it cannot take ${props}: a function, a signal or a memo belongs to '${host}'.`,
-    suggestion: {
-      message:
-        `Create the state inside <${call.name}> and pass it data only; or share it with provideContext in the layout and useContext in <${call.name}>; ` +
-        'or keep it in a signal created at module scope, which a client navigation does not reload.',
-    },
+    message,
+    suggestion: { message: suggestion },
   })
 }
 

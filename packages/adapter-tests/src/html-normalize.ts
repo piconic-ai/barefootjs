@@ -127,6 +127,9 @@ export function normalizeHTML(html: string): string {
     // locator distinction (#1249). Other adapters don't emit it, so strip
     // for cross-adapter conformance comparisons.
     .replace(/\s*bf-r=""/g, '')
+    // bf-call names the call site an independent root was written at, for the
+    // client's first hydration of a conditional around it. Hono-only for now, like bf-r.
+    .replace(/\s*bf-call="[^"]*"/g, '')
     // Strip fragment scope-comment pairs (`<!--bf-scope:...-->` /
     // `<!--bf-/scope:...-->`, #2289). Every adapter emits them for
     // fragment-rooted components, but the scope id embedded in each is
