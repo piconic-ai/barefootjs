@@ -133,12 +133,17 @@ it, because that is where the router inserts it the first time it appears.
   value passed to it from the other swap context is an error at render time, naming the
   component, the prop and the region (or fragment). The compiler marks such call sites so the
   check costs nothing elsewhere.
-- This holds for a permanent node too. A permanent node in a region, rendered by a parent in
-  the shell, is an independent root: the first navigation that brings its key inserts it
-  fresh, and it initializes itself; a later navigation that keeps it moves the live node,
-  already initialized, which the walk skips. A permanent node in the same swap context as its
-  host keeps its host links: the host and the node are inserted, and the host initialized,
-  together.
+- A permanent node inside a region or fragment is an independent root, whoever renders it.
+  It can outlive any host there: a navigation that first brings its key inserts it fresh after
+  a host in the shell has initialized, and a navigation that keeps it moves the live node while
+  a host in the same region is disposed and replaced. Through a host link it would either never
+  initialize or keep calling the disposed host. As an independent root it initializes itself
+  when first inserted, keeps its own state when moved (the walk skips an initialized node), and
+  holds no callback of any host. Its props are held to the same rule: serializable only.
+  This replaces today's handling, where a permanent child scope keeps running its host's
+  callbacks in a detached root (`spec/router.md`, v1), once the adapters adopt this contract.
+- A permanent node in the shell keeps its host links: its host is in the shell too, and the
+  shell is never swapped, so the two live and die together.
 
 Ways to keep a shape that the error refuses:
 
@@ -147,7 +152,7 @@ Ways to keep a shape that the error refuses:
 | state the region child alone uses, passed in from the page | state created inside the child; pass it data only |
 | state the shell and the region child share | `provideContext` in the interactive layout, `useContext` in the child (the child's lookup walks the DOM up into the kept shell) |
 | state that outlives a navigation | a signal created at module scope, which a soft navigation does not reload |
-| a part that should outlive a navigation | render it outside the region; a permanent node keeps its state across navigations, and takes host state only from its own swap context |
+| a part that should outlive a navigation | render it outside the region; a permanent node keeps its state across navigations, and inside a region takes data props only |
 
 An interactive page component that wraps the layout lives in the shell, so it stays for the
 life of the document: its effects keep running after a navigation to another page, and the
