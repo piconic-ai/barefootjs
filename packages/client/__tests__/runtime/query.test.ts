@@ -76,6 +76,44 @@ describe('findScope', () => {
     expect(scope?.getAttribute('bf-s')).toBe('Counter_inside')
   })
 
+  test('trusts a slot-derived child scope id passed by initChild', () => {
+    document.body.innerHTML = `
+      <div bf-s="TodoApp_xyz123">
+        <form bf-s="TodoApp_xyz123_s5"></form>
+        <div bf-s="TodoApp_xyz123_s5_s2"></div>
+      </div>
+    `
+    const slot = document.querySelector('[bf-s="TodoApp_xyz123_s5"]')!
+    expect(findScope('AddTodoForm', 0, slot)).toBe(slot)
+    const nested = document.querySelector('[bf-s="TodoApp_xyz123_s5_s2"]')!
+    expect(findScope('Field', 0, nested)).toBe(nested)
+  })
+
+  test('does not trust a root scope id whose random suffix starts with s<digit>', () => {
+    // `Counter_s1x9ab` is a root id (6-char base36 suffix that happens to
+    // begin with `s1`), not a parent id plus a `_sN` slot segment, so it is
+    // not the scope of another component named `Other`.
+    document.body.innerHTML = `
+      <div bf-s="Counter_s1x9ab">
+        <div bf-s="Other_abc123"></div>
+      </div>
+    `
+    const parent = document.querySelector('[bf-s="Counter_s1x9ab"]')!
+    const scope = findScope('Other', 0, parent)
+    expect(scope?.getAttribute('bf-s')).toBe('Other_abc123')
+  })
+
+  test('does not trust a root scope id whose random suffix is s + digits', () => {
+    document.body.innerHTML = `
+      <div bf-s="Counter_s12345">
+        <div bf-s="Other_abc123"></div>
+      </div>
+    `
+    const parent = document.querySelector('[bf-s="Counter_s12345"]')!
+    const scope = findScope('Other', 0, parent)
+    expect(scope?.getAttribute('bf-s')).toBe('Other_abc123')
+  })
+
   test('without comment flag returns null when no attribute scope exists', () => {
     document.body.innerHTML = `
       <!--bf-scope:FragComp_abc-->
