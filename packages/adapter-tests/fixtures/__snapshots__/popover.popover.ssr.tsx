@@ -1,5 +1,6 @@
 /** @jsxImportSource hono/jsx */
 import { serializeHydrationProps } from '@barefootjs/hono/utils'
+import { bfScope } from '@barefootjs/hono/scope-ids'
 import { createContext, useContext, createEffect, createPortal, isSSRPortal, findSiblingSlot, provideContextSSR } from '@barefootjs/hono/client-shim'
 import { trackPosition } from '../../../lib/track-position'
 import type { ButtonHTMLAttributes, HTMLBaseAttributes } from '@barefootjs/jsx'
@@ -82,9 +83,12 @@ interface PopoverCloseProps extends ButtonHTMLAttributes {
 
 export type { PopoverProps, PopoverTriggerProps, PopoverContentProps, PopoverCloseProps }
 
-export function Popover(__allProps: PopoverProps & { __instanceId?: string; __bfScope?: string; __bfChild?: boolean; __bfNoSerialize?: boolean; __bfParentProps?: string; __bfParent?: string; __bfMount?: string; __bfServerParent?: string; __bfServerMount?: string; "data-key"?: string | number }) {
-  const { __instanceId, __bfScope: _bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props } = __allProps
-  const __scopeId = __instanceId || `Popover_${Math.random().toString(36).slice(2, 8)}`
+export function Popover(__allProps: PopoverProps & { __instanceId?: string; __bfScope?: string; __bfChild?: boolean; __bfNoSerialize?: boolean; __bfParentProps?: string; __bfParent?: string; __bfMount?: string; __bfRow?: string; __bfUnit?: string; __bfServerParent?: string; __bfServerMount?: string; "data-key"?: string | number }) {
+  const { __instanceId, __bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfRow: __bfRowIn, __bfUnit, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props } = __allProps
+  const __bf = bfScope('Popover', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit })
+  const __scopeId = __bf.id
+  // The loops around a call extend this path; see renderLoop.
+  const __bfRow = __bf.row
 
   // Serialize props for client hydration — root mounts only. A child's bf-p
   // is never read (it gets props live via initChild), and __bfNoSerialize
@@ -106,9 +110,12 @@ export function Popover(__allProps: PopoverProps & { __instanceId?: string; __bf
   )
 }
 
-export function PopoverTrigger(__allProps: PopoverTriggerProps & { __instanceId?: string; __bfScope?: string; __bfChild?: boolean; __bfNoSerialize?: boolean; __bfParentProps?: string; __bfParent?: string; __bfMount?: string; __bfServerParent?: string; __bfServerMount?: string; "data-key"?: string | number }) {
-  const { __instanceId, __bfScope: _bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props } = __allProps
-  const __scopeId = __instanceId || `PopoverTrigger_${Math.random().toString(36).slice(2, 8)}`
+export function PopoverTrigger(__allProps: PopoverTriggerProps & { __instanceId?: string; __bfScope?: string; __bfChild?: boolean; __bfNoSerialize?: boolean; __bfParentProps?: string; __bfParent?: string; __bfMount?: string; __bfRow?: string; __bfUnit?: string; __bfServerParent?: string; __bfServerMount?: string; "data-key"?: string | number }) {
+  const { __instanceId, __bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfRow: __bfRowIn, __bfUnit, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props } = __allProps
+  const __bf = bfScope('PopoverTrigger', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit })
+  const __scopeId = __bf.id
+  // The loops around a call extend this path; see renderLoop.
+  const __bfRow = __bf.row
 
   // Serialize props for client hydration — root mounts only. A child's bf-p
   // is never read (it gets props live via initChild), and __bfNoSerialize
@@ -133,9 +140,12 @@ export function PopoverTrigger(__allProps: PopoverTriggerProps & { __instanceId?
   )
 }
 
-export function PopoverContent(__allProps: PopoverContentProps & { __instanceId?: string; __bfScope?: string; __bfChild?: boolean; __bfNoSerialize?: boolean; __bfParentProps?: string; __bfParent?: string; __bfMount?: string; __bfServerParent?: string; __bfServerMount?: string; "data-key"?: string | number }) {
-  const { __instanceId, __bfScope: _bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props } = __allProps
-  const __scopeId = __instanceId || `PopoverContent_${Math.random().toString(36).slice(2, 8)}`
+export function PopoverContent(__allProps: PopoverContentProps & { __instanceId?: string; __bfScope?: string; __bfChild?: boolean; __bfNoSerialize?: boolean; __bfParentProps?: string; __bfParent?: string; __bfMount?: string; __bfRow?: string; __bfUnit?: string; __bfServerParent?: string; __bfServerMount?: string; "data-key"?: string | number }) {
+  const { __instanceId, __bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfRow: __bfRowIn, __bfUnit, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props } = __allProps
+  const __bf = bfScope('PopoverContent', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit })
+  const __scopeId = __bf.id
+  // The loops around a call extend this path; see renderLoop.
+  const __bfRow = __bf.row
 
   // Serialize props for client hydration — root mounts only. A child's bf-p
   // is never read (it gets props live via initChild), and __bfNoSerialize
@@ -155,9 +165,12 @@ export function PopoverContent(__allProps: PopoverContentProps & { __instanceId?
   )
 }
 
-export function PopoverClose(__allProps: PopoverCloseProps & { __instanceId?: string; __bfScope?: string; __bfChild?: boolean; __bfNoSerialize?: boolean; __bfParentProps?: string; __bfParent?: string; __bfMount?: string; __bfServerParent?: string; __bfServerMount?: string; "data-key"?: string | number }) {
-  const { __instanceId, __bfScope: _bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props } = __allProps
-  const __scopeId = __instanceId || `PopoverClose_${Math.random().toString(36).slice(2, 8)}`
+export function PopoverClose(__allProps: PopoverCloseProps & { __instanceId?: string; __bfScope?: string; __bfChild?: boolean; __bfNoSerialize?: boolean; __bfParentProps?: string; __bfParent?: string; __bfMount?: string; __bfRow?: string; __bfUnit?: string; __bfServerParent?: string; __bfServerMount?: string; "data-key"?: string | number }) {
+  const { __instanceId, __bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfRow: __bfRowIn, __bfUnit, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props } = __allProps
+  const __bf = bfScope('PopoverClose', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit })
+  const __scopeId = __bf.id
+  // The loops around a call extend this path; see renderLoop.
+  const __bfRow = __bf.row
 
   // Serialize props for client hydration — root mounts only. A child's bf-p
   // is never read (it gets props live via initChild), and __bfNoSerialize

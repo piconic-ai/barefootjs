@@ -1073,6 +1073,13 @@ function $cSingle(scope: Element | null, id: string): Element | null {
       const result = findChildScope(scope, `[${BF_SCOPE}$="${parentId}_${cleanId}"]`)
       if (result) return result
     }
+    // A child's id is not load-bearing (markers.ts "Identity contract"): one that
+    // renders in another unit than its host carries an id of its own, minted in
+    // its unit (spec/scope-ids.md), and is still named by its host link.
+    for (const parentId of parentScopeIds) {
+      const linked = findChildScope(scope, `[${BF_HOST}="${parentId}"][${BF_AT}="${cleanId}"]`)
+      if (linked) return linked
+    }
     // Precise match found nothing. Check if scope itself matches the short suffix
     // (fragment root / inlined component where scope IS the child).
     if (scope.matches?.(`[${BF_SCOPE}$="_${cleanId}"]`)) return scope
@@ -1084,6 +1091,16 @@ function $cSingle(scope: Element | null, id: string): Element | null {
   // Fallback: no parent scope ID available — use short suffix match (best-effort)
   return findChildScope(scope, `[${BF_SCOPE}$="_${cleanId}"]`)
     ?? findCommentChildScope(scope, [], cleanId)
+}
+
+/**
+ * Whether the scope comment names `parentIds` as its host at `slotId` (`|h=`,
+ * `|m=`): a child rendered in another unit than its host carries an id of its
+ * own, which does not end in the host's, and is still identified by the link.
+ */
+function linkedTo(comment: Comment, parentIds: readonly string[], slotId: string): boolean {
+  const scope = parseCommentScope(comment.nodeValue ?? '')
+  return scope !== null && scope.host !== null && scope.mount === slotId && parentIds.includes(scope.host)
 }
 
 /**
@@ -1118,7 +1135,7 @@ export function findCommentChildScope(
     const id = parseCommentScopeId(comment.nodeValue ?? '', BF_SCOPE_COMMENT_PREFIX)
     if (!id) continue
     const matches = parentIds.length > 0
-      ? parentIds.some(parentId => id === `${parentId}_${slotId}`)
+      ? parentIds.some(parentId => id === `${parentId}_${slotId}`) || linkedTo(comment, parentIds, slotId)
       : id.endsWith(`_${slotId}`) && !NESTED_SLOT_SUFFIX.test(id)
     if (!matches) continue
 

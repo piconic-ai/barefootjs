@@ -19,12 +19,12 @@
  * has at most one live node after the swaps, whichever region it moves to.
  */
 
+import { BF_PERMANENT, permanentKeyOf } from '@barefootjs/shared'
+
 /** Stable key for a permanent element: its `data-bf-permanent` value, else `id`. */
 export function permanentKey(el: Element): string | null {
-  const attr = el.getAttribute('data-bf-permanent')
-  if (attr) return attr
-  if (el.id) return el.id
-  return null // marked but unkeyed → cannot be matched across documents; treated as ordinary content
+  // Marked but unkeyed → null: cannot be matched across documents, treated as ordinary content.
+  return permanentKeyOf(el.getAttribute(BF_PERMANENT), el.id)
 }
 
 const PERMANENT_SELECTOR = '[data-bf-permanent]'

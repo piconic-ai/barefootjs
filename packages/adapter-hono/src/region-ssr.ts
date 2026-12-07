@@ -18,6 +18,7 @@
 
 import { BF_REGION, isValidRegionId } from '@barefootjs/shared'
 import { cloneElement, isValidElement, jsx } from 'hono/jsx'
+import { bfRegionUnit, linkChildren, unitNode } from './scope-ids.ts'
 
 interface RegionProps {
   id?: string
@@ -74,8 +75,18 @@ export function renderRegion(props: RegionProps): unknown {
     throw regionError(`<Region> id "${id}" may only contain letters, digits, '_', '.', ':' and '-'`)
   }
   const marker = { [BF_REGION]: id }
-  if (asChild) return cloneElement(onlyElementChild(children) as Parameters<typeof cloneElement>[0], marker)
-  return jsx('div', marker, ...((Array.isArray(children) ? children : [children]) as never[]))
+  // The region's children render inside its unit, and the tree they are
+  // linked into starts here (their call paths count from this element).
+  const inside = (content: unknown) => unitNode(bfRegionUnit(id), content)
+  if (asChild) {
+    const only = onlyElementChild(children) as { props: { children?: unknown } }
+    const region = cloneElement(only as Parameters<typeof cloneElement>[0], marker, inside(only.props.children))
+    linkChildren(region)
+    return region
+  }
+  const region = jsx('div', marker, inside(children) as never)
+  linkChildren(region)
+  return region
 }
 
 ;(globalThis as unknown as SeamHolder).__bf_regionRenderer = renderRegion

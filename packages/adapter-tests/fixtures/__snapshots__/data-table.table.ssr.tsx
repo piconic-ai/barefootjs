@@ -1,5 +1,6 @@
 /** @jsxImportSource hono/jsx */
 import { serializeHydrationProps } from '@barefootjs/hono/utils'
+import { bfScope } from '@barefootjs/hono/scope-ids'
 import type { HTMLBaseAttributes } from '@barefootjs/jsx'
 import type { Child } from '../../types'
 
@@ -79,6 +80,8 @@ type TablePropsWithHydration = TableProps & {
   __bfParentProps?: string
   __bfParent?: string
   __bfMount?: string
+  __bfRow?: string
+  __bfUnit?: string
   __bfServerParent?: string
   __bfServerMount?: string
   "data-key"?: string | number
@@ -92,6 +95,8 @@ type TableHeaderPropsWithHydration = TableHeaderProps & {
   __bfParentProps?: string
   __bfParent?: string
   __bfMount?: string
+  __bfRow?: string
+  __bfUnit?: string
   __bfServerParent?: string
   __bfServerMount?: string
   "data-key"?: string | number
@@ -105,6 +110,8 @@ type TableBodyPropsWithHydration = TableBodyProps & {
   __bfParentProps?: string
   __bfParent?: string
   __bfMount?: string
+  __bfRow?: string
+  __bfUnit?: string
   __bfServerParent?: string
   __bfServerMount?: string
   "data-key"?: string | number
@@ -118,6 +125,8 @@ type TableFooterPropsWithHydration = TableFooterProps & {
   __bfParentProps?: string
   __bfParent?: string
   __bfMount?: string
+  __bfRow?: string
+  __bfUnit?: string
   __bfServerParent?: string
   __bfServerMount?: string
   "data-key"?: string | number
@@ -131,6 +140,8 @@ type TableRowPropsWithHydration = TableRowProps & {
   __bfParentProps?: string
   __bfParent?: string
   __bfMount?: string
+  __bfRow?: string
+  __bfUnit?: string
   __bfServerParent?: string
   __bfServerMount?: string
   "data-key"?: string | number
@@ -144,6 +155,8 @@ type TableHeadPropsWithHydration = TableHeadProps & {
   __bfParentProps?: string
   __bfParent?: string
   __bfMount?: string
+  __bfRow?: string
+  __bfUnit?: string
   __bfServerParent?: string
   __bfServerMount?: string
   "data-key"?: string | number
@@ -157,6 +170,8 @@ type TableCellPropsWithHydration = TableCellProps & {
   __bfParentProps?: string
   __bfParent?: string
   __bfMount?: string
+  __bfRow?: string
+  __bfUnit?: string
   __bfServerParent?: string
   __bfServerMount?: string
   "data-key"?: string | number
@@ -170,6 +185,8 @@ type TableCaptionPropsWithHydration = TableCaptionProps & {
   __bfParentProps?: string
   __bfParent?: string
   __bfMount?: string
+  __bfRow?: string
+  __bfUnit?: string
   __bfServerParent?: string
   __bfServerMount?: string
   "data-key"?: string | number
@@ -177,8 +194,11 @@ type TableCaptionPropsWithHydration = TableCaptionProps & {
 
 export type { TableProps, TableHeaderProps, TableBodyProps, TableFooterProps, TableRowProps, TableHeadProps, TableCellProps, TableCaptionProps }
 
-export function Table({ children, className = '', __instanceId, __bfScope: _bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props }: TablePropsWithHydration = {} as TablePropsWithHydration) {
-  const __scopeId = __instanceId || `Table_${Math.random().toString(36).slice(2, 8)}`
+export function Table({ children, className = '', __instanceId, __bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfRow: __bfRowIn, __bfUnit, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props }: TablePropsWithHydration = {} as TablePropsWithHydration) {
+  const __bf = bfScope('Table', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit })
+  const __scopeId = __bf.id
+  // The loops around a call extend this path; see renderLoop.
+  const __bfRow = __bf.row
 
   // Serialize props for client hydration — root mounts only. A child's bf-p
   // is never read (it gets props live via initChild), and __bfNoSerialize
@@ -198,8 +218,11 @@ export function Table({ children, className = '', __instanceId, __bfScope: _bfSc
   )
 }
 
-export function TableHeader({ children, className = '', __instanceId, __bfScope: _bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props }: TableHeaderPropsWithHydration = {} as TableHeaderPropsWithHydration) {
-  const __scopeId = __instanceId || `TableHeader_${Math.random().toString(36).slice(2, 8)}`
+export function TableHeader({ children, className = '', __instanceId, __bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfRow: __bfRowIn, __bfUnit, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props }: TableHeaderPropsWithHydration = {} as TableHeaderPropsWithHydration) {
+  const __bf = bfScope('TableHeader', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit })
+  const __scopeId = __bf.id
+  // The loops around a call extend this path; see renderLoop.
+  const __bfRow = __bf.row
 
   // Serialize props for client hydration — root mounts only. A child's bf-p
   // is never read (it gets props live via initChild), and __bfNoSerialize
@@ -219,8 +242,11 @@ export function TableHeader({ children, className = '', __instanceId, __bfScope:
   )
 }
 
-export function TableBody({ children, className = '', __instanceId, __bfScope: _bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props }: TableBodyPropsWithHydration = {} as TableBodyPropsWithHydration) {
-  const __scopeId = __instanceId || `TableBody_${Math.random().toString(36).slice(2, 8)}`
+export function TableBody({ children, className = '', __instanceId, __bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfRow: __bfRowIn, __bfUnit, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props }: TableBodyPropsWithHydration = {} as TableBodyPropsWithHydration) {
+  const __bf = bfScope('TableBody', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit })
+  const __scopeId = __bf.id
+  // The loops around a call extend this path; see renderLoop.
+  const __bfRow = __bf.row
 
   // Serialize props for client hydration — root mounts only. A child's bf-p
   // is never read (it gets props live via initChild), and __bfNoSerialize
@@ -240,8 +266,11 @@ export function TableBody({ children, className = '', __instanceId, __bfScope: _
   )
 }
 
-export function TableFooter({ children, className = '', __instanceId, __bfScope: _bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props }: TableFooterPropsWithHydration = {} as TableFooterPropsWithHydration) {
-  const __scopeId = __instanceId || `TableFooter_${Math.random().toString(36).slice(2, 8)}`
+export function TableFooter({ children, className = '', __instanceId, __bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfRow: __bfRowIn, __bfUnit, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props }: TableFooterPropsWithHydration = {} as TableFooterPropsWithHydration) {
+  const __bf = bfScope('TableFooter', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit })
+  const __scopeId = __bf.id
+  // The loops around a call extend this path; see renderLoop.
+  const __bfRow = __bf.row
 
   // Serialize props for client hydration — root mounts only. A child's bf-p
   // is never read (it gets props live via initChild), and __bfNoSerialize
@@ -261,8 +290,11 @@ export function TableFooter({ children, className = '', __instanceId, __bfScope:
   )
 }
 
-export function TableRow({ children, className = '', __instanceId, __bfScope: _bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props }: TableRowPropsWithHydration = {} as TableRowPropsWithHydration) {
-  const __scopeId = __instanceId || `TableRow_${Math.random().toString(36).slice(2, 8)}`
+export function TableRow({ children, className = '', __instanceId, __bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfRow: __bfRowIn, __bfUnit, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props }: TableRowPropsWithHydration = {} as TableRowPropsWithHydration) {
+  const __bf = bfScope('TableRow', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit })
+  const __scopeId = __bf.id
+  // The loops around a call extend this path; see renderLoop.
+  const __bfRow = __bf.row
 
   // Serialize props for client hydration — root mounts only. A child's bf-p
   // is never read (it gets props live via initChild), and __bfNoSerialize
@@ -282,8 +314,11 @@ export function TableRow({ children, className = '', __instanceId, __bfScope: _b
   )
 }
 
-export function TableHead({ children, className = '', __instanceId, __bfScope: _bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props }: TableHeadPropsWithHydration = {} as TableHeadPropsWithHydration) {
-  const __scopeId = __instanceId || `TableHead_${Math.random().toString(36).slice(2, 8)}`
+export function TableHead({ children, className = '', __instanceId, __bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfRow: __bfRowIn, __bfUnit, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props }: TableHeadPropsWithHydration = {} as TableHeadPropsWithHydration) {
+  const __bf = bfScope('TableHead', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit })
+  const __scopeId = __bf.id
+  // The loops around a call extend this path; see renderLoop.
+  const __bfRow = __bf.row
 
   // Serialize props for client hydration — root mounts only. A child's bf-p
   // is never read (it gets props live via initChild), and __bfNoSerialize
@@ -303,8 +338,11 @@ export function TableHead({ children, className = '', __instanceId, __bfScope: _
   )
 }
 
-export function TableCell({ children, className = '', __instanceId, __bfScope: _bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props }: TableCellPropsWithHydration = {} as TableCellPropsWithHydration) {
-  const __scopeId = __instanceId || `TableCell_${Math.random().toString(36).slice(2, 8)}`
+export function TableCell({ children, className = '', __instanceId, __bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfRow: __bfRowIn, __bfUnit, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props }: TableCellPropsWithHydration = {} as TableCellPropsWithHydration) {
+  const __bf = bfScope('TableCell', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit })
+  const __scopeId = __bf.id
+  // The loops around a call extend this path; see renderLoop.
+  const __bfRow = __bf.row
 
   // Serialize props for client hydration — root mounts only. A child's bf-p
   // is never read (it gets props live via initChild), and __bfNoSerialize
@@ -324,8 +362,11 @@ export function TableCell({ children, className = '', __instanceId, __bfScope: _
   )
 }
 
-export function TableCaption({ children, className = '', __instanceId, __bfScope: _bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props }: TableCaptionPropsWithHydration = {} as TableCaptionPropsWithHydration) {
-  const __scopeId = __instanceId || `TableCaption_${Math.random().toString(36).slice(2, 8)}`
+export function TableCaption({ children, className = '', __instanceId, __bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfRow: __bfRowIn, __bfUnit, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props }: TableCaptionPropsWithHydration = {} as TableCaptionPropsWithHydration) {
+  const __bf = bfScope('TableCaption', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit })
+  const __scopeId = __bf.id
+  // The loops around a call extend this path; see renderLoop.
+  const __bfRow = __bf.row
 
   // Serialize props for client hydration — root mounts only. A child's bf-p
   // is never read (it gets props live via initChild), and __bfNoSerialize

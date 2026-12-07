@@ -26,6 +26,8 @@ export {
   BF_ASYNC,
   BF_ASYNC_RESOLVE,
   BF_REGION,
+  BF_PERMANENT,
+  permanentKeyOf,
   isValidRegionId,
   isSlotDerivedScopeId,
   BF_PARENT_SCOPE_PLACEHOLDER,

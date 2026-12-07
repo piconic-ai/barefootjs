@@ -139,7 +139,8 @@ export function C(props: { children?: unknown }) { return <div><Region id="nav">
   test('asChild={false} keeps the wrapper div', () => {
     const { errors, template } = compileShell('<div><Region asChild={false}><aside /></Region></div>')
     expect(errors).toHaveLength(0)
-    expect(template).toMatch(/<div[^>]*bf-region="[0-9a-f]{8}:0"><aside/)
+    // What renders inside the region is wrapped in the unit it opens (scope ids).
+    expect(template).toMatch(/<div[^>]*bf-region="[0-9a-f]{8}:0"><BfUnit unit=\{bfRegionUnit\("[0-9a-f]{8}:0"\)\}><aside/)
   })
 
   const refused: Array<[string, string, RegExp]> = [

@@ -1,6 +1,7 @@
 import { describe, test, expect, beforeAll, beforeEach } from 'bun:test'
 import { findScope, find, findCondTarget, $, $c, $t, qsa } from '../../src/runtime/query'
 import { hydratedScopes } from '../../src/runtime/hydration-state'
+import { commentScopeRegistry } from '../../src/runtime/scope'
 import { GlobalRegistrator } from '@happy-dom/global-registrator'
 
 beforeAll(() => {
@@ -663,6 +664,56 @@ describe('$c', () => {
       const scope = document.querySelector('[bf-s="Parent_abc_s0"]')!
       const [result] = $c(scope, 's0')
       expect(result).toBe(scope)
+    })
+  })
+
+  describe('a child that carries an id of its own (another unit than its host)', () => {
+    test('is found by its host link, whatever its id looks like', () => {
+      document.body.innerHTML = `
+        <div bf-s="Post_abc">
+          <div bf-s="Player_q1w2e3~now-2dplaying" bf-h="Post_abc" bf-m="s11">player</div>
+        </div>
+      `
+      const scope = document.querySelector('[bf-s="Post_abc"]')!
+      const [result] = $c(scope, 's11')
+      expect(result?.getAttribute('bf-s')).toBe('Player_q1w2e3~now-2dplaying')
+    })
+
+    test('a fragment child is found by the host and mount its scope comment names', () => {
+      document.body.innerHTML = `
+        <div bf-s="Post_abc">
+          <!--bf-scope:Leaf_q1w2e3~player|h=Post_abc|m=s2-->
+          <span>leaf</span>
+          <!--bf-/scope:Leaf_q1w2e3~player-->
+        </div>
+      `
+      const scope = document.querySelector('[bf-s="Post_abc"]')!
+      const [result] = $c(scope, 's2')
+      expect(result?.tagName).toBe('SPAN')
+      expect(commentScopeRegistry.get(result!)?.scopeId).toBe('Leaf_q1w2e3~player')
+    })
+
+    test('a fragment child hosted by another scope is not taken', () => {
+      document.body.innerHTML = `
+        <div bf-s="Post_abc">
+          <!--bf-scope:Leaf_q1w2e3~player|h=Other_xyz|m=s2-->
+          <span>leaf</span>
+          <!--bf-/scope:Leaf_q1w2e3~player-->
+        </div>
+      `
+      const scope = document.querySelector('[bf-s="Post_abc"]')!
+      expect($c(scope, 's2')[0]).toBeNull()
+    })
+
+    test('a child hosted by another scope at the same slot is not taken', () => {
+      document.body.innerHTML = `
+        <div bf-s="Post_abc">
+          <div bf-s="Other_zzz111" bf-h="Other_xyz" bf-m="s11">not ours</div>
+        </div>
+      `
+      const scope = document.querySelector('[bf-s="Post_abc"]')!
+      const [result] = $c(scope, 's11')
+      expect(result).toBeNull()
     })
   })
 

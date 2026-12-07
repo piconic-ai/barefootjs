@@ -673,9 +673,11 @@ describe('Adapter output', () => {
       expect(result.errors).toHaveLength(0)
 
       const template = result.files.find(f => f.type === 'markedTemplate')!
-      // Hono interactive components don't use __bfScope in their scopeId generation
-      // so it should be aliased with _ prefix
-      expect(template.content).toContain('__bfScope: _bfScope')
+      // The scope id is minted by bfScope from the received scope, so __bfScope is
+      // used and keeps its name; the server link params nothing reads are aliased
+      // with a _ prefix.
+      expect(template.content).not.toContain('__bfScope: _bfScope')
+      expect(template.content).toContain('__bfServerParent: _bfServerParent')
       // __bfParentProps should also be aliased (no props to serialize)
       expect(template.content).toContain('__bfParentProps: _bfParentProps')
     })
