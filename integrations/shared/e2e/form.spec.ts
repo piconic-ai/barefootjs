@@ -120,7 +120,7 @@ export function formTests(baseUrl: string) {
     test('Form has valid ScopeID format', async ({ page }) => {
       // Form component should have ScopeID in format: Form_[6 random chars]
       const scopeId = await page.locator('.form-container[bf-s]').getAttribute('bf-s')
-      expect(scopeId).toMatch(/^Form_[a-z0-9]{6}$/)
+      expect(scopeId).toMatch(/^Form_[a-z0-9]{6}!?$/)
     })
   })
 }

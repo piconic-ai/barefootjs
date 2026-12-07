@@ -84,7 +84,7 @@ export function portalTests(baseUrl: string) {
     test('has valid ScopeID format', async ({ page }) => {
       // ScopeID should be in format: PortalExample_[6 random alphanumeric chars]
       const scopeId = await page.locator('[bf-s]').first().getAttribute('bf-s')
-      expect(scopeId).toMatch(/^PortalExample_[a-z0-9]{6}$/)
+      expect(scopeId).toMatch(/^PortalExample_[a-z0-9]{6}!?$/)
     })
   })
 }

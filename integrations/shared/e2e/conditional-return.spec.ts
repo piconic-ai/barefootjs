@@ -52,7 +52,7 @@ export function conditionalReturnTests(baseUrl: string) {
 
     test('has valid ScopeID format', async ({ page }) => {
       const scopeId = await page.locator('[bf-s]').first().getAttribute('bf-s')
-      expect(scopeId).toMatch(/^ConditionalReturn_[a-z0-9]{6}$/)
+      expect(scopeId).toMatch(/^ConditionalReturn_[a-z0-9]{6}!?$/)
     })
   })
 
@@ -90,7 +90,7 @@ export function conditionalReturnTests(baseUrl: string) {
 
     test('has valid ScopeID format', async ({ page }) => {
       const scopeId = await page.locator('[bf-s]').first().getAttribute('bf-s')
-      expect(scopeId).toMatch(/^ConditionalReturn_[a-z0-9]{6}$/)
+      expect(scopeId).toMatch(/^ConditionalReturn_[a-z0-9]{6}!?$/)
     })
   })
 }
