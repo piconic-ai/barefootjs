@@ -56,6 +56,21 @@ export type { DOMPropKind, DOMPropClassification } from './dom-prop.ts'
 export { decodeEntities, escapeHtml } from './html-entities.ts'
 export { escapeRawText, isRawTextTag } from './raw-text.ts'
 export type { RawTextTag } from './raw-text.ts'
+export {
+  SCOPE_ID_SUFFIX_LENGTH,
+  fnv1a32,
+  rowKeyText,
+  rowPath,
+  scopeIdInput,
+  scopeId,
+  mintScopeId,
+  DOCUMENT_UNIT,
+  escapeUnitName,
+  unitTag,
+  asyncTag,
+  browserScopeId,
+} from './scope-id.ts'
+export type { ScopeRowKey, ScopePosition, ScopeUnit } from './scope-id.ts'
 export { resolveJsxChildrenProp } from './jsx-children-prop.ts'
 export type { ChildrenSlotPropLike } from './jsx-children-prop.ts'
 

@@ -1,0 +1,263 @@
+# Scope ids
+
+Every component instance a server render emits is named by its scope id, the value of
+`bf-s` (and of `bf-h`, `bf-po` and `bf-scope:` comments derived from it). This document
+is the contract for how a server render mints those ids. Design discussion: #4102.
+
+## Requirements
+
+1. **Deterministic.** The same input renders the same bytes, so ETag/304, CDNs that compare
+   bodies and SSG diffs work. The input is the data the page renders, not the time, a random
+   source or the order in which async work completes.
+2. **Unique in the document.** No two instances in one document share an id, including a
+   document the router assembles from several responses: a region swap keeps the shell, the
+   regions whose content did not change and the permanent nodes, and inserts the new
+   response's content around them.
+3. **Prevented statically.** Uniqueness follows from how ids are spelled and minted, not
+   from a check afterwards. The browser never renames an id it received, and the router has
+   no id rule of its own.
+4. **Position-only.** An id is derived from where the instance is rendered, never from its
+   props. A server-only prop must not be recoverable from, or change, an id.
+5. **No constraint on the component tree.** Any TSX shape keeps these properties, including
+   a page component that wraps a shared layout (`const PostPage = () => <Layout><Post /></Layout>`
+   next to `const HomePage = () => <Layout><List /></Layout>`), navigated between without a
+   reload and with the layout's interactive parts and permanent nodes keeping their state.
+   What may be passed across a unit is limited (serializable props, "Ownership across
+   units"); the shape of the tree is not.
+
+An id holds across renders only while its position does: if the data changes (a row is
+added, a key changes), the ids that depend on it change. That is the intended trade.
+
+## Units
+
+A **unit** is what the router swaps or keeps as a whole:
+
+| Unit | Content | Tag |
+|---|---|---|
+| document | everything outside the units below (the shell) | none |
+| region | the children of one `<Region id>` | `.` + escaped region id |
+| permanent | one `data-bf-permanent` node, the element included | `~` + escaped permanent key |
+| fragment | one response rendered to be inserted into another document | `^` + escaped declared namespace |
+
+An instance belongs to the innermost unit around it.
+
+In a document the router assembles, each unit's content comes from exactly one response:
+a swap replaces a region's children whole, a kept permanent node is the live node (the
+incoming placeholder is discarded), and the shell stays. Requirement 2 therefore splits in
+two:
+
+- **Across units**, ids differ by spelling: every id minted in a unit ends in the unit's tag,
+  and two units have different tags. No hash is involved and nothing is checked; which
+  response a unit came from does not matter.
+- **Within a unit**, ids come from one response, and that response's used-set (below) keeps
+  them apart.
+
+The tag is spelled from the name the author already wrote (region id, permanent key, fragment
+namespace) by an injective escape: `[A-Za-z0-9]` as they are, every other UTF-8 byte as `-`
+followed by two lowercase hex digits. The result holds no `_` (so a tag cannot end like a
+`_s<N>` slot segment), no `|` (comment scopes split on it), no `--` (HTML comments) and no
+quote. Units must be named uniquely in a document, as the router already assumes (it matches
+regions by id and keeps one live node per permanent key): a region id or permanent key used
+twice makes the two units share a tag, and their ids are then kept apart only within one
+response.
+
+A unit boundary is static: the compiler sees a `<Region>` element, or a `data-bf-permanent`
+attribute written on an element or a component call. A permanent node that arrives through
+an opaque spread or hand-written host HTML is not a unit; its content keeps the risk random
+ids carry today.
+
+## Format
+
+`<Name>_<suffix><unit tag><async tag>`: the component name, `_`, 6 lowercase base36
+characters, the unit tag and the async tag ("Async domains" below). In the document unit and
+outside async boundaries both tags are empty, so shell ids keep the `Name_xxxxxx` shape. The
+name prefix is what `[bf-s^="Name_"]` selectors match; the tag after the suffix does not
+change that. A slot-derived scope appends `_s<N>` after the whole id
+(`List_ab12cd.main_s0`).
+
+Ids the browser mints (a component created on the client) are `<Name>_<n>!`: a page-lifetime
+counter in base36, padded to 6, and the reserved tag `!`. No server id carries `!`, so browser
+ids are disjoint from every server id, and the counter keeps them apart from each other.
+
+## Positions
+
+An instance is in one of two positions.
+
+- **Child.** A compiled parent rendered it. Its position is the parent's slot scope (the
+  `__bfScope` the parent passes, e.g. `Page_k3x9qa_s2`) and its **row path**: the key of
+  every loop around the call since the nearest instance that minted its own id, outermost
+  first, or the row index when a loop has no key. The row path is empty outside loops. It
+  must hold *every* such loop: keying only the innermost row still repeats ids across the
+  outer rows. A component that takes its host's scope instead of minting one (a
+  non-interactive component) does not reset the path: it passes the path it received on to
+  its children, extended by its own loops, because its children's slot scopes are the same
+  in every row.
+- **Root.** Nothing compiled placed it: a component written directly in a hand-written
+  template, or the top of a compiled tree. Its position is its **call path**: the ordinal of
+  the call among its siblings at each level of the hand-written tree since the unit began.
+  The call path is fixed by the source, not by when async work completes, so two same-name
+  roots under concurrent async components keep their ids whichever finishes first. A JSX
+  runtime that cannot track call paths passes an empty path; its roots are then told apart
+  by the occurrence number alone, which follows render order. (In Hono, the
+  `@barefootjs/hono/jsx` runtime tracks it; `hono/jsx` used directly does not.)
+
+### Crossing a unit boundary
+
+An instance adopts an id it received (`__instanceId`, or `__bfScope` for a component that
+takes its host's scope) only if that id belongs to the instance's own unit. Otherwise it
+mints its own id in its unit, with the received scope as its position (a child whose
+`parent` is the received scope).
+
+So in `<Layout><Post /></Layout>`, `PostPage` passes `Post` the slot scope
+`PostPage_xxxxxx_s0`, a document-unit id. `Post` renders inside Layout's `<Region id="main">`,
+so it mints `Post_yyyyyy.main` instead of taking `PostPage_xxxxxx_s0`. After navigating to
+`HomePage`, the shell keeps PostPage's ids and the region holds `List_zzzzzz.main`; the two
+cannot coincide.
+
+### Ownership across units
+
+A region's or fragment's content is replaced on its own, while the instance that rendered it
+can stay in the shell. A host link (`bf-h`, `bf-m`) across that boundary would point the new
+content at a host whose init already ran: the hydration walk skips a linked instance and waits
+for its host to call `initChild`, which never happens again. So the boundary is also an
+ownership boundary.
+
+Every unit has a lifetime of its own: a region's content is replaced whole, a permanent node
+(with everything inside it) is kept, moved or dropped whole, and a fragment is inserted whole.
+The router matches permanent nodes across the whole document, so a permanent node rendered in
+the shell can move into a region on one navigation and be dropped on the next, while the shell
+stays. A host link is sound only when the host lives exactly as long as the child, so an
+interactive instance keeps its host links only when its host is in the **same unit**.
+
+Every other interactive instance is an **independent root**: it carries no host link,
+serializes its own props (`bf-p`), and initializes itself when it is hydrated or inserted, as
+a client component under a server component already does. It holds no callback of any host, so
+no host can be disposed under it. When a navigation first inserts it, it initializes; when a
+navigation keeps it (it is, or is inside, a permanent node that is moved), it keeps its state,
+and the walk skips it.
+
+This covers, among others:
+
+| Child | Host | Why a link would break |
+|---|---|---|
+| in a region | in the shell | the region is replaced; the shell host's init never runs again |
+| a permanent node, or inside one, in a region | in the shell | the node is first inserted fresh, after the shell host initialized |
+| a permanent node, or inside one, in a region | in the same region, outside the node | the host is disposed and replaced while the node is kept |
+| a permanent node, or inside one, in the shell | in the shell, outside the node | the node can move into a region and be dropped there while the host stays |
+
+Its props must be serializable. A function, a signal, a memo or any other reactive value
+passed to an independent root is an error at render time, naming the component, the prop and
+the unit. The compiler marks such call sites so the check costs nothing elsewhere.
+
+This replaces today's handling, where a permanent child scope keeps running its host's
+callbacks in a detached root (`spec/router.md`, v1), once the adapters adopt this contract.
+
+Ways to keep a shape that the error refuses:
+
+| Instead of | Use |
+|---|---|
+| state the region child alone uses, passed in from the page | state created inside the child; pass it data only |
+| state the shell and the region child share | `provideContext` in the interactive layout, `useContext` in the child (the child's lookup walks the DOM up into the kept shell) |
+| state that outlives a navigation | a signal created at module scope, which a soft navigation does not reload |
+| a part that should outlive a navigation | a permanent node keeps its own state across navigations and takes data props only from outside it; share anything else through context or a module-scope signal |
+
+An interactive page component that wraps the layout lives in the shell, so it stays for the
+life of the document: its effects keep running after a navigation to another page, and the
+next page's own page-level code does not run. Put page-specific interactive code inside the
+region.
+
+## Async domains
+
+Hono stringifies an async component's output when its promise settles, so the order in which
+instances under different async components are minted follows settle order. The used-set
+would then hand `k = 1` to whichever of a colliding pair came second, and ids would depend on
+timing (requirement 1).
+
+An **async boundary** is a component whose render returns a promise. Each one starts an
+**async domain** with its own used-set. Its ordinal is the number of async boundaries invoked
+before it in its parent domain; invocation is synchronous and in document order, so the
+ordinal does not depend on timing. Every id minted in a domain carries its **async tag**: `:`
+and the ordinal in base36 for each boundary around it, outermost first, after the unit tag
+and before any slot segment.
+
+| Where | Id |
+|---|---|
+| outside async boundaries | `List_ab12cd.main` |
+| under the second async boundary | `List_ab12cd.main:1` |
+| under the first boundary inside it | `List_ab12cd.main:1:0` |
+| a slot scope under it | `List_ab12cd.main:1_s0` |
+
+The async tag is not hashed. Ids in different domains differ by their tag, and a domain's
+used-set sees only its own mints, so settle order cannot move `k`. A unit nested in a domain,
+or a domain in a unit, combine: the unit tag, then the async tag.
+
+`BfAsync` (the compiled async boundary) is a domain of its own, so a retry after a thrown
+promise mints in the same domain again; the retried render gets the next `k`, which is the
+same on every render.
+
+Not covered: Hono's own `Suspense` retry, an `ErrorBoundary` fallback, JSX that user code
+stringifies inside its own promise, and components rendered with `hono/jsx` directly (which
+tracks no domains). A streamed response is not byte-identical across renders in any case
+(chunk order, Hono's `H:<n>` placeholders); requirement 1 is met for buffered renders.
+
+## Derivation
+
+The hash input for a position and an occurrence number `k`. Fields are joined by NUL
+(`\0`):
+
+| Position | Fields |
+|---|---|
+| child | `c`, unit tag, parent slot scope, row path, name, `k` |
+| root | `r`, unit tag, call path, name, `k` |
+
+A row path (and a call path, whose keys are ordinals) is the concatenation of `<n>:<text>`
+for each key, where `<text>` is the key's text and `<n>` its UTF-8 byte length. Appending keys
+to a received path therefore equals encoding the whole list (`rowPath` in the reference), so
+a component can pass the encoded path down as an opaque string. A string key is its own
+text; an integer key (or row index) is its decimal form, so the string `'10'` and the
+integer `10` are the same key. Keys that are not strings or safe integers are stringified
+with JS `String()`; ids built from such keys are deterministic per adapter but not
+guaranteed equal across adapters. A non-finite number is refused.
+
+The suffix is FNV-1a 32-bit over the UTF-8 bytes of the input, modulo 36⁶, in base36,
+left-padded with `0` to 6 characters.
+
+## Occurrence number
+
+Each async domain of a render keeps the set of id **bases** (`Name_` + suffix, without the
+tags) it has emitted; outside async boundaries the document is one domain.
+An instance's id is the one for `k = 0`; if that base is already in the set, `k` advances
+until the base is free, and the base is added to the set. Keying on the base means one base
+names one instance in a domain, whatever the units. `k` is not a counter: it moves only
+when two instances land on one position (duplicate loop keys in the data, one root written
+twice on one call path) or on a hash collision.
+
+The sets belong to one render of one response. Where an adapter has no per-render state to
+hold it, or cannot tell the unit of every instance it mints, it keeps minting random
+suffixes until it can.
+
+## Router
+
+The router has no id rule: it never compares ids to decide what to keep. Its content
+comparison (`ownedContentKey`) keeps blanking ids, because the same content rendered under
+two pages carries different ids, and an unchanged region must not be swapped for that.
+
+## Reference and vectors
+
+The reference implementation is `packages/shared/src/scope-id.ts` (`fnv1a32`, `rowPath`,
+`escapeUnitName`, `unitTag`, `asyncTag`, `scopeId`, `mintScopeId`, `browserScopeId`).
+`packages/adapter-tests/vectors/scope-ids.json` is generated from it
+(`bun run generate:scope-id-vectors` in `packages/adapter-tests`) and pins the hash, the
+row-path and tag encodings, the id for each position kind, unit and async domain, and the
+occurrence rule within and across domains.
+Every adapter runtime that mints ids is held to that file.
+
+## Status
+
+The functions and vectors are in place. Nothing mints ids this way yet. The parts move to
+this contract one at a time: the client's browser-minted ids, the compiler's unit boundaries,
+Hono (the reference: used-sets, call paths, the ownership boundary, async domains), then the
+template adapters. A template adapter (Go and the others)
+mints ids before it renders a component's children, so it cannot yet tell which unit
+passed-in children land in; it keeps random suffixes until the compiler gives it that
+placement.

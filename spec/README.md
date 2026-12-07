@@ -23,6 +23,9 @@ normative documents for contributors and adapter authors; user-facing docs live 
 - [`callback-fidelity.md`](./callback-fidelity.md) — callback-body fidelity across backends.
 - [`template-helpers.md`](./template-helpers.md) — the language-independent, JS-normative
   spec for the pure template helpers every adapter ships.
+- [`scope-ids.md`](./scope-ids.md) — how a server render mints `bf-s` scope ids:
+  deterministic, position-only, unique in the document the router assembles (ids carry
+  the unit — region, permanent node — they were minted in), with shared vectors.
 - [`slot-unification.md`](./slot-unification.md) — the hydration slot/claim design
   (`bf-s` scopes, claim infrastructure). [`slot-unification.ja.md`](./slot-unification.ja.md)
   is a Japanese overview of the same design.
