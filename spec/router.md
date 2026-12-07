@@ -221,14 +221,15 @@ at `@barefootjs/client/runtime` (`disposeScope`/`rehydrateScope`). Neither may s
   side-effect-free, router-driven); request-scoped SSR; `"sideEffects": false`. Cookies later.
 - **v1 — persistence within a region.** ✅ Shipped. `data-bf-permanent` + idiomorph-style morphing.
   The match is computed once per navigation across the whole live document (`matchPermanents`),
-  so each permanent key has one live node: an incoming placeholder in any swapped region takes
-  the live node with its key from wherever it is (another swapped region, or inside another kept
-  permanent node), first in document order, and a placeholder inside an already matched one is
-  discarded with it. Every swap's new content is built (moving every matched live node) before
+  so a live node is reused at most once per key: an incoming placeholder in any swapped region
+  takes the live node with its key from wherever it is (another swapped region, or inside another
+  kept permanent node), first in document order, and a placeholder inside an already matched one
+  is discarded with it. Every swap's new content is built (moving every matched live node) before
   any region's children are replaced, so any plan without a move cycle commits whatever the swap
-  order. A move cycle (moves that together would put a live node inside itself) is the one case
-  where a key ends up with two nodes: the pair matched last in the cycle is dropped, its
-  placeholder renders fresh, and its live node stays where it is. Portal ownership never passes
+  order. A live node is not reused where it cannot move: when it encloses the region its
+  placeholder is in, or when the moves together would put a live node inside itself (a move
+  cycle; the pair matched last in the cycle is dropped). Then the placeholder renders fresh and
+  the live node stays where it is, so that key has two nodes. Portal ownership never passes
   through a kept node.
   A permanent node that is a child component's root runs its init in a root of its own, under
   its parent's owner: before a swap disposes the outgoing content, a permanent root that one of
