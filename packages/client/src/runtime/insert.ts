@@ -179,8 +179,8 @@ function isIndependentRoot(el: Element): boolean {
   return el.hasAttribute(BF_ROOT) && !el.hasAttribute(BF_HOST) && el.hasAttribute(BF_SCOPE)
 }
 
-/** The independent roots inside the markers of a fragment conditional, outermost first, in document order. */
-function independentRootsBetween(start: Comment, end: Comment | null): Element[] {
+/** The independent roots among `nodes`, outermost first, in document order. */
+function independentRootsIn(nodes: Iterable<Node>): Element[] {
   const roots: Element[] = []
   const collect = (el: Element): void => {
     if (isIndependentRoot(el)) {
@@ -189,30 +189,51 @@ function independentRootsBetween(start: Comment, end: Comment | null): Element[]
     }
     for (const child of Array.from(el.children)) collect(child)
   }
-  for (let node = start.nextSibling; node && node !== end; node = node.nextSibling) {
+  for (const node of nodes) {
     if (node.nodeType === Node.ELEMENT_NODE) collect(node as Element)
   }
   return roots
 }
 
+/** The siblings from after `start` up to `end`: the content of a fragment conditional. */
+function* siblingsBetween(start: Comment, end: Comment | null): Iterable<Node> {
+  for (let node = start.nextSibling; node && node !== end; node = node.nextSibling) yield node
+}
+
+/** What a conditional's first pass evaluated to, and how many of its `slots` are server nodes it adopted. */
+type FirstPass = BranchTemplateResult & { adopted: number }
+
 /**
- * Evaluate a conditional's branch for the first hydration pass. A fragment
- * conditional's pass rebuilds the content between the markers. A child the server rendered as an
+ * Evaluate a conditional's branch for the first hydration pass. The pass may
+ * rebuild the content the server rendered. A child the server rendered as an
  * independent root is no part of what the host builds: the node the server
  * rendered is kept (moved, never cloned), so it is initialized once, from its
- * own payload, and keeps the identity the walker saw.
+ * own payload, and keeps the identity the walker saw. Which call it belongs to
+ * is the one it was written at (`bf-call`), never a guess from its name.
+ *
+ * `existing` is the conditional's server element; a fragment conditional has
+ * none and is found by its markers.
  */
-function evalFirstPassBranch(scope: Element, id: string, branch: BranchConfig, isFragmentCond: boolean): BranchTemplateResult {
-  if (!isFragmentCond) return evalBranchTemplate(branch)
-  const start = findCondStart(scope, id)
-  const roots = start ? independentRootsBetween(start, findCondEnd(start, id)) : []
-  if (roots.length === 0) return evalBranchTemplate(branch)
+function evalFirstPassBranch(
+  scope: Element,
+  id: string,
+  branch: BranchConfig,
+  isFragmentCond: boolean,
+  existing: Element | null
+): FirstPass {
+  const start = isFragmentCond ? findCondStart(scope, id) : null
+  const served = start
+    ? siblingsBetween(start, findCondEnd(start, id))
+    : existing && !isFragmentCond ? Array.from(existing.children) : []
+  const roots = independentRootsIn(served)
+  if (roots.length === 0) return { ...evalBranchTemplate(branch), adopted: 0 }
   const { value, taken } = withAdoptableRoots(roots, () => evalBranchTemplate(branch))
-  if (taken.length === 0) return value
+  if (taken.length === 0) return { ...value, adopted: 0 }
   const offset = value.slots.length
   return {
     html: value.html.replace(/<!--bf-adopt:(\d+)-->/g, (_, n) => `<!--bf-slot:${offset + Number(n)}-->`),
     slots: [...value.slots, ...taken],
+    adopted: taken.length,
   }
 }
 
@@ -338,11 +359,11 @@ export function insert(
       // Hydration mode: check if existing DOM matches expected branch.
       // If not, swap first (e.g., SSR rendered whenFalse but now we need whenTrue).
       setParentScopeId(parentScopeId)
-      let result: BranchTemplateResult
-      try { result = evalFirstPassBranch(region.bindScope, id, branch, isFragmentCond) } finally { setParentScopeId(null) }
       const existingEl = region.anchor
         ? findCondTarget(region.bindScope, id)
         : find(region.bindScope, `[${BF_COND}="${id}"]`)
+      let result: FirstPass
+      try { result = evalFirstPassBranch(region.bindScope, id, branch, isFragmentCond, existingEl) } finally { setParentScopeId(null) }
       if (existingEl) {
         // Compare full opening tag signatures to detect branch mismatch.
         // Tag-name-only comparison fails when both branches use the same tag (e.g., <div>).
@@ -362,8 +383,9 @@ export function insert(
         } else if (!isFragmentCond && expectedSig && existingSig && expectedSig !== existingSig) {
           // DOM doesn't match expected branch - need to swap
           updateElementConditional(region, id, result)
-        } else if (result.slots.length > 0) {
-          // Branch template captured live nodes via __bfSlot (#1213). The
+        } else if (result.slots.length > result.adopted) {
+          // Branch template captured live nodes via __bfSlot (#1213). A server node
+          // adopted as an independent root is not one of them: it is already in place. The
           // SSR DOM rendered Hono-stringified HTML, but the client now needs
           // the live signal-bound nodes installed. Force a swap so the
           // existing element is replaced with the slot-spliced template.

@@ -96,6 +96,17 @@ export function Gate() {
   return <section className="gate">{visible() && <Player track="gate" />}</section>
 }
 
+// One component called twice under one condition, once hosted and once inside a permanent
+// wrapper: the second is the independent root, and which call it belongs to is not a matter of order.
+export function Pair() {
+  const [visible] = createSignal(true)
+  return <section className="pair">{visible() && <><Counter /><div className="held" data-bf-permanent="held"><Counter /></div></>}</section>
+}
+export function PairReversed() {
+  const [visible] = createSignal(true)
+  return <section className="pair">{visible() && <><div className="held" data-bf-permanent="held-reversed"><Counter /></div><Counter /></>}</section>
+}
+
 export function PageA() {
   return <div className="page"><Layout><Reader label="a" /></Layout></div>
 }
@@ -122,6 +133,12 @@ export function PageH() {
 }
 export function PageI() {
   return <div className="page"><Gate /></div>
+}
+export function PageP() {
+  return <div className="page"><Pair /></div>
+}
+export function PageQ() {
+  return <div className="page"><PairReversed /></div>
 }
 export function PageM() {
   return <div className="page"><Chrome /><Layout><Reader label="m" /></Layout></div>
@@ -186,6 +203,8 @@ beforeAll(async () => {
     '/g': await renderPage(SOURCE, 'PageG', 'g'),
     '/h': await renderPage(SOURCE, 'PageH', 'h'),
     '/i': await renderPage(SOURCE, 'PageI', 'i'),
+    '/p': await renderPage(SOURCE, 'PageP', 'p'),
+    '/q': await renderPage(SOURCE, 'PageQ', 'q'),
     '/m': await renderPage(SOURCE, 'PageM', 'm'),
     '/n': await renderPage(SOURCE, 'PageN', 'n'),
     '/o': await renderPage(SOURCE, 'PageO', 'o'),
@@ -348,5 +367,31 @@ describe('the first hydration of an independent root', () => {
     expect(count('init:gate')).toBe(1)
     click('.np')
     expect(text('.np')).toBe('1')
+  })
+
+  // The same component twice under one condition: the call inside the permanent wrapper is the
+  // independent root, wherever it stands among the calls. The server says which call it was
+  // written at (`bf-call`), so the host's rebuild takes that node for that call and no other.
+  test.each([
+    ['the hosted call first', '/p'],
+    ['the independent call first', '/q'],
+  ])('%s: each call keeps its own node and its own ownership', (_, path) => {
+    let served: Element | null = null
+    open(path, () => {
+      served = document.querySelector('.held .count')
+      expect(served).not.toBeNull()
+      expect(served!.hasAttribute('bf-h')).toBe(false)
+      expect(document.querySelectorAll('.count[bf-h]').length).toBe(1)
+    })
+
+    const held = document.querySelector('.held .count')!
+    expect(held).toBe(served)
+    expect(held.hasAttribute('bf-h')).toBe(false)
+    expect(document.querySelectorAll('.count[bf-h]').length).toBe(1)
+    expect(document.querySelector('.held .count[bf-h]')).toBeNull()
+    expect(count('init:counter')).toBe(2)
+    click('.held .count')
+    expect(text('.held .count')).toBe('1')
+    expect(text('.pair > .count')).toBe('0')
   })
 })
