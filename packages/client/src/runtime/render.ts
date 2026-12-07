@@ -14,6 +14,7 @@ import { getComponentInit } from './registry.ts'
 import { commentScopeRegistry } from './scope.ts'
 import { evalTemplateFn, getTemplate, type TemplateFn } from './template.ts'
 import type { ComponentDef, InitFn } from './types.ts'
+import { mintBrowserScopeId } from './browser-scope-id.ts'
 
 /**
  * Render a component into a container element (CSR mode).
@@ -85,9 +86,9 @@ export function render(
   // Generate the parent scope ID up front so renderChild calls inside
   // template() can stamp `bf-s="${parentScopeId}_sN"` on child scopes,
   // matching what the compiler-emitted `$c(__scope, 'sN')` lookup later
-  // expects. Without this, renderChild falls back to `${childName}_${randomId}`
+  // expects. Without this, renderChild falls back to a browser-minted `${childName}_<n>!`
   // and `$c` returns null, silently breaking child hydration. (#1160)
-  const scopeId = `${name}_${Math.random().toString(36).slice(2, 8)}`
+  const scopeId = mintBrowserScopeId(name)
   setParentScopeId(scopeId)
   let html: string
   try {

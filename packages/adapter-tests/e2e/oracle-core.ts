@@ -33,7 +33,7 @@ import { actionStepsOf, installFetchRecorder, runStep, waitForFetchesToSettle, t
  * widening the shared cross-adapter function for one caller.
  */
 export function canonicalizePortalOriginMarker(html: string): string {
-  return html.replace(/bf-po="([A-Z][a-zA-Z]*)_[a-z0-9]+((?:_s\d+)*)"/g, 'bf-po="$1_*$2"')
+  return html.replace(/bf-po="([A-Z][a-zA-Z]*)_[a-z0-9]+(?:[.~^][A-Za-z0-9-]*|!)?(?::[0-9a-z]+)*((?:_s\d+)*)"/g, 'bf-po="$1_*$2"')
 }
 
 export function normalizeForCompare(html: string): string {

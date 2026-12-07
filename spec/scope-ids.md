@@ -254,8 +254,9 @@ Every adapter runtime that mints ids is held to that file.
 
 ## Status
 
-The functions and vectors are in place. Nothing mints ids this way yet. The parts move to
-this contract one at a time: the client's browser-minted ids, the compiler's unit boundaries,
+The functions and vectors are in place, and the client mints browser ids (`Name_<n>!`,
+`packages/client/src/runtime/browser-scope-id.ts`). No server render mints ids this way yet.
+The remaining parts move to this contract one at a time: the compiler's unit boundaries,
 Hono (the reference: used-sets, call paths, the ownership boundary, async domains), then the
 template adapters. A template adapter (Go and the others)
 mints ids before it renders a component's children, so it cannot yet tell which unit
