@@ -38,11 +38,16 @@
  * ```
  *
  * Requires the renderer to be configured with `{ stream: true }`.
+ *
+ * The boundary is an async domain of its own for scope ids
+ * (spec/scope-ids.md "Async domains"): the instances under it carry its
+ * ordinal, so their ids do not depend on which boundary settles first.
  */
 
 import { Suspense } from 'hono/jsx/streaming'
 import { ErrorBoundary } from 'hono/jsx'
 import type { Child } from 'hono/jsx'
+import { BfDomain } from './scope-ids.ts'
 
 export interface BfAsyncProps {
   /** Content to display while the async children are loading. */
@@ -68,10 +73,12 @@ export interface BfAsyncProps {
  */
 export function BfAsync(props: BfAsyncProps) {
   return (
-    <ErrorBoundary fallback={props.fallback} onError={props.onError}>
-      <Suspense fallback={props.fallback}>
-        {props.children}
-      </Suspense>
-    </ErrorBoundary>
+    <BfDomain>
+      <ErrorBoundary fallback={props.fallback} onError={props.onError}>
+        <Suspense fallback={props.fallback}>
+          {props.children}
+        </Suspense>
+      </ErrorBoundary>
+    </BfDomain>
   )
 }

@@ -27,6 +27,7 @@
 import { useRequestContext } from 'hono/jsx-renderer'
 import { Fragment } from 'hono/jsx'
 import type { Child } from 'hono/jsx'
+import { captureScope, withCapturedScope } from './scope-ids.ts'
 
 export type CollectedPortal = {
   id: string
@@ -42,7 +43,10 @@ export function collectPortal(id: string, scopeId: string, content: Child): void
   try {
     const c = useRequestContext()
     const portals: CollectedPortal[] = c.get('bfCollectedPortals') || []
-    portals.push({ id, scopeId, content })
+    // The content renders at the outlet, away from the component that wrote
+    // it: the components in it keep the unit and domain they were written in
+    // (spec/scope-ids.md), so the outlet's position changes no id.
+    portals.push({ id, scopeId, content: withCapturedScope(captureScope(), content) as Child })
     c.set('bfCollectedPortals', portals)
   } catch {
     // Outside request context (client-side) - no-op
@@ -89,7 +93,7 @@ export function collectSsrPortalElement(scopeId: string, content: Child): Child 
     const c = useRequestContext()
     if (isPortalsRendered()) return content
     const elements: Child[] = c.get('bfCollectedPortalElements') || []
-    elements.push(content)
+    elements.push(withCapturedScope(captureScope(), content) as Child)
     c.set('bfCollectedPortalElements', elements)
     return null
   } catch {

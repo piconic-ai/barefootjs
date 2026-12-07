@@ -21,6 +21,7 @@
 import { renderToReadableStream } from 'hono/jsx/streaming'
 // Side-effect import: `<Region>` in a hand-written template renders through it.
 import './region-ssr.ts'
+import { withRenderScope } from './scope-ids.ts'
 
 /**
  * Render a hono/jsx node to a complete HTML string.
@@ -32,7 +33,7 @@ import './region-ssr.ts'
  * NOT resolved here — use `renderToStream` when the page streams.
  */
 export async function renderToHtml(node: unknown): Promise<string> {
-  const out = (node as { toString(): string | Promise<string> }).toString()
+  const out = (withRenderScope(node) as { toString(): string | Promise<string> }).toString()
   return out instanceof Promise ? await out : out
 }
 
@@ -46,5 +47,5 @@ export async function renderToHtml(node: unknown): Promise<string> {
  * handler (h3, Elysia, Hono, Workers, …).
  */
 export function renderToStream(node: unknown): ReadableStream {
-  return renderToReadableStream(node as Parameters<typeof renderToReadableStream>[0])
+  return renderToReadableStream(withRenderScope(node) as Parameters<typeof renderToReadableStream>[0])
 }
