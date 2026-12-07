@@ -1,5 +1,6 @@
 /** @jsxImportSource hono/jsx */
 import { serializeHydrationProps } from '@barefootjs/hono/utils'
+import { bfScope } from '@barefootjs/hono/scope-ids'
 import type { HTMLBaseAttributes } from '@barefootjs/jsx'
 import type { Child } from '../../../types'
 import { Slot } from '../slot'
@@ -41,6 +42,8 @@ type KbdPropsWithHydration = KbdProps & {
   __bfParentProps?: string
   __bfParent?: string
   __bfMount?: string
+  __bfRow?: string
+  __bfUnit?: string
   __bfServerParent?: string
   __bfServerMount?: string
   "data-key"?: string | number
@@ -54,6 +57,8 @@ type KbdGroupPropsWithHydration = KbdGroupProps & {
   __bfParentProps?: string
   __bfParent?: string
   __bfMount?: string
+  __bfRow?: string
+  __bfUnit?: string
   __bfServerParent?: string
   __bfServerMount?: string
   "data-key"?: string | number
@@ -61,8 +66,11 @@ type KbdGroupPropsWithHydration = KbdGroupProps & {
 
 export type { KbdProps, KbdGroupProps }
 
-export function Kbd({ className = '', asChild = false, children, __instanceId, __bfScope: _bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props }: KbdPropsWithHydration = {} as KbdPropsWithHydration) {
-  const __scopeId = __instanceId || `Kbd_${Math.random().toString(36).slice(2, 8)}`
+export function Kbd({ className = '', asChild = false, children, __instanceId, __bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfRow: __bfRowIn, __bfUnit, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props }: KbdPropsWithHydration = {} as KbdPropsWithHydration) {
+  const __bf = bfScope('Kbd', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit })
+  const __scopeId = __bf.id
+  // The loops around a call extend this path; see renderLoop.
+  const __bfRow = __bf.row
 
   // Serialize props for client hydration — root mounts only. A child's bf-p
   // is never read (it gets props live via initChild), and __bfNoSerialize
@@ -80,7 +88,7 @@ export function Kbd({ className = '', asChild = false, children, __instanceId, _
 
   if (asChild) {
     return (
-      <Slot className={`pointer-events-none inline-flex h-5 w-fit min-w-5 items-center justify-center gap-1 rounded-sm border bg-muted px-1 font-sans text-xs font-medium text-muted-foreground select-none [&_svg:not([class*=size-])]:size-3 ${className}`} {...props} __instanceId={`${__scopeId}_s1`} __bfParentProps={__bfPropsJson} __bfNoSerialize={true} __bfParent={__scopeId} __bfMount={'s1'} bf-s={__scopeId}>{children}</Slot>
+      <Slot className={`pointer-events-none inline-flex h-5 w-fit min-w-5 items-center justify-center gap-1 rounded-sm border bg-muted px-1 font-sans text-xs font-medium text-muted-foreground select-none [&_svg:not([class*=size-])]:size-3 ${className}`} {...props} __instanceId={`${__scopeId}_s1`} __bfParentProps={__bfPropsJson} __bfNoSerialize={true} __bfParent={__scopeId} __bfMount={'s1'} bf-s={__scopeId} __bfRow={__bfRow} __bfUnit={__bf.unit}>{children}</Slot>
     )
   }
   return (
@@ -88,8 +96,11 @@ export function Kbd({ className = '', asChild = false, children, __instanceId, _
   )
 }
 
-export function KbdGroup({ className = '', asChild = false, children, __instanceId, __bfScope: _bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props }: KbdGroupPropsWithHydration = {} as KbdGroupPropsWithHydration) {
-  const __scopeId = __instanceId || `KbdGroup_${Math.random().toString(36).slice(2, 8)}`
+export function KbdGroup({ className = '', asChild = false, children, __instanceId, __bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfRow: __bfRowIn, __bfUnit, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props }: KbdGroupPropsWithHydration = {} as KbdGroupPropsWithHydration) {
+  const __bf = bfScope('KbdGroup', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit })
+  const __scopeId = __bf.id
+  // The loops around a call extend this path; see renderLoop.
+  const __bfRow = __bf.row
 
   // Serialize props for client hydration — root mounts only. A child's bf-p
   // is never read (it gets props live via initChild), and __bfNoSerialize
@@ -107,7 +118,7 @@ export function KbdGroup({ className = '', asChild = false, children, __instance
 
   if (asChild) {
     return (
-      <Slot className={`inline-flex items-center gap-1 ${className}`} {...props} __instanceId={`${__scopeId}_s1`} __bfParentProps={__bfPropsJson} __bfNoSerialize={true} __bfParent={__scopeId} __bfMount={'s1'} bf-s={__scopeId}>{children}</Slot>
+      <Slot className={`inline-flex items-center gap-1 ${className}`} {...props} __instanceId={`${__scopeId}_s1`} __bfParentProps={__bfPropsJson} __bfNoSerialize={true} __bfParent={__scopeId} __bfMount={'s1'} bf-s={__scopeId} __bfRow={__bfRow} __bfUnit={__bf.unit}>{children}</Slot>
     )
   }
   return (

@@ -1,5 +1,6 @@
 /** @jsxImportSource hono/jsx */
 import { serializeHydrationProps, bfComment } from '@barefootjs/hono/utils'
+import { bfScope } from '@barefootjs/hono/scope-ids'
 import { createContext, useContext, createSignal, createMemo, createEffect, createPortal, isSSRPortal, findSiblingSlot, provideContextSSR } from '@barefootjs/hono/client-shim'
 import { trackPosition } from '../../../lib/track-position'
 import { clampDropdownMenuPosition } from '../../../lib/clamp-dropdown-menu-position'
@@ -193,6 +194,8 @@ type DropdownMenuLabelPropsWithHydration = DropdownMenuLabelProps & {
   __bfParentProps?: string
   __bfParent?: string
   __bfMount?: string
+  __bfRow?: string
+  __bfUnit?: string
   __bfServerParent?: string
   __bfServerMount?: string
   "data-key"?: string | number
@@ -206,6 +209,8 @@ type DropdownMenuSeparatorPropsWithHydration = DropdownMenuSeparatorProps & {
   __bfParentProps?: string
   __bfParent?: string
   __bfMount?: string
+  __bfRow?: string
+  __bfUnit?: string
   __bfServerParent?: string
   __bfServerMount?: string
   "data-key"?: string | number
@@ -219,6 +224,8 @@ type DropdownMenuShortcutPropsWithHydration = DropdownMenuShortcutProps & {
   __bfParentProps?: string
   __bfParent?: string
   __bfMount?: string
+  __bfRow?: string
+  __bfUnit?: string
   __bfServerParent?: string
   __bfServerMount?: string
   "data-key"?: string | number
@@ -232,6 +239,8 @@ type DropdownMenuGroupPropsWithHydration = DropdownMenuGroupProps & {
   __bfParentProps?: string
   __bfParent?: string
   __bfMount?: string
+  __bfRow?: string
+  __bfUnit?: string
   __bfServerParent?: string
   __bfServerMount?: string
   "data-key"?: string | number
@@ -239,9 +248,12 @@ type DropdownMenuGroupPropsWithHydration = DropdownMenuGroupProps & {
 
 export type { DropdownMenuProps, DropdownMenuTriggerProps, DropdownMenuContentProps, DropdownMenuItemProps, DropdownMenuCheckboxItemProps, DropdownMenuRadioGroupProps, DropdownMenuRadioItemProps, DropdownMenuSubProps, DropdownMenuSubTriggerProps, DropdownMenuSubContentProps, DropdownMenuLabelProps, DropdownMenuSeparatorProps, DropdownMenuShortcutProps, DropdownMenuGroupProps }
 
-export function DropdownMenu(__allProps: DropdownMenuProps & { __instanceId?: string; __bfScope?: string; __bfChild?: boolean; __bfNoSerialize?: boolean; __bfParentProps?: string; __bfParent?: string; __bfMount?: string; __bfServerParent?: string; __bfServerMount?: string; "data-key"?: string | number }) {
-  const { __instanceId, __bfScope: _bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props } = __allProps
-  const __scopeId = __instanceId || `DropdownMenu_${Math.random().toString(36).slice(2, 8)}`
+export function DropdownMenu(__allProps: DropdownMenuProps & { __instanceId?: string; __bfScope?: string; __bfChild?: boolean; __bfNoSerialize?: boolean; __bfParentProps?: string; __bfParent?: string; __bfMount?: string; __bfRow?: string; __bfUnit?: string; __bfServerParent?: string; __bfServerMount?: string; "data-key"?: string | number }) {
+  const { __instanceId, __bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfRow: __bfRowIn, __bfUnit, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props } = __allProps
+  const __bf = bfScope('DropdownMenu', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit })
+  const __scopeId = __bf.id
+  // The loops around a call extend this path; see renderLoop.
+  const __bfRow = __bf.row
 
   // Serialize props for client hydration — root mounts only. A child's bf-p
   // is never read (it gets props live via initChild), and __bfNoSerialize
@@ -263,9 +275,12 @@ export function DropdownMenu(__allProps: DropdownMenuProps & { __instanceId?: st
   )
 }
 
-export function DropdownMenuTrigger(__allProps: DropdownMenuTriggerProps & { __instanceId?: string; __bfScope?: string; __bfChild?: boolean; __bfNoSerialize?: boolean; __bfParentProps?: string; __bfParent?: string; __bfMount?: string; __bfServerParent?: string; __bfServerMount?: string; "data-key"?: string | number }) {
-  const { __instanceId, __bfScope: _bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props } = __allProps
-  const __scopeId = __instanceId || `DropdownMenuTrigger_${Math.random().toString(36).slice(2, 8)}`
+export function DropdownMenuTrigger(__allProps: DropdownMenuTriggerProps & { __instanceId?: string; __bfScope?: string; __bfChild?: boolean; __bfNoSerialize?: boolean; __bfParentProps?: string; __bfParent?: string; __bfMount?: string; __bfRow?: string; __bfUnit?: string; __bfServerParent?: string; __bfServerMount?: string; "data-key"?: string | number }) {
+  const { __instanceId, __bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfRow: __bfRowIn, __bfUnit, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props } = __allProps
+  const __bf = bfScope('DropdownMenuTrigger', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit })
+  const __scopeId = __bf.id
+  // The loops around a call extend this path; see renderLoop.
+  const __bfRow = __bf.row
 
   // Serialize props for client hydration — root mounts only. A child's bf-p
   // is never read (it gets props live via initChild), and __bfNoSerialize
@@ -290,9 +305,12 @@ export function DropdownMenuTrigger(__allProps: DropdownMenuTriggerProps & { __i
   )
 }
 
-export function DropdownMenuContent(__allProps: DropdownMenuContentProps & { __instanceId?: string; __bfScope?: string; __bfChild?: boolean; __bfNoSerialize?: boolean; __bfParentProps?: string; __bfParent?: string; __bfMount?: string; __bfServerParent?: string; __bfServerMount?: string; "data-key"?: string | number }) {
-  const { __instanceId, __bfScope: _bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props } = __allProps
-  const __scopeId = __instanceId || `DropdownMenuContent_${Math.random().toString(36).slice(2, 8)}`
+export function DropdownMenuContent(__allProps: DropdownMenuContentProps & { __instanceId?: string; __bfScope?: string; __bfChild?: boolean; __bfNoSerialize?: boolean; __bfParentProps?: string; __bfParent?: string; __bfMount?: string; __bfRow?: string; __bfUnit?: string; __bfServerParent?: string; __bfServerMount?: string; "data-key"?: string | number }) {
+  const { __instanceId, __bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfRow: __bfRowIn, __bfUnit, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props } = __allProps
+  const __bf = bfScope('DropdownMenuContent', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit })
+  const __scopeId = __bf.id
+  // The loops around a call extend this path; see renderLoop.
+  const __bfRow = __bf.row
 
   // Serialize props for client hydration — root mounts only. A child's bf-p
   // is never read (it gets props live via initChild), and __bfNoSerialize
@@ -311,9 +329,8 @@ export function DropdownMenuContent(__allProps: DropdownMenuContentProps & { __i
   )
 }
 
-export function DropdownMenuItem(__allProps: DropdownMenuItemProps & { __instanceId?: string; __bfScope?: string; __bfChild?: boolean; __bfNoSerialize?: boolean; __bfParentProps?: string; __bfParent?: string; __bfMount?: string; __bfServerParent?: string; __bfServerMount?: string; "data-key"?: string | number }) {
-  const { __instanceId, __bfScope: _bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props } = __allProps
-  const __scopeId = __instanceId || `DropdownMenuItem_${Math.random().toString(36).slice(2, 8)}`
+export function DropdownMenuItem(__allProps: DropdownMenuItemProps & { __instanceId?: string; __bfScope?: string; __bfChild?: boolean; __bfNoSerialize?: boolean; __bfParentProps?: string; __bfParent?: string; __bfMount?: string; __bfRow?: string; __bfUnit?: string; __bfServerParent?: string; __bfServerMount?: string; "data-key"?: string | number }) {
+  const { __instanceId, __bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfRow: __bfRowIn, __bfUnit, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props } = __allProps
   const isDisabled = () => props.disabled ?? false
   const isDestructive = () => props.variant === 'destructive'
   const stateClasses = () => isDisabled()
@@ -321,6 +338,10 @@ export function DropdownMenuItem(__allProps: DropdownMenuItemProps & { __instanc
     : isDestructive()
       ? dropdownMenuItemDestructiveClasses
       : dropdownMenuItemDefaultClasses
+  const __bf = bfScope('DropdownMenuItem', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit })
+  const __scopeId = __bf.id
+  // The loops around a call extend this path; see renderLoop.
+  const __bfRow = __bf.row
 
   // Serialize props for client hydration — root mounts only. A child's bf-p
   // is never read (it gets props live via initChild), and __bfNoSerialize
@@ -340,10 +361,13 @@ export function DropdownMenuItem(__allProps: DropdownMenuItemProps & { __instanc
   )
 }
 
-export function DropdownMenuCheckboxItem(__allProps: DropdownMenuCheckboxItemProps & { __instanceId?: string; __bfScope?: string; __bfChild?: boolean; __bfNoSerialize?: boolean; __bfParentProps?: string; __bfParent?: string; __bfMount?: string; __bfServerParent?: string; __bfServerMount?: string; "data-key"?: string | number }) {
-  const { __instanceId, __bfScope: _bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props } = __allProps
-  const __scopeId = __instanceId || `DropdownMenuCheckboxItem_${Math.random().toString(36).slice(2, 8)}`
+export function DropdownMenuCheckboxItem(__allProps: DropdownMenuCheckboxItemProps & { __instanceId?: string; __bfScope?: string; __bfChild?: boolean; __bfNoSerialize?: boolean; __bfParentProps?: string; __bfParent?: string; __bfMount?: string; __bfRow?: string; __bfUnit?: string; __bfServerParent?: string; __bfServerMount?: string; "data-key"?: string | number }) {
+  const { __instanceId, __bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfRow: __bfRowIn, __bfUnit, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props } = __allProps
   const isDisabled = () => props.disabled ?? false
+  const __bf = bfScope('DropdownMenuCheckboxItem', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit })
+  const __scopeId = __bf.id
+  // The loops around a call extend this path; see renderLoop.
+  const __bfRow = __bf.row
 
   // Serialize props for client hydration — root mounts only. A child's bf-p
   // is never read (it gets props live via initChild), and __bfNoSerialize
@@ -359,13 +383,16 @@ export function DropdownMenuCheckboxItem(__allProps: DropdownMenuCheckboxItemPro
   }
 
   return (
-    <div data-slot="dropdown-menu-item" role="menuitemcheckbox" id={props.id} aria-checked={String(props.checked ?? false)} aria-disabled={(isDisabled()) || undefined} tabindex={isDisabled() ? -1 : 0} className={`${dropdownMenuCheckableItemClasses} ${isDisabled() ? dropdownMenuItemDisabledClasses : dropdownMenuItemDefaultClasses} ${props.className ?? ''}`} bf-s={__scopeId} {...(__bfParent ? { "bf-h": __bfParent } : {})} {...(__bfMount ? { "bf-m": __bfMount } : {})} {...(!__bfChild ? { "bf-r": "" } : {})} {...(!__bfChild && __bfPropsJson ? { "bf-p": __bfPropsJson } : {})} {...(__dataKey !== undefined ? { "data-key": __dataKey } : {})} bf="s3"><span className={`absolute left-2 flex size-3.5 shrink-0 items-center justify-center`} bf="s2">{(props.checked ?? false) ? <>{bfComment("cond-start:s0")}<CheckIcon className="size-4" __instanceId={`${__scopeId}_s1`} __bfChild={true} __bfParent={__scopeId} __bfMount={'s1'} />{bfComment("cond-end:s0")}</> : <>{bfComment("cond-start:s0")}{bfComment("cond-end:s0")}</>}</span>{props.children}</div>
+    <div data-slot="dropdown-menu-item" role="menuitemcheckbox" id={props.id} aria-checked={String(props.checked ?? false)} aria-disabled={(isDisabled()) || undefined} tabindex={isDisabled() ? -1 : 0} className={`${dropdownMenuCheckableItemClasses} ${isDisabled() ? dropdownMenuItemDisabledClasses : dropdownMenuItemDefaultClasses} ${props.className ?? ''}`} bf-s={__scopeId} {...(__bfParent ? { "bf-h": __bfParent } : {})} {...(__bfMount ? { "bf-m": __bfMount } : {})} {...(!__bfChild ? { "bf-r": "" } : {})} {...(!__bfChild && __bfPropsJson ? { "bf-p": __bfPropsJson } : {})} {...(__dataKey !== undefined ? { "data-key": __dataKey } : {})} bf="s3"><span className={`absolute left-2 flex size-3.5 shrink-0 items-center justify-center`} bf="s2">{(props.checked ?? false) ? <>{bfComment("cond-start:s0")}<CheckIcon className="size-4" __instanceId={`${__scopeId}_s1`} __bfChild={true} __bfParent={__scopeId} __bfMount={'s1'} __bfRow={__bfRow} __bfUnit={__bf.unit} />{bfComment("cond-end:s0")}</> : <>{bfComment("cond-start:s0")}{bfComment("cond-end:s0")}</>}</span>{props.children}</div>
   )
 }
 
-export function DropdownMenuRadioGroup(__allProps: DropdownMenuRadioGroupProps & { __instanceId?: string; __bfScope?: string; __bfChild?: boolean; __bfNoSerialize?: boolean; __bfParentProps?: string; __bfParent?: string; __bfMount?: string; __bfServerParent?: string; __bfServerMount?: string; "data-key"?: string | number }) {
-  const { __instanceId, __bfScope: _bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props } = __allProps
-  const __scopeId = __instanceId || `DropdownMenuRadioGroup_${Math.random().toString(36).slice(2, 8)}`
+export function DropdownMenuRadioGroup(__allProps: DropdownMenuRadioGroupProps & { __instanceId?: string; __bfScope?: string; __bfChild?: boolean; __bfNoSerialize?: boolean; __bfParentProps?: string; __bfParent?: string; __bfMount?: string; __bfRow?: string; __bfUnit?: string; __bfServerParent?: string; __bfServerMount?: string; "data-key"?: string | number }) {
+  const { __instanceId, __bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfRow: __bfRowIn, __bfUnit, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props } = __allProps
+  const __bf = bfScope('DropdownMenuRadioGroup', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit })
+  const __scopeId = __bf.id
+  // The loops around a call extend this path; see renderLoop.
+  const __bfRow = __bf.row
 
   // Serialize props for client hydration — root mounts only. A child's bf-p
   // is never read (it gets props live via initChild), and __bfNoSerialize
@@ -387,10 +414,13 @@ export function DropdownMenuRadioGroup(__allProps: DropdownMenuRadioGroupProps &
   )
 }
 
-export function DropdownMenuRadioItem(__allProps: DropdownMenuRadioItemProps & { __instanceId?: string; __bfScope?: string; __bfChild?: boolean; __bfNoSerialize?: boolean; __bfParentProps?: string; __bfParent?: string; __bfMount?: string; __bfServerParent?: string; __bfServerMount?: string; "data-key"?: string | number }) {
-  const { __instanceId, __bfScope: _bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props } = __allProps
-  const __scopeId = __instanceId || `DropdownMenuRadioItem_${Math.random().toString(36).slice(2, 8)}`
+export function DropdownMenuRadioItem(__allProps: DropdownMenuRadioItemProps & { __instanceId?: string; __bfScope?: string; __bfChild?: boolean; __bfNoSerialize?: boolean; __bfParentProps?: string; __bfParent?: string; __bfMount?: string; __bfRow?: string; __bfUnit?: string; __bfServerParent?: string; __bfServerMount?: string; "data-key"?: string | number }) {
+  const { __instanceId, __bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfRow: __bfRowIn, __bfUnit, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props } = __allProps
   const isDisabled = () => props.disabled ?? false
+  const __bf = bfScope('DropdownMenuRadioItem', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit })
+  const __scopeId = __bf.id
+  // The loops around a call extend this path; see renderLoop.
+  const __bfRow = __bf.row
 
   // Serialize props for client hydration — root mounts only. A child's bf-p
   // is never read (it gets props live via initChild), and __bfNoSerialize
@@ -410,11 +440,14 @@ export function DropdownMenuRadioItem(__allProps: DropdownMenuRadioItemProps & {
   )
 }
 
-export function DropdownMenuSub(__allProps: DropdownMenuSubProps & { __instanceId?: string; __bfScope?: string; __bfChild?: boolean; __bfNoSerialize?: boolean; __bfParentProps?: string; __bfParent?: string; __bfMount?: string; __bfServerParent?: string; __bfServerMount?: string; "data-key"?: string | number }) {
-  const { __instanceId, __bfScope: _bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props } = __allProps
-  const __scopeId = __instanceId || `DropdownMenuSub_${Math.random().toString(36).slice(2, 8)}`
+export function DropdownMenuSub(__allProps: DropdownMenuSubProps & { __instanceId?: string; __bfScope?: string; __bfChild?: boolean; __bfNoSerialize?: boolean; __bfParentProps?: string; __bfParent?: string; __bfMount?: string; __bfRow?: string; __bfUnit?: string; __bfServerParent?: string; __bfServerMount?: string; "data-key"?: string | number }) {
+  const { __instanceId, __bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfRow: __bfRowIn, __bfUnit, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props } = __allProps
   const subOpen = () => false
   const setSubOpen: (valueOrFn: boolean | ((prev: boolean) => boolean)) => void = () => {}
+  const __bf = bfScope('DropdownMenuSub', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit })
+  const __scopeId = __bf.id
+  // The loops around a call extend this path; see renderLoop.
+  const __bfRow = __bf.row
 
   // Serialize props for client hydration — root mounts only. A child's bf-p
   // is never read (it gets props live via initChild), and __bfNoSerialize
@@ -435,10 +468,13 @@ export function DropdownMenuSub(__allProps: DropdownMenuSubProps & { __instanceI
   )
 }
 
-export function DropdownMenuSubTrigger(__allProps: DropdownMenuSubTriggerProps & { __instanceId?: string; __bfScope?: string; __bfChild?: boolean; __bfNoSerialize?: boolean; __bfParentProps?: string; __bfParent?: string; __bfMount?: string; __bfServerParent?: string; __bfServerMount?: string; "data-key"?: string | number }) {
-  const { __instanceId, __bfScope: _bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props } = __allProps
-  const __scopeId = __instanceId || `DropdownMenuSubTrigger_${Math.random().toString(36).slice(2, 8)}`
+export function DropdownMenuSubTrigger(__allProps: DropdownMenuSubTriggerProps & { __instanceId?: string; __bfScope?: string; __bfChild?: boolean; __bfNoSerialize?: boolean; __bfParentProps?: string; __bfParent?: string; __bfMount?: string; __bfRow?: string; __bfUnit?: string; __bfServerParent?: string; __bfServerMount?: string; "data-key"?: string | number }) {
+  const { __instanceId, __bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfRow: __bfRowIn, __bfUnit, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props } = __allProps
   const isDisabled = props.disabled ?? false
+  const __bf = bfScope('DropdownMenuSubTrigger', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit })
+  const __scopeId = __bf.id
+  // The loops around a call extend this path; see renderLoop.
+  const __bfRow = __bf.row
 
   // Serialize props for client hydration — root mounts only. A child's bf-p
   // is never read (it gets props live via initChild), and __bfNoSerialize
@@ -453,13 +489,16 @@ export function DropdownMenuSubTrigger(__allProps: DropdownMenuSubTriggerProps &
   }
 
   return (
-    <div data-slot="dropdown-menu-item" data-sub-trigger="true" role="menuitem" id={props.id} aria-haspopup="menu" aria-expanded="false" aria-disabled={(isDisabled) || undefined} tabindex={isDisabled ? -1 : 0} className={`${dropdownMenuSubTriggerClasses} ${isDisabled ? dropdownMenuItemDisabledClasses : dropdownMenuItemDefaultClasses} ${props.className ?? ''}`} bf-s={__scopeId} {...(__bfParent ? { "bf-h": __bfParent } : {})} {...(__bfMount ? { "bf-m": __bfMount } : {})} {...(!__bfChild ? { "bf-r": "" } : {})} {...(!__bfChild && __bfPropsJson ? { "bf-p": __bfPropsJson } : {})} {...(__dataKey !== undefined ? { "data-key": __dataKey } : {})} bf="s1">{props.children}<ChevronRightIcon className="ml-auto size-4" __instanceId={`${__scopeId}_s0`} __bfChild={true} __bfParent={__scopeId} __bfMount={'s0'} /></div>
+    <div data-slot="dropdown-menu-item" data-sub-trigger="true" role="menuitem" id={props.id} aria-haspopup="menu" aria-expanded="false" aria-disabled={(isDisabled) || undefined} tabindex={isDisabled ? -1 : 0} className={`${dropdownMenuSubTriggerClasses} ${isDisabled ? dropdownMenuItemDisabledClasses : dropdownMenuItemDefaultClasses} ${props.className ?? ''}`} bf-s={__scopeId} {...(__bfParent ? { "bf-h": __bfParent } : {})} {...(__bfMount ? { "bf-m": __bfMount } : {})} {...(!__bfChild ? { "bf-r": "" } : {})} {...(!__bfChild && __bfPropsJson ? { "bf-p": __bfPropsJson } : {})} {...(__dataKey !== undefined ? { "data-key": __dataKey } : {})} bf="s1">{props.children}<ChevronRightIcon className="ml-auto size-4" __instanceId={`${__scopeId}_s0`} __bfChild={true} __bfParent={__scopeId} __bfMount={'s0'} __bfRow={__bfRow} __bfUnit={__bf.unit} /></div>
   )
 }
 
-export function DropdownMenuSubContent(__allProps: DropdownMenuSubContentProps & { __instanceId?: string; __bfScope?: string; __bfChild?: boolean; __bfNoSerialize?: boolean; __bfParentProps?: string; __bfParent?: string; __bfMount?: string; __bfServerParent?: string; __bfServerMount?: string; "data-key"?: string | number }) {
-  const { __instanceId, __bfScope: _bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props } = __allProps
-  const __scopeId = __instanceId || `DropdownMenuSubContent_${Math.random().toString(36).slice(2, 8)}`
+export function DropdownMenuSubContent(__allProps: DropdownMenuSubContentProps & { __instanceId?: string; __bfScope?: string; __bfChild?: boolean; __bfNoSerialize?: boolean; __bfParentProps?: string; __bfParent?: string; __bfMount?: string; __bfRow?: string; __bfUnit?: string; __bfServerParent?: string; __bfServerMount?: string; "data-key"?: string | number }) {
+  const { __instanceId, __bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfRow: __bfRowIn, __bfUnit, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props } = __allProps
+  const __bf = bfScope('DropdownMenuSubContent', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit })
+  const __scopeId = __bf.id
+  // The loops around a call extend this path; see renderLoop.
+  const __bfRow = __bf.row
 
   // Serialize props for client hydration — root mounts only. A child's bf-p
   // is never read (it gets props live via initChild), and __bfNoSerialize
@@ -477,8 +516,11 @@ export function DropdownMenuSubContent(__allProps: DropdownMenuSubContentProps &
   )
 }
 
-export function DropdownMenuLabel({ children, className = '', __instanceId, __bfScope: _bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props }: DropdownMenuLabelPropsWithHydration = {} as DropdownMenuLabelPropsWithHydration) {
-  const __scopeId = __instanceId || `DropdownMenuLabel_${Math.random().toString(36).slice(2, 8)}`
+export function DropdownMenuLabel({ children, className = '', __instanceId, __bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfRow: __bfRowIn, __bfUnit, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props }: DropdownMenuLabelPropsWithHydration = {} as DropdownMenuLabelPropsWithHydration) {
+  const __bf = bfScope('DropdownMenuLabel', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit })
+  const __scopeId = __bf.id
+  // The loops around a call extend this path; see renderLoop.
+  const __bfRow = __bf.row
 
   // Serialize props for client hydration — root mounts only. A child's bf-p
   // is never read (it gets props live via initChild), and __bfNoSerialize
@@ -498,8 +540,11 @@ export function DropdownMenuLabel({ children, className = '', __instanceId, __bf
   )
 }
 
-export function DropdownMenuSeparator({ className = '', __instanceId, __bfScope: _bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props }: DropdownMenuSeparatorPropsWithHydration = {} as DropdownMenuSeparatorPropsWithHydration) {
-  const __scopeId = __instanceId || `DropdownMenuSeparator_${Math.random().toString(36).slice(2, 8)}`
+export function DropdownMenuSeparator({ className = '', __instanceId, __bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfRow: __bfRowIn, __bfUnit, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props }: DropdownMenuSeparatorPropsWithHydration = {} as DropdownMenuSeparatorPropsWithHydration) {
+  const __bf = bfScope('DropdownMenuSeparator', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit })
+  const __scopeId = __bf.id
+  // The loops around a call extend this path; see renderLoop.
+  const __bfRow = __bf.row
 
   // Serialize props for client hydration — root mounts only. A child's bf-p
   // is never read (it gets props live via initChild), and __bfNoSerialize
@@ -518,8 +563,11 @@ export function DropdownMenuSeparator({ className = '', __instanceId, __bfScope:
   )
 }
 
-export function DropdownMenuShortcut({ children, className = '', __instanceId, __bfScope: _bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props }: DropdownMenuShortcutPropsWithHydration = {} as DropdownMenuShortcutPropsWithHydration) {
-  const __scopeId = __instanceId || `DropdownMenuShortcut_${Math.random().toString(36).slice(2, 8)}`
+export function DropdownMenuShortcut({ children, className = '', __instanceId, __bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfRow: __bfRowIn, __bfUnit, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props }: DropdownMenuShortcutPropsWithHydration = {} as DropdownMenuShortcutPropsWithHydration) {
+  const __bf = bfScope('DropdownMenuShortcut', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit })
+  const __scopeId = __bf.id
+  // The loops around a call extend this path; see renderLoop.
+  const __bfRow = __bf.row
 
   // Serialize props for client hydration — root mounts only. A child's bf-p
   // is never read (it gets props live via initChild), and __bfNoSerialize
@@ -539,8 +587,11 @@ export function DropdownMenuShortcut({ children, className = '', __instanceId, _
   )
 }
 
-export function DropdownMenuGroup({ children, className = '', __instanceId, __bfScope: _bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props }: DropdownMenuGroupPropsWithHydration = {} as DropdownMenuGroupPropsWithHydration) {
-  const __scopeId = __instanceId || `DropdownMenuGroup_${Math.random().toString(36).slice(2, 8)}`
+export function DropdownMenuGroup({ children, className = '', __instanceId, __bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfRow: __bfRowIn, __bfUnit, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props }: DropdownMenuGroupPropsWithHydration = {} as DropdownMenuGroupPropsWithHydration) {
+  const __bf = bfScope('DropdownMenuGroup', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit })
+  const __scopeId = __bf.id
+  // The loops around a call extend this path; see renderLoop.
+  const __bfRow = __bf.row
 
   // Serialize props for client hydration — root mounts only. A child's bf-p
   // is never read (it gets props live via initChild), and __bfNoSerialize

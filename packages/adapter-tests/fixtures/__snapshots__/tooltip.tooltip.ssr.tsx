@@ -1,5 +1,6 @@
 /** @jsxImportSource hono/jsx */
 import { bfText, bfTextEnd, serializeHydrationProps } from '@barefootjs/hono/utils'
+import { bfScope } from '@barefootjs/hono/scope-ids'
 import { createSignal } from '@barefootjs/hono/client-shim'
 import type { HTMLBaseAttributes } from '@barefootjs/jsx'
 import type { Child } from '../../../types'
@@ -46,10 +47,13 @@ interface TooltipProps extends HTMLBaseAttributes {
 
 export type { TooltipPlacement, TooltipProps }
 
-export function Tooltip(__allProps: TooltipProps & { __instanceId?: string; __bfScope?: string; __bfChild?: boolean; __bfNoSerialize?: boolean; __bfParentProps?: string; __bfParent?: string; __bfMount?: string; __bfServerParent?: string; __bfServerMount?: string; "data-key"?: string | number }) {
-  const { __instanceId, __bfScope: _bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props } = __allProps
-  const __scopeId = __instanceId || `Tooltip_${Math.random().toString(36).slice(2, 8)}`
+export function Tooltip(__allProps: TooltipProps & { __instanceId?: string; __bfScope?: string; __bfChild?: boolean; __bfNoSerialize?: boolean; __bfParentProps?: string; __bfParent?: string; __bfMount?: string; __bfRow?: string; __bfUnit?: string; __bfServerParent?: string; __bfServerMount?: string; "data-key"?: string | number }) {
+  const { __instanceId, __bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfRow: __bfRowIn, __bfUnit, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props } = __allProps
   const open = () => false
+  const __bf = bfScope('Tooltip', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit })
+  const __scopeId = __bf.id
+  // The loops around a call extend this path; see renderLoop.
+  const __bfRow = __bf.row
 
   // Serialize props for client hydration — root mounts only. A child's bf-p
   // is never read (it gets props live via initChild), and __bfNoSerialize

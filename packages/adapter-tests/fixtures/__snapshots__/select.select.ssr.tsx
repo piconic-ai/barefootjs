@@ -1,5 +1,6 @@
 /** @jsxImportSource hono/jsx */
 import { serializeHydrationProps, bfText, bfTextEnd } from '@barefootjs/hono/utils'
+import { bfScope } from '@barefootjs/hono/scope-ids'
 import { createContext, useContext, createSignal, createMemo, createEffect, createPortal, isSSRPortal, findSiblingSlot, provideContextSSR } from '@barefootjs/hono/client-shim'
 import type { HTMLBaseAttributes, ButtonHTMLAttributes } from '@barefootjs/jsx'
 import type { Child } from '../../../types'
@@ -118,6 +119,8 @@ type SelectGroupPropsWithHydration = SelectGroupProps & {
   __bfParentProps?: string
   __bfParent?: string
   __bfMount?: string
+  __bfRow?: string
+  __bfUnit?: string
   __bfServerParent?: string
   __bfServerMount?: string
   "data-key"?: string | number
@@ -131,6 +134,8 @@ type SelectLabelPropsWithHydration = SelectLabelProps & {
   __bfParentProps?: string
   __bfParent?: string
   __bfMount?: string
+  __bfRow?: string
+  __bfUnit?: string
   __bfServerParent?: string
   __bfServerMount?: string
   "data-key"?: string | number
@@ -144,6 +149,8 @@ type SelectSeparatorPropsWithHydration = SelectSeparatorProps & {
   __bfParentProps?: string
   __bfParent?: string
   __bfMount?: string
+  __bfRow?: string
+  __bfUnit?: string
   __bfServerParent?: string
   __bfServerMount?: string
   "data-key"?: string | number
@@ -151,14 +158,17 @@ type SelectSeparatorPropsWithHydration = SelectSeparatorProps & {
 
 export type { SelectProps, SelectTriggerProps, SelectValueProps, SelectContentProps, SelectItemProps, SelectGroupProps, SelectLabelProps, SelectSeparatorProps }
 
-export function Select(__allProps: SelectProps & { __instanceId?: string; __bfScope?: string; __bfChild?: boolean; __bfNoSerialize?: boolean; __bfParentProps?: string; __bfParent?: string; __bfMount?: string; __bfServerParent?: string; __bfServerMount?: string; "data-key"?: string | number }) {
-  const { __instanceId, __bfScope: _bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props } = __allProps
-  const __scopeId = __instanceId || `Select_${Math.random().toString(36).slice(2, 8)}`
+export function Select(__allProps: SelectProps & { __instanceId?: string; __bfScope?: string; __bfChild?: boolean; __bfNoSerialize?: boolean; __bfParentProps?: string; __bfParent?: string; __bfMount?: string; __bfRow?: string; __bfUnit?: string; __bfServerParent?: string; __bfServerMount?: string; "data-key"?: string | number }) {
+  const { __instanceId, __bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfRow: __bfRowIn, __bfUnit, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props } = __allProps
   const bfSignal_open = () => false
   const setOpen: (valueOrFn: boolean | ((prev: boolean) => boolean)) => void = () => {}
   const internalValue = () => props.value ?? ''
   const setInternalValue: (valueOrFn: string | ((prev: string) => string)) => void = () => {}
   const isControlled = () => props.value !== undefined
+  const __bf = bfScope('Select', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit })
+  const __scopeId = __bf.id
+  // The loops around a call extend this path; see renderLoop.
+  const __bfRow = __bf.row
 
   // Serialize props for client hydration — root mounts only. A child's bf-p
   // is never read (it gets props live via initChild), and __bfNoSerialize
@@ -187,9 +197,12 @@ export function Select(__allProps: SelectProps & { __instanceId?: string; __bfSc
   )
 }
 
-export function SelectTrigger(__allProps: SelectTriggerProps & { __instanceId?: string; __bfScope?: string; __bfChild?: boolean; __bfNoSerialize?: boolean; __bfParentProps?: string; __bfParent?: string; __bfMount?: string; __bfServerParent?: string; __bfServerMount?: string; "data-key"?: string | number }) {
-  const { __instanceId, __bfScope: _bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props } = __allProps
-  const __scopeId = __instanceId || `SelectTrigger_${Math.random().toString(36).slice(2, 8)}`
+export function SelectTrigger(__allProps: SelectTriggerProps & { __instanceId?: string; __bfScope?: string; __bfChild?: boolean; __bfNoSerialize?: boolean; __bfParentProps?: string; __bfParent?: string; __bfMount?: string; __bfRow?: string; __bfUnit?: string; __bfServerParent?: string; __bfServerMount?: string; "data-key"?: string | number }) {
+  const { __instanceId, __bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfRow: __bfRowIn, __bfUnit, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props } = __allProps
+  const __bf = bfScope('SelectTrigger', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit })
+  const __scopeId = __bf.id
+  // The loops around a call extend this path; see renderLoop.
+  const __bfRow = __bf.row
 
   // Serialize props for client hydration — root mounts only. A child's bf-p
   // is never read (it gets props live via initChild), and __bfNoSerialize
@@ -204,13 +217,16 @@ export function SelectTrigger(__allProps: SelectTriggerProps & { __instanceId?: 
   }
 
   return (
-    <button data-slot="select-trigger" type="button" role="combobox" id={props.id} aria-expanded="false" aria-haspopup="listbox" aria-autocomplete="none" data-state="closed" data-placeholder={props.showPlaceholder ? '' : undefined} className={`flex h-9 w-full items-center justify-between rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs transition-[color,box-shadow] outline-none focus:border-ring focus:ring-ring/50 focus:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50 data-[placeholder]:text-muted-foreground ${props.className ?? ''}`} bf-s={__scopeId} {...(__bfParent ? { "bf-h": __bfParent } : {})} {...(__bfMount ? { "bf-m": __bfMount } : {})} {...(!__bfChild ? { "bf-r": "" } : {})} {...(!__bfChild && __bfPropsJson ? { "bf-p": __bfPropsJson } : {})} {...(__dataKey !== undefined ? { "data-key": __dataKey } : {})} bf="s1">{props.children}<ChevronDownIcon className="size-4 opacity-50" __instanceId={`${__scopeId}_s0`} __bfChild={true} __bfParent={__scopeId} __bfMount={'s0'} /></button>
+    <button data-slot="select-trigger" type="button" role="combobox" id={props.id} aria-expanded="false" aria-haspopup="listbox" aria-autocomplete="none" data-state="closed" data-placeholder={props.showPlaceholder ? '' : undefined} className={`flex h-9 w-full items-center justify-between rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs transition-[color,box-shadow] outline-none focus:border-ring focus:ring-ring/50 focus:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50 data-[placeholder]:text-muted-foreground ${props.className ?? ''}`} bf-s={__scopeId} {...(__bfParent ? { "bf-h": __bfParent } : {})} {...(__bfMount ? { "bf-m": __bfMount } : {})} {...(!__bfChild ? { "bf-r": "" } : {})} {...(!__bfChild && __bfPropsJson ? { "bf-p": __bfPropsJson } : {})} {...(__dataKey !== undefined ? { "data-key": __dataKey } : {})} bf="s1">{props.children}<ChevronDownIcon className="size-4 opacity-50" __instanceId={`${__scopeId}_s0`} __bfChild={true} __bfParent={__scopeId} __bfMount={'s0'} __bfRow={__bfRow} __bfUnit={__bf.unit} /></button>
   )
 }
 
-export function SelectValue(__allProps: SelectValueProps & { __instanceId?: string; __bfScope?: string; __bfChild?: boolean; __bfNoSerialize?: boolean; __bfParentProps?: string; __bfParent?: string; __bfMount?: string; __bfServerParent?: string; __bfServerMount?: string; "data-key"?: string | number }) {
-  const { __instanceId, __bfScope: _bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props } = __allProps
-  const __scopeId = __instanceId || `SelectValue_${Math.random().toString(36).slice(2, 8)}`
+export function SelectValue(__allProps: SelectValueProps & { __instanceId?: string; __bfScope?: string; __bfChild?: boolean; __bfNoSerialize?: boolean; __bfParentProps?: string; __bfParent?: string; __bfMount?: string; __bfRow?: string; __bfUnit?: string; __bfServerParent?: string; __bfServerMount?: string; "data-key"?: string | number }) {
+  const { __instanceId, __bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfRow: __bfRowIn, __bfUnit, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props } = __allProps
+  const __bf = bfScope('SelectValue', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit })
+  const __scopeId = __bf.id
+  // The loops around a call extend this path; see renderLoop.
+  const __bfRow = __bf.row
 
   // Serialize props for client hydration — root mounts only. A child's bf-p
   // is never read (it gets props live via initChild), and __bfNoSerialize
@@ -228,9 +244,12 @@ export function SelectValue(__allProps: SelectValueProps & { __instanceId?: stri
   )
 }
 
-export function SelectContent(__allProps: SelectContentProps & { __instanceId?: string; __bfScope?: string; __bfChild?: boolean; __bfNoSerialize?: boolean; __bfParentProps?: string; __bfParent?: string; __bfMount?: string; __bfServerParent?: string; __bfServerMount?: string; "data-key"?: string | number }) {
-  const { __instanceId, __bfScope: _bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props } = __allProps
-  const __scopeId = __instanceId || `SelectContent_${Math.random().toString(36).slice(2, 8)}`
+export function SelectContent(__allProps: SelectContentProps & { __instanceId?: string; __bfScope?: string; __bfChild?: boolean; __bfNoSerialize?: boolean; __bfParentProps?: string; __bfParent?: string; __bfMount?: string; __bfRow?: string; __bfUnit?: string; __bfServerParent?: string; __bfServerMount?: string; "data-key"?: string | number }) {
+  const { __instanceId, __bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfRow: __bfRowIn, __bfUnit, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props } = __allProps
+  const __bf = bfScope('SelectContent', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit })
+  const __scopeId = __bf.id
+  // The loops around a call extend this path; see renderLoop.
+  const __bfRow = __bf.row
 
   // Serialize props for client hydration — root mounts only. A child's bf-p
   // is never read (it gets props live via initChild), and __bfNoSerialize
@@ -249,11 +268,14 @@ export function SelectContent(__allProps: SelectContentProps & { __instanceId?: 
   )
 }
 
-export function SelectItem(__allProps: SelectItemProps & { __instanceId?: string; __bfScope?: string; __bfChild?: boolean; __bfNoSerialize?: boolean; __bfParentProps?: string; __bfParent?: string; __bfMount?: string; __bfServerParent?: string; __bfServerMount?: string; "data-key"?: string | number }) {
-  const { __instanceId, __bfScope: _bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props } = __allProps
-  const __scopeId = __instanceId || `SelectItem_${Math.random().toString(36).slice(2, 8)}`
+export function SelectItem(__allProps: SelectItemProps & { __instanceId?: string; __bfScope?: string; __bfChild?: boolean; __bfNoSerialize?: boolean; __bfParentProps?: string; __bfParent?: string; __bfMount?: string; __bfRow?: string; __bfUnit?: string; __bfServerParent?: string; __bfServerMount?: string; "data-key"?: string | number }) {
+  const { __instanceId, __bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfRow: __bfRowIn, __bfUnit, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props } = __allProps
   const isDisabled = () => props.disabled ?? false
   const stateClasses = () => isDisabled() ? selectItemDisabledClasses : selectItemDefaultClasses
+  const __bf = bfScope('SelectItem', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit })
+  const __scopeId = __bf.id
+  // The loops around a call extend this path; see renderLoop.
+  const __bfRow = __bf.row
 
   // Serialize props for client hydration — root mounts only. A child's bf-p
   // is never read (it gets props live via initChild), and __bfNoSerialize
@@ -269,12 +291,15 @@ export function SelectItem(__allProps: SelectItemProps & { __instanceId?: string
   }
 
   return (
-    <div data-slot="select-item" data-value={props.value} data-state="unchecked" role="option" id={props.id} aria-selected="false" aria-disabled={(isDisabled()) || undefined} tabindex={isDisabled() ? -1 : 0} className={`${selectItemBaseClasses} ${stateClasses()} ${props.className ?? ''}`} bf-s={__scopeId} {...(__bfParent ? { "bf-h": __bfParent } : {})} {...(__bfMount ? { "bf-m": __bfMount } : {})} {...(!__bfChild ? { "bf-r": "" } : {})} {...(!__bfChild && __bfPropsJson ? { "bf-p": __bfPropsJson } : {})} {...(__dataKey !== undefined ? { "data-key": __dataKey } : {})} bf="s1"><span data-slot="select-item-indicator" className={`absolute left-2 flex size-3.5 shrink-0 items-center justify-center`} style="display:none"><CheckIcon className="size-4" __instanceId={`${__scopeId}_s0`} __bfChild={true} __bfParent={__scopeId} __bfMount={'s0'} /></span>{props.children}</div>
+    <div data-slot="select-item" data-value={props.value} data-state="unchecked" role="option" id={props.id} aria-selected="false" aria-disabled={(isDisabled()) || undefined} tabindex={isDisabled() ? -1 : 0} className={`${selectItemBaseClasses} ${stateClasses()} ${props.className ?? ''}`} bf-s={__scopeId} {...(__bfParent ? { "bf-h": __bfParent } : {})} {...(__bfMount ? { "bf-m": __bfMount } : {})} {...(!__bfChild ? { "bf-r": "" } : {})} {...(!__bfChild && __bfPropsJson ? { "bf-p": __bfPropsJson } : {})} {...(__dataKey !== undefined ? { "data-key": __dataKey } : {})} bf="s1"><span data-slot="select-item-indicator" className={`absolute left-2 flex size-3.5 shrink-0 items-center justify-center`} style="display:none"><CheckIcon className="size-4" __instanceId={`${__scopeId}_s0`} __bfChild={true} __bfParent={__scopeId} __bfMount={'s0'} __bfRow={__bfRow} __bfUnit={__bf.unit} /></span>{props.children}</div>
   )
 }
 
-export function SelectGroup({ children, className = '', __instanceId, __bfScope: _bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props }: SelectGroupPropsWithHydration = {} as SelectGroupPropsWithHydration) {
-  const __scopeId = __instanceId || `SelectGroup_${Math.random().toString(36).slice(2, 8)}`
+export function SelectGroup({ children, className = '', __instanceId, __bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfRow: __bfRowIn, __bfUnit, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props }: SelectGroupPropsWithHydration = {} as SelectGroupPropsWithHydration) {
+  const __bf = bfScope('SelectGroup', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit })
+  const __scopeId = __bf.id
+  // The loops around a call extend this path; see renderLoop.
+  const __bfRow = __bf.row
 
   // Serialize props for client hydration — root mounts only. A child's bf-p
   // is never read (it gets props live via initChild), and __bfNoSerialize
@@ -294,8 +319,11 @@ export function SelectGroup({ children, className = '', __instanceId, __bfScope:
   )
 }
 
-export function SelectLabel({ children, className = '', __instanceId, __bfScope: _bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props }: SelectLabelPropsWithHydration = {} as SelectLabelPropsWithHydration) {
-  const __scopeId = __instanceId || `SelectLabel_${Math.random().toString(36).slice(2, 8)}`
+export function SelectLabel({ children, className = '', __instanceId, __bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfRow: __bfRowIn, __bfUnit, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props }: SelectLabelPropsWithHydration = {} as SelectLabelPropsWithHydration) {
+  const __bf = bfScope('SelectLabel', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit })
+  const __scopeId = __bf.id
+  // The loops around a call extend this path; see renderLoop.
+  const __bfRow = __bf.row
 
   // Serialize props for client hydration — root mounts only. A child's bf-p
   // is never read (it gets props live via initChild), and __bfNoSerialize
@@ -315,8 +343,11 @@ export function SelectLabel({ children, className = '', __instanceId, __bfScope:
   )
 }
 
-export function SelectSeparator({ className = '', __instanceId, __bfScope: _bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props }: SelectSeparatorPropsWithHydration = {} as SelectSeparatorPropsWithHydration) {
-  const __scopeId = __instanceId || `SelectSeparator_${Math.random().toString(36).slice(2, 8)}`
+export function SelectSeparator({ className = '', __instanceId, __bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfRow: __bfRowIn, __bfUnit, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props }: SelectSeparatorPropsWithHydration = {} as SelectSeparatorPropsWithHydration) {
+  const __bf = bfScope('SelectSeparator', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit })
+  const __scopeId = __bf.id
+  // The loops around a call extend this path; see renderLoop.
+  const __bfRow = __bf.row
 
   // Serialize props for client hydration — root mounts only. A child's bf-p
   // is never read (it gets props live via initChild), and __bfNoSerialize

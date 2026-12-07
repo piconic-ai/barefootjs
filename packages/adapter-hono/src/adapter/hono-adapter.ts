@@ -41,6 +41,10 @@ import {
   isHydrationPayloadPropName,
   isServerComponent,
   rawTextChildError,
+  unitOpenedByElement,
+  unitOpenedByCall,
+  containsComponentCall,
+  type IRScopeUnit,
 } from '@barefootjs/jsx'
 
 /**
@@ -90,6 +94,8 @@ const HYDRATION_PROP_DECLS = [
   '__bfParentProps?: string',
   '__bfParent?: string',
   '__bfMount?: string',
+  '__bfRow?: string',
+  '__bfUnit?: string',
   '__bfServerParent?: string',
   '__bfServerMount?: string',
   '"data-key"?: string | number',
@@ -403,6 +409,13 @@ export class HonoAdapter extends JsxAdapter implements IRNodeEmitter<HonoRenderC
   // Imports Generation
   // ===========================================================================
 
+  /** The import of the scope-id runtime helpers `componentCode` uses (scope-ids.ts). */
+  private scopeRuntimeImport(componentCode: string): string[] {
+    const used = ['bfScope', 'bfRow', 'bfRegionUnit', 'bfPermanentUnit', 'BfUnit', 'BfDomain']
+      .filter(name => new RegExp(`\\b${name}\\b`).test(componentCode))
+    return used.length > 0 ? [`import { ${used.join(', ')} } from '@barefootjs/hono/scope-ids'`] : []
+  }
+
   private generateImports(ir: ComponentIR, componentCode: string): string {
     const lines: string[] = []
 
@@ -417,6 +430,8 @@ export class HonoAdapter extends JsxAdapter implements IRNodeEmitter<HonoRenderC
     if (utilImports.length > 0) {
       lines.push(`import { ${utilImports.join(', ')} } from '@barefootjs/hono/utils'`)
     }
+
+    lines.push(...this.scopeRuntimeImport(componentCode))
 
     // Only imported when this call's `scriptAssets` (see the field
     // docstring, and `generateComponent`) actually resolved to a non-empty
@@ -651,9 +666,7 @@ export class HonoAdapter extends JsxAdapter implements IRNodeEmitter<HonoRenderC
 
     // Determine which hydration params are actually used in the generated body
     // Include scopeId line content for accurate reference checking
-    const scopeIdLine = hasClientInteractivity
-      ? `__instanceId`
-      : `__bfScope || __instanceId`
+    const scopeIdLine = this.scopeMintCall(name, ir, hasClientInteractivity)
     const hostLink = this.serverHostLink(fullBodyText)
     const bodyRefText = [
       fullBodyText,
@@ -680,10 +693,10 @@ export class HonoAdapter extends JsxAdapter implements IRNodeEmitter<HonoRenderC
     const dataKeyAlias = /\b__dataKey\b/.test(bodyRefText) ? '"data-key": __dataKey' : '"data-key": _dataKey'
 
     if (propsObjectName) {
-      propsExtraction = `  const { __instanceId, ${bfScopeAlias}, ${bfChildAlias}, ${bfNoSerializeAlias}, ${bfParentPropsAlias}, ${bfParentAlias}, ${bfMountAlias}, ${hostLink.aliases}, ${dataKeyAlias}, ...${propsObjectName} } = __allProps`
+      propsExtraction = `  const { __instanceId, ${bfScopeAlias}, ${bfChildAlias}, ${bfNoSerializeAlias}, ${bfParentPropsAlias}, ${bfParentAlias}, ${bfMountAlias}, __bfRow: __bfRowIn, __bfUnit, ${hostLink.aliases}, ${dataKeyAlias}, ...${propsObjectName} } = __allProps`
         + bodyRestDeclaration(ir.metadata.restPropsName, ir.metadata.restPropsOmittedKeys, propsObjectName)
     } else {
-      const hydrationProps = `__instanceId, ${bfScopeAlias}, ${bfChildAlias}, ${bfNoSerializeAlias}, ${bfParentPropsAlias}, ${bfParentAlias}, ${bfMountAlias}, ${hostLink.aliases}, ${dataKeyAlias}`
+      const hydrationProps = `__instanceId, ${bfScopeAlias}, ${bfChildAlias}, ${bfNoSerializeAlias}, ${bfParentPropsAlias}, ${bfParentAlias}, ${bfMountAlias}, __bfRow: __bfRowIn, __bfUnit, ${hostLink.aliases}, ${dataKeyAlias}`
       const parts: string[] = []
       // Rename-aware `key: local` bindings (b4f5075), shared with
       // TestAdapter via `propsDestructureBinding` — see its docstring for
@@ -754,20 +767,20 @@ export class HonoAdapter extends JsxAdapter implements IRNodeEmitter<HonoRenderC
       lines.push(propsExtraction)
     }
 
-    // Generate scope ID
-    if (hasClientInteractivity) {
-      // Interactive components always generate their own unique ID with component name prefix
-      // This ensures client JS query `[bf-s^="ComponentName_"]` matches
-      lines.push(`  const __scopeId = __instanceId || \`${name}_\${Math.random().toString(36).slice(2, 8)}\``)
-    } else {
-      // Non-interactive components can inherit parent's scope or use fallback
-      lines.push(`  const __scopeId = __bfScope || __instanceId || \`${name}_\${Math.random().toString(36).slice(2, 8)}\``)
-    }
     lines.push(...hostLink.declarations)
 
     if (signalInits) {
       lines.push(signalInits)
     }
+
+    // The scope id (spec/scope-ids.md): minted by `bfScope` from the position
+    // this instance is rendered at, so nothing random is emitted. It comes
+    // after the body's own declarations because the unit its root element
+    // opens may be named by one of them (`data-bf-permanent={key}`).
+    lines.push(`  const __bf = ${scopeIdLine}`)
+    lines.push('  const __scopeId = __bf.id')
+    lines.push('  // The loops around a call extend this path; see renderLoop.')
+    lines.push('  const __bfRow = __bf.row')
 
     // Generate props serialization code (flat format)
     // Only the outermost component reads bf-p via hydrate(); children get props via initChild().
@@ -920,9 +933,10 @@ export class HonoAdapter extends JsxAdapter implements IRNodeEmitter<HonoRenderC
   renderElement(element: IRElement, ctx?: { isLoopItemRoot?: boolean }): string {
     const tag = element.tag
     const attrs = this.renderAttributes(element)
-    const children = element.rawTextContent && isRawTextTag(tag)
+    // A region or permanent node: what renders inside belongs to its unit.
+    const children = this.inUnit(unitOpenedByElement(element), element.rawTextContent && isRawTextTag(tag)
       ? this.renderRawTextContent(tag, element.rawTextContent)
-      : this.renderChildren(element.children)
+      : this.renderChildren(element.children))
 
     // Add hydration markers
     let hydrationAttrs = ''
@@ -1187,6 +1201,33 @@ export class HonoAdapter extends JsxAdapter implements IRNodeEmitter<HonoRenderC
     return `<>{bfComment("cond-start:${condId}")}${content}{bfComment("cond-end:${condId}")}</>`
   }
 
+  /**
+   * What a loop needs for the row path of the components in a row
+   * (spec/scope-ids.md "Positions"): the expression of the row's key (its
+   * index when the loop has no key), and an index parameter of the loop's own
+   * when it binds none. `key` is null for a row with no component call in it,
+   * which has nothing to pass the path to.
+   */
+  private rowKeyPlan(loop: IRLoop): { key: string | null; syntheticParam: string } {
+    if (!loop.children.some(containsComponentCall)) return { key: null, syntheticParam: '' }
+    if (loop.key && loop.key.trim()) return { key: loop.key, syntheticParam: '' }
+    // The `keys()` / `Object.keys()` / `Object.values()` shapes bind no index.
+    const bindsIndex = !!loop.index && loop.iterationShape !== 'keys' && loop.objectIteration !== 'keys' && loop.objectIteration !== 'values'
+    if (bindsIndex) return { key: loop.index, syntheticParam: '' }
+    const index = `__bfI${loop.markerId}`
+    return { key: index, syntheticParam: `, ${index}` }
+  }
+
+  /**
+   * `rows` evaluated with the path of the row it renders: the key expression
+   * is evaluated in the callback's own scope and rebound as `__bfRow`, so an
+   * inner loop extends the row it is in and no name the callback binds can hide
+   * a key.
+   */
+  private withRowPath(rows: string, key: string | null): string {
+    return key === null ? rows : `((__bfRow) => ${rows})(bfRow(__bfRow, ${key}))`
+  }
+
   renderLoop(loop: IRLoop): string {
     // clientOnly loops must not render items at SSR time, but must still emit
     // <!--bf-loop:<id>--><!--bf-/loop:<id>--> boundary markers so that mapArray()
@@ -1202,7 +1243,9 @@ export class HonoAdapter extends JsxAdapter implements IRNodeEmitter<HonoRenderC
     // Preserve type annotations for loop params in .tsx output
     const paramAnnotation = loop.paramType ? `: ${loop.paramType}` : ''
     const indexAnnotation = loop.indexType ? `: ${loop.indexType}` : ''
-    const indexParam = loop.index ? `, ${loop.index}${indexAnnotation}` : ''
+    const row = this.rowKeyPlan(loop)
+    const syntheticParam = row.syntheticParam
+    const indexParam = loop.index ? `, ${loop.index}${indexAnnotation}` : syntheticParam
     // Render children with isLoopItemRoot so a DIRECT component member gets
     // its own randomized scope id (matching `IRComponent.loopItemRoot`,
     // #2444) rather than deriving from parent scope + slot like an
@@ -1253,6 +1296,8 @@ export class HonoAdapter extends JsxAdapter implements IRNodeEmitter<HonoRenderC
     let chainedArray = applyHonoLoopChain(loop)
     const iterMethod = loop.method ?? 'map'
 
+    safeChildren = this.withRowPath(safeChildren, row.key)
+
     // Re-emit `.entries()` / `.keys()` / `.values()` for Hono's runtime
     // JS evaluation. The IR stripped the iterator call and synthesised
     // param/index, so we reconstruct proper JS: `[...arr.entries()]`
@@ -1263,7 +1308,7 @@ export class HonoAdapter extends JsxAdapter implements IRNodeEmitter<HonoRenderC
       callbackParam = `([${loop.index}${indexAnnotation}, ${loop.param}${paramAnnotation}])`
     } else if (loop.iterationShape === 'keys') {
       chainedArray = `[...${chainedArray}.keys()]`
-      callbackParam = `(${loop.param}${paramAnnotation})`
+      callbackParam = `(${loop.param}${paramAnnotation}${syntheticParam})`
     } else if (loop.objectIteration === 'entries') {
       // `objectIteration` (#2168 object-entries-map): reconstruct the
       // STATIC `Object.entries(x)` call the IR stripped off (`x` is
@@ -1281,10 +1326,10 @@ export class HonoAdapter extends JsxAdapter implements IRNodeEmitter<HonoRenderC
         : `(${loop.param}${paramAnnotation}${indexParam})`
     } else if (loop.objectIteration === 'keys') {
       chainedArray = `Object.keys(${chainedArray})`
-      callbackParam = `(${loop.param}${paramAnnotation})`
+      callbackParam = `(${loop.param}${paramAnnotation}${syntheticParam})`
     } else if (loop.objectIteration === 'values') {
       chainedArray = `Object.values(${chainedArray})`
-      callbackParam = `(${loop.param}${paramAnnotation})`
+      callbackParam = `(${loop.param}${paramAnnotation}${syntheticParam})`
     } else {
       callbackParam = `(${loop.param}${paramAnnotation}${indexParam})`
     }
@@ -1395,10 +1440,13 @@ export class HonoAdapter extends JsxAdapter implements IRNodeEmitter<HonoRenderC
     // Both tags use `__Bf`-prefixed aliases (see the import injection above)
     // so they can't collide with a user component named `Suspense` /
     // `ErrorBoundary` in the same module.
+    //
+    // `BfDomain` makes the boundary an async domain of its own for scope ids
+    // (scope-ids.ts), as the runtime `BfAsync` does.
     return (
-      `<__BfErrorBoundary fallback={<>${fallback}</>}>` +
+      `<BfDomain><__BfErrorBoundary fallback={<>${fallback}</>}>` +
       `<__BfSuspense fallback={<>${fallback}</>}>${children}</__BfSuspense>` +
-      `</__BfErrorBoundary>`
+      `</__BfErrorBoundary></BfDomain>`
     )
   }
 
@@ -1488,11 +1536,51 @@ export class HonoAdapter extends JsxAdapter implements IRNodeEmitter<HonoRenderC
       scopeAttr = ' __instanceId={__scopeId}'
     }
 
-    if (children) {
-      return `<${comp.name}${props}${scopeAttr}>${children}</${comp.name}>`
-    } else {
-      return `<${comp.name}${props}${scopeAttr} />`
-    }
+    // Where this call sits, for the callee's id (spec/scope-ids.md "Positions"):
+    // the loops around it since this instance minted, and this instance's unit.
+    scopeAttr += ' __bfRow={__bfRow} __bfUnit={__bf.unit}'
+
+    const call = children
+      ? `<${comp.name}${props}${scopeAttr}>${children}</${comp.name}>`
+      : `<${comp.name}${props}${scopeAttr} />`
+    // `data-bf-permanent` on the call opens a unit that the callee's instance
+    // belongs to.
+    return this.inUnit(unitOpenedByCall(comp), call)
+  }
+
+  /** `rendered` inside `unit` (nothing to wrap when the node opens none, or renders nothing). */
+  private inUnit(unit: IRScopeUnit | null | undefined, rendered: string): string {
+    return unit && rendered ? `<BfUnit unit={${this.unitJs(unit)}}>${rendered}</BfUnit>` : rendered
+  }
+
+  /**
+   * The runtime value of a unit a node opens (`bfRegionUnit` /
+   * `bfPermanentUnit`, scope-ids.ts). A key computed at render is evaluated
+   * here, where the node is written, and falls back to the node's `id` the
+   * way the router reads it; the runtime returns no unit when both come out
+   * empty.
+   */
+  private unitJs(unit: IRScopeUnit): string {
+    if (unit.kind === 'region') return `bfRegionUnit(${codeSafeStringLiteral(unit.id)})`
+    const { key } = unit
+    if (key.kind === 'literal') return `bfPermanentUnit(${codeSafeStringLiteral(key.value)})`
+    const fallback = key.fallback ? `, ${this.attrValueToJsExpr(key.fallback)}` : ''
+    return `bfPermanentUnit(${this.attrValueToJsExpr(key.value)}${fallback})`
+  }
+
+  /**
+   * The `bfScope` call that mints this component's id. A non-interactive
+   * component takes its host's scope (`hostScope`); one whose rendered roots
+   * agree on a unit their root element opens (`IRMetadata.scopeUnits.root`)
+   * belongs to that unit. When the roots disagree (`rootVaries`) which unit
+   * applies is known only to the branch that renders, so the instance is
+   * minted in the unit around the call.
+   */
+  private scopeMintCall(name: string, ir: ComponentIR, interactive: boolean): string {
+    const root = ir.metadata.scopeUnits?.root
+    const own = root ? `, own: ${this.unitJs(root)}` : ''
+    const host = interactive ? '' : ', hostScope: true'
+    return `bfScope('${name}', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit${own}${host} })`
   }
 
   private renderFragment(fragment: IRFragment): string {

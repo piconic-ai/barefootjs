@@ -1,5 +1,6 @@
 /** @jsxImportSource hono/jsx */
 import { bfComment, bfText, bfTextEnd, serializeHydrationProps } from '@barefootjs/hono/utils'
+import { bfScope } from '@barefootjs/hono/scope-ids'
 import type { HTMLBaseAttributes } from '@barefootjs/jsx'
 import type { Child } from '../../../types'
 import { ChevronUpIcon, ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, ArrowUpDownIcon } from '../icon'
@@ -42,6 +43,8 @@ type DataTableColumnHeaderPropsWithHydration = DataTableColumnHeaderProps & {
   __bfParentProps?: string
   __bfParent?: string
   __bfMount?: string
+  __bfRow?: string
+  __bfUnit?: string
   __bfServerParent?: string
   __bfServerMount?: string
   "data-key"?: string | number
@@ -55,6 +58,8 @@ type DataTablePaginationPropsWithHydration = DataTablePaginationProps & {
   __bfParentProps?: string
   __bfParent?: string
   __bfMount?: string
+  __bfRow?: string
+  __bfUnit?: string
   __bfServerParent?: string
   __bfServerMount?: string
   "data-key"?: string | number
@@ -62,8 +67,11 @@ type DataTablePaginationPropsWithHydration = DataTablePaginationProps & {
 
 export type { DataTableColumnHeaderProps, DataTablePaginationProps, SortDirection }
 
-export function DataTableColumnHeader({ title, sorted = false, onSort, className = '', __instanceId, __bfScope: _bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props }: DataTableColumnHeaderPropsWithHydration) {
-  const __scopeId = __instanceId || `DataTableColumnHeader_${Math.random().toString(36).slice(2, 8)}`
+export function DataTableColumnHeader({ title, sorted = false, onSort, className = '', __instanceId, __bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfRow: __bfRowIn, __bfUnit, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props }: DataTableColumnHeaderPropsWithHydration) {
+  const __bf = bfScope('DataTableColumnHeader', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit })
+  const __scopeId = __bf.id
+  // The loops around a call extend this path; see renderLoop.
+  const __bfRow = __bf.row
 
   // Serialize props for client hydration — root mounts only. A child's bf-p
   // is never read (it gets props live via initChild), and __bfNoSerialize
@@ -80,12 +88,15 @@ export function DataTableColumnHeader({ title, sorted = false, onSort, className
   }
 
   return (
-    <button data-slot="data-table-column-header" type="button" className={`${columnHeaderClasses} ${className}`} {...props} onClick={() => {}} bf-s={__scopeId} {...(__bfParent ? { "bf-h": __bfParent } : {})} {...(__bfMount ? { "bf-m": __bfMount } : {})} {...(!__bfChild ? { "bf-r": "" } : {})} {...(!__bfChild && __bfPropsJson ? { "bf-p": __bfPropsJson } : {})} {...(__dataKey !== undefined ? { "data-key": __dataKey } : {})} bf="s6">{bfText("s0")}{title}{bfTextEnd()}{sorted === 'asc' ? <>{bfComment("cond-start:s1")}<ChevronUpIcon size="sm" __instanceId={`${__scopeId}_s2`} __bfChild={true} __bfParent={__scopeId} __bfMount={'s2'} />{bfComment("cond-end:s1")}</> : <>{bfComment("cond-start:s1")}{sorted === 'desc' ? <>{bfComment("cond-start:s3")}<ChevronDownIcon size="sm" __instanceId={`${__scopeId}_s4`} __bfChild={true} __bfParent={__scopeId} __bfMount={'s4'} />{bfComment("cond-end:s3")}</> : <>{bfComment("cond-start:s3")}<ArrowUpDownIcon size="sm" __instanceId={`${__scopeId}_s5`} __bfChild={true} __bfParent={__scopeId} __bfMount={'s5'} />{bfComment("cond-end:s3")}</>}{bfComment("cond-end:s1")}</>}</button>
+    <button data-slot="data-table-column-header" type="button" className={`${columnHeaderClasses} ${className}`} {...props} onClick={() => {}} bf-s={__scopeId} {...(__bfParent ? { "bf-h": __bfParent } : {})} {...(__bfMount ? { "bf-m": __bfMount } : {})} {...(!__bfChild ? { "bf-r": "" } : {})} {...(!__bfChild && __bfPropsJson ? { "bf-p": __bfPropsJson } : {})} {...(__dataKey !== undefined ? { "data-key": __dataKey } : {})} bf="s6">{bfText("s0")}{title}{bfTextEnd()}{sorted === 'asc' ? <>{bfComment("cond-start:s1")}<ChevronUpIcon size="sm" __instanceId={`${__scopeId}_s2`} __bfChild={true} __bfParent={__scopeId} __bfMount={'s2'} __bfRow={__bfRow} __bfUnit={__bf.unit} />{bfComment("cond-end:s1")}</> : <>{bfComment("cond-start:s1")}{sorted === 'desc' ? <>{bfComment("cond-start:s3")}<ChevronDownIcon size="sm" __instanceId={`${__scopeId}_s4`} __bfChild={true} __bfParent={__scopeId} __bfMount={'s4'} __bfRow={__bfRow} __bfUnit={__bf.unit} />{bfComment("cond-end:s3")}</> : <>{bfComment("cond-start:s3")}<ArrowUpDownIcon size="sm" __instanceId={`${__scopeId}_s5`} __bfChild={true} __bfParent={__scopeId} __bfMount={'s5'} __bfRow={__bfRow} __bfUnit={__bf.unit} />{bfComment("cond-end:s3")}</>}{bfComment("cond-end:s1")}</>}</button>
   )
 }
 
-export function DataTablePagination({ canPrev, canNext, onPrev, onNext, children, className = '', __instanceId, __bfScope: _bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props }: DataTablePaginationPropsWithHydration) {
-  const __scopeId = __instanceId || `DataTablePagination_${Math.random().toString(36).slice(2, 8)}`
+export function DataTablePagination({ canPrev, canNext, onPrev, onNext, children, className = '', __instanceId, __bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfRow: __bfRowIn, __bfUnit, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": __dataKey, ...props }: DataTablePaginationPropsWithHydration) {
+  const __bf = bfScope('DataTablePagination', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit })
+  const __scopeId = __bf.id
+  // The loops around a call extend this path; see renderLoop.
+  const __bfRow = __bf.row
 
   // Serialize props for client hydration — root mounts only. A child's bf-p
   // is never read (it gets props live via initChild), and __bfNoSerialize
@@ -103,6 +114,6 @@ export function DataTablePagination({ canPrev, canNext, onPrev, onNext, children
   }
 
   return (
-    <div data-slot="data-table-pagination" className={`${paginationClasses} ${className}`} {...props} bf-s={__scopeId} {...(__bfParent ? { "bf-h": __bfParent } : {})} {...(__bfMount ? { "bf-m": __bfMount } : {})} {...(!__bfChild ? { "bf-r": "" } : {})} {...(!__bfChild && __bfPropsJson ? { "bf-p": __bfPropsJson } : {})} {...(__dataKey !== undefined ? { "data-key": __dataKey } : {})} bf="s4"><div className="text-sm text-muted-foreground">{children}</div><div className="flex items-center gap-2"><button type="button" className={`inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-all disabled:pointer-events-none disabled:opacity-50 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] border bg-background text-foreground shadow-xs hover:bg-accent hover:text-accent-foreground dark:bg-input/30 dark:border-input dark:hover:bg-input/50 h-8 px-3 has-[>svg]:px-2`} disabled={(!canPrev) || undefined} onClick={() => {}} bf="s1"><ChevronLeftIcon size="sm" __instanceId={`${__scopeId}_s0`} __bfChild={true} __bfParent={__scopeId} __bfMount={'s0'} />Previous</button><button type="button" className={`inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-all disabled:pointer-events-none disabled:opacity-50 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] border bg-background text-foreground shadow-xs hover:bg-accent hover:text-accent-foreground dark:bg-input/30 dark:border-input dark:hover:bg-input/50 h-8 px-3 has-[>svg]:px-2`} disabled={(!canNext) || undefined} onClick={() => {}} bf="s3">Next<ChevronRightIcon size="sm" __instanceId={`${__scopeId}_s2`} __bfChild={true} __bfParent={__scopeId} __bfMount={'s2'} /></button></div></div>
+    <div data-slot="data-table-pagination" className={`${paginationClasses} ${className}`} {...props} bf-s={__scopeId} {...(__bfParent ? { "bf-h": __bfParent } : {})} {...(__bfMount ? { "bf-m": __bfMount } : {})} {...(!__bfChild ? { "bf-r": "" } : {})} {...(!__bfChild && __bfPropsJson ? { "bf-p": __bfPropsJson } : {})} {...(__dataKey !== undefined ? { "data-key": __dataKey } : {})} bf="s4"><div className="text-sm text-muted-foreground">{children}</div><div className="flex items-center gap-2"><button type="button" className={`inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-all disabled:pointer-events-none disabled:opacity-50 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] border bg-background text-foreground shadow-xs hover:bg-accent hover:text-accent-foreground dark:bg-input/30 dark:border-input dark:hover:bg-input/50 h-8 px-3 has-[>svg]:px-2`} disabled={(!canPrev) || undefined} onClick={() => {}} bf="s1"><ChevronLeftIcon size="sm" __instanceId={`${__scopeId}_s0`} __bfChild={true} __bfParent={__scopeId} __bfMount={'s0'} __bfRow={__bfRow} __bfUnit={__bf.unit} />Previous</button><button type="button" className={`inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-all disabled:pointer-events-none disabled:opacity-50 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] border bg-background text-foreground shadow-xs hover:bg-accent hover:text-accent-foreground dark:bg-input/30 dark:border-input dark:hover:bg-input/50 h-8 px-3 has-[>svg]:px-2`} disabled={(!canNext) || undefined} onClick={() => {}} bf="s3">Next<ChevronRightIcon size="sm" __instanceId={`${__scopeId}_s2`} __bfChild={true} __bfParent={__scopeId} __bfMount={'s2'} __bfRow={__bfRow} __bfUnit={__bf.unit} /></button></div></div>
   )
 }

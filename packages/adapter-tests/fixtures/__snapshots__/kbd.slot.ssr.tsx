@@ -1,5 +1,6 @@
 /** @jsxImportSource hono/jsx */
 import { serializeHydrationProps } from '@barefootjs/hono/utils'
+import { bfScope } from '@barefootjs/hono/scope-ids'
 import type { Child } from '../../../types'
 
 interface SlotProps {
@@ -22,6 +23,8 @@ type SlotPropsWithHydration = SlotProps & {
   __bfParentProps?: string
   __bfParent?: string
   __bfMount?: string
+  __bfRow?: string
+  __bfUnit?: string
   __bfServerParent?: string
   __bfServerMount?: string
   "data-key"?: string | number
@@ -29,8 +32,11 @@ type SlotPropsWithHydration = SlotProps & {
 
 export type { SlotProps }
 
-export function Slot({ children, className, __instanceId, __bfScope: _bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": _dataKey, ...props }: SlotPropsWithHydration = {} as SlotPropsWithHydration) {
-  const __scopeId = __instanceId || `Slot_${Math.random().toString(36).slice(2, 8)}`
+export function Slot({ children, className, __instanceId, __bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfRow: __bfRowIn, __bfUnit, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, "data-key": _dataKey, ...props }: SlotPropsWithHydration = {} as SlotPropsWithHydration) {
+  const __bf = bfScope('Slot', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit })
+  const __scopeId = __bf.id
+  // The loops around a call extend this path; see renderLoop.
+  const __bfRow = __bf.row
 
   // Serialize props for client hydration — root mounts only. A child's bf-p
   // is never read (it gets props live via initChild), and __bfNoSerialize
@@ -52,7 +58,7 @@ export function Slot({ children, className, __instanceId, __bfScope: _bfScope, _
     const childChildren = childProps.children
     const mergedClass = [className, childClass].filter(Boolean).join(' ')
     return (
-      <Tag {...(children.props)} {...props} className={([className, (((children.props).className) || '')].filter(Boolean).join(' '))} __instanceId={`${__scopeId}_s0`} __bfParentProps={__bfPropsJson} __bfNoSerialize={true} __bfParent={__scopeId} __bfMount={'s0'} bf-s={__scopeId}>{(children.props).children}</Tag>
+      <Tag {...(children.props)} {...props} className={([className, (((children.props).className) || '')].filter(Boolean).join(' '))} __instanceId={`${__scopeId}_s0`} __bfParentProps={__bfPropsJson} __bfNoSerialize={true} __bfParent={__scopeId} __bfMount={'s0'} bf-s={__scopeId} __bfRow={__bfRow} __bfUnit={__bf.unit}>{(children.props).children}</Tag>
     )
   }
   return (

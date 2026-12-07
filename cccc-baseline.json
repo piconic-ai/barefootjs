@@ -113,7 +113,7 @@
     },
     "packages/adapter-hono/src/adapter/hono-adapter.ts": {
       "generateComponent": [
-        57
+        54
       ]
     },
     "packages/adapter-hono/src/test-render.tsx": {
