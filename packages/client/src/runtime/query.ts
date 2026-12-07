@@ -1073,6 +1073,13 @@ function $cSingle(scope: Element | null, id: string): Element | null {
       const result = findChildScope(scope, `[${BF_SCOPE}$="${parentId}_${cleanId}"]`)
       if (result) return result
     }
+    // A child's id is not load-bearing (markers.ts "Identity contract"): one that
+    // renders in another unit than its host carries an id of its own, minted in
+    // its unit (spec/scope-ids.md), and is still named by its host link.
+    for (const parentId of parentScopeIds) {
+      const linked = findChildScope(scope, `[${BF_HOST}="${parentId}"][${BF_AT}="${cleanId}"]`)
+      if (linked) return linked
+    }
     // Precise match found nothing. Check if scope itself matches the short suffix
     // (fragment root / inlined component where scope IS the child).
     if (scope.matches?.(`[${BF_SCOPE}$="_${cleanId}"]`)) return scope

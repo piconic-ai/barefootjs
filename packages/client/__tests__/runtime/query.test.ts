@@ -666,6 +666,30 @@ describe('$c', () => {
     })
   })
 
+  describe('a child that carries an id of its own (another unit than its host)', () => {
+    test('is found by its host link, whatever its id looks like', () => {
+      document.body.innerHTML = `
+        <div bf-s="Post_abc">
+          <div bf-s="Player_q1w2e3~now-2dplaying" bf-h="Post_abc" bf-m="s11">player</div>
+        </div>
+      `
+      const scope = document.querySelector('[bf-s="Post_abc"]')!
+      const [result] = $c(scope, 's11')
+      expect(result?.getAttribute('bf-s')).toBe('Player_q1w2e3~now-2dplaying')
+    })
+
+    test('a child hosted by another scope at the same slot is not taken', () => {
+      document.body.innerHTML = `
+        <div bf-s="Post_abc">
+          <div bf-s="Other_zzz111" bf-h="Other_xyz" bf-m="s11">not ours</div>
+        </div>
+      `
+      const scope = document.querySelector('[bf-s="Post_abc"]')!
+      const [result] = $c(scope, 's11')
+      expect(result).toBeNull()
+    })
+  })
+
   describe('child component prefix (~) matching', () => {
     test('finds child-prefixed scope by component name', () => {
       document.body.innerHTML = `
