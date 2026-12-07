@@ -104,7 +104,10 @@ describe('the unit a call is written in', () => {
   test('what a call that opens a unit is given as children is inside it', () => {
     const { ir } = compile(CHILDREN + `function Box(props: { children?: unknown }) { return <div>{props.children}</div> }
       export function Page() { return <div><Box data-bf-permanent="box"><Leaf /></Box></div> }`)
-    expect(callOf(ir('Page'), 'Leaf').inUnit).toEqual({ kind: 'permanent', key: { kind: 'literal', value: 'box' } })
+    const leaf = callOf(ir('Page'), 'Leaf')
+    // Written in Box's argument, so the unit around the argument is the link's `outer`.
+    expect(leaf.inUnit).toBeUndefined()
+    expect(leaf.passedVia).toEqual([{ component: 'Box', slot: 'children', outer: { kind: 'permanent', key: { kind: 'literal', value: 'box' } } }])
   })
 
   test('a call outside every unit has none: it is in the unit of its host', () => {
@@ -167,9 +170,9 @@ describe('the unit a component opens and renders what it receives in', () => {
   })
 
   test('a slot read through an alias, a renamed binding or the props object is the same slot', () => {
-    const { ir } = compile(`export function A({ children: kids }: { children?: unknown }) { return <Region id="a">{kids}</Region> }
-      export function B(props: { footer?: unknown }) { const f = props.footer; return <Region id="b">{f}{props.footer}</Region> }
-      export function C({ footer: foot }: { footer?: unknown }) { return <Region id="c">{foot}</Region> }`)
+    const { ir } = compile(`export function A({ children: kids }: { children?: unknown }) { return <div><Region id="a">{kids}</Region></div> }
+      export function B(props: { footer?: unknown }) { const f = props.footer; return <div><Region id="b">{f}{props.footer}</Region></div> }
+      export function C({ footer: foot }: { footer?: unknown }) { return <div><Region id="c">{foot}</Region></div> }`)
     expect(ir('A').metadata.scopeUnits?.slots).toEqual([{ slot: 'children', unit: { kind: 'region', id: 'a' } }])
     expect(ir('B').metadata.scopeUnits?.slots).toEqual([
       { slot: 'footer', unit: { kind: 'region', id: 'b' } },
@@ -295,8 +298,26 @@ describe('which calls cross a unit boundary (spec/scope-ids.md "Ownership across
   test('the deepest unit wins: the layout\'s region over the permanent node the call is written in', () => {
     const c = compile(LAYOUT + `export function PostPage() { return <main><div data-bf-permanent="wrap"><Layout><Post /></Layout></div></main> }`)
     const post = callOf(c.ir('PostPage'), 'Post')
-    expect(post.inUnit).toEqual({ kind: 'permanent', key: { kind: 'literal', value: 'wrap' } })
+    expect(post.passedVia).toEqual([{ component: 'Layout', slot: 'children', outer: { kind: 'permanent', key: { kind: 'literal', value: 'wrap' } } }])
     expect(resolved(c, 'PostPage', 'Post').unit).toEqual({ kind: 'unit', unit: { kind: 'region', id: 'main' } })
+  })
+
+  test('a unit written inside the slot argument is deeper than the unit the layout places the slot in', () => {
+    const c = compile(LAYOUT + `export function PostPage() { return <main><Layout><section data-bf-permanent="p"><Post /></section></Layout></main> }`)
+    const post = callOf(c.ir('PostPage'), 'Post')
+    expect(post.inUnit).toEqual({ kind: 'permanent', key: { kind: 'literal', value: 'p' } })
+    expect(resolved(c, 'PostPage', 'Post').unit).toEqual({ kind: 'unit', unit: { kind: 'permanent', key: { kind: 'literal', value: 'p' } } })
+  })
+
+  test('the same order holds through a forwarded slot: a wrapper inside the argument, and one outside it', () => {
+    const c = compile(`function Frame(props: { children?: unknown }) { return <div data-bf-permanent="frame">{props.children}</div> }
+      function Inside(props: { children?: unknown }) { return <div><Frame><Region id="inside">{props.children}</Region></Frame></div> }
+      function Outside(props: { children?: unknown }) { return <div><Region id="outside"><Frame>{props.children}</Frame></Region></div> }
+      function Post() { return <article /> }
+      export function A() { return <main><Inside><Post /></Inside></main> }
+      export function B() { return <main><Outside><Post /></Outside></main> }`)
+    expect(resolved(c, 'A', 'Post').unit).toEqual({ kind: 'unit', unit: { kind: 'region', id: 'inside' } })
+    expect(resolved(c, 'B', 'Post').unit).toEqual({ kind: 'unit', unit: { kind: 'permanent', key: { kind: 'literal', value: 'frame' } } })
   })
 
   test('through a component that forwards its children: the next layout decides', () => {
@@ -322,7 +343,8 @@ describe('which calls cross a unit boundary (spec/scope-ids.md "Ownership across
     const c = compile(`export function Slot({ id, children }: { id: string; children?: unknown }) { return <div data-bf-permanent={id}>{children}</div> }
       function Post() { return <article /> }
       export function Page() { return <Slot id="x"><Post /></Slot> }`)
-    expect(resolved(c, 'Page', 'Post').crosses).toBe(true)
+    // The key is computed, so it may come out empty: only a render knows.
+    expect(resolved(c, 'Page', 'Post').crosses).toBeNull()
     expect(resolved(c, 'Page', 'Post').unit.kind).toBe('unit-at-render')
   })
 
@@ -480,11 +502,24 @@ describe('errors the compiler can prove', () => {
     expect(unitErrors(errors)).toEqual([])
   })
 
+  test('BF120: a key in a conditional branch of one component still clashes with a key in the next component', () => {
+    const { errors } = compile(`function A({ on }: { on: boolean }) { return <div>{on && <i data-bf-permanent="x" />}</div> }
+      export function B() { return <div data-bf-permanent="x" /> }`)
+    expect(unitErrors(errors).map(e => e.code)).toEqual([ErrorCodes.DUPLICATE_PERMANENT_KEY])
+  })
+
   test('no BF120 for the branches of an early-return chain', () => {
     const { errors } = compile(`export function B({ on }: { on: boolean }) {
       if (on) return <p data-bf-permanent="x" />
       return <q data-bf-permanent="x" /> }`)
     expect(unitErrors(errors)).toEqual([])
+  })
+
+  test('a computed key keeps the id the router falls back to when it is empty', () => {
+    const { ir } = compile(CHILDREN + `export function Page({ k }: { k: string }) {
+      return <div><section data-bf-permanent={k} id="fallback"><Leaf /></section></div> }`)
+    const key = callOf(ir('Page'), 'Leaf').inUnit
+    expect(key).toMatchObject({ kind: 'permanent', key: { kind: 'dynamic', fallback: { kind: 'literal', value: 'fallback' } } })
   })
 
   test('BF122: a loop between a dynamic key and a call binds a name the key reads', () => {
@@ -504,6 +539,43 @@ describe('BF121: a prop that cannot reach the independent root a call renders as
   const INTERACTIVE = `function Counter(props: { onSave?: () => void; label?: string }) {
     const [n, setN] = createSignal(0)
     return <button onClick={() => setN(n() + 1)}>{props.label}{n()}</button> }\n`
+
+  test('a callee that opens a unit at its own root puts a direct call across it', () => {
+    const { errors, ir } = compile(`function Counter(props: { onSave?: () => void }) {
+      const [n, setN] = createSignal(0)
+      return <button data-bf-permanent="counter" onClick={() => setN(n() + 1)}>{n()}</button> }
+      export function Shell() {
+        const [x, setX] = createSignal(0)
+        return <main><Counter onSave={() => setX(1)} /></main> }`)
+    expect(callOf(ir('Shell'), 'Counter').unsendableProps).toEqual([{ name: 'onSave', why: 'function' }])
+    const found = errors.filter(e => e.code === ErrorCodes.UNIT_CROSSING_UNSENDABLE_PROP)
+    expect(found).toHaveLength(1)
+    expect(found[0].message).toContain('"counter"')
+  })
+
+  test('a call whose callee opens no unit carries no unsendable props when nothing around it marks it', () => {
+    const { ir } = compile(`function Counter(props: { onSave?: () => void }) { return <button /> }
+      export function Shell() { return <main><Counter onSave={() => {}} /></main> }`)
+    expect(callOf(ir('Shell'), 'Counter').unsendableProps).toBeUndefined()
+  })
+
+  test('a computed key that may be empty proves nothing: no BF121, the call stays marked', () => {
+    const { errors, ir } = compile(INTERACTIVE + `export function Shell() {
+      const key = ''
+      const [x, setX] = createSignal(0)
+      return <div><section data-bf-permanent={key}><Counter onSave={() => setX(1)} /></section></div> }`)
+    expect(errors.filter(e => e.code === ErrorCodes.UNIT_CROSSING_UNSENDABLE_PROP)).toEqual([])
+    expect(callOf(ir('Shell'), 'Counter').unsendableProps).toEqual([{ name: 'onSave', why: 'function' }])
+  })
+
+  test('a function given to a child inside a JSX-valued prop that a layout places in a region', () => {
+    const { errors } = compile(INTERACTIVE + `function Layout(props: { pane?: unknown }) { return <div><Region id="side">{props.pane}</Region></div> }
+      export function Shell() {
+        const [x, setX] = createSignal(0)
+        const save = () => setX(1)
+        return <main><Layout pane={<Counter onSave={() => setX(1)} />} /><Layout pane={<Counter onSave={save} />} /></main> }`)
+    expect(errors.filter(e => e.code === ErrorCodes.UNIT_CROSSING_UNSENDABLE_PROP)).toHaveLength(2)
+  })
 
   test('a function given to a child written inside a <Region>', () => {
     const { errors } = compile(INTERACTIVE + `export function Shell() {

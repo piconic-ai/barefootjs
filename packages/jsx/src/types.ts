@@ -1411,12 +1411,13 @@ export interface IRComponent {
   /**
    * The innermost unit, opened strictly below this component's own root
    * element, that the call is written inside (a `<Region>` or a
-   * `data-bf-permanent` element around it, or the unit of a call it is a child
-   * of). The component's own host instance is not in that unit, so the call
+   * `data-bf-permanent` element around it) and below the nearest call it is an
+   * argument of (`passedVia`): a unit written around that call is its link's
+   * `outer`. The component's own host instance is not in that unit, so the call
    * crosses a unit boundary; a unit the root element itself opens
    * (`IRMetadata.scopeUnits.root`) is the host's own and is not listed. Absent
-   * when the call is in the host's unit (as far as this body shows: see
-   * `passedVia`). Excludes the call's own `opens`.
+   * when no unit is between the call and that boundary (or the host's root).
+   * Excludes the call's own `opens`.
    */
   inUnit?: IRScopeUnit
   /**
@@ -1425,7 +1426,8 @@ export interface IRComponent {
    * (slot = the prop name). It renders where the callee places that slot, which
    * only the callee's own source shows (`IRMetadata.scopeUnits.slots`), so the
    * call may land in a different unit from its host: `resolveCallUnit` combines
-   * the two. Absent when the call is no argument of another component call.
+   * the two, in the order the units nest in the rendered DOM. Absent when the
+   * call is no argument of another component call.
    */
   passedVia?: IRPlacedVia[]
   /**
@@ -1466,13 +1468,30 @@ export type IRScopeUnit =
  */
 export type IRPermanentKey =
   | { kind: 'literal'; value: string }
-  | { kind: 'dynamic'; value: AttrValue }
+  | {
+      kind: 'dynamic'
+      value: AttrValue
+      /**
+       * The node's `id` value, used as the key when `value` evaluates to an
+       * empty string (the router's fallback). Absent when the node has no `id`:
+       * an empty `value` then makes the node ordinary content, not a unit.
+       */
+      fallback?: AttrValue
+    }
 
 /** One link of a `passedVia` chain: a component call and the slot the argument is written in. */
 export interface IRPlacedVia {
   component: string
   /** `'children'`, or the name of the JSX-valued prop. */
   slot: string
+  /**
+   * The innermost unit written around that call, below the argument boundary
+   * of the next link (or below the root element when this is the last link):
+   * the unit the content continues in once it leaves what the callee places it
+   * in. A unit inside the argument itself is not here but on the call
+   * (`inUnit`) or the read (`IRSlotPlacement.unit`), which are deeper.
+   */
+  outer?: IRScopeUnit
 }
 
 /** One loop around a call: the key of its row, else the row index. */
@@ -1513,7 +1532,11 @@ export interface IRScopeUnits {
 export interface IRSlotPlacement {
   /** `'children'`, or the caller key of the prop. */
   slot: string
-  /** The innermost unit around the read, the root element's own included. Absent: the unit the component renders in. */
+  /**
+   * The innermost unit around the read, below the root element (the root's own
+   * is `IRScopeUnits.root`) and below the nearest call the read is an argument
+   * of (`via`). Absent: no unit between the read and that boundary.
+   */
   unit?: IRScopeUnit
   /** The component calls the read is an argument of, innermost first: the content continues to the slot they place it in. */
   via?: IRPlacedVia[]

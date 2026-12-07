@@ -151,7 +151,7 @@ compiler reports it at build time (BF121) wherever it can prove the call crosses
 callee initializes on its own: a child written inside a `<Region>` or a permanent node, or
 placed there by a layout of the same file, whose callee is in the same file or a relative import
 of a `"use client"` file. It also marks every call that may cross (`opens`, `inUnit`,
-`passedVia`) with the props that cannot cross, and the render-time error is raised at those
+`passedVia`, or a callee of the same file that opens a unit at its root) with the props that cannot cross, and the render-time error is raised at those
 calls and nowhere else, so the check costs nothing elsewhere. The render-time error stays for
 what no earlier check can see: a callee, or a layout that places the call, compiled in another
 build or imported through an alias or a package.

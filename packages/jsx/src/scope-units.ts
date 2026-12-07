@@ -87,6 +87,18 @@ interface ReadPermanent {
 const NO_NAMES: ReadonlySet<string> = new Set()
 
 /**
+ * A marker computed at render may evaluate to an empty string, which the
+ * router reads as no marker: the node's `id` is then the key. Carry the `id`
+ * so a backend evaluating the key keeps that fallback, and its names, so a
+ * loop that hides one is found.
+ */
+function dynamicKey(own: IRPermanentKey & { kind: 'dynamic' }, marker: NamedValue, idAttr: NamedValue | undefined): ReadPermanent {
+  const fallback = idAttr && keyOfValue(idAttr.value) ? idAttr.value : undefined
+  const names = new Set([...(marker.freeIdentifiers ?? NO_NAMES), ...(fallback ? (idAttr?.freeIdentifiers ?? NO_NAMES) : NO_NAMES)])
+  return { unit: { kind: 'permanent', key: fallback ? { ...own, fallback } : own }, names }
+}
+
+/**
  * The permanent unit an element's attributes or a call's props open, the way
  * the router reads it (`permanentKey`, `packages/router/src/morph.ts`): the
  * value of `data-bf-permanent`, else the `id`. A node with neither key is
@@ -99,10 +111,10 @@ function readPermanent(attrs: readonly NamedValue[]): ReadPermanent | undefined 
   if (!marker) return undefined
   const idAttr = attrs.find(a => a.name === 'id')
   const own = keyOfValue(marker.value)
+  if (own?.kind === 'dynamic') return dynamicKey(own, marker, idAttr)
   const key = own ?? keyOfValue(idAttr?.value)
   if (!key) return undefined
-  const source = own ? marker : idAttr
-  return { unit: { kind: 'permanent', key }, names: source?.freeIdentifiers ?? NO_NAMES }
+  return { unit: { kind: 'permanent', key }, names: (own ? marker : idAttr)?.freeIdentifiers ?? NO_NAMES }
 }
 
 /** The unit `el` opens, with the names a dynamic key reads: a `<Region>` host, else a permanent node. At one element the region wins: the router matches permanent nodes inside a swap, never the swap host. */
@@ -129,14 +141,18 @@ export function unitOpenedByCall(call: Pick<IRComponent, 'props'>): IRScopeUnit 
 interface KeyOrigin {
   names: ReadonlySet<string>
   bindings: BindingScope
+  /** The key is on the root element: its calls are the host's own, so no binding can hide it from them. */
+  atRoot: boolean
 }
 
 interface UnitScope {
-  /** The innermost unit, the root element's own included. */
-  readonly unit?: IRScopeUnit
-  /** The innermost unit opened strictly below the root element. */
+  /**
+   * The innermost unit opened strictly below the root element and below the
+   * nearest argument boundary: the units written around that boundary are the
+   * `outer` of its link.
+   */
   readonly below?: IRScopeUnit
-  /** Where `unit`'s dynamic key was written. */
+  /** Where the innermost unit's dynamic key was written; absent when that unit has none. */
   readonly origin?: KeyOrigin
   readonly via: readonly IRPlacedVia[]
   readonly rows: readonly IRRowPathStep[]
@@ -151,7 +167,10 @@ interface PassState {
   errors: CompilerError[]
   /** The unit(s) the rendered root element(s) open: the component's own. */
   roots: Array<IRScopeUnit | undefined>
+  /** Calls marked by what this body shows (`opens`, `inUnit`, `passedVia`). */
   marked: IRComponent[]
+  /** Calls with props that cannot cross, written where nothing in this body marks them: a known callee's own root can still. */
+  unmarked: IRComponent[]
   names: UnsendableContext
 }
 
@@ -167,9 +186,8 @@ function enterUnit(scope: UnitScope, read: ReadPermanent, atRoot: boolean): Unit
   const dynamic = unit.kind === 'permanent' && unit.key.kind === 'dynamic'
   return {
     ...scope,
-    unit,
     below: atRoot ? scope.below : unit,
-    origin: dynamic ? { names: read.names, bindings: scope.bindings } : undefined,
+    origin: dynamic ? { names: read.names, bindings: scope.bindings, atRoot } : undefined,
   }
 }
 
@@ -182,11 +200,16 @@ function rowStep(loop: IRLoop): IRRowPathStep {
   }
 }
 
+/** The link for an argument written at `scope` of the call to `component`. */
+function linkAt(component: string, slot: string, scope: UnitScope): IRPlacedVia {
+  return { component, slot, ...(scope.below ? { outer: scope.below } : {}) }
+}
+
 function placement(slot: string, scope: UnitScope, extraVia?: IRPlacedVia): IRSlotPlacement {
   const via = extraVia ? [extraVia, ...scope.via] : scope.via
   return {
     slot,
-    ...(scope.unit ? { unit: scope.unit } : {}),
+    ...(scope.below ? { unit: scope.below } : {}),
     ...(via.length > 0 ? { via: [...via] } : {}),
   }
 }
@@ -222,7 +245,7 @@ function elementVisitor(state: PassState): (ctx: Visit<IRElement>) => void {
 /** A dynamic key that a binding between its node and `call` hides: the names it reads no longer mean what they meant. */
 function shadowedKeyNames(scope: UnitScope): string[] {
   const origin = scope.origin
-  if (!origin || !scope.below || scope.below !== scope.unit) return []
+  if (!origin || origin.atRoot) return []
   return [...origin.names].filter(name => scope.bindings.lookup(name)?.frame !== origin.bindings.lookup(name)?.frame)
 }
 
@@ -245,11 +268,11 @@ function annotateCall(state: PassState, call: IRComponent, scope: UnitScope, ope
   if (scope.rows.length > 0) call.rowPath = [...scope.rows]
   const names = shadowedKeyNames(scope)
   if (names.length > 0) reportShadowedKey(state, call, names)
-  if (!opens && !scope.below && scope.via.length === 0) return
   const unsendable = unsendablePropsOf(call, state.names, scope.bindings)
   if (unsendable.length === 0) return
   call.unsendableProps = unsendable
-  state.marked.push(call)
+  if (opens || scope.below || scope.via.length > 0) state.marked.push(call)
+  else state.unmarked.push(call)
 }
 
 function componentVisitor(state: PassState): (ctx: ComponentVisitContext<UnitScope>) => void {
@@ -258,12 +281,12 @@ function componentVisitor(state: PassState): (ctx: ComponentVisitContext<UnitSco
     annotateCall(state, node, scope, read?.unit)
     for (const prop of node.props) {
       if (prop.forwardsSlot !== undefined) {
-        state.slots.push(placement(prop.forwardsSlot, scope, { component: node.name, slot: prop.name }))
+        state.slots.push(placement(prop.forwardsSlot, scope, linkAt(node.name, prop.name, scope)))
       }
     }
     registerKey(state, read?.unit, node.loc)
     const inner = read ? enterUnit(scope, read, false) : scope
-    const argument = (slot: string): UnitScope => ({ ...inner, via: [{ component: node.name, slot }, ...inner.via] })
+    const argument = (slot: string): UnitScope => ({ ...inner, below: undefined, via: [linkAt(node.name, slot, inner), ...inner.via] })
     for (const child of node.children) walk(child, argument('children'))
     for (const prop of node.props) {
       if (prop.value.kind !== 'jsx-children') continue
@@ -296,7 +319,9 @@ function walkExclusive(
     walk(branch, scope)
     for (const [key, loc] of state.keys) merged.set(key, loc)
   }
-  state.keys = merged
+  // `before` is the map every later component of the file is checked against.
+  for (const [key, loc] of merged) before.set(key, loc)
+  state.keys = before
 }
 
 function buildVisitor(state: PassState) {
@@ -326,13 +351,13 @@ function rootUnitOf(roots: ReadonlyArray<IRScopeUnit | undefined>): IRScopeUnit 
  * Annotate one component's calls and set its `metadata.scopeUnits`; literal
  * permanent keys accumulate in `keys` across the components of a file.
  */
-function annotateComponent(ir: ComponentIR, keys: Map<string, SourceLocation>, errors: CompilerError[]): IRComponent[] {
-  const state: PassState = { slots: [], keys, errors, roots: [], marked: [], names: unsendableContext(ir.metadata) }
+function annotateComponent(ir: ComponentIR, keys: Map<string, SourceLocation>, errors: CompilerError[]): PassState {
+  const state: PassState = { slots: [], keys, errors, roots: [], marked: [], unmarked: [], names: unsendableContext(ir.metadata) }
   const scope: UnitScope = { via: [], rows: [], bindings: BindingScope.forComponent(ir.metadata.propsObjectName) }
   walkIR<UnitScope>(ir.root, scope, buildVisitor(state))
   const root = rootUnitOf(state.roots)
   ir.metadata.scopeUnits = { ...(root ? { root } : {}), slots: state.slots }
-  return state.marked
+  return state
 }
 
 // =============================================================================
@@ -373,17 +398,45 @@ function ownedByCallee(unit: IRScopeUnit): ResolvedUnit {
     : { kind: 'unit', unit }
 }
 
+/** A unit written in the calling body, where a dynamic key is evaluated. */
+function ownedByCaller(unit: IRScopeUnit): ResolvedUnit {
+  return { kind: 'unit', unit }
+}
+
 function agreed(results: readonly ResolvedUnit[]): ResolvedUnit {
   const [first] = results
   if (!first) return HOST
   return results.every(r => JSON.stringify(r) === JSON.stringify(first)) ? first : { kind: 'unknown', reason: 'ambiguous' }
 }
 
-/** What one read of a slot resolves to: where the calls it is an argument of place it, else the unit around it. */
-function resolveRead(read: IRSlotPlacement, lookup: ScopeUnitsLookup, seen: ReadonlySet<string>): ResolvedUnit {
-  const placed = read.via ? placedUnit(read.via, lookup, seen) : HOST
-  if (placed.kind !== 'host') return placed
-  return read.unit ? ownedByCallee(read.unit) : HOST
+/**
+ * The unit content lands in, from the units and calls around it, innermost
+ * first: the unit written inside the nearest argument boundary, then what the
+ * callee of that boundary places it in, then the unit written around that call,
+ * and so on out. This is the order the units nest in the rendered DOM; the first
+ * that names a unit decides.
+ */
+function unitAround(
+  below: IRScopeUnit | undefined,
+  via: readonly IRPlacedVia[] | undefined,
+  lookup: ScopeUnitsLookup,
+  seen: ReadonlySet<string>,
+  owned: (unit: IRScopeUnit) => ResolvedUnit,
+): ResolvedUnit {
+  if (below) return owned(below)
+  for (const link of via ?? []) {
+    const placed = resolveSlot(link, lookup, seen)
+    if (placed.kind !== 'host') return placed
+    if (link.outer) return owned(link.outer)
+  }
+  return HOST
+}
+
+/** What one read of a slot resolves to inside `callee`: the units around it, else the callee's own root. */
+function resolveRead(callee: IRScopeUnits, read: IRSlotPlacement, lookup: ScopeUnitsLookup, seen: ReadonlySet<string>): ResolvedUnit {
+  const around = unitAround(read.unit, read.via, lookup, seen, ownedByCallee)
+  if (around.kind !== 'host') return around
+  return callee.root ? ownedByCallee(callee.root) : HOST
 }
 
 function resolveSlot(link: IRPlacedVia, lookup: ScopeUnitsLookup, seen: ReadonlySet<string>): ResolvedUnit {
@@ -392,61 +445,57 @@ function resolveSlot(link: IRPlacedVia, lookup: ScopeUnitsLookup, seen: Readonly
   const visit = `${link.component}\0${link.slot}`
   if (seen.has(visit)) return { kind: 'unknown', reason: 'ambiguous' }
   const next = new Set(seen).add(visit)
-  return agreed(callee.slots.filter(read => read.slot === link.slot).map(read => resolveRead(read, lookup, next)))
+  return agreed(callee.slots.filter(read => read.slot === link.slot).map(read => resolveRead(callee, read, lookup, next)))
 }
 
-/** The unit content passed through `via` (innermost first) lands in: the first link that places it in a unit decides. */
-function placedUnit(via: readonly IRPlacedVia[], lookup: ScopeUnitsLookup, seen: ReadonlySet<string>): ResolvedUnit {
-  for (const link of via) {
-    const resolved = resolveSlot(link, lookup, seen)
-    if (resolved.kind !== 'host') return resolved
-  }
-  return HOST
+type CallFacts = Pick<IRComponent, 'name' | 'opens' | 'inUnit' | 'passedVia'>
+
+/** The innermost unit a call shows around itself, without its callee: the one an unknown callee still sits in. */
+function lexicalUnit(call: CallFacts): IRScopeUnit | undefined {
+  return call.opens ?? call.inUnit ?? call.passedVia?.find(link => link.outer)?.outer
 }
 
 /**
  * The unit `call`'s instance renders in, from the facts the compiler put on
  * the call and on its callee. The order is the order of nesting in the
  * rendered DOM, deepest first: the callee's own root element, the unit the call
- * opens, the unit the callee places what the call is an argument of in, the unit
- * the call is written in, the host's.
+ * opens, then the units around the call and the places the callees of the calls
+ * it is an argument of put it (`unitAround`), and last the host's.
  *
  * The runtime rule still holds for `unknown` (an instance adopts a received id
  * only if it belongs to its own unit); this is the part a backend can decide
  * before it renders.
  */
-export function resolveCallUnit(
-  call: Pick<IRComponent, 'name' | 'opens' | 'inUnit' | 'passedVia'>,
-  lookup: ScopeUnitsLookup,
-): ResolvedUnit {
+export function resolveCallUnit(call: CallFacts, lookup: ScopeUnitsLookup): ResolvedUnit {
   const resolved = resolveKnown(call, lookup)
-  const lexical = call.opens ?? call.inUnit
+  const lexical = lexicalUnit(call)
   return resolved.kind === 'unknown' && lexical ? { ...resolved, lexical } : resolved
 }
 
-function resolveKnown(
-  call: Pick<IRComponent, 'name' | 'opens' | 'inUnit' | 'passedVia'>,
-  lookup: ScopeUnitsLookup,
-): ResolvedUnit {
+function resolveKnown(call: CallFacts, lookup: ScopeUnitsLookup): ResolvedUnit {
   const callee = lookup(call.name)
   if (!callee) return { kind: 'unknown', reason: 'callee' }
   if (callee.root) return ownedByCallee(callee.root)
-  if (call.opens) return { kind: 'unit', unit: call.opens }
-  const placed = placedUnit(call.passedVia ?? [], lookup, new Set())
-  if (placed.kind !== 'host') return placed
-  return call.inUnit ? { kind: 'unit', unit: call.inUnit } : HOST
+  if (call.opens) return ownedByCaller(call.opens)
+  return unitAround(call.inUnit, call.passedVia, lookup, new Set(), ownedByCaller)
+}
+
+/** A unit whose key is evaluated at render may come out empty and then be no unit at all. */
+function isComputed(unit: IRScopeUnit): boolean {
+  return unit.kind === 'permanent' && unit.key.kind === 'dynamic'
 }
 
 /**
  * Whether a call's instance is in a different unit from its host:
- * true or false when the facts decide it, null when only a render can.
+ * true or false when the facts decide it, null when only a render can (the
+ * callee is not known, or the unit's key is computed and may come out empty).
  */
 export function crossesUnit(resolved: ResolvedUnit, hostRoot: IRScopeUnit | undefined): boolean | null {
   switch (resolved.kind) {
     case 'host': return false
-    case 'unit': return !sameUnit(resolved.unit, hostRoot)
-    case 'unit-at-render': return true
-    case 'unknown': return resolved.lexical ? !sameUnit(resolved.lexical, hostRoot) : null
+    case 'unit-at-render': return null
+    case 'unit': return isComputed(resolved.unit) ? null : !sameUnit(resolved.unit, hostRoot)
+    case 'unknown': return resolved.lexical && !isComputed(resolved.lexical) ? !sameUnit(resolved.lexical, hostRoot) : null
   }
 }
 
@@ -500,6 +549,20 @@ function crossingErrors(host: ComponentIR, marked: readonly IRComponent[], conte
 // =============================================================================
 
 /**
+ * A call nothing around it marks still crosses a unit when its callee, known
+ * in this file, opens one at its own root element. Such a call is marked now;
+ * an unmarked call with no such callee carries no `unsendableProps`.
+ */
+function markByCalleeRoot(states: ReadonlyMap<ComponentIR, PassState>, byName: ReadonlyMap<string, ComponentIR>): void {
+  for (const state of states.values()) {
+    for (const call of state.unmarked) {
+      if (byName.get(call.name)?.metadata.scopeUnits?.root) state.marked.push(call)
+      else delete call.unsendableProps
+    }
+  }
+}
+
+/**
  * Decide the scope-unit facts of every component of one file (the IRs a file
  * compiles to), then report what is provable: BF120 for a literal permanent
  * key used twice, BF122 for a dynamic key a loop hides, BF121 for a prop that
@@ -516,9 +579,9 @@ export function decideScopeUnits(
   options: { filePath: string; adapter: CrossingContext['adapter']; errors: CompilerError[] },
 ): void {
   const keys = new Map<string, SourceLocation>()
-  const marked = new Map<ComponentIR, IRComponent[]>()
-  for (const ir of irs) marked.set(ir, annotateComponent(ir, keys, options.errors))
+  const states = new Map(irs.map(ir => [ir, annotateComponent(ir, keys, options.errors)]))
   const byName = new Map(irs.map(ir => [ir.metadata.componentName, ir]))
+  markByCalleeRoot(states, byName)
   const imported = new Map<ComponentIR, Set<string>>()
   const context: CrossingContext = {
     adapter: options.adapter,
@@ -530,5 +593,5 @@ export function decideScopeUnits(
       return imported.get(host)!.has(name)
     },
   }
-  for (const ir of irs) options.errors.push(...crossingErrors(ir, marked.get(ir) ?? [], context))
+  for (const ir of irs) options.errors.push(...crossingErrors(ir, states.get(ir)?.marked ?? [], context))
 }

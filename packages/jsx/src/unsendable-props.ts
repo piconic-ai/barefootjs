@@ -15,6 +15,7 @@
  */
 
 import { isEventHandlerName } from './event-handler-name.ts'
+import { parseExpression, type ParsedExpr } from './expression-parser.ts'
 import type { BindingScope } from './scope/binding-scope.ts'
 import type { IRComponent, IRMetadata, IRProp, IRUnsendableProp } from './types.ts'
 
@@ -29,13 +30,25 @@ export function localFunctionNames(metadata: IRMetadata): Set<string> {
 }
 
 /**
+ * The parse of an expression-valued prop. Phase 1 attaches `parsed` to the calls
+ * it walks; a call inside a JSX-valued prop (`pane={<Counter onSave={...} />}`)
+ * is not walked, so it is parsed here instead of being taken for a plain value.
+ */
+function parsedValueOf(prop: IRProp): ParsedExpr | undefined {
+  if (prop.value.kind !== 'expression') return undefined
+  if (prop.value.parsed) return prop.value.parsed
+  const text = prop.value.expr.trim()
+  return text ? parseExpression(text) : undefined
+}
+
+/**
  * Whether `prop` hands the child a function: an `on*` handler name, an
  * arrow written in place, or a bare read of a local function.
  */
 export function isFunctionProp(prop: IRProp, functionNames: ReadonlySet<string>): boolean {
   if (prop.value.kind !== 'expression') return false
   if (isEventHandlerName(prop.name)) return true
-  const parsed = prop.value.parsed
+  const parsed = parsedValueOf(prop)
   if (!parsed) return false
   if (parsed.kind === 'arrow') return true
   return parsed.kind === 'identifier' && functionNames.has(parsed.name)
@@ -61,7 +74,7 @@ function unsendableReason(
 ): IRUnsendableProp['why'] | null {
   const value = prop.value
   if (value.kind === 'jsx-children' || value.kind === 'spread') return null
-  const parsed = value.kind === 'expression' ? value.parsed : undefined
+  const parsed = parsedValueOf(prop)
   if (parsed?.kind === 'identifier' && !scope.isBound(parsed.name)) {
     const reactive = reactiveNames.get(parsed.name)
     if (reactive) return reactive
