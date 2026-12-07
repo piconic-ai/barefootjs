@@ -21,10 +21,13 @@ describe('mintBrowserScopeId', () => {
 
 describe('two runtime copies on one page', () => {
   test('share one counter', async () => {
-    // A second module instance, as a second bundle on the page would load.
-    const copy = await import(`../../src/runtime/browser-scope-id.ts?copy=${Date.now()}`)
-    expect(copy.mintBrowserScopeId).not.toBe(mintBrowserScopeId)
-    const ids = [mintBrowserScopeId('Counter'), copy.mintBrowserScopeId('Counter'), mintBrowserScopeId('Counter')]
-    expect(new Set(ids).size).toBe(3)
+    // Two module instances, as two bundles on the page would load, each
+    // imported fresh (a query string no other import uses) and minted from
+    // once. A counter kept in each module would start both at 0 and return the
+    // same id; only a counter shared through globalThis tells them apart.
+    const first = await import('../../src/runtime/browser-scope-id.ts?copy=first')
+    const second = await import('../../src/runtime/browser-scope-id.ts?copy=second')
+    expect(first.mintBrowserScopeId).not.toBe(second.mintBrowserScopeId)
+    expect(first.mintBrowserScopeId('Counter')).not.toBe(second.mintBrowserScopeId('Counter'))
   })
 })
