@@ -18,3 +18,13 @@ describe('mintBrowserScopeId', () => {
     expect(isSlotDerivedScopeId(`${id}_s0`)).toBe(true)
   })
 })
+
+describe('two runtime copies on one page', () => {
+  test('share one counter', async () => {
+    // A second module instance, as a second bundle on the page would load.
+    const copy = await import(`../../src/runtime/browser-scope-id.ts?copy=${Date.now()}`)
+    expect(copy.mintBrowserScopeId).not.toBe(mintBrowserScopeId)
+    const ids = [mintBrowserScopeId('Counter'), copy.mintBrowserScopeId('Counter'), mintBrowserScopeId('Counter')]
+    expect(new Set(ids).size).toBe(3)
+  })
+})
