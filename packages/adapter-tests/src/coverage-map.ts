@@ -190,12 +190,25 @@ function collectKindsAndAxes(
 }
 
 /**
- * The values to walk under an IR node. Phase 1 builds
- * `IRAttribute.spreadOverridable` from the attribute's own literal; it is no
- * syntax the author wrote, so it covers no subset kind.
+ * IR fields the compiler derives, not syntax the author wrote: the
+ * attribute's own literal (`spreadOverridable`), and the scope-unit facts
+ * (`scope-units.ts`), which repeat a loop key's parse (`rowPath`) or an
+ * attribute's value (`inUnit`, `opens`, `scopeUnits`) from elsewhere in the
+ * tree. They cover no subset kind of their own.
  */
+const DERIVED_IR_FIELDS: ReadonlySet<string> = new Set([
+  'spreadOverridable',
+  'rowPath',
+  'inUnit',
+  'opens',
+  'passedVia',
+  'unsendableProps',
+  'scopeUnits',
+])
+
+/** The values to walk under an IR node. */
 function authoredChildren(rec: Record<string, unknown>): unknown[] {
-  return Object.entries(rec).filter(([key]) => key !== 'spreadOverridable').map(([, value]) => value)
+  return Object.entries(rec).filter(([key]) => !DERIVED_IR_FIELDS.has(key)).map(([, value]) => value)
 }
 
 /**

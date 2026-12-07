@@ -1320,6 +1320,87 @@ function attachPropReadFlags(node: IRExpression, parsed: ParsedExpr, analyzer: A
 }
 
 /**
+ * The caller key of the component prop other than `children` that the
+ * component-scope name `name` holds (`isPropValueBinding`'s answer, with the
+ * name): the destructured param's caller-facing name, or the member a body
+ * const reads (`const f = props.footer`), through alias hops.
+ */
+function propValueOrigin(name: string, analyzer: AnalyzerContext): string | null {
+  const consts = childrenHopConstants(analyzer)
+  const params = boundPropLocalNames(analyzer)
+  const terminal = (n: string): string | null => {
+    if (consts.has(n)) {
+      const init = consts.get(n)
+      return init?.kind === 'member' && isPropsValueMember(init, analyzer) ? init.property : null
+    }
+    const param = params.has(n) ? analyzer.propsParams.find(p => p.name === n && !isChildrenPropParam(p)) : undefined
+    return param ? (param.sourceName ?? param.name) : null
+  }
+  return resolveAliasOrigin(childrenAliasHops(analyzer), name, terminal)
+}
+
+/**
+ * The caller key of the prop other than `children` that `parsed` reads bare:
+ * a name or `props.<key>` the enclosing loop rows do not shadow.
+ */
+function propSlotReadOf(parsed: ParsedExpr, analyzer: AnalyzerContext, scope: BindingScope): string | null {
+  if (parsed.kind === 'identifier') return scope.isBound(parsed.name) ? null : propValueOrigin(parsed.name, analyzer)
+  if (parsed.kind !== 'member' || parsed.object.kind !== 'identifier' || scope.isBound(parsed.object.name)) return null
+  return isPropsValueMember(parsed, analyzer) ? parsed.property : null
+}
+
+/**
+ * The slot `parsed` reads bare (`IRExpression.slotRead`, `IRProp.forwardsSlot`):
+ * `'children'` for any read `childrenReadOf` knows, else the caller key of a
+ * bare read of another prop; null for anything else.
+ */
+function slotReadOf(parsed: ParsedExpr, analyzer: AnalyzerContext, scope: BindingScope): string | null {
+  if (childrenReadOf(parsed, analyzer, scope)) return 'children'
+  return propSlotReadOf(parsed, analyzer, scope)
+}
+
+/**
+ * Set `slotRead` on every child-position expression and `forwardsSlot` on
+ * every component prop whose value is a bare read of one of the component's
+ * own props, for the scope-unit pass (`scope-units.ts`). It reaches what
+ * `attachParsedExpressions` does not: the JSX a component prop carries
+ * (`header={<h1>{children}</h1>}`). It reuses `parsed` where one is attached, parses
+ * otherwise, and leaves `parsed` as it is, so no other consumer sees a change.
+ */
+function attachSlotReads(root: IRNode, analyzer: AnalyzerContext): void {
+  const read = (text: string, parsed: ParsedExpr | undefined, scope: BindingScope): string | null => {
+    const trimmed = text.trim()
+    return trimmed ? slotReadOf(parsed ?? parseExpression(trimmed), analyzer, scope) : null
+  }
+  walkIR<BindingScope>(root, BindingScope.EMPTY, {
+    expression: ({ node, scope }) => {
+      const slot = read(node.expr, node.parsed, scope)
+      if (slot !== null) node.slotRead = slot
+    },
+    component: ({ node, scope, descend, descendJsxChildren }) => {
+      for (const prop of node.props) {
+        if (prop.value.kind !== 'expression') continue
+        const slot = read(prop.value.expr, prop.value.parsed, scope)
+        if (slot !== null) prop.forwardsSlot = slot
+      }
+      descend()
+      descendJsxChildren()
+    },
+    loop: ({ node, scope, walk }) => {
+      const row = scope.enterLoopRow(node)
+      for (const child of node.children) walk(child, row)
+      for (const seg of [...(node.flatMapCallback?.segments ?? []), ...(node.preamble?.segments ?? [])]) {
+        if (seg.kind === 'jsx') walk(seg.ir, row)
+      }
+    },
+    async: ({ node, descend, walk, scope }) => {
+      walk(node.fallback, scope)
+      descend()
+    },
+  })
+}
+
+/**
  * Attach `parsed` to every expression-valued attribute / prop so adapters can
  * lower from the tree instead of re-parsing the string. Element attrs,
  * component props (e.g. `opts={{ … }}` → Go map), and a provider's `value`
@@ -1532,6 +1613,7 @@ export function jsxToIR(analyzer: AnalyzerContext, regions: RegionIdState = crea
     // Runs on the attached `parsed` trees, so it must follow the attach walk.
     seedActionAccessorReads(root, analyzer.signals)
     resolveRootKeyAttr(root)
+    attachSlotReads(root, analyzer)
   }
   return root
 }

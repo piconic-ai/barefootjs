@@ -556,6 +556,125 @@ export function Rows() {
 }
 ```
 
+<a id="bf120"></a>
+
+### BF120 — Duplicate Permanent Key
+
+Two `data-bf-permanent` nodes in one file have the same literal key. The router keeps one live node per key across navigations, and the scope ids of the two nodes would share a unit. The branches of one conditional (or of an early-return chain) render one at a time and do not count against each other; a key computed at render is checked when the page renders.
+
+```tsx
+// ❌ BF120
+export function NowPlaying() {
+  return <div data-bf-permanent="player" />
+}
+export function MiniPlayer() {
+  return <aside data-bf-permanent="player" />
+}
+```
+
+#### Fix
+
+```tsx
+// ✅ Fixed
+export function NowPlaying() {
+  return <div data-bf-permanent="now-playing" />
+}
+export function MiniPlayer() {
+  return <aside data-bf-permanent="mini-player" />
+}
+```
+
+<a id="bf121"></a>
+
+### BF121 — Function, Signal or Memo Passed Across a Scope Unit
+
+A component written inside a `<Region>` or a `data-bf-permanent` node, or placed there by a layout in the same file, is rendered in another unit from the component that hosts it. A region is replaced on its own and a permanent node outlives its host, so such a child initializes on its own and takes props that can be serialized. A function, a signal, a memo, or a read of one belongs to the host and cannot reach it.
+
+```tsx
+// ❌ BF121
+'use client'
+import { Region, createSignal } from '@barefootjs/client'
+function Counter(props: { onSave?: () => void }) {
+  const [n, setN] = createSignal(0)
+  return <button onClick={() => setN(n() + 1)}>{n()}</button>
+}
+export function Shell() {
+  const [saved, setSaved] = createSignal(false)
+  return (
+    <div>
+      <Region id="main">
+        <Counter onSave={() => setSaved(true)} />
+      </Region>
+    </div>
+  )
+}
+```
+
+The check covers a child of the same file with client JS, a child imported through a relative path from a `"use client"` file, and a layout of the same file that places its children in a region. For a child or a layout from another build, or imported through an alias or from a package, the same prop is a render-time error that names the component, the prop and the unit.
+
+#### Fix
+
+Create the state inside the child and pass it data only; or share state with `provideContext` in the layout and `useContext` in the child; or keep it in a signal created at module scope, which a client navigation does not reload.
+
+```tsx
+// ✅ Fixed
+'use client'
+import { Region, createSignal } from '@barefootjs/client'
+function Counter(props: { label?: string }) {
+  const [n, setN] = createSignal(0)
+  return <button onClick={() => setN(n() + 1)}>{props.label}{n()}</button>
+}
+export function Shell() {
+  return (
+    <div>
+      <Region id="main">
+        <Counter label="Count" />
+      </Region>
+    </div>
+  )
+}
+```
+
+<a id="bf122"></a>
+
+### BF122 — Loop Hides the Name a Permanent Key Reads
+
+A `data-bf-permanent` key is computed from a name, and a loop or callback between the node and a component below it binds the same name again. The unit of that component would be named from the inner value, not the one the key was written with.
+
+```tsx
+// ❌ BF122
+function Leaf() {
+  return <i />
+}
+export function Page({ id, rows }: { id: string; rows: string[] }) {
+  return (
+    <div>
+      <section data-bf-permanent={id}>
+        {rows.map(id => <Leaf key={id} />)}
+      </section>
+    </div>
+  )
+}
+```
+
+#### Fix
+
+```tsx
+// ✅ Fixed
+function Leaf() {
+  return <i />
+}
+export function Page({ id, rows }: { id: string; rows: string[] }) {
+  return (
+    <div>
+      <section data-bf-permanent={id}>
+        {rows.map(row => <Leaf key={row} />)}
+      </section>
+    </div>
+  )
+}
+```
+
 ---
 
 ## Quick Reference
@@ -585,3 +704,6 @@ export function Rows() {
 | BF101 | No template-language lowering for the expression |
 | BF102 | Adapter-specific condition not supported |
 | BF105 | Two names become the same template variable |
+| BF120 | Two permanent nodes in one file with the same literal key |
+| BF121 | Function, signal or memo passed to a component rendered in another scope unit |
+| BF122 | Loop rebinds a name a permanent key reads |
