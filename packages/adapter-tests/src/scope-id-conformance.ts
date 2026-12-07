@@ -5,7 +5,7 @@
  *
  * Every input of `SCOPE_ID_CORPUS` is rendered with the Hono reference and
  * with the adapter under test. Every scope id of both documents (`bf-s`,
- * `bf-h`, `bf-po`, `bf-scope:` comments, `scopeIdsOf`) is compared in
+ * `bf-h`, `bf-po`, `bf-scope:` comments, `scopeIdsOf`, with the marker that carries each) is compared in
  * document order, byte for byte: nothing here goes through `normalizeHTML`,
  * which erases id suffixes. Hono's ids are the expectation by construction
  * (`AGENTS.md`, "Reference Adapter"), never an adapter's current answer.

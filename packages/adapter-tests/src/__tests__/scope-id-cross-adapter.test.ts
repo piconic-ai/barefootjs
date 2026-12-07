@@ -57,7 +57,7 @@ import { renderXslateComponent, renderXslateIslands, XslateNotAvailableError } f
 import { findLimitation, limitations } from '../../limitations'
 import { jsxFixtures } from '../../fixtures'
 import { runScopeIdConformance } from '../scope-id-conformance'
-import { MINT_ROOT_PROPS, SCOPE_ID_CORPUS, scopeIdsOf } from '../scope-id-corpus'
+import { MINT_ROOT_PROPS, SCOPE_ID_CORPUS, idOfRef, scopeIdsOf } from '../scope-id-corpus'
 import type { IslandRenderer } from '../island-conformance'
 import type { RenderOptions } from '../jsx-runner'
 
@@ -151,6 +151,23 @@ describe('the ledgers', () => {
 })
 
 describe('the reference is the contract', () => {
+  // A fixture edit must not silently take a marker out of the comparison.
+  test('the corpus makes Hono write every marker the comparison reads', async () => {
+    const markers = new Set<string>()
+    for (const input of SCOPE_ID_CORPUS.filter(i => i.placement === 'harness')) {
+      const fixture = jsxFixtures.find(f => f.id === input.fixture)!
+      const html = await renderHonoComponent({
+        source: fixture.source,
+        adapter: new HonoAdapter(),
+        components: fixture.components,
+        componentName: fixture.componentName,
+        props: { ...(fixture.props ?? {}), ...MINT_ROOT_PROPS },
+      })
+      for (const ref of scopeIdsOf(html)) markers.add(ref.slice(0, ref.indexOf('=')))
+    }
+    expect([...markers].sort()).toEqual(['bf-h', 'bf-po', 'bf-s', 'bf-scope', 'bf-scope-host'])
+  })
+
   const rootIdsOf = async (fixtureId: string, calls?: number) => {
     const fixture = jsxFixtures.find(f => f.id === fixtureId)!
     const html = await renderHonoComponent({
@@ -162,7 +179,7 @@ describe('the reference is the contract', () => {
         ? { props: { ...(fixture.props ?? {}), ...MINT_ROOT_PROPS } }
         : { calls: Array.from({ length: calls }, () => ({ ...(fixture.props ?? {}) })) }),
     })
-    return scopeIdsOf(html)
+    return scopeIdsOf(html).map(idOfRef)
   }
 
   test('a harness root is the root id of the shared reference: empty call path, k = 0', async () => {

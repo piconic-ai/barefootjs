@@ -17,6 +17,8 @@ export default defineLimitation({
     'scope-id-duplicate-keys',
     'scope-id-row-key-shapes',
     'scope-id-unkeyed-loop',
+    'fragment-root-keyed-loop-row',
+    'loop-row-child-own-child-row-prop-portal',
     'scope-id-two-roots',
   ],
 })

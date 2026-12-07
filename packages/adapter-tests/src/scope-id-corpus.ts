@@ -75,6 +75,9 @@ export const SCOPE_ID_CORPUS: readonly ScopeIdInput[] = [
   { fixture: 'unit-permanent-child-independent-root', placement: 'harness' },
   { fixture: 'scope-id-permanent-in-region', placement: 'harness' },
   { fixture: 'unit-same-unit-child-keeps-host-link', placement: 'harness' },
+  // the other two markers: a fragment root's comment pair (bf-scope), a portal's owner (bf-po)
+  { fixture: 'fragment-root-keyed-loop-row', placement: 'harness' },
+  { fixture: 'loop-row-child-own-child-row-prop-portal', placement: 'harness' },
   // roots: host-placed, two of one name (occurrence number)
   { fixture: 'scope-id-two-roots', placement: 'host', calls: 2 },
 ]
@@ -88,37 +91,51 @@ export function judgeScopeIds(ledger: ScopeIdLedger, fixture: string, differs: b
   return differs ? 'must-match' : 'ok'
 }
 
+/** Where a scope id was written: an attribute, or the open comment of a fragment root (`bf-scope`, and its `h=` host link). */
+export type ScopeIdMarker = 'bf-s' | 'bf-h' | 'bf-po' | 'bf-scope' | 'bf-scope-host'
+
 /**
- * Every scope id in `html`, in document order: per opening tag its `bf-s`,
- * `bf-h` and `bf-po` (in that order, whatever order the tag spells them), and
- * per `<!--bf-scope:ID|h=HOST|...-->` comment the id and the host. Ids are
- * read as emitted: no decoding beyond the HTML attribute's own, no
- * normalization (the unit tag, the async tag and `_sN` stay).
+ * Every scope id in `html`, in document order, with the marker that carries
+ * it: per opening tag its `bf-s`, `bf-h` and `bf-po` (in that order, whatever
+ * order the tag spells them), and per `<!--bf-scope:ID|h=HOST|...-->` comment
+ * the id and the host. The marker is part of what is compared: `bf-h` (a host
+ * link) and `bf-po` (a portal owner) drive different runtime behavior, so the
+ * same id under another marker is a different answer. Ids are read as
+ * emitted: no decoding beyond the HTML attribute's own, no normalization (the
+ * unit tag, the async tag and `_sN` stay).
  *
  * The `bf-call` marker of an independent root is not read: it names the call
  * site (the id the host would have given the call), which a template adapter
  * writes on its own schedule (`independent-root-across-units`), and it is not
  * an id of an instance.
  */
-export function scopeIdsOf(html: string): string[] {
-  const ids: string[] = []
+export function scopeRefsOf(html: string): Array<{ marker: ScopeIdMarker; id: string }> {
+  const refs: Array<{ marker: ScopeIdMarker; id: string }> = []
   forEachTagAndComment(html, {
     comment: text => {
       if (!text.startsWith('bf-scope:')) return
       const segments = text.slice('bf-scope:'.length).split('|')
-      ids.push(segments[0])
-      if (segments[1]?.startsWith('h=')) ids.push(segments[1].slice(2))
+      refs.push({ marker: 'bf-scope', id: segments[0] })
+      if (segments[1]?.startsWith('h=')) refs.push({ marker: 'bf-scope-host', id: segments[1].slice(2) })
     },
     tag: text => {
       const attrs = tagAttributes(text)
-      for (const name of ['bf-s', 'bf-h', 'bf-po']) {
-        const value = attrs.get(name)
-        if (value !== undefined) ids.push(value)
+      for (const marker of ['bf-s', 'bf-h', 'bf-po'] as const) {
+        const value = attrs.get(marker)
+        if (value !== undefined) refs.push({ marker, id: value })
       }
     },
   })
-  return ids
+  return refs
 }
+
+/** `scopeRefsOf` as the strings the suite compares and prints: `marker=id`. */
+export function scopeIdsOf(html: string): string[] {
+  return scopeRefsOf(html).map(ref => `${ref.marker}=${ref.id}`)
+}
+
+/** The id of one `scopeIdsOf` entry. */
+export const idOfRef = (ref: string): string => ref.slice(ref.indexOf('=') + 1)
 
 const SLOT_SCOPE = /_s\d+$/
 

@@ -27383,6 +27383,8 @@
       "expected": "every `bf-s` is `Name_<6 base36>` plus the unit tag, derived from where the instance renders (spec/scope-ids.md), so the same page renders the same ids on every request and in every adapter",
       "actual": "renders ids with a suffix of its own (a random one, or a counter in render order), so ids differ from the reference and from render to render",
       "fixtures": [
+        "fragment-root-keyed-loop-row",
+        "loop-row-child-own-child-row-prop-portal",
         "scope-id-duplicate-keys",
         "scope-id-index-key-loop",
         "scope-id-keyed-loop",

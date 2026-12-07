@@ -3,6 +3,7 @@ import { jsxFixtures } from '../../fixtures'
 import {
   SCOPE_ID_CORPUS,
   firstDifference,
+  idOfRef,
   judgeScopeIds,
   repeatedMintedScopes,
   scopeIdsOf,
@@ -14,29 +15,41 @@ describe('scopeIdsOf', () => {
       '<div bf-s="Page_aaaaaa"><button bf-h="Page_aaaaaa" bf-m="s0" bf-s="Note_bbbbbb.main">x</button>' +
       '<p bf-po="Page_aaaaaa" bf-s="Tip_cccccc~tip"></p></div>'
     expect(scopeIdsOf(html)).toEqual([
-      'Page_aaaaaa',
-      'Note_bbbbbb.main',
-      'Page_aaaaaa',
-      'Tip_cccccc~tip',
-      'Page_aaaaaa',
+      'bf-s=Page_aaaaaa',
+      'bf-s=Note_bbbbbb.main',
+      'bf-h=Page_aaaaaa',
+      'bf-s=Tip_cccccc~tip',
+      'bf-po=Page_aaaaaa',
     ])
   })
 
   test('reads the id and the host of a bf-scope comment', () => {
     const html =
       '<!--bf-scope:Page_aaaaaa--><!--bf-scope:Row_bbbbbb_s0|h=Page_aaaaaa|m=s0|{"name":"a"}--><!--bf-/scope:Page_aaaaaa-->'
-    expect(scopeIdsOf(html)).toEqual(['Page_aaaaaa', 'Row_bbbbbb_s0', 'Page_aaaaaa'])
+    expect(scopeIdsOf(html)).toEqual(['bf-scope=Page_aaaaaa', 'bf-scope=Row_bbbbbb_s0', 'bf-scope-host=Page_aaaaaa'])
+  })
+
+  test('keeps the marker: the same id as a host link and as a portal owner is not the same answer', () => {
+    const asHost = '<i bf-s="Tip_aaaaaa" bf-h="Host_bbbbbb"></i>'
+    const asPortal = '<i bf-s="Tip_aaaaaa" bf-po="Host_bbbbbb"></i>'
+    expect(scopeIdsOf(asHost)).not.toEqual(scopeIdsOf(asPortal))
+    expect(firstDifference(scopeIdsOf(asHost), scopeIdsOf(asPortal))).toEqual({
+      index: 1,
+      expected: 'bf-h=Host_bbbbbb',
+      actual: 'bf-po=Host_bbbbbb',
+    })
+    expect(idOfRef('bf-po=Host_bbbbbb')).toBe('Host_bbbbbb')
   })
 
   test('keeps unit tags, async tags and slot suffixes as emitted', () => {
     const html = '<i bf-s="List_ab12cd.main:1:0_s0"></i><b bf-s="Card_dxp8ti^feed-3a2"></b>'
-    expect(scopeIdsOf(html)).toEqual(['List_ab12cd.main:1:0_s0', 'Card_dxp8ti^feed-3a2'])
+    expect(scopeIdsOf(html)).toEqual(['bf-s=List_ab12cd.main:1:0_s0', 'bf-s=Card_dxp8ti^feed-3a2'])
   })
 
   test('does not read bf-call, a payload that mentions an attribute, or text', () => {
     const html =
       '<b bf-s="Note_aaaaaa" bf-call="Host_bbbbbb_s0" bf-p="{&quot;x&quot;:&quot; bf-s=\\&quot;Fake_cccccc\\&quot;&quot;}">bf-s="Fake_dddddd"</b>'
-    expect(scopeIdsOf(html)).toEqual(['Note_aaaaaa'])
+    expect(scopeIdsOf(html)).toEqual(['bf-s=Note_aaaaaa'])
   })
 
   test('an element with none yields none', () => {
