@@ -320,17 +320,24 @@ share a node that contains a component call between components.
 Ownership is rendered by Hono (`bfScope` takes the host link and the call's unsendable props;
 `packages/adapter-hono/src/scope-ids.ts`): an instance whose unit differs from its host's is an
 independent root (no `bf-h` / `bf-m`, `bf-r`, its own `bf-p`), and an unsendable prop at such a
-call throws. The client needs no matching code: the hydration walk initializes an element
-without `bf-h`, and a host's `initChild` for an element that is not its own is a no-op. The
-router and the runtime keep the detached-root handling of a permanent child that a host does
-initialize (a client-created child; a template adapter's child until its layer). Template
-adapters are the remaining work.
+call throws. The hydration walk initializes an element without `bf-h`, and a host's `initChild`
+for an element that is not its own is a no-op. The one place the client acts on it is the first
+hydration of a conditional, which may rebuild the content the server rendered: a call there that
+crossed a unit is not the host's to rebuild, so the node the server rendered is kept (moved, never
+cloned) and is initialized once from its own payload. Which call a node belongs to is written on
+it, not guessed from its component name or its place: the server gives an independent root
+`bf-call="<host scope id>_<slot>"`, the id its host would have given the call, and the host's
+template derives the same id from its own scope id and the call's slot. A call that crossed no
+unit has no such node and is rebuilt as the host's own, so a hosted and an independent call of one
+component in one conditional are told apart in either order. The router and the runtime keep the
+detached-root handling of a permanent child that a host does initialize (a client-created child; a
+template adapter's child until its layer). Template adapters are the remaining work: a template
+adapter that renders an independent root writes `bf-call` too, or its conditionals rebuild that
+root as a hosted child on the first hydration.
 
 Not covered yet: Hono's own `Suspense` retry and `ErrorBoundary` fallback (their element ids and
 re-renders are Hono's), JSX stringified by user code, `hono/jsx` used directly (roots there have
 an empty call path and are told apart by the occurrence number), and byte-identity of a streamed
 render. Hosts' explicit scope ids (`__instanceId` on a call inside a compiled tree) are honoured
-only where they belong to the instance's own unit. Ownership across units (host links, `bf-p`,
-independent roots, the render-time error for an unsendable prop) is the next step; so are the
-template adapters. Until a template adapter adopts the placement the compiler gives it, it keeps
-minting random suffixes.
+only where they belong to the instance's own unit. The template adapters are the next step: until
+a template adapter adopts the placement the compiler gives it, it keeps minting random suffixes.
