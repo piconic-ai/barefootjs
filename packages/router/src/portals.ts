@@ -162,8 +162,8 @@ function hasTakenAncestor(el: Element, taken: ReadonlySet<Element>): boolean {
  * `kept` is every live node the navigation's document-wide permanent match
  * keeps (morph-preserved `[data-bf-permanent]` nodes). Their scopes are skipped
  * on both sides: their live portals stay, and no incoming copy is imported.
- * That covers a kept node still in `outgoing` because a later swap of the same
- * navigation takes it into another region.
+ * That covers a kept node rendered inside an outgoing portal (the portal
+ * leaves, but ownership does not pass through the node to its own portals).
  */
 export function swapPortals(
   region: Element,

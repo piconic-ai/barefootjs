@@ -317,7 +317,55 @@ describe('@barefootjs/router — data-bf-permanent matched document-wide across 
     expect(ra.contains(q)).toBe(true)
     expect(p.contains(ra)).toBe(true)
     expect(document.contains(p)).toBe(true)
-    // P's placeholder in B rendered fresh.
+    // P's placeholder in B rendered fresh. The live P still wraps A, so this is
+    // the one case where a key ends up with two nodes: the live P and the
+    // fresh copy in B (both Q nodes are one: the live Q, moved into A).
     expect(rb.querySelector('[data-bf-permanent="p"]')?.textContent).toBe('fresh p')
+    const ps = Array.from(document.querySelectorAll('[data-bf-permanent="p"]'))
+    expect(ps.length).toBe(2)
+    expect(ps[0]).toBe(p)
+    expect(ps[1]).not.toBe(p)
+    expect(document.querySelectorAll('[data-bf-permanent="q"]').length).toBe(1)
+  })
+
+  test('an acyclic plan commits whatever the swap order (a region carried by a later move)', async () => {
+    // P ⊃ Q ⊃ region A, X ⊃ region B, region C outside both. The incoming page
+    // matches A ← X, B ← P, C ← Q. Swapping A then B region by region would put
+    // B inside P (through X in A, inside Q, inside P) and then try to move P
+    // into B. Built in two phases, every live node leaves first, so the result
+    // is C ⊃ Q ⊃ A ⊃ X ⊃ B ⊃ P.
+    document.body.innerHTML =
+      '<div data-bf-permanent="p" id="P"><div data-bf-permanent="q" id="Q">' +
+      '<div bf-region="r:0" id="ra"><p>a</p></div></div></div>' +
+      '<div data-bf-permanent="x" id="X"><div bf-region="r:1" id="rb"><p>b</p></div></div>' +
+      '<div bf-region="r:2" id="rc"><p>c</p></div>'
+    const [p, q, x] = ['P', 'Q', 'X'].map((id) => document.getElementById(id) as Element)
+    const [ra, rb, rc] = ['ra', 'rb', 'rc'].map((id) => document.getElementById(id) as Element)
+    mockFetch(() =>
+      '<!doctype html><html><head><title>p</title></head><body>' +
+      '<div bf-region="r:0" id="ra"><p>a2</p><div data-bf-permanent="x">fresh x</div></div>' +
+      '<div bf-region="r:1" id="rb"><p>b2</p><div data-bf-permanent="p">fresh p</div></div>' +
+      '<div bf-region="r:2" id="rc"><p>c2</p><div data-bf-permanent="q">fresh q</div></div>' +
+      '</body></html>',
+    )
+    router = startRouter({ rehydrate: () => {}, dispose: () => {} })
+    await navigate('/b')
+    await flush()
+
+    // Every region swapped (same region elements, new content)…
+    expect(ra.firstElementChild?.textContent).toBe('a2')
+    expect(rb.firstElementChild?.textContent).toBe('b2')
+    expect(rc.firstElementChild?.textContent).toBe('c2')
+    // …every live node kept, one per key, nested as the incoming page says.
+    for (const key of ['p', 'q', 'x']) {
+      expect(document.querySelectorAll(`[data-bf-permanent="${key}"]`).length).toBe(1)
+    }
+    expect(document.body.contains(rc)).toBe(true)
+    expect(q.parentElement).toBe(rc)
+    expect(ra.parentElement).toBe(q)
+    expect(x.parentElement).toBe(ra)
+    expect(rb.parentElement).toBe(x)
+    expect(p.parentElement).toBe(rb)
+    expect(p.textContent).not.toContain('fresh')
   })
 })

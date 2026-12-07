@@ -224,8 +224,12 @@ at `@barefootjs/client/runtime` (`disposeScope`/`rehydrateScope`). Neither may s
   so each permanent key has one live node: an incoming placeholder in any swapped region takes
   the live node with its key from wherever it is (another swapped region, or inside another kept
   permanent node), first in document order, and a placeholder inside an already matched one is
-  discarded with it. Moves that together would put a live node inside itself are dropped (the
-  last matched of the cycle renders fresh), and portal ownership never passes through a kept node.
+  discarded with it. Every swap's new content is built (moving every matched live node) before
+  any region's children are replaced, so any plan without a move cycle commits whatever the swap
+  order. A move cycle (moves that together would put a live node inside itself) is the one case
+  where a key ends up with two nodes: the pair matched last in the cycle is dropped, its
+  placeholder renders fresh, and its live node stays where it is. Portal ownership never passes
+  through a kept node.
   A permanent node that is a child component's root runs its init in a root of its own, under
   its parent's owner: before a swap disposes the outgoing content, a permanent root that one of
   the outgoing roots owns (read from the reactive owner chain) and whose node has moved into the
