@@ -1909,6 +1909,17 @@ import { fixture as clientParentServerChild } from './client-parent-server-child
 import { fixture as unitRegionChildIndependentRoot } from './unit-region-child-independent-root'
 import { fixture as unitPermanentChildIndependentRoot } from './unit-permanent-child-independent-root'
 import { fixture as unitSameUnitChildKeepsHostLink } from './unit-same-unit-child-keeps-host-link'
+import { fixture as scopeIdSlotChildren } from './scope-id-slot-children'
+import { fixture as scopeIdKeyedLoop } from './scope-id-keyed-loop'
+import { fixture as scopeIdIndexKeyLoop } from './scope-id-index-key-loop'
+import { fixture as scopeIdUnkeyedLoop } from './scope-id-unkeyed-loop'
+import { fixture as scopeIdNestedLoops } from './scope-id-nested-loops'
+import { fixture as scopeIdDuplicateKeys } from './scope-id-duplicate-keys'
+import { fixture as scopeIdRowKeyShapes } from './scope-id-row-key-shapes'
+import { fixture as scopeIdEmptyRowKey } from './scope-id-empty-row-key'
+import { fixture as scopeIdLoopThroughServerComponent } from './scope-id-loop-through-server-component'
+import { fixture as scopeIdPermanentInRegion } from './scope-id-permanent-in-region'
+import { fixture as scopeIdTwoRoots } from './scope-id-two-roots'
 import { fixture as clientParentServerFragmentChild } from './client-parent-server-fragment-child'
 import { fixture as clientParentServerGrandchild } from './client-parent-server-grandchild'
 import { fixture as clientParentServerFragmentGrandchild } from './client-parent-server-fragment-grandchild'
@@ -3620,6 +3631,17 @@ export const jsxFixtures: JSXFixture[] = [
   unitRegionChildIndependentRoot,
   unitPermanentChildIndependentRoot,
   unitSameUnitChildKeepsHostLink,
+  scopeIdSlotChildren,
+  scopeIdKeyedLoop,
+  scopeIdIndexKeyLoop,
+  scopeIdUnkeyedLoop,
+  scopeIdNestedLoops,
+  scopeIdDuplicateKeys,
+  scopeIdRowKeyShapes,
+  scopeIdEmptyRowKey,
+  scopeIdLoopThroughServerComponent,
+  scopeIdPermanentInRegion,
+  scopeIdTwoRoots,
   clientParentServerFragmentChild,
   clientParentServerGrandchild,
   clientParentServerFragmentGrandchild,

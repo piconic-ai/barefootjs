@@ -264,6 +264,7 @@ export const CSR_SKIP_FIXTURES: ReadonlySet<string> = new Set([
   'unit-region-child-independent-root',
   'unit-permanent-child-independent-root',
   'unit-same-unit-child-keeps-host-link',
+  'scope-id-permanent-in-region',
   // `conditional-return-fragment-branch` graduated out of this set (#3063):
   // the shape now refuses to compile (BF029) instead of silently diverging
   // between SSR and a pure client mount, so the fixture carries no
@@ -425,6 +426,7 @@ export const CSR_RENDER_DIVERGENCES: Readonly<Record<string, { limitation: strin
   'server-component-toggled-children-open': { limitation: 'csr-server-component-child-scope' },
   'server-component-toggled-children-closed': { limitation: 'csr-server-component-child-scope' },
   'children-body-const-fallback-read': { limitation: 'csr-server-component-child-scope' },
+  'scope-id-loop-through-server-component': { limitation: 'csr-server-component-child-scope' },
   // An object const holding an arrow, read for a listed key in markup: the
   // CSR template does not carry the const, so `{H.safe}` renders empty.
   'module-const-inherited-key-object-safe': { limitation: 'csr-template-object-const-function-property' },

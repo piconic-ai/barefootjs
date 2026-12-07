@@ -13,5 +13,6 @@ export default defineLimitation({
     'unit-region-child-independent-root',
     'unit-permanent-child-independent-root',
     'unit-same-unit-child-keeps-host-link',
+    'scope-id-permanent-in-region',
   ],
 })
