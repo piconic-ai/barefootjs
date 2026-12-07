@@ -327,7 +327,8 @@ crossed a unit is not the host's to rebuild, so the node the server rendered is 
 cloned) and is initialized once from its own payload. Which call a node belongs to is written on
 it, not guessed from its component name or its place: the server gives an independent root
 `bf-call="<host scope id>_<slot>"`, the id its host would have given the call, and the host's
-template derives the same id from its own scope id and the call's slot. A call that crossed no
+template derives the same id from its own scope id and the call's slot. The rows of a keyed loop
+share one call site, so a row is told apart by its key, the `data-key` the server writes on it. A call that crossed no
 unit has no such node and is rebuilt as the host's own, so a hosted and an independent call of one
 component in one conditional are told apart in either order. The router and the runtime keep the
 detached-root handling of a permanent child that a host does initialize (a client-created child; a
