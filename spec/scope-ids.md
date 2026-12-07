@@ -283,7 +283,13 @@ are invoked. The unit of an instance is the Hono context value set by what opens
 passed inside its own region, so the unit is known only when the instance renders. Call paths come
 from the `@barefootjs/hono/jsx` runtime, which links each node to the node that received it. A
 captured portal keeps the unit and domain it was written in. An id is random only where there is
-no per-render state: a compiled component stringified outside every render entry.
+no per-render state: a compiled component stringified outside every render entry. A call path
+continues through what a component returns, so a wrapper's call position is part of the path of
+the roots it renders. A dynamic `data-bf-permanent` key is evaluated where each use is written
+(the attribute, the unit of what is inside, the root's own id), so it has to be a pure function of
+the data, like a React key. A component whose root branches open different units mints its
+context-unit id first and again, in the unit of the branch that renders, when that branch
+renders; the first is reserved in the used-set and not emitted.
 
 Not covered yet: Hono's own `Suspense` retry and `ErrorBoundary` fallback (their element ids and
 re-renders are Hono's), JSX stringified by user code, `hono/jsx` used directly (roots there have

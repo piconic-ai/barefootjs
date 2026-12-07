@@ -273,6 +273,8 @@ export class HonoAdapter extends JsxAdapter implements IRNodeEmitter<HonoRenderC
   private isClientComponent: boolean = false
   private hasClientInteractivity: boolean = false
   private currentComponentHasProps: boolean = false
+  /** The component being generated has root branches that open different units (`scopeUnits.rootVaries`). */
+  private currentRootVaries: boolean = false
   /**
    * Per-call relative-import rewriter supplied by the build pipeline so
    * source-authored relative paths resolve correctly from the emitted
@@ -411,7 +413,7 @@ export class HonoAdapter extends JsxAdapter implements IRNodeEmitter<HonoRenderC
 
   /** The import of the scope-id runtime helpers `componentCode` uses (scope-ids.ts). */
   private scopeRuntimeImport(componentCode: string): string[] {
-    const used = ['bfScope', 'bfRow', 'bfRegionUnit', 'bfPermanentUnit', 'BfUnit', 'BfDomain']
+    const used = ['bfScope', 'bfRow', 'bfRegionUnit', 'bfPermanentUnit', 'BfUnit', 'BfDomain', 'BfRootAt']
       .filter(name => new RegExp(`\\b${name}\\b`).test(componentCode))
     return used.length > 0 ? [`import { ${used.join(', ')} } from '@barefootjs/hono/scope-ids'`] : []
   }
@@ -639,6 +641,7 @@ export class HonoAdapter extends JsxAdapter implements IRNodeEmitter<HonoRenderC
     // This is needed when: (1) the component has its own props to serialize, OR
     // (2) the component's root is a component and it's a client component (namespaced props pass-through)
     this.currentComponentHasProps = hasPropsToSerialize || (hasClientInteractivity && isRootComponent)
+    this.currentRootVaries = ir.metadata.scopeUnits?.rootVaries === true
     let jsxBody = isIfStatement ? '' : this.renderNode(ir.root, {
       isRootOfClientComponent: hasClientInteractivity && isRootComponent
     })
@@ -931,6 +934,22 @@ export class HonoAdapter extends JsxAdapter implements IRNodeEmitter<HonoRenderC
   }
 
   renderElement(element: IRElement, ctx?: { isLoopItemRoot?: boolean }): string {
+    return this.atRootUnit(element, this.renderElementIn(element, ctx))
+  }
+
+  /**
+   * A root element that opens a unit, in a component whose roots disagree on
+   * the unit they open: the instance is minted when this branch renders
+   * (`BfRootAt`), so its id, the ids of what it hosts and the row path they
+   * continue are the ones of this root.
+   */
+  private atRootUnit(element: IRElement, rendered: string): string {
+    const unit = this.currentRootVaries && element.needsScope ? unitOpenedByElement(element) : null
+    if (!unit) return rendered
+    return `<BfRootAt from={__bf} unit={${this.unitJs(unit)}} render={(__bf) => { const __scopeId = __bf.id; const __bfRow = __bf.row; return (${rendered}) }} />`
+  }
+
+  private renderElementIn(element: IRElement, ctx?: { isLoopItemRoot?: boolean }): string {
     const tag = element.tag
     const attrs = this.renderAttributes(element)
     // A region or permanent node: what renders inside belongs to its unit.

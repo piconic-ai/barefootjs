@@ -75,6 +75,10 @@ interface ScopeIdSlot {
   unit: ReturnType<typeof createContext<ScopeUnit>>
   /** Component functions this module renders itself: never wrapped as async boundaries. */
   internal: WeakSet<object>
+  /** The `BfUnit` components of every bundled copy: a node of one opens a unit for the call path. */
+  unitComponents: WeakSet<object>
+  /** The node whose component function is running now: set by the JSX runtime, read by `bfScope`, in whichever copy. */
+  running: { call: unknown }
 }
 
 const SLOT_KEY = Symbol.for('barefootjs.hono.scopeIds')
@@ -85,10 +89,12 @@ function slot(): ScopeIdSlot {
     domain: createContext<RenderDomain | null>(null),
     unit: createContext<ScopeUnit>(DOCUMENT_UNIT),
     internal: new WeakSet(),
+    unitComponents: new WeakSet(),
+    running: { call: undefined },
   })
 }
 
-const { domain: DomainContext, unit: UnitContext, internal: INTERNAL } = slot()
+const { domain: DomainContext, unit: UnitContext, internal: INTERNAL, unitComponents: UNIT_COMPONENTS, running: RUNNING } = slot()
 
 /** Where a node was received: the registry symbols, so every bundled copy of this module agrees. */
 const PARENT: unique symbol = Symbol.for('barefootjs.hono.scopeIds.parent')
@@ -176,8 +182,9 @@ export function bfPermanentUnit(marker: unknown, id?: unknown): ScopeUnit | null
   return key === null ? null : { kind: 'permanent', key }
 }
 
+/** The attribute text Hono emits for `value` (`false` is the text `false`; only `undefined` and `null` omit it). */
 function attrText(value: unknown): string {
-  return value === undefined || value === null || value === false || value === true ? '' : String(value)
+  return value === undefined || value === null ? '' : String(value)
 }
 
 /** `unit` for everything rendered under it; `null` (no unit) renders `children` as they are. */
@@ -185,6 +192,13 @@ export const BfUnit = internal(function BfUnit(props: { unit: ScopeUnit | null; 
   if (!props.unit) return props.children
   return jsx(UnitContext.Provider as unknown as Function, { value: props.unit, children: props.children })
 })
+
+UNIT_COMPONENTS.add(BfUnit)
+
+/** Whether `node` is a `BfUnit` of any bundled copy of this module. */
+function isUnitNode(node: TrackedNode | undefined): boolean {
+  return typeof node?.tag === 'function' && UNIT_COMPONENTS.has(node.tag) && !!node.props?.unit
+}
 
 /**
  * `children` rendered inside `unit`, as a node whose children are linked to it:
@@ -286,6 +300,22 @@ export function linkChildren(parent: unknown): void {
   if (node.children && node.children.length > 0) linkList(node, node.children, [])
 }
 
+/**
+ * What a component call returned continues the call's path: the returned
+ * subtree sits inside the call, so two calls of one wrapper that each return
+ * `<span><Counter /></span>` give their counters different paths. A node that
+ * is already a child of the call (a `children` it handed back) keeps its step.
+ */
+function linkReturned(call: unknown, result: unknown): void {
+  const parent = call as TrackedNode
+  if (Array.isArray(result)) return linkList(parent, [result], [])
+  if (!isValidElement(result)) return
+  const node = result as unknown as TrackedNode
+  if (node[PARENT] === parent) return
+  node[PARENT] = parent
+  node[STEP] = 0
+}
+
 function stepsOf(step: number | number[]): readonly number[] {
   return typeof step === 'number' ? [step] : step
 }
@@ -305,7 +335,7 @@ export function callPath(node: unknown): string {
     if (step === undefined || !parent) break
     levels.push(stepsOf(step))
     // The unit began here: what is inside it counts from this node.
-    if (parent.tag === BfUnit && parent.props?.unit) break
+    if (isUnitNode(parent)) break
     cur = parent
   }
   let path = ''
@@ -315,9 +345,6 @@ export function callPath(node: unknown): string {
   return path
 }
 
-/** The node whose component function is running now (set by the JSX runtime around the call, read by `bfScope`). */
-let runningCall: unknown
-
 function isFrameworkTag(tag: Function): boolean {
   if (tag === Fragment || tag === Suspense || tag === ErrorBoundary) return true
   // A context's provider renders its children inside its own call.
@@ -325,24 +352,28 @@ function isFrameworkTag(tag: Function): boolean {
 }
 
 function runBoundary(tag: Function, node: unknown, props: Record<string, unknown>): unknown {
-  const outer = runningCall
-  runningCall = node
+  const outer = RUNNING.call
+  RUNNING.call = node
   let result: unknown
   try {
     result = tag.call(null, props)
   } finally {
-    runningCall = outer
+    RUNNING.call = outer
   }
-  if (!(result instanceof Promise)) return result
+  if (!(result instanceof Promise)) {
+    linkReturned(node, result)
+    return result
+  }
   // An async boundary: its content is stringified when the promise settles,
   // so it mints in a domain of its own, numbered now, while invocation still
   // follows the source.
   const parent = currentDomain()
   if (!parent) return result
   const domain = enterDomain(parent)
-  return result.then(content =>
-    jsx(DomainContext.Provider as unknown as Function, { value: domain, children: content }),
-  )
+  return result.then(content => {
+    linkReturned(node, content)
+    return jsx(DomainContext.Provider as unknown as Function, { value: domain, children: content })
+  })
 }
 
 /**
@@ -371,7 +402,7 @@ export function scopeUnitProps(props: Record<string, unknown>): Record<string, u
   const unit = elementUnit(props)
   if (!unit) return props
   const first = Array.isArray(props.children) ? props.children[0] : props.children
-  if (isValidElement(first) && (first as unknown as TrackedNode).tag === BfUnit) return props
+  if (isValidElement(first) && isUnitNode(first as unknown as TrackedNode)) return props
   return { ...props, children: unitNode(unit, props.children) }
 }
 
@@ -402,6 +433,12 @@ export interface MintedScope {
   row: string
   /** Its unit tag, for its children to compare with their own. */
   unit: string
+  /**
+   * The same instance minted in `own` instead: for a component whose root
+   * branches open different units, the one that renders names it
+   * (`IRMetadata.scopeUnits.rootVaries`).
+   */
+  at(own: ScopeUnit | null): MintedScope
 }
 
 function randomSuffix(): string {
@@ -417,19 +454,38 @@ function randomSuffix(): string {
  * parent placed it, a root (`callPath`) when nothing did.
  */
 export function bfScope(name: string, input: ScopeInput): MintedScope {
+  return mintAt(name, input, RUNNING.call)
+}
+
+/** `bfScope` for the call `call` (the node whose function runs now, or ran when the instance first minted). */
+function mintAt(name: string, input: ScopeInput, call: unknown): MintedScope {
   const unit = input.own ?? useContext(UnitContext)
   const tag = unitTag(unit)
+  const at = (own: ScopeUnit | null): MintedScope => mintAt(name, { ...input, own }, call)
   const parent = input.hostScope ? input.scope || input.instance : input.instance || input.scope
   const adoptable = input.hostScope ? parent : input.instance
   // A received id with no received unit comes from a caller that is no compiled parent
   // (a test harness, a benchmark calling the function): there is nothing to compare, it is adopted.
   if (adoptable && (input.unit === undefined || input.unit === tag)) {
-    return { id: adoptable, row: input.row ?? '', unit: tag }
+    return { id: adoptable, row: input.row ?? '', unit: tag, at }
   }
   const domain = currentDomain()
-  if (!domain) return { id: `${name}_${randomSuffix()}${tag}`, row: '', unit: tag }
+  if (!domain) return { id: `${name}_${randomSuffix()}${tag}`, row: '', unit: tag, at }
   const position: ScopePosition = parent
     ? { kind: 'child', unit, parent, row: input.row ?? '', async: domain.ordinals }
-    : { kind: 'root', unit, path: callPath(runningCall), async: domain.ordinals }
-  return { id: mintScopeId(domain.used, name, position), row: '', unit: tag }
+    : { kind: 'root', unit, path: callPath(call), async: domain.ordinals }
+  return { id: mintScopeId(domain.used, name, position), row: '', unit: tag, at }
 }
+
+/**
+ * `render` given the instance minted in `unit`: the root branch of a component
+ * whose roots open different units (`scopeUnits.rootVaries`). Minting happens
+ * when the branch renders, so the id carries the unit of the root that is there.
+ */
+export const BfRootAt = internal(function BfRootAt(props: {
+  from: MintedScope
+  unit: ScopeUnit | null
+  render: (scope: MintedScope) => Child
+}): Child {
+  return props.render(props.from.at(props.unit))
+})

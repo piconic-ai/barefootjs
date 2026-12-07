@@ -80,14 +80,13 @@ describe('a buffered render is a function of the tree', () => {
     expect(new Set(ids).size).toBe(2)
   })
 
-  test('the same through a Hono request, with and without the page renderer around it', async () => {
+  test('the same through a Hono request', async () => {
     const app = new Hono()
     app.use('*', jsxRenderer(({ children }) => <html><body>{children}</body></html>))
     app.get('/', c => c.render(<Page />))
     const a = await (await app.request('/')).text()
     const b = await (await app.request('/')).text()
     expect(b).toBe(a)
-    expect(bfIds(a)).toEqual(bfIds(await renderToHtml(<Page />)))
   })
 
   test('a component stringified outside every render entry has no used-set to keep ids unique, so its suffix is random', () => {
@@ -110,6 +109,33 @@ describe('call paths', () => {
   test('the same call written at two places in the tree gets two ids', async () => {
     const ids = bfIds(await renderToHtml(<div><section><Counter /></section><aside><Counter /></aside></div>))
     expect(new Set(ids).size).toBe(2)
+  })
+
+  test('what a component returns continues its call path: the second of two wrappers keeps its id when the first goes away', async () => {
+    const Wrapper = () => <span><Counter /></span>
+    const both = bfIds(await renderToHtml(<div><Wrapper /><Wrapper /></div>))
+    expect(new Set(both).size).toBe(2)
+    const second = bfIds(await renderToHtml(<div>{null}<Wrapper /></div>))
+    expect(second).toEqual([both[1]])
+  })
+
+  test('the same through an async wrapper', async () => {
+    const Slow = () => delay(1, <span><Counter /></span>)
+    const both = bfIds(await renderToHtml(<div><Slow /><Slow /></div>))
+    expect(new Set(both).size).toBe(2)
+  })
+
+  test('a second bundled copy of the runtime sees the call the first one tracks', async () => {
+    // The package bundles its entry points separately: the JSX runtime and `bfScope`
+    // can come from different copies of scope-ids.ts and still have to agree.
+    const other = await import('../scope-ids.ts?second-copy') as typeof import('../scope-ids')
+    expect(other.bfScope).not.toBe(bfScope)
+    const Split = () => <b bf-s={other.bfScope('Counter', {}).id} />
+    const withLeft = bfIds(await renderToHtml(<div><Counter /><Split /></div>))
+    const noLeft = bfIds(await renderToHtml(<div>{null}<Split /></div>))
+    const whole = bfIds(await renderToHtml(<div><Counter /><Counter /></div>))
+    expect(noLeft).toEqual([withLeft[1]])
+    expect(withLeft).toEqual(whole)
   })
 
   test('a layout places its children in a region: the page inside keeps its own position, and the shell is equal across pages', async () => {
@@ -141,6 +167,11 @@ describe('units', () => {
     const [inside, outside] = bfIds(html)
     expect(inside).toMatch(/^Counter_[a-z0-9]{6}~player$/)
     expect(outside).toMatch(/^Counter_[a-z0-9]{6}$/)
+  })
+
+  test('a boolean marker is the text Hono emits, as the router reads it', () => {
+    expect(bfPermanentUnit(false, 'player')).toEqual({ kind: 'permanent', key: 'false' })
+    expect(bfPermanentUnit(true, 'player')).toEqual({ kind: 'permanent', key: 'true' })
   })
 
   test('a permanent key falls back to the id, and an empty key opens no unit', () => {
@@ -218,23 +249,28 @@ describe('async domains', () => {
     expect(ids[1]).toMatch(/:1$/)
   })
 
-  // Counter at call paths [85888] and [352093]: the pair scope-ids.json uses
-  // for a collision (their k = 0 hashes are equal).
-  // The tracked runtime, so the Counter's call path is its index among its siblings.
-  const wrapped = (index: number) =>
-    jsxs('div', { children: [...Array<null>(index).fill(null), <Counter />] })
+  // Two instances minted at one position collide (the same hash); the occurrence rule
+  // separates them within a domain, and a domain of its own starts again at k = 0.
+  // (`Counter` at call paths [85888] and [352093] is that pair in scope-ids.json; a call
+  // path now includes the wrapper calls around it, so the runtime test builds the
+  // collision from one child position instead.)
+  const SamePosition = () => <b bf-s={bfScope('Counter', { scope: 'Shell_aaaaaa', unit: '' }).id} />
+  const Twice = () => <div><SamePosition /><SamePosition /></div>
 
   test('the colliding pair in one domain: the second advances k', async () => {
-    const html = await renderToHtml(<div>{wrapped(85888)}{wrapped(352093)}</div>)
-    // Two roots of one name inside one tree: distinct by position or by k.
-    expect(new Set(bfIds(html)).size).toBe(2)
+    const [first, second] = bfIds(await renderToHtml(<Twice />))
+    expect(first).toMatch(/^Counter_[a-z0-9]{6}$/)
+    expect(second).toMatch(/^Counter_[a-z0-9]{6}$/)
+    expect(second).not.toBe(first)
   })
 
   test('the colliding pair in two async domains keeps k = 0 in both', async () => {
-    const A = () => delay(1, wrapped(85888))
-    const B = () => delay(1, wrapped(352093))
-    const html = await renderToHtml(<div><A /><B /></div>)
-    expect(bfIds(html)).toEqual(['Counter_fikoa3:0', 'Counter_fikoa3:1'])
+    const A = () => delay(1, <SamePosition />)
+    const B = () => delay(1, <SamePosition />)
+    const [inFirst, inSecond] = bfIds(await renderToHtml(<div><A /><B /></div>))
+    const [plain] = bfIds(await renderToHtml(<SamePosition />))
+    expect(inFirst).toBe(`${plain}:0`)
+    expect(inSecond).toBe(`${plain}:1`)
   })
 
   test('BfAsync is a domain, and its retry mints in that domain again with k = 1, the same on every run', async () => {
@@ -396,6 +432,23 @@ export function Page(props: { tracks: { id: string }[] }) {
     expect(audio.filter(id => id.endsWith(tag('track-b')))).toHaveLength(1)
     // The call outside every unit is a slot of its parent and adopts the parent's scope.
     expect(ids).toContain('test_s4')
+  })
+
+  test('a component whose root branches open different units mints in the branch that renders', async () => {
+    const source = `'use client'
+import { createSignal } from '@barefootjs/client'
+export function Page(props: { pinned: boolean }) {
+  const [n, setN] = createSignal(0)
+  if (props.pinned) return <button data-bf-permanent="active" onClick={() => setN(n() + 1)}>{n()}</button>
+  return <button onClick={() => setN(n() + 1)}>{n()}</button>
+}`
+    const render = async (pinned: boolean) => bfIds(await renderHonoComponent({
+      source, adapter: new HonoAdapter(), componentName: 'Page', props: { pinned, __instanceId: undefined },
+    }))
+    const [pinned] = await render(true)
+    const [plain] = await render(false)
+    expect(pinned).toMatch(/^Page_[a-z0-9]{6}~active$/)
+    expect(plain).toMatch(/^Page_[a-z0-9]{6}$/)
   })
 
   test('emitted component code carries no Math.random', async () => {
