@@ -474,16 +474,31 @@ function lexicalUnit(call: CallFacts): IRScopeUnit | undefined {
 export function resolveCallUnit(call: CallFacts, lookup: ScopeUnitsLookup): ResolvedUnit {
   const resolved = resolveKnown(call, lookup)
   const lexical = lexicalUnit(call)
-  return resolved.kind === 'unknown' && lexical ? { ...resolved, lexical } : resolved
+  return resolved.kind === 'unknown' && lexical ? { lexical, ...resolved } : resolved
+}
+
+/** The unit around a call, from the call alone: the one it opens, else the units around it and where its slots are placed. */
+function unitAroundCall(call: CallFacts, lookup: ScopeUnitsLookup): ResolvedUnit {
+  if (call.opens) return ownedByCaller(call.opens)
+  return unitAround(call.inUnit, call.passedVia, lookup, new Set(), ownedByCaller)
+}
+
+/**
+ * A callee whose rendered roots differ: which root the instance has is known only
+ * at render, but every root sits inside the unit around the call, so when that
+ * unit is known the instance is in it or deeper (`lexical`).
+ */
+function aroundWhenRootVaries(call: CallFacts, lookup: ScopeUnitsLookup): ResolvedUnit {
+  const around = unitAroundCall(call, lookup)
+  return around.kind === 'unit' ? { kind: 'unknown', reason: 'ambiguous', lexical: around.unit } : { kind: 'unknown', reason: 'ambiguous' }
 }
 
 function resolveKnown(call: CallFacts, lookup: ScopeUnitsLookup): ResolvedUnit {
   const callee = lookup(call.name)
   if (!callee) return { kind: 'unknown', reason: 'callee' }
-  if (callee.rootVaries) return { kind: 'unknown', reason: 'ambiguous' }
+  if (callee.rootVaries) return aroundWhenRootVaries(call, lookup)
   if (callee.root) return ownedByCallee(callee.root)
-  if (call.opens) return ownedByCaller(call.opens)
-  return unitAround(call.inUnit, call.passedVia, lookup, new Set(), ownedByCaller)
+  return unitAroundCall(call, lookup)
 }
 
 /** A unit whose key is evaluated at render may come out empty and then be no unit at all. */
@@ -554,6 +569,11 @@ function crossingErrors(host: ComponentIR, marked: readonly IRComponent[], conte
 // Entry
 // =============================================================================
 
+/** A callee whose root element opens a unit, or may (its rendered roots differ). */
+function opensUnit(units: IRScopeUnits | undefined): boolean {
+  return units !== undefined && (units.root !== undefined || units.rootVaries === true)
+}
+
 /**
  * A call nothing around it marks still crosses a unit when its callee, known
  * in this file, opens one at its own root element. Such a call is marked now;
@@ -562,7 +582,7 @@ function crossingErrors(host: ComponentIR, marked: readonly IRComponent[], conte
 function markByCalleeRoot(states: ReadonlyMap<ComponentIR, PassState>, byName: ReadonlyMap<string, ComponentIR>): void {
   for (const state of states.values()) {
     for (const call of state.unmarked) {
-      if (byName.get(call.name)?.metadata.scopeUnits?.root) state.marked.push(call)
+      if (opensUnit(byName.get(call.name)?.metadata.scopeUnits)) state.marked.push(call)
       else delete call.unsendableProps
     }
   }

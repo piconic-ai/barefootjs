@@ -344,6 +344,26 @@ describe('which calls cross a unit boundary (spec/scope-ids.md "Ownership across
     expect(resolved(c, 'Page', 'Panel')).toEqual({ unit: { kind: 'unknown', reason: 'ambiguous' }, crosses: null })
   })
 
+  test('a callee whose root varies still carries the props that cannot cross, and its placement still proves the crossing', () => {
+    const { errors, ir } = compile(`function Counter(props: { onSave?: () => void; flip?: boolean }) {
+        const [n, setN] = createSignal(0)
+        if (props.flip) return <button data-bf-permanent="counter" onClick={() => setN(n() + 1)}>{n()}</button>
+        return <button onClick={() => setN(n() + 1)}>{n()}</button> }
+      function Side({ children }: { children?: unknown }) { return <aside data-bf-permanent="side">{children}</aside> }
+      export function Direct() {
+        const [x, setX] = createSignal(0)
+        return <main><Counter onSave={() => setX(1)} /></main> }
+      export function Placed() {
+        const [x, setX] = createSignal(0)
+        return <main><Side><Counter onSave={() => setX(1)} /></Side></main> }`)
+    // Direct: nothing shows the crossing except a branch of the callee: left to the render, but marked.
+    expect(callOf(ir('Direct'), 'Counter').unsendableProps).toEqual([{ name: 'onSave', why: 'function' }])
+    // Placed: every branch is inside the layout's unit or deeper, so it crosses whichever root is rendered.
+    const found = errors.filter(e => e.code === ErrorCodes.UNIT_CROSSING_UNSENDABLE_PROP)
+    expect(found).toHaveLength(1)
+    expect(found[0].message).toContain('"side"')
+  })
+
   test('an interactive child in a slot that only one branch puts in a unit is not silently sent across', () => {
     const { errors, ir } = compile(`function Counter(props: { onSave?: () => void }) {
         const [n, setN] = createSignal(0)
