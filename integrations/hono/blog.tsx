@@ -27,6 +27,8 @@ import { ThemeToggle } from '@/components/ThemeToggle'
 import { NowPlaying } from '@/components/NowPlaying'
 import { PostList } from '@/components/PostList'
 import { PostArticle } from '@/components/PostArticle'
+import { HomePage, PostPage } from '@/components/BlogPages'
+import { ChipBoard, Deck } from '@/components/ChipBoard'
 import { allTags, listItems, articleNav } from '../shared/blog/posts'
 import { Assets } from './dist/bf-assets'
 
@@ -34,7 +36,7 @@ const BASE_PATH = process.env.BASE_PATH ?? '/integrations/hono'
 /** Where the blog is mounted; every link is built relative to this. */
 const BASE = `${BASE_PATH}/blog`
 
-const blogRenderer = jsxRenderer(({ children, title, description, canonical }) => {
+const blogRenderer = jsxRenderer(({ children, title, description, canonical, ownLayout }) => {
   return (
     <html lang="en" data-theme="dark">
       <head>
@@ -76,7 +78,9 @@ const blogRenderer = jsxRenderer(({ children, title, description, canonical }) =
             </aside>
           </Region>
           <main>
-            <PageShell>{children}</PageShell>
+            {/* `ownLayout`: the page component wraps its own layout
+                (`/pages/*`, e2e/blog-scope-ids.spec.ts) instead of this one. */}
+            {ownLayout ? children : <PageShell>{children}</PageShell>}
           </main>
         </div>
         <BfScripts />
@@ -141,5 +145,72 @@ blog.get('/posts/:slug', (c) => {
       description: `${p.title} — post ${position} of ${total}, tagged ${p.tags.map((t) => `#${t}`).join(' ')}.`,
       canonical: `${BASE}/posts/${p.slug}`,
     },
+  )
+})
+
+// Pages that wrap a shared layout themselves (`const PostPage = () =>
+// <Layout><Post /></Layout>`), navigated between without a reload. They exist
+// for e2e/blog-scope-ids.spec.ts: spec/scope-ids.md requirement 5 says the shape
+// of the component tree is not constrained, and the blog above gets its layout
+// from the renderer instead.
+/** Where those pages are mounted; their links stay inside it. */
+const PAGES = `${BASE}/pages`
+
+blog.get('/pages', (c) => {
+  return c.render(<HomePage items={listItems} tags={allTags} base={PAGES} />, {
+    title: 'Barefoot Blog — Pages',
+    description: 'Pages that wrap their own layout.',
+    canonical: PAGES,
+    ownLayout: true,
+  })
+})
+
+blog.get('/pages/posts/:slug', (c) => {
+  const nav = articleNav(c.req.param('slug'))
+  if (!nav) return c.notFound()
+  const { post: p, position, total, prev, next } = nav
+  return c.render(
+    <PostPage
+      slug={p.slug}
+      title={p.title}
+      date={p.date}
+      tags={p.tags}
+      body={p.body}
+      position={position}
+      total={total}
+      base={PAGES}
+      prevSlug={prev?.slug}
+      prevTitle={prev?.title}
+      nextSlug={next?.slug}
+      nextTitle={next?.title}
+    />,
+    {
+      title: `${p.title} — Barefoot Blog`,
+      description: `${p.title} — post ${position} of ${total}.`,
+      canonical: `${PAGES}/posts/${p.slug}`,
+      ownLayout: true,
+    },
+  )
+})
+
+// The first hydration of a conditional, on pages of their own (no region, no
+// layout): e2e/blog-scope-ids.spec.ts.
+blog.get('/chips', (c) => {
+  return c.render(<ChipBoard rows={['x', 'y']} />, {
+    title: 'Barefoot Blog — Chips',
+    canonical: `${BASE}/chips`,
+    ownLayout: true,
+  })
+})
+
+blog.get('/deck', (c) => {
+  return c.render(
+    <Deck
+      groups={[
+        { id: 'one', tracks: ['a', 'b'] },
+        { id: 'two', tracks: ['a', 'b'] },
+      ]}
+    />,
+    { title: 'Barefoot Blog — Deck', canonical: `${BASE}/deck`, ownLayout: true },
   )
 })
