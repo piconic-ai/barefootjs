@@ -115,7 +115,7 @@ export function normalizeBfSValue(value: string): string {
   // `_sN` slot markers intact:
   //   ComponentName_abc123          → ComponentName_*
   //   ComponentName_abc123_s10      → ComponentName_*_s10
-  v = v.replace(/^([A-Z][a-zA-Z]*)_[a-z0-9]+((?:_s\d+)*)$/, '$1_*$2')
+  v = v.replace(/^([A-Z][a-zA-Z]*)_[a-z0-9]+(?:[.~^][A-Za-z0-9-]*|!)?(?::[0-9a-z]+)*((?:_s\d+)*)$/, '$1_*$2')
   return v
 }
 

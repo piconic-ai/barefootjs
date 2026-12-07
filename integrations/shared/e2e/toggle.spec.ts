@@ -94,7 +94,7 @@ export function toggleTests(baseUrl: string) {
     test('parent Toggle has valid ScopeID format', async ({ page }) => {
       // Parent Toggle component should have ScopeID in format: Toggle_[6 random chars]
       const scopeId = await page.locator('.settings-panel[bf-s]').getAttribute('bf-s')
-      expect(scopeId).toMatch(/^Toggle_[a-z0-9]{6}$/)
+      expect(scopeId).toMatch(/^Toggle_[a-z0-9]{6}!?$/)
     })
 
     test('each ToggleItem has valid ScopeID format', async ({ page }) => {
@@ -104,7 +104,7 @@ export function toggleTests(baseUrl: string) {
 
       for (let i = 0; i < 3; i++) {
         const scopeId = await toggleItems.nth(i).getAttribute('bf-s')
-        expect(scopeId).toMatch(/^~?ToggleItem_[a-z0-9]{6}$/)
+        expect(scopeId).toMatch(/^~?ToggleItem_[a-z0-9]{6}!?$/)
       }
     })
 

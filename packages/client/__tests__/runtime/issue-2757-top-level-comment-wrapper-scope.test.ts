@@ -52,7 +52,7 @@ describe('top-level root-is-a-child-call scope threading (#2757)', () => {
     const el = document.body.querySelector('div')!
 
     const scope = el.getAttribute('bf-s')!
-    expect(scope).toMatch(/^Case2757_[a-z0-9]+_s2$/)
+    expect(scope).toMatch(/^Case2757_[a-z0-9]+!_s2$/)
     expect(el.getAttribute('bf-h')).toBe(scope.slice(0, -'_s2'.length))
     expect(el.getAttribute('bf-m')).toBe('s2')
   })
@@ -117,7 +117,7 @@ describe('top-level root-is-a-child-call scope threading (#2757)', () => {
     const el = createComponent('CaseD2757', {}) as HTMLElement
     document.body.appendChild(el)
     const scope = el.getAttribute('bf-s')!
-    expect(scope).toMatch(/^CaseD2757_[a-z0-9]+$/)
+    expect(scope).toMatch(/^CaseD2757_[a-z0-9]+!$/)
     expect(el.querySelector('em')!.getAttribute('bf-s')).toBe(`${scope}_s1`)
   })
 })

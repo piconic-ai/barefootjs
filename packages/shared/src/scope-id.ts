@@ -30,10 +30,14 @@
 /** Length of the base36 part after `Name_`. Existing selectors expect 6. */
 export const SCOPE_ID_SUFFIX_LENGTH = 6
 
-/** 36^6: the suffix space. Below 2^32, so a 32-bit hash covers it. */
-const SUFFIX_SPACE = 36 ** SCOPE_ID_SUFFIX_LENGTH
+/**
+ * 36^6: the suffix space. Below 2^32, so a 32-bit hash covers it. A literal,
+ * and the encoder below is marked pure, so a bundle that takes only
+ * `browserScopeId` from this module (the client runtime) drops both.
+ */
+const SUFFIX_SPACE = 2_176_782_336
 
-const encoder = new TextEncoder()
+const encoder = /* @__PURE__ */ new TextEncoder()
 
 /** FNV-1a, 32 bits, over the UTF-8 bytes of `text`. */
 export function fnv1a32(text: string): number {

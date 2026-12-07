@@ -187,6 +187,13 @@ describe('async domains', () => {
   })
 })
 
+describe('suffix space', () => {
+  test('is 36^6, so every suffix has 6 base36 characters', () => {
+    expect((36 ** 6 - 1).toString(36)).toBe('zzzzzz')
+    expect(scopeId('Counter', { kind: 'root', unit: DOCUMENT_UNIT, path: '' })).toMatch(/^Counter_[0-9a-z]{6}$/)
+  })
+})
+
 describe('browserScopeId', () => {
   test('is Name_, the counter in 6 base36 chars and !', () => {
     expect(browserScopeId('Counter', 0)).toBe('Counter_000000!')

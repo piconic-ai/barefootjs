@@ -26,6 +26,7 @@ import {
 } from '@barefootjs/shared'
 import type { ComponentDef } from './types.ts'
 import { childText } from './child-text.ts'
+import { mintBrowserScopeId } from './browser-scope-id.ts'
 import { escapeRawText, type RawTextTag } from '@barefootjs/shared'
 
 // Parent scope ID context for renderChild() inside insert() branch templates.
@@ -343,7 +344,7 @@ function materializeComponent(
   // Same as in `renderChild`: `name` is the registry key, which is
   // file-scoped (`Name__<8hex>`) for a non-exported component. The scope ID
   // must carry the plain name — see `ComponentDef.name` (#2518).
-  const scopeId = (isCommentWrapper && !isFragmentRoot) ? null : (derivedScopeId ?? `${def?.name ?? name}_${generateId()}`)
+  const scopeId = (isCommentWrapper && !isFragmentRoot) ? null : (derivedScopeId ?? mintBrowserScopeId(def?.name ?? name))
 
   // 5. Generate HTML from props.
   //
@@ -414,7 +415,7 @@ function materializeComponent(
     // DocumentFragment.
     if (isCommentWrapper && (mountAt || rowMount)) wrapperScopeId = derivedScopeId
   } else if (!_parentScopeId) {
-    wrapperScopeId = `${def?.name ?? name}_${generateId()}`
+    wrapperScopeId = mintBrowserScopeId(def?.name ?? name)
     _parentScopeId = wrapperScopeId
   }
   let html: string
@@ -810,7 +811,7 @@ export function renderChild(
   const suffix = (slotSuffix && !loopItemRoot) ? `_${slotSuffix}` : ''
   const scopePrefix = derivesFromParent
     ? _parentScopeId
-    : `${displayName}_${generateId()}`
+    : mintBrowserScopeId(displayName)
   const scopeId = `${scopePrefix}${suffix}`
   // The no-template fallback below has no template to render the key, so
   // it stamps it whatever the def says.
@@ -908,13 +909,6 @@ export function renderChild(
 // placeholder preceded by whitespace from an enclosing tag.
 const PLACEHOLDER_ATTR_PATTERN = new RegExp(`\\s+bf-s="${BF_PARENT_SCOPE_PLACEHOLDER}"`, 'g')
 const ROOT_HAS_BFS_PATTERN = /^<\w+[^>]*\sbf-s="/
-
-/**
- * Generate a random ID for scope identification
- */
-function generateId(): string {
-  return Math.random().toString(36).slice(2, 8)
-}
 
 /**
  * Create a placeholder element when template is not found
@@ -1389,7 +1383,7 @@ function createComponentFromDef(
 
   // Set scope ID and key
   const name = def.name || def.init.name?.replace(/^init/, '') || 'Component'
-  const scopeId = `${name}_${generateId()}`
+  const scopeId = mintBrowserScopeId(name)
   element.setAttribute(BF_SCOPE, scopeId)
   if (key !== undefined) {
     element.setAttribute(keyAttrName, String(key))

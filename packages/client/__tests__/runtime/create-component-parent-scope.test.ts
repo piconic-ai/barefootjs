@@ -153,7 +153,7 @@ describe('createComponent + hoisted-children scope (#1320)', () => {
 
     const span = document.body.querySelector('span')
     expect(span).not.toBeNull()
-    expect(span!.getAttribute('bf-s')).toMatch(/^TopOuter_test1320_[a-z0-9]+$/)
+    expect(span!.getAttribute('bf-s')).toMatch(/^TopOuter_test1320_[a-z0-9]+!$/)
   })
 
   test('restores _parentScopeId after the template call (re-entrant safety)', async () => {
