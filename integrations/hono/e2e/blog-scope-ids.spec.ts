@@ -17,7 +17,7 @@
  * grammar itself is pinned by the unit tests and the vectors.
  */
 
-import { test, expect, type Page } from '@playwright/test'
+import { test, expect, type Page, type Route } from '@playwright/test'
 import { unitTag, type ScopeUnit } from '../../../packages/shared/src/scope-id'
 import { E2E_BASE } from './server'
 
@@ -42,6 +42,29 @@ const startSoftNavigations = (page: Page) =>
   })
 const stillSameDocument = (page: Page) =>
   page.evaluate(() => (window as unknown as { __soft?: boolean }).__soft === true)
+
+/**
+ * Load `url` with the page's scripts held back, run `beforeHydration` against the
+ * server-rendered document once `parsed` is in it, then let the scripts go and wait for hydration. A node
+ * marked in `beforeHydration` that is still in the page afterwards is the node the
+ * server rendered, not a replacement with the same content.
+ */
+async function gotoHoldingScripts(page: Page, url: string, parsed: string, beforeHydration: () => Promise<void>) {
+  const scripts = /\/static\/components\/.*\.js(\?.*)?$/
+  const held: Route[] = []
+  let released = false
+  await page.route(scripts, (route) => {
+    if (released) return route.continue()
+    held.push(route)
+  })
+  await page.goto(url, { waitUntil: 'commit' })
+  // (domcontentloaded waits for the module scripts, which are held: wait for the markup instead.)
+  await page.waitForSelector(parsed, { state: 'attached' })
+  await beforeHydration()
+  released = true
+  for (const route of held) await route.continue()
+  await page.waitForLoadState('networkidle')
+}
 
 // ---------------------------------------------------------------------------
 // Reading the ids of the live document
@@ -372,8 +395,11 @@ test.describe('a conditional whose first hydration may rebuild what the server r
   test('a hosted and an independent child of one component, and keyed independent rows, each stay one live node', async ({
     page,
   }) => {
-    await page.goto(`${BLOG}/chips`, { waitUntil: 'networkidle' })
     const board = ['hosted', 'independent', 'x', 'y']
+    const independent = ['independent', 'x', 'y']
+    await gotoHoldingScripts(page, `${BLOG}/chips`, '.chip[data-label="y"]', async () => {
+      for (const label of independent) await tagNode(page, `.chip[data-label="${label}"]`)
+    })
 
     // Exactly one node per call: a rebuild of what the server rendered would leave two.
     for (const label of board) await expect(chip(page, label)).toHaveCount(1)
@@ -390,6 +416,9 @@ test.describe('a conditional whose first hydration may rebuild what the server r
     await expect(chip(page, 'independent')).toHaveText('independent: 2')
     await expect(chip(page, 'x')).toHaveText('x: 3')
     await expect(chip(page, 'y')).toHaveText('y: 2')
+
+    // The server's independent roots are the nodes hydration kept, not copies of them.
+    for (const label of independent) expect(await tagOf(page, `.chip[data-label="${label}"]`), label).toBe('KEEP')
 
     // Only the call that stayed in its host's unit is the host's: an independent
     // root is never given a host link by the rebuild.
@@ -423,6 +452,10 @@ test.describe('a conditional whose first hydration may rebuild what the server r
     page.on('pageerror', (e) => errors.push(String(e)))
     await page.goto(`${BLOG}/deck`, { waitUntil: 'networkidle' })
     await expect(page.locator('.deck-group')).toHaveCount(2)
+    // The first pass reached the groups: it put them in the browser's order, not the server's.
+    await expect
+      .poll(() => page.locator('.deck-group').evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.group)))
+      .toEqual(['two', 'one'])
     for (const label of ['one/a', 'one/b', 'two/a', 'two/b']) await expect(chip(page, label)).toHaveCount(1)
     await expectUniqueScopes(page, 'deck')
     expect(errors).toEqual([])
