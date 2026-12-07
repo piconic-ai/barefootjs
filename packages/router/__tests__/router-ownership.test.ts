@@ -221,7 +221,9 @@ beforeAll(async () => {
     '/n': await renderPage(SOURCE, 'PageN', 'n'),
     '/o': await renderPage(SOURCE, 'PageO', 'o'),
   }
-})
+  // One compile and fifteen renders of the same source: about 3 s on a developer machine, so
+  // bun's 5 s hook default is a coin flip on a CI runner (the hook timed out twice on one PR).
+}, 60_000)
 
 beforeEach(() => {
   document.body.innerHTML = ''
