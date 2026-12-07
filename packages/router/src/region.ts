@@ -278,9 +278,10 @@ export function planRegionSwaps(
  */
 function topmostCandidates(candidates: RegionSwap[], morph: boolean): RegionSwap[] {
   const replaced = new Set<Element>()
+  const doc = candidates[0]?.current.ownerDocument
+  const allKept = morph && doc ? new Set(matchPermanents(doc, candidates).values()) : new Set<Element>()
   for (const o of candidates) {
-    const doc = o.current.ownerDocument
-    const kept = morph ? keptPermanents(o) : new Set<Element>()
+    const kept = keptWithin(o.current, allKept)
     const portals = doc ? portalsOwnedBy(childScopeIds(o.current, kept), doc, o.current) : []
     for (const c of candidates) {
       if (c === o) continue
@@ -298,9 +299,15 @@ function replacedBy(region: Element, kept: ReadonlySet<Element>, portals: Elemen
   return true
 }
 
-/** The live permanent nodes in a swap that morph will keep, matched by morph's own rules. */
-function keptPermanents(swap: RegionSwap): Set<Element> {
-  return new Set(matchPermanents(swap.current, swap.incoming).values())
+/**
+ * The live permanent nodes under `region` that morph keeps: those the
+ * navigation's document-wide match (`matchPermanents`, over every candidate)
+ * gives a placeholder, wherever that placeholder sits.
+ */
+function keptWithin(region: Element, kept: ReadonlySet<Element>): Set<Element> {
+  const out = new Set<Element>()
+  for (const el of kept) if (region.contains(el)) out.add(el)
+  return out
 }
 
 /**

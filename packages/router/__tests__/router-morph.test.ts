@@ -219,3 +219,73 @@ describe('@barefootjs/router v1 — data-bf-permanent', () => {
     expect(disposed.length).toBe(0)
   })
 })
+
+describe('@barefootjs/router — data-bf-permanent matched document-wide across regions', () => {
+  function twoRegions(a: string, b: string): string {
+    return `<div bf-region="r:0" id="ra">${a}</div><div bf-region="r:1" id="rb">${b}</div>`
+  }
+
+  test('a nested permanent moves out of its kept outer into another region, without a duplicate', async () => {
+    document.body.innerHTML = twoRegions(
+      '<div data-bf-permanent="panel" id="panel"><span data-bf-permanent="counter">1</span></div><p>a</p>',
+      '<p>b</p>',
+    )
+    const panel = document.getElementById('panel') as Element
+    const counter = document.querySelector('[data-bf-permanent="counter"]') as HTMLElement & { __k?: string }
+    counter.__k = 'live'
+    mockFetch(() =>
+      `<!doctype html><html><head><title>p</title></head><body>${twoRegions(
+        '<div data-bf-permanent="panel" id="panel"></div><p>a2</p>',
+        '<span data-bf-permanent="counter">0</span><p>b2</p>',
+      )}</body></html>`,
+    )
+    const disposed: Element[] = []
+    router = startRouter({ rehydrate: () => {}, dispose: (el) => void disposed.push(el) })
+    await navigate('/b')
+    await flush()
+
+    // Both regions swapped…
+    expect(document.getElementById('ra')?.textContent).toContain('a2')
+    expect(document.getElementById('rb')?.textContent).toContain('b2')
+    // …P is still the same live node, in region A…
+    expect(document.getElementById('panel')).toBe(panel)
+    expect(document.getElementById('ra')?.contains(panel)).toBe(true)
+    // …and the one live counter left P for region B, state intact.
+    const counters = document.querySelectorAll('[data-bf-permanent="counter"]')
+    expect(counters.length).toBe(1)
+    expect(counters[0]).toBe(counter)
+    expect(counter.__k).toBe('live')
+    expect(counter.textContent).toBe('1')
+    expect(document.getElementById('rb')?.contains(counter)).toBe(true)
+    expect(panel.contains(counter)).toBe(false)
+    // Neither kept node is in what was disposed.
+    for (const out of disposed) {
+      expect(out.contains(panel)).toBe(false)
+      expect(out.contains(counter)).toBe(false)
+    }
+  })
+
+  test('a permanent moved from region A to region B keeps its live node', async () => {
+    document.body.innerHTML = twoRegions('<div data-bf-permanent="player" id="player">live</div><p>a</p>', '<p>b</p>')
+    const player = document.getElementById('player') as HTMLElement & { __k?: string }
+    player.__k = 'live'
+    mockFetch(() =>
+      `<!doctype html><html><head><title>p</title></head><body>${twoRegions(
+        '<p>a2</p>',
+        '<p>b2</p><div data-bf-permanent="player" id="player">fresh</div>',
+      )}</body></html>`,
+    )
+    const disposed: Element[] = []
+    router = startRouter({ rehydrate: () => {}, dispose: (el) => void disposed.push(el) })
+    await navigate('/b')
+    await flush()
+
+    expect(document.getElementById('player')).toBe(player)
+    expect(player.__k).toBe('live')
+    expect(player.textContent).toBe('live')
+    expect(document.getElementById('rb')?.contains(player)).toBe(true)
+    expect(document.getElementById('ra')?.contains(player)).toBe(false)
+    expect(document.querySelectorAll('#player').length).toBe(1)
+    for (const out of disposed) expect(out.contains(player)).toBe(false)
+  })
+})

@@ -777,7 +777,7 @@
     },
     "packages/router/src/router.ts": {
       "navigate": [
-        35
+        34
       ]
     },
     "packages/test/src/resolve-constants.ts": {

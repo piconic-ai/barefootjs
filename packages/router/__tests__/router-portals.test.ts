@@ -124,6 +124,26 @@ describe('@barefootjs/router — portals across a swap', () => {
     expect(portalIds()).toEqual(['live'])
   })
 
+  test('a permanent node moved to another region keeps its live portal', async () => {
+    const twoRegions = (a: string, b: string, outlet: string) =>
+      `<!doctype html><html><head><title>p</title></head><body><div bf-region="a:0">${a}</div><div bf-region="b:0">${b}</div>${outlet}</body></html>`
+    load(twoRegions(
+      '<p>A</p><div data-bf-permanent="player" bf-s="Player_live">player</div>',
+      '<p>B</p>',
+      '<div id="live" bf-po="Player_live">live panel</div>',
+    ))
+    const player = document.querySelector('[data-bf-permanent="player"]')
+    await go(twoRegions(
+      '<p>A2</p>',
+      '<p>B2</p><div data-bf-permanent="player" bf-s="Player_new">player</div>',
+      '<div id="dup" bf-po="Player_new">fresh panel</div>',
+    ))
+
+    expect(document.querySelector('[data-bf-permanent="player"]')).toBe(player)
+    expect(portalIds()).toEqual(['live'])
+    for (const out of disposed) expect(out.querySelector('#live')).toBeNull()
+  })
+
   test('a portaled child component is owned through its host (bf-h)', async () => {
     // A compiled portaled child stamps its own id in bf-po and its host in bf-h.
     load(page('<div bf-s="Page_a">A</div>', '<div id="pa" bf-s="Panel_a" bf-po="Panel_a" bf-h="Page_a">panel A</div>'))

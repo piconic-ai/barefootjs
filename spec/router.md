@@ -220,6 +220,11 @@ at `@barefootjs/client/runtime` (`disposeScope`/`rehydrateScope`). Neither may s
 - **v0.5 — `searchParams` done right.** ✅ Shipped. In `@barefootjs/client` (lazy,
   side-effect-free, router-driven); request-scoped SSR; `"sideEffects": false`. Cookies later.
 - **v1 — persistence within a region.** ✅ Shipped. `data-bf-permanent` + idiomorph-style morphing.
+  The match is computed once per navigation across the whole live document (`matchPermanents`),
+  so each permanent key has one live node: an incoming placeholder in any swapped region takes
+  the live node with its key from wherever it is (another swapped region, or inside another kept
+  permanent node), first in document order, and a placeholder inside an already matched one is
+  discarded with it.
   A permanent node that is a child component's root runs its init in a root of its own, under
   its parent's owner: before a swap disposes the outgoing content, a permanent root that one of
   the outgoing roots owns (read from the reactive owner chain) and whose node has moved into the

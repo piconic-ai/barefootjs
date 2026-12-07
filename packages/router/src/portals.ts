@@ -132,8 +132,13 @@ function hasTakenAncestor(el: Element, taken: ReadonlySet<Element>): boolean {
  *   do the portals it owns.
  * - The incoming document's portals owned by the committed region's scopes
  *   are imported, at the position of the first outgoing portal, else at the
- *   end of `<body>` (where the outlet renders them). Scopes inside `kept`
- *   (morph-preserved permanent nodes) are skipped: their live portals stay.
+ *   end of `<body>` (where the outlet renders them).
+ *
+ * `kept` is every live node the navigation's document-wide permanent match
+ * keeps (morph-preserved `[data-bf-permanent]` nodes). Their scopes are skipped
+ * on both sides: their live portals stay, and no incoming copy is imported.
+ * That covers a kept node still in `outgoing` because a later swap of the same
+ * navigation takes it into another region.
  */
 export function swapPortals(
   region: Element,
@@ -142,7 +147,7 @@ export function swapPortals(
   incomingDoc: Document,
   kept: ReadonlySet<Element>,
 ): void {
-  const leaving = portalsOwnedBy(childScopeIds(outgoing), document, region)
+  const leaving = portalsOwnedBy(childScopeIds(outgoing, kept), document, region)
   const arriving = portalsOwnedBy(childScopeIds(region, kept), incomingDoc, incomingRegion)
   const anchor = leaving[0] ?? null
   for (const el of arriving) {

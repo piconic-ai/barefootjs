@@ -22,7 +22,7 @@ import {
   planRegionSwaps,
   type RegionSwap,
 } from './region.ts'
-import { buildMorphedContent } from './morph.ts'
+import { buildMorphedContent, matchPermanents } from './morph.ts'
 import { swapPortals } from './portals.ts'
 import {
   defaultDispose,
@@ -130,34 +130,59 @@ export function startRouter(options: RouterOptions = {}): Router {
 }
 
 /**
+ * Swap every target's content, synchronously, and return each region with its
+ * outgoing content (in target order), ready for `dispose`.
+ *
+ * With `morph`, the `[data-bf-permanent]` match is computed once for the whole
+ * navigation, across the live document: a placeholder in any target takes the
+ * live node with its key wherever it is (another target, or inside another
+ * kept permanent node), so each key keeps one live node. A node taken from a
+ * target swapped earlier sits in that target's `outgoing` only until its own
+ * swap moves it, before any dispose runs.
+ */
+function swapTargets(
+  targets: RegionSwap[],
+  incomingDoc: Document,
+  morph: boolean,
+): { region: Element; outgoing: Element }[] {
+  const pairs = morph ? matchPermanents(document, targets) : new Map<Element, Element>()
+  const kept = new Set(pairs.values())
+  return targets.map(({ current, incoming }) => ({
+    region: current,
+    outgoing: swapRegionContent(current, incoming, incomingDoc, pairs, kept),
+  }))
+}
+
+/**
  * Replace one region's children with the incoming region's, synchronously, and
  * return the outgoing content: a shallow clone of the region element holding
- * the old children, ready for `dispose`. With `morph`, matched
- * `[data-bf-permanent]` live nodes are moved into the new tree instead.
+ * the old children, ready for `dispose`. With `morph`, the live
+ * `[data-bf-permanent]` nodes `pairs` matches (the navigation's one
+ * document-wide match, `matchPermanents`) are moved into the new tree instead,
+ * wherever they were; `kept` is the set of all of them.
  *
  * Portals live outside the region, so they follow their owners here: the
  * outgoing ones join the returned content (disposed with it) and the incoming
- * page's are imported. A morph-preserved permanent node keeps its own.
+ * page's are imported. A morph-preserved permanent node keeps its own, also
+ * when it sits in this region's outgoing content only until a later swap of
+ * the same navigation takes it.
  */
-function swapRegionContent(current: Element, incoming: Element, incomingDoc: Document, morph: boolean): Element {
-  const livePermanents = morph ? Array.from(current.querySelectorAll('[data-bf-permanent]')) : []
+function swapRegionContent(
+  current: Element,
+  incoming: Element,
+  incomingDoc: Document,
+  pairs: ReadonlyMap<Element, Element>,
+  kept: ReadonlySet<Element>,
+): Element {
   const nodes = importRegionChildren(incoming)
-  const fragment = morph ? buildMorphedContent(current, nodes) : toFragment(nodes)
+  const fragment = buildMorphedContent(incoming, nodes, pairs)
   const outgoing = current.cloneNode(false) as Element
   // An explicit drain (rather than `append(...current.childNodes)`) is
   // unambiguous about not skipping nodes while the live `childNodes` shrinks.
   while (current.firstChild) outgoing.append(current.firstChild)
   current.replaceChildren(fragment)
-  const kept = new Set(livePermanents.filter(el => current.contains(el)))
   swapPortals(current, outgoing, incoming, incomingDoc, kept)
   return outgoing
-}
-
-/** Collect nodes into a fragment (the non-morph swap path). */
-function toFragment(nodes: Node[]): DocumentFragment {
-  const frag = document.createDocumentFragment()
-  for (const node of nodes) frag.appendChild(node)
-  return frag
 }
 
 // --- History --------------------------------------------------------------
@@ -353,10 +378,7 @@ export async function navigate(url: string, options: NavigateOptions = {}): Prom
     // `main[bf-region]`) so a custom `dispose` sees the same shell it ran
     // against on first mount, not a bare `<div>`. With no permanent nodes and a
     // single region this is exactly the v0 `replaceChildren` swap.
-    const swapped: { region: Element; outgoing: Element }[] = []
-    for (const { current, incoming } of targets) {
-      swapped.push({ region: current, outgoing: swapRegionContent(current, incoming, incomingDoc, state.morph) })
-    }
+    const swapped = swapTargets(targets, incomingDoc, state.morph)
     // Commit the page's identity: the title (also handed to the route
     // announcement below) and the allowlisted `<head>` metadata — description,
     // canonical, og:/twitter: (`reconcileHead`, #2438). Head *resources*
