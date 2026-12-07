@@ -2,7 +2,7 @@
  * Scope-id vector generator (spec/scope-ids.md).
  *
  * Runs every case below through the `@barefootjs/shared` reference
- * (`fnv1a32`, `scopeId`, `mintScopeId`) and writes scope-ids.json: the
+ * (`fnv1a32`, `rowPath`, `unitTag`, `scopeId`, `mintScopeId`) and writes scope-ids.json: the
  * language-independent data each adapter runtime's id minting is held to.
  *
  *   cd packages/adapter-tests && bun run generate:scope-id-vectors
@@ -12,8 +12,8 @@
  */
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { fnv1a32, mintScopeId, rowPath, scopeId, scopeIdInput } from '@barefootjs/shared'
-import type { ScopePosition } from '@barefootjs/shared'
+import { fnv1a32, mintScopeId, rowPath, scopeId, scopeIdInput, unitTag } from '@barefootjs/shared'
+import type { ScopePosition, ScopeUnit } from '@barefootjs/shared'
 
 export const SCOPE_ID_VECTORS_PATH = join(dirname(fileURLToPath(import.meta.url)), 'scope-ids.json')
 
@@ -29,27 +29,46 @@ export const hashCases: Array<{ note: string; text: string }> = [
 ]
 
 type RowKey = string | number
-type Case = { kind: 'child'; parent: string; rowKeys: RowKey[] } | { kind: 'root'; namespace: string }
-const child = (parent: string, rowKeys: RowKey[]): Case => ({ kind: 'child', parent, rowKeys })
-const root = (namespace: string): Case => ({ kind: 'root', namespace })
+type Case =
+  | { kind: 'child'; unit: ScopeUnit; parent: string; rowKeys: RowKey[] }
+  | { kind: 'root'; unit: ScopeUnit; pathOrdinals: number[] }
 
-/** The position a case describes, its row keys encoded with `rowPath`. */
+const DOC: ScopeUnit = { kind: 'document' }
+const MAIN: ScopeUnit = { kind: 'region', id: 'main' }
+const child = (parent: string, rowKeys: RowKey[], unit: ScopeUnit = DOC): Case => ({ kind: 'child', unit, parent, rowKeys })
+const root = (unit: ScopeUnit = DOC, pathOrdinals: number[] = []): Case => ({ kind: 'root', unit, pathOrdinals })
+
+/** The position a case describes, its row keys and call path encoded with `rowPath`. */
 function position(c: Case): ScopePosition {
-  return c.kind === 'child' ? { kind: 'child', parent: c.parent, row: rowPath('', ...c.rowKeys) } : c
+  return c.kind === 'child'
+    ? { kind: 'child', unit: c.unit, parent: c.parent, row: rowPath('', ...c.rowKeys) }
+    : { kind: 'root', unit: c.unit, path: rowPath('', ...c.pathOrdinals) }
 }
 
-/** A case as written to the file: the row keys and their encoding both, so a harness checks `rowPath` too. */
-function encode(c: Case): Case & { row?: string } {
-  return c.kind === 'child' ? { ...c, row: rowPath('', ...c.rowKeys) } : c
+/**
+ * A case as written to the file: the raw keys, their encoding and the unit
+ * tag, so a harness checks `rowPath` and `unitTag` too.
+ */
+function encode(c: Case): Case & { row?: string; path?: string; tag: string } {
+  const tag = unitTag(c.unit)
+  return c.kind === 'child'
+    ? { ...c, row: rowPath('', ...c.rowKeys), tag }
+    : { ...c, path: rowPath('', ...c.pathOrdinals), tag }
 }
 
 export const idCases: Array<{ note: string; name: string; position: Case; k: number }> = [
-  { note: 'root, top of document', name: 'Counter', position: root(''), k: 0 },
-  { note: 'root, second occurrence', name: 'Counter', position: root(''), k: 1 },
-  { note: 'root in a region', name: 'Counter', position: root('nav:0'), k: 0 },
-  { note: 'root in a derived region id', name: 'Counter', position: root('e6a68a47:0'), k: 0 },
-  { note: 'root, non-ascii namespace', name: 'Counter', position: root(MIXED), k: 0 },
+  { note: 'root, top of document', name: 'Counter', position: root(), k: 0 },
+  { note: 'root, second occurrence', name: 'Counter', position: root(), k: 1 },
+  { note: 'root, call path', name: 'Counter', position: root(DOC, [0, 2]), k: 0 },
+  { note: 'root in a region', name: 'Counter', position: root(MAIN), k: 0 },
+  { note: 'root in a derived region id', name: 'Counter', position: root({ kind: 'region', id: 'e6a68a47:0' }), k: 0 },
+  { note: 'root, non-ascii region id', name: 'Counter', position: root({ kind: 'region', id: MIXED }), k: 0 },
+  { note: 'root in a permanent', name: 'Player', position: root({ kind: 'permanent', key: 'player' }), k: 0 },
+  { note: 'root in a fragment', name: 'Card', position: root({ kind: 'fragment', namespace: 'feed:2' }), k: 0 },
   { note: 'child outside loops', name: 'Toggle', position: child('Page_k3x9qa_s2', []), k: 0 },
+  // A child placed into a region by a shell parent: same parent scope, own unit.
+  { note: 'child in a region below a shell parent', name: 'Post', position: child('Page_k3x9qa_s2', [], MAIN), k: 0 },
+  { note: 'child of a region parent', name: 'Toggle', position: child('List_ab12cd.main_s0', [], MAIN), k: 0 },
   { note: 'child, unkeyed row index 0', name: 'Toggle', position: child('Page_k3x9qa_s2', [0]), k: 0 },
   { note: 'child, unkeyed row index 10', name: 'Toggle', position: child('Page_k3x9qa_s2', [10]), k: 0 },
   { note: 'child, string key', name: 'Toggle', position: child('Page_k3x9qa_s2', ['post-1']), k: 0 },
@@ -76,23 +95,37 @@ export const mintCases: Array<{ note: string; mints: Array<{ name: string; posit
   {
     note: 'same root twice advances k',
     mints: [
-      { name: 'Counter', position: root('') },
-      { name: 'Counter', position: root('') },
-      { name: 'Counter', position: root('') },
+      { name: 'Counter', position: root() },
+      { name: 'Counter', position: root() },
+      { name: 'Counter', position: root() },
     ],
   },
   {
     note: 'different names at one position do not advance k',
     mints: [
-      { name: 'Counter', position: root('') },
-      { name: 'Toggle', position: root('') },
+      { name: 'Counter', position: root() },
+      { name: 'Toggle', position: root() },
     ],
   },
   {
     note: 'one root in two regions does not advance k',
     mints: [
-      { name: 'Counter', position: root('a:0') },
-      { name: 'Counter', position: root('b:0') },
+      { name: 'Counter', position: root({ kind: 'region', id: 'a' }) },
+      { name: 'Counter', position: root({ kind: 'region', id: 'b' }) },
+    ],
+  },
+  {
+    note: 'sibling roots on distinct call paths do not advance k',
+    mints: [
+      { name: 'Counter', position: root(DOC, [1]) },
+      { name: 'Counter', position: root(DOC, [0]) },
+    ],
+  },
+  {
+    note: 'one name in the shell and in a region does not advance k',
+    mints: [
+      { name: 'Counter', position: root() },
+      { name: 'Counter', position: root(MAIN) },
     ],
   },
   {
@@ -110,13 +143,13 @@ export interface ScopeIdVectorFile {
   generator: string
   spec: string
   hash: Array<{ note: string; text: string; expect: number }>
-  ids: Array<{ note: string; name: string; position: Case & { row?: string }; k: number; input: string; expect: string }>
-  mint: Array<{ note: string; mints: Array<{ name: string; position: Case & { row?: string } }>; expect: string[] }>
+  ids: Array<{ note: string; name: string; position: Case & { row?: string; path?: string; tag: string }; k: number; input: string; expect: string }>
+  mint: Array<{ note: string; mints: Array<{ name: string; position: Case & { row?: string; path?: string; tag: string } }>; expect: string[] }>
 }
 
 export function buildScopeIdVectors(): ScopeIdVectorFile {
   return {
-    version: 1,
+    version: 2,
     generator: 'packages/adapter-tests/vectors/scope-ids-generate.ts',
     spec: 'spec/scope-ids.md',
     hash: hashCases.map(c => ({ ...c, expect: fnv1a32(c.text) })),

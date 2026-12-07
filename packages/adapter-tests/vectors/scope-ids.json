@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "generator": "packages/adapter-tests/vectors/scope-ids-generate.ts",
   "spec": "spec/scope-ids.md",
   "hash": [
@@ -35,263 +35,436 @@
       "name": "Counter",
       "position": {
         "kind": "root",
-        "namespace": ""
+        "unit": {
+          "kind": "document"
+        },
+        "pathOrdinals": [],
+        "path": "",
+        "tag": ""
       },
       "k": 0,
-      "input": "r\u0000\u0000Counter\u00000",
-      "expect": "Counter_kaabjn"
+      "input": "r\u0000\u0000\u0000Counter\u00000",
+      "expect": "Counter_qn5phd"
     },
     {
       "note": "root, second occurrence",
       "name": "Counter",
       "position": {
         "kind": "root",
-        "namespace": ""
+        "unit": {
+          "kind": "document"
+        },
+        "pathOrdinals": [],
+        "path": "",
+        "tag": ""
       },
       "k": 1,
-      "input": "r\u0000\u0000Counter\u00001",
-      "expect": "Counter_k0apuo"
+      "input": "r\u0000\u0000\u0000Counter\u00001",
+      "expect": "Counter_qd63se"
+    },
+    {
+      "note": "root, call path",
+      "name": "Counter",
+      "position": {
+        "kind": "root",
+        "unit": {
+          "kind": "document"
+        },
+        "pathOrdinals": [
+          0,
+          2
+        ],
+        "path": "1:01:2",
+        "tag": ""
+      },
+      "k": 0,
+      "input": "r\u0000\u00001:01:2\u0000Counter\u00000",
+      "expect": "Counter_muibcp"
     },
     {
       "note": "root in a region",
       "name": "Counter",
       "position": {
         "kind": "root",
-        "namespace": "nav:0"
+        "unit": {
+          "kind": "region",
+          "id": "main"
+        },
+        "pathOrdinals": [],
+        "path": "",
+        "tag": ".main"
       },
       "k": 0,
-      "input": "r\u0000nav:0\u0000Counter\u00000",
-      "expect": "Counter_szk96m"
+      "input": "r\u0000.main\u0000\u0000Counter\u00000",
+      "expect": "Counter_52yfqq.main"
     },
     {
       "note": "root in a derived region id",
       "name": "Counter",
       "position": {
         "kind": "root",
-        "namespace": "e6a68a47:0"
+        "unit": {
+          "kind": "region",
+          "id": "e6a68a47:0"
+        },
+        "pathOrdinals": [],
+        "path": "",
+        "tag": ".e6a68a47-3a0"
       },
       "k": 0,
-      "input": "r\u0000e6a68a47:0\u0000Counter\u00000",
-      "expect": "Counter_oixr7f"
+      "input": "r\u0000.e6a68a47-3a0\u0000\u0000Counter\u00000",
+      "expect": "Counter_z7tro8.e6a68a47-3a0"
     },
     {
-      "note": "root, non-ascii namespace",
+      "note": "root, non-ascii region id",
       "name": "Counter",
       "position": {
         "kind": "root",
-        "namespace": "aé日😀"
+        "unit": {
+          "kind": "region",
+          "id": "aé日😀"
+        },
+        "pathOrdinals": [],
+        "path": "",
+        "tag": ".a-c3-a9-e6-97-a5-f0-9f-98-80"
       },
       "k": 0,
-      "input": "r\u0000aé日😀\u0000Counter\u00000",
-      "expect": "Counter_urkgdd"
+      "input": "r\u0000.a-c3-a9-e6-97-a5-f0-9f-98-80\u0000\u0000Counter\u00000",
+      "expect": "Counter_jddr1i.a-c3-a9-e6-97-a5-f0-9f-98-80"
+    },
+    {
+      "note": "root in a permanent",
+      "name": "Player",
+      "position": {
+        "kind": "root",
+        "unit": {
+          "kind": "permanent",
+          "key": "player"
+        },
+        "pathOrdinals": [],
+        "path": "",
+        "tag": "~player"
+      },
+      "k": 0,
+      "input": "r\u0000~player\u0000\u0000Player\u00000",
+      "expect": "Player_qfrn7n~player"
+    },
+    {
+      "note": "root in a fragment",
+      "name": "Card",
+      "position": {
+        "kind": "root",
+        "unit": {
+          "kind": "fragment",
+          "namespace": "feed:2"
+        },
+        "pathOrdinals": [],
+        "path": "",
+        "tag": "^feed-3a2"
+      },
+      "k": 0,
+      "input": "r\u0000^feed-3a2\u0000\u0000Card\u00000",
+      "expect": "Card_dxp8ti^feed-3a2"
     },
     {
       "note": "child outside loops",
       "name": "Toggle",
       "position": {
         "kind": "child",
+        "unit": {
+          "kind": "document"
+        },
         "parent": "Page_k3x9qa_s2",
         "rowKeys": [],
-        "row": ""
+        "row": "",
+        "tag": ""
       },
       "k": 0,
-      "input": "c\u0000Page_k3x9qa_s2\u0000\u0000Toggle\u00000",
-      "expect": "Toggle_omk0r3"
+      "input": "c\u0000\u0000Page_k3x9qa_s2\u0000\u0000Toggle\u00000",
+      "expect": "Toggle_zejpff"
+    },
+    {
+      "note": "child in a region below a shell parent",
+      "name": "Post",
+      "position": {
+        "kind": "child",
+        "unit": {
+          "kind": "region",
+          "id": "main"
+        },
+        "parent": "Page_k3x9qa_s2",
+        "rowKeys": [],
+        "row": "",
+        "tag": ".main"
+      },
+      "k": 0,
+      "input": "c\u0000.main\u0000Page_k3x9qa_s2\u0000\u0000Post\u00000",
+      "expect": "Post_paekrw.main"
+    },
+    {
+      "note": "child of a region parent",
+      "name": "Toggle",
+      "position": {
+        "kind": "child",
+        "unit": {
+          "kind": "region",
+          "id": "main"
+        },
+        "parent": "List_ab12cd.main_s0",
+        "rowKeys": [],
+        "row": "",
+        "tag": ".main"
+      },
+      "k": 0,
+      "input": "c\u0000.main\u0000List_ab12cd.main_s0\u0000\u0000Toggle\u00000",
+      "expect": "Toggle_va12bo.main"
     },
     {
       "note": "child, unkeyed row index 0",
       "name": "Toggle",
       "position": {
         "kind": "child",
+        "unit": {
+          "kind": "document"
+        },
         "parent": "Page_k3x9qa_s2",
         "rowKeys": [
           0
         ],
-        "row": "1:0"
+        "row": "1:0",
+        "tag": ""
       },
       "k": 0,
-      "input": "c\u0000Page_k3x9qa_s2\u00001:0\u0000Toggle\u00000",
-      "expect": "Toggle_v9o9o6"
+      "input": "c\u0000\u0000Page_k3x9qa_s2\u00001:0\u0000Toggle\u00000",
+      "expect": "Toggle_rp5556"
     },
     {
       "note": "child, unkeyed row index 10",
       "name": "Toggle",
       "position": {
         "kind": "child",
+        "unit": {
+          "kind": "document"
+        },
         "parent": "Page_k3x9qa_s2",
         "rowKeys": [
           10
         ],
-        "row": "2:10"
+        "row": "2:10",
+        "tag": ""
       },
       "k": 0,
-      "input": "c\u0000Page_k3x9qa_s2\u00002:10\u0000Toggle\u00000",
-      "expect": "Toggle_dmey1w"
+      "input": "c\u0000\u0000Page_k3x9qa_s2\u00002:10\u0000Toggle\u00000",
+      "expect": "Toggle_r7ro34"
     },
     {
       "note": "child, string key",
       "name": "Toggle",
       "position": {
         "kind": "child",
+        "unit": {
+          "kind": "document"
+        },
         "parent": "Page_k3x9qa_s2",
         "rowKeys": [
           "post-1"
         ],
-        "row": "6:post-1"
+        "row": "6:post-1",
+        "tag": ""
       },
       "k": 0,
-      "input": "c\u0000Page_k3x9qa_s2\u00006:post-1\u0000Toggle\u00000",
-      "expect": "Toggle_oouiaj"
+      "input": "c\u0000\u0000Page_k3x9qa_s2\u00006:post-1\u0000Toggle\u00000",
+      "expect": "Toggle_wudh53"
     },
     {
       "note": "child, numeric string key",
       "name": "Toggle",
       "position": {
         "kind": "child",
+        "unit": {
+          "kind": "document"
+        },
         "parent": "Page_k3x9qa_s2",
         "rowKeys": [
           "7"
         ],
-        "row": "1:7"
+        "row": "1:7",
+        "tag": ""
       },
       "k": 0,
-      "input": "c\u0000Page_k3x9qa_s2\u00001:7\u0000Toggle\u00000",
-      "expect": "Toggle_5ydn4p"
+      "input": "c\u0000\u0000Page_k3x9qa_s2\u00001:7\u0000Toggle\u00000",
+      "expect": "Toggle_d3rudh"
     },
     {
       "note": "child, nested loops",
       "name": "Toggle",
       "position": {
         "kind": "child",
+        "unit": {
+          "kind": "document"
+        },
         "parent": "Page_k3x9qa_s2",
         "rowKeys": [
           "a",
           3
         ],
-        "row": "1:a1:3"
+        "row": "1:a1:3",
+        "tag": ""
       },
       "k": 0,
-      "input": "c\u0000Page_k3x9qa_s2\u00001:a1:3\u0000Toggle\u00000",
-      "expect": "Toggle_mwo8ix"
+      "input": "c\u0000\u0000Page_k3x9qa_s2\u00001:a1:3\u0000Toggle\u00000",
+      "expect": "Toggle_awvkjp"
     },
     {
       "note": "child, path carried through a non-interactive child",
       "name": "Item",
       "position": {
         "kind": "child",
+        "unit": {
+          "kind": "document"
+        },
         "parent": "Page_k3x9qa_s2_s0",
         "rowKeys": [
           "a",
           3
         ],
-        "row": "1:a1:3"
+        "row": "1:a1:3",
+        "tag": ""
       },
       "k": 0,
-      "input": "c\u0000Page_k3x9qa_s2_s0\u00001:a1:3\u0000Item\u00000",
-      "expect": "Item_8ibhb2"
+      "input": "c\u0000\u0000Page_k3x9qa_s2_s0\u00001:a1:3\u0000Item\u00000",
+      "expect": "Item_7idzsy"
     },
     {
       "note": "child, key text with a colon",
       "name": "Toggle",
       "position": {
         "kind": "child",
+        "unit": {
+          "kind": "document"
+        },
         "parent": "Page_k3x9qa_s2",
         "rowKeys": [
           "1:a"
         ],
-        "row": "3:1:a"
+        "row": "3:1:a",
+        "tag": ""
       },
       "k": 0,
-      "input": "c\u0000Page_k3x9qa_s2\u00003:1:a\u0000Toggle\u00000",
-      "expect": "Toggle_391lti"
+      "input": "c\u0000\u0000Page_k3x9qa_s2\u00003:1:a\u0000Toggle\u00000",
+      "expect": "Toggle_w2atmi"
     },
     {
       "note": "child, key text with nul",
       "name": "Toggle",
       "position": {
         "kind": "child",
+        "unit": {
+          "kind": "document"
+        },
         "parent": "Page_k3x9qa_s2",
         "rowKeys": [
           "a\u0000b"
         ],
-        "row": "3:a\u0000b"
+        "row": "3:a\u0000b",
+        "tag": ""
       },
       "k": 0,
-      "input": "c\u0000Page_k3x9qa_s2\u00003:a\u0000b\u0000Toggle\u00000",
-      "expect": "Toggle_u4sglv"
+      "input": "c\u0000\u0000Page_k3x9qa_s2\u00003:a\u0000b\u0000Toggle\u00000",
+      "expect": "Toggle_6bsjjr"
     },
     {
       "note": "child, non-ascii key",
       "name": "Toggle",
       "position": {
         "kind": "child",
+        "unit": {
+          "kind": "document"
+        },
         "parent": "Page_k3x9qa_s2",
         "rowKeys": [
           "aé日😀"
         ],
-        "row": "10:aé日😀"
+        "row": "10:aé日😀",
+        "tag": ""
       },
       "k": 0,
-      "input": "c\u0000Page_k3x9qa_s2\u000010:aé日😀\u0000Toggle\u00000",
-      "expect": "Toggle_bg7eog"
+      "input": "c\u0000\u0000Page_k3x9qa_s2\u000010:aé日😀\u0000Toggle\u00000",
+      "expect": "Toggle_sirfas"
     },
     {
       "note": "child, negative integer key",
       "name": "Toggle",
       "position": {
         "kind": "child",
+        "unit": {
+          "kind": "document"
+        },
         "parent": "Page_k3x9qa_s2",
         "rowKeys": [
           -7
         ],
-        "row": "2:-7"
+        "row": "2:-7",
+        "tag": ""
       },
       "k": 0,
-      "input": "c\u0000Page_k3x9qa_s2\u00002:-7\u0000Toggle\u00000",
-      "expect": "Toggle_plj6nj"
+      "input": "c\u0000\u0000Page_k3x9qa_s2\u00002:-7\u0000Toggle\u00000",
+      "expect": "Toggle_fgb2uz"
     },
     {
       "note": "child, empty string key",
       "name": "Toggle",
       "position": {
         "kind": "child",
+        "unit": {
+          "kind": "document"
+        },
         "parent": "Page_k3x9qa_s2",
         "rowKeys": [
           ""
         ],
-        "row": "0:"
+        "row": "0:",
+        "tag": ""
       },
       "k": 0,
-      "input": "c\u0000Page_k3x9qa_s2\u00000:\u0000Toggle\u00000",
-      "expect": "Toggle_61cb49"
+      "input": "c\u0000\u0000Page_k3x9qa_s2\u00000:\u0000Toggle\u00000",
+      "expect": "Toggle_9610z9"
     },
     {
       "note": "child, duplicate key, second occurrence",
       "name": "Toggle",
       "position": {
         "kind": "child",
+        "unit": {
+          "kind": "document"
+        },
         "parent": "Page_k3x9qa_s2",
         "rowKeys": [
           "dup"
         ],
-        "row": "3:dup"
+        "row": "3:dup",
+        "tag": ""
       },
       "k": 1,
-      "input": "c\u0000Page_k3x9qa_s2\u00003:dup\u0000Toggle\u00001",
-      "expect": "Toggle_dyrlyo"
+      "input": "c\u0000\u0000Page_k3x9qa_s2\u00003:dup\u0000Toggle\u00001",
+      "expect": "Toggle_97wn44"
     },
     {
       "note": "child of a nested slot",
       "name": "Item",
       "position": {
         "kind": "child",
+        "unit": {
+          "kind": "document"
+        },
         "parent": "Page_k3x9qa_s2_s0",
         "rowKeys": [],
-        "row": ""
+        "row": "",
+        "tag": ""
       },
       "k": 0,
-      "input": "c\u0000Page_k3x9qa_s2_s0\u0000\u0000Item\u00000",
-      "expect": "Item_9akw1k"
+      "input": "c\u0000\u0000Page_k3x9qa_s2_s0\u0000\u0000Item\u00000",
+      "expect": "Item_rl2fn0"
     }
   ],
   "mint": [
@@ -302,28 +475,43 @@
           "name": "Counter",
           "position": {
             "kind": "root",
-            "namespace": ""
+            "unit": {
+              "kind": "document"
+            },
+            "pathOrdinals": [],
+            "path": "",
+            "tag": ""
           }
         },
         {
           "name": "Counter",
           "position": {
             "kind": "root",
-            "namespace": ""
+            "unit": {
+              "kind": "document"
+            },
+            "pathOrdinals": [],
+            "path": "",
+            "tag": ""
           }
         },
         {
           "name": "Counter",
           "position": {
             "kind": "root",
-            "namespace": ""
+            "unit": {
+              "kind": "document"
+            },
+            "pathOrdinals": [],
+            "path": "",
+            "tag": ""
           }
         }
       ],
       "expect": [
-        "Counter_kaabjn",
-        "Counter_k0apuo",
-        "Counter_ku9ixl"
+        "Counter_qn5phd",
+        "Counter_qd63se",
+        "Counter_q36i3f"
       ]
     },
     {
@@ -333,20 +521,30 @@
           "name": "Counter",
           "position": {
             "kind": "root",
-            "namespace": ""
+            "unit": {
+              "kind": "document"
+            },
+            "pathOrdinals": [],
+            "path": "",
+            "tag": ""
           }
         },
         {
           "name": "Toggle",
           "position": {
             "kind": "root",
-            "namespace": ""
+            "unit": {
+              "kind": "document"
+            },
+            "pathOrdinals": [],
+            "path": "",
+            "tag": ""
           }
         }
       ],
       "expect": [
-        "Counter_kaabjn",
-        "Toggle_seq2z9"
+        "Counter_qn5phd",
+        "Toggle_69779f"
       ]
     },
     {
@@ -356,20 +554,103 @@
           "name": "Counter",
           "position": {
             "kind": "root",
-            "namespace": "a:0"
+            "unit": {
+              "kind": "region",
+              "id": "a"
+            },
+            "pathOrdinals": [],
+            "path": "",
+            "tag": ".a"
           }
         },
         {
           "name": "Counter",
           "position": {
             "kind": "root",
-            "namespace": "b:0"
+            "unit": {
+              "kind": "region",
+              "id": "b"
+            },
+            "pathOrdinals": [],
+            "path": "",
+            "tag": ".b"
           }
         }
       ],
       "expect": [
-        "Counter_7csfdg",
-        "Counter_8wrsll"
+        "Counter_3qei5i.a",
+        "Counter_6bjg5x.b"
+      ]
+    },
+    {
+      "note": "sibling roots on distinct call paths do not advance k",
+      "mints": [
+        {
+          "name": "Counter",
+          "position": {
+            "kind": "root",
+            "unit": {
+              "kind": "document"
+            },
+            "pathOrdinals": [
+              1
+            ],
+            "path": "1:1",
+            "tag": ""
+          }
+        },
+        {
+          "name": "Counter",
+          "position": {
+            "kind": "root",
+            "unit": {
+              "kind": "document"
+            },
+            "pathOrdinals": [
+              0
+            ],
+            "path": "1:0",
+            "tag": ""
+          }
+        }
+      ],
+      "expect": [
+        "Counter_2393u5",
+        "Counter_hitia2"
+      ]
+    },
+    {
+      "note": "one name in the shell and in a region does not advance k",
+      "mints": [
+        {
+          "name": "Counter",
+          "position": {
+            "kind": "root",
+            "unit": {
+              "kind": "document"
+            },
+            "pathOrdinals": [],
+            "path": "",
+            "tag": ""
+          }
+        },
+        {
+          "name": "Counter",
+          "position": {
+            "kind": "root",
+            "unit": {
+              "kind": "region",
+              "id": "main"
+            },
+            "pathOrdinals": [],
+            "path": "",
+            "tag": ".main"
+          }
+        }
+      ],
+      "expect": [
+        "Counter_qn5phd",
+        "Counter_52yfqq.main"
       ]
     },
     {
@@ -379,40 +660,52 @@
           "name": "Toggle",
           "position": {
             "kind": "child",
+            "unit": {
+              "kind": "document"
+            },
             "parent": "Page_k3x9qa_s2",
             "rowKeys": [
               "dup"
             ],
-            "row": "3:dup"
+            "row": "3:dup",
+            "tag": ""
           }
         },
         {
           "name": "Toggle",
           "position": {
             "kind": "child",
+            "unit": {
+              "kind": "document"
+            },
             "parent": "Page_k3x9qa_s2",
             "rowKeys": [
               "other"
             ],
-            "row": "5:other"
+            "row": "5:other",
+            "tag": ""
           }
         },
         {
           "name": "Toggle",
           "position": {
             "kind": "child",
+            "unit": {
+              "kind": "document"
+            },
             "parent": "Page_k3x9qa_s2",
             "rowKeys": [
               "dup"
             ],
-            "row": "3:dup"
+            "row": "3:dup",
+            "tag": ""
           }
         }
       ],
       "expect": [
-        "Toggle_e8r7nn",
-        "Toggle_gc79z0",
-        "Toggle_dyrlyo"
+        "Toggle_9hw8t3",
+        "Toggle_bzb8xc",
+        "Toggle_97wn44"
       ]
     }
   ]

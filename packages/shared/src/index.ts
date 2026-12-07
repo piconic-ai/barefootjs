@@ -64,8 +64,12 @@ export {
   scopeIdInput,
   scopeId,
   mintScopeId,
+  DOCUMENT_UNIT,
+  escapeUnitName,
+  unitTag,
+  browserScopeId,
 } from './scope-id.ts'
-export type { ScopeRowKey, ScopePosition } from './scope-id.ts'
+export type { ScopeRowKey, ScopePosition, ScopeUnit } from './scope-id.ts'
 export { resolveJsxChildrenProp } from './jsx-children-prop.ts'
 export type { ChildrenSlotPropLike } from './jsx-children-prop.ts'
 

@@ -1,22 +1,25 @@
 /**
  * Deterministic, position-only scope ids (spec/scope-ids.md).
  *
- * A server render names every component instance with a `bf-s` id. The id is
- * a function of the instance's POSITION in the render, never of its props:
+ * A server render names every component instance with a `bf-s` id:
+ * `Name_` + 6 base36 characters + a unit tag.
  *
- * - a component a compiled parent renders is placed by the parent's slot
- *   scope (`__bfScope`) plus its row path: the key of every loop around it
- *   since the nearest instance that minted its own id;
- * - a component nothing compiled placed (a root in a hand-written template)
- *   is placed by its id namespace (a `<Region>`, a fragment endpoint) and its
- *   name.
+ * - The UNIT is what the router swaps or keeps as a whole: the document (its
+ *   shell), the children of one `<Region>`, one permanent node, one fragment
+ *   response. Its tag is spelled from the region id, permanent key or
+ *   fragment namespace the author wrote, by an injective escape, so ids of
+ *   two units never share a text, whichever responses they came from.
+ * - The 6 characters hash the instance's POSITION in its unit, never its
+ *   props: a component a compiled parent renders is placed by the parent's
+ *   slot scope (`__bfScope`) plus its row path; a component nothing compiled
+ *   placed (a root) is placed by its call path.
  *
- * Two instances can still land on one position (duplicate loop keys in the
- * data, a root rendered twice, a hash collision). A per-render set of the ids
- * already used settles that: the occurrence number `k` advances until the id
- * is free. The set lives with the adapter's per-request state; this module
- * only defines the pure functions every adapter implements identically,
- * pinned by `packages/adapter-tests/vectors/scope-ids.json`.
+ * Within one response a per-render set of the ids already used settles the
+ * rest (duplicate loop keys, a hash collision): the occurrence number `k`
+ * advances until the id is free. The set lives with the adapter's
+ * per-request state; this module only defines the pure functions every
+ * adapter implements identically, pinned by
+ * `packages/adapter-tests/vectors/scope-ids.json`.
  */
 
 /** Length of the base36 part after `Name_`. Existing selectors expect 6. */
@@ -38,6 +41,56 @@ export function fnv1a32(text: string): number {
   return hash >>> 0
 }
 
+/**
+ * What the router swaps or keeps as a whole. Every id minted inside a unit
+ * carries the unit's tag; an instance belongs to the innermost unit around it.
+ */
+export type ScopeUnit =
+  | { kind: 'document' }
+  | { kind: 'region'; id: string }
+  | { kind: 'permanent'; key: string }
+  | { kind: 'fragment'; namespace: string }
+
+/** The document unit: its tag is empty, so shell ids keep the `Name_xxxxxx` shape. */
+export const DOCUMENT_UNIT: ScopeUnit = { kind: 'document' }
+
+/**
+ * The tag sigil per unit kind. `!` is reserved for ids the browser mints
+ * (`browserScopeId`). None of these is in the escape alphabet below, so the
+ * tag starts at the first sigil after the 6 characters.
+ */
+const UNIT_SIGIL = { region: '.', permanent: '~', fragment: '^' } as const
+const BROWSER_SIGIL = '!'
+
+/**
+ * Spell an author-written name in the tag alphabet: `[A-Za-z0-9]` as it is,
+ * every other UTF-8 byte as `-` and two lowercase hex digits. Injective, and
+ * the result holds no `_` (so it cannot end like a `_s<N>` slot segment), no
+ * `|` (comment scopes split on it), no `--` and no quote.
+ */
+export function escapeUnitName(text: string): string {
+  let out = ''
+  for (const byte of encoder.encode(text)) {
+    const isAlnum = (byte >= 48 && byte <= 57) || (byte >= 65 && byte <= 90) || (byte >= 97 && byte <= 122)
+    out += isAlnum ? String.fromCharCode(byte) : `-${byte.toString(16).padStart(2, '0')}`
+  }
+  return out
+}
+
+/** The tag a unit appends to every id minted in it. */
+export function unitTag(unit: ScopeUnit): string {
+  switch (unit.kind) {
+    case 'document':
+      return ''
+    case 'region':
+      return UNIT_SIGIL.region + escapeUnitName(unit.id)
+    case 'permanent':
+      return UNIT_SIGIL.permanent + escapeUnitName(unit.key)
+    case 'fragment':
+      return UNIT_SIGIL.fragment + escapeUnitName(unit.namespace)
+  }
+}
+
 /** A loop key or, for an unkeyed loop, the row index. */
 export type ScopeRowKey = string | number
 
@@ -51,13 +104,16 @@ export type ScopeRowKey = string | number
  *   component that takes its host's scope instead of minting one (a
  *   non-interactive component) passes the path it received on to its own
  *   children, extended by its own loops. `''` outside loops.
- * - `root`: placed by no compiled parent. `namespace` is the id namespace
- *   the render is in: a region id, a fragment endpoint's declared namespace,
- *   or `''` at the top of a document.
+ * - `root`: placed by no compiled parent. `path` is its encoded call path
+ *   (`rowPath` of the sibling ordinal at each level of the hand-written tree
+ *   since the unit began), or `''` where the runtime cannot track one; then
+ *   the occurrence number alone tells two roots of one name apart.
+ *
+ * `unit` is the innermost unit around the instance.
  */
 export type ScopePosition =
-  | { kind: 'child'; parent: string; row: string }
-  | { kind: 'root'; namespace: string }
+  | { kind: 'child'; unit: ScopeUnit; parent: string; row: string }
+  | { kind: 'root'; unit: ScopeUnit; path: string }
 
 /**
  * The text a row key contributes. Strings are used as they are; integers in
@@ -92,29 +148,48 @@ export function rowPath(prefix: string, ...keys: ScopeRowKey[]): string {
 
 /** The hash input for one position and occurrence. Fields are joined by NUL. */
 export function scopeIdInput(name: string, position: ScopePosition, k: number): string {
+  const tag = unitTag(position.unit)
   if (position.kind === 'child') {
-    return ['c', position.parent, position.row, name, String(k)].join('\0')
+    return ['c', tag, position.parent, position.row, name, String(k)].join('\0')
   }
-  return ['r', position.namespace, name, String(k)].join('\0')
+  return ['r', tag, position.path, name, String(k)].join('\0')
 }
 
-/** `Name_` plus the 6-char base36 suffix for one position and occurrence. */
-export function scopeId(name: string, position: ScopePosition, k = 0): string {
+/** `Name_` plus the 6 base36 characters, without the unit tag. */
+function scopeIdBase(name: string, position: ScopePosition, k: number): string {
   const suffix = (fnv1a32(scopeIdInput(name, position, k)) % SUFFIX_SPACE)
     .toString(36)
     .padStart(SCOPE_ID_SUFFIX_LENGTH, '0')
   return `${name}_${suffix}`
 }
 
+/** The id for one position and occurrence: `Name_`, 6 base36 characters, the unit tag. */
+export function scopeId(name: string, position: ScopePosition, k = 0): string {
+  return scopeIdBase(name, position, k) + unitTag(position.unit)
+}
+
 /**
- * The id for `position` that `used` does not hold yet, recorded in `used`.
- * `k` starts at 0 and advances only when the id is taken, so the first
- * instance at a position always gets `scopeId(name, position, 0)`.
+ * The id for `position` whose `Name_xxxxxx` base `used` does not hold yet;
+ * the base is recorded in `used`. `k` starts at 0 and advances only when the
+ * base is taken, so the first instance at a position always gets
+ * `scopeId(name, position, 0)`. The set is keyed on the base, not the whole
+ * id, so within one response a base names one instance in any unit.
  */
 export function mintScopeId(used: Set<string>, name: string, position: ScopePosition): string {
   let k = 0
-  let id = scopeId(name, position, k)
-  while (used.has(id)) id = scopeId(name, position, ++k)
-  used.add(id)
-  return id
+  let base = scopeIdBase(name, position, k)
+  while (used.has(base)) base = scopeIdBase(name, position, ++k)
+  used.add(base)
+  return base + unitTag(position.unit)
+}
+
+/**
+ * An id the browser mints (a component created on the client, not received
+ * from the server): `Name_`, the page-lifetime counter `n` in base36 padded to
+ * 6 characters, and the reserved tag `!`. No server id carries `!`, and the
+ * counter makes browser ids unique among themselves.
+ */
+export function browserScopeId(name: string, n: number): string {
+  if (!Number.isSafeInteger(n) || n < 0) throw new Error(`[barefootjs] a browser scope id counter must be a non-negative integer, got ${n}`)
+  return `${name}_${n.toString(36).padStart(SCOPE_ID_SUFFIX_LENGTH, '0')}${BROWSER_SIGIL}`
 }
