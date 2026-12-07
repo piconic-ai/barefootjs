@@ -229,6 +229,21 @@ export function isValidRegionId(id: string): boolean {
   return /^[A-Za-z0-9_.:-]+$/.test(id)
 }
 
+/** The attribute that marks a node the router keeps alive across navigations. */
+export const BF_PERMANENT = 'data-bf-permanent'
+
+/**
+ * The key of a permanent node: the value of `data-bf-permanent`, else the
+ * node's `id`; `null` when neither is set, which the router reads as ordinary
+ * content. The one rule the router (`permanentKey`) and a server render's
+ * scope-id units apply (spec/scope-ids.md "Units").
+ */
+export function permanentKeyOf(marker: string | null | undefined, id: string | null | undefined): string | null {
+  if (marker) return marker
+  if (id) return id
+  return null
+}
+
 /**
  * Whether `scopeId` is a slot-derived child scope id: a parent scope id
  * (`Name_<suffix>`) followed by one or more `_s<N>` slot segments

@@ -91,6 +91,16 @@ function importedLoopChildError(
   }
 }
 
+/**
+ * Whether `node` has a component call anywhere below it (or is one). A backend
+ * that threads state to component calls (a row path, a unit) only needs to
+ * set that state up around a subtree that has a call.
+ */
+export function containsComponentCall(node: IRNode): boolean {
+  if (node.type === 'component') return true
+  return childNodes(node).some(containsComponentCall)
+}
+
 /** The child nodes the BF103 walk descends into, in render order. */
 function childNodes(node: IRNode): IRNode[] {
   switch (node.type) {
