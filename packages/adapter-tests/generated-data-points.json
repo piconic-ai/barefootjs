@@ -20904,6 +20904,108 @@
       }
     }
   ],
+  "scope-id-duplicate-keys": [
+    {
+      "name": "gen:items:empty",
+      "props": {
+        "items": []
+      }
+    }
+  ],
+  "scope-id-empty-row-key": [
+    {
+      "name": "gen:texts:empty",
+      "props": {
+        "texts": []
+      }
+    }
+  ],
+  "scope-id-index-key-loop": [
+    {
+      "name": "gen:labels:empty",
+      "props": {
+        "labels": []
+      }
+    }
+  ],
+  "scope-id-keyed-loop": [
+    {
+      "name": "gen:items:empty",
+      "props": {
+        "items": []
+      }
+    }
+  ],
+  "scope-id-loop-through-server-component": [
+    {
+      "name": "gen:items:empty",
+      "props": {
+        "items": []
+      }
+    }
+  ],
+  "scope-id-nested-loops": [
+    {
+      "name": "gen:groups:empty",
+      "props": {
+        "groups": []
+      }
+    }
+  ],
+  "scope-id-row-key-shapes": [
+    {
+      "name": "gen:texts:empty",
+      "props": {
+        "texts": [],
+        "numbers": [
+          10,
+          7,
+          1000000
+        ]
+      }
+    },
+    {
+      "name": "gen:numbers:empty",
+      "props": {
+        "texts": [
+          "é",
+          "日本",
+          "a:b",
+          "10",
+          "😀"
+        ],
+        "numbers": []
+      }
+    }
+  ],
+  "scope-id-two-roots": [
+    {
+      "name": "gen:label:empty",
+      "props": {
+        "label": ""
+      }
+    },
+    {
+      "name": "gen:label:markup",
+      "props": {
+        "label": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:label:multibyte",
+      "props": {
+        "label": "日本語"
+      }
+    }
+  ],
+  "scope-id-unkeyed-loop": [
+    {
+      "name": "gen:labels:empty",
+      "props": {
+        "labels": []
+      }
+    }
+  ],
   "search-params-derived-const": [
     {
       "name": "gen:param:empty",
