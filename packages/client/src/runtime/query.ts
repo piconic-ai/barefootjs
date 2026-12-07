@@ -8,7 +8,7 @@
 
 import { closedCommentScopeEnd, commentScopeRegistry, getCommentScopeBoundary, parseCommentScope, relocatedDescendants, isInCommentScopeRange, isOwnedByScope, type CommentScopeInfo } from './scope.ts'
 import { hydratedScopes } from './hydration-state.ts'
-import { BF_SCOPE, BF_SLOT, BF_HOST, BF_AT, BF_COND, BF_LOOP_ITEM, BF_PARENT_OWNED_PREFIX, BF_SCOPE_COMMENT_PREFIX, BF_SCOPE_COMMENT_END_PREFIX } from '@barefootjs/shared'
+import { BF_SCOPE, BF_SLOT, BF_HOST, BF_AT, BF_COND, BF_LOOP_ITEM, BF_PARENT_OWNED_PREFIX, BF_SCOPE_COMMENT_PREFIX, BF_SCOPE_COMMENT_END_PREFIX, isSlotDerivedScopeId } from '@barefootjs/shared'
 
 /** CSS attribute-value escape with a fallback for environments lacking CSS.escape. */
 export const cssEscape: (s: string) => string =
@@ -92,7 +92,7 @@ export function findScope(
   if (scopeId) {
     if (
       scopeId.startsWith(`${name}_`) ||
-      (/_s\d/.test(scopeId) && parent !== document)
+      (isSlotDerivedScopeId(scopeId) && parent !== document)
     ) {
       hydratedScopes.add(parentEl)
       return parent as Element

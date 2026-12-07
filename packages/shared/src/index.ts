@@ -27,6 +27,7 @@ export {
   BF_ASYNC_RESOLVE,
   BF_REGION,
   isValidRegionId,
+  isSlotDerivedScopeId,
   BF_PARENT_SCOPE_PLACEHOLDER,
   BF_SEAM_HYDRATE,
   BF_SEAM_HYDRATE_WITHIN,
