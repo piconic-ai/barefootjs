@@ -52,9 +52,10 @@ export function setParentScopeId(id: string | null): void {
  * splices it in by identity.
  *
  * The node of a call is the one whose `bf-call` is the id the host's template
- * gives that call (`<host scope id>_<slot>`): the server writes it from the id
- * its host passed, the client derives it from the same two facts. A call that
- * crossed no unit has no such node and is rebuilt as before.
+ * gives that call (`<host scope id>_<slot>`), and, for a row of a keyed loop,
+ * whose `data-key` is the row's key: the server writes them from what its host
+ * passed, the client derives them from the same facts. A call that crossed no
+ * unit has no such node and is rebuilt as before.
  */
 let _adoptable: { roots: Element[]; taken: Element[] } | null = null
 
@@ -74,10 +75,17 @@ export function withAdoptableRoots<T>(roots: Element[], fn: () => T): { value: T
   }
 }
 
-/** The marker standing in for the server's independent root written at call site `callSite`, if there is one left. */
-function adoptIndependentRoot(callSite: string): string | null {
-  if (!_adoptable) return null
-  const at = _adoptable.roots.findIndex(root => root.getAttribute(BF_CALL) === callSite)
+/**
+ * The marker standing in for the server's independent root of the call at slot
+ * `slotSuffix` of the host being rendered, if there is one left. A row of a keyed
+ * loop shares its call site with its siblings and is told apart by its key, the
+ * `data-key` the server wrote on it.
+ */
+function adoptIndependentRoot(slotSuffix: string | undefined, key: string | number | undefined): string | null {
+  if (!_adoptable || !_parentScopeId || !slotSuffix) return null
+  const callSite = `${_parentScopeId}_${slotSuffix}`
+  const at = _adoptable.roots.findIndex(root =>
+    root.getAttribute(BF_CALL) === callSite && (key === undefined || root.getAttribute(BF_KEY) === String(key)))
   if (at < 0) return null
   const [root] = _adoptable.roots.splice(at, 1)
   _adoptable.taken.push(root)
@@ -815,9 +823,7 @@ export function renderChild(
   // ID generation" (#2518).
   const def = getRegisteredDef(name)
   const displayName = def?.name ?? name
-  const adopted = _parentScopeId && slotSuffix && !loopItemRoot
-    ? adoptIndependentRoot(`${_parentScopeId}_${slotSuffix}`)
-    : null
+  const adopted = adoptIndependentRoot(slotSuffix, key)
   if (adopted !== null) return adopted
   // A genuine fragment-root child (#2722) carries NO `bf-s`/`bf-h`/`bf-m`
   // element attributes at all — SSR moves them into a wrapping

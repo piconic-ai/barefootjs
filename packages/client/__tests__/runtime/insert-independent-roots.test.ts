@@ -91,6 +91,30 @@ describe('the first pass of a fragment conditional', () => {
   })
 })
 
+describe('the first pass of a fragment conditional holding the rows of a keyed loop', () => {
+  const row = (key: string): string =>
+    `<button class="count independent" bf-s="IndependentRootsCounter_${key}~${key}" bf-r bf-call="Host_t1_s1" data-key="${key}">0</button>`
+  const rowCall = (key: string): string => renderChild('IndependentRootsCounter', {}, key, 's1', true)
+
+  test('rows share one call site and keep their own nodes, told apart by key', () => {
+    // The rows are rendered in the reverse order of the server's, so only the key can tell them apart.
+    const { scope } = openFragment(row('a') + row('b'), () => rowCall('b') + rowCall('a'))
+    const [first, second] = Array.from(scope.querySelectorAll('.count'))
+    expect(first.getAttribute('data-key')).toBe('b')
+    expect(second.getAttribute('data-key')).toBe('a')
+    expect(scope.querySelectorAll('.count[bf-h]').length).toBe(0)
+    expect(scope.querySelectorAll('.count[bf-r]').length).toBe(2)
+  })
+
+  test('a row the server did not render is rebuilt', () => {
+    const { scope } = openFragment(row('a'), () => rowCall('a') + rowCall('c'))
+    const rows = Array.from(scope.querySelectorAll('.count'))
+    expect(rows.length).toBe(2)
+    expect(rows[0].hasAttribute('bf-r')).toBe(true)
+    expect(rows[1].getAttribute('data-key')).toBe('c')
+  })
+})
+
 describe('the first pass of an element conditional', () => {
   const element = (cls: string, inner: string): string => `<div bf-c="s0" class="${cls}">${inner}</div>`
 

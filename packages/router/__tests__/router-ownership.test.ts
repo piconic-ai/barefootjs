@@ -107,6 +107,14 @@ export function PairReversed() {
   return <section className="pair">{visible() && <><div className="held" data-bf-permanent="held-reversed"><Counter /></div><Counter /></>}</section>
 }
 
+// Independent roots that are rows of a keyed loop under a condition: the rows share one call site
+// and are told apart by their keys.
+export function Playlist() {
+  const [visible] = createSignal(true)
+  const ids = ['one', 'two']
+  return <section className="playlist">{visible() && <>{ids.map(id => <Player key={id} track={id} />)}</>}</section>
+}
+
 export function PageA() {
   return <div className="page"><Layout><Reader label="a" /></Layout></div>
 }
@@ -139,6 +147,9 @@ export function PageP() {
 }
 export function PageQ() {
   return <div className="page"><PairReversed /></div>
+}
+export function PageR() {
+  return <div className="page"><Playlist /></div>
 }
 export function PageM() {
   return <div className="page"><Chrome /><Layout><Reader label="m" /></Layout></div>
@@ -205,6 +216,7 @@ beforeAll(async () => {
     '/i': await renderPage(SOURCE, 'PageI', 'i'),
     '/p': await renderPage(SOURCE, 'PageP', 'p'),
     '/q': await renderPage(SOURCE, 'PageQ', 'q'),
+    '/r': await renderPage(SOURCE, 'PageR', 'r'),
     '/m': await renderPage(SOURCE, 'PageM', 'm'),
     '/n': await renderPage(SOURCE, 'PageN', 'n'),
     '/o': await renderPage(SOURCE, 'PageO', 'o'),
@@ -393,5 +405,25 @@ describe('the first hydration of an independent root', () => {
     click('.held .count')
     expect(text('.held .count')).toBe('1')
     expect(text('.pair > .count')).toBe('0')
+  })
+
+  test('rows of a keyed loop under a condition: each row keeps its own node, told apart by its key', () => {
+    let served: Element[] = []
+    open('/r', () => {
+      served = Array.from(document.querySelectorAll('.player'))
+      expect(served.length).toBe(2)
+      for (const row of served) expect(row.hasAttribute('bf-h')).toBe(false)
+    })
+
+    const players = Array.from(document.querySelectorAll('.player'))
+    expect(players.length).toBe(2)
+    expect(players[0]).toBe(served[0])
+    expect(players[1]).toBe(served[1])
+    for (const row of players) expect(row.hasAttribute('bf-h')).toBe(false)
+    expect(count('init:one')).toBe(1)
+    expect(count('init:two')).toBe(1)
+    click('.player[data-bf-permanent="two"] .np')
+    expect(text('.player[data-bf-permanent="two"] .np')).toBe('1')
+    expect(text('.player[data-bf-permanent="one"] .np')).toBe('0')
   })
 })

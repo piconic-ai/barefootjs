@@ -480,7 +480,8 @@ export interface MintedScope {
   link: HostLink
   /**
    * The call site of an independent root: the id its host would have given it
-   * (`__instanceId`), written as `bf-call`. Empty for an instance that keeps its link.
+   * (`__instanceId`, or `__bfScope` for the root of a loop row), written as
+   * `bf-call`. Empty for an instance that keeps its link.
    */
   callSite: string
   /**
@@ -525,7 +526,7 @@ function mintAt(name: string, input: ScopeInput, call: unknown): MintedScope {
   const kept = {
     independent: crossed,
     link: crossed ? NO_LINK : input.link ?? NO_LINK,
-    callSite: crossed && !input.hostScope ? input.instance ?? '' : '',
+    callSite: crossed && !input.hostScope ? input.instance || input.scope || '' : '',
   }
   if (crossed && !input.hostScope) refuseUnsendable(name, unit, input)
   const parent = input.hostScope ? input.scope || input.instance : input.instance || input.scope

@@ -188,6 +188,27 @@ export function Shell() {
   })
 })
 
+describe('the root of a keyed loop row says its call site and its key', () => {
+  test('rows of one call share bf-call and are told apart by data-key', async () => {
+    const html = await render(`${HEAD}
+function Player(props: { track: string }) {
+  const [n, setN] = createSignal(0)
+  return <div data-bf-permanent={props.track} onClick={() => setN(n() + 1)}>{props.track}{n()}</div>
+}
+export function List() {
+  const [open, setOpen] = createSignal(false)
+  const ids = ['one', 'two']
+  return <section onClick={() => setOpen(!open())}>{ids.map(id => <Player key={id} track={id} />)}</section>
+}`, 'List')
+    const list = attr(tagOf(html, 'List_[a-z0-9]{6}"'), 'bf-s')!
+    const rows = [...html.matchAll(/<div[^>]*Player_[^>]*>/g)].map(m => m[0])
+    expect(rows.length).toBe(2)
+    expect(attr(rows[1], 'bf-call')).toBe(attr(rows[0], 'bf-call'))
+    expect(attr(rows[0], 'bf-call')).toMatch(new RegExp(`^${list}_s\\d+$`))
+    expect(rows.map(r => attr(r, 'data-key'))).toEqual(['one', 'two'])
+  })
+})
+
 describe('a host and a child in the same unit keep the link', () => {
   test('both in the document: bf-h and bf-m, no payload of its own', async () => {
     const html = await render(`${HEAD}${CHILD}
