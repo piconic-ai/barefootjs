@@ -22,14 +22,14 @@ import type { AdapterOutput, TemplateSections } from './interface.ts'
 import { type JsxAdapterConfig, JsxAdapter } from './jsx-adapter.ts'
 import { rewriteImportsForTemplate } from './template-imports.ts'
 import { propsDestructureBinding } from '../props-binding.ts'
-import { SLOT_DERIVED_SCOPE_ID } from '@barefootjs/shared'
+import { isSlotDerivedScopeId } from '@barefootjs/shared'
 
 /**
  * The generated test of whether `__bfScope` is a slot-derived scope id (the
- * parent passes event handlers through it). Emits the shared pattern's source,
- * so the generated code and the client runtime decide it the same way.
+ * parent passes event handlers through it). Emits the shared helper's own
+ * source, so the generated code and the client runtime decide it the same way.
  */
-const SLOT_SCOPE_TEST = `/${SLOT_DERIVED_SCOPE_ID.source}/.test(__bfScope || '')`
+const SLOT_SCOPE_TEST = `(${isSlotDerivedScopeId.toString()})(__bfScope || '')`
 
 export class TestAdapter extends JsxAdapter {
   name = 'test'
