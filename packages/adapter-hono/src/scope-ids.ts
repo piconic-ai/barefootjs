@@ -267,7 +267,7 @@ function linkList(parent: TrackedNode, list: readonly unknown[], outer: readonly
     if (Array.isArray(child)) {
       linkList(parent, child, [...outer, i])
     } else if (isValidElement(child)) {
-      const node = child as TrackedNode
+      const node = child as unknown as TrackedNode
       node[PARENT] = parent
       node[STEP] = outer.length === 0 ? i : [...outer, i]
     }
@@ -282,7 +282,7 @@ function linkList(parent: TrackedNode, list: readonly unknown[], outer: readonly
  * the parent, which is where the child renders.
  */
 export function linkChildren(parent: unknown): void {
-  const node = parent as TrackedNode
+  const node = parent as unknown as TrackedNode
   if (node.children && node.children.length > 0) linkList(node, node.children, [])
 }
 
@@ -298,7 +298,7 @@ function stepsOf(step: number | number[]): readonly number[] {
  */
 export function callPath(node: unknown): string {
   const levels: Array<readonly number[]> = []
-  let cur = node as TrackedNode | undefined
+  let cur = node as unknown as TrackedNode | undefined
   while (cur) {
     const step = cur[STEP]
     const parent = cur[PARENT]
@@ -354,7 +354,7 @@ function runBoundary(tag: Function, node: unknown, props: Record<string, unknown
 export function trackJsxNode<T>(node: T, tag: unknown): T {
   linkChildren(node)
   if (typeof tag === 'function' && !INTERNAL.has(tag) && !isFrameworkTag(tag)) {
-    ;(node as TrackedNode).tag = function trackedComponent(props: Record<string, unknown>) {
+    ;(node as unknown as TrackedNode).tag = function trackedComponent(props: Record<string, unknown>) {
       return runBoundary(tag, node, props)
     }
   }
@@ -371,7 +371,7 @@ export function scopeUnitProps(props: Record<string, unknown>): Record<string, u
   const unit = elementUnit(props)
   if (!unit) return props
   const first = Array.isArray(props.children) ? props.children[0] : props.children
-  if (isValidElement(first) && (first as TrackedNode).tag === BfUnit) return props
+  if (isValidElement(first) && (first as unknown as TrackedNode).tag === BfUnit) return props
   return { ...props, children: unitNode(unit, props.children) }
 }
 
