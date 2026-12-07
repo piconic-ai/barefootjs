@@ -262,18 +262,34 @@ Every adapter runtime that mints ids is held to that file.
 ## Status
 
 The functions and vectors are in place, and the client mints browser ids (`Name_<n>!`,
-`packages/client/src/runtime/browser-scope-id.ts`). No server render mints ids this way yet.
-The compiler part is done (`packages/jsx/src/scope-units.ts`, `spec/compiler.md` "Scope
-units"): each component call carries the unit it is written in or opens, the loops around it
-(the source of its row path), the calls it is an argument of, and the props that cannot cross a
-unit; each component carries the unit its root element opens and where it renders what it
-receives; `resolveCallUnit` combines them into the unit a call's instance renders in, which is
-the placement a template adapter needs when it mints an id before it renders a component's
-children. A dynamic `data-bf-permanent` key is supported (the tag is spelled from the evaluated
-string), a duplicate literal key in a file is BF120, and a call that provably sends a function,
-signal or memo across a unit is BF121. A fragment unit has no declaration yet: nothing in a
-component or a render option declares a namespace, so a fragment is only a unit kind a backend
-can be told about at render time. The remaining parts move to this contract one at a time:
-Hono (the reference: used-sets, call paths, the ownership boundary, async domains), then the
-template adapters. Until a template adapter adopts the placement the compiler now gives it, it
-keeps minting random suffixes.
+`packages/client/src/runtime/browser-scope-id.ts`). The compiler part is done
+(`packages/jsx/src/scope-units.ts`, `spec/compiler.md` "Scope units"): each component call
+carries the unit it is written in or opens, the loops around it (the source of its row path),
+the calls it is an argument of, and the props that cannot cross a unit; each component carries
+the unit its root element opens and where it renders what it receives. A dynamic
+`data-bf-permanent` key is supported (the tag is spelled from the evaluated string), a
+duplicate literal key in a file is BF120, and a call that provably sends a function, signal or
+memo across a unit is BF121. A fragment unit has no declaration yet: nothing in a component or
+a render option declares a namespace, so a fragment is only a unit kind a backend can be told
+about at render time.
+
+Hono (the reference) mints every `bf-s` per this contract in a buffered render
+(`packages/adapter-hono/src/scope-ids.ts`; compiled components call `bfScope`, so the emitted
+code holds no random value). The used-set and the ordinals of an async domain live in a Hono
+context that the render entry points (`renderToHtml`, `renderToStream`) and a `jsxRenderer`
+request install; an async component and `BfAsync` each start a child domain, numbered when they
+are invoked. The unit of an instance is the Hono context value set by what opens a unit
+(`<Region>`, a `data-bf-permanent` element or call), because a layout renders the children it was
+passed inside its own region, so the unit is known only when the instance renders. Call paths come
+from the `@barefootjs/hono/jsx` runtime, which links each node to the node that received it. A
+captured portal keeps the unit and domain it was written in. An id is random only where there is
+no per-render state: a compiled component stringified outside every render entry.
+
+Not covered yet: Hono's own `Suspense` retry and `ErrorBoundary` fallback (their element ids and
+re-renders are Hono's), JSX stringified by user code, `hono/jsx` used directly (roots there have
+an empty call path and are told apart by the occurrence number), and byte-identity of a streamed
+render. Hosts' explicit scope ids (`__instanceId` on a call inside a compiled tree) are honoured
+only where they belong to the instance's own unit. Ownership across units (host links, `bf-p`,
+independent roots, the render-time error for an unsendable prop) is the next step; so are the
+template adapters. Until a template adapter adopts the placement the compiler gives it, it keeps
+minting random suffixes.
