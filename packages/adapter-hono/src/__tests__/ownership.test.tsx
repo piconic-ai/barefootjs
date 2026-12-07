@@ -333,6 +333,24 @@ export function Child({ onLike = () => {}, label }: { onLike?: () => void; label
     expectIndependent(tagOf(await renderUnproven(callee, '<Child label="x" />'), 'Child_'), 'x')
   })
 
+  test('a handler the compiler marked by name that holds nothing: nothing crosses, so the callee renders', async () => {
+    // `onLike` is marked as a function by its name, but the caller passed `undefined`:
+    // the mark names a prop, and only the value says whether something unsendable crosses.
+    const html = await renderUnproven(CALLEE, '<Region id="main"><Child onLike={undefined} label="x" /></Region>')
+    expectIndependent(tagOf(html, 'Child_'), 'x')
+  })
+
+  test('a function that arrives through a spread, to a callee whose own root opens no unit: refused', async () => {
+    // Nothing in the call names `onLike`: the compiler cannot mark it, the callee sees it arrive.
+    const error = await renderUnproven(
+      CALLEE,
+      '<Region id="main"><Child {...{ onLike: like }} label="x" /></Region>',
+    ).catch(e => e)
+    expect(error).toBeInstanceOf(TypeError)
+    expect(error.message).toContain("'onLike' (function)")
+    expect(error.message).toContain('the region "main"')
+  })
+
   test('the child of a layout whose children land in a region: refused; without the region it renders with a host link', async () => {
     const layout = (region: boolean) => `'use client'
 import { createSignal, Region } from '@barefootjs/client'

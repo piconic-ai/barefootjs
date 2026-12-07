@@ -142,7 +142,7 @@ type PaginationEllipsisPropsWithHydration = PaginationEllipsisProps & {
 export type { PaginationLinkProps }
 
 export function Pagination({ className = '', children, __instanceId, __bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfRow: __bfRowIn, __bfUnit, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, __bfUnsendable, "data-key": __dataKey, ...props }: PaginationPropsWithHydration = {} as PaginationPropsWithHydration) {
-  const __bf = bfScope('Pagination', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit, link: { child: __bfChild, noSerialize: __bfNoSerialize, parentProps: __bfParentProps, host: __bfParent, mount: __bfMount }, unsendable: __bfUnsendable })
+  const __bf = bfScope('Pagination', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit, link: { child: __bfChild, noSerialize: __bfNoSerialize, parentProps: __bfParentProps, host: __bfParent, mount: __bfMount }, unsendable: __bfUnsendable, received: arguments[0] ?? {} })
   const __scopeId = __bf.id
   // The loops around a call extend this path; see renderLoop.
   const __bfRow = __bf.row
@@ -166,7 +166,7 @@ export function Pagination({ className = '', children, __instanceId, __bfScope, 
 }
 
 export function PaginationContent({ className = '', children, __instanceId, __bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfRow: __bfRowIn, __bfUnit, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, __bfUnsendable, "data-key": __dataKey, ...props }: PaginationContentPropsWithHydration = {} as PaginationContentPropsWithHydration) {
-  const __bf = bfScope('PaginationContent', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit, link: { child: __bfChild, noSerialize: __bfNoSerialize, parentProps: __bfParentProps, host: __bfParent, mount: __bfMount }, unsendable: __bfUnsendable })
+  const __bf = bfScope('PaginationContent', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit, link: { child: __bfChild, noSerialize: __bfNoSerialize, parentProps: __bfParentProps, host: __bfParent, mount: __bfMount }, unsendable: __bfUnsendable, received: arguments[0] ?? {} })
   const __scopeId = __bf.id
   // The loops around a call extend this path; see renderLoop.
   const __bfRow = __bf.row
@@ -190,7 +190,7 @@ export function PaginationContent({ className = '', children, __instanceId, __bf
 }
 
 export function PaginationItem({ className = '', children, __instanceId, __bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfRow: __bfRowIn, __bfUnit, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, __bfUnsendable, "data-key": __dataKey, ...props }: PaginationItemPropsWithHydration = {} as PaginationItemPropsWithHydration) {
-  const __bf = bfScope('PaginationItem', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit, link: { child: __bfChild, noSerialize: __bfNoSerialize, parentProps: __bfParentProps, host: __bfParent, mount: __bfMount }, unsendable: __bfUnsendable })
+  const __bf = bfScope('PaginationItem', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit, link: { child: __bfChild, noSerialize: __bfNoSerialize, parentProps: __bfParentProps, host: __bfParent, mount: __bfMount }, unsendable: __bfUnsendable, received: arguments[0] ?? {} })
   const __scopeId = __bf.id
   // The loops around a call extend this path; see renderLoop.
   const __bfRow = __bf.row
@@ -216,7 +216,7 @@ export function PaginationItem({ className = '', children, __instanceId, __bfSco
 export function PaginationLink(__allProps: PaginationLinkProps & { __instanceId?: string; __bfScope?: string; __bfChild?: boolean; __bfNoSerialize?: boolean; __bfParentProps?: string; __bfParent?: string; __bfMount?: string; __bfRow?: string; __bfUnit?: string; __bfServerParent?: string; __bfServerMount?: string; __bfUnsendable?: Record<string, string>; "data-key"?: string | number }) {
   const { __instanceId, __bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfRow: __bfRowIn, __bfUnit, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, __bfUnsendable, "data-key": __dataKey, ...props } = __allProps
   const size = () => props.size ?? 'icon'
-  const __bf = bfScope('PaginationLink', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit, link: { child: __bfChild, noSerialize: __bfNoSerialize, parentProps: __bfParentProps, host: __bfParent, mount: __bfMount }, unsendable: __bfUnsendable })
+  const __bf = bfScope('PaginationLink', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit, link: { child: __bfChild, noSerialize: __bfNoSerialize, parentProps: __bfParentProps, host: __bfParent, mount: __bfMount }, unsendable: __bfUnsendable, received: arguments[0] ?? {} })
   const __scopeId = __bf.id
   // The loops around a call extend this path; see renderLoop.
   const __bfRow = __bf.row
@@ -240,7 +240,7 @@ export function PaginationLink(__allProps: PaginationLinkProps & { __instanceId?
 }
 
 export function PaginationPrevious({ className = '', children, __instanceId, __bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfRow: __bfRowIn, __bfUnit, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, __bfUnsendable, "data-key": __dataKey, ...props }: PaginationPreviousPropsWithHydration = {} as PaginationPreviousPropsWithHydration) {
-  const __bf = bfScope('PaginationPrevious', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit, link: { child: __bfChild, noSerialize: __bfNoSerialize, parentProps: __bfParentProps, host: __bfParent, mount: __bfMount }, unsendable: __bfUnsendable })
+  const __bf = bfScope('PaginationPrevious', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit, link: { child: __bfChild, noSerialize: __bfNoSerialize, parentProps: __bfParentProps, host: __bfParent, mount: __bfMount }, unsendable: __bfUnsendable, received: arguments[0] ?? {} })
   const __scopeId = __bf.id
   // The loops around a call extend this path; see renderLoop.
   const __bfRow = __bf.row
@@ -263,7 +263,7 @@ export function PaginationPrevious({ className = '', children, __instanceId, __b
 }
 
 export function PaginationNext({ className = '', children, __instanceId, __bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfRow: __bfRowIn, __bfUnit, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, __bfUnsendable, "data-key": __dataKey, ...props }: PaginationNextPropsWithHydration = {} as PaginationNextPropsWithHydration) {
-  const __bf = bfScope('PaginationNext', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit, link: { child: __bfChild, noSerialize: __bfNoSerialize, parentProps: __bfParentProps, host: __bfParent, mount: __bfMount }, unsendable: __bfUnsendable })
+  const __bf = bfScope('PaginationNext', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit, link: { child: __bfChild, noSerialize: __bfNoSerialize, parentProps: __bfParentProps, host: __bfParent, mount: __bfMount }, unsendable: __bfUnsendable, received: arguments[0] ?? {} })
   const __scopeId = __bf.id
   // The loops around a call extend this path; see renderLoop.
   const __bfRow = __bf.row
@@ -286,7 +286,7 @@ export function PaginationNext({ className = '', children, __instanceId, __bfSco
 }
 
 export function PaginationEllipsis({ className = '', __instanceId, __bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, __bfRow: __bfRowIn, __bfUnit, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, __bfUnsendable, "data-key": __dataKey, ...props }: PaginationEllipsisPropsWithHydration = {} as PaginationEllipsisPropsWithHydration) {
-  const __bf = bfScope('PaginationEllipsis', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit, link: { child: __bfChild, noSerialize: __bfNoSerialize, parentProps: __bfParentProps, host: __bfParent, mount: __bfMount }, unsendable: __bfUnsendable })
+  const __bf = bfScope('PaginationEllipsis', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit, link: { child: __bfChild, noSerialize: __bfNoSerialize, parentProps: __bfParentProps, host: __bfParent, mount: __bfMount }, unsendable: __bfUnsendable, received: arguments[0] ?? {} })
   const __scopeId = __bf.id
   // The loops around a call extend this path; see renderLoop.
   const __bfRow = __bf.row

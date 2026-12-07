@@ -155,8 +155,11 @@ of a `"use client"` file. It also marks every call that may cross (`opens`, `inU
 cannot cross, and the render-time error is raised at those calls and nowhere else, so the check
 costs nothing elsewhere. The render-time error stays for what no earlier check can see: a callee,
 or a layout that places the call, compiled in another build or imported through an alias or a
-package, and a callee that opens a unit at its own root with nothing in the caller marking the
-call (it looks at the props it received for a function). The error is a thrown `TypeError`, never
+package, a callee that opens a unit at its own root with nothing in the caller marking the
+call, and a function that arrives through a spread. The callee looks at the props it received, as
+the caller passed them and before any default: a handler the compiler marked by its name is
+refused only if the caller passed a function (`onLike={undefined}` crosses nothing), and a
+function no mark names is refused when it arrives. The error is a thrown `TypeError`, never
 a log: markup that would render a handler nobody can run is worse than a failed render. What it
 cannot see is a value read from a signal or a memo (`count()`): at a marked call the compiler has
 named it and it is refused like a function (it would be frozen at the server's value); at a call

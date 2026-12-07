@@ -455,10 +455,10 @@ export interface ScopeInput {
    */
   unsendable?: Readonly<Record<string, string>>
   /**
-   * The props this component received, as the caller passed them, for a
-   * component whose own root opens a unit: a call nothing in the caller marks (a
-   * callee of another build) can still cross, and only the callee knows. Only a
-   * function is recognizable here, not a value read from a signal.
+   * The props this component received, as the caller passed them (before any
+   * default): a call nothing in the caller marks (a callee of another build, a
+   * spread) can still cross, and only the callee knows. Only a function is
+   * recognizable here, not a value read from a signal.
    */
   received?: Readonly<Record<string, unknown>> | null
 }
@@ -530,13 +530,24 @@ function mintAt(name: string, input: ScopeInput, call: unknown): MintedScope {
   return { id: mintScopeId(domain.used, name, position), row: '', unit: tag, ...kept, at }
 }
 
-/** The props of this call that cannot be serialized: those the compiler marked, then any function the callee received. */
+/**
+ * The props of this call that cannot be serialized: the functions the callee
+ * received, and the marks the compiler made that a received value cannot show.
+ * A handler the compiler marked by its name (`onLike={maybe}`) is refused only
+ * if the caller passed a function; a signal, a memo and a value read from one
+ * are refused as marked, since the value that arrives looks like plain data.
+ * With nothing received (a callee of an older build), every mark stands.
+ */
 function unsendableOf(input: ScopeInput): UnsendableProp[] {
-  const found: UnsendableProp[] = Object.entries(input.unsendable ?? {}).map(([name, why]) => ({ name, why }))
-  for (const [name, value] of Object.entries(input.received ?? {})) {
-    if (typeof value === 'function' && !(input.unsendable && name in input.unsendable)) found.push({ name, why: 'function' })
-  }
-  return found
+  const received = input.received
+  const marked = Object.entries(input.unsendable ?? {})
+    .filter(([name, why]) => why !== 'function' || !received || typeof received[name] === 'function')
+    .map(([name, why]) => ({ name, why }))
+  const named = new Set(Object.keys(input.unsendable ?? {}))
+  const spread = Object.entries(received ?? {})
+    .filter(([name, value]) => typeof value === 'function' && !named.has(name))
+    .map(([name]) => ({ name, why: 'function' }))
+  return [...marked, ...spread]
 }
 
 /** The component that rendered the instance, read from the scope id it passed (`Name_xxxxxx[_sN]`). */

@@ -1650,8 +1650,7 @@ export class HonoAdapter extends JsxAdapter implements IRNodeEmitter<HonoRenderC
     serializes: boolean,
     rootIsComponent: boolean,
   ): string {
-    const units = ir.metadata.scopeUnits
-    const root = units?.root
+    const root = ir.metadata.scopeUnits?.root
     const own = root ? `, own: ${this.unitJs(root)}` : ''
     const host = interactive ? '' : ', hostScope: true'
     // The link the parent passed is the minted scope's to keep or drop
@@ -1666,10 +1665,11 @@ export class HonoAdapter extends JsxAdapter implements IRNodeEmitter<HonoRenderC
           'mount: __bfMount',
         ].join(', ')
       : 'host: __bfParent || __bfServerParent, mount: __bfMount || __bfServerMount'
-    // A callee whose own root opens a unit may be called across it from a
-    // place nothing in the caller marks (another build): it checks what it received.
+    // Whether a call crosses a unit is known where it renders, and what crosses is
+    // what the caller passed, not what the compiler read off the call: a handler
+    // name can hold `undefined`, and a spread can carry a function no mark names.
     // `arguments[0]` is the props as the caller passed them, before any default.
-    const received = interactive && (root || units?.rootVaries) ? 'arguments[0]' : ''
+    const received = interactive ? 'arguments[0] ?? {}' : ''
     return `bfScope('${name}', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit${own}${host}, link: { ${link} }, unsendable: __bfUnsendable${received ? `, received: ${received}` : ''} })`
   }
 
