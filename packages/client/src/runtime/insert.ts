@@ -8,10 +8,10 @@
 
 import { createEffect, createRoot } from '@barefootjs/client/reactive'
 import { find, findCondTarget, findCondStart, findCondEnd } from './query.ts'
-import { setParentScopeId, parseHTML } from './component.ts'
+import { setParentScopeId, parseHTML, withAdoptableRoots } from './component.ts'
 import { commentScopeRegistry } from './scope.ts'
 import { evalTemplateFn } from './template.ts'
-import { BF_COND, BF_SCOPE, BF_LOOP_ITEM } from '@barefootjs/shared'
+import { BF_COND, BF_SCOPE, BF_LOOP_ITEM, BF_ROOT, BF_HOST } from '@barefootjs/shared'
 
 /**
  * Resolved search context for an `insert()` call (#1665).
@@ -171,6 +171,50 @@ function normalizeTemplate(value: string | BranchTemplateResult): BranchTemplate
  *
  * New `template()` call sites: route through here, never call directly.
  */
+/**
+ * Whether `el` is an independent root the server rendered: an instance that
+ * initializes on its own (spec/scope-ids.md "Ownership across units").
+ */
+function isIndependentRoot(el: Element): boolean {
+  return el.hasAttribute(BF_ROOT) && !el.hasAttribute(BF_HOST) && el.hasAttribute(BF_SCOPE)
+}
+
+/** The independent roots inside the markers of a fragment conditional, outermost first, in document order. */
+function independentRootsBetween(start: Comment, end: Comment | null): Element[] {
+  const roots: Element[] = []
+  const collect = (el: Element): void => {
+    if (isIndependentRoot(el)) {
+      roots.push(el)
+      return
+    }
+    for (const child of Array.from(el.children)) collect(child)
+  }
+  for (let node = start.nextSibling; node && node !== end; node = node.nextSibling) {
+    if (node.nodeType === Node.ELEMENT_NODE) collect(node as Element)
+  }
+  return roots
+}
+
+/**
+ * Evaluate a fragment conditional's branch for the first hydration pass, which
+ * rebuilds the content between the markers. A child the server rendered as an
+ * independent root is no part of what the host builds: the node the server
+ * rendered is kept (moved, never cloned), so it is initialized once, from its
+ * own payload, and keeps the identity the walker saw.
+ */
+function evalKeepingIndependentRoots(scope: Element, id: string, branch: BranchConfig): BranchTemplateResult {
+  const start = findCondStart(scope, id)
+  const roots = start ? independentRootsBetween(start, findCondEnd(start, id)) : []
+  if (roots.length === 0) return evalBranchTemplate(branch)
+  const { value, taken } = withAdoptableRoots(roots, () => evalBranchTemplate(branch))
+  if (taken.length === 0) return value
+  const offset = value.slots.length
+  return {
+    html: value.html.replace(/<!--bf-adopt:(\d+)-->/g, (_, n) => `<!--bf-slot:${offset + Number(n)}-->`),
+    slots: [...value.slots, ...taken],
+  }
+}
+
 function evalBranchTemplate(branch: BranchConfig): BranchTemplateResult {
   return evalTemplateFn(() => normalizeTemplate(branch.template()))
 }
@@ -294,7 +338,11 @@ export function insert(
       // If not, swap first (e.g., SSR rendered whenFalse but now we need whenTrue).
       setParentScopeId(parentScopeId)
       let result: BranchTemplateResult
-      try { result = evalBranchTemplate(branch) } finally { setParentScopeId(null) }
+      try {
+        result = isFragmentCond
+          ? evalKeepingIndependentRoots(region.bindScope, id, branch)
+          : evalBranchTemplate(branch)
+      } finally { setParentScopeId(null) }
       const existingEl = region.anchor
         ? findCondTarget(region.bindScope, id)
         : find(region.bindScope, `[${BF_COND}="${id}"]`)

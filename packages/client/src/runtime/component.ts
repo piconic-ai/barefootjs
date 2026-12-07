@@ -41,6 +41,50 @@ export function setParentScopeId(id: string | null): void {
 }
 
 /**
+ * Independent roots (spec/scope-ids.md "Ownership across units") the server
+ * rendered inside a conditional that the first hydration rebuilds. A child
+ * rendered in another unit than its host initializes on its own and carries no
+ * host link, so the hosted rebuild a branch template would make for it is the
+ * wrong node: it would be a second instance, owned by the host. While a branch
+ * template is evaluated for that first pass, `renderChild` hands such a child
+ * back as the node the server rendered (`<!--bf-adopt:N-->`), and the caller
+ * splices it in by identity.
+ */
+let _adoptable: { roots: Element[]; taken: Element[] } | null = null
+
+/** The component name a scope id starts with (`Player_ab12~key` is `Player`). */
+function scopeIdName(id: string | null): string | null {
+  const end = id ? id.indexOf('_') : -1
+  return id && end > 0 ? id.slice(0, end) : null
+}
+
+/**
+ * Run `fn` with `roots` (the independent roots of the server's content, in
+ * document order) available to `renderChild`. Returns what `fn` returned and
+ * the roots it took, in the order of their `<!--bf-adopt:N-->` markers.
+ */
+export function withAdoptableRoots<T>(roots: Element[], fn: () => T): { value: T; taken: Element[] } {
+  const previous = _adoptable
+  const context = { roots: [...roots], taken: [] as Element[] }
+  _adoptable = context
+  try {
+    return { value: fn(), taken: context.taken }
+  } finally {
+    _adoptable = previous
+  }
+}
+
+/** The marker standing in for the server's independent root of `name`, if there is one left. */
+function adoptIndependentRoot(name: string): string | null {
+  if (!_adoptable) return null
+  const at = _adoptable.roots.findIndex(root => scopeIdName(root.getAttribute(BF_SCOPE)) === name)
+  if (at < 0) return null
+  const [root] = _adoptable.roots.splice(at, 1)
+  _adoptable.taken.push(root)
+  return `<!--bf-adopt:${_adoptable.taken.length - 1}-->`
+}
+
+/**
  * Run `fn` with `_parentScopeId` temporarily set to `id`, restoring the
  * previous value afterward (even if `fn` throws). A static loop's
  * materialize `forEach` (#2833) runs during `init`, not template
@@ -771,6 +815,8 @@ export function renderChild(
   // ID generation" (#2518).
   const def = getRegisteredDef(name)
   const displayName = def?.name ?? name
+  const adopted = adoptIndependentRoot(displayName)
+  if (adopted !== null) return adopted
   // A genuine fragment-root child (#2722) carries NO `bf-s`/`bf-h`/`bf-m`
   // element attributes at all — SSR moves them into a wrapping
   // `<!--bf-scope:-->` comment instead (`wrapWithScopeComment`, hono-

@@ -90,6 +90,12 @@ export function Chrome() {
   return <header className="chrome"><button className="chrome-btn" onClick={() => setN(n() + 1)}>{n()}</button><Player track="shelf" /></header>
 }
 
+// A permanent node the first hydration must adopt, not rebuild: its host renders it under a condition.
+export function Gate() {
+  const [visible] = createSignal(true)
+  return <section className="gate">{visible() && <Player track="gate" />}</section>
+}
+
 export function PageA() {
   return <div className="page"><Layout><Reader label="a" /></Layout></div>
 }
@@ -113,6 +119,9 @@ export function PageG() {
 }
 export function PageH() {
   return <div className="page"><Layout><Dock label="g2" /></Layout></div>
+}
+export function PageI() {
+  return <div className="page"><Gate /></div>
 }
 export function PageM() {
   return <div className="page"><Chrome /><Layout><Reader label="m" /></Layout></div>
@@ -144,10 +153,11 @@ function mockFetch(): void {
   }) as typeof fetch
 }
 
-/** Show `/a` as the server rendered it and bring its islands up. */
-function open(path: string): void {
+/** Show `path` as the server rendered it and bring its islands up. `beforeHydrate` sees the server's DOM. */
+function open(path: string, beforeHydrate: () => void = () => {}): void {
   setURL(`https://example.test${path}`)
   document.body.innerHTML = bodyOf(docs[path])
+  beforeHydrate()
   rehydrateAll()
   flushHydration()
   router = startRouter({
@@ -175,6 +185,7 @@ beforeAll(async () => {
     '/f': await renderPage(SOURCE, 'PageF', 'f'),
     '/g': await renderPage(SOURCE, 'PageG', 'g'),
     '/h': await renderPage(SOURCE, 'PageH', 'h'),
+    '/i': await renderPage(SOURCE, 'PageI', 'i'),
     '/m': await renderPage(SOURCE, 'PageM', 'm'),
     '/n': await renderPage(SOURCE, 'PageN', 'n'),
     '/o': await renderPage(SOURCE, 'PageO', 'o'),
@@ -318,5 +329,24 @@ describe('permanent nodes in a swapped region', () => {
     click('.chrome-btn')
     expect(text('.chrome-btn')).toBe('2')
     expect(count('init:shelf')).toBe(1)
+  })
+})
+
+describe('the first hydration of an independent root', () => {
+  test('a permanent child under a condition that holds on the server is adopted, not rebuilt', () => {
+    let served: Element | null = null
+    open('/i', () => {
+      served = document.querySelector('.player')
+      expect(served).not.toBeNull()
+      expect(served!.hasAttribute('bf-h')).toBe(false)
+    })
+
+    const player = document.querySelector('.player')!
+    expect(player).toBe(served)
+    expect(player.hasAttribute('bf-h')).toBe(false)
+    expect(permanentRootsOf(player)).toEqual([])
+    expect(count('init:gate')).toBe(1)
+    click('.np')
+    expect(text('.np')).toBe('1')
   })
 })
