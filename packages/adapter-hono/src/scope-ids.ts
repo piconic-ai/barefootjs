@@ -481,11 +481,14 @@ function mintAt(name: string, input: ScopeInput, call: unknown): MintedScope {
  * `render` given the instance minted in `unit`: the root branch of a component
  * whose roots open different units (`scopeUnits.rootVaries`). Minting happens
  * when the branch renders, so the id carries the unit of the root that is there.
+ * A shared prebuilt JSX node returned by two components settling in one tick
+ * takes the call path of whichever settled last (the link lives on the node).
  */
 export const BfRootAt = internal(function BfRootAt(props: {
   from: MintedScope
   unit: ScopeUnit | null
   render: (scope: MintedScope) => Child
 }): Child {
-  return props.render(props.from.at(props.unit))
+  // A key that came out empty opens no unit: the instance minted for the context unit stands.
+  return props.render(props.unit ? props.from.at(props.unit) : props.from)
 })

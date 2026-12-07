@@ -289,7 +289,10 @@ the roots it renders. A dynamic `data-bf-permanent` key is evaluated where each 
 (the attribute, the unit of what is inside, the root's own id), so it has to be a pure function of
 the data, like a React key. A component whose root branches open different units mints its
 context-unit id first and again, in the unit of the branch that renders, when that branch
-renders; the first is reserved in the used-set and not emitted.
+renders; the first is reserved in the used-set and not emitted (a branch whose key comes out empty keeps
+it). The link from a returned subtree to its call lives on the node, so one prebuilt JSX node returned by
+two async components that settle in the same tick takes the path of the one that settled last: do not
+share a node that contains a component call between components.
 
 Not covered yet: Hono's own `Suspense` retry and `ErrorBoundary` fallback (their element ids and
 re-renders are Hono's), JSX stringified by user code, `hono/jsx` used directly (roots there have

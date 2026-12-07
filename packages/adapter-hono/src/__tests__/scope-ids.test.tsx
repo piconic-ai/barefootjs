@@ -451,6 +451,20 @@ export function Page(props: { pinned: boolean }) {
     expect(plain).toMatch(/^Page_[a-z0-9]{6}$/)
   })
 
+  test('a root branch whose permanent key comes out empty opens no unit and keeps the plain branch\'s id', async () => {
+    const source = `'use client'
+import { createSignal } from '@barefootjs/client'
+export function Page(props: { pinned: boolean; key2: string }) {
+  const [n, setN] = createSignal(0)
+  if (props.pinned) return <button data-bf-permanent={props.key2} onClick={() => setN(n() + 1)}>{n()}</button>
+  return <button onClick={() => setN(n() + 1)}>{n()}</button>
+}`
+    const render = async (pinned: boolean) => bfIds(await renderHonoComponent({
+      source, adapter: new HonoAdapter(), componentName: 'Page', props: { pinned, key2: '', __instanceId: undefined },
+    }))
+    expect(await render(true)).toEqual(await render(false))
+  })
+
   test('emitted component code carries no Math.random', async () => {
     const { compileJSX } = await import('@barefootjs/jsx')
     const result = await compileJSX(rowsSource, 'list.tsx', { adapter: new HonoAdapter() })
