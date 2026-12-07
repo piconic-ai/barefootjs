@@ -116,7 +116,7 @@ export function Accordion({ children, className = '', __instanceId, __bfScope, _
   }
 
   return (
-    <div data-slot="accordion" className={`${accordionClasses} ${className}`} {...props} bf-s={__scopeId} {...(__bf.link.host ? { "bf-h": __bf.link.host } : {})} {...(__bf.link.mount ? { "bf-m": __bf.link.mount } : {})} {...(!__bf.link.child ? { "bf-r": "" } : {})} {...(!__bf.link.child && __bfPropsJson ? { "bf-p": __bfPropsJson } : {})} {...(__dataKey !== undefined ? { "data-key": __dataKey } : {})} bf="s0">{children}</div>
+    <div data-slot="accordion" className={`${accordionClasses} ${className}`} {...props} bf-s={__scopeId} {...(__bf.link.host ? { "bf-h": __bf.link.host } : {})} {...(__bf.link.mount ? { "bf-m": __bf.link.mount } : {})} {...(__bf.callSite ? { "bf-call": __bf.callSite } : {})} {...(!__bf.link.child ? { "bf-r": "" } : {})} {...(!__bf.link.child && __bfPropsJson ? { "bf-p": __bfPropsJson } : {})} {...(__dataKey !== undefined ? { "data-key": __dataKey } : {})} bf="s0">{children}</div>
   )
 }
 
@@ -144,7 +144,7 @@ export function AccordionItem(__allProps: AccordionItemProps & { __instanceId?: 
     <>{provideContextSSR(AccordionItemContext, {
       open: () => props.open ?? false,
       onOpenChange: props.onOpenChange ?? (() => {}),
-    }, <><div data-slot="accordion-item" id={props.id} data-state={`${props.open ? 'open' : 'closed'}`} data-value={props.value} className={`${accordionItemClasses} ${props.className ?? ''}`} bf-s={__scopeId} {...(__bf.link.host ? { "bf-h": __bf.link.host } : {})} {...(__bf.link.mount ? { "bf-m": __bf.link.mount } : {})} {...(!__bf.link.child ? { "bf-r": "" } : {})} {...(!__bf.link.child && __bfPropsJson ? { "bf-p": __bfPropsJson } : {})} {...(__dataKey !== undefined ? { "data-key": __dataKey } : {})} bf="s0">{props.children}</div></>)}</>
+    }, <><div data-slot="accordion-item" id={props.id} data-state={`${props.open ? 'open' : 'closed'}`} data-value={props.value} className={`${accordionItemClasses} ${props.className ?? ''}`} bf-s={__scopeId} {...(__bf.link.host ? { "bf-h": __bf.link.host } : {})} {...(__bf.link.mount ? { "bf-m": __bf.link.mount } : {})} {...(__bf.callSite ? { "bf-call": __bf.callSite } : {})} {...(!__bf.link.child ? { "bf-r": "" } : {})} {...(!__bf.link.child && __bfPropsJson ? { "bf-p": __bfPropsJson } : {})} {...(__dataKey !== undefined ? { "data-key": __dataKey } : {})} bf="s0">{props.children}</div></>)}</>
   )
 }
 
@@ -172,11 +172,11 @@ export function AccordionTrigger(__allProps: AccordionTriggerProps & { __instanc
 
   if (props.asChild) {
     return (
-      <h3 className="flex" bf-s={__scopeId} {...(__bf.link.host ? { "bf-h": __bf.link.host } : {})} {...(__bf.link.mount ? { "bf-m": __bf.link.mount } : {})} {...(!__bf.link.child ? { "bf-r": "" } : {})} {...(!__bf.link.child && __bfPropsJson ? { "bf-p": __bfPropsJson } : {})} {...(__dataKey !== undefined ? { "data-key": __dataKey } : {})}><span data-slot="accordion-trigger" style="display:contents" aria-expanded={`${props.open ? 'true' : 'false'}`} bf="s2">{props.children}</span></h3>
+      <h3 className="flex" bf-s={__scopeId} {...(__bf.link.host ? { "bf-h": __bf.link.host } : {})} {...(__bf.link.mount ? { "bf-m": __bf.link.mount } : {})} {...(__bf.callSite ? { "bf-call": __bf.callSite } : {})} {...(!__bf.link.child ? { "bf-r": "" } : {})} {...(!__bf.link.child && __bfPropsJson ? { "bf-p": __bfPropsJson } : {})} {...(__dataKey !== undefined ? { "data-key": __dataKey } : {})}><span data-slot="accordion-trigger" style="display:contents" aria-expanded={`${props.open ? 'true' : 'false'}`} bf="s2">{props.children}</span></h3>
     )
   }
   return (
-    <h3 className="flex" bf-s={__scopeId} {...(__bf.link.host ? { "bf-h": __bf.link.host } : {})} {...(__bf.link.mount ? { "bf-m": __bf.link.mount } : {})} {...(!__bf.link.child ? { "bf-r": "" } : {})} {...(!__bf.link.child && __bfPropsJson ? { "bf-p": __bfPropsJson } : {})} {...(__dataKey !== undefined ? { "data-key": __dataKey } : {})}><button data-slot="accordion-trigger" id={props.id} className={`flex flex-1 items-start justify-between gap-4 rounded-md py-4 text-left text-sm font-medium transition-all outline-none hover:underline disabled:pointer-events-none disabled:opacity-50 focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] ${className}`} disabled={(props.disabled) || undefined} aria-expanded={`${props.open ? 'true' : 'false'}`} aria-disabled={(props.disabled) || undefined} bf="s1">{props.children}<ChevronDownIcon size="sm" className={`text-muted-foreground pointer-events-none shrink-0 translate-y-0.5 transition-transform duration-normal`} __instanceId={`${__scopeId}_s0`} __bfChild={true} __bfParent={__scopeId} __bfMount={'s0'} __bfRow={__bfRow} __bfUnit={__bf.unit} /></button></h3>
+    <h3 className="flex" bf-s={__scopeId} {...(__bf.link.host ? { "bf-h": __bf.link.host } : {})} {...(__bf.link.mount ? { "bf-m": __bf.link.mount } : {})} {...(__bf.callSite ? { "bf-call": __bf.callSite } : {})} {...(!__bf.link.child ? { "bf-r": "" } : {})} {...(!__bf.link.child && __bfPropsJson ? { "bf-p": __bfPropsJson } : {})} {...(__dataKey !== undefined ? { "data-key": __dataKey } : {})}><button data-slot="accordion-trigger" id={props.id} className={`flex flex-1 items-start justify-between gap-4 rounded-md py-4 text-left text-sm font-medium transition-all outline-none hover:underline disabled:pointer-events-none disabled:opacity-50 focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] ${className}`} disabled={(props.disabled) || undefined} aria-expanded={`${props.open ? 'true' : 'false'}`} aria-disabled={(props.disabled) || undefined} bf="s1">{props.children}<ChevronDownIcon size="sm" className={`text-muted-foreground pointer-events-none shrink-0 translate-y-0.5 transition-transform duration-normal`} __instanceId={`${__scopeId}_s0`} __bfChild={true} __bfParent={__scopeId} __bfMount={'s0'} __bfRow={__bfRow} __bfUnit={__bf.unit} /></button></h3>
   )
 }
 
@@ -201,6 +201,6 @@ export function AccordionContent(__allProps: AccordionContentProps & { __instanc
   }
 
   return (
-    <div data-slot="accordion-content" id={props.id} role="region" data-state={`${props.open ? 'open' : 'closed'}`} className={`${accordionContentBaseClasses} ${props.open ? accordionContentOpenClasses : accordionContentClosedClasses}`} bf-s={__scopeId} {...(__bf.link.host ? { "bf-h": __bf.link.host } : {})} {...(__bf.link.mount ? { "bf-m": __bf.link.mount } : {})} {...(!__bf.link.child ? { "bf-r": "" } : {})} {...(!__bf.link.child && __bfPropsJson ? { "bf-p": __bfPropsJson } : {})} {...(__dataKey !== undefined ? { "data-key": __dataKey } : {})} bf="s1"><div className={`overflow-hidden text-sm`}><div className={`pt-0 pb-4 ${className()}`} bf="s0">{props.children}</div></div></div>
+    <div data-slot="accordion-content" id={props.id} role="region" data-state={`${props.open ? 'open' : 'closed'}`} className={`${accordionContentBaseClasses} ${props.open ? accordionContentOpenClasses : accordionContentClosedClasses}`} bf-s={__scopeId} {...(__bf.link.host ? { "bf-h": __bf.link.host } : {})} {...(__bf.link.mount ? { "bf-m": __bf.link.mount } : {})} {...(__bf.callSite ? { "bf-call": __bf.callSite } : {})} {...(!__bf.link.child ? { "bf-r": "" } : {})} {...(!__bf.link.child && __bfPropsJson ? { "bf-p": __bfPropsJson } : {})} {...(__dataKey !== undefined ? { "data-key": __dataKey } : {})} bf="s1"><div className={`overflow-hidden text-sm`}><div className={`pt-0 pb-4 ${className()}`} bf="s0">{props.children}</div></div></div>
   )
 }

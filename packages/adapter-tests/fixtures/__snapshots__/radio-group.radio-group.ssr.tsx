@@ -95,7 +95,7 @@ export function RadioGroup(__allProps: RadioGroupProps & { __instanceId?: string
         props.onValueChange?.(newValue)
       },
       disabled: () => props.disabled ?? false,
-    }, <><div data-slot="radio-group" role="radiogroup" id={props.id} className={`grid gap-3 ${props.className ?? ''}`} bf-s={__scopeId} {...(__bf.link.host ? { "bf-h": __bf.link.host } : {})} {...(__bf.link.mount ? { "bf-m": __bf.link.mount } : {})} {...(!__bf.link.child ? { "bf-r": "" } : {})} {...(!__bf.link.child && __bfPropsJson ? { "bf-p": __bfPropsJson } : {})} {...(__dataKey !== undefined ? { "data-key": __dataKey } : {})}>{props.children}</div></>)}</>
+    }, <><div data-slot="radio-group" role="radiogroup" id={props.id} className={`grid gap-3 ${props.className ?? ''}`} bf-s={__scopeId} {...(__bf.link.host ? { "bf-h": __bf.link.host } : {})} {...(__bf.link.mount ? { "bf-m": __bf.link.mount } : {})} {...(__bf.callSite ? { "bf-call": __bf.callSite } : {})} {...(!__bf.link.child ? { "bf-r": "" } : {})} {...(!__bf.link.child && __bfPropsJson ? { "bf-p": __bfPropsJson } : {})} {...(__dataKey !== undefined ? { "data-key": __dataKey } : {})}>{props.children}</div></>)}</>
   )
 }
 
@@ -120,6 +120,6 @@ export function RadioGroupItem(__allProps: RadioGroupItemProps & { __instanceId?
   }
 
   return (
-    <button data-slot="radio-group-item" data-state={`${props.defaultChecked ? 'checked' : 'unchecked'}`} role="radio" aria-checked={`${props.defaultChecked ? 'true' : 'false'}`} disabled={(props.disabled ?? false) || undefined} id={props.id} className={`${itemClasses} ${props.className ?? ''}`} bf-s={__scopeId} {...(__bf.link.host ? { "bf-h": __bf.link.host } : {})} {...(__bf.link.mount ? { "bf-m": __bf.link.mount } : {})} {...(!__bf.link.child ? { "bf-r": "" } : {})} {...(!__bf.link.child && __bfPropsJson ? { "bf-p": __bfPropsJson } : {})} {...(__dataKey !== undefined ? { "data-key": __dataKey } : {})} bf="s1"><span data-slot="radio-group-indicator" className="flex size-4 items-center justify-center" style={`${props.defaultChecked ? 'display:flex' : 'display:none'}`} bf="s0"><span className="absolute top-1/2 left-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary-foreground" /></span></button>
+    <button data-slot="radio-group-item" data-state={`${props.defaultChecked ? 'checked' : 'unchecked'}`} role="radio" aria-checked={`${props.defaultChecked ? 'true' : 'false'}`} disabled={(props.disabled ?? false) || undefined} id={props.id} className={`${itemClasses} ${props.className ?? ''}`} bf-s={__scopeId} {...(__bf.link.host ? { "bf-h": __bf.link.host } : {})} {...(__bf.link.mount ? { "bf-m": __bf.link.mount } : {})} {...(__bf.callSite ? { "bf-call": __bf.callSite } : {})} {...(!__bf.link.child ? { "bf-r": "" } : {})} {...(!__bf.link.child && __bfPropsJson ? { "bf-p": __bfPropsJson } : {})} {...(__dataKey !== undefined ? { "data-key": __dataKey } : {})} bf="s1"><span data-slot="radio-group-indicator" className="flex size-4 items-center justify-center" style={`${props.defaultChecked ? 'display:flex' : 'display:none'}`} bf="s0"><span className="absolute top-1/2 left-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary-foreground" /></span></button>
   )
 }

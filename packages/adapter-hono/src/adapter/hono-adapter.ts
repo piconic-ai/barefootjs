@@ -57,7 +57,7 @@ type HonoRenderCtx = {
   isRootOfClientComponent?: boolean
   isLoopItemRoot?: boolean
 }
-import { BF_SCOPE, BF_HOST, BF_AT, BF_ROOT, BF_PROPS, BF_REGION, BF_PORTAL_OWNER, BF_KEY, SPREAD_KEY_ATTR_NAMES, escapeHtml, isRawTextTag, jsxAttrKey, type RawTextTag } from '@barefootjs/shared'
+import { BF_SCOPE, BF_HOST, BF_AT, BF_CALL, BF_ROOT, BF_PROPS, BF_REGION, BF_PORTAL_OWNER, BF_KEY, SPREAD_KEY_ATTR_NAMES, escapeHtml, isRawTextTag, jsxAttrKey, type RawTextTag } from '@barefootjs/shared'
 
 /**
  * True when an author attribute on a `.map()` row root has the same name as
@@ -1012,6 +1012,7 @@ export class HonoAdapter extends JsxAdapter implements IRNodeEmitter<HonoRenderC
       hydrationAttrs += ` {...(${host} ? { "${BF_HOST}": ${host} } : {})}`
       hydrationAttrs += ` {...(${mount} ? { "${BF_AT}": ${mount} } : {})}`
       if (this.hasClientInteractivity) {
+        hydrationAttrs += ` {...(__bf.callSite ? { "${BF_CALL}": __bf.callSite } : {})}`
         hydrationAttrs += ` {...(!__bf.link.child ? { "${BF_ROOT}": "" } : {})}`
       }
       if (this.currentComponentHasProps) {

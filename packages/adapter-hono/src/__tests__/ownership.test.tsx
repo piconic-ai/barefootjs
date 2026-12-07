@@ -168,6 +168,26 @@ export function Page() {
   })
 })
 
+describe('an independent root says which call of its host it was written at', () => {
+  test('bf-call is the id the host gives the call: the host\'s scope id and the call\'s slot', async () => {
+    const html = await render(`${HEAD}${CHILD}
+export function Shell() {
+  const [open, setOpen] = createSignal(false)
+  return <div onClick={() => setOpen(!open())}><Child label="hosted" /><div data-bf-permanent="held"><Child label="held" /></div></div>
+}`, 'Shell')
+    const shell = attr(tagOf(html, 'Shell_[a-z0-9]{6}"'), 'bf-s')!
+    const tags = [...html.matchAll(/<button[^>]*>/g)].map(m => m[0])
+    const independent = tags.find(t => attr(t, 'bf-p')?.includes('held'))!
+    const hosted = tags.find(t => attr(t, 'bf-p') === undefined)!
+    expect(attr(independent, 'bf-call')).toMatch(new RegExp(`^${shell}_s\\d+$`))
+    // The hosted call kept its link and names nothing else: its call site is its `bf-h` and `bf-m`.
+    expect(attr(hosted, 'bf-call')).toBeUndefined()
+    expect(attr(hosted, 'bf-h')).toBe(shell)
+    // The two calls are two call sites.
+    expect(attr(independent, 'bf-call')).not.toBe(`${attr(hosted, 'bf-h')}_${attr(hosted, 'bf-m')}`)
+  })
+})
+
 describe('a host and a child in the same unit keep the link', () => {
   test('both in the document: bf-h and bf-m, no payload of its own', async () => {
     const html = await render(`${HEAD}${CHILD}
@@ -466,6 +486,7 @@ describe('bfScope: who owns an instance', () => {
     const scope = await mint({ instance: 'Host_aaaaaa_s0', unit: '', link })
     expect(scope.independent).toBe(false)
     expect(scope.link).toEqual(link)
+    expect(scope.callSite).toBe('')
     expect(scope.id).toBe('Host_aaaaaa_s0')
   })
 
@@ -473,6 +494,7 @@ describe('bfScope: who owns an instance', () => {
     const scope = await mint({ instance: 'Host_aaaaaa_s0', unit: '', link, own: bfRegionUnit('main') })
     expect(scope.independent).toBe(true)
     expect(scope.link).toEqual({})
+    expect(scope.callSite).toBe('Host_aaaaaa_s0')
     expect(scope.id).toMatch(/^Probe_[a-z0-9]{6}\.main$/)
   })
 

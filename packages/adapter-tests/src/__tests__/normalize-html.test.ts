@@ -105,6 +105,13 @@ describe('normalizeHTML — boolean-attribute canonicalisation (#1466)', () => {
   })
 })
 
+describe('normalizeHTML — bf-call (the call site of an independent root)', () => {
+  test('is erased, like the other ownership markers a template adapter does not emit', () => {
+    const html = '<button bf-call="Host_ab12cd_s1" bf-s="Counter_x1y2z3" bf-r="">0</button>'
+    expect(normalizeHTML(html)).toBe('<button bf-s="Counter_*">0</button>')
+  })
+})
+
 describe('normalizeHTML — bf-p attribute removal, both quote styles', () => {
   test('strips a double-quoted bf-p (Hono / Go style)', () => {
     const html = `<div bf-p="{&quot;a&quot;:1}" class="x">hello</div>`

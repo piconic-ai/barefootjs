@@ -479,6 +479,11 @@ export interface MintedScope {
   /** The host link the instance keeps: empty for an independent root. */
   link: HostLink
   /**
+   * The call site of an independent root: the id its host would have given it
+   * (`__instanceId`), written as `bf-call`. Empty for an instance that keeps its link.
+   */
+  callSite: string
+  /**
    * The same instance minted in `own` instead: for a component whose root
    * branches open different units, the one that renders names it
    * (`IRMetadata.scopeUnits.rootVaries`).
@@ -517,7 +522,11 @@ function mintAt(name: string, input: ScopeInput, call: unknown): MintedScope {
   // (a test harness, a benchmark calling the function): there is nothing to compare,
   // and there is no host to be independent of.
   const crossed = input.unit !== undefined && input.unit !== tag
-  const kept = { independent: crossed, link: crossed ? NO_LINK : input.link ?? NO_LINK }
+  const kept = {
+    independent: crossed,
+    link: crossed ? NO_LINK : input.link ?? NO_LINK,
+    callSite: crossed && !input.hostScope ? input.instance ?? '' : '',
+  }
   if (crossed && !input.hostScope) refuseUnsendable(name, unit, input)
   const parent = input.hostScope ? input.scope || input.instance : input.instance || input.scope
   const adoptable = input.hostScope ? parent : input.instance
