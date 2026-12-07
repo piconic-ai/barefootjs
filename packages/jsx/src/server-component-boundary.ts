@@ -11,10 +11,10 @@
 import path from 'node:path'
 import { fileHasUseClientDirective, resolveRelativeImportToFile } from './analyzer.ts'
 import { createError, ErrorCodes } from './errors.ts'
-import { isEventHandlerName } from './event-handler-name.ts'
 import { walkIR } from './ir-to-client-js/walker.ts'
 import type { TemplateAdapter } from './adapters/interface.ts'
 import { isServerOnlyComponent } from './server-component.ts'
+import { isFunctionProp, localFunctionNames } from './unsendable-props.ts'
 import type { CompilerError, ComponentIR, IRComponent, IRElement, IRMetadata, IRProp, SourceLocation } from './types.ts'
 
 const USE_CLIENT_FILE = 'Or add "use client" to this file: its props then go to the browser.'
@@ -135,7 +135,7 @@ function functionPropError(name: string, child: IRComponent, prop: IRProp): Comp
  * import is not resolved here, so a function passed to such a child is not
  * reported at compile time.
  */
-function importedClientComponents(metadata: IRMetadata, filePath: string): Set<string> {
+export function importedClientComponents(metadata: IRMetadata, filePath: string): Set<string> {
   const names = new Set<string>()
   if (!path.isAbsolute(filePath)) return names
   for (const imp of metadata.imports) {
@@ -148,27 +148,4 @@ function importedClientComponents(metadata: IRMetadata, filePath: string): Set<s
     }
   }
   return names
-}
-
-/** Component-scope and module-scope names bound to a function. */
-function localFunctionNames(metadata: IRMetadata): Set<string> {
-  const names = new Set<string>()
-  for (const fn of metadata.localFunctions) names.add(fn.name)
-  for (const constant of metadata.localConstants) {
-    if (constant.parsed?.kind === 'arrow') names.add(constant.name)
-  }
-  return names
-}
-
-/**
- * Whether `prop` hands the child a function: an `on*` handler name, an
- * arrow written in place, or a bare read of a local function.
- */
-function isFunctionProp(prop: IRProp, functionNames: ReadonlySet<string>): boolean {
-  if (prop.value.kind !== 'expression') return false
-  if (isEventHandlerName(prop.name)) return true
-  const parsed = prop.value.parsed
-  if (!parsed) return false
-  if (parsed.kind === 'arrow') return true
-  return parsed.kind === 'identifier' && functionNames.has(parsed.name)
 }

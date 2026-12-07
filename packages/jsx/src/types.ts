@@ -638,6 +638,17 @@ export interface IRExpression {
    */
   loopRowPropRead?: true
   /**
+   * A child-position read of one of the component's own props, bare
+   * (`{children}`, `{footer}`, `{props.footer}`, a const alias of any, a
+   * `?? ''` fallback on `children`), not shadowed by a loop row or callback
+   * binding: the caller key of that prop (`'children'`, `'footer'`). The
+   * caller may pass a JSX element at it, so the read is a place where that
+   * prop's content lands. Decided once in Phase 1 from the binding
+   * (`attachSlotReads`); the scope-unit pass (`scope-units.ts`) reads it to
+   * record in which unit each slot renders (`IRMetadata.scopeUnits`).
+   */
+  slotRead?: string
+  /**
    * Set on a conditional branch that contains a call and reads a value the
    * component's caller supplied that may be, or may build, a live element:
    * anything reached from the props other than a prop whose declared type
@@ -1390,7 +1401,122 @@ export interface IRComponent {
    * re-deriving the "root is a component" check locally.
    */
   needsScopeComment?: boolean
+  /**
+   * The unit this call opens: it carries `data-bf-permanent` (spec/scope-ids.md
+   * "Units"). The instance, and everything the call renders, belongs to that
+   * unit. Set by the scope-unit pass (`scope-units.ts`); absent for a call that
+   * opens none.
+   */
+  opens?: IRScopeUnit
+  /**
+   * The innermost unit, opened strictly below this component's own root
+   * element, that the call is written inside (a `<Region>` or a
+   * `data-bf-permanent` element around it, or the unit of a call it is a child
+   * of). The component's own host instance is not in that unit, so the call
+   * crosses a unit boundary; a unit the root element itself opens
+   * (`IRMetadata.scopeUnits.root`) is the host's own and is not listed. Absent
+   * when the call is in the host's unit (as far as this body shows: see
+   * `passedVia`). Excludes the call's own `opens`.
+   */
+  inUnit?: IRScopeUnit
+  /**
+   * The component calls this call is an argument of, innermost first: it is
+   * written in their children (slot `children`) or in a JSX-valued prop
+   * (slot = the prop name). It renders where the callee places that slot, which
+   * only the callee's own source shows (`IRMetadata.scopeUnits.slots`), so the
+   * call may land in a different unit from its host: `resolveCallUnit` combines
+   * the two. Absent when the call is no argument of another component call.
+   */
+  passedVia?: IRPlacedVia[]
+  /**
+   * The loops around the call in this component's body, outermost first: what
+   * the call's row path is built from (spec/scope-ids.md "Positions"). The path
+   * starts at the nearest instance that minted its own id, so the loops of an
+   * enclosing component's caller are appended by whoever mints (at render).
+   * Absent outside loops.
+   */
+  rowPath?: IRRowPathStep[]
+  /**
+   * Set only on a marked call (`opens`, `inUnit` or `passedVia` present): the
+   * props whose values cannot reach an independent root, because they are a
+   * function, a signal or a memo, or read a signal or memo
+   * (`unsendable-props.ts`). An independent root takes serializable props only
+   * (spec/scope-ids.md "Ownership across units"), so the render-time check
+   * runs here and nowhere else. Absent when no prop is such.
+   */
+  unsendableProps?: IRUnsendableProp[]
   loc: SourceLocation
+}
+
+/**
+ * A unit a component call or element lexically opens or sits in
+ * (spec/scope-ids.md "Units"). A fragment is declared at render time, never
+ * written in a component, so it is not here.
+ */
+export type IRScopeUnit =
+  | { kind: 'region'; id: string }
+  | { kind: 'permanent'; key: IRPermanentKey }
+
+/**
+ * The key of a `data-bf-permanent` node, as the router reads it: the
+ * attribute's value, else the node's `id`. `literal` is a string written in
+ * the source. `dynamic` is evaluated at render, where the call is: `value` is
+ * the attribute (or `id`) value, lowered like any other attribute value, and
+ * the unit tag comes from the evaluated string.
+ */
+export type IRPermanentKey =
+  | { kind: 'literal'; value: string }
+  | { kind: 'dynamic'; value: AttrValue }
+
+/** One link of a `passedVia` chain: a component call and the slot the argument is written in. */
+export interface IRPlacedVia {
+  component: string
+  /** `'children'`, or the name of the JSX-valued prop. */
+  slot: string
+}
+
+/** One loop around a call: the key of its row, else the row index. */
+export interface IRRowPathStep {
+  /** The row key expression (`IRLoop.key`), evaluated in the row's scope. */
+  key: JsSourceText | null
+  /** `key`, parsed. */
+  keyParsed?: ParsedExpr
+  /** The loop's index binding, the row index when `key` is null. */
+  index: string | null
+}
+
+/** A prop an independent root cannot take, with the reason. */
+export interface IRUnsendableProp {
+  name: string
+  why: 'function' | 'signal' | 'memo' | 'reactive-read'
+}
+
+/**
+ * What a component says about units, for the calls that render it
+ * (`IRMetadata.scopeUnits`; spec/compiler.md "Scope units").
+ */
+export interface IRScopeUnits {
+  /**
+   * The unit the root element itself opens (`data-bf-permanent` on the
+   * element, or `<Region asChild>` as the root). The instance belongs to it, and
+   * so does the whole body.
+   */
+  root?: IRScopeUnit
+  /** Every place the body renders a received slot (`children`, a JSX-valued prop). */
+  slots: IRSlotPlacement[]
+}
+
+/**
+ * One read of a received slot in the component's body: where its content
+ * lands.
+ */
+export interface IRSlotPlacement {
+  /** `'children'`, or the caller key of the prop. */
+  slot: string
+  /** The innermost unit around the read, the root element's own included. Absent: the unit the component renders in. */
+  unit?: IRScopeUnit
+  /** The component calls the read is an argument of, innermost first: the content continues to the slot they place it in. */
+  via?: IRPlacedVia[]
 }
 
 export interface IRSlot {
@@ -1936,6 +2062,14 @@ export interface IRProp extends AttrMeta {
    * attribute `clientOnly` semantic.
    */
   clientOnly?: boolean
+  /**
+   * Set when the value is a bare read of one of the component's own props
+   * (`sidebar={sidebar}`, `header={props.header}`): the caller key of that
+   * prop (`'children'`, `'sidebar'`), as `IRExpression.slotRead` decides it.
+   * The component forwards that slot's content to the callee's prop, so the
+   * content lands where the callee renders that prop.
+   */
+  forwardsSlot?: string
 }
 
 // =============================================================================
@@ -2851,6 +2985,12 @@ export interface IRMetadata {
   localConstants: ConstantInfo[]
   /** Pre-computed client JS analysis for adapter use */
   clientAnalysis?: ClientAnalysis
+  /**
+   * Units the component opens and where it renders what it receives; set by
+   * the scope-unit pass (`scope-units.ts`). Absent when the component opens
+   * no unit and reads no slot.
+   */
+  scopeUnits?: IRScopeUnits
   /**
    * Relative import sources that resolve to a file exporting `@client`
    * signals/memos. Used by `collectExternalImports` to rewrite the

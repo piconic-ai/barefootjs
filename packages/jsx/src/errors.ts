@@ -78,6 +78,13 @@ export const ErrorCodes = {
   // (including `id`) were dropped silently.
   INVALID_REGION_USAGE: 'BF028',
 
+  // Scope-unit errors (BF120-BF122): what the compiler can prove about the
+  // units a component's scope ids are spelled with (`scope-units.ts`,
+  // spec/scope-ids.md).
+  DUPLICATE_PERMANENT_KEY: 'BF120',
+  UNIT_CROSSING_UNSENDABLE_PROP: 'BF121',
+  PERMANENT_KEY_SHADOWED: 'BF122',
+
   // Component errors (BF043-BF049). BF043 is retired (it warned that props
   // destructuring broke reactivity, which it no longer does) and is the next
   // free slot.
@@ -289,6 +296,13 @@ const errorMessages: Record<ErrorCode, string> = {
 
   [ErrorCodes.INVALID_REGION_USAGE]:
     '<Region> takes only a literal id (letters, digits, _ . : -, unique in the file) and a literal asChild; with asChild it needs exactly one HTML element child.',
+
+  [ErrorCodes.DUPLICATE_PERMANENT_KEY]:
+    'Two `data-bf-permanent` nodes in one file have the same literal key. The router keeps one live node per key, and the scope ids of the two would share a unit.',
+  [ErrorCodes.UNIT_CROSSING_UNSENDABLE_PROP]:
+    'A component rendered in another unit (a <Region>, a permanent node) initializes on its own and takes serializable props only: it cannot take a function, a signal or a memo from the component that hosts it.',
+  [ErrorCodes.PERMANENT_KEY_SHADOWED]:
+    'A loop or callback inside a `data-bf-permanent` node binds a name the node\'s key reads, so a component below would be placed in a unit named from the inner value.',
 
   [ErrorCodes.SIGNAL_GETTER_NOT_CALLED]:
     'Signal/memo getter passed without calling it. Use getter() to read the value.',

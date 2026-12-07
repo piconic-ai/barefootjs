@@ -21,6 +21,7 @@ import { decideClientOnlyElision } from './ir-to-client-js/client-only-elision.t
 import { decideComponentRootScopeComment } from './component-root-scope-comment.ts'
 import { isServerComponent, isServerOnlyComponent } from './server-component.ts'
 import { checkServerComponentBoundary } from './server-component-boundary.ts'
+import { decideScopeUnits } from './scope-units.ts'
 import { emitModuleLevelDeclarations } from './ir-to-client-js/emit-module-level.ts'
 import { RUNTIME_MODULE, detectUsedImports as detectUsedImportsFromCode, makeValueUsageTest, renderUsedImportLines, mergeCompiledClientJsImports } from './ir-to-client-js/imports.ts'
 import { setActiveComponentScope, computeFileScope } from './ir-to-client-js/component-scope.ts'
@@ -259,6 +260,11 @@ function compileMultipleComponents(
 
     entries.push({ componentIR, ctx })
   }
+
+  // Scope units: one decision per file, over every component it compiles
+  // (a literal `data-bf-permanent` key may appear once per file; same-file
+  // callees are known).
+  decideScopeUnits(entries.map(e => e.componentIR), { filePath, adapter, errors })
 
   // BF048 — refuse loudly when an emitted component template references a
   // same-file sibling that was in `componentNames` (so `listComponentFunctions`
@@ -865,6 +871,7 @@ export function compileJSX(
   checkAsyncActionReads(componentIR.root, componentIR.metadata, errors)
   checkStatementWrites(componentIR, errors)
   checkServerComponentBoundary(componentIR, options.adapter, filePath, errors)
+  decideScopeUnits([componentIR], { filePath, adapter: options.adapter, errors })
 
   // #3141: decide once whether a component-call render root needs the
   // comment-based scope marker pair, same "right after clientAnalysis"
