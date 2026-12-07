@@ -146,8 +146,15 @@ This covers, among others:
 | a permanent node, or inside one, in the shell | in the shell, outside the node | the node can move into a region and be dropped there while the host stays |
 
 Its props must be serializable. A function, a signal, a memo or any other reactive value
-passed to an independent root is an error at render time, naming the component, the prop and
-the unit. The compiler marks such call sites so the check costs nothing elsewhere.
+passed to an independent root is an error, naming the component, the prop and the unit. The
+compiler reports it at build time (BF121) wherever it can prove the call crosses a unit and the
+callee initializes on its own: a child written inside a `<Region>` or a permanent node, or
+placed there by a layout of the same file, whose callee is in the same file or a relative import
+of a `"use client"` file. It also marks every call that may cross (`opens`, `inUnit`,
+`passedVia`) with the props that cannot cross, and the render-time error is raised at those
+calls and nowhere else, so the check costs nothing elsewhere. The render-time error stays for
+what no earlier check can see: a callee, or a layout that places the call, compiled in another
+build or imported through an alias or a package.
 
 This replaces today's handling, where a permanent child scope keeps running its host's
 callbacks in a detached root (`spec/router.md`, v1), once the adapters adopt this contract.
@@ -256,9 +263,17 @@ Every adapter runtime that mints ids is held to that file.
 
 The functions and vectors are in place, and the client mints browser ids (`Name_<n>!`,
 `packages/client/src/runtime/browser-scope-id.ts`). No server render mints ids this way yet.
-The remaining parts move to this contract one at a time: the compiler's unit boundaries,
+The compiler part is done (`packages/jsx/src/scope-units.ts`, `spec/compiler.md` "Scope
+units"): each component call carries the unit it is written in or opens, the loops around it
+(the source of its row path), the calls it is an argument of, and the props that cannot cross a
+unit; each component carries the unit its root element opens and where it renders what it
+receives; `resolveCallUnit` combines them into the unit a call's instance renders in, which is
+the placement a template adapter needs when it mints an id before it renders a component's
+children. A dynamic `data-bf-permanent` key is supported (the tag is spelled from the evaluated
+string), a duplicate literal key in a file is BF120, and a call that provably sends a function,
+signal or memo across a unit is BF121. A fragment unit has no declaration yet: nothing in a
+component or a render option declares a namespace, so a fragment is only a unit kind a backend
+can be told about at render time. The remaining parts move to this contract one at a time:
 Hono (the reference: used-sets, call paths, the ownership boundary, async domains), then the
-template adapters. A template adapter (Go and the others)
-mints ids before it renders a component's children, so it cannot yet tell which unit
-passed-in children land in; it keeps random suffixes until the compiler gives it that
-placement.
+template adapters. Until a template adapter adopts the placement the compiler now gives it, it
+keeps minting random suffixes.
