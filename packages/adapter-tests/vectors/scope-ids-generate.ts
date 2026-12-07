@@ -12,7 +12,7 @@
  */
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { fnv1a32, mintScopeId, rowPath, scopeId, scopeIdInput, unitTag } from '@barefootjs/shared'
+import { asyncTag, fnv1a32, mintScopeId, rowPath, scopeId, scopeIdInput, unitTag } from '@barefootjs/shared'
 import type { ScopePosition, ScopeUnit } from '@barefootjs/shared'
 
 export const SCOPE_ID_VECTORS_PATH = join(dirname(fileURLToPath(import.meta.url)), 'scope-ids.json')
@@ -30,19 +30,21 @@ export const hashCases: Array<{ note: string; text: string }> = [
 
 type RowKey = string | number
 type Case =
-  | { kind: 'child'; unit: ScopeUnit; parent: string; rowKeys: RowKey[] }
-  | { kind: 'root'; unit: ScopeUnit; pathOrdinals: number[] }
+  | { kind: 'child'; unit: ScopeUnit; parent: string; rowKeys: RowKey[]; async?: number[] }
+  | { kind: 'root'; unit: ScopeUnit; pathOrdinals: number[]; async?: number[] }
 
 const DOC: ScopeUnit = { kind: 'document' }
 const MAIN: ScopeUnit = { kind: 'region', id: 'main' }
 const child = (parent: string, rowKeys: RowKey[], unit: ScopeUnit = DOC): Case => ({ kind: 'child', unit, parent, rowKeys })
 const root = (unit: ScopeUnit = DOC, pathOrdinals: number[] = []): Case => ({ kind: 'root', unit, pathOrdinals })
+/** The same case inside the async boundaries `ordinals` (outermost first). */
+const inAsync = (c: Case, ordinals: number[]): Case => ({ ...c, async: ordinals })
 
 /** The position a case describes, its row keys and call path encoded with `rowPath`. */
 function position(c: Case): ScopePosition {
   return c.kind === 'child'
-    ? { kind: 'child', unit: c.unit, parent: c.parent, row: rowPath('', ...c.rowKeys) }
-    : { kind: 'root', unit: c.unit, path: rowPath('', ...c.pathOrdinals) }
+    ? { kind: 'child', unit: c.unit, parent: c.parent, row: rowPath('', ...c.rowKeys), async: c.async }
+    : { kind: 'root', unit: c.unit, path: rowPath('', ...c.pathOrdinals), async: c.async }
 }
 
 /**
@@ -50,7 +52,7 @@ function position(c: Case): ScopePosition {
  * tag, so a harness checks `rowPath` and `unitTag` too.
  */
 function encode(c: Case): Case & { row?: string; path?: string; tag: string } {
-  const tag = unitTag(c.unit)
+  const tag = unitTag(c.unit) + asyncTag(c.async)
   return c.kind === 'child'
     ? { ...c, row: rowPath('', ...c.rowKeys), tag }
     : { ...c, path: rowPath('', ...c.pathOrdinals), tag }
@@ -85,6 +87,10 @@ export const idCases: Array<{ note: string; name: string; position: Case; k: num
   { note: 'child, empty string key', name: 'Toggle', position: child('Page_k3x9qa_s2', ['']), k: 0 },
   { note: 'child, duplicate key, second occurrence', name: 'Toggle', position: child('Page_k3x9qa_s2', ['dup']), k: 1 },
   { note: 'child of a nested slot', name: 'Item', position: child('Page_k3x9qa_s2_s0', []), k: 0 },
+  { note: 'root under an async boundary', name: 'Counter', position: inAsync(root(), [1]), k: 0 },
+  { note: 'root under nested async boundaries', name: 'Counter', position: inAsync(root(), [1, 0]), k: 0 },
+  { note: 'region root under an async boundary', name: 'List', position: inAsync(root(MAIN), [1]), k: 0 },
+  { note: 'child under an async boundary, ordinal past 9', name: 'Toggle', position: inAsync(child('Page_k3x9qa_s2', ['a']), [11]), k: 0 },
 ]
 
 /**
@@ -138,6 +144,30 @@ export const mintCases: Array<{ note: string; mints: Array<{ name: string; posit
   },
 ]
 
+/**
+ * Mints spread over async domains, each domain with its own used-set (keyed
+ * by its async tag). The `order` lists the mints in the order they run; the
+ * expected ids are the same whichever order a domain's promise settles in.
+ */
+const COLLIDE_A = root(DOC, [85888])
+const COLLIDE_B = root(DOC, [352093])
+export const domainCases: Array<{ note: string; mints: Array<{ name: string; position: Case }> }> = [
+  {
+    note: 'a colliding pair in one domain advances k',
+    mints: [
+      { name: 'Counter', position: COLLIDE_A },
+      { name: 'Counter', position: COLLIDE_B },
+    ],
+  },
+  {
+    note: 'the colliding pair in two domains keeps k = 0 in both',
+    mints: [
+      { name: 'Counter', position: inAsync(COLLIDE_B, [1]) },
+      { name: 'Counter', position: inAsync(COLLIDE_A, [0]) },
+    ],
+  },
+]
+
 export interface ScopeIdVectorFile {
   version: number
   generator: string
@@ -145,11 +175,12 @@ export interface ScopeIdVectorFile {
   hash: Array<{ note: string; text: string; expect: number }>
   ids: Array<{ note: string; name: string; position: Case & { row?: string; path?: string; tag: string }; k: number; input: string; expect: string }>
   mint: Array<{ note: string; mints: Array<{ name: string; position: Case & { row?: string; path?: string; tag: string } }>; expect: string[] }>
+  domains: Array<{ note: string; mints: Array<{ name: string; position: Case & { row?: string; path?: string; tag: string } }>; expect: string[] }>
 }
 
 export function buildScopeIdVectors(): ScopeIdVectorFile {
   return {
-    version: 2,
+    version: 3,
     generator: 'packages/adapter-tests/vectors/scope-ids-generate.ts',
     spec: 'spec/scope-ids.md',
     hash: hashCases.map(c => ({ ...c, expect: fnv1a32(c.text) })),
@@ -165,6 +196,18 @@ export function buildScopeIdVectors(): ScopeIdVectorFile {
         note: c.note,
         mints: c.mints.map(m => ({ name: m.name, position: encode(m.position) })),
         expect: c.mints.map(m => mintScopeId(used, m.name, position(m.position))),
+      }
+    }),
+    domains: domainCases.map(c => {
+      const sets = new Map<string, Set<string>>()
+      const usedIn = (domain: string) => {
+        if (!sets.has(domain)) sets.set(domain, new Set())
+        return sets.get(domain)!
+      }
+      return {
+        note: c.note,
+        mints: c.mints.map(m => ({ name: m.name, position: encode(m.position) })),
+        expect: c.mints.map(m => mintScopeId(usedIn(asyncTag(m.position.async)), m.name, position(m.position))),
       }
     }),
   }

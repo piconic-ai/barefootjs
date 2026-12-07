@@ -1,6 +1,7 @@
 import { describe, test, expect } from 'bun:test'
 import {
   DOCUMENT_UNIT,
+  asyncTag,
   browserScopeId,
   escapeUnitName,
   fnv1a32,
@@ -128,6 +129,54 @@ describe('mintScopeId', () => {
     const base = scopeId('Counter', root(main), 0).slice(0, -'.main'.length)
     const used = new Set([base])
     expect(mintScopeId(used, 'Counter', root(main))).toBe(scopeId('Counter', root(main), 1))
+  })
+})
+
+describe('async domains', () => {
+  // Two call paths whose hashes collide on one base (found by search).
+  const a: ScopePosition = { kind: 'root', unit: DOCUMENT_UNIT, path: rowPath('', 85888) }
+  const b: ScopePosition = { kind: 'root', unit: DOCUMENT_UNIT, path: rowPath('', 352093) }
+
+  test('the pair collides in one domain', () => {
+    expect(scopeId('Counter', a)).toBe('Counter_fikoa3')
+    expect(scopeId('Counter', b)).toBe('Counter_fikoa3')
+  })
+
+  test('the async tag follows the unit tag, one segment per boundary', () => {
+    expect(asyncTag()).toBe('')
+    expect(asyncTag([1, 0, 35, 36])).toBe(':1:0:z:10')
+    const pos: ScopePosition = { kind: 'root', unit: { kind: 'region', id: 'main' }, path: '', async: [1] }
+    const id = scopeId('List', pos)
+    expect(id).toMatch(/^List_[0-9a-z]{6}\.main:1$/)
+    expect(isSlotDerivedScopeId(id)).toBe(false)
+    expect(isSlotDerivedScopeId(`${id}_s0`)).toBe(true)
+  })
+
+  test('the async tag is not hashed', () => {
+    expect(scopeIdInput('Counter', { ...a, async: [3] }, 0)).toBe(scopeIdInput('Counter', a, 0))
+  })
+
+  test('ids minted in two domains do not depend on the order the domains run', () => {
+    const inA = { ...a, async: [0] }
+    const inB = { ...b, async: [1] }
+    const run = (order: ScopePosition[]) => {
+      const sets = new Map<string, Set<string>>()
+      const out: Record<string, string> = {}
+      for (const pos of order) {
+        const domain = asyncTag(pos.async)
+        if (!sets.has(domain)) sets.set(domain, new Set())
+        out[domain] = mintScopeId(sets.get(domain)!, 'Counter', pos)
+      }
+      return out
+    }
+    const forward = run([inA, inB])
+    expect(run([inB, inA])).toEqual(forward)
+    expect(forward).toEqual({ ':0': 'Counter_fikoa3:0', ':1': 'Counter_fikoa3:1' })
+  })
+
+  test('refuses an ordinal that is not a non-negative integer', () => {
+    expect(() => asyncTag([-1])).toThrow()
+    expect(() => asyncTag([1.5])).toThrow()
   })
 })
 

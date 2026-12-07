@@ -22,6 +22,8 @@ is the contract for how a server render mints those ids. Design discussion: #410
    a page component that wraps a shared layout (`const PostPage = () => <Layout><Post /></Layout>`
    next to `const HomePage = () => <Layout><List /></Layout>`), navigated between without a
    reload and with the layout's interactive parts and permanent nodes keeping their state.
+   What may be passed into a region's content is limited (serializable props, "Ownership at a
+   region or fragment boundary"); the shape of the tree is not.
 
 An id holds across renders only while its position does: if the data changes (a row is
 added, a key changes), the ids that depend on it change. That is the intended trade.
@@ -66,8 +68,9 @@ ids carry today.
 
 ## Format
 
-`<Name>_<suffix><tag>`: the component name, `_`, 6 lowercase base36 characters and the unit
-tag. In the document unit the tag is empty, so shell ids keep the `Name_xxxxxx` shape. The
+`<Name>_<suffix><unit tag><async tag>`: the component name, `_`, 6 lowercase base36
+characters, the unit tag and the async tag ("Async domains" below). In the document unit and
+outside async boundaries both tags are empty, so shell ids keep the `Name_xxxxxx` shape. The
 name prefix is what `[bf-s^="Name_"]` selectors match; the tag after the suffix does not
 change that. A slot-derived scope appends `_s<N>` after the whole id
 (`List_ab12cd.main_s0`).
@@ -103,13 +106,80 @@ An instance is in one of two positions.
 An instance adopts an id it received (`__instanceId`, or `__bfScope` for a component that
 takes its host's scope) only if that id belongs to the instance's own unit. Otherwise it
 mints its own id in its unit, with the received scope as its position (a child whose
-`parent` is the received scope). Host links (`bf-h`, `bf-m`) stay as passed.
+`parent` is the received scope).
 
 So in `<Layout><Post /></Layout>`, `PostPage` passes `Post` the slot scope
 `PostPage_xxxxxx_s0`, a document-unit id. `Post` renders inside Layout's `<Region id="main">`,
 so it mints `Post_yyyyyy.main` instead of taking `PostPage_xxxxxx_s0`. After navigating to
 `HomePage`, the shell keeps PostPage's ids and the region holds `List_zzzzzz.main`; the two
 cannot coincide.
+
+### Ownership at a region or fragment boundary
+
+A region's or fragment's content is replaced on its own, while the instance that rendered it
+can stay in the shell. A host link (`bf-h`, `bf-m`) across that boundary would point the new
+content at a host whose init already ran: the hydration walk skips a linked instance and waits
+for its host to call `initChild`, which never happens again. So the boundary is also an
+ownership boundary:
+
+- An interactive instance whose unit is a region or a fragment, rendered by a parent in
+  another unit, is an **independent root**. It carries no host link, serializes its own props
+  (`bf-p`), and initializes itself when it is hydrated or swapped in, as a client component
+  under a server component already does.
+- Its props must therefore be serializable. A function, a signal, a memo or any other reactive
+  value passed to it from the other unit is an error at render time, naming the component, the
+  prop and the region (or fragment). The compiler marks such call sites so the check costs
+  nothing elsewhere.
+- A **permanent** node keeps host links: the live node is kept, and its host is in the shell
+  that is kept with it.
+
+Ways to keep a shape that the error refuses:
+
+| Instead of | Use |
+|---|---|
+| state the region child alone uses, passed in from the page | state created inside the child; pass it data only |
+| state the shell and the region child share | `provideContext` in the interactive layout, `useContext` in the child (the child's lookup walks the DOM up into the kept shell) |
+| state that outlives a navigation | a signal created at module scope, which a soft navigation does not reload |
+| a part that should outlive a navigation | render it outside the region, or as a permanent node |
+
+An interactive page component that wraps the layout lives in the shell, so it stays for the
+life of the document: its effects keep running after a navigation to another page, and the
+next page's own page-level code does not run. Put page-specific interactive code inside the
+region.
+
+## Async domains
+
+Hono stringifies an async component's output when its promise settles, so the order in which
+instances under different async components are minted follows settle order. The used-set
+would then hand `k = 1` to whichever of a colliding pair came second, and ids would depend on
+timing (requirement 1).
+
+An **async boundary** is a component whose render returns a promise. Each one starts an
+**async domain** with its own used-set. Its ordinal is the number of async boundaries invoked
+before it in its parent domain; invocation is synchronous and in document order, so the
+ordinal does not depend on timing. Every id minted in a domain carries its **async tag**: `:`
+and the ordinal in base36 for each boundary around it, outermost first, after the unit tag
+and before any slot segment.
+
+| Where | Id |
+|---|---|
+| outside async boundaries | `List_ab12cd.main` |
+| under the second async boundary | `List_ab12cd.main:1` |
+| under the first boundary inside it | `List_ab12cd.main:1:0` |
+| a slot scope under it | `List_ab12cd.main:1_s0` |
+
+The async tag is not hashed. Ids in different domains differ by their tag, and a domain's
+used-set sees only its own mints, so settle order cannot move `k`. A unit nested in a domain,
+or a domain in a unit, combine: the unit tag, then the async tag.
+
+`BfAsync` (the compiled async boundary) is a domain of its own, so a retry after a thrown
+promise mints in the same domain again; the retried render gets the next `k`, which is the
+same on every render.
+
+Not covered: Hono's own `Suspense` retry, an `ErrorBoundary` fallback, JSX that user code
+stringifies inside its own promise, and components rendered with `hono/jsx` directly (which
+tracks no domains). A streamed response is not byte-identical across renders in any case
+(chunk order, Hono's `H:<n>` placeholders); requirement 1 is met for buffered renders.
 
 ## Derivation
 
@@ -135,14 +205,15 @@ left-padded with `0` to 6 characters.
 
 ## Occurrence number
 
-A render keeps the set of id **bases** (`Name_` + suffix, without the tag) it has emitted.
+Each async domain of a render keeps the set of id **bases** (`Name_` + suffix, without the
+tags) it has emitted; outside async boundaries the document is one domain.
 An instance's id is the one for `k = 0`; if that base is already in the set, `k` advances
 until the base is free, and the base is added to the set. Keying on the base means one base
-names one instance in a response, whatever the units. `k` is not a counter: it moves only
+names one instance in a domain, whatever the units. `k` is not a counter: it moves only
 when two instances land on one position (duplicate loop keys in the data, one root written
 twice on one call path) or on a hash collision.
 
-The set belongs to one render of one response. Where an adapter has no per-render state to
+The sets belong to one render of one response. Where an adapter has no per-render state to
 hold it, or cannot tell the unit of every instance it mints, it keeps minting random
 suffixes until it can.
 
@@ -155,17 +226,19 @@ two pages carries different ids, and an unchanged region must not be swapped for
 ## Reference and vectors
 
 The reference implementation is `packages/shared/src/scope-id.ts` (`fnv1a32`, `rowPath`,
-`escapeUnitName`, `unitTag`, `scopeId`, `mintScopeId`, `browserScopeId`).
+`escapeUnitName`, `unitTag`, `asyncTag`, `scopeId`, `mintScopeId`, `browserScopeId`).
 `packages/adapter-tests/vectors/scope-ids.json` is generated from it
 (`bun run generate:scope-id-vectors` in `packages/adapter-tests`) and pins the hash, the
-row-path and tag encodings, the id for each position kind and unit, and the occurrence rule.
+row-path and tag encodings, the id for each position kind, unit and async domain, and the
+occurrence rule within and across domains.
 Every adapter runtime that mints ids is held to that file.
 
 ## Status
 
 The functions and vectors are in place. Nothing mints ids this way yet. The parts move to
 this contract one at a time: the client's browser-minted ids, the compiler's unit boundaries,
-Hono (the reference), then the template adapters. A template adapter (Go and the others)
+Hono (the reference: used-sets, call paths, the ownership boundary, async domains), then the
+template adapters. A template adapter (Go and the others)
 mints ids before it renders a component's children, so it cannot yet tell which unit
 passed-in children land in; it keeps random suffixes until the compiler gives it that
 placement.

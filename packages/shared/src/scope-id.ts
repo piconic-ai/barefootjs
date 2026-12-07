@@ -14,8 +14,13 @@
  *   slot scope (`__bfScope`) plus its row path; a component nothing compiled
  *   placed (a root) is placed by its call path.
  *
- * Within one response a per-render set of the ids already used settles the
- * rest (duplicate loop keys, a hash collision): the occurrence number `k`
+ * - An instance under an ASYNC BOUNDARY (a component whose output is
+ *   stringified when its promise settles) also carries the ordinal of each
+ *   such boundary around it, so ids do not depend on which promise settles
+ *   first (`asyncTag`).
+ *
+ * Within one async domain a per-render set of the ids already used settles
+ * the rest (duplicate loop keys, a hash collision): the occurrence number `k`
  * advances until the id is free. The set lives with the adapter's
  * per-request state; this module only defines the pure functions every
  * adapter implements identically, pinned by
@@ -91,6 +96,23 @@ export function unitTag(unit: ScopeUnit): string {
   }
 }
 
+/**
+ * The tag of an async domain: `:` and the boundary's ordinal in base36 for
+ * each async boundary around the instance, outermost first. The ordinal
+ * counts the async boundaries invoked in the parent domain, in invocation
+ * order, which follows the source, not which promise settles first. `''`
+ * outside async boundaries. `:` is outside the unit-tag alphabet, so the
+ * async tag reads off after the unit tag.
+ */
+export function asyncTag(ordinals: readonly number[] = []): string {
+  let out = ''
+  for (const n of ordinals) {
+    if (!Number.isSafeInteger(n) || n < 0) throw new Error(`[barefootjs] an async boundary ordinal must be a non-negative integer, got ${n}`)
+    out += `:${n.toString(36)}`
+  }
+  return out
+}
+
 /** A loop key or, for an unkeyed loop, the row index. */
 export type ScopeRowKey = string | number
 
@@ -109,11 +131,13 @@ export type ScopeRowKey = string | number
  *   since the unit began), or `''` where the runtime cannot track one; then
  *   the occurrence number alone tells two roots of one name apart.
  *
- * `unit` is the innermost unit around the instance.
+ * `unit` is the innermost unit around the instance. `async` is the ordinal of
+ * each async boundary around it (`asyncTag`); it is not hashed, it only
+ * names the domain whose used-set the id is minted in.
  */
 export type ScopePosition =
-  | { kind: 'child'; unit: ScopeUnit; parent: string; row: string }
-  | { kind: 'root'; unit: ScopeUnit; path: string }
+  | { kind: 'child'; unit: ScopeUnit; parent: string; row: string; async?: readonly number[] }
+  | { kind: 'root'; unit: ScopeUnit; path: string; async?: readonly number[] }
 
 /**
  * The text a row key contributes. Strings are used as they are; integers in
@@ -163,9 +187,17 @@ function scopeIdBase(name: string, position: ScopePosition, k: number): string {
   return `${name}_${suffix}`
 }
 
-/** The id for one position and occurrence: `Name_`, 6 base36 characters, the unit tag. */
+/** Everything after the 6 characters: the unit tag, then the async tag. */
+function scopeIdTag(position: ScopePosition): string {
+  return unitTag(position.unit) + asyncTag(position.async)
+}
+
+/**
+ * The id for one position and occurrence: `Name_`, 6 base36 characters, the
+ * unit tag and the async tag.
+ */
 export function scopeId(name: string, position: ScopePosition, k = 0): string {
-  return scopeIdBase(name, position, k) + unitTag(position.unit)
+  return scopeIdBase(name, position, k) + scopeIdTag(position)
 }
 
 /**
@@ -173,14 +205,19 @@ export function scopeId(name: string, position: ScopePosition, k = 0): string {
  * the base is recorded in `used`. `k` starts at 0 and advances only when the
  * base is taken, so the first instance at a position always gets
  * `scopeId(name, position, 0)`. The set is keyed on the base, not the whole
- * id, so within one response a base names one instance in any unit.
+ * id, so within one async domain a base names one instance in any unit.
+ *
+ * Pass one set per async domain (the document outside async boundaries is
+ * one domain; each boundary starts its own). Instances minted in different
+ * domains then never see each other's bases, so the order in which promises
+ * settle cannot move `k`; the async tag keeps their ids apart.
  */
 export function mintScopeId(used: Set<string>, name: string, position: ScopePosition): string {
   let k = 0
   let base = scopeIdBase(name, position, k)
   while (used.has(base)) base = scopeIdBase(name, position, ++k)
   used.add(base)
-  return base + unitTag(position.unit)
+  return base + scopeIdTag(position)
 }
 
 /**

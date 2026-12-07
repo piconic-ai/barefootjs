@@ -16,7 +16,7 @@ like the JS reference. Three corpora live here:
   `gt`, `ge`, `plus`, `neg`), the runtime half of the shared
   primitive helpers. Normative spec: `spec/js-primitive-semantics.md`,
   "Conformance". See "Primitive vectors" below.
-- **`scope-ids.json`** — the scope-id hash, unit tags, derivation and
+- **`scope-ids.json`** — the scope-id hash, unit and async tags, derivation and
   occurrence rule every runtime that mints `bf-s` ids follows. Normative spec:
   `spec/scope-ids.md`.
 

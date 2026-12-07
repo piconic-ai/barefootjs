@@ -15,7 +15,7 @@ describe('scope-id vectors', () => {
 
   test('case notes are unique within each section — harnesses report by note', () => {
     const v = buildScopeIdVectors()
-    for (const section of [v.hash, v.ids, v.mint]) {
+    for (const section of [v.hash, v.ids, v.mint, v.domains]) {
       const notes = section.map(c => c.note)
       expect(new Set(notes).size).toBe(notes.length)
     }

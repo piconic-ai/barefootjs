@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "generator": "packages/adapter-tests/vectors/scope-ids-generate.ts",
   "spec": "spec/scope-ids.md",
   "hash": [
@@ -465,6 +465,87 @@
       "k": 0,
       "input": "c\u0000\u0000Page_k3x9qa_s2_s0\u0000\u0000Item\u00000",
       "expect": "Item_rl2fn0"
+    },
+    {
+      "note": "root under an async boundary",
+      "name": "Counter",
+      "position": {
+        "kind": "root",
+        "unit": {
+          "kind": "document"
+        },
+        "pathOrdinals": [],
+        "async": [
+          1
+        ],
+        "path": "",
+        "tag": ":1"
+      },
+      "k": 0,
+      "input": "r\u0000\u0000\u0000Counter\u00000",
+      "expect": "Counter_qn5phd:1"
+    },
+    {
+      "note": "root under nested async boundaries",
+      "name": "Counter",
+      "position": {
+        "kind": "root",
+        "unit": {
+          "kind": "document"
+        },
+        "pathOrdinals": [],
+        "async": [
+          1,
+          0
+        ],
+        "path": "",
+        "tag": ":1:0"
+      },
+      "k": 0,
+      "input": "r\u0000\u0000\u0000Counter\u00000",
+      "expect": "Counter_qn5phd:1:0"
+    },
+    {
+      "note": "region root under an async boundary",
+      "name": "List",
+      "position": {
+        "kind": "root",
+        "unit": {
+          "kind": "region",
+          "id": "main"
+        },
+        "pathOrdinals": [],
+        "async": [
+          1
+        ],
+        "path": "",
+        "tag": ".main:1"
+      },
+      "k": 0,
+      "input": "r\u0000.main\u0000\u0000List\u00000",
+      "expect": "List_cs2zf2.main:1"
+    },
+    {
+      "note": "child under an async boundary, ordinal past 9",
+      "name": "Toggle",
+      "position": {
+        "kind": "child",
+        "unit": {
+          "kind": "document"
+        },
+        "parent": "Page_k3x9qa_s2",
+        "rowKeys": [
+          "a"
+        ],
+        "async": [
+          11
+        ],
+        "row": "1:a",
+        "tag": ":b"
+      },
+      "k": 0,
+      "input": "c\u0000\u0000Page_k3x9qa_s2\u00001:a\u0000Toggle\u00000",
+      "expect": "Toggle_lxmkrb:b"
     }
   ],
   "mint": [
@@ -706,6 +787,88 @@
         "Toggle_9hw8t3",
         "Toggle_bzb8xc",
         "Toggle_97wn44"
+      ]
+    }
+  ],
+  "domains": [
+    {
+      "note": "a colliding pair in one domain advances k",
+      "mints": [
+        {
+          "name": "Counter",
+          "position": {
+            "kind": "root",
+            "unit": {
+              "kind": "document"
+            },
+            "pathOrdinals": [
+              85888
+            ],
+            "path": "5:85888",
+            "tag": ""
+          }
+        },
+        {
+          "name": "Counter",
+          "position": {
+            "kind": "root",
+            "unit": {
+              "kind": "document"
+            },
+            "pathOrdinals": [
+              352093
+            ],
+            "path": "6:352093",
+            "tag": ""
+          }
+        }
+      ],
+      "expect": [
+        "Counter_fikoa3",
+        "Counter_f8l2l4"
+      ]
+    },
+    {
+      "note": "the colliding pair in two domains keeps k = 0 in both",
+      "mints": [
+        {
+          "name": "Counter",
+          "position": {
+            "kind": "root",
+            "unit": {
+              "kind": "document"
+            },
+            "pathOrdinals": [
+              352093
+            ],
+            "async": [
+              1
+            ],
+            "path": "6:352093",
+            "tag": ":1"
+          }
+        },
+        {
+          "name": "Counter",
+          "position": {
+            "kind": "root",
+            "unit": {
+              "kind": "document"
+            },
+            "pathOrdinals": [
+              85888
+            ],
+            "async": [
+              0
+            ],
+            "path": "5:85888",
+            "tag": ":0"
+          }
+        }
+      ],
+      "expect": [
+        "Counter_fikoa3:1",
+        "Counter_fikoa3:0"
       ]
     }
   ]

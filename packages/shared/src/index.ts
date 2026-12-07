@@ -67,6 +67,7 @@ export {
   DOCUMENT_UNIT,
   escapeUnitName,
   unitTag,
+  asyncTag,
   browserScopeId,
 } from './scope-id.ts'
 export type { ScopeRowKey, ScopePosition, ScopeUnit } from './scope-id.ts'
