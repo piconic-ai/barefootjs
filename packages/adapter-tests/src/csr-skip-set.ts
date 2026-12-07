@@ -255,6 +255,15 @@ export const CSR_SKIP_FIXTURES: ReadonlySet<string> = new Set([
   // spike. SSR emit is pinned by the `region-boundary` / `region-as-child` JSX conformance tests.
   'region-boundary',
   'region-as-child',
+  // The ownership fixtures (spec/scope-ids.md "Ownership across units"): the
+  // reference renders a child in another unit than its host as an independent
+  // root; a client-only render has no server and no page to swap, so one init
+  // builds the whole tree and every child is a slot of the component that
+  // creates it, whose props reach it live. Two of them also write a `<Region>`,
+  // whose marker the CSR template omits (above).
+  'unit-region-child-independent-root',
+  'unit-permanent-child-independent-root',
+  'unit-same-unit-child-keeps-host-link',
   // `conditional-return-fragment-branch` graduated out of this set (#3063):
   // the shape now refuses to compile (BF029) instead of silently diverging
   // between SSR and a pure client mount, so the fixture carries no

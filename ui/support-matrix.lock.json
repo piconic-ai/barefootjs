@@ -4585,6 +4585,12 @@
               "limitations": [
                 "statement-body-callback"
               ]
+            },
+            {
+              "fixture": "unit-same-unit-child-keeps-host-link",
+              "limitations": [
+                "independent-root-across-units"
+              ]
             }
           ]
         },
@@ -4906,6 +4912,12 @@
               "fixture": "tag-cloud",
               "limitations": [
                 "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "unit-same-unit-child-keeps-host-link",
+              "limitations": [
+                "independent-root-across-units"
               ]
             }
           ]
@@ -5253,6 +5265,12 @@
               "limitations": [
                 "statement-body-callback"
               ]
+            },
+            {
+              "fixture": "unit-same-unit-child-keeps-host-link",
+              "limitations": [
+                "independent-root-across-units"
+              ]
             }
           ]
         },
@@ -5592,6 +5610,12 @@
               "fixture": "tag-cloud",
               "limitations": [
                 "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "unit-same-unit-child-keeps-host-link",
+              "limitations": [
+                "independent-root-across-units"
               ]
             }
           ]
@@ -5933,6 +5957,12 @@
               "limitations": [
                 "statement-body-callback"
               ]
+            },
+            {
+              "fixture": "unit-same-unit-child-keeps-host-link",
+              "limitations": [
+                "independent-root-across-units"
+              ]
             }
           ]
         },
@@ -6260,6 +6290,12 @@
               "fixture": "tag-cloud",
               "limitations": [
                 "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "unit-same-unit-child-keeps-host-link",
+              "limitations": [
+                "independent-root-across-units"
               ]
             }
           ]
@@ -6601,6 +6637,12 @@
               "limitations": [
                 "statement-body-callback"
               ]
+            },
+            {
+              "fixture": "unit-same-unit-child-keeps-host-link",
+              "limitations": [
+                "independent-root-across-units"
+              ]
             }
           ]
         },
@@ -6941,6 +6983,12 @@
               "limitations": [
                 "statement-body-callback"
               ]
+            },
+            {
+              "fixture": "unit-same-unit-child-keeps-host-link",
+              "limitations": [
+                "independent-root-across-units"
+              ]
             }
           ]
         },
@@ -7275,6 +7323,12 @@
               "limitations": [
                 "statement-body-callback"
               ]
+            },
+            {
+              "fixture": "unit-same-unit-child-keeps-host-link",
+              "limitations": [
+                "independent-root-across-units"
+              ]
             }
           ]
         }
@@ -7580,6 +7634,12 @@
               "limitations": [
                 "string-at-lone-surrogate"
               ]
+            },
+            {
+              "fixture": "unit-same-unit-child-keeps-host-link",
+              "limitations": [
+                "independent-root-across-units"
+              ]
             }
           ]
         },
@@ -7835,6 +7895,12 @@
               "fixture": "string-at-lone-surrogate",
               "limitations": [
                 "string-at-lone-surrogate"
+              ]
+            },
+            {
+              "fixture": "unit-same-unit-child-keeps-host-link",
+              "limitations": [
+                "independent-root-across-units"
               ]
             }
           ]
@@ -8242,6 +8308,12 @@
               "limitations": [
                 "string-at-lone-surrogate"
               ]
+            },
+            {
+              "fixture": "unit-same-unit-child-keeps-host-link",
+              "limitations": [
+                "independent-root-across-units"
+              ]
             }
           ]
         },
@@ -8522,6 +8594,12 @@
               "limitations": [
                 "string-at-lone-surrogate"
               ]
+            },
+            {
+              "fixture": "unit-same-unit-child-keeps-host-link",
+              "limitations": [
+                "independent-root-across-units"
+              ]
             }
           ]
         },
@@ -8796,6 +8874,12 @@
               "limitations": [
                 "string-at-lone-surrogate"
               ]
+            },
+            {
+              "fixture": "unit-same-unit-child-keeps-host-link",
+              "limitations": [
+                "independent-root-across-units"
+              ]
             }
           ]
         },
@@ -9058,6 +9142,12 @@
               "limitations": [
                 "string-at-lone-surrogate"
               ]
+            },
+            {
+              "fixture": "unit-same-unit-child-keeps-host-link",
+              "limitations": [
+                "independent-root-across-units"
+              ]
             }
           ]
         },
@@ -9319,6 +9409,12 @@
               "fixture": "strict-equality-same-reference",
               "limitations": [
                 "array-self-equality"
+              ]
+            },
+            {
+              "fixture": "unit-same-unit-child-keeps-host-link",
+              "limitations": [
+                "independent-root-across-units"
               ]
             }
           ]
@@ -9600,6 +9696,12 @@
               "limitations": [
                 "string-at-lone-surrogate"
               ]
+            },
+            {
+              "fixture": "unit-same-unit-child-keeps-host-link",
+              "limitations": [
+                "independent-root-across-units"
+              ]
             }
           ]
         },
@@ -9873,6 +9975,12 @@
               "fixture": "string-at-lone-surrogate",
               "limitations": [
                 "string-at-lone-surrogate"
+              ]
+            },
+            {
+              "fixture": "unit-same-unit-child-keeps-host-link",
+              "limitations": [
+                "independent-root-across-units"
               ]
             }
           ]
@@ -10805,6 +10913,24 @@
               ]
             },
             {
+              "fixture": "unit-permanent-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
+              "fixture": "unit-region-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
+              "fixture": "unit-same-unit-child-keeps-host-link",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
               "fixture": "unlowered-global-call",
               "limitations": [
                 "unlowered-method-call"
@@ -11634,6 +11760,24 @@
               "fixture": "tag-cloud",
               "limitations": [
                 "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "unit-permanent-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
+              "fixture": "unit-region-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
+              "fixture": "unit-same-unit-child-keeps-host-link",
+              "limitations": [
+                "independent-root-across-units"
               ]
             },
             {
@@ -12751,6 +12895,24 @@
               ]
             },
             {
+              "fixture": "unit-permanent-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
+              "fixture": "unit-region-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
+              "fixture": "unit-same-unit-child-keeps-host-link",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
               "fixture": "unlowered-global-call",
               "limitations": [
                 "unlowered-method-call"
@@ -13604,6 +13766,24 @@
               "fixture": "tag-cloud",
               "limitations": [
                 "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "unit-permanent-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
+              "fixture": "unit-region-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
+              "fixture": "unit-same-unit-child-keeps-host-link",
+              "limitations": [
+                "independent-root-across-units"
               ]
             },
             {
@@ -14463,6 +14643,24 @@
               ]
             },
             {
+              "fixture": "unit-permanent-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
+              "fixture": "unit-region-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
+              "fixture": "unit-same-unit-child-keeps-host-link",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
               "fixture": "unlowered-global-call",
               "limitations": [
                 "unlowered-method-call"
@@ -15307,6 +15505,24 @@
               ]
             },
             {
+              "fixture": "unit-permanent-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
+              "fixture": "unit-region-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
+              "fixture": "unit-same-unit-child-keeps-host-link",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
               "fixture": "unlowered-global-call",
               "limitations": [
                 "unlowered-method-call"
@@ -16136,6 +16352,24 @@
               "fixture": "tag-cloud",
               "limitations": [
                 "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "unit-permanent-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
+              "fixture": "unit-region-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
+              "fixture": "unit-same-unit-child-keeps-host-link",
+              "limitations": [
+                "independent-root-across-units"
               ]
             },
             {
@@ -16995,6 +17229,24 @@
               ]
             },
             {
+              "fixture": "unit-permanent-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
+              "fixture": "unit-region-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
+              "fixture": "unit-same-unit-child-keeps-host-link",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
               "fixture": "unlowered-global-call",
               "limitations": [
                 "unlowered-method-call"
@@ -17842,6 +18094,24 @@
               "fixture": "tag-cloud",
               "limitations": [
                 "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "unit-permanent-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
+              "fixture": "unit-region-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
+              "fixture": "unit-same-unit-child-keeps-host-link",
+              "limitations": [
+                "independent-root-across-units"
               ]
             },
             {
@@ -20257,6 +20527,24 @@
               ]
             },
             {
+              "fixture": "unit-permanent-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
+              "fixture": "unit-region-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
+              "fixture": "unit-same-unit-child-keeps-host-link",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
               "fixture": "unlowered-global-call",
               "limitations": [
                 "unlowered-method-call"
@@ -21368,6 +21656,24 @@
               "fixture": "tag-cloud",
               "limitations": [
                 "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "unit-permanent-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
+              "fixture": "unit-region-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
+              "fixture": "unit-same-unit-child-keeps-host-link",
+              "limitations": [
+                "independent-root-across-units"
               ]
             },
             {
@@ -22995,6 +23301,24 @@
               ]
             },
             {
+              "fixture": "unit-permanent-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
+              "fixture": "unit-region-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
+              "fixture": "unit-same-unit-child-keeps-host-link",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
               "fixture": "unlowered-global-call",
               "limitations": [
                 "unlowered-method-call"
@@ -24160,6 +24484,24 @@
               "fixture": "tag-cloud",
               "limitations": [
                 "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "unit-permanent-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
+              "fixture": "unit-region-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
+              "fixture": "unit-same-unit-child-keeps-host-link",
+              "limitations": [
+                "independent-root-across-units"
               ]
             },
             {
@@ -25331,6 +25673,24 @@
               ]
             },
             {
+              "fixture": "unit-permanent-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
+              "fixture": "unit-region-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
+              "fixture": "unit-same-unit-child-keeps-host-link",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
               "fixture": "unlowered-global-call",
               "limitations": [
                 "unlowered-method-call"
@@ -26487,6 +26847,24 @@
               ]
             },
             {
+              "fixture": "unit-permanent-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
+              "fixture": "unit-region-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
+              "fixture": "unit-same-unit-child-keeps-host-link",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
               "fixture": "unlowered-global-call",
               "limitations": [
                 "unlowered-method-call"
@@ -27598,6 +27976,24 @@
               "fixture": "tag-cloud",
               "limitations": [
                 "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "unit-permanent-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
+              "fixture": "unit-region-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
+              "fixture": "unit-same-unit-child-keeps-host-link",
+              "limitations": [
+                "independent-root-across-units"
               ]
             },
             {
@@ -28769,6 +29165,24 @@
               ]
             },
             {
+              "fixture": "unit-permanent-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
+              "fixture": "unit-region-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
+              "fixture": "unit-same-unit-child-keeps-host-link",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
               "fixture": "unlowered-global-call",
               "limitations": [
                 "unlowered-method-call"
@@ -29928,6 +30342,24 @@
               "fixture": "tag-cloud",
               "limitations": [
                 "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "unit-permanent-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
+              "fixture": "unit-region-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
+              "fixture": "unit-same-unit-child-keeps-host-link",
+              "limitations": [
+                "independent-root-across-units"
               ]
             },
             {
@@ -31386,6 +31818,24 @@
               ]
             },
             {
+              "fixture": "unit-permanent-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
+              "fixture": "unit-region-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
+              "fixture": "unit-same-unit-child-keeps-host-link",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
               "fixture": "unlowered-method-call",
               "limitations": [
                 "unlowered-method-call"
@@ -32263,6 +32713,24 @@
               "fixture": "tag-cloud",
               "limitations": [
                 "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "unit-permanent-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
+              "fixture": "unit-region-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
+              "fixture": "unit-same-unit-child-keeps-host-link",
+              "limitations": [
+                "independent-root-across-units"
               ]
             },
             {
@@ -33506,6 +33974,24 @@
               ]
             },
             {
+              "fixture": "unit-permanent-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
+              "fixture": "unit-region-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
+              "fixture": "unit-same-unit-child-keeps-host-link",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
               "fixture": "unlowered-method-call",
               "limitations": [
                 "unlowered-method-call"
@@ -34410,6 +34896,24 @@
               ]
             },
             {
+              "fixture": "unit-permanent-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
+              "fixture": "unit-region-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
+              "fixture": "unit-same-unit-child-keeps-host-link",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
               "fixture": "unlowered-method-call",
               "limitations": [
                 "unlowered-method-call"
@@ -35311,6 +35815,24 @@
               "fixture": "tag-cloud",
               "limitations": [
                 "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "unit-permanent-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
+              "fixture": "unit-region-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
+              "fixture": "unit-same-unit-child-keeps-host-link",
+              "limitations": [
+                "independent-root-across-units"
               ]
             },
             {
@@ -36224,6 +36746,24 @@
               ]
             },
             {
+              "fixture": "unit-permanent-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
+              "fixture": "unit-region-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
+              "fixture": "unit-same-unit-child-keeps-host-link",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
               "fixture": "unlowered-method-call",
               "limitations": [
                 "unlowered-method-call"
@@ -37083,6 +37623,24 @@
               "fixture": "tag-cloud",
               "limitations": [
                 "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "unit-permanent-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
+              "fixture": "unit-region-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
+              "fixture": "unit-same-unit-child-keeps-host-link",
+              "limitations": [
+                "independent-root-across-units"
               ]
             },
             {
@@ -37981,6 +38539,24 @@
               "fixture": "tag-cloud",
               "limitations": [
                 "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "unit-permanent-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
+              "fixture": "unit-region-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
+              "fixture": "unit-same-unit-child-keeps-host-link",
+              "limitations": [
+                "independent-root-across-units"
               ]
             },
             {
@@ -38885,6 +39461,24 @@
               "fixture": "tag-cloud",
               "limitations": [
                 "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "unit-permanent-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
+              "fixture": "unit-region-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
+              "fixture": "unit-same-unit-child-keeps-host-link",
+              "limitations": [
+                "independent-root-across-units"
               ]
             },
             {
@@ -59154,6 +59748,12 @@
               "limitations": [
                 "computed-const-loop-source"
               ]
+            },
+            {
+              "fixture": "unit-same-unit-child-keeps-host-link",
+              "limitations": [
+                "independent-root-across-units"
+              ]
             }
           ]
         },
@@ -59217,6 +59817,12 @@
               "fixture": "static-array-from-props-with-component",
               "limitations": [
                 "computed-const-loop-source"
+              ]
+            },
+            {
+              "fixture": "unit-same-unit-child-keeps-host-link",
+              "limitations": [
+                "independent-root-across-units"
               ]
             }
           ]
@@ -59360,6 +59966,12 @@
               "limitations": [
                 "static-literal-loop-component-row"
               ]
+            },
+            {
+              "fixture": "unit-same-unit-child-keeps-host-link",
+              "limitations": [
+                "independent-root-across-units"
+              ]
             }
           ]
         },
@@ -59424,6 +60036,12 @@
               "limitations": [
                 "computed-const-loop-source"
               ]
+            },
+            {
+              "fixture": "unit-same-unit-child-keeps-host-link",
+              "limitations": [
+                "independent-root-across-units"
+              ]
             }
           ]
         },
@@ -59487,6 +60105,12 @@
               "fixture": "static-array-from-props-with-component",
               "limitations": [
                 "computed-const-loop-source"
+              ]
+            },
+            {
+              "fixture": "unit-same-unit-child-keeps-host-link",
+              "limitations": [
+                "independent-root-across-units"
               ]
             }
           ]
@@ -59558,6 +60182,12 @@
               "limitations": [
                 "computed-const-loop-source"
               ]
+            },
+            {
+              "fixture": "unit-same-unit-child-keeps-host-link",
+              "limitations": [
+                "independent-root-across-units"
+              ]
             }
           ]
         },
@@ -59621,6 +60251,12 @@
               "fixture": "static-array-from-props-with-component",
               "limitations": [
                 "computed-const-loop-source"
+              ]
+            },
+            {
+              "fixture": "unit-same-unit-child-keeps-host-link",
+              "limitations": [
+                "independent-root-across-units"
               ]
             }
           ]
@@ -59692,6 +60328,12 @@
               "limitations": [
                 "computed-const-loop-source"
               ]
+            },
+            {
+              "fixture": "unit-same-unit-child-keeps-host-link",
+              "limitations": [
+                "independent-root-across-units"
+              ]
             }
           ]
         },
@@ -59761,6 +60403,12 @@
               "fixture": "static-array-from-props-with-component",
               "limitations": [
                 "computed-const-loop-source"
+              ]
+            },
+            {
+              "fixture": "unit-same-unit-child-keeps-host-link",
+              "limitations": [
+                "independent-root-across-units"
               ]
             }
           ]
@@ -62181,6 +62829,18 @@
               "limitations": [
                 "rest-key-boolean-name-case"
               ]
+            },
+            {
+              "fixture": "unit-permanent-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
+              "fixture": "unit-region-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
             }
           ]
         },
@@ -62226,6 +62886,18 @@
               "fixture": "spread-closed-rest-boolean-case-keys",
               "limitations": [
                 "rest-key-boolean-name-case"
+              ]
+            },
+            {
+              "fixture": "unit-permanent-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
+              "fixture": "unit-region-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
               ]
             }
           ]
@@ -62315,6 +62987,18 @@
               "limitations": [
                 "rest-key-boolean-name-case"
               ]
+            },
+            {
+              "fixture": "unit-permanent-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
+              "fixture": "unit-region-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
             }
           ]
         },
@@ -62367,6 +63051,18 @@
               "limitations": [
                 "rest-key-boolean-name-case"
               ]
+            },
+            {
+              "fixture": "unit-permanent-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
+              "fixture": "unit-region-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
             }
           ]
         },
@@ -62418,6 +63114,18 @@
               "fixture": "spread-closed-rest-boolean-case-keys",
               "limitations": [
                 "rest-key-boolean-name-case"
+              ]
+            },
+            {
+              "fixture": "unit-permanent-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
+              "fixture": "unit-region-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
               ]
             }
           ]
@@ -62483,6 +63191,18 @@
               "limitations": [
                 "boolean-in-static-loop-item"
               ]
+            },
+            {
+              "fixture": "unit-permanent-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
+              "fixture": "unit-region-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
             }
           ]
         },
@@ -62535,6 +63255,18 @@
               "limitations": [
                 "rest-key-boolean-name-case"
               ]
+            },
+            {
+              "fixture": "unit-permanent-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
+              "fixture": "unit-region-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
             }
           ]
         },
@@ -62586,6 +63318,18 @@
               "fixture": "spread-closed-rest-boolean-case-keys",
               "limitations": [
                 "rest-key-boolean-name-case"
+              ]
+            },
+            {
+              "fixture": "unit-permanent-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
+              "fixture": "unit-region-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
               ]
             }
           ]
@@ -62650,6 +63394,18 @@
               "fixture": "static-loop-item-conditional",
               "limitations": [
                 "boolean-in-static-loop-item"
+              ]
+            },
+            {
+              "fixture": "unit-permanent-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
+              "fixture": "unit-region-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
               ]
             }
           ]
@@ -63325,6 +64081,24 @@
               "limitations": [
                 "statement-body-callback"
               ]
+            },
+            {
+              "fixture": "unit-permanent-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
+              "fixture": "unit-region-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
+              "fixture": "unit-same-unit-child-keeps-host-link",
+              "limitations": [
+                "independent-root-across-units"
+              ]
             }
           ]
         },
@@ -63568,6 +64342,24 @@
               "fixture": "tag-cloud",
               "limitations": [
                 "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "unit-permanent-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
+              "fixture": "unit-region-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
+              "fixture": "unit-same-unit-child-keeps-host-link",
+              "limitations": [
+                "independent-root-across-units"
               ]
             }
           ]
@@ -63903,6 +64695,24 @@
               "limitations": [
                 "statement-body-callback"
               ]
+            },
+            {
+              "fixture": "unit-permanent-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
+              "fixture": "unit-region-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
+              "fixture": "unit-same-unit-child-keeps-host-link",
+              "limitations": [
+                "independent-root-across-units"
+              ]
             }
           ]
         },
@@ -64152,6 +64962,24 @@
               "fixture": "tag-cloud",
               "limitations": [
                 "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "unit-permanent-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
+              "fixture": "unit-region-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
+              "fixture": "unit-same-unit-child-keeps-host-link",
+              "limitations": [
+                "independent-root-across-units"
               ]
             }
           ]
@@ -64408,6 +65236,24 @@
               "fixture": "tag-cloud",
               "limitations": [
                 "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "unit-permanent-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
+              "fixture": "unit-region-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
+              "fixture": "unit-same-unit-child-keeps-host-link",
+              "limitations": [
+                "independent-root-across-units"
               ]
             }
           ]
@@ -64677,6 +65523,24 @@
               "limitations": [
                 "statement-body-callback"
               ]
+            },
+            {
+              "fixture": "unit-permanent-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
+              "fixture": "unit-region-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
+              "fixture": "unit-same-unit-child-keeps-host-link",
+              "limitations": [
+                "independent-root-across-units"
+              ]
             }
           ]
         },
@@ -64914,6 +65778,24 @@
               "fixture": "tag-cloud",
               "limitations": [
                 "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "unit-permanent-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
+              "fixture": "unit-region-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
+              "fixture": "unit-same-unit-child-keeps-host-link",
+              "limitations": [
+                "independent-root-across-units"
               ]
             }
           ]
@@ -65164,6 +66046,24 @@
               "fixture": "tag-cloud",
               "limitations": [
                 "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "unit-permanent-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
+              "fixture": "unit-region-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
+              "fixture": "unit-same-unit-child-keeps-host-link",
+              "limitations": [
+                "independent-root-across-units"
               ]
             }
           ]
@@ -65426,6 +66326,24 @@
               "fixture": "tag-cloud",
               "limitations": [
                 "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "unit-permanent-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
+              "fixture": "unit-region-child-independent-root",
+              "limitations": [
+                "independent-root-across-units"
+              ]
+            },
+            {
+              "fixture": "unit-same-unit-child-keeps-host-link",
+              "limitations": [
+                "independent-root-across-units"
               ]
             }
           ]

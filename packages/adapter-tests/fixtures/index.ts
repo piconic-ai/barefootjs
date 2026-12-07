@@ -1906,6 +1906,9 @@ import { fixture as serverComponentToggledChildrenClosed } from './server-compon
 import { fixture as serverComponentFragmentClientChild } from './server-component-fragment-client-child'
 import { fixture as serverComponentFragmentRoot } from './server-component-fragment-root'
 import { fixture as clientParentServerChild } from './client-parent-server-child'
+import { fixture as unitRegionChildIndependentRoot } from './unit-region-child-independent-root'
+import { fixture as unitPermanentChildIndependentRoot } from './unit-permanent-child-independent-root'
+import { fixture as unitSameUnitChildKeepsHostLink } from './unit-same-unit-child-keeps-host-link'
 import { fixture as clientParentServerFragmentChild } from './client-parent-server-fragment-child'
 import { fixture as clientParentServerGrandchild } from './client-parent-server-grandchild'
 import { fixture as clientParentServerFragmentGrandchild } from './client-parent-server-fragment-grandchild'
@@ -3614,6 +3617,9 @@ export const jsxFixtures: JSXFixture[] = [
   serverComponentFragmentClientChild,
   serverComponentFragmentRoot,
   clientParentServerChild,
+  unitRegionChildIndependentRoot,
+  unitPermanentChildIndependentRoot,
+  unitSameUnitChildKeepsHostLink,
   clientParentServerFragmentChild,
   clientParentServerGrandchild,
   clientParentServerFragmentGrandchild,

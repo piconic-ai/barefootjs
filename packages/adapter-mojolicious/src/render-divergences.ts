@@ -27,6 +27,12 @@ import type { RenderDivergences } from '@barefootjs/jsx'
 // refuses loudly with BF101 at compile time instead of silently crashing
 // Perl `strict`-mode template execution — see `conformance-pins.ts`.
 export const renderDivergences: RenderDivergences = {
+  // A client child in a region or a permanent node whose host is outside it:
+  // it stays a slot of its host (`bf-h` / `bf-m`, no payload of its own), where
+  // the reference renders an independent root.
+  'unit-region-child-independent-root': { limitation: 'independent-root-across-units' },
+  'unit-permanent-child-independent-root': { limitation: 'independent-root-across-units' },
+  'unit-same-unit-child-keeps-host-link': { limitation: 'independent-root-across-units' },
   // JSX children a component without the directive passes to a client
   // component: the payload leaves `children` out, where the reference
   // writes each JSX value as `null`.
