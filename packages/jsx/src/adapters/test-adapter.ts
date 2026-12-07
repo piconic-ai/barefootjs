@@ -22,6 +22,14 @@ import type { AdapterOutput, TemplateSections } from './interface.ts'
 import { type JsxAdapterConfig, JsxAdapter } from './jsx-adapter.ts'
 import { rewriteImportsForTemplate } from './template-imports.ts'
 import { propsDestructureBinding } from '../props-binding.ts'
+import { SLOT_DERIVED_SCOPE_ID } from '@barefootjs/shared'
+
+/**
+ * The generated test of whether `__bfScope` is a slot-derived scope id (the
+ * parent passes event handlers through it). Emits the shared pattern's source,
+ * so the generated code and the client runtime decide it the same way.
+ */
+const SLOT_SCOPE_TEST = `/${SLOT_DERIVED_SCOPE_ID.source}/.test(__bfScope || '')`
 
 export class TestAdapter extends JsxAdapter {
   name = 'test'
@@ -122,7 +130,7 @@ export class TestAdapter extends JsxAdapter {
     // Determine which hydration params are used in the generated body
     // Include the scopeId line content for accurate reference checking
     const scopeIdLine = hasClientInteractivity
-      ? `(/_s\\d/.test(__bfScope || '') ? __bfScope : null) || __instanceId`
+      ? `(${SLOT_SCOPE_TEST} ? __bfScope : null) || __instanceId`
       : `__bfScope || __instanceId`
     const bodyRefText = [jsxBody, signalInits, scopeIdLine].join('\n')
     const bfScopeAlias = /\b__bfScope\b/.test(bodyRefText) ? '__bfScope' : '__bfScope: _bfScope'
@@ -173,7 +181,7 @@ export class TestAdapter extends JsxAdapter {
     if (hasClientInteractivity) {
       // Interactive components: use __bfScope if it contains _sN (means parent passes event handlers)
       // Otherwise, generate unique ID for independent hydration
-      lines.push(`  const __scopeId = (/_s\\d/.test(__bfScope || '') ? __bfScope : null) || __instanceId || \`${name}_\${Math.random().toString(36).slice(2, 8)}\``)
+      lines.push(`  const __scopeId = (${SLOT_SCOPE_TEST} ? __bfScope : null) || __instanceId || \`${name}_\${Math.random().toString(36).slice(2, 8)}\``)
     } else {
       // Non-interactive components can inherit parent's scope or use fallback
       lines.push(`  const __scopeId = __bfScope || __instanceId || \`${name}_\${Math.random().toString(36).slice(2, 8)}\``)

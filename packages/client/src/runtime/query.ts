@@ -8,7 +8,7 @@
 
 import { closedCommentScopeEnd, commentScopeRegistry, getCommentScopeBoundary, parseCommentScope, relocatedDescendants, isInCommentScopeRange, isOwnedByScope, type CommentScopeInfo } from './scope.ts'
 import { hydratedScopes } from './hydration-state.ts'
-import { BF_SCOPE, BF_SLOT, BF_HOST, BF_AT, BF_COND, BF_LOOP_ITEM, BF_PARENT_OWNED_PREFIX, BF_SCOPE_COMMENT_PREFIX, BF_SCOPE_COMMENT_END_PREFIX } from '@barefootjs/shared'
+import { BF_SCOPE, BF_SLOT, BF_HOST, BF_AT, BF_COND, BF_LOOP_ITEM, BF_PARENT_OWNED_PREFIX, BF_SCOPE_COMMENT_PREFIX, BF_SCOPE_COMMENT_END_PREFIX, isSlotDerivedScopeId } from '@barefootjs/shared'
 
 /** CSS attribute-value escape with a fallback for environments lacking CSS.escape. */
 export const cssEscape: (s: string) => string =
@@ -23,20 +23,6 @@ export const cssEscape: (s: string) => string =
  *  Per #1249, bf-s is the bare addressable id — no stripping needed. */
 function getScopeId(el: Element | null): string | null {
   return el?.getAttribute(BF_SCOPE) ?? null
-}
-
-/**
- * Slot-derived child scope id: a parent scope id (`Name_<suffix>`) followed
- * by one or more `_s<N>` slot segments — `TodoApp_xyz123_s5`,
- * `TodoApp_xyz123_s5_s2`. Anchored at the end and requiring a base before
- * the slot segments, so a root id whose random suffix merely begins with
- * `s<digit>` (`Counter_s1x9ab`, or `Counter_s12345`) is not mistaken for one.
- */
-const SLOT_DERIVED_SCOPE_ID = /^.+_[^_]+(?:_s\d+)+$/
-
-/** Whether `scopeId` was derived from a parent scope via a `_sN` slot suffix. */
-function isSlotDerivedScopeId(scopeId: string): boolean {
-  return SLOT_DERIVED_SCOPE_ID.test(scopeId)
 }
 
 /** Comments already processed by findScopeByComment. */

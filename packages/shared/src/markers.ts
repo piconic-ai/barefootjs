@@ -229,6 +229,22 @@ export function isValidRegionId(id: string): boolean {
   return /^[A-Za-z0-9_.:-]+$/.test(id)
 }
 
+/**
+ * A slot-derived child scope id: a parent scope id (`Name_<suffix>`) followed
+ * by one or more `_s<N>` slot segments (`TodoApp_xyz123_s5`,
+ * `TodoApp_xyz123_s5_s2`). Anchored at the end and requiring a base before
+ * the slot segments, so a root id whose suffix merely begins with `s<digit>`
+ * (`Counter_s1x9ab`, `Counter_s12345`) is not mistaken for one. The client
+ * runtime tests ids with it, and the compiler's test adapter emits its source
+ * into generated code.
+ */
+export const SLOT_DERIVED_SCOPE_ID: RegExp = /^.+_[^_]+(?:_s\d+)+$/
+
+/** Whether `scopeId` was derived from a parent scope via `_sN` slot segments. */
+export function isSlotDerivedScopeId(scopeId: string): boolean {
+  return SLOT_DERIVED_SCOPE_ID.test(scopeId)
+}
+
 // ---------------------------------------------------------------------------
 // Hoisted-children scope placeholder (#1320)
 // ---------------------------------------------------------------------------
