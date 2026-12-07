@@ -196,13 +196,14 @@ function independentRootsBetween(start: Comment, end: Comment | null): Element[]
 }
 
 /**
- * Evaluate a fragment conditional's branch for the first hydration pass, which
- * rebuilds the content between the markers. A child the server rendered as an
+ * Evaluate a conditional's branch for the first hydration pass. A fragment
+ * conditional's pass rebuilds the content between the markers. A child the server rendered as an
  * independent root is no part of what the host builds: the node the server
  * rendered is kept (moved, never cloned), so it is initialized once, from its
  * own payload, and keeps the identity the walker saw.
  */
-function evalKeepingIndependentRoots(scope: Element, id: string, branch: BranchConfig): BranchTemplateResult {
+function evalFirstPassBranch(scope: Element, id: string, branch: BranchConfig, isFragmentCond: boolean): BranchTemplateResult {
+  if (!isFragmentCond) return evalBranchTemplate(branch)
   const start = findCondStart(scope, id)
   const roots = start ? independentRootsBetween(start, findCondEnd(start, id)) : []
   if (roots.length === 0) return evalBranchTemplate(branch)
@@ -338,11 +339,7 @@ export function insert(
       // If not, swap first (e.g., SSR rendered whenFalse but now we need whenTrue).
       setParentScopeId(parentScopeId)
       let result: BranchTemplateResult
-      try {
-        result = isFragmentCond
-          ? evalKeepingIndependentRoots(region.bindScope, id, branch)
-          : evalBranchTemplate(branch)
-      } finally { setParentScopeId(null) }
+      try { result = evalFirstPassBranch(region.bindScope, id, branch, isFragmentCond) } finally { setParentScopeId(null) }
       const existingEl = region.anchor
         ? findCondTarget(region.bindScope, id)
         : find(region.bindScope, `[${BF_COND}="${id}"]`)
