@@ -1094,6 +1094,16 @@ function $cSingle(scope: Element | null, id: string): Element | null {
 }
 
 /**
+ * Whether the scope comment names `parentIds` as its host at `slotId` (`|h=`,
+ * `|m=`): a child rendered in another unit than its host carries an id of its
+ * own, which does not end in the host's, and is still identified by the link.
+ */
+function linkedTo(comment: Comment, parentIds: readonly string[], slotId: string): boolean {
+  const scope = parseCommentScope(comment.nodeValue ?? '')
+  return scope !== null && scope.host !== null && scope.mount === slotId && parentIds.includes(scope.host)
+}
+
+/**
  * Resolve a comment-anchored child scope (fragment-root child, #2289).
  *
  * A child component whose root is a JSX Fragment has no element carrying
@@ -1125,7 +1135,7 @@ export function findCommentChildScope(
     const id = parseCommentScopeId(comment.nodeValue ?? '', BF_SCOPE_COMMENT_PREFIX)
     if (!id) continue
     const matches = parentIds.length > 0
-      ? parentIds.some(parentId => id === `${parentId}_${slotId}`)
+      ? parentIds.some(parentId => id === `${parentId}_${slotId}`) || linkedTo(comment, parentIds, slotId)
       : id.endsWith(`_${slotId}`) && !NESTED_SLOT_SUFFIX.test(id)
     if (!matches) continue
 
