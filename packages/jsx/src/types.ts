@@ -1521,6 +1521,12 @@ export interface IRScopeUnits {
    * so does the whole body.
    */
   root?: IRScopeUnit
+  /**
+   * The rendered root elements do not agree: some open a unit and others do
+   * not, or they open different ones (a component with several returns). `root`
+   * is then absent and only a render knows the unit of the instance.
+   */
+  rootVaries?: true
   /** Every place the body renders a received slot (`children`, a JSX-valued prop). */
   slots: IRSlotPlacement[]
 }
@@ -1538,6 +1544,12 @@ export interface IRSlotPlacement {
    * of (`via`). Absent: no unit between the read and that boundary.
    */
   unit?: IRScopeUnit
+  /**
+   * The unit the root element the read is under opens: a read with nothing
+   * deeper around it renders in it. Kept per read, since the root differs from
+   * one returned branch to the next.
+   */
+  root?: IRScopeUnit
   /** The component calls the read is an argument of, innermost first: the content continues to the slot they place it in. */
   via?: IRPlacedVia[]
 }

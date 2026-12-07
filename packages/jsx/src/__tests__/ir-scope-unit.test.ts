@@ -309,6 +309,57 @@ describe('which calls cross a unit boundary (spec/scope-ids.md "Ownership across
     expect(resolved(c, 'PostPage', 'Post').unit).toEqual({ kind: 'unit', unit: { kind: 'permanent', key: { kind: 'literal', value: 'p' } } })
   })
 
+  test('a slot read keeps the unit of the root branch it is under: a layout whose branches differ', () => {
+    const c = compile(`function Post() { return <article /> }
+      export function Layout({ left, children }: { left: boolean; children?: unknown }) {
+        if (left) return <section data-bf-permanent="left">{children}</section>
+        return <div>{children}</div> }
+      export function Same({ left, children }: { left: boolean; children?: unknown }) {
+        if (left) return <section data-bf-permanent="k">{children}</section>
+        return <aside data-bf-permanent="k">{children}</aside> }
+      export function Only({ left, children }: { left: boolean; children?: unknown }) {
+        if (left) return <section data-bf-permanent="only">{children}</section>
+        return <section data-bf-permanent="only" id="x">{children}</section> }
+      export function A() { return <main><Layout left><Post /></Layout></main> }
+      export function B() { return <main><Same left><Post /></Same></main> }
+      export function C() { return <main><Only left><Post /></Only></main> }`)
+    // Two reads under different roots: the unit depends on the branch taken.
+    expect(c.ir('Layout').metadata.scopeUnits?.slots).toEqual([
+      { slot: 'children', root: { kind: 'permanent', key: { kind: 'literal', value: 'left' } } },
+      { slot: 'children' },
+    ])
+    expect(resolved(c, 'A', 'Post')).toEqual({ unit: { kind: 'unknown', reason: 'ambiguous' }, crosses: null })
+    // Branches that agree resolve to their root.
+    expect(resolved(c, 'B', 'Post').unit).toEqual({ kind: 'unit', unit: { kind: 'permanent', key: { kind: 'literal', value: 'k' } } })
+    expect(resolved(c, 'C', 'Post').unit).toEqual({ kind: 'unit', unit: { kind: 'permanent', key: { kind: 'literal', value: 'only' } } })
+  })
+
+  test('a callee whose root branches disagree on the unit is named only at render', () => {
+    const c = compile(`export function Panel({ left }: { left: boolean }) {
+        if (left) return <section data-bf-permanent="left" />
+        return <div /> }
+      export function Page() { return <main><Panel left /></main> }`)
+    expect(c.ir('Panel').metadata.scopeUnits?.rootVaries).toBe(true)
+    expect(c.ir('Panel').metadata.scopeUnits?.root).toBeUndefined()
+    expect(resolved(c, 'Page', 'Panel')).toEqual({ unit: { kind: 'unknown', reason: 'ambiguous' }, crosses: null })
+  })
+
+  test('an interactive child in a slot that only one branch puts in a unit is not silently sent across', () => {
+    const { errors, ir } = compile(`function Counter(props: { onSave?: () => void }) {
+        const [n, setN] = createSignal(0)
+        return <button onClick={() => setN(n() + 1)}>{n()}</button> }
+      function Layout({ left, children }: { left: boolean; children?: unknown }) {
+        if (left) return <section data-bf-permanent="left">{children}</section>
+        return <div>{children}</div> }
+      function Same({ children }: { children?: unknown }) {
+        return <section data-bf-permanent="always">{children}</section> }
+      export function Shell() {
+        const [x, setX] = createSignal(0)
+        return <main><Same><Counter onSave={() => setX(1)} /></Same></main> }`)
+    expect(errors.filter(e => e.code === ErrorCodes.UNIT_CROSSING_UNSENDABLE_PROP)).toHaveLength(1)
+    expect(callOf(ir('Shell'), 'Counter').unsendableProps).toEqual([{ name: 'onSave', why: 'function' }])
+  })
+
   test('the same order holds through a forwarded slot: a wrapper inside the argument, and one outside it', () => {
     const c = compile(`function Frame(props: { children?: unknown }) { return <div data-bf-permanent="frame">{props.children}</div> }
       function Inside(props: { children?: unknown }) { return <div><Frame><Region id="inside">{props.children}</Region></Frame></div> }

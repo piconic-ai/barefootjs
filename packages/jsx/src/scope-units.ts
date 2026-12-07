@@ -152,6 +152,8 @@ interface UnitScope {
    * `outer` of its link.
    */
   readonly below?: IRScopeUnit
+  /** The unit the root element this node is under opens: a slot read falls back to it, branch by branch. */
+  readonly root?: IRScopeUnit
   /** Where the innermost unit's dynamic key was written; absent when that unit has none. */
   readonly origin?: KeyOrigin
   readonly via: readonly IRPlacedVia[]
@@ -186,6 +188,7 @@ function enterUnit(scope: UnitScope, read: ReadPermanent, atRoot: boolean): Unit
   const dynamic = unit.kind === 'permanent' && unit.key.kind === 'dynamic'
   return {
     ...scope,
+    ...(atRoot ? { root: unit } : {}),
     below: atRoot ? scope.below : unit,
     origin: dynamic ? { names: read.names, bindings: scope.bindings, atRoot } : undefined,
   }
@@ -210,6 +213,7 @@ function placement(slot: string, scope: UnitScope, extraVia?: IRPlacedVia): IRSl
   return {
     slot,
     ...(scope.below ? { unit: scope.below } : {}),
+    ...(scope.root ? { root: scope.root } : {}),
     ...(via.length > 0 ? { via: [...via] } : {}),
   }
 }
@@ -341,10 +345,11 @@ function buildVisitor(state: PassState) {
   }
 }
 
-/** All needsScope roots open the same unit: that is the component's own. */
-function rootUnitOf(roots: ReadonlyArray<IRScopeUnit | undefined>): IRScopeUnit | undefined {
+/** The unit every rendered root element opens, when they agree; `varies` when some differ, so only a render knows. */
+function rootUnitOf(roots: ReadonlyArray<IRScopeUnit | undefined>): { root?: IRScopeUnit; varies: boolean } {
   const [first] = roots
-  return first && roots.every(r => sameUnit(r, first)) ? first : undefined
+  if (roots.every(r => sameUnit(r, first))) return first ? { root: first, varies: false } : { varies: false }
+  return { varies: true }
 }
 
 /**
@@ -355,8 +360,8 @@ function annotateComponent(ir: ComponentIR, keys: Map<string, SourceLocation>, e
   const state: PassState = { slots: [], keys, errors, roots: [], marked: [], unmarked: [], names: unsendableContext(ir.metadata) }
   const scope: UnitScope = { via: [], rows: [], bindings: BindingScope.forComponent(ir.metadata.propsObjectName) }
   walkIR<UnitScope>(ir.root, scope, buildVisitor(state))
-  const root = rootUnitOf(state.roots)
-  ir.metadata.scopeUnits = { ...(root ? { root } : {}), slots: state.slots }
+  const { root, varies } = rootUnitOf(state.roots)
+  ir.metadata.scopeUnits = { ...(root ? { root } : {}), ...(varies ? { rootVaries: true } : {}), slots: state.slots }
   return state
 }
 
@@ -432,11 +437,11 @@ function unitAround(
   return HOST
 }
 
-/** What one read of a slot resolves to inside `callee`: the units around it, else the callee's own root. */
-function resolveRead(callee: IRScopeUnits, read: IRSlotPlacement, lookup: ScopeUnitsLookup, seen: ReadonlySet<string>): ResolvedUnit {
+/** What one read of a slot resolves to: the units around it, else the root of the branch it is in. */
+function resolveRead(read: IRSlotPlacement, lookup: ScopeUnitsLookup, seen: ReadonlySet<string>): ResolvedUnit {
   const around = unitAround(read.unit, read.via, lookup, seen, ownedByCallee)
   if (around.kind !== 'host') return around
-  return callee.root ? ownedByCallee(callee.root) : HOST
+  return read.root ? ownedByCallee(read.root) : HOST
 }
 
 function resolveSlot(link: IRPlacedVia, lookup: ScopeUnitsLookup, seen: ReadonlySet<string>): ResolvedUnit {
@@ -445,7 +450,7 @@ function resolveSlot(link: IRPlacedVia, lookup: ScopeUnitsLookup, seen: Readonly
   const visit = `${link.component}\0${link.slot}`
   if (seen.has(visit)) return { kind: 'unknown', reason: 'ambiguous' }
   const next = new Set(seen).add(visit)
-  return agreed(callee.slots.filter(read => read.slot === link.slot).map(read => resolveRead(callee, read, lookup, next)))
+  return agreed(callee.slots.filter(read => read.slot === link.slot).map(read => resolveRead(read, lookup, next)))
 }
 
 type CallFacts = Pick<IRComponent, 'name' | 'opens' | 'inUnit' | 'passedVia'>
@@ -475,6 +480,7 @@ export function resolveCallUnit(call: CallFacts, lookup: ScopeUnitsLookup): Reso
 function resolveKnown(call: CallFacts, lookup: ScopeUnitsLookup): ResolvedUnit {
   const callee = lookup(call.name)
   if (!callee) return { kind: 'unknown', reason: 'callee' }
+  if (callee.rootVaries) return { kind: 'unknown', reason: 'ambiguous' }
   if (callee.root) return ownedByCallee(callee.root)
   if (call.opens) return ownedByCaller(call.opens)
   return unitAround(call.inUnit, call.passedVia, lookup, new Set(), ownedByCaller)
