@@ -123,16 +123,13 @@ for its host to call `initChild`, which never happens again. So the boundary is 
 ownership boundary.
 
 Every unit has a lifetime of its own: a region's content is replaced whole, a permanent node
-(with everything inside it) is kept or dropped whole, and a fragment is inserted whole. A host
-link is sound only when the host lives exactly as long as the child. So an interactive instance
-keeps its host links in two cases:
+(with everything inside it) is kept, moved or dropped whole, and a fragment is inserted whole.
+The router matches permanent nodes across the whole document, so a permanent node rendered in
+the shell can move into a region on one navigation and be dropped on the next, while the shell
+stays. A host link is sound only when the host lives exactly as long as the child, so an
+interactive instance keeps its host links only when its host is in the **same unit**.
 
-- its host is in the **same unit**; or
-- both are in the **shell**: outside every region and fragment, though either may be inside a
-  permanent node there. The shell is never swapped, so nothing in it is replaced while
-  something else is kept.
-
-Any other interactive instance is an **independent root**: it carries no host link,
+Every other interactive instance is an **independent root**: it carries no host link,
 serializes its own props (`bf-p`), and initializes itself when it is hydrated or inserted, as
 a client component under a server component already does. It holds no callback of any host, so
 no host can be disposed under it. When a navigation first inserts it, it initializes; when a
@@ -146,6 +143,7 @@ This covers, among others:
 | in a region | in the shell | the region is replaced; the shell host's init never runs again |
 | a permanent node, or inside one, in a region | in the shell | the node is first inserted fresh, after the shell host initialized |
 | a permanent node, or inside one, in a region | in the same region, outside the node | the host is disposed and replaced while the node is kept |
+| a permanent node, or inside one, in the shell | in the shell, outside the node | the node can move into a region and be dropped there while the host stays |
 
 Its props must be serializable. A function, a signal, a memo or any other reactive value
 passed to an independent root is an error at render time, naming the component, the prop and
@@ -161,7 +159,7 @@ Ways to keep a shape that the error refuses:
 | state the region child alone uses, passed in from the page | state created inside the child; pass it data only |
 | state the shell and the region child share | `provideContext` in the interactive layout, `useContext` in the child (the child's lookup walks the DOM up into the kept shell) |
 | state that outlives a navigation | a signal created at module scope, which a soft navigation does not reload |
-| a part that should outlive a navigation | render it in the shell; a permanent node keeps its state across navigations, and in a region takes data props only from outside it |
+| a part that should outlive a navigation | a permanent node keeps its own state across navigations and takes data props only from outside it; share anything else through context or a module-scope signal |
 
 An interactive page component that wraps the layout lives in the shell, so it stays for the
 life of the document: its effects keep running after a navigation to another page, and the
