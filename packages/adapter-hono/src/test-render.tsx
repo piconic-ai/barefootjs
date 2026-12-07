@@ -48,6 +48,14 @@ export interface RenderOptions {
    * (e.g. `PropsReactivityComparison` before `ReactiveProps`).
    */
   componentName?: string
+  /**
+   * Place the component `calls.length` times as sibling roots of one
+   * response, each with the props of its call and no id of its own: a host
+   * that places roots itself (the scope-id suite's `host` placement,
+   * `packages/adapter-tests/src/scope-id-corpus.ts`). Takes the place of
+   * `props`.
+   */
+  calls?: ReadonlyArray<Record<string, unknown>>
 }
 
 /** One replacement of `code.slice(start, end)`. */
@@ -119,7 +127,7 @@ function aliasDeclarationsFor(declaration: ts.ImportDeclaration): string {
 }
 
 export async function renderHonoComponent(options: RenderOptions): Promise<string> {
-  const { source, adapter, props, components, componentModules, componentName: requestedName } = options
+  const { source, adapter, props, components, componentModules, componentName: requestedName, calls } = options
 
   // Child imports re-anchored to a pre-compiled module (#1467 Phase 2a):
   // import specifier → absolute path. These are NOT inlined; the parent's
@@ -314,7 +322,11 @@ export async function renderHonoComponent(options: RenderOptions): Promise<strin
     // own stringification walk, which happens AFTER the render tree
     // (and so the Provider) is in place.
     app.get('/', (c) =>
-      c.render(<Component __instanceId="test" __bfChild={false} {...props} />),
+      c.render(
+        calls
+          ? <>{calls.map(call => <Component __bfChild={false} {...call} />)}</>
+          : <Component __instanceId="test" __bfChild={false} {...props} />,
+      ),
     )
 
     const res = await app.request('/')
