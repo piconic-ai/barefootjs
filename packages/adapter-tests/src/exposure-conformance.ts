@@ -76,7 +76,7 @@ const ATTR_NAME_END = /[\s=/>]/
  * (`''` for a bare attribute). Scanned token by token, so an attribute name
  * that only appears inside another attribute's quoted value is not one.
  */
-function tagAttributes(tagText: string): Map<string, string> {
+export function tagAttributes(tagText: string): Map<string, string> {
   const attrs = new Map<string, string>()
   const skipSpace = (from: number): number => {
     let at = from
@@ -201,7 +201,7 @@ export function extractHostedScopes(html: string): HostedScope[] {
 }
 
 /** Calls back for each comment's text and each opening tag's text, in document order. */
-function forEachTagAndComment(
+export function forEachTagAndComment(
   html: string,
   visit: { comment: (text: string) => void; tag: (text: string) => void },
 ): void {

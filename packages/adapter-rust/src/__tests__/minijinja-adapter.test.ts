@@ -21,13 +21,14 @@ import { runAdapterConformanceTests, findLimitation } from '@barefootjs/adapter-
 import { MinijinjaAdapter } from '../adapter'
 import { renderMinijinjaComponent, renderMinijinjaIslands, RustNotAvailableError } from '../test-render'
 import { conformancePins } from '../conformance-pins'
-import { renderDivergences, dataPointDivergences } from '../render-divergences'
+import { renderDivergences, dataPointDivergences, scopeIdLedger } from '../render-divergences'
 
 runAdapterConformanceTests({
   name: 'minijinja',
   factory: () => new MinijinjaAdapter(),
   render: renderMinijinjaComponent,
   renderIslands: renderMinijinjaIslands,
+  scopeIdLedger,
   // Priority-12 edge-case sweep (炙り出し, #2168): render-level
   // divergences are declared in `../render-divergences` (exported from the
   // package index and published to `ui/compat.lock.json` / the docs

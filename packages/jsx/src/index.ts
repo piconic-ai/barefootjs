@@ -100,6 +100,7 @@ export type {
   ConformancePin,
   ConformancePins,
   RenderDivergences,
+  ScopeIdLedger,
   ImportInfo,
 } from './types.ts'
 export { isElidedFactoryGetter, isChildrenPropParam } from './types.ts'

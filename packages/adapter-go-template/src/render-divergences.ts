@@ -73,7 +73,7 @@
  * toggling signal keeps its `nil` zero value.)
  */
 
-import type { RenderDivergences } from '@barefootjs/jsx'
+import type { RenderDivergences, ScopeIdLedger } from '@barefootjs/jsx'
 
 // #2994 graduated both entries formerly here (`module-const-arrow-helper`,
 // `module-function-helper-chain`): a module-scope helper call in a
@@ -123,6 +123,12 @@ export const renderDivergences: RenderDivergences = {
   'unit-region-child-independent-root': { limitation: 'independent-root-across-units' },
   'unit-permanent-child-independent-root': { limitation: 'independent-root-across-units' },
   'unit-same-unit-child-keeps-host-link': { limitation: 'independent-root-across-units' },
+  'scope-id-permanent-in-region': { limitation: 'independent-root-across-units' },
+  // A server component's root in a loop row: it mints a scope of its own, where the
+  // reference's takes the host's slot scope.
+  'scope-id-loop-through-server-component': { limitation: 'server-component-loop-root-mints-own-scope' },
+  // A row whose key is the empty string loses its `data-key` (an empty value reads as absent).
+  'scope-id-empty-row-key': { limitation: 'empty-row-key-drops-data-key' },
   // JSX children a component without the directive passes to a client
   // component: the payload leaves `children` out, where the reference
   // writes each JSX value as `null`.
@@ -473,4 +479,18 @@ export const dataPointDivergences: Readonly<Record<string, { limitation: string 
   // `signal-array-prop-fallback-seed-default:items-null` used to sit here:
   // the destructure default applied to an explicit `null`. It now applies
   // only to an absent or `undefined` prop (#3848 U8).
+}
+
+/**
+ * What this adapter declares about the scope ids it renders
+ * (`packages/adapter-tests/src/scope-id-corpus.ts`, checked by
+ * `scope-id-conformance.ts` in this package's conformance run). It does not
+ * mint scope ids per spec/scope-ids.md yet, so no corpus input has to match the
+ * Hono reference's ids. Delete `pending` when it does: the suite then holds
+ * every input to the reference, and fails while the declaration is still here
+ * after every input already matches. A difference the runtime cannot avoid is
+ * declared per input in `byDesign` instead, citing a `by-design` registry entry.
+ */
+export const scopeIdLedger: ScopeIdLedger = {
+  pending: { limitation: 'scope-ids-random-suffix' },
 }

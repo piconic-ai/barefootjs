@@ -58,7 +58,7 @@ import { CSR_RENDER_DIVERGENCES } from '../../../adapter-tests/src/csr-skip-set'
 import { findLimitation, limitations } from '../../../adapter-tests/limitations'
 import { limitationDiagnostics } from '../../../adapter-tests/src/limitations'
 import { loadCompatAdapters } from '../adapter-registry'
-import { adaptersCiting, e2eQuarantineCitations, type LimitationsAdapterInput } from '../limitations'
+import { adaptersCiting, e2eQuarantineCitations, scopeIdLedgerCites, type LimitationsAdapterInput } from '../limitations'
 import { compareAdapterIds } from '../report'
 
 const { loaded } = await loadCompatAdapters()
@@ -259,7 +259,9 @@ describe('limitation registry ↔ adapter declarations', () => {
           const pointDivergent = Object.entries(adapter.dataPointDivergences).some(
             ([point, d]) => d.limitation === entry.id && point.startsWith(`${fixtureId}:`),
           )
-          return pinned || divergent || pointDivergent
+          // A scope-id ledger declaration (`pending` covers every corpus fixture; `byDesign` names its inputs).
+          const ledgered = scopeIdLedgerCites(adapter.scopeIdLedger, entry.id, fixtureId)
+          return pinned || divergent || pointDivergent || ledgered
         })
       })
       if (orphaned.length > 0) {

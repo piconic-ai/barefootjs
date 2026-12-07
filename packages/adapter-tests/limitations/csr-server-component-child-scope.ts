@@ -17,5 +17,6 @@ export default defineLimitation({
     'server-component-toggled-children-open',
     'server-component-toggled-children-closed',
     'children-body-const-fallback-read',
+    'scope-id-loop-through-server-component',
   ],
 })

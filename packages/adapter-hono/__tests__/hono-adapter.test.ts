@@ -20,6 +20,8 @@ runAdapterConformanceTests({
   // JSX (`<Counter initial={1} />`) wherever it wants one, which is the
   // reference render itself.
   renderIslands: null,
+  // The reference: its ids are the expectation, so it declares none.
+  scopeIdLedger: null,
   // Hono's SSR runtime is JS — broad `acceptsTemplateCall` covers
   // every conformance case. `conformancePins` is empty (no pins) but
   // still wired through for uniformity with the other 7 adapters.
