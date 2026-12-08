@@ -104,6 +104,8 @@ import type {
   IRProvider,
   IRAsync,
   IRProp,
+  IRScopeUnit,
+  AttrValue,
   IRTemplatePart,
   TypeInfo,
   TemplatePrimitiveRegistry,
@@ -154,6 +156,7 @@ import {
   planTestOfSource,
   isExplicitStringCall,
   hasClientInteractivity,
+  containsComponentCall,
   renderElementShell, rawTextPartList, rawTextChildError,
   renderFragmentScope,
   renderDangerousInnerHtml,
@@ -256,18 +259,51 @@ export class JinjaAdapter extends DslTemplateAdapter implements IRNodeEmitter<Ji
     return collectStringValueNames(ir)
   }
 
-  protected override clientRootEntry(componentName: string): string {
-    // An expression, not a `{% set %}`: a binding would shadow a prop of
-    // the same name. `client_root` returns '', so nothing is written.
-    return `{{ bf.client_root('${componentName}') }}`
-  }
-
   protected contextConsumerSeed(ir: ComponentIR): string {
     return generateContextConsumerSeed(ir)
   }
 
   protected derivedMemoSeed(ir: ComponentIR): string {
-    return generateDerivedMemoSeed(this.memoCtx, ir)
+    // The scope entry follows the seeds, so the key of a root that opens a
+    // permanent unit (`data-bf-permanent={id}`) can read a seeded value.
+    return `${this.scopeEntry(ir)}${generateDerivedMemoSeed(this.memoCtx, ir)}`
+  }
+
+  /**
+   * The expression a template starts its body with: it settles the
+   * instance's scope id from where it renders (`client_root` / `server_root`
+   * in the Python runtime; spec/scope-ids.md). An expression, not a
+   * `{% set %}`: a binding would shadow a prop of the same name. Both return
+   * '', so nothing is written. `own` is the unit the root element opens
+   * (`IRMetadata.scopeUnits.root`); a component whose roots disagree
+   * (`rootVaries`) names none, so its instance takes the unit around the
+   * call.
+   */
+  private scopeEntry(ir: ComponentIR): string {
+    const root = ir.metadata.scopeUnits?.root
+    const own = root ? `, ${this.unitExpr(root)}` : ''
+    const method = this.serverOnly ? 'server_root' : 'client_root'
+    return `{{ bf.${method}('${escapeJinjaSingleQuoted(ir.metadata.componentName)}'${own}) }}`
+  }
+
+  /**
+   * The runtime value of a unit a node opens (`region_unit` /
+   * `permanent_unit`). A key computed at render is evaluated here, where the
+   * node is written, and falls back to the node's `id` the way the router
+   * reads it; the runtime returns no unit when both come out empty.
+   */
+  private unitExpr(unit: IRScopeUnit): string {
+    if (unit.kind === 'region') return `bf.region_unit('${escapeJinjaSingleQuoted(unit.id)}')`
+    const { key } = unit
+    if (key.kind === 'literal') return `bf.permanent_unit('${escapeJinjaSingleQuoted(key.value)}')`
+    const fallback = key.fallback ? `, ${this.unitKeyExpr(key.fallback)}` : ''
+    return `bf.permanent_unit(${this.unitKeyExpr(key.value)}${fallback})`
+  }
+
+  /** An attribute value as a bare Jinja expression (the value half of a props-dict entry). */
+  private unitKeyExpr(value: AttrValue): string {
+    const entry = emitAttrValue(value, this.componentPropEmitter, '_')
+    return entry.slice(`${jinjaHashKey('_')}: `.length)
   }
 
   // ===========================================================================
@@ -745,7 +781,8 @@ export class JinjaAdapter extends DslTemplateAdapter implements IRNodeEmitter<Ji
     // The row, inside the filter's guard for a filter().map() loop. The plan
     // renames the predicate's shadowed captures to their aliases (#3402) and
     // refuses a filter without a predicate (#3534).
-    lines.push(...spellFilteredRow(loopPlan.filter, [...preambleLines, bodyChildren], {
+    const rowPath = this.rowPathLines(loop, loopPlan.indexLocal)
+    lines.push(...spellFilteredRow(loopPlan.filter, [...preambleLines, rowPath.push, bodyChildren, rowPath.pop].filter((l) => l !== ''), {
       // See the file header, divergence 1: the loop-hoist filter test is a
       // condition position too.
       condition: (filter) =>
@@ -763,6 +800,29 @@ export class JinjaAdapter extends DslTemplateAdapter implements IRNodeEmitter<Ji
     lines.push(`{{ bf.comment("/loop:${loop.markerId}") | safe }}`)
 
     return lines.join('\n')
+  }
+
+  /**
+   * The statements that add a row's key to the row path of the components in
+   * the row (spec/scope-ids.md "Positions"), as Hono's `rowKeyPlan` decides
+   * the key: the row's key expression, else its index. Empty for a row with
+   * no component call in it, which has nothing to pass the path to. Emitted
+   * as `{% set %}`, so nothing is written.
+   */
+  private rowPathLines(loop: IRLoop, indexLocal: string | null): { push: string; pop: string } {
+    if (!loop.children.some(containsComponentCall)) return { push: '', pop: '' }
+    let key: string
+    if (loop.key && loop.key.trim()) {
+      key = this.convertExpressionToJinja(loop.key)
+    } else {
+      // The `keys()` / `Object.keys()` / `Object.values()` shapes bind no index.
+      const bindsIndex = !!loop.index && loop.iterationShape !== 'keys' && loop.objectIteration !== 'keys' && loop.objectIteration !== 'values'
+      key = bindsIndex && (indexLocal === loop.index || loop.objectIteration === 'entries') ? jinjaIdent(loop.index!) : 'loop.index0'
+    }
+    return {
+      push: `{% set _bf_row_in = bf.row_push(${key}) %}`,
+      pop: `{% set _bf_row_out = bf.row_pop() %}`,
+    }
   }
 
   // ===========================================================================
@@ -897,11 +957,49 @@ export class JinjaAdapter extends DslTemplateAdapter implements IRNodeEmitter<Ji
         return `({${jinjaHashKey(name)}: ${v}} if bf.passed(${jinjaHashKey(name)}, ${v} is defined) else {})`
       },
     })
+    const placement = this.scopePlacementEntries(comp)
+    if (placement.length > 0) segments.push({ kind: 'entries', parts: placement })
     const dict = isEmptyComponentProps(segments) ? '' : `, ${this.combineComponentPropSegments(segments)}`
     // A server component's child call says so: a "use client" child then
     // renders as a hydration root of its own (#4100).
     const call = this.serverOnly ? 'render_from_server' : 'render_child'
     return `${captures.join('')}{{ bf.${call}('${tplName}'${dict}) | safe }}`
+  }
+
+  /**
+   * What the call tells the callee about where it sits, as reserved props the
+   * runtime takes off before the callee sees them (`BarefootJS.child_of`;
+   * spec/scope-ids.md "Positions"):
+   *
+   *   - `_bf_slot` of a row root too: the slot is the row root's link (`bf-h`
+   *     / `bf-m`) even though its id is its own; `_bf_own` says the id is
+   *     minted, not derived from the slot;
+   *   - `_bf_unit`: the unit the call is written in, when a `<Region>` or a
+   *     `data-bf-permanent` node (or the call itself) opens one below the
+   *     component's own root element. A call in no unit takes its host's;
+   *   - `_bf_unsendable`: the props the compiler found cannot be serialized
+   *     (signals, memos, reads of them), refused if the call crosses a unit.
+   *     A prop marked `function` is a handler the template never passes, so
+   *     it is left out; a function a host passes is found by the runtime.
+   *
+   * Where a call lands when a layout places it (`passedVia`) is the layout's
+   * to say, and its template is a different file: the children captured here
+   * render in this component's unit.
+   */
+  private scopePlacementEntries(comp: IRComponent): string[] {
+    const parts: string[] = []
+    if (comp.loopItemRoot) {
+      if (comp.slotId != null) parts.push(`${jinjaHashKey('_bf_slot')}: '${comp.slotId}'`)
+      parts.push(`${jinjaHashKey('_bf_own')}: true`)
+    }
+    const units = [comp.opens, comp.inUnit].filter((u): u is IRScopeUnit => u !== undefined)
+    if (units.length > 0) parts.push(`${jinjaHashKey('_bf_unit')}: (${units.map((u) => this.unitExpr(u)).join(' or ')})`)
+    const unsendable = (comp.unsendableProps ?? []).filter((p) => p.why !== 'function')
+    if (unsendable.length > 0) {
+      const entries = unsendable.map((p) => `${jinjaHashKey(p.name)}: '${p.why}'`)
+      parts.push(`${jinjaHashKey('_bf_unsendable')}: {${entries.join(', ')}}`)
+    }
+    return parts
   }
 
   /** Uniquifies the `presenceOrUndefined` temp binding (`bf_puN`) so two
