@@ -177,7 +177,7 @@ bf_test('autoescape vs. spread_attrs escaping on quote characters', function () 
 // `bf.scripts()` collecting the script once. The component template mirrors
 // what `@barefootjs/blade` emits for `LikeButton({ id, initial })`.
 file_put_contents($tmpDir . '/LikeButton.blade.php',
-    "@php(\$bf->register_script('/client/LikeButton.js'))\n"
+    "@php(\$bf->client_root('LikeButton'))@php(\$bf->register_script('/client/LikeButton.js'))\n"
     . "@php(\$likes = \$initial)\n"
     . '<button bf-s="{{ $bf->scope_attr() }}" {!! $bf->hydration_attrs() !!} {!! $bf->props_attr() !!}>'
     . "@if (\$liked){{ \$bf->string('♥') }}@else{{ \$bf->string('♡') }}@endif {{ \$bf->string(\$likes) }}</button>\n");
@@ -199,7 +199,9 @@ bf_test('island: instances, bf-p, raw output, scripts once', function () use ($b
     ]]);
     preg_match_all('/bf-s="([^"]+)"/', $out, $m);
     bf_assert_eq(count(array_unique($m[1])), 2, 'distinct scope ids');
-    bf_assert(preg_match('/<li>&lt;A&gt; <button bf-s="LikeButton_\d{6}" bf-r=""  bf-p=\'\{&#34;id&#34;:1,&#34;initial&#34;:12\}\'>♡ 12<\/button><\/li>/', $out) === 1, "got: {$out}");
+    $expected = array_map(fn (int $k) => \Barefoot\ScopeId::id('LikeButton', ['kind' => 'root', 'unit' => \Barefoot\ScopeId::DOCUMENT_UNIT, 'path' => ''], $k), [0, 1]);
+    bf_assert_eq(array_values(array_unique($m[1])), $expected, 'host-placed roots: empty call path, k in render order');
+    bf_assert(preg_match('/<li>&lt;A&gt; <button bf-s="LikeButton_[0-9a-z]{6}" bf-r=""  bf-p=\'\{&#34;id&#34;:1,&#34;initial&#34;:12\}\'>♡ 12<\/button><\/li>/', $out) === 1, "got: {$out}");
     bf_assert(str_contains($out, "bf-p='{&#34;id&#34;:2,&#34;initial&#34;:3}'>♡ 3</button>"), "got: {$out}");
     bf_assert_eq(substr_count($out, '<script type="module" src="/client/LikeButton.js"></script>'), 1, 'script once');
 });
@@ -217,9 +219,9 @@ bf_test('island: unknown component throws', function () use ($backend, $islandMa
 // Components that share the island's source file (`Panel.tsx` exports
 // `Panel` and `PanelItem`) render as its children without hand-registering;
 // a renderer the request already holds under that name is kept.
-file_put_contents($tmpDir . '/Panel.blade.php', "<div bf-s=\"{{ \$bf->scope_attr() }}\">{!! \$bf->render_child('panel_item', ['label' => 'a']) !!}</div>\n");
-file_put_contents($tmpDir . '/Wrapper.blade.php', "<p bf-s=\"{{ \$bf->scope_attr() }}\">{!! \$bf->render_child('panel_item', ['label' => 'b']) !!}</p>\n");
-file_put_contents($tmpDir . '/PanelItem.blade.php', "<i bf-s=\"{{ \$bf->scope_attr() }}\">{{ \$label }}:{{ \$on ? 'on' : 'off' }}</i>\n");
+file_put_contents($tmpDir . '/Panel.blade.php', "@php(\$bf->client_root('Panel'))<div bf-s=\"{{ \$bf->scope_attr() }}\">{!! \$bf->render_child('panel_item', ['label' => 'a']) !!}</div>\n");
+file_put_contents($tmpDir . '/Wrapper.blade.php', "@php(\$bf->client_root('Wrapper'))<p bf-s=\"{{ \$bf->scope_attr() }}\">{!! \$bf->render_child('panel_item', ['label' => 'b']) !!}</p>\n");
+file_put_contents($tmpDir . '/PanelItem.blade.php', "@php(\$bf->client_root('PanelItem'))<i bf-s=\"{{ \$bf->scope_attr() }}\">{{ \$label }}:{{ \$on ? 'on' : 'off' }}</i>\n");
 $panelManifest = json_decode(json_encode(['Panel' => [
     'markedTemplate' => 'PanelItem.blade.php',
     'components' => [
@@ -228,20 +230,20 @@ $panelManifest = json_decode(json_encode(['Panel' => [
     ],
 ], 'Wrapper' => ['markedTemplate' => 'Wrapper.blade.php'], 'Shelf' => ['markedTemplate' => 'Shelf.blade.php'],
 'widgets/Chip' => ['markedTemplate' => 'widgets/Chip.blade.php', 'components' => ['Chip' => ['markedTemplate' => 'widgets/Chip.blade.php']]]]));
-file_put_contents($tmpDir . '/Shelf.blade.php', "<p bf-s=\"{{ \$bf->scope_attr() }}\">{!! \$bf->render_child('chip', []) !!}</p>\n");
+file_put_contents($tmpDir . '/Shelf.blade.php', "@php(\$bf->client_root('Shelf'))<p bf-s=\"{{ \$bf->scope_attr() }}\">{!! \$bf->render_child('chip', []) !!}</p>\n");
 @mkdir($tmpDir . '/widgets');
-file_put_contents($tmpDir . '/widgets/Chip.blade.php', "<b bf-s=\"{{ \$bf->scope_attr() }}\">c</b>\n");
+file_put_contents($tmpDir . '/widgets/Chip.blade.php', "@php(\$bf->client_root('Chip'))<b bf-s=\"{{ \$bf->scope_attr() }}\">c</b>\n");
 
 bf_test('island: manifest components become child renderers', function () use ($backend, $panelManifest) {
     $root = new BarefootJS(null, ['backend' => $backend, 'manifest' => $panelManifest]);
     $out = (string) $root->island('Panel');
-    bf_assert(preg_match('/^<div bf-s="Panel_\\d{6}"><i bf-s="PanelItem_[0-9a-f]{6}">a:off<\\/i><\\/div>$/', $out) === 1, $out);
+    bf_assert(preg_match('/^<div bf-s="Panel_[0-9a-z]{6}"><i bf-s="PanelItem_[0-9a-z]{6}">a:off<\\/i><\\/div>$/', $out) === 1, $out);
     $wrapped = (string) $root->island('Wrapper');
-    bf_assert(preg_match('/^<p bf-s="Wrapper_\\d{6}"><i bf-s="PanelItem_[0-9a-f]{6}">b:off<\\/i><\\/p>$/', $wrapped) === 1, "a child imported from another source file: {$wrapped}");
+    bf_assert(preg_match('/^<p bf-s="Wrapper_[0-9a-z]{6}"><i bf-s="PanelItem_[0-9a-z]{6}">b:off<\\/i><\\/p>$/', $wrapped) === 1, "a child imported from another source file: {$wrapped}");
     // A slotless child built under a subdirectory loads `widgets/Chip` but is
     // scoped by its export name, the prefix the client hydrates by.
     $shelf = (string) $root->island('Shelf');
-    bf_assert(preg_match('/^<p bf-s="Shelf_\\d{6}"><b bf-s="Chip_[0-9a-f]{6}">c<\\/b><\\/p>$/', $shelf) === 1, "a subdirectory child: {$shelf}");
+    bf_assert(preg_match('/^<p bf-s="Shelf_[0-9a-z]{6}"><b bf-s="Chip_[0-9a-z]{6}">c<\\/b><\\/p>$/', $shelf) === 1, "a subdirectory child: {$shelf}");
 
     $kept = new BarefootJS(null, ['backend' => $backend, 'manifest' => $panelManifest]);
     $kept->register_child_renderer('panel_item', fn ($props, $caller = null) => 'kept');

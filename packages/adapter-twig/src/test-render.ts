@@ -100,6 +100,14 @@ function isTwigAvailable(): boolean {
   return _twigAvailable
 }
 
+/**
+ * The php command line for a render script. Errors go to stderr, which the
+ * harness reports on failure: a fatal error (a render-time `TypeError` such as
+ * the ownership refusal) would otherwise go to stdout under a php.ini that
+ * displays errors, and a warning would be written into the rendered HTML.
+ */
+const PHP_ARGS = (script: string): string[] => ['php', '-d', 'display_errors=stderr', script]
+
 export interface RenderOptions {
   /** JSX source code */
   source: string
@@ -267,10 +275,13 @@ export async function renderTwigComponent(options: RenderOptions): Promise<strin
       await Bun.write(resolve(tempDir, `${toSnakeCase(childName)}.twig`), template)
     }
 
-    // Honour `__instanceId` from props for the root scope id so
-    // shared-component fixtures (which pin `<ComponentName>_test`) match
-    // cross-adapter; default to 'test' otherwise.
-    const rootScopeIdRaw = typeof props?.__instanceId === 'string' ? props.__instanceId : 'test'
+    // The root's scope id. A fixture's expected HTML names its root `test`
+    // (the Hono harness passes `__instanceId="test"`), so a string
+    // `__instanceId` pins the id and an absent one defaults to `test`. A `null`
+    // one (`MINT_ROOT_PROPS`, the scope-id suite) pins nothing: the root names
+    // itself through the runtime (`BarefootJS::client_root`), as a page root or
+    // an `island` does in production (spec/scope-ids.md).
+    const rootScopeIdRaw = rootPinnedScopeId(props)
 
     // Build the JSON-transportable props payload + any literal PHP
     // assignments for values JSON can't carry (non-finite numbers, the
@@ -299,9 +310,8 @@ require ${phpStr(autoloadPath)};
 // Single Twig backend over the temp template dir.
 $backend = new \\Barefoot\\TwigBackend(['paths' => [${phpStr(tempDir)}]]);
 $bf = new \\Barefoot\\BarefootJS(null, ['backend' => $backend]);
-// Honour an explicit __instanceId so shared-component fixtures match the
-// scope ids Hono / Go / Jinja emit; default to 'test'.
-$bf->_scope_id(${phpStr(rootScopeIdRaw)});
+${rootScopeIdRaw === null ? '// No pinned id: the root names itself, as in production.' : `// A pinned id, so shared-component fixtures match the scope ids Hono / Go / Jinja emit.
+$bf->_scope_id(${phpStr(rootScopeIdRaw)});`}
 // (#3119) Seed a REAL shared collector, mirroring the production
 // \`new_script_collector\` (integrations/twig/index.php): \`_portal_elements\`'s
 // default-builder (BarefootJS::__call) hands back a plain PHP array on
@@ -348,7 +358,7 @@ echo $bf->portals();
       )
     }
 
-    const proc = Bun.spawn(['php', 'render.php'], {
+    const proc = Bun.spawn(PHP_ARGS('render.php'), {
       cwd: tempDir,
       stdout: 'pipe',
       stderr: 'pipe',
@@ -393,15 +403,14 @@ function collectImportedComponentNames(ir: ComponentIR): string[] {
  * Build PHP code that registers one child-component renderer per child
  * template via the production `BarefootJS::register_child_renderer`.
  *
- * The closure mirrors the manifest-driven path in the PHP runtime (ports
- * `runtime.py`'s `register_components_from_manifest`'s `make_renderer`,
- * see the Jinja harness's `buildChildRenderers` docstring for the full
- * rationale): it derives the child scope id from `<parentScope>_<slotId>`
- * (the parent's `bf.render_child('<name>', {…, '_bf_slot': '<slotId>'})`
- * passes `_bf_slot`), seeds signal / memo / prop defaults from the child
- * IR's `ssrDefaults`, shares the parent's script list, and renders the
- * child `.twig` through the same backend. Loop children (no `_bf_slot`)
- * fall back to `<ComponentName>_<random>` like the Jinja/Xslate harnesses.
+ * The closure mirrors the manifest-driven path in the PHP runtime
+ * (`BarefootJS::manifestChildRenderer`, see the Jinja harness's
+ * `buildChildRenderers` docstring for the full rationale): the runtime's
+ * `child_of` places the child from what the compiled call passed (host scope
+ * and `_bf_slot`, row path, unit; spec/scope-ids.md "Positions") and shares
+ * the page's collectors and used-set, and the child's own template settles
+ * its id. The closure then seeds signal / memo / prop defaults from the child
+ * IR's `ssrDefaults` and renders the child `.twig` through the same backend.
  *
  * Unlike the Jinja port's Python closures, this does NOT need a
  * `_make_child_renderer_<name>()` factory-function wrapper: PHP's
@@ -461,7 +470,13 @@ function buildChildRenderersPhp(
     lines.push(`    $_defaults = ${defaultsPhp};`)
     // `caller_bf` is the instance whose template invoked render_child
     // (#1897) — nested children chain their scope/slot identity off it.
-    lines.push(`    $host_scope = $caller_bf !== null ? $caller_bf->_scope_id() : $bf->_scope_id();`)
+    // The child names its own instance (`bf.client_root` / `bf.server_root`,
+    // which its template calls first), from where the call sits
+    // (`render_child` states it), so this renderer mints no scope id. `child_of`
+    // takes the reserved `_bf_*` keys and `key` off `$child_props`, and shares
+    // this render's registry (#1897), collectors (#3119) and used-set with the
+    // child, the way the production renderers do.
+    lines.push(`    $child_bf = $bf->child_of($caller_bf, $child_props);`)
     if (restPropsName) {
       // A child that destructures a rest bag references it in its template;
       // seed it with an empty array when the caller didn't pass one so the
@@ -474,7 +489,7 @@ function buildChildRenderersPhp(
       // assoc arrays as an accepted "object" shape for runtime helpers
       // (`spread_attrs`, the Evaluator) alongside stdClass.
       const restKeyPhp = phpStr(restPropsName)
-      const keepNames = [...new Set([...paramNames, restPropsName, 'children', 'key', '_bf_slot'])]
+      const keepNames = [...new Set([...paramNames, restPropsName, 'children'])]
       const keepNamesPhp = `[${keepNames.map(phpStr).join(', ')}]`
       lines.push(`    $_rest_key = \\Barefoot\\twig_ident(${restKeyPhp});`)
       lines.push(`    if (!array_key_exists($_rest_key, $child_props)) { $child_props[$_rest_key] = []; }`)
@@ -486,39 +501,6 @@ function buildChildRenderersPhp(
       lines.push(`        }`)
       lines.push(`    }`)
     }
-    lines.push(`    $slot_id = $child_props['_bf_slot'] ?? null;`)
-    lines.push(`    unset($child_props['_bf_slot']);`)
-    lines.push(`    $child_bf = new \\Barefoot\\BarefootJS(null, ['backend' => $backend]);`)
-    // JSX `key` (reserved prop) → data-key on the child scope root, for keyed
-    // loop reconciliation parity with Hono.
-    lines.push(`    $data_key = array_key_exists('key', $child_props) ? $child_props['key'] : null;`)
-    lines.push(`    unset($child_props['key']);`)
-    lines.push(`    if (!\\Barefoot\\Undefined::isNullish($data_key)) { $child_bf->_data_key($data_key); }`)
-    // A loop child (no slot) gets a fresh `<ComponentName>_<rand>` id per
-    // iteration — the PascalCase name is what `normalizeHTML` canonicalises
-    // to `<ComponentName>_*`; a slotted child derives from the parent scope.
-    lines.push(`    if ($slot_id) {`)
-    lines.push(`        $child_bf->_scope_id($host_scope . '_' . $slot_id);`)
-    lines.push(`    } else {`)
-    lines.push(`        $child_bf->_scope_id(${phpStr(componentName)} . '_' . bin2hex(random_bytes(3)));`)
-    lines.push(`    }`)
-    lines.push(`    $child_bf->_is_child(true);`)
-    lines.push(`    if ($slot_id) {`)
-    lines.push(`        $child_bf->_bf_parent($host_scope);`)
-    lines.push(`        $child_bf->_bf_mount($slot_id);`)
-    lines.push(`    }`)
-    // (#1897) A child template may itself call `bf.render_child(...)`
-    // (AccordionTrigger renders ChevronDownIcon) — inside that template
-    // `bf` is THIS fresh child instance, whose renderer registry starts
-    // empty, so the nested call silently rendered ''. Share the parent's
-    // registry so nested child renders resolve.
-    lines.push(`    $child_bf->_child_renderers($bf->_child_renderers());`)
-    lines.push(`    $child_bf->_scripts($bf->_scripts());`)
-    lines.push(`    $child_bf->_script_seen($bf->_script_seen());`)
-    // Shares the root's `_portal_elements` ArrayObject (#3119) — must
-    // reach the SAME collector the harness reads via `$bf->portals()`
-    // above, exactly like Blade's twin harness.
-    lines.push(`    $child_bf->_portal_elements($bf->_portal_elements());`)
     // Seed template vars through the production `deriveStashFromDefaults` —
     // resolves each entry's `propName` against the REAL `$child_props`,
     // falling back to the static `value`; `isRestProps` entries pass the
@@ -534,6 +516,16 @@ function buildChildRenderersPhp(
   }
 
   return lines.join('\n')
+}
+
+/**
+ * The id a fixture's root is pinned to: `test`, or a string `__instanceId`;
+ * `null` when the caller passes `__instanceId: null`, which asks the runtime to
+ * mint the root (`MINT_ROOT_PROPS` in the scope-id suite).
+ */
+function rootPinnedScopeId(props: Record<string, unknown> | undefined): string | null {
+  if (props && props.__instanceId === null) return null
+  return typeof props?.__instanceId === 'string' ? props.__instanceId : 'test'
 }
 
 /**
@@ -564,9 +556,6 @@ function buildTwigProps(
     }
     data[name] = value
   }
-
-  const explicitScope = typeof props?.__instanceId === 'string' ? props.__instanceId : 'test'
-  setEntry('scope_id', explicitScope)
 
   // Every declared prop, signal and memo is seeded by the production
   // `\Barefoot\BarefootJS::deriveStashFromDefaults` over the caller's props,
@@ -849,7 +838,7 @@ foreach ($calls as $props) {
 echo json_encode($out, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 `,
     )
-    const proc = Bun.spawn(['php', 'host.php'], { cwd: tempDir, stdout: 'pipe', stderr: 'pipe' })
+    const proc = Bun.spawn(PHP_ARGS('host.php'), { cwd: tempDir, stdout: 'pipe', stderr: 'pipe' })
     const [stdout, stderr] = await Promise.all([new Response(proc.stdout).text(), new Response(proc.stderr).text()])
     if ((await proc.exited) !== 0) throw new Error(`php island render failed:\n${stderr}${stdout}`)
     return JSON.parse(stdout) as string[]

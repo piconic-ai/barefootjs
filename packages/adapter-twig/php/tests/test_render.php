@@ -227,7 +227,7 @@ bf_test('autoescape vs. spread_attrs escaping on quote characters', function () 
 // `bf.scripts()` collecting the script once. The component template mirrors
 // what `@barefootjs/twig` emits for `LikeButton({ id, initial })`.
 file_put_contents($tmpDir . '/LikeButton.twig',
-    "{% set _bf_reg0 = bf.register_script('/client/LikeButton.js') %}\n"
+    "{{ bf.client_root('LikeButton') }}{% set _bf_reg0 = bf.register_script('/client/LikeButton.js') %}\n"
     . "{% set likes = initial %}\n"
     . '<button bf-s="{{ bf.scope_attr() }}" {{ bf.hydration_attrs() | raw }} {{ bf.props_attr() | raw }}>'
     . "{% if liked %}{{ bf.string('♥') }}{% else %}{{ bf.string('♡') }}{% endif %} {{ bf.string(likes) }}</button>\n");
@@ -249,7 +249,9 @@ bf_test('island: instances, bf-p, raw output, scripts once', function () use ($b
     ]]);
     preg_match_all('/bf-s="([^"]+)"/', $out, $m);
     bf_assert_eq(count(array_unique($m[1])), 2, 'distinct scope ids');
-    bf_assert(preg_match('/<li>&lt;A&gt; <button bf-s="LikeButton_\d{6}" bf-r=""  bf-p=\'\{&#34;id&#34;:1,&#34;initial&#34;:12\}\'>♡ 12<\/button><\/li>/', $out) === 1, "got: {$out}");
+    $expected = array_map(fn (int $k) => \Barefoot\ScopeId::id('LikeButton', ['kind' => 'root', 'unit' => \Barefoot\ScopeId::DOCUMENT_UNIT, 'path' => ''], $k), [0, 1]);
+    bf_assert_eq(array_values(array_unique($m[1])), $expected, 'host-placed roots: empty call path, k in render order');
+    bf_assert(preg_match('/<li>&lt;A&gt; <button bf-s="LikeButton_[0-9a-z]{6}" bf-r=""  bf-p=\'\{&#34;id&#34;:1,&#34;initial&#34;:12\}\'>♡ 12<\/button><\/li>/', $out) === 1, "got: {$out}");
     bf_assert(str_contains($out, "bf-p='{&#34;id&#34;:2,&#34;initial&#34;:3}'>♡ 3</button>"), "got: {$out}");
     bf_assert_eq(substr_count($out, '<script type="module" src="/client/LikeButton.js"></script>'), 1, 'script once');
 });
@@ -267,9 +269,9 @@ bf_test('island: unknown component throws', function () use ($backend, $islandMa
 // Components that share the island's source file (`Panel.tsx` exports
 // `Panel` and `PanelItem`) render as its children without hand-registering;
 // a renderer the request already holds under that name is kept.
-file_put_contents($tmpDir . '/Panel.twig', "<div bf-s=\"{{ bf.scope_attr() }}\">{{ bf.render_child('panel_item', {label: 'a'}) | raw }}</div>\n");
-file_put_contents($tmpDir . '/Wrapper.twig', "<p bf-s=\"{{ bf.scope_attr() }}\">{{ bf.render_child('panel_item', {label: 'b'}) | raw }}</p>\n");
-file_put_contents($tmpDir . '/PanelItem.twig', "<i bf-s=\"{{ bf.scope_attr() }}\">{{ label }}:{{ on ? 'on' : 'off' }}</i>\n");
+file_put_contents($tmpDir . '/Panel.twig', "{{ bf.client_root('Panel') }}<div bf-s=\"{{ bf.scope_attr() }}\">{{ bf.render_child('panel_item', {label: 'a'}) | raw }}</div>\n");
+file_put_contents($tmpDir . '/Wrapper.twig', "{{ bf.client_root('Wrapper') }}<p bf-s=\"{{ bf.scope_attr() }}\">{{ bf.render_child('panel_item', {label: 'b'}) | raw }}</p>\n");
+file_put_contents($tmpDir . '/PanelItem.twig', "{{ bf.client_root('PanelItem') }}<i bf-s=\"{{ bf.scope_attr() }}\">{{ label }}:{{ on ? 'on' : 'off' }}</i>\n");
 $panelManifest = json_decode(json_encode(['Panel' => [
     'markedTemplate' => 'PanelItem.twig',
     'components' => [
@@ -278,21 +280,21 @@ $panelManifest = json_decode(json_encode(['Panel' => [
     ],
 ], 'Wrapper' => ['markedTemplate' => 'Wrapper.twig'], 'Shelf' => ['markedTemplate' => 'Shelf.twig'],
 'widgets/Chip' => ['markedTemplate' => 'widgets/Chip.twig', 'components' => ['Chip' => ['markedTemplate' => 'widgets/Chip.twig']]]]));
-file_put_contents($tmpDir . '/Shelf.twig', "<p bf-s=\"{{ bf.scope_attr() }}\">{{ bf.render_child('chip', {}) | raw }}</p>\n");
+file_put_contents($tmpDir . '/Shelf.twig', "{{ bf.client_root('Shelf') }}<p bf-s=\"{{ bf.scope_attr() }}\">{{ bf.render_child('chip', {}) | raw }}</p>\n");
 @mkdir($tmpDir . '/widgets');
-file_put_contents($tmpDir . '/widgets/Chip.twig', "<b bf-s=\"{{ bf.scope_attr() }}\">c</b>\n");
+file_put_contents($tmpDir . '/widgets/Chip.twig', "{{ bf.client_root('Chip') }}<b bf-s=\"{{ bf.scope_attr() }}\">c</b>\n");
 
-// A slotless child rendered through `register_components_from_manifest` (a
-// loop row's root) mints its own `<Name>_<suffix>` scope id, and the client
-// hydrates it by that prefix, so it must be the export name (`Badge`), not
-// the template path (`ui/badge/Badge`). Each export is also reachable under
-// the snake_case key a compiled template calls (`toggle_group`), not only under
-// its directory name (`toggle-group`).
+// A child rendered through `register_components_from_manifest` (a loop row's
+// root) names its own instance: its template's `bf.client_root('Badge')` gives
+// the `Badge_<suffix>` scope id the client hydrates by, whatever the template
+// path (`ui/badge/Badge`) or the key it was reached under. Each export is also
+// reachable under the snake_case key a compiled template calls (`toggle_group`),
+// not only under its directory name (`toggle-group`).
 foreach (['ui/badge/Badge', 'ui/toggle-group/ToggleGroup', 'ui/toggle-group/ToggleGroupItem', 'ui/legacy/index'] as $tplName) {
     @mkdir($tmpDir . '/' . dirname($tplName), 0777, true);
-    file_put_contents($tmpDir . '/' . $tplName . '.twig', "<b bf-s=\"{{ bf.scope_attr() }}\"></b>\n");
+    file_put_contents($tmpDir . '/' . $tplName . '.twig', "{{ bf.client_root('" . basename($tplName) . "') }}<b bf-s=\"{{ bf.scope_attr() }}\"></b>\n");
 }
-bf_test('manifest: slotless ui children are scoped by their export name', function () use ($backend) {
+bf_test('manifest: ui children resolve under their export and snake_case keys', function () use ($backend) {
     $bf = new BarefootJS(null, ['backend' => $backend]);
     $bf->register_components_from_manifest(json_decode(json_encode([
         'ui/badge/index' => ['markedTemplate' => 'ui/badge/Badge.twig', 'components' => ['Badge' => ['markedTemplate' => 'ui/badge/Badge.twig']]],
@@ -303,13 +305,13 @@ bf_test('manifest: slotless ui children are scoped by their export name', functi
         'ui/legacy/index' => ['markedTemplate' => 'ui/legacy/index.twig'],
     ])));
     $badge = (string) $bf->render_child('badge', []);
-    bf_assert(preg_match('/^<b bf-s="Badge_[0-9a-f]{6}"><\/b>/', $badge) === 1, "directory key -> export: {$badge}");
+    bf_assert(preg_match('/^<b bf-s="Badge_[0-9a-z]{6}"><\/b>/', $badge) === 1, "directory key -> export: {$badge}");
     $group = (string) $bf->render_child('toggle_group', []);
-    bf_assert(preg_match('/^<b bf-s="ToggleGroup_[0-9a-f]{6}"><\/b>/', $group) === 1, "the key a compiled template calls: {$group}");
+    bf_assert(preg_match('/^<b bf-s="ToggleGroup_[0-9a-z]{6}"><\/b>/', $group) === 1, "the key a compiled template calls: {$group}");
     $item = (string) $bf->render_child('toggle_group_item', []);
-    bf_assert(preg_match('/^<b bf-s="ToggleGroupItem_[0-9a-f]{6}"><\/b>/', $item) === 1, "a second export of the module: {$item}");
+    bf_assert(preg_match('/^<b bf-s="ToggleGroupItem_[0-9a-z]{6}"><\/b>/', $item) === 1, "a second export of the module: {$item}");
     $legacy = (string) $bf->render_child('legacy', []);
-    bf_assert(preg_match('#^<b bf-s="ui/legacy/index_[0-9a-f]{6}"></b>#', $legacy) === 1, "a build without components keeps the template name: {$legacy}");
+    bf_assert(preg_match('#^<b bf-s="index_[0-9a-z]{6}"></b>#', $legacy) === 1, "a build without components still renders: {$legacy}");
 });
 
 // A renderer the host registered before the bulk registration (which the
@@ -317,7 +319,7 @@ bf_test('manifest: slotless ui children are scoped by their export name', functi
 // module's directory key whatever order the manifest lists them.
 foreach (['ui/cards/Header', 'ui/header/SiteHeader', 'ui/toast/ToastProvider', 'ui/toast/Toast', 'ui/alert/AlertProvider', 'ui/alert/Alert'] as $tplName) {
     @mkdir($tmpDir . '/' . dirname($tplName), 0777, true);
-    file_put_contents($tmpDir . '/' . $tplName . '.twig', "<b bf-s=\"{{ bf.scope_attr() }}\"></b>\n");
+    file_put_contents($tmpDir . '/' . $tplName . '.twig', "{{ bf.client_root('" . basename($tplName) . "') }}<b bf-s=\"{{ bf.scope_attr() }}\"></b>\n");
 }
 bf_test('manifest: held renderers are kept and export keys win across modules', function () use ($backend) {
     $bf = new BarefootJS(null, ['backend' => $backend]);
@@ -345,23 +347,23 @@ bf_test('manifest: held renderers are kept and export keys win across modules', 
     bf_assert((string) $bf->render_child('toggle_group', []) === 'custom', 'a renderer the host registered is kept');
     bf_assert((string) $bf->render_child('toast', []) === 'custom toast', 'a held directory key is kept');
     $alert = (string) $bf->render_child('alert', []);
-    bf_assert(preg_match('/^<b bf-s="Alert_[0-9a-f]{6}"><\/b>/', $alert) === 1, "the export, after registering twice: {$alert}");
+    bf_assert(preg_match('/^<b bf-s="Alert_[0-9a-z]{6}"><\/b>/', $alert) === 1, "the export, after registering twice: {$alert}");
     $header = (string) $bf->render_child('header', []);
-    bf_assert(preg_match('/^<b bf-s="Header_[0-9a-f]{6}"><\/b>/', $header) === 1, "the export, not ui/header/index: {$header}");
+    bf_assert(preg_match('/^<b bf-s="Header_[0-9a-z]{6}"><\/b>/', $header) === 1, "the export, not ui/header/index: {$header}");
     $site = (string) $bf->render_child('site_header', []);
-    bf_assert(preg_match('/^<b bf-s="SiteHeader_[0-9a-f]{6}"><\/b>/', $site) === 1, $site);
+    bf_assert(preg_match('/^<b bf-s="SiteHeader_[0-9a-z]{6}"><\/b>/', $site) === 1, $site);
 });
 
 bf_test('island: manifest components become child renderers', function () use ($backend, $panelManifest) {
     $root = new BarefootJS(null, ['backend' => $backend, 'manifest' => $panelManifest]);
     $out = (string) $root->island('Panel');
-    bf_assert(preg_match('/^<div bf-s="Panel_\\d{6}"><i bf-s="PanelItem_[0-9a-f]{6}">a:off<\\/i><\\/div>$/', $out) === 1, $out);
+    bf_assert(preg_match('/^<div bf-s="Panel_[0-9a-z]{6}"><i bf-s="PanelItem_[0-9a-z]{6}">a:off<\\/i><\\/div>$/', $out) === 1, $out);
     $wrapped = (string) $root->island('Wrapper');
-    bf_assert(preg_match('/^<p bf-s="Wrapper_\\d{6}"><i bf-s="PanelItem_[0-9a-f]{6}">b:off<\\/i><\\/p>$/', $wrapped) === 1, "a child imported from another source file: {$wrapped}");
+    bf_assert(preg_match('/^<p bf-s="Wrapper_[0-9a-z]{6}"><i bf-s="PanelItem_[0-9a-z]{6}">b:off<\\/i><\\/p>$/', $wrapped) === 1, "a child imported from another source file: {$wrapped}");
     // A slotless child built under a subdirectory loads `widgets/Chip` but is
     // scoped by its export name, the prefix the client hydrates by.
     $shelf = (string) $root->island('Shelf');
-    bf_assert(preg_match('/^<p bf-s="Shelf_\\d{6}"><b bf-s="Chip_[0-9a-f]{6}">c<\\/b><\\/p>$/', $shelf) === 1, "a subdirectory child: {$shelf}");
+    bf_assert(preg_match('/^<p bf-s="Shelf_[0-9a-z]{6}"><b bf-s="Chip_[0-9a-z]{6}">c<\\/b><\\/p>$/', $shelf) === 1, "a subdirectory child: {$shelf}");
 
     $kept = new BarefootJS(null, ['backend' => $backend, 'manifest' => $panelManifest]);
     $kept->register_child_renderer('panel_item', fn ($props, $caller = null) => 'kept');
