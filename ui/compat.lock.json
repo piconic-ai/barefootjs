@@ -19642,12 +19642,6 @@
             "server-component-loop-root-mints-own-scope"
           ]
         },
-        "pebble": {
-          "kind": "render",
-          "limitations": [
-            "server-component-loop-root-mints-own-scope"
-          ]
-        },
         "xslate": {
           "kind": "render",
           "limitations": [
@@ -19669,12 +19663,6 @@
           ]
         },
         "mojolicious": {
-          "kind": "render",
-          "limitations": [
-            "independent-root-across-units"
-          ]
-        },
-        "pebble": {
           "kind": "render",
           "limitations": [
             "independent-root-across-units"
@@ -23218,12 +23206,6 @@
             "independent-root-across-units"
           ]
         },
-        "pebble": {
-          "kind": "render",
-          "limitations": [
-            "independent-root-across-units"
-          ]
-        },
         "xslate": {
           "kind": "render",
           "limitations": [
@@ -23250,12 +23232,6 @@
             "independent-root-across-units"
           ]
         },
-        "pebble": {
-          "kind": "render",
-          "limitations": [
-            "independent-root-across-units"
-          ]
-        },
         "xslate": {
           "kind": "render",
           "limitations": [
@@ -23277,12 +23253,6 @@
           ]
         },
         "mojolicious": {
-          "kind": "render",
-          "limitations": [
-            "independent-root-across-units"
-          ]
-        },
-        "pebble": {
           "kind": "render",
           "limitations": [
             "independent-root-across-units"
@@ -26377,7 +26347,6 @@
         "go-template",
         "minijinja",
         "mojolicious",
-        "pebble",
         "xslate"
       ]
     },
@@ -27355,7 +27324,6 @@
         "go-template",
         "minijinja",
         "mojolicious",
-        "pebble",
         "xslate"
       ]
     },
@@ -27395,7 +27363,6 @@
         "go-template",
         "minijinja",
         "mojolicious",
-        "pebble",
         "xslate"
       ]
     },
