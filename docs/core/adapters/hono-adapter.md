@@ -71,11 +71,13 @@ export function Counter(props: { initial?: number }) {
 
 ```tsx
 import { bfText, bfTextEnd } from '@barefootjs/hono/utils'
+import { bfScope } from '@barefootjs/hono/scope-ids'
 
 export function Counter(__allProps: { initial?: number } & { __instanceId?: string; ... }) {
   const { __instanceId, ..., ...props } = __allProps
-  const __scopeId = __instanceId || `Counter_${Math.random().toString(36).slice(2, 8)}`
   const count = () => props.initial ?? 0    // signal → server-side stub
+  const __bf = bfScope('Counter', { instance: __instanceId, ... })   // mints the scope id from the render position
+  const __scopeId = __bf.id
 
   return (
     <div bf-s={__scopeId} bf-p={__bfPropsJson}>
@@ -87,6 +89,8 @@ export function Counter(__allProps: { initial?: number } & { __instanceId?: stri
 ```
 
 `bf-s` marks the component scope, `bf="sN"` the nodes the client JS targets, and `bf-p` the serialized props. Handlers are no-ops on the server; the client JS attaches the real ones.
+
+The scope id is not random. `bfScope` derives it from where the instance renders: its parent's slot scope, the keys of the loops around it, the unit it sits in (the document, a `<Region>`, a `data-bf-permanent` node) and the async boundaries around it, so the same data renders the same bytes. A component that a unit boundary separates from its host becomes an independent root with its own `bf-p` instead of a host-linked child, and a function or signal passed across that boundary is refused. The `@barefootjs/hono/jsx` runtime tracks call paths; the render entry points (`renderToHtml`, `renderToStream`, `jsxRenderer`) install the per-render state that keeps ids unique. Only a compiled component stringified outside every entry point has no such state and draws a random suffix. Components written with `hono/jsx` directly inside an entry point get stable ids too, but their roots have no call path and are told apart by render order. See [spec/scope-ids.md](https://github.com/piconic-ai/barefootjs/blob/main/spec/scope-ids.md).
 
 ## Script collection
 

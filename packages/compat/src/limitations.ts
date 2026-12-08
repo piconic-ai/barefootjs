@@ -11,7 +11,7 @@
 // quarantine rows that cite it (see `adaptersCiting`) — never declared on
 // the entry (an entry names no adapter, by rule).
 
-import type { ConformancePins, RenderDivergences, ScopeIdLedger } from '@barefootjs/jsx'
+import type { ConformancePins, RenderDivergences } from '@barefootjs/jsx'
 import { limitationActual, limitationDiagnostics, type Limitation, type LimitationKind } from '../../adapter-tests/src/limitations'
 import { compareAdapterIds } from './report'
 
@@ -43,16 +43,6 @@ export interface LimitationsAdapterInput {
   renderDivergences: RenderDivergences
   /** `<fixture>:<point>` → limitation, for data points that diverge while the primary render matches. */
   dataPointDivergences?: Readonly<Record<string, { limitation: string }>>
-  /** The adapter's `scopeIdLedger`: what it declares about the scope-id corpus (`pending` covers every corpus fixture, `byDesign` names its inputs). */
-  scopeIdLedger?: ScopeIdLedger
-}
-
-/** Whether `ledger` cites `limitationId`, for `fixture` when given (a `pending` ledger covers the whole corpus). */
-export function scopeIdLedgerCites(ledger: ScopeIdLedger | undefined, limitationId: string, fixture?: string): boolean {
-  if (!ledger) return false
-  if (ledger.pending?.limitation === limitationId) return true
-  const byDesign = Object.entries(ledger.byDesign ?? {})
-  return byDesign.some(([id, d]) => d.limitation === limitationId && (fixture === undefined || id === fixture))
 }
 
 /**
@@ -132,8 +122,7 @@ export function adaptersCiting(
     const pinned = Object.values(adapter.pins).some(pins => pins.some(p => p.limitation === limitationId))
     const divergent = Object.values(adapter.renderDivergences).some(d => d.limitation === limitationId)
     const pointDivergent = Object.values(adapter.dataPointDivergences ?? {}).some(d => d.limitation === limitationId)
-    const ledgerCites = scopeIdLedgerCites(adapter.scopeIdLedger, limitationId)
-    if (pinned || divergent || pointDivergent || ledgerCites) ids.add(adapter.id)
+    if (pinned || divergent || pointDivergent) ids.add(adapter.id)
   }
   for (const citation of e2eCitations) {
     if (citation.limitation !== limitationId) continue

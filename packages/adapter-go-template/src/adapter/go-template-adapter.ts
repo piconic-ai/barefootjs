@@ -3073,8 +3073,9 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
    * (the compiler's words, `unsendableCrossingMessage`). A crossing the facts
    * cannot decide (a callee this build does not know that opens its own unit,
    * a permanent key evaluated at render) leaves the instance in its host's
-   * unit: a limitation of a runtime with no render-time unit context
-   * (`independent-root-across-units`).
+   * unit: the limit of a runtime with no render-time unit context
+   * (spec/scope-ids.md "Status"; for children passed through such a callee,
+   * the `children-placed-in-callee-unit` limitation).
    */
   private scopeUnitInputLines(call: IRComponent | undefined, ir: ComponentIR): string[] {
     if (!call) return []

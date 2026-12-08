@@ -36,63 +36,63 @@ export const DEMO_EXAMPLES: DemoExample[] = [
         "label": "go",
         "file": "counter.tmpl",
         "lang": "go-html-template",
-        "code": "{{define \"Counter\" -}}\n{{if .Scripts}}{{.Scripts.Register \"/static/client/barefoot.js\"}}{{.Scripts.Register \"/static/client/Counter.client.js\"}}{{end -}}\n<button bf-s=\"{{bfScopeAttr .}}\" {{bfHydrationAttrs .}} {{bfPropsAttr .}}{{if .BfDataKey}} data-key=\"{{.BfDataKey}}\"{{end}} bf=\"s1\">Count: {{bfTextStart \"s0\"}}{{.Count}}{{bfTextEnd}}</button>\n{{- end}}"
+        "code": "{{define \"Counter\" -}}\n{{if .Scripts}}{{.Scripts.Register \"/static/client/barefoot.js\"}}{{.Scripts.Register \"/static/client/Counter.client.js\"}}{{end -}}\n<button bf-s=\"{{bfScopeAttr .}}\" {{bfHydrationAttrs .}}{{if .BfDataKey}} data-key=\"{{.BfDataKey}}\"{{end}} bf=\"s1\">Count: {{bfTextStart \"s0\"}}{{bf_text .Count}}{{bfTextEnd}}</button>\n{{- end}}"
       },
       {
         "id": "erb",
         "label": "rails",
         "file": "counter.erb",
         "lang": "erb",
-        "code": "<%- bf.register_script('/static/components/barefoot.js') -%>\n<%- bf.register_script('/static/components/Counter.client.js') -%>\n<button bf-s=\"<%= bf.scope_attr %>\" <%= bf.hydration_attrs %> <%= bf.props_attr %> <%= bf.data_key_attr %> bf=\"s1\">Count: <%= bf.text_start(\"s0\") %><%= bf.h(v[:count]) %><%= bf.text_end %></button>"
+        "code": "<%- bf.register_script('/static/components/barefoot.js') -%>\n<%- bf.register_script('/static/components/Counter.client.js') -%>\n<%- bf.client_root('Counter') -%>\n<%- __bf_row = bf._row -%>\n<button bf-s=\"<%= bf.scope_attr %>\" <%= bf.hydration_attrs %> <%= bf.props_attr %> <%= bf.data_key_attr %> bf=\"s1\">Count: <%= bf.text_start(\"s0\") %><%= bf.h(v[:count]) %><%= bf.text_end %></button>"
       },
       {
         "id": "jinja",
         "label": "django",
         "file": "counter.jinja",
         "lang": "jinja",
-        "code": "{% set _bf_reg0 = bf.register_script('/static/components/barefoot.js') %}\n{% set _bf_reg1 = bf.register_script('/static/components/Counter.client.js') %}\n<button bf-s=\"{{ bf.scope_attr() }}\" {{ bf.hydration_attrs() | safe }} {{ bf.props_attr() | safe }} {{ bf.data_key_attr() | safe }} bf=\"s1\">Count: {{ bf.text_start(\"s0\") | safe }}{{ bf.string(count) }}{{ bf.text_end() | safe }}</button>"
+        "code": "{% set _bf_reg0 = bf.register_script('/static/components/barefoot.js') %}\n{% set _bf_reg1 = bf.register_script('/static/components/Counter.client.js') %}\n{{ bf.client_root('Counter') }}<button bf-s=\"{{ bf.scope_attr() }}\" {{ bf.hydration_attrs() | safe }} {{ bf.props_attr() | safe }} {{ bf.data_key_attr() | safe }} bf=\"s1\">Count: {{ bf.text_start(\"s0\") | safe }}{{ bf.string(count) }}{{ bf.text_end() | safe }}</button>"
       },
       {
         "id": "ep",
         "label": "perl",
         "file": "counter.html.ep",
         "lang": "perl",
-        "code": "% bf->register_script('/static/components/barefoot.js');\n% bf->register_script('/static/components/Counter.client.js');\n<button bf-s=\"<%= bf->scope_attr %>\" <%== bf->hydration_attrs %> <%== bf->props_attr %> <%== bf->data_key_attr %> bf=\"s1\">Count: <%== bf->text_start(\"s0\") %><%= $count %><%== bf->text_end %></button>"
+        "code": "% bf->register_script('/static/components/barefoot.js');\n% bf->register_script('/static/components/Counter.client.js');\n% bf->client_root('Counter');\n<button bf-s=\"<%= bf->scope_attr %>\" <%== bf->hydration_attrs %> <%== bf->props_attr %> <%== bf->data_key_attr %> bf=\"s1\">Count: <%== bf->text_start(\"s0\") %><%= bf->string($count) %><%== bf->text_end %></button>"
       },
       {
         "id": "twig",
         "label": "php",
         "file": "counter.twig",
         "lang": "twig",
-        "code": "{% set _bf_reg0 = bf.register_script('/static/components/barefoot.js') %}\n{% set _bf_reg1 = bf.register_script('/static/components/Counter.client.js') %}\n<button bf-s=\"{{ bf.scope_attr() }}\" {{ bf.hydration_attrs() | raw }} {{ bf.props_attr() | raw }} {{ bf.data_key_attr() | raw }} bf=\"s1\">Count: {{ bf.text_start(\"s0\") | raw }}{{ bf.string(count) }}{{ bf.text_end() | raw }}</button>"
+        "code": "{% set _bf_reg0 = bf.register_script('/static/components/barefoot.js') %}\n{% set _bf_reg1 = bf.register_script('/static/components/Counter.client.js') %}\n{{ bf.client_root('Counter') }}<button bf-s=\"{{ bf.scope_attr() }}\" {{ bf.hydration_attrs() | raw }} {{ bf.props_attr() | raw }} {{ bf.data_key_attr() | raw }} bf=\"s1\">Count: {{ bf.text_start(\"s0\") | raw }}{{ bf.string(count) }}{{ bf.text_end() | raw }}</button>"
       },
       {
         "id": "blade",
         "label": "laravel",
         "file": "counter.blade.php",
         "lang": "php",
-        "code": "@php($bf->register_script('/static/components/barefoot.js'))\n@php($bf->register_script('/static/components/Counter.client.js'))\n<button bf-s=\"{!! e($bf->scope_attr()) !!}\" {!! $bf->hydration_attrs() !!} {!! $bf->props_attr() !!} {!! $bf->data_key_attr() !!} bf=\"s1\">Count: {!! $bf->text_start(\"s0\") !!}{!! e($bf->string($count)) !!}{!! $bf->text_end() !!}</button>"
+        "code": "@php($bf->register_script('/static/components/barefoot.js'))\n@php($bf->register_script('/static/components/Counter.client.js'))\n@php($bf->client_root('Counter'))\n<button bf-s=\"{!! e($bf->scope_attr()) !!}\" {!! $bf->hydration_attrs() !!} {!! $bf->props_attr() !!} {!! $bf->data_key_attr() !!} bf=\"s1\">Count: {!! $bf->text_start(\"s0\") !!}{!! e($bf->string($count)) !!}{!! $bf->text_end() !!}</button>"
       },
       {
         "id": "minijinja",
         "label": "rust",
         "file": "counter.j2",
         "lang": "jinja",
-        "code": "{% set _bf_reg0 = bf.register_script('/static/components/barefoot.js') %}\n{% set _bf_reg1 = bf.register_script('/static/components/Counter.client.js') %}\n<button bf-s=\"{{ bf.scope_attr() }}\" {{ bf.hydration_attrs() | safe }} {{ bf.props_attr() | safe }} {{ bf.data_key_attr() | safe }} bf=\"s1\">Count: {{ bf.text_start(\"s0\") | safe }}{{ bf.string(count) }}{{ bf.text_end() | safe }}</button>"
+        "code": "{% set _bf_reg0 = bf.register_script('/static/components/barefoot.js') %}\n{% set _bf_reg1 = bf.register_script('/static/components/Counter.client.js') %}\n{% set bf = bf.client_root('Counter') %}\n<button bf-s=\"{{ bf.scope_attr() }}\" {{ bf.hydration_attrs() | safe }} {{ bf.props_attr() | safe }} {{ bf.data_key_attr() | safe }} bf=\"s1\">Count: {{ bf.text_start(\"s0\") | safe }}{{ bf.string(count) }}{{ bf.text_end() | safe }}</button>"
       },
       {
         "id": "xslate",
         "label": "xslate",
         "file": "counter.tx",
         "lang": "perl",
-        "code": ": my $_bf_reg0 = $bf.register_script('/static/components/barefoot.js');\n: my $_bf_reg1 = $bf.register_script('/static/components/Counter.client.js');\n<button bf-s=\"<: $bf.scope_attr() :>\" <: $bf.hydration_attrs() | mark_raw :> <: $bf.props_attr() | mark_raw :> <: $bf.data_key_attr() | mark_raw :> bf=\"s1\">Count: <: $bf.text_start(\"s0\") | mark_raw :><: $count :><: $bf.text_end() | mark_raw :></button>"
+        "code": ": my $_bf_reg0 = $bf.register_script('/static/components/barefoot.js');\n: my $_bf_reg1 = $bf.register_script('/static/components/Counter.client.js');\n: my $_bf_root = $bf.client_root('Counter');\n<button bf-s=\"<: $bf.scope_attr() :>\" <: $bf.hydration_attrs() | mark_raw :> <: $bf.props_attr() | mark_raw :> <: $bf.data_key_attr() | mark_raw :> bf=\"s1\">Count: <: $bf.text_start(\"s0\") | mark_raw :><: $bf.string($count) :><: $bf.text_end() | mark_raw :></button>"
       },
       {
         "id": "hono",
         "label": "hono",
         "file": "Counter.tsx",
         "lang": "tsx",
-        "code": "import { bfText, bfTextEnd } from '@barefootjs/hono/utils'\nimport { createSignal } from '@barefootjs/hono/client-shim'\n\nexport function Counter({ __instanceId, __bfScope: _bfScope, __bfChild, __bfNoSerialize: _bfNoSerialize, __bfParentProps: _bfParentProps, __bfParent, __bfMount, \"data-key\": __dataKey }: { __instanceId?: string; __bfScope?: string; __bfChild?: boolean; __bfNoSerialize?: boolean; __bfParentProps?: string; __bfParent?: string; __bfMount?: string; \"data-key\"?: string | number } = {} as { __instanceId?: string; __bfScope?: string; __bfChild?: boolean; __bfNoSerialize?: boolean; __bfParentProps?: string; __bfParent?: string; __bfMount?: string; \"data-key\"?: string | number }) {\n  const __scopeId = __instanceId || `Counter_${Math.random().toString(36).slice(2, 8)}`\n  const count = () => 0\n\n  return (\n    <button onClick={() => {}} bf-s={__scopeId} {...(__bfParent ? { \"bf-h\": __bfParent } : {})} {...(__bfMount ? { \"bf-m\": __bfMount } : {})} {...(!__bfChild ? { \"bf-r\": \"\" } : {})} {...(__dataKey !== undefined ? { \"data-key\": __dataKey } : {})} bf=\"s1\">Count: {bfText(\"s0\")}{count()}{bfTextEnd()}</button>\n  )\n}"
+        "code": "import { bfText, bfTextEnd } from '@barefootjs/hono/utils'\nimport { bfScope } from '@barefootjs/hono/scope-ids'\nimport { createSignal } from '@barefootjs/hono/client-shim'\n\nexport function Counter({ __instanceId, __bfScope, __bfChild, __bfNoSerialize: _bfNoSerialize, __bfParentProps: _bfParentProps, __bfParent, __bfMount, __bfRow: __bfRowIn, __bfUnit, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, __bfUnsendable, \"data-key\": __dataKey }: { __instanceId?: string; __bfScope?: string; __bfChild?: boolean; __bfNoSerialize?: boolean; __bfParentProps?: string; __bfParent?: string; __bfMount?: string; __bfRow?: string; __bfUnit?: string; __bfServerParent?: string; __bfServerMount?: string; __bfUnsendable?: Record<string, string>; \"data-key\"?: string | number } = {} as { __instanceId?: string; __bfScope?: string; __bfChild?: boolean; __bfNoSerialize?: boolean; __bfParentProps?: string; __bfParent?: string; __bfMount?: string; __bfRow?: string; __bfUnit?: string; __bfServerParent?: string; __bfServerMount?: string; __bfUnsendable?: Record<string, string>; \"data-key\"?: string | number }) {\n  const count = () => 0\n  const __bf = bfScope('Counter', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit, link: { child: __bfChild, host: __bfParent, mount: __bfMount }, unsendable: __bfUnsendable, received: arguments[0] ?? {} })\n  const __scopeId = __bf.id\n  // The loops around a call extend this path; see renderLoop.\n  const __bfRow = __bf.row\n\n  return (\n    <button onClick={() => {}} bf-s={__scopeId} {...(__bf.link.host ? { \"bf-h\": __bf.link.host } : {})} {...(__bf.link.mount ? { \"bf-m\": __bf.link.mount } : {})} {...(__bf.callSite ? { \"bf-call\": __bf.callSite } : {})} {...(!__bf.link.child ? { \"bf-r\": \"\" } : {})} {...(__dataKey !== undefined ? { \"data-key\": __dataKey } : {})} bf=\"s1\">Count: {bfText(\"s0\")}{count()}{bfTextEnd()}</button>\n  )\n}"
       }
     ]
   },
@@ -106,63 +106,63 @@ export const DEMO_EXAMPLES: DemoExample[] = [
         "label": "go",
         "file": "toggle.tmpl",
         "lang": "go-html-template",
-        "code": "{{define \"Toggle\" -}}\n{{if .Scripts}}{{.Scripts.Register \"/static/client/barefoot.js\"}}{{.Scripts.Register \"/static/client/Toggle.client.js\"}}{{end -}}\n<button aria-pressed=\"{{.On}}\" bf-s=\"{{bfScopeAttr .}}\" {{bfHydrationAttrs .}} {{bfPropsAttr .}}{{if .BfDataKey}} data-key=\"{{.BfDataKey}}\"{{end}} bf=\"s1\">{{if .On}}{{bfComment \"cond-start:s0\"}}{{\"On\"}}{{bfComment \"cond-end:s0\"}}{{else}}{{bfComment \"cond-start:s0\"}}{{\"Off\"}}{{bfComment \"cond-end:s0\"}}{{end}}</button>\n{{- end}}"
+        "code": "{{define \"Toggle\" -}}\n{{if .Scripts}}{{.Scripts.Register \"/static/client/barefoot.js\"}}{{.Scripts.Register \"/static/client/Toggle.client.js\"}}{{end -}}\n<button aria-pressed=\"{{.On}}\" bf-s=\"{{bfScopeAttr .}}\" {{bfHydrationAttrs .}}{{if .BfDataKey}} data-key=\"{{.BfDataKey}}\"{{end}} bf=\"s1\">{{if .On}}{{bfComment \"cond-start:s0\"}}{{\"On\"}}{{bfComment \"cond-end:s0\"}}{{else}}{{bfComment \"cond-start:s0\"}}{{\"Off\"}}{{bfComment \"cond-end:s0\"}}{{end}}</button>\n{{- end}}"
       },
       {
         "id": "erb",
         "label": "rails",
         "file": "toggle.erb",
         "lang": "erb",
-        "code": "<%- bf.register_script('/static/components/barefoot.js') -%>\n<%- bf.register_script('/static/components/Toggle.client.js') -%>\n<button aria-pressed=\"<%= bf.h(bf.bool_str(v[:on])) %>\" bf-s=\"<%= bf.scope_attr %>\" <%= bf.hydration_attrs %> <%= bf.props_attr %> <%= bf.data_key_attr %> bf=\"s1\">\n<%- if bf.truthy?(v[:on]) -%>\n<%= bf.comment(\"cond-start:s0\") %><%= bf.h('On') %><%= bf.comment(\"cond-end:s0\") %>\n<%- else -%>\n<%= bf.comment(\"cond-start:s0\") %><%= bf.h('Off') %><%= bf.comment(\"cond-end:s0\") %>\n<%- end -%>\n</button>"
+        "code": "<%- bf.register_script('/static/components/barefoot.js') -%>\n<%- bf.register_script('/static/components/Toggle.client.js') -%>\n<%- bf.client_root('Toggle') -%>\n<%- __bf_row = bf._row -%>\n<button aria-pressed=\"<%= bf.h_attr(bf.bool_str(v[:on])) %>\" bf-s=\"<%= bf.scope_attr %>\" <%= bf.hydration_attrs %> <%= bf.props_attr %> <%= bf.data_key_attr %> bf=\"s1\"><% if bf.truthy?(v[:on]) %><%= bf.comment(\"cond-start:s0\") %><%= bf.h('On') %><%= bf.comment(\"cond-end:s0\") %><% else %><%= bf.comment(\"cond-start:s0\") %><%= bf.h('Off') %><%= bf.comment(\"cond-end:s0\") %><% end %></button>"
       },
       {
         "id": "jinja",
         "label": "django",
         "file": "toggle.jinja",
         "lang": "jinja",
-        "code": "{% set _bf_reg0 = bf.register_script('/static/components/barefoot.js') %}\n{% set _bf_reg1 = bf.register_script('/static/components/Toggle.client.js') %}\n<button aria-pressed=\"{{ bf.bool_str(on) }}\" bf-s=\"{{ bf.scope_attr() }}\" {{ bf.hydration_attrs() | safe }} {{ bf.props_attr() | safe }} {{ bf.data_key_attr() | safe }} bf=\"s1\">\n{% if bf.truthy(on) %}\n{{ bf.comment(\"cond-start:s0\") | safe }}{{ bf.string('On') }}{{ bf.comment(\"cond-end:s0\") | safe }}\n{% else %}\n{{ bf.comment(\"cond-start:s0\") | safe }}{{ bf.string('Off') }}{{ bf.comment(\"cond-end:s0\") | safe }}\n{% endif %}\n</button>"
+        "code": "{% set _bf_reg0 = bf.register_script('/static/components/barefoot.js') %}\n{% set _bf_reg1 = bf.register_script('/static/components/Toggle.client.js') %}\n{{ bf.client_root('Toggle') }}<button aria-pressed=\"{{ bf.bool_str(on) }}\" bf-s=\"{{ bf.scope_attr() }}\" {{ bf.hydration_attrs() | safe }} {{ bf.props_attr() | safe }} {{ bf.data_key_attr() | safe }} bf=\"s1\">{% if on %}{{ bf.comment(\"cond-start:s0\") | safe }}{{ bf.string('On') }}{{ bf.comment(\"cond-end:s0\") | safe }}{% else %}{{ bf.comment(\"cond-start:s0\") | safe }}{{ bf.string('Off') }}{{ bf.comment(\"cond-end:s0\") | safe }}{% endif %}</button>"
       },
       {
         "id": "ep",
         "label": "perl",
         "file": "toggle.html.ep",
         "lang": "perl",
-        "code": "% bf->register_script('/static/components/barefoot.js');\n% bf->register_script('/static/components/Toggle.client.js');\n<button aria-pressed=\"<%= bf->bool_str($on) %>\" bf-s=\"<%= bf->scope_attr %>\" <%== bf->hydration_attrs %> <%== bf->props_attr %> <%== bf->data_key_attr %> bf=\"s1\">\n% if ($on) {\n<%== bf->comment(\"cond-start:s0\") %><%= 'On' %><%== bf->comment(\"cond-end:s0\") %>\n% } else {\n<%== bf->comment(\"cond-start:s0\") %><%= 'Off' %><%== bf->comment(\"cond-end:s0\") %>\n% }\n</button>"
+        "code": "% bf->register_script('/static/components/barefoot.js');\n% bf->register_script('/static/components/Toggle.client.js');\n% bf->client_root('Toggle');\n<button aria-pressed=\"<%= bf->bool_str($on) %>\" bf-s=\"<%= bf->scope_attr %>\" <%== bf->hydration_attrs %> <%== bf->props_attr %> <%== bf->data_key_attr %> bf=\"s1\">\\\n% if ($on) {\n<%== bf->comment(\"cond-start:s0\") %><%= 'On' %><%== bf->comment(\"cond-end:s0\") %>\\\n% } else {\n<%== bf->comment(\"cond-start:s0\") %><%= 'Off' %><%== bf->comment(\"cond-end:s0\") %>\\\n% }\n</button>"
       },
       {
         "id": "twig",
         "label": "php",
         "file": "toggle.twig",
         "lang": "twig",
-        "code": "{% set _bf_reg0 = bf.register_script('/static/components/barefoot.js') %}\n{% set _bf_reg1 = bf.register_script('/static/components/Toggle.client.js') %}\n<button aria-pressed=\"{{ bf.bool_str(on) }}\" bf-s=\"{{ bf.scope_attr() }}\" {{ bf.hydration_attrs() | raw }} {{ bf.props_attr() | raw }} {{ bf.data_key_attr() | raw }} bf=\"s1\">\n{% if bf.truthy(on) %}\n{{ bf.comment(\"cond-start:s0\") | raw }}{{ bf.string('On') }}{{ bf.comment(\"cond-end:s0\") | raw }}\n{% else %}\n{{ bf.comment(\"cond-start:s0\") | raw }}{{ bf.string('Off') }}{{ bf.comment(\"cond-end:s0\") | raw }}\n{% endif %}\n</button>"
+        "code": "{% set _bf_reg0 = bf.register_script('/static/components/barefoot.js') %}\n{% set _bf_reg1 = bf.register_script('/static/components/Toggle.client.js') %}\n{{ bf.client_root('Toggle') }}<button aria-pressed=\"{{ bf.bool_str(on) }}\" bf-s=\"{{ bf.scope_attr() }}\" {{ bf.hydration_attrs() | raw }} {{ bf.props_attr() | raw }} {{ bf.data_key_attr() | raw }} bf=\"s1\">{% if on %}{{ bf.comment(\"cond-start:s0\") | raw }}{{ bf.string('On') }}{{ bf.comment(\"cond-end:s0\") | raw }}{% else %}{{ bf.comment(\"cond-start:s0\") | raw }}{{ bf.string('Off') }}{{ bf.comment(\"cond-end:s0\") | raw }}{% endif %}</button>"
       },
       {
         "id": "blade",
         "label": "laravel",
         "file": "toggle.blade.php",
         "lang": "php",
-        "code": "@php($bf->register_script('/static/components/barefoot.js'))\n@php($bf->register_script('/static/components/Toggle.client.js'))\n<button aria-pressed=\"{!! e($bf->bool_str($on)) !!}\" bf-s=\"{!! e($bf->scope_attr()) !!}\" {!! $bf->hydration_attrs() !!} {!! $bf->props_attr() !!} {!! $bf->data_key_attr() !!} bf=\"s1\">\n@if($bf->truthy($on))\n{!! $bf->comment(\"cond-start:s0\") !!}{!! e($bf->string('On')) !!}{!! $bf->comment(\"cond-end:s0\") !!}\n@else\n{!! $bf->comment(\"cond-start:s0\") !!}{!! e($bf->string('Off')) !!}{!! $bf->comment(\"cond-end:s0\") !!}\n@endif\n</button>"
+        "code": "@php($bf->register_script('/static/components/barefoot.js'))\n@php($bf->register_script('/static/components/Toggle.client.js'))\n@php($bf->client_root('Toggle'))\n<button aria-pressed=\"{!! e($bf->bool_str($on)) !!}\" bf-s=\"{!! e($bf->scope_attr()) !!}\" {!! $bf->hydration_attrs() !!} {!! $bf->props_attr() !!} {!! $bf->data_key_attr() !!} bf=\"s1\"><?php if ($on): ?>{!! $bf->comment(\"cond-start:s0\") !!}{!! e($bf->string('On')) !!}{!! $bf->comment(\"cond-end:s0\") !!}<?php else: ?>{!! $bf->comment(\"cond-start:s0\") !!}{!! e($bf->string('Off')) !!}{!! $bf->comment(\"cond-end:s0\") !!}<?php endif; ?></button>"
       },
       {
         "id": "minijinja",
         "label": "rust",
         "file": "toggle.j2",
         "lang": "jinja",
-        "code": "{% set _bf_reg0 = bf.register_script('/static/components/barefoot.js') %}\n{% set _bf_reg1 = bf.register_script('/static/components/Toggle.client.js') %}\n<button aria-pressed=\"{{ bf.bool_str(on) }}\" bf-s=\"{{ bf.scope_attr() }}\" {{ bf.hydration_attrs() | safe }} {{ bf.props_attr() | safe }} {{ bf.data_key_attr() | safe }} bf=\"s1\">\n{% if bf.truthy(on) %}\n{{ bf.comment(\"cond-start:s0\") | safe }}{{ bf.string('On') }}{{ bf.comment(\"cond-end:s0\") | safe }}\n{% else %}\n{{ bf.comment(\"cond-start:s0\") | safe }}{{ bf.string('Off') }}{{ bf.comment(\"cond-end:s0\") | safe }}\n{% endif %}\n</button>"
+        "code": "{% set _bf_reg0 = bf.register_script('/static/components/barefoot.js') %}\n{% set _bf_reg1 = bf.register_script('/static/components/Toggle.client.js') %}\n{% set bf = bf.client_root('Toggle') %}\n<button aria-pressed=\"{{ bf.bool_str(on) }}\" bf-s=\"{{ bf.scope_attr() }}\" {{ bf.hydration_attrs() | safe }} {{ bf.props_attr() | safe }} {{ bf.data_key_attr() | safe }} bf=\"s1\">{% if on %}{{ bf.comment(\"cond-start:s0\") | safe }}{{ bf.string('On') }}{{ bf.comment(\"cond-end:s0\") | safe }}{% else %}{{ bf.comment(\"cond-start:s0\") | safe }}{{ bf.string('Off') }}{{ bf.comment(\"cond-end:s0\") | safe }}{% endif %}</button>"
       },
       {
         "id": "xslate",
         "label": "xslate",
         "file": "toggle.tx",
         "lang": "perl",
-        "code": ": my $_bf_reg0 = $bf.register_script('/static/components/barefoot.js');\n: my $_bf_reg1 = $bf.register_script('/static/components/Toggle.client.js');\n<button aria-pressed=\"<: $bf.bool_str($on) :>\" bf-s=\"<: $bf.scope_attr() :>\" <: $bf.hydration_attrs() | mark_raw :> <: $bf.props_attr() | mark_raw :> <: $bf.data_key_attr() | mark_raw :> bf=\"s1\">\n: if ($on) {\n<: $bf.comment(\"cond-start:s0\") | mark_raw :><: 'On' :><: $bf.comment(\"cond-end:s0\") | mark_raw :>\n: } else {\n<: $bf.comment(\"cond-start:s0\") | mark_raw :><: 'Off' :><: $bf.comment(\"cond-end:s0\") | mark_raw :>\n: }\n</button>"
+        "code": ": my $_bf_reg0 = $bf.register_script('/static/components/barefoot.js');\n: my $_bf_reg1 = $bf.register_script('/static/components/Toggle.client.js');\n: my $_bf_root = $bf.client_root('Toggle');\n<button aria-pressed=\"<: $bf.bool_str($on) :>\" bf-s=\"<: $bf.scope_attr() :>\" <: $bf.hydration_attrs() | mark_raw :> <: $bf.props_attr() | mark_raw :> <: $bf.data_key_attr() | mark_raw :> bf=\"s1\"><: if ($on) { :><: $bf.comment(\"cond-start:s0\") | mark_raw :><: 'On' :><: $bf.comment(\"cond-end:s0\") | mark_raw :><: } else { :><: $bf.comment(\"cond-start:s0\") | mark_raw :><: 'Off' :><: $bf.comment(\"cond-end:s0\") | mark_raw :><: } :></button>"
       },
       {
         "id": "hono",
         "label": "hono",
         "file": "Toggle.tsx",
         "lang": "tsx",
-        "code": "import { bfComment } from '@barefootjs/hono/utils'\nimport { createSignal } from '@barefootjs/hono/client-shim'\n\nexport function Toggle({ __instanceId, __bfScope: _bfScope, __bfChild, __bfNoSerialize: _bfNoSerialize, __bfParentProps: _bfParentProps, __bfParent, __bfMount, \"data-key\": __dataKey }: { __instanceId?: string; __bfScope?: string; __bfChild?: boolean; __bfNoSerialize?: boolean; __bfParentProps?: string; __bfParent?: string; __bfMount?: string; \"data-key\"?: string | number } = {} as { __instanceId?: string; __bfScope?: string; __bfChild?: boolean; __bfNoSerialize?: boolean; __bfParentProps?: string; __bfParent?: string; __bfMount?: string; \"data-key\"?: string | number }) {\n  const __scopeId = __instanceId || `Toggle_${Math.random().toString(36).slice(2, 8)}`\n  const on = () => false\n\n  return (\n    <button aria-pressed={on()} onClick={() => {}} bf-s={__scopeId} {...(__bfParent ? { \"bf-h\": __bfParent } : {})} {...(__bfMount ? { \"bf-m\": __bfMount } : {})} {...(!__bfChild ? { \"bf-r\": \"\" } : {})} {...(__dataKey !== undefined ? { \"data-key\": __dataKey } : {})} bf=\"s1\">{on() ? <>{bfComment(\"cond-start:s0\")}{'On'}{bfComment(\"cond-end:s0\")}</> : <>{bfComment(\"cond-start:s0\")}{'Off'}{bfComment(\"cond-end:s0\")}</>}</button>\n  )\n}"
+        "code": "import { bfComment } from '@barefootjs/hono/utils'\nimport { bfScope } from '@barefootjs/hono/scope-ids'\nimport { createSignal } from '@barefootjs/hono/client-shim'\n\nexport function Toggle({ __instanceId, __bfScope, __bfChild, __bfNoSerialize: _bfNoSerialize, __bfParentProps: _bfParentProps, __bfParent, __bfMount, __bfRow: __bfRowIn, __bfUnit, __bfServerParent: _bfServerParent, __bfServerMount: _bfServerMount, __bfUnsendable, \"data-key\": __dataKey }: { __instanceId?: string; __bfScope?: string; __bfChild?: boolean; __bfNoSerialize?: boolean; __bfParentProps?: string; __bfParent?: string; __bfMount?: string; __bfRow?: string; __bfUnit?: string; __bfServerParent?: string; __bfServerMount?: string; __bfUnsendable?: Record<string, string>; \"data-key\"?: string | number } = {} as { __instanceId?: string; __bfScope?: string; __bfChild?: boolean; __bfNoSerialize?: boolean; __bfParentProps?: string; __bfParent?: string; __bfMount?: string; __bfRow?: string; __bfUnit?: string; __bfServerParent?: string; __bfServerMount?: string; __bfUnsendable?: Record<string, string>; \"data-key\"?: string | number }) {\n  const on = () => false\n  const __bf = bfScope('Toggle', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit, link: { child: __bfChild, host: __bfParent, mount: __bfMount }, unsendable: __bfUnsendable, received: arguments[0] ?? {} })\n  const __scopeId = __bf.id\n  // The loops around a call extend this path; see renderLoop.\n  const __bfRow = __bf.row\n\n  return (\n    <button aria-pressed={on()} onClick={() => {}} bf-s={__scopeId} {...(__bf.link.host ? { \"bf-h\": __bf.link.host } : {})} {...(__bf.link.mount ? { \"bf-m\": __bf.link.mount } : {})} {...(__bf.callSite ? { \"bf-call\": __bf.callSite } : {})} {...(!__bf.link.child ? { \"bf-r\": \"\" } : {})} {...(__dataKey !== undefined ? { \"data-key\": __dataKey } : {})} bf=\"s1\">{on() ? <>{bfComment(\"cond-start:s0\")}{'On'}{bfComment(\"cond-end:s0\")}</> : <>{bfComment(\"cond-start:s0\")}{'Off'}{bfComment(\"cond-end:s0\")}</>}</button>\n  )\n}"
       }
     ]
   },
@@ -176,63 +176,63 @@ export const DEMO_EXAMPLES: DemoExample[] = [
         "label": "go",
         "file": "items.tmpl",
         "lang": "go-html-template",
-        "code": "{{define \"Items\" -}}\n<ul bf-s=\"{{bfScopeAttr .}}\" {{bfHydrationAttrs .}} {{bfPropsAttr .}}{{if .BfDataKey}} data-key=\"{{.BfDataKey}}\"{{end}} bf=\"s1\">{{bfComment \"loop:l0\"}}{{range $_, $item := .Items}}<li data-key=\"{{.}}\">{{bfTextStart \"s0\"}}{{.}}{{bfTextEnd}}</li>{{end}}{{bfComment \"/loop:l0\"}}</ul>\n{{- end}}"
+        "code": "{{define \"Items\" -}}\n<ul bf-s=\"{{bfScopeAttr .}}\" {{bfServerHostAttrs .}}{{if .BfDataKey}} data-key=\"{{.BfDataKey}}\"{{end}} bf=\"s1\">{{bfComment \"loop:l0\"}}{{range $_, $item := .Items}}<li data-key=\"{{.}}\">{{bfTextStart \"s0\"}}{{.}}{{bfTextEnd}}</li>{{end}}{{bfComment \"/loop:l0\"}}</ul>\n{{- end}}"
       },
       {
         "id": "erb",
         "label": "rails",
         "file": "items.erb",
         "lang": "erb",
-        "code": "<%- bf.register_script('/static/components/barefoot.js') -%>\n<%- bf.register_script('/static/components/Items.client.js') -%>\n<ul bf-s=\"<%= bf.scope_attr %>\" <%= bf.hydration_attrs %> <%= bf.props_attr %> <%= bf.data_key_attr %> bf=\"s1\"><%= bf.comment(\"loop:l0\") %>\n<%- v[:items].each_with_index do |item, _i| -%>\n<li data-key=\"<%= bf.h(item) %>\"><%= bf.text_start(\"s0\") %><%= bf.h(item) %><%= bf.text_end %></li>\n<%- end -%>\n<%= bf.comment(\"/loop:l0\") %></ul>"
+        "code": "<%- bf.server_scope('Items') -%>\n<%- __bf_row = bf._row -%>\n<ul bf-s=\"<%= bf.scope_attr %>\" <%= bf.hydration_attrs(false) %> <%= bf.data_key_attr %> bf=\"s1\"><%= bf.comment(\"loop:l0\") %>\n<%- v[:items].each_with_index do |item, _i| -%>\n<li data-key=\"<%= bf.h_attr(item) %>\"><%= bf.text_start(\"s0\") %><%= bf.h(item) %><%= bf.text_end %></li>\n<%- end -%>\n<%= bf.comment(\"/loop:l0\") %></ul>"
       },
       {
         "id": "jinja",
         "label": "django",
         "file": "items.jinja",
         "lang": "jinja",
-        "code": "{% set _bf_reg0 = bf.register_script('/static/components/barefoot.js') %}\n{% set _bf_reg1 = bf.register_script('/static/components/Items.client.js') %}\n<ul bf-s=\"{{ bf.scope_attr() }}\" {{ bf.hydration_attrs() | safe }} {{ bf.props_attr() | safe }} {{ bf.data_key_attr() | safe }} bf=\"s1\">{{ bf.comment(\"loop:l0\") | safe }}\n{% for item in items %}\n<li data-key=\"{{ bf.string(item) }}\">{{ bf.text_start(\"s0\") | safe }}{{ bf.string(item) }}{{ bf.text_end() | safe }}</li>\n{% endfor %}\n{{ bf.comment(\"/loop:l0\") | safe }}</ul>"
+        "code": "{{ bf.server_root('Items') }}<ul bf-s=\"{{ bf.scope_attr() }}\" {{ bf.hydration_attrs(false) | safe }} {{ bf.data_key_attr() | safe }} bf=\"s1\">{{ bf.comment(\"loop:l0\") | safe }}\n{% for item in items %}\n<li data-key=\"{{ bf.string(item) }}\">{{ bf.text_start(\"s0\") | safe }}{{ bf.string(item) }}{{ bf.text_end() | safe }}</li>\n{% endfor %}\n{{ bf.comment(\"/loop:l0\") | safe }}</ul>"
       },
       {
         "id": "ep",
         "label": "perl",
         "file": "items.html.ep",
         "lang": "perl",
-        "code": "% bf->register_script('/static/components/barefoot.js');\n% bf->register_script('/static/components/Items.client.js');\n<ul bf-s=\"<%= bf->scope_attr %>\" <%== bf->hydration_attrs %> <%== bf->props_attr %> <%== bf->data_key_attr %> bf=\"s1\"><%== bf->comment(\"loop:l0\") %>\n% for my $_i (0..$#{$items}) {\n% my $item = $items->[$_i];\n<li data-key=\"<%= $item %>\"><%== bf->text_start(\"s0\") %><%= $item %><%== bf->text_end %></li>\n% }\n<%== bf->comment(\"/loop:l0\") %></ul>"
+        "code": "% bf->server_root('Items');\n<ul bf-s=\"<%= bf->scope_attr %>\" <%== bf->hydration_attrs(0) %> <%== bf->data_key_attr %> bf=\"s1\"><%== bf->comment(\"loop:l0\") %>\n% for my $_i (0..$#{$items}) {\n% my $item = $items->[$_i];\n<li data-key=\"<%= $item %>\"><%== bf->text_start(\"s0\") %><%= $item %><%== bf->text_end %></li>\n% }\n<%== bf->comment(\"/loop:l0\") %></ul>"
       },
       {
         "id": "twig",
         "label": "php",
         "file": "items.twig",
         "lang": "twig",
-        "code": "{% set _bf_reg0 = bf.register_script('/static/components/barefoot.js') %}\n{% set _bf_reg1 = bf.register_script('/static/components/Items.client.js') %}\n<ul bf-s=\"{{ bf.scope_attr() }}\" {{ bf.hydration_attrs() | raw }} {{ bf.props_attr() | raw }} {{ bf.data_key_attr() | raw }} bf=\"s1\">{{ bf.comment(\"loop:l0\") | raw }}\n{% for item in items %}\n<li data-key=\"{{ bf.string(item) }}\">{{ bf.text_start(\"s0\") | raw }}{{ bf.string(item) }}{{ bf.text_end() | raw }}</li>\n{% endfor %}\n{{ bf.comment(\"/loop:l0\") | raw }}</ul>"
+        "code": "{{ bf.server_root('Items') }}<ul bf-s=\"{{ bf.scope_attr() }}\" {{ bf.hydration_attrs(false) | raw }} {{ bf.data_key_attr() | raw }} bf=\"s1\">{{ bf.comment(\"loop:l0\") | raw }}\n{% for item in items %}\n<li data-key=\"{{ bf.string(item) }}\">{{ bf.text_start(\"s0\") | raw }}{{ bf.string(item) }}{{ bf.text_end() | raw }}</li>\n{% endfor %}\n{{ bf.comment(\"/loop:l0\") | raw }}</ul>"
       },
       {
         "id": "blade",
         "label": "laravel",
         "file": "items.blade.php",
         "lang": "php",
-        "code": "@php($bf->register_script('/static/components/barefoot.js'))\n@php($bf->register_script('/static/components/Items.client.js'))\n<ul bf-s=\"{!! e($bf->scope_attr()) !!}\" {!! $bf->hydration_attrs() !!} {!! $bf->props_attr() !!} {!! $bf->data_key_attr() !!} bf=\"s1\">{!! $bf->comment(\"loop:l0\") !!}\n@foreach(($items ?? []) as $item)\n<li data-key=\"{!! e($bf->string($item)) !!}\">{!! $bf->text_start(\"s0\") !!}{!! e($bf->string($item)) !!}{!! $bf->text_end() !!}</li>\n@endforeach\n{!! $bf->comment(\"/loop:l0\") !!}</ul>"
+        "code": "@php($bf->server_root('Items'))\n<ul bf-s=\"{!! e($bf->scope_attr()) !!}\" {!! $bf->hydration_attrs(false) !!} {!! $bf->data_key_attr() !!} bf=\"s1\">{!! $bf->comment(\"loop:l0\") !!}\n@foreach($bf->iterable(($items) ?? null) as $item)\n<li data-key=\"{!! e($bf->string($item)) !!}\">{!! $bf->text_start(\"s0\") !!}{!! e($bf->string($item)) !!}{!! $bf->text_end() !!}</li>\n@endforeach\n{!! $bf->comment(\"/loop:l0\") !!}</ul>"
       },
       {
         "id": "minijinja",
         "label": "rust",
         "file": "items.j2",
         "lang": "jinja",
-        "code": "{% set _bf_reg0 = bf.register_script('/static/components/barefoot.js') %}\n{% set _bf_reg1 = bf.register_script('/static/components/Items.client.js') %}\n<ul bf-s=\"{{ bf.scope_attr() }}\" {{ bf.hydration_attrs() | safe }} {{ bf.props_attr() | safe }} {{ bf.data_key_attr() | safe }} bf=\"s1\">{{ bf.comment(\"loop:l0\") | safe }}\n{% for item in items %}\n<li data-key=\"{{ bf.string(item) }}\">{{ bf.text_start(\"s0\") | safe }}{{ bf.string(item) }}{{ bf.text_end() | safe }}</li>\n{% endfor %}\n{{ bf.comment(\"/loop:l0\") | safe }}</ul>"
+        "code": "{% set bf = bf.server_root('Items') %}\n<ul bf-s=\"{{ bf.scope_attr() }}\" {{ bf.hydration_attrs(false) | safe }} {{ bf.data_key_attr() | safe }} bf=\"s1\">{{ bf.comment(\"loop:l0\") | safe }}\n{% for item in items %}\n<li data-key=\"{{ bf.string(item) }}\">{{ bf.text_start(\"s0\") | safe }}{{ bf.string(item) }}{{ bf.text_end() | safe }}</li>\n{% endfor %}\n{{ bf.comment(\"/loop:l0\") | safe }}</ul>"
       },
       {
         "id": "xslate",
         "label": "xslate",
         "file": "items.tx",
         "lang": "perl",
-        "code": ": my $_bf_reg0 = $bf.register_script('/static/components/barefoot.js');\n: my $_bf_reg1 = $bf.register_script('/static/components/Items.client.js');\n<ul bf-s=\"<: $bf.scope_attr() :>\" <: $bf.hydration_attrs() | mark_raw :> <: $bf.props_attr() | mark_raw :> <: $bf.data_key_attr() | mark_raw :> bf=\"s1\"><: $bf.comment(\"loop:l0\") | mark_raw :>\n: for $items -> $item {\n<li data-key=\"<: $item :>\"><: $bf.text_start(\"s0\") | mark_raw :><: $item :><: $bf.text_end() | mark_raw :></li>\n: }\n<: $bf.comment(\"/loop:l0\") | mark_raw :></ul>"
+        "code": ": my $_bf_root = $bf.server_root('Items');\n<ul bf-s=\"<: $bf.scope_attr() :>\" <: $bf.hydration_attrs(0) | mark_raw :> <: $bf.data_key_attr() | mark_raw :> bf=\"s1\"><: $bf.comment(\"loop:l0\") | mark_raw :>\n: for $items -> $item {\n<li data-key=\"<: $item :>\"><: $bf.text_start(\"s0\") | mark_raw :><: $item :><: $bf.text_end() | mark_raw :></li>\n: }\n<: $bf.comment(\"/loop:l0\") | mark_raw :></ul>"
       },
       {
         "id": "hono",
         "label": "hono",
         "file": "Items.tsx",
         "lang": "tsx",
-        "code": "import { bfComment, bfText, bfTextEnd, serializeHydrationProps } from '@barefootjs/hono/utils'\n\ntype ItemsPropsWithHydration = { items: string[] } & {\n  __instanceId?: string\n  __bfScope?: string\n  __bfChild?: boolean\n  __bfNoSerialize?: boolean\n  __bfParentProps?: string\n  __bfParent?: string\n  __bfMount?: string\n  \"data-key\"?: string | number\n}\n\nexport function Items({ items, __instanceId, __bfScope: _bfScope, __bfChild, __bfNoSerialize, __bfParentProps, __bfParent, __bfMount, \"data-key\": __dataKey }: ItemsPropsWithHydration) {\n  const __scopeId = __instanceId || `Items_${Math.random().toString(36).slice(2, 8)}`\n\n  // Serialize props for client hydration — root mounts only. A child's bf-p\n  // is never read (it gets props live via initChild), and __bfNoSerialize\n  // says the same for a component that is its parent's entire JSX body, so\n  // neither one pays for — or can fail SSR on — a value nothing will read.\n  let __bfPropsJson = __bfParentProps\n  if (!__bfChild && !__bfNoSerialize) {\n    const __hydrateProps: Record<string, unknown> = {}\n    if (!(typeof items === 'object' && items !== null && 'isEscaped' in items)) __hydrateProps['items'] = items\n    __bfPropsJson = __bfParentProps || serializeHydrationProps(__hydrateProps, 'Items', {})\n  }\n\n  return (\n    <ul bf-s={__scopeId} {...(__bfParent ? { \"bf-h\": __bfParent } : {})} {...(__bfMount ? { \"bf-m\": __bfMount } : {})} {...(!__bfChild ? { \"bf-r\": \"\" } : {})} {...(!__bfChild && __bfPropsJson ? { \"bf-p\": __bfPropsJson } : {})} {...(__dataKey !== undefined ? { \"data-key\": __dataKey } : {})} bf=\"s1\">{bfComment('loop:l0')}{items.map((item) => <li key={item} data-key={String(item)}>{bfText(\"s0\")}{item}{bfTextEnd()}</li>)}{bfComment('/loop:l0')}</ul>\n  )\n}"
+        "code": "import { bfComment, bfText, bfTextEnd } from '@barefootjs/hono/utils'\nimport { bfScope } from '@barefootjs/hono/scope-ids'\n\ntype ItemsPropsWithHydration = { items: string[] } & {\n  __instanceId?: string\n  __bfScope?: string\n  __bfChild?: boolean\n  __bfNoSerialize?: boolean\n  __bfParentProps?: string\n  __bfParent?: string\n  __bfMount?: string\n  __bfRow?: string\n  __bfUnit?: string\n  __bfServerParent?: string\n  __bfServerMount?: string\n  __bfUnsendable?: Record<string, string>\n  \"data-key\"?: string | number\n}\n\nexport function Items({ items, __instanceId, __bfScope, __bfChild: _bfChild, __bfNoSerialize: _bfNoSerialize, __bfParentProps: _bfParentProps, __bfParent, __bfMount, __bfRow: __bfRowIn, __bfUnit, __bfServerParent, __bfServerMount, __bfUnsendable, \"data-key\": __dataKey }: ItemsPropsWithHydration) {\n  const __bf = bfScope('Items', { instance: __instanceId, scope: __bfScope, row: __bfRowIn, unit: __bfUnit, hostScope: true, link: { host: __bfParent || __bfServerParent, mount: __bfMount || __bfServerMount }, unsendable: __bfUnsendable })\n  const __scopeId = __bf.id\n  // The loops around a call extend this path; see renderLoop.\n  const __bfRow = __bf.row\n\n  return (\n    <ul bf-s={__scopeId} {...(__bf.link.host ? { \"bf-h\": __bf.link.host } : {})} {...(__bf.link.mount ? { \"bf-m\": __bf.link.mount } : {})} {...(__dataKey !== undefined ? { \"data-key\": __dataKey } : {})} bf=\"s1\">{bfComment('loop:l0')}{items.map((item) => <li key={item} data-key={String(item)}>{bfText(\"s0\")}{item}{bfTextEnd()}</li>)}{bfComment('/loop:l0')}</ul>\n  )\n}"
       }
     ]
   }

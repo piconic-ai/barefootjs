@@ -12,20 +12,15 @@
  *
  * Three claims:
  *
- * - **Equal.** The adapter's ids equal Hono's. The one escape is the
- *   adapter's own `scopeIdLedger` (its package, next to its
- *   `renderDivergences`): `pending` while it still mints its own suffixes,
- *   `byDesign` per input for a difference its runtime cannot avoid. Both are
- *   checked both ways: `pending` fails once every input already matches
- *   ("remove the declaration"), a `byDesign` input fails once it matches, and
- *   an input with no declaration that differs fails naming the adapter, the
- *   input and the first differing id.
- * - **Deterministic.** An adapter that is not `pending` renders the input twice
- *   to the same bytes (spec requirement 1: not time, not a random source). The
- *   reference is held to it for every input.
+ * - **Equal.** The adapter's ids equal Hono's, with no declared exception:
+ *   an input that differs fails naming the adapter, the input and the first
+ *   differing id.
+ * - **Deterministic.** The adapter renders the input twice to the same bytes
+ *   (spec requirement 1: not time, not a random source). The reference is
+ *   held to it for every input.
  * - **Unique.** No minted `bf-s` repeats in one document, for the reference
- *   and every adapter, `pending` or not (spec requirement 2). A slot scope
- *   (`_sN`) is the host's, and every row of a loop repeats it.
+ *   and every adapter (spec requirement 2). A slot scope (`_sN`) is the
+ *   host's, and every row of a loop repeats it.
  *
  * Called by `runAdapterConformanceTests` for each adapter (so each adapter's
  * own CI workflow runs it with its real runtime), and by
@@ -44,8 +39,7 @@
  * with `hono/jsx` tracking no call path).
  */
 
-import { describe, expect, test } from 'bun:test'
-import type { ScopeIdLedger } from '@barefootjs/jsx'
+import { describe, test } from 'bun:test'
 import type { TemplateAdapter } from '../../jsx/src/types'
 import { renderHonoComponent, type RenderOptions as HonoRenderOptions } from '@barefootjs/hono/test-render'
 import { HonoAdapter } from '@barefootjs/hono/adapter'
@@ -58,7 +52,6 @@ import {
   MINT_ROOT_PROPS,
   SCOPE_ID_CORPUS,
   firstDifference,
-  judgeScopeIds,
   repeatedMintedScopes,
   scopeIdsOf,
   type ScopeIdInput,
@@ -72,8 +65,8 @@ export interface RunScopeIdConformanceOptions {
   render: (options: RenderOptions) => Promise<string>
   /** The adapter's runtime `island` renderer (`null`: it has none, as in Hono). */
   renderIslands: IslandRenderer | null
-  /** The adapter's declaration; `null` is the reference itself (Hono): it is the expectation, and is held to determinism and uniqueness only. */
-  ledger: ScopeIdLedger | null
+  /** `true` for the reference itself (Hono): it is the expectation, and is held to determinism and uniqueness only. */
+  reference?: boolean
   onRenderError?: (err: Error, fixtureId: string) => boolean
   /** Register the inputs as skipped, for this reason (the caller found the runtime missing). */
   skipReason?: string
@@ -175,8 +168,7 @@ function mismatchMessage(name: string, input: ScopeIdInput, expected: readonly s
     `[${name}] ${input.fixture} (${input.placement}): scope id #${diff.index} differs from the reference.\n` +
     `  hono:   ${show(diff.expected)}\n  ${name}: ${show(diff.actual)}\n` +
     `  hono ids:   ${shortList(expected)}\n  ${name} ids: ${shortList(actual)}\n` +
-    `Fix the adapter's ids (spec/scope-ids.md); declaring a difference is the adapter's scopeIdLedger ` +
-    `(\`pending\` until it adopts the contract, \`byDesign\` for one its runtime cannot avoid).`
+    `Fix the adapter's ids (spec/scope-ids.md).`
   )
 }
 
@@ -190,15 +182,12 @@ function checkUnique(name: string, input: ScopeIdInput, html: string): void {
   }
 }
 
-/** What one input gave on one adapter: whether its ids differ from the reference's, or `null` when the runtime is not installed. */
-type Outcome = { differs: boolean } | null
-
 function titleOf(input: ScopeIdInput): string {
   return `[${input.fixture}] ${input.placement === 'host' ? `${input.calls} host-placed roots` : 'harness render'}`
 }
 
 /** Renders one input on the reference and the adapter, and checks everything about that input. */
-async function checkInput(opts: RunScopeIdConformanceOptions, ledger: ScopeIdLedger, input: ScopeIdInput): Promise<Outcome> {
+async function checkInput(opts: RunScopeIdConformanceOptions, input: ScopeIdInput): Promise<void> {
   const { name } = opts
   const reference = await referenceRender(input)
   let html: string
@@ -210,32 +199,20 @@ async function checkInput(opts: RunScopeIdConformanceOptions, ledger: ScopeIdLed
       `[scope-ids] ${name}: ${input.fixture} NOT compared: ${(err as Error).message}. ` +
         `A skipped runtime is not a pass: ${name}'s CI workflow is the evidence.`,
     )
-    return null
+    return
   }
   checkUnique(name, input, html)
 
   const expected = scopeIdsOf(reference.html)
   const actual = scopeIdsOf(html)
-  const differs = firstDifference(expected, actual) !== null
-  const verdict = judgeScopeIds(ledger, input.fixture, differs)
-  if (verdict === 'must-match') throw new Error(mismatchMessage(name, input, expected, actual))
-  if (verdict === 'by-design-but-equal') {
+  if (firstDifference(expected, actual) !== null) throw new Error(mismatchMessage(name, input, expected, actual))
+  const again = await adapterRender(opts, input)
+  if (again !== html) {
     throw new Error(
-      `[${name}] ${input.fixture} (${input.placement}): the ids equal the reference's now, but scopeIdLedger.byDesign still declares the input ` +
-        `(${ledger.byDesign![input.fixture].limitation}). Remove it; the ledger only shrinks.`,
+      `[${name}] ${input.fixture} (${input.placement}): two renders of the same input differ (spec requirement 1).\n` +
+        mismatchMessage(`${name} (second render)`, input, actual, scopeIdsOf(again)),
     )
   }
-  if (!ledger.pending) {
-    // Not pending, so it renders the same ids every time.
-    const again = await adapterRender(opts, input)
-    if (again !== html) {
-      throw new Error(
-        `[${name}] ${input.fixture} (${input.placement}): two renders of the same input differ (spec requirement 1).\n` +
-          mismatchMessage(`${name} (second render)`, input, actual, scopeIdsOf(again)),
-      )
-    }
-  }
-  return { differs }
 }
 
 function registerReference(name: string, inputs: readonly ScopeIdInput[], register: RegisterRender): void {
@@ -255,56 +232,23 @@ function registerReference(name: string, inputs: readonly ScopeIdInput[], regist
 
 type RegisterRender = (name: string, fn: () => Promise<void>) => void
 
-function registerAdapter(opts: RunScopeIdConformanceOptions, ledger: ScopeIdLedger, register: RegisterRender): void {
-  const inputs = opts.inputs ?? SCOPE_ID_CORPUS
-  const outcomes = new Map<string, Promise<Outcome>>()
-  const outcomeOf = (input: ScopeIdInput): Promise<Outcome> => {
-    let outcome = outcomes.get(input.fixture)
-    if (!outcome) {
-      outcome = checkInput(opts, ledger, input)
-      outcomes.set(input.fixture, outcome)
-    }
-    return outcome
-  }
-  for (const input of inputs) {
+function registerAdapter(opts: RunScopeIdConformanceOptions, register: RegisterRender): void {
+  for (const input of opts.inputs ?? SCOPE_ID_CORPUS) {
     if (opts.skipReason) {
       test.skip(`${titleOf(input)} (${opts.skipReason})`, () => {})
     } else {
-      register(titleOf(input), async () => {
-        await outcomeOf(input)
-      })
+      register(titleOf(input), () => checkInput(opts, input))
     }
   }
-  if (opts.skipReason || !ledger.pending) return
-  register('pending is still needed: some input differs from the reference', async () => {
-    const settled = await Promise.all(
-      // A failing input is reported by its own test; here it only counts as "differs".
-      inputs.map(input => outcomeOf(input).catch(() => ({ differs: true }))),
-    )
-    if (settled.some(outcome => outcome === null)) return
-    if (settled.every(outcome => !outcome!.differs)) {
-      throw new Error(
-        `[${opts.name}] every corpus input has the reference's ids now, but scopeIdLedger.pending still declares it ` +
-          `(${ledger.pending!.limitation}). Delete \`pending\` from the adapter's render-divergences.ts; the ledger only shrinks.`,
-      )
-    }
-  })
 }
 
-/** Registers the scope-id suite for one adapter (or, with `ledger: null`, for the reference). */
+/** Registers the scope-id suite for one adapter (or, with `reference`, for the reference). */
 export function runScopeIdConformance(opts: RunScopeIdConformanceOptions): void {
   describe(`${opts.name} scope ids`, () => {
     const register: RegisterRender = opts.serial
       ? (name, fn) => test(name, fn, SERIAL_TIMEOUT_MS)
       : (name, fn) => renderTest(name, fn)
-    if (opts.ledger === null) return registerReference(opts.name, opts.inputs ?? SCOPE_ID_CORPUS, register)
-    const ledger = opts.ledger
-    // That each declaration cites a registry entry listing the input is the join test's
-    // (`packages/compat/src/__tests__/limitations-join.test.ts`).
-    test('every byDesign declaration names a corpus input', () => {
-      const corpus = new Set(SCOPE_ID_CORPUS.map(input => input.fixture))
-      expect(Object.keys(ledger.byDesign ?? {}).filter(fixture => !corpus.has(fixture))).toEqual([])
-    })
-    registerAdapter(opts, ledger, register)
+    if (opts.reference) return registerReference(opts.name, opts.inputs ?? SCOPE_ID_CORPUS, register)
+    registerAdapter(opts, register)
   })
 }

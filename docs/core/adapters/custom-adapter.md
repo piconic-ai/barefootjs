@@ -63,7 +63,7 @@ import { TestAdapter } from './test-adapter'
 const result = compileJSX(source, 'Counter.tsx', { adapter: new TestAdapter() })
 console.log(result.files.find(f => f.type === 'markedTemplate')?.content)
 // export function Counter({ initial = 0, __instanceId, __bfScope }: CounterPropsWithHydration = ...) {
-//   const __scopeId = ... || `Counter_${Math.random().toString(36).slice(2, 8)}`
+//   const __scopeId = ... || `Counter_${Math.random().toString(36).slice(2, 8)}`   // test adapter only; see "Scope ids" below
 //   const count = () => initial
 //   return (
 //     <div bf-s={__scopeId}><p bf="s1">{bfText("s0")}{count()}{bfTextEnd()}</p><button onClick={() => {}} bf="s2">+1</button></div>
@@ -82,6 +82,7 @@ Ensure you handle:
 - [ ] Spread attributes (`{...props}`)
 - [ ] Signal getter stubs for server-side initial values
 - [ ] Nested component scope passing
+- [ ] Scope ids minted per [`spec/scope-ids.md`](https://github.com/piconic-ai/barefootjs/blob/main/spec/scope-ids.md), never from a random source (see "Scope ids")
 - [ ] Props serialization (`bf-p` attribute) for client hydration
 - [ ] Script registration for client JS loading
 - [ ] `/* @client */` directive (skip client-only expressions server-side)
@@ -95,6 +96,14 @@ Production adapters also handle:
 
 ## Conformance
 
-The fixtures under `packages/adapter-tests/fixtures/` are the acceptance gate: each compiles a component through every adapter and compares the rendered HTML. Every fixture's `expectedHtml` is generated from the Hono reference adapter, so Hono's output is the contract a new adapter is measured against. The helpers a template may call are specified in [`spec/template-helpers.md`](https://github.com/piconic-ai/barefootjs/blob/main/spec/template-helpers.md); the package layering rules are in [`spec/adapter-architecture.md`](https://github.com/piconic-ai/barefootjs/blob/main/spec/adapter-architecture.md).
+The fixtures under `packages/adapter-tests/fixtures/` are the acceptance gate: each compiles a component through every adapter and compares the rendered HTML. Every fixture's `expectedHtml` is generated from the Hono reference adapter, so Hono's output is the contract a new adapter is measured against. The fixture comparison normalizes scope-id suffixes, so scope ids are held by their own corpus instead (see "Scope ids" below). The helpers a template may call are specified in [`spec/template-helpers.md`](https://github.com/piconic-ai/barefootjs/blob/main/spec/template-helpers.md); the package layering rules are in [`spec/adapter-architecture.md`](https://github.com/piconic-ai/barefootjs/blob/main/spec/adapter-architecture.md).
+
+## Scope ids
+
+The `Math.random()` in the test adapter's output above is a sketch for reading the IR, not a pattern to copy: a production adapter's ids are deterministic and unique in the document. The id is derived from the position of the instance (its host's slot scope, the keys of the loops around it, the unit it renders in), by one set of functions that every adapter ports from the reference, `packages/shared/src/scope-id.ts`. A new adapter:
+
+1. ports the scope-id functions into its runtime and passes `packages/adapter-tests/vectors/scope-ids.json` (see `packages/adapter-tests/vectors/README.md`, "Scope-id vectors");
+2. renders the placement the compiler gives it (`IRMetadata.scopeUnits`, `crossesUnit`): an instance whose unit differs from its host's is an independent root, with no host link and its own `bf-p`;
+3. is added to `packages/adapter-tests/src/__tests__/scope-id-cross-adapter.test.ts` and passes it, which compares every `bf-s`, `bf-h`, `bf-po` and `bf-scope` value with the Hono reference byte for byte. There is no way to declare an exception: a difference is a bug in the adapter's ids, or, when the runtime provably cannot match, a `by-design` entry in the limitation registry together with a change to that test.
 
 Production references: `HonoAdapter` (`packages/adapter-hono/src/adapter/hono-adapter.ts`) and `GoTemplateAdapter` (`packages/adapter-go-template/src/adapter/go-template-adapter.ts`, with expression translation and type generation).

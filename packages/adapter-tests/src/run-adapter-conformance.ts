@@ -42,7 +42,6 @@ import { fixture as counterButtonsFixture } from '../fixtures/counter-buttons'
 import { memoizeRender } from './render-memo'
 import { runIslandConformance, type IslandCaseId, type IslandRenderer } from './island-conformance'
 import { runScopeIdConformance } from './scope-id-conformance'
-import type { ScopeIdLedger } from '@barefootjs/jsx'
 
 export interface RunAdapterConformanceOptions {
   /** Short lowercase label used in `describe` headings. */
@@ -125,13 +124,11 @@ export interface RunAdapterConformanceOptions {
   /** Island cases this adapter cannot render yet, each with a reason. */
   skipIslands?: ReadonlySet<IslandCaseId>
   /**
-   * What this adapter declares about the scope ids it renders for the
-   * scope-id corpus (`scope-id-conformance.ts`): its `scopeIdLedger` from
-   * `render-divergences.ts`, shrink-only. Required, so a new adapter states
-   * its answer: `null` only for the reference itself (Hono), which is the
-   * expectation.
+   * `true` only for the reference itself (Hono): its scope ids are the
+   * expectation (`scope-id-conformance.ts`), so it is held to determinism and
+   * uniqueness only. Every other adapter is compared to it byte for byte.
    */
-  scopeIdLedger: ScopeIdLedger | null
+  scopeIdReference?: boolean
 }
 
 export function runAdapterConformanceTests(
@@ -221,7 +218,7 @@ export function runAdapterConformanceTests(
     factory: opts.factory,
     render: opts.render,
     renderIslands: opts.renderIslands,
-    ledger: opts.scopeIdLedger,
+    reference: opts.scopeIdReference,
     onRenderError: opts.onRenderError,
   })
 

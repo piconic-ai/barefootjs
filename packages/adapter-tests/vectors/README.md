@@ -2,7 +2,7 @@
 
 Language-neutral, JS-normative conformance data proving every
 template backend's compiled helpers and expression evaluator behave
-like the JS reference. Three corpora live here:
+like the JS reference. Four corpora live here:
 
 - **`vectors.json`** — the template helper catalogue (arithmetic,
   string, coercion, and the accepted higher-order projection
@@ -190,6 +190,28 @@ discovered `backend` values are unique and include the expected set
 set automatically; an existing backend silently disappearing still
 fails.
 
+## Scope-id vectors
+
+`scope-ids.json` is generated from the reference in `packages/shared/src/scope-id.ts` and has
+four sections: `hash` (FNV-1a), `ids` (the id for each position kind, unit and async tag), `mint`
+(the occurrence rule within one domain) and `domains` (the rule across async domains). Cases
+are reported by their `note`. Every runtime that mints `bf-s` ids ports the scope-id functions
+and runs all four sections (table below); a runtime may not keep a minting rule of its own, and
+none draws a random value (`spec/scope-ids.md`). The vectors pin the functions; that a whole
+render carries the same ids as Hono is the cross-adapter test
+(`packages/adapter-tests/src/__tests__/scope-id-cross-adapter.test.ts`), which every adapter also
+runs in its own CI workflow through `runAdapterConformanceTests`.
+
+| Runtime | Scope-id functions | Vectors runner |
+|---|---|---|
+| Go | `packages/adapter-go-template/runtime/scope_id.go` | `scope_id_vectors_test.go` |
+| Perl (Mojolicious, Xslate) | `BarefootJS::ScopeId` in `packages/adapter-perl/lib/BarefootJS.pm` | `packages/adapter-perl/t/scope_id_vectors.t` |
+| Python (Jinja) | `packages/adapter-jinja/python/barefootjs/scope_id.py` | `python/tests/test_scope_id_vectors.py` |
+| Ruby (ERB) | `packages/adapter-erb/lib/barefoot_js/scope_id.rb` | `packages/adapter-erb/test/scope_id_vectors_test.rb` |
+| PHP (Twig, Blade) | `packages/adapter-php/src/ScopeId.php` | `packages/adapter-php/tests/test_scope_id_vectors.php` |
+| Java (Pebble) | `packages/adapter-pebble/java/src/main/java/dev/barefootjs/pebble/ScopeId.java` | `ScopeIdVectorsTest.java` |
+| Rust (MiniJinja) | `packages/adapter-rust/runtime/src/scope_id.rs` | `packages/adapter-rust/runtime/tests/scope_id_vectors.rs` |
+
 ## Primitive vectors
 
 `primitives/<op>.ts` holds one operation: its canonical helper id, the
@@ -270,6 +292,12 @@ corpus is plain JSON. The runner must:
    by basename. A bootstrapping backend may start with most of the
    catalogue in `unsupported` and burn the list down over time —
    that's expected, not a failure.
+5. Read `scope-ids.json`: port the scope-id functions of `packages/shared/src/scope-id.ts`
+   into the runtime (hash, row and call paths, unit and async tags, the occurrence rule),
+   run every section of the file against them (see "Scope-id vectors"), and add the adapter
+   to the cross-adapter test (`packages/adapter-tests/src/__tests__/scope-id-cross-adapter.test.ts`)
+   and pass `runAdapterConformanceTests` with the runtime installed. Scope-id vectors allow no
+   divergence declarations.
 
 Point at any of the existing runners (table above) as a
 reference implementation; they all consume the same JSON corpora

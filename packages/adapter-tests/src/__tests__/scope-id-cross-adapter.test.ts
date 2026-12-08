@@ -3,13 +3,9 @@
  * Hono on every adapter, byte for byte (spec/scope-ids.md).
  *
  * `scope-id-conformance.ts` is the comparison; this file runs it for the
- * reference and for all nine template adapters in one process, and holds the
- * ledgers together:
+ * reference and for all nine template adapters in one process. No adapter
+ * declares an exception: every input is a hard comparison with Hono's ids.
  *
- * - each adapter's own `scopeIdLedger` (its package, next to its
- *   `renderDivergences`) is read here, so removing an adapter's declaration
- *   turns its inputs into hard comparisons with Hono's ids, and a declaration
- *   that is still there after every input matches is a failure;
  * - an adapter whose runtime is not installed is reported on the console
  *   ("NOT compared") and does not fail; its own CI workflow runs the same
  *   suite through `runAdapterConformanceTests` with the real runtime, and is
@@ -24,37 +20,27 @@
  */
 import { describe, expect, test } from 'bun:test'
 import { DOCUMENT_UNIT, mintScopeId } from '@barefootjs/shared'
-import type { ScopeIdLedger, TemplateAdapter } from '@barefootjs/jsx'
+import type { TemplateAdapter } from '@barefootjs/jsx'
 import { renderHonoComponent } from '@barefootjs/hono/test-render'
 import { HonoAdapter } from '@barefootjs/hono/adapter'
 import { BladeAdapter } from '@barefootjs/blade/adapter'
-import { scopeIdLedger as bladeLedger } from '../../../adapter-blade/src/render-divergences'
 import { renderBladeComponent, renderBladeIslands, BladeNotAvailableError } from '@barefootjs/blade/test-render'
 import { ErbAdapter } from '@barefootjs/erb/adapter'
-import { scopeIdLedger as erbLedger } from '../../../adapter-erb/src/render-divergences'
 import { renderErbComponent, renderErbIslands, ErbNotAvailableError } from '@barefootjs/erb/test-render'
 import { GoTemplateAdapter } from '@barefootjs/go-template/adapter'
-import { scopeIdLedger as goLedger } from '../../../adapter-go-template/src/render-divergences'
 import { renderGoTemplateComponent, renderGoTemplateIslands, GoNotAvailableError } from '@barefootjs/go-template/test-render'
 import { JinjaAdapter } from '@barefootjs/jinja/adapter'
-import { scopeIdLedger as jinjaLedger } from '../../../adapter-jinja/src/render-divergences'
 import { renderJinjaComponent, renderJinjaIslands, PythonNotAvailableError } from '@barefootjs/jinja/test-render'
 import { MojoAdapter } from '@barefootjs/mojolicious/adapter'
-import { scopeIdLedger as mojoLedger } from '../../../adapter-mojolicious/src/render-divergences'
 import { renderMojoComponent, renderMojoIslands, PerlNotAvailableError } from '@barefootjs/mojolicious/test-render'
 import { PebbleAdapter } from '@barefootjs/pebble/adapter'
-import { scopeIdLedger as pebbleLedger } from '../../../adapter-pebble/src/render-divergences'
 import { renderPebbleComponent, renderPebbleIslands, JavaNotAvailableError } from '@barefootjs/pebble/test-render'
 import { MinijinjaAdapter } from '@barefootjs/rust/adapter'
-import { scopeIdLedger as rustLedger } from '../../../adapter-rust/src/render-divergences'
 import { renderMinijinjaComponent, renderMinijinjaIslands, RustNotAvailableError } from '@barefootjs/rust/test-render'
 import { TwigAdapter } from '@barefootjs/twig/adapter'
-import { scopeIdLedger as twigLedger } from '../../../adapter-twig/src/render-divergences'
 import { renderTwigComponent, renderTwigIslands, TwigNotAvailableError } from '@barefootjs/twig/test-render'
 import { XslateAdapter } from '@barefootjs/xslate/adapter'
-import { scopeIdLedger as xslateLedger } from '../../../adapter-xslate/src/render-divergences'
 import { renderXslateComponent, renderXslateIslands, XslateNotAvailableError } from '@barefootjs/xslate/test-render'
-import { findLimitation } from '../../limitations'
 import { jsxFixtures } from '../../fixtures'
 import { runScopeIdConformance } from '../scope-id-conformance'
 import { MINT_ROOT_PROPS, SCOPE_ID_CORPUS, idOfRef, scopeIdsOf } from '../scope-id-corpus'
@@ -66,26 +52,23 @@ interface AdapterCase {
   factory: () => TemplateAdapter
   render: (options: RenderOptions) => Promise<string>
   renderIslands: IslandRenderer
-  ledger: ScopeIdLedger
   /** The error the adapter's harness throws when its runtime is not installed. */
   notAvailable: new (...args: never[]) => Error
   /** Pebble builds its Java runtime with gradle and reports a missing gradle as a plain `Error`. */
   alsoMissing?: RegExp
 }
 
-// The ledgers are read from each adapter's source, not from its package entry (`dist`), so an edit shows without a rebuild.
-// A tenth template adapter is added here (and states its ledger) as well as
-// in its own test file.
+// A tenth template adapter is added here as well as in its own test file.
 const ADAPTERS: readonly AdapterCase[] = [
-  { name: 'blade', factory: () => new BladeAdapter(), render: renderBladeComponent, renderIslands: renderBladeIslands, ledger: bladeLedger, notAvailable: BladeNotAvailableError },
-  { name: 'erb', factory: () => new ErbAdapter(), render: renderErbComponent, renderIslands: renderErbIslands, ledger: erbLedger, notAvailable: ErbNotAvailableError },
-  { name: 'go-template', factory: () => new GoTemplateAdapter(), render: renderGoTemplateComponent, renderIslands: renderGoTemplateIslands, ledger: goLedger, notAvailable: GoNotAvailableError },
-  { name: 'jinja', factory: () => new JinjaAdapter(), render: renderJinjaComponent, renderIslands: renderJinjaIslands, ledger: jinjaLedger, notAvailable: PythonNotAvailableError },
-  { name: 'mojolicious', factory: () => new MojoAdapter(), render: renderMojoComponent, renderIslands: renderMojoIslands, ledger: mojoLedger, notAvailable: PerlNotAvailableError },
-  { name: 'pebble', factory: () => new PebbleAdapter(), render: renderPebbleComponent, renderIslands: renderPebbleIslands, ledger: pebbleLedger, notAvailable: JavaNotAvailableError, alsoMissing: /^gradle not found on PATH/ },
-  { name: 'rust', factory: () => new MinijinjaAdapter(), render: renderMinijinjaComponent, renderIslands: renderMinijinjaIslands, ledger: rustLedger, notAvailable: RustNotAvailableError },
-  { name: 'twig', factory: () => new TwigAdapter(), render: renderTwigComponent, renderIslands: renderTwigIslands, ledger: twigLedger, notAvailable: TwigNotAvailableError },
-  { name: 'xslate', factory: () => new XslateAdapter(), render: renderXslateComponent, renderIslands: renderXslateIslands, ledger: xslateLedger, notAvailable: XslateNotAvailableError },
+  { name: 'blade', factory: () => new BladeAdapter(), render: renderBladeComponent, renderIslands: renderBladeIslands, notAvailable: BladeNotAvailableError },
+  { name: 'erb', factory: () => new ErbAdapter(), render: renderErbComponent, renderIslands: renderErbIslands, notAvailable: ErbNotAvailableError },
+  { name: 'go-template', factory: () => new GoTemplateAdapter(), render: renderGoTemplateComponent, renderIslands: renderGoTemplateIslands, notAvailable: GoNotAvailableError },
+  { name: 'jinja', factory: () => new JinjaAdapter(), render: renderJinjaComponent, renderIslands: renderJinjaIslands, notAvailable: PythonNotAvailableError },
+  { name: 'mojolicious', factory: () => new MojoAdapter(), render: renderMojoComponent, renderIslands: renderMojoIslands, notAvailable: PerlNotAvailableError },
+  { name: 'pebble', factory: () => new PebbleAdapter(), render: renderPebbleComponent, renderIslands: renderPebbleIslands, notAvailable: JavaNotAvailableError, alsoMissing: /^gradle not found on PATH/ },
+  { name: 'rust', factory: () => new MinijinjaAdapter(), render: renderMinijinjaComponent, renderIslands: renderMinijinjaIslands, notAvailable: RustNotAvailableError },
+  { name: 'twig', factory: () => new TwigAdapter(), render: renderTwigComponent, renderIslands: renderTwigIslands, notAvailable: TwigNotAvailableError },
+  { name: 'xslate', factory: () => new XslateAdapter(), render: renderXslateComponent, renderIslands: renderXslateIslands, notAvailable: XslateNotAvailableError },
 ]
 
 // The reference: determinism and uniqueness for every input.
@@ -94,7 +77,7 @@ runScopeIdConformance({
   factory: () => new HonoAdapter(),
   render: renderHonoComponent,
   renderIslands: null,
-  ledger: null,
+  reference: true,
   serial: true,
 })
 
@@ -104,13 +87,12 @@ for (const adapter of ADAPTERS) {
     factory: adapter.factory,
     render: adapter.render,
     renderIslands: adapter.renderIslands,
-    ledger: adapter.ledger,
     serial: true,
     onRenderError: err => err instanceof adapter.notAvailable || (adapter.alsoMissing?.test(err.message) ?? false),
   })
 }
 
-describe('the ledgers', () => {
+describe('the adapters held to the corpus', () => {
   test('all nine template adapters are held to the corpus', () => {
     expect(ADAPTERS.map(a => a.name).sort()).toEqual([
       'blade',
@@ -123,24 +105,6 @@ describe('the ledgers', () => {
       'twig',
       'xslate',
     ])
-  })
-
-  test('a pending adapter cites a silent registry entry that exists', () => {
-    for (const adapter of ADAPTERS) {
-      const pending = adapter.ledger.pending
-      if (pending) expect([adapter.name, findLimitation(pending.limitation)?.kind]).toEqual([adapter.name, 'silent'])
-    }
-  })
-
-  test('a byDesign declaration cites a by-design entry that lists the input and says what differs', () => {
-    for (const adapter of ADAPTERS) {
-      for (const [fixture, { limitation }] of Object.entries(adapter.ledger.byDesign ?? {})) {
-        const entry = findLimitation(limitation)
-        expect([adapter.name, fixture, entry?.kind]).toEqual([adapter.name, fixture, 'by-design'])
-        expect(entry?.actual).toBeDefined()
-        expect(entry?.fixtures).toContain(fixture)
-      }
-    }
   })
 })
 

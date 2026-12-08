@@ -93,11 +93,12 @@ function indexRegions(root: ParentNode, selector: string): Map<string, Element> 
  * mounted when just an inner region changed (the deepest differing region is the
  * one that swaps).
  *
- * The normalization matters: a top-level island's scope id is randomized per
- * server render (`<div bf-s="Counter_a1b2c3">`), so two renders of the *same*
- * region are never byte-identical. Comparing raw `innerHTML` would flag every
- * region containing an island as "changed" and swap away its state — the
- * opposite of v2's goal. The diff therefore compares *content*, ignoring the
+ * The normalization matters: a scope id is derived from where its instance
+ * renders (`<div bf-s="Counter_a1b2c3.main">`, spec/scope-ids.md), so the same
+ * region content rendered under two pages is not byte-identical: its host's
+ * slot scope, the page's own position, differs. Comparing raw `innerHTML` would
+ * flag every region containing an island as "changed" and swap away its state —
+ * the opposite of v2's goal. The diff therefore compares *content*, ignoring the
  * scope-id-carrying markers (`bf-s`, `bf-h`, and the id inside `bf-scope:`
  * comments); the structural markers (`bf` slot refs, `bf-m` slot ids, `bf-r`)
  * and any props stay, so a real content/prop change is still detected.

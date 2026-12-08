@@ -24,7 +24,7 @@
 // against (#2785). Those callers use `loadAllCompatAdapters` below, which
 // throws instead of returning a subset.
 
-import type { ConformancePins, RenderDivergences, ScopeIdLedger, TemplateAdapter } from '@barefootjs/jsx'
+import type { ConformancePins, RenderDivergences, TemplateAdapter } from '@barefootjs/jsx'
 
 interface CompatAdapterSpec {
   pkg: string
@@ -80,12 +80,6 @@ export interface LoadedCompatAdapter {
    * matches), or `{}` when it exports none.
    */
   dataPointDivergences: Readonly<Record<string, { limitation: string }>>
-  /**
-   * The package's exported `scopeIdLedger` (what it declares about the
-   * scope ids it renders for the scope-id corpus, `packages/adapter-tests`),
-   * or `{}` when it exports none.
-   */
-  scopeIdLedger: ScopeIdLedger
 }
 
 export interface SkippedCompatAdapter {
@@ -126,7 +120,6 @@ export async function loadCompatAdapters(): Promise<{
     const renderDivergences = (mod.renderDivergences as RenderDivergences | undefined) ?? {}
     const dataPointDivergences =
       (mod.dataPointDivergences as Readonly<Record<string, { limitation: string }>> | undefined) ?? {}
-    const scopeIdLedger = (mod.scopeIdLedger as ScopeIdLedger | undefined) ?? {}
     // One throwaway instance just to read `.name` — the real per-compile
     // instances always come from `factory()` below.
     const probe = new AdapterClass()
@@ -137,7 +130,6 @@ export async function loadCompatAdapters(): Promise<{
       pins,
       renderDivergences,
       dataPointDivergences,
-      scopeIdLedger,
     })
   }
 

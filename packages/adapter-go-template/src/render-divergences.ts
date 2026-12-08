@@ -73,7 +73,7 @@
  * toggling signal keeps its `nil` zero value.)
  */
 
-import type { RenderDivergences, ScopeIdLedger } from '@barefootjs/jsx'
+import type { RenderDivergences } from '@barefootjs/jsx'
 
 // #2994 graduated both entries formerly here (`module-const-arrow-helper`,
 // `module-function-helper-chain`): a module-scope helper call in a
@@ -471,15 +471,3 @@ export const dataPointDivergences: Readonly<Record<string, { limitation: string 
   // the destructure default applied to an explicit `null`. It now applies
   // only to an absent or `undefined` prop (#3848 U8).
 }
-
-/**
- * What this adapter declares about the scope ids it renders
- * (`packages/adapter-tests/src/scope-id-corpus.ts`, checked by
- * `scope-id-conformance.ts` in this package's conformance run). It mints them
- * per spec/scope-ids.md (`runtime/scope_id.go`, held to the shared vectors; the
- * render walk in `runtime/scope_assign.go`), so every corpus input equals the
- * Hono reference's ids and nothing is declared: the suite fails if a difference
- * appears, and `byDesign` (citing a `by-design` registry entry) is where a
- * difference the runtime cannot avoid would go.
- */
-export const scopeIdLedger: ScopeIdLedger = {}

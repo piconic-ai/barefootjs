@@ -7,7 +7,7 @@
  * a re-created file.
  */
 
-import type { RenderDivergences, ScopeIdLedger } from '@barefootjs/jsx'
+import type { RenderDivergences } from '@barefootjs/jsx'
 
 // #2994/#3000/#3012 fixed the silent-render divergence on all 8 sibling
 // non-JS adapters by teaching their `call()` fallback to refuse the shape
@@ -191,13 +191,3 @@ export const dataPointDivergences: Readonly<Record<string, { limitation: string 
   // the seed applied a destructure default to an explicit `null`. It now
   // applies only to an absent or `undefined` prop (#3848 U7).
 }
-
-/**
- * What this adapter declares about the scope ids it renders
- * (`packages/adapter-tests/src/scope-id-corpus.ts`, checked by
- * `scope-id-conformance.ts` in this package's conformance run). The runtime
- * mints scope ids per spec/scope-ids.md (`ScopeId.java`, `Bf.client_root` /
- * `Bf.server_root`), so every corpus input is held to the Hono reference's ids
- * and no input is declared by design.
- */
-export const scopeIdLedger: ScopeIdLedger = {}
