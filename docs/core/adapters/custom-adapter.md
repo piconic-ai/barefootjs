@@ -96,7 +96,7 @@ Production adapters also handle:
 
 ## Conformance
 
-The fixtures under `packages/adapter-tests/fixtures/` are the acceptance gate: each compiles a component through every adapter and compares the rendered HTML. Every fixture's `expectedHtml` is generated from the Hono reference adapter, so Hono's output is the contract a new adapter is measured against, scope ids included. The helpers a template may call are specified in [`spec/template-helpers.md`](https://github.com/piconic-ai/barefootjs/blob/main/spec/template-helpers.md); the package layering rules are in [`spec/adapter-architecture.md`](https://github.com/piconic-ai/barefootjs/blob/main/spec/adapter-architecture.md).
+The fixtures under `packages/adapter-tests/fixtures/` are the acceptance gate: each compiles a component through every adapter and compares the rendered HTML. Every fixture's `expectedHtml` is generated from the Hono reference adapter, so Hono's output is the contract a new adapter is measured against. The fixture comparison normalizes scope-id suffixes, so scope ids are held by their own corpus instead (see "Scope ids" below). The helpers a template may call are specified in [`spec/template-helpers.md`](https://github.com/piconic-ai/barefootjs/blob/main/spec/template-helpers.md); the package layering rules are in [`spec/adapter-architecture.md`](https://github.com/piconic-ai/barefootjs/blob/main/spec/adapter-architecture.md).
 
 ## Scope ids
 

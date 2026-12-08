@@ -348,11 +348,10 @@ Landed and in force:
 
 What stays random, and why:
 
-- A Hono compiled component stringified outside every render entry (no per-render state to keep
-  the used-set in), and components rendered with `hono/jsx` directly (they track no call paths or
-  domains; their roots are told apart by the occurrence number).
-- A permanent node that arrives through an opaque spread or hand-written host HTML is not a
-  unit (see "Units").
+- A Hono compiled component stringified outside every render entry, where no render domain holds
+  a used-set. Inside a render entry every id is minted by the contract, including the roots of
+  components written with `hono/jsx` directly: they have no call path (told apart by the
+  occurrence number, so ids are stable but depend on render order there).
 - Test tooling only: the `TestAdapter` of `@barefootjs/jsx` (a sketch for reading the IR), the CSR
   conformance harness, and the temp-directory names of the native render harnesses. Their ids are
   normalized away by conformance (`packages/adapter-tests/src/html-normalize.ts`), which compares
@@ -360,6 +359,8 @@ What stays random, and why:
 
 Not covered, by design or not yet:
 
+- A permanent node that arrives through an opaque spread or hand-written host HTML is not a unit
+  (see "Units"): what it holds is minted in the unit around it.
 - A fragment unit has no declaration: nothing in a component or a render option declares a
   namespace, so a fragment is only a unit kind a backend can be told about at render time.
 - Hono's own `Suspense` retry and `ErrorBoundary` fallback (their element ids and re-renders are
