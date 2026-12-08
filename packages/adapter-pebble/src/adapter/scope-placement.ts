@@ -14,7 +14,7 @@
  * them before a renderer or a template sees the props.
  */
 
-import { derivesScopeFromSlot, type AttrValue, type IRComponent, type IRProp, type IRScopeUnit, type ObjectLiteralProperty, type ParsedExpr, freeIdentifiers } from '@barefootjs/jsx'
+import { derivesScopeFromSlot, type AttrValue, type IRComponent, type IRProp, type IRScopeUnit, type ObjectLiteralProperty, type ParsedExpr, freeIdentifiers, isFunctionShapedExpression } from '@barefootjs/jsx'
 import { pebbleHashKey, pebbleStringLiteral } from './lib/pebble-naming.ts'
 
 /** How the adapter spells an attribute value (a permanent key that is computed at render) as a Pebble expression. */
@@ -131,9 +131,10 @@ function selectFunction(parsed: ParsedExpr | undefined, name: string, scope: Fun
   switch (parsed.kind) {
     case 'arrow':
       return ALWAYS
-    // A block-bodied arrow parses as `unsupported`; written as a handler it is a function.
+    // A block-bodied arrow parses as `unsupported`; it is a function only when its source is function-shaped
+    // (`void 0` is unsupported too, and is data).
     case 'unsupported':
-      return /^on[A-Z]/.test(name) ? ALWAYS : null
+      return isFunctionShapedExpression(parsed.raw) ? ALWAYS : null
     case 'identifier':
       return scope.functionNames.has(parsed.name) && !scope.isBound(parsed.name) ? ALWAYS : null
     case 'member':
@@ -156,13 +157,21 @@ function when(test: ParsedExpr, then: Branch, otherwise: Branch): Selection | nu
   return then.picks || otherwise.picks ? { kind: 'when', test, then, otherwise } : null
 }
 
-/** `a && fn` picks `fn` when `a` holds, else it is `a`; `a || fn` is `a` (picking what it picks) when `a` holds, else `fn`. `??` is not a test of truthiness and picks none. */
+const NOT_NULLISH = (expr: ParsedExpr): ParsedExpr => ({
+  kind: 'binary',
+  op: '!=',
+  left: expr,
+  right: { kind: 'literal', value: null, literalType: 'null' },
+})
+
+/** `a && fn` picks `fn` when `a` holds, else it is `a`; `a || fn` is `a` (picking what it picks) when `a` holds, else `fn`. `a ?? fn` is `a` unless `a` is nullish. */
 function selectLogical(parsed: Extract<ParsedExpr, { kind: 'logical' }>, name: string, scope: FunctionScope): Selection | null {
   const left = { picks: selectFunction(parsed.left, name, scope), expr: parsed.left }
   const right = { picks: selectFunction(parsed.right, name, scope), expr: parsed.right }
   if (parsed.op === '&&') return when(parsed.left, right, { picks: null, expr: parsed.left })
   if (parsed.op === '||') return when(parsed.left, left, right)
-  return null
+  // `a ?? fn` is `a` unless `a` is nullish.
+  return when(NOT_NULLISH(parsed.left), left, right)
 }
 
 /**
@@ -192,19 +201,25 @@ function spreadLiteral(expr: ParsedExpr, scope: FunctionScope): Extract<ParsedEx
   return expr.kind === 'identifier' && !scope.isBound(expr.name) ? (scope.constants.get(expr.name) ?? null) : null
 }
 
+/** A callback prop (`onPick`, `ref`): the template is never given its value. */
+function isEventProp(name: string): boolean {
+  return /^on[A-Z]/.test(name) || name === 'ref'
+}
+
 /**
  * Whether the call reads every expression the selection evaluates (its tests,
- * and the values of the branches that pick no function) with the bindings the
- * object's declaration had: none of the names they use is rebound at the call.
- * The branches that pick a function are not evaluated, so what is inside a
- * function body does not matter.
+ * and for a prop that is passed as data the values of the branches that pick no
+ * function) with the bindings the object's declaration had: none of the names
+ * they use is rebound at the call. The branches that pick a function are not
+ * evaluated, and a callback prop's other branches are only absent, so what is
+ * inside them does not matter.
  */
-function evaluatedAtCall(selection: Selection, scope: FunctionScope): boolean {
+function evaluatedAtCall(selection: Selection, isEvent: boolean, scope: FunctionScope): boolean {
   if (selection.kind === 'always') return true
-  const exprs = [selection.test, ...[selection.then, selection.otherwise].filter(b => !b.picks).map(b => b.expr)]
-  const free = exprs.map(freeIdentifiers)
-  return free.every(ids => ids !== null && [...ids].every(id => !scope.isBound(id)))
-    && [selection.then, selection.otherwise].every(b => !b.picks || evaluatedAtCall(b.picks, scope))
+  const branches = [selection.then, selection.otherwise]
+  const exprs = [selection.test, ...(isEvent ? [] : branches.filter(b => !b.picks).map(b => b.expr))]
+  return exprs.map(freeIdentifiers).every(ids => ids !== null && [...ids].every(id => !scope.isBound(id)))
+    && branches.every(b => !b.picks || evaluatedAtCall(b.picks, isEvent, scope))
 }
 
 /** `callbacks.pick`, where `callbacks` is a local object literal. A function chosen by a test inside it is recognised where the call does not rebind a name the initializer uses. */
@@ -218,7 +233,7 @@ function selectMember(parsed: Extract<ParsedExpr, { kind: 'member' }>, name: str
   // then the test is not evaluated at the call; where no name is rebound it is.
   const selection = entry ? selectFunction(entry, name, scope) : null
   if (!selection || selection.kind === 'always') return selection
-  return evaluatedAtCall(selection, scope) ? selection : null
+  return evaluatedAtCall(selection, isEventProp(name), scope) ? selection : null
 
 }
 
@@ -274,7 +289,7 @@ function selectedPebble(selection: Selection | null, expr: ParsedExpr, isEvent: 
 export function callbackMarkEntry(name: string, value: AttrValue, spell: SelectionPebble): string | null {
   const selection = CALLBACK_VALUES.get(value)
   if (!selection) return null
-  return `${pebbleHashKey(name)}: ${selectedPebble(selection, { kind: 'identifier', name }, /^on[A-Z]/.test(name) || name === 'ref', spell)}`
+  return `${pebbleHashKey(name)}: ${selectedPebble(selection, { kind: 'identifier', name }, isEventProp(name), spell)}`
 }
 
 export interface PlacementContext {
