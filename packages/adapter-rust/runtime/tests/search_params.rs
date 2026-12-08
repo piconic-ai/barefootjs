@@ -58,7 +58,7 @@ fn to_value_exposes_get_method_to_templates() {
 
     let env = barefootjs::backend_minijinja::build_environment(&dir);
     let session = barefootjs::RenderSession::new();
-    let root = barefootjs::BfInstance::root(session, "test");
+    let root = barefootjs::BfInstance::root(session).pin_scope_id("test");
     let vars = barefootjs::num::JsValue::Object(Default::default());
     let extra = vec![("searchParams".to_string(), SearchParams::new("sort=price").to_value())];
     let out = barefootjs::backend_minijinja::render_entry(&env, "t", root.as_mj_value(), &vars, &extra).unwrap();

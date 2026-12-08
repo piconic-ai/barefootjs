@@ -155,7 +155,7 @@ fn register_from_flat_manifest_wires_render_child() {
     register_components_from_manifest(&session, &manifest, &HashMap::new());
 
     let env = backend_minijinja::build_environment(&dir.0);
-    let root = BfInstance::root(Arc::clone(&session), "test".to_string());
+    let root = BfInstance::root(Arc::clone(&session)).pin_scope_id("test");
     let html = backend_minijinja::render_named(&env, "post_list", root.as_mj_value(), &JsValue::Object(BTreeMap::new())).unwrap();
     assert_eq!(html.trim(), "Hello/false");
 }
@@ -183,7 +183,7 @@ fn register_from_flat_manifest_applies_signal_init_override() {
     register_components_from_manifest(&session, &manifest, &signal_init);
 
     let env = backend_minijinja::build_environment(&dir.0);
-    let root = BfInstance::root(Arc::clone(&session), "test".to_string());
+    let root = BfInstance::root(Arc::clone(&session)).pin_scope_id("test");
     let html = backend_minijinja::render_named(&env, "root", root.as_mj_value(), &JsValue::Object(BTreeMap::new())).unwrap();
     assert_eq!(html.trim(), "9");
 }
@@ -217,7 +217,7 @@ fn register_from_flat_manifest_override_wins_over_caller_prop() {
     register_components_from_manifest(&session, &manifest, &signal_init);
 
     let env = backend_minijinja::build_environment(&dir.0);
-    let root = BfInstance::root(Arc::clone(&session), "test".to_string());
+    let root = BfInstance::root(Arc::clone(&session)).pin_scope_id("test");
     let html = backend_minijinja::render_named(&env, "root", root.as_mj_value(), &JsValue::Object(BTreeMap::new())).unwrap();
     // The caller passed `level: 3`, but the `signal_init` override (9) wins.
     assert_eq!(html.trim(), "9");
@@ -240,24 +240,30 @@ fn register_from_ui_prefixed_manifest_entry() {
     register_components_from_manifest(&session, &manifest, &HashMap::new());
 
     let env = backend_minijinja::build_environment(&dir.0);
-    let root = BfInstance::root(Arc::clone(&session), "test".to_string());
+    let root = BfInstance::root(Arc::clone(&session)).pin_scope_id("test");
     let html = backend_minijinja::render_named(&env, "root", root.as_mj_value(), &JsValue::Object(BTreeMap::new())).unwrap();
     assert_eq!(html.trim(), "btn");
 }
 
 /// A slotless child (a loop row's root) mints its own `<Name>_<suffix>`
-/// scope id, and the client hydrates it by that prefix, so a `ui/<name>/index`
-/// entry's child is scoped by its export name (`Badge`), not its template
-/// path (`ui/badge/Badge`); a build without `components` keeps the template
-/// name.
+/// scope id, and the client hydrates it by that prefix. The child's template
+/// names the id (`bf.server_root('Badge')`, the export name it was compiled
+/// as), so a `ui/<name>/index` entry's child is scoped by it whichever key or
+/// template path the registry reached it by; a build without `components`
+/// renders its entry template the same way.
 #[test]
 fn slotless_ui_children_are_scoped_by_export_name() {
     let dir = TempDir::new("ui-scope");
     for d in ["ui/badge", "ui/toggle-group", "ui/legacy"] {
         std::fs::create_dir_all(dir.0.join(d)).unwrap();
     }
-    for t in ["ui/badge/Badge", "ui/toggle-group/ToggleGroup", "ui/toggle-group/ToggleGroupItem", "ui/legacy/index"] {
-        dir.write(&format!("{t}.j2"), "<b bf-s=\"{{ bf.scope_attr() }}\"></b>");
+    for (t, name) in [
+        ("ui/badge/Badge", "Badge"),
+        ("ui/toggle-group/ToggleGroup", "ToggleGroup"),
+        ("ui/toggle-group/ToggleGroupItem", "ToggleGroupItem"),
+        ("ui/legacy/index", "Legacy"),
+    ] {
+        dir.write(&format!("{t}.j2"), &format!("{{% set bf = bf.server_root('{name}') %}}<b bf-s=\"{{{{ bf.scope_attr() }}}}\"></b>"));
     }
     dir.write(
         "root.j2",
@@ -293,12 +299,12 @@ fn slotless_ui_children_are_scoped_by_export_name() {
     let session = RenderSession::new();
     register_components_from_manifest(&session, &manifest, &HashMap::new());
     let env = backend_minijinja::build_environment(&dir.0);
-    let root = BfInstance::root(Arc::clone(&session), "test".to_string());
+    let root = BfInstance::root(Arc::clone(&session)).pin_scope_id("test");
     let html = backend_minijinja::render_named(&env, "root", root.as_mj_value(), &JsValue::Object(BTreeMap::new())).unwrap();
     let parts: Vec<&str> = html.trim().split('|').collect();
     let [badge, legacy, group, item] = parts[..] else { panic!("four renders: {html}") };
     assert!(badge.starts_with("<b bf-s=\"Badge_"), "directory key -> export: {badge}");
-    assert!(legacy.starts_with("<b bf-s=\"ui/legacy/index_"), "a build without components keeps the template name: {legacy}");
+    assert!(legacy.starts_with("<b bf-s=\"Legacy_"), "a build without components renders too: {legacy}");
     // The keys a compiled template calls each export of the module by.
     assert!(group.starts_with("<b bf-s=\"ToggleGroup_"), "toggle_group: {group}");
     assert!(item.starts_with("<b bf-s=\"ToggleGroupItem_"), "toggle_group_item: {item}");
@@ -324,7 +330,8 @@ fn held_renderers_are_kept_and_export_keys_win_across_modules() {
         "ui/alert/AlertProvider",
         "ui/alert/Alert",
     ] {
-        dir.write(&format!("{t}.j2"), "<b bf-s=\"{{ bf.scope_attr() }}\"></b>");
+        let name = t.rsplit('/').next().unwrap();
+        dir.write(&format!("{t}.j2"), &format!("{{% set bf = bf.server_root('{name}') %}}<b bf-s=\"{{{{ bf.scope_attr() }}}}\"></b>"));
     }
     dir.write("custom.j2", "custom");
     dir.write(
@@ -373,7 +380,7 @@ fn held_renderers_are_kept_and_export_keys_win_across_modules() {
     register_components_from_manifest(&session, &manifest, &HashMap::new());
     register_components_from_manifest(&session, &manifest, &HashMap::new());
     let env = backend_minijinja::build_environment(&dir.0);
-    let root = BfInstance::root(Arc::clone(&session), "test".to_string());
+    let root = BfInstance::root(Arc::clone(&session)).pin_scope_id("test");
     let html = backend_minijinja::render_named(&env, "root", root.as_mj_value(), &JsValue::Object(BTreeMap::new())).unwrap();
     let parts: Vec<&str> = html.trim().split('|').collect();
     let [group, header, site, toast, alert] = parts[..] else { panic!("five renders: {html}") };
