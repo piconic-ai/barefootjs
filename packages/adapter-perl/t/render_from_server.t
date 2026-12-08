@@ -12,7 +12,7 @@ use BarefootJS;
 # from packages/adapter-jinja/python/tests/test_render_from_server.py.
 #
 # The renderers below stand in for compiled templates: a client component's
-# template calls `client_root` first, a server component's never does.
+# template calls `client_root` first, a server component's `server_root`.
 
 {
     package StubBackend;
@@ -31,17 +31,11 @@ use BarefootJS;
 
 sub new_bf { BarefootJS->new(undef, { backend => StubBackend->new }) }
 
-# What the host's child renderer does: a child instance on the caller's slot.
+# What the host's child renderer does: a child instance placed by what the
+# compiled call passed (`child_of`).
 sub child_of {
     my ($caller, $props) = @_;
-    my $child = new_bf();
-    my $slot = $props->{_bf_slot};
-    $child->_scope_id($caller->_scope_id . '_' . $slot);
-    $child->_is_child(1);
-    $child->_bf_parent($caller->_scope_id);
-    $child->_bf_mount($slot);
-    $child->_child_renderers($caller->_child_renderers);
-    return $child;
+    return $caller->child_of($caller, $props);
 }
 
 sub marker {
@@ -66,7 +60,7 @@ subtest 'a client child of a server component is its own root' => sub {
 
     my $out = $bf->render_from_server('avatar', name => 'Ada', _bf_slot => 's0', key => 'k1');
 
-    like $out, qr/\A<b bf-s="Avatar_\d{6}" bf-r="" bf-p='\{&#34;name&#34;:&#34;Ada&#34;\}'><\/b>\z/,
+    like $out, qr/\A<b bf-s="Avatar_[0-9a-z]{6}" bf-r="" bf-p='\{&#34;name&#34;:&#34;Ada&#34;\}'><\/b>\z/,
         'own scope, a root, no host/slot identity, its own props without the render-only keys';
 };
 
@@ -108,7 +102,7 @@ subtest 'a nested client child does not take the outer call' => sub {
 
     my $out = $bf->render_from_server('panel', title => 'T', _bf_slot => 's0');
 
-    my ($panel_id) = $out =~ /bf-s="(Panel_\d{6})"/;
+    my ($panel_id) = $out =~ /bf-s="(Panel_[0-9a-z]{6})"/;
     ok $panel_id, 'the panel is a root with its own scope id';
     like $out, qr/bf-s="\Q$panel_id\E_s0" bf-h="\Q$panel_id\E" bf-m="s0"><\/b>\z/,
         'its child hangs off the panel scope, as a child, without props of its own';
@@ -119,17 +113,18 @@ subtest 'a server child keeps the slot scope and its client child is a root' => 
     my $bf = new_bf();
     $bf->_scope_id('Page_test');
     $bf->register_child_renderer('avatar', client_renderer('Avatar'));
-    # A server component's template: no client_root, bare bf-s, render_from_server.
+    # A server component's template: `server_root`, bare bf-s, render_from_server.
     $bf->register_child_renderer('row', sub {
         my ($props, $caller) = @_;
         my $child = child_of($caller, $props);
+        $child->server_root('Row');
         return '<li bf-s="' . $child->scope_attr . '" ' . $child->hydration_attrs(0) . '>'
             . $child->render_from_server('avatar', name => $props->{name}, _bf_slot => 's0') . '</li>';
     });
 
     my $out = $bf->render_from_server('row', name => 'Ada', token => 'tok_SECRET', _bf_slot => 's3');
 
-    like $out, qr/\A<li bf-s="Page_test_s3" ><b bf-s="Avatar_\d{6}" bf-r="" bf-p='\{&#34;name&#34;:&#34;Ada&#34;\}'><\/b><\/li>\z/,
+    like $out, qr/\A<li bf-s="Page_test_s3" ><b bf-s="Avatar_[0-9a-z]{6}" bf-r="" bf-p='\{&#34;name&#34;:&#34;Ada&#34;\}'><\/b><\/li>\z/,
         'server row on its slot scope, client child a root';
     unlike $out, qr/tok_SECRET/, 'the server child serializes nothing';
 };
@@ -140,6 +135,7 @@ sub server_renderer {
     return sub {
         my ($props, $caller) = @_;
         my $child = child_of($caller, $props);
+        $child->server_root('Cell');
         return '<td bf-s="' . $child->scope_attr . '" ' . $child->hydration_attrs(0) . '></td>'
             . $child->scope_comment(0) . '<i></i>' . $child->scope_comment_end;
     };
@@ -166,6 +162,7 @@ subtest 'a server grandchild of a client component keeps a host link' => sub {
     $bf->register_child_renderer('section', sub {
         my ($props, $caller) = @_;
         my $child = child_of($caller, $props);
+        $child->server_root('Section');
         return '<section bf-s="' . $child->scope_attr . '" ' . $child->hydration_attrs(0) . '>'
             . $child->render_from_server('cell', _bf_slot => 's0')
             . $child->render_from_server('avatar', name => 'Ada', _bf_slot => 's1')

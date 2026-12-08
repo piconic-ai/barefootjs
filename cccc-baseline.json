@@ -136,10 +136,10 @@
         32
       ],
       "buildPerlProps": [
-        64
+        63
       ],
       "renderMojoComponent": [
-        39
+        38
       ]
     },
     "packages/adapter-pebble/src/test-render.ts": {
@@ -201,10 +201,10 @@
     },
     "packages/adapter-xslate/src/test-render.ts": {
       "buildPerlProps": [
-        47
+        46
       ],
       "renderXslateComponent": [
-        48
+        47
       ]
     },
     "packages/cli/src/commands/add.ts": {

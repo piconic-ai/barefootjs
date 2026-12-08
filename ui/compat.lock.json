@@ -19635,18 +19635,6 @@
           "limitations": [
             "server-component-loop-root-mints-own-scope"
           ]
-        },
-        "mojolicious": {
-          "kind": "render",
-          "limitations": [
-            "server-component-loop-root-mints-own-scope"
-          ]
-        },
-        "xslate": {
-          "kind": "render",
-          "limitations": [
-            "server-component-loop-root-mints-own-scope"
-          ]
         }
       },
       "scope-id-permanent-in-region": {
@@ -19657,18 +19645,6 @@
           ]
         },
         "minijinja": {
-          "kind": "render",
-          "limitations": [
-            "independent-root-across-units"
-          ]
-        },
-        "mojolicious": {
-          "kind": "render",
-          "limitations": [
-            "independent-root-across-units"
-          ]
-        },
-        "xslate": {
           "kind": "render",
           "limitations": [
             "independent-root-across-units"
@@ -23199,18 +23175,6 @@
           "limitations": [
             "independent-root-across-units"
           ]
-        },
-        "mojolicious": {
-          "kind": "render",
-          "limitations": [
-            "independent-root-across-units"
-          ]
-        },
-        "xslate": {
-          "kind": "render",
-          "limitations": [
-            "independent-root-across-units"
-          ]
         }
       },
       "unit-region-child-independent-root": {
@@ -23225,18 +23189,6 @@
           "limitations": [
             "independent-root-across-units"
           ]
-        },
-        "mojolicious": {
-          "kind": "render",
-          "limitations": [
-            "independent-root-across-units"
-          ]
-        },
-        "xslate": {
-          "kind": "render",
-          "limitations": [
-            "independent-root-across-units"
-          ]
         }
       },
       "unit-same-unit-child-keeps-host-link": {
@@ -23247,18 +23199,6 @@
           ]
         },
         "minijinja": {
-          "kind": "render",
-          "limitations": [
-            "independent-root-across-units"
-          ]
-        },
-        "mojolicious": {
-          "kind": "render",
-          "limitations": [
-            "independent-root-across-units"
-          ]
-        },
-        "xslate": {
           "kind": "render",
           "limitations": [
             "independent-root-across-units"
@@ -26345,9 +26285,7 @@
       ],
       "adapters": [
         "go-template",
-        "minijinja",
-        "mojolicious",
-        "xslate"
+        "minijinja"
       ]
     },
     "index-read-capitalised-key-only": {
@@ -27322,9 +27260,7 @@
       ],
       "adapters": [
         "go-template",
-        "minijinja",
-        "mojolicious",
-        "xslate"
+        "minijinja"
       ]
     },
     "server-component-children-toggled-by-client": {
@@ -27361,9 +27297,7 @@
       ],
       "adapters": [
         "go-template",
-        "minijinja",
-        "mojolicious",
-        "xslate"
+        "minijinja"
       ]
     },
     "server-read-unlowered-operator": {

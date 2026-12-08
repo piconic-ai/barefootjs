@@ -344,6 +344,10 @@ describe('adapter registry', () => {
     // BarefootJS::Backend::Xslate.
     expect(xslate.files['app.psgi']).toMatch(/use Plack::Builder/)
     expect(xslate.files['app.psgi']).toContain('BarefootJS::Backend::Xslate')
+    // The runtime mints scope ids (the template's `client_root`); the host
+    // names none and has no random suffix of its own (spec/scope-ids.md).
+    expect(xslate.files['app.psgi']).not.toMatch(/_scope_id\(/)
+    expect(xslate.files['app.psgi']).not.toContain('rand_suffix')
     // Dev-reload SSE endpoint, gated to dev, with the snippet in <body>.
     expect(xslate.files['app.psgi']).toContain('/_bf/reload')
     expect(xslate.files['app.psgi']).toContain('BarefootJS::DevReload->snippet')

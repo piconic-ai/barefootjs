@@ -66,6 +66,16 @@ my %ATTR_DEFAULT = (
     _portal_elements => sub { [] },
     _child_renderers => sub { {} },
     _is_child        => 0,
+    # The scope-id state (spec/scope-ids.md, "Scope ids" below): the id bases
+    # one render has minted (shared by reference with every child and island
+    # of the render), the unit this instance renders in, the row keys of the
+    # loops its template is in, and whether its scope entry already ran.
+    _used            => sub { {} },
+    _unit            => sub { $BarefootJS::ScopeId::DOCUMENT_UNIT },
+    _row_base        => '',
+    _row_keys        => sub { [] },
+    _row_counts      => sub { {} },
+    _entered         => 0,
     # Lazily fall back to the Mojo reference backend so a bare-blessed
     # instance (the pure-function unit tests) and the historical
     # `BarefootJS->new($c, ...)` callers keep working unchanged. A non-Mojo
@@ -84,10 +94,13 @@ my %ATTR_DEFAULT = (
 # _bf_parent / _bf_mount — slot identity when this scope is slot-attached
 # _props       — props serialised into bf-p / the scope comment
 # _data_key    — keyed-loop-item key, emitted as data-key on the scope root
+# _used / _unit / _recv / _row_base / _row_keys / _call_site / _entered —
+#                scope-id state (see "Scope ids")
 for my $attr (qw(
     c config backend
     _scripts _script_seen _preloads _preload_seen _portal_elements _scope_id _is_child _bf_parent _bf_mount _props
     _data_key _child_renderers
+    _used _unit _recv _row_base _row_keys _row_counts _call_site _entered
 )) {
     no strict 'refs';
     *{"BarefootJS::$attr"} = sub {
@@ -159,7 +172,8 @@ sub scope_attr ($self) {
     return $self->_scope_id // '';
 }
 
-# Emits `bf-h="<host>" bf-m="<slot>" bf-r=""` conditionally.
+# Emits `bf-h="<host>" bf-m="<slot>" bf-call="<call site>" bf-r=""`
+# conditionally (`bf-call` only on an independent root, see `client_root`).
 # See spec/compiler.md "Slot identity".
 #
 # A server component's template passes a false `$hydratable`: it is never a
@@ -178,6 +192,14 @@ sub hydration_attrs ($self, $hydratable = 1) {
     if (defined $mount && length $mount) {
         my $m = $mount =~ s/"/&quot;/gr;
         push @parts, qq{bf-m="$m"};
+    }
+    # An independent root (see `client_root`) names its call site: the id its
+    # host would have given the call, which the host's own template derives
+    # the same way when it hydrates.
+    my $call_site = $self->_call_site;
+    if ($hydratable && defined $call_site && length $call_site) {
+        my $call = $call_site =~ s/"/&quot;/gr;
+        push @parts, qq{bf-call="$call"};
     }
     if ($hydratable && !$self->_is_child) {
         push @parts, q{bf-r=""};
@@ -446,6 +468,12 @@ our $ISLAND_PROPS;
 # outside any call (a page root).
 our $LINKED;
 
+# Whether the innermost `render_child` / `render_from_server` call in progress
+# was made by a server component's template (`render_from_server`): the child
+# is then placed on the scope of that component and, when it is a client
+# component, is a hydration root of its own (see `child_of`, `client_root`).
+our $FROM_SERVER;
+
 # The (host, slot) this render names. None for a server component (a false
 # `$hydratable`) with no `"use client"` component above it: its scope id does
 # not start with a client component's.
@@ -467,18 +495,109 @@ sub render_from_server ($self, $name, @args) {
     return $self->_render_child($name, 1, @args);
 }
 
-# Called first by the template of every `"use client"` component. When a
-# server component's template is rendering this one (`render_from_server`),
-# the instance turns into a hydration root: its own `<name>_<suffix>` scope id
-# (the one the client resolves the component's init by), no host/slot
-# identity, and the caller's props as its `bf-p`. Rendered any other way (a
-# page root, an island, a child of a `"use client"` component) nothing
-# changes. Returns ''.
-sub client_root ($self, $name) {
+# ---------------------------------------------------------------------------
+# Scope ids (spec/scope-ids.md)
+# ---------------------------------------------------------------------------
+#
+# Every compiled template starts with `client_root` (a `"use client"`
+# component) or `server_root` (a component without the directive), after its
+# seeds. They settle the instance's scope id from where it renders:
+#
+#   * a CHILD (`child_of`: a compiled parent called it): the id the parent gave
+#     it when that id belongs to the instance's own unit, else an id minted from
+#     the parent's slot scope, the row path of the loops around the call, and
+#     the name;
+#   * a ROOT (nothing compiled placed it: the page's own component, an
+#     `island`): minted from its name and an EMPTY call path. A template
+#     runtime cannot track the sibling ordinals a hand-written tree has, so
+#     (spec "Positions") roots of one name are told apart by the occurrence
+#     number alone, which follows render order. Template rendering is
+#     synchronous, so render order is source order.
+#
+# There is no host input for a scope id: the runtime always mints, from a
+# used-set that belongs to one render (`_used`, shared by reference with every
+# child and island of the render). `_scope_id` stays as an accessor for the
+# runtime and for tests that pin a root's id.
+
+# The unit a `<Region id>` opens.
+sub region_unit ($self, $region_id) {
+    return { kind => 'region', id => _attr_text($region_id) };
+}
+
+# The permanent unit a node with `data-bf-permanent={$marker}` and `id={$id}`
+# opens, or undef when it names no key (the router reads such a node as
+# ordinary content). The key is evaluated here, at render, so a per-row key
+# works.
+sub permanent_unit ($self, $marker, $id = undef) {
+    my $key = BarefootJS::ScopeId::permanent_key_of(_attr_text($marker), _attr_text($id));
+    return defined $key ? { kind => 'permanent', key => $key } : undef;
+}
+
+# The attribute text a value renders as (`false` is the text `false`; only
+# `undefined` and `null` omit the attribute): a unit's key is read the way the
+# router reads the attribute.
+sub _attr_text ($value) {
+    return _nullish($value) ? '' : _js_string($value);
+}
+
+# Called at the start of a loop row that renders a component call: `$key` (the
+# row's key, else its index) joins the row path of the calls inside. A key that
+# is not a string or an integer is stringified as JS `String()` does; a
+# non-finite number is refused. Returns ''.
+sub row_push ($self, $key) {
+    BarefootJS::ScopeId::row_key_text($key);
+    push @{ $self->_row_keys }, $key;
+    return '';
+}
+
+# The row count of a loop whose row index is the count of the rows the loop
+# keeps (a `.filter().map()` loop, whose JS index is the index after
+# filtering; an object iteration, which binds no index): `$id` names the loop.
+# For a template language with no way to count by itself. `row_count_reset`
+# starts the count where the loop starts and returns ''; `row_next` is the
+# index of the row that reads it, and counts the row; `row_push_counted` is
+# `row_push` of that index. Each of the last two is called once per kept row.
+sub row_count_reset ($self, $id) {
+    $self->_row_counts->{$id} = 0;
+    return '';
+}
+
+sub row_next ($self, $id) {
+    return $self->_row_counts->{$id}++;
+}
+
+sub row_push_counted ($self, $id) {
+    return $self->row_push($self->row_next($id));
+}
+
+# Called at the end of the row `row_push` began. Returns ''.
+sub row_pop ($self) {
+    pop @{ $self->_row_keys };
+    return '';
+}
+
+sub _row_path ($self) {
+    return BarefootJS::ScopeId::row_path($self->_row_base // '', @{ $self->_row_keys });
+}
+
+# Called by the template of every `"use client"` component, after its seeds.
+# `$own` is the unit its root element opens (`region_unit` / `permanent_unit`),
+# if any. Settles the instance's scope id (see above).
+#
+# An instance that renders in another unit than the component that called it
+# (a child written inside a `<Region>` or a permanent node of its host, or
+# whose root opens one), or that a server component's template renders, is an
+# independent root: it initializes itself, so it carries no host link, a root
+# marker, its own `bf-p` (the props of the call, as the caller passed them)
+# and, when its host is another client component, `bf-call` naming the call
+# site. Rendered any other way (a page root, an island, a child of a
+# `"use client"` component in its host's unit) it only gets its id.
+# Returns ''.
+sub client_root ($self, $name, $own = undef, $reserve = 0) {
+    my $independent = $self->_enter($name, $own, 0, $reserve);
     my $props = $ISLAND_PROPS;
-    return '' unless $props;
+    return '' unless $independent && $props;
     $ISLAND_PROPS = undef;
-    $self->_scope_id($name . '_' . scope_id_suffix());
     $self->_is_child(0);
     $self->_bf_parent(undef);
     $self->_bf_mount(undef);
@@ -486,15 +605,186 @@ sub client_root ($self, $name) {
     return '';
 }
 
-# The props a server component passed a child, as the child's `bf-p` carries
-# them when it is a hydration root: the caller's values, without the
-# render-only keys (`_bf_slot`, `key`) and without captured JSX (`children`,
-# a JSX-valued prop: markup the engine already rendered), which is in the
-# page and is not data.
+# `client_root` for the template of a component without `"use client"`: such a
+# component takes its host's scope instead of minting its own, unless it
+# renders in another unit than its host (its root element opens one) or
+# nothing placed it. Never a hydration root. Returns ''.
+sub server_root ($self, $name, $own = undef, $reserve = 0) {
+    $self->_enter($name, $own, 1, $reserve);
+    return '';
+}
+
+# Settle this instance's unit and scope id. Returns whether it is an
+# independent root (a client component that renders in another unit than its
+# host, or that a server component rendered).
+sub _enter ($self, $name, $own, $host_scope, $reserve = 0) {
+    # A template whose root varies names its scope where each root element is
+    # written, and two of them may render (a fragment of roots): the first
+    # settles the instance.
+    return 0 if $self->_entered;
+    $self->_entered(1);
+    my $recv = $self->_recv;
+    my $context_unit = $recv ? $recv->{unit} : $BarefootJS::ScopeId::DOCUMENT_UNIT;
+    my $unit = $own // $context_unit;
+    $self->_unit($unit);
+    my $used = $self->_used;
+    if (!$recv) {
+        # Nothing compiled placed it. A scope id set by hand (a test) stays;
+        # otherwise the runtime mints a root.
+        return 0 if defined $self->_scope_id;
+        # A component whose root branches open different units (`$reserve`)
+        # mints in the unit it renders in first, and again in the unit of the
+        # branch that renders; the first id is held in the used-set and never
+        # written (spec/scope-ids.md "Positions").
+        BarefootJS::ScopeId::mint_scope_id($used, $name, { kind => 'root', unit => $context_unit, path => '' })
+            if $reserve && _opens_other_unit($own, $context_unit);
+        $self->_scope_id(BarefootJS::ScopeId::mint_scope_id(
+            $used, $name, { kind => 'root', unit => $unit, path => '' },
+        ));
+        return 0;
+    }
+    $self->_settle_scope_id($name, $context_unit, $recv, $host_scope, 0)
+        if $reserve && _opens_other_unit($own, $context_unit);
+    my ($crossed, $parent, $instance, $scope) = $self->_settle_scope_id($name, $unit, $recv, $host_scope, 1);
+    if ($crossed) {
+        $self->_bf_parent(undef);
+        $self->_bf_mount(undef);
+        $self->_call_site($instance || $scope) if !$host_scope;
+    }
+    return $crossed || (!$host_scope && $recv->{from_server}) ? 1 : 0;
+}
+
+# Whether a branch's own unit (`$own`, undef when its key came out empty and it
+# opens none) is another unit than the one the component renders in.
+sub _opens_other_unit ($own, $context_unit) {
+    return defined $own
+        && BarefootJS::ScopeId::unit_tag($context_unit) ne BarefootJS::ScopeId::unit_tag($own);
+}
+
+# The scope id of this instance if it renders in `$unit`: adopted from its
+# caller, or minted into the render's used-set. `$final` is false for the id a
+# component reserves before its branch names its own unit: nothing is stored
+# then. Returns whether `$unit` is another unit than the caller's, and the
+# instance / scope the caller placed.
+sub _settle_scope_id ($self, $name, $unit, $recv, $host_scope, $final) {
+    my $crossed = BarefootJS::ScopeId::unit_tag($recv->{caller_unit}) ne BarefootJS::ScopeId::unit_tag($unit);
+    _refuse_unsendable($name, $unit, $recv) if $crossed && !$host_scope && $final;
+    my $base = $recv->{base};
+    # `$instance` is what a client caller hands a slot child to adopt; `$scope`
+    # is the position of one the caller leaves to mint (a row root, or any
+    # child of a server component).
+    my $gives_scope = $recv->{from_server} || $recv->{own};
+    my $instance = $gives_scope ? undef : $base;
+    my $scope    = $gives_scope ? $base : undef;
+    my $parent   = $host_scope ? ($scope || $instance) : ($instance || $scope);
+    my $adoptable = $host_scope ? $parent : $instance;
+    if ($adoptable && !$crossed) {
+        if ($final) {
+            $self->_scope_id($adoptable);
+            $self->_row_base($recv->{row});
+        }
+    } else {
+        my $position = $parent
+            ? { kind => 'child', unit => $unit, parent => $parent, row => $recv->{row} }
+            : { kind => 'root',  unit => $unit, path => '' };
+        my $id = BarefootJS::ScopeId::mint_scope_id($self->_used, $name, $position);
+        if ($final) {
+            $self->_scope_id($id);
+            $self->_row_base('');
+        }
+    }
+    return ($crossed, $parent, $instance, $scope);
+}
+
+# An independent root takes props that can be serialized only: a signal, a
+# memo or a value read from one belongs to the instance that created it
+# (spec/scope-ids.md "Ownership across units"). A template receives data, not
+# JS functions, so what can reach this check is the props the compiler marked
+# as reactive (`_bf_unsendable`: their value arrives as plain data, frozen at
+# the server's value). A CODE ref a host passes is not among them: the render
+# materializes every CODE ref prop as captured markup (`render_child`) before
+# the child sees it, so it never arrives as a function; the handlers a
+# template call never passes (`onX={...}` is client code) are the compiler's
+# check (BF121). This is a render-time error because nothing earlier can see
+# a callee compiled in another build.
+sub _refuse_unsendable ($name, $unit, $recv) {
+    my @refused = @{ $recv->{unsendable} || [] };
+    return unless @refused;
+    my ($host) = ($recv->{host} // '') =~ /\A([^_]+)_/;
+    die '[barefootjs] ' . BarefootJS::ScopeId::unsendable_crossing_message(
+        $name, BarefootJS::ScopeId::describe_scope_unit($unit), $host, \@refused,
+    ) . "\n";
+}
+
+# The instance a child renderer renders a child component with, for a call
+# `$caller`'s template made with `$props` (the hashref `render_child` hands the
+# renderer). The one place that turns what a compiled call passes into the
+# child's position: its host scope and slot, the row path of the loops around
+# the call, the unit the call is written in and the props that cannot cross a
+# unit. Takes those keys, and the JSX `key`, off `$props`; the child's template
+# then settles its id (`client_root` / `server_root`). `$self` is the instance
+# that holds the render's registry and collectors (the page root). A host's own
+# child renderer calls this instead of building the child by hand.
+sub child_of ($self, $caller, $props) {
+    my $host  = $caller // $self;
+    my $child = BarefootJS->new($self->c, { backend => $self->backend });
+    my $slot_id    = delete $props->{_bf_slot};
+    my $own        = delete $props->{_bf_own};
+    my $call_unit  = delete $props->{_bf_unit};
+    my $unsendable = delete $props->{_bf_unsendable};
+    # JSX `key` (a reserved prop) -> data-key on the child's scope root for
+    # keyed-loop reconciliation (see `data_key_attr`).
+    my $data_key = delete $props->{key};
+    $child->_data_key($data_key) unless _nullish($data_key);
+    my $host_scope = $host->_scope_id // $self->_scope_id;
+    $child->_recv({
+        base        => $slot_id ? $host_scope . '_' . $slot_id : $host_scope,
+        from_server => $FROM_SERVER ? 1 : 0,
+        own         => $own ? 1 : 0,
+        row         => $host->_row_path,
+        unit        => $call_unit // $host->_unit,
+        caller_unit => $host->_unit,
+        unsendable  => $unsendable // [],
+        host        => $host_scope,
+    });
+    $child->_is_child(1);
+    # (#1249) Slot identity: host scope + slot id. Emitted as bf-h / bf-m
+    # attributes by hydration_attrs.
+    if ($slot_id) {
+        $child->_bf_parent($host_scope);
+        $child->_bf_mount($slot_id);
+    }
+    $self->share_with($child);
+    return $child;
+}
+
+# Hand `$other` this render's registry and collectors, by reference: a child's
+# `register_script`, a nested `render_child` and every mint land in the one page
+# they belong to (#1897, #3119).
+sub share_with ($self, $other) {
+    $other->_child_renderers($self->_child_renderers);
+    $other->_used($self->_used);
+    $other->$_($self->$_) for qw(_scripts _script_seen _preloads _preload_seen _portal_elements);
+    return $other;
+}
+
+# The keys a compiled template adds to a child call's props for the runtime
+# (`child_of` takes them off): the slot the call is mounted at, the row-root
+# flag, the unit the call is written in, the props the compiler found cannot
+# cross a unit. Never the child's own props.
+my @RESERVED_CALL_KEYS = qw(_bf_slot _bf_own _bf_unit _bf_unsendable);
+my %RENDER_ONLY_KEYS = map { $_ => 1 } (@RESERVED_CALL_KEYS, 'key');
+
+# The props a call passed a child, as the child's `bf-p` carries them when it
+# is a hydration root (a child a server component renders, or one that renders
+# in another scope unit than its host): the caller's values, without the
+# render-only keys (`_bf_slot`, `_bf_own`, `_bf_unit`, `_bf_unsendable`, `key`)
+# and without captured JSX (`children`, a JSX-valued prop: markup the engine
+# already rendered), which is in the page and is not data.
 sub _island_props ($props) {
     my %out;
     for my $key (keys %$props) {
-        next if $key eq '_bf_slot' || $key eq 'key';
+        next if $RENDER_ONLY_KEYS{$key};
         my $value = $props->{$key};
         next if ref($value) eq 'CODE';
         next if blessed($value)
@@ -529,9 +819,12 @@ sub _render_child ($self, $name, $from_server, @args) {
     # object; rendering is synchronous, so it always holds the keys of the
     # component whose template is running.
     local $CALLER_KEYS = { map { $_ => 1 } keys %props };
-    # A plain `render_child` clears the record, so a client component's own
-    # child never takes the props of the call that rendered its parent.
-    local $ISLAND_PROPS = $from_server ? _island_props(\%props) : undef;
+    # The props this call passed, for the child to take as its own `bf-p` when
+    # it becomes a hydration root (`client_root`). A nested call replaces the
+    # record, so a client component's own child never takes the props of the
+    # call that rendered its parent.
+    local $ISLAND_PROPS = _island_props(\%props);
+    local $FROM_SERVER = $from_server ? 1 : 0;
     # A client component's template (`render_child`) links what it renders.
     # A server component's (`render_from_server`) passes on the link it has
     # itself, and a page root has none.
@@ -604,7 +897,6 @@ sub register_components_from_manifest ($self, $manifest, %opts) {
         $self->_register_manifest_child(
             $slot_key, $entry->{markedTemplate},
             $signal_inits->{$slot_key}, $entry->{ssrDefaults},
-            _primary_component_name($entry),
         );
 
         # Per-component registrations (#2132), keyed by the snake_cased
@@ -618,7 +910,6 @@ sub register_components_from_manifest ($self, $manifest, %opts) {
             $self->_register_manifest_child(
                 $component_key, $component->{markedTemplate},
                 $signal_inits->{$component_key}, $component->{ssrDefaults},
-                $component_name,
             );
         }
     }
@@ -638,8 +929,13 @@ sub register_components_from_manifest ($self, $manifest, %opts) {
 #   <: $bf.island('LikeButton', { id => 1, initial => 12 }) :> (Kolon)
 #
 # Each call
-#   1. gives the island a fresh scope id (`<Name>_<suffix>`), so instances
-#      of the same component never share a `bf-s`;
+#   1. gives the island its own scope id (`<Name>_<suffix>`), minted by the
+#      island's template from the render's used-set: a host-placed root has no
+#      call path, so it is placed by its name and an empty path, and two
+#      islands of one name are told apart by the occurrence number, in the
+#      order the host template renders them (spec/scope-ids.md "Positions").
+#      The ids of one render are distinct, and rendering the page again gives
+#      the same ones. There is no way to name an id from the host;
 #   2. records `%props` for `bf-p`, so the client hydrates with the values
 #      the server rendered, including props no DOM attribute carries;
 #   3. seeds the component's `ssrDefaults` from the build manifest for every
@@ -672,10 +968,8 @@ sub island ($self, $name, @args) {
 
     my $island = BarefootJS->new($self->c, { %{ $self->config // {} }, backend => $self->backend });
     $island->{_island} = 1;
-    $island->_scope_id($name . '_' . scope_id_suffix());
     $island->_props({%props});
-    $island->_child_renderers($self->_child_renderers);
-    $island->$_($self->$_) for qw(_scripts _script_seen _preloads _preload_seen _portal_elements);
+    $self->share_with($island);
 
     my %vars = (%props, (ref $defaults eq 'HASH' ? _derive_stash_from_defaults($defaults, \%props) : ()));
     $vars{searchParams} //= $self->search_params($self->backend->can('request_query')
@@ -735,23 +1029,9 @@ sub _register_manifest_components_once ($self, $manifest) {
             next unless ref $row eq 'HASH';
             my $key = _snake_case($component);
             next if $self->_child_renderers->{$key};
-            $self->_register_manifest_child($key, $row->{markedTemplate}, undef, $row->{ssrDefaults}, $component);
+            $self->_register_manifest_child($key, $row->{markedTemplate}, undef, $row->{ssrDefaults});
         }
     }
-}
-
-# The export a manifest entry's own row renders: the `components` row whose
-# template is the entry's `markedTemplate` (`ui/button/index` → `Button`).
-# A slotless child is scoped by it, the prefix the client hydrates by.
-# Undef for a build without a `components` map.
-sub _primary_component_name ($entry) {
-    my $components = $entry->{components};
-    return undef unless ref $components eq 'HASH' && defined $entry->{markedTemplate};
-    for my $name (sort keys %$components) {
-        my $row = $components->{$name};
-        return $name if ref $row eq 'HASH' && ($row->{markedTemplate} // '') eq $entry->{markedTemplate};
-    }
-    return undef;
 }
 
 # The manifest row for component `$name`: the per-component row of a source
@@ -785,15 +1065,6 @@ sub _template_name_from_marked ($marked) {
     return $name;
 }
 
-# Random suffix for a scope id with no slot to derive it from
-# (`<Template>_<suffix>`). Always six digits: stringifying `rand()` and
-# stripping its `0.` breaks when Perl prints a small value in exponent form
-# (`3.2247e-05` -> `3.2247`), which put a `.` into the id. Every Perl-side
-# producer of such an id calls this, so they cannot drift apart.
-sub scope_id_suffix () {
-    return sprintf('%06d', int(rand(1_000_000)));
-}
-
 # PascalCase → snake_case, mirroring the Mojo adapter's `toTemplateName`
 # (prefix every uppercase letter with `_`, lowercase the whole string,
 # strip the leading `_`): `ToastProvider` → `toast_provider`.
@@ -808,14 +1079,12 @@ sub _snake_case ($name) {
 # Register one manifest-driven child renderer: `$slot_key` becomes the
 # `render_child` name, `$marked` locates the template, and `$signal_init`
 # / `$manifest_defaults` seed the child's template vars (see
-# `register_components_from_manifest` for the contract). A child without a
-# slot id gets the scope id `<$scope_name>_<suffix>` (default: the template
-# name); the client hydrates such a root by that prefix, so it must be the
-# component's export name.
-sub _register_manifest_child ($self, $slot_key, $marked, $signal_init, $manifest_defaults, $scope_name = undef) {
+# `register_components_from_manifest` for the contract). The child's position
+# comes from `child_of`; its template names the component (`client_root` /
+# `server_root`), which is what the client hydrates a root by.
+sub _register_manifest_child ($self, $slot_key, $marked, $signal_init, $manifest_defaults) {
     $marked //= '';
     return unless $marked;
-    my $parent_scope = $self->_scope_id;
     # Weaken the parent capture so the child-renderer closures stored on
     # `$self->_child_renderers` don't keep `$self` alive (the direct
     # closure <-> parent cycle). The controller is reached through `$parent`
@@ -827,7 +1096,6 @@ sub _register_manifest_child ($self, $slot_key, $marked, $signal_init, $manifest
 
     # `templates/ui/button/index.html.ep` → `ui/button/index`
     my $template_name = _template_name_from_marked($marked);
-    my $scope_prefix = $scope_name // $template_name;
 
     $self->register_child_renderer($slot_key, sub {
         # `$caller` is the instance whose template invoked
@@ -835,45 +1103,21 @@ sub _register_manifest_child ($self, $slot_key, $marked, $signal_init, $manifest
         # instance, and the grandchild's scope/slot identity must chain
         # off ITS scope id (`root_s0_s0`), not the registrant's.
         my ($props, $caller) = @_;
-        my $host = $caller // $parent;
-        my $host_scope = $host->_scope_id // $parent_scope;
         # Child shares the parent's backend so nested renders go
         # through the same engine + controller (and inherit any
         # injected json_encoder). The controller is fetched via the weak
         # `$parent` at call time — never captured strongly — so the
         # closure adds no edge to the per-request reference cycle.
-        my $child_bf = BarefootJS->new($parent->c, { backend => $parent->backend });
-        my $slot_id = delete $props->{_bf_slot};
-        # JSX `key` (a reserved prop) → data-key on the child's scope root
-        # for keyed-loop reconciliation (see `data_key_attr`).
-        my $data_key = delete $props->{key};
-        $child_bf->_data_key($data_key) unless _nullish($data_key);
-        $child_bf->_scope_id(
-            $slot_id ? $host_scope . '_' . $slot_id
-                     : $scope_prefix . '_' . scope_id_suffix()
-        );
-        $child_bf->_is_child(1);
-        # (#1249) Slot identity: host scope + slot id. Emitted as
-        # bf-h / bf-m attributes by hydration_attrs.
-        if ($slot_id) {
-            $child_bf->_bf_parent($host_scope);
-            $child_bf->_bf_mount($slot_id);
-        }
-        # Share the root registry so the child's own template can
-        # render further imported components (#1897).
-        $child_bf->_child_renderers($parent->_child_renderers);
-        $child_bf->_scripts($parent->_scripts);
-        $child_bf->_script_seen($parent->_script_seen);
-        $child_bf->_preloads($parent->_preloads);
-        $child_bf->_preload_seen($parent->_preload_seen);
-        # Shares the SAME root-level arrayref as `_scripts` above — every
-        # child renderer registered here closes over `$parent` (the
-        # instance `register_components_from_manifest` was called on, the
-        # page root), so this reaches ANY "use client" nesting depth for
-        # free, unlike the Go adapter's `PropagatePortals`, which needed an
-        # explicit recursive walk because Go structs copy fields by value
-        # rather than sharing a mutable reference (#3119).
-        $child_bf->_portal_elements($parent->_portal_elements);
+        #
+        # `child_of` places the child (host scope and slot, row path, unit,
+        # JSX `key`) and shares the root's registry, collectors and used-set
+        # with it, so the child's own template can render further imported
+        # components (#1897) and an `ssrPortalOwnerScope`-flagged element
+        # inside it reaches the page's portal outlet at any "use client"
+        # nesting depth (#3119, unlike the Go adapter's `PropagatePortals`,
+        # which needed an explicit recursive walk because Go structs copy
+        # fields by value rather than sharing a mutable reference).
+        my $child_bf = $parent->child_of($caller, $props);
 
         my %extra;
         if ($signal_init) {
@@ -2778,6 +3022,218 @@ sub spread_attrs ($self, $bag) {
     # doesn't re-escape the already-escaped values (the Mojo backend
     # returns a Mojo::ByteStream).
     return $self->backend->mark_raw(CORE::join(' ', @parts));
+}
+
+# ---------------------------------------------------------------------------
+# BarefootJS::ScopeId -- deterministic, position-only scope ids
+# (spec/scope-ids.md). Perl port of packages/shared/src/scope-id.ts, held to
+# packages/adapter-tests/vectors/scope-ids.json by t/scope_id_vectors.t. A
+# server render names every component instance with a `bf-s` id: `Name_` + 6
+# base36 characters + a unit tag (+ an async tag).
+#
+#   * The UNIT is what the router swaps or keeps as a whole: the document (the
+#     shell), the children of one `<Region>`, one permanent node, one fragment
+#     response. Its tag is spelled from the name the author wrote by an
+#     injective escape, so ids of two units never share a text.
+#   * The 6 characters hash the instance's POSITION in its unit, never its
+#     props. A component a compiled parent renders (`child`) is placed by the
+#     parent's slot scope and its row path; a component nothing compiled placed
+#     (`root`) is placed by its call path.
+#   * Within one async domain a per-render set of the id bases already used
+#     settles the rest (duplicate loop keys, a hash collision): the occurrence
+#     number `k` advances until the base is free. This runtime has no async
+#     domains, so a render holds one set.
+#
+# A unit is a hashref `{ kind => 'document' }`, `{ kind => 'region', id => ... }`,
+# `{ kind => 'permanent', key => ... }` or `{ kind => 'fragment', namespace =>
+# ... }`. A position is a hashref
+#
+#   { kind => 'child', unit => $unit, parent => $slot_scope, row => $row_path }
+#   { kind => 'root',  unit => $unit, path => $call_path }
+#
+# each with an optional `async => [ordinals]`. Text is read as Perl characters
+# (a decoded string); it is hashed as its UTF-8 bytes.
+# ---------------------------------------------------------------------------
+package BarefootJS::ScopeId;
+
+# A literal, for the same reason as BarefootJS::Date's (see the note there).
+our $VERSION = "0.42.0";
+
+# Length of the base36 part after `Name_`. Existing selectors expect 6.
+use constant SCOPE_ID_SUFFIX_LENGTH => 6;
+# 36**6: the suffix space. Below 2**32, so a 32-bit hash covers it.
+use constant SUFFIX_SPACE => 2_176_782_336;
+
+our $DOCUMENT_UNIT = { kind => 'document' };
+
+# The tag sigil per unit kind. `!` is reserved for ids the browser mints.
+my %UNIT_SIGIL = (region => '.', permanent => '~', fragment => '^');
+
+my @BASE36 = ('0' .. '9', 'a' .. 'z');
+
+# FNV-1a, 32 bits, over the UTF-8 bytes of `$text`. The multiply by the FNV
+# prime 0x01000193 (= 0x0100 * 2**16 + 0x0193) is split into 16-bit halves
+# with every intermediate below 2**33 and the result reduced by hand, so the
+# answer is the same on a 32-bit perl (where a wider product silently turns
+# into a double) and does not rely on 64-bit integers.
+sub fnv1a32 ($text) {
+    my $bytes = $text;
+    utf8::encode($bytes);
+    my $h = 0x811C9DC5;
+    for my $byte (unpack 'C*', $bytes) {
+        $h ^= $byte;
+        my ($lo, $hi) = ($h & 0xFFFF, $h >> 16);
+        my $cross = (($hi * 0x0193) + ($lo * 0x0100)) & 0xFFFF;
+        my $low   = $lo * 0x0193;
+        $h = ($cross << 16) + $low;
+        $h -= 4_294_967_296 while $h >= 4_294_967_296;
+    }
+    return $h;
+}
+
+# `$n` (a non-negative integer) in lowercase base36.
+sub to_base36 ($n) {
+    return '0' if $n == 0;
+    my $out = '';
+    while ($n > 0) {
+        $out = $BASE36[$n % 36] . $out;
+        $n = int($n / 36);
+    }
+    return $out;
+}
+
+# Spell an author-written name in the tag alphabet: `[A-Za-z0-9]` as it is,
+# every other UTF-8 byte as `-` and two lowercase hex digits.
+sub escape_unit_name ($text) {
+    my $bytes = $text;
+    utf8::encode($bytes);
+    return join '', map { /[A-Za-z0-9]/ ? $_ : sprintf('-%02x', ord) } split //, $bytes;
+}
+
+# The tag a unit appends to every id minted in it.
+sub unit_tag ($unit) {
+    my $kind = $unit->{kind};
+    return '' if $kind eq 'document';
+    return $UNIT_SIGIL{region}    . escape_unit_name($unit->{id})        if $kind eq 'region';
+    return $UNIT_SIGIL{permanent} . escape_unit_name($unit->{key})       if $kind eq 'permanent';
+    return $UNIT_SIGIL{fragment}  . escape_unit_name($unit->{namespace}) if $kind eq 'fragment';
+    die "[barefootjs] unknown scope unit kind '$kind'\n";
+}
+
+# `:` and the boundary's ordinal in base36 for each async boundary around an
+# instance, outermost first. '' outside async boundaries.
+sub async_tag ($ordinals = undef) {
+    my $out = '';
+    for my $n (@{ $ordinals // [] }) {
+        die "[barefootjs] an async boundary ordinal must be a non-negative integer, got "
+          . (defined $n ? "'$n'" : 'undef') . "\n"
+            unless defined $n && !ref $n && $n =~ /\A(?:0|[1-9][0-9]*)\z/;
+        $out .= ':' . to_base36($n);
+    }
+    return $out;
+}
+
+# The text a row key contributes. A string is used as it is, an integer in
+# decimal (`'10'` and `10` are one key). Any other value is stringified the way
+# JS `String()` does; ids built from such keys are deterministic here but not
+# guaranteed equal across adapters. A non-finite number is refused.
+sub row_key_text ($key) {
+    if (BarefootJS::Evaluator::_is_number($key)) {
+        my $n = $key + 0;
+        die "[barefootjs] a scope row key must be finite, got $key\n"
+            if $n != $n || $n == 9**9**9 || $n == -(9**9**9);
+    }
+    return BarefootJS::Evaluator::_to_string($key);
+}
+
+# Append row keys to an encoded row path. Each key is written as
+# `<utf8 bytes>:<text>`, so no key text, NUL included, can make two different
+# paths read the same, and appending to a received path equals encoding the
+# whole key list at once.
+sub row_path ($prefix, @keys) {
+    my $out = $prefix;
+    for my $key (@keys) {
+        my $text  = row_key_text($key);
+        my $bytes = $text;
+        utf8::encode($bytes);
+        $out .= CORE::length($bytes) . ':' . $text;
+    }
+    return $out;
+}
+
+# The hash input for one position and occurrence. Fields are joined by NUL.
+sub scope_id_input ($name, $position, $k) {
+    my $tag = unit_tag($position->{unit});
+    return join "\0", 'c', $tag, $position->{parent}, $position->{row}, $name, $k
+        if $position->{kind} eq 'child';
+    return join "\0", 'r', $tag, $position->{path}, $name, $k;
+}
+
+sub _scope_id_base ($name, $position, $k) {
+    my $suffix = to_base36(fnv1a32(scope_id_input($name, $position, $k)) % SUFFIX_SPACE);
+    $suffix = ('0' x (SCOPE_ID_SUFFIX_LENGTH - CORE::length($suffix))) . $suffix;
+    return $name . '_' . $suffix;
+}
+
+sub _scope_id_tag ($position) {
+    return unit_tag($position->{unit}) . async_tag($position->{async});
+}
+
+# The id for one position and occurrence: `Name_`, 6 base36 characters, the
+# unit tag and the async tag.
+sub scope_id ($name, $position, $k = 0) {
+    return _scope_id_base($name, $position, $k) . _scope_id_tag($position);
+}
+
+# The id for `$position` whose `Name_xxxxxx` base `$used` (a hashref used as a
+# set) does not hold yet; the base is recorded in `$used`. `k` starts at 0 and
+# advances only when the base is taken, so the first instance at a position
+# always gets `scope_id($name, $position, 0)`. Pass one set per render of one
+# response (and per async domain, where a runtime has them).
+sub mint_scope_id ($used, $name, $position) {
+    # Validate the tag before recording anything, so a refused position leaves `$used` as it was.
+    my $tag  = _scope_id_tag($position);
+    my $k    = 0;
+    my $base = _scope_id_base($name, $position, $k);
+    $base = _scope_id_base($name, $position, ++$k) while $used->{$base};
+    $used->{$base} = 1;
+    return $base . $tag;
+}
+
+# The key of a permanent node: the value of `data-bf-permanent`, else the
+# node's `id`; undef when neither is set, which the router reads as ordinary
+# content.
+sub permanent_key_of ($marker, $id = undef) {
+    return $marker if defined $marker && CORE::length $marker;
+    return $id     if defined $id     && CORE::length $id;
+    return undef;
+}
+
+# The unit as a phrase in a message.
+sub describe_scope_unit ($unit) {
+    my $kind = $unit->{kind};
+    return 'the document'                           if $kind eq 'document';
+    return qq{the region "$unit->{id}"}             if $kind eq 'region';
+    return qq{the permanent node "$unit->{key}"}    if $kind eq 'permanent';
+    return qq{the fragment "$unit->{namespace}"};
+}
+
+# The ways to keep a shape the error refuses (the table in spec/scope-ids.md).
+sub ownership_ways_out ($component) {
+    return "Create the state inside <$component> and pass it data only; or share it with provideContext in the layout "
+         . "and useContext in <$component>; or keep it in a signal created at module scope, which a client navigation does not reload.";
+}
+
+# The refusal for `$props` (`[name, why]` pairs) of `<$component>` rendered in
+# `$unit` (a phrase), outside the unit of `$host` (a component name; the phrase
+# "the component that renders it" when unknown). The words are
+# `unsendableCrossingMessage` in packages/shared/src/unit-ownership.ts.
+sub unsendable_crossing_message ($component, $unit, $host, $props) {
+    my $host_text = defined $host ? "'$host'" : 'the component that renders it';
+    my $listed    = join ', ', map { "'$_->[0]' ($_->[1])" } @$props;
+    return "<$component> is rendered in $unit, outside the unit of $host_text. It initializes on its own there "
+         . "and takes props that can be serialized; it cannot take $listed: a function, a signal or a memo "
+         . "belongs to $host_text. " . ownership_ways_out($component);
 }
 
 # ---------------------------------------------------------------------------

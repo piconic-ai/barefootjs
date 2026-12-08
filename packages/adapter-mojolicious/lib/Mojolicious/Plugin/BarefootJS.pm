@@ -16,9 +16,10 @@ use BarefootJS;
 #   2. A `before_render` hook that, when the rendered template name
 #      matches a top-level component in the build manifest, fills the
 #      heavy boilerplate the user previously hand-rolled in `app.pl`:
-#      generates the scope id, registers every UI-registry child
-#      renderer from the manifest, and seeds the stash with each
-#      template variable's static default (issue #1416).
+#      registers every UI-registry child renderer from the manifest,
+#      and seeds the stash with each template variable's static default
+#      (issue #1416). The scope id is the template's: it starts with
+#      `bf->client_root`, and the runtime mints the id there.
 #
 # Configuration (all optional):
 #   - manifest_path: absolute path to the `bf build`-emitted
@@ -103,23 +104,19 @@ sub register ($self, $app, $config = {}) {
         # wipe the script registrations the first pass collected.
         return if $c->stash->{'bf.auto_init_done'};
 
-        # Escape hatch for callers that wire `bf` up by hand (the
-        # existing `render_component` helper in the showcase app does
-        # this). If `_scope_id` is already set we treat the request as
-        # "manually managed" and leave it alone — same outcome as
-        # before the plugin gained auto-init.
+        # A caller that wires `bf` up by hand (child renderers of its own,
+        # its own seeds) sets the stash key `bf.auto_init_done` before it
+        # renders, and this hook leaves the request alone. There is no scope
+        # id to set either way: the page's component template settles it
+        # (`client_root`), the runtime minting it from the component's name
+        # (spec/scope-ids.md).
         my $bf = $c->bf;
         # An island (`bf->island(...)`) renders its component template
         # through this hook with its own instance bound; it is already
         # initialised and must not mark the page's own auto-init as done.
         return if $bf->{_island};
-        if (defined $bf->_scope_id && length $bf->_scope_id) {
-            $c->stash->{'bf.auto_init_done'} = 1;
-            return;
-        }
         $c->stash->{'bf.auto_init_done'} = 1;
 
-        $bf->_scope_id($template . '_' . BarefootJS::scope_id_suffix());
         $bf->register_components_from_manifest($m);
 
         # Seed each ssrDefault into the stash unless the caller has already

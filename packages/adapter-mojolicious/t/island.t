@@ -19,6 +19,7 @@ use Test::Mojo;
 
 my $dir = tempdir;
 $dir->child('LikeButton.html.ep')->spew(<<'EP', 'UTF-8');
+% bf->client_root('LikeButton');
 % bf->register_preload('/client/runtime.js');
 % bf->register_script('/client/LikeButton.js');
 % my $likes = $initial;
@@ -31,6 +32,7 @@ $dir->child('LikeButton.html.ep')->spew(<<'EP', 'UTF-8');
 <%= ' ' %><%== bf->text_start("s1") %><%= bf->string($likes) %><%== bf->text_end %></button>
 EP
 $dir->child('Counter.html.ep')->spew(<<'EP', 'UTF-8');
+% bf->client_root('Counter');
 % bf->register_preload('/client/runtime.js');
 % bf->register_script('/client/Counter.js');
 % my $count = $start;
@@ -69,7 +71,11 @@ utf8::decode($html);
 my @scopes = $html =~ /bf-s="([^"]+)"/g;
 is scalar(@scopes), 3, 'three islands rendered';
 is scalar(keys %{ { map { $_ => 1 } @scopes } }), 3, 'every island has its own bf-s';
-like $scopes[0], qr/^LikeButton_\d{6}$/, 'scope id is <Name>_<suffix>';
+like $scopes[0], qr/^LikeButton_[0-9a-z]{6}$/, 'scope id is <Name>_<suffix>';
+is $scopes[0], BarefootJS::ScopeId::scope_id('LikeButton', { kind => 'root', unit => { kind => 'document' }, path => '' }, 0),
+    'a host-placed island is a root with an empty call path';
+is $scopes[1], BarefootJS::ScopeId::scope_id('LikeButton', { kind => 'root', unit => { kind => 'document' }, path => '' }, 1),
+    'the next island of that name is the next occurrence, in render order';
 
 like $html, qr/bf-p='\{&#34;id&#34;:1,&#34;initial&#34;:12\}'/, 'first instance bf-p';
 like $html, qr/bf-p='\{&#34;id&#34;:2,&#34;initial&#34;:3\}'/, 'second instance bf-p';
@@ -85,13 +91,15 @@ my @preloads = $html =~ m{<link rel="modulepreload" crossorigin href="([^"]+)"}g
 is \@preloads, ['/client/runtime.js'], 'shared preload once';
 
 # An island rendered before a manifest page's own render does not consume
-# the page-level auto-init (the page still gets its scope id and defaults).
+# the page-level auto-init (the page still gets its scope id and defaults). The
+# island and the page are one render: the page's Counter is the first Counter
+# of its own render, as the island's LikeButton is the first of its name.
 get '/page' => sub {
     my $c = shift;
     $c->stash(aside => $c->bf->island('LikeButton', id => 9, initial => 1));
     $c->render(template => 'Counter');
 };
-$t->get_ok('/page')->status_is(200)->content_like(qr{class="counter" bf-s="Counter_\d{6}" bf-r=""\s*>5</button>});
+$t->get_ok('/page')->status_is(200)->content_like(qr{class="counter" bf-s="Counter_[0-9a-z]{6}" bf-r=""\s*>5</button>});
 
 like dies { app->build_controller->bf->island('Missing') },
     qr/island "Missing" is not a component in the build manifest/, 'unknown component dies';
