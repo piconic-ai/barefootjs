@@ -158,40 +158,21 @@ ASSETS = (File.file?('dist/bf-assets.json') ? (JSON.parse(File.read('dist/bf-ass
 # template is this integration's job, exactly like the Perl/Xslate examples'
 # `children => { todo_item => 'TodoItem' }` two-part mapping below.
 
-def rand_suffix
-  rand.to_s[2, 6]
-end
-
 # Register a renderer for a flat (non-`ui/*`) child component from the build
 # manifest (`post_list_item` -> PostListItem, `reader_toolbar` ->
-# ReaderToolbar): a fresh child scope chained off the caller's slot, the
-# shared script collector + renderer registry, and the manifest's
-# ssrDefaults seeded (caller prop wins).
+# ReaderToolbar): a child context sharing the page's script collector and
+# renderer registry (`child_context`), and the manifest's ssrDefaults seeded
+# (caller prop wins). The child's template names its own instance
+# (`bf.client_root`), from where the call sits, so no scope id is set here.
 def register_blog_child(parent_bf, slot, component, extra_seed = {})
   entry = MANIFEST[component.to_sym]
   return unless entry
 
   defaults = entry[:ssrDefaults]
   parent_bf.register_child_renderer(slot, lambda do |props, caller|
-    host = caller || parent_bf
-    host_scope = host._scope_id
-    child = BarefootJS::Context.new(BACKEND)
-    slot_id = props.delete(:_bf_slot)
+    child = (caller || parent_bf).child_context
     data_key = props.delete(:key)
     child._data_key(data_key) unless data_key.nil?
-    child._scope_id(slot_id ? "#{host_scope}_#{slot_id}" : "#{component}_#{rand_suffix}")
-    child._is_child(true)
-    if slot_id
-      child._bf_parent(host_scope)
-      child._bf_mount(slot_id)
-    end
-    child._child_renderers(parent_bf._child_renderers)
-    child._scripts(parent_bf._scripts)
-    child._script_seen(parent_bf._script_seen)
-    # Shares the SAME arrayref as `_scripts` above (#3119) so a portal-owning
-    # element nested inside this child reaches the same collector the page
-    # root reads back via `root.portals`.
-    child._portal_elements(parent_bf._portal_elements)
     extra = defaults ? BarefootJS::Context.derive_vars_from_defaults(defaults, props) : {}
     # Per-child SSR seeds the static extractor can't supply (e.g.
     # NowPlaying's `Math` -> `{ min: 0 }` for the progress-bar width).
@@ -207,16 +188,12 @@ end
 #   children - slot key -> child template to register for nested render_child
 #              (a value may be `'Template'` or `['Template', extra_seed]`)
 def blog_island(root, component, props = {}, extra = {}, children = {})
-  bf = BarefootJS::Context.new(BACKEND)
-  bf._scope_id("#{component}_#{rand_suffix}")
+  # `new_root` shares the page's collectors, renderer registry (and the
+  # portal collector, #3119) and scope-id used-set with `root`; the island's
+  # template names itself (`bf.client_root`), so ids are deterministic and
+  # unique across the page.
+  bf = root.new_root
   bf._props(props) unless props.empty?
-  bf._scripts(root._scripts)
-  bf._script_seen(root._script_seen)
-  bf._child_renderers(root._child_renderers)
-  # Shares the SAME arrayref as `_scripts` above (#3119): an
-  # `ssrPortalOwnerScope`-flagged element inside this island needs to reach
-  # the SAME collector `blog_page` reads back via `root.portals`.
-  bf._portal_elements(root._portal_elements)
   children.each do |slot, spec|
     tpl, seed = spec.is_a?(Array) ? spec : [spec, {}]
     register_blog_child(bf, slot, tpl, seed)
@@ -295,31 +272,20 @@ class SinatraApp < Sinatra::Base
   # ---------------------------------------------------------------------
   def render_component(component, heading: '', title: nil, props: nil, children: {}, signal_init: {}, stash: {}, extra_css: '', back: nil)
     bf = BarefootJS::Context.new(BACKEND)
-    scope_id = "#{component}_#{rand_suffix}"
-    bf._scope_id(scope_id)
     bf._props(props) if props && !props.empty?
 
     children.each do |slot, child_template|
       child_init = signal_init[slot]
-      bf.register_child_renderer(slot, lambda do |child_props, _caller|
-        child_bf = BarefootJS::Context.new(BACKEND)
-        slot_id = child_props.delete(:_bf_slot)
-        # Loop children carry no _bf_slot; fall back to template + suffix so
-        # each instance gets a distinct scope id (client JS finds children by
-        # scope). Slot children pin to <parent>_<slot>.
-        child_bf._scope_id(slot_id ? "#{scope_id}_#{slot_id}" : "#{child_template}_#{rand_suffix}")
-        child_bf._is_child(true)
-        # Share the parent's script collector so a child's register_script
-        # de-dupes against the page's existing <script> set. `_portal_elements`
-        # shares the same array-object-reference propagation (#3119) — an
-        # `ssrPortalOwnerScope`-flagged element (DialogContent,
-        # DropdownMenuContent, PopoverContent, the explicit `<Portal>`
-        # component) inside a hand-registered child like this one needs to
-        # reach the SAME collector the page root reads back via `bf.portals`
-        # below, exactly like PortalExample's own top-level Portal does.
-        child_bf._scripts(bf._scripts)
-        child_bf._script_seen(bf._script_seen)
-        child_bf._portal_elements(bf._portal_elements)
+      bf.register_child_renderer(slot, lambda do |child_props, caller|
+        # A child context shares the page's script collector (a child's
+        # register_script de-dupes against the page's <script> set) and its
+        # portal collector (#3119): an `ssrPortalOwnerScope`-flagged element
+        # inside a hand-registered child reaches the SAME collector the page
+        # root reads back via `bf.portals` below. The child's template names
+        # its own instance (`bf.client_root`), so no scope id is set here.
+        child_bf = (caller || bf).child_context
+        data_key = child_props.delete(:key)
+        child_bf._data_key(data_key) unless data_key.nil?
         # The child's ssrDefaults applied to its props, then the props
         # themselves, then the route's `signal_init` for a signal whose
         # initial value the manifest cannot express statically.

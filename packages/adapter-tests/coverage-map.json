@@ -21624,6 +21624,21 @@
         "text"
       ]
     },
+    "scope-id-children-through-region-layout": {
+      "kinds": [
+        "call",
+        "identifier",
+        "literal"
+      ],
+      "axes": [
+        "literal:boolean",
+        "literal:number"
+      ],
+      "contexts": [
+        "condition",
+        "text"
+      ]
+    },
     "scope-id-duplicate-keys": {
       "kinds": [
         "call",

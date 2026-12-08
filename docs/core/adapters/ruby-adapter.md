@@ -52,6 +52,8 @@ Create one `Context` per request. `island` also works from the app's own ERB tem
 
 Each call is its own hydration root; every island's scripts land in the one `bf.scripts` output. The return value is `html_safe?`, so Rails views print it without `raw`. See [Partial adoption](../adapters.md#partial-adoption-islands-in-an-existing-app).
 
+The runtime names every instance itself: a `bf-s` id is derived from the instance's position (`Name_` plus six base36 characters), so rendering the same page twice gives the same ids and two islands of one component get different ones. Nothing in the host passes a scope id, and `Context#_scope_id` is only for pinning an id in a test. A host that renders several roots of one response calls `bf.new_root` for each, which shares the page's scripts, child renderers and ids already taken; a hand-written child renderer builds its child with `caller.child_context` (see [Scope ids](https://github.com/piconic-ai/barefootjs/blob/main/spec/scope-ids.md)).
+
 ## Notes
 
 - Stdlib ERB does not auto-escape, so the compiled templates call `bf.h(...)` wherever escaping is needed. There is no separate raw-output tag: `<%= %>` prints both escaped and already-safe values.

@@ -19559,6 +19559,62 @@
           ]
         }
       },
+      "scope-id-children-through-region-layout": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "children-placed-in-callee-unit"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "children-placed-in-callee-unit"
+          ]
+        },
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "children-placed-in-callee-unit"
+          ]
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "children-placed-in-callee-unit"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "children-placed-in-callee-unit"
+          ]
+        },
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "children-placed-in-callee-unit"
+          ]
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "children-placed-in-callee-unit"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "children-placed-in-callee-unit"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "children-placed-in-callee-unit"
+          ]
+        }
+      },
       "scope-id-empty-row-key": {
         "go-template": {
           "kind": "render",
@@ -19569,12 +19625,6 @@
       },
       "scope-id-loop-through-server-component": {
         "blade": {
-          "kind": "render",
-          "limitations": [
-            "server-component-loop-root-mints-own-scope"
-          ]
-        },
-        "erb": {
           "kind": "render",
           "limitations": [
             "server-component-loop-root-mints-own-scope"
@@ -19619,12 +19669,6 @@
       },
       "scope-id-permanent-in-region": {
         "blade": {
-          "kind": "render",
-          "limitations": [
-            "independent-root-across-units"
-          ]
-        },
-        "erb": {
           "kind": "render",
           "limitations": [
             "independent-root-across-units"
@@ -23186,12 +23230,6 @@
             "independent-root-across-units"
           ]
         },
-        "erb": {
-          "kind": "render",
-          "limitations": [
-            "independent-root-across-units"
-          ]
-        },
         "go-template": {
           "kind": "render",
           "limitations": [
@@ -23236,12 +23274,6 @@
             "independent-root-across-units"
           ]
         },
-        "erb": {
-          "kind": "render",
-          "limitations": [
-            "independent-root-across-units"
-          ]
-        },
         "go-template": {
           "kind": "render",
           "limitations": [
@@ -23281,12 +23313,6 @@
       },
       "unit-same-unit-child-keeps-host-link": {
         "blade": {
-          "kind": "render",
-          "limitations": [
-            "independent-root-across-units"
-          ]
-        },
-        "erb": {
           "kind": "render",
           "limitations": [
             "independent-root-across-units"
@@ -24509,6 +24535,10 @@
         "description": "A Map-typed prop used by client code (even via a method call, since BF021 never sees a handler…",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/rich-prop-client-read.ts"
       },
+      "scope-id-children-through-region-layout": {
+        "description": "A client child passed as children to a component that places them in a region is an independent root",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/scope-id-children-through-region-layout.ts"
+      },
       "scope-id-empty-row-key": {
         "description": "A row whose key is the empty string keeps data-key and gets the same id on every adapter",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/scope-id-empty-row-key.ts"
@@ -25698,6 +25728,27 @@
         "xslate"
       ]
     },
+    "children-placed-in-callee-unit": {
+      "title": "Client child passed as children to a component that places them in another unit",
+      "kind": "silent",
+      "given": "a `\"use client\"` component written as the children of a component that renders them inside a `<Region>` or a `data-bf-permanent` node, in a host outside that unit",
+      "expected": "the child is an independent root of the unit its callee places it in: no `bf-h` / `bf-m`, a root marker `bf-r` and a `bf-p` payload of its own, so the router can replace or keep it without its host",
+      "actual": "renders the child as a slot of its host, in the host's unit: it keeps `bf-h` / `bf-m` and carries no root marker or payload of its own, because the children are rendered before the callee that places them is known",
+      "fixtures": [
+        "scope-id-children-through-region-layout"
+      ],
+      "adapters": [
+        "blade",
+        "erb",
+        "go-template",
+        "jinja",
+        "minijinja",
+        "mojolicious",
+        "pebble",
+        "twig",
+        "xslate"
+      ]
+    },
     "client-binding-named-like-module-binding": {
       "title": "A parameter default reading a module binding a body const hides, in the client script",
       "kind": "silent",
@@ -26384,7 +26435,6 @@
       ],
       "adapters": [
         "blade",
-        "erb",
         "go-template",
         "minijinja",
         "mojolicious",
@@ -27365,7 +27415,6 @@
       ],
       "adapters": [
         "blade",
-        "erb",
         "go-template",
         "minijinja",
         "mojolicious",
@@ -27408,7 +27457,6 @@
       ],
       "adapters": [
         "blade",
-        "erb",
         "go-template",
         "minijinja",
         "mojolicious",

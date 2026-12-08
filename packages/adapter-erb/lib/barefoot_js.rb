@@ -5,6 +5,7 @@ require 'time'
 require 'barefoot_js/undefined'
 require 'barefoot_js/evaluator'
 require 'barefoot_js/search_params'
+require 'barefoot_js/scope_id'
 
 # BarefootJS - engine- and framework-agnostic server runtime for BarefootJS
 # marked templates (ERB port).
@@ -53,12 +54,59 @@ module BarefootJS
   # `island`): the props a `render_from_server` call passed, until the
   # child's template takes them (`Context#client_root`), and whether a
   # server component rendered by this call names its host: true below a
-  # `"use client"` component, at any depth. Kept on a per-thread stack,
-  # like the caller keys; no entry means a page root.
-  ChildCall = Struct.new(:island_props, :linked)
+  # `"use client"` component, at any depth. `place` is where the call sits
+  # (`Placement`), which the child's template reads when it names its
+  # instance (`Context#client_root`, `Context#server_scope`); `nil` for an
+  # island. Kept on a per-thread stack, like the caller keys; no entry means
+  # a page root.
+  ChildCall = Struct.new(:island_props, :linked, :place)
+
+  # Where one `render_child` call sits (spec/scope-ids.md "Positions"), as the
+  # compiled template of the caller states it and the runtime of the caller
+  # knows it. The callee decides what to do with it: it adopts the slot scope
+  # or mints its own id, and keeps its host link or is an independent root.
+  #
+  # - `host`: the scope id of the caller; `slot`: the slot of the caller the
+  #   call is mounted at (`s0`), nil for a call with none; `scope`: the slot
+  #   scope the call passes (`<host>_<slot>`, else the host's scope).
+  # - `row_root`: the call is the root of a loop row, which mints its own id
+  #   below the slot scope instead of taking it.
+  # - `row`: the encoded row path of the loops around the call since the
+  #   instance that minted its own id (`ScopeId.row_path`).
+  # - `unit_in`: the unit written around the call (a `<Region>`, a permanent
+  #   node), nil when none is; `caller_unit`: the unit the caller renders in.
+  # - `from_server`: the caller is a component without `"use client"`.
+  # - `used`: the used-set of this render (`Context#_scope_used`).
+  # - `unsendable`: `{ name => why }` of the props the compiler found cannot
+  #   reach an independent root; `fn`: the names among them whose value is a
+  #   function the caller wrote (a template receives no function, so the
+  #   adapter says so).
+  Placement = Struct.new(
+    :host, :slot, :scope, :row_root, :row, :unit_in, :caller_unit, :from_server, :used, :unsendable, :fn,
+  )
+
+  # The props a `render_child` call carries for the runtime, not for the
+  # component: stripped from the props before any renderer or template sees
+  # them (a rest bag must never spread them onto an element).
+  CALL_KEYS = %i[_bf_slot _bf_row_root _bf_row _bf_in _bf_unsendable _bf_fn].freeze
 
   def self.current_child_call
     Thread.current[:barefoot_js_child_calls]&.last
+  end
+
+  # What is said when a prop cannot reach an independent root
+  # (`packages/shared/src/unit-ownership.ts`, which the compiler's BF121 and the
+  # Hono runtime share; `test/scope_id_ownership_test.rb` and the adapter's bun
+  # suite hold these words equal to it). `unit` is a phrase (`the region
+  # "main"`), `host` a component name or nil, `props` a `{ name => why }` Hash.
+  def self.unsendable_crossing_message(component, unit, host, props)
+    host_text = host.nil? || host.empty? ? 'the component that renders it' : "'#{host}'"
+    props_text = props.map { |name, why| "'#{name}' (#{why})" }.join(', ')
+    "<#{component}> is rendered in #{unit}, outside the unit of #{host_text}. " \
+      'It initializes on its own there and takes props that can be serialized; ' \
+      "it cannot take #{props_text}: a function, a signal or a memo belongs to #{host_text}. " \
+      "Create the state inside <#{component}> and pass it data only; or share it with provideContext in the layout " \
+      "and useContext in <#{component}>; or keep it in a signal created at module scope, which a client navigation does not reload."
   end
 
   # A manifest row's field, whether the manifest was parsed with
@@ -172,6 +220,19 @@ module BarefootJS
     bf_accessor :_props
     bf_accessor :_data_key
     bf_accessor :_child_renderers, default: -> { {} }
+    # The `Name_suffix` bases this render has minted (spec/scope-ids.md
+    # "Occurrence number"). One set per render of one response: a root Context
+    # holds its own, and every child, island and `new_root` of it shares that
+    # object. No set outlives its render and none is process-global.
+    bf_accessor :_scope_used, default: -> { Set.new }
+    # The unit this instance renders in (`ScopeId` units): the document unless
+    # a `<Region>` or a permanent node is around it.
+    bf_accessor :_unit, default: -> { ScopeId::DOCUMENT_UNIT }
+    # The row path this instance passes on to the components it renders: the
+    # one it received when it took its host's scope, else empty.
+    bf_accessor :_row, default: -> { '' }
+    # `bf-call`: the call site of an independent root, written by `hydration_attrs`.
+    bf_accessor :_call_site
 
     # `manifest:` is the build manifest (`dist/templates/manifest.json`
     # parsed with `symbolize_names: true`, or a callable returning it) that
@@ -211,6 +272,8 @@ module BarefootJS
       host, mount = host_link(hydratable)
       parts << %(bf-h="#{host.gsub('"', '&quot;')}") if host && !host.empty?
       parts << %(bf-m="#{mount.gsub('"', '&quot;')}") if mount && !mount.empty?
+      call_site = _call_site
+      parts << %(bf-call="#{call_site.gsub('"', '&quot;')}") if hydratable && call_site && !call_site.empty?
       parts << 'bf-r=""' if hydratable && !_is_child
       parts.join(' ')
     end
@@ -460,27 +523,196 @@ module BarefootJS
       render_child_as(name, true, args)
     end
 
-    # Called first by the template of every `"use client"` component. When a
-    # server component's template is rendering this one
-    # (`render_from_server`), the instance turns into a hydration root: its
-    # own `<name>_<suffix>` scope id (the one the client resolves the
-    # component's init by), no host/slot identity, and the caller's props as
-    # its `bf-p`. Rendered any other way (a page root, an island, a child of
-    # a `"use client"` component) nothing changes. Returns ''.
-    def client_root(name)
-      call = BarefootJS.current_child_call
-      props = call&.island_props
-      return '' unless props
+    # -----------------------------------------------------------------
+    # Naming an instance (spec/scope-ids.md)
+    # -----------------------------------------------------------------
+    #
+    # The compiled template of every component starts by naming its instance
+    # here: `client_root` for a `"use client"` component, `server_scope` for
+    # one without. The caller of a component only states where the call sits
+    # (`Placement`, from `render_child` / `render_from_server`); the callee
+    # decides, as it knows what the caller cannot: whether it initializes on its
+    # own, and which unit its own root element opens (`own`, a unit or nil;
+    # `unit_region` / `unit_permanent`).
+    #
+    # - A component a compiled parent renders takes the slot scope the parent
+    #   passes (`<host>_<slot>`) while it is hosted in the same unit, or mints a
+    #   child id (`c`, unit tag, slot scope, row path, name) when it is the root
+    #   of a loop row, has no slot, or renders in another unit than its host.
+    # - A component nothing compiled placed (a page root, `island`) mints a root
+    #   id (`r`, unit tag, call path, name). A template runtime tracks no call
+    #   path, so the path is empty and the occurrence number tells two roots of
+    #   one name apart: it follows render order, which is source order because a
+    #   template renders synchronously.
+    # - A `"use client"` component that renders in another unit than the one
+    #   that rendered it, or is rendered by a server component, is an
+    #   independent root: no host link, `bf-r`, a `bf-p` of its own, and
+    #   `bf-call`, the call site the host's template derives the same way.
+    #
+    # Every id is minted from the used-set of the render; nothing here reads a
+    # random source or the time. Returns ''.
+    def client_root(name, own = nil)
+      enter_scope(name.to_s, true, own)
+    end
 
-      call.island_props = nil
-      _scope_id("#{name}_#{format('%06d', rand(1_000_000))}")
-      _is_child(false)
-      _bf_parent(nil)
-      _bf_mount(nil)
-      _props(props)
-      @island_root = true
+    # `client_root` for the template of a component without `"use client"`: it
+    # takes its host's slot scope and is never a root.
+    def server_scope(name, own = nil)
+      enter_scope(name.to_s, false, own)
+    end
+
+    # The unit a `<Region id>` opens.
+    def unit_region(id)
+      { kind: :region, id: id.to_s }.freeze
+    end
+
+    # The unit a `data-bf-permanent` node opens, or nil when it names no key
+    # (the router reads such a node as ordinary content). The key is the
+    # attribute's value, else the node's `id`, as the router reads it.
+    def unit_permanent(marker, id = nil)
+      key = permanent_key_text(marker)
+      key = permanent_key_text(id) if key.empty?
+      key.empty? ? nil : { kind: :permanent, key: key }.freeze
+    end
+
+    # The same instance minted in `own` instead, for a component whose root
+    # branches open different units (`IRMetadata.scopeUnits.rootVaries`): the
+    # branch that renders names it. The id minted for the context's unit stays
+    # reserved in the used-set and is not emitted. A nil `own` (a key that came
+    # out empty) keeps the instance as it is.
+    def root_unit(own)
+      return '' if own.nil? || @scope_entry.nil? || ScopeId.unit_tag(own) == ScopeId.unit_tag(_unit)
+
+      _scope_id(nil) if @mint
+      enter_scope(*@scope_entry, own)
+    end
+
+    # `path` with the key of one more loop row, for the call below it. A block
+    # keeps the extended path for the row alone: the key is evaluated in the
+    # row's own scope, and an inner loop extends the row it is in.
+    def row_scope(path, key)
+      yield ScopeId.row_path(path, key)
+    end
+
+    # A new Context for another root of the same page (a host that renders
+    # several islands of one response): it shares this one's collectors, child
+    # renderers, manifest and used-set, so the ids of the page stay unique.
+    def new_root
+      root = self.class.new(backend, manifest: @manifest)
+      share_page_state(root)
+      root._scope_used(_scope_used)
+      root
+    end
+
+    # A Context for one child render, sharing the page's collectors and child
+    # renderers. A host's own renderer (`register_child_renderer`) builds its
+    # child with this and renders the template; the child names itself
+    # (`client_root`), so a renderer states no scope id.
+    def child_context
+      child = self.class.new(backend, manifest: @manifest)
+      share_page_state(child)
+      child
+    end
+
+    def enter_scope(name, interactive, own)
+      place = BarefootJS.current_child_call&.place
+      unit = own || (place ? (place.unit_in || place.caller_unit) : ScopeId::DOCUMENT_UNIT)
+      @unit = unit
+      @mint = nil
+      @scope_entry = [name, interactive]
+      if place.nil?
+        # A page root, or an island: placed by the host, not by a compiled parent.
+        if _scope_id.nil? || _scope_id.empty?
+          @mint = { name: name, position: { kind: :root, unit: unit, path: '', async: [] } }
+          _scope_id(mint_scope(@mint))
+        end
+        @row = ''
+        return ''
+      end
+
+      enter_child_scope(name, interactive, place, unit)
       ''
     end
+    private :enter_scope
+
+    def enter_child_scope(name, interactive, place, unit)
+      _scope_used(place.used)
+      crossed = ScopeId.unit_tag(place.caller_unit) != ScopeId.unit_tag(unit)
+      # A call with a slot is mounted there: a `"use client"` host initializes
+      # it (`initChild`), so it is hosted unless it crosses a unit, is the root of
+      # a loop row of its own, or its host is a server component, which runs no
+      # init (`render_from_server`).
+      adopts = !crossed && place.slot && (!interactive || (!place.row_root && !place.from_server))
+      independent = interactive && (crossed || place.from_server)
+      if adopts
+        _scope_id(place.scope)
+        @row = place.row
+      else
+        @mint = { name: name, position: { kind: :child, unit: unit, parent: place.scope.to_s, row: place.row, async: [] } }
+        _scope_id(mint_scope(@mint))
+        @row = ''
+      end
+      _is_child(!independent)
+      linked = !crossed && place.slot && !independent
+      _bf_parent(linked ? place.host : nil)
+      _bf_mount(linked ? place.slot : nil)
+      return unless independent
+
+      @island_root = true
+      _props(BarefootJS.current_child_call.island_props)
+      return unless crossed
+
+      _call_site(place.scope.to_s)
+      refuse_unsendable(name, unit, place)
+    end
+    private :enter_child_scope
+
+    def mint_scope(mint)
+      ScopeId.mint_scope_id(_scope_used, mint[:name], mint[:position])
+    end
+    private :mint_scope
+
+    def permanent_key_text(value)
+      BarefootJS.nullish?(value) ? '' : value.to_s
+    end
+    private :permanent_key_text
+
+    # The collectors every Context of one page shares by reference.
+    def share_page_state(other)
+      other._child_renderers(_child_renderers)
+      %i[_scripts _script_seen _preloads _preload_seen _portal_elements].each do |c|
+        other.public_send(c, public_send(c))
+      end
+    end
+    private :share_page_state
+
+    # An independent root takes props that can be serialized only: a signal, a
+    # memo or a value read from one belongs to the host it would have been linked
+    # to, and so does a function. A template receives data, never a function: the
+    # adapter drops callback props from the call, so a marked `function` is
+    # refused only for a prop the caller wrote as a function (`place.fn`); the
+    # marks of any other kind are refused as marked, since the value that arrives
+    # looks like plain data. The compiler reports the crossings it can prove
+    # (BF121); this is for what only a render can see, so it raises.
+    def refuse_unsendable(name, unit, place)
+      marks = place.unsendable || {}
+      props = marks.select { |prop, why| why != 'function' || (place.fn || []).include?(prop) }
+      return if props.empty?
+
+      host = place.scope.to_s[/\A[^_]+/]
+      raise TypeError, "[barefootjs] #{BarefootJS.unsendable_crossing_message(name, describe_unit(unit), host, props)}"
+    end
+    private :refuse_unsendable
+
+    def describe_unit(unit)
+      case unit[:kind].to_sym
+      when :document then 'the document'
+      when :region then %(the region "#{unit[:id]}")
+      when :permanent then %(the permanent node "#{unit[:key]}")
+      else %(the fragment "#{unit[:namespace]}")
+      end
+    end
+    private :describe_unit
 
     def render_child_as(name, from_server, args)
       renderer = _child_renderers[name]
@@ -490,6 +722,10 @@ module BarefootJS
       # trailing Hash under Ruby's argument-splat rules) and the explicit
       # single-Hash form `render_child(name, { k: v })`.
       props = (args.length == 1 && args[0].is_a?(Hash)) ? args[0].dup : Hash[*args]
+      # Where the call sits goes to the child's template, not to the child's
+      # props: no renderer and no template sees these keys.
+      place = placement_of(props, from_server)
+      CALL_KEYS.each { |key| props.delete(key) }
       # JSX children come in via the ERB backend's content-capture buffer
       # slice; materialize it through the backend so the child renderer sees
       # `props[:children]` as already-rendered HTML. Guard on `key?` so a
@@ -506,10 +742,12 @@ module BarefootJS
       # renders. A server component's (`render_from_server`) passes on the
       # link it has itself, and a page root has none. A plain `render_child`
       # records no props, so a client component's own child never takes the
-      # props of the call that rendered its parent.
+      # props of the call that rendered its parent. The props are taken before
+      # a renderer can change them: they are what an independent root carries
+      # as its own `bf-p`.
       calls = (Thread.current[:barefoot_js_child_calls] ||= [])
       linked = !from_server || (calls.last&.linked ? true : false)
-      calls.push(ChildCall.new(from_server ? island_props_of(props) : nil, linked))
+      calls.push(ChildCall.new(island_props_of(props), linked, place))
       begin
         renderer.call(props, self)
       ensure
@@ -519,6 +757,20 @@ module BarefootJS
     end
     private :render_child_as
 
+    # Where a call sits, from the keys the compiled template wrote
+    # (`CALL_KEYS`) and what this instance knows.
+    def placement_of(props, from_server)
+      host = _scope_id
+      slot = props[:_bf_slot]
+      slot = nil if slot.respond_to?(:empty?) && slot.empty?
+      Placement.new(
+        host, slot, slot ? "#{host}_#{slot}" : host, props[:_bf_row_root] ? true : false,
+        props.key?(:_bf_row) ? props[:_bf_row].to_s : _row,
+        props[:_bf_in], _unit, from_server, _scope_used, props[:_bf_unsendable], props[:_bf_fn],
+      )
+    end
+    private :placement_of
+
     # The props a server component passed a child, as the child's `bf-p`
     # carries them when it is a hydration root: the caller's values, without
     # the render-only keys (`_bf_slot`, `key`) and without captured JSX
@@ -527,7 +779,7 @@ module BarefootJS
     def island_props_of(props)
       props.reject do |key, value|
         k = key.to_s
-        k == '_bf_slot' || k == 'key' || value.is_a?(Proc) || value.is_a?(SafeString) ||
+        k == 'key' || value.is_a?(Proc) || value.is_a?(SafeString) ||
           (value.is_a?(String) && value.respond_to?(:html_safe?) && value.html_safe?)
       end
     end
@@ -656,44 +908,15 @@ module BarefootJS
     # A child renderer for `render_child` that renders `template_name` with
     # `manifest_defaults` (or `sig_init`) seeding the template vars, sharing
     # this instance's registry and collectors.
-    # A child without a slot id gets the scope id `<scope_name>_<suffix>`
-    # (default: the template name); the client hydrates such a root by that
-    # prefix, so it must be the component's export name.
-    def manifest_child_renderer(template_name, sig_init, manifest_defaults, scope_name = nil)
-      scope_prefix = scope_name || template_name
-      parent_scope = _scope_id
+    # The child names its own instance (`client_root` / `server_scope`, which the
+    # compiled template calls first), so the renderer states no scope id.
+    def manifest_child_renderer(template_name, sig_init, manifest_defaults, _scope_name = nil)
       parent = self
       lambda do |props, caller|
         host = caller || parent
-        host_scope = host._scope_id || parent_scope
-        child_bf = self.class.new(parent.backend)
-        slot_id = props.delete(:_bf_slot)
+        child_bf = host.child_context
         data_key = props.delete(:key)
         child_bf._data_key(data_key) unless BarefootJS.nullish?(data_key)
-        child_bf._scope_id(
-          slot_id ? "#{host_scope}_#{slot_id}" : "#{scope_prefix}_#{rand.to_s[2, 6]}",
-        )
-        child_bf._is_child(true)
-        if slot_id
-          child_bf._bf_parent(host_scope)
-          child_bf._bf_mount(slot_id)
-        end
-        # Share the root registry so the child's own template can render
-        # further imported components (#1897).
-        child_bf._child_renderers(parent._child_renderers)
-        child_bf._scripts(parent._scripts)
-        child_bf._script_seen(parent._script_seen)
-        child_bf._preloads(parent._preloads)
-        child_bf._preload_seen(parent._preload_seen)
-        # Shares the SAME root-level array object as `_scripts` above —
-        # every child renderer registered here closes over `parent` (the
-        # instance `register_components_from_manifest` was called on, the
-        # page root), so this reaches ANY "use client" nesting depth for
-        # free, unlike the Go adapter's `PropagatePortals`, which needed
-        # an explicit recursive walk because Go structs copy fields by
-        # value rather than sharing a mutable reference (#3119).
-        child_bf._portal_elements(parent._portal_elements)
-
         extra =
           if sig_init
             sig_init.call(props)
@@ -721,8 +944,13 @@ module BarefootJS
     #   <%= bf.island('LikeButton', id: 1, initial: 12) %>
     #
     # Each call
-    #   1. gives the island a fresh scope id (`<Name>_<suffix>`), so
-    #      instances of one component never share a `bf-s`;
+    #   1. names the island: a root id (`<Name>_<suffix>`) minted from where it
+    #      sits (spec/scope-ids.md). A host places the island, so it has no call
+    #      path: the path is empty and the occurrence number tells two islands of
+    #      one component apart, in render order. Template rendering is
+    #      synchronous, so render order is source order and the same page renders
+    #      the same ids on every request. Instances of one component never share
+    #      a `bf-s`;
     #   2. records `props` for `bf-p`, so the client hydrates with the values
     #      the server rendered, including props no DOM attribute carries;
     #   3. seeds the component's `ssrDefaults` from the build manifest for
@@ -753,13 +981,8 @@ module BarefootJS
         register_manifest_components_once(manifest)
       end
 
-      island = self.class.new(backend, manifest: @manifest)
-      island._scope_id("#{name}_#{format('%06d', rand(1_000_000))}")
+      island = new_root
       island._props(props)
-      island._child_renderers(_child_renderers)
-      %i[_scripts _script_seen _preloads _preload_seen _portal_elements].each do |c|
-        island.public_send(c, public_send(c))
-      end
 
       vars = props.merge(defaults.is_a?(Hash) ? self.class.derive_vars_from_defaults(defaults, props) : {})
       unless vars.key?(:searchParams)

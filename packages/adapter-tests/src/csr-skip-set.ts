@@ -265,6 +265,7 @@ export const CSR_SKIP_FIXTURES: ReadonlySet<string> = new Set([
   'unit-permanent-child-independent-root',
   'unit-same-unit-child-keeps-host-link',
   'scope-id-permanent-in-region',
+  'scope-id-children-through-region-layout',
   // `conditional-return-fragment-branch` graduated out of this set (#3063):
   // the shape now refuses to compile (BF029) instead of silently diverging
   // between SSR and a pure client mount, so the fixture carries no

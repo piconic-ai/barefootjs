@@ -4913,12 +4913,6 @@
               "limitations": [
                 "statement-body-callback"
               ]
-            },
-            {
-              "fixture": "unit-same-unit-child-keeps-host-link",
-              "limitations": [
-                "independent-root-across-units"
-              ]
             }
           ]
         },
@@ -7890,12 +7884,6 @@
               "limitations": [
                 "string-at-lone-surrogate"
               ]
-            },
-            {
-              "fixture": "unit-same-unit-child-keeps-host-link",
-              "limitations": [
-                "independent-root-across-units"
-              ]
             }
           ]
         },
@@ -10769,6 +10757,12 @@
               ]
             },
             {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
+              ]
+            },
+            {
               "fixture": "scope-id-loop-through-server-component",
               "limitations": [
                 "server-component-loop-root-mints-own-scope"
@@ -11631,15 +11625,9 @@
               ]
             },
             {
-              "fixture": "scope-id-loop-through-server-component",
+              "fixture": "scope-id-children-through-region-layout",
               "limitations": [
-                "server-component-loop-root-mints-own-scope"
-              ]
-            },
-            {
-              "fixture": "scope-id-permanent-in-region",
-              "limitations": [
-                "independent-root-across-units"
+                "children-placed-in-callee-unit"
               ]
             },
             {
@@ -11772,24 +11760,6 @@
               "fixture": "tag-cloud",
               "limitations": [
                 "statement-body-callback"
-              ]
-            },
-            {
-              "fixture": "unit-permanent-child-independent-root",
-              "limitations": [
-                "independent-root-across-units"
-              ]
-            },
-            {
-              "fixture": "unit-region-child-independent-root",
-              "limitations": [
-                "independent-root-across-units"
-              ]
-            },
-            {
-              "fixture": "unit-same-unit-child-keeps-host-link",
-              "limitations": [
-                "independent-root-across-units"
               ]
             },
             {
@@ -12769,6 +12739,12 @@
               ]
             },
             {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
+              ]
+            },
+            {
               "fixture": "scope-id-empty-row-key",
               "limitations": [
                 "empty-row-key-drops-data-key"
@@ -13667,6 +13643,12 @@
               ]
             },
             {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
+              ]
+            },
+            {
               "fixture": "server-component-client-child-jsx-children",
               "limitations": [
                 "jsx-children-dropped-from-client-payload"
@@ -14520,6 +14502,12 @@
               "fixture": "reduce-typeof-body",
               "limitations": [
                 "off-subset-callback-body"
+              ]
+            },
+            {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
               ]
             },
             {
@@ -15394,6 +15382,12 @@
               "fixture": "reduce-typeof-body",
               "limitations": [
                 "off-subset-callback-body"
+              ]
+            },
+            {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
               ]
             },
             {
@@ -16277,6 +16271,12 @@
               ]
             },
             {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
+              ]
+            },
+            {
               "fixture": "scope-id-loop-through-server-component",
               "limitations": [
                 "server-component-loop-root-mints-own-scope"
@@ -17142,6 +17142,12 @@
               "fixture": "reduce-typeof-body",
               "limitations": [
                 "off-subset-callback-body"
+              ]
+            },
+            {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
               ]
             },
             {
@@ -18022,6 +18028,12 @@
               "fixture": "reduce-typeof-body",
               "limitations": [
                 "off-subset-callback-body"
+              ]
+            },
+            {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
               ]
             },
             {
@@ -20359,6 +20371,12 @@
               ]
             },
             {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
+              ]
+            },
+            {
               "fixture": "scope-id-loop-through-server-component",
               "limitations": [
                 "server-component-loop-root-mints-own-scope"
@@ -21503,15 +21521,9 @@
               ]
             },
             {
-              "fixture": "scope-id-loop-through-server-component",
+              "fixture": "scope-id-children-through-region-layout",
               "limitations": [
-                "server-component-loop-root-mints-own-scope"
-              ]
-            },
-            {
-              "fixture": "scope-id-permanent-in-region",
-              "limitations": [
-                "independent-root-across-units"
+                "children-placed-in-callee-unit"
               ]
             },
             {
@@ -21752,24 +21764,6 @@
               "fixture": "tag-cloud",
               "limitations": [
                 "statement-body-callback"
-              ]
-            },
-            {
-              "fixture": "unit-permanent-child-independent-root",
-              "limitations": [
-                "independent-root-across-units"
-              ]
-            },
-            {
-              "fixture": "unit-region-child-independent-root",
-              "limitations": [
-                "independent-root-across-units"
-              ]
-            },
-            {
-              "fixture": "unit-same-unit-child-keeps-host-link",
-              "limitations": [
-                "independent-root-across-units"
               ]
             },
             {
@@ -23121,6 +23115,12 @@
               ]
             },
             {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
+              ]
+            },
+            {
               "fixture": "scope-id-empty-row-key",
               "limitations": [
                 "empty-row-key-drops-data-key"
@@ -24361,6 +24361,12 @@
               ]
             },
             {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
+              ]
+            },
+            {
               "fixture": "server-component-client-child-jsx-children",
               "limitations": [
                 "jsx-children-dropped-from-client-payload"
@@ -25520,6 +25526,12 @@
               "fixture": "reserved-name-filter-param-and-internal-prop",
               "limitations": [
                 "reserved-name-collides-with-internal-name"
+              ]
+            },
+            {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
               ]
             },
             {
@@ -26700,6 +26712,12 @@
               "fixture": "reduce-typeof-body",
               "limitations": [
                 "off-subset-callback-body"
+              ]
+            },
+            {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
               ]
             },
             {
@@ -27895,6 +27913,12 @@
               ]
             },
             {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
+              ]
+            },
+            {
               "fixture": "scope-id-loop-through-server-component",
               "limitations": [
                 "server-component-loop-root-mints-own-scope"
@@ -29054,6 +29078,12 @@
               "fixture": "reserved-name-filter-param-and-internal-prop",
               "limitations": [
                 "reserved-name-collides-with-internal-name"
+              ]
+            },
+            {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
               ]
             },
             {
@@ -30234,6 +30264,12 @@
               "fixture": "reduce-typeof-body",
               "limitations": [
                 "off-subset-callback-body"
+              ]
+            },
+            {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
               ]
             },
             {
@@ -31812,6 +31848,12 @@
               ]
             },
             {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
+              ]
+            },
+            {
               "fixture": "scope-id-loop-through-server-component",
               "limitations": [
                 "server-component-loop-root-mints-own-scope"
@@ -32722,15 +32764,9 @@
               ]
             },
             {
-              "fixture": "scope-id-loop-through-server-component",
+              "fixture": "scope-id-children-through-region-layout",
               "limitations": [
-                "server-component-loop-root-mints-own-scope"
-              ]
-            },
-            {
-              "fixture": "scope-id-permanent-in-region",
-              "limitations": [
-                "independent-root-across-units"
+                "children-placed-in-callee-unit"
               ]
             },
             {
@@ -32893,24 +32929,6 @@
               "fixture": "tag-cloud",
               "limitations": [
                 "statement-body-callback"
-              ]
-            },
-            {
-              "fixture": "unit-permanent-child-independent-root",
-              "limitations": [
-                "independent-root-across-units"
-              ]
-            },
-            {
-              "fixture": "unit-region-child-independent-root",
-              "limitations": [
-                "independent-root-across-units"
-              ]
-            },
-            {
-              "fixture": "unit-same-unit-child-keeps-host-link",
-              "limitations": [
-                "independent-root-across-units"
               ]
             },
             {
@@ -33974,6 +33992,12 @@
               ]
             },
             {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
+              ]
+            },
+            {
               "fixture": "scope-id-empty-row-key",
               "limitations": [
                 "empty-row-key-drops-data-key"
@@ -34932,6 +34956,12 @@
               ]
             },
             {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
+              ]
+            },
+            {
               "fixture": "server-component-client-child-jsx-children",
               "limitations": [
                 "jsx-children-dropped-from-client-payload"
@@ -35827,6 +35857,12 @@
               "fixture": "reduce-typeof-body",
               "limitations": [
                 "off-subset-callback-body"
+              ]
+            },
+            {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
               ]
             },
             {
@@ -36764,6 +36800,12 @@
               ]
             },
             {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
+              ]
+            },
+            {
               "fixture": "scope-id-loop-through-server-component",
               "limitations": [
                 "server-component-loop-root-mints-own-scope"
@@ -37692,6 +37734,12 @@
               ]
             },
             {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
+              ]
+            },
+            {
               "fixture": "scope-id-loop-through-server-component",
               "limitations": [
                 "server-component-loop-root-mints-own-scope"
@@ -38593,6 +38641,12 @@
               "fixture": "reduce-typeof-body",
               "limitations": [
                 "off-subset-callback-body"
+              ]
+            },
+            {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
               ]
             },
             {
@@ -39515,6 +39569,12 @@
               "fixture": "reduce-typeof-body",
               "limitations": [
                 "off-subset-callback-body"
+              ]
+            },
+            {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
               ]
             },
             {
@@ -43256,12 +43316,6 @@
               "fixture": "reduce-typeof-body",
               "limitations": [
                 "off-subset-callback-body"
-              ]
-            },
-            {
-              "fixture": "scope-id-loop-through-server-component",
-              "limitations": [
-                "server-component-loop-root-mints-own-scope"
               ]
             },
             {
@@ -60106,12 +60160,6 @@
               "limitations": [
                 "computed-const-loop-source"
               ]
-            },
-            {
-              "fixture": "unit-same-unit-child-keeps-host-link",
-              "limitations": [
-                "independent-root-across-units"
-              ]
             }
           ]
         },
@@ -63101,6 +63149,12 @@
               ]
             },
             {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
+              ]
+            },
+            {
               "fixture": "scope-id-loop-through-server-component",
               "limitations": [
                 "server-component-loop-root-mints-own-scope"
@@ -63171,15 +63225,9 @@
               ]
             },
             {
-              "fixture": "scope-id-loop-through-server-component",
+              "fixture": "scope-id-children-through-region-layout",
               "limitations": [
-                "server-component-loop-root-mints-own-scope"
-              ]
-            },
-            {
-              "fixture": "scope-id-permanent-in-region",
-              "limitations": [
-                "independent-root-across-units"
+                "children-placed-in-callee-unit"
               ]
             },
             {
@@ -63192,18 +63240,6 @@
               "fixture": "spread-closed-rest-boolean-case-keys",
               "limitations": [
                 "rest-key-boolean-name-case"
-              ]
-            },
-            {
-              "fixture": "unit-permanent-child-independent-root",
-              "limitations": [
-                "independent-root-across-units"
-              ]
-            },
-            {
-              "fixture": "unit-region-child-independent-root",
-              "limitations": [
-                "independent-root-across-units"
               ]
             }
           ]
@@ -63274,6 +63310,12 @@
               "fixture": "preamble-cells",
               "limitations": [
                 "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
               ]
             },
             {
@@ -63365,6 +63407,12 @@
               ]
             },
             {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
+              ]
+            },
+            {
               "fixture": "server-component-client-child-jsx-children",
               "limitations": [
                 "jsx-children-dropped-from-client-payload"
@@ -63414,6 +63462,12 @@
               "fixture": "preamble-cells",
               "limitations": [
                 "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
               ]
             },
             {
@@ -63490,6 +63544,12 @@
               "fixture": "preamble-cells",
               "limitations": [
                 "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
               ]
             },
             {
@@ -63581,6 +63641,12 @@
               ]
             },
             {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
+              ]
+            },
+            {
               "fixture": "scope-id-loop-through-server-component",
               "limitations": [
                 "server-component-loop-root-mints-own-scope"
@@ -63657,6 +63723,12 @@
               ]
             },
             {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
+              ]
+            },
+            {
               "fixture": "scope-id-loop-through-server-component",
               "limitations": [
                 "server-component-loop-root-mints-own-scope"
@@ -63730,6 +63802,12 @@
               "fixture": "preamble-cells",
               "limitations": [
                 "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
               ]
             },
             {
@@ -64389,6 +64467,12 @@
               ]
             },
             {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
+              ]
+            },
+            {
               "fixture": "scope-id-loop-through-server-component",
               "limitations": [
                 "server-component-loop-root-mints-own-scope"
@@ -64663,15 +64747,9 @@
               ]
             },
             {
-              "fixture": "scope-id-loop-through-server-component",
+              "fixture": "scope-id-children-through-region-layout",
               "limitations": [
-                "server-component-loop-root-mints-own-scope"
-              ]
-            },
-            {
-              "fixture": "scope-id-permanent-in-region",
-              "limitations": [
-                "independent-root-across-units"
+                "children-placed-in-callee-unit"
               ]
             },
             {
@@ -64738,24 +64816,6 @@
               "fixture": "tag-cloud",
               "limitations": [
                 "statement-body-callback"
-              ]
-            },
-            {
-              "fixture": "unit-permanent-child-independent-root",
-              "limitations": [
-                "independent-root-across-units"
-              ]
-            },
-            {
-              "fixture": "unit-region-child-independent-root",
-              "limitations": [
-                "independent-root-across-units"
-              ]
-            },
-            {
-              "fixture": "unit-same-unit-child-keeps-host-link",
-              "limitations": [
-                "independent-root-across-units"
               ]
             }
           ]
@@ -65012,6 +65072,12 @@
               "fixture": "reduce-typeof-body",
               "limitations": [
                 "off-subset-callback-body"
+              ]
+            },
+            {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
               ]
             },
             {
@@ -65313,6 +65379,12 @@
               ]
             },
             {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
+              ]
+            },
+            {
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
@@ -65560,6 +65632,12 @@
               "fixture": "reduce-typeof-body",
               "limitations": [
                 "off-subset-callback-body"
+              ]
+            },
+            {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
               ]
             },
             {
@@ -65855,6 +65933,12 @@
               ]
             },
             {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
+              ]
+            },
+            {
               "fixture": "scope-id-loop-through-server-component",
               "limitations": [
                 "server-component-loop-root-mints-own-scope"
@@ -66147,6 +66231,12 @@
               ]
             },
             {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
+              ]
+            },
+            {
               "fixture": "scope-id-loop-through-server-component",
               "limitations": [
                 "server-component-loop-root-mints-own-scope"
@@ -66412,6 +66502,12 @@
               "fixture": "reduce-typeof-body",
               "limitations": [
                 "off-subset-callback-body"
+              ]
+            },
+            {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
               ]
             },
             {
@@ -66692,6 +66788,12 @@
               "fixture": "reduce-typeof-body",
               "limitations": [
                 "off-subset-callback-body"
+              ]
+            },
+            {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
               ]
             },
             {
