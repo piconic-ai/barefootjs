@@ -17,7 +17,7 @@ import {
   type IRExpression,
 } from '@barefootjs/jsx'
 import { conformancePins } from '../conformance-pins'
-import { renderDivergences, dataPointDivergences, scopeIdLedger } from '../render-divergences'
+import { renderDivergences, dataPointDivergences } from '../render-divergences'
 import { findNestedComponents } from '../adapter/analysis/component-tree.ts'
 
 runAdapterConformanceTests({
@@ -25,7 +25,6 @@ runAdapterConformanceTests({
   factory: () => new GoTemplateAdapter(),
   render: renderGoTemplateComponent,
   renderIslands: renderGoTemplateIslands,
-  scopeIdLedger,
   // Priority-12 edge-case sweep (炙り出し, #2168): render-level
   // divergences are declared in `../render-divergences` (exported from the
   // package index and published to `ui/compat.lock.json` / the docs

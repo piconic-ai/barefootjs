@@ -4,7 +4,6 @@ import {
   SCOPE_ID_CORPUS,
   firstDifference,
   idOfRef,
-  judgeScopeIds,
   repeatedMintedScopes,
   scopeIdsOf,
 } from '../scope-id-corpus'
@@ -83,28 +82,6 @@ describe('firstDifference', () => {
     expect(firstDifference(['a', 'b', 'c'], ['a', 'x', 'c'])).toEqual({ index: 1, expected: 'b', actual: 'x' })
     expect(firstDifference(['a', 'b'], ['a'])).toEqual({ index: 1, expected: 'b', actual: undefined })
     expect(firstDifference(['a'], ['a', 'b'])).toEqual({ index: 1, expected: undefined, actual: 'b' })
-  })
-})
-
-describe('judgeScopeIds (the ledger is asserted both ways)', () => {
-  const pending = { pending: { limitation: 'a-silent-registry-entry' } }
-  const byDesign = { byDesign: { 'scope-id-keyed-loop': { limitation: 'some-by-design-entry' } } }
-
-  test('no declaration: an input must match', () => {
-    expect(judgeScopeIds({}, 'scope-id-keyed-loop', false)).toBe('ok')
-    expect(judgeScopeIds({}, 'scope-id-keyed-loop', true)).toBe('must-match')
-  })
-
-  test('pending: any input may differ', () => {
-    expect(judgeScopeIds(pending, 'scope-id-keyed-loop', true)).toBe('ok')
-    expect(judgeScopeIds(pending, 'scope-id-keyed-loop', false)).toBe('ok')
-  })
-
-  test('byDesign: the declared input must differ, the others must match', () => {
-    expect(judgeScopeIds(byDesign, 'scope-id-keyed-loop', true)).toBe('ok')
-    expect(judgeScopeIds(byDesign, 'scope-id-keyed-loop', false)).toBe('by-design-but-equal')
-    expect(judgeScopeIds(byDesign, 'scope-id-nested-loops', true)).toBe('must-match')
-    expect(judgeScopeIds(byDesign, 'scope-id-nested-loops', false)).toBe('ok')
   })
 })
 

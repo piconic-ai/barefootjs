@@ -859,7 +859,7 @@ export function renderChild(
   // (#2833): a loop item root has slot identity — `hasSlot` — but, unlike an
   // ordinary slotted child, does not DERIVE its scope id from the parent, so
   // it gets no `_<slotSuffix>` suffix either (Hono's row root is
-  // `Name_<random>`, not `Name_<random>_s0`).
+  // minted from its position as `Name_<suffix>`, not `Name_<suffix>_s0`).
   const hasSlot = !!(_parentScopeId && slotSuffix)
   const derivesFromParent = hasSlot && !loopItemRoot
   const suffix = (slotSuffix && !loopItemRoot) ? `_${slotSuffix}` : ''

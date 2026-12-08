@@ -7,7 +7,7 @@
  * a re-created file.
  */
 
-import type { RenderDivergences, ScopeIdLedger } from '@barefootjs/jsx'
+import type { RenderDivergences } from '@barefootjs/jsx'
 
 // #2696 graduated: `todo-app` / `todo-app-ssr` seeded `todos` opaque
 // because their `.map(t => ({ ...t, editing: false }))` callback body's
@@ -222,14 +222,3 @@ export const dataPointDivergences: Readonly<Record<string, { limitation: string 
   // the seed applied a destructure default to an explicit `null`. It now
   // applies only to an absent or `undefined` prop (#3848 U4).
 }
-
-/**
- * What this adapter declares about the scope ids it renders
- * (`packages/adapter-tests/src/scope-id-corpus.ts`, checked by
- * `scope-id-conformance.ts` in this package's conformance run). The runtime
- * mints scope ids per spec/scope-ids.md (`lib/barefoot_js/scope_id.rb`), so
- * every corpus input must equal the Hono reference's ids, and no input is
- * declared. A difference the runtime cannot avoid would be declared per input
- * in `byDesign`, citing a `by-design` registry entry.
- */
-export const scopeIdLedger: ScopeIdLedger = {}

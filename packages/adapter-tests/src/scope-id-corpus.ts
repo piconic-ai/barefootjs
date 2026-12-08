@@ -1,20 +1,12 @@
 /**
- * The scope-id corpus and its two ledgers (spec/scope-ids.md).
+ * The scope-id corpus (spec/scope-ids.md).
  *
  * `scope-id-conformance.ts` renders every input of `SCOPE_ID_CORPUS` with the
  * Hono reference and with an adapter, reads every scope id out of both
  * documents with `scopeIdsOf`, and compares the lists byte for byte, with no
- * id normalization. This module is the pure half (no `bun:test`), so
- * `packages/compat` can read the ledger as a pin site of the limitation
- * registry.
- *
- * The ledger is an adapter's own `scopeIdLedger` (declared in the adapter's
- * package, next to its `renderDivergences`; see `ScopeIdLedger`). It is
- * shrink-only and asserted both ways: a declaration that no longer holds
- * fails ("remove the declaration"), and an adapter with none must match.
+ * id normalization. This module is the pure half (no `bun:test`).
  */
 
-import type { ScopeIdLedger } from '@barefootjs/jsx'
 import { forEachTagAndComment, tagAttributes } from './exposure-conformance'
 
 /**
@@ -30,7 +22,7 @@ import { forEachTagAndComment, tagAttributes } from './exposure-conformance'
 export type ScopeIdPlacement = 'harness' | 'host'
 
 export interface ScopeIdInput {
-  /** The corpus fixture (`packages/adapter-tests/fixtures/<id>.ts`); also the key in every ledger. */
+  /** The corpus fixture (`packages/adapter-tests/fixtures/<id>.ts`). */
   fixture: string
   placement: ScopeIdPlacement
   /** `host` only: how many roots the host places. */
@@ -81,15 +73,6 @@ export const SCOPE_ID_CORPUS: readonly ScopeIdInput[] = [
   // roots: host-placed, two of one name (occurrence number)
   { fixture: 'scope-id-two-roots', placement: 'host', calls: 2 },
 ]
-
-/** What the ledger says about one input whose ids `differs` from (or equal) the reference's. */
-export type ScopeIdVerdict = 'ok' | 'must-match' | 'by-design-but-equal'
-
-export function judgeScopeIds(ledger: ScopeIdLedger, fixture: string, differs: boolean): ScopeIdVerdict {
-  if (ledger.pending) return 'ok'
-  if (ledger.byDesign?.[fixture]) return differs ? 'ok' : 'by-design-but-equal'
-  return differs ? 'must-match' : 'ok'
-}
 
 /** Where a scope id was written: an attribute, or the open comment of a fragment root (`bf-scope`, and its `h=` host link). */
 export type ScopeIdMarker = 'bf-s' | 'bf-h' | 'bf-po' | 'bf-scope' | 'bf-scope-host'

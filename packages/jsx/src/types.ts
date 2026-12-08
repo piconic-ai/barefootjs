@@ -3371,33 +3371,6 @@ export type ConformancePins = Record<string, ReadonlyArray<ConformancePin>>
  */
 export type RenderDivergences = Record<string, { limitation: string }>
 
-/**
- * What an adapter declares about the scope ids it renders for the scope-id
- * corpus (`packages/adapter-tests/src/scope-id-corpus.ts`), in its package's
- * `scopeIdLedger` next to `renderDivergences`. The reference (Hono) has none.
- * An adapter without a ledger, and every input it does not name, must mint the
- * reference's ids (spec/scope-ids.md). Shrink-only: a declaration that no
- * longer holds fails the suite until it is removed.
- */
-export interface ScopeIdLedger {
-  /**
-   * The adapter still mints its own suffixes (a random one, or a counter in
-   * render order) until its layer adopts spec/scope-ids.md: no input has to
-   * match. Cites a `silent` registry entry. Delete it when the adapter mints per the
-   * contract: the suite then holds every input to the reference. It fails
-   * while the declaration is not needed (every input already matches).
-   */
-  pending?: { limitation: string }
-  /**
-   * Inputs on which the adapter's runtime provably cannot mint the
-   * reference's ids, by fixture id, each citing a `by-design` registry entry
-   * that lists the fixture and says why. The input must differ: one that
-   * matches fails until its declaration is removed. Not for a gap an adapter
-   * could close (that is `pending`).
-   */
-  byDesign?: Readonly<Record<string, { limitation: string }>>
-}
-
 // =============================================================================
 // Compile Options & Results
 // =============================================================================

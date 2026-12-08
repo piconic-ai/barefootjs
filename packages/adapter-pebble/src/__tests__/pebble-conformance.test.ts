@@ -18,14 +18,13 @@ import { runAdapterConformanceTests, findLimitation } from '@barefootjs/adapter-
 import { PebbleAdapter } from '../adapter/index.ts'
 import { renderPebbleComponent, renderPebbleIslands, JavaNotAvailableError } from '../test-render.ts'
 import { conformancePins } from '../conformance-pins.ts'
-import { renderDivergences, dataPointDivergences, scopeIdLedger } from '../render-divergences.ts'
+import { renderDivergences, dataPointDivergences } from '../render-divergences.ts'
 
 runAdapterConformanceTests({
   name: 'pebble',
   factory: () => new PebbleAdapter(),
   render: renderPebbleComponent,
   renderIslands: renderPebbleIslands,
-  scopeIdLedger,
   skipJsx: Object.keys(renderDivergences),
   expectedDiagnostics: conformancePins,
   skipMarkerConformance: new Set([
