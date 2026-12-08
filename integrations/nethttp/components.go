@@ -2,20 +2,9 @@
 package main
 
 import (
-	"math/rand"
-
 	bf "github.com/barefootjs/runtime/bf"
 )
 
-// randomID generates a random string of length n for ScopeID.
-func randomID(n int) string {
-	const chars = "abcdefghijklmnopqrstuvwxyz0123456789"
-	b := make([]byte, n)
-	for i := range b {
-		b[i] = chars[rand.Intn(len(chars))]
-	}
-	return string(b)
-}
 
 // Message represents a message.
 type Message struct {
@@ -26,9 +15,10 @@ type Message struct {
 
 // AIChatInteractiveInput is the user-facing input type.
 type AIChatInteractiveInput struct {
-	ScopeID string // Optional: if empty, random ID is generated
-	BfParent string // Optional: parent scope id
-	BfMount string // Optional: slot id in parent
+	BfMount string // Set by generated code: slot id in the host
+	BfSlot bool // Set by generated code: takes the host's slot scope
+	BfUnit string // Set by generated code: the unit the call is written in
+	BfUnsendable string // Set by generated code: what an independent root refuses
 }
 
 // AIChatInteractiveProps is the props type for the AIChatInteractive component.
@@ -38,7 +28,13 @@ type AIChatInteractiveProps struct {
 	BfIsChild bool `json:"-"`
 	BfParent string `json:"-"`
 	BfMount string `json:"-"`
-	BfDataKey string `json:"-"`
+	BfSlot bool `json:"-"`
+	BfUnit string `json:"-"`
+	BfUnsendable string `json:"-"`
+	BfCall string `json:"-"`
+	BfRow string `json:"-"`
+	Scopes *bf.ScopeSet `json:"-"`
+	BfDataKey bf.Key `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
@@ -50,9 +46,10 @@ type AIChatInteractiveProps struct {
 
 // BodyLiveChildInput is the user-facing input type.
 type BodyLiveChildInput struct {
-	ScopeID string // Optional: if empty, random ID is generated
-	BfParent string // Optional: parent scope id
-	BfMount string // Optional: slot id in parent
+	BfMount string // Set by generated code: slot id in the host
+	BfSlot bool // Set by generated code: takes the host's slot scope
+	BfUnit string // Set by generated code: the unit the call is written in
+	BfUnsendable string // Set by generated code: what an independent root refuses
 	Value float64
 	Label bf.Opt[string] `json:"label,omitzero"`
 	OnPick interface{}
@@ -65,7 +62,13 @@ type BodyLiveChildProps struct {
 	BfIsChild bool `json:"-"`
 	BfParent string `json:"-"`
 	BfMount string `json:"-"`
-	BfDataKey string `json:"-"`
+	BfSlot bool `json:"-"`
+	BfUnit string `json:"-"`
+	BfUnsendable string `json:"-"`
+	BfCall string `json:"-"`
+	BfRow string `json:"-"`
+	Scopes *bf.ScopeSet `json:"-"`
+	BfDataKey bf.Key `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
@@ -78,9 +81,10 @@ type BodyLiveChildProps struct {
 
 // BodyDestructuredPropsLiveInput is the user-facing input type.
 type BodyDestructuredPropsLiveInput struct {
-	ScopeID string // Optional: if empty, random ID is generated
-	BfParent string // Optional: parent scope id
-	BfMount string // Optional: slot id in parent
+	BfMount string // Set by generated code: slot id in the host
+	BfSlot bool // Set by generated code: takes the host's slot scope
+	BfUnit string // Set by generated code: the unit the call is written in
+	BfUnsendable string // Set by generated code: what an independent root refuses
 }
 
 // BodyDestructuredPropsLiveProps is the props type for the BodyDestructuredPropsLive component.
@@ -90,7 +94,13 @@ type BodyDestructuredPropsLiveProps struct {
 	BfIsChild bool `json:"-"`
 	BfParent string `json:"-"`
 	BfMount string `json:"-"`
-	BfDataKey string `json:"-"`
+	BfSlot bool `json:"-"`
+	BfUnit string `json:"-"`
+	BfUnsendable string `json:"-"`
+	BfCall string `json:"-"`
+	BfRow string `json:"-"`
+	Scopes *bf.ScopeSet `json:"-"`
+	BfDataKey bf.Key `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
@@ -102,9 +112,10 @@ type BodyDestructuredPropsLiveProps struct {
 
 // CheckboxNativeInput is the user-facing input type.
 type CheckboxNativeInput struct {
-	ScopeID string // Optional: if empty, random ID is generated
-	BfParent string // Optional: parent scope id
-	BfMount string // Optional: slot id in parent
+	BfMount string // Set by generated code: slot id in the host
+	BfSlot bool // Set by generated code: takes the host's slot scope
+	BfUnit string // Set by generated code: the unit the call is written in
+	BfUnsendable string // Set by generated code: what an independent root refuses
 }
 
 // CheckboxNativeProps is the props type for the CheckboxNative component.
@@ -114,7 +125,13 @@ type CheckboxNativeProps struct {
 	BfIsChild bool `json:"-"`
 	BfParent string `json:"-"`
 	BfMount string `json:"-"`
-	BfDataKey string `json:"-"`
+	BfSlot bool `json:"-"`
+	BfUnit string `json:"-"`
+	BfUnsendable string `json:"-"`
+	BfCall string `json:"-"`
+	BfRow string `json:"-"`
+	Scopes *bf.ScopeSet `json:"-"`
+	BfDataKey bf.Key `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
@@ -123,9 +140,10 @@ type CheckboxNativeProps struct {
 
 // ConditionalReturnInput is the user-facing input type.
 type ConditionalReturnInput struct {
-	ScopeID string // Optional: if empty, random ID is generated
-	BfParent string // Optional: parent scope id
-	BfMount string // Optional: slot id in parent
+	BfMount string // Set by generated code: slot id in the host
+	BfSlot bool // Set by generated code: takes the host's slot scope
+	BfUnit string // Set by generated code: the unit the call is written in
+	BfUnsendable string // Set by generated code: what an independent root refuses
 	Variant bf.Opt[string] `json:"variant,omitzero"`
 }
 
@@ -136,7 +154,13 @@ type ConditionalReturnProps struct {
 	BfIsChild bool `json:"-"`
 	BfParent string `json:"-"`
 	BfMount string `json:"-"`
-	BfDataKey string `json:"-"`
+	BfSlot bool `json:"-"`
+	BfUnit string `json:"-"`
+	BfUnsendable string `json:"-"`
+	BfCall string `json:"-"`
+	BfRow string `json:"-"`
+	Scopes *bf.ScopeSet `json:"-"`
+	BfDataKey bf.Key `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
@@ -146,9 +170,10 @@ type ConditionalReturnProps struct {
 
 // CounterInput is the user-facing input type.
 type CounterInput struct {
-	ScopeID string // Optional: if empty, random ID is generated
-	BfParent string // Optional: parent scope id
-	BfMount string // Optional: slot id in parent
+	BfMount string // Set by generated code: slot id in the host
+	BfSlot bool // Set by generated code: takes the host's slot scope
+	BfUnit string // Set by generated code: the unit the call is written in
+	BfUnsendable string // Set by generated code: what an independent root refuses
 	Initial bf.Opt[float64] `json:"initial,omitzero"`
 }
 
@@ -159,7 +184,13 @@ type CounterProps struct {
 	BfIsChild bool `json:"-"`
 	BfParent string `json:"-"`
 	BfMount string `json:"-"`
-	BfDataKey string `json:"-"`
+	BfSlot bool `json:"-"`
+	BfUnit string `json:"-"`
+	BfUnsendable string `json:"-"`
+	BfCall string `json:"-"`
+	BfRow string `json:"-"`
+	Scopes *bf.ScopeSet `json:"-"`
+	BfDataKey bf.Key `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
@@ -170,9 +201,10 @@ type CounterProps struct {
 
 // LiveChildInput is the user-facing input type.
 type LiveChildInput struct {
-	ScopeID string // Optional: if empty, random ID is generated
-	BfParent string // Optional: parent scope id
-	BfMount string // Optional: slot id in parent
+	BfMount string // Set by generated code: slot id in the host
+	BfSlot bool // Set by generated code: takes the host's slot scope
+	BfUnit string // Set by generated code: the unit the call is written in
+	BfUnsendable string // Set by generated code: what an independent root refuses
 	Value float64
 	Label bf.Opt[string] `json:"label,omitzero"`
 	OnPick bf.Opt[any] `json:"onPick,omitzero"`
@@ -185,7 +217,13 @@ type LiveChildProps struct {
 	BfIsChild bool `json:"-"`
 	BfParent string `json:"-"`
 	BfMount string `json:"-"`
-	BfDataKey string `json:"-"`
+	BfSlot bool `json:"-"`
+	BfUnit string `json:"-"`
+	BfUnsendable string `json:"-"`
+	BfCall string `json:"-"`
+	BfRow string `json:"-"`
+	Scopes *bf.ScopeSet `json:"-"`
+	BfDataKey bf.Key `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
@@ -198,9 +236,10 @@ type LiveChildProps struct {
 
 // DestructuredPropsLiveInput is the user-facing input type.
 type DestructuredPropsLiveInput struct {
-	ScopeID string // Optional: if empty, random ID is generated
-	BfParent string // Optional: parent scope id
-	BfMount string // Optional: slot id in parent
+	BfMount string // Set by generated code: slot id in the host
+	BfSlot bool // Set by generated code: takes the host's slot scope
+	BfUnit string // Set by generated code: the unit the call is written in
+	BfUnsendable string // Set by generated code: what an independent root refuses
 }
 
 // DestructuredPropsLiveProps is the props type for the DestructuredPropsLive component.
@@ -210,7 +249,13 @@ type DestructuredPropsLiveProps struct {
 	BfIsChild bool `json:"-"`
 	BfParent string `json:"-"`
 	BfMount string `json:"-"`
-	BfDataKey string `json:"-"`
+	BfSlot bool `json:"-"`
+	BfUnit string `json:"-"`
+	BfUnsendable string `json:"-"`
+	BfCall string `json:"-"`
+	BfRow string `json:"-"`
+	Scopes *bf.ScopeSet `json:"-"`
+	BfDataKey bf.Key `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
@@ -222,9 +267,10 @@ type DestructuredPropsLiveProps struct {
 
 // DetailsFaqInput is the user-facing input type.
 type DetailsFaqInput struct {
-	ScopeID string // Optional: if empty, random ID is generated
-	BfParent string // Optional: parent scope id
-	BfMount string // Optional: slot id in parent
+	BfMount string // Set by generated code: slot id in the host
+	BfSlot bool // Set by generated code: takes the host's slot scope
+	BfUnit string // Set by generated code: the unit the call is written in
+	BfUnsendable string // Set by generated code: what an independent root refuses
 }
 
 // DetailsFaqProps is the props type for the DetailsFaq component.
@@ -234,7 +280,13 @@ type DetailsFaqProps struct {
 	BfIsChild bool `json:"-"`
 	BfParent string `json:"-"`
 	BfMount string `json:"-"`
-	BfDataKey string `json:"-"`
+	BfSlot bool `json:"-"`
+	BfUnit string `json:"-"`
+	BfUnsendable string `json:"-"`
+	BfCall string `json:"-"`
+	BfRow string `json:"-"`
+	Scopes *bf.ScopeSet `json:"-"`
+	BfDataKey bf.Key `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
@@ -243,9 +295,10 @@ type DetailsFaqProps struct {
 
 // FormInput is the user-facing input type.
 type FormInput struct {
-	ScopeID string // Optional: if empty, random ID is generated
-	BfParent string // Optional: parent scope id
-	BfMount string // Optional: slot id in parent
+	BfMount string // Set by generated code: slot id in the host
+	BfSlot bool // Set by generated code: takes the host's slot scope
+	BfUnit string // Set by generated code: the unit the call is written in
+	BfUnsendable string // Set by generated code: what an independent root refuses
 }
 
 // FormProps is the props type for the Form component.
@@ -255,7 +308,13 @@ type FormProps struct {
 	BfIsChild bool `json:"-"`
 	BfParent string `json:"-"`
 	BfMount string `json:"-"`
-	BfDataKey string `json:"-"`
+	BfSlot bool `json:"-"`
+	BfUnit string `json:"-"`
+	BfUnsendable string `json:"-"`
+	BfCall string `json:"-"`
+	BfRow string `json:"-"`
+	Scopes *bf.ScopeSet `json:"-"`
+	BfDataKey bf.Key `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
@@ -271,9 +330,10 @@ type ToggleItem struct {
 
 // NestedCondToggleListInput is the user-facing input type.
 type NestedCondToggleListInput struct {
-	ScopeID string // Optional: if empty, random ID is generated
-	BfParent string // Optional: parent scope id
-	BfMount string // Optional: slot id in parent
+	BfMount string // Set by generated code: slot id in the host
+	BfSlot bool // Set by generated code: takes the host's slot scope
+	BfUnit string // Set by generated code: the unit the call is written in
+	BfUnsendable string // Set by generated code: what an independent root refuses
 	Items bf.Opt[[]ToggleItem] `json:"items,omitzero"`
 }
 
@@ -284,7 +344,13 @@ type NestedCondToggleListProps struct {
 	BfIsChild bool `json:"-"`
 	BfParent string `json:"-"`
 	BfMount string `json:"-"`
-	BfDataKey string `json:"-"`
+	BfSlot bool `json:"-"`
+	BfUnit string `json:"-"`
+	BfUnsendable string `json:"-"`
+	BfCall string `json:"-"`
+	BfRow string `json:"-"`
+	Scopes *bf.ScopeSet `json:"-"`
+	BfDataKey bf.Key `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
@@ -293,9 +359,10 @@ type NestedCondToggleListProps struct {
 
 // NoteBoxNativeInput is the user-facing input type.
 type NoteBoxNativeInput struct {
-	ScopeID string // Optional: if empty, random ID is generated
-	BfParent string // Optional: parent scope id
-	BfMount string // Optional: slot id in parent
+	BfMount string // Set by generated code: slot id in the host
+	BfSlot bool // Set by generated code: takes the host's slot scope
+	BfUnit string // Set by generated code: the unit the call is written in
+	BfUnsendable string // Set by generated code: what an independent root refuses
 }
 
 // NoteBoxNativeProps is the props type for the NoteBoxNative component.
@@ -305,7 +372,13 @@ type NoteBoxNativeProps struct {
 	BfIsChild bool `json:"-"`
 	BfParent string `json:"-"`
 	BfMount string `json:"-"`
-	BfDataKey string `json:"-"`
+	BfSlot bool `json:"-"`
+	BfUnit string `json:"-"`
+	BfUnsendable string `json:"-"`
+	BfCall string `json:"-"`
+	BfRow string `json:"-"`
+	Scopes *bf.ScopeSet `json:"-"`
+	BfDataKey bf.Key `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
@@ -314,9 +387,10 @@ type NoteBoxNativeProps struct {
 
 // PortalExampleInput is the user-facing input type.
 type PortalExampleInput struct {
-	ScopeID string // Optional: if empty, random ID is generated
-	BfParent string // Optional: parent scope id
-	BfMount string // Optional: slot id in parent
+	BfMount string // Set by generated code: slot id in the host
+	BfSlot bool // Set by generated code: takes the host's slot scope
+	BfUnit string // Set by generated code: the unit the call is written in
+	BfUnsendable string // Set by generated code: what an independent root refuses
 }
 
 // PortalExampleProps is the props type for the PortalExample component.
@@ -326,7 +400,13 @@ type PortalExampleProps struct {
 	BfIsChild bool `json:"-"`
 	BfParent string `json:"-"`
 	BfMount string `json:"-"`
-	BfDataKey string `json:"-"`
+	BfSlot bool `json:"-"`
+	BfUnit string `json:"-"`
+	BfUnsendable string `json:"-"`
+	BfCall string `json:"-"`
+	BfRow string `json:"-"`
+	Scopes *bf.ScopeSet `json:"-"`
+	BfDataKey bf.Key `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
@@ -335,9 +415,10 @@ type PortalExampleProps struct {
 
 // ReactiveChildInput is the user-facing input type.
 type ReactiveChildInput struct {
-	ScopeID string // Optional: if empty, random ID is generated
-	BfParent string // Optional: parent scope id
-	BfMount string // Optional: slot id in parent
+	BfMount string // Set by generated code: slot id in the host
+	BfSlot bool // Set by generated code: takes the host's slot scope
+	BfUnit string // Set by generated code: the unit the call is written in
+	BfUnsendable string // Set by generated code: what an independent root refuses
 	Value float64
 	Label string
 	OnIncrement interface{}
@@ -350,7 +431,13 @@ type ReactiveChildProps struct {
 	BfIsChild bool `json:"-"`
 	BfParent string `json:"-"`
 	BfMount string `json:"-"`
-	BfDataKey string `json:"-"`
+	BfSlot bool `json:"-"`
+	BfUnit string `json:"-"`
+	BfUnsendable string `json:"-"`
+	BfCall string `json:"-"`
+	BfRow string `json:"-"`
+	Scopes *bf.ScopeSet `json:"-"`
+	BfDataKey bf.Key `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
@@ -361,9 +448,10 @@ type ReactiveChildProps struct {
 
 // ReactivePropsInput is the user-facing input type.
 type ReactivePropsInput struct {
-	ScopeID string // Optional: if empty, random ID is generated
-	BfParent string // Optional: parent scope id
-	BfMount string // Optional: slot id in parent
+	BfMount string // Set by generated code: slot id in the host
+	BfSlot bool // Set by generated code: takes the host's slot scope
+	BfUnit string // Set by generated code: the unit the call is written in
+	BfUnsendable string // Set by generated code: what an independent root refuses
 }
 
 // ReactivePropsProps is the props type for the ReactiveProps component.
@@ -373,7 +461,13 @@ type ReactivePropsProps struct {
 	BfIsChild bool `json:"-"`
 	BfParent string `json:"-"`
 	BfMount string `json:"-"`
-	BfDataKey string `json:"-"`
+	BfSlot bool `json:"-"`
+	BfUnit string `json:"-"`
+	BfUnsendable string `json:"-"`
+	BfCall string `json:"-"`
+	BfRow string `json:"-"`
+	Scopes *bf.ScopeSet `json:"-"`
+	BfDataKey bf.Key `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
@@ -385,9 +479,10 @@ type ReactivePropsProps struct {
 
 // PropsStyleChildInput is the user-facing input type.
 type PropsStyleChildInput struct {
-	ScopeID string // Optional: if empty, random ID is generated
-	BfParent string // Optional: parent scope id
-	BfMount string // Optional: slot id in parent
+	BfMount string // Set by generated code: slot id in the host
+	BfSlot bool // Set by generated code: takes the host's slot scope
+	BfUnit string // Set by generated code: the unit the call is written in
+	BfUnsendable string // Set by generated code: what an independent root refuses
 	Value float64
 	Label string
 }
@@ -399,7 +494,13 @@ type PropsStyleChildProps struct {
 	BfIsChild bool `json:"-"`
 	BfParent string `json:"-"`
 	BfMount string `json:"-"`
-	BfDataKey string `json:"-"`
+	BfSlot bool `json:"-"`
+	BfUnit string `json:"-"`
+	BfUnsendable string `json:"-"`
+	BfCall string `json:"-"`
+	BfRow string `json:"-"`
+	Scopes *bf.ScopeSet `json:"-"`
+	BfDataKey bf.Key `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
@@ -410,9 +511,10 @@ type PropsStyleChildProps struct {
 
 // DestructuredStyleChildInput is the user-facing input type.
 type DestructuredStyleChildInput struct {
-	ScopeID string // Optional: if empty, random ID is generated
-	BfParent string // Optional: parent scope id
-	BfMount string // Optional: slot id in parent
+	BfMount string // Set by generated code: slot id in the host
+	BfSlot bool // Set by generated code: takes the host's slot scope
+	BfUnit string // Set by generated code: the unit the call is written in
+	BfUnsendable string // Set by generated code: what an independent root refuses
 	Value float64
 	Label string
 }
@@ -424,7 +526,13 @@ type DestructuredStyleChildProps struct {
 	BfIsChild bool `json:"-"`
 	BfParent string `json:"-"`
 	BfMount string `json:"-"`
-	BfDataKey string `json:"-"`
+	BfSlot bool `json:"-"`
+	BfUnit string `json:"-"`
+	BfUnsendable string `json:"-"`
+	BfCall string `json:"-"`
+	BfRow string `json:"-"`
+	Scopes *bf.ScopeSet `json:"-"`
+	BfDataKey bf.Key `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
@@ -435,9 +543,10 @@ type DestructuredStyleChildProps struct {
 
 // PropsReactivityComparisonInput is the user-facing input type.
 type PropsReactivityComparisonInput struct {
-	ScopeID string // Optional: if empty, random ID is generated
-	BfParent string // Optional: parent scope id
-	BfMount string // Optional: slot id in parent
+	BfMount string // Set by generated code: slot id in the host
+	BfSlot bool // Set by generated code: takes the host's slot scope
+	BfUnit string // Set by generated code: the unit the call is written in
+	BfUnsendable string // Set by generated code: what an independent root refuses
 }
 
 // PropsReactivityComparisonProps is the props type for the PropsReactivityComparison component.
@@ -447,7 +556,13 @@ type PropsReactivityComparisonProps struct {
 	BfIsChild bool `json:"-"`
 	BfParent string `json:"-"`
 	BfMount string `json:"-"`
-	BfDataKey string `json:"-"`
+	BfSlot bool `json:"-"`
+	BfUnit string `json:"-"`
+	BfUnsendable string `json:"-"`
+	BfCall string `json:"-"`
+	BfRow string `json:"-"`
+	Scopes *bf.ScopeSet `json:"-"`
+	BfDataKey bf.Key `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
@@ -464,9 +579,10 @@ type Fruit struct {
 
 // SelectNativeInput is the user-facing input type.
 type SelectNativeInput struct {
-	ScopeID string // Optional: if empty, random ID is generated
-	BfParent string // Optional: parent scope id
-	BfMount string // Optional: slot id in parent
+	BfMount string // Set by generated code: slot id in the host
+	BfSlot bool // Set by generated code: takes the host's slot scope
+	BfUnit string // Set by generated code: the unit the call is written in
+	BfUnsendable string // Set by generated code: what an independent root refuses
 }
 
 // SelectNativeProps is the props type for the SelectNative component.
@@ -476,7 +592,13 @@ type SelectNativeProps struct {
 	BfIsChild bool `json:"-"`
 	BfParent string `json:"-"`
 	BfMount string `json:"-"`
-	BfDataKey string `json:"-"`
+	BfSlot bool `json:"-"`
+	BfUnit string `json:"-"`
+	BfUnsendable string `json:"-"`
+	BfCall string `json:"-"`
+	BfRow string `json:"-"`
+	Scopes *bf.ScopeSet `json:"-"`
+	BfDataKey bf.Key `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
@@ -486,9 +608,10 @@ type SelectNativeProps struct {
 
 // TextEscapeInput is the user-facing input type.
 type TextEscapeInput struct {
-	ScopeID string // Optional: if empty, random ID is generated
-	BfParent string // Optional: parent scope id
-	BfMount string // Optional: slot id in parent
+	BfMount string // Set by generated code: slot id in the host
+	BfSlot bool // Set by generated code: takes the host's slot scope
+	BfUnit string // Set by generated code: the unit the call is written in
+	BfUnsendable string // Set by generated code: what an independent root refuses
 	Label string
 }
 
@@ -499,7 +622,13 @@ type TextEscapeProps struct {
 	BfIsChild bool `json:"-"`
 	BfParent string `json:"-"`
 	BfMount string `json:"-"`
-	BfDataKey string `json:"-"`
+	BfSlot bool `json:"-"`
+	BfUnit string `json:"-"`
+	BfUnsendable string `json:"-"`
+	BfCall string `json:"-"`
+	BfRow string `json:"-"`
+	Scopes *bf.ScopeSet `json:"-"`
+	BfDataKey bf.Key `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
@@ -527,9 +656,10 @@ type Filter = string
 
 // TodoAppInput is the user-facing input type.
 type TodoAppInput struct {
-	ScopeID string // Optional: if empty, random ID is generated
-	BfParent string // Optional: parent scope id
-	BfMount string // Optional: slot id in parent
+	BfMount string // Set by generated code: slot id in the host
+	BfSlot bool // Set by generated code: takes the host's slot scope
+	BfUnit string // Set by generated code: the unit the call is written in
+	BfUnsendable string // Set by generated code: what an independent root refuses
 	InitialTodos bf.Opt[[]Todo] `json:"initialTodos,omitzero"`
 }
 
@@ -540,7 +670,13 @@ type TodoAppProps struct {
 	BfIsChild bool `json:"-"`
 	BfParent string `json:"-"`
 	BfMount string `json:"-"`
-	BfDataKey string `json:"-"`
+	BfSlot bool `json:"-"`
+	BfUnit string `json:"-"`
+	BfUnsendable string `json:"-"`
+	BfCall string `json:"-"`
+	BfRow string `json:"-"`
+	Scopes *bf.ScopeSet `json:"-"`
+	BfDataKey bf.Key `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
@@ -560,9 +696,10 @@ type TodoAppSSRInitialTodosItem struct {
 
 // TodoAppSSRInput is the user-facing input type.
 type TodoAppSSRInput struct {
-	ScopeID string // Optional: if empty, random ID is generated
-	BfParent string // Optional: parent scope id
-	BfMount string // Optional: slot id in parent
+	BfMount string // Set by generated code: slot id in the host
+	BfSlot bool // Set by generated code: takes the host's slot scope
+	BfUnit string // Set by generated code: the unit the call is written in
+	BfUnsendable string // Set by generated code: what an independent root refuses
 	InitialTodos bf.Opt[[]Todo] `json:"initialTodos,omitzero"`
 }
 
@@ -573,7 +710,13 @@ type TodoAppSSRProps struct {
 	BfIsChild bool `json:"-"`
 	BfParent string `json:"-"`
 	BfMount string `json:"-"`
-	BfDataKey string `json:"-"`
+	BfSlot bool `json:"-"`
+	BfUnit string `json:"-"`
+	BfUnsendable string `json:"-"`
+	BfCall string `json:"-"`
+	BfRow string `json:"-"`
+	Scopes *bf.ScopeSet `json:"-"`
+	BfDataKey bf.Key `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
@@ -586,9 +729,10 @@ type TodoAppSSRProps struct {
 
 // TodoItemInput is the user-facing input type.
 type TodoItemInput struct {
-	ScopeID string // Optional: if empty, random ID is generated
-	BfParent string // Optional: parent scope id
-	BfMount string // Optional: slot id in parent
+	BfMount string // Set by generated code: slot id in the host
+	BfSlot bool // Set by generated code: takes the host's slot scope
+	BfUnit string // Set by generated code: the unit the call is written in
+	BfUnsendable string // Set by generated code: what an independent root refuses
 	Todo Todo
 	OnToggle interface{}
 	OnDelete interface{}
@@ -603,7 +747,13 @@ type TodoItemProps struct {
 	BfIsChild bool `json:"-"`
 	BfParent string `json:"-"`
 	BfMount string `json:"-"`
-	BfDataKey string `json:"-"`
+	BfSlot bool `json:"-"`
+	BfUnit string `json:"-"`
+	BfUnsendable string `json:"-"`
+	BfCall string `json:"-"`
+	BfRow string `json:"-"`
+	Scopes *bf.ScopeSet `json:"-"`
+	BfDataKey bf.Key `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
@@ -622,9 +772,10 @@ type ToggleSetting struct {
 
 // ToggleItemInput is the user-facing input type.
 type ToggleItemInput struct {
-	ScopeID string // Optional: if empty, random ID is generated
-	BfParent string // Optional: parent scope id
-	BfMount string // Optional: slot id in parent
+	BfMount string // Set by generated code: slot id in the host
+	BfSlot bool // Set by generated code: takes the host's slot scope
+	BfUnit string // Set by generated code: the unit the call is written in
+	BfUnsendable string // Set by generated code: what an independent root refuses
 	Label string
 	DefaultOn bf.Opt[bool] `json:"defaultOn,omitzero"`
 }
@@ -636,7 +787,13 @@ type ToggleItemProps struct {
 	BfIsChild bool `json:"-"`
 	BfParent string `json:"-"`
 	BfMount string `json:"-"`
-	BfDataKey string `json:"-"`
+	BfSlot bool `json:"-"`
+	BfUnit string `json:"-"`
+	BfUnsendable string `json:"-"`
+	BfCall string `json:"-"`
+	BfRow string `json:"-"`
+	Scopes *bf.ScopeSet `json:"-"`
+	BfDataKey bf.Key `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
@@ -647,9 +804,10 @@ type ToggleItemProps struct {
 
 // ToggleInput is the user-facing input type.
 type ToggleInput struct {
-	ScopeID string // Optional: if empty, random ID is generated
-	BfParent string // Optional: parent scope id
-	BfMount string // Optional: slot id in parent
+	BfMount string // Set by generated code: slot id in the host
+	BfSlot bool // Set by generated code: takes the host's slot scope
+	BfUnit string // Set by generated code: the unit the call is written in
+	BfUnsendable string // Set by generated code: what an independent root refuses
 	ToggleItems []ToggleSetting
 }
 
@@ -660,7 +818,13 @@ type ToggleProps struct {
 	BfIsChild bool `json:"-"`
 	BfParent string `json:"-"`
 	BfMount string `json:"-"`
-	BfDataKey string `json:"-"`
+	BfSlot bool `json:"-"`
+	BfUnit string `json:"-"`
+	BfUnsendable string `json:"-"`
+	BfCall string `json:"-"`
+	BfRow string `json:"-"`
+	Scopes *bf.ScopeSet `json:"-"`
+	BfDataKey bf.Key `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
@@ -670,9 +834,10 @@ type ToggleProps struct {
 
 // LikeButtonInput is the user-facing input type.
 type LikeButtonInput struct {
-	ScopeID string // Optional: if empty, random ID is generated
-	BfParent string // Optional: parent scope id
-	BfMount string // Optional: slot id in parent
+	BfMount string // Set by generated code: slot id in the host
+	BfSlot bool // Set by generated code: takes the host's slot scope
+	BfUnit string // Set by generated code: the unit the call is written in
+	BfUnsendable string // Set by generated code: what an independent root refuses
 }
 
 // LikeButtonProps is the props type for the LikeButton component.
@@ -682,7 +847,13 @@ type LikeButtonProps struct {
 	BfIsChild bool `json:"-"`
 	BfParent string `json:"-"`
 	BfMount string `json:"-"`
-	BfDataKey string `json:"-"`
+	BfSlot bool `json:"-"`
+	BfUnit string `json:"-"`
+	BfUnsendable string `json:"-"`
+	BfCall string `json:"-"`
+	BfRow string `json:"-"`
+	Scopes *bf.ScopeSet `json:"-"`
+	BfDataKey bf.Key `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
@@ -691,9 +862,10 @@ type LikeButtonProps struct {
 
 // NowPlayingInput is the user-facing input type.
 type NowPlayingInput struct {
-	ScopeID string // Optional: if empty, random ID is generated
-	BfParent string // Optional: parent scope id
-	BfMount string // Optional: slot id in parent
+	BfMount string // Set by generated code: slot id in the host
+	BfSlot bool // Set by generated code: takes the host's slot scope
+	BfUnit string // Set by generated code: the unit the call is written in
+	BfUnsendable string // Set by generated code: what an independent root refuses
 }
 
 // NowPlayingProps is the props type for the NowPlaying component.
@@ -703,7 +875,13 @@ type NowPlayingProps struct {
 	BfIsChild bool `json:"-"`
 	BfParent string `json:"-"`
 	BfMount string `json:"-"`
-	BfDataKey string `json:"-"`
+	BfSlot bool `json:"-"`
+	BfUnit string `json:"-"`
+	BfUnsendable string `json:"-"`
+	BfCall string `json:"-"`
+	BfRow string `json:"-"`
+	Scopes *bf.ScopeSet `json:"-"`
+	BfDataKey bf.Key `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
@@ -713,9 +891,10 @@ type NowPlayingProps struct {
 
 // PageShellInput is the user-facing input type.
 type PageShellInput struct {
-	ScopeID string // Optional: if empty, random ID is generated
-	BfParent string // Optional: parent scope id
-	BfMount string // Optional: slot id in parent
+	BfMount string // Set by generated code: slot id in the host
+	BfSlot bool // Set by generated code: takes the host's slot scope
+	BfUnit string // Set by generated code: the unit the call is written in
+	BfUnsendable string // Set by generated code: what an independent root refuses
 	Children interface{}
 }
 
@@ -726,7 +905,13 @@ type PageShellProps struct {
 	BfIsChild bool `json:"-"`
 	BfParent string `json:"-"`
 	BfMount string `json:"-"`
-	BfDataKey string `json:"-"`
+	BfSlot bool `json:"-"`
+	BfUnit string `json:"-"`
+	BfUnsendable string `json:"-"`
+	BfCall string `json:"-"`
+	BfRow string `json:"-"`
+	Scopes *bf.ScopeSet `json:"-"`
+	BfDataKey bf.Key `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
@@ -736,9 +921,10 @@ type PageShellProps struct {
 
 // PostArticleInput is the user-facing input type.
 type PostArticleInput struct {
-	ScopeID string // Optional: if empty, random ID is generated
-	BfParent string // Optional: parent scope id
-	BfMount string // Optional: slot id in parent
+	BfMount string // Set by generated code: slot id in the host
+	BfSlot bool // Set by generated code: takes the host's slot scope
+	BfUnit string // Set by generated code: the unit the call is written in
+	BfUnsendable string // Set by generated code: what an independent root refuses
 	Slug string
 	Title string
 	Date string
@@ -760,7 +946,13 @@ type PostArticleProps struct {
 	BfIsChild bool `json:"-"`
 	BfParent string `json:"-"`
 	BfMount string `json:"-"`
-	BfDataKey string `json:"-"`
+	BfSlot bool `json:"-"`
+	BfUnit string `json:"-"`
+	BfUnsendable string `json:"-"`
+	BfCall string `json:"-"`
+	BfRow string `json:"-"`
+	Scopes *bf.ScopeSet `json:"-"`
+	BfDataKey bf.Key `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
@@ -795,9 +987,10 @@ type SortKey = string
 
 // PostListInput is the user-facing input type.
 type PostListInput struct {
-	ScopeID string // Optional: if empty, random ID is generated
-	BfParent string // Optional: parent scope id
-	BfMount string // Optional: slot id in parent
+	BfMount string // Set by generated code: slot id in the host
+	BfSlot bool // Set by generated code: takes the host's slot scope
+	BfUnit string // Set by generated code: the unit the call is written in
+	BfUnsendable string // Set by generated code: what an independent root refuses
 	SearchParams bf.SearchParams // Optional: request query for searchParams()
 	Items []Item
 	Tags []string
@@ -811,7 +1004,13 @@ type PostListProps struct {
 	BfIsChild bool `json:"-"`
 	BfParent string `json:"-"`
 	BfMount string `json:"-"`
-	BfDataKey string `json:"-"`
+	BfSlot bool `json:"-"`
+	BfUnit string `json:"-"`
+	BfUnsendable string `json:"-"`
+	BfCall string `json:"-"`
+	BfRow string `json:"-"`
+	Scopes *bf.ScopeSet `json:"-"`
+	BfDataKey bf.Key `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	SearchParams bf.SearchParams `json:"-"`
@@ -826,9 +1025,10 @@ type PostListProps struct {
 
 // PostListItemInput is the user-facing input type.
 type PostListItemInput struct {
-	ScopeID string // Optional: if empty, random ID is generated
-	BfParent string // Optional: parent scope id
-	BfMount string // Optional: slot id in parent
+	BfMount string // Set by generated code: slot id in the host
+	BfSlot bool // Set by generated code: takes the host's slot scope
+	BfUnit string // Set by generated code: the unit the call is written in
+	BfUnsendable string // Set by generated code: what an independent root refuses
 	Href string
 	Title string
 	Date string
@@ -842,7 +1042,13 @@ type PostListItemProps struct {
 	BfIsChild bool `json:"-"`
 	BfParent string `json:"-"`
 	BfMount string `json:"-"`
-	BfDataKey string `json:"-"`
+	BfSlot bool `json:"-"`
+	BfUnit string `json:"-"`
+	BfUnsendable string `json:"-"`
+	BfCall string `json:"-"`
+	BfRow string `json:"-"`
+	Scopes *bf.ScopeSet `json:"-"`
+	BfDataKey bf.Key `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
@@ -855,9 +1061,10 @@ type PostListItemProps struct {
 
 // ReaderToolbarInput is the user-facing input type.
 type ReaderToolbarInput struct {
-	ScopeID string // Optional: if empty, random ID is generated
-	BfParent string // Optional: parent scope id
-	BfMount string // Optional: slot id in parent
+	BfMount string // Set by generated code: slot id in the host
+	BfSlot bool // Set by generated code: takes the host's slot scope
+	BfUnit string // Set by generated code: the unit the call is written in
+	BfUnsendable string // Set by generated code: what an independent root refuses
 }
 
 // ReaderToolbarProps is the props type for the ReaderToolbar component.
@@ -867,7 +1074,13 @@ type ReaderToolbarProps struct {
 	BfIsChild bool `json:"-"`
 	BfParent string `json:"-"`
 	BfMount string `json:"-"`
-	BfDataKey string `json:"-"`
+	BfSlot bool `json:"-"`
+	BfUnit string `json:"-"`
+	BfUnsendable string `json:"-"`
+	BfCall string `json:"-"`
+	BfRow string `json:"-"`
+	Scopes *bf.ScopeSet `json:"-"`
+	BfDataKey bf.Key `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
@@ -876,9 +1089,10 @@ type ReaderToolbarProps struct {
 
 // ReadingTimerInput is the user-facing input type.
 type ReadingTimerInput struct {
-	ScopeID string // Optional: if empty, random ID is generated
-	BfParent string // Optional: parent scope id
-	BfMount string // Optional: slot id in parent
+	BfMount string // Set by generated code: slot id in the host
+	BfSlot bool // Set by generated code: takes the host's slot scope
+	BfUnit string // Set by generated code: the unit the call is written in
+	BfUnsendable string // Set by generated code: what an independent root refuses
 }
 
 // ReadingTimerProps is the props type for the ReadingTimer component.
@@ -888,7 +1102,13 @@ type ReadingTimerProps struct {
 	BfIsChild bool `json:"-"`
 	BfParent string `json:"-"`
 	BfMount string `json:"-"`
-	BfDataKey string `json:"-"`
+	BfSlot bool `json:"-"`
+	BfUnit string `json:"-"`
+	BfUnsendable string `json:"-"`
+	BfCall string `json:"-"`
+	BfRow string `json:"-"`
+	Scopes *bf.ScopeSet `json:"-"`
+	BfDataKey bf.Key `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
@@ -897,9 +1117,10 @@ type ReadingTimerProps struct {
 
 // SidebarInput is the user-facing input type.
 type SidebarInput struct {
-	ScopeID string // Optional: if empty, random ID is generated
-	BfParent string // Optional: parent scope id
-	BfMount string // Optional: slot id in parent
+	BfMount string // Set by generated code: slot id in the host
+	BfSlot bool // Set by generated code: takes the host's slot scope
+	BfUnit string // Set by generated code: the unit the call is written in
+	BfUnsendable string // Set by generated code: what an independent root refuses
 }
 
 // SidebarProps is the props type for the Sidebar component.
@@ -909,7 +1130,13 @@ type SidebarProps struct {
 	BfIsChild bool `json:"-"`
 	BfParent string `json:"-"`
 	BfMount string `json:"-"`
-	BfDataKey string `json:"-"`
+	BfSlot bool `json:"-"`
+	BfUnit string `json:"-"`
+	BfUnsendable string `json:"-"`
+	BfCall string `json:"-"`
+	BfRow string `json:"-"`
+	Scopes *bf.ScopeSet `json:"-"`
+	BfDataKey bf.Key `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
@@ -918,9 +1145,10 @@ type SidebarProps struct {
 
 // ThemeToggleInput is the user-facing input type.
 type ThemeToggleInput struct {
-	ScopeID string // Optional: if empty, random ID is generated
-	BfParent string // Optional: parent scope id
-	BfMount string // Optional: slot id in parent
+	BfMount string // Set by generated code: slot id in the host
+	BfSlot bool // Set by generated code: takes the host's slot scope
+	BfUnit string // Set by generated code: the unit the call is written in
+	BfUnsendable string // Set by generated code: what an independent root refuses
 }
 
 // ThemeToggleProps is the props type for the ThemeToggle component.
@@ -930,7 +1158,13 @@ type ThemeToggleProps struct {
 	BfIsChild bool `json:"-"`
 	BfParent string `json:"-"`
 	BfMount string `json:"-"`
-	BfDataKey string `json:"-"`
+	BfSlot bool `json:"-"`
+	BfUnit string `json:"-"`
+	BfUnsendable string `json:"-"`
+	BfCall string `json:"-"`
+	BfRow string `json:"-"`
+	Scopes *bf.ScopeSet `json:"-"`
+	BfDataKey bf.Key `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
@@ -939,9 +1173,10 @@ type ThemeToggleProps struct {
 
 // QueryTodoAppInput is the user-facing input type.
 type QueryTodoAppInput struct {
-	ScopeID string // Optional: if empty, random ID is generated
-	BfParent string // Optional: parent scope id
-	BfMount string // Optional: slot id in parent
+	BfMount string // Set by generated code: slot id in the host
+	BfSlot bool // Set by generated code: takes the host's slot scope
+	BfUnit string // Set by generated code: the unit the call is written in
+	BfUnsendable string // Set by generated code: what an independent root refuses
 	InitialTodos bf.Opt[[]Todo] `json:"initialTodos,omitzero"`
 }
 
@@ -952,7 +1187,13 @@ type QueryTodoAppProps struct {
 	BfIsChild bool `json:"-"`
 	BfParent string `json:"-"`
 	BfMount string `json:"-"`
-	BfDataKey string `json:"-"`
+	BfSlot bool `json:"-"`
+	BfUnit string `json:"-"`
+	BfUnsendable string `json:"-"`
+	BfCall string `json:"-"`
+	BfRow string `json:"-"`
+	Scopes *bf.ScopeSet `json:"-"`
+	BfDataKey bf.Key `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
@@ -965,9 +1206,10 @@ type QueryTodoAppProps struct {
 
 // QueryTodoItemInput is the user-facing input type.
 type QueryTodoItemInput struct {
-	ScopeID string // Optional: if empty, random ID is generated
-	BfParent string // Optional: parent scope id
-	BfMount string // Optional: slot id in parent
+	BfMount string // Set by generated code: slot id in the host
+	BfSlot bool // Set by generated code: takes the host's slot scope
+	BfUnit string // Set by generated code: the unit the call is written in
+	BfUnsendable string // Set by generated code: what an independent root refuses
 	Todo Todo
 }
 
@@ -978,7 +1220,13 @@ type QueryTodoItemProps struct {
 	BfIsChild bool `json:"-"`
 	BfParent string `json:"-"`
 	BfMount string `json:"-"`
-	BfDataKey string `json:"-"`
+	BfSlot bool `json:"-"`
+	BfUnit string `json:"-"`
+	BfUnsendable string `json:"-"`
+	BfCall string `json:"-"`
+	BfRow string `json:"-"`
+	Scopes *bf.ScopeSet `json:"-"`
+	BfDataKey bf.Key `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
@@ -989,9 +1237,10 @@ type QueryTodoItemProps struct {
 
 // IslandCounterInput is the user-facing input type.
 type IslandCounterInput struct {
-	ScopeID string // Optional: if empty, random ID is generated
-	BfParent string // Optional: parent scope id
-	BfMount string // Optional: slot id in parent
+	BfMount string // Set by generated code: slot id in the host
+	BfSlot bool // Set by generated code: takes the host's slot scope
+	BfUnit string // Set by generated code: the unit the call is written in
+	BfUnsendable string // Set by generated code: what an independent root refuses
 	Label string
 	Initial bf.Opt[float64] `json:"initial,omitzero"`
 }
@@ -1003,7 +1252,13 @@ type IslandCounterProps struct {
 	BfIsChild bool `json:"-"`
 	BfParent string `json:"-"`
 	BfMount string `json:"-"`
-	BfDataKey string `json:"-"`
+	BfSlot bool `json:"-"`
+	BfUnit string `json:"-"`
+	BfUnsendable string `json:"-"`
+	BfCall string `json:"-"`
+	BfRow string `json:"-"`
+	Scopes *bf.ScopeSet `json:"-"`
+	BfDataKey bf.Key `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
@@ -1014,9 +1269,10 @@ type IslandCounterProps struct {
 
 // IslandDialogInput is the user-facing input type.
 type IslandDialogInput struct {
-	ScopeID string // Optional: if empty, random ID is generated
-	BfParent string // Optional: parent scope id
-	BfMount string // Optional: slot id in parent
+	BfMount string // Set by generated code: slot id in the host
+	BfSlot bool // Set by generated code: takes the host's slot scope
+	BfUnit string // Set by generated code: the unit the call is written in
+	BfUnsendable string // Set by generated code: what an independent root refuses
 	Title string
 	Children interface{}
 }
@@ -1028,7 +1284,13 @@ type IslandDialogProps struct {
 	BfIsChild bool `json:"-"`
 	BfParent string `json:"-"`
 	BfMount string `json:"-"`
-	BfDataKey string `json:"-"`
+	BfSlot bool `json:"-"`
+	BfUnit string `json:"-"`
+	BfUnsendable string `json:"-"`
+	BfCall string `json:"-"`
+	BfRow string `json:"-"`
+	Scopes *bf.ScopeSet `json:"-"`
+	BfDataKey bf.Key `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
@@ -1044,9 +1306,10 @@ type ThemeContextValue struct {
 
 // IslandThemeProviderInput is the user-facing input type.
 type IslandThemeProviderInput struct {
-	ScopeID string // Optional: if empty, random ID is generated
-	BfParent string // Optional: parent scope id
-	BfMount string // Optional: slot id in parent
+	BfMount string // Set by generated code: slot id in the host
+	BfSlot bool // Set by generated code: takes the host's slot scope
+	BfUnit string // Set by generated code: the unit the call is written in
+	BfUnsendable string // Set by generated code: what an independent root refuses
 	Initial string
 	Children interface{}
 }
@@ -1058,7 +1321,13 @@ type IslandThemeProviderProps struct {
 	BfIsChild bool `json:"-"`
 	BfParent string `json:"-"`
 	BfMount string `json:"-"`
-	BfDataKey string `json:"-"`
+	BfSlot bool `json:"-"`
+	BfUnit string `json:"-"`
+	BfUnsendable string `json:"-"`
+	BfCall string `json:"-"`
+	BfRow string `json:"-"`
+	Scopes *bf.ScopeSet `json:"-"`
+	BfDataKey bf.Key `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
@@ -1069,9 +1338,10 @@ type IslandThemeProviderProps struct {
 
 // IslandThemeLabelInput is the user-facing input type.
 type IslandThemeLabelInput struct {
-	ScopeID string // Optional: if empty, random ID is generated
-	BfParent string // Optional: parent scope id
-	BfMount string // Optional: slot id in parent
+	BfMount string // Set by generated code: slot id in the host
+	BfSlot bool // Set by generated code: takes the host's slot scope
+	BfUnit string // Set by generated code: the unit the call is written in
+	BfUnsendable string // Set by generated code: what an independent root refuses
 	Ctx map[string]interface{}
 }
 
@@ -1082,7 +1352,13 @@ type IslandThemeLabelProps struct {
 	BfIsChild bool `json:"-"`
 	BfParent string `json:"-"`
 	BfMount string `json:"-"`
-	BfDataKey string `json:"-"`
+	BfSlot bool `json:"-"`
+	BfUnit string `json:"-"`
+	BfUnsendable string `json:"-"`
+	BfCall string `json:"-"`
+	BfRow string `json:"-"`
+	Scopes *bf.ScopeSet `json:"-"`
+	BfDataKey bf.Key `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
@@ -1104,9 +1380,10 @@ type ServerIslandsItem struct {
 
 // ServerIslandsInput is the user-facing input type.
 type ServerIslandsInput struct {
-	ScopeID string // Optional: if empty, random ID is generated
-	BfParent string // Optional: parent scope id
-	BfMount string // Optional: slot id in parent
+	BfMount string // Set by generated code: slot id in the host
+	BfSlot bool // Set by generated code: takes the host's slot scope
+	BfUnit string // Set by generated code: the unit the call is written in
+	BfUnsendable string // Set by generated code: what an independent root refuses
 	Token string
 	User ServerIslandsUser
 	Theme string
@@ -1121,7 +1398,13 @@ type ServerIslandsProps struct {
 	BfNoHost bool `json:"-"`
 	BfParent string `json:"-"`
 	BfMount string `json:"-"`
-	BfDataKey string `json:"-"`
+	BfSlot bool `json:"-"`
+	BfUnit string `json:"-"`
+	BfUnsendable string `json:"-"`
+	BfCall string `json:"-"`
+	BfRow string `json:"-"`
+	Scopes *bf.ScopeSet `json:"-"`
+	BfDataKey bf.Key `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
@@ -1140,9 +1423,10 @@ type ServerIslandsProps struct {
 
 // ServerIslandsNoteInput is the user-facing input type.
 type ServerIslandsNoteInput struct {
-	ScopeID string // Optional: if empty, random ID is generated
-	BfParent string // Optional: parent scope id
-	BfMount string // Optional: slot id in parent
+	BfMount string // Set by generated code: slot id in the host
+	BfSlot bool // Set by generated code: takes the host's slot scope
+	BfUnit string // Set by generated code: the unit the call is written in
+	BfUnsendable string // Set by generated code: what an independent root refuses
 	Summary string
 }
 
@@ -1154,7 +1438,13 @@ type ServerIslandsNoteProps struct {
 	BfNoHost bool `json:"-"`
 	BfParent string `json:"-"`
 	BfMount string `json:"-"`
-	BfDataKey string `json:"-"`
+	BfSlot bool `json:"-"`
+	BfUnit string `json:"-"`
+	BfUnsendable string `json:"-"`
+	BfCall string `json:"-"`
+	BfRow string `json:"-"`
+	Scopes *bf.ScopeSet `json:"-"`
+	BfDataKey bf.Key `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
@@ -1164,9 +1454,10 @@ type ServerIslandsNoteProps struct {
 // bfBodyLiveChildIn is BodyLiveChildInput as NewBodyLiveChildProps reads it: each
 // bf.Opt field as its JS value.
 type bfBodyLiveChildIn struct {
-	ScopeID string // Optional: if empty, random ID is generated
-	BfParent string // Optional: parent scope id
-	BfMount string // Optional: slot id in parent
+	BfMount string // Set by generated code: slot id in the host
+	BfSlot bool // Set by generated code: takes the host's slot scope
+	BfUnit string // Set by generated code: the unit the call is written in
+	BfUnsendable string // Set by generated code: what an independent root refuses
 	Value float64
 	Label interface{}
 	OnPick interface{}
@@ -1175,27 +1466,30 @@ type bfBodyLiveChildIn struct {
 // bfConditionalReturnIn is ConditionalReturnInput as NewConditionalReturnProps reads it: each
 // bf.Opt field as its JS value.
 type bfConditionalReturnIn struct {
-	ScopeID string // Optional: if empty, random ID is generated
-	BfParent string // Optional: parent scope id
-	BfMount string // Optional: slot id in parent
+	BfMount string // Set by generated code: slot id in the host
+	BfSlot bool // Set by generated code: takes the host's slot scope
+	BfUnit string // Set by generated code: the unit the call is written in
+	BfUnsendable string // Set by generated code: what an independent root refuses
 	Variant interface{}
 }
 
 // bfCounterIn is CounterInput as NewCounterProps reads it: each
 // bf.Opt field as its JS value.
 type bfCounterIn struct {
-	ScopeID string // Optional: if empty, random ID is generated
-	BfParent string // Optional: parent scope id
-	BfMount string // Optional: slot id in parent
+	BfMount string // Set by generated code: slot id in the host
+	BfSlot bool // Set by generated code: takes the host's slot scope
+	BfUnit string // Set by generated code: the unit the call is written in
+	BfUnsendable string // Set by generated code: what an independent root refuses
 	Initial interface{}
 }
 
 // bfLiveChildIn is LiveChildInput as NewLiveChildProps reads it: each
 // bf.Opt field as its JS value.
 type bfLiveChildIn struct {
-	ScopeID string // Optional: if empty, random ID is generated
-	BfParent string // Optional: parent scope id
-	BfMount string // Optional: slot id in parent
+	BfMount string // Set by generated code: slot id in the host
+	BfSlot bool // Set by generated code: takes the host's slot scope
+	BfUnit string // Set by generated code: the unit the call is written in
+	BfUnsendable string // Set by generated code: what an independent root refuses
 	Value float64
 	Label interface{}
 	OnPick interface{}
@@ -1204,36 +1498,40 @@ type bfLiveChildIn struct {
 // bfNestedCondToggleListIn is NestedCondToggleListInput as NewNestedCondToggleListProps reads it: each
 // bf.Opt field as its JS value.
 type bfNestedCondToggleListIn struct {
-	ScopeID string // Optional: if empty, random ID is generated
-	BfParent string // Optional: parent scope id
-	BfMount string // Optional: slot id in parent
+	BfMount string // Set by generated code: slot id in the host
+	BfSlot bool // Set by generated code: takes the host's slot scope
+	BfUnit string // Set by generated code: the unit the call is written in
+	BfUnsendable string // Set by generated code: what an independent root refuses
 	Items interface{}
 }
 
 // bfTodoAppIn is TodoAppInput as NewTodoAppProps reads it: each
 // bf.Opt field as its JS value.
 type bfTodoAppIn struct {
-	ScopeID string // Optional: if empty, random ID is generated
-	BfParent string // Optional: parent scope id
-	BfMount string // Optional: slot id in parent
+	BfMount string // Set by generated code: slot id in the host
+	BfSlot bool // Set by generated code: takes the host's slot scope
+	BfUnit string // Set by generated code: the unit the call is written in
+	BfUnsendable string // Set by generated code: what an independent root refuses
 	InitialTodos interface{}
 }
 
 // bfTodoAppSSRIn is TodoAppSSRInput as NewTodoAppSSRProps reads it: each
 // bf.Opt field as its JS value.
 type bfTodoAppSSRIn struct {
-	ScopeID string // Optional: if empty, random ID is generated
-	BfParent string // Optional: parent scope id
-	BfMount string // Optional: slot id in parent
+	BfMount string // Set by generated code: slot id in the host
+	BfSlot bool // Set by generated code: takes the host's slot scope
+	BfUnit string // Set by generated code: the unit the call is written in
+	BfUnsendable string // Set by generated code: what an independent root refuses
 	InitialTodos interface{}
 }
 
 // bfToggleItemIn is ToggleItemInput as NewToggleItemProps reads it: each
 // bf.Opt field as its JS value.
 type bfToggleItemIn struct {
-	ScopeID string // Optional: if empty, random ID is generated
-	BfParent string // Optional: parent scope id
-	BfMount string // Optional: slot id in parent
+	BfMount string // Set by generated code: slot id in the host
+	BfSlot bool // Set by generated code: takes the host's slot scope
+	BfUnit string // Set by generated code: the unit the call is written in
+	BfUnsendable string // Set by generated code: what an independent root refuses
 	Label string
 	DefaultOn interface{}
 }
@@ -1241,18 +1539,20 @@ type bfToggleItemIn struct {
 // bfPageShellIn is PageShellInput as NewPageShellProps reads it: each
 // bf.Opt field as its JS value.
 type bfPageShellIn struct {
-	ScopeID string // Optional: if empty, random ID is generated
-	BfParent string // Optional: parent scope id
-	BfMount string // Optional: slot id in parent
+	BfMount string // Set by generated code: slot id in the host
+	BfSlot bool // Set by generated code: takes the host's slot scope
+	BfUnit string // Set by generated code: the unit the call is written in
+	BfUnsendable string // Set by generated code: what an independent root refuses
 	Children interface{}
 }
 
 // bfPostArticleIn is PostArticleInput as NewPostArticleProps reads it: each
 // bf.Opt field as its JS value.
 type bfPostArticleIn struct {
-	ScopeID string // Optional: if empty, random ID is generated
-	BfParent string // Optional: parent scope id
-	BfMount string // Optional: slot id in parent
+	BfMount string // Set by generated code: slot id in the host
+	BfSlot bool // Set by generated code: takes the host's slot scope
+	BfUnit string // Set by generated code: the unit the call is written in
+	BfUnsendable string // Set by generated code: what an independent root refuses
 	Slug string
 	Title string
 	Date string
@@ -1270,9 +1570,10 @@ type bfPostArticleIn struct {
 // bfPostListIn is PostListInput as NewPostListProps reads it: each
 // bf.Opt field as its JS value.
 type bfPostListIn struct {
-	ScopeID string // Optional: if empty, random ID is generated
-	BfParent string // Optional: parent scope id
-	BfMount string // Optional: slot id in parent
+	BfMount string // Set by generated code: slot id in the host
+	BfSlot bool // Set by generated code: takes the host's slot scope
+	BfUnit string // Set by generated code: the unit the call is written in
+	BfUnsendable string // Set by generated code: what an independent root refuses
 	SearchParams bf.SearchParams // Optional: request query for searchParams()
 	Items []Item
 	Tags []string
@@ -1282,18 +1583,20 @@ type bfPostListIn struct {
 // bfQueryTodoAppIn is QueryTodoAppInput as NewQueryTodoAppProps reads it: each
 // bf.Opt field as its JS value.
 type bfQueryTodoAppIn struct {
-	ScopeID string // Optional: if empty, random ID is generated
-	BfParent string // Optional: parent scope id
-	BfMount string // Optional: slot id in parent
+	BfMount string // Set by generated code: slot id in the host
+	BfSlot bool // Set by generated code: takes the host's slot scope
+	BfUnit string // Set by generated code: the unit the call is written in
+	BfUnsendable string // Set by generated code: what an independent root refuses
 	InitialTodos interface{}
 }
 
 // bfIslandCounterIn is IslandCounterInput as NewIslandCounterProps reads it: each
 // bf.Opt field as its JS value.
 type bfIslandCounterIn struct {
-	ScopeID string // Optional: if empty, random ID is generated
-	BfParent string // Optional: parent scope id
-	BfMount string // Optional: slot id in parent
+	BfMount string // Set by generated code: slot id in the host
+	BfSlot bool // Set by generated code: takes the host's slot scope
+	BfUnit string // Set by generated code: the unit the call is written in
+	BfUnsendable string // Set by generated code: what an independent root refuses
 	Label string
 	Initial interface{}
 }
@@ -1301,9 +1604,10 @@ type bfIslandCounterIn struct {
 // bfIslandDialogIn is IslandDialogInput as NewIslandDialogProps reads it: each
 // bf.Opt field as its JS value.
 type bfIslandDialogIn struct {
-	ScopeID string // Optional: if empty, random ID is generated
-	BfParent string // Optional: parent scope id
-	BfMount string // Optional: slot id in parent
+	BfMount string // Set by generated code: slot id in the host
+	BfSlot bool // Set by generated code: takes the host's slot scope
+	BfUnit string // Set by generated code: the unit the call is written in
+	BfUnsendable string // Set by generated code: what an independent root refuses
 	Title string
 	Children interface{}
 }
@@ -1311,9 +1615,10 @@ type bfIslandDialogIn struct {
 // bfIslandThemeProviderIn is IslandThemeProviderInput as NewIslandThemeProviderProps reads it: each
 // bf.Opt field as its JS value.
 type bfIslandThemeProviderIn struct {
-	ScopeID string // Optional: if empty, random ID is generated
-	BfParent string // Optional: parent scope id
-	BfMount string // Optional: slot id in parent
+	BfMount string // Set by generated code: slot id in the host
+	BfSlot bool // Set by generated code: takes the host's slot scope
+	BfUnit string // Set by generated code: the unit the call is written in
+	BfUnsendable string // Set by generated code: what an independent root refuses
 	Initial string
 	Children interface{}
 }
@@ -1331,9 +1636,6 @@ func init() {
 			return nil, bf.RepropsTypeError("IslandCounter", base)
 		}
 		in := IslandCounterInput{
-			ScopeID: b.ScopeID,
-			BfParent: b.BfParent,
-			BfMount: b.BfMount,
 			Label: b.Label,
 		}
 		if v, passed := b.BfCallerProps["initial"]; passed {
@@ -1367,17 +1669,13 @@ func init() {
 
 // NewAIChatInteractiveProps creates AIChatInteractiveProps from AIChatInteractiveInput.
 func NewAIChatInteractiveProps(in AIChatInteractiveInput) AIChatInteractiveProps {
-	scopeID := in.ScopeID
-	if scopeID == "" {
-		scopeID = "AIChatInteractive_" + randomID(6)
-	}
-
 	bfCallerProps := map[string]interface{}{}
 
 	return AIChatInteractiveProps{
-		ScopeID: scopeID,
-		BfParent: in.BfParent,
 		BfMount: in.BfMount,
+		BfSlot: in.BfSlot,
+		BfUnit: in.BfUnit,
+		BfUnsendable: in.BfUnsendable,
 		BfCallerProps: bfCallerProps,
 		Messages: nil,
 		Input: "",
@@ -1390,17 +1688,13 @@ func NewAIChatInteractiveProps(in AIChatInteractiveInput) AIChatInteractiveProps
 func NewBodyLiveChildProps(input BodyLiveChildInput) BodyLiveChildProps {
 	in := bfBodyLiveChildIn{
 		Label: input.Label.V(),
-		ScopeID: input.ScopeID,
-		BfParent: input.BfParent,
 		BfMount: input.BfMount,
+		BfSlot: input.BfSlot,
+		BfUnit: input.BfUnit,
+		BfUnsendable: input.BfUnsendable,
 		Value: input.Value,
 		OnPick: input.OnPick,
 	}
-	scopeID := in.ScopeID
-	if scopeID == "" {
-		scopeID = "BodyLiveChild_" + randomID(6)
-	}
-
 	if bf.IsUndefined(in.Label) {
 		in.Label = "none"
 	}
@@ -1413,9 +1707,10 @@ func NewBodyLiveChildProps(input BodyLiveChildInput) BodyLiveChildProps {
 	bfCallerProps["onPick"] = in.OnPick
 
 	return BodyLiveChildProps{
-		ScopeID: scopeID,
-		BfParent: in.BfParent,
 		BfMount: in.BfMount,
+		BfSlot: in.BfSlot,
+		BfUnit: in.BfUnit,
+		BfUnsendable: in.BfUnsendable,
 		BfCallerProps: bfCallerProps,
 		Value: in.Value,
 		Label: func() interface{} { if bf.IsUndefined(in.Label) { return "none" }; return in.Label }(),
@@ -1427,25 +1722,20 @@ func NewBodyLiveChildProps(input BodyLiveChildInput) BodyLiveChildProps {
 
 // NewBodyDestructuredPropsLiveProps creates BodyDestructuredPropsLiveProps from BodyDestructuredPropsLiveInput.
 func NewBodyDestructuredPropsLiveProps(in BodyDestructuredPropsLiveInput) BodyDestructuredPropsLiveProps {
-	scopeID := in.ScopeID
-	if scopeID == "" {
-		scopeID = "BodyDestructuredPropsLive_" + randomID(6)
-	}
-
 	bfCallerProps := map[string]interface{}{}
 
 	return BodyDestructuredPropsLiveProps{
-		ScopeID: scopeID,
-		BfParent: in.BfParent,
 		BfMount: in.BfMount,
+		BfSlot: in.BfSlot,
+		BfUnit: in.BfUnit,
+		BfUnsendable: in.BfUnsendable,
 		BfCallerProps: bfCallerProps,
 		Count: 1,
 		Picked: 0,
 		Named: false,
 		BodyLiveChildSlot6: NewBodyLiveChildProps(BodyLiveChildInput{
-			ScopeID: scopeID + "_s6",
-			BfParent: scopeID,
 			BfMount: "s6",
+			BfSlot: true,
 			Value: 1,
 			Label: bf.Coerce(BodyLiveChildInput{}.Label, bf.EvalExpr("{\"kind\":\"conditional\",\"test\":{\"kind\":\"identifier\",\"name\":\"named\"},\"consequent\":{\"kind\":\"literal\",\"value\":\"named\"},\"alternate\":{\"kind\":\"identifier\",\"name\":\"undefined\"}}", map[string]any{"named": false})),
 		}),
@@ -1454,17 +1744,13 @@ func NewBodyDestructuredPropsLiveProps(in BodyDestructuredPropsLiveInput) BodyDe
 
 // NewCheckboxNativeProps creates CheckboxNativeProps from CheckboxNativeInput.
 func NewCheckboxNativeProps(in CheckboxNativeInput) CheckboxNativeProps {
-	scopeID := in.ScopeID
-	if scopeID == "" {
-		scopeID = "CheckboxNative_" + randomID(6)
-	}
-
 	bfCallerProps := map[string]interface{}{}
 
 	return CheckboxNativeProps{
-		ScopeID: scopeID,
-		BfParent: in.BfParent,
 		BfMount: in.BfMount,
+		BfSlot: in.BfSlot,
+		BfUnit: in.BfUnit,
+		BfUnsendable: in.BfUnsendable,
 		BfCallerProps: bfCallerProps,
 		Subscribed: false,
 	}
@@ -1474,24 +1760,21 @@ func NewCheckboxNativeProps(in CheckboxNativeInput) CheckboxNativeProps {
 func NewConditionalReturnProps(input ConditionalReturnInput) ConditionalReturnProps {
 	in := bfConditionalReturnIn{
 		Variant: input.Variant.V(),
-		ScopeID: input.ScopeID,
-		BfParent: input.BfParent,
 		BfMount: input.BfMount,
+		BfSlot: input.BfSlot,
+		BfUnit: input.BfUnit,
+		BfUnsendable: input.BfUnsendable,
 	}
-	scopeID := in.ScopeID
-	if scopeID == "" {
-		scopeID = "ConditionalReturn_" + randomID(6)
-	}
-
 	bfCallerProps := map[string]interface{}{}
 	if input.Variant.Passed() {
 		bfCallerProps["variant"] = input.Variant.V()
 	}
 
 	return ConditionalReturnProps{
-		ScopeID: scopeID,
-		BfParent: in.BfParent,
 		BfMount: in.BfMount,
+		BfSlot: in.BfSlot,
+		BfUnit: in.BfUnit,
+		BfUnsendable: in.BfUnsendable,
 		BfCallerProps: bfCallerProps,
 		Variant: in.Variant,
 		Count: 0,
@@ -1502,15 +1785,11 @@ func NewConditionalReturnProps(input ConditionalReturnInput) ConditionalReturnPr
 func NewCounterProps(input CounterInput) CounterProps {
 	in := bfCounterIn{
 		Initial: input.Initial.V(),
-		ScopeID: input.ScopeID,
-		BfParent: input.BfParent,
 		BfMount: input.BfMount,
+		BfSlot: input.BfSlot,
+		BfUnit: input.BfUnit,
+		BfUnsendable: input.BfUnsendable,
 	}
-	scopeID := in.ScopeID
-	if scopeID == "" {
-		scopeID = "Counter_" + randomID(6)
-	}
-
 	var initial float64 = 0
 	if !bf.IsNullish(in.Initial) {
 		initial = bf.ToFloat64(in.Initial)
@@ -1522,9 +1801,10 @@ func NewCounterProps(input CounterInput) CounterProps {
 	}
 
 	return CounterProps{
-		ScopeID: scopeID,
-		BfParent: in.BfParent,
 		BfMount: in.BfMount,
+		BfSlot: in.BfSlot,
+		BfUnit: in.BfUnit,
+		BfUnsendable: in.BfUnsendable,
 		BfCallerProps: bfCallerProps,
 		Initial: in.Initial,
 		Count: initial,
@@ -1537,16 +1817,12 @@ func NewLiveChildProps(input LiveChildInput) LiveChildProps {
 	in := bfLiveChildIn{
 		Label: input.Label.V(),
 		OnPick: input.OnPick.V(),
-		ScopeID: input.ScopeID,
-		BfParent: input.BfParent,
 		BfMount: input.BfMount,
+		BfSlot: input.BfSlot,
+		BfUnit: input.BfUnit,
+		BfUnsendable: input.BfUnsendable,
 		Value: input.Value,
 	}
-	scopeID := in.ScopeID
-	if scopeID == "" {
-		scopeID = "LiveChild_" + randomID(6)
-	}
-
 	if bf.IsUndefined(in.Label) {
 		in.Label = "none"
 	}
@@ -1561,9 +1837,10 @@ func NewLiveChildProps(input LiveChildInput) LiveChildProps {
 	}
 
 	return LiveChildProps{
-		ScopeID: scopeID,
-		BfParent: in.BfParent,
 		BfMount: in.BfMount,
+		BfSlot: in.BfSlot,
+		BfUnit: in.BfUnit,
+		BfUnsendable: in.BfUnsendable,
 		BfCallerProps: bfCallerProps,
 		Value: in.Value,
 		Label: func() interface{} { if bf.IsUndefined(in.Label) { return "none" }; return in.Label }(),
@@ -1575,25 +1852,20 @@ func NewLiveChildProps(input LiveChildInput) LiveChildProps {
 
 // NewDestructuredPropsLiveProps creates DestructuredPropsLiveProps from DestructuredPropsLiveInput.
 func NewDestructuredPropsLiveProps(in DestructuredPropsLiveInput) DestructuredPropsLiveProps {
-	scopeID := in.ScopeID
-	if scopeID == "" {
-		scopeID = "DestructuredPropsLive_" + randomID(6)
-	}
-
 	bfCallerProps := map[string]interface{}{}
 
 	return DestructuredPropsLiveProps{
-		ScopeID: scopeID,
-		BfParent: in.BfParent,
 		BfMount: in.BfMount,
+		BfSlot: in.BfSlot,
+		BfUnit: in.BfUnit,
+		BfUnsendable: in.BfUnsendable,
 		BfCallerProps: bfCallerProps,
 		Count: 1,
 		Picked: 0,
 		Named: false,
 		LiveChildSlot6: NewLiveChildProps(LiveChildInput{
-			ScopeID: scopeID + "_s6",
-			BfParent: scopeID,
 			BfMount: "s6",
+			BfSlot: true,
 			Value: 1,
 			Label: bf.Coerce(LiveChildInput{}.Label, bf.EvalExpr("{\"kind\":\"conditional\",\"test\":{\"kind\":\"identifier\",\"name\":\"named\"},\"consequent\":{\"kind\":\"literal\",\"value\":\"named\"},\"alternate\":{\"kind\":\"identifier\",\"name\":\"undefined\"}}", map[string]any{"named": false})),
 		}),
@@ -1602,17 +1874,13 @@ func NewDestructuredPropsLiveProps(in DestructuredPropsLiveInput) DestructuredPr
 
 // NewDetailsFaqProps creates DetailsFaqProps from DetailsFaqInput.
 func NewDetailsFaqProps(in DetailsFaqInput) DetailsFaqProps {
-	scopeID := in.ScopeID
-	if scopeID == "" {
-		scopeID = "DetailsFaq_" + randomID(6)
-	}
-
 	bfCallerProps := map[string]interface{}{}
 
 	return DetailsFaqProps{
-		ScopeID: scopeID,
-		BfParent: in.BfParent,
 		BfMount: in.BfMount,
+		BfSlot: in.BfSlot,
+		BfUnit: in.BfUnit,
+		BfUnsendable: in.BfUnsendable,
 		BfCallerProps: bfCallerProps,
 		Open: false,
 	}
@@ -1620,17 +1888,13 @@ func NewDetailsFaqProps(in DetailsFaqInput) DetailsFaqProps {
 
 // NewFormProps creates FormProps from FormInput.
 func NewFormProps(in FormInput) FormProps {
-	scopeID := in.ScopeID
-	if scopeID == "" {
-		scopeID = "Form_" + randomID(6)
-	}
-
 	bfCallerProps := map[string]interface{}{}
 
 	return FormProps{
-		ScopeID: scopeID,
-		BfParent: in.BfParent,
 		BfMount: in.BfMount,
+		BfSlot: in.BfSlot,
+		BfUnit: in.BfUnit,
+		BfUnsendable: in.BfUnsendable,
 		BfCallerProps: bfCallerProps,
 		Accepted: false,
 	}
@@ -1640,24 +1904,21 @@ func NewFormProps(in FormInput) FormProps {
 func NewNestedCondToggleListProps(input NestedCondToggleListInput) NestedCondToggleListProps {
 	in := bfNestedCondToggleListIn{
 		Items: input.Items.V(),
-		ScopeID: input.ScopeID,
-		BfParent: input.BfParent,
 		BfMount: input.BfMount,
+		BfSlot: input.BfSlot,
+		BfUnit: input.BfUnit,
+		BfUnsendable: input.BfUnsendable,
 	}
-	scopeID := in.ScopeID
-	if scopeID == "" {
-		scopeID = "NestedCondToggleList_" + randomID(6)
-	}
-
 	bfCallerProps := map[string]interface{}{}
 	if input.Items.Passed() {
 		bfCallerProps["items"] = input.Items.V()
 	}
 
 	return NestedCondToggleListProps{
-		ScopeID: scopeID,
-		BfParent: in.BfParent,
 		BfMount: in.BfMount,
+		BfSlot: in.BfSlot,
+		BfUnit: in.BfUnit,
+		BfUnsendable: in.BfUnsendable,
 		BfCallerProps: bfCallerProps,
 		Items: bf.Coerce(*new([]ToggleItem), in.Items),
 	}
@@ -1665,17 +1926,13 @@ func NewNestedCondToggleListProps(input NestedCondToggleListInput) NestedCondTog
 
 // NewNoteBoxNativeProps creates NoteBoxNativeProps from NoteBoxNativeInput.
 func NewNoteBoxNativeProps(in NoteBoxNativeInput) NoteBoxNativeProps {
-	scopeID := in.ScopeID
-	if scopeID == "" {
-		scopeID = "NoteBoxNative_" + randomID(6)
-	}
-
 	bfCallerProps := map[string]interface{}{}
 
 	return NoteBoxNativeProps{
-		ScopeID: scopeID,
-		BfParent: in.BfParent,
 		BfMount: in.BfMount,
+		BfSlot: in.BfSlot,
+		BfUnit: in.BfUnit,
+		BfUnsendable: in.BfUnsendable,
 		BfCallerProps: bfCallerProps,
 		Note: "initial note",
 	}
@@ -1683,17 +1940,13 @@ func NewNoteBoxNativeProps(in NoteBoxNativeInput) NoteBoxNativeProps {
 
 // NewPortalExampleProps creates PortalExampleProps from PortalExampleInput.
 func NewPortalExampleProps(in PortalExampleInput) PortalExampleProps {
-	scopeID := in.ScopeID
-	if scopeID == "" {
-		scopeID = "PortalExample_" + randomID(6)
-	}
-
 	bfCallerProps := map[string]interface{}{}
 
 	return PortalExampleProps{
-		ScopeID: scopeID,
-		BfParent: in.BfParent,
 		BfMount: in.BfMount,
+		BfSlot: in.BfSlot,
+		BfUnit: in.BfUnit,
+		BfUnsendable: in.BfUnsendable,
 		BfCallerProps: bfCallerProps,
 		Open: false,
 	}
@@ -1701,20 +1954,16 @@ func NewPortalExampleProps(in PortalExampleInput) PortalExampleProps {
 
 // NewReactiveChildProps creates ReactiveChildProps from ReactiveChildInput.
 func NewReactiveChildProps(in ReactiveChildInput) ReactiveChildProps {
-	scopeID := in.ScopeID
-	if scopeID == "" {
-		scopeID = "ReactiveChild_" + randomID(6)
-	}
-
 	bfCallerProps := map[string]interface{}{}
 	bfCallerProps["value"] = in.Value
 	bfCallerProps["label"] = in.Label
 	bfCallerProps["onIncrement"] = in.OnIncrement
 
 	return ReactiveChildProps{
-		ScopeID: scopeID,
-		BfParent: in.BfParent,
 		BfMount: in.BfMount,
+		BfSlot: in.BfSlot,
+		BfUnit: in.BfUnit,
+		BfUnsendable: in.BfUnsendable,
 		BfCallerProps: bfCallerProps,
 		Value: in.Value,
 		Label: in.Label,
@@ -1724,31 +1973,25 @@ func NewReactiveChildProps(in ReactiveChildInput) ReactiveChildProps {
 
 // NewReactivePropsProps creates ReactivePropsProps from ReactivePropsInput.
 func NewReactivePropsProps(in ReactivePropsInput) ReactivePropsProps {
-	scopeID := in.ScopeID
-	if scopeID == "" {
-		scopeID = "ReactiveProps_" + randomID(6)
-	}
-
 	bfCallerProps := map[string]interface{}{}
 
 	return ReactivePropsProps{
-		ScopeID: scopeID,
-		BfParent: in.BfParent,
 		BfMount: in.BfMount,
+		BfSlot: in.BfSlot,
+		BfUnit: in.BfUnit,
+		BfUnsendable: in.BfUnsendable,
 		BfCallerProps: bfCallerProps,
 		Count: 0,
 		Doubled: 0 * 2,
 		ReactiveChildSlot5: NewReactiveChildProps(ReactiveChildInput{
-			ScopeID: scopeID + "_s5",
-			BfParent: scopeID,
 			BfMount: "s5",
+			BfSlot: true,
 			Value: 0,
 			Label: "Child A",
 		}),
 		ReactiveChildSlot6: NewReactiveChildProps(ReactiveChildInput{
-			ScopeID: scopeID + "_s6",
-			BfParent: scopeID,
 			BfMount: "s6",
+			BfSlot: true,
 			Value: bf.Number(0 * 2),
 			Label: "Child B (doubled)",
 		}),
@@ -1757,19 +2000,15 @@ func NewReactivePropsProps(in ReactivePropsInput) ReactivePropsProps {
 
 // NewPropsStyleChildProps creates PropsStyleChildProps from PropsStyleChildInput.
 func NewPropsStyleChildProps(in PropsStyleChildInput) PropsStyleChildProps {
-	scopeID := in.ScopeID
-	if scopeID == "" {
-		scopeID = "PropsStyleChild_" + randomID(6)
-	}
-
 	bfCallerProps := map[string]interface{}{}
 	bfCallerProps["value"] = in.Value
 	bfCallerProps["label"] = in.Label
 
 	return PropsStyleChildProps{
-		ScopeID: scopeID,
-		BfParent: in.BfParent,
 		BfMount: in.BfMount,
+		BfSlot: in.BfSlot,
+		BfUnit: in.BfUnit,
+		BfUnsendable: in.BfUnsendable,
 		BfCallerProps: bfCallerProps,
 		Value: in.Value,
 		Label: in.Label,
@@ -1779,19 +2018,15 @@ func NewPropsStyleChildProps(in PropsStyleChildInput) PropsStyleChildProps {
 
 // NewDestructuredStyleChildProps creates DestructuredStyleChildProps from DestructuredStyleChildInput.
 func NewDestructuredStyleChildProps(in DestructuredStyleChildInput) DestructuredStyleChildProps {
-	scopeID := in.ScopeID
-	if scopeID == "" {
-		scopeID = "DestructuredStyleChild_" + randomID(6)
-	}
-
 	bfCallerProps := map[string]interface{}{}
 	bfCallerProps["value"] = in.Value
 	bfCallerProps["label"] = in.Label
 
 	return DestructuredStyleChildProps{
-		ScopeID: scopeID,
-		BfParent: in.BfParent,
 		BfMount: in.BfMount,
+		BfSlot: in.BfSlot,
+		BfUnit: in.BfUnit,
+		BfUnsendable: in.BfUnsendable,
 		BfCallerProps: bfCallerProps,
 		Value: in.Value,
 		Label: in.Label,
@@ -1801,30 +2036,24 @@ func NewDestructuredStyleChildProps(in DestructuredStyleChildInput) Destructured
 
 // NewPropsReactivityComparisonProps creates PropsReactivityComparisonProps from PropsReactivityComparisonInput.
 func NewPropsReactivityComparisonProps(in PropsReactivityComparisonInput) PropsReactivityComparisonProps {
-	scopeID := in.ScopeID
-	if scopeID == "" {
-		scopeID = "PropsReactivityComparison_" + randomID(6)
-	}
-
 	bfCallerProps := map[string]interface{}{}
 
 	return PropsReactivityComparisonProps{
-		ScopeID: scopeID,
-		BfParent: in.BfParent,
 		BfMount: in.BfMount,
+		BfSlot: in.BfSlot,
+		BfUnit: in.BfUnit,
+		BfUnsendable: in.BfUnsendable,
 		BfCallerProps: bfCallerProps,
 		Count: 1,
 		PropsStyleChildSlot3: NewPropsStyleChildProps(PropsStyleChildInput{
-			ScopeID: scopeID + "_s3",
-			BfParent: scopeID,
 			BfMount: "s3",
+			BfSlot: true,
 			Value: 1,
 			Label: "Props Style",
 		}),
 		DestructuredStyleChildSlot4: NewDestructuredStyleChildProps(DestructuredStyleChildInput{
-			ScopeID: scopeID + "_s4",
-			BfParent: scopeID,
 			BfMount: "s4",
+			BfSlot: true,
 			Value: 1,
 			Label: "Destructured",
 		}),
@@ -1833,17 +2062,13 @@ func NewPropsReactivityComparisonProps(in PropsReactivityComparisonInput) PropsR
 
 // NewSelectNativeProps creates SelectNativeProps from SelectNativeInput.
 func NewSelectNativeProps(in SelectNativeInput) SelectNativeProps {
-	scopeID := in.ScopeID
-	if scopeID == "" {
-		scopeID = "SelectNative_" + randomID(6)
-	}
-
 	bfCallerProps := map[string]interface{}{}
 
 	return SelectNativeProps{
-		ScopeID: scopeID,
-		BfParent: in.BfParent,
 		BfMount: in.BfMount,
+		BfSlot: in.BfSlot,
+		BfUnit: in.BfUnit,
+		BfUnsendable: in.BfUnsendable,
 		BfCallerProps: bfCallerProps,
 		Fruits: []Fruit{Fruit{ID: "apple", Label: "Apple"}, Fruit{ID: "banana", Label: "Banana"}, Fruit{ID: "cherry", Label: "Cherry"}},
 		Picked: "banana",
@@ -1852,18 +2077,14 @@ func NewSelectNativeProps(in SelectNativeInput) SelectNativeProps {
 
 // NewTextEscapeProps creates TextEscapeProps from TextEscapeInput.
 func NewTextEscapeProps(in TextEscapeInput) TextEscapeProps {
-	scopeID := in.ScopeID
-	if scopeID == "" {
-		scopeID = "TextEscape_" + randomID(6)
-	}
-
 	bfCallerProps := map[string]interface{}{}
 	bfCallerProps["label"] = in.Label
 
 	return TextEscapeProps{
-		ScopeID: scopeID,
-		BfParent: in.BfParent,
 		BfMount: in.BfMount,
+		BfSlot: in.BfSlot,
+		BfUnit: in.BfUnit,
+		BfUnsendable: in.BfUnsendable,
 		BfCallerProps: bfCallerProps,
 		Label: in.Label,
 		Count: 0,
@@ -1881,30 +2102,26 @@ func NewTextEscapeProps(in TextEscapeInput) TextEscapeProps {
 //   props.TodoItems = make([]TodoItemProps, len(items))
 //   for i, item := range items {
 //     props.TodoItems[i] = NewTodoItemProps(TodoItemInput{ /* fields */ })
-//     props.TodoItems[i].BfParent = props.ScopeID
 //     props.TodoItems[i].BfMount = "s3"
 //   }
 func NewTodoAppProps(input TodoAppInput) TodoAppProps {
 	in := bfTodoAppIn{
 		InitialTodos: input.InitialTodos.V(),
-		ScopeID: input.ScopeID,
-		BfParent: input.BfParent,
 		BfMount: input.BfMount,
+		BfSlot: input.BfSlot,
+		BfUnit: input.BfUnit,
+		BfUnsendable: input.BfUnsendable,
 	}
-	scopeID := in.ScopeID
-	if scopeID == "" {
-		scopeID = "TodoApp_" + randomID(6)
-	}
-
 	bfCallerProps := map[string]interface{}{}
 	if input.InitialTodos.Passed() {
 		bfCallerProps["initialTodos"] = input.InitialTodos.V()
 	}
 
 	return TodoAppProps{
-		ScopeID: scopeID,
-		BfParent: in.BfParent,
 		BfMount: in.BfMount,
+		BfSlot: in.BfSlot,
+		BfUnit: in.BfUnit,
+		BfUnsendable: in.BfUnsendable,
 		BfCallerProps: bfCallerProps,
 		InitialTodos: in.InitialTodos,
 		Todos: bf.Coerce(*new([]Todo), in.InitialTodos),
@@ -1924,30 +2141,26 @@ func NewTodoAppProps(input TodoAppInput) TodoAppProps {
 //   props.TodoItems = make([]TodoItemProps, len(items))
 //   for i, item := range items {
 //     props.TodoItems[i] = NewTodoItemProps(TodoItemInput{ /* fields */ })
-//     props.TodoItems[i].BfParent = props.ScopeID
 //     props.TodoItems[i].BfMount = "s3"
 //   }
 func NewTodoAppSSRProps(input TodoAppSSRInput) TodoAppSSRProps {
 	in := bfTodoAppSSRIn{
 		InitialTodos: input.InitialTodos.V(),
-		ScopeID: input.ScopeID,
-		BfParent: input.BfParent,
 		BfMount: input.BfMount,
+		BfSlot: input.BfSlot,
+		BfUnit: input.BfUnit,
+		BfUnsendable: input.BfUnsendable,
 	}
-	scopeID := in.ScopeID
-	if scopeID == "" {
-		scopeID = "TodoAppSSR_" + randomID(6)
-	}
-
 	bfCallerProps := map[string]interface{}{}
 	if input.InitialTodos.Passed() {
 		bfCallerProps["initialTodos"] = input.InitialTodos.V()
 	}
 
 	return TodoAppSSRProps{
-		ScopeID: scopeID,
-		BfParent: in.BfParent,
 		BfMount: in.BfMount,
+		BfSlot: in.BfSlot,
+		BfUnit: in.BfUnit,
+		BfUnsendable: in.BfUnsendable,
 		BfCallerProps: bfCallerProps,
 		InitialTodos: in.InitialTodos,
 		Todos: bf.Coerce(*new([]Todo), in.InitialTodos),
@@ -1958,11 +2171,6 @@ func NewTodoAppSSRProps(input TodoAppSSRInput) TodoAppSSRProps {
 
 // NewTodoItemProps creates TodoItemProps from TodoItemInput.
 func NewTodoItemProps(in TodoItemInput) TodoItemProps {
-	scopeID := in.ScopeID
-	if scopeID == "" {
-		scopeID = "TodoItem_" + randomID(6)
-	}
-
 	bfCallerProps := map[string]interface{}{}
 	bfCallerProps["todo"] = in.Todo
 	bfCallerProps["onToggle"] = in.OnToggle
@@ -1971,9 +2179,10 @@ func NewTodoItemProps(in TodoItemInput) TodoItemProps {
 	bfCallerProps["onFinishEdit"] = in.OnFinishEdit
 
 	return TodoItemProps{
-		ScopeID: scopeID,
-		BfParent: in.BfParent,
 		BfMount: in.BfMount,
+		BfSlot: in.BfSlot,
+		BfUnit: in.BfUnit,
+		BfUnsendable: in.BfUnsendable,
 		BfCallerProps: bfCallerProps,
 		Todo: in.Todo,
 		OnToggle: in.OnToggle,
@@ -1987,16 +2196,12 @@ func NewTodoItemProps(in TodoItemInput) TodoItemProps {
 func NewToggleItemProps(input ToggleItemInput) ToggleItemProps {
 	in := bfToggleItemIn{
 		DefaultOn: input.DefaultOn.V(),
-		ScopeID: input.ScopeID,
-		BfParent: input.BfParent,
 		BfMount: input.BfMount,
+		BfSlot: input.BfSlot,
+		BfUnit: input.BfUnit,
+		BfUnsendable: input.BfUnsendable,
 		Label: input.Label,
 	}
-	scopeID := in.ScopeID
-	if scopeID == "" {
-		scopeID = "ToggleItem_" + randomID(6)
-	}
-
 	var defaultOn bool = false
 	if !bf.IsNullish(in.DefaultOn) {
 		defaultOn = in.DefaultOn.(bool)
@@ -2009,9 +2214,10 @@ func NewToggleItemProps(input ToggleItemInput) ToggleItemProps {
 	}
 
 	return ToggleItemProps{
-		ScopeID: scopeID,
-		BfParent: in.BfParent,
 		BfMount: in.BfMount,
+		BfSlot: in.BfSlot,
+		BfUnit: in.BfUnit,
+		BfUnsendable: in.BfUnsendable,
 		BfCallerProps: bfCallerProps,
 		Label: in.Label,
 		DefaultOn: in.DefaultOn,
@@ -2021,29 +2227,24 @@ func NewToggleItemProps(input ToggleItemInput) ToggleItemProps {
 
 // NewToggleProps creates ToggleProps from ToggleInput.
 func NewToggleProps(in ToggleInput) ToggleProps {
-	scopeID := in.ScopeID
-	if scopeID == "" {
-		scopeID = "Toggle_" + randomID(6)
-	}
-
 	toggleItems := make([]ToggleItemProps, len(in.ToggleItems))
 	for i, item := range in.ToggleItems {
 		toggleItems[i] = NewToggleItemProps(ToggleItemInput{
-			BfParent: scopeID,
 			BfMount: "s0",
 			Label: item.Label,
 			DefaultOn: bf.Coerce(ToggleItemInput{}.DefaultOn, bf.JSValue(item.DefaultOn)),
 		})
-		toggleItems[i].BfDataKey = bf.String(item.Label)
+		toggleItems[i].BfDataKey = bf.RowKey(item.Label)
 	}
 
 	bfCallerProps := map[string]interface{}{}
 	bfCallerProps["toggleItems"] = in.ToggleItems
 
 	return ToggleProps{
-		ScopeID: scopeID,
-		BfParent: in.BfParent,
 		BfMount: in.BfMount,
+		BfSlot: in.BfSlot,
+		BfUnit: in.BfUnit,
+		BfUnsendable: in.BfUnsendable,
 		BfCallerProps: bfCallerProps,
 		ToggleItems: in.ToggleItems,
 		ToggleItemRows: toggleItems,
@@ -2052,17 +2253,13 @@ func NewToggleProps(in ToggleInput) ToggleProps {
 
 // NewLikeButtonProps creates LikeButtonProps from LikeButtonInput.
 func NewLikeButtonProps(in LikeButtonInput) LikeButtonProps {
-	scopeID := in.ScopeID
-	if scopeID == "" {
-		scopeID = "LikeButton_" + randomID(6)
-	}
-
 	bfCallerProps := map[string]interface{}{}
 
 	return LikeButtonProps{
-		ScopeID: scopeID,
-		BfParent: in.BfParent,
 		BfMount: in.BfMount,
+		BfSlot: in.BfSlot,
+		BfUnit: in.BfUnit,
+		BfUnsendable: in.BfUnsendable,
 		BfCallerProps: bfCallerProps,
 		Likes: 0,
 	}
@@ -2070,17 +2267,13 @@ func NewLikeButtonProps(in LikeButtonInput) LikeButtonProps {
 
 // NewNowPlayingProps creates NowPlayingProps from NowPlayingInput.
 func NewNowPlayingProps(in NowPlayingInput) NowPlayingProps {
-	scopeID := in.ScopeID
-	if scopeID == "" {
-		scopeID = "NowPlaying_" + randomID(6)
-	}
-
 	bfCallerProps := map[string]interface{}{}
 
 	return NowPlayingProps{
-		ScopeID: scopeID,
-		BfParent: in.BfParent,
 		BfMount: in.BfMount,
+		BfSlot: in.BfSlot,
+		BfUnit: "~now-2dplaying",
+		BfUnsendable: in.BfUnsendable,
 		BfCallerProps: bfCallerProps,
 		Playing: false,
 		Elapsed: 0,
@@ -2090,28 +2283,24 @@ func NewNowPlayingProps(in NowPlayingInput) NowPlayingProps {
 // NewPageShellProps creates PageShellProps from PageShellInput.
 func NewPageShellProps(input PageShellInput) PageShellProps {
 	in := bfPageShellIn{
-		ScopeID: input.ScopeID,
-		BfParent: input.BfParent,
 		BfMount: input.BfMount,
+		BfSlot: input.BfSlot,
+		BfUnit: input.BfUnit,
+		BfUnsendable: input.BfUnsendable,
 		Children: bf.ChildrenIn(input.Children),
 	}
-	scopeID := in.ScopeID
-	if scopeID == "" {
-		scopeID = "PageShell_" + randomID(6)
-	}
-
 	bfCallerProps := map[string]interface{}{}
 
 	return PageShellProps{
-		ScopeID: scopeID,
-		BfParent: in.BfParent,
 		BfMount: in.BfMount,
+		BfSlot: in.BfSlot,
+		BfUnit: ".deb362dd-3a0",
+		BfUnsendable: in.BfUnsendable,
 		BfCallerProps: bfCallerProps,
 		Children: in.Children,
 		ReaderToolbarSlot0: NewReaderToolbarProps(ReaderToolbarInput{
-			ScopeID: scopeID + "_s0",
-			BfParent: scopeID,
 			BfMount: "s0",
+			BfSlot: true,
 		}),
 	}
 }
@@ -2123,9 +2312,10 @@ func NewPostArticleProps(input PostArticleInput) PostArticleProps {
 		PrevTitle: input.PrevTitle.V(),
 		NextSlug: input.NextSlug.V(),
 		NextTitle: input.NextTitle.V(),
-		ScopeID: input.ScopeID,
-		BfParent: input.BfParent,
 		BfMount: input.BfMount,
+		BfSlot: input.BfSlot,
+		BfUnit: input.BfUnit,
+		BfUnsendable: input.BfUnsendable,
 		Slug: input.Slug,
 		Title: input.Title,
 		Date: input.Date,
@@ -2135,11 +2325,6 @@ func NewPostArticleProps(input PostArticleInput) PostArticleProps {
 		Total: input.Total,
 		Base: input.Base,
 	}
-	scopeID := in.ScopeID
-	if scopeID == "" {
-		scopeID = "PostArticle_" + randomID(6)
-	}
-
 	bfCallerProps := map[string]interface{}{}
 	bfCallerProps["slug"] = in.Slug
 	bfCallerProps["title"] = in.Title
@@ -2163,9 +2348,10 @@ func NewPostArticleProps(input PostArticleInput) PostArticleProps {
 	}
 
 	return PostArticleProps{
-		ScopeID: scopeID,
-		BfParent: in.BfParent,
 		BfMount: in.BfMount,
+		BfSlot: in.BfSlot,
+		BfUnit: in.BfUnit,
+		BfUnsendable: in.BfUnsendable,
 		BfCallerProps: bfCallerProps,
 		Slug: in.Slug,
 		Title: in.Title,
@@ -2180,19 +2366,16 @@ func NewPostArticleProps(input PostArticleInput) PostArticleProps {
 		NextSlug: in.NextSlug,
 		NextTitle: in.NextTitle,
 		LikeButtonSlot9: NewLikeButtonProps(LikeButtonInput{
-			ScopeID: scopeID + "_s9",
-			BfParent: scopeID,
 			BfMount: "s9",
+			BfSlot: true,
 		}),
 		ReadingTimerSlot10: NewReadingTimerProps(ReadingTimerInput{
-			ScopeID: scopeID + "_s10",
-			BfParent: scopeID,
 			BfMount: "s10",
+			BfSlot: true,
 		}),
 		NowPlayingSlot11: NewNowPlayingProps(NowPlayingInput{
-			ScopeID: scopeID + "_s11",
-			BfParent: scopeID,
 			BfMount: "s11",
+			BfSlot: true,
 		}),
 	}
 }
@@ -2208,24 +2391,19 @@ func NewPostArticleProps(input PostArticleInput) PostArticleProps {
 //   props.PostListItems = make([]PostListItemProps, len(items))
 //   for i, item := range items {
 //     props.PostListItems[i] = NewPostListItemProps(PostListItemInput{ /* fields */ })
-//     props.PostListItems[i].BfParent = props.ScopeID
 //     props.PostListItems[i].BfMount = "s13"
 //   }
 func NewPostListProps(input PostListInput) PostListProps {
 	in := bfPostListIn{
 		Base: input.Base.V(),
-		ScopeID: input.ScopeID,
-		BfParent: input.BfParent,
 		BfMount: input.BfMount,
+		BfSlot: input.BfSlot,
+		BfUnit: input.BfUnit,
+		BfUnsendable: input.BfUnsendable,
 		SearchParams: input.SearchParams,
 		Items: input.Items,
 		Tags: input.Tags,
 	}
-	scopeID := in.ScopeID
-	if scopeID == "" {
-		scopeID = "PostList_" + randomID(6)
-	}
-
 	bfCallerProps := map[string]interface{}{}
 	bfCallerProps["items"] = in.Items
 	bfCallerProps["tags"] = in.Tags
@@ -2234,9 +2412,10 @@ func NewPostListProps(input PostListInput) PostListProps {
 	}
 
 	return PostListProps{
-		ScopeID: scopeID,
-		BfParent: in.BfParent,
 		BfMount: in.BfMount,
+		BfSlot: in.BfSlot,
+		BfUnit: in.BfUnit,
+		BfUnsendable: in.BfUnsendable,
 		SearchParams: in.SearchParams,
 		BfCallerProps: bfCallerProps,
 		Items: in.Items,
@@ -2252,11 +2431,6 @@ func NewPostListProps(input PostListInput) PostListProps {
 
 // NewPostListItemProps creates PostListItemProps from PostListItemInput.
 func NewPostListItemProps(in PostListItemInput) PostListItemProps {
-	scopeID := in.ScopeID
-	if scopeID == "" {
-		scopeID = "PostListItem_" + randomID(6)
-	}
-
 	bfCallerProps := map[string]interface{}{}
 	bfCallerProps["href"] = in.Href
 	bfCallerProps["title"] = in.Title
@@ -2264,9 +2438,10 @@ func NewPostListItemProps(in PostListItemInput) PostListItemProps {
 	bfCallerProps["meta"] = in.Meta
 
 	return PostListItemProps{
-		ScopeID: scopeID,
-		BfParent: in.BfParent,
 		BfMount: in.BfMount,
+		BfSlot: in.BfSlot,
+		BfUnit: in.BfUnit,
+		BfUnsendable: in.BfUnsendable,
 		BfCallerProps: bfCallerProps,
 		Href: in.Href,
 		Title: in.Title,
@@ -2278,17 +2453,13 @@ func NewPostListItemProps(in PostListItemInput) PostListItemProps {
 
 // NewReaderToolbarProps creates ReaderToolbarProps from ReaderToolbarInput.
 func NewReaderToolbarProps(in ReaderToolbarInput) ReaderToolbarProps {
-	scopeID := in.ScopeID
-	if scopeID == "" {
-		scopeID = "ReaderToolbar_" + randomID(6)
-	}
-
 	bfCallerProps := map[string]interface{}{}
 
 	return ReaderToolbarProps{
-		ScopeID: scopeID,
-		BfParent: in.BfParent,
 		BfMount: in.BfMount,
+		BfSlot: in.BfSlot,
+		BfUnit: in.BfUnit,
+		BfUnsendable: in.BfUnsendable,
 		BfCallerProps: bfCallerProps,
 		Level: 1,
 	}
@@ -2296,17 +2467,13 @@ func NewReaderToolbarProps(in ReaderToolbarInput) ReaderToolbarProps {
 
 // NewReadingTimerProps creates ReadingTimerProps from ReadingTimerInput.
 func NewReadingTimerProps(in ReadingTimerInput) ReadingTimerProps {
-	scopeID := in.ScopeID
-	if scopeID == "" {
-		scopeID = "ReadingTimer_" + randomID(6)
-	}
-
 	bfCallerProps := map[string]interface{}{}
 
 	return ReadingTimerProps{
-		ScopeID: scopeID,
-		BfParent: in.BfParent,
 		BfMount: in.BfMount,
+		BfSlot: in.BfSlot,
+		BfUnit: in.BfUnit,
+		BfUnsendable: in.BfUnsendable,
 		BfCallerProps: bfCallerProps,
 		Secs: 0,
 	}
@@ -2314,17 +2481,13 @@ func NewReadingTimerProps(in ReadingTimerInput) ReadingTimerProps {
 
 // NewSidebarProps creates SidebarProps from SidebarInput.
 func NewSidebarProps(in SidebarInput) SidebarProps {
-	scopeID := in.ScopeID
-	if scopeID == "" {
-		scopeID = "Sidebar_" + randomID(6)
-	}
-
 	bfCallerProps := map[string]interface{}{}
 
 	return SidebarProps{
-		ScopeID: scopeID,
-		BfParent: in.BfParent,
 		BfMount: in.BfMount,
+		BfSlot: in.BfSlot,
+		BfUnit: in.BfUnit,
+		BfUnsendable: in.BfUnsendable,
 		BfCallerProps: bfCallerProps,
 		Pins: 0,
 	}
@@ -2332,17 +2495,13 @@ func NewSidebarProps(in SidebarInput) SidebarProps {
 
 // NewThemeToggleProps creates ThemeToggleProps from ThemeToggleInput.
 func NewThemeToggleProps(in ThemeToggleInput) ThemeToggleProps {
-	scopeID := in.ScopeID
-	if scopeID == "" {
-		scopeID = "ThemeToggle_" + randomID(6)
-	}
-
 	bfCallerProps := map[string]interface{}{}
 
 	return ThemeToggleProps{
-		ScopeID: scopeID,
-		BfParent: in.BfParent,
 		BfMount: in.BfMount,
+		BfSlot: in.BfSlot,
+		BfUnit: in.BfUnit,
+		BfUnsendable: in.BfUnsendable,
 		BfCallerProps: bfCallerProps,
 		Light: false,
 	}
@@ -2359,30 +2518,26 @@ func NewThemeToggleProps(in ThemeToggleInput) ThemeToggleProps {
 //   props.QueryTodoItems = make([]QueryTodoItemProps, len(items))
 //   for i, item := range items {
 //     props.QueryTodoItems[i] = NewQueryTodoItemProps(QueryTodoItemInput{ /* fields */ })
-//     props.QueryTodoItems[i].BfParent = props.ScopeID
 //     props.QueryTodoItems[i].BfMount = "s5"
 //   }
 func NewQueryTodoAppProps(input QueryTodoAppInput) QueryTodoAppProps {
 	in := bfQueryTodoAppIn{
 		InitialTodos: input.InitialTodos.V(),
-		ScopeID: input.ScopeID,
-		BfParent: input.BfParent,
 		BfMount: input.BfMount,
+		BfSlot: input.BfSlot,
+		BfUnit: input.BfUnit,
+		BfUnsendable: input.BfUnsendable,
 	}
-	scopeID := in.ScopeID
-	if scopeID == "" {
-		scopeID = "QueryTodoApp_" + randomID(6)
-	}
-
 	bfCallerProps := map[string]interface{}{}
 	if input.InitialTodos.Passed() {
 		bfCallerProps["initialTodos"] = input.InitialTodos.V()
 	}
 
 	return QueryTodoAppProps{
-		ScopeID: scopeID,
-		BfParent: in.BfParent,
 		BfMount: in.BfMount,
+		BfSlot: in.BfSlot,
+		BfUnit: in.BfUnit,
+		BfUnsendable: in.BfUnsendable,
 		BfCallerProps: bfCallerProps,
 		InitialTodos: in.InitialTodos,
 		Todos: in.InitialTodos,
@@ -2393,18 +2548,14 @@ func NewQueryTodoAppProps(input QueryTodoAppInput) QueryTodoAppProps {
 
 // NewQueryTodoItemProps creates QueryTodoItemProps from QueryTodoItemInput.
 func NewQueryTodoItemProps(in QueryTodoItemInput) QueryTodoItemProps {
-	scopeID := in.ScopeID
-	if scopeID == "" {
-		scopeID = "QueryTodoItem_" + randomID(6)
-	}
-
 	bfCallerProps := map[string]interface{}{}
 	bfCallerProps["todo"] = in.Todo
 
 	return QueryTodoItemProps{
-		ScopeID: scopeID,
-		BfParent: in.BfParent,
 		BfMount: in.BfMount,
+		BfSlot: in.BfSlot,
+		BfUnit: in.BfUnit,
+		BfUnsendable: in.BfUnsendable,
 		BfCallerProps: bfCallerProps,
 		Todo: in.Todo,
 		Editing: false,
@@ -2416,16 +2567,12 @@ func NewQueryTodoItemProps(in QueryTodoItemInput) QueryTodoItemProps {
 func NewIslandCounterProps(input IslandCounterInput) IslandCounterProps {
 	in := bfIslandCounterIn{
 		Initial: input.Initial.V(),
-		ScopeID: input.ScopeID,
-		BfParent: input.BfParent,
 		BfMount: input.BfMount,
+		BfSlot: input.BfSlot,
+		BfUnit: input.BfUnit,
+		BfUnsendable: input.BfUnsendable,
 		Label: input.Label,
 	}
-	scopeID := in.ScopeID
-	if scopeID == "" {
-		scopeID = "IslandCounter_" + randomID(6)
-	}
-
 	var initial float64 = 0
 	if !bf.IsNullish(in.Initial) {
 		initial = bf.ToFloat64(in.Initial)
@@ -2438,9 +2585,10 @@ func NewIslandCounterProps(input IslandCounterInput) IslandCounterProps {
 	}
 
 	return IslandCounterProps{
-		ScopeID: scopeID,
-		BfParent: in.BfParent,
 		BfMount: in.BfMount,
+		BfSlot: in.BfSlot,
+		BfUnit: in.BfUnit,
+		BfUnsendable: in.BfUnsendable,
 		BfCallerProps: bfCallerProps,
 		Label: in.Label,
 		Initial: in.Initial,
@@ -2451,24 +2599,21 @@ func NewIslandCounterProps(input IslandCounterInput) IslandCounterProps {
 // NewIslandDialogProps creates IslandDialogProps from IslandDialogInput.
 func NewIslandDialogProps(input IslandDialogInput) IslandDialogProps {
 	in := bfIslandDialogIn{
-		ScopeID: input.ScopeID,
-		BfParent: input.BfParent,
 		BfMount: input.BfMount,
+		BfSlot: input.BfSlot,
+		BfUnit: input.BfUnit,
+		BfUnsendable: input.BfUnsendable,
 		Title: input.Title,
 		Children: bf.ChildrenIn(input.Children),
 	}
-	scopeID := in.ScopeID
-	if scopeID == "" {
-		scopeID = "IslandDialog_" + randomID(6)
-	}
-
 	bfCallerProps := map[string]interface{}{}
 	bfCallerProps["title"] = in.Title
 
 	return IslandDialogProps{
-		ScopeID: scopeID,
-		BfParent: in.BfParent,
 		BfMount: in.BfMount,
+		BfSlot: in.BfSlot,
+		BfUnit: in.BfUnit,
+		BfUnsendable: in.BfUnsendable,
 		BfCallerProps: bfCallerProps,
 		Title: in.Title,
 		Children: in.Children,
@@ -2479,24 +2624,21 @@ func NewIslandDialogProps(input IslandDialogInput) IslandDialogProps {
 // NewIslandThemeProviderProps creates IslandThemeProviderProps from IslandThemeProviderInput.
 func NewIslandThemeProviderProps(input IslandThemeProviderInput) IslandThemeProviderProps {
 	in := bfIslandThemeProviderIn{
-		ScopeID: input.ScopeID,
-		BfParent: input.BfParent,
 		BfMount: input.BfMount,
+		BfSlot: input.BfSlot,
+		BfUnit: input.BfUnit,
+		BfUnsendable: input.BfUnsendable,
 		Initial: input.Initial,
 		Children: bf.ChildrenIn(input.Children),
 	}
-	scopeID := in.ScopeID
-	if scopeID == "" {
-		scopeID = "IslandThemeProvider_" + randomID(6)
-	}
-
 	bfCallerProps := map[string]interface{}{}
 	bfCallerProps["initial"] = in.Initial
 
 	return IslandThemeProviderProps{
-		ScopeID: scopeID,
-		BfParent: in.BfParent,
 		BfMount: in.BfMount,
+		BfSlot: in.BfSlot,
+		BfUnit: in.BfUnit,
+		BfUnsendable: in.BfUnsendable,
 		BfCallerProps: bfCallerProps,
 		Initial: in.Initial,
 		Children: in.Children,
@@ -2506,17 +2648,13 @@ func NewIslandThemeProviderProps(input IslandThemeProviderInput) IslandThemeProv
 
 // NewIslandThemeLabelProps creates IslandThemeLabelProps from IslandThemeLabelInput.
 func NewIslandThemeLabelProps(in IslandThemeLabelInput) IslandThemeLabelProps {
-	scopeID := in.ScopeID
-	if scopeID == "" {
-		scopeID = "IslandThemeLabel_" + randomID(6)
-	}
-
 	bfCallerProps := map[string]interface{}{}
 
 	return IslandThemeLabelProps{
-		ScopeID: scopeID,
-		BfParent: in.BfParent,
 		BfMount: in.BfMount,
+		BfSlot: in.BfSlot,
+		BfUnit: in.BfUnit,
+		BfUnsendable: in.BfUnsendable,
 		BfCallerProps: bfCallerProps,
 		Ctx: in.Ctx,
 	}
@@ -2524,11 +2662,6 @@ func NewIslandThemeLabelProps(in IslandThemeLabelInput) IslandThemeLabelProps {
 
 // NewServerIslandsProps creates ServerIslandsProps from ServerIslandsInput.
 func NewServerIslandsProps(in ServerIslandsInput) ServerIslandsProps {
-	scopeID := in.ScopeID
-	if scopeID == "" {
-		scopeID = "ServerIslands_" + randomID(6)
-	}
-
 	bfCallerProps := map[string]interface{}{}
 	bfCallerProps["token"] = in.Token
 	bfCallerProps["user"] = in.User
@@ -2536,54 +2669,41 @@ func NewServerIslandsProps(in ServerIslandsInput) ServerIslandsProps {
 	bfCallerProps["items"] = in.Items
 
 	return ServerIslandsProps{
-		ScopeID: scopeID,
-		BfParent: in.BfParent,
 		BfMount: in.BfMount,
+		BfSlot: in.BfSlot,
+		BfUnit: in.BfUnit,
+		BfUnsendable: in.BfUnsendable,
 		BfCallerProps: bfCallerProps,
 		Token: in.Token,
 		User: in.User,
 		Theme: in.Theme,
 		Items: in.Items,
 		IslandCounterSlot2: NewIslandCounterProps(IslandCounterInput{
-			ScopeID: scopeID + "_s2",
-			BfParent: scopeID,
 			BfMount: "s2",
 			Label: bf.String(bf.EvalExpr("{\"kind\":\"member\",\"object\":{\"kind\":\"identifier\",\"name\":\"user\"},\"property\":\"name\"}", map[string]any{"user": in.User})),
 			Initial: bf.Coerce(IslandCounterInput{}.Initial, 1),
 		}),
 		IslandCounterSlot3: NewIslandCounterProps(IslandCounterInput{
-			ScopeID: scopeID + "_s3",
-			BfParent: scopeID,
 			BfMount: "s3",
 		}),
 		IslandDialogSlot7: NewIslandDialogProps(IslandDialogInput{
-			ScopeID: scopeID + "_s7",
-			BfParent: scopeID,
 			BfMount: "s7",
 			Title: bf.String(bf.EvalExpr("{\"kind\":\"member\",\"object\":{\"kind\":\"identifier\",\"name\":\"user\"},\"property\":\"name\"}", map[string]any{"user": in.User})),
 		}),
 		ServerIslandsNoteSlot5: NewServerIslandsNoteProps(ServerIslandsNoteInput{
-			ScopeID: scopeID + "_s5",
-			BfParent: scopeID,
 			BfMount: "s5",
 			Summary: bf.String(bf.EvalExpr("{\"kind\":\"template-literal\",\"parts\":[{\"type\":\"expression\",\"expr\":{\"kind\":\"member\",\"object\":{\"kind\":\"identifier\",\"name\":\"items\"},\"property\":\"length\"}},{\"type\":\"string\",\"value\":\" items\"}]}", map[string]any{"items": in.Items})),
 		}),
 		IslandCounterSlot6: NewIslandCounterProps(IslandCounterInput{
-			ScopeID: scopeID + "_s6",
-			BfParent: scopeID,
 			BfMount: "s6",
 			Label: bf.String(bf.EvalExpr("{\"kind\":\"template-literal\",\"parts\":[{\"type\":\"expression\",\"expr\":{\"kind\":\"member\",\"object\":{\"kind\":\"identifier\",\"name\":\"user\"},\"property\":\"name\"}},{\"type\":\"string\",\"value\":\" in dialog\"}]}", map[string]any{"user": in.User})),
 			Initial: bf.Coerce(IslandCounterInput{}.Initial, 5),
 		}),
 		IslandThemeProviderSlot9: NewIslandThemeProviderProps(IslandThemeProviderInput{
-			ScopeID: scopeID + "_s9",
-			BfParent: scopeID,
 			BfMount: "s9",
 			Initial: in.Theme,
 		}),
 		IslandThemeLabelSlot8: NewIslandThemeLabelProps(IslandThemeLabelInput{
-			ScopeID: scopeID + "_s8",
-			BfParent: scopeID,
 			BfMount: "s8",
 		}),
 	}
@@ -2591,18 +2711,14 @@ func NewServerIslandsProps(in ServerIslandsInput) ServerIslandsProps {
 
 // NewServerIslandsNoteProps creates ServerIslandsNoteProps from ServerIslandsNoteInput.
 func NewServerIslandsNoteProps(in ServerIslandsNoteInput) ServerIslandsNoteProps {
-	scopeID := in.ScopeID
-	if scopeID == "" {
-		scopeID = "ServerIslandsNote_" + randomID(6)
-	}
-
 	bfCallerProps := map[string]interface{}{}
 	bfCallerProps["summary"] = in.Summary
 
 	return ServerIslandsNoteProps{
-		ScopeID: scopeID,
-		BfParent: in.BfParent,
 		BfMount: in.BfMount,
+		BfSlot: in.BfSlot,
+		BfUnit: in.BfUnit,
+		BfUnsendable: in.BfUnsendable,
 		BfCallerProps: bfCallerProps,
 		Summary: in.Summary,
 	}

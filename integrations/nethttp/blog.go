@@ -49,18 +49,18 @@ type blogFrag func(name string, props interface{}) template.HTML
 // whose inner region holds the per-route content.
 //
 // Every island — the shell ones AND the route content built by `renderContent`
-// — is rendered through bf.Renderer.RenderFragment against ONE script + portal
-// collector, so each island's client JS is registered exactly once; the
+// — is rendered through bf.Renderer.RenderFragment against ONE bf.Islands (its
+// script and portal collectors and its scope-id set), so each island's client
+// JS is registered exactly once and no two islands share a scope id; the
 // shared `@barefootjs/client` runtime chunk itself is never separately
 // registered at all (see this file's header comment) — the browser follows
 // it as an ESM import from whichever island script loads first.
 func blogPageHTML(title string, renderContent func(frag blogFrag) template.HTML) string {
 	r := bf.NewRenderer(currentTemplates(), nil)
-	sc := bf.NewScriptCollector()
-	pc := bf.NewPortalCollector()
+	page := bf.NewIslands()
 
 	frag := func(name string, props interface{}) template.HTML {
-		return r.RenderFragment(bf.RenderOptions{ComponentName: name, Props: props}, sc, pc)
+		return r.RenderFragment(bf.RenderOptions{ComponentName: name, Props: props}, page)
 	}
 
 	// Content first so its islands register before the shell's; PageShell wraps
@@ -76,8 +76,8 @@ func blogPageHTML(title string, renderContent func(frag blogFrag) template.HTML)
 	themeProps := NewThemeToggleProps(ThemeToggleInput{})
 	themeHTML := frag("ThemeToggle", &themeProps)
 
-	scripts := bf.BfScripts(sc)
-	portals := pc.Render()
+	scripts := page.ScriptTags()
+	portals := page.PortalTags()
 
 	// Dev auto-reload snippet (empty in production) so `bun run build:watch`
 	// rebuilds show up on refresh, matching the catalog pages' layout.
@@ -172,11 +172,12 @@ func firstTag(p BlogPost) string {
 
 // blogPostListItems builds the per-row child props for the filtered+sorted
 // list, following the contract documented on NewPostListProps in components.go:
-// each row mounts at slot "s13" under the list's scope (BfParent/BfMount), so it
-// gets the bf-h/bf-m hydration markers the runtime reconciles the loop through.
+// each row mounts at slot "s13" of the list (BfMount), so the render gives it the
+// scope id and the bf-h/bf-m hydration markers the runtime reconciles the loop
+// through: the host names no scope id, the render assigns them from the position.
 // BfDataKey carries the post slug so the keyed list reconciles by identity (a
 // pinned row keeps its state across a re-sort), matching `key={p.slug}`.
-func blogPostListItems(parentScope, sortKey, tag string) []PostListItemProps {
+func blogPostListItems(sortKey, tag string) []PostListItemProps {
 	visible := blogVisible(sortKey, tag)
 	items := make([]PostListItemProps, len(visible))
 	for i, p := range visible {
@@ -186,9 +187,8 @@ func blogPostListItems(parentScope, sortKey, tag string) []PostListItemProps {
 			Date:  p.Date,
 			Meta:  blogMeta(p),
 		})
-		row.BfParent = parentScope
 		row.BfMount = "s13"
-		row.BfDataKey = p.Slug
+		row.BfDataKey = bf.RowKey(p.Slug)
 		items[i] = row
 	}
 	return items
@@ -225,7 +225,7 @@ func blogIndexHandler(w http.ResponseWriter, req *http.Request) {
 			Base:         bf.Some(blogBasePath()),
 			SearchParams: sp,
 		})
-		listProps.PostListItems = blogPostListItems(listProps.ScopeID, sortKey, tag)
+		listProps.PostListItems = blogPostListItems(sortKey, tag)
 		listHTML := frag("PostList", &listProps)
 
 		// The player lives in the content region on the index too, marked

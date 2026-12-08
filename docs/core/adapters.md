@@ -94,6 +94,6 @@ You do not have to hand a whole page to BarefootJS. An app that already renders 
 | Go `html/template` | `{{bf_island "LikeButton" .Like $.Islands}}` |
 | Hono | `<LikeButton id={1} />` in JSX |
 
-Hono needs no extra API: a compiled component used inside any Hono JSX page is already its own hydration root. Go differs in shape because its props are typed: `.Like` is a value built with the generated `NewLikeButtonProps`, and `$.Islands` (from `bf.NewIslands()`) is the shared script and portal collector, printed once with `{{$.Islands.ScriptTags}}`.
+Hono needs no extra API: a compiled component used inside any Hono JSX page is already its own hydration root. Go differs in shape because its props are typed: `.Like` is a value built with the generated `NewLikeButtonProps`, and `$.Islands` (from `bf.NewIslands()`) is the response's shared script and portal collectors and scope-id set, printed once with `{{$.Islands.ScriptTags}}`.
 
 Each adapter page's "Render from your server" section shows how to construct `bf` with the build manifest for that runtime.
