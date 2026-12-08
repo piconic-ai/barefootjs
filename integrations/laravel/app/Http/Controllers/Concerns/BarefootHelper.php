@@ -54,28 +54,20 @@ trait BarefootHelper
         $backend = ExampleApp::backend();
         $bf = new BarefootJS(null, ['backend' => $backend]);
         ExampleApp::newScriptCollector($bf);
-        $scopeId = $component . '_' . ExampleApp::randSuffix();
-        $bf->_scope_id($scopeId);
+        // The root names itself: its template's `client_root` mints the scope
+        // id (spec/scope-ids.md), so the host sets none.
         if ($props) {
             $bf->_props($props);
         }
 
         foreach ($children as $childSlot => $childTemplate) {
             $childInit = $signalInit[$childSlot] ?? null;
-            $renderer = function (array $childProps, ?BarefootJS $caller = null) use ($backend, $bf, $scopeId, $childTemplate, $childInit) {
-                $childBf = new BarefootJS(null, ['backend' => $backend]);
-                // Loop children carry no `_bf_slot`; fall back to template +
-                // suffix so each instance gets a distinct scope id (client JS
-                // finds children by scope). Slot children pin to
-                // <parent>_<slot>.
-                $slotId = $childProps['_bf_slot'] ?? null;
-                unset($childProps['_bf_slot']);
-                $childBf->_scope_id($slotId !== null ? "{$scopeId}_{$slotId}" : $childTemplate . '_' . ExampleApp::randSuffix());
-                $childBf->_is_child(true);
-                // Share the parent's script collector so a child's
-                // register_script de-dupes against the page's existing
-                // <script> set (see ExampleApp::newScriptCollector).
-                ExampleApp::shareScriptCollector($bf, $childBf);
+            $renderer = function (array $childProps, ?BarefootJS $caller = null) use ($backend, $bf, $childTemplate, $childInit) {
+                // `child_of` places the child from what the compiled call
+                // passed (host scope and slot, row path, unit) and shares the
+                // page's script collector, renderer registry and scope-id
+                // used-set with it; the child's own template names its instance.
+                $childBf = $bf->child_of($caller, $childProps);
                 $extra = $childInit !== null ? $childInit($childProps) : [];
                 return $backend->render_named($childTemplate, $childBf, array_merge($childProps, $extra));
             };

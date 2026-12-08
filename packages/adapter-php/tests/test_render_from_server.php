@@ -7,9 +7,10 @@ declare(strict_types=1);
  * server component's template renders is a hydration root of its own.
  * Ported from packages/adapter-perl/t/render_from_server.t.
  *
- * The renderers below stand in for compiled templates: a client
- * component's template calls `client_root` first, a server component's
- * never does.
+ * The renderers below stand in for compiled templates: `child_of` places
+ * the child from what the caller passed, and a client component's template
+ * calls `client_root` first (a server component's, `server_root`), which
+ * settles the instance's scope id.
  */
 
 namespace Illuminate\Contracts\Support {
@@ -56,17 +57,16 @@ namespace {
         return new \Barefoot\BarefootJS(null, ['backend' => $bfsBackend]);
     }
 
-    /** What the host's child renderer does: a child instance on the caller's slot. */
+    /** What the host's child renderer does: the runtime places the child from what the call passed. */
     function bfs_child_of(\Barefoot\BarefootJS $caller, array $props): \Barefoot\BarefootJS
     {
-        $child = bfs_new_bf();
-        $slot = $props['_bf_slot'];
-        $child->_scope_id($caller->_scope_id() . '_' . $slot);
-        $child->_is_child(true);
-        $child->_bf_parent($caller->_scope_id());
-        $child->_bf_mount($slot);
-        $child->_child_renderers($caller->_child_renderers());
-        return $child;
+        return $caller->child_of($caller, $props);
+    }
+
+    /** The id a child minted below `$parent` (in the document, outside loops) gets. */
+    function bfs_child_id(string $name, string $parent): string
+    {
+        return \Barefoot\ScopeId::id($name, ['kind' => 'child', 'unit' => \Barefoot\ScopeId::DOCUMENT_UNIT, 'parent' => $parent, 'row' => '']);
     }
 
     function bfs_marker(\Barefoot\BarefootJS $bf): string
@@ -90,9 +90,10 @@ namespace {
 
         $out = $bf->render_from_server('avatar', ['name' => 'Ada', '_bf_slot' => 's0', 'key' => 'k1']);
 
-        bf_assert(
-            preg_match('/\A<b bf-s="Avatar_[0-9a-f]{6}" bf-r="" bf-p=\'\{&#34;name&#34;:&#34;Ada&#34;\}\'><\/b>\z/', $out) === 1,
-            'own scope, a root, no host/slot identity, its own props without the render-only keys: ' . $out,
+        bf_assert_eq(
+            $out,
+            '<b bf-s="' . bfs_child_id('Avatar', 'Page_test_s0') . '" bf-r="" bf-p=\'{&#34;name&#34;:&#34;Ada&#34;}\'></b>',
+            'own scope, a root, no host/slot identity, its own props without the render-only keys',
         );
     });
 
@@ -132,8 +133,9 @@ namespace {
 
         $out = $bf->render_from_server('panel', ['title' => 'T', '_bf_slot' => 's0']);
 
-        bf_assert(preg_match('/bf-s="(Panel_[0-9a-f]{6})"/', $out, $m) === 1, 'the panel is a root with its own scope id');
-        $id = preg_quote($m[1], '/');
+        $panelId = bfs_child_id('Panel', 'Page_test_s0');
+        bf_assert(str_contains($out, 'bf-s="' . $panelId . '"'), 'the panel is a root with its own scope id');
+        $id = preg_quote($panelId, '/');
         bf_assert(
             preg_match('/bf-s="' . $id . '_s0" bf-h="' . $id . '" bf-m="s0"><\/b>\z/', $out) === 1,
             'its child hangs off the panel scope, as a child, without props of its own: ' . $out,
@@ -148,15 +150,17 @@ namespace {
         // A server component's template: no client_root, bare bf-s, render_from_server.
         $bf->register_child_renderer('row', function (array $props, $caller) {
             $child = bfs_child_of($caller, $props);
+            $child->server_root('Row');
             return '<li bf-s="' . $child->scope_attr() . '" ' . $child->hydration_attrs(false) . '>'
                 . $child->render_from_server('avatar', ['name' => $props['name'], '_bf_slot' => 's0']) . '</li>';
         });
 
         $out = $bf->render_from_server('row', ['name' => 'Ada', 'token' => 'tok_SECRET', '_bf_slot' => 's3']);
 
-        bf_assert(
-            preg_match('/\A<li bf-s="Page_test_s3" ><b bf-s="Avatar_[0-9a-f]{6}" bf-r="" bf-p=\'\{&#34;name&#34;:&#34;Ada&#34;\}\'><\/b><\/li>\z/', $out) === 1,
-            'server row on its slot scope, client child a root: ' . $out,
+        bf_assert_eq(
+            $out,
+            '<li bf-s="Page_test_s3" ><b bf-s="' . bfs_child_id('Avatar', 'Page_test_s3_s0') . '" bf-r="" bf-p=\'{&#34;name&#34;:&#34;Ada&#34;}\'></b></li>',
+            'server row on its slot scope, client child a root',
         );
         bf_assert(!str_contains($out, 'tok_SECRET'), 'the server child serializes nothing');
     });
@@ -167,6 +171,7 @@ namespace {
     {
         return function (array $props, \Barefoot\BarefootJS $caller) {
             $child = bfs_child_of($caller, $props);
+            $child->server_root('Cell');
             return '<td bf-s="' . $child->scope_attr() . '" ' . $child->hydration_attrs(false) . '></td>'
                 . $child->scope_comment(false) . '<i></i>' . $child->scope_comment_end();
         };
@@ -193,6 +198,7 @@ namespace {
         $bf->register_child_renderer('avatar', bfs_client_renderer('Avatar'));
         $bf->register_child_renderer('section', function (array $props, \Barefoot\BarefootJS $caller) {
             $child = bfs_child_of($caller, $props);
+            $child->server_root('Section');
             return '<section bf-s="' . $child->scope_attr() . '" ' . $child->hydration_attrs(false) . '>'
                 . $child->render_from_server('cell', ['_bf_slot' => 's0'])
                 . $child->render_from_server('avatar', ['name' => 'Ada', '_bf_slot' => 's1'])
@@ -210,7 +216,7 @@ namespace {
             $out,
         );
         // A client child down there is still its own root, and the only one.
-        bf_assert(preg_match('/<b bf-s="Avatar_[0-9a-z]{6}" bf-r="" bf-p=/', $out) === 1, $out);
+        bf_assert(str_contains($out, '<b bf-s="' . bfs_child_id('Avatar', 'Panel_test_s2_s1') . '" bf-r="" bf-p='), $out);
         bf_assert_eq(substr_count($out, 'bf-r'), 1);
     });
 
@@ -238,6 +244,7 @@ namespace {
 
             public function render_named(string $template, \Barefoot\BarefootJS $bf, array $vars): string
             {
+                $bf->server_root($template);
                 $open = '<i bf-s="' . $bf->scope_attr() . '" ' . $bf->hydration_attrs(false) . '>';
                 return $template === 'Row'
                     ? $open . 'row</i>'
@@ -256,7 +263,8 @@ namespace {
 
         $out = $root->render_child('host', ['_bf_slot' => 's0']);
 
-        bf_assert(preg_match('/\A<i bf-s="Page_\d{6}" ><i bf-s="Page_\d{6}_s0" >row<\/i><\/i>\z/', $out) === 1, $out);
+        $page = \Barefoot\ScopeId::id('Page', ['kind' => 'root', 'unit' => \Barefoot\ScopeId::DOCUMENT_UNIT, 'path' => '']);
+        bf_assert_eq($out, '<i bf-s="' . $page . '" ><i bf-s="' . $page . '_s0" >row</i></i>');
     });
 
     bf_test('a server child of a server component names no host', function () {

@@ -19624,12 +19624,6 @@
         }
       },
       "scope-id-loop-through-server-component": {
-        "blade": {
-          "kind": "render",
-          "limitations": [
-            "server-component-loop-root-mints-own-scope"
-          ]
-        },
         "go-template": {
           "kind": "render",
           "limitations": [
@@ -19643,12 +19637,6 @@
           ]
         },
         "pebble": {
-          "kind": "render",
-          "limitations": [
-            "server-component-loop-root-mints-own-scope"
-          ]
-        },
-        "twig": {
           "kind": "render",
           "limitations": [
             "server-component-loop-root-mints-own-scope"
@@ -19656,12 +19644,6 @@
         }
       },
       "scope-id-permanent-in-region": {
-        "blade": {
-          "kind": "render",
-          "limitations": [
-            "independent-root-across-units"
-          ]
-        },
         "go-template": {
           "kind": "render",
           "limitations": [
@@ -19675,12 +19657,6 @@
           ]
         },
         "pebble": {
-          "kind": "render",
-          "limitations": [
-            "independent-root-across-units"
-          ]
-        },
-        "twig": {
           "kind": "render",
           "limitations": [
             "independent-root-across-units"
@@ -23200,12 +23176,6 @@
         }
       },
       "unit-permanent-child-independent-root": {
-        "blade": {
-          "kind": "render",
-          "limitations": [
-            "independent-root-across-units"
-          ]
-        },
         "go-template": {
           "kind": "render",
           "limitations": [
@@ -23219,12 +23189,6 @@
           ]
         },
         "pebble": {
-          "kind": "render",
-          "limitations": [
-            "independent-root-across-units"
-          ]
-        },
-        "twig": {
           "kind": "render",
           "limitations": [
             "independent-root-across-units"
@@ -23232,12 +23196,6 @@
         }
       },
       "unit-region-child-independent-root": {
-        "blade": {
-          "kind": "render",
-          "limitations": [
-            "independent-root-across-units"
-          ]
-        },
         "go-template": {
           "kind": "render",
           "limitations": [
@@ -23251,12 +23209,6 @@
           ]
         },
         "pebble": {
-          "kind": "render",
-          "limitations": [
-            "independent-root-across-units"
-          ]
-        },
-        "twig": {
           "kind": "render",
           "limitations": [
             "independent-root-across-units"
@@ -23264,12 +23216,6 @@
         }
       },
       "unit-same-unit-child-keeps-host-link": {
-        "blade": {
-          "kind": "render",
-          "limitations": [
-            "independent-root-across-units"
-          ]
-        },
         "go-template": {
           "kind": "render",
           "limitations": [
@@ -23283,12 +23229,6 @@
           ]
         },
         "pebble": {
-          "kind": "render",
-          "limitations": [
-            "independent-root-across-units"
-          ]
-        },
-        "twig": {
           "kind": "render",
           "limitations": [
             "independent-root-across-units"
@@ -26374,11 +26314,9 @@
         "unit-same-unit-child-keeps-host-link"
       ],
       "adapters": [
-        "blade",
         "go-template",
         "minijinja",
-        "pebble",
-        "twig"
+        "pebble"
       ]
     },
     "index-read-capitalised-key-only": {
@@ -27352,11 +27290,9 @@
         "scope-id-unkeyed-loop"
       ],
       "adapters": [
-        "blade",
         "go-template",
         "minijinja",
-        "pebble",
-        "twig"
+        "pebble"
       ]
     },
     "server-component-children-toggled-by-client": {
@@ -27392,11 +27328,9 @@
         "scope-id-loop-through-server-component"
       ],
       "adapters": [
-        "blade",
         "go-template",
         "minijinja",
-        "pebble",
-        "twig"
+        "pebble"
       ]
     },
     "server-read-unlowered-operator": {

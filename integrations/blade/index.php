@@ -52,7 +52,6 @@ if (is_file($assembledAutoload)) {
 }
 
 use Barefoot\BarefootJS;
-use Barefoot\Undefined;
 use Barefoot\BladeBackend;
 
 // URL prefix the app is mounted under. Defaults to /integrations/blade so the
@@ -280,11 +279,6 @@ function set_session_cookie(string $sid): void
 // Rendering: build a per-request runtime, register child renderers, render
 // the component template, and wrap the result in the page layout.
 // ---------------------------------------------------------------------------
-function rand_suffix(): string
-{
-    return substr(bin2hex(random_bytes(4)), 0, 6);
-}
-
 /**
  * Root-level script collector. `BarefootJS::register_script()` reads its
  * OWN instance's `_scripts()`/`_script_seen()` state, mutates a value it got
@@ -328,15 +322,6 @@ function new_script_collector(BarefootJS $bf): void
     $bf->_portal_elements(new \ArrayObject());
 }
 
-function share_script_collector(BarefootJS $from, BarefootJS $to): void
-{
-    $to->_scripts($from->_scripts());
-    $to->_script_seen($from->_script_seen());
-    $to->_preloads($from->_preloads());
-    $to->_preload_seen($from->_preload_seen());
-    $to->_portal_elements($from->_portal_elements());
-}
-
 function render_component(
     string $component,
     ?string $title = null,
@@ -351,28 +336,20 @@ function render_component(
     global $backend;
     $bf = new BarefootJS(null, ['backend' => $backend]);
     new_script_collector($bf);
-    $scopeId = $component . '_' . rand_suffix();
-    $bf->_scope_id($scopeId);
+    // The root names itself: its template's `client_root` mints the scope id
+    // (spec/scope-ids.md), so the host sets none.
     if ($props) {
         $bf->_props($props);
     }
 
     foreach ($children as $childSlot => $childTemplate) {
         $childInit = $signalInit[$childSlot] ?? null;
-        $renderer = function (array $props, ?BarefootJS $caller = null) use ($backend, $bf, $scopeId, $childTemplate, $childInit) {
-            $childBf = new BarefootJS(null, ['backend' => $backend]);
-            // Loop children carry no `_bf_slot`; fall back to template +
-            // suffix so each instance gets a distinct scope id (client JS
-            // finds children by scope). Slot children pin to
-            // <parent>_<slot>.
-            $slotId = $props['_bf_slot'] ?? null;
-            unset($props['_bf_slot']);
-            $childBf->_scope_id($slotId !== null ? "{$scopeId}_{$slotId}" : $childTemplate . '_' . rand_suffix());
-            $childBf->_is_child(true);
-            // Share the parent's script collector so a child's
-            // register_script de-dupes against the page's existing
-            // <script> set (see new_script_collector's docstring).
-            share_script_collector($bf, $childBf);
+        $renderer = function (array $props, ?BarefootJS $caller = null) use ($backend, $bf, $childTemplate, $childInit) {
+            // `child_of` places the child from what the compiled call passed
+            // (host scope and slot, row path, unit) and shares the page's
+            // script collector, renderer registry and scope-id used-set with
+            // it; the child's own template then names its instance.
+            $childBf = $bf->child_of($caller, $props);
             $extra = $childInit !== null ? $childInit($props) : [];
             return $backend->render_named($childTemplate, $childBf, array_merge($props, $extra));
         };
@@ -552,24 +529,8 @@ function register_blog_child(BarefootJS $parentBf, string $slot, string $compone
     $hasDefaults = array_key_exists('ssrDefaults', $entry);
 
     $renderer = function (array $props, ?BarefootJS $caller = null) use ($backend, $parentBf, $component, $hasDefaults, $extraSeed) {
-        $host = $caller ?? $parentBf;
-        $hostScope = $host->_scope_id();
-        $child = new BarefootJS(null, ['backend' => $backend]);
-        $slotId = $props['_bf_slot'] ?? null;
-        unset($props['_bf_slot']);
-        $dataKey = array_key_exists('key', $props) ? $props['key'] : null;
-        unset($props['key']);
-        if (!Undefined::isNullish($dataKey)) {
-            $child->_data_key($dataKey);
-        }
-        $child->_scope_id($slotId !== null ? "{$hostScope}_{$slotId}" : $component . '_' . rand_suffix());
-        $child->_is_child(true);
-        if ($slotId !== null) {
-            $child->_bf_parent($hostScope);
-            $child->_bf_mount($slotId);
-        }
-        $child->_child_renderers($parentBf->_child_renderers());
-        share_script_collector($parentBf, $child);
+        // Position, `key`, registry, collectors and used-set: see `child_of`.
+        $child = $parentBf->child_of($caller, $props);
         // The caller's props win over `$extraSeed`; the seed then resolves
         // each declared prop (an absent or `undefined` one takes its default).
         $props = array_merge($extraSeed, $props);
@@ -595,12 +556,12 @@ function blog_island(BarefootJS $root, string $component, array $props = [], arr
 {
     global $backend;
     $bf = new BarefootJS(null, ['backend' => $backend]);
-    $bf->_scope_id($component . '_' . rand_suffix());
     if ($props) {
         $bf->_props($props);
     }
-    share_script_collector($root, $bf);
-    $bf->_child_renderers($root->_child_renderers());
+    // One page: the collectors, the renderer registry and the scope-id
+    // used-set are the root's. The island's template names its instance.
+    $root->shareWith($bf);
     foreach ($children as $slot => $spec) {
         if (is_array($spec)) {
             [$templateName, $seed] = $spec;
