@@ -76,10 +76,12 @@ export function callUnitBlade(
 }
 
 /**
- * The prefix of a prop the call carries in place of a function the caller wrote
- * (`markCallbackProps`): the template spells it as `<name>: callback_mark()`.
+ * The values `markCallbackProps` put in the place of the functions the caller
+ * wrote. A mark keeps the prop's authored name, so the prop planner folds it
+ * with the same-named props before and after it like any other; its identity
+ * is this set, not a name.
  */
-export const CALLBACK_PROP_PREFIX = '__bf_callback__'
+const CALLBACK_VALUES = new WeakSet<AttrValue>()
 
 /**
  * Whether the caller certainly wrote `prop` as a function: an arrow written in
@@ -122,14 +124,18 @@ export function markCallbackProps(
   if (!comp.props.some(p => isWrittenFunction(p, functionNames, isBound))) return comp
   return {
     ...comp,
-    props: comp.props.map(p => (isWrittenFunction(p, functionNames, isBound) ? { ...p, name: CALLBACK_PROP_PREFIX + p.name, value: { kind: 'expression', expr: 'null' } } : p)),
+    props: comp.props.map(p => {
+      if (!isWrittenFunction(p, functionNames, isBound)) return p
+      const value: AttrValue = { kind: 'literal', value: '' }
+      CALLBACK_VALUES.add(value)
+      return { ...p, value }
+    }),
   }
 }
 
-/** The spelling of a mark's entry (`'onPick': callback_mark()`), or null for any other prop name. */
-export function callbackMarkEntry(entryName: string): string | null {
-  if (!entryName.startsWith(CALLBACK_PROP_PREFIX)) return null
-  return `${bladeHashKey(entryName.slice(CALLBACK_PROP_PREFIX.length))} => $bf->callback_mark()`
+/** The spelling of a mark's entry (`'onPick': callback_mark()`), or null for any other value. */
+export function callbackMarkEntry(name: string, value: AttrValue): string | null {
+  return CALLBACK_VALUES.has(value) ? `${bladeHashKey(name)} => $bf->callback_mark()` : null
 }
 
 export interface PlacementContext {

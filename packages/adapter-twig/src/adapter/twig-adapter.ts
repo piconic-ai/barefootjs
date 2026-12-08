@@ -1073,7 +1073,7 @@ export class TwigAdapter extends DslTemplateAdapter implements IRNodeEmitter<Twi
       entry: (entry) => {
         switch (entry.kind) {
           case 'value':
-            return callbackMarkEntry(entry.name) ?? emitAttrValue(entry.value, this.componentPropEmitter, entry.name)
+            return callbackMarkEntry(entry.name, entry.value) ?? emitAttrValue(entry.value, this.componentPropEmitter, entry.name)
           case 'named-slot':
             return `${twigHashKey(entry.name)}: ${capture(entry.children, () => `bf_prop_${this.childrenCaptureCounter++}`)}`
           case 'props-param':

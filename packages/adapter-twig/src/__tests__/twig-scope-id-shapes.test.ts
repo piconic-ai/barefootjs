@@ -302,23 +302,25 @@ export function Dock({ pinned }: { pinned: boolean }) {
 const PAGE = (pinned: boolean, attrs: string) => `
 'use client'
 import { Dock } from './dock'
-export function Page(props: { rest?: Record<string, unknown>; before?: Record<string, unknown>; after?: Record<string, unknown> }) {
+export function Page(props: { rest?: Record<string, unknown>; before?: Record<string, unknown>; after?: Record<string, unknown>; onPick?: null }) {
   return (
     <section>
-      <Dock pinned={${pinned}} ${attrs} />
+      <Dock ${attrs.includes('$PINNED') ? attrs.replaceAll('$PINNED', String(pinned)) : `pinned={${pinned}} ${attrs}`} />
     </section>
   )
 }
 `
 
 // Props apply left to right: a spread after the callback may replace it, a callback after the spread wins.
-const CALLBACK_VARIANTS: { title: string; attrs: string; rest: Record<string, unknown>; before?: Record<string, unknown>; after?: Record<string, unknown>; refusedWhenPinned: boolean }[] = [
+const CALLBACK_VARIANTS: { title: string; attrs: string; rest: Record<string, unknown>; before?: Record<string, unknown>; after?: Record<string, unknown>; own?: Record<string, unknown>; refusedWhenPinned: boolean }[] = [
   { title: 'a callback', attrs: 'onPick={() => {}}', rest: {}, refusedWhenPinned: true },
   { title: 'a block-bodied callback', attrs: 'onPick={() => { void 0 }}', rest: {}, refusedWhenPinned: true },
   { title: 'a callback and a later spread without it', attrs: 'onPick={() => {}} {...props.rest}', rest: {}, refusedWhenPinned: true },
   { title: 'a callback replaced by a later spread', attrs: 'onPick={() => {}} {...props.rest}', rest: { onPick: null }, refusedWhenPinned: false },
   { title: 'a callback after a spread that carries the prop', attrs: '{...props.rest} onPick={() => {}}', rest: { onPick: null }, refusedWhenPinned: true },
   { title: 'a callback between two spreads, the first carrying the prop', attrs: '{...props.before} onPick={() => {}} {...props.after}', rest: {}, before: { onPick: null }, after: {}, refusedWhenPinned: true },
+  { title: 'a callback between two copies of one spread that carries the prop', attrs: '{...props.before} onPick={() => {}} {...props.before}', rest: {}, before: { onPick: null }, refusedWhenPinned: false },
+  { title: 'a callback between two spreads of the props object, which carries the prop', attrs: '{...props} onPick={() => {}} {...props} pinned={$PINNED}', rest: {}, own: { onPick: null }, refusedWhenPinned: false },
   { title: 'a callback between two spreads, the last carrying the prop', attrs: '{...props.before} onPick={() => {}} {...props.after}', rest: {}, before: {}, after: { onPick: null }, refusedWhenPinned: false },
 ]
 
@@ -328,7 +330,7 @@ describe('twig scope ids: a callback given to a callee whose selected root opens
       source: PAGE(pinned, variant.attrs),
       components: { './note.tsx': NOTE, './dock.tsx': DOCK },
       componentName: 'Page',
-      props: { ...MINT_ROOT_PROPS, rest: variant.rest, before: variant.before ?? {}, after: variant.after ?? {} },
+      props: { ...MINT_ROOT_PROPS, rest: variant.rest, before: variant.before ?? {}, after: variant.after ?? {}, ...variant.own },
     }
     try {
       const html = adapter === 'hono'
