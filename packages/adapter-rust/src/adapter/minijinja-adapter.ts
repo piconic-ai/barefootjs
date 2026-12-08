@@ -1083,6 +1083,12 @@ export class MinijinjaAdapter extends DslTemplateAdapter implements IRNodeEmitte
     return acc ?? '{}'
   }
 
+  /** How a prop that selects a function in some branch spells its tests and its other values. */
+  private readonly markedValueSpelling = {
+    test: (parsed: ParsedExpr) => this.convertConditionToJinja('', parsed),
+    value: (parsed: ParsedExpr) => this.convertExpressionToJinja('', parsed),
+  }
+
   renderComponent(comp: IRComponent): string {
     // Each named JSX-valued prop (`header={<strong>Title</strong>}`, #2168)
     // and the forwarded children are captured with a set-block, evaluated in
@@ -1125,13 +1131,17 @@ export class MinijinjaAdapter extends DslTemplateAdapter implements IRNodeEmitte
       entry: (entry) => {
         switch (entry.kind) {
           case 'value':
-            return callbackMarkEntry(entry.name, entry.value) ?? emitAttrValue(entry.value, this.componentPropEmitter, entry.name)
+            return (
+              callbackMarkEntry(entry.name, entry.value, this.functionNames, (name) => this.scope.isBound(name), this.markedValueSpelling) ??
+              emitAttrValue(entry.value, this.componentPropEmitter, entry.name)
+            )
           case 'named-slot':
             return `${minijinjaHashKey(entry.name)}: ${capture(entry.children, () => `bf_prop_${this.childrenCaptureCounter++}`)}`
           case 'props-param':
             return `${minijinjaHashKey(entry.name)}: ${minijinjaIdent(entry.name)}`
           case 'slot-id':
-            return `${minijinjaHashKey('_bf_slot')}: '${entry.slotId}'`
+            // The slot is part of where the call sits (`placementEntries`).
+            return ''
           case 'children':
             return `${minijinjaHashKey('children')}: ${capture(entry.children, () => `bf_children_${comp.slotId ?? 'c' + this.childrenCaptureCounter++}`)}`
         }
@@ -1145,10 +1155,11 @@ export class MinijinjaAdapter extends DslTemplateAdapter implements IRNodeEmitte
         return `({${minijinjaHashKey(name)}: ${v}} if bf.passed(${minijinjaHashKey(name)}, ${v} is defined) else {})`
       },
     })
-    // Where the call sits goes after the props, so no spread can override it.
+    // Where the call sits is an argument of its own, next to the props: no
+    // prop, spread or not, can override it or be taken for it.
     const placement = placementEntries(comp, { enclosing: this.enclosingUnits, opened: openedUnit() })
-    if (placement.length > 0) segments.push({ kind: 'entries', parts: placement })
-    const dict = isEmptyComponentProps(segments) ? '' : `, ${this.combineComponentPropSegments(segments)}`
+    const props = isEmptyComponentProps(segments) ? (placement.length > 0 ? '{}' : '') : this.combineComponentPropSegments(segments)
+    const dict = [props, placement.length > 0 ? `{${placement.join(', ')}}` : ''].filter((a) => a !== '').map((a) => `, ${a}`).join('')
     // A server component's child call says so: a "use client" child then
     // renders as a hydration root of its own (#4100).
     const call = this.serverOnly ? 'render_from_server' : 'render_child'

@@ -124,7 +124,9 @@ pub fn async_tag(ordinals: &[u64]) -> String {
 }
 
 /// The text a row key contributes: a string as it is, an integer in decimal
-/// (`'10'` and `10` are one key), any other value as JS `String()` does.
+/// (`'10'` and `10` are one key), any other value as JS `String()` does
+/// (`null` is `"null"`, `undefined` is `"undefined"`, as the reference writes
+/// them; the display helper `js_string` would make both empty).
 /// Ids built from such keys are deterministic here but not guaranteed equal
 /// across adapters. A non-finite number is refused.
 pub fn row_key_text(key: &JsValue) -> Result<String, String> {
@@ -133,7 +135,7 @@ pub fn row_key_text(key: &JsValue) -> Result<String, String> {
             return Err(format!("[barefootjs] a scope row key must be finite, got {}", js_string(key)));
         }
     }
-    Ok(js_string(key))
+    Ok(crate::evaluator::to_string(key))
 }
 
 /// Append one key to an encoded row path: `<utf8 bytes>:<text>`, so no key

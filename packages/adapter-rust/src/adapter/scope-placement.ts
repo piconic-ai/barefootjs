@@ -11,12 +11,12 @@
  * hashes or mints: one decision, in `packages/shared/src/scope-id.ts` and its
  * Rust port (`runtime/src/scope_id.rs`).
  *
- * The reserved keys are `_bf_slot`, `_bf_own`, `_bf_unit` and `_bf_unsendable`;
- * the runtime strips them (`take_call_keys`) before a renderer or a template
- * sees the props.
+ * The placement keys are `slot`, `own`, `unit` and `unsendable`. They travel in
+ * their own argument, never among the props, so a component whose author names
+ * a prop `own` or `unit` is unaffected.
  */
 
-import { derivesScopeFromSlot, type AttrValue, type IRComponent, type IRProp, type IRScopeUnit } from '@barefootjs/jsx'
+import { derivesScopeFromSlot, type AttrValue, type IRComponent, type IRProp, type IRScopeUnit, type ParsedExpr } from '@barefootjs/jsx'
 import { escapeMinijinjaSingleQuoted, minijinjaHashKey } from './lib/minijinja-naming.ts'
 
 /** How the adapter spells an attribute value (a permanent key that is computed at render) as a MiniJinja expression. */
@@ -94,30 +94,36 @@ export function callUnitMj(enclosing: readonly EnclosingUnit[], opened: Enclosin
  * The values `markCallbackProps` put in the place of the functions the caller
  * wrote. A mark keeps the prop's authored name, so the prop planner folds it
  * with the same-named props before and after it like any other; its identity
- * is this set, not a name.
+ * is this map, not a name. The value is the parsed expression the caller wrote:
+ * a function written in place, or a conditional that selects one
+ * (`onPick={enabled ? handler : undefined}`), which is a function only where
+ * the selected branch is.
  */
-const CALLBACK_VALUES = new WeakSet<AttrValue>()
+const CALLBACK_VALUES = new WeakMap<AttrValue, ParsedExpr>()
+
+type IsFunctionRead = (parsed: ParsedExpr) => boolean
 
 /**
- * Whether the caller certainly wrote `prop` as a function: an arrow written in
- * place, a block-bodied arrow written as an event handler (the parse leaves it
- * `unsupported`), or a bare read of a function the component declares. A
+ * Whether the caller certainly wrote `parsed` as a function: an arrow written
+ * in place, a block-bodied arrow written as an event handler (the parse leaves
+ * it `unsupported`), or a bare read of a function the component declares. A
  * handler read by name that may hold `undefined` (`onLike={props.onLike}`) is
  * not: nothing the template receives says it is a function.
  */
-function isWrittenFunction(
-  { name, value }: IRProp,
-  functionNames: ReadonlySet<string>,
-  isBound: (name: string) => boolean,
-): boolean {
-  if (value.kind !== 'expression') return false
-  const parsed = value.parsed
-  return (
-    parsed?.kind === 'arrow' ||
+function functionReader(name: string, functionNames: ReadonlySet<string>, isBound: (name: string) => boolean): IsFunctionRead {
+  return (parsed) =>
+    parsed.kind === 'arrow' ||
     // A block-bodied arrow parses as `unsupported`; written as a handler it is a function.
-    (parsed?.kind === 'unsupported' && /^on[A-Z]/.test(name)) ||
-    (parsed?.kind === 'identifier' && functionNames.has(parsed.name) && !isBound(parsed.name))
-  )
+    (parsed.kind === 'unsupported' && /^on[A-Z]/.test(name)) ||
+    (parsed.kind === 'identifier' && functionNames.has(parsed.name) && !isBound(parsed.name))
+}
+
+/** Whether `parsed`, or a branch it may select, is a function the caller wrote. */
+function carriesFunction(parsed: ParsedExpr, isFunction: IsFunctionRead): boolean {
+  if (isFunction(parsed)) return true
+  if (parsed.kind === 'conditional') return carriesFunction(parsed.consequent, isFunction) || carriesFunction(parsed.alternate, isFunction)
+  if (parsed.kind === 'logical') return carriesFunction(parsed.left, isFunction) || carriesFunction(parsed.right, isFunction)
+  return false
 }
 
 /**
@@ -129,28 +135,66 @@ function isWrittenFunction(
  * template settles (an imported component whose root opens a unit), and the
  * runtime refuses the function then. The mark sits in the ordered fold of the
  * props like any prop, so a later spread that supplies the prop replaces it and
- * an earlier one does not, as in JSX: one decision, made by the same fold.
+ * an earlier one does not, as in JSX: one decision, made by the same fold. A
+ * prop that selects a function only in some branch is that mark in the
+ * branches that do (`callbackMarkEntry`).
  */
 export function markCallbackProps(
   comp: IRComponent,
   functionNames: ReadonlySet<string>,
   isBound: (name: string) => boolean,
 ): IRComponent {
-  if (!comp.props.some((p) => isWrittenFunction(p, functionNames, isBound))) return comp
+  const written = (p: IRProp): ParsedExpr | null =>
+    p.value.kind === 'expression' && p.value.parsed && carriesFunction(p.value.parsed, functionReader(p.name, functionNames, isBound))
+      ? p.value.parsed
+      : null
+  if (!comp.props.some((p) => written(p))) return comp
   return {
     ...comp,
     props: comp.props.map((p) => {
-      if (!isWrittenFunction(p, functionNames, isBound)) return p
+      const parsed = written(p)
+      if (!parsed) return p
       const value: AttrValue = { kind: 'literal', value: '' }
-      CALLBACK_VALUES.add(value)
+      CALLBACK_VALUES.set(value, parsed)
       return { ...p, value }
     }),
   }
 }
 
-/** The spelling of a mark's entry (`'onPick': bf.callback_mark()`), or null for any other value. */
-export function callbackMarkEntry(name: string, value: AttrValue): string | null {
-  return CALLBACK_VALUES.has(value) ? `${minijinjaHashKey(name)}: bf.callback_mark()` : null
+/** How a prop that selects a function is spelled: the branch tests and the other values go through the adapter. */
+export interface MarkedValueSpelling {
+  test(parsed: ParsedExpr): string
+  value(parsed: ParsedExpr): string
+}
+
+/**
+ * The spelling of a mark's entry (`'onPick': bf.callback_mark()`), or null for
+ * any other value. A prop that selects a function in some branch is the mark
+ * where the branch is a function and its own value elsewhere, so the runtime
+ * refuses the function only when the call selects it.
+ */
+export function callbackMarkEntry(
+  name: string,
+  value: AttrValue,
+  functionNames: ReadonlySet<string>,
+  isBound: (name: string) => boolean,
+  spelling: MarkedValueSpelling,
+): string | null {
+  const parsed = CALLBACK_VALUES.get(value)
+  if (!parsed) return null
+  const isFunction = functionReader(name, functionNames, isBound)
+  const spell = (node: ParsedExpr): string => {
+    if (isFunction(node)) return 'bf.callback_mark()'
+    if (!carriesFunction(node, isFunction)) return spelling.value(node)
+    if (node.kind === 'conditional') return `(${spell(node.consequent)} if ${spelling.test(node.test)} else ${spell(node.alternate)})`
+    if (node.kind !== 'logical') return spelling.value(node)
+    // `a && f` is `f` where `a` holds and `a` otherwise; `a || f` the other way round.
+    if (node.op === '&&') return `(${spell(node.right)} if ${spelling.test(node.left)} else ${spell(node.left)})`
+    if (node.op === '||') return `(${spell(node.left)} if ${spelling.test(node.left)} else ${spell(node.right)})`
+    const present: ParsedExpr = { kind: 'binary', op: '!=', left: node.left, right: { kind: 'literal', value: null, literalType: 'null' } }
+    return `(${spell(node.left)} if ${spelling.test(present)} else ${spell(node.right)})`
+  }
+  return `${minijinjaHashKey(name)}: ${spell(parsed)}`
 }
 
 export interface PlacementContext {
@@ -161,16 +205,16 @@ export interface PlacementContext {
 }
 
 /**
- * The reserved entries of the call's props dict, after the props the template
- * passes (so no spread can override them):
+ * The entries of the placement argument of `render_child`, next to the props
+ * (so no prop, spread or not, can override them):
  *
- * - `_bf_slot`: the slot of the caller the call is mounted at. The plan
- *   (`planComponentProps`) writes it for a call that derives its scope from the
- *   slot; the root of a loop row gets it here too, with `_bf_own`, since it
- *   still names its host (`bf-h` / `bf-m`) and mints below the slot scope;
- * - `_bf_unit`: the unit the call opens or is written in, when it shows one
+ * - `slot`: the slot of the caller the call is mounted at. A call that derives
+ *   its scope from the slot has it; the root of a loop row gets it here too,
+ *   with `own`, since it still names its host (`bf-h` / `bf-m`) and mints
+ *   below the slot scope;
+ * - `unit`: the unit the call opens or is written in, when it shows one
  *   (`callUnitMj`);
- * - `_bf_unsendable`: the props the compiler found cannot reach an independent
+ * - `unsendable`: the props the compiler found cannot reach an independent
  *   root, on a call that may cross a unit.
  *
  * The functions the caller wrote are marks among the props, not entries here
@@ -181,14 +225,15 @@ export interface PlacementContext {
  */
 export function placementEntries(comp: IRComponent, ctx: PlacementContext): string[] {
   const entries: string[] = []
-  if (comp.slotId && !derivesScopeFromSlot(comp)) {
-    entries.push(`${minijinjaHashKey('_bf_slot')}: ${literal(comp.slotId)}`, `${minijinjaHashKey('_bf_own')}: true`)
+  if (comp.slotId) {
+    entries.push(`'slot': ${literal(comp.slotId)}`)
+    if (!derivesScopeFromSlot(comp)) entries.push(`'own': true`)
   }
   const unit = callUnitMj(ctx.enclosing, ctx.opened)
-  if (unit) entries.push(`${minijinjaHashKey('_bf_unit')}: ${unit}`)
+  if (unit) entries.push(`'unit': ${unit}`)
   if (comp.unsendableProps && comp.unsendableProps.length > 0) {
     const marks = comp.unsendableProps.map((p) => `${minijinjaHashKey(p.name)}: ${literal(p.why)}`)
-    entries.push(`${minijinjaHashKey('_bf_unsendable')}: {${marks.join(', ')}}`)
+    entries.push(`'unsendable': {${marks.join(', ')}}`)
   }
   return entries
 }

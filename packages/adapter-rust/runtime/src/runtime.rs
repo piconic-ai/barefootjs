@@ -1397,7 +1397,7 @@ impl BfInstance {
     /// `bf.render_child(name, {...})` (dict-literal form -- Jinja/minijinja
     /// can't splat a dict into positional/kwargs args) or
     /// `bf.render_child(name)` for a childless invocation. Keyword mangling
-    /// happens HERE, before rest-bag routing / `_bf_slot`/`key` popping --
+    /// happens HERE, before rest-bag routing / `key` popping --
     /// mirrors `runtime.py`'s `render_child` docstring: this is the ONE
     /// place a caller's raw prop keys become template-variable-safe names.
     ///
@@ -1414,7 +1414,7 @@ impl BfInstance {
     /// genuinely needs `js_string` JS-stringification semantics for a
     /// scalar attribute value, not safe-value semantics.
     pub fn render_child(&self, state: &State, name: &str, props: BTreeMap<String, MjValue>) -> Result<String, Error> {
-        self.render_child_as(state, name, props, false)
+        self.render_child_as(state, name, props, None, false)
     }
 
     /// `render_child` as the template of a component without `"use client"`
@@ -1424,7 +1424,7 @@ impl BfInstance {
     /// (see [`BfInstance::client_root`]). A child that is itself a server
     /// component renders as with `render_child`.
     pub fn render_from_server(&self, state: &State, name: &str, props: BTreeMap<String, MjValue>) -> Result<String, Error> {
-        self.render_child_as(state, name, props, true)
+        self.render_child_as(state, name, props, None, true)
     }
 
     // -----------------------------------------------------------------
@@ -1487,15 +1487,13 @@ impl BfInstance {
     /// branches open different units (`IRMetadata.scopeUnits.rootVaries`): the
     /// root element that renders names its unit. The id named for the
     /// context's unit stays reserved in the session's used-set and is not
-    /// emitted. A `None` (a key that came out empty) or the unit the instance
-    /// is already in keeps the instance as it is.
+    /// emitted, even when the root names the very unit the context is in (the
+    /// reference mints twice there too, so the id emitted is the second
+    /// occurrence). A `None` (a key that came out empty) keeps the instance as it is.
     pub fn root_unit(&self, own: Option<ScopeUnit>) -> Result<BfInstance, Error> {
         let (Some(own), Some(entry)) = (own, &self.entry) else {
             return Ok(self.clone());
         };
-        if unit_tag(&own) == unit_tag(&self.unit) {
-            return Ok(self.clone());
-        }
         let mut again = (*entry.before).clone();
         again.row_keys = Arc::clone(&self.row_keys);
         again.enter(&entry.name, entry.interactive, Some(own))
@@ -1587,6 +1585,7 @@ impl BfInstance {
         state: &State,
         name: &str,
         props: BTreeMap<String, MjValue>,
+        placement: Option<&MjValue>,
         from_server: bool,
     ) -> Result<String, Error> {
         let spec = {
@@ -1595,10 +1594,9 @@ impl BfInstance {
         }
         .ok_or_else(|| Error::new(ErrorKind::InvalidOperation, format!("No renderer registered for child component '{name}'")))?;
 
-        // What the compiled call says about where it sits (the reserved keys
-        // and the callback marks), taken off before anything else sees the props.
-        let mut props = props;
-        let call = take_call_keys(&mut props);
+        // What the compiled call says about where it sits: its placement
+        // argument, and the callback marks among its props.
+        let call = take_call_keys(&props, placement);
 
         let caller_keys: BTreeSet<String> = props.keys().cloned().collect();
         let island_props = Some(island_props_of(&props));
@@ -2013,8 +2011,8 @@ pub(crate) fn raw_text(tag: &str, text: &str) -> String {
 /// The props a call passed a child, as the child's `bf-p` carries them when it
 /// is an independent root: the caller's values, without the render-only key
 /// (`key`) and without captured JSX (`children`, a JSX-valued prop: a SAFE
-/// value), which is markup already in the page and not data, and without a
-/// function a host handed the template. The values stay as the engine holds
+/// value), which is markup already in the page and not data, without a
+/// callback mark and without a function a host handed the template. The values stay as the engine holds
 /// them (a shallow copy): only an independent root serializes them, in
 /// [`BfInstance::client_root`], so a child that passes a large value on does
 /// not pay for a conversion it never uses.
@@ -2022,7 +2020,7 @@ fn island_props_of(props: &BTreeMap<String, MjValue>) -> Arc<BTreeMap<String, Mj
     Arc::new(
         props
             .iter()
-            .filter(|(k, v)| k.as_str() != "key" && !v.is_safe() && !is_function_value(v))
+            .filter(|(k, v)| k.as_str() != "key" && !v.is_safe() && !is_function_value(v) && v.downcast_object_ref::<CallbackMark>().is_none())
             .map(|(k, v)| (k.clone(), v.clone()))
             .collect(),
     )
@@ -2033,7 +2031,7 @@ fn island_props_to_js(props: &BTreeMap<String, MjValue>) -> JsValue {
 }
 
 /// A scope unit as a template value: what `bf.region_unit(id)` and
-/// `bf.permanent_unit(key)` return, and a compiled call passes as `_bf_unit`
+/// `bf.permanent_unit(key)` return, and a compiled call passes as `unit`
 /// and a template as the `own` of `client_root`.
 #[derive(Debug)]
 struct UnitValue(ScopeUnit);
@@ -2063,8 +2061,8 @@ impl Object for UnitValue {
 /// position lets the ordered fold of the props (spreads included) decide
 /// whether the function is still the effective value of the prop, exactly as
 /// JSX does: a later spread that supplies the prop replaces the mark, a spread
-/// before it does not. [`take_call_keys`] takes the marks off the props and
-/// the child refuses the functions when it renders as an independent root
+/// before it does not. The mark stays among the child's props, so a wrapper that
+/// forwards them hands it on, and the child refuses the functions when it renders as an independent root
 /// across a unit (spec/scope-ids.md "Ownership across units").
 #[derive(Debug)]
 struct CallbackMark;
@@ -2103,17 +2101,17 @@ fn is_function_value(v: &MjValue) -> bool {
         && v.downcast_object_ref::<CallbackMark>().is_none()
 }
 
-/// What a compiled call says about where it sits, taken off its props
-/// ([`take_call_keys`]).
+/// What a compiled call says about where it sits, from its placement
+/// argument and its props ([`take_call_keys`]).
 #[derive(Debug)]
 struct CallKeys {
-    /// `_bf_slot`: the slot of the caller the call is mounted at.
+    /// `slot`: the slot of the caller the call is mounted at.
     slot: Option<String>,
-    /// `_bf_own`: the call is the root of a loop row (it mints below its slot scope).
+    /// `own`: the call is the root of a loop row (it mints below its slot scope).
     row_root: bool,
-    /// `_bf_unit`: the unit the call opens or is written in, when it shows one.
+    /// `unit`: the unit the call opens or is written in, when it shows one.
     unit: Option<ScopeUnit>,
-    /// `_bf_unsendable`: the props the compiler found cannot cross a unit, with the reason.
+    /// `unsendable`: the props the compiler found cannot cross a unit, with the reason.
     unsendable: Vec<(String, String)>,
     /// The props the caller wrote as a function that the ordered prop fold left in force.
     callbacks: Vec<String>,
@@ -2124,20 +2122,28 @@ struct CallKeys {
 /// The reserved keys a compiled call adds to a child call's props for the
 /// runtime, the callback marks and the function values, taken off `props` so
 /// no renderer or template ever sees them. Never the child's own props.
-fn take_call_keys(props: &mut BTreeMap<String, MjValue>) -> CallKeys {
-    let slot = props.remove("_bf_slot").and_then(|v| v.as_str().map(str::to_string)).filter(|slot| !slot.is_empty());
-    let row_root = props.remove("_bf_own").is_some_and(|v| v.is_true());
-    let unit = props.remove("_bf_unit").and_then(|v| unit_of(&v));
-    let unsendable = props.remove("_bf_unsendable").map_or_else(Vec::new, |marked| {
+fn take_call_keys(props: &BTreeMap<String, MjValue>, placement: Option<&MjValue>) -> CallKeys {
+    let slot = placement_entry(placement, "slot").and_then(|v| v.as_str().map(str::to_string)).filter(|slot| !slot.is_empty());
+    let row_root = placement_entry(placement, "own").is_some_and(|v| v.is_true());
+    let unit = placement_entry(placement, "unit").and_then(|v| unit_of(&v));
+    let unsendable = placement_entry(placement, "unsendable").map_or_else(Vec::new, |marked| {
         mj_map_to_btreemap(&marked).into_iter().map(|(name, why)| (name, why.as_str().unwrap_or("").to_string())).collect()
     });
-    let marks: Vec<String> =
+    // The marks stay among the props: a wrapper that forwards its props
+    // (`<Note {...props} />`) hands the mark on, so the callee that crosses a
+    // unit sees the function the original caller wrote.
+    let callbacks =
         props.iter().filter(|(_, v)| v.downcast_object_ref::<CallbackMark>().is_some()).map(|(k, _)| k.clone()).collect();
-    for name in &marks {
-        props.remove(name);
-    }
     let host_functions = props.iter().filter(|(_, v)| is_function_value(v)).map(|(k, _)| k.clone()).collect();
-    CallKeys { slot, row_root, unit, unsendable, callbacks: marks, host_functions }
+    CallKeys { slot, row_root, unit, unsendable, callbacks, host_functions }
+}
+
+/// One entry of the placement a compiled call passes next to its props
+/// (`bf.render_child('Name', {props}, {slot, own, unit, unsendable})`). It is a
+/// separate argument, never a key of the props, so a prop a component author
+/// names `own` or `unit` is only ever a prop.
+fn placement_entry(placement: Option<&MjValue>, key: &str) -> Option<MjValue> {
+    placement?.get_item(&MjValue::from(key)).ok().filter(|v| !v.is_undefined())
 }
 
 /// An independent root takes props that can be serialized only: a signal, a
@@ -2257,7 +2263,9 @@ impl Object for BfInstance {
                 }
                 map
             };
-            let html = self.render_child_as(state, &name, props, method == "render_from_server")?;
+            // The third argument is where the compiled call says it sits.
+            let placement = positional.get(1);
+            let html = self.render_child_as(state, &name, props, placement, method == "render_from_server")?;
             return Ok(safe(html));
         }
 

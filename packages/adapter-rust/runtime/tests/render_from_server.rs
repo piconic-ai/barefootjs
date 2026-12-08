@@ -78,7 +78,7 @@ fn suffix_after<'a>(html: &'a str, prefix: &str) -> &'a str {
 #[test]
 fn client_child_of_a_server_component_is_its_own_root() {
     let dir = TempDir::new("root");
-    dir.write("root.j2", "{{ bf.render_from_server('avatar', {'name': 'Ada', '_bf_slot': 's0', 'key': 'k1'}) | safe }}");
+    dir.write("root.j2", "{{ bf.render_from_server('avatar', {'name': 'Ada', 'key': 'k1'}, {'slot': 's0'}) | safe }}");
     dir.write("avatar.j2", AVATAR);
 
     let out = render(&dir, session_with(&[("avatar", "Avatar")]), "Page_test");
@@ -106,7 +106,7 @@ fn captured_jsx_is_not_serialized() {
 #[test]
 fn client_child_of_a_client_component_stays_a_child() {
     let dir = TempDir::new("child");
-    dir.write("root.j2", "{{ bf.render_child('avatar', {'name': 'Ada', '_bf_slot': 's0'}) | safe }}");
+    dir.write("root.j2", "{{ bf.render_child('avatar', {'name': 'Ada'}, {'slot': 's0'}) | safe }}");
     dir.write("avatar.j2", AVATAR);
 
     let out = render(&dir, session_with(&[("avatar", "Avatar")]), "Form_test");
@@ -117,10 +117,10 @@ fn client_child_of_a_client_component_stays_a_child() {
 #[test]
 fn server_child_inherits_the_slot_scope_and_its_client_child_is_a_root() {
     let dir = TempDir::new("server-child");
-    dir.write("root.j2", "{{ bf.render_from_server('card', {'name': 'Ada', '_bf_slot': 's3'}) | safe }}");
+    dir.write("root.j2", "{{ bf.render_from_server('card', {'name': 'Ada'}, {'slot': 's3'}) | safe }}");
     dir.write(
         "card.j2",
-        "{% set bf = bf.server_root('Card') %}<i bf-s=\"{{ bf.scope_attr() }}\">{{ bf.render_from_server('avatar', {'name': name, '_bf_slot': 's0'}) | safe }}</i>",
+        "{% set bf = bf.server_root('Card') %}<i bf-s=\"{{ bf.scope_attr() }}\">{{ bf.render_from_server('avatar', {'name': name}, {'slot': 's0'}) | safe }}</i>",
     );
     dir.write("avatar.j2", AVATAR);
 
@@ -171,10 +171,10 @@ fn a_root_client_component_mints_its_own_id() {
 #[test]
 fn a_nested_client_child_does_not_take_the_outer_call() {
     let dir = TempDir::new("nested");
-    dir.write("root.j2", "{{ bf.render_from_server('wrapper', {'title': 't', '_bf_slot': 's0'}) | safe }}");
+    dir.write("root.j2", "{{ bf.render_from_server('wrapper', {'title': 't'}, {'slot': 's0'}) | safe }}");
     dir.write(
         "wrapper.j2",
-        "{% set bf = bf.client_root('Wrapper') %}<div bf-s=\"{{ bf.scope_attr() }}\" {{ bf.hydration_attrs() | safe }}>{% for i in [1] %}{{ bf.render_child('avatar', {'name': 'in', '_bf_slot': 's1'}) | safe }}{% endfor %}</div>",
+        "{% set bf = bf.client_root('Wrapper') %}<div bf-s=\"{{ bf.scope_attr() }}\" {{ bf.hydration_attrs() | safe }}>{% for i in [1] %}{{ bf.render_child('avatar', {'name': 'in'}, {'slot': 's1'}) | safe }}{% endfor %}</div>",
     );
     dir.write("avatar.j2", AVATAR);
 
@@ -197,7 +197,7 @@ const BADGE: &str = "{% set bf = bf.client_root('Badge') %}{{ bf.scope_comment()
 #[test]
 fn a_fragment_rooted_root_escapes_markup_in_its_comment_json() {
     let dir = TempDir::new("comment-json");
-    dir.write("root.j2", "{{ bf.render_from_server('badge', {'label': 'A|h=x|m=y-->da<b>', '_bf_slot': 's0'}) | safe }}");
+    dir.write("root.j2", "{{ bf.render_from_server('badge', {'label': 'A|h=x|m=y-->da<b>'}, {'slot': 's0'}) | safe }}");
     dir.write("badge.j2", BADGE);
 
     let out = render(&dir, session_with(&[("badge", "Badge")]), "Page_test");
@@ -219,7 +219,7 @@ fn a_server_child_of_a_server_component_names_no_host() {
     let dir = TempDir::new("server-in-server");
     dir.write(
         "root.j2",
-        "{{ bf.render_from_server('row', {'token': 'tok_SECRET', '_bf_slot': 's0'}) | safe }}{{ bf.render_from_server('cell', {'_bf_slot': 's1'}) | safe }}",
+        "{{ bf.render_from_server('row', {'token': 'tok_SECRET'}, {'slot': 's0'}) | safe }}{{ bf.render_from_server('cell', {}, {'slot': 's1'}) | safe }}",
     );
     dir.write("row.j2", "{% set bf = bf.server_root('Row') %}{{ bf.scope_comment(false) | safe }}<i></i>{{ bf.scope_comment_end() | safe }}");
     dir.write("cell.j2", "{% set bf = bf.server_root('Cell') %}<td bf-s=\"{{ bf.scope_attr() }}\" {{ bf.hydration_attrs(false) | safe }}></td>");
@@ -238,7 +238,7 @@ fn a_server_child_of_a_client_component_keeps_its_host_link() {
     let dir = TempDir::new("server-in-client");
     dir.write(
         "root.j2",
-        "{{ bf.render_child('row', {'token': 'tok_SECRET', '_bf_slot': 's0'}) | safe }}{{ bf.render_child('cell', {'_bf_slot': 's1'}) | safe }}",
+        "{{ bf.render_child('row', {'token': 'tok_SECRET'}, {'slot': 's0'}) | safe }}{{ bf.render_child('cell', {}, {'slot': 's1'}) | safe }}",
     );
     dir.write("row.j2", "{% set bf = bf.server_root('Row') %}{{ bf.scope_comment(false) | safe }}<i></i>{{ bf.scope_comment_end() | safe }}");
     dir.write("cell.j2", "{% set bf = bf.server_root('Cell') %}<td bf-s=\"{{ bf.scope_attr() }}\" {{ bf.hydration_attrs(false) | safe }}></td>");
@@ -258,10 +258,10 @@ fn a_server_child_of_a_client_component_keeps_its_host_link() {
 #[test]
 fn a_server_grandchild_of_a_client_component_keeps_a_host_link() {
     let dir = TempDir::new("server-grandchild");
-    dir.write("root.j2", "{{ bf.render_child('section', {'_bf_slot': 's2'}) | safe }}");
+    dir.write("root.j2", "{{ bf.render_child('section', {}, {'slot': 's2'}) | safe }}");
     dir.write(
         "section.j2",
-        "{% set bf = bf.server_root('Section') %}<section bf-s=\"{{ bf.scope_attr() }}\" {{ bf.hydration_attrs(false) | safe }}>{{ bf.render_from_server('cell', {'_bf_slot': 's0'}) | safe }}{{ bf.render_from_server('row', {'_bf_slot': 's1'}) | safe }}{{ bf.render_from_server('avatar', {'name': 'Ada', '_bf_slot': 's3'}) | safe }}</section>",
+        "{% set bf = bf.server_root('Section') %}<section bf-s=\"{{ bf.scope_attr() }}\" {{ bf.hydration_attrs(false) | safe }}>{{ bf.render_from_server('cell', {}, {'slot': 's0'}) | safe }}{{ bf.render_from_server('row', {}, {'slot': 's1'}) | safe }}{{ bf.render_from_server('avatar', {'name': 'Ada'}, {'slot': 's3'}) | safe }}</section>",
     );
     dir.write("row.j2", "{% set bf = bf.server_root('Row') %}{{ bf.scope_comment(false) | safe }}<i></i>{{ bf.scope_comment_end() | safe }}");
     dir.write("cell.j2", "{% set bf = bf.server_root('Cell') %}<td bf-s=\"{{ bf.scope_attr() }}\" {{ bf.hydration_attrs(false) | safe }}></td>");

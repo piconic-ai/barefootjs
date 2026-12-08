@@ -200,7 +200,7 @@ fn a_server_only_tree_in_an_island_names_no_host() {
     let dir = TempDir::new("server-only");
     dir.write(
         "Page.j2",
-        "{% set bf = bf.server_root('Page') %}<main bf-s=\"{{ bf.scope_attr() }}\" {{ bf.hydration_attrs(false) | safe }}>{{ bf.render_from_server('row', {'_bf_slot': 's0'}) | safe }}</main>\n",
+        "{% set bf = bf.server_root('Page') %}<main bf-s=\"{{ bf.scope_attr() }}\" {{ bf.hydration_attrs(false) | safe }}>{{ bf.render_from_server('row', {}, {'slot': 's0'}) | safe }}</main>\n",
     );
     dir.write("Row.j2", "{% set bf = bf.server_root('Row') %}<p bf-s=\"{{ bf.scope_attr() }}\" {{ bf.hydration_attrs(false) | safe }}>r</p>\n");
     dir.write("index.j2", "{{ bf.island('Page') }}");

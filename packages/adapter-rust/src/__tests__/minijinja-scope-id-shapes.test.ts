@@ -173,6 +173,102 @@ export function Rack({ dock, inner, items }: { dock: string; inner: string; item
 }
 `,
   },
+  ...[true, false].flatMap((pinned) => ['wrapped', 'opened'].map((how): Shape => ({
+    title: `a varying root that names the unit its call ${how === 'opened' ? 'opens' : 'sits in'} renders the ${pinned ? 'permanent' : 'plain'} branch`,
+    componentName: 'Page',
+    props: { pinned },
+    components: {
+      './dock.tsx': `
+'use client'
+import { Note } from './note'
+export function Dock({ pinned }: { pinned: boolean }) {
+  if (pinned) {
+    return (
+      <div data-bf-permanent="dock">
+        <Note label="x" />
+      </div>
+    )
+  }
+  return (
+    <div>
+      <Note label="x" />
+    </div>
+  )
+}
+`,
+    },
+    source: `
+'use client'
+import { Dock } from './dock'
+export function Page({ pinned }: { pinned: boolean }) {
+  return (
+    ${how === 'opened' ? '<Dock pinned={pinned} data-bf-permanent="dock" />' : '<section data-bf-permanent="dock"><Dock pinned={pinned} /></section>'}
+  )
+}
+`,
+  }))),
+  ...(['null', 'undefined'] as const).map((empty): Shape => ({
+    title: `a row key that is ${empty} is not the empty string`,
+    componentName: 'Shelf',
+    props: { items: ['a', ''] },
+    source: `
+'use client'
+import { Note } from './note'
+export function Shelf({ items }: { items: string[] }) {
+  return (
+    <ul>
+      {items.map((x) => <Note key={x ? x : ${empty}} label={x} />)}
+    </ul>
+  )
+}
+`,
+  })),
+  {
+    title: 'a prop an author names like a placement key is only a prop',
+    componentName: 'Page',
+    source: `
+'use client'
+import { Note } from './note'
+export function Page() {
+  return (
+    <section>
+      <Note label="x" _bf_own="keep" _bf_unit="u" _bf_slot="s9" />
+    </section>
+  )
+}
+`,
+  },
+  {
+    title: 'an imported child with a computed permanent key nested in its root',
+    componentName: 'Page',
+    props: { dock: 'inner' },
+    components: {
+      './rack.tsx': `
+'use client'
+import { Note } from './note'
+export function Rack({ dock }: { dock: string }) {
+  return (
+    <main>
+      <div data-bf-permanent={dock}>
+        <Note label="x" />
+      </div>
+    </main>
+  )
+}
+`,
+    },
+    source: `
+'use client'
+import { Rack } from './rack'
+export function Page({ dock }: { dock: string }) {
+  return (
+    <section>
+      <Rack dock={dock} />
+    </section>
+  )
+}
+`,
+  },
   {
     title: 'an index key after a filter is the index of the filtered list',
     componentName: 'Shelf',
@@ -317,20 +413,29 @@ export function Dock({ pinned }: { pinned: boolean }) {
 }
 `
 
-const PAGE = (pinned: boolean, attrs: string) => `
+// A wrapper that hands its props on, as a layout or a slot component does.
+const SLOT = `
 'use client'
 import { Dock } from './dock'
-export function Page(props: { rest?: Record<string, unknown>; before?: Record<string, unknown>; after?: Record<string, unknown>; onPick?: null }) {
+export function Slot(props: { pinned: boolean; onPick?: () => void }) {
+  return <Dock {...props} />
+}
+`
+
+const PAGE = (pinned: boolean, attrs: string, via: 'Dock' | 'Slot') => `
+'use client'
+import { ${via} } from './${via.toLowerCase()}'
+export function Page(props: { enabled?: boolean; rest?: Record<string, unknown>; before?: Record<string, unknown>; after?: Record<string, unknown>; onPick?: null }) {
   return (
     <section>
-      <Dock ${attrs.includes('$PINNED') ? attrs.replaceAll('$PINNED', String(pinned)) : `pinned={${pinned}} ${attrs}`} />
+      <${via} ${attrs.includes('$PINNED') ? attrs.replaceAll('$PINNED', String(pinned)) : `pinned={${pinned}} ${attrs}`} />
     </section>
   )
 }
 `
 
 // Props apply left to right: a spread after the callback may replace it, a callback after the spread wins.
-const CALLBACK_VARIANTS: { title: string; attrs: string; rest: Record<string, unknown>; before?: Record<string, unknown>; after?: Record<string, unknown>; own?: Record<string, unknown>; refusedWhenPinned: boolean }[] = [
+const CALLBACK_VARIANTS: { title: string; attrs: string; via?: 'Slot'; rest: Record<string, unknown>; before?: Record<string, unknown>; after?: Record<string, unknown>; own?: Record<string, unknown>; refusedWhenPinned: boolean }[] = [
   { title: 'a callback', attrs: 'onPick={() => {}}', rest: {}, refusedWhenPinned: true },
   { title: 'a block-bodied callback', attrs: 'onPick={() => { void 0 }}', rest: {}, refusedWhenPinned: true },
   { title: 'a callback and a later spread without it', attrs: 'onPick={() => {}} {...props.rest}', rest: {}, refusedWhenPinned: true },
@@ -340,13 +445,20 @@ const CALLBACK_VARIANTS: { title: string; attrs: string; rest: Record<string, un
   { title: 'a callback between two copies of one spread that carries the prop', attrs: '{...props.before} onPick={() => {}} {...props.before}', rest: {}, before: { onPick: null }, refusedWhenPinned: false },
   { title: 'a callback between two spreads of the props object, which carries the prop', attrs: '{...props} onPick={() => {}} {...props} pinned={$PINNED}', rest: {}, own: { onPick: null }, refusedWhenPinned: false },
   { title: 'a callback between two spreads, the last carrying the prop', attrs: '{...props.before} onPick={() => {}} {...props.after}', rest: {}, before: {}, after: { onPick: null }, refusedWhenPinned: false },
+  { title: 'a callback a wrapper hands on', attrs: 'onPick={() => {}}', via: 'Slot', rest: {}, refusedWhenPinned: true },
+  { title: 'a callback a wrapper hands on, replaced by a later spread', attrs: 'onPick={() => {}} {...props.rest}', via: 'Slot', rest: { onPick: null }, refusedWhenPinned: false },
+  { title: 'a callback selected by a conditional that selects it', attrs: 'onPick={props.enabled ? () => {} : undefined}', rest: {}, own: { enabled: true }, refusedWhenPinned: true },
+  { title: 'a callback selected by a conditional that selects nothing', attrs: 'onPick={props.enabled ? () => {} : undefined}', rest: {}, own: { enabled: false }, refusedWhenPinned: false },
+  { title: 'a callback behind && that holds', attrs: 'onPick={props.enabled && (() => {})}', rest: {}, own: { enabled: true }, refusedWhenPinned: true },
+  { title: 'a callback behind && that does not hold', attrs: 'onPick={props.enabled && (() => {})}', rest: {}, own: { enabled: false }, refusedWhenPinned: false },
+  { title: 'a conditional callback a wrapper hands on', attrs: 'onPick={props.enabled ? () => {} : undefined}', via: 'Slot', rest: {}, own: { enabled: true }, refusedWhenPinned: true },
 ]
 
 describe('minijinja scope ids: a callback given to a callee whose selected root opens a unit', () => {
   const outcome = async (variant: (typeof CALLBACK_VARIANTS)[number], pinned: boolean, adapter: 'hono' | 'minijinja'): Promise<{ result: string; message: string }> => {
     const common = {
-      source: PAGE(pinned, variant.attrs),
-      components: { './note.tsx': NOTE, './dock.tsx': DOCK },
+      source: PAGE(pinned, variant.attrs, variant.via ?? 'Dock'),
+      components: { './note.tsx': NOTE, './dock.tsx': DOCK, './slot.tsx': SLOT },
       componentName: 'Page',
       props: { ...MINT_ROOT_PROPS, rest: variant.rest, before: variant.before ?? {}, after: variant.after ?? {}, ...variant.own },
     }

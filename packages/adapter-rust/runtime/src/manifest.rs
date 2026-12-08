@@ -32,7 +32,7 @@
 //! merge inline in `make_renderer` every time), this port only needs to
 //! REGISTER a [`ChildRendererSpec`] per entry: [`crate::runtime::BfInstance::
 //! render_child`] already implements that whole contract generically for
-//! every registered child (scope-id chaining, `_bf_slot`/`key` popping,
+//! every registered child (scope-id chaining, `key` popping,
 //! rest-bag routing, `derive_stash_from_defaults`-then-caller-props merge --
 //! see its docstring), because it was built to serve `bf-render`'s
 //! payload-driven children the same way. Registering a manifest entry is

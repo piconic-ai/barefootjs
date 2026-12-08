@@ -55,8 +55,8 @@ fn no_ssr_defaults() -> JsValue {
 #[test]
 fn nested_render_child_chains_scope_off_the_caller_not_the_registrant() {
     let dir = TempDir::new("nested");
-    dir.write("root.j2", "{{ bf.render_child('mid', {'_bf_slot': 's0'}) | safe }}");
-    dir.write("mid.j2", "{% set bf = bf.server_root('Mid') %}[{{ bf.scope_attr() }}:{{ bf.render_child('leaf', {'_bf_slot': 'inner'}) | safe }}]");
+    dir.write("root.j2", "{{ bf.render_child('mid', {}, {'slot': 's0'}) | safe }}");
+    dir.write("mid.j2", "{% set bf = bf.server_root('Mid') %}[{{ bf.scope_attr() }}:{{ bf.render_child('leaf', {}, {'slot': 'inner'}) | safe }}]");
     dir.write("leaf.j2", "{% set bf = bf.server_root('Leaf') %}leaf@{{ bf.scope_attr() }}");
 
     let env = backend_minijinja::build_environment(&dir.0);
