@@ -156,3 +156,33 @@ func TestRenderFragment_ReusedPropsPointAtTheirOwnRoot(t *testing.T) {
 		t.Errorf("forwarded markup names the wrong root: first %q under %q, second %q under %q", f1, r1, f2, r2)
 	}
 }
+
+type renderCategory struct {
+	Name     string
+	Parent   *renderCategory
+	Children []*renderCategory
+}
+
+type renderCyclic struct {
+	ScopeID  string           `json:"-"`
+	BfIsRoot bool             `json:"-"`
+	Scripts  *ScriptCollector `json:"-"`
+	Scopes   *ScopeSet        `json:"-"`
+	Cat      *renderCategory  `json:"-"`
+}
+
+// Application data with back-references (a parent pointer, a tree) renders as
+// it did before the renderer copied its props: the copy follows a pointer once
+// and keeps the shape, instead of recursing for ever.
+func TestRender_PropsWithCyclicDataRender(t *testing.T) {
+	root := &renderCategory{Name: "root"}
+	child := &renderCategory{Name: "child", Parent: root}
+	root.Children = []*renderCategory{child}
+
+	tmpl := template.Must(template.New("").Funcs(FuncMap()).Parse(`{{define "renderCyclic"}}{{.Cat.Name}}/{{(index .Cat.Children 0).Name}}/{{(index .Cat.Children 0).Parent.Name}}{{end}}`))
+	r := NewRenderer(tmpl, func(ctx *RenderContext) string { return string(ctx.ComponentHTML) })
+	got := r.Render(RenderOptions{ComponentName: "renderCyclic", Props: &renderCyclic{Cat: child.Parent}})
+	if got != "root/child/root" {
+		t.Errorf("got %q, want root/child/root", got)
+	}
+}
