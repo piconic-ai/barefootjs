@@ -19586,12 +19586,6 @@
             "server-component-loop-root-mints-own-scope"
           ]
         },
-        "jinja": {
-          "kind": "render",
-          "limitations": [
-            "server-component-loop-root-mints-own-scope"
-          ]
-        },
         "minijinja": {
           "kind": "render",
           "limitations": [
@@ -19637,12 +19631,6 @@
           ]
         },
         "go-template": {
-          "kind": "render",
-          "limitations": [
-            "independent-root-across-units"
-          ]
-        },
-        "jinja": {
           "kind": "render",
           "limitations": [
             "independent-root-across-units"
@@ -23210,12 +23198,6 @@
             "independent-root-across-units"
           ]
         },
-        "jinja": {
-          "kind": "render",
-          "limitations": [
-            "independent-root-across-units"
-          ]
-        },
         "minijinja": {
           "kind": "render",
           "limitations": [
@@ -23266,12 +23248,6 @@
             "independent-root-across-units"
           ]
         },
-        "jinja": {
-          "kind": "render",
-          "limitations": [
-            "independent-root-across-units"
-          ]
-        },
         "minijinja": {
           "kind": "render",
           "limitations": [
@@ -23317,12 +23293,6 @@
           ]
         },
         "go-template": {
-          "kind": "render",
-          "limitations": [
-            "independent-root-across-units"
-          ]
-        },
-        "jinja": {
           "kind": "render",
           "limitations": [
             "independent-root-across-units"
@@ -26416,7 +26386,6 @@
         "blade",
         "erb",
         "go-template",
-        "jinja",
         "minijinja",
         "mojolicious",
         "pebble",
@@ -27398,7 +27367,6 @@
         "blade",
         "erb",
         "go-template",
-        "jinja",
         "minijinja",
         "mojolicious",
         "pebble",
@@ -27442,7 +27410,6 @@
         "blade",
         "erb",
         "go-template",
-        "jinja",
         "minijinja",
         "mojolicious",
         "pebble",
