@@ -10769,6 +10769,12 @@
               ]
             },
             {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
+              ]
+            },
+            {
               "fixture": "scope-id-loop-through-server-component",
               "limitations": [
                 "server-component-loop-root-mints-own-scope"
@@ -11628,6 +11634,12 @@
               "fixture": "reduce-typeof-body",
               "limitations": [
                 "off-subset-callback-body"
+              ]
+            },
+            {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
               ]
             },
             {
@@ -12739,6 +12751,12 @@
               ]
             },
             {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
+              ]
+            },
+            {
               "fixture": "scope-id-empty-row-key",
               "limitations": [
                 "empty-row-key-drops-data-key"
@@ -13637,6 +13655,12 @@
               ]
             },
             {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
+              ]
+            },
+            {
               "fixture": "scope-id-loop-through-server-component",
               "limitations": [
                 "server-component-loop-root-mints-own-scope"
@@ -14523,6 +14547,12 @@
               ]
             },
             {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
+              ]
+            },
+            {
               "fixture": "scope-id-loop-through-server-component",
               "limitations": [
                 "server-component-loop-root-mints-own-scope"
@@ -15394,6 +15424,12 @@
               "fixture": "reduce-typeof-body",
               "limitations": [
                 "off-subset-callback-body"
+              ]
+            },
+            {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
               ]
             },
             {
@@ -16277,6 +16313,12 @@
               ]
             },
             {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
+              ]
+            },
+            {
               "fixture": "scope-id-loop-through-server-component",
               "limitations": [
                 "server-component-loop-root-mints-own-scope"
@@ -17142,6 +17184,12 @@
               "fixture": "reduce-typeof-body",
               "limitations": [
                 "off-subset-callback-body"
+              ]
+            },
+            {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
               ]
             },
             {
@@ -18022,6 +18070,12 @@
               "fixture": "reduce-typeof-body",
               "limitations": [
                 "off-subset-callback-body"
+              ]
+            },
+            {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
               ]
             },
             {
@@ -20359,6 +20413,12 @@
               ]
             },
             {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
+              ]
+            },
+            {
               "fixture": "scope-id-loop-through-server-component",
               "limitations": [
                 "server-component-loop-root-mints-own-scope"
@@ -21500,6 +21560,12 @@
               "fixture": "reduce-typeof-body",
               "limitations": [
                 "off-subset-callback-body"
+              ]
+            },
+            {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
               ]
             },
             {
@@ -23091,6 +23157,12 @@
               ]
             },
             {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
+              ]
+            },
+            {
               "fixture": "scope-id-empty-row-key",
               "limitations": [
                 "empty-row-key-drops-data-key"
@@ -24331,6 +24403,12 @@
               ]
             },
             {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
+              ]
+            },
+            {
               "fixture": "scope-id-loop-through-server-component",
               "limitations": [
                 "server-component-loop-root-mints-own-scope"
@@ -25523,6 +25601,12 @@
               ]
             },
             {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
+              ]
+            },
+            {
               "fixture": "scope-id-loop-through-server-component",
               "limitations": [
                 "server-component-loop-root-mints-own-scope"
@@ -26700,6 +26784,12 @@
               "fixture": "reduce-typeof-body",
               "limitations": [
                 "off-subset-callback-body"
+              ]
+            },
+            {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
               ]
             },
             {
@@ -27895,6 +27985,12 @@
               ]
             },
             {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
+              ]
+            },
+            {
               "fixture": "scope-id-loop-through-server-component",
               "limitations": [
                 "server-component-loop-root-mints-own-scope"
@@ -29054,6 +29150,12 @@
               "fixture": "reserved-name-filter-param-and-internal-prop",
               "limitations": [
                 "reserved-name-collides-with-internal-name"
+              ]
+            },
+            {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
               ]
             },
             {
@@ -30234,6 +30336,12 @@
               "fixture": "reduce-typeof-body",
               "limitations": [
                 "off-subset-callback-body"
+              ]
+            },
+            {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
               ]
             },
             {
@@ -31812,6 +31920,12 @@
               ]
             },
             {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
+              ]
+            },
+            {
               "fixture": "scope-id-loop-through-server-component",
               "limitations": [
                 "server-component-loop-root-mints-own-scope"
@@ -32719,6 +32833,12 @@
               "fixture": "reduce-typeof-body",
               "limitations": [
                 "off-subset-callback-body"
+              ]
+            },
+            {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
               ]
             },
             {
@@ -33944,6 +34064,12 @@
               ]
             },
             {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
+              ]
+            },
+            {
               "fixture": "scope-id-empty-row-key",
               "limitations": [
                 "empty-row-key-drops-data-key"
@@ -34902,6 +35028,12 @@
               ]
             },
             {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
+              ]
+            },
+            {
               "fixture": "scope-id-loop-through-server-component",
               "limitations": [
                 "server-component-loop-root-mints-own-scope"
@@ -35827,6 +35959,12 @@
               "fixture": "reduce-typeof-body",
               "limitations": [
                 "off-subset-callback-body"
+              ]
+            },
+            {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
               ]
             },
             {
@@ -36764,6 +36902,12 @@
               ]
             },
             {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
+              ]
+            },
+            {
               "fixture": "scope-id-loop-through-server-component",
               "limitations": [
                 "server-component-loop-root-mints-own-scope"
@@ -37692,6 +37836,12 @@
               ]
             },
             {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
+              ]
+            },
+            {
               "fixture": "scope-id-loop-through-server-component",
               "limitations": [
                 "server-component-loop-root-mints-own-scope"
@@ -38593,6 +38743,12 @@
               "fixture": "reduce-typeof-body",
               "limitations": [
                 "off-subset-callback-body"
+              ]
+            },
+            {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
               ]
             },
             {
@@ -39515,6 +39671,12 @@
               "fixture": "reduce-typeof-body",
               "limitations": [
                 "off-subset-callback-body"
+              ]
+            },
+            {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
               ]
             },
             {
@@ -63101,6 +63263,12 @@
               ]
             },
             {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
+              ]
+            },
+            {
               "fixture": "scope-id-loop-through-server-component",
               "limitations": [
                 "server-component-loop-root-mints-own-scope"
@@ -63168,6 +63336,12 @@
               "fixture": "preamble-cells",
               "limitations": [
                 "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
               ]
             },
             {
@@ -63250,6 +63424,12 @@
               "fixture": "preamble-cells",
               "limitations": [
                 "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
               ]
             },
             {
@@ -63341,6 +63521,12 @@
               ]
             },
             {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
+              ]
+            },
+            {
               "fixture": "scope-id-loop-through-server-component",
               "limitations": [
                 "server-component-loop-root-mints-own-scope"
@@ -63417,6 +63603,12 @@
               ]
             },
             {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
+              ]
+            },
+            {
               "fixture": "scope-id-loop-through-server-component",
               "limitations": [
                 "server-component-loop-root-mints-own-scope"
@@ -63490,6 +63682,12 @@
               "fixture": "preamble-cells",
               "limitations": [
                 "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
               ]
             },
             {
@@ -63581,6 +63779,12 @@
               ]
             },
             {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
+              ]
+            },
+            {
               "fixture": "scope-id-loop-through-server-component",
               "limitations": [
                 "server-component-loop-root-mints-own-scope"
@@ -63657,6 +63861,12 @@
               ]
             },
             {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
+              ]
+            },
+            {
               "fixture": "scope-id-loop-through-server-component",
               "limitations": [
                 "server-component-loop-root-mints-own-scope"
@@ -63730,6 +63940,12 @@
               "fixture": "preamble-cells",
               "limitations": [
                 "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
               ]
             },
             {
@@ -64389,6 +64605,12 @@
               ]
             },
             {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
+              ]
+            },
+            {
               "fixture": "scope-id-loop-through-server-component",
               "limitations": [
                 "server-component-loop-root-mints-own-scope"
@@ -64660,6 +64882,12 @@
               "fixture": "reduce-typeof-body",
               "limitations": [
                 "off-subset-callback-body"
+              ]
+            },
+            {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
               ]
             },
             {
@@ -64985,6 +65213,12 @@
               ]
             },
             {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
+              ]
+            },
+            {
               "fixture": "scope-id-empty-row-key",
               "limitations": [
                 "empty-row-key-drops-data-key"
@@ -65283,6 +65517,12 @@
               ]
             },
             {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
+              ]
+            },
+            {
               "fixture": "scope-id-loop-through-server-component",
               "limitations": [
                 "server-component-loop-root-mints-own-scope"
@@ -65560,6 +65800,12 @@
               "fixture": "reduce-typeof-body",
               "limitations": [
                 "off-subset-callback-body"
+              ]
+            },
+            {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
               ]
             },
             {
@@ -65855,6 +66101,12 @@
               ]
             },
             {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
+              ]
+            },
+            {
               "fixture": "scope-id-loop-through-server-component",
               "limitations": [
                 "server-component-loop-root-mints-own-scope"
@@ -66147,6 +66399,12 @@
               ]
             },
             {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
+              ]
+            },
+            {
               "fixture": "scope-id-loop-through-server-component",
               "limitations": [
                 "server-component-loop-root-mints-own-scope"
@@ -66412,6 +66670,12 @@
               "fixture": "reduce-typeof-body",
               "limitations": [
                 "off-subset-callback-body"
+              ]
+            },
+            {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
               ]
             },
             {
@@ -66692,6 +66956,12 @@
               "fixture": "reduce-typeof-body",
               "limitations": [
                 "off-subset-callback-body"
+              ]
+            },
+            {
+              "fixture": "scope-id-children-through-region-layout",
+              "limitations": [
+                "children-placed-in-callee-unit"
               ]
             },
             {

@@ -50,6 +50,9 @@ export const renderDivergences: RenderDivergences = {
   // A server component's root in a loop row: it mints a scope of its own, where the
   // reference's takes the host's slot scope.
   'scope-id-loop-through-server-component': { limitation: 'server-component-loop-root-mints-own-scope' },
+  // Children passed to a component that places them in a region: the host
+  // renders them before it knows the unit, so the child stays a slot of its host.
+  'scope-id-children-through-region-layout': { limitation: 'children-placed-in-callee-unit' },
   // JSX children a component without the directive passes to a client
   // component: the payload leaves `children` out, where the reference
   // writes each JSX value as `null`.
