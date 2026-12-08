@@ -422,11 +422,11 @@ export function Slot(props: { pinned: boolean; onPick?: () => void }) {
 }
 `
 
-const PAGE = (pinned: boolean, attrs: string, via: 'Dock' | 'Slot') => `
+const PAGE = (pinned: boolean, attrs: string, via: 'Dock' | 'Slot', decl: string) => `
 'use client'
 import { ${via} } from './${via.toLowerCase()}'
 export function Page(props: { enabled?: boolean; rest?: Record<string, unknown>; before?: Record<string, unknown>; after?: Record<string, unknown>; onPick?: null }) {
-  function handler() { void 0 }
+  ${decl}
   return (
     <section>
       <${via} ${attrs.includes('$PINNED') ? attrs.replaceAll('$PINNED', String(pinned)) : `pinned={${pinned}} ${attrs}`} />
@@ -436,7 +436,7 @@ export function Page(props: { enabled?: boolean; rest?: Record<string, unknown>;
 `
 
 // Props apply left to right: a spread after the callback may replace it, a callback after the spread wins.
-const CALLBACK_VARIANTS: { title: string; attrs: string; via?: 'Slot'; rest: Record<string, unknown>; before?: Record<string, unknown>; after?: Record<string, unknown>; own?: Record<string, unknown>; refusedWhenPinned: boolean }[] = [
+const CALLBACK_VARIANTS: { title: string; attrs: string; via?: 'Slot'; decl?: string; rest: Record<string, unknown>; before?: Record<string, unknown>; after?: Record<string, unknown>; own?: Record<string, unknown>; refusedWhenPinned: boolean }[] = [
   { title: 'a callback', attrs: 'onPick={() => {}}', rest: {}, refusedWhenPinned: true },
   { title: 'a block-bodied callback', attrs: 'onPick={() => { void 0 }}', rest: {}, refusedWhenPinned: true },
   { title: 'a callback and a later spread without it', attrs: 'onPick={() => {}} {...props.rest}', rest: {}, refusedWhenPinned: true },
@@ -459,27 +459,46 @@ const CALLBACK_VARIANTS: { title: string; attrs: string; via?: 'Slot'; rest: Rec
   { title: 'a nullish prop with a callback fallback that is not used', attrs: 'onPick={props.enabled ?? (() => {})}', rest: {}, own: { enabled: false }, refusedWhenPinned: false },
   { title: 'a logical expression whose operand is itself a conditional callback', attrs: 'onPick={(props.enabled ? () => {} : undefined) && (() => {})}', rest: {}, own: { enabled: false }, refusedWhenPinned: false },
   { title: 'a conditional whose test is a conditional callback that is selected', attrs: 'onPick={(props.enabled ? () => {} : undefined) ? handler : undefined}', rest: {}, own: { enabled: true }, refusedWhenPinned: true },
+  { title: 'a const arrow selected by a conditional', attrs: 'onPick={props.enabled ? handler : undefined}', decl: 'const handler = () => 1', rest: {}, own: { enabled: true }, refusedWhenPinned: true },
+  { title: 'a const arrow not selected by a conditional', attrs: 'onPick={props.enabled ? handler : undefined}', decl: 'const handler = () => 1', rest: {}, own: { enabled: false }, refusedWhenPinned: false },
+  { title: 'a block-bodied const arrow', attrs: 'onPick={handler}', decl: 'const handler = () => { void 0 }', rest: {}, refusedWhenPinned: true },
+  { title: 'a block-bodied const arrow selected by a conditional', attrs: 'onPick={props.enabled ? handler : undefined}', decl: 'const handler = () => { void 0 }', rest: {}, own: { enabled: true }, refusedWhenPinned: true },
+  { title: 'a block-bodied const arrow not selected by a conditional', attrs: 'onPick={props.enabled ? handler : undefined}', decl: 'const handler = () => { void 0 }', rest: {}, own: { enabled: false }, refusedWhenPinned: false },
+  { title: 'a function expression const', attrs: 'onPick={handler}', decl: 'const handler = function () { void 0 }', rest: {}, refusedWhenPinned: true },
+  { title: 'a guard chain on a declared function', attrs: 'onPick={(handler && props.enabled && props.rest && props.before) ? handler : undefined}', rest: { x: 1 }, before: { x: 1 }, own: { enabled: true }, refusedWhenPinned: true },
   { title: 'a conditional callback a wrapper hands on', attrs: 'onPick={props.enabled ? () => {} : undefined}', via: 'Slot', rest: {}, own: { enabled: true }, refusedWhenPinned: true },
 ]
 
-describe('minijinja scope ids: a callback given to a callee whose selected root opens a unit', () => {
-  const outcome = async (variant: (typeof CALLBACK_VARIANTS)[number], pinned: boolean, adapter: 'hono' | 'minijinja'): Promise<{ result: string; message: string }> => {
-    const common = {
-      source: PAGE(pinned, variant.attrs, variant.via ?? 'Dock'),
-      components: { './note.tsx': NOTE, './dock.tsx': DOCK, './slot.tsx': SLOT },
-      componentName: 'Page',
-      props: { ...MINT_ROOT_PROPS, rest: variant.rest, before: variant.before ?? {}, after: variant.after ?? {}, ...variant.own },
-    }
-    try {
-      const html = adapter === 'hono'
-        ? await renderHonoComponent({ ...common, adapter: new HonoAdapter() })
-        : await renderMinijinjaComponent({ ...common, adapter: new MinijinjaAdapter() })
-      return { result: refs(html).join('|'), message: '' }
-    } catch (err) {
-      if (err instanceof RustNotAvailableError) return { result: 'skipped', message: '' }
-      return { result: 'refused', message: (err as Error).message }
-    }
+/** A call that hands a callee a callback, spelled as the props it passes and the declaration it reads. */
+interface CallbackCase {
+  attrs: string
+  via?: 'Slot'
+  decl?: string
+  rest: Record<string, unknown>
+  before?: Record<string, unknown>
+  after?: Record<string, unknown>
+  own?: Record<string, unknown>
+}
+
+const outcome = async (variant: CallbackCase, pinned: boolean, adapter: 'hono' | 'minijinja'): Promise<{ result: string; message: string }> => {
+  const common = {
+    source: PAGE(pinned, variant.attrs, variant.via ?? 'Dock', variant.decl ?? 'function handler() { void 0 }'),
+    components: { './note.tsx': NOTE, './dock.tsx': DOCK, './slot.tsx': SLOT },
+    componentName: 'Page',
+    props: { ...MINT_ROOT_PROPS, rest: variant.rest, before: variant.before ?? {}, after: variant.after ?? {}, ...variant.own },
   }
+  try {
+    const html = adapter === 'hono'
+      ? await renderHonoComponent({ ...common, adapter: new HonoAdapter() })
+      : await renderMinijinjaComponent({ ...common, adapter: new MinijinjaAdapter() })
+    return { result: refs(html).join('|'), message: '' }
+  } catch (err) {
+    if (err instanceof RustNotAvailableError) return { result: 'skipped', message: '' }
+    return { result: 'refused', message: (err as Error).message }
+  }
+}
+
+describe('minijinja scope ids: a callback given to a callee whose selected root opens a unit', () => {
   for (const variant of CALLBACK_VARIANTS) {
     for (const pinned of [true, false]) {
       test(`${variant.title}, ${pinned ? 'the permanent branch' : 'the plain branch'}`, async () => {
@@ -493,4 +512,60 @@ describe('minijinja scope ids: a callback given to a callee whose selected root 
       }, 60_000)
     }
   }
+})
+
+// The decision "is the value this prop selects a function, and so refused where
+// the call crosses a unit" is made in one place (`callbackMarkEntry`). Every
+// operand kind meets every way of selecting it, directly and through a wrapper
+// that hands its props on, and each outcome is Hono's.
+const OPERANDS: { name: string; decl: string; fn: string }[] = [
+  { name: 'a declared function', decl: 'function handler() { void 0 }', fn: 'handler' },
+  { name: 'a const arrow', decl: 'const handler = () => 1', fn: 'handler' },
+  { name: 'a block-bodied const arrow', decl: 'const handler = () => { void 0 }', fn: 'handler' },
+  { name: 'a const function expression', decl: 'const handler = function () { void 0 }', fn: 'handler' },
+  { name: 'an inline arrow', decl: '', fn: '(() => 1)' },
+  { name: 'an inline block-bodied arrow', decl: '', fn: '(() => { void 0 })' },
+]
+
+const COMBINATORS: { name: string; expr: (fn: string) => string }[] = [
+  { name: 'alone', expr: (fn) => fn },
+  { name: 'selected by a conditional', expr: (fn) => `props.enabled ? ${fn} : undefined` },
+  { name: 'the other branch of a conditional', expr: (fn) => `props.enabled ? undefined : ${fn}` },
+  { name: 'the right of &&', expr: (fn) => `props.enabled && ${fn}` },
+  { name: 'the left of &&', expr: (fn) => `${fn} && undefined` },
+  { name: 'the right of ||', expr: (fn) => `props.onPick || ${fn}` },
+  { name: 'the left of ||', expr: (fn) => `${fn} || undefined` },
+  { name: 'the right of ??', expr: (fn) => `props.onPick ?? ${fn}` },
+  { name: 'the left of ??', expr: (fn) => `${fn} ?? undefined` },
+  { name: 'a nested conditional in a conditional test', expr: (fn) => `(props.enabled ? ${fn} : undefined) ? ${fn} : undefined` },
+  { name: 'a guard chain', expr: (fn) => `(${fn} && props.enabled && props.rest) ? ${fn} : undefined` },
+]
+
+describe('minijinja scope ids: every callback operand, every way of selecting it', () => {
+  let refusals = 0
+  for (const operand of OPERANDS) {
+    for (const combinator of COMBINATORS) {
+      for (const via of [undefined, 'Slot'] as const) {
+        for (const enabled of [true, false]) {
+          for (const pinned of via ? [true] : [true, false]) {
+            const title = `${operand.name} as ${combinator.name}${via ? ', handed on by a wrapper' : ''}, enabled ${enabled}, ${pinned ? 'permanent' : 'plain'} root`
+            test(title, async () => {
+              const variant: CallbackCase = { attrs: `onPick={${combinator.expr(operand.fn)}}`, via, decl: operand.decl, rest: {}, own: { enabled } }
+              const reference = await outcome(variant, pinned, 'hono')
+              const actual = await outcome(variant, pinned, 'minijinja')
+              if (actual.result === 'skipped') return
+              expect(actual.result).toBe(reference.result)
+              if (reference.result === 'refused') {
+                refusals++
+                expect(actual.message).toContain("'onPick' (function)")
+              }
+            }, 60_000)
+          }
+        }
+      }
+    }
+  }
+  test('the matrix reaches both outcomes', () => {
+    expect(refusals).toBeGreaterThan(0)
+  })
 })
