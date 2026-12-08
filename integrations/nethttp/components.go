@@ -2294,7 +2294,7 @@ func NewPageShellProps(input PageShellInput) PageShellProps {
 	return PageShellProps{
 		BfMount: in.BfMount,
 		BfSlot: in.BfSlot,
-		BfUnit: ".deb362dd-3a0",
+		BfUnit: ".c6279b73-3a0",
 		BfUnsendable: in.BfUnsendable,
 		BfCallerProps: bfCallerProps,
 		Children: in.Children,
