@@ -239,18 +239,11 @@ export async function renderJinjaComponent(options: RenderOptions): Promise<stri
     // Build props dict for Python.
     const { propsPy, userPropsPy } = buildPythonProps(componentName, props, ir)
 
-    // Honour `__instanceId` from props for the root scope id so
-    // shared-component fixtures (which pin `<ComponentName>_test`) match
-    // cross-adapter; default to 'test' otherwise.
-    const rootScopeIdRaw = typeof props?.__instanceId === 'string' ? props.__instanceId : 'test'
-
     // Build child-renderer registration for Python.
     const childRenderers = buildChildRenderers(childTemplates, ir)
 
     const renderScript = `import sys
 sys.path.insert(0, ${pyStr(PYTHON_DIR)})
-
-import uuid
 
 from barefootjs import UNDEF, BarefootJS, SearchParams
 from barefootjs.backend_jinja import JinjaBackend
@@ -259,9 +252,7 @@ from barefootjs.runtime import jinja_ident, _derive_stash_from_defaults
 # Single Jinja2 backend over the temp template dir.
 backend = JinjaBackend(paths=[${pyStr(tempDir)}])
 bf = BarefootJS(None, {'backend': backend})
-# Honour an explicit __instanceId so shared-component fixtures match the
-# scope ids Hono / Go emit; default to 'test'.
-bf._scope_id(${pyStr(rootScopeIdRaw)})
+${rootScopeIdLines(props)}
 
 ${propsPy}
 # Mirrors production's \`props_attr\` contract (see runtime.py's \`_props\`
@@ -314,6 +305,22 @@ sys.stdout.write(bf.portals())
 }
 
 /**
+ * The script lines that name the root instance's scope id. A fixture that
+ * pins its root id (`__instanceId: '<ComponentName>_test'`, the
+ * shared-component fixtures) keeps it, and so does one that says nothing
+ * (`'test'`). `__instanceId: null` is the scope-id conformance input: the
+ * runtime mints the root id itself, as it does for a page root a host renders
+ * (spec/scope-ids.md "Positions").
+ */
+function rootScopeIdLines(props: Record<string, unknown> | undefined): string {
+  if (props?.__instanceId === null) return '# The runtime mints the root id (`client_root` / `server_root`).'
+  const id = typeof props?.__instanceId === 'string' ? props.__instanceId : 'test'
+  return `# A fixture that pins its root id keeps it; the shared-component fixtures
+# match the scope ids Hono / Go emit.
+bf._scope_id(${pyStr(id)})`
+}
+
+/**
  * Component names a component IR imports from sibling source files — i.e.
  * non-type imports from relative (`./` / `../`) specifiers. Used to compute the
  * transitive set of child components a fixture actually references (#checkbox).
@@ -337,13 +344,12 @@ function collectImportedComponentNames(ir: ComponentIR): string[] {
  * template via the production `BarefootJS.register_child_renderer`.
  *
  * The closure mirrors the manifest-driven path in `runtime.py`
- * (`register_components_from_manifest`'s `make_renderer`): it derives the
- * child scope id from `<parentScope>_<slotId>` (the parent's
- * `bf.render_child('<name>', {…, '_bf_slot': '<slotId>'})` passes
- * `_bf_slot`), seeds signal / memo / prop defaults from the child IR's
- * `ssrDefaults`, shares the parent's script list, and renders the child
- * `.jinja` through the same backend. Loop children (no `_bf_slot`) fall back
- * to `<ComponentName>_<random>` like the Xslate harness.
+ * (`register_components_from_manifest`'s `make_renderer`): the runtime's
+ * `child_of` places the child from what the compiled call passed (host scope
+ * and `_bf_slot`, row path, unit; spec/scope-ids.md "Positions") and shares
+ * the page's collectors, and the child's own template settles its id. The
+ * closure then seeds signal / memo / prop defaults from the child IR's
+ * `ssrDefaults` and renders the child `.jinja` through the same backend.
  *
  * `child_props` arrives ALREADY keyword-mangled: `bf.render_child` (the
  * runtime method the compiled parent template calls) mangles every prop key
@@ -387,9 +393,13 @@ function buildChildRenderers(
     lines.push(`def _make_child_renderer_${fnSuffix}():`)
     lines.push(`    _defaults = ${defaultsPy}`)
     lines.push(`    def _renderer(child_props, caller_bf=None):`)
-    // `caller_bf` is the instance whose template invoked render_child
-    // (#1897) — nested children chain their scope/slot identity off it.
-    lines.push(`        host_scope = caller_bf._scope_id() if caller_bf is not None else bf._scope_id()`)
+    // The one place that turns what a compiled call passes into the child's
+    // position (host scope + slot, row path, unit, unsendable props): the
+    // production runtime's \`child_of\`, which the manifest renderer and a
+    // host's own renderers call too. It takes the reserved \`_bf_*\` keys and
+    // \`key\` off \`child_props\`, and shares this render's registry,
+    // collectors (#1897, #3119) and used-set with the child.
+    lines.push(`        child_bf = bf.child_of(caller_bf, child_props)`)
     if (restPropsName) {
       // A child that destructures a rest bag references it in its template;
       // seed it with an empty dict when the caller didn't pass one so
@@ -399,7 +409,7 @@ function buildChildRenderers(
       // semantics: a caller prop the child didn't destructure belongs in
       // the bag, not as a top-level stash var the template never reads.
       const restKeyPy = pyStr(restPropsName)
-      const keepNamesPy = pyList([...new Set([...paramNames, restPropsName, 'children', 'key', '_bf_slot'])])
+      const keepNamesPy = pyList([...new Set([...paramNames, restPropsName, 'children'])])
       lines.push(`        _rest_key = jinja_ident(${restKeyPy})`)
       lines.push(`        child_props.setdefault(_rest_key, {})`)
       lines.push(`        _keep = {jinja_ident(k) for k in ${keepNamesPy}}`)
@@ -407,39 +417,6 @@ function buildChildRenderers(
       lines.push(`            if _k not in _keep:`)
       lines.push(`                child_props[_rest_key][_k] = child_props.pop(_k)`)
     }
-    lines.push(`        slot_id = child_props.pop('_bf_slot', None)`)
-    lines.push(`        child_bf = BarefootJS(None, {'backend': backend})`)
-    // JSX `key` (reserved prop) → data-key on the child scope root, for keyed
-    // loop reconciliation parity with Hono.
-    lines.push(`        data_key = child_props.pop('key', None)`)
-    lines.push(`        if data_key is not None:`)
-    lines.push(`            child_bf._data_key(data_key)`)
-    // A loop child (no slot) gets a fresh `<ComponentName>_<rand>` id per
-    // iteration — the PascalCase name is what `normalizeHTML` canonicalises to
-    // `<ComponentName>_*`; a slotted child derives from the parent scope.
-    lines.push(`        if slot_id:`)
-    lines.push(`            child_bf._scope_id(host_scope + '_' + slot_id)`)
-    lines.push(`        else:`)
-    lines.push(`            child_bf._scope_id(${pyStr(componentName)} + '_' + uuid.uuid4().hex[:6])`)
-    lines.push(`        child_bf._is_child(True)`)
-    lines.push(`        if slot_id:`)
-    lines.push(`            child_bf._bf_parent(host_scope)`)
-    lines.push(`            child_bf._bf_mount(slot_id)`)
-    // (#1897) A child template may itself call `bf.render_child(...)`
-    // (AccordionTrigger renders ChevronDownIcon) — inside that template
-    // `bf` is THIS fresh child instance, whose renderer registry starts
-    // empty, so the nested call silently rendered ''. Share the parent's
-    // registry so nested child renders resolve.
-    lines.push(`        child_bf._child_renderers(bf._child_renderers())`)
-    lines.push(`        child_bf._scripts(bf._scripts())`)
-    lines.push(`        child_bf._script_seen(bf._script_seen())`)
-    // Shares the root's `_portal_elements` list object (#3119) — same
-    // reference-propagation `register_components_from_manifest` does in
-    // production (see `runtime.py`'s `register_portal_element`
-    // docstring): an `ssrPortalOwnerScope`-flagged element nested inside a
-    // child template (e.g. DialogContent inside Dialog) must reach the
-    // SAME collector this harness reads back via `bf.portals()`.
-    lines.push(`        child_bf._portal_elements(bf._portal_elements())`)
     // Seed template vars through the production `_derive_stash_from_defaults`
     // — resolves each entry's `propName` against the REAL `child_props`
     // (already keyword-mangled above), falling back to the static `value`;
@@ -576,8 +553,6 @@ function buildPythonProps(
     entries.push(`${pyStr(key)}: ${toPyLiteral(value)}`)
   }
 
-  const explicitScope = typeof props?.__instanceId === 'string' ? props.__instanceId : 'test'
-  entries.push(`${pyStr('scope_id')}: ${pyStr(explicitScope)}`)
 
   // (#1922) Request-scoped `searchParams()`: bind `searchParams` to an
   // empty-query reader (so the render script needn't build one from a real

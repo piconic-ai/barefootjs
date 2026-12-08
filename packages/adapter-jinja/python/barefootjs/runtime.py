@@ -31,7 +31,9 @@ site below):
     `_is_child`, `_scripts`, `_script_seen`, `_child_renderers`) keeps the
     SAME call-as-getter/call-as-setter shape here, because generated render
     scripts and ported tests call them exactly as the Perl harness does
-    (`bf._scope_id('Widget_test')`).
+    (`bf._scope_id('Widget_test')`, which a test sets by hand: a render's
+    scope ids are minted by `client_root` / `server_root`, see "Scope ids"
+    below).
   * Perl has no cyclic garbage collector by default, so `register_
     components_from_manifest` weakens its `$parent` capture to avoid a
     per-request reference cycle leak. CPython's garbage collector handles
@@ -75,7 +77,6 @@ import functools
 import math
 import re
 import threading
-import uuid
 import zoneinfo
 from typing import Any, Callable, Optional
 
@@ -83,6 +84,16 @@ from markupsafe import Markup
 
 from . import evaluator as _evaluator
 from .evaluator import decode_undefined, is_null, is_nullish, is_undefined, looks_like_number, parse_number_literal, undefined
+from .scope_id import (
+    DOCUMENT_UNIT,
+    describe_scope_unit,
+    mint_scope_id,
+    permanent_key_of,
+    row_key_text,
+    row_path,
+    unit_tag,
+    unsendable_crossing_message,
+)
 from .search_params import SearchParams
 
 _caller_keys = threading.local()
@@ -90,21 +101,29 @@ _caller_keys = threading.local()
 
 class _ChildCall:
     """One `render_child` / `render_from_server` / `island` call in
-    progress: the keys it passed (see `BarefootJS.passed`), and, for a call
-    a server component's template made, the props a `"use client"` child
-    takes as its own when it becomes a hydration root (see
-    `BarefootJS.client_root`). `island_props` is `None` for every other
-    call, and again once a child has taken them. `linked` says whether a
-    server component rendered by this call names its host: it does below a
-    `"use client"` component, at any depth (see
+    progress: the keys it passed (see `BarefootJS.passed`), the props a
+    `"use client"` child takes as its own when it becomes a hydration root
+    (see `BarefootJS.client_root`: a child a server component renders, or one
+    that renders in another scope unit than its host), and whether a server
+    component's template made the call. `island_props` is `None` for an
+    `island` call, and again once a child has taken them. `linked` says
+    whether a server component rendered by this call names its host: it
+    does below a `"use client"` component, at any depth (see
     `BarefootJS.hydration_attrs`)."""
 
-    __slots__ = ("keys", "island_props", "linked")
+    __slots__ = ("keys", "island_props", "linked", "from_server")
 
-    def __init__(self, keys: frozenset, island_props: Optional[dict] = None, linked: bool = True):
+    def __init__(
+        self,
+        keys: frozenset,
+        island_props: Optional[dict] = None,
+        linked: bool = True,
+        from_server: bool = False,
+    ):
         self.keys = keys
         self.island_props = island_props
         self.linked = linked
+        self.from_server = from_server
 
 
 def _caller_keys_stack() -> list:
@@ -145,16 +164,25 @@ def _is_omitted(value: Any) -> bool:
     return value is _OMITTED or is_undefined(value)
 
 
+# The keys a compiled template adds to a child call's props for the runtime
+# (`BarefootJS.child_of` takes them off): the slot the call is mounted at, the
+# row-root flag, the unit the call is written in, the props the compiler found
+# cannot cross a unit. Never the child's own props.
+_RESERVED_CALL_KEYS = ("_bf_slot", "_bf_own", "_bf_unit", "_bf_unsendable")
+_RENDER_ONLY_KEYS = (*_RESERVED_CALL_KEYS, "key")
+
+
 def _island_props(props: dict) -> dict:
     """The props a server component passed a child, as the child's `bf-p`
     carries them when it is a hydration root: the caller's values, without
-    the render-only keys (`_bf_slot`, `key`) and without captured JSX
+    the render-only keys (`_bf_slot`, `_bf_own`, `_bf_unit`, `_bf_unsendable`,
+    `key`) and without captured JSX
     (`children`, a JSX-valued prop), which is markup already in the page
     and not data."""
     return {
         k: v
         for k, v in props.items()
-        if str(k) not in ("_bf_slot", "key") and not isinstance(v, Markup)
+        if str(k) not in _RENDER_ONLY_KEYS and not isinstance(v, Markup)
     }
 
 
@@ -172,6 +200,34 @@ def _json_ready(value: Any) -> Any:
     if isinstance(value, float) and not math.isfinite(value):
         return None
     return value
+
+
+def _attr_text(value: Any) -> str:
+    """The attribute text a value renders as (`false` is the text `false`;
+    only `undefined` and `null` omit the attribute): a unit's key is read the
+    way the router reads the attribute."""
+    return "" if value is None or is_undefined(value) else js_string(value)
+
+
+def _refuse_unsendable(name: str, unit: dict, recv: dict) -> None:
+    """An independent root takes props that can be serialized only: a signal,
+    a memo or a value read from one belongs to the instance that created it
+    (spec/scope-ids.md "Ownership across units"). A template receives data,
+    not JS functions, so what can reach this check is the props the compiler
+    marked as reactive (`_bf_unsendable`: their value arrives as plain data,
+    frozen at the server's value) and any callable a host put among the
+    props. The handlers a template call never passes (`onX={...}` is client
+    code) are the compiler's check (BF121). This is a render-time error
+    because nothing earlier can see a callee compiled in another build."""
+    refused = [(k, v) for k, v in (recv["unsendable"] or {}).items()]
+    named = {k for k, _ in refused}
+    refused += [(k, "function") for k, v in recv["received"].items() if callable(v) and k not in named]
+    if not refused:
+        return
+    host_id = recv["base"] or ""
+    cut = host_id.find("_")
+    host = host_id[:cut] if cut > 0 else None
+    raise TypeError("[barefootjs] " + unsendable_crossing_message(name, describe_scope_unit(unit), host, refused))
 
 
 # ---------------------------------------------------------------------------
@@ -663,24 +719,6 @@ _STRIPPED_TEMPLATE_SUFFIXES = (".html.ep", ".tx", ".jinja")
 _MANIFEST_ENTRY_RE = re.compile(r"^ui/([^/]+)/index$")
 
 
-def _primary_component_name(entry: Any) -> Optional[str]:
-    """The export a manifest entry's own row renders: the `components` row
-    whose template is the entry's `markedTemplate` (`ui/button/index` ->
-    `Button`). A slotless child is scoped by it, the prefix the client
-    hydrates by. None for a build without a `components` map."""
-    if not isinstance(entry, dict):
-        return None
-    components = entry.get("components")
-    marked = entry.get("markedTemplate")
-    if not isinstance(components, dict) or not marked:
-        return None
-    for name in sorted(components):
-        row = components[name]
-        if isinstance(row, dict) and row.get("markedTemplate") == marked:
-            return name
-    return None
-
-
 def _template_name_from_marked(marked: Any) -> str:
     """A manifest `markedTemplate` path as `render_named`'s name: the
     `templates/` prefix and the engine extension stripped
@@ -759,6 +797,24 @@ class BarefootJS:
     # True once `client_root` made this instance a hydration root: its
     # `_props` are then the caller's own props, every key of them included.
     _caller_props = _dual_accessor("_caller_props", False)
+    # The `Name_xxxxxx` bases this render has minted (spec/scope-ids.md,
+    # "Occurrence number"): one set per render of one response, shared by
+    # reference with every child and island of the render.
+    _used = _dual_accessor("_used", lambda self: set())
+    # The scope unit this instance renders in (`scope_id.py`): its root's own
+    # unit, else the one it was called in. Its children compare theirs with it.
+    _unit = _dual_accessor("_unit", lambda self: DOCUMENT_UNIT)
+    # What a compiled parent passed this instance (`child_of`); `None` for a
+    # root, which nothing compiled placed.
+    _recv = _dual_accessor("_recv")
+    # The row path this instance passes to the calls it makes: the one it
+    # received when it took its host's scope, else empty (`_row_keys` extend it).
+    _row_base = _dual_accessor("_row_base", "")
+    _row_keys = _dual_accessor("_row_keys", lambda self: [])
+    # `bf-call` of an independent root: the id its host would have given it.
+    _call_site = _dual_accessor("_call_site")
+    # True once `client_root` / `server_root` settled this instance's id.
+    _entered = _dual_accessor("_entered", False)
 
     def __init__(self, c: Any = None, config: Optional[dict] = None):
         self._attrs: dict = {}
@@ -791,7 +847,9 @@ class BarefootJS:
         return self._scope_id() or ""
 
     def hydration_attrs(self, hydratable: bool = True) -> str:
-        """Emits `bf-h="<host>" bf-m="<slot>" bf-r=""` conditionally. See
+        """Emits `bf-h="<host>" bf-m="<slot>" bf-call="<call site>" bf-r=""`
+        conditionally (`bf-call` only on an independent root, see
+        `client_root`). See
         spec/compiler.md "Slot identity". A server component's template
         passes `hydratable=False`: it is never a root (no `bf-r`), and it
         names its host only below a `"use client"` component, at any depth.
@@ -805,6 +863,9 @@ class BarefootJS:
             parts.append(f'bf-h="{js_string(host).replace(chr(34), "&quot;")}"')
         if mount:
             parts.append(f'bf-m="{js_string(mount).replace(chr(34), "&quot;")}"')
+        call_site = self._call_site()
+        if hydratable and call_site:
+            parts.append(f'bf-call="{js_string(call_site).replace(chr(34), "&quot;")}"')
         if hydratable and not self._is_child():
             parts.append('bf-r=""')
         return " ".join(parts)
@@ -1035,27 +1096,196 @@ class BarefootJS:
         server component renders as with `render_child`."""
         return self._render_child(name, args, kwargs, from_server=True)
 
-    def client_root(self, name: str) -> str:
-        """Called first by the template of every `"use client"` component.
-        When a server component's template is rendering this one
-        (`render_from_server`), the instance turns into a hydration root:
-        its own `<name>_<suffix>` scope id (the one the client resolves the
-        component's init by), no host/slot identity, and the caller's props
-        as its `bf-p`. Rendered any other way (a page root, an island, a
-        child of a `"use client"` component) nothing changes. Returns ''."""
+    # -----------------------------------------------------------------
+    # Scope ids (spec/scope-ids.md)
+    # -----------------------------------------------------------------
+    #
+    # Every compiled template starts with `client_root` (a `"use client"`
+    # component) or `server_root` (a component without the directive), which
+    # settle the instance's scope id from where it renders:
+    #
+    #   * a CHILD (`child_of`: a compiled parent called it): the id the parent
+    #     gave it when that id belongs to the instance's own unit, else an id
+    #     minted from the parent's slot scope, the row path of the loops
+    #     around the call, and the name;
+    #   * a ROOT (nothing compiled placed it: the page's own component, an
+    #     `island`): minted from its name and an EMPTY call path. A template
+    #     runtime cannot track the sibling ordinals a hand-written tree has, so
+    #     (spec "Positions") roots of one name are told apart by the occurrence
+    #     number alone, which follows render order. Template rendering is
+    #     synchronous, so render order is source order.
+    #
+    # There is no host input for a scope id: the runtime always mints.
+
+    def region_unit(self, region_id: Any) -> dict:
+        """The unit a `<Region id>` opens."""
+        return {"kind": "region", "id": _attr_text(region_id)}
+
+    def permanent_unit(self, marker: Any, id_: Any = None) -> Optional[dict]:
+        """The permanent unit a node with `data-bf-permanent={marker}` and
+        `id={id_}` opens, or `None` when it names no key (the router reads such
+        a node as ordinary content). The key is evaluated here, at render, so a
+        per-row key works."""
+        key = permanent_key_of(_attr_text(marker), _attr_text(id_))
+        return None if key is None else {"kind": "permanent", "key": key}
+
+    def row_push(self, key: Any) -> str:
+        """Called at the start of a loop row that renders a component call:
+        `key` (the row's key, else its index) joins the row path of the calls
+        inside. A key that is not a string or an integer is stringified as JS
+        `String()` does; a non-finite number is refused. Returns ''."""
+        row_key_text(key)
+        self._row_keys().append(key)
+        return ""
+
+    def row_pop(self) -> str:
+        """Called at the end of the row `row_push` began. Returns ''."""
+        self._row_keys().pop()
+        return ""
+
+    def _row_path(self) -> str:
+        return row_path(self._row_base() or "", *self._row_keys())
+
+    def client_root(self, name: str, own: Optional[dict] = None) -> str:
+        """Called by the template of every `"use client"` component, after
+        its seeds. `own` is the unit its root element opens
+        (`region_unit` / `permanent_unit`), if any. Settles the instance's
+        scope id (see above).
+
+        An instance that renders in another unit than the component that
+        called it (a child written inside a `<Region>` or a permanent node of
+        its host, or whose root opens one), or that a server component's
+        template renders, is an independent root: it initializes itself, so
+        it carries no host link, a root marker, its own `bf-p` (the props of
+        the call, as the caller passed them) and, when its host is another
+        client component, `bf-call` naming the call site. Rendered any other
+        way (a page root, an island, a child of a `"use client"` component in
+        its host's unit) it only gets its id. Returns ''."""
+        independent = self._enter(name, own, host_scope=False)
         stack = _caller_keys_stack()
         call = stack[-1] if stack else None
-        if call is None or call.island_props is None:
+        if not independent or call is None or call.island_props is None:
             return ""
         props = call.island_props
         call.island_props = None
-        self._scope_id(f"{name}_{uuid.uuid4().int % 1_000_000:06d}")
         self._is_child(False)
         self._bf_parent(None)
         self._bf_mount(None)
         self._props(props)
         self._caller_props(True)
         return ""
+
+    def server_root(self, name: str, own: Optional[dict] = None) -> str:
+        """`client_root` for the template of a component without
+        `"use client"`: such a component takes its host's scope instead of
+        minting its own, unless it renders in another unit than its host (its
+        root element opens one) or nothing placed it. Never a hydration root.
+        Returns ''."""
+        self._enter(name, own, host_scope=True)
+        return ""
+
+    def _enter(self, name: str, own: Optional[dict], host_scope: bool) -> bool:
+        """Settle this instance's unit and scope id. Returns whether it is an
+        independent root (a client component that renders in another unit
+        than its host, or that a server component rendered)."""
+        # A template whose root varies names its scope where each root
+        # element is written, and two of them may render (a fragment of
+        # roots): the first settles the instance.
+        if self._entered():
+            return False
+        self._entered(True)
+        recv = self._recv()
+        unit = own if own is not None else (recv["unit"] if recv else DOCUMENT_UNIT)
+        self._unit(unit)
+        if recv is None:
+            # Nothing compiled placed it. A scope id set by hand (a test
+            # harness) stays; otherwise the runtime mints a root.
+            if self._scope_id() is None:
+                self._scope_id(mint_scope_id(self._used(), name, {"kind": "root", "unit": unit, "path": ""}))
+            return False
+        crossed = unit_tag(recv["caller_unit"]) != unit_tag(unit)
+        if crossed and not host_scope:
+            _refuse_unsendable(name, unit, recv)
+        base = recv["base"]
+        # `instance` is what a client caller hands a slot child to adopt;
+        # `scope` is the position of one the caller leaves to mint (a row
+        # root, or any child of a server component).
+        gives_scope = recv["from_server"] or recv["own"]
+        instance = None if gives_scope else base
+        scope = base if gives_scope else None
+        parent = (scope or instance) if host_scope else (instance or scope)
+        adoptable = parent if host_scope else instance
+        if adoptable and not crossed:
+            self._scope_id(adoptable)
+            self._row_base(recv["row"])
+        else:
+            position = (
+                {"kind": "child", "unit": unit, "parent": parent, "row": recv["row"]}
+                if parent
+                else {"kind": "root", "unit": unit, "path": ""}
+            )
+            self._scope_id(mint_scope_id(self._used(), name, position))
+            self._row_base("")
+        independent = crossed or (not host_scope and recv["from_server"])
+        if crossed:
+            self._bf_parent(None)
+            self._bf_mount(None)
+            if not host_scope:
+                self._call_site(instance or scope)
+        return independent
+
+    def child_of(self, caller: Optional["BarefootJS"], props: dict) -> "BarefootJS":
+        """The instance a child renderer renders a child component with, for a
+        call `caller`'s template made with `props` (the dict `render_child`
+        hands the renderer). The one place that turns what a compiled call
+        passes into the child's position: its host scope and slot, the row
+        path of the loops around the call, the unit the call is written in and
+        the props that cannot cross a unit. Takes those keys, and the JSX
+        `key`, off `props`; the child's template then settles its id
+        (`client_root` / `server_root`). `self` is the instance that holds the
+        render's registry and collectors (the page root). A host's own child
+        renderer calls this instead of building the child by hand."""
+        host = caller or self
+        child = BarefootJS(self.c, {"backend": self.backend})
+        slot_id = props.pop("_bf_slot", None)
+        takes_position = bool(props.pop("_bf_own", False))
+        call_unit = props.pop("_bf_unit", None)
+        unsendable = props.pop("_bf_unsendable", None) or {}
+        # JSX `key` (a reserved prop) -> data-key on the child's scope root for
+        # keyed-loop reconciliation.
+        data_key = props.pop("key", None)
+        if not is_nullish(data_key):
+            child._data_key(data_key)
+        host_scope = host._scope_id()
+        stack = _caller_keys_stack()
+        child._recv(
+            {
+                "base": f"{host_scope}_{slot_id}" if slot_id else host_scope,
+                "from_server": bool(stack) and stack[-1].from_server,
+                "own": takes_position,
+                "row": host._row_path(),
+                "unit": call_unit or host._unit(),
+                "caller_unit": host._unit(),
+                "unsendable": unsendable,
+                "received": dict(props),
+                "host": host_scope,
+            }
+        )
+        child._is_child(True)
+        if slot_id:
+            child._bf_parent(host_scope)
+            child._bf_mount(slot_id)
+        self.share_with(child)
+        return child
+
+    def share_with(self, other: "BarefootJS") -> None:
+        """Hand `other` this render's registry and collectors, by reference: a
+        child's `register_script`, a nested `render_child` and every mint land
+        in the one page they belong to (#1897, #3119)."""
+        other._child_renderers(self._child_renderers())
+        other._used(self._used())
+        for attr in ("_scripts", "_script_seen", "_preloads", "_preload_seen", "_portal_elements"):
+            getattr(other, attr)(getattr(self, attr)())
 
     def _render_child(self, name: str, args: tuple, kwargs: dict, from_server: bool) -> Any:
         renderer = self._child_renderers().get(name)
@@ -1086,7 +1316,7 @@ class BarefootJS:
         # the stack, and a page root has none.
         linked = not from_server or (bool(stack) and stack[-1].linked)
         stack.append(
-            _ChildCall(frozenset(str(k) for k in props), _island_props(props) if from_server else None, linked)
+            _ChildCall(frozenset(str(k) for k in props), _island_props(props), linked, from_server)
         )
         try:
             # Keyword mangling applied wherever a props dict becomes template
@@ -1157,9 +1387,7 @@ class BarefootJS:
             if slot_key not in held:
                 self.register_child_renderer(
                     slot_key,
-                    self._manifest_child_renderer(
-                        template_name, signal_init_fn, manifest_defaults, _primary_component_name(entry)
-                    ),
+                    self._manifest_child_renderer(template_name, signal_init_fn, manifest_defaults),
                 )
             components = entry.get("components")
             if isinstance(components, dict):
@@ -1184,7 +1412,6 @@ class BarefootJS:
                     _template_name_from_marked(row["markedTemplate"]),
                     signal_inits.get(key),
                     row.get("ssrDefaults"),
-                    component,
                 ),
             )
 
@@ -1193,56 +1420,17 @@ class BarefootJS:
         template_name: str,
         signal_init_fn: Optional[Callable],
         manifest_defaults: Optional[dict],
-        scope_name: Optional[str] = None,
     ) -> Callable:
         """A child renderer for `bf.render_child` that renders
         `template_name` with `manifest_defaults` (or `signal_init_fn`) seeding
         the template vars, sharing this instance's registry and collectors.
-        A child without a slot id gets the scope id `<scope_name>_<suffix>`
-        (default: `template_name`); the client hydrates such a root by that
-        prefix, so it must be the component's export name."""
-        scope_prefix = scope_name or template_name
-        parent_scope = self._scope_id()
+        The child's position comes from `child_of`; its template names the
+        component (`client_root` / `server_root`), which is what the client
+        hydrates a root by."""
         parent = self  # see module divergence notes re: no weakref needed
 
         def renderer(props: dict, caller: Optional["BarefootJS"] = None) -> str:
-            host = caller or parent
-            host_scope = host._scope_id() or parent_scope
-            # Child shares the parent's backend so nested renders go
-            # through the same engine.
-            child_bf = BarefootJS(parent.c, {"backend": parent.backend})
-            slot_id = props.pop("_bf_slot", None)
-            # JSX `key` (a reserved prop) -> data-key on the child's
-            # scope root for keyed-loop reconciliation.
-            data_key = props.pop("key", None)
-            if not is_nullish(data_key):
-                child_bf._data_key(data_key)
-            if slot_id:
-                child_bf._scope_id(f"{host_scope}_{slot_id}")
-            else:
-                child_bf._scope_id(f"{scope_prefix}_{uuid.uuid4().hex[:6]}")
-            child_bf._is_child(True)
-            # (#1249) Slot identity: host scope + slot id.
-            if slot_id:
-                child_bf._bf_parent(host_scope)
-                child_bf._bf_mount(slot_id)
-            # Share the root registry so the child's own template
-            # can render further imported components (#1897).
-            child_bf._child_renderers(parent._child_renderers())
-            child_bf._scripts(parent._scripts())
-            child_bf._script_seen(parent._script_seen())
-            child_bf._preloads(parent._preloads())
-            child_bf._preload_seen(parent._preload_seen())
-            # Shares the SAME root-level list object as `_scripts`
-            # above -- every child renderer registered here closes
-            # over `parent` (the instance
-            # `register_components_from_manifest` was called on, the
-            # page root), so this reaches ANY "use client" nesting
-            # depth for free, unlike the Go adapter's
-            # `PropagatePortals`, which needed an explicit recursive
-            # walk because Go structs copy fields by value rather
-            # than sharing a mutable reference (#3119).
-            child_bf._portal_elements(parent._portal_elements())
+            child_bf = parent.child_of(caller, props)
 
             extra: dict = {}
             if signal_init_fn:
@@ -1271,8 +1459,9 @@ class BarefootJS:
             {{ bf.island('LikeButton', {'id': 1, 'initial': 12}) }}
             {{ bf.island('LikeButton', id=1, initial=12) }}
 
-        Each call gives the island a fresh scope id (`<Name>_<suffix>`),
-        records the props for `bf-p` (so the client hydrates with the values
+        Each call gives the island its own scope id (`<Name>_<suffix>`, minted
+        from the render's used-set, so the ids of one render are distinct and
+        a second render of the same page gives the same ones), records the props for `bf-p` (so the client hydrates with the values
         the server rendered, including props no DOM attribute carries), seeds
         the component's `ssrDefaults` from the build manifest
         (`config["manifest"]`, a dict or a callable returning one) for every
@@ -1307,12 +1496,13 @@ class BarefootJS:
                 self.register_components_from_manifest(manifest)
             self._register_manifest_components_once(manifest)
 
+        # The island is a root: nothing compiled placed it. Its template mints
+        # its id (`client_root`) from the name and an empty call path, so two
+        # islands of one name get their ids from the occurrence number, in the
+        # order the host's template renders them.
         island = BarefootJS(self.c, {**self.config, "backend": self.backend})
-        island._scope_id(f"{name}_{uuid.uuid4().int % 1_000_000:06d}")
         island._props(props)
-        island._child_renderers(self._child_renderers())
-        for attr in ("_scripts", "_script_seen", "_preloads", "_preload_seen", "_portal_elements"):
-            getattr(island, attr)(getattr(self, attr)())
+        self.share_with(island)
 
         variables = {**props, **(_derive_stash_from_defaults(defaults, props) if isinstance(defaults, dict) else {})}
         if "searchParams" not in variables:
@@ -1369,7 +1559,7 @@ class BarefootJS:
                     continue
                 template_name = _template_name_from_marked(row["markedTemplate"])
                 self.register_child_renderer(
-                    key, self._manifest_child_renderer(template_name, None, row.get("ssrDefaults"), component)
+                    key, self._manifest_child_renderer(template_name, None, row.get("ssrDefaults"))
                 )
 
     def _manifest(self) -> Optional[dict]:
