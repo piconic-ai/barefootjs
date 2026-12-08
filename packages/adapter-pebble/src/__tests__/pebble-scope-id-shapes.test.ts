@@ -368,6 +368,8 @@ const SELECTED_CALLBACKS: { title: string; attrs: string; setup?: string; props:
   { title: 'a read of a setter from a local object', attrs: 'onPick={callbacks.pick}', setup: 'const callbacks = { pick: setN }', props: { enabled: true }, refusedWhenPinned: true },
   { title: 'a read of a member a later spread of the object overwrote', attrs: 'onPick={callbacks.pick}', setup: 'const callbacks = { pick: setN, ...{ pick: undefined } }', props: { enabled: true }, refusedWhenPinned: false },
   { title: 'a read of a member an earlier spread of the object left to a later entry', attrs: 'onPick={callbacks.pick}', setup: 'const callbacks = { ...{ pick: undefined }, pick: setN }', props: { enabled: true }, refusedWhenPinned: true },
+  { title: 'a read of a member a spread of a named object leaves alone', attrs: 'onPick={callbacks.pick}', setup: 'const extra = { other: true }\n  const callbacks = { pick: setN, ...extra }', props: { enabled: true }, refusedWhenPinned: true },
+  { title: 'a read of a member a spread of a named object overwrote', attrs: 'onPick={callbacks.pick}', setup: 'const extra = { pick: undefined }\n  const callbacks = { pick: setN, ...extra }', props: { enabled: true }, refusedWhenPinned: false },
   { title: 'a data prop selected beside a setter (the setter branch)', attrs: 'value={props.enabled ? setN : \'Ready\'}', props: { enabled: true }, refusedWhenPinned: true },
   { title: 'a data prop selected beside a setter (the data branch)', attrs: 'value={props.enabled ? setN : \'Ready\'}', props: { enabled: false }, refusedWhenPinned: false },
 ]

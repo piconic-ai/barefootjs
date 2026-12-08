@@ -167,29 +167,36 @@ function selectLogical(parsed: Extract<ParsedExpr, { kind: 'logical' }>, name: s
 
 /**
  * The last entry of an object literal for `key`, as JS reads it: a later entry
- * wins, a spread of another literal is read through, and a spread of anything
- * else may overwrite the key, so nothing is known (`undefined`).
+ * wins, a spread of another object literal (written in place, or a local
+ * constant that is one) is read through, and a spread of anything else may
+ * overwrite the key, so nothing is known (`undefined`).
  */
-function lastEntry(properties: readonly ObjectLiteralProperty[], key: string): ParsedExpr | null | undefined {
+function lastEntry(properties: readonly ObjectLiteralProperty[], key: string, scope: FunctionScope): ParsedExpr | null | undefined {
   for (let i = properties.length - 1; i >= 0; i--) {
     const entry = properties[i]!
     if (entry.kind === 'prop') {
       if (entry.key === key) return entry.value
-    } else if (entry.expr.kind === 'object-literal') {
-      const found = lastEntry(entry.expr.properties, key)
-      if (found !== null) return found
-    } else {
-      return undefined
+      continue
     }
+    const spread = spreadLiteral(entry.expr, scope)
+    if (!spread) return undefined
+    const found = lastEntry(spread.properties, key, scope)
+    if (found !== null) return found
   }
   return null
+}
+
+/** The object literal a spread source is, in place or through a local constant. */
+function spreadLiteral(expr: ParsedExpr, scope: FunctionScope): Extract<ParsedExpr, { kind: 'object-literal' }> | null {
+  if (expr.kind === 'object-literal') return expr
+  return expr.kind === 'identifier' && !scope.isBound(expr.name) ? (scope.constants.get(expr.name) ?? null) : null
 }
 
 /** `callbacks.pick`, where `callbacks` is a local object literal. */
 function selectMember(parsed: Extract<ParsedExpr, { kind: 'member' }>, name: string, scope: FunctionScope): Selection | null {
   if (parsed.computed || parsed.object.kind !== 'identifier' || scope.isBound(parsed.object.name)) return null
   const object = scope.constants.get(parsed.object.name)
-  const entry = object ? lastEntry(object.properties, parsed.property) : null
+  const entry = object ? lastEntry(object.properties, parsed.property, scope) : null
   return entry ? selectFunction(entry, name, scope) : null
 }
 
