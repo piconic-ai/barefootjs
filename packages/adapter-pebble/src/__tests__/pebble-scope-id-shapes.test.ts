@@ -374,6 +374,7 @@ const SELECTED_CALLBACKS: { title: string; attrs: string; setup?: string; loop?:
   { title: 'a nullish fallback that is not reached', attrs: 'value={props.label ?? setN}', props: { label: 'x' }, refusedWhenPinned: false },
   { title: 'a selected setter in a call inside a loop row', attrs: 'onPick={props.enabled ? setN : undefined}', loop: true, props: { enabled: true }, refusedWhenPinned: true },
   { title: 'an unselected setter in a call inside a loop row', attrs: 'onPick={props.enabled ? setN : undefined}', loop: true, props: { enabled: false }, refusedWhenPinned: false },
+  { title: 'a source call named like the reader\'s own spread test', attrs: 'value={$has_key() ? setN : \'Ready\'}', setup: 'const [$has_key] = createSignal(false)', props: {}, refusedWhenPinned: false },
   { title: 'a read of a member a later spread of the object overwrote', attrs: 'onPick={callbacks.pick}', setup: 'const callbacks = { pick: setN, ...{ pick: undefined } }', props: { enabled: true }, refusedWhenPinned: false },
   { title: 'a read of a member an earlier spread of the object left to a later entry', attrs: 'onPick={callbacks.pick}', setup: 'const callbacks = { ...{ pick: undefined }, pick: setN }', props: { enabled: true }, refusedWhenPinned: true },
   { title: 'a read of a member a spread of a named object leaves alone', attrs: 'onPick={callbacks.pick}', setup: 'const extra = { other: true }\n  const callbacks = { pick: setN, ...extra }', props: { enabled: true }, refusedWhenPinned: true },
