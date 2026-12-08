@@ -147,7 +147,7 @@
         30
       ],
       "renderPebbleComponent": [
-        56
+        55
       ]
     },
     "packages/adapter-rust/src/test-render.ts": {

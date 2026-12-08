@@ -106,8 +106,7 @@ export type ScopeIdMarker = 'bf-s' | 'bf-h' | 'bf-po' | 'bf-scope' | 'bf-scope-h
  *
  * The `bf-call` marker of an independent root is not read: it names the call
  * site (the id the host would have given the call), which a template adapter
- * writes on its own schedule (`independent-root-across-units`), and it is not
- * an id of an instance.
+ * writes on its own schedule, and it is not an id of an instance.
  */
 export function scopeRefsOf(html: string): Array<{ marker: ScopeIdMarker; id: string }> {
   const refs: Array<{ marker: ScopeIdMarker; id: string }> = []

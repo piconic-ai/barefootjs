@@ -35,7 +35,7 @@ class RenderFromServerTest {
 
   /** A server component's template: an element root and a fragment root. */
   private static final String SERVER_CELL =
-      "<td bf-s=\"{{ bf.scope_attr() }}\" {{ bf.hydration_attrs(false) | raw }}></td>"
+      "{{ bf.server_root('Cell') }}<td bf-s=\"{{ bf.scope_attr() }}\" {{ bf.hydration_attrs(false) | raw }}></td>"
           + "{{ bf.scope_comment(false) | raw }}<i></i>{{ bf.scope_comment_end() | raw }}";
 
   private static PebbleEngine engineFor(Path dir) {
@@ -47,7 +47,7 @@ class RenderFromServerTest {
   private static String render(Path dir, String entry, String scopeId, Map<String, Object> vars) throws Exception {
     PebbleEngine engine = engineFor(dir);
     Map<String, Object> context = new LinkedHashMap<>(vars);
-    context.put("bf", new Bf(scopeId, engine, Map.of()));
+    context.put("bf", new Bf(engine, Map.of()).pinScopeId(scopeId));
     StringWriter writer = new StringWriter();
     engine.getTemplate(entry).evaluate(writer, context);
     return writer.toString();
@@ -76,7 +76,7 @@ class RenderFromServerTest {
 
     // Own scope, a root, no host/slot identity, its own props without the render-only keys.
     assertTrue(
-        html.matches("<b bf-s=\"avatar_[0-9a-f]{6}\" bf-r=\"\" bf-p='\\{&quot;name&quot;:&quot;Ada&quot;\\}'></b>"),
+        html.matches("<b bf-s=\"avatar_[0-9a-z]{6}\" bf-r=\"\" bf-p='\\{&quot;name&quot;:&quot;Ada&quot;\\}'></b>"),
         html);
   }
 
@@ -115,7 +115,7 @@ class RenderFromServerTest {
 
     String html = render(dir, "page", "Page_test", Map.of());
 
-    Matcher m = Pattern.compile("bf-s=\"(panel_[0-9a-f]{6})\"").matcher(html);
+    Matcher m = Pattern.compile("bf-s=\"(panel_[0-9a-z]{6})\"").matcher(html);
     assertTrue(m.find(), html);
     String panelId = m.group(1);
     // Its child hangs off the panel scope, as a child, without props of its own.
@@ -128,7 +128,7 @@ class RenderFromServerTest {
     client(dir, "avatar", "avatar", "");
     Files.writeString(
         dir.resolve("row.peb"),
-        "<li bf-s=\"{{ bf.scope_attr() }}\" {{ bf.hydration_attrs(false) | raw }}>"
+        "{{ bf.server_root('Row') }}<li bf-s=\"{{ bf.scope_attr() }}\" {{ bf.hydration_attrs(false) | raw }}>"
             + "{{ bf.render_from_server('avatar', {'name': name, '_bf_slot': 's0'}) | raw }}</li>");
     Files.writeString(
         dir.resolve("page.peb"),
@@ -138,7 +138,7 @@ class RenderFromServerTest {
 
     assertTrue(
         html.matches(
-            "<li bf-s=\"Page_test_s3\" ><b bf-s=\"avatar_[0-9a-f]{6}\" bf-r=\"\" bf-p='\\{&quot;name&quot;:&quot;Ada&quot;\\}'></b></li>"),
+            "<li bf-s=\"Page_test_s3\" ><b bf-s=\"avatar_[0-9a-z]{6}\" bf-r=\"\" bf-p='\\{&quot;name&quot;:&quot;Ada&quot;\\}'></b></li>"),
         html);
     assertFalse(html.contains("tok_SECRET"), html);
   }
@@ -163,7 +163,7 @@ class RenderFromServerTest {
     client(dir, "avatar", "avatar", "");
     Files.writeString(
         dir.resolve("section.peb"),
-        "<section bf-s=\"{{ bf.scope_attr() }}\" {{ bf.hydration_attrs(false) | raw }}>"
+        "{{ bf.server_root('Section') }}<section bf-s=\"{{ bf.scope_attr() }}\" {{ bf.hydration_attrs(false) | raw }}>"
             + "{{ bf.render_from_server('cell', {'_bf_slot': 's0'}) | raw }}"
             + "{{ bf.render_from_server('avatar', {'name': 'Ada', '_bf_slot': 's1'}) | raw }}</section>");
     Files.writeString(dir.resolve("panel.peb"), "{{ bf.render_child('section', {'_bf_slot': 's2'}) | raw }}");
@@ -179,7 +179,7 @@ class RenderFromServerTest {
                 + "<!--bf-scope:Panel_test_s2_s0|h=Panel_test_s2|m=s0-->"),
         html);
     // A client child down there is still its own root, and the only one.
-    assertTrue(Pattern.compile("<b bf-s=\"avatar_[0-9a-f]{6}\" bf-r=\"\" bf-p=").matcher(html).find(), html);
+    assertTrue(Pattern.compile("<b bf-s=\"avatar_[0-9a-z]{6}\" bf-r=\"\" bf-p=").matcher(html).find(), html);
     assertEquals(1, count(html, "bf-r"), html);
   }
 
@@ -197,10 +197,10 @@ class RenderFromServerTest {
 
   @Test
   void serverOnlyTreeInAnIslandNamesNoHost(@TempDir Path dir) throws Exception {
-    Files.writeString(dir.resolve("Row.peb"), "<b bf-s=\"{{ bf.scope_attr() }}\" {{ bf.hydration_attrs(false) | raw }}>row</b>");
+    Files.writeString(dir.resolve("Row.peb"), "{{ bf.server_root('Row') }}<b bf-s=\"{{ bf.scope_attr() }}\" {{ bf.hydration_attrs(false) | raw }}>row</b>");
     Files.writeString(
         dir.resolve("Page.peb"),
-        "<i bf-s=\"{{ bf.scope_attr() }}\" {{ bf.hydration_attrs(false) | raw }}>"
+        "{{ bf.server_root('Page') }}<i bf-s=\"{{ bf.scope_attr() }}\" {{ bf.hydration_attrs(false) | raw }}>"
             + "{{ bf.render_from_server('Row', {'_bf_slot': 's0'}) | raw }}</i>");
     // The island is rendered while a client component's template runs: the
     // enclosing `render_child` call is linked.
@@ -209,28 +209,29 @@ class RenderFromServerTest {
 
     String html = render(dir, "panel", "Panel_test", Map.of());
 
-    assertTrue(html.matches("<i bf-s=\"(Page_[0-9a-f]{6})\" ><b bf-s=\"\\1_s0\" >row</b></i>"), html);
+    assertTrue(html.matches("<i bf-s=\"(Page_[0-9a-z]{6})\" ><b bf-s=\"\\1_s0\" >row</b></i>"), html);
     assertFalse(Pattern.compile("bf-h=|bf-m=|bf-r=|bf-p=").matcher(html).find(), html);
   }
 
   @Test
-  void rootClientComponentIsUnchanged(@TempDir Path dir) throws Exception {
+  void rootClientComponentIsNamedByTheRuntime(@TempDir Path dir) throws Exception {
     Files.writeString(dir.resolve("counter.peb"), "{{ bf.client_root('Counter') }}" + CLIENT_MARKER);
     PebbleEngine engine = engineFor(dir);
     Map<String, Object> context = new LinkedHashMap<>();
-    context.put("bf", new Bf("Counter_abc123", engine, Map.of(), Map.of("initial", "1")));
+    context.put("bf", new Bf(engine, Map.of(), Map.of("initial", "1")));
     StringWriter writer = new StringWriter();
     engine.getTemplate("counter").evaluate(writer, context);
 
+    // A root nothing compiled placed: its name and an empty call path (`Counter_qn5phd` is the vector).
     assertEquals(
-        "<b bf-s=\"Counter_abc123\" bf-r=\"\" bf-p='{&quot;initial&quot;:&quot;1&quot;}'></b>", writer.toString());
+        "<b bf-s=\"Counter_qn5phd\" bf-r=\"\" bf-p='{&quot;initial&quot;:&quot;1&quot;}'></b>", writer.toString());
   }
 
   // The JSON sits inside an HTML comment, where nothing is decoded: a value
   // holding `-->` would end the comment, so `<` and `>` are written escaped.
   @Test
   void scopeCommentPropsJsonCannotEndTheComment() {
-    Bf bf = new Bf("Badge_abc123", null, Map.of(), Map.of("label", "A|h=x|m=y-->da<b>"));
+    Bf bf = new Bf(null, Map.of(), Map.of("label", "A|h=x|m=y-->da<b>")).pinScopeId("Badge_abc123");
 
     String lt = "\\" + "u003c";
     String gt = "\\" + "u003e";
@@ -240,7 +241,7 @@ class RenderFromServerTest {
 
   @Test
   void serverComponentCommentCarriesNoProps() {
-    Bf bf = new Bf("Page_test", null, Map.of(), Map.of("token", "tok_SECRET"));
+    Bf bf = new Bf(null, Map.of(), Map.of("token", "tok_SECRET")).pinScopeId("Page_test");
 
     assertEquals("<!--bf-scope:Page_test-->", bf.scope_comment(false));
     assertEquals("", bf.hydration_attrs(false));

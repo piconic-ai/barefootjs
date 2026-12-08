@@ -29,7 +29,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -73,8 +72,44 @@ public final class Bf {
       .setObjectToNumberStrategy(ToNumberPolicy.DOUBLE)
       .create();
 
-  /** This render's own scope id (`bf.scope_attr()`), e.g. "ComponentName_test". */
+  /**
+   * This instance's own scope id (`bf.scope_attr()`), e.g. "Counter_qn5phd".
+   * {@code null} until the template names itself ({@link #client_root} /
+   * {@link #server_root}); the runtime mints it, a host never states it (see
+   * "Scope ids" below).
+   */
   private String rootScopeId;
+
+  /**
+   * The {@code Name_suffix} bases this render has minted (spec/scope-ids.md,
+   * "Occurrence number"): one set per render of one response, shared by
+   * reference (never copied) with every child and island of the render, exactly
+   * like {@link #scripts}. {@link ScopeId#mint} synchronizes on it.
+   */
+  private final Set<String> used;
+
+  /** The scope unit this instance renders in: its root's own unit, else the one it was called in. Its children compare theirs with it. */
+  private ScopeId.Unit unit = ScopeId.DOCUMENT;
+
+  /** What a compiled parent passed this instance ({@link #renderChildAs}); {@code null} for a root, which nothing compiled placed. */
+  private Recv recv;
+
+  /** The row path this instance received when it took its host's scope (empty otherwise); {@link #rowKeys} extend it. */
+  private String rowBase = "";
+
+  /** The keys of the loop rows the template is rendering, outermost first ({@link #row_push}). */
+  private final List<Object> rowKeys = new ArrayList<>();
+
+  /** `bf-call` of an independent root: the id its host would have given the call. */
+  private String callSite;
+
+  /** The name and kind the template named this instance with, so {@link #root_unit} can name it again. */
+  private String entryName;
+
+  private boolean entryInteractive;
+
+  /** Whether {@link #rootScopeId} was minted (not pinned by hand). */
+  private boolean minted;
 
   /** Shared across every `Bf` instance in one render tree (root + every `render_child` descendant) — needed to resolve `bf.render_child(...)` against sibling `.peb` files. `null` for a `Bf` built without one (every hand-written-`.peb`-template smoke test and golden-vector test in this package) — `render_child` throws a clear error rather than a `NullPointerException` in that case. */
   private final PebbleEngine engine;
@@ -94,13 +129,13 @@ public final class Bf {
   /** JSX `key` prop popped by `render_child`, threaded onto `data_key_attr()`. `null` unless this is a keyed loop-row child. */
   private final Object dataKey;
 
-  /** Props payload for `props_attr()`/`scope_comment()`'s `bf-p`/props-JSON segment. Never populated by `render_child` (mirrors the Jinja/Rust ports, where the equivalent field is likewise always absent for a CHILD — see this class's own render-state-helpers header); every helper vector / hand-written-`.peb` smoke test in this package also leaves it `null`. A REAL root render DOES need it set — see the `(String, PebbleEngine, Map, Object)` constructor and {@link #newRoot(String, Bf, Object)}, both added for exactly that (`integrations/spring`'s `Render.renderRoot`; the conformance harness's `Main` seeds it the same way from `vars.json`'s reserved `__bf_root_props` key). */
+  /** Props payload for `props_attr()`/`scope_comment()`'s `bf-p`/props-JSON segment. Populated by `render_child` only for an INDEPENDENT root ({@link #enter}: a client child that renders in another scope unit than its host, or that a server component renders), with the props of that call; a hosted CHILD has none (mirrors the Jinja/Rust ports); every helper vector / hand-written-`.peb` smoke test in this package also leaves it `null`. A REAL root render DOES need it set — see the `(PebbleEngine, Map, Object)` constructor and {@link #newRoot(Bf, Object)}, both added for exactly that (`integrations/spring`'s `Render.renderRoot`; the conformance harness's `Main` seeds it the same way from `vars.json`'s reserved `__bf_root_props` key). */
   private Object markerProps;
 
   /** The keys this instance's caller passed, recorded by `render_child` for a child; `null` for a root, whose caller's keys are `markerProps`'s. See {@link #passed}. */
   private Set<String> callerKeys;
 
-  /** The props a `render_from_server` call passed this instance, until its template takes them ({@link #client_root}); `null` otherwise. */
+  /** The props the call that rendered this instance passed it, as its `bf-p` carries them if it becomes an independent root ({@link #enter}); `null` for a root. */
   private Map<String, Object> islandProps;
 
   /** Whether a server component rendered with this instance names its host: true below a `"use client"` component, at any depth. False for a root and an island. */
@@ -137,7 +172,7 @@ public final class Bf {
    * instance after `template.evaluate(...)` returns.
    *
    * <p>Unlike a plain `render_child` recursion (single call stack, no
-   * concurrency), {@link #newRoot(String, Bf, Object)} makes this bundle
+   * concurrency), {@link #newRoot(Bf, Object)} makes this bundle
    * reachable from genuinely independent top-level island renders — a host
    * MAY render sibling islands on separate threads. {@code scripts} (this
    * field) doubles as the shared monitor every mutator/reader synchronizes
@@ -171,23 +206,28 @@ public final class Bf {
    * component). Synchronized on {@link #scripts} — the SAME shared
    * monitor {@link #register_script}/{@link #scripts()} already use —
    * rather than a second lock, for the identical reason {@code scripts}'s
-   * own doc comment gives: {@link #newRoot(String, Bf, Object)} makes
+   * own doc comment gives: {@link #newRoot(Bf, Object)} makes
    * this bundle reachable from genuinely independent top-level island
    * renders, not just a single-threaded {@code render_child} recursion.
    */
   private final List<String> portalElements;
 
-  public Bf(String rootScopeId) {
-    this(rootScopeId, null, Map.of());
+  /**
+   * A root with no engine and no manifest (the hand-written-template smoke
+   * tests and the value-helper vectors). A host never names the root's scope
+   * id: the root template's own {@link #client_root} mints it.
+   */
+  public Bf() {
+    this(null, Map.of());
   }
 
-  public Bf(String rootScopeId, PebbleEngine engine, Map<String, ChildMeta> manifest) {
-    this(rootScopeId, engine, manifest, null);
+  public Bf(PebbleEngine engine, Map<String, ChildMeta> manifest) {
+    this(engine, manifest, null);
   }
 
   /**
-   * Like {@link #Bf(String, PebbleEngine, Map)}, but ALSO seeding this
-   * root's {@code bf-p} hydration-payload marker (see
+   * Like {@link #Bf(PebbleEngine, Map)}, but ALSO seeding this root's
+   * {@code bf-p} hydration-payload marker (see
    * {@link #props_attr()}/{@link #scope_comment}) with {@code rootProps} —
    * needed for a REAL production host (and seeded the same way by this
    * Java runtime's own conformance harness via {@link Main} — see
@@ -200,10 +240,15 @@ public final class Bf {
    * every `BfInstance::root(...)` call (`render_component` AND
    * `render_island`) — same rule applied here: pass `null` (or an empty
    * map) when there is genuinely nothing to seed.
+   *
+   * <p>There is no scope-id input. The render value holds the render's
+   * used-set; the root template names itself ({@code client_root} /
+   * {@code server_root}) and the runtime mints a root id from its name and an
+   * EMPTY call path (see "Scope ids" below), so two roots of one name on a page
+   * are told apart by the occurrence number in render order.
    */
-  public Bf(String rootScopeId, PebbleEngine engine, Map<String, ChildMeta> manifest, Object rootProps) {
+  public Bf(PebbleEngine engine, Map<String, ChildMeta> manifest, Object rootProps) {
     this(
-        rootScopeId,
         engine,
         manifest,
         false,
@@ -216,12 +261,14 @@ public final class Bf {
         new java.util.LinkedHashSet<>(),
         new ArrayList<>(),
         new java.util.LinkedHashSet<>(),
-        new ArrayList<>());
+        new ArrayList<>(),
+        new java.util.LinkedHashSet<>());
   }
 
   /**
    * A SECOND page-level root sharing {@code sibling}'s accumulator state
-   * (scripts/preloads/context-provide-stacks) — for composing one page out
+   * (scripts/preloads/context-provide-stacks) AND its scope-id used-set — for
+   * composing one page out
    * of several independently-rendered top-level islands (a region-shell
    * layout: a shared header island, a sidebar island, and a main-content
    * island, e.g. `integrations/spring`'s blog routes). Mirrors the Rust
@@ -235,12 +282,18 @@ public final class Bf {
    * a child (`isChild=false`, no host/mount/data-key) — it is a second
    * independent top-level render that merely happens to share render-tree
    * state with the first. `rootProps` seeds THIS island's OWN `bf-p` marker
-   * (see the {@code (String, PebbleEngine, Map, Object)} constructor above)
+   * (see the {@code (PebbleEngine, Map, Object)} constructor above)
    * — independent of whatever `sibling`'s own marker holds.
+   *
+   * <p><b>Ids follow render order.</b> Roots of one name are told apart by the
+   * occurrence number in the shared used-set, which counts in the order the
+   * roots render (spec/scope-ids.md "Positions"). A host that renders sibling
+   * roots on several threads, or in an order other than their position on the
+   * page, gets ids that depend on that order: render the roots of one page
+   * sequentially, in page order, to get the same ids on every request.
    */
-  public static Bf newRoot(String rootScopeId, Bf sibling, Object rootProps) {
+  public static Bf newRoot(Bf sibling, Object rootProps) {
     return new Bf(
-        rootScopeId,
         sibling.engine,
         sibling.manifest,
         false,
@@ -253,16 +306,28 @@ public final class Bf {
         sibling.scriptSeen,
         sibling.preloads,
         sibling.preloadSeen,
-        sibling.portalElements);
+        sibling.portalElements,
+        sibling.used);
   }
 
-  /** {@link #newRoot(String, Bf, Object)} with no `bf-p` marker to seed. */
-  public static Bf newRoot(String rootScopeId, Bf sibling) {
-    return newRoot(rootScopeId, sibling, null);
+  /** {@link #newRoot(Bf, Object)} with no `bf-p` marker to seed. */
+  public static Bf newRoot(Bf sibling) {
+    return newRoot(sibling, null);
+  }
+
+  /**
+   * Names this instance's scope id by hand and returns it. For the runtime's
+   * own tests and the conformance harness only (a fixture's expected HTML names
+   * its root `test`): it is package-private, so a host in another package has
+   * no scope-id input at all.
+   */
+  Bf pinScopeId(String scopeId) {
+    this.rootScopeId = scopeId;
+    this.minted = false;
+    return this;
   }
 
   private Bf(
-      String rootScopeId,
       PebbleEngine engine,
       Map<String, ChildMeta> manifest,
       boolean isChild,
@@ -275,8 +340,8 @@ public final class Bf {
       Set<String> scriptSeen,
       List<String> preloads,
       Set<String> preloadSeen,
-      List<String> portalElements) {
-    this.rootScopeId = rootScopeId == null ? "" : rootScopeId;
+      List<String> portalElements,
+      Set<String> used) {
     this.engine = engine;
     this.manifest = manifest == null ? Map.of() : manifest;
     this.isChild = isChild;
@@ -290,6 +355,7 @@ public final class Bf {
     this.preloads = preloads;
     this.preloadSeen = preloadSeen;
     this.portalElements = portalElements;
+    this.used = used;
   }
 
   // =========================================================================
@@ -1889,11 +1955,12 @@ public final class Bf {
 
   /** `bf-s="..."` value: this scope's own id. */
   public String scope_attr() {
-    return rootScopeId;
+    return rootScopeId == null ? "" : rootScopeId;
   }
 
   /**
-   * `bf-h="<host>" bf-m="<slot>" bf-r=""` conditionally — see
+   * `bf-h="<host>" bf-m="<slot>" bf-call="<call site>" bf-r=""` conditionally
+   * (`bf-call` only on an independent root, see {@link #client_root}) — see
    * `spec/compiler.md` "Slot identity" and `packages/shared/src/markers.ts`.
    * Mirrors the Jinja/Rust ports' `hydration_attrs` byte-for-byte.
    */
@@ -1918,6 +1985,10 @@ public final class Bf {
     }
     if (named && bfMount != null) {
       parts.add("bf-m=\"" + htmlEscape(bfMount) + "\"");
+    }
+    // `bf-call`: only an independent root has one (see `client_root`).
+    if (h && callSite != null && !callSite.isEmpty()) {
+      parts.add("bf-call=\"" + htmlEscape(callSite) + "\"");
     }
     if (h && !isChild) {
       parts.add("bf-r=\"\"");
@@ -1945,6 +2016,15 @@ public final class Bf {
       return ((Map<String, Object>) markerProps).containsKey(key);
     }
     return Boolean.TRUE.equals(fallback);
+  }
+
+  /**
+   * Whether {@code object} (a map the template reads) holds {@code key}, even
+   * as {@code null}: JS spreads an own key, so a key set to {@code null} is
+   * held and a key the map does not have is not.
+   */
+  public boolean has_key(Object object, Object key) {
+    return object instanceof Map && ((Map<?, ?>) object).containsKey(JsValue.jsString(key));
   }
 
   /** `bf-p='...'` hydration-props payload, when one accompanies this scope. */
@@ -2014,12 +2094,12 @@ public final class Bf {
     if (h && markerProps instanceof Map && !((Map<String, Object>) markerProps).isEmpty()) {
       propsJson = "|" + jsonString(markerProps).replace("<", "\\u003c").replace(">", "\\u003e");
     }
-    return "<!--bf-scope:" + rootScopeId + hostSegment + propsJson + "-->";
+    return "<!--bf-scope:" + scope_attr() + hostSegment + propsJson + "-->";
   }
 
   /** Paired end marker for `scope_comment` — no host/props segments, the client only needs the scope id to close the boundary (#2289). */
   public String scope_comment_end() {
-    return "<!--bf-/scope:" + rootScopeId + "-->";
+    return "<!--bf-/scope:" + scope_attr() + "-->";
   }
 
   /** `<div bf-async="id">fallback</div>` wrapper — a real render always resolves synchronously, so this only wraps the fallback markup for the marker's sake. */
@@ -2232,10 +2312,14 @@ public final class Bf {
    *       layer), so the context-map key built here must match exactly.
    *   <li>A declared `...rest` bag (per {@link ChildMeta#restPropsName})
    *       collects every prop the child's OWN param list doesn't declare.
-   *   <li>`_bf_slot` (slot-attached child: `child_scope = host_scope +
-   *       "_" + slot`, `bf-h`/`bf-m` set) vs. no slot (loop-item / bare
-   *       invocation: a fresh `<ComponentName>_<rand6>` scope id, no
-   *       `bf-h`/`bf-m`) — see `spec/compiler.md` "Slot identity".
+   *   <li>The reserved `_bf_*` keys (`_bf_slot`, `_bf_own`, `_bf_unit`,
+   *       `_bf_unsendable`) tell the child where the call sits: the slot of
+   *       the host it is mounted at (`child_scope = host_scope + "_" + slot`,
+   *       `bf-h`/`bf-m` set when it is hosted), the unit it is written in, and
+   *       the props that cannot cross a unit. The child's own template then
+   *       names its scope id from that ({@link #client_root} /
+   *       {@link #server_root}; see "Scope ids" below) — see
+   *       `spec/compiler.md` "Slot identity" and `spec/scope-ids.md`.
    *   <li>`key` becomes the child's `data_key_attr()`.
    *   <li>{@link DeriveStashFromDefaults} resolves the child's own
    *       SSR-default fallbacks against the caller's ACTUAL props (caller
@@ -2275,32 +2359,322 @@ public final class Bf {
     return renderChildAs(name, propsObj, true);
   }
 
+  // =========================================================================
+  // Scope ids (spec/scope-ids.md)
+  // =========================================================================
+  //
+  // Every compiled template starts with `client_root` (a `"use client"`
+  // component) or `server_root` (a component without the directive), which
+  // settle the instance's scope id from where it renders:
+  //
+  //   * a CHILD (`render_child`: a compiled parent called it): the id the
+  //     parent gave it when that id belongs to the instance's own unit, else an
+  //     id minted from the parent's slot scope, the row path of the loops around
+  //     the call, and the name;
+  //   * a ROOT (nothing compiled placed it: the page's own component, an
+  //     `island`): minted from its name and an EMPTY call path. A template
+  //     runtime cannot track the sibling ordinals a hand-written tree has, so
+  //     (spec "Positions") roots of one name are told apart by the occurrence
+  //     number alone, which follows render order. Template rendering is
+  //     synchronous, so render order is source order.
+  //
+  // There is no host input for a scope id: the runtime always mints.
+
   /**
-   * Called first by the template of every `"use client"` component. When a
-   * server component's template is rendering this one
-   * (`render_from_server`), the instance turns into a hydration root: its
-   * own `<name>_<suffix>` scope id (the one the client resolves the
-   * component's init by), no host/slot identity, and the caller's props as
-   * its `bf-p`. Rendered any other way (a page root, an island, a child of
-   * a `"use client"` component) nothing changes. Returns "".
+   * What a compiled parent told a child about its call ({@link #renderChildAs}).
+   *
+   * @param slot the slot of the caller the call is mounted at, or {@code null}
+   * @param host the caller's scope id ({@code ""} when it has none yet)
+   * @param scope the child's slot scope ({@code host_slot}), else the host's own
+   * @param rowRoot whether the call is the root of a loop row of its own
+   * @param row the encoded row path of the loops around the call
+   * @param unit the unit the call is written in
+   * @param callerUnit the unit the caller renders in
+   * @param fromServer whether a server component's template made the call
+   * @param unsendable the props the compiler found cannot cross a unit, with why
+   * @param fn the props the caller certainly wrote as functions ({@link CallbackMark})
+   * @param received the props the child received, as the caller passed them
+   */
+  private record Recv(
+      String slot,
+      String host,
+      String scope,
+      boolean rowRoot,
+      String row,
+      ScopeId.Unit unit,
+      ScopeId.Unit callerUnit,
+      boolean fromServer,
+      Map<String, String> unsendable,
+      List<String> fn,
+      Map<String, Object> received) {}
+
+  /** The text an attribute value renders as: `false` is the text `false`; only `undefined` and `null` omit the attribute. */
+  private static String attrText(Object value) {
+    return Undefined.isNullish(value) ? "" : JsValue.jsString(value);
+  }
+
+  private static ScopeId.Unit asUnit(Object value) {
+    return value instanceof ScopeId.Unit u ? u : null;
+  }
+
+  /** The unit a `<Region id>` opens. */
+  public ScopeId.Unit region_unit(Object id) {
+    return ScopeId.region(attrText(id));
+  }
+
+  /**
+   * The permanent unit a node with `data-bf-permanent={marker}` opens, or
+   * {@code null} when it names no key (the router reads such a node as ordinary
+   * content). The key is evaluated here, at render, so a per-row key works.
+   */
+  public ScopeId.Unit permanent_unit(Object marker) {
+    return permanent_unit(marker, null);
+  }
+
+  /** {@link #permanent_unit(Object)} with the node's `id`, which the router reads when the marker is empty. */
+  public ScopeId.Unit permanent_unit(Object marker, Object id) {
+    String key = attrText(marker);
+    if (key.isEmpty()) {
+      key = attrText(id);
+    }
+    return key.isEmpty() ? null : ScopeId.permanent(key);
+  }
+
+  /**
+   * The first unit of {@code units} that is one: a call written inside nested
+   * units reads the innermost that names itself at render (a permanent node
+   * whose computed key comes out empty opens nothing, so the next enclosing
+   * unit applies, as in the reference). {@code null} when none is.
+   */
+  public ScopeId.Unit first_unit(Object units) {
+    if (units instanceof List<?> list) {
+      for (Object u : list) {
+        if (u instanceof ScopeId.Unit unit) {
+          return unit;
+        }
+      }
+    }
+    return null;
+  }
+
+  /**
+   * Called at the start of a loop row that renders a component call: {@code key}
+   * (the row's key, else its index) joins the row path of the calls inside. A
+   * key that is not a string or an integer is stringified as JS `String()` does;
+   * a non-finite number is refused. Returns "".
+   */
+  public String row_push(Object key) {
+    ScopeId.rowKeyText(key);
+    rowKeys.add(key);
+    return "";
+  }
+
+  /** Called at the end of the row {@link #row_push} began. Returns "". */
+  public String row_pop() {
+    if (!rowKeys.isEmpty()) {
+      rowKeys.remove(rowKeys.size() - 1);
+    }
+    return "";
+  }
+
+  /**
+   * A counter for the rows a `.filter().map()` loop keeps: the index its body
+   * reads counts the kept rows, as in JS, where the loop's own index counts the
+   * source. An object, because a template's `{% set %}` binds a value a loop row
+   * cannot update from inside.
+   */
+  public RowCounter row_counter() {
+    return new RowCounter();
+  }
+
+  /**
+   * The mark a compiled call puts where the caller wrote a function (see
+   * {@link CallbackMark}): {@code bf.callback_mark()} in a call's props.
+   */
+  public CallbackMark callback_mark() {
+    return CallbackMark.INSTANCE;
+  }
+
+  /**
+   * The mark for a prop the caller wrote as an expression that may pick a
+   * function: {@code selected} is the outcome of the expression's test at this
+   * render. A mark that picked none is {@link CallbackMark#ABSENT}, which leaves
+   * the prop out of the call and refuses nothing.
+   */
+  public CallbackMark callback_mark(Object selected) {
+    return JsValue.truthy(selected) ? CallbackMark.INSTANCE : CallbackMark.ABSENT;
+  }
+
+  private String rowPath() {
+    return ScopeId.rowPath(rowBase, rowKeys);
+  }
+
+  /**
+   * Called by the template of every `"use client"` component, after its seeds.
+   * {@code own} is the unit its root element opens ({@link #region_unit} /
+   * {@link #permanent_unit}), if any. Settles the instance's scope id (see
+   * above).
+   *
+   * <p>An instance that renders in another unit than the component that called
+   * it (a child written inside a `<Region>` or a permanent node of its host, or
+   * whose root opens one), or that a server component's template renders, is an
+   * independent root: it initializes itself, so it carries no host link, a root
+   * marker, its own `bf-p` (the props of the call, as the caller passed them)
+   * and, when it crossed a unit, `bf-call` naming the call site. Rendered any
+   * other way (a page root, an island, a child of a `"use client"` component in
+   * its host's unit) it only gets its id. Returns "".
    */
   public String client_root(Object name) {
-    if (islandProps == null) {
+    return client_root(name, null);
+  }
+
+  public String client_root(Object name, Object own) {
+    enter(JsValue.jsString(name), true, asUnit(own));
+    return "";
+  }
+
+  /**
+   * {@link #client_root} for the template of a component without
+   * `"use client"`: such a component takes its host's scope instead of minting
+   * its own, unless it renders in another unit than its host (its root element
+   * opens one) or nothing placed it. Never a hydration root. Returns "".
+   */
+  public String server_root(Object name) {
+    return server_root(name, null);
+  }
+
+  public String server_root(Object name, Object own) {
+    enter(JsValue.jsString(name), false, asUnit(own));
+    return "";
+  }
+
+  /**
+   * The same instance named again in {@code own}, for a component whose root
+   * branches open different units ({@code IRMetadata.scopeUnits.rootVaries}): the
+   * root element that renders names its unit. The id named for the context's
+   * unit stays reserved in the used-set and is not emitted. A {@code null}
+   * {@code own} (a key that came out empty) keeps the instance as it is. Returns "".
+   */
+  public String root_unit(Object own) {
+    ScopeId.Unit unit = asUnit(own);
+    if (unit == null || entryName == null || ScopeId.unitTag(unit).equals(ScopeId.unitTag(this.unit))) {
       return "";
     }
-    rootScopeId = JsValue.jsString(name) + "_" + UUID.randomUUID().toString().replace("-", "").substring(0, 6);
-    isChild = false;
-    bfHost = null;
-    bfMount = null;
-    markerProps = islandProps;
-    islandProps = null;
+    if (minted) {
+      rootScopeId = null;
+    }
+    enter(entryName, entryInteractive, unit);
     return "";
+  }
+
+  /**
+   * Settle this instance's unit and scope id. Sets what an independent root
+   * carries (no host link, its own props, `bf-call`).
+   */
+  private void enter(String name, boolean interactive, ScopeId.Unit own) {
+    Recv recv = this.recv;
+    ScopeId.Unit unit = own != null ? own : (recv != null ? recv.unit() : ScopeId.DOCUMENT);
+    this.unit = unit;
+    this.entryName = name;
+    this.entryInteractive = interactive;
+    this.minted = false;
+    this.callSite = null;
+    if (recv == null) {
+      // Nothing compiled placed it. A scope id pinned by hand (a test harness)
+      // stays; otherwise the runtime mints a root.
+      if (rootScopeId == null || rootScopeId.isEmpty()) {
+        mint(name, ScopeId.Position.root(unit, ""));
+      }
+      this.rowBase = "";
+      return;
+    }
+    boolean crossed = !ScopeId.unitTag(recv.callerUnit()).equals(ScopeId.unitTag(unit));
+    // A call with a slot is mounted there: a `"use client"` host initializes it
+    // (`initChild`), so it is hosted unless it crosses a unit, is the root of a
+    // loop row of its own, or its host is a server component, which runs no init
+    // (`render_from_server`).
+    boolean adopts = !crossed && recv.slot() != null && (!interactive || (!recv.rowRoot() && !recv.fromServer()));
+    boolean independent = interactive && (crossed || recv.fromServer());
+    if (adopts) {
+      this.rootScopeId = recv.scope();
+      this.rowBase = recv.row();
+    } else {
+      mint(name, ScopeId.Position.child(unit, recv.scope(), recv.row()));
+      this.rowBase = "";
+    }
+    this.isChild = !independent;
+    boolean linkedToHost = recv.slot() != null && !crossed && !independent;
+    this.bfHost = linkedToHost ? recv.host() : null;
+    this.bfMount = linkedToHost ? recv.slot() : null;
+    this.markerProps = independent ? islandProps : null;
+    if (independent && crossed) {
+      this.callSite = recv.scope();
+      refuseUnsendable(name, unit, recv);
+    }
+  }
+
+  private void mint(String name, ScopeId.Position position) {
+    this.rootScopeId = ScopeId.mint(used, name, position);
+    this.minted = true;
+  }
+
+  /** The functional-interface values a host can put among the props. */
+  private static boolean isFunction(Object value) {
+    return value instanceof java.util.function.Function
+        || value instanceof java.util.function.BiFunction
+        || value instanceof java.util.function.Supplier
+        || value instanceof java.util.function.Consumer
+        || value instanceof java.util.function.BiConsumer
+        || value instanceof java.util.function.Predicate
+        || value instanceof Runnable
+        || value instanceof java.util.concurrent.Callable;
+  }
+
+  /**
+   * An independent root takes props that can be serialized only: a signal, a
+   * memo or a value read from one belongs to the host it would have been linked
+   * to, and so does a function (spec/scope-ids.md "Ownership across units"). A
+   * template receives data, never a function: the adapter drops callback props
+   * from the call, so a marked `function` is refused only for a prop the caller
+   * wrote as a function (a {@link CallbackMark} in its place, on every call), or
+   * a functional-interface value a host put among the props; the marks of any
+   * other kind are refused as marked, since the value that arrives looks like
+   * plain data. The compiler reports the crossings it can prove (BF121); this is
+   * for what only a render can see, because nothing earlier can see a callee
+   * compiled in another build.
+   */
+  private void refuseUnsendable(String name, ScopeId.Unit unit, Recv recv) {
+    Map<String, String> refused = new LinkedHashMap<>();
+    for (Map.Entry<String, String> e : recv.unsendable().entrySet()) {
+      if (!e.getValue().equals("function") || recv.fn().contains(e.getKey())) {
+        refused.put(e.getKey(), e.getValue());
+      }
+    }
+    for (String prop : recv.fn()) {
+      // Written as a function by the caller and not replaced by a later spread,
+      // whether or not the compiler could tell the call crosses a unit (a callee
+      // compiled elsewhere).
+      refused.put(prop, "function");
+    }
+    for (Map.Entry<String, Object> e : recv.received().entrySet()) {
+      if (isFunction(e.getValue()) && !refused.containsKey(e.getKey())) {
+        refused.put(e.getKey(), "function");
+      }
+    }
+    if (refused.isEmpty()) {
+      return;
+    }
+    int cut = recv.scope().indexOf('_');
+    String host = cut > 0 ? recv.scope().substring(0, cut) : null;
+    throw new IllegalArgumentException(
+        "[barefootjs] " + ScopeId.unsendableCrossingMessage(name, ScopeId.describeUnit(unit), host, refused));
   }
 
   /**
    * The props a server component passed a child, as the child's `bf-p`
    * carries them when it is a hydration root: the caller's values, without
-   * the render-only keys (`_bf_slot`, `key`) and without captured JSX
+   * the render-only keys (`_bf_slot`, `_bf_own`, `_bf_unit`, `_bf_unsendable`,
+   * `key`), without a function or its mark, and without captured JSX
    * (`children`, a JSX-valued prop: markup the engine already rendered),
    * which is in the page and is not data.
    */
@@ -2308,13 +2682,24 @@ public final class Bf {
     Map<String, Object> out = new LinkedHashMap<>();
     for (Map.Entry<String, Object> e : raw.entrySet()) {
       String k = e.getKey();
-      if (k.equals("_bf_slot") || k.equals("key") || e.getValue() instanceof SafeString) {
+      Object v = e.getValue();
+      if (k.equals("key") || RESERVED_CALL_KEYS.contains(k) || v instanceof SafeString
+          || v instanceof CallbackMark || isFunction(v)) {
         continue;
       }
-      out.put(k, e.getValue());
+      out.put(k, v);
     }
     return out;
   }
+
+  /**
+   * The keys a compiled template adds to a child call's props for the runtime
+   * ({@link #renderChildAs} takes them off): the slot the call is mounted at,
+   * the row-root flag, the unit the call is written in, and the props the
+   * compiler found cannot cross a unit. Never the child's own props.
+   */
+  private static final Set<String> RESERVED_CALL_KEYS =
+      Set.of("_bf_slot", "_bf_own", "_bf_unit", "_bf_unsendable");
 
   @SuppressWarnings("unchecked")
   private String renderChildAs(Object name, Object propsObj, boolean fromServer) {
@@ -2322,18 +2707,34 @@ public final class Bf {
     if (engine == null) {
       throw new IllegalStateException(
           "bf.render_child('" + tplName + "', ...): this Bf instance has no PebbleEngine wired in "
-              + "(construct it via `new Bf(rootScopeId, engine, manifest)` — see Main.render).");
+              + "(construct it via `new Bf(engine, manifest)` — see Main.render).");
     }
     Map<String, Object> raw = propsObj instanceof Map ? (Map<String, Object>) propsObj : Map.of();
 
+    // The functions the caller wrote, in the places it wrote them
+    // (`CallbackMark`): only the ones the ordered prop fold left in force. A
+    // template is never given the function itself, so the child sees neither the
+    // mark nor a key for it.
+    List<String> fn = new ArrayList<>();
+    for (Map.Entry<String, Object> e : raw.entrySet()) {
+      if (e.getValue() == CallbackMark.INSTANCE) {
+        fn.add(e.getKey());
+      }
+    }
+
     // Mangle every incoming key up front (matches the child template's own
     // pebbleIdent-mangled bare-identifier references) before any special
-    // key (`_bf_slot`/`key`/rest-bag name) is popped by its own name below —
-    // none of those three is itself a Pebble/Java reserved word, so mangling
-    // order has no observable effect on them, but doing it first keeps this
-    // method's key space consistent throughout (mirrors the Rust port).
+    // key (`key`/rest-bag name) is popped by its own name below — none of
+    // those is itself a Pebble/Java reserved word, so mangling order has no
+    // observable effect on them, but doing it first keeps this method's key
+    // space consistent throughout (mirrors the Rust port). The reserved call
+    // keys and the marks are left out: they are for the runtime, never the
+    // child's own props.
     Map<String, Object> props = new LinkedHashMap<>();
     for (Map.Entry<String, Object> e : raw.entrySet()) {
+      if (RESERVED_CALL_KEYS.contains(e.getKey()) || e.getValue() instanceof CallbackMark) {
+        continue;
+      }
       props.put(PebbleIdent.mangle(e.getKey()), e.getValue());
     }
 
@@ -2350,7 +2751,6 @@ public final class Bf {
       keep.add(restKey);
       keep.add("children");
       keep.add(PebbleIdent.mangle("key"));
-      keep.add("_bf_slot");
 
       Map<String, Object> restBag = new LinkedHashMap<>();
       Object existingRest = props.remove(restKey);
@@ -2365,39 +2765,58 @@ public final class Bf {
       props.put(restKey, restBag);
     }
 
-    Object slotIdObj = props.remove("_bf_slot");
-    String slotId = Undefined.isNullish(slotIdObj) ? null : JsValue.jsString(slotIdObj);
+    Object slotIdObj = raw.get("_bf_slot");
+    String slotId = Undefined.isNullish(slotIdObj) || JsValue.jsString(slotIdObj).isEmpty()
+        ? null
+        : JsValue.jsString(slotIdObj);
     Object dataKeyValue = props.remove(PebbleIdent.mangle("key"));
 
-    String hostScope = this.rootScopeId;
-    String childScopeId;
-    String childBfHost = null;
-    String childBfMount = null;
-    if (slotId != null && !slotId.isEmpty()) {
-      childScopeId = hostScope + "_" + slotId;
-      childBfHost = hostScope;
-      childBfMount = slotId;
-    } else {
-      // Loop-item / bare invocation: a fresh `<ComponentName>_<rand6>` id —
-      // mirrors Hono's own `${name}_${Math.random().toString(36).slice(2, 8)}`
-      // root-scope-id fallback for a component rendered with no
-      // `__instanceId`. `meta.componentName` is the ORIGINAL PascalCase
-      // name (not the snake_case template file basename) — see ChildMeta.
-      String prefix = meta != null ? meta.componentName : tplName;
-      childScopeId = prefix + "_" + UUID.randomUUID().toString().replace("-", "").substring(0, 6);
+    String hostScope = scope_attr();
+    Map<String, String> unsendable = new LinkedHashMap<>();
+    if (raw.get("_bf_unsendable") instanceof Map<?, ?> marks) {
+      for (Map.Entry<?, ?> e : marks.entrySet()) {
+        unsendable.put(String.valueOf(e.getKey()), String.valueOf(e.getValue()));
+      }
     }
+    ScopeId.Unit callUnit = asUnit(raw.get("_bf_unit"));
+    Recv recv = new Recv(
+        slotId,
+        hostScope,
+        slotId != null ? hostScope + "_" + slotId : hostScope,
+        JsValue.truthy(raw.get("_bf_own")),
+        rowPath(),
+        callUnit != null ? callUnit : this.unit,
+        this.unit,
+        fromServer,
+        unsendable,
+        fn,
+        props);
 
+    // The child's template names its own instance (`client_root` /
+    // `server_root`, its first statement) from where the call sits: this method
+    // mints no scope id. The child shares this render's registry, collectors and
+    // used-set.
     Bf child = new Bf(
-        childScopeId, engine, manifest, true, childBfHost, childBfMount, dataKeyValue, null,
-        contextStacks, scripts, scriptSeen, preloads, preloadSeen, portalElements);
+        engine, manifest, true, null, null, dataKeyValue, null,
+        contextStacks, scripts, scriptSeen, preloads, preloadSeen, portalElements, used);
+    child.recv = recv;
+    // The keys of the call, for `passed`: a mark stands for a function the
+    // template never receives.
     child.callerKeys = new HashSet<>(raw.keySet());
+    child.callerKeys.removeAll(fn);
+    // The props of the call, as the child's `bf-p` carries them if it turns out
+    // to be an independent root (`enter`).
+    child.islandProps = islandPropsOf(raw);
     // A client component's template (`render_child`) links what it renders.
     // A server component's (`render_from_server`) passes on the link it has
-    // itself; a page root and an island have none. A plain `render_child`
-    // records no props, so a client component's own child never takes the
-    // props of the call that rendered its parent.
-    child.islandProps = fromServer ? islandPropsOf(raw) : null;
+    // itself; a page root and an island have none.
     child.linked = !fromServer || this.linked;
+    if (slotId != null) {
+      // A hosted child keeps this link; one that crosses a unit or is an
+      // independent root drops it when it names itself (`enter`).
+      child.bfHost = hostScope;
+      child.bfMount = slotId;
+    }
 
     Map<String, Object> vars = new LinkedHashMap<>(props);
     if (meta != null) {
@@ -2427,7 +2846,9 @@ public final class Bf {
    * template that BarefootJS did not compile (partial adoption):
    * {@code {{ bf.island('LikeButton', {'id': 1, 'initial': 12}) }}}.
    *
-   * <p>Each call mints a fresh {@code <Name>_<rand6>} scope id, records
+   * <p>Each call gives the island its own scope id ({@code <Name>_<suffix>},
+   * minted from the render's used-set: the ids of one render are distinct, and a
+   * second render of the same page gives the same ones), records
    * {@code props} as the island's {@code bf-p} hydration payload, seeds the
    * component's {@code ssrDefaults} from the manifest this instance was
    * built with (looked up by the snake_case registry key, or by
@@ -2452,7 +2873,7 @@ public final class Bf {
     if (engine == null) {
       throw new IllegalStateException(
           "bf.island('" + componentName + "', ...): this Bf instance has no PebbleEngine wired in "
-              + "(construct it via `new Bf(rootScopeId, engine, manifest)`).");
+              + "(construct it via `new Bf(engine, manifest)`).");
     }
     Map<String, Object> props = propsObj instanceof Map
         ? new LinkedHashMap<>((Map<String, Object>) propsObj)
@@ -2465,8 +2886,11 @@ public final class Bf {
               + "' in the build manifest");
     }
 
-    String scopeId = componentName + "_" + UUID.randomUUID().toString().replace("-", "").substring(0, 6);
-    Bf island = newRoot(scopeId, this, props.isEmpty() ? null : props);
+    // The island is a root: nothing compiled placed it. Its template names it
+    // (`client_root`) from the name and an empty call path, so two islands of one
+    // name get their ids from the occurrence number, in the order the host's
+    // template renders them. It shares this render's used-set.
+    Bf island = newRoot(this, props.isEmpty() ? null : props);
     island.callerKeys = new HashSet<>(props.keySet());
 
     // Like `render_child`: the caller's props, then the manifest's

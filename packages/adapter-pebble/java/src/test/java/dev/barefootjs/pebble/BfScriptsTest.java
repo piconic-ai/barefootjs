@@ -21,20 +21,20 @@ class BfScriptsTest {
 
   @Test
   void emptyByDefault() {
-    Bf bf = new Bf("Root_test");
+    Bf bf = new Bf().pinScopeId("Root_test");
     assertEquals("", bf.scripts());
   }
 
   @Test
   void oneScriptRegistration() {
-    Bf bf = new Bf("Root_test");
+    Bf bf = new Bf().pinScopeId("Root_test");
     bf.register_script("/assets/entry.js");
     assertEquals("<script type=\"module\" src=\"/assets/entry.js\"></script>", bf.scripts());
   }
 
   @Test
   void preloadsComeBeforeScripts_regardlessOfRegistrationOrder() {
-    Bf bf = new Bf("Root_test");
+    Bf bf = new Bf().pinScopeId("Root_test");
     bf.register_script("/assets/entry.js");
     bf.register_preload("/assets/entry.js");
     assertEquals(
@@ -45,7 +45,7 @@ class BfScriptsTest {
 
   @Test
   void duplicateScriptUrlRegistersOnlyOnce() {
-    Bf bf = new Bf("Root_test");
+    Bf bf = new Bf().pinScopeId("Root_test");
     bf.register_script("/assets/entry.js");
     bf.register_script("/assets/entry.js");
     bf.register_script("/assets/entry.js");
@@ -54,7 +54,7 @@ class BfScriptsTest {
 
   @Test
   void duplicatePreloadUrlRegistersOnlyOnce() {
-    Bf bf = new Bf("Root_test");
+    Bf bf = new Bf().pinScopeId("Root_test");
     bf.register_preload("/assets/entry.js");
     bf.register_preload("/assets/entry.js");
     assertEquals("<link rel=\"modulepreload\" href=\"/assets/entry.js\">", bf.scripts());
@@ -62,7 +62,7 @@ class BfScriptsTest {
 
   @Test
   void registrationOrderIsPreservedAmongDistinctUrls() {
-    Bf bf = new Bf("Root_test");
+    Bf bf = new Bf().pinScopeId("Root_test");
     bf.register_script("/assets/a.js");
     bf.register_script("/assets/b.js");
     bf.register_script("/assets/c.js");
@@ -75,15 +75,15 @@ class BfScriptsTest {
 
   @Test
   void urlIsHtmlEscaped() {
-    Bf bf = new Bf("Root_test");
+    Bf bf = new Bf().pinScopeId("Root_test");
     bf.register_script("/assets/a&b.js");
     assertTrue(bf.scripts().contains("a&amp;b.js"));
   }
 
   @Test
   void newRootSharesScriptsAcrossIndependentInstances() {
-    Bf first = new Bf("Header_test");
-    Bf second = Bf.newRoot("Sidebar_test", first);
+    Bf first = new Bf().pinScopeId("Header_test");
+    Bf second = Bf.newRoot(first).pinScopeId("Sidebar_test");
 
     first.register_script("/assets/header.js");
     second.register_script("/assets/sidebar.js");
@@ -100,8 +100,8 @@ class BfScriptsTest {
 
   @Test
   void newRootDedupesAcrossIndependentInstancesToo() {
-    Bf first = new Bf("Header_test");
-    Bf second = Bf.newRoot("Sidebar_test", first);
+    Bf first = new Bf().pinScopeId("Header_test");
+    Bf second = Bf.newRoot(first).pinScopeId("Sidebar_test");
 
     first.register_script("/assets/shared.js");
     second.register_script("/assets/shared.js");
@@ -111,15 +111,15 @@ class BfScriptsTest {
 
   @Test
   void newRootWithNoRootPropsHasEmptyPropsAttr() {
-    Bf first = new Bf("Header_test");
-    Bf second = Bf.newRoot("Sidebar_test", first);
+    Bf first = new Bf().pinScopeId("Header_test");
+    Bf second = Bf.newRoot(first).pinScopeId("Sidebar_test");
     assertEquals("", second.props_attr());
   }
 
   @Test
   void newRootSeedsItsOwnBfPMarkerIndependentlyOfSibling() {
-    Bf first = new Bf("Header_test", null, Map.of(), Map.of("title", "Header"));
-    Bf second = Bf.newRoot("Sidebar_test", first, Map.of("collapsed", true));
+    Bf first = new Bf(null, Map.of(), Map.of("title", "Header")).pinScopeId("Header_test");
+    Bf second = Bf.newRoot(first, Map.of("collapsed", true)).pinScopeId("Sidebar_test");
 
     assertTrue(first.props_attr().contains("Header"));
     assertTrue(second.props_attr().contains("collapsed"));

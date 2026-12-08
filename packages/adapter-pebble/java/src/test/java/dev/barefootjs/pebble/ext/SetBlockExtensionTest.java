@@ -32,7 +32,7 @@ class SetBlockExtensionTest {
         .build();
     PebbleTemplate compiled = engine.getTemplate(template);
     Map<String, Object> context = new LinkedHashMap<>(vars);
-    context.put("bf", new Bf("test"));
+    context.put("bf", new Bf());
     StringWriter writer = new StringWriter();
     compiled.evaluate(writer, context);
     return writer.toString();

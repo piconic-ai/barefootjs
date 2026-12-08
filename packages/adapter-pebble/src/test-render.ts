@@ -380,6 +380,17 @@ function encodeSpecials(value: unknown): unknown {
 }
 
 /**
+ * The harness's scope-id argument for a fixture's root: a string
+ * `__instanceId` pins it, `null` leaves it to the runtime (`Main.MINT_ROOT`),
+ * anything else is `test`.
+ */
+function rootScopeIdArg(props: Record<string, unknown> | undefined): string {
+  const id = props?.__instanceId
+  if (id === null) return '--mint-root'
+  return typeof id === 'string' ? id : 'test'
+}
+
+/**
  * Render a JSX component through `PebbleAdapter` end-to-end against the
  * real Java/Pebble runtime: compiles `source` (+ any `components`) to `.peb`
  * templates, writes the parent + every reachable child into one temp dir
@@ -516,7 +527,10 @@ export async function renderPebbleComponent(options: RenderOptions): Promise<str
 
     // Honour `__instanceId` from props for the root scope id (shared-component
     // fixtures pin `<ComponentName>_test`); default to 'test' otherwise.
-    const rootScopeIdRaw = typeof props?.__instanceId === 'string' ? props.__instanceId : 'test'
+    // `__instanceId: null` is the scope-id conformance input: no id is pinned,
+    // the root template names itself and the runtime mints the id, as a host's
+    // page root does (spec/scope-ids.md).
+    const rootScopeIdRaw = rootScopeIdArg(props)
 
     const vars = buildVars(props, ir)
     // (#1922) Request-scoped `searchParams()`: bind to an empty-query reader

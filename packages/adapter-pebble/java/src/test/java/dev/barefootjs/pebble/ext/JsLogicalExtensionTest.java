@@ -36,7 +36,7 @@ class JsLogicalExtensionTest {
         .extension(new JsLogicalExtension())
         .build();
     Map<String, Object> context = new HashMap<>();
-    context.put("bf", new Bf("test"));
+    context.put("bf", new Bf());
     context.put("zero", 0);
     context.put("empty", "");
     context.put("nan", Double.NaN);

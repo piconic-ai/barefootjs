@@ -48,7 +48,7 @@ class HelperVectorsTest {
       .setObjectToNumberStrategy(ToNumberPolicy.DOUBLE)
       .create();
 
-  private static final Bf BF = new Bf("test");
+  private static final Bf BF = new Bf().pinScopeId("test");
 
   @TestFactory
   Stream<DynamicTest> helperVectors() throws IOException {

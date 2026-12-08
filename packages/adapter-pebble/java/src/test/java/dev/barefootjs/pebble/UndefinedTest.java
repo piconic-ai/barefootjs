@@ -27,7 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class UndefinedTest {
 
   private static final Object U = Undefined.INSTANCE;
-  private static final Bf BF = new Bf("test");
+  private static final Bf BF = new Bf().pinScopeId("test");
 
   private static List<Object> list(Object... xs) {
     return new ArrayList<>(Arrays.asList(xs));
@@ -123,7 +123,7 @@ class UndefinedTest {
     assertEquals("[null,null]", BF.json(list(null, U)));
     assertEquals("{\"o\":{}}", BF.json(map("o", map("x", U))));
     assertSame(U, BF.json(U));
-    Bf root = new Bf("r", null, Map.of(), map("a", 1.0, "b", U));
+    Bf root = new Bf(null, Map.of(), map("a", 1.0, "b", U)).pinScopeId("r");
     assertEquals(" bf-p='{&quot;a&quot;:1}'", root.props_attr());
     assertEquals("<!--bf-scope:r|{\"a\":1}-->", root.scope_comment());
     // `'b' in props` holds for a present `undefined`.

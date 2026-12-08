@@ -37,7 +37,7 @@ class ReservedWordContextTest {
     PebbleEngine engine = engineFor(dir);
     PebbleTemplate template = engine.getTemplate(entry);
     Map<String, Object> context = new LinkedHashMap<>(vars);
-    context.put("bf", new Bf("test", engine, manifest));
+    context.put("bf", new Bf(engine, manifest).pinScopeId("test"));
     StringWriter writer = new StringWriter();
     template.evaluate(writer, context);
     return writer.toString();

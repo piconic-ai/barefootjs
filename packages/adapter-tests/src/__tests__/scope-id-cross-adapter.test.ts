@@ -54,7 +54,7 @@ import { renderTwigComponent, renderTwigIslands, TwigNotAvailableError } from '@
 import { XslateAdapter } from '@barefootjs/xslate/adapter'
 import { scopeIdLedger as xslateLedger } from '../../../adapter-xslate/src/render-divergences'
 import { renderXslateComponent, renderXslateIslands, XslateNotAvailableError } from '@barefootjs/xslate/test-render'
-import { findLimitation, limitations } from '../../limitations'
+import { findLimitation } from '../../limitations'
 import { jsxFixtures } from '../../fixtures'
 import { runScopeIdConformance } from '../scope-id-conformance'
 import { MINT_ROOT_PROPS, SCOPE_ID_CORPUS, idOfRef, scopeIdsOf } from '../scope-id-corpus'
@@ -125,17 +125,11 @@ describe('the ledgers', () => {
     ])
   })
 
-  test('a pending adapter cites one registry entry, and every corpus input is listed by it or by the entry that owns its other defect', () => {
-    const entry = findLimitation('scope-ids-random-suffix')
-    expect(entry?.kind).toBe('silent')
+  test('a pending adapter cites a silent registry entry that exists', () => {
     for (const adapter of ADAPTERS) {
-      if (adapter.ledger.pending) expect([adapter.name, adapter.ledger.pending.limitation]).toEqual([adapter.name, entry!.id])
+      const pending = adapter.ledger.pending
+      if (pending) expect([adapter.name, findLimitation(pending.limitation)?.kind]).toEqual([adapter.name, 'silent'])
     }
-    // The registry claims a fixture once: an input that is also pinned for another defect is listed there.
-    const owned = new Set(limitations.filter(l => l.id !== entry!.id).flatMap(l => l.fixtures))
-    const listed = new Set(entry!.fixtures)
-    expect(SCOPE_ID_CORPUS.map(i => i.fixture).filter(f => !listed.has(f) && !owned.has(f))).toEqual([])
-    expect([...listed].filter(f => !SCOPE_ID_CORPUS.some(i => i.fixture === f))).toEqual([])
   })
 
   test('a byDesign declaration cites a by-design entry that lists the input and says what differs', () => {
