@@ -19630,12 +19630,6 @@
             "server-component-loop-root-mints-own-scope"
           ]
         },
-        "minijinja": {
-          "kind": "render",
-          "limitations": [
-            "server-component-loop-root-mints-own-scope"
-          ]
-        },
         "pebble": {
           "kind": "render",
           "limitations": [
@@ -19645,12 +19639,6 @@
       },
       "scope-id-permanent-in-region": {
         "go-template": {
-          "kind": "render",
-          "limitations": [
-            "independent-root-across-units"
-          ]
-        },
-        "minijinja": {
           "kind": "render",
           "limitations": [
             "independent-root-across-units"
@@ -23182,12 +23170,6 @@
             "independent-root-across-units"
           ]
         },
-        "minijinja": {
-          "kind": "render",
-          "limitations": [
-            "independent-root-across-units"
-          ]
-        },
         "pebble": {
           "kind": "render",
           "limitations": [
@@ -23202,12 +23184,6 @@
             "independent-root-across-units"
           ]
         },
-        "minijinja": {
-          "kind": "render",
-          "limitations": [
-            "independent-root-across-units"
-          ]
-        },
         "pebble": {
           "kind": "render",
           "limitations": [
@@ -23217,12 +23193,6 @@
       },
       "unit-same-unit-child-keeps-host-link": {
         "go-template": {
-          "kind": "render",
-          "limitations": [
-            "independent-root-across-units"
-          ]
-        },
-        "minijinja": {
           "kind": "render",
           "limitations": [
             "independent-root-across-units"
@@ -26315,7 +26285,6 @@
       ],
       "adapters": [
         "go-template",
-        "minijinja",
         "pebble"
       ]
     },
@@ -27291,7 +27260,6 @@
       ],
       "adapters": [
         "go-template",
-        "minijinja",
         "pebble"
       ]
     },
@@ -27329,7 +27297,6 @@
       ],
       "adapters": [
         "go-template",
-        "minijinja",
         "pebble"
       ]
     },
