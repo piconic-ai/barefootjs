@@ -21,6 +21,9 @@ use BarefootJS;
     sub render_named {
         my ($self, $name, $bf, $vars) = @_;
         push @{ $self->{calls} }, { name => $name, bf => $bf, vars => {%$vars} };
+        # A compiled template starts by settling its scope id (`client_root`).
+        my ($component) = $name =~ m{([^/]+)\z};
+        $bf->client_root($component);
         $bf->register_script("/assets/$name.js");
         return '<div bf-s="' . $bf->scope_attr . '"' . $bf->props_attr . '>' . ($vars->{label} // '') . "</div>\n";
     }
@@ -83,8 +86,12 @@ subtest 'each instance gets its own scope, props and defaults' => sub {
         'template resolved from the manifest, including a non-primary export';
 
     my @scopes = map { $_->{bf}->_scope_id } @calls;
-    like $scopes[0], qr/^LikeButton_\d{6}$/, 'scope id is <Name>_<suffix>';
+    like $scopes[0], qr/^LikeButton_[0-9a-z]{6}$/, 'scope id is <Name>_<suffix>';
     isnt $scopes[0], $scopes[1], 'two instances of one component get distinct scope ids';
+    is $scopes[0], BarefootJS::ScopeId::scope_id('LikeButton', { kind => 'root', unit => { kind => 'document' }, path => '' }, 0),
+        'a host-placed root has an empty call path and k = 0';
+    is $scopes[1], BarefootJS::ScopeId::scope_id('LikeButton', { kind => 'root', unit => { kind => 'document' }, path => '' }, 1),
+        'the second island of that name gets the next occurrence, in render order';
 
     like $a->{html}, qr/bf-p='\{&#34;id&#34;:1,&#34;initial&#34;:12\}'/, 'bf-p carries the first instance props';
     like $b->{html}, qr/bf-p='\{&#34;id&#34;:2,&#34;initial&#34;:3\}'/, 'bf-p carries the second instance props';
@@ -125,7 +132,7 @@ subtest 'manifest components (same file or imported) become child renderers' => 
     $root->_child_renderers->{chip}->({}, $root);
     my $chip = $backend->{calls}[-1];
     is $chip->{name}, 'widgets/Chip', 'a subdirectory component loads its build path';
-    like $chip->{bf}->_scope_id, qr/^Chip_\d{6}$/, 'and is scoped by its export name, the prefix the client hydrates by';
+    ok $chip->{bf}->_recv, 'a child renderer places it (`child_of`), its template then names the component';
 
     my $other = new_root($backend);
     my $kept = sub { 'kept' };
@@ -140,6 +147,7 @@ subtest 'a server-only tree in an island names no host' => sub {
         our @ISA = ('RecordingBackend');
         sub render_named {
             my ($self, $name, $bf, $vars) = @_;
+            $bf->server_root($name);
             my $open = '<i bf-s="' . $bf->scope_attr . '" ' . $bf->hydration_attrs(0) . '>';
             return $open . 'row</i>' if $name eq 'Row';
             return $open . $bf->render_from_server('row', _bf_slot => 's0') . '</i>';
@@ -159,7 +167,7 @@ subtest 'a server-only tree in an island names no host' => sub {
     local $BarefootJS::ISLAND_PROPS = { leaked => 1 };
     my $html = $root->island('Page')->{html};
 
-    like $html, qr/^<i bf-s="Page_\d{6}" ><i bf-s="Page_\d{6}_s0" >row<\/i><\/i>$/, 'no bf-h, no bf-m';
+    like $html, qr/^<i bf-s="Page_[0-9a-z]{6}" ><i bf-s="Page_[0-9a-z]{6}_s0" >row<\/i><\/i>$/, 'no bf-h, no bf-m';
 };
 
 subtest 'an omitted prop is reported as not passed' => sub {

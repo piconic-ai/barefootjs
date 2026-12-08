@@ -51,15 +51,34 @@ sub new ($class, %args) {
     # needed here — a plain Kolon, html-escaping instance suffices.
     my $xslate = $args{xslate};
     unless ($xslate) {
+        my %options = %{ $args{xslate_options} // {} };
+        # A `warn_handler` of the caller still sees the ordinary warnings; the
+        # errors of a method call are raised before it (`_warn_handler`).
+        my $warn_handler = _warn_handler(delete $options{warn_handler});
         $xslate = Text::Xslate->new(
             syntax => 'Kolon',
             type   => 'html',
             ($args{path} ? (path => $args{path}) : ()),
-            %{ $args{xslate_options} // {} },
+            %options,
+            warn_handler => $warn_handler,
         );
     }
 
     return bless { xslate => $xslate, json_encoder => $json_encoder }, $class;
+}
+
+# The `warn_handler` of the Text::Xslate the backend builds. Text::Xslate turns
+# a `die` inside a method call into a warning and carries on with an empty
+# value. A runtime error (a prop that cannot cross into another scope unit, a
+# row key that is not finite, a missing child renderer) must fail the render, as
+# it does under Mojolicious: a page written past it carries an empty `bf-s`.
+# Such a warning ends in "exception caught on method call" and is raised again;
+# any other goes to the caller's own handler, else to `warn`.
+sub _warn_handler ($custom) {
+    return sub ($message) {
+        die $message if $message =~ /exception caught on (?:method )?call/;
+        return $custom ? $custom->($message) : warn $message;
+    };
 }
 
 sub xslate ($self) { return $self->{xslate} }
@@ -127,7 +146,12 @@ mirroring Mojo EP's C<< <%== >> versus C<< <%= >>.
 
 Constructs a backend. Accepts a pre-built C<xslate> instance, or a C<path>
 (arrayref of template directories) plus optional C<xslate_options> to build a
-Kolon, html-escaping Text::Xslate. C<json_encoder> overrides the default
+Kolon, html-escaping Text::Xslate. The instance the backend builds fails a
+render when a method call dies (Text::Xslate would otherwise warn and render
+an empty value, which hides the runtime's errors, such as a prop that cannot
+cross into another scope unit); a C<warn_handler> in C<xslate_options> still
+receives every other warning. A pre-built instance needs a C<warn_handler> that
+raises a method-call error as well. C<json_encoder> overrides the default
 canonical L<JSON::PP> encoder.
 
 No custom Kolon C<function> map is needed: the C<@barefootjs/xslate> adapter

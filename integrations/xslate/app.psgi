@@ -145,12 +145,10 @@ sub ssr_vars ($component, $props) {
     return BarefootJS::_derive_stash_from_defaults($defaults, $props // {});
 }
 
-sub rand_suffix () { return substr(sprintf('%f', rand()) =~ s/^0\.//r, 0, 6) }
-
 sub render_component ($component, %opts) {
     my $bf = BarefootJS->new(undef, { backend => $backend });
-    my $scope_id = $component . '_' . rand_suffix();
-    $bf->_scope_id($scope_id);
+    # No scope id is set here: the component's template settles it
+    # (`client_root`), the runtime minting it from the component's name.
     $bf->_props($opts{props}) if $opts{props};
 
     my $children    = $opts{children}    // {};
@@ -169,25 +167,18 @@ sub render_component ($component, %opts) {
         # Vite migration; surfaced once real perl/Text::Xslate first ran
         # this route end to end).
         $bf->register_child_renderer($child_name, sub ($props, $caller = undef) {
-            my $child_bf = BarefootJS->new(undef, { backend => $backend });
-            # Loop children carry no _bf_slot; fall back to template + suffix so
-            # each instance gets a distinct scope id (client JS finds children
-            # by scope). Slot children pin to <parent>_<slot>.
-            my $slot_id = delete $props->{_bf_slot};
-            $child_bf->_scope_id($slot_id ? "${scope_id}_${slot_id}"
-                                          : "${child_template}_" . rand_suffix());
-            $child_bf->_is_child(1);
-            # Share the parent's script collector so a child's register_script
-            # de-dupes against the page's existing <script> set. `_portal_
-            # elements` shares the same arrayref propagation (#3119): an
-            # `ssrPortalOwnerScope`-flagged element (DialogContent,
+            # `child_of` places the child from what the compiled call passed
+            # (host scope and slot, row path, unit; client JS finds children by
+            # scope) and shares the parent's script collector, so a child's
+            # register_script de-dupes against the page's existing <script> set,
+            # and the `_portal_elements` arrayref (#3119: an
+            # `ssrPortalOwnerScope`-flagged element -- DialogContent,
             # DropdownMenuContent, PopoverContent, the explicit `<Portal>`
-            # component) inside a hand-registered child like this one needs
-            # to reach the SAME collector the page root reads back via
-            # `$bf->portals` below.
-            $child_bf->_scripts($bf->_scripts);
-            $child_bf->_script_seen($bf->_script_seen);
-            $child_bf->_portal_elements($bf->_portal_elements);
+            # component -- inside a hand-registered child like this one must
+            # reach the SAME collector the page root reads back via
+            # `$bf->portals` below), with the registry and scope-id used-set.
+            # The child's own template settles its id.
+            my $child_bf = $bf->child_of($caller, $props);
             # The child's ssrDefaults applied to its props, then the props
             # themselves, then the route's `signal_init` for a signal whose
             # initial value the manifest cannot express statically.
@@ -504,30 +495,19 @@ sub _esc ($s) { return BarefootJS::_html_escape($s) }
 
 # Register a renderer for a flat (non-`ui/*`) child component from the build
 # manifest (`post_list_item` → PostListItem, `reader_toolbar` → ReaderToolbar):
-# a fresh child scope chained off the caller's slot, the shared script collector
-# + renderer registry, and the manifest's ssrDefaults seeded (caller prop wins).
+# a child placed by `child_of` (the caller's slot and row path, the shared script
+# collector + renderer registry), with the manifest's ssrDefaults seeded (caller
+# prop wins).
 sub _register_blog_child ($parent_bf, $slot, $component, $extra_seed = {}) {
     my $entry = $MANIFEST->{$component} or return;
     my $defaults = $entry->{ssrDefaults};
     $parent_bf->register_child_renderer($slot, sub {
         my ($props, $caller) = @_;
-        my $host = $caller // $parent_bf;
-        my $host_scope = $host->_scope_id;
-        my $child = BarefootJS->new(undef, { backend => $backend });
-        my $slot_id  = delete $props->{_bf_slot};
-        my $data_key = delete $props->{key};
-        $child->_data_key($data_key) unless BarefootJS::Undefined::is_nullish($data_key);
-        $child->_scope_id($slot_id ? "${host_scope}_${slot_id}"
-                                   : "${component}_" . rand_suffix());
-        $child->_is_child(1);
-        if ($slot_id) { $child->_bf_parent($host_scope); $child->_bf_mount($slot_id) }
-        $child->_child_renderers($parent_bf->_child_renderers);
-        $child->_scripts($parent_bf->_scripts);
-        $child->_script_seen($parent_bf->_script_seen);
-        # Shares the SAME arrayref as `_scripts` above (#3119) so a portal-
-        # owning element nested inside this child reaches the same
-        # collector the page root reads back via `$root->portals`.
-        $child->_portal_elements($parent_bf->_portal_elements);
+        # `child_of` places the child from what the compiled call passed (host
+        # scope and slot, row path, unit, JSX `key`) and shares this render's
+        # registry, script and portal collectors (#3119) and scope-id used-set
+        # with it; the child's own template settles its id.
+        my $child = $parent_bf->child_of($caller, $props);
         my %extra = $defaults
             ? BarefootJS::_derive_stash_from_defaults($defaults, $props) : ();
         # Per-child SSR seeds the static extractor can't supply (e.g. NowPlaying's
@@ -543,15 +523,15 @@ sub _register_blog_child ($parent_bf, $slot, $component, $extra_seed = {}) {
 #   $children — slot key → child template to register for nested render_child
 sub blog_island ($root, $component, $props = {}, $extra = {}, $children = {}) {
     my $bf = BarefootJS->new(undef, { backend => $backend });
-    $bf->_scope_id($component . '_' . rand_suffix());
+    # The island's own template settles its scope id (`client_root`): a root
+    # with an empty call path, told apart from the page's other islands of the
+    # same name by render order, from the used-set `share_with` hands it.
     $bf->_props($props) if %$props;
-    $bf->_scripts($root->_scripts);
-    $bf->_script_seen($root->_script_seen);
-    $bf->_child_renderers($root->_child_renderers);
-    # Shares the SAME arrayref as `_scripts` above (#3119): an
-    # `ssrPortalOwnerScope`-flagged element inside this island needs to
-    # reach the SAME collector `blog_page` reads back via `$root->portals`.
-    $bf->_portal_elements($root->_portal_elements);
+    # Shares the render's registry, script collector, scope-id used-set and
+    # portal collector (#3119: an `ssrPortalOwnerScope`-flagged element inside
+    # this island must reach the SAME collector `blog_page` reads back via
+    # `$root->portals`).
+    $root->share_with($bf);
     # Each child is `slot => 'Template'` or `slot => ['Template', \%extra_seed]`.
     for my $slot (keys %$children) {
         my $spec = $children->{$slot};

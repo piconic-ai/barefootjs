@@ -19636,19 +19636,7 @@
             "server-component-loop-root-mints-own-scope"
           ]
         },
-        "mojolicious": {
-          "kind": "render",
-          "limitations": [
-            "server-component-loop-root-mints-own-scope"
-          ]
-        },
         "pebble": {
-          "kind": "render",
-          "limitations": [
-            "server-component-loop-root-mints-own-scope"
-          ]
-        },
-        "xslate": {
           "kind": "render",
           "limitations": [
             "server-component-loop-root-mints-own-scope"
@@ -19668,19 +19656,7 @@
             "independent-root-across-units"
           ]
         },
-        "mojolicious": {
-          "kind": "render",
-          "limitations": [
-            "independent-root-across-units"
-          ]
-        },
         "pebble": {
-          "kind": "render",
-          "limitations": [
-            "independent-root-across-units"
-          ]
-        },
-        "xslate": {
           "kind": "render",
           "limitations": [
             "independent-root-across-units"
@@ -23212,19 +23188,7 @@
             "independent-root-across-units"
           ]
         },
-        "mojolicious": {
-          "kind": "render",
-          "limitations": [
-            "independent-root-across-units"
-          ]
-        },
         "pebble": {
-          "kind": "render",
-          "limitations": [
-            "independent-root-across-units"
-          ]
-        },
-        "xslate": {
           "kind": "render",
           "limitations": [
             "independent-root-across-units"
@@ -23244,19 +23208,7 @@
             "independent-root-across-units"
           ]
         },
-        "mojolicious": {
-          "kind": "render",
-          "limitations": [
-            "independent-root-across-units"
-          ]
-        },
         "pebble": {
-          "kind": "render",
-          "limitations": [
-            "independent-root-across-units"
-          ]
-        },
-        "xslate": {
           "kind": "render",
           "limitations": [
             "independent-root-across-units"
@@ -23276,19 +23228,7 @@
             "independent-root-across-units"
           ]
         },
-        "mojolicious": {
-          "kind": "render",
-          "limitations": [
-            "independent-root-across-units"
-          ]
-        },
         "pebble": {
-          "kind": "render",
-          "limitations": [
-            "independent-root-across-units"
-          ]
-        },
-        "xslate": {
           "kind": "render",
           "limitations": [
             "independent-root-across-units"
@@ -26376,9 +26316,7 @@
       "adapters": [
         "go-template",
         "minijinja",
-        "mojolicious",
-        "pebble",
-        "xslate"
+        "pebble"
       ]
     },
     "index-read-capitalised-key-only": {
@@ -27354,9 +27292,7 @@
       "adapters": [
         "go-template",
         "minijinja",
-        "mojolicious",
-        "pebble",
-        "xslate"
+        "pebble"
       ]
     },
     "server-component-children-toggled-by-client": {
@@ -27394,9 +27330,7 @@
       "adapters": [
         "go-template",
         "minijinja",
-        "mojolicious",
-        "pebble",
-        "xslate"
+        "pebble"
       ]
     },
     "server-read-unlowered-operator": {

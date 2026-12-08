@@ -15,6 +15,7 @@ sub spew { my ($name, $body) = @_;
     open my $fh, '>:encoding(UTF-8)', File::Spec->catfile($dir, $name) or die $!;
     print $fh $body; close $fh }
 spew('LikeButton.tx', <<'TX');
+: my $_bf_root = $bf.client_root('LikeButton');
 : my $_bf_reg0 = $bf.register_script('/client/LikeButton.js');
 : my $likes = $initial;
 <button bf-s="<: $bf.scope_attr() :>" <: $bf.hydration_attrs() | mark_raw :> <: $bf.props_attr() | mark_raw :>><: if ($liked) { :>♥<: } else { :>♡<: } :> <: $bf.string($likes) :></button>
@@ -49,7 +50,10 @@ my $html = $backend->render_named('index', $bf, {
 my @scopes = $html =~ /bf-s="([^"]+)"/g;
 is scalar(@scopes), 2, 'two islands';
 isnt $scopes[0], $scopes[1], 'distinct scope ids';
-like $html, qr{<li>&lt;A&gt; <button bf-s="LikeButton_\d{6}" bf-r=""  bf-p='\{&#34;id&#34;:1,&#34;initial&#34;:12\}'>♡ 12</button></li>},
+my $root = sub { BarefootJS::ScopeId::scope_id('LikeButton', { kind => 'root', unit => { kind => 'document' }, path => '' }, $_[0]) };
+is \@scopes, [$root->(0), $root->(1)],
+    'host-placed roots: empty call path, one occurrence per island in render order';
+like $html, qr{<li>&lt;A&gt; <button bf-s="LikeButton_[0-9a-z]{6}" bf-r=""  bf-p='\{&#34;id&#34;:1,&#34;initial&#34;:12\}'>♡ 12</button></li>},
     'island markup emitted raw, host interpolation still escaped';
 like $html, qr{bf-p='\{&#34;id&#34;:2,&#34;initial&#34;:3\}'>♡ 3</button>}, 'second instance';
 is [$html =~ m{<script type="module" src="([^"]+)"}g], ['/client/LikeButton.js'], 'script once';

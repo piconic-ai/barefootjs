@@ -56,6 +56,19 @@ export function templateBaseName(path: string, extension: string): string {
 }
 
 /**
+ * The script lines that name the root instance's scope id (see
+ * `renderXslateComponent`): a pinned `__instanceId` keeps it, `null` leaves it
+ * to the runtime.
+ */
+function rootScopeIdScript(props: Record<string, unknown> | undefined): string {
+  if (props?.__instanceId === null) return '# The runtime mints the root id (`client_root` / `server_root`).'
+  const id = typeof props?.__instanceId === 'string' ? props.__instanceId : 'test'
+  return `# A fixture that pins its root id keeps it; the shared-component fixtures
+# match the scope ids Hono / Go emit.
+$bf->_scope_id('${escapePerlSingleQuoted(id)}');`
+}
+
+/**
  * Escape a string for safe embedding inside a Perl single-quoted
  * literal (`'…'`). Single-quoted Perl strings honour only two
  * metacharacters: `\\` and `\'`.
@@ -250,11 +263,13 @@ export async function renderXslateComponent(options: RenderOptions): Promise<str
     const { propsPerl, userPropsPerl } = buildPerlProps(componentName, props, ir)
     const rootSeed = rootSeedPerl(props, ir)
 
-    // Honour `__instanceId` from props for the root scope id so
-    // shared-component fixtures (which pin `<ComponentName>_test`) match
-    // cross-adapter; default to 'test' otherwise.
-    const rootScopeIdRaw = typeof props?.__instanceId === 'string' ? props.__instanceId : 'test'
-    const rootScopeId = escapePerlSingleQuoted(rootScopeIdRaw)
+    // The root's scope id: a fixture that pins it (`__instanceId:
+    // '<ComponentName>_test'`, the shared-component fixtures) keeps it, and so
+    // does one that says nothing (`'test'`). `__instanceId: null` is the
+    // scope-id conformance input: the runtime mints the root id itself
+    // (`client_root` / `server_root`), as it does for a page root a host
+    // renders (spec/scope-ids.md "Positions").
+    const rootScopeIdLines = rootScopeIdScript(props)
 
     // Build child-renderer registration for Perl.
     const childRenderers = buildChildRenderers(childTemplates, ir)
@@ -277,9 +292,7 @@ binmode(STDOUT, ':utf8');
 # .filter / .every / .some lowering.
 my $backend = BarefootJS::Backend::Xslate->new(path => ['${tempDir}']);
 my $bf = BarefootJS->new(undef, { backend => $backend });
-# Honour an explicit __instanceId so shared-component fixtures match the
-# scope ids Hono / Go emit; default to 'test'.
-$bf->_scope_id('${rootScopeId}');
+${rootScopeIdLines}
 
 my $props = ${propsPerl};
 ${rootSeed}# Mirrors production's \`props_attr\` contract (BarefootJS.pm's \`_props\`
@@ -288,7 +301,7 @@ ${rootSeed}# Mirrors production's \`props_attr\` contract (BarefootJS.pm's \`_pr
 # this harness must call it explicitly.
 #
 # \$user_props — NOT \$props above — is what \`_props\` gets: \$props is
-# this harness's internal vars hash (scope_id, \`undef\` placeholders,
+# this harness's internal vars hash (\`undef\` placeholders,
 # signal/memo seed values, and — when the component imports searchParams —
 # a SearchParams reader object), none of which a real Plack route handler
 # has or passes. Production's bf-p carries none of those, only the
@@ -398,7 +411,13 @@ function buildChildRenderers(
     // `$caller_bf` is the instance whose template invoked render_child
     // (#1897) — nested children chain their scope/slot identity off it.
     lines.push(`    my ($child_props, $caller_bf) = @_;`)
-    lines.push(`    my $host_scope = (defined $caller_bf ? $caller_bf->_scope_id : $bf->_scope_id);`)
+    // The one place that turns what a compiled call passes into the child's
+    // position (host scope + slot, row path, unit, unsendable props): the
+    // production runtime's \`child_of\`, which the manifest renderer and a
+    // host's own renderers call too. It takes the reserved \`_bf_*\` keys and
+    // \`key\` off \`$child_props\`, and shares this render's registry,
+    // collectors (#1897, #3119) and used-set with the child.
+    lines.push(`    my $child_bf = $bf->child_of($caller_bf, $child_props);`)
     // A child that destructures a rest bag references `$<rest>` in its
     // template; seed it with an empty hashref when the caller didn't pass
     // one so Kolon's var lookup doesn't fault.
@@ -412,7 +431,7 @@ function buildChildRenderers(
       // never reads. Keep-set uses CALLER-facing names (`sourceName ?? name`)
       // — `$child_props` is keyed by whatever the calling template passed.
       const paramNames = (childIR.metadata.propsParams ?? []).map(p => p.sourceName ?? p.name)
-      const keep = JSON.stringify([...new Set([...paramNames, restPropsName, 'children', 'key', '_bf_slot'])])
+      const keep = JSON.stringify([...new Set([...paramNames, restPropsName, 'children'])])
       lines.push(`    {`)
       lines.push(`      my %keep = map { $_ => 1 } @{ ${perlArrayLiteral(keep)} };`)
       lines.push(`      for my $k (grep { !$keep{$_} } keys %$child_props) {`)
@@ -420,33 +439,6 @@ function buildChildRenderers(
       lines.push(`      }`)
       lines.push(`    }`)
     }
-    lines.push(`    my $slot_id = delete $child_props->{_bf_slot};`)
-    lines.push(`    my $child_bf = BarefootJS->new(undef, { backend => $backend });`)
-    // JSX `key` (reserved prop) → data-key on the child scope root, for keyed
-    // loop reconciliation parity with Hono.
-    lines.push(`    my $data_key = delete $child_props->{key};`)
-    lines.push(`    $child_bf->_data_key($data_key) unless BarefootJS::Undefined::is_nullish($data_key);`)
-    // A loop child (no slot) gets a fresh `<ComponentName>_<rand>` id per
-    // iteration — the PascalCase name is what `normalizeHTML` canonicalises to
-    // `<ComponentName>_*`; a slotted child derives from the parent scope.
-    lines.push(`    $child_bf->_scope_id($slot_id ? $host_scope . '_' . $slot_id : '${componentName}_' . BarefootJS::scope_id_suffix());`)
-    lines.push(`    $child_bf->_is_child(1);`)
-    lines.push(`    if ($slot_id) { $child_bf->_bf_parent($host_scope); $child_bf->_bf_mount($slot_id); }`)
-    // (#1897) A child template may itself call `$bf.render_child(...)`
-    // (AccordionTrigger renders ChevronDownIcon) — inside that template
-    // `$bf` is THIS fresh child instance, whose renderer registry starts
-    // empty, so the nested call silently rendered ''. Share the parent's
-    // registry so nested child renders resolve.
-    lines.push(`    $child_bf->_child_renderers($bf->_child_renderers);`)
-    lines.push(`    $child_bf->_scripts($bf->_scripts);`)
-    lines.push(`    $child_bf->_script_seen($bf->_script_seen);`)
-    // Shares the root's `_portal_elements` arrayref (#3119) — same
-    // reference-propagation `_register_manifest_child` does in production
-    // (see `BarefootJS.pm`'s `register_portal_element` docstring): an
-    // `ssrPortalOwnerScope`-flagged element nested inside a child template
-    // (e.g. DialogContent inside Dialog) must reach the SAME collector
-    // this harness reads back via `$bf->portals` after rendering.
-    lines.push(`    $child_bf->_portal_elements($bf->_portal_elements);`)
     // Seed template vars through the production `_derive_stash_from_defaults`
     // — resolves each entry's `propName` against the REAL `$child_props`,
     // falling back to the static `value`; `isRestProps` entries pass the
@@ -526,9 +518,6 @@ function buildPerlProps(
   ir: ComponentIR,
 ): { propsPerl: string; userPropsPerl: string } {
   const entries: string[] = []
-
-  const explicitScope = typeof props?.__instanceId === 'string' ? props.__instanceId : 'test'
-  entries.push(`scope_id => '${escapePerlSingleQuoted(explicitScope)}'`)
 
   // Every declared prop, signal and memo is seeded by the production
   // `BarefootJS::_derive_stash_from_defaults` over the caller's props, in the
