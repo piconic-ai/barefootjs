@@ -600,3 +600,49 @@ export function Page(props: { enabled?: boolean; label?: string }) {
     expect(refusals).toBeGreaterThan(0)
   })
 })
+
+// A spread of an object the template cannot read may overwrite any key: an entry before it is not known to survive.
+describe('pebble scope ids: a callback read through local objects with an unreadable spread', () => {
+  const PAGE_SPREAD = (setup: string) => `
+'use client'
+import { createSignal } from '@barefootjs/client'
+import { Dock } from './dock'
+export function Page(props: { extra?: Record<string, unknown> }) {
+  const [n, setN] = createSignal(0)
+  ${setup}
+  return (
+    <section>
+      <button onClick={() => setN(n() + 1)}>{n()}</button>
+      <Dock pinned={true} onPick={callbacks.pick} />
+    </section>
+  )
+}
+`
+  const run = async (source: string, extra: Record<string, unknown>, adapter: 'hono' | 'pebble'): Promise<string> => {
+    const common = { source, components: { './note.tsx': NOTE, './dock.tsx': DOCK }, componentName: 'Page', props: { ...MINT_ROOT_PROPS, extra } }
+    try {
+      const html = adapter === 'hono'
+        ? await renderHonoComponent({ ...common, adapter: new HonoAdapter() })
+        : await renderPebbleComponent({ ...common, adapter: new PebbleAdapter() })
+      return refs(html).join('|')
+    } catch (err) {
+      if (err instanceof JavaNotAvailableError) return 'skipped'
+      return 'refused'
+    }
+  }
+  const SETUPS = [
+    ['a nested literal spread', 'const extra = { ...props.extra }\n  const callbacks = { pick: setN, ...extra }'],
+    ['a direct spread', 'const callbacks = { pick: setN, ...props.extra }'],
+  ] as const
+  for (const [title, setup] of SETUPS) {
+    // The caller overwrites the key: the function never reaches the call. (When the spread leaves the key alone Hono
+    // refuses the function; a template cannot see what an unreadable object holds, which the changeset states.)
+    for (const extra of [{ pick: null }]) {
+      test(`${title}, the caller passes ${JSON.stringify(extra)}`, async () => {
+        const actual = await run(PAGE_SPREAD(setup), extra, 'pebble')
+        if (actual === 'skipped') return
+        expect(actual).toBe(await run(PAGE_SPREAD(setup), extra, 'hono'))
+      }, 60_000)
+    }
+  }
+})
