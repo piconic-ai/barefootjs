@@ -64,6 +64,8 @@ describe('computeFileScope with a project root', () => {
     expect(computeFileScope('/server/share/app/src/Layout.tsx', root)).toBe(computeFileScope('/server/share/app/src/Layout.tsx'))
     expect(computeFileScope('C:work/app/src/Layout.tsx', 'C:/work/app')).toBe(computeFileScope('c:work/app/src/Layout.tsx'))
     expect(computeFileScope('C:/work/app/src/Layout.tsx', 'C:/work/app')).toBe(computeFileScope('src/Layout.tsx'))
+    expect(computeFileScope('C://work/app/src/Layout.tsx', 'C:/work/app')).toBe(computeFileScope('src/Layout.tsx'))
+    expect(computeFileScope('///work/app/src/Layout.tsx', '/work/app')).toBe(computeFileScope('src/Layout.tsx'))
   })
 
   test('a relative file under an absolute root has no relative form and keeps its own path', () => {

@@ -38,8 +38,11 @@ import type { ImportInfo } from '../types.ts'
  */
 function parsePath(path: string): { anchor: string; parts: string[] } {
   const text = path.replace(/\\/g, '/')
-  const prefix = /^(?:[A-Za-z]:)?(?:\/\/(?!\/)|\/)?/.exec(text)![0]
-  const anchor = prefix.replace(/^[A-Za-z]:/, drive => drive.toLowerCase())
+  // A drive takes every separator after it (`C:/` and `C://` are one place); only a path with no
+  // drive can start a UNC share (`//`, exactly two separators) or be rooted (`/`).
+  const prefix = /^[A-Za-z]:\/*|^\/\/(?!\/)|^\/+/.exec(text)?.[0] ?? ''
+  const drive = /^[A-Za-z]:/.test(prefix)
+  const anchor = drive ? `${prefix[0].toLowerCase()}:${prefix.length > 2 ? '/' : ''}` : prefix === '//' ? '//' : prefix === '' ? '' : '/'
   const parts: string[] = []
   for (const part of text.slice(prefix.length).split('/')) {
     if (part === '' || part === '.') continue
