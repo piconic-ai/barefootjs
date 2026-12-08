@@ -62,7 +62,7 @@ fn render(src: &str, vars: JsValue) -> String {
     let dir = TempDir::new("render");
     std::fs::write(dir.0.join("t.j2"), src).unwrap();
     let env = backend_minijinja::build_environment(&dir.0);
-    let root = BfInstance::root(RenderSession::new(), "test");
+    let root = BfInstance::root(RenderSession::new()).pin_scope_id("test");
     backend_minijinja::render_named(&env, "t", root.as_mj_value(), &vars).unwrap()
 }
 
@@ -122,7 +122,7 @@ fn json_follows_json_stringify() {
 
 #[test]
 fn bf_p_drops_an_undefined_prop() {
-    let mut root = BfInstance::root(RenderSession::new(), "test");
+    let mut root = BfInstance::root(RenderSession::new()).pin_scope_id("test");
     root.props = Some(obj(vec![("a", N), ("b", U), ("c", arr(vec![U]))]));
     let dir = TempDir::new("bfp");
     std::fs::write(dir.0.join("t.j2"), "{{ bf.props_attr() }}").unwrap();
@@ -221,7 +221,7 @@ fn search_params_get_of_an_absent_key_is_null() {
     let dir = TempDir::new("sp");
     std::fs::write(dir.0.join("t.j2"), "{{ bf.is_null(searchParams.get('b')) }}").unwrap();
     let env = backend_minijinja::build_environment(&dir.0);
-    let root = BfInstance::root(RenderSession::new(), "test");
+    let root = BfInstance::root(RenderSession::new()).pin_scope_id("test");
     let extra = vec![("searchParams".to_string(), SearchParams::new("a=1").to_value())];
     let out = backend_minijinja::render_entry(&env, "t", root.as_mj_value(), &obj(vec![]), &extra).unwrap();
     assert_eq!(out, "true");
@@ -283,7 +283,7 @@ fn render_child_seeds_undefined_and_keeps_null() {
         },
     );
     let env = backend_minijinja::build_environment(&dir.0);
-    let root = BfInstance::root(Arc::clone(&session), "test");
+    let root = BfInstance::root(Arc::clone(&session)).pin_scope_id("test");
     let out = backend_minijinja::render_named(&env, "parent", root.as_mj_value(), &obj(vec![])).unwrap();
     assert_eq!(out, "D/undefined|null/null|D/undefined");
 }

@@ -55,9 +55,9 @@ fn no_ssr_defaults() -> JsValue {
 #[test]
 fn nested_render_child_chains_scope_off_the_caller_not_the_registrant() {
     let dir = TempDir::new("nested");
-    dir.write("root.j2", "{{ bf.render_child('mid', {'_bf_slot': 's0'}) | safe }}");
-    dir.write("mid.j2", "[{{ bf.scope_attr() }}:{{ bf.render_child('leaf', {'_bf_slot': 'inner'}) | safe }}]");
-    dir.write("leaf.j2", "leaf@{{ bf.scope_attr() }}");
+    dir.write("root.j2", "{{ bf.render_child('mid', {}, {'slot': 's0'}) | safe }}");
+    dir.write("mid.j2", "{% set bf = bf.server_root('Mid') %}[{{ bf.scope_attr() }}:{{ bf.render_child('leaf', {}, {'slot': 'inner'}) | safe }}]");
+    dir.write("leaf.j2", "{% set bf = bf.server_root('Leaf') %}leaf@{{ bf.scope_attr() }}");
 
     let env = backend_minijinja::build_environment(&dir.0);
     let session = RenderSession::new();
@@ -70,7 +70,7 @@ fn nested_render_child_chains_scope_off_the_caller_not_the_registrant() {
         ChildRendererSpec { component_name: "Leaf".to_string(), template: "leaf".to_string(), ssr_defaults: no_ssr_defaults(), rest_props_name: None, param_names: vec![] },
     );
 
-    let root = BfInstance::root(Arc::clone(&session), "Root_test");
+    let root = BfInstance::root(Arc::clone(&session)).pin_scope_id("Root_test");
     let out = backend_minijinja::render_entry(&env, "root", root.as_mj_value(), &no_defaults(), &[]).unwrap();
 
     // `mid`'s scope is `<root scope>_s0`; `leaf` is rendered from INSIDE
@@ -88,7 +88,7 @@ fn missing_renderer_propagates_as_render_error() {
 
     let env = backend_minijinja::build_environment(&dir.0);
     let session = RenderSession::new();
-    let root = BfInstance::root(session, "Root_test");
+    let root = BfInstance::root(session).pin_scope_id("Root_test");
     let err = backend_minijinja::render_entry(&env, "root", root.as_mj_value(), &no_defaults(), &[]).unwrap_err();
     assert!(err.to_string().contains("No renderer registered for child component 'missing'"), "unexpected error: {err}");
 }
@@ -105,7 +105,7 @@ fn reserved_word_prop_is_mangled() {
         "kw".to_string(),
         ChildRendererSpec { component_name: "Kw".to_string(), template: "kw".to_string(), ssr_defaults: no_ssr_defaults(), rest_props_name: None, param_names: vec![] },
     );
-    let root = BfInstance::root(session, "Root_test");
+    let root = BfInstance::root(session).pin_scope_id("Root_test");
     let out = backend_minijinja::render_entry(&env, "root", root.as_mj_value(), &no_defaults(), &[]).unwrap();
     assert_eq!(out, "x-y");
 }
@@ -133,7 +133,7 @@ fn rest_bag_routing_and_ssr_defaults_merge() {
             param_names: vec!["title".to_string()],
         },
     );
-    let root = BfInstance::root(session, "Root_test");
+    let root = BfInstance::root(session).pin_scope_id("Root_test");
     let out = backend_minijinja::render_entry(&env, "root", root.as_mj_value(), &no_defaults(), &[]).unwrap();
     assert_eq!(out, "Hi|Sub|E|dark");
 }
@@ -167,7 +167,7 @@ fn aliased_prop_resolves_callers_facing_key_onto_local_template_var() {
             param_names: vec!["n".to_string()],
         },
     );
-    let root = BfInstance::root(session, "Root_test");
+    let root = BfInstance::root(session).pin_scope_id("Root_test");
     let out = backend_minijinja::render_entry(&env, "root", root.as_mj_value(), &no_defaults(), &[]).unwrap();
     assert_eq!(out, "7");
 }
@@ -176,7 +176,7 @@ fn aliased_prop_resolves_callers_facing_key_onto_local_template_var() {
 fn loop_child_without_slot_gets_a_fresh_component_prefixed_scope() {
     let dir = TempDir::new("loopchild");
     dir.write("root.j2", "{{ bf.render_child('item', {}) }}|{{ bf.render_child('item', {}) }}");
-    dir.write("item.j2", "{{ bf.scope_attr() }}");
+    dir.write("item.j2", "{% set bf = bf.server_root('Item') %}{{ bf.scope_attr() }}");
 
     let env = backend_minijinja::build_environment(&dir.0);
     let session = RenderSession::new();
@@ -184,14 +184,31 @@ fn loop_child_without_slot_gets_a_fresh_component_prefixed_scope() {
         "item".to_string(),
         ChildRendererSpec { component_name: "Item".to_string(), template: "item".to_string(), ssr_defaults: no_ssr_defaults(), rest_props_name: None, param_names: vec![] },
     );
-    let root = BfInstance::root(session, "Root_test");
-    let out = backend_minijinja::render_entry(&env, "root", root.as_mj_value(), &no_defaults(), &[]).unwrap();
+    let render = |session: Arc<RenderSession>| {
+        let root = BfInstance::root(session).pin_scope_id("Root_test");
+        backend_minijinja::render_entry(&env, "root", root.as_mj_value(), &no_defaults(), &[]).unwrap()
+    };
+    let register = |session: &Arc<RenderSession>| {
+        session.register_child_renderer(
+            "item".to_string(),
+            ChildRendererSpec { component_name: "Item".to_string(), template: "item".to_string(), ssr_defaults: no_ssr_defaults(), rest_props_name: None, param_names: vec![] },
+        );
+    };
+    let out = render(Arc::clone(&session));
     let parts: Vec<&str> = out.split('|').collect();
     assert_eq!(parts.len(), 2);
     for p in &parts {
-        assert!(p.starts_with("Item_"), "expected an Item_<rand> scope id, got {p:?}");
+        let suffix = p.strip_prefix("Item_").unwrap_or_else(|| panic!("expected an Item_<suffix> scope id, got {p:?}"));
+        assert_eq!(suffix.len(), 6, "{p}");
+        assert!(suffix.chars().all(|c| c.is_ascii_digit() || c.is_ascii_lowercase()), "{p}");
     }
     assert_ne!(parts[0], parts[1], "two loop-child renders must get distinct scope ids");
+
+    // The ids come from the position, not from chance: a new render of the
+    // same page (a new session) gives the same ones.
+    let again = RenderSession::new();
+    register(&again);
+    assert_eq!(render(again), out);
 }
 
 #[test]
@@ -206,7 +223,7 @@ fn childless_invocation_renders_with_no_props() {
         "leaf".to_string(),
         ChildRendererSpec { component_name: "Leaf".to_string(), template: "leaf".to_string(), ssr_defaults: no_ssr_defaults(), rest_props_name: None, param_names: vec![] },
     );
-    let root = BfInstance::root(session, "Root_test");
+    let root = BfInstance::root(session).pin_scope_id("Root_test");
     let out = backend_minijinja::render_entry(&env, "root", root.as_mj_value(), &no_defaults(), &[]).unwrap();
     assert_eq!(out, "leaf-ok");
 }
@@ -238,7 +255,7 @@ fn children_safe_value_survives_render_child_and_bf_string_unescaped() {
         "wrap".to_string(),
         ChildRendererSpec { component_name: "Wrap".to_string(), template: "wrap".to_string(), ssr_defaults: no_ssr_defaults(), rest_props_name: None, param_names: vec![] },
     );
-    let root = BfInstance::root(session, "Root_test");
+    let root = BfInstance::root(session).pin_scope_id("Root_test");
     let out = backend_minijinja::render_entry(&env, "root", root.as_mj_value(), &no_defaults(), &[]).unwrap();
     assert_eq!(out, "[<span>hi</span>]");
 }
@@ -266,11 +283,11 @@ fn passed_reads_the_caller_keys() {
         ChildRendererSpec { component_name: "Probe".to_string(), template: "probe".to_string(), ssr_defaults: no_ssr_defaults(), rest_props_name: None, param_names: vec![] },
     );
 
-    let root = BfInstance::root(Arc::clone(&session), "Root_test");
+    let root = BfInstance::root(Arc::clone(&session)).pin_scope_id("Root_test");
     let out = backend_minijinja::render_entry(&env, "root", root.as_mj_value(), &no_defaults(), &[]).unwrap();
     assert_eq!(out, "true|true/true/false");
 
-    let mut root = BfInstance::root(session, "Root_test");
+    let mut root = BfInstance::root(session).pin_scope_id("Root_test");
     let mut props = BTreeMap::new();
     props.insert("tone".to_string(), JsValue::Null);
     root.props = Some(JsValue::Object(props));

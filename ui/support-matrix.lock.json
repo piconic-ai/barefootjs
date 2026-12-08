@@ -5933,12 +5933,6 @@
               "limitations": [
                 "statement-body-callback"
               ]
-            },
-            {
-              "fixture": "unit-same-unit-child-keeps-host-link",
-              "limitations": [
-                "independent-root-across-units"
-              ]
             }
           ]
         },
@@ -8807,12 +8801,6 @@
               "fixture": "string-at-lone-surrogate",
               "limitations": [
                 "string-at-lone-surrogate"
-              ]
-            },
-            {
-              "fixture": "unit-same-unit-child-keeps-host-link",
-              "limitations": [
-                "independent-root-across-units"
               ]
             }
           ]
@@ -14385,18 +14373,6 @@
               ]
             },
             {
-              "fixture": "scope-id-loop-through-server-component",
-              "limitations": [
-                "server-component-loop-root-mints-own-scope"
-              ]
-            },
-            {
-              "fixture": "scope-id-permanent-in-region",
-              "limitations": [
-                "independent-root-across-units"
-              ]
-            },
-            {
               "fixture": "server-component-client-child-jsx-children",
               "limitations": [
                 "jsx-children-dropped-from-client-payload"
@@ -14526,24 +14502,6 @@
               "fixture": "tag-cloud",
               "limitations": [
                 "statement-body-callback"
-              ]
-            },
-            {
-              "fixture": "unit-permanent-child-independent-root",
-              "limitations": [
-                "independent-root-across-units"
-              ]
-            },
-            {
-              "fixture": "unit-region-child-independent-root",
-              "limitations": [
-                "independent-root-across-units"
-              ]
-            },
-            {
-              "fixture": "unit-same-unit-child-keeps-host-link",
-              "limitations": [
-                "independent-root-across-units"
               ]
             },
             {
@@ -25253,18 +25211,6 @@
               ]
             },
             {
-              "fixture": "scope-id-loop-through-server-component",
-              "limitations": [
-                "server-component-loop-root-mints-own-scope"
-              ]
-            },
-            {
-              "fixture": "scope-id-permanent-in-region",
-              "limitations": [
-                "independent-root-across-units"
-              ]
-            },
-            {
               "fixture": "server-component-client-child-jsx-children",
               "limitations": [
                 "jsx-children-dropped-from-client-payload"
@@ -25508,24 +25454,6 @@
               "fixture": "tag-cloud",
               "limitations": [
                 "statement-body-callback"
-              ]
-            },
-            {
-              "fixture": "unit-permanent-child-independent-root",
-              "limitations": [
-                "independent-root-across-units"
-              ]
-            },
-            {
-              "fixture": "unit-region-child-independent-root",
-              "limitations": [
-                "independent-root-across-units"
-              ]
-            },
-            {
-              "fixture": "unit-same-unit-child-keeps-host-link",
-              "limitations": [
-                "independent-root-across-units"
               ]
             },
             {
@@ -35428,18 +35356,6 @@
               ]
             },
             {
-              "fixture": "scope-id-loop-through-server-component",
-              "limitations": [
-                "server-component-loop-root-mints-own-scope"
-              ]
-            },
-            {
-              "fixture": "scope-id-permanent-in-region",
-              "limitations": [
-                "independent-root-across-units"
-              ]
-            },
-            {
               "fixture": "server-component-client-child-jsx-children",
               "limitations": [
                 "jsx-children-dropped-from-client-payload"
@@ -35605,24 +35521,6 @@
               "fixture": "tag-cloud",
               "limitations": [
                 "statement-body-callback"
-              ]
-            },
-            {
-              "fixture": "unit-permanent-child-independent-root",
-              "limitations": [
-                "independent-root-across-units"
-              ]
-            },
-            {
-              "fixture": "unit-region-child-independent-root",
-              "limitations": [
-                "independent-root-across-units"
-              ]
-            },
-            {
-              "fixture": "unit-same-unit-child-keeps-host-link",
-              "limitations": [
-                "independent-root-across-units"
               ]
             },
             {
@@ -45788,12 +45686,6 @@
               "fixture": "reserved-name-filter-param-and-internal-prop",
               "limitations": [
                 "reserved-name-collides-with-internal-name"
-              ]
-            },
-            {
-              "fixture": "scope-id-loop-through-server-component",
-              "limitations": [
-                "server-component-loop-root-mints-own-scope"
               ]
             },
             {
@@ -59866,12 +59758,6 @@
               "limitations": [
                 "computed-const-loop-source"
               ]
-            },
-            {
-              "fixture": "unit-same-unit-child-keeps-host-link",
-              "limitations": [
-                "independent-root-across-units"
-              ]
             }
           ]
         },
@@ -62829,18 +62715,6 @@
               ]
             },
             {
-              "fixture": "scope-id-loop-through-server-component",
-              "limitations": [
-                "server-component-loop-root-mints-own-scope"
-              ]
-            },
-            {
-              "fixture": "scope-id-permanent-in-region",
-              "limitations": [
-                "independent-root-across-units"
-              ]
-            },
-            {
               "fixture": "server-component-client-child-jsx-children",
               "limitations": [
                 "jsx-children-dropped-from-client-payload"
@@ -62850,18 +62724,6 @@
               "fixture": "spread-closed-rest-boolean-case-keys",
               "limitations": [
                 "rest-key-boolean-name-case"
-              ]
-            },
-            {
-              "fixture": "unit-permanent-child-independent-root",
-              "limitations": [
-                "independent-root-across-units"
-              ]
-            },
-            {
-              "fixture": "unit-region-child-independent-root",
-              "limitations": [
-                "independent-root-across-units"
               ]
             }
           ]
@@ -64861,18 +64723,6 @@
               ]
             },
             {
-              "fixture": "scope-id-loop-through-server-component",
-              "limitations": [
-                "server-component-loop-root-mints-own-scope"
-              ]
-            },
-            {
-              "fixture": "scope-id-permanent-in-region",
-              "limitations": [
-                "independent-root-across-units"
-              ]
-            },
-            {
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
@@ -64942,24 +64792,6 @@
               "fixture": "tag-cloud",
               "limitations": [
                 "statement-body-callback"
-              ]
-            },
-            {
-              "fixture": "unit-permanent-child-independent-root",
-              "limitations": [
-                "independent-root-across-units"
-              ]
-            },
-            {
-              "fixture": "unit-region-child-independent-root",
-              "limitations": [
-                "independent-root-across-units"
-              ]
-            },
-            {
-              "fixture": "unit-same-unit-child-keeps-host-link",
-              "limitations": [
-                "independent-root-across-units"
               ]
             }
           ]

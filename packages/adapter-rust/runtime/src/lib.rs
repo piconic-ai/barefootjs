@@ -20,6 +20,7 @@ pub mod manifest;
 pub mod num;
 pub mod opt;
 pub mod runtime;
+pub mod scope_id;
 pub mod search_params;
 
 pub use manifest::{derive_stash_from_defaults, load_manifest, register_components_from_manifest, to_template_name};

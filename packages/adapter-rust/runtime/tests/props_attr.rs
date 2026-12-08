@@ -38,7 +38,7 @@ fn render_props_attr(props: Option<JsValue>) -> String {
     std::fs::write(dir.0.join("host.j2"), "<div{{ bf.props_attr() | safe }}></div>").unwrap();
     let env = backend_minijinja::build_environment(&dir.0);
     let session = RenderSession::new();
-    let mut root = BfInstance::root(Arc::clone(&session), "test");
+    let mut root = BfInstance::root(Arc::clone(&session)).pin_scope_id("test");
     root.props = props;
     backend_minijinja::render_named(&env, "host", root.as_mj_value(), &JsValue::Object(BTreeMap::new())).unwrap()
 }

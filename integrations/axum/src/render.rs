@@ -167,9 +167,12 @@ pub fn render_component(
     render_root(state, session, component, &props, &vars)
 }
 
-/// Shared tail of [`render_component`] / [`render_island`]: mint a root
-/// scope id, attach `props` as the `bf-p` hydration payload (when
-/// non-empty), and render `component` with the caller-assembled `vars`.
+/// Shared tail of [`render_component`] / [`render_island`]: attach `props` as
+/// the `bf-p` hydration payload (when non-empty), and render `component` with
+/// the caller-assembled `vars`. The component's own template mints its root
+/// scope id (`bf.client_root`) from its name and the session's used-set, so
+/// the root ids of a page follow render order and a second render of the page
+/// gives the same ones; there is no id to pass in.
 fn render_root(
     state: &AppState,
     session: &Arc<RenderSession>,
@@ -177,8 +180,7 @@ fn render_root(
     props: &JsValue,
     vars: &JsValue,
 ) -> Result<(String, String), String> {
-    let scope_id = format!("{component}_{}", session.next_rand_hex6());
-    let mut root = BfInstance::root(Arc::clone(session), scope_id);
+    let mut root = BfInstance::root(Arc::clone(session));
     if let Some(m) = props.as_object() {
         if !m.is_empty() {
             root.props = Some(props.clone());
@@ -211,8 +213,7 @@ pub fn render_component_with_raw_children(
     stash: JsValue,
     children_html: &str,
 ) -> Result<(String, String), String> {
-    let scope_id = format!("{component}_{}", session.next_rand_hex6());
-    let mut root = BfInstance::root(Arc::clone(session), scope_id);
+    let mut root = BfInstance::root(Arc::clone(session));
     if let Some(m) = props.as_object() {
         if !m.is_empty() {
             root.props = Some(props.clone());
@@ -267,5 +268,5 @@ pub fn render_island(
 /// out of several [`render_island`] calls (see `blog.rs`), regardless of
 /// which particular `BfInstance` most recently touched the session.
 pub fn scripts_html(session: &Arc<RenderSession>) -> String {
-    BfInstance::root(Arc::clone(session), "_scripts_readback").scripts()
+    BfInstance::root(Arc::clone(session)).scripts()
 }

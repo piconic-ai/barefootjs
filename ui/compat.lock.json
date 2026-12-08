@@ -19616,12 +19616,6 @@
         }
       },
       "scope-id-loop-through-server-component": {
-        "minijinja": {
-          "kind": "render",
-          "limitations": [
-            "server-component-loop-root-mints-own-scope"
-          ]
-        },
         "pebble": {
           "kind": "render",
           "limitations": [
@@ -19630,12 +19624,6 @@
         }
       },
       "scope-id-permanent-in-region": {
-        "minijinja": {
-          "kind": "render",
-          "limitations": [
-            "independent-root-across-units"
-          ]
-        },
         "pebble": {
           "kind": "render",
           "limitations": [
@@ -23156,12 +23144,6 @@
         }
       },
       "unit-permanent-child-independent-root": {
-        "minijinja": {
-          "kind": "render",
-          "limitations": [
-            "independent-root-across-units"
-          ]
-        },
         "pebble": {
           "kind": "render",
           "limitations": [
@@ -23170,12 +23152,6 @@
         }
       },
       "unit-region-child-independent-root": {
-        "minijinja": {
-          "kind": "render",
-          "limitations": [
-            "independent-root-across-units"
-          ]
-        },
         "pebble": {
           "kind": "render",
           "limitations": [
@@ -23184,12 +23160,6 @@
         }
       },
       "unit-same-unit-child-keeps-host-link": {
-        "minijinja": {
-          "kind": "render",
-          "limitations": [
-            "independent-root-across-units"
-          ]
-        },
         "pebble": {
           "kind": "render",
           "limitations": [
@@ -26259,7 +26229,6 @@
         "unit-same-unit-child-keeps-host-link"
       ],
       "adapters": [
-        "minijinja",
         "pebble"
       ]
     },
@@ -27235,7 +27204,6 @@
         "scope-id-unkeyed-loop"
       ],
       "adapters": [
-        "minijinja",
         "pebble"
       ]
     },
@@ -27272,7 +27240,6 @@
         "scope-id-loop-through-server-component"
       ],
       "adapters": [
-        "minijinja",
         "pebble"
       ]
     },
