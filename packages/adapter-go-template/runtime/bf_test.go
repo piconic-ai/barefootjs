@@ -3004,9 +3004,10 @@ func TestReduce_RightConcatReverses(t *testing.T) {
 
 // --- Scope ids are assigned by the render, from the position ----------------
 
-// Render assigns every scope id in place before executing the template, so
-// application code never mints or names one: a row of a slice is minted from
-// its position (the index when it has no key), twice the same in two renders.
+// Render assigns every scope id, in a copy of the props it is given, before
+// executing the template, so application code never mints or names one and a
+// value reused for another render is placed afresh: a row of a slice is minted
+// from its position (the index when it has no key), twice the same in two renders.
 func TestRender_AssignsScopeIDs(t *testing.T) {
 	type childProps struct {
 		ScopeID   string
@@ -3035,8 +3036,8 @@ func TestRender_AssignsScopeIDs(t *testing.T) {
 	if len(ids) != 2 || ids[0][1] == ids[1][1] {
 		t.Fatalf("expected two distinct child_ ids in output, got: %s", out)
 	}
-	if props.Items[0].ScopeID != ids[0][1] || props.ScopeID == "" {
-		t.Fatalf("expected Render to assign the ids in place: %+v", props)
+	if props.ScopeID != "" || props.Items[0].ScopeID != "" {
+		t.Fatalf("expected Render to leave the caller's props untouched: %+v", props)
 	}
 	if again, _ := render(); again != out {
 		t.Fatalf("two renders of one input differ:\n%s\n%s", out, again)

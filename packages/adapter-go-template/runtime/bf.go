@@ -4620,6 +4620,11 @@ func renderTemplateErrorPanel(componentName string, err error) string {
 // Both Render (one fresh page per call) and RenderFragment (a shared page
 // across several islands) funnel through here so their wiring stays identical.
 func (r *Renderer) renderComponentInto(opts RenderOptions, page *Islands) template.HTML {
+	// A render assigns into the props it is given (scope ids, flags, the markup
+	// a constructor baked for forwarded children). Render a deep copy, so the
+	// caller's value is never changed and one value reused at two places (two
+	// fragments of one page, two requests) is placed afresh each time.
+	opts.Props = cloneProps(opts.Props)
 	// Portals propagate RECURSIVELY (PropagatePortals), not just to direct
 	// children like Scripts below — see that function's docstring (#3119).
 	PropagatePortals(opts.Props, page.Portals)
@@ -4667,6 +4672,9 @@ func (r *Renderer) renderComponentInto(opts RenderOptions, page *Islands) templa
 // a "use client" component a server component renders (FromServer), so the two
 // kinds of root cannot drift.
 func wireRoot(props interface{}, page *Islands) error {
+	// The walk hands the root's collector to every independent root it finds, at
+	// any depth: install the response's before it starts.
+	setScriptsField(props, page.Scripts)
 	if err := AssignScopes(props, page.Scopes); err != nil {
 		return err
 	}
@@ -4684,14 +4692,14 @@ func wireChildren(props interface{}, scriptCollector *ScriptCollector) {
 	childSlices := findChildComponentSlices(props)
 	for _, slice := range childSlices {
 		setScriptsOnSlice(slice, scriptCollector)
-		setBoolOnSlice(slice, "BfIsChild", true)
+		setChildFlagOnSlice(slice)
 	}
 
 	// Auto-detect and process single child component props
 	singleChildren := findSingleChildComponents(props)
 	for _, child := range singleChildren {
 		setScriptsOnSingle(child, scriptCollector)
-		setBoolField(child, "BfIsChild", true)
+		setChildFlag(child)
 	}
 
 	// Mark the root component so BfPropsAttr emits bf-p only for it
@@ -4743,7 +4751,8 @@ func (r *Renderer) Render(opts RenderOptions) string {
 //
 // Each fragment is treated as its own root (it emits `bf-p` like any top-level
 // island); nested children declared in its props are wired as children, exactly
-// as in Render.
+// as in Render. Like Render and Island it renders a deep copy of opts.Props, so
+// one Props value can be placed in two fragments of a page.
 func (r *Renderer) RenderFragment(opts RenderOptions, page *Islands) template.HTML {
 	if page == nil {
 		page = NewIslands()
@@ -4809,7 +4818,7 @@ func (r *Renderer) Island(name string, props interface{}, islands *Islands) temp
 	if islands == nil {
 		islands = NewIslands()
 	}
-	return r.renderComponentInto(RenderOptions{ComponentName: name, Props: cloneProps(props)}, islands)
+	return r.renderComponentInto(RenderOptions{ComponentName: name, Props: props}, islands)
 }
 
 // cloneProps returns a pointer to a deep copy of a Props struct (given by value
@@ -5084,21 +5093,28 @@ func setScriptsOnSlice(slice interface{}, collector *ScriptCollector) {
 }
 
 // setBoolOnSlice sets a bool field on all items in a slice.
-func setBoolOnSlice(slice interface{}, fieldName string, val bool) {
+// setChildFlag marks a direct child of a root as a child (no root marker). An
+// independent root the scope walk found (it names its call site in BfCall)
+// stays a root: it is not hung off this one.
+func setChildFlag(child interface{}) {
+	if getStringField(child, "BfCall") != "" {
+		return
+	}
+	setBoolField(child, "BfIsChild", true)
+}
+
+func setChildFlagOnSlice(slice interface{}) {
 	v := reflect.ValueOf(slice)
 	if v.Kind() != reflect.Slice {
 		return
 	}
 	for i := 0; i < v.Len(); i++ {
 		item := v.Index(i)
-		if item.Kind() == reflect.Ptr {
-			item = item.Elem()
+		if item.Kind() != reflect.Ptr && item.CanAddr() {
+			item = item.Addr()
 		}
-		if item.Kind() == reflect.Struct {
-			field := item.FieldByName(fieldName)
-			if field.IsValid() && field.CanSet() && field.Kind() == reflect.Bool {
-				field.SetBool(val)
-			}
+		if item.Kind() == reflect.Ptr && !item.IsNil() {
+			setChildFlag(item.Interface())
 		}
 	}
 }
