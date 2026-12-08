@@ -112,8 +112,8 @@ function isEventProp(name: string): boolean {
   return /^on[A-Z]/.test(name) || name === 'ref'
 }
 
-/** The test a spread of an object the template cannot read holds a key: `bf.has_key(object, key)` (see `entryFor`). */
-const HAS_KEY = '$has_key'
+/** The tests `entryFor` makes (a spread of an object the template cannot read holds a key), by node identity: no source name can be taken for one. */
+const HOLDS = new WeakMap<ParsedExpr, { object: ParsedExpr; key: string }>()
 const UNDEFINED: ParsedExpr = { kind: 'identifier', name: 'undefined' }
 const NULLISH: ParsedExpr = { kind: 'literal', value: null, literalType: 'null' }
 
@@ -204,7 +204,8 @@ class CallbackReader {
         if (item.key === key) return item.value
         continue
       }
-      const holds: ParsedExpr = { kind: 'call', callee: { kind: 'identifier', name: HAS_KEY }, args: [item.expr, { kind: 'literal', value: key, literalType: 'string' }] }
+      const holds: ParsedExpr = { kind: 'literal', value: true, literalType: 'boolean' }
+      HOLDS.set(holds, { object: item.expr, key })
       const own: ParsedExpr = { kind: 'member', object: item.expr, property: key, computed: false, optional: false }
       return { kind: 'conditional', test: holds, consequent: own, alternate: this.lookup(items, i, key) ?? UNDEFINED }
     }
@@ -253,9 +254,8 @@ class CallbackReader {
     const read = this.through(node)
     if (this.isFunction(read)) return 'true'
     if (this.isVoid(read)) return 'false'
-    if (read.kind === 'call' && read.callee.kind === 'identifier' && read.callee.name === HAS_KEY) {
-      return spell.holds(read.args[0]!, (read.args[1] as { value: string }).value)
-    }
+    const holds = HOLDS.get(read)
+    if (holds) return spell.holds(holds.object, holds.key)
     if (!this.carries(read)) return spell.condition(as === 'truthy' ? read : { kind: 'binary', op: '!=', left: read, right: NULLISH })
     const of = (n: ParsedExpr, how: 'truthy' | 'present' = as) => this.test(n, how, spell)
     if (read.kind === 'conditional') return `(${of(read.test, 'truthy')} ? ${of(read.consequent)} : ${of(read.alternate)})`
