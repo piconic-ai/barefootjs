@@ -367,6 +367,16 @@ export function barefoot(options: BarefootViteOptions): Plugin {
     return relParts.slice(0, -1).some(part => entry.skipDirs!.includes(part))
   }
 
+  /**
+   * The root the compiler takes a file's scope relative to (`CompileOptions.projectRoot`):
+   * Vite's resolved root, so the same tree builds to the same bytes (region ids,
+   * private component keys, and the committed files that embed them) at any
+   * checkout path. Both compiles of a file read it here, never from `absPath`.
+   */
+  function fileScopeRoot(): string {
+    return resolvedConfig?.root ?? process.cwd()
+  }
+
   function compileCanonical(absPath: string, content: string): CompileResult {
     return cache.getOrCompile(absPath, content, () =>
       compileJSX(content, absPath, {
@@ -398,6 +408,7 @@ export function barefoot(options: BarefootViteOptions): Plugin {
         // scripts. See this module's docstring.
         scriptAssets: [],
         rewriteRelativeImport: rewriterFor(absPath),
+        projectRoot: fileScopeRoot(),
         // The eager pass ALWAYS writes every discovered component's
         // template into the SAME `templates` dir for the app to register
         // together at request/startup time (that's the whole point of
@@ -505,6 +516,7 @@ export function barefoot(options: BarefootViteOptions): Plugin {
             scriptAssets,
             preloadAssets,
             rewriteRelativeImport: rewriterFor(component.absPath),
+            projectRoot: fileScopeRoot(),
             // See `compileCanonical`'s docstring on this same field.
             siblingTemplatesRegistered: true,
           })

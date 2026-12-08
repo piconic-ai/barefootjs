@@ -3435,6 +3435,16 @@ export interface CompileOptions {
    */
   siblingTemplatesRegistered?: boolean
   /**
+   * The project root the file scope is taken relative to. The file scope (the
+   * `bf-region` ids and the private components' registry keys, and so the
+   * scope ids that name a region) is a hash of the source path; given this
+   * root it hashes the `/`-separated path from the root, so one source tree
+   * compiles to the same bytes at any checkout path. A file outside the root
+   * hashes its `..` path from it; without a root the path is hashed as given.
+   * A build tool passes its own root (`@barefootjs/vite`: `config.root`).
+   */
+  projectRoot?: string
+  /**
    * Relative-import rewriter applied to every `ImportInfo.source` (and
    * matching `export … from '…'` block source) the compiler hands to
    * adapters. The CLI build pipeline supplies this so source-authored
