@@ -634,11 +634,14 @@ export function Page(props: { extra?: Record<string, unknown> }) {
   const SETUPS = [
     ['a nested literal spread', 'const extra = { ...props.extra }\n  const callbacks = { pick: setN, ...extra }'],
     ['a direct spread', 'const callbacks = { pick: setN, ...props.extra }'],
+    ['a two-level nested spread', 'const first = { ...props.extra }\n  const second = { ...first }\n  const callbacks = { pick: setN, ...second }'],
+    ['a spread of a literal that does not hold the key', 'const other = { unrelated: 1 }\n  const callbacks = { pick: setN, ...other }'],
+    ['an unreadable spread before the function', 'const callbacks = { ...props.extra, pick: setN }'],
   ] as const
+  // What the caller's object holds decides what Hono does: a key it overwrites (even with null) hides the function,
+  // a key it does not hold leaves it. A template reads that at render.
   for (const [title, setup] of SETUPS) {
-    // The caller overwrites the key: the function never reaches the call. (When the spread leaves the key alone Hono
-    // refuses the function; a template cannot see what an unreadable object holds, which the changeset states.)
-    for (const extra of [{ pick: null }]) {
+    for (const extra of [{}, { other: 1 }, { pick: null }, { pick: 'Ready' }]) {
       test(`${title}, the caller passes ${JSON.stringify(extra)}`, async () => {
         const actual = await run(PAGE_SPREAD(setup), extra, 'pebble')
         if (actual === 'skipped') return
