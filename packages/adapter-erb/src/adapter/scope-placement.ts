@@ -42,20 +42,41 @@ export function unitRuby(unit: IRScopeUnit, attr: AttrValueRuby): string {
 }
 
 /**
- * The unit the call renders in, as far as the caller shows it: the unit the
- * call opens, else the innermost unit written around it. A call that is the
+ * Whether the runtime may resolve `unit` to no unit: a permanent node whose key
+ * is computed (or empty) names none when the key comes out empty, and the
+ * router reads the node as ordinary content (`Context#unit_permanent`).
+ */
+function mayBeUnnamed(unit: IRScopeUnit): boolean {
+  return unit.kind === 'permanent' && (unit.key.kind !== 'literal' || unit.key.value === '')
+}
+
+/**
+ * The Ruby expression for the unit a call renders in, as far as the caller
+ * shows it: the unit the call opens, else the innermost unit written around it
+ * (`enclosing`, innermost first, the units of the elements the call is written
+ * inside, outside the component's own root element). A permanent node whose key
+ * comes out empty opens nothing, so the next enclosing unit applies, as in the
+ * reference; the chain ends at the first unit that always names itself, and a
+ * chain that ends open falls back to the host's own unit. A call that is the
  * argument of another call (`passedVia`) lands where that callee places it,
  * which only the callee's own source shows (a layout that renders its children
  * inside a `<Region>`): a template renders what it passes before the callee
- * does, so the unit the callee adds cannot reach the instance (see the
- * `Known limit` in the PR and `spec/scope-ids.md` Status). What the caller
- * does show, the unit written around the outermost call it is passed through,
- * is used.
+ * does, so the unit the callee adds cannot reach the instance
+ * (`children-placed-in-callee-unit`). The units written around the call are
+ * still in `enclosing`. `null` when no unit is written around the call.
  */
-export function callUnit(comp: Pick<IRComponent, 'opens' | 'inUnit' | 'passedVia'>): IRScopeUnit | undefined {
-  if (comp.opens) return comp.opens
-  if (comp.inUnit) return comp.inUnit
-  return comp.passedVia?.find(link => link.outer)?.outer
+export function callUnitRuby(
+  comp: Pick<IRComponent, 'opens'>,
+  enclosing: readonly IRScopeUnit[],
+  attr: AttrValueRuby,
+): string | null {
+  const chain: string[] = []
+  for (const unit of [...(comp.opens ? [comp.opens] : []), ...enclosing]) {
+    chain.push(unitRuby(unit, attr))
+    if (!mayBeUnnamed(unit)) break
+  }
+  if (chain.length === 0) return null
+  return chain.length === 1 ? chain[0]! : `(${chain.join(' || ')})`
 }
 
 /**
@@ -84,6 +105,8 @@ function functionValuedNames(
 }
 
 export interface PlacementContext {
+  /** The units of the elements the call is written inside, innermost first (see `callUnitRuby`). */
+  enclosing: readonly IRScopeUnit[]
   /** Spell a computed permanent key. */
   attr: AttrValueRuby
   /** Names the component declares as functions (local functions, function-valued consts, signal setters). */
@@ -101,7 +124,7 @@ export interface PlacementContext {
  *   slot; the root of a loop row gets it here too, with `_bf_row_root`, since it
  *   still names its host (`bf-h` / `bf-m`) and mints below the slot scope;
  * - `_bf_row`: the row path of the loops around the call, when there are some;
- * - `_bf_in`: the unit the call opens or is written in, when it shows one;
+ * - `_bf_in`: the unit the call opens or is written in, when it shows one (`callUnitRuby`);
  * - `_bf_unsendable` / `_bf_fn`: the props the compiler found cannot reach an
  *   independent root, on a call that may cross a unit.
  */
@@ -111,8 +134,8 @@ export function placementEntries(comp: IRComponent, ctx: PlacementContext): stri
     entries.push(`${rubySymbolKey('_bf_slot')} ${rubyStringLiteral(comp.slotId)}`, `${rubySymbolKey('_bf_row_root')} true`)
   }
   if (comp.rowPath && comp.rowPath.length > 0) entries.push(`${rubySymbolKey('_bf_row')} ${ROW_LOCAL}`)
-  const unit = callUnit(comp)
-  if (unit) entries.push(`${rubySymbolKey('_bf_in')} ${unitRuby(unit, ctx.attr)}`)
+  const unit = callUnitRuby(comp, ctx.enclosing, ctx.attr)
+  if (unit) entries.push(`${rubySymbolKey('_bf_in')} ${unit}`)
   if (comp.unsendableProps && comp.unsendableProps.length > 0) {
     const marks = comp.unsendableProps.map(p => `${rubyStringLiteral(p.name)} => ${rubyStringLiteral(p.why)}`)
     entries.push(`${rubySymbolKey('_bf_unsendable')} { ${marks.join(', ')} }`)

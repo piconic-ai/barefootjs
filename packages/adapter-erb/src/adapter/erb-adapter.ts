@@ -54,6 +54,7 @@ import type {
   AttrValue,
   TypeInfo,
   TemplatePrimitiveRegistry,
+  IRScopeUnit,
 } from '@barefootjs/jsx'
 import {
   DslTemplateAdapter,
@@ -233,6 +234,12 @@ export class ErbAdapter extends DslTemplateAdapter implements IRNodeEmitter<ErbR
    * from a handler that may hold `undefined` (`placementEntries`).
    */
   private functionNames: Set<string> = new Set()
+  /**
+   * The units of the elements being rendered that open one below the component's
+   * root element, innermost first: where a call written here sits
+   * (`placementEntries`). Pushed while an element's children render.
+   */
+  private enclosingUnits: IRScopeUnit[] = []
   /** The component's root branches open different units (`IRMetadata.scopeUnits.rootVaries`). */
   private rootVaries = false
 
@@ -264,6 +271,7 @@ export class ErbAdapter extends DslTemplateAdapter implements IRNodeEmitter<ErbR
       ...ir.metadata.signals.flatMap(signal => (signal.setter ? [signal.setter] : [])),
     ])
     this.rootVaries = ir.metadata.scopeUnits?.rootVaries === true
+    this.enclosingUnits = []
   }
 
   protected contextConsumerSeed(ir: ComponentIR): string {
@@ -573,7 +581,15 @@ export class ErbAdapter extends DslTemplateAdapter implements IRNodeEmitter<ErbR
   // ===========================================================================
 
   renderElement(element: IRElement): string {
-    return this.atRootUnit(element, renderElementShell(element, this.elementShell))
+    // An element that opens a unit below the root is the unit of every call
+    // written inside it (`enclosingUnits`).
+    const opened = element.needsScope ? null : unitOpenedByElement(element)
+    if (opened) this.enclosingUnits.unshift(opened)
+    try {
+      return this.atRootUnit(element, renderElementShell(element, this.elementShell))
+    } finally {
+      if (opened) this.enclosingUnits.shift()
+    }
   }
 
   /**
@@ -929,6 +945,13 @@ export class ErbAdapter extends DslTemplateAdapter implements IRNodeEmitter<ErbR
       })
       lines.push(`<%- ${sortedHoist} = ${sorted} -%>`)
     }
+    // After a filter the map body's index counts the rows that pass, as in JS
+    // (`rows.filter(f).map((r, i) => …)`), but the iteration counts every item:
+    // the rows that pass are counted here and the index is bound to that count
+    // where the row starts, so the row path and any key that reads the index
+    // agree with the reference.
+    const postFilterIndex = this.postFilterIndex(loop, loopPlan)
+    if (postFilterIndex) lines.push(`<%- ${postFilterIndex.counter} = -1 -%>`)
     lines.push(...this.rubyLoopOpening(loop, loopPlan, array))
 
     // The row, inside the filter's guard for a filter().map() loop. The plan
@@ -936,7 +959,10 @@ export class ErbAdapter extends DslTemplateAdapter implements IRNodeEmitter<ErbR
     // refuses a filter without a predicate (#3534). Unlike the other DSL
     // adapters, this one renders the predicate under the row's scope
     // (`row`), as it always has.
-    lines.push(...spellFilteredRow(loopPlan.filter, [...preambleLines, children], {
+    const rebindIndex = postFilterIndex
+      ? [`<%- ${postFilterIndex.counter} += 1 -%>`, `<%- ${postFilterIndex.index} = ${postFilterIndex.counter} -%>`]
+      : []
+    lines.push(...spellFilteredRow(loopPlan.filter, [...rebindIndex, ...preambleLines, children], {
       condition: (filter) => {
         // The filter predicate's identifiers were parsed against the
         // FILTER callback's own param (`filter.param`), which can differ
@@ -989,6 +1015,17 @@ export class ErbAdapter extends DslTemplateAdapter implements IRNodeEmitter<ErbR
     if (loop.objectIteration === 'entries') return rubyLocal(loop.index ?? loop.param)
     if (loop.objectIteration) return ROW_INDEX_LOCAL
     return rubyLocal(loop.index ?? '_i')
+  }
+
+  /**
+   * The counter and index local of a `filter().map()` loop whose body reads the
+   * index (a named index, or a component call whose row path is the index), or
+   * null when it needs none.
+   */
+  private postFilterIndex(loop: IRLoop, loopPlan: LoopPlan<unknown>): { counter: string; index: string } | null {
+    if (!loopPlan.filter || loop.objectIteration || loop.iterationShape === 'keys') return null
+    if (!loop.index && !loop.children.some(containsComponentCall)) return null
+    return { counter: `__bf_n_${loop.markerId.replace(/\W/g, '_')}`, index: rubyLocal(loop.index ?? '_i') }
   }
 
   /** An unkeyed loop over `Object.keys()` / `Object.values()` whose rows hold a component call: its row path is the row index. */
@@ -1222,6 +1259,7 @@ export class ErbAdapter extends DslTemplateAdapter implements IRNodeEmitter<ErbR
     })
     // Where the call sits goes after the props, so no spread can override it.
     const placement = placementEntries(comp, {
+      enclosing: this.enclosingUnits,
       attr: (value) => this.attrValueRuby(value),
       functionNames: this.functionNames,
       isBound: (name) => this.scope.isBound(name),
