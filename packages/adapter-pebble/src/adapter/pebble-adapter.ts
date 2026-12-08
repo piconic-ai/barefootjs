@@ -269,7 +269,7 @@ import {
   escapeBraceDelimiters,
 } from '@barefootjs/jsx'
 import type { ParsedExpr, PrimitivePlan, BindingScope } from '@barefootjs/jsx'
-import { callbackMarkEntry, markCallbackProps, mayBeUnnamed, placementEntries, scopeHead, unitPebble, type ConstantObjects, type EnclosingUnit } from './scope-placement.ts'
+import { callbackMarkEntry, markCallbackProps, mayBeUnnamed, placementEntries, scopeHead, unitPebble, type ConstantObjects, type EnclosingUnit, type FunctionScope } from './scope-placement.ts'
 import { isOpaqueLocalAccessorName } from '@barefootjs/jsx'
 import { BF_SLOT, BF_COND, escapeHtml, SPREAD_KEY_ATTR_NAMES } from '@barefootjs/shared'
 
@@ -390,7 +390,7 @@ export class PebbleAdapter extends DslTemplateAdapter implements IRNodeEmitter<P
     ])
     this.functionNames = new Set([
       ...ir.metadata.localFunctions.map(fn => fn.name),
-      ...ir.metadata.localConstants.filter(c => c.parsed?.kind === 'arrow').map(c => c.name),
+      ...ir.metadata.localConstants.filter(c => c.isFunctionValue || c.parsed?.kind === 'arrow').map(c => c.name),
       ...ir.metadata.signals.flatMap(signal => (signal.setter ? [signal.setter] : [])),
     ])
     this.constantObjects = new Map(
@@ -1165,11 +1165,12 @@ export class PebbleAdapter extends DslTemplateAdapter implements IRNodeEmitter<P
       captures.push(`{% set ${captured} %}${body}{% endset %}`)
       return captured
     }
-    const plan = planComponentProps(markCallbackProps(comp, {
+    const functions: FunctionScope = {
       functionNames: this.functionNames,
       isBound: (name) => this.scope.isBound(name),
       constants: this.constantObjects,
-    }), {
+    }
+    const plan = planComponentProps(markCallbackProps(comp, functions), {
       propsObjectName: this.propsObjectName,
       propsParams: this.propsParams,
       callerKeys: true,
@@ -1178,7 +1179,7 @@ export class PebbleAdapter extends DslTemplateAdapter implements IRNodeEmitter<P
       entry: (entry) => {
         switch (entry.kind) {
           case 'value':
-            return callbackMarkEntry(entry.name, entry.value, {
+            return callbackMarkEntry(entry.name, entry.value, functions, {
               condition: (test) => this.convertConditionToPebble(stringifyParsedExpr(test), test),
               value: (expr) => this.convertExpressionToPebble(stringifyParsedExpr(expr), expr, 'value'),
             }) ?? emitAttrValue(entry.value, this.componentPropEmitter, entry.name)
