@@ -58,6 +58,14 @@ describe('computeFileScope with a project root', () => {
     expect(computeFileScope('C:\\work\\app\\src\\Layout.tsx', 'c:/work/app')).toBe(want)
   })
 
+  test('a UNC path, a drive-relative path and a rooted path are different places', () => {
+    const root = '//server/share/app'
+    expect(computeFileScope('//server/share/app/src/Layout.tsx', root)).toBe(computeFileScope('src/Layout.tsx'))
+    expect(computeFileScope('/server/share/app/src/Layout.tsx', root)).toBe(computeFileScope('/server/share/app/src/Layout.tsx'))
+    expect(computeFileScope('C:work/app/src/Layout.tsx', 'C:/work/app')).toBe(computeFileScope('c:work/app/src/Layout.tsx'))
+    expect(computeFileScope('C:/work/app/src/Layout.tsx', 'C:/work/app')).toBe(computeFileScope('src/Layout.tsx'))
+  })
+
   test('a relative file under an absolute root has no relative form and keeps its own path', () => {
     expect(computeFileScope('src/A.tsx', '/work/app')).toBe(computeFileScope('src/A.tsx'))
   })

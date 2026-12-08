@@ -28,17 +28,20 @@ import type { ImportInfo } from '../types.ts'
  */
 
 /**
- * A path spelled with either separator, split into where it starts (`/`, a
- * lower-cased Windows drive such as `c:`, or `''` for a relative path) and its
- * segments, with `.` and empty segments dropped and `..` resolved lexically
- * where it can be. Two spellings of one location parse equal.
+ * A path spelled with either separator, split into where it starts (the anchor)
+ * and its segments, with `.` and empty segments dropped and `..` resolved
+ * lexically where it can be. Two spellings of one location parse equal; two
+ * different locations never do, which is why the anchor keeps what a path
+ * starts with: `/` (rooted), `//` (a UNC share), a lower-cased drive with or
+ * without its separator (`c:/` rooted on the drive, `c:` relative to the
+ * drive's current directory), or nothing (relative).
  */
 function parsePath(path: string): { anchor: string; parts: string[] } {
   const text = path.replace(/\\/g, '/')
-  const drive = /^[A-Za-z]:/.exec(text)
-  const anchor = drive ? drive[0].toLowerCase() : text.startsWith('/') ? '/' : ''
+  const prefix = /^(?:[A-Za-z]:)?(?:\/\/(?!\/)|\/)?/.exec(text)![0]
+  const anchor = prefix.replace(/^[A-Za-z]:/, drive => drive.toLowerCase())
   const parts: string[] = []
-  for (const part of text.slice(drive ? drive[0].length : 0).split('/')) {
+  for (const part of text.slice(prefix.length).split('/')) {
     if (part === '' || part === '.') continue
     if (part === '..' && parts.length > 0 && parts[parts.length - 1] !== '..') parts.pop()
     else parts.push(part)
@@ -64,7 +67,7 @@ function fileScopePath(filePath: string, projectRoot: string | undefined): strin
   if (projectRoot === undefined) return filePath
   const file = parsePath(filePath)
   const root = parsePath(projectRoot)
-  if (file.anchor !== root.anchor) return (file.anchor === '' || file.anchor === '/' ? file.anchor : `${file.anchor}/`) + file.parts.join('/')
+  if (file.anchor !== root.anchor) return file.anchor + file.parts.join('/')
   let shared = 0
   while (shared < root.parts.length && shared < file.parts.length - 1 && root.parts[shared] === file.parts[shared]) shared++
   return [...root.parts.slice(shared).map(() => '..'), ...file.parts.slice(shared)].join('/')
