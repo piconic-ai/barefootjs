@@ -5,6 +5,7 @@ import (
 	"regexp"
 	"strings"
 	"testing"
+	"time"
 )
 
 // The scope walk is wired into the public renderer by renderComponentInto
@@ -297,5 +298,33 @@ func TestRender_EmbeddedWrapperRowsAreNotWrittenTo(t *testing.T) {
 	}
 	if h.Rows[0].ScopeID != "" {
 		t.Errorf("the caller's rows must stay untouched, got %q", h.Rows[0].ScopeID)
+	}
+}
+
+type renderMapsHost struct {
+	ScopeID  string                 `json:"-"`
+	BfIsRoot bool                   `json:"-"`
+	Scripts  *ScriptCollector       `json:"-"`
+	Scopes   *ScopeSet              `json:"-"`
+	Data     map[string]interface{} `json:"-"`
+}
+
+// A graph of shared maps copies in time linear in the number of maps, not in
+// the number of paths to them.
+func TestCloneProps_SharedMapsCopyLinearly(t *testing.T) {
+	m := map[string]interface{}{"leaf": 1}
+	for i := 0; i < 40; i++ {
+		m = map[string]interface{}{"a": m, "b": m}
+	}
+	h := &renderMapsHost{Data: m}
+	done := make(chan struct{})
+	go func() {
+		cloneProps(h)
+		close(done)
+	}()
+	select {
+	case <-done:
+	case <-time.After(5 * time.Second):
+		t.Fatal("copying 40 levels of doubly shared maps did not finish: the copy is exponential")
 	}
 }

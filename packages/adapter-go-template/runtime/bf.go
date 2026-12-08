@@ -4857,6 +4857,11 @@ func cloneProps(props interface{}) interface{} {
 // because each placement is rendered, and so assigned, on its own.
 type cloner struct {
 	seen map[cloneKey]reflect.Value
+	// maps holds the maps a placement has finished copying: one referenced twice
+	// by the same component is one copy, which keeps a graph of shared maps
+	// linear instead of exponential. A map is never a component, so no rows
+	// need telling apart in it; each component placement starts its own.
+	maps map[cloneKey]reflect.Value
 }
 
 type cloneKey struct {
@@ -4865,14 +4870,19 @@ type cloneKey struct {
 	n int
 }
 
-func newCloner() *cloner { return &cloner{seen: map[cloneKey]reflect.Value{}} }
+func newCloner() *cloner {
+	return &cloner{seen: map[cloneKey]reflect.Value{}, maps: map[cloneKey]reflect.Value{}}
+}
 
 // component copies a component Props struct: its fields are copied one by one,
 // so the copy owns what a render writes into.
 func (c *cloner) component(v reflect.Value) reflect.Value {
 	cp := reflect.New(v.Type()).Elem()
 	cp.Set(v)
+	outer := c.maps
+	c.maps = map[cloneKey]reflect.Value{}
 	c.fill(cp)
+	c.maps = outer
 	return cp
 }
 
@@ -4945,13 +4955,17 @@ func (c *cloner) value(v reflect.Value) reflect.Value {
 		if done, ok := c.seen[key]; ok {
 			return done
 		}
+		if done, ok := c.maps[key]; ok {
+			return done
+		}
 		cp := reflect.MakeMapWithSize(v.Type(), v.Len())
 		c.seen[key] = cp
-		defer delete(c.seen, key)
 		iter := v.MapRange()
 		for iter.Next() {
 			cp.SetMapIndex(iter.Key(), c.value(iter.Value()))
 		}
+		delete(c.seen, key)
+		c.maps[key] = cp
 		return cp
 	case reflect.Interface:
 		if v.IsNil() {
