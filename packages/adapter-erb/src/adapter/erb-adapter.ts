@@ -105,6 +105,9 @@ import {
   type ElementShellSpelling,
   inlineComputedConstAttr,
   inlineComputedConsts,
+  containsComponentCall,
+  isServerComponent,
+  unitOpenedByElement,
 } from '@barefootjs/jsx'
 import { isExplicitStringCall } from './boolean-result.ts'
 import type { ParsedExpr, LoopBindingPathSegment, EscapeKind, PrimitivePlan, BindingScope } from '@barefootjs/jsx'
@@ -133,6 +136,7 @@ import {
   generateDerivedMemoSeed,
 } from './memo/seed.ts'
 import { collectProviderDataNames, collectStringValueNames } from './props/prop-classes.ts'
+import { ROW_INDEX_LOCAL, ROW_LOCAL, mayBeUnnamed, placementEntries, scopeHead, unitRuby, type EnclosingUnit } from './scope-placement.ts'
 
 export type { ErbAdapterOptions } from './lib/types.ts'
 import type { ErbAdapterOptions } from './lib/types.ts'
@@ -202,10 +206,6 @@ export class ErbAdapter extends DslTemplateAdapter implements IRNodeEmitter<ErbR
   /** A no-directive component is server output only; its client children are their own roots (#4100). */
   override serverComponentsStayOnServer = true
 
-  // A statement tag, trimmed (`-%>`): the call returns '' and prints nothing.
-  protected override clientRootEntry(componentName: string): string {
-    return `<%- bf.client_root('${componentName}') -%>\n`
-  }
   extension = '.erb'
   templatesPerComponent = true
 
@@ -227,6 +227,22 @@ export class ErbAdapter extends DslTemplateAdapter implements IRNodeEmitter<ErbR
    * un-seeded vars-Hash key, so it's lowered to `nil` instead.
    */
   private providerDataNames: Set<string> = new Set()
+  /**
+   * Names the component declares as functions (local functions, function-valued
+   * consts, signal setters), which tell a call's marked `function` props apart
+   * from a handler that may hold `undefined` (`placementEntries`).
+   */
+  private functionNames: Set<string> = new Set()
+  /**
+   * The units of the elements being rendered that open one below the component's
+   * root element, innermost first: where a call written here sits
+   * (`placementEntries`). Pushed while an element's children render.
+   */
+  private enclosingUnits: EnclosingUnit[] = []
+  /** Names the locals that hold the units of elements with a computed key (`renderElement`). */
+  private unitLocalCounter = 0
+  /** The component's root branches open different units (`IRMetadata.scopeUnits.rootVaries`). */
+  private rootVaries = false
 
   constructor(options: ErbAdapterOptions = {}) {
     super()
@@ -250,14 +266,43 @@ export class ErbAdapter extends DslTemplateAdapter implements IRNodeEmitter<ErbR
 
   protected override resetAdapterState(ir: ComponentIR): void {
     this.providerDataNames = collectProviderDataNames(ir)
+    this.functionNames = new Set([
+      ...ir.metadata.localFunctions.map(fn => fn.name),
+      ...ir.metadata.localConstants.filter(c => c.parsed?.kind === 'arrow').map(c => c.name),
+      ...ir.metadata.signals.flatMap(signal => (signal.setter ? [signal.setter] : [])),
+    ])
+    this.rootVaries = ir.metadata.scopeUnits?.rootVaries === true
+    this.enclosingUnits = []
+    this.unitLocalCounter = 0
   }
 
   protected contextConsumerSeed(ir: ComponentIR): string {
     return generateContextConsumerSeed(ir)
   }
 
+  /**
+   * The memo seeds, then the statement that names the instance
+   * (`scopeHead`): after them, so a permanent key computed from a memo reads the
+   * value the template computed. The name of the root's unit is fixed when the
+   * root element opens one; a component whose root branches disagree names it
+   * where the branch renders (`renderElement`).
+   */
   protected derivedMemoSeed(ir: ComponentIR): string {
-    return generateDerivedMemoSeed(this.memoCtx, ir)
+    const root = ir.metadata.scopeUnits?.root
+    const own = root ? unitRuby(root, value => this.attrValueRuby(value)) : null
+    return generateDerivedMemoSeed(this.memoCtx, ir) + scopeHead(ir.metadata.componentName, !isServerComponent(ir), own)
+  }
+
+  /** An attribute value as a Ruby expression: a permanent key that is computed at render (`unitRuby`). */
+  private attrValueRuby(value: AttrValue): string {
+    switch (value.kind) {
+      case 'literal': return rubyStringLiteral(String(value.value))
+      case 'template': return this.convertTemplateLiteralPartsToRuby(value.parts)
+      case 'expression': return value.parts
+        ? this.convertTemplateLiteralPartsToRuby(value.parts)
+        : this.convertExpressionToRuby(value.expr, value.parsed)
+      default: return 'nil'
+    }
   }
 
   /**
@@ -538,7 +583,35 @@ export class ErbAdapter extends DslTemplateAdapter implements IRNodeEmitter<ErbR
   // ===========================================================================
 
   renderElement(element: IRElement): string {
-    return renderElementShell(element, this.elementShell)
+    // An element that opens a unit below the root is the unit of every call
+    // written inside it (`enclosingUnits`).
+    // A computed key is read once, where the element opens, into a local: a
+    // loop below the element can bind the same name again, and the call reads
+    // the unit the element named.
+    const opened = element.needsScope ? null : unitOpenedByElement(element)
+    if (!opened) return this.atRootUnit(element, renderElementShell(element, this.elementShell))
+    const ruby = unitRuby(opened, value => this.attrValueRuby(value))
+    const local = mayBeUnnamed(opened) ? `__bf_unit_${this.unitLocalCounter++}` : null
+    this.enclosingUnits.unshift({ unit: opened, ruby: local ?? ruby })
+    try {
+      const rendered = this.atRootUnit(element, renderElementShell(element, this.elementShell))
+      return local ? `<%- ${local} = ${ruby} -%>\n${rendered}` : rendered
+    } finally {
+      this.enclosingUnits.shift()
+    }
+  }
+
+  /**
+   * A root element that opens a unit, in a component whose roots disagree on
+   * the unit they open: the instance is named again in this unit when this
+   * branch renders (`Context#root_unit`), so its id, and the ids of what it
+   * hosts, are the ones of this root. The id named for the context's unit
+   * stays reserved and is not emitted.
+   */
+  private atRootUnit(element: IRElement, rendered: string): string {
+    const unit = this.rootVaries && element.needsScope ? unitOpenedByElement(element) : null
+    if (!unit) return rendered
+    return `<%- bf.root_unit(${unitRuby(unit, value => this.attrValueRuby(value))}) -%>\n<%- ${ROW_LOCAL} = bf._row -%>\n${rendered}`
   }
 
   /**
@@ -839,10 +912,19 @@ export class ErbAdapter extends DslTemplateAdapter implements IRNodeEmitter<ErbR
     // (#2795 follow-up) both stringifies the key and neutralizes `-` so it
     // can't spell `-->` and close the comment early — see its doc in
     // `barefoot_js.rb`.
-    const { row, preamble: preambleLines, body: children } = this.renderLoopRow(loop, {
+    // The row's key, evaluated in the row's own scope, for the row path of the
+    // components in the row (spec/scope-ids.md "Positions").
+    let rowKey: string | null = null
+    const { row, preamble: preambleLines, body: rowBody } = this.renderLoopRow(loop, {
+      enter: () => {
+        rowKey = this.rowKeyRuby(loop)
+      },
       preamble: (d) => `<%- ${rubyLocal(d.name)} = ${this.convertExpressionToRuby(d.raw, d.valueParsed)} -%>`,
       keyAnchor: (key) => `<%= bf.comment("loop-i:" + bf.escape_comment_key(${this.convertExpressionToRuby(key)})) %>`,
     })
+    const children = rowKey === null
+      ? rowBody
+      : `<%- bf.row_scope(${ROW_LOCAL}, ${rowKey}) do |${ROW_LOCAL}| -%>\n${rowBody}\n<%- end -%>`
 
     // A name the filter predicate captures from an enclosing row that this
     // loop's own block binds again would read the block param inside the
@@ -872,6 +954,13 @@ export class ErbAdapter extends DslTemplateAdapter implements IRNodeEmitter<ErbR
       })
       lines.push(`<%- ${sortedHoist} = ${sorted} -%>`)
     }
+    // After a filter the map body's index counts the rows that pass, as in JS
+    // (`rows.filter(f).map((r, i) => …)`), but the iteration counts every item:
+    // the rows that pass are counted here and the index is bound to that count
+    // where the row starts, so the row path and any key that reads the index
+    // agree with the reference.
+    const postFilterIndex = this.postFilterIndex(loop, loopPlan)
+    if (postFilterIndex) lines.push(`<%- ${postFilterIndex.counter} = -1 -%>`)
     lines.push(...this.rubyLoopOpening(loop, loopPlan, array))
 
     // The row, inside the filter's guard for a filter().map() loop. The plan
@@ -879,7 +968,10 @@ export class ErbAdapter extends DslTemplateAdapter implements IRNodeEmitter<ErbR
     // refuses a filter without a predicate (#3534). Unlike the other DSL
     // adapters, this one renders the predicate under the row's scope
     // (`row`), as it always has.
-    lines.push(...spellFilteredRow(loopPlan.filter, [...preambleLines, children], {
+    const rebindIndex = postFilterIndex
+      ? [`<%- ${postFilterIndex.counter} += 1 -%>`, `<%- ${postFilterIndex.index} = ${postFilterIndex.counter} -%>`]
+      : []
+    lines.push(...spellFilteredRow(loopPlan.filter, [...rebindIndex, ...preambleLines, children], {
       condition: (filter) => {
         // The filter predicate's identifiers were parsed against the
         // FILTER callback's own param (`filter.param`), which can differ
@@ -919,6 +1011,39 @@ export class ErbAdapter extends DslTemplateAdapter implements IRNodeEmitter<ErbR
   }
 
   /**
+   * The row key of `loop` as a Ruby expression, for the row path of the
+   * components in a row: the key expression, else the row index (a loop with no
+   * key is told apart by position, as the reference does). `null` for a row with
+   * no component call in it, which has nothing to pass the path to. A loop over
+   * `Object.entries()` binds the entry's key where the others bind an index.
+   */
+  private rowKeyRuby(loop: IRLoop): string | null {
+    if (!loop.children.some(containsComponentCall)) return null
+    if (loop.key && loop.key.trim()) return this.convertExpressionToRuby(loop.key)
+    if (loop.iterationShape === 'keys') return rubyLocal(loop.param)
+    if (loop.objectIteration === 'entries') return rubyLocal(loop.index ?? loop.param)
+    if (loop.objectIteration) return ROW_INDEX_LOCAL
+    return rubyLocal(loop.index ?? '_i')
+  }
+
+  /**
+   * The counter and index local of a `filter().map()` loop whose body reads the
+   * index (a named index, or a component call whose row path is the index), or
+   * null when it needs none.
+   */
+  private postFilterIndex(loop: IRLoop, loopPlan: LoopPlan<unknown>): { counter: string; index: string } | null {
+    if (!loopPlan.filter || loop.objectIteration || loop.iterationShape === 'keys') return null
+    if (!loop.index && !loop.children.some(containsComponentCall)) return null
+    return { counter: `__bf_n_${loop.markerId.replace(/\W/g, '_')}`, index: rubyLocal(loop.index ?? '_i') }
+  }
+
+  /** An unkeyed loop over `Object.keys()` / `Object.values()` whose rows hold a component call: its row path is the row index. */
+  private objectRowIndexNeeded(loop: IRLoop): boolean {
+    return (loop.objectIteration === 'keys' || loop.objectIteration === 'values') &&
+      !(loop.key && loop.key.trim()) && loop.children.some(containsComponentCall)
+  }
+
+  /**
    * The opening of the Ruby block that iterates `array` for `loop`: the
    * iteration method and its block header, then, for an array iteration,
    * one local per lowered destructure binding.
@@ -935,7 +1060,10 @@ export class ErbAdapter extends DslTemplateAdapter implements IRNodeEmitter<ErbR
       const method = loop.objectIteration === 'entries'
         ? 'each_pair'
         : loop.objectIteration === 'keys' ? 'each_key' : 'each_value'
-      return [`<%- ${array}.${method} do ${blockHeader} -%>`]
+      // The row path of an unkeyed `keys()` / `values()` loop is the row index,
+      // which the iteration does not bind: `with_index` does.
+      const indexed = this.objectRowIndexNeeded(loop) ? '.with_index' : ''
+      return [`<%- ${array}.${method}${indexed} do ${blockHeader} -%>`]
     }
     if (loop.iterationShape === 'keys') {
       // `.keys().map(k => ...)` — the callback param IS the index; no
@@ -989,7 +1117,7 @@ export class ErbAdapter extends DslTemplateAdapter implements IRNodeEmitter<ErbR
     const blockParams: string = loop.objectIteration
       ? loop.objectIteration === 'entries'
         ? `${rubyLocal(loop.index ?? param)}, ${rubyLocal(param)}`
-        : rubyLocal(param)
+        : this.objectRowIndexNeeded(loop) ? `${rubyLocal(param)}, ${ROW_INDEX_LOCAL}` : rubyLocal(param)
       : loop.iterationShape === 'keys'
         ? indexVar
         : `${itemParam}, ${indexVar}`
@@ -1138,7 +1266,14 @@ export class ErbAdapter extends DslTemplateAdapter implements IRNodeEmitter<ErbR
         return `**(bf.passed?(${rubySymbolLiteral(name)}, !bf.is_undefined(${v})) ? { ${rubySymbolKey(name)} ${v} } : {})`
       },
     })
-    const parts = segments.flatMap((s) => (s.kind === 'entries' ? s.parts : s.expr ? [s.expr] : []))
+    // Where the call sits goes after the props, so no spread can override it.
+    const placement = placementEntries(comp, {
+      enclosing: this.enclosingUnits,
+      attr: (value) => this.attrValueRuby(value),
+      functionNames: this.functionNames,
+      isBound: (name) => this.scope.isBound(name),
+    })
+    const parts = [...segments.flatMap((s) => (s.kind === 'entries' ? s.parts : s.expr ? [s.expr] : [])), ...placement]
     const propsHash = parts.length > 0 ? `{ ${parts.join(', ')} }` : '{}'
     // A server component's child call says so: a "use client" child then
     // renders as a hydration root of its own (#4100).

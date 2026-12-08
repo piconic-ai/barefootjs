@@ -31,16 +31,11 @@ class RenderFromServerTest < Minitest::Test
     bf
   end
 
-  # What the host's child renderer does: a child instance on the caller's slot.
-  def child_of(caller, props)
-    child = BarefootJS::Context.new(caller.backend)
-    slot = props[:_bf_slot]
-    child._scope_id("#{caller._scope_id}_#{slot}")
-    child._is_child(true)
-    child._bf_parent(caller._scope_id)
-    child._bf_mount(slot)
-    child._child_renderers(caller._child_renderers)
-    child
+  # What the host's child renderer does: a child instance sharing the page's
+  # state. It names itself when its template runs (`client_root` /
+  # `server_scope`), from where the call sits.
+  def child_of(caller, _props)
+    caller.child_context
   end
 
   def marker(bf)
@@ -60,6 +55,7 @@ class RenderFromServerTest < Minitest::Test
   def server_renderer
     lambda do |props, caller|
       child = child_of(caller, props)
+      child.server_scope('Cell')
       %(<td bf-s="#{child.scope_attr}" #{child.hydration_attrs(false)}></td>) +
         child.scope_comment(false) + '<i></i>' + child.scope_comment_end
     end
@@ -71,7 +67,7 @@ class RenderFromServerTest < Minitest::Test
 
     out = bf.render_from_server('avatar', { name: 'Ada', _bf_slot: 's0', key: 'k1' })
 
-    assert_match(/\A<b bf-s="Avatar_\d{6}" bf-r="" bf-p='\{&#34;name&#34;:&#34;Ada&#34;\}'><\/b>\z/, out,
+    assert_match(/\A<b bf-s="Avatar_[0-9a-z]{6}" bf-r="" bf-p='\{&#34;name&#34;:&#34;Ada&#34;\}'><\/b>\z/, out,
                  'own scope, a root, no host/slot identity, its own props without the render-only keys')
   end
 
@@ -143,7 +139,7 @@ class RenderFromServerTest < Minitest::Test
 
     out = bf.render_from_server('panel', { title: 'T', _bf_slot: 's0' })
 
-    panel_id = out[/bf-s="(Panel_\d{6})"/, 1]
+    panel_id = out[/bf-s="(Panel_[0-9a-z]{6})"/, 1]
     assert panel_id, 'the panel is a root with its own scope id'
     assert_match(/bf-s="#{panel_id}_s0" bf-h="#{panel_id}" bf-m="s0"><\/b>\z/, out,
                  'its child hangs off the panel scope, as a child, without props of its own')
@@ -155,6 +151,7 @@ class RenderFromServerTest < Minitest::Test
     bf.register_child_renderer('avatar', client_renderer('Avatar'))
     bf.register_child_renderer('row', lambda { |props, caller|
       child = child_of(caller, props)
+      child.server_scope('Row')
       %(<li bf-s="#{child.scope_attr}" #{child.hydration_attrs(false)}>) +
         child.render_from_server('avatar', { name: props[:name], _bf_slot: 's0' }) + '</li>'
     })
@@ -162,7 +159,7 @@ class RenderFromServerTest < Minitest::Test
     out = bf.render_from_server('row', { name: 'Ada', token: 'tok_SECRET', _bf_slot: 's3' })
 
     assert_match(
-      /\A<li bf-s="Page_test_s3" ><b bf-s="Avatar_\d{6}" bf-r="" bf-p='\{&#34;name&#34;:&#34;Ada&#34;\}'><\/b><\/li>\z/, out
+      /\A<li bf-s="Page_test_s3" ><b bf-s="Avatar_[0-9a-z]{6}" bf-r="" bf-p='\{&#34;name&#34;:&#34;Ada&#34;\}'><\/b><\/li>\z/, out
     )
     refute_includes out, 'tok_SECRET'
   end
@@ -187,6 +184,7 @@ class RenderFromServerTest < Minitest::Test
     bf.register_child_renderer('avatar', client_renderer('Avatar'))
     bf.register_child_renderer('section', lambda { |props, caller|
       child = child_of(caller, props)
+      child.server_scope('Section')
       %(<section bf-s="#{child.scope_attr}" #{child.hydration_attrs(false)}>) +
         child.render_from_server('cell', { _bf_slot: 's0' }) +
         child.render_from_server('avatar', { name: 'Ada', _bf_slot: 's1' }) +
@@ -202,7 +200,7 @@ class RenderFromServerTest < Minitest::Test
       '<!--bf-scope:Panel_test_s2_s0|h=Panel_test_s2|m=s0-->',
       "the grandchild names its host too: its id still starts with the client component's",
     )
-    assert_match(/<b bf-s="Avatar_\d{6}" bf-r="" bf-p=/, out, 'a client child down there is still its own root')
+    assert_match(/<b bf-s="Avatar_[0-9a-z]{6}" bf-r="" bf-p=/, out, 'a client child down there is still its own root')
     assert_equal 1, out.scan('bf-r').length, 'and the only root'
   end
 
