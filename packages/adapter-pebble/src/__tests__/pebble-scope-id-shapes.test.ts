@@ -359,7 +359,7 @@ describe('pebble scope ids: a callback given to a callee whose selected root ope
 
 // A callback the caller selects by an expression is still a function when the
 // expression picks one: the conditional's branches decide, as the value does in JS.
-const SELECTED_CALLBACKS: { title: string; attrs: string; setup?: string; props: Record<string, unknown>; refusedWhenPinned: boolean }[] = [
+const SELECTED_CALLBACKS: { title: string; attrs: string; setup?: string; loop?: boolean; props: Record<string, unknown>; refusedWhenPinned: boolean }[] = [
   { title: 'a conditional that selects a setter', attrs: 'onPick={props.enabled ? setN : undefined}', props: { enabled: true }, refusedWhenPinned: true },
   { title: 'a conditional that selects undefined', attrs: 'onPick={props.enabled ? setN : undefined}', props: { enabled: false }, refusedWhenPinned: false },
   { title: 'a conditional that selects an arrow in its other branch', attrs: 'onPick={props.enabled ? undefined : () => {}}', props: { enabled: false }, refusedWhenPinned: true },
@@ -370,6 +370,10 @@ const SELECTED_CALLBACKS: { title: string; attrs: string; setup?: string; props:
   { title: 'a read of a member a test in the object leaves without a handler', attrs: 'onPick={callbacks.pick}', setup: 'const callbacks = { pick: props.enabled ? () => { setN(n() + 1) } : undefined }', props: { enabled: false }, refusedWhenPinned: false },
   { title: 'a read of a member a test in the object leaves as void 0', attrs: 'onPick={callbacks.pick}', setup: 'const callbacks = { pick: props.enabled ? setN : void 0 }', props: { enabled: false }, refusedWhenPinned: false },
   { title: 'a read of a member a test in the object picks a setter beside void 0', attrs: 'onPick={callbacks.pick}', setup: 'const callbacks = { pick: props.enabled ? setN : void 0 }', props: { enabled: true }, refusedWhenPinned: true },
+  { title: 'a nullish fallback that picks the setter', attrs: 'value={props.label ?? setN}', props: {}, refusedWhenPinned: true },
+  { title: 'a nullish fallback that is not reached', attrs: 'value={props.label ?? setN}', props: { label: 'x' }, refusedWhenPinned: false },
+  { title: 'a selected setter in a call inside a loop row', attrs: 'onPick={props.enabled ? setN : undefined}', loop: true, props: { enabled: true }, refusedWhenPinned: true },
+  { title: 'an unselected setter in a call inside a loop row', attrs: 'onPick={props.enabled ? setN : undefined}', loop: true, props: { enabled: false }, refusedWhenPinned: false },
   { title: 'a read of a member a later spread of the object overwrote', attrs: 'onPick={callbacks.pick}', setup: 'const callbacks = { pick: setN, ...{ pick: undefined } }', props: { enabled: true }, refusedWhenPinned: false },
   { title: 'a read of a member an earlier spread of the object left to a later entry', attrs: 'onPick={callbacks.pick}', setup: 'const callbacks = { ...{ pick: undefined }, pick: setN }', props: { enabled: true }, refusedWhenPinned: true },
   { title: 'a read of a member a spread of a named object leaves alone', attrs: 'onPick={callbacks.pick}', setup: 'const extra = { other: true }\n  const callbacks = { pick: setN, ...extra }', props: { enabled: true }, refusedWhenPinned: true },
@@ -402,13 +406,13 @@ const SELECT_PAGE = (pinned: boolean, v: (typeof SELECTED_CALLBACKS)[number]) =>
 'use client'
 import { createSignal } from '@barefootjs/client'
 import { Dock } from './dock'
-export function Page(props: { enabled?: boolean }) {
+export function Page(props: { enabled?: boolean; label?: string }) {
   const [n, setN] = createSignal(0)
   ${v.setup ?? ''}
   return (
     <section>
       <button onClick={() => setN(n() + 1)}>{n()}</button>
-      <Dock pinned={${pinned}} ${v.attrs} />
+      ${v.loop ? `{[1, 2].map(i => <Dock key={i} pinned={${pinned}} ${v.attrs} />)}` : `<Dock pinned={${pinned}} ${v.attrs} />`}
     </section>
   )
 }
