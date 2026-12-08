@@ -47,13 +47,27 @@ describe('computeFileScope with a project root', () => {
   })
 
   test('a file on another drive than the root keeps its own normalised path', () => {
-    expect(computeFileScope('D:\\lib\\A.tsx', 'C:\\work\\app')).toBe(computeFileScope('D:/lib/A.tsx'))
+    expect(computeFileScope('D:\\lib\\A.tsx', 'C:\\work\\app')).toBe(computeFileScope('d:/lib/A.tsx'))
+  })
+
+  test('equivalent spellings of the file and the root hash the same', () => {
+    const want = computeFileScope('src/Layout.tsx')
+    expect(computeFileScope('/work/app/src/Layout.tsx', '/work/app/.')).toBe(want)
+    expect(computeFileScope('/work/app//src/./Layout.tsx', '/work//app')).toBe(want)
+    expect(computeFileScope('/work/app/lib/../src/Layout.tsx', '/work/app')).toBe(want)
+    expect(computeFileScope('C:\\work\\app\\src\\Layout.tsx', 'c:/work/app')).toBe(want)
+  })
+
+  test('a relative file under an absolute root has no relative form and keeps its own path', () => {
+    expect(computeFileScope('src/A.tsx', '/work/app')).toBe(computeFileScope('src/A.tsx'))
   })
 
   test('without a root the path is hashed as given (single-file callers and harnesses)', () => {
     expect(computeFileScope('component.tsx')).toBe(computeFileScope('component.tsx', undefined))
     // The harness path every adapter fixture compiles under: its ids are committed.
     expect(computeFileScope('component.tsx')).toBe('e6a68a47')
+    // Not normalised either: a caller that passes no root keeps the ids it had, whatever it spells.
+    expect(computeFileScope('C:\\work\\app\\src\\Layout.tsx')).toBe('b54f0a50')
   })
 })
 

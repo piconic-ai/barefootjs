@@ -28,28 +28,46 @@ import type { ImportInfo } from '../types.ts'
  */
 
 /**
+ * A path spelled with either separator, split into where it starts (`/`, a
+ * lower-cased Windows drive such as `c:`, or `''` for a relative path) and its
+ * segments, with `.` and empty segments dropped and `..` resolved lexically
+ * where it can be. Two spellings of one location parse equal.
+ */
+function parsePath(path: string): { anchor: string; parts: string[] } {
+  const text = path.replace(/\\/g, '/')
+  const drive = /^[A-Za-z]:/.exec(text)
+  const anchor = drive ? drive[0].toLowerCase() : text.startsWith('/') ? '/' : ''
+  const parts: string[] = []
+  for (const part of text.slice(drive ? drive[0].length : 0).split('/')) {
+    if (part === '' || part === '.') continue
+    if (part === '..' && parts.length > 0 && parts[parts.length - 1] !== '..') parts.pop()
+    else parts.push(part)
+  }
+  return { anchor, parts }
+}
+
+/**
  * The path a file scope is hashed from: `filePath` relative to `projectRoot`,
  * `/`-separated, so the same source tree hashes the same on every machine and
- * checkout path (a build's output must not depend on where it ran).
+ * checkout path (a build's output must not depend on where it ran), however the
+ * two paths are spelled (`/.`, `//`, backslashes, drive-letter case).
  *
  * A file outside the root keeps its `..` path from the root (the shared
- * components an app reaches for with `../shared/...` stay stable too); a file
- * on another drive than the root, or no root at all, keeps its own normalised
- * path. Pure string work: this package is bundled for environments without
+ * components an app reaches for with `../shared/...` stay stable too); a path
+ * that starts somewhere else than the root (another drive, or one relative and
+ * one absolute) has no relative form and keeps its own normalised path. With no
+ * root the path is hashed exactly as given: callers that pass none keep their
+ * ids. Pure string work: this package is bundled for environments without
  * `node:path`.
  */
 function fileScopePath(filePath: string, projectRoot: string | undefined): string {
-  const file = filePath.replace(/\\/g, '/')
-  if (projectRoot === undefined) return file
-  let root = projectRoot.replace(/\\/g, '/')
-  while (root.endsWith('/')) root = root.slice(0, -1)
-  const fileParts = file.split('/')
-  const rootParts = root.split('/')
+  if (projectRoot === undefined) return filePath
+  const file = parsePath(filePath)
+  const root = parsePath(projectRoot)
+  if (file.anchor !== root.anchor) return (file.anchor === '' || file.anchor === '/' ? file.anchor : `${file.anchor}/`) + file.parts.join('/')
   let shared = 0
-  while (shared < rootParts.length && shared < fileParts.length - 1 && rootParts[shared] === fileParts[shared]) shared++
-  // Nothing in common (another drive, or a relative file under an absolute root): no relative form exists.
-  if (shared === 0 && (rootParts[0] !== '' || fileParts[0] !== '')) return file
-  return [...rootParts.slice(shared).map(() => '..'), ...fileParts.slice(shared)].join('/')
+  while (shared < root.parts.length && shared < file.parts.length - 1 && root.parts[shared] === file.parts[shared]) shared++
+  return [...root.parts.slice(shared).map(() => '..'), ...file.parts.slice(shared)].join('/')
 }
 
 /**
