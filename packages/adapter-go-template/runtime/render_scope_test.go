@@ -186,3 +186,60 @@ func TestRender_PropsWithCyclicDataRender(t *testing.T) {
 		t.Errorf("got %q, want root/child/root", got)
 	}
 }
+
+type renderRowsHost struct {
+	ScopeID  string           `json:"-"`
+	BfIsRoot bool             `json:"-"`
+	Scripts  *ScriptCollector `json:"-"`
+	Scopes   *ScopeSet        `json:"-"`
+	Rows     []*renderLeaf    `json:"-"`
+	Extra    []interface{}    `json:"-"`
+	Cat      *renderCategory  `json:"-"`
+}
+
+// One Props pointer placed at two positions (two rows of a hand-written host)
+// is two instances: the copy gives each its own, so the ids stay apart.
+func TestRender_OnePropsPointerInTwoRowsGetsTwoIDs(t *testing.T) {
+	shared := &renderLeaf{Label: "x"}
+	h := renderRowsHost{Rows: []*renderLeaf{shared, shared}}
+	tmpl := template.Must(template.New("").Funcs(FuncMap()).Parse(
+		`{{define "renderRowsHost"}}{{range .Rows}}<i bf-s="{{bfScopeAttr .}}"></i>{{end}}{{end}}`))
+	r := NewRenderer(tmpl, func(ctx *RenderContext) string { return string(ctx.ComponentHTML) })
+	out := string(r.Render(RenderOptions{ComponentName: "renderRowsHost", Props: &h}))
+
+	ids := regexp.MustCompile(`bf-s="([^"]+)"`).FindAllStringSubmatch(out, -1)
+	if len(ids) != 2 || ids[0][1] == ids[1][1] {
+		t.Errorf("two rows must have two scope ids, got %s", out)
+	}
+	if shared.ScopeID != "" {
+		t.Errorf("the caller's props must stay untouched, got ScopeID %q", shared.ScopeID)
+	}
+}
+
+// A container that holds itself renders: the copy remembers the slice it has
+// copied.
+func TestRender_SelfReferentialSliceRenders(t *testing.T) {
+	loop := make([]interface{}, 1)
+	loop[0] = loop
+	h := renderRowsHost{Extra: loop}
+	tmpl := template.Must(template.New("").Funcs(FuncMap()).Parse(`{{define "renderRowsHost"}}ok{{end}}`))
+	r := NewRenderer(tmpl, func(ctx *RenderContext) string { return string(ctx.ComponentHTML) })
+	if got := r.Render(RenderOptions{ComponentName: "renderRowsHost", Props: &h}); got != "ok" {
+		t.Errorf("got %q", got)
+	}
+}
+
+// Application data a component only reads is not copied: a model keeps its
+// identity (and any back-reference) through the render.
+func TestCloneProps_LeavesApplicationDataShared(t *testing.T) {
+	cat := &renderCategory{Name: "root"}
+	cat.Parent = cat
+	h := &renderRowsHost{Cat: cat}
+	cp := cloneProps(h).(*renderRowsHost)
+	if cp == h {
+		t.Fatal("the props themselves are copied")
+	}
+	if cp.Cat != cat {
+		t.Error("application data is shared with the caller")
+	}
+}

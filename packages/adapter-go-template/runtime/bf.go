@@ -4821,14 +4821,17 @@ func (r *Renderer) Island(name string, props interface{}, islands *Islands) temp
 	return r.renderComponentInto(RenderOptions{ComponentName: name, Props: props}, islands)
 }
 
-// cloneProps returns a pointer to a deep copy of a Props struct (given by value
-// or by pointer): structs, pointers to structs, slices and maps are copied, so
-// what a render assigns in the copy (scope ids, flags, collectors) never reaches
-// the caller's value. The request's collectors are shared, never copied. A
-// non-struct value passes through unchanged. A value reached twice (a shared
-// pointer, a back-reference such as a parent link) is copied once, so the copy
-// keeps the shape of the original and a cyclic model copies without recursing
-// for ever.
+// cloneProps returns a pointer to a copy of a Props struct (given by value or
+// by pointer) with everything a render writes into copied too, so what a render
+// assigns (scope ids, flags, collectors, the host's id in the markup a
+// constructor baked) never reaches the caller's value, and a Props reached from
+// two places is placed afresh at each. What a render writes into is the
+// component Props structs (every placement of one gets a copy of its own), the
+// slices and maps they hold (the baked markup lives in them), and the interface
+// values that hold those. Application data a component only reads (a model with
+// back-references, a record shared by several rows) is left shared, as it was
+// before the renderer copied its props. The request's collectors are shared. A
+// non-struct value passes through unchanged.
 func cloneProps(props interface{}) interface{} {
 	v := reflect.ValueOf(props)
 	for v.Kind() == reflect.Ptr {
@@ -4841,12 +4844,13 @@ func cloneProps(props interface{}) interface{} {
 		return props
 	}
 	cp := reflect.New(v.Type())
-	cp.Elem().Set(newCloner().value(v))
+	cp.Elem().Set(newCloner().component(v))
 	return cp.Interface()
 }
 
-// cloner copies a value graph, remembering what it has copied: a pointer or a
-// map reached again is the same copy.
+// cloner copies the part of a Props graph a render writes into. It remembers the
+// slices and maps it has copied: one reached again (a shared container, a
+// self-reference) is the same copy.
 type cloner struct {
 	seen map[cloneKey]reflect.Value
 }
@@ -4854,12 +4858,27 @@ type cloner struct {
 type cloneKey struct {
 	t reflect.Type
 	p uintptr
+	n int
 }
 
 func newCloner() *cloner { return &cloner{seen: map[cloneKey]reflect.Value{}} }
 
-// value deep-copies structs, pointers to structs, slices, maps and the
-// interface values that hold them. Other values are shared with the original.
+// component copies a component Props struct: its fields are copied one by one,
+// so the copy owns what a render writes into.
+func (c *cloner) component(v reflect.Value) reflect.Value {
+	cp := reflect.New(v.Type()).Elem()
+	cp.Set(v)
+	for i := 0; i < cp.NumField(); i++ {
+		if f := cp.Field(i); f.CanSet() {
+			f.Set(c.value(f))
+		}
+	}
+	return cp
+}
+
+// value copies what a render writes into: component Props (by value or behind
+// a pointer, never memoized: every placement is its own instance), slices, maps
+// and interface values. Everything else is shared with the original.
 func (c *cloner) value(v reflect.Value) reflect.Value {
 	switch v.Kind() {
 	case reflect.Ptr:
@@ -4873,19 +4892,27 @@ func (c *cloner) value(v reflect.Value) reflect.Value {
 		case *ScriptCollector, *PortalCollector, *ScopeSet:
 			return v
 		}
-		key := cloneKey{v.Type(), v.Pointer()}
-		if done, ok := c.seen[key]; ok {
-			return done
+		if !isComponentProps(v.Elem()) {
+			return v
 		}
 		cp := reflect.New(v.Elem().Type())
-		c.seen[key] = cp
-		cp.Elem().Set(c.value(v.Elem()))
+		cp.Elem().Set(c.component(v.Elem()))
 		return cp
 	case reflect.Slice:
 		if v.IsNil() {
 			return v
 		}
+		var key cloneKey
+		if v.Len() > 0 {
+			key = cloneKey{v.Type(), v.Pointer(), v.Len()}
+			if done, ok := c.seen[key]; ok {
+				return done
+			}
+		}
 		cp := reflect.MakeSlice(v.Type(), v.Len(), v.Len())
+		if v.Len() > 0 {
+			c.seen[key] = cp
+		}
 		for i := 0; i < v.Len(); i++ {
 			cp.Index(i).Set(c.value(v.Index(i)))
 		}
@@ -4896,7 +4923,7 @@ func (c *cloner) value(v reflect.Value) reflect.Value {
 		if v.IsNil() {
 			return v
 		}
-		key := cloneKey{v.Type(), v.Pointer()}
+		key := cloneKey{v.Type(), v.Pointer(), 0}
 		if done, ok := c.seen[key]; ok {
 			return done
 		}
@@ -4915,14 +4942,10 @@ func (c *cloner) value(v reflect.Value) reflect.Value {
 		cp.Set(c.value(v.Elem()))
 		return cp
 	case reflect.Struct:
-		cp := reflect.New(v.Type()).Elem()
-		cp.Set(v)
-		for i := 0; i < cp.NumField(); i++ {
-			if f := cp.Field(i); f.CanSet() {
-				f.Set(c.value(f))
-			}
+		if isComponentProps(v) {
+			return c.component(v)
 		}
-		return cp
+		return v
 	}
 	return v
 }
