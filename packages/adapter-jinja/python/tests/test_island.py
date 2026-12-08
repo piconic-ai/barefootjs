@@ -16,12 +16,12 @@ from markupsafe import Markup
 
 from barefootjs import BarefootJS, JinjaBackend
 
-LIKE_BUTTON = """{% set _bf_pre0 = bf.register_preload('/client/runtime.js') %}
+LIKE_BUTTON = """{{ bf.client_root('LikeButton') }}{% set _bf_pre0 = bf.register_preload('/client/runtime.js') %}
 {% set _bf_reg0 = bf.register_script('/client/LikeButton.js') %}
 {% set likes = initial %}
 <button class="like" bf-s="{{ bf.scope_attr() }}" {{ bf.hydration_attrs() | safe }} {{ bf.props_attr() | safe }}>{% if liked %}{{ bf.string('♥') }}{% else %}{{ bf.string('♡') }}{% endif %}{{ bf.string(' ') }}{{ bf.string(likes) }}</button>
 """
-COUNTER = """{% set _bf_pre0 = bf.register_preload('/client/runtime.js') %}
+COUNTER = """{{ bf.client_root('Counter') }}{% set _bf_pre0 = bf.register_preload('/client/runtime.js') %}
 {% set _bf_reg0 = bf.register_script('/client/Counter.js') %}
 {% set count = start %}
 <button class="counter" bf-s="{{ bf.scope_attr() }}" {{ bf.hydration_attrs() | safe }} {{ bf.props_attr() | safe }}>{{ bf.string(count) }}</button>
@@ -68,10 +68,10 @@ class IslandTest(unittest.TestCase):
         scopes = re.findall(r'bf-s="([^"]+)"', html)
         self.assertEqual(len(scopes), 3)
         self.assertEqual(len(set(scopes)), 3, "every island has its own bf-s")
-        self.assertRegex(scopes[0], r"^LikeButton_\d{6}$")
+        self.assertRegex(scopes[0], r"^LikeButton_[0-9a-z]{6}$")
         self.assertIn("bf-p='{&#34;id&#34;:1,&#34;initial&#34;:12}'>♡ 12</button>", html)
         self.assertIn("bf-p='{&#34;id&#34;:2,&#34;initial&#34;:3}'>♡ 3</button>", html)
-        self.assertRegex(html, r'class="counter" bf-s="Counter_\d{6}" bf-r=""\s*>5</button>')
+        self.assertRegex(html, r'class="counter" bf-s="Counter_[0-9a-z]{6}" bf-r=""\s*>5</button>')
         self.assertIn("<article><h2>&lt;First&gt;</h2><button", html, "host markup untouched")
 
     def test_scripts_are_collected_once(self):
@@ -94,11 +94,11 @@ class IslandTest(unittest.TestCase):
         # `Panel.tsx` exports `Panel` and `PanelItem`; the island's own
         # `render_child('panel_item', ...)` resolves without hand-registering.
         for name, body in (
-            ("Panel", "<div bf-s=\"{{ bf.scope_attr() }}\">{{ bf.render_child('panel_item', {'label': 'a'}) | safe }}</div>\n"),
-            ("Wrapper", "<p bf-s=\"{{ bf.scope_attr() }}\">{{ bf.render_child('like_button', {'initial': 0}) | safe }}</p>\n"),
-            ("PanelItem", "<i bf-s=\"{{ bf.scope_attr() }}\">{{ label }}:{{ on }}</i>\n"),
-            ("Shelf", "<p bf-s=\"{{ bf.scope_attr() }}\">{{ bf.render_child('badge', {}) | safe }}</p>\n"),
-            ("widgets/Badge", "<b bf-s=\"{{ bf.scope_attr() }}\">b</b>\n"),
+            ("Panel", "{{ bf.client_root('Panel') }}<div bf-s=\"{{ bf.scope_attr() }}\">{{ bf.render_child('panel_item', {'label': 'a', '_bf_own': true}) | safe }}</div>\n"),
+            ("Wrapper", "{{ bf.client_root('Wrapper') }}<p bf-s=\"{{ bf.scope_attr() }}\">{{ bf.render_child('like_button', {'initial': 0, '_bf_own': true}) | safe }}</p>\n"),
+            ("PanelItem", "{{ bf.client_root('PanelItem') }}<i bf-s=\"{{ bf.scope_attr() }}\">{{ label }}:{{ on }}</i>\n"),
+            ("Shelf", "{{ bf.client_root('Shelf') }}<p bf-s=\"{{ bf.scope_attr() }}\">{{ bf.render_child('badge', {'_bf_own': true}) | safe }}</p>\n"),
+            ("widgets/Badge", "{{ bf.client_root('Badge') }}<b bf-s=\"{{ bf.scope_attr() }}\">b</b>\n"),
         ):
             os.makedirs(os.path.dirname(os.path.join(self._dir.name, name)), exist_ok=True)
             with open(os.path.join(self._dir.name, f"{name}.jinja"), "w", encoding="utf-8") as f:
@@ -118,15 +118,15 @@ class IslandTest(unittest.TestCase):
         }
         bf = BarefootJS(None, {"backend": self.backend, "manifest": manifest})
         self.assertRegex(
-            bf.island("Wrapper"), r'^<p bf-s="Wrapper_\d{6}"><button class="like" bf-s="LikeButton_[0-9a-f]{6}"\s*>♡ 0</button></p>$', "a child imported from another source file"
+            bf.island("Wrapper"), r'^<p bf-s="Wrapper_[0-9a-z]{6}"><button class="like" bf-s="LikeButton_[0-9a-z]{6}"\s*>♡ 0</button></p>$', "a child imported from another source file"
         )
         # A slotless child from a subdirectory loads `widgets/Badge` but is
         # scoped by its export name, the prefix the client hydrates by.
-        self.assertRegex(bf.island("Shelf"), r'^<p bf-s="Shelf_\d{6}"><b bf-s="Badge_[0-9a-f]{6}">b</b></p>$')
+        self.assertRegex(bf.island("Shelf"), r'^<p bf-s="Shelf_[0-9a-z]{6}"><b bf-s="Badge_[0-9a-z]{6}">b</b></p>$')
         kept = BarefootJS(None, {"backend": self.backend, "manifest": manifest})
         kept.register_child_renderer("panel_item", lambda props, caller=None: "kept")
 
-        self.assertRegex(bf.island("Panel"), r'^<div bf-s="Panel_\d{6}"><i bf-s="PanelItem_[0-9a-f]{6}">a:False</i></div>$')
+        self.assertRegex(bf.island("Panel"), r'^<div bf-s="Panel_[0-9a-z]{6}"><i bf-s="PanelItem_[0-9a-z]{6}">a:False</i></div>$')
         self.assertIn("like_button", bf._child_renderers(), "a component from another source file is registered too")
         self.assertRegex(kept.island("Panel"), r">kept</div>$", "a renderer the request holds is kept")
 
@@ -134,8 +134,8 @@ class IslandTest(unittest.TestCase):
         """An island starts unlinked: a server component names a host only
         below a `"use client"` component (#4100)."""
         for name, body in (
-            ("Page", "<main bf-s=\"{{ bf.scope_attr() }}\" {{ bf.hydration_attrs(false) | safe }}>{{ bf.render_from_server('row', {'_bf_slot': 's0'}) | safe }}</main>\n"),
-            ("Row", "<p bf-s=\"{{ bf.scope_attr() }}\" {{ bf.hydration_attrs(false) | safe }}>r</p>\n"),
+            ("Page", "{{ bf.server_root('Page') }}<main bf-s=\"{{ bf.scope_attr() }}\" {{ bf.hydration_attrs(false) | safe }}>{{ bf.render_from_server('row', {'_bf_slot': 's0'}) | safe }}</main>\n"),
+            ("Row", "{{ bf.server_root('Row') }}<p bf-s=\"{{ bf.scope_attr() }}\" {{ bf.hydration_attrs(false) | safe }}>r</p>\n"),
         ):
             with open(os.path.join(self._dir.name, f"{name}.jinja"), "w", encoding="utf-8") as f:
                 f.write(body)
@@ -150,7 +150,7 @@ class IslandTest(unittest.TestCase):
 
         html = bf.island("Page")
 
-        self.assertRegex(html, r'^<main bf-s="Page_\d{6}" ><p bf-s="Page_\d{6}_s0" >r</p></main>$')
+        self.assertRegex(html, r'^<main bf-s="Page_[0-9a-z]{6}" ><p bf-s="Page_[0-9a-z]{6}_s0" >r</p></main>$')
 
 
 if __name__ == "__main__":

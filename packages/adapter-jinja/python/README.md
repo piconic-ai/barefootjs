@@ -29,6 +29,7 @@ html = backend.render_named("counter", bf, {"count": 0})
 | Module | Role |
 |--------|------|
 | `runtime.py` | the engine-agnostic `bf` object |
+| `scope_id.py` | deterministic scope ids (FNV-1a, units, row paths) |
 | `evaluator.py` | ParsedExpr evaluator for the `*_eval` helpers |
 | `search_params.py` | `searchParams()` SSR reader |
 | `backend_jinja.py` | the Jinja2 engine backend |

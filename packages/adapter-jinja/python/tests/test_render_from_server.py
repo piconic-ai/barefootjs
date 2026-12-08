@@ -1,9 +1,10 @@
 """`render_from_server` + `client_root`: a `"use client"` child that a
 server component's template renders is a hydration root of its own (#4100).
 
-The child renderer here is the shape every host registers (it derives the
-child's scope from the caller and marks it a child), so the tests show the
-runtime turning that instance into a root, whatever the renderer set.
+The child renderer here is the shape every host registers (`child_of` places
+the child from what the caller passed; the template's `client_root` /
+`server_root` settles its id), so the tests show the runtime turning that
+instance into a root.
 """
 
 from __future__ import annotations
@@ -14,6 +15,7 @@ import unittest
 from markupsafe import Markup
 
 from barefootjs import BarefootJS
+from barefootjs.scope_id import DOCUMENT_UNIT, scope_id
 
 
 class _StubBackend:
@@ -35,18 +37,15 @@ def register(bf: BarefootJS, name: str, template) -> None:
     stands for the compiled template."""
 
     def renderer(props, caller):
-        child = BarefootJS(None, {"backend": bf.backend})
-        slot = props.pop("_bf_slot", None)
-        host_scope = caller._scope_id()
-        child._scope_id(f"{host_scope}_{slot}" if slot else f"{name}_abc123")
-        child._is_child(True)
-        if slot:
-            child._bf_parent(host_scope)
-            child._bf_mount(slot)
-        child._child_renderers(bf._child_renderers())
+        child = bf.child_of(caller, props)
         return template(child, props)
 
     bf.register_child_renderer(name, renderer)
+
+
+def child_id(name: str, parent: str) -> str:
+    """The id a child minted below `parent` (in the document, outside loops) gets."""
+    return scope_id(name, {"kind": "child", "unit": DOCUMENT_UNIT, "parent": parent, "row": ""})
 
 
 def client_template(component: str):
@@ -58,6 +57,7 @@ def client_template(component: str):
 
 
 def server_template(child, props):
+    child.server_root("Card")
     return (
         f'<i bf-s="{child.scope_attr()}" {child.hydration_attrs(False)}>'
         + child.render_from_server("avatar", {"name": props["name"], "_bf_slot": "s0"})
@@ -66,6 +66,7 @@ def server_template(child, props):
 
 
 def server_fragment_template(child, props):
+    child.server_root("Pair")
     return child.scope_comment(False) + "<dt>name</dt>" + child.scope_comment_end()
 
 
@@ -76,7 +77,7 @@ class RenderFromServerTest(unittest.TestCase):
 
         html = bf.render_from_server("avatar", {"name": "Ada", "_bf_slot": "s0", "key": "k1"})
 
-        self.assertRegex(html, r'bf-s="Avatar_\d{6}"')
+        self.assertIn(f'bf-s="{child_id("Avatar", "Page_test_s0")}"', html)
         self.assertIn('bf-r=""', html)
         self.assertNotIn("bf-h=", html)
         self.assertNotIn("bf-m=", html)
@@ -123,7 +124,7 @@ class RenderFromServerTest(unittest.TestCase):
         html = bf.render_from_server("card", {"name": "Ada", "_bf_slot": "s3"})
 
         self.assertIn('<i bf-s="Page_test_s3" >', html)
-        self.assertRegex(html, r'<b bf-s="Avatar_\d{6}" bf-r=""')
+        self.assertIn(f'<b bf-s="{child_id("Avatar", "Page_test_s3_s0")}" bf-r=""', html)
         self.assertIn("bf-p='{&#34;name&#34;:&#34;Ada&#34;}'", html)
 
     def test_server_child_of_a_client_component_keeps_its_host_link(self):
@@ -151,6 +152,7 @@ class RenderFromServerTest(unittest.TestCase):
         register(bf, "pair", server_fragment_template)
 
         def section_template(child, props):
+            child.server_root("Section")
             return (
                 f'<section bf-s="{child.scope_attr()}" {child.hydration_attrs(False)}>'
                 + child.render_from_server("card", {"name": "Ada", "_bf_slot": "s0"})
@@ -165,7 +167,7 @@ class RenderFromServerTest(unittest.TestCase):
         self.assertIn('<section bf-s="Panel_test_s2" bf-h="Panel_test" bf-m="s2">', html)
         self.assertIn('<i bf-s="Panel_test_s2_s0" bf-h="Panel_test_s2" bf-m="s0">', html)
         self.assertIn("<!--bf-scope:Panel_test_s2_s1|h=Panel_test_s2|m=s1-->", html)
-        self.assertRegex(html, r'<b bf-s="Avatar_\d{6}" bf-r="" bf-p=')
+        self.assertIn(f'<b bf-s="{child_id("Avatar", "Panel_test_s2_s0_s0")}" bf-r="" bf-p=', html)
         self.assertEqual(html.count("bf-r"), 1)
 
     def test_server_child_of_a_server_component_names_no_host(self):
@@ -199,8 +201,9 @@ class RenderFromServerTest(unittest.TestCase):
 
         html = bf.render_from_server("wrapper", {"title": "t", "_bf_slot": "s0"})
 
-        self.assertRegex(html, r'<div bf-s="Wrapper_\d{6}" bf-r=""')
-        self.assertRegex(html, r'<b bf-s="Wrapper_\d{6}_s1" bf-h="Wrapper_\d{6}" bf-m="s1"></b>')
+        wrapper_id = child_id("Wrapper", "Page_test_s0")
+        self.assertIn(f'<div bf-s="{wrapper_id}" bf-r=""', html)
+        self.assertIn(f'<b bf-s="{wrapper_id}_s1" bf-h="{wrapper_id}" bf-m="s1"></b>', html)
 
 
 if __name__ == "__main__":
