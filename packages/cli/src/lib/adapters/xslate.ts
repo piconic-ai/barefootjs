@@ -143,8 +143,6 @@ sub ssr_defaults ($component, %props) {
     return BarefootJS::_derive_stash_from_defaults($defaults, \\%props);
 }
 
-sub rand_suffix () { return substr(sprintf('%f', rand()) =~ s/^0\\.//r, 0, 6) }
-
 # Render a top-level component template and wrap it in the page layout.
 # Manifest defaults seed the stash (resolved against \`%override\`, the
 # caller-supplied props, so an aliased prop's rename resolves correctly).
@@ -157,7 +155,6 @@ sub rand_suffix () { return substr(sprintf('%f', rand()) =~ s/^0\\.//r, 0, 6) }
 # undeclared prop \`ssr_defaults\` has no manifest entry for).
 sub render_component ($component, %override) {
     my $bf = BarefootJS->new(undef, { backend => $backend });
-    $bf->_scope_id($component . '_' . rand_suffix());
     my %stash = (%override, ssr_defaults($component, %override));
     my $body = $backend->render_named($component, $bf, \\%stash);
     return layout(body => $body, scripts => $bf->scripts);
