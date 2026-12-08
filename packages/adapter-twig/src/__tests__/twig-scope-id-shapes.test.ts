@@ -299,41 +299,56 @@ export function Dock({ pinned }: { pinned: boolean }) {
 }
 `
 
-const PAGE = (pinned: boolean) => `
+const PAGE = (pinned: boolean, attrs: string) => `
 'use client'
 import { Dock } from './dock'
-export function Page() {
+export function Page(props: { rest?: Record<string, unknown> }) {
   return (
     <section>
-      <Dock pinned={${pinned}} onPick={() => {}} />
+      <Dock pinned={${pinned}} ${attrs} />
     </section>
   )
 }
 `
 
+// Props apply left to right: a spread after the callback may replace it, a callback after the spread wins.
+const CALLBACK_VARIANTS: { title: string; attrs: string; rest: Record<string, unknown>; refusedWhenPinned: boolean }[] = [
+  { title: 'a callback', attrs: 'onPick={() => {}}', rest: {}, refusedWhenPinned: true },
+  { title: 'a block-bodied callback', attrs: 'onPick={() => { void 0 }}', rest: {}, refusedWhenPinned: true },
+  { title: 'a callback and a later spread without it', attrs: 'onPick={() => {}} {...props.rest}', rest: {}, refusedWhenPinned: true },
+  { title: 'a callback replaced by a later spread', attrs: 'onPick={() => {}} {...props.rest}', rest: { onPick: null }, refusedWhenPinned: false },
+  { title: 'a callback after a spread that carries the prop', attrs: '{...props.rest} onPick={() => {}}', rest: { onPick: null }, refusedWhenPinned: true },
+]
+
 describe('twig scope ids: a callback given to a callee whose selected root opens a unit', () => {
-  const render = async (pinned: boolean, adapter: 'hono' | 'twig') => {
-    const common = { source: PAGE(pinned), components: { './note.tsx': NOTE, './dock.tsx': DOCK }, componentName: 'Page', props: MINT_ROOT_PROPS }
-    return adapter === 'hono'
-      ? renderHonoComponent({ ...common, adapter: new HonoAdapter() })
-      : renderTwigComponent({ ...common, adapter: new TwigAdapter() })
-  }
-  const outcome = async (pinned: boolean, adapter: 'hono' | 'twig'): Promise<{ result: string; message: string }> => {
+  const outcome = async (variant: (typeof CALLBACK_VARIANTS)[number], pinned: boolean, adapter: 'hono' | 'twig'): Promise<{ result: string; message: string }> => {
+    const common = {
+      source: PAGE(pinned, variant.attrs),
+      components: { './note.tsx': NOTE, './dock.tsx': DOCK },
+      componentName: 'Page',
+      props: { ...MINT_ROOT_PROPS, rest: variant.rest },
+    }
     try {
-      return { result: refs(await render(pinned, adapter)).join('|'), message: '' }
+      const html = adapter === 'hono'
+        ? await renderHonoComponent({ ...common, adapter: new HonoAdapter() })
+        : await renderTwigComponent({ ...common, adapter: new TwigAdapter() })
+      return { result: refs(html).join('|'), message: '' }
     } catch (err) {
       if (err instanceof TwigNotAvailableError) return { result: 'skipped', message: '' }
       return { result: 'refused', message: (err as Error).message }
     }
   }
-  for (const pinned of [true, false]) {
-    test(`the permanent branch refuses the callback and the plain branch renders (pinned=${pinned})`, async () => {
-      const reference = await outcome(pinned, 'hono')
-      const actual = await outcome(pinned, 'twig')
-      if (actual.result === 'skipped') return
-      expect(actual.result).toBe(reference.result)
-      expect(reference.result === 'refused').toBe(pinned)
-      if (pinned) expect(actual.message).toContain("'onPick' (function)")
-    }, 60_000)
+  for (const variant of CALLBACK_VARIANTS) {
+    for (const pinned of [true, false]) {
+      test(`${variant.title}, ${pinned ? 'the permanent branch' : 'the plain branch'}`, async () => {
+        const reference = await outcome(variant, pinned, 'hono')
+        const actual = await outcome(variant, pinned, 'twig')
+        if (actual.result === 'skipped') return
+        const refused = pinned && variant.refusedWhenPinned
+        expect(reference.result === 'refused').toBe(refused)
+        expect(actual.result).toBe(reference.result)
+        if (refused) expect(actual.message).toContain("'onPick' (function)")
+      }, 60_000)
+    }
   }
 })

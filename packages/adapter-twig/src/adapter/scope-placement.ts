@@ -14,7 +14,7 @@
  * them before a renderer or a template sees the props.
  */
 
-import { derivesScopeFromSlot, isFunctionShapedExpression, parseExpression, type AttrValue, type IRComponent, type IRProp, type IRScopeUnit } from '@barefootjs/jsx'
+import { derivesScopeFromSlot, type AttrValue, type IRComponent, type IRProp, type IRScopeUnit } from '@barefootjs/jsx'
 import { twigHashKey, twigStringLiteral } from './lib/twig-naming.ts'
 
 /** How the adapter spells an attribute value (a permanent key that is computed at render) as a Twig expression. */
@@ -77,30 +77,39 @@ export function callUnitTwig(
 
 /**
  * The names of the props the caller certainly wrote as a function: an arrow
- * written in place, or a bare read of a function the component declares. A
- * template is given data, never a function (callback props are dropped from
- * the call), so this is how the runtime knows the caller passed one. It is sent
- * for every call, marked or not: whether the call crosses a unit can depend on
- * the callee's root, which only the callee's own template settles (an imported
- * component whose root opens a unit), and the runtime refuses the function
- * then. A handler read by name that may hold `undefined` (`onLike={props.onLike}`)
- * is not here: nothing the template receives says it is a function.
+ * written in place, a block-bodied arrow written as an event handler (the
+ * parse leaves it `unsupported`), or a bare read of a function the component
+ * declares. A template is given data, never a function (callback props are
+ * dropped from the call), so this is how the runtime knows the caller passed
+ * one. It is sent for every call, marked or not: whether the call crosses a
+ * unit can depend on the callee's root, which only the callee's own template
+ * settles (an imported component whose root opens a unit), and the runtime
+ * refuses the function then. A handler read by name that may hold `undefined`
+ * (`onLike={props.onLike}`) is not here: nothing the template receives says it
+ * is a function.
+ *
+ * Props apply left to right, so a spread after the prop may replace it: such a
+ * name is `open`, refused only when no spread gave the prop a value.
  */
 function functionValuedNames(
   props: readonly IRProp[],
   functionNames: ReadonlySet<string>,
   isBound: (name: string) => boolean,
-): string[] {
-  const names: string[] = []
-  for (const { name, value } of props) {
-    if (value.kind !== 'expression') continue
-    const text = value.expr.trim()
-    const parsed = value.parsed ?? (text ? parseExpression(text) : undefined)
-    // A block-bodied arrow (`() => { ... }`) parses as unsupported: it is still a function.
-    if (parsed?.kind === 'arrow' || (parsed?.kind === 'unsupported' && isFunctionShapedExpression(text))) names.push(name)
-    else if (parsed?.kind === 'identifier' && functionNames.has(parsed.name) && !isBound(parsed.name)) names.push(name)
-  }
-  return names
+): { fixed: string[]; open: string[] } {
+  const fixed: string[] = []
+  const open: string[] = []
+  props.forEach(({ name, value }, i) => {
+    if (value.kind !== 'expression') return
+    const parsed = value.parsed
+    const isFunction =
+      parsed?.kind === 'arrow' ||
+      // A block-bodied arrow parses as `unsupported`; written as a handler it is a function.
+      (parsed?.kind === 'unsupported' && /^on[A-Z]/.test(name)) ||
+      (parsed?.kind === 'identifier' && functionNames.has(parsed.name) && !isBound(parsed.name))
+    if (!isFunction) return
+    ;(props.slice(i + 1).some(p => p.value.kind === 'spread') ? open : fixed).push(name)
+  })
+  return { fixed, open }
 }
 
 export interface PlacementContext {
@@ -125,8 +134,8 @@ export interface PlacementContext {
  * - `_bf_unit`: the unit the call opens or is written in, when it shows one
  *   (`callUnitTwig`);
  * - `_bf_unsendable`: the props the compiler found cannot reach an independent
- *   root, on a call that may cross a unit; `_bf_fn`: the props written as a
- *   function, on any call (see `functionValuedNames`).
+ *   root, on a call that may cross a unit; `_bf_fn` / `_bf_fn_open`: the props
+ *   written as a function, on any call (see `functionValuedNames`).
  *
  * The row path of the loops around the call is not here: `bf.row_push` /
  * `bf.row_pop` keep it on the instance whose template renders the loops.
@@ -142,8 +151,9 @@ export function placementEntries(comp: IRComponent, ctx: PlacementContext): stri
     const marks = comp.unsendableProps.map(p => `${twigStringLiteral(p.name)}: ${twigStringLiteral(p.why)}`)
     entries.push(`${twigHashKey('_bf_unsendable')}: {${marks.join(', ')}}`)
   }
-  const fn = functionValuedNames(comp.props, ctx.functionNames, ctx.isBound)
-  if (fn.length > 0) entries.push(`${twigHashKey('_bf_fn')}: [${fn.map(twigStringLiteral).join(', ')}]`)
+  const { fixed, open } = functionValuedNames(comp.props, ctx.functionNames, ctx.isBound)
+  if (fixed.length > 0) entries.push(`${twigHashKey('_bf_fn')}: [${fixed.map(twigStringLiteral).join(', ')}]`)
+  if (open.length > 0) entries.push(`${twigHashKey('_bf_fn_open')}: [${open.map(twigStringLiteral).join(', ')}]`)
   return entries
 }
 

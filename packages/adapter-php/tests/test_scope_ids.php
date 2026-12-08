@@ -389,6 +389,17 @@ namespace {
         bf_assert(str_contains($html, 'bf-h='), $html);
     });
 
+    bf_test('a function a later prop spread may replace is refused only when no spread gave the prop', function () {
+        $bf = bfsi_host();
+        bfsi_register($bf, 'note');
+        $across = ['_bf_slot' => 's0', '_bf_unit' => $bf->region_unit('main'), '_bf_fn_open' => ['onPick']];
+        $e = bfsi_throws(fn () => $bf->render_child('note', $across), \TypeError::class);
+        bf_assert(str_contains($e->getMessage(), "'onPick' (function)"), $e->getMessage());
+        // `{...rest}` with `onPick: null` replaced the callback: Hono renders it.
+        $html = $bf->render_child('note', $across + ['onPick' => null]);
+        bf_assert(str_contains($html, 'bf-r=""'), $html);
+    });
+
     bf_test('a closure a host passed is refused', function () {
         $bf = bfsi_host();
         bfsi_register($bf, 'note');

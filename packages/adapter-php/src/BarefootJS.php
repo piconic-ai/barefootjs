@@ -122,7 +122,7 @@ final class BarefootJS
      * found cannot cross a unit, and the names among them that are certainly
      * functions. Never the child's own props.
      */
-    private const RESERVED_CALL_KEYS = ['_bf_slot', '_bf_own', '_bf_unit', '_bf_unsendable', '_bf_fn'];
+    private const RESERVED_CALL_KEYS = ['_bf_slot', '_bf_own', '_bf_unit', '_bf_unsendable', '_bf_fn', '_bf_fn_open'];
 
     /** @var \ArrayObject<string, true>|null The `Name_suffix` bases this render
      * has minted (spec/scope-ids.md "Occurrence number"): one set per render of
@@ -831,6 +831,15 @@ final class BarefootJS
             // could tell the call crosses a unit (a callee compiled elsewhere).
             $refused[(string) $prop] = 'function';
         }
+        foreach ($recv['fn_open'] as $prop) {
+            // Written as a function before a prop spread: a spread that carries
+            // the prop replaces it (`{...rest}` with `onPick: null`), and the
+            // callback is dropped from the call, so the key is there only when
+            // a spread gave it.
+            if (!array_key_exists((string) $prop, $recv['received'])) {
+                $refused[(string) $prop] = 'function';
+            }
+        }
         foreach ($recv['received'] as $prop => $value) {
             if ($value instanceof \Closure && !isset($refused[(string) $prop])) {
                 $refused[(string) $prop] = 'function';
@@ -867,6 +876,7 @@ final class BarefootJS
         $callUnit = $props['_bf_unit'] ?? null;
         $unsendable = $props['_bf_unsendable'] ?? [];
         $fn = $props['_bf_fn'] ?? [];
+        $fnOpen = $props['_bf_fn_open'] ?? [];
         $ownsPosition = !empty($props['_bf_own']);
         foreach (self::RESERVED_CALL_KEYS as $key) {
             unset($props[$key]);
@@ -891,6 +901,7 @@ final class BarefootJS
             'from_server' => $call !== false && $call['from_server'],
             'unsendable' => is_array($unsendable) ? $unsendable : [],
             'fn' => is_array($fn) ? $fn : [],
+            'fn_open' => is_array($fnOpen) ? $fnOpen : [],
             'received' => $props,
         ];
         $child->_is_child(true);
