@@ -15,7 +15,15 @@ package dev.barefootjs.pebble;
  */
 public final class CallbackMark {
 
+  /** The caller wrote a function here. */
   public static final CallbackMark INSTANCE = new CallbackMark();
+
+  /**
+   * The caller wrote an expression that may pick a function
+   * ({@code ok ? setN : undefined}), and at this render it picked none: the prop
+   * is absent, as the callback props of a call always are for a template.
+   */
+  public static final CallbackMark ABSENT = new CallbackMark();
 
   private CallbackMark() {}
 

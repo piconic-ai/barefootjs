@@ -356,3 +356,63 @@ describe('pebble scope ids: a callback given to a callee whose selected root ope
     }
   }
 })
+
+// A callback the caller selects by an expression is still a function when the
+// expression picks one: the conditional's branches decide, as the value does in JS.
+const SELECTED_CALLBACKS: { title: string; attrs: string; setup?: string; props: Record<string, unknown>; refusedWhenPinned: boolean }[] = [
+  { title: 'a conditional that selects a setter', attrs: 'onPick={props.enabled ? setN : undefined}', props: { enabled: true }, refusedWhenPinned: true },
+  { title: 'a conditional that selects undefined', attrs: 'onPick={props.enabled ? setN : undefined}', props: { enabled: false }, refusedWhenPinned: false },
+  { title: 'a conditional that selects an arrow in its other branch', attrs: 'onPick={props.enabled ? undefined : () => {}}', props: { enabled: false }, refusedWhenPinned: true },
+  { title: 'a logical and that selects a setter', attrs: 'onPick={props.enabled && setN}', props: { enabled: true }, refusedWhenPinned: true },
+  { title: 'a logical and that does not select', attrs: 'onPick={props.enabled && setN}', props: { enabled: false }, refusedWhenPinned: false },
+  { title: 'a read of a setter from a local object', attrs: 'onPick={callbacks.pick}', setup: 'const callbacks = { pick: setN }', props: { enabled: true }, refusedWhenPinned: true },
+]
+
+const SELECT_PAGE = (pinned: boolean, v: (typeof SELECTED_CALLBACKS)[number]) => `
+'use client'
+import { createSignal } from '@barefootjs/client'
+import { Dock } from './dock'
+export function Page(props: { enabled?: boolean }) {
+  const [n, setN] = createSignal(0)
+  ${v.setup ?? ''}
+  return (
+    <section>
+      <button onClick={() => setN(n() + 1)}>{n()}</button>
+      <Dock pinned={${pinned}} ${v.attrs} />
+    </section>
+  )
+}
+`
+
+describe('pebble scope ids: a callback the caller selects by an expression', () => {
+  const outcome = async (v: (typeof SELECTED_CALLBACKS)[number], pinned: boolean, adapter: 'hono' | 'pebble'): Promise<{ result: string; message: string }> => {
+    const common = {
+      source: SELECT_PAGE(pinned, v),
+      components: { './note.tsx': NOTE, './dock.tsx': DOCK },
+      componentName: 'Page',
+      props: { ...MINT_ROOT_PROPS, ...v.props },
+    }
+    try {
+      const html = adapter === 'hono'
+        ? await renderHonoComponent({ ...common, adapter: new HonoAdapter() })
+        : await renderPebbleComponent({ ...common, adapter: new PebbleAdapter() })
+      return { result: refs(html).join('|'), message: '' }
+    } catch (err) {
+      if (err instanceof JavaNotAvailableError) return { result: 'skipped', message: '' }
+      return { result: 'refused', message: (err as Error).message }
+    }
+  }
+  for (const v of SELECTED_CALLBACKS) {
+    for (const pinned of [true, false]) {
+      test(`${v.title}, ${pinned ? 'the permanent branch' : 'the plain branch'}`, async () => {
+        const reference = await outcome(v, pinned, 'hono')
+        const actual = await outcome(v, pinned, 'pebble')
+        if (actual.result === 'skipped') return
+        const refused = pinned && v.refusedWhenPinned
+        expect(reference.result === 'refused').toBe(refused)
+        expect(actual.result).toBe(reference.result)
+        if (refused) expect(actual.message).toContain("'onPick' (function)")
+      }, 60_000)
+    }
+  }
+})

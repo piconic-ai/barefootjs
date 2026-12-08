@@ -126,6 +126,20 @@ class ScopeIdRuntimeTest {
   }
 
   @Test
+  void aMarkThatPickedNoFunctionIsAbsentAndNotRefused(@TempDir Path dir) throws Exception {
+    note(dir);
+    String call = "{{ bf.render_child('note', {'onPick': bf.callback_mark(%s), '_bf_slot': 's0', '_bf_unit': bf.region_unit('main')}) | raw }}";
+    Files.writeString(
+        dir.resolve("none.peb"),
+        "{{ bf.client_root('Shell') }}<div bf-s=\"{{ bf.scope_attr() }}\">" + call.formatted("false") + "</div>");
+    Files.writeString(
+        dir.resolve("some.peb"),
+        "{{ bf.client_root('Shell') }}<div bf-s=\"{{ bf.scope_attr() }}\">" + call.formatted("true") + "</div>");
+    assertTrue(render(dir, "none").contains("bf-r=\"\""));
+    assertThrows(Exception.class, () -> render(dir, "some"));
+  }
+
+  @Test
   void aMarkInTheSameUnitIsNotRefused(@TempDir Path dir) throws Exception {
     note(dir);
     Files.writeString(

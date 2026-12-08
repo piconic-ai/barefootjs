@@ -269,7 +269,7 @@ import {
   escapeBraceDelimiters,
 } from '@barefootjs/jsx'
 import type { ParsedExpr, PrimitivePlan, BindingScope } from '@barefootjs/jsx'
-import { callbackMarkEntry, markCallbackProps, mayBeUnnamed, placementEntries, scopeHead, unitPebble, type EnclosingUnit } from './scope-placement.ts'
+import { callbackMarkEntry, markCallbackProps, mayBeUnnamed, placementEntries, scopeHead, unitPebble, type ConstantObjects, type EnclosingUnit } from './scope-placement.ts'
 import { isOpaqueLocalAccessorName } from '@barefootjs/jsx'
 import { BF_SLOT, BF_COND, escapeHtml, SPREAD_KEY_ATTR_NAMES } from '@barefootjs/shared'
 
@@ -393,6 +393,9 @@ export class PebbleAdapter extends DslTemplateAdapter implements IRNodeEmitter<P
       ...ir.metadata.localConstants.filter(c => c.parsed?.kind === 'arrow').map(c => c.name),
       ...ir.metadata.signals.flatMap(signal => (signal.setter ? [signal.setter] : [])),
     ])
+    this.constantObjects = new Map(
+      ir.metadata.localConstants.flatMap(c => (c.parsed?.kind === 'object-literal' ? [[c.name, c.parsed] as const] : [])),
+    )
     this.rootVaries = ir.metadata.scopeUnits?.rootVaries === true
     this.enclosingUnits = []
     this.unitLocalCounter = 0
@@ -433,6 +436,8 @@ export class PebbleAdapter extends DslTemplateAdapter implements IRNodeEmitter<P
    * from a handler that may hold `undefined` (`placementEntries`).
    */
   private functionNames: Set<string> = new Set()
+  /** The local constants that are object literals, which a call can read a function out of (`markCallbackProps`). */
+  private constantObjects: ConstantObjects = new Map()
   /**
    * The units of the elements and calls being rendered that open one below the
    * component's root element, innermost first: where a call written here sits
@@ -1160,7 +1165,11 @@ export class PebbleAdapter extends DslTemplateAdapter implements IRNodeEmitter<P
       captures.push(`{% set ${captured} %}${body}{% endset %}`)
       return captured
     }
-    const plan = planComponentProps(markCallbackProps(comp, this.functionNames, (name) => this.scope.isBound(name)), {
+    const plan = planComponentProps(markCallbackProps(comp, {
+      functionNames: this.functionNames,
+      isBound: (name) => this.scope.isBound(name),
+      constants: this.constantObjects,
+    }), {
       propsObjectName: this.propsObjectName,
       propsParams: this.propsParams,
       callerKeys: true,
@@ -1169,7 +1178,7 @@ export class PebbleAdapter extends DslTemplateAdapter implements IRNodeEmitter<P
       entry: (entry) => {
         switch (entry.kind) {
           case 'value':
-            return callbackMarkEntry(entry.name, entry.value) ?? emitAttrValue(entry.value, this.componentPropEmitter, entry.name)
+            return callbackMarkEntry(entry.name, entry.value, (test) => this.convertConditionToPebble(stringifyParsedExpr(test), test)) ?? emitAttrValue(entry.value, this.componentPropEmitter, entry.name)
           case 'named-slot':
             return `${pebbleHashKey(entry.name)}: ${capture(entry.children, () => `bf_prop_${this.childrenCaptureCounter++}`)}`
           case 'props-param':

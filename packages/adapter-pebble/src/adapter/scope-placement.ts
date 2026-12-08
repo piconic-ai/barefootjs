@@ -14,7 +14,7 @@
  * them before a renderer or a template sees the props.
  */
 
-import { derivesScopeFromSlot, type AttrValue, type IRComponent, type IRProp, type IRScopeUnit } from '@barefootjs/jsx'
+import { derivesScopeFromSlot, type AttrValue, type IRComponent, type IRProp, type IRScopeUnit, type ParsedExpr } from '@barefootjs/jsx'
 import { pebbleHashKey, pebbleStringLiteral } from './lib/pebble-naming.ts'
 
 /** How the adapter spells an attribute value (a permanent key that is computed at render) as a Pebble expression. */
@@ -80,33 +80,86 @@ export function callUnitPebble(
 }
 
 /**
- * The values `markCallbackProps` put in the place of the functions the caller
- * wrote. A mark keeps the prop's authored name, so the prop planner folds it
- * with the same-named props before and after it like any other; its identity
- * is this set, not a name.
+ * Where a prop that the caller wrote can be a function: the whole prop
+ * (`always`), or the branches of the expression that selects it (`when`, a
+ * branch that selects none is `null`). The template cannot hold the function,
+ * so what it passes is decided from the written expression and the value of its
+ * test at render, as the value is in JS.
  */
-const CALLBACK_VALUES = new WeakSet<AttrValue>()
+type Selection = { kind: 'always' } | { kind: 'when'; test: ParsedExpr; then: Selection | null; otherwise: Selection | null }
+
+/** The names of the local constants that are object literals, to read a function out of (`callbacks.pick`). */
+export type ConstantObjects = ReadonlyMap<string, Extract<ParsedExpr, { kind: 'object-literal' }>>
+
+/** Spells a test of a selection as a Pebble condition (a JS truthiness test). */
+export type ConditionPebble = (test: ParsedExpr) => string
 
 /**
- * Whether the caller certainly wrote `prop` as a function: an arrow written in
- * place, a block-bodied arrow written as an event handler (the parse leaves it
- * `unsupported`), or a bare read of a function the component declares. A
- * handler read by name that may hold `undefined` (`onLike={props.onLike}`) is
- * not: nothing the template receives says it is a function.
+ * The values `markCallbackProps` put in the place of the functions the caller
+ * wrote, with the selection each stands for. A mark keeps the prop's authored
+ * name, so the prop planner folds it with the same-named props before and after
+ * it like any other; its identity is this map, not a name.
  */
-function isWrittenFunction(
-  { name, value }: IRProp,
-  functionNames: ReadonlySet<string>,
-  isBound: (name: string) => boolean,
-): boolean {
-  if (value.kind !== 'expression') return false
-  const parsed = value.parsed
-  return (
-    parsed?.kind === 'arrow' ||
+const CALLBACK_VALUES = new WeakMap<AttrValue, Selection>()
+
+export interface FunctionScope {
+  functionNames: ReadonlySet<string>
+  isBound: (name: string) => boolean
+  constants: ConstantObjects
+}
+
+/**
+ * Which part of `parsed` the caller certainly wrote as a function: an arrow, a
+ * bare read of a function the component declares, a member read of one that a
+ * local object literal holds, or a conditional / logical expression that picks
+ * one. A handler read by name that may hold `undefined` (`onLike={props.onLike}`)
+ * is not: nothing the template receives says it is a function.
+ */
+function selectFunction(parsed: ParsedExpr | undefined, name: string, scope: FunctionScope): Selection | null {
+  if (!parsed) return null
+  switch (parsed.kind) {
+    case 'arrow':
+      return ALWAYS
     // A block-bodied arrow parses as `unsupported`; written as a handler it is a function.
-    (parsed?.kind === 'unsupported' && /^on[A-Z]/.test(name)) ||
-    (parsed?.kind === 'identifier' && functionNames.has(parsed.name) && !isBound(parsed.name))
-  )
+    case 'unsupported':
+      return /^on[A-Z]/.test(name) ? ALWAYS : null
+    case 'identifier':
+      return scope.functionNames.has(parsed.name) && !scope.isBound(parsed.name) ? ALWAYS : null
+    case 'member':
+      return selectMember(parsed, name, scope)
+    case 'conditional':
+      return when(parsed.test, selectFunction(parsed.consequent, name, scope), selectFunction(parsed.alternate, name, scope))
+    case 'logical':
+      return selectLogical(parsed, name, scope)
+    default:
+      return null
+  }
+}
+
+/** A branch pair, or null when neither picks a function. */
+function when(test: ParsedExpr, then: Selection | null, otherwise: Selection | null): Selection | null {
+  return then || otherwise ? { kind: 'when', test, then, otherwise } : null
+}
+
+/** `a && fn` picks `fn` when `a` holds; `a || fn` picks what `a` is when it holds, else `fn`. `??` is not a test of truthiness and picks none. */
+function selectLogical(parsed: Extract<ParsedExpr, { kind: 'logical' }>, name: string, scope: FunctionScope): Selection | null {
+  if (parsed.op === '&&') return when(parsed.left, selectFunction(parsed.right, name, scope), null)
+  if (parsed.op === '||') return when(parsed.left, selectFunction(parsed.left, name, scope), selectFunction(parsed.right, name, scope))
+  return null
+}
+
+/** `callbacks.pick`, where `callbacks` is a local object literal: the last entry for the key wins, as in JS. */
+function selectMember(parsed: Extract<ParsedExpr, { kind: 'member' }>, name: string, scope: FunctionScope): Selection | null {
+  if (parsed.computed || parsed.object.kind !== 'identifier' || scope.isBound(parsed.object.name)) return null
+  const entries = scope.constants.get(parsed.object.name)?.properties.filter(e => e.kind === 'prop' && e.key === parsed.property)
+  const last = entries?.at(-1)
+  return last && last.kind === 'prop' ? selectFunction(last.value, name, scope) : null
+}
+
+const ALWAYS: Selection = { kind: 'always' }
+
+function selectedFunction({ name, value }: IRProp, scope: FunctionScope): Selection | null {
+  return value.kind === 'expression' ? selectFunction(value.parsed, name, scope) : null
 }
 
 /**
@@ -119,27 +172,37 @@ function isWrittenFunction(
  * runtime refuses the function then. The mark sits in the ordered fold of the
  * props like any prop, so a later spread that supplies the prop replaces it and
  * an earlier one does not, as in JSX: one decision, made by the same fold.
+ * A prop that only may be a function, chosen by a test (`ok ? setN : undefined`),
+ * carries the test's outcome: the runtime reads a mark that selected no function
+ * as the prop being absent.
  */
-export function markCallbackProps(
-  comp: IRComponent,
-  functionNames: ReadonlySet<string>,
-  isBound: (name: string) => boolean,
-): IRComponent {
-  if (!comp.props.some(p => isWrittenFunction(p, functionNames, isBound))) return comp
+export function markCallbackProps(comp: IRComponent, scope: FunctionScope): IRComponent {
+  if (!comp.props.some(p => selectedFunction(p, scope))) return comp
   return {
     ...comp,
     props: comp.props.map(p => {
-      if (!isWrittenFunction(p, functionNames, isBound)) return p
+      const selection = selectedFunction(p, scope)
+      if (!selection) return p
       const value: AttrValue = { kind: 'literal', value: '' }
-      CALLBACK_VALUES.add(value)
+      CALLBACK_VALUES.set(value, selection)
       return { ...p, value }
     }),
   }
 }
 
+/** Whether the selection picks a function, as a Pebble boolean expression (a test is read at render). */
+function selectedPebble(selection: Selection | null, condition: ConditionPebble): string {
+  if (!selection) return 'false'
+  if (selection.kind === 'always') return 'true'
+  return `(${condition(selection.test)} ? ${selectedPebble(selection.then, condition)} : ${selectedPebble(selection.otherwise, condition)})`
+}
+
 /** The spelling of a mark's entry (`'onPick': bf.callback_mark()`), or null for any other value. */
-export function callbackMarkEntry(name: string, value: AttrValue): string | null {
-  return CALLBACK_VALUES.has(value) ? `${pebbleHashKey(name)}: bf.callback_mark()` : null
+export function callbackMarkEntry(name: string, value: AttrValue, condition: ConditionPebble): string | null {
+  const selection = CALLBACK_VALUES.get(value)
+  if (!selection) return null
+  const call = selection.kind === 'always' ? 'bf.callback_mark()' : `bf.callback_mark(${selectedPebble(selection, condition)})`
+  return `${pebbleHashKey(name)}: ${call}`
 }
 
 export interface PlacementContext {

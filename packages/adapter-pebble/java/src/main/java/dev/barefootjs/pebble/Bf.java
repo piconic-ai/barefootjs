@@ -284,6 +284,13 @@ public final class Bf {
    * state with the first. `rootProps` seeds THIS island's OWN `bf-p` marker
    * (see the {@code (PebbleEngine, Map, Object)} constructor above)
    * — independent of whatever `sibling`'s own marker holds.
+   *
+   * <p><b>Ids follow render order.</b> Roots of one name are told apart by the
+   * occurrence number in the shared used-set, which counts in the order the
+   * roots render (spec/scope-ids.md "Positions"). A host that renders sibling
+   * roots on several threads, or in an order other than their position on the
+   * page, gets ids that depend on that order: render the roots of one page
+   * sequentially, in page order, to get the same ids on every request.
    */
   public static Bf newRoot(Bf sibling, Object rootProps) {
     return new Bf(
@@ -2479,6 +2486,16 @@ public final class Bf {
     return CallbackMark.INSTANCE;
   }
 
+  /**
+   * The mark for a prop the caller wrote as an expression that may pick a
+   * function: {@code selected} is the outcome of the expression's test at this
+   * render. A mark that picked none is {@link CallbackMark#ABSENT}, which leaves
+   * the prop out of the call and refuses nothing.
+   */
+  public CallbackMark callback_mark(Object selected) {
+    return JsValue.truthy(selected) ? CallbackMark.INSTANCE : CallbackMark.ABSENT;
+  }
+
   private String rowPath() {
     return ScopeId.rowPath(rowBase, rowKeys);
   }
@@ -2691,7 +2708,7 @@ public final class Bf {
     // mark nor a key for it.
     List<String> fn = new ArrayList<>();
     for (Map.Entry<String, Object> e : raw.entrySet()) {
-      if (e.getValue() instanceof CallbackMark) {
+      if (e.getValue() == CallbackMark.INSTANCE) {
         fn.add(e.getKey());
       }
     }
