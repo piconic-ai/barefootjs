@@ -19615,21 +19615,7 @@
           ]
         }
       },
-      "scope-id-empty-row-key": {
-        "go-template": {
-          "kind": "render",
-          "limitations": [
-            "empty-row-key-drops-data-key"
-          ]
-        }
-      },
       "scope-id-loop-through-server-component": {
-        "go-template": {
-          "kind": "render",
-          "limitations": [
-            "server-component-loop-root-mints-own-scope"
-          ]
-        },
         "minijinja": {
           "kind": "render",
           "limitations": [
@@ -19644,12 +19630,6 @@
         }
       },
       "scope-id-permanent-in-region": {
-        "go-template": {
-          "kind": "render",
-          "limitations": [
-            "independent-root-across-units"
-          ]
-        },
         "minijinja": {
           "kind": "render",
           "limitations": [
@@ -23176,12 +23156,6 @@
         }
       },
       "unit-permanent-child-independent-root": {
-        "go-template": {
-          "kind": "render",
-          "limitations": [
-            "independent-root-across-units"
-          ]
-        },
         "minijinja": {
           "kind": "render",
           "limitations": [
@@ -23196,12 +23170,6 @@
         }
       },
       "unit-region-child-independent-root": {
-        "go-template": {
-          "kind": "render",
-          "limitations": [
-            "independent-root-across-units"
-          ]
-        },
         "minijinja": {
           "kind": "render",
           "limitations": [
@@ -23216,12 +23184,6 @@
         }
       },
       "unit-same-unit-child-keeps-host-link": {
-        "go-template": {
-          "kind": "render",
-          "limitations": [
-            "independent-root-across-units"
-          ]
-        },
         "minijinja": {
           "kind": "render",
           "limitations": [
@@ -24418,10 +24380,6 @@
       "scope-id-children-through-region-layout": {
         "description": "A client child passed as children to a component that places them in a region is an independent root",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/scope-id-children-through-region-layout.ts"
-      },
-      "scope-id-empty-row-key": {
-        "description": "A row whose key is the empty string keeps data-key and gets the same id on every adapter",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/scope-id-empty-row-key.ts"
       },
       "scope-id-loop-through-server-component": {
         "description": "A server component in a loop passes the row path on to the client child it renders",
@@ -26167,19 +26125,6 @@
         "BF101"
       ]
     },
-    "empty-row-key-drops-data-key": {
-      "title": "A loop row whose key is the empty string loses its data-key",
-      "kind": "silent",
-      "given": "a keyed loop of components whose key value is the empty string for one row",
-      "expected": "the row carries `data-key=\"\"`, which is how the client tells the row from its siblings",
-      "actual": "leaves the attribute out of that row, as if the row had no key",
-      "fixtures": [
-        "scope-id-empty-row-key"
-      ],
-      "adapters": [
-        "go-template"
-      ]
-    },
     "foreign-rcdata-dynamic-child": {
       "title": "A reactive or non-text child of a `<title>` or `<textarea>` in SVG or MathML content, on the Go template adapter",
       "kind": "refusal",
@@ -26314,7 +26259,6 @@
         "unit-same-unit-child-keeps-host-link"
       ],
       "adapters": [
-        "go-template",
         "minijinja",
         "pebble"
       ]
@@ -27281,6 +27225,7 @@
         "fragment-root-keyed-loop-row",
         "loop-row-child-own-child-row-prop-portal",
         "scope-id-duplicate-keys",
+        "scope-id-empty-row-key",
         "scope-id-index-key-loop",
         "scope-id-keyed-loop",
         "scope-id-nested-loops",
@@ -27290,7 +27235,6 @@
         "scope-id-unkeyed-loop"
       ],
       "adapters": [
-        "go-template",
         "minijinja",
         "pebble"
       ]
@@ -27328,7 +27272,6 @@
         "scope-id-loop-through-server-component"
       ],
       "adapters": [
-        "go-template",
         "minijinja",
         "pebble"
       ]

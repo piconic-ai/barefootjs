@@ -74,7 +74,7 @@ root.ExecuteTemplate(w, "entries", data)
 {{end}}
 ```
 
-Each call renders a copy of the props as its own hydration root with a fresh scope id, and every island's scripts land in the one `ScriptTags()` output (`PortalTags()` likewise for portals). From Go code, `renderer.Island(name, props, islands)` does the same. See [Partial adoption](../adapters.md#partial-adoption-islands-in-an-existing-app). Runnable examples for all four servers live under [`integrations/`](https://github.com/piconic-ai/barefootjs/tree/main/integrations).
+Each call renders a copy of the props as its own hydration root, and every island's scripts land in the one `ScriptTags()` output (`PortalTags()` likewise for portals). From Go code, `renderer.Island(name, props, islands)` does the same. See [Partial adoption](../adapters.md#partial-adoption-islands-in-an-existing-app). Runnable examples for all four servers live under [`integrations/`](https://github.com/piconic-ai/barefootjs/tree/main/integrations).
 
 ## Options
 
@@ -121,12 +121,15 @@ Props become capitalized struct fields (`props.user.email` → `.User.Email`); o
 For each component the adapter generates an input struct (the external API), a props struct (adds the hydration fields), and a `New{Component}Props()` constructor that applies defaults:
 
 ```go
-// The input type you construct: hydration fields are optional.
+// The input type you construct. It names no scope id: the runtime assigns
+// every id when a render begins. The `Bf…` fields record where generated code
+// mounts the component; leave them zero when you call the constructor.
 type CounterInput struct {
-    ScopeID  string // Optional: if empty, a random ID is generated
-    BfParent string // Optional: parent scope id
-    BfMount  string // Optional: slot id in parent
-    Initial  bf.Opt[float64] `json:"initial,omitzero"` // `initial?: number`
+    BfMount      string // Set by generated code: slot id in the host
+    BfSlot       bool   // Set by generated code: takes the host's slot scope
+    BfUnit       string // Set by generated code: the unit the call is written in
+    BfUnsendable string // Set by generated code: what an independent root refuses
+    Initial      bf.Opt[float64] `json:"initial,omitzero"` // `initial?: number`
 }
 
 // The props type the template receives; hydration fields are `json:"-"`.
@@ -134,7 +137,7 @@ type CounterProps struct {
     ScopeID string `json:"-"`
     Scripts *bf.ScriptCollector `json:"-"`
     Initial float64 `json:"initial"`
-    // ... BfIsRoot, BfIsChild, BfParent, BfMount, BfDataKey, Portals, BfCallerProps (all `json:"-"`)
+    // ... BfIsRoot, BfIsChild, BfParent, BfMount, BfSlot, BfUnit, BfCall, BfDataKey, Portals, Scopes, BfCallerProps (all `json:"-"`)
 }
 
 func NewCounterProps(input CounterInput) CounterProps
@@ -156,7 +159,9 @@ prop) is a `bf.Opt[T]` on the input struct; see [`null`, `undefined` and
 | `x?: T` (nested object field of an object type) | `bf.Opt[*T]`, `json:",omitzero"` |
 | Object type | Named struct |
 
-Child component props carry a `ScopeID` used for hydration. You do not mint these by hand: `Renderer.Render` backfills a unique `<Component>_<random>` id for any child (in a slice or a single field) whose `ScopeID` is empty, so build child props with just their data (`TodoItemProps{Todo: t}`). An explicit `ScopeID` is preserved when you need a stable id.
+Every component instance carries a `ScopeID` used for hydration, `Name_` and six base36 characters. You never mint or name one: `Renderer.Render`, `RenderFragment` and `Island` assign them all when a render begins, from where each instance renders (its host, its slot, the keys of the loops around it), as the other adapters do ([spec/scope-ids.md](https://github.com/piconic-ai/barefootjs/blob/main/spec/scope-ids.md)). Build child props with just their data (`TodoItemProps{Todo: t}`; a row of a slice is told apart by its `BfDataKey`, else its index). The same page renders the same ids on every request, and two roots of one name that a host places (two islands of `LikeButton`) are told apart by render order, so use one `*bf.Islands` for the whole response (`RenderFragment(opts, islands)` takes it too). A render with `Render` or `RenderFragment` writes the ids into the props you pass; `Island` renders a copy.
+
+A component written in a `<Region>` or a `data-bf-permanent` node whose host is outside it renders as an independent root, as it does on the other adapters: no `bf-h` / `bf-m`, its own `bf-p`, and a `bf-call` naming the slot its host would have given it. Go decides this from what the compiler can read in the source (the region or the literal permanent key around the call, and the unit the component's own root opens), because a Go render has no per-request unit context. A callee from another build that opens a unit, or a permanent key computed at render, is not seen: the instance stays in its host's unit.
 
 A `.map()` whose row is a child component gets a rows field named after the component's plural (`<Badge>` → `Badges []BadgeProps`). When a prop already has that Go name, including the array the loop ranges over (`props.labels.map(l => <Label text={l} />)`), the prop keeps its own field and type (`Labels []string`), and the rows go to `LabelRows`, numbered if that name is taken too. When the loop ranges over an array prop directly, `New{Component}Props()` builds the rows from it, so the input struct carries only the prop. A TypeScript type whose name ends in `Props` never becomes a Go struct, because it would collide with a component's generated props struct, so an array of it types as `[]interface{}`. Give row data types another name (`type ToggleSetting = { label: string }`).
 

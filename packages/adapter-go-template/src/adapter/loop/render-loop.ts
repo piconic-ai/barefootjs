@@ -108,6 +108,12 @@ export interface LoopRenderHost {
   loopWrapperStack(): boolean[]
   /** The prefix a field of the component's own data is read through inside a `{{range}}`. */
   rootRefPrefix(): string
+  /**
+   * The row-path variables (`$__bf_row_<marker>`) of the enclosing loops,
+   * innermost last: what `bf_row_scope` reads the keys of the loops around a
+   * row component from (spec/scope-ids.md "Positions").
+   */
+  rowPathStack(): string[]
   /** The row component of the innermost loop when that loop has no rows field, or null. */
   rangedRowRoot(): IRNode | null
   setRangedRowRoot(node: IRNode | null): void
@@ -313,7 +319,15 @@ export function renderLoop(host: LoopRenderHost, loop: IRLoop): string {
     goArray = `(bf_iter ${goArray})`
   }
 
-  const { rowType, preambleAssignments, children, itemMarker } = renderLoopRow(host, loop, supportableDestructure, param, rangeIndex, rangeValue)
+  const { rowType, preambleAssignments, children, itemMarker, rowPath } = renderLoopRow(host, loop, supportableDestructure, param, rangeIndex, rangeValue)
+  // A row component the body renders per row names its row by the keys of the
+  // loops around it: this loop then declares its row's path, from its key (else
+  // its index, which a loop that does not read it leaves out of the range).
+  let rowPathDecl = ''
+  if (rowPath) {
+    if (!rowPath.key && rangeIndex === '_') rangeIndex = rowPathIndexVar(loop)
+    rowPathDecl = `{{${rowPath.name} := bf_row ${rowPath.prev} ${rowPath.key ?? `$${rangeIndex}`}}}`
+  }
 
   // Apply sort if present: wrap the array in a sort pipeline before `range`.
   // Evaluator-first (#2018 P3): serialize the comparator body + emit
@@ -329,10 +343,10 @@ export function renderLoop(host: LoopRenderHost, loop: IRLoop): string {
 
   // filter().map(): gate the body on an `{{if}}` condition.
   if (loop.filterPredicate) {
-    return renderFilteredLoop(host, loop, loop.filterPredicate, { goArray, rangeIndex, rangeValue, rowValueDecl, rowType, preambleAssignments, itemMarker, children })
+    return renderFilteredLoop(host, loop, loop.filterPredicate, { goArray, rangeIndex, rangeValue, rowValueDecl, rowType, preambleAssignments: rowPathDecl + preambleAssignments, itemMarker, children })
   }
 
-  return `{{bfComment "loop:${loop.markerId}"}}{{range $${rangeIndex}, $${rangeValue} := ${goArray}}}${rowValueDecl}${preambleAssignments}${itemMarker}${children}{{end}}{{bfComment "/loop:${loop.markerId}"}}`
+  return `{{bfComment "loop:${loop.markerId}"}}{{range $${rangeIndex}, $${rangeValue} := ${goArray}}}${rowValueDecl}${rowPathDecl}${preambleAssignments}${itemMarker}${children}{{end}}{{bfComment "/loop:${loop.markerId}"}}`
 }
 
 /** What {@link renderLoopRow} rendered inside a loop's row scope. */
@@ -341,6 +355,33 @@ interface LoopRowRender {
   preambleAssignments: string
   children: string
   itemMarker: string
+  /**
+   * Set when a row component below reads this loop's row path: the variable
+   * that holds it, the path it continues, and the Go key expression lowered in
+   * the row scope (null: the row's index).
+   */
+  rowPath?: { name: string; prev: string; key: string | null }
+}
+
+/**
+ * The Go value of a loop's key, written where an action takes an operand (the
+ * row path's `bf_row` argument). A template-literal key lowers to its text
+ * form elsewhere (`data-key="{{a}}-{{b}}"`); here it is one concatenation.
+ */
+function rowPathKeyValue(host: LoopRenderHost, key: string): string {
+  const out: { parsed?: ParsedExpr } = {}
+  const go = host.ctx.convertExpressionToGo(key, out)
+  if (out.parsed?.kind === 'template-literal') return wrapIfMultiToken(lowerTemplateLiteralValue(host.ctx, out.parsed.parts))
+  return wrapIfMultiToken(go)
+}
+
+/** The variable that holds the row path of one row of `loop`. */
+export function rowPathVar(loop: Pick<IRLoop, 'markerId'>): string {
+  return `$__bf_row_${loop.markerId}`
+}
+
+function rowPathIndexVar(loop: Pick<IRLoop, 'markerId'>): string {
+  return `__bf_i_${loop.markerId}`
 }
 
 /**
@@ -434,7 +475,15 @@ function renderLoopRow(
       return `{{$${d.name} := ${value}}}`
     })
     .join('')
-  const children = host.renderChildren(loop.children)
+  const rowStack = host.rowPathStack()
+  const rowPathPrev = rowStack[rowStack.length - 1] ?? '$.BfRow'
+  rowStack.push(rowPathVar(loop))
+  let children: string
+  try {
+    children = host.renderChildren(loop.children)
+  } finally {
+    rowStack.pop()
+  }
   host.setScalarWrapperRowCallSite(wasScalarWrapperRowCallSite)
   host.setRangedRowRoot(outerRangedRowRoot)
   host.loopWrapperStack().pop()
@@ -444,6 +493,9 @@ function renderLoopRow(
   // range item (`.` context) like `data-key` does — restoring first would
   // rewrite `t.id` to `.T.ID` instead of `.ID`.
   const itemMarker = loopItemMarker(host, loop)
+  const rowPath = children.includes(rowPathVar(loop))
+    ? { name: rowPathVar(loop), prev: rowPathPrev, key: loop.key ? rowPathKeyValue(host, loop.key) : null }
+    : undefined
   releaseLoopVars(host, addedLoopVars)
   host.setScope(prevScope)
   host.setInnermostDestructureRangeVar(outerDestructureRangeVar)
@@ -452,7 +504,7 @@ function renderLoopRow(
     host.loopRestExcludeStack().pop()
   }
   host.setInLoop(wasInLoopOuter)
-  return { rowType, preambleAssignments, children, itemMarker }
+  return { rowType, preambleAssignments, children, itemMarker, rowPath }
 }
 
 /**

@@ -147,7 +147,7 @@ export function combineGoTypes(options: {
   // JSX children) are only imported when actually referenced, so an app that
   // uses neither doesn't get an "imported and not used" error.
   const usageScan = combinedContent + '\n' + (manualTypes ?? '')
-  const stdlibImports: string[] = [`\t"math/rand"`]
+  const stdlibImports: string[] = []
   if (/\bfmt\./.test(usageScan)) stdlibImports.push(`\t"fmt"`)
   // `strings.` shows up in generated constructors that normalize a prop, e.g.
   // `searchParams()`-backed components emit `strings.TrimRight(in.Base, "/")`
@@ -164,19 +164,10 @@ export function combineGoTypes(options: {
     '',
     `import (`,
     ...stdlibImports,
-    '',
+    ...(stdlibImports.length > 0 ? [''] : []),
     `\tbf "github.com/barefootjs/runtime/bf"`,
     `)`,
     '',
-    `// randomID generates a random string of length n for ScopeID.`,
-    `func randomID(n int) string {`,
-    `\tconst chars = "abcdefghijklmnopqrstuvwxyz0123456789"`,
-    `\tb := make([]byte, n)`,
-    `\tfor i := range b {`,
-    `\t\tb[i] = chars[rand.Intn(len(chars))]`,
-    `\t}`,
-    `\treturn string(b)`,
-    `}`,
   ]
 
   if (manualTypes) {

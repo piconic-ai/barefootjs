@@ -60,7 +60,7 @@ export function Parent() {
 }`)
     expect(errors).toEqual([])
     expect(types).not.toContain('Key:')
-    expect(types).toContain('p.BfDataKey = "k1"; return p }(),')
+    expect(types).toContain('p.BfDataKey = bf.RowKey("k1"); return p }(),')
   })
 
   test.each([['001'], ['08'], ['1e3'], ['0x10'], ['-0'], [' 1'], ['true'], ['a\\b']])(
@@ -71,7 +71,7 @@ export function Parent() {
   return <div><Badge key="${key}" /></div>
 }`)
       expect(errors).toEqual([])
-      expect(types).toContain(`p.BfDataKey = ${JSON.stringify(key)}; return p }(),`)
+      expect(types).toContain(`p.BfDataKey = bf.RowKey(${JSON.stringify(key)}); return p }(),`)
     },
   )
 
@@ -81,15 +81,15 @@ export function Parent(props: { id?: string }) {
   return <div><Badge key={\`k-\${props.id}\`} /></div>
 }`)
     expect(errors).toEqual([])
-    expect(types).toContain('p.BfDataKey = bf.String(bf.EvalExpr(')
+    expect(types).toContain('p.BfDataKey = bf.RowKey(bf.EvalExpr(')
   })
 
-  test('a numeric key is stamped through bf.String', () => {
+  test('a numeric key is stamped through bf.RowKey', () => {
     const { types } = compile(`${children}
 export function Parent() {
   return <div><Badge key={7} /></div>
 }`)
-    expect(types).toContain('p.BfDataKey = bf.String(7); return p }(),')
+    expect(types).toContain('p.BfDataKey = bf.RowKey(7); return p }(),')
   })
 
   test('a child without a key keeps the plain constructor call', () => {
