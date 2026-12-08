@@ -19642,12 +19642,6 @@
             "server-component-loop-root-mints-own-scope"
           ]
         },
-        "mojolicious": {
-          "kind": "render",
-          "limitations": [
-            "server-component-loop-root-mints-own-scope"
-          ]
-        },
         "pebble": {
           "kind": "render",
           "limitations": [
@@ -19655,12 +19649,6 @@
           ]
         },
         "twig": {
-          "kind": "render",
-          "limitations": [
-            "server-component-loop-root-mints-own-scope"
-          ]
-        },
-        "xslate": {
           "kind": "render",
           "limitations": [
             "server-component-loop-root-mints-own-scope"
@@ -19686,12 +19674,6 @@
             "independent-root-across-units"
           ]
         },
-        "mojolicious": {
-          "kind": "render",
-          "limitations": [
-            "independent-root-across-units"
-          ]
-        },
         "pebble": {
           "kind": "render",
           "limitations": [
@@ -19699,12 +19681,6 @@
           ]
         },
         "twig": {
-          "kind": "render",
-          "limitations": [
-            "independent-root-across-units"
-          ]
-        },
-        "xslate": {
           "kind": "render",
           "limitations": [
             "independent-root-across-units"
@@ -23242,12 +23218,6 @@
             "independent-root-across-units"
           ]
         },
-        "mojolicious": {
-          "kind": "render",
-          "limitations": [
-            "independent-root-across-units"
-          ]
-        },
         "pebble": {
           "kind": "render",
           "limitations": [
@@ -23255,12 +23225,6 @@
           ]
         },
         "twig": {
-          "kind": "render",
-          "limitations": [
-            "independent-root-across-units"
-          ]
-        },
-        "xslate": {
           "kind": "render",
           "limitations": [
             "independent-root-across-units"
@@ -23286,12 +23250,6 @@
             "independent-root-across-units"
           ]
         },
-        "mojolicious": {
-          "kind": "render",
-          "limitations": [
-            "independent-root-across-units"
-          ]
-        },
         "pebble": {
           "kind": "render",
           "limitations": [
@@ -23299,12 +23257,6 @@
           ]
         },
         "twig": {
-          "kind": "render",
-          "limitations": [
-            "independent-root-across-units"
-          ]
-        },
-        "xslate": {
           "kind": "render",
           "limitations": [
             "independent-root-across-units"
@@ -23330,12 +23282,6 @@
             "independent-root-across-units"
           ]
         },
-        "mojolicious": {
-          "kind": "render",
-          "limitations": [
-            "independent-root-across-units"
-          ]
-        },
         "pebble": {
           "kind": "render",
           "limitations": [
@@ -23343,12 +23289,6 @@
           ]
         },
         "twig": {
-          "kind": "render",
-          "limitations": [
-            "independent-root-across-units"
-          ]
-        },
-        "xslate": {
           "kind": "render",
           "limitations": [
             "independent-root-across-units"
@@ -26437,10 +26377,8 @@
         "blade",
         "go-template",
         "minijinja",
-        "mojolicious",
         "pebble",
-        "twig",
-        "xslate"
+        "twig"
       ]
     },
     "index-read-capitalised-key-only": {
@@ -27417,10 +27355,8 @@
         "blade",
         "go-template",
         "minijinja",
-        "mojolicious",
         "pebble",
-        "twig",
-        "xslate"
+        "twig"
       ]
     },
     "server-component-children-toggled-by-client": {
@@ -27459,10 +27395,8 @@
         "blade",
         "go-template",
         "minijinja",
-        "mojolicious",
         "pebble",
-        "twig",
-        "xslate"
+        "twig"
       ]
     },
     "server-read-unlowered-operator": {
