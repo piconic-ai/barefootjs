@@ -366,7 +366,31 @@ const SELECTED_CALLBACKS: { title: string; attrs: string; setup?: string; props:
   { title: 'a logical and that selects a setter', attrs: 'onPick={props.enabled && setN}', props: { enabled: true }, refusedWhenPinned: true },
   { title: 'a logical and that does not select', attrs: 'onPick={props.enabled && setN}', props: { enabled: false }, refusedWhenPinned: false },
   { title: 'a read of a setter from a local object', attrs: 'onPick={callbacks.pick}', setup: 'const callbacks = { pick: setN }', props: { enabled: true }, refusedWhenPinned: true },
+  { title: 'a read of a member a later spread of the object overwrote', attrs: 'onPick={callbacks.pick}', setup: 'const callbacks = { pick: setN, ...{ pick: undefined } }', props: { enabled: true }, refusedWhenPinned: false },
+  { title: 'a read of a member an earlier spread of the object left to a later entry', attrs: 'onPick={callbacks.pick}', setup: 'const callbacks = { ...{ pick: undefined }, pick: setN }', props: { enabled: true }, refusedWhenPinned: true },
+  { title: 'a data prop selected beside a setter (the setter branch)', attrs: 'value={props.enabled ? setN : \'Ready\'}', props: { enabled: true }, refusedWhenPinned: true },
+  { title: 'a data prop selected beside a setter (the data branch)', attrs: 'value={props.enabled ? setN : \'Ready\'}', props: { enabled: false }, refusedWhenPinned: false },
 ]
+
+// A callee that takes a data prop (`value`) beside the handler, so the data a call selects is rendered and serialized.
+const VALUE_DOCK = `
+'use client'
+import { Note } from './note'
+export function Dock({ pinned, value }: { pinned: boolean; value?: string }) {
+  if (pinned) {
+    return (
+      <div data-bf-permanent="dock">
+        <Note label={value ?? 'Default'} />
+      </div>
+    )
+  }
+  return (
+    <div>
+      <Note label={value ?? 'Default'} />
+    </div>
+  )
+}
+`
 
 const SELECT_PAGE = (pinned: boolean, v: (typeof SELECTED_CALLBACKS)[number]) => `
 'use client'
@@ -384,11 +408,21 @@ export function Page(props: { enabled?: boolean }) {
 }
 `
 
+// The `bf-p` payloads of the independent roots a call crossed a unit to (the tags that name a `bf-call`), with the
+// attribute's escaping undone: a prop such a root takes must serialize the same.
+const payloadsOf = (html: string) =>
+  [...html.matchAll(/<[^<>]*>/g)]
+    .map(m => m[0])
+    .filter(tag => tag.includes('bf-call='))
+    .flatMap(tag => [...tag.matchAll(/bf-p=(['"])(.*?)\1/g)].map(m => m[2]!.replaceAll('&quot;', '"').replaceAll('&#39;', "'")))
+    // A Pebble map literal does not keep the order of its keys: compare the payload by its entries.
+    .map(json => `bf-p=${JSON.stringify(Object.entries(JSON.parse(json) as Record<string, unknown>).sort(([a], [b]) => a.localeCompare(b)))}`)
+
 describe('pebble scope ids: a callback the caller selects by an expression', () => {
   const outcome = async (v: (typeof SELECTED_CALLBACKS)[number], pinned: boolean, adapter: 'hono' | 'pebble'): Promise<{ result: string; message: string }> => {
     const common = {
       source: SELECT_PAGE(pinned, v),
-      components: { './note.tsx': NOTE, './dock.tsx': DOCK },
+      components: { './note.tsx': NOTE, './dock.tsx': VALUE_DOCK },
       componentName: 'Page',
       props: { ...MINT_ROOT_PROPS, ...v.props },
     }
@@ -396,7 +430,7 @@ describe('pebble scope ids: a callback the caller selects by an expression', () 
       const html = adapter === 'hono'
         ? await renderHonoComponent({ ...common, adapter: new HonoAdapter() })
         : await renderPebbleComponent({ ...common, adapter: new PebbleAdapter() })
-      return { result: refs(html).join('|'), message: '' }
+      return { result: [...refs(html), ...payloadsOf(html)].join('|'), message: '' }
     } catch (err) {
       if (err instanceof JavaNotAvailableError) return { result: 'skipped', message: '' }
       return { result: 'refused', message: (err as Error).message }
@@ -411,7 +445,7 @@ describe('pebble scope ids: a callback the caller selects by an expression', () 
         const refused = pinned && v.refusedWhenPinned
         expect(reference.result === 'refused').toBe(refused)
         expect(actual.result).toBe(reference.result)
-        if (refused) expect(actual.message).toContain("'onPick' (function)")
+        if (refused) expect(actual.message).toMatch(/'(onPick|value)' \(function\)/)
       }, 60_000)
     }
   }

@@ -14,7 +14,7 @@
  * them before a renderer or a template sees the props.
  */
 
-import { derivesScopeFromSlot, type AttrValue, type IRComponent, type IRProp, type IRScopeUnit, type ParsedExpr } from '@barefootjs/jsx'
+import { derivesScopeFromSlot, type AttrValue, type IRComponent, type IRProp, type IRScopeUnit, type ObjectLiteralProperty, type ParsedExpr } from '@barefootjs/jsx'
 import { pebbleHashKey, pebbleStringLiteral } from './lib/pebble-naming.ts'
 
 /** How the adapter spells an attribute value (a permanent key that is computed at render) as a Pebble expression. */
@@ -86,13 +86,24 @@ export function callUnitPebble(
  * so what it passes is decided from the written expression and the value of its
  * test at render, as the value is in JS.
  */
-type Selection = { kind: 'always' } | { kind: 'when'; test: ParsedExpr; then: Selection | null; otherwise: Selection | null }
+type Selection = { kind: 'always' } | { kind: 'when'; test: ParsedExpr; then: Branch; otherwise: Branch }
+
+/** A branch of a selection: what it picks (`null` for none) and the expression it is, whose value the prop takes when it picks none. */
+interface Branch {
+  picks: Selection | null
+  expr: ParsedExpr
+}
 
 /** The names of the local constants that are object literals, to read a function out of (`callbacks.pick`). */
 export type ConstantObjects = ReadonlyMap<string, Extract<ParsedExpr, { kind: 'object-literal' }>>
 
-/** Spells a test of a selection as a Pebble condition (a JS truthiness test). */
-export type ConditionPebble = (test: ParsedExpr) => string
+/** Spells the tests and values of a selection as Pebble. */
+export interface SelectionPebble {
+  /** A test, as a JS truthiness test. */
+  condition: (test: ParsedExpr) => string
+  /** A value a branch that picks no function leaves the prop with. */
+  value: (expr: ParsedExpr) => string
+}
 
 /**
  * The values `markCallbackProps` put in the place of the functions the caller
@@ -128,7 +139,11 @@ function selectFunction(parsed: ParsedExpr | undefined, name: string, scope: Fun
     case 'member':
       return selectMember(parsed, name, scope)
     case 'conditional':
-      return when(parsed.test, selectFunction(parsed.consequent, name, scope), selectFunction(parsed.alternate, name, scope))
+      return when(
+        parsed.test,
+        { picks: selectFunction(parsed.consequent, name, scope), expr: parsed.consequent },
+        { picks: selectFunction(parsed.alternate, name, scope), expr: parsed.alternate },
+      )
     case 'logical':
       return selectLogical(parsed, name, scope)
     default:
@@ -137,23 +152,45 @@ function selectFunction(parsed: ParsedExpr | undefined, name: string, scope: Fun
 }
 
 /** A branch pair, or null when neither picks a function. */
-function when(test: ParsedExpr, then: Selection | null, otherwise: Selection | null): Selection | null {
-  return then || otherwise ? { kind: 'when', test, then, otherwise } : null
+function when(test: ParsedExpr, then: Branch, otherwise: Branch): Selection | null {
+  return then.picks || otherwise.picks ? { kind: 'when', test, then, otherwise } : null
 }
 
-/** `a && fn` picks `fn` when `a` holds; `a || fn` picks what `a` is when it holds, else `fn`. `??` is not a test of truthiness and picks none. */
+/** `a && fn` picks `fn` when `a` holds, else it is `a`; `a || fn` is `a` (picking what it picks) when `a` holds, else `fn`. `??` is not a test of truthiness and picks none. */
 function selectLogical(parsed: Extract<ParsedExpr, { kind: 'logical' }>, name: string, scope: FunctionScope): Selection | null {
-  if (parsed.op === '&&') return when(parsed.left, selectFunction(parsed.right, name, scope), null)
-  if (parsed.op === '||') return when(parsed.left, selectFunction(parsed.left, name, scope), selectFunction(parsed.right, name, scope))
+  const left = { picks: selectFunction(parsed.left, name, scope), expr: parsed.left }
+  const right = { picks: selectFunction(parsed.right, name, scope), expr: parsed.right }
+  if (parsed.op === '&&') return when(parsed.left, right, { picks: null, expr: parsed.left })
+  if (parsed.op === '||') return when(parsed.left, left, right)
   return null
 }
 
-/** `callbacks.pick`, where `callbacks` is a local object literal: the last entry for the key wins, as in JS. */
+/**
+ * The last entry of an object literal for `key`, as JS reads it: a later entry
+ * wins, a spread of another literal is read through, and a spread of anything
+ * else may overwrite the key, so nothing is known (`undefined`).
+ */
+function lastEntry(properties: readonly ObjectLiteralProperty[], key: string): ParsedExpr | null | undefined {
+  for (let i = properties.length - 1; i >= 0; i--) {
+    const entry = properties[i]!
+    if (entry.kind === 'prop') {
+      if (entry.key === key) return entry.value
+    } else if (entry.expr.kind === 'object-literal') {
+      const found = lastEntry(entry.expr.properties, key)
+      if (found !== null) return found
+    } else {
+      return undefined
+    }
+  }
+  return null
+}
+
+/** `callbacks.pick`, where `callbacks` is a local object literal. */
 function selectMember(parsed: Extract<ParsedExpr, { kind: 'member' }>, name: string, scope: FunctionScope): Selection | null {
   if (parsed.computed || parsed.object.kind !== 'identifier' || scope.isBound(parsed.object.name)) return null
-  const entries = scope.constants.get(parsed.object.name)?.properties.filter(e => e.kind === 'prop' && e.key === parsed.property)
-  const last = entries?.at(-1)
-  return last && last.kind === 'prop' ? selectFunction(last.value, name, scope) : null
+  const object = scope.constants.get(parsed.object.name)
+  const entry = object ? lastEntry(object.properties, parsed.property) : null
+  return entry ? selectFunction(entry, name, scope) : null
 }
 
 const ALWAYS: Selection = { kind: 'always' }
@@ -190,19 +227,25 @@ export function markCallbackProps(comp: IRComponent, scope: FunctionScope): IRCo
   }
 }
 
-/** Whether the selection picks a function, as a Pebble boolean expression (a test is read at render). */
-function selectedPebble(selection: Selection | null, condition: ConditionPebble): string {
-  if (!selection) return 'false'
-  if (selection.kind === 'always') return 'true'
-  return `(${condition(selection.test)} ? ${selectedPebble(selection.then, condition)} : ${selectedPebble(selection.otherwise, condition)})`
+/**
+ * What a call passes for a prop that may be a function. A branch that picks one
+ * passes the mark; a branch that picks none passes the value the prop has there:
+ * a callback prop (`onPick`) is never passed to a template, so that is a mark
+ * that picked none (`bf.callback_mark(false)`, absent), and any other prop is its
+ * expression's value (`value={ok ? setN : 'Ready'}`).
+ */
+function selectedPebble(selection: Selection | null, expr: ParsedExpr, isEvent: boolean, spell: SelectionPebble): string {
+  if (!selection) return isEvent ? 'bf.callback_mark(false)' : spell.value(expr)
+  if (selection.kind === 'always') return 'bf.callback_mark()'
+  const branch = (b: Branch) => selectedPebble(b.picks, b.expr, isEvent, spell)
+  return `(${spell.condition(selection.test)} ? ${branch(selection.then)} : ${branch(selection.otherwise)})`
 }
 
 /** The spelling of a mark's entry (`'onPick': bf.callback_mark()`), or null for any other value. */
-export function callbackMarkEntry(name: string, value: AttrValue, condition: ConditionPebble): string | null {
+export function callbackMarkEntry(name: string, value: AttrValue, spell: SelectionPebble): string | null {
   const selection = CALLBACK_VALUES.get(value)
   if (!selection) return null
-  const call = selection.kind === 'always' ? 'bf.callback_mark()' : `bf.callback_mark(${selectedPebble(selection, condition)})`
-  return `${pebbleHashKey(name)}: ${call}`
+  return `${pebbleHashKey(name)}: ${selectedPebble(selection, { kind: 'identifier', name }, /^on[A-Z]/.test(name) || name === 'ref', spell)}`
 }
 
 export interface PlacementContext {
