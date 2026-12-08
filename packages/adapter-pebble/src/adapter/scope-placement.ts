@@ -176,9 +176,10 @@ class CallbackReader {
    * The last entry of an object literal for `key`, as JS reads it: a later
    * entry wins, a spread of another object literal (written in place, or a
    * local constant that is one) is read through, and a spread of anything else
-   * may overwrite the key, so nothing is known.
+   * may overwrite the key, so nothing is known (`undefined`; `null` is a key the
+   * object does not hold).
    */
-  private lastEntry(properties: readonly ObjectLiteralProperty[], key: string): ParsedExpr | null {
+  private lastEntry(properties: readonly ObjectLiteralProperty[], key: string): ParsedExpr | null | undefined {
     for (let i = properties.length - 1; i >= 0; i--) {
       const entry = properties[i]!
       if (entry.kind === 'prop') {
@@ -186,9 +187,9 @@ class CallbackReader {
         continue
       }
       const spread = entry.expr.kind === 'object-literal' ? entry.expr : this.constantObject(entry.expr)
-      if (!spread) return null
+      if (!spread) return undefined
       const found = this.lastEntry(spread.properties, key)
-      if (found) return found
+      if (found !== null) return found
     }
     return null
   }
