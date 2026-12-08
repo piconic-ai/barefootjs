@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Support;
 
 use Barefoot\BarefootJS;
-use Barefoot\Undefined;
 use Barefoot\BladeBackend;
 
 /**
@@ -124,11 +123,6 @@ final class ExampleApp
         ];
     }
 
-    public static function randSuffix(): string
-    {
-        return substr(bin2hex(random_bytes(4)), 0, 6);
-    }
-
     /** Mirrors PostList's `asSortKey`: an unknown/absent `?sort=` falls back
      * to 'date' so the SSR row order always matches a valid post-hydration
      * state. */
@@ -180,15 +174,6 @@ final class ExampleApp
         $bf->_portal_elements(new \ArrayObject());
     }
 
-    public static function shareScriptCollector(BarefootJS $from, BarefootJS $to): void
-    {
-        $to->_scripts($from->_scripts());
-        $to->_script_seen($from->_script_seen());
-        $to->_preloads($from->_preloads());
-        $to->_preload_seen($from->_preload_seen());
-        $to->_portal_elements($from->_portal_elements());
-    }
-
     // -------------------------------------------------------------------
     // Blog -- the @barefootjs/router showcase. Ports of integrations/blade's
     // register_blog_child / blog_island / blog_page; see that file's blog
@@ -219,24 +204,8 @@ final class ExampleApp
         $hasDefaults = array_key_exists('ssrDefaults', $entry);
 
         $renderer = function (array $props, ?BarefootJS $caller = null) use ($backend, $parentBf, $component, $hasDefaults, $extraSeed) {
-            $host = $caller ?? $parentBf;
-            $hostScope = $host->_scope_id();
-            $child = new BarefootJS(null, ['backend' => $backend]);
-            $slotId = $props['_bf_slot'] ?? null;
-            unset($props['_bf_slot']);
-            $dataKey = array_key_exists('key', $props) ? $props['key'] : null;
-            unset($props['key']);
-            if (!Undefined::isNullish($dataKey)) {
-                $child->_data_key($dataKey);
-            }
-            $child->_scope_id($slotId !== null ? "{$hostScope}_{$slotId}" : $component . '_' . self::randSuffix());
-            $child->_is_child(true);
-            if ($slotId !== null) {
-                $child->_bf_parent($hostScope);
-                $child->_bf_mount($slotId);
-            }
-            $child->_child_renderers($parentBf->_child_renderers());
-            self::shareScriptCollector($parentBf, $child);
+            // Position, `key`, registry, collectors and used-set: see `child_of`.
+            $child = $parentBf->child_of($caller, $props);
             // The caller's props win over `$extraSeed`; the seed then resolves
             // each declared prop (an absent or `undefined` one takes its default).
             $props = array_merge($extraSeed, $props);
@@ -262,12 +231,12 @@ final class ExampleApp
     {
         $backend = self::backend();
         $bf = new BarefootJS(null, ['backend' => $backend]);
-        $bf->_scope_id($component . '_' . self::randSuffix());
         if ($props) {
             $bf->_props($props);
         }
-        self::shareScriptCollector($root, $bf);
-        $bf->_child_renderers($root->_child_renderers());
+        // One page: the collectors, the renderer registry and the scope-id
+        // used-set are the root's. The island's template names its instance.
+        $root->shareWith($bf);
         foreach ($children as $slot => $spec) {
             if (is_array($spec)) {
                 [$templateName, $seed] = $spec;
