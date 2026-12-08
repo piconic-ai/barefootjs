@@ -452,3 +452,51 @@ describe('pebble scope ids: a callback the caller selects by an expression', () 
     }
   }
 })
+
+// A function read through a local object is followed only when it is written there unconditionally: a test inside
+// the object's initializer is read with the bindings of the object's declaration, not of the call that reads it.
+describe('pebble scope ids: a callback read through a local object whose initializer holds a test', () => {
+  const PAGE = `
+'use client'
+import { createSignal } from '@barefootjs/client'
+import { Dock } from './dock'
+export function Page(props: { enabled?: boolean; rows: { enabled: boolean }[] }) {
+  const [n, setN] = createSignal(0)
+  const extra = { pick: props.enabled ? setN : 'Ready' }
+  const callbacks = { ...extra }
+  return (
+    <section>
+      <button onClick={() => setN(n() + 1)}>{n()}</button>
+      {props.rows.map(props => <Dock key="r" pinned={true} value={callbacks.pick} />)}
+    </section>
+  )
+}
+`
+  // With the outer flag true Hono refuses the setter the object holds; a template cannot see that function, so only
+  // the renders that carry data are held to Hono here.
+  for (const [outer, row] of [[false, true], [false, false]] as const) {
+    test(`outer flag ${outer}, row flag ${row}`, async () => {
+      const common = {
+        source: PAGE,
+        components: { './note.tsx': NOTE, './dock.tsx': VALUE_DOCK },
+        componentName: 'Page',
+        props: { ...MINT_ROOT_PROPS, enabled: outer, rows: [{ enabled: row }] },
+      }
+      const run = async (adapter: 'hono' | 'pebble'): Promise<string> => {
+        try {
+          const html = adapter === 'hono'
+            ? await renderHonoComponent({ ...common, adapter: new HonoAdapter() })
+            : await renderPebbleComponent({ ...common, adapter: new PebbleAdapter() })
+          // The ids and the absence of a refusal: what a template cannot hold (the object's setter) is not compared.
+          return refs(html).join('|')
+        } catch (err) {
+          if (err instanceof JavaNotAvailableError) return 'skipped'
+          return 'refused'
+        }
+      }
+      const actual = await run('pebble')
+      if (actual === 'skipped') return
+      expect(actual).toBe(await run('hono'))
+    }, 60_000)
+  }
+})
