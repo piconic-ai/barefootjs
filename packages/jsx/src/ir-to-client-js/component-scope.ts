@@ -41,7 +41,8 @@ import type { ImportInfo } from '../types.ts'
 function fileScopePath(filePath: string, projectRoot: string | undefined): string {
   const file = filePath.replace(/\\/g, '/')
   if (projectRoot === undefined) return file
-  const root = projectRoot.replace(/\\/g, '/').replace(/\/+$/, '')
+  let root = projectRoot.replace(/\\/g, '/')
+  while (root.endsWith('/')) root = root.slice(0, -1)
   const fileParts = file.split('/')
   const rootParts = root.split('/')
   let shared = 0
