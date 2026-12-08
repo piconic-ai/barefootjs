@@ -125,6 +125,10 @@ func (w *scopeWalk) settle(v reflect.Value, fr scopeFrame) error {
 	return w.eachChild(v, fr)
 }
 
+// The paths this walk descends (fields of a component, of a struct embedded in
+// one, pointers, slices) are the paths cloneProps copies (bf.go), so the render
+// never writes into the caller's value: change one, change the other.
+//
 // eachChild assigns every component v holds in a field: a Props struct, a
 // pointer to one, or the elements of a slice of either. An embedded Props (a
 // loop row wrapper's own component) is v itself: its fields are walked as v's

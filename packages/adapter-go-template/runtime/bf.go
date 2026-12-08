@@ -4848,9 +4848,13 @@ func cloneProps(props interface{}) interface{} {
 	return cp.Interface()
 }
 
-// cloner copies the part of a Props graph a render writes into. It remembers the
-// slices and maps it has copied: one reached again (a shared container, a
-// self-reference) is the same copy.
+// cloner copies the part of a Props graph a render writes into: what the scope
+// walk (scope_assign.go) descends through, the fields of a component Props, the
+// fields of a struct embedded in one, pointers and slices, plus the maps the
+// baked markup lives in. It remembers the slices and maps it is in the middle
+// of copying, so a container that holds itself copies once; a container
+// reached again by another path (one row slice in two fields) is copied again,
+// because each placement is rendered, and so assigned, on its own.
 type cloner struct {
 	seen map[cloneKey]reflect.Value
 }
@@ -4868,12 +4872,25 @@ func newCloner() *cloner { return &cloner{seen: map[cloneKey]reflect.Value{}} }
 func (c *cloner) component(v reflect.Value) reflect.Value {
 	cp := reflect.New(v.Type()).Elem()
 	cp.Set(v)
+	c.fill(cp)
+	return cp
+}
+
+// fill replaces, in the addressable struct cp (a shallow copy), what a render
+// writes into with copies. A struct embedded in it is part of its host as far
+// as the walk goes, whether or not it has scope metadata of its own or an
+// exported name, so it is filled in place; its exported fields are settable.
+func (c *cloner) fill(cp reflect.Value) {
 	for i := 0; i < cp.NumField(); i++ {
-		if f := cp.Field(i); f.CanSet() {
+		f := cp.Field(i)
+		if cp.Type().Field(i).Anonymous && f.Kind() == reflect.Struct {
+			c.fill(f)
+			continue
+		}
+		if f.CanSet() {
 			f.Set(c.value(f))
 		}
 	}
-	return cp
 }
 
 // value copies what a render writes into: component Props (by value or behind
@@ -4912,6 +4929,7 @@ func (c *cloner) value(v reflect.Value) reflect.Value {
 		cp := reflect.MakeSlice(v.Type(), v.Len(), v.Len())
 		if v.Len() > 0 {
 			c.seen[key] = cp
+			defer delete(c.seen, key)
 		}
 		for i := 0; i < v.Len(); i++ {
 			cp.Index(i).Set(c.value(v.Index(i)))
@@ -4929,6 +4947,7 @@ func (c *cloner) value(v reflect.Value) reflect.Value {
 		}
 		cp := reflect.MakeMapWithSize(v.Type(), v.Len())
 		c.seen[key] = cp
+		defer delete(c.seen, key)
 		iter := v.MapRange()
 		for iter.Next() {
 			cp.SetMapIndex(iter.Key(), c.value(iter.Value()))

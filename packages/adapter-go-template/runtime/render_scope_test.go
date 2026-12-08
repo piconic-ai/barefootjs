@@ -243,3 +243,59 @@ func TestCloneProps_LeavesApplicationDataShared(t *testing.T) {
 		t.Error("application data is shared with the caller")
 	}
 }
+
+type renderRowsTwice struct {
+	ScopeID  string           `json:"-"`
+	BfIsRoot bool             `json:"-"`
+	Scripts  *ScriptCollector `json:"-"`
+	Scopes   *ScopeSet        `json:"-"`
+	Left     []renderLeaf     `json:"-"`
+	Right    []renderLeaf     `json:"-"`
+}
+
+// One row slice rendered in two fields is two placements: each is assigned on
+// its own, so the ids differ.
+func TestRender_OneRowSliceInTwoFieldsGetsDistinctIDs(t *testing.T) {
+	rows := []renderLeaf{{Label: "a"}}
+	h := renderRowsTwice{Left: rows, Right: rows}
+	tmpl := template.Must(template.New("").Funcs(FuncMap()).Parse(
+		`{{define "renderRowsTwice"}}{{range .Left}}<i bf-s="{{bfScopeAttr .}}"></i>{{end}}{{range .Right}}<i bf-s="{{bfScopeAttr .}}"></i>{{end}}{{end}}`))
+	r := NewRenderer(tmpl, func(ctx *RenderContext) string { return string(ctx.ComponentHTML) })
+	out := string(r.Render(RenderOptions{ComponentName: "renderRowsTwice", Props: &h}))
+	ids := regexp.MustCompile(`bf-s="([^"]+)"`).FindAllStringSubmatch(out, -1)
+	if len(ids) != 2 || ids[0][1] == ids[1][1] {
+		t.Errorf("two placements of one slice must have two ids, got %s", out)
+	}
+	if rows[0].ScopeID != "" {
+		t.Errorf("the caller's rows must stay untouched, got %q", rows[0].ScopeID)
+	}
+}
+
+type renderWrapper struct {
+	Rows []renderLeaf `json:"-"`
+}
+
+type renderEmbedding struct {
+	ScopeID  string           `json:"-"`
+	BfIsRoot bool             `json:"-"`
+	Scripts  *ScriptCollector `json:"-"`
+	Scopes   *ScopeSet        `json:"-"`
+	renderWrapper
+}
+
+// A struct embedded in a component (no scope metadata of its own) is walked as
+// the component's own fields, so the copy covers it too: the caller's rows are
+// not written to.
+func TestRender_EmbeddedWrapperRowsAreNotWrittenTo(t *testing.T) {
+	h := renderEmbedding{renderWrapper: renderWrapper{Rows: []renderLeaf{{Label: "a"}}}}
+	tmpl := template.Must(template.New("").Funcs(FuncMap()).Parse(
+		`{{define "renderEmbedding"}}{{range .Rows}}<i bf-s="{{bfScopeAttr .}}"></i>{{end}}{{end}}`))
+	r := NewRenderer(tmpl, func(ctx *RenderContext) string { return string(ctx.ComponentHTML) })
+	out := string(r.Render(RenderOptions{ComponentName: "renderEmbedding", Props: &h}))
+	if !strings.Contains(out, `bf-s="renderLeaf_`) {
+		t.Fatalf("the embedded rows get ids: %s", out)
+	}
+	if h.Rows[0].ScopeID != "" {
+		t.Errorf("the caller's rows must stay untouched, got %q", h.Rows[0].ScopeID)
+	}
+}
