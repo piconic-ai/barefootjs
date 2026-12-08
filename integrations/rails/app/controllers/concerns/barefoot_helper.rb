@@ -31,31 +31,20 @@ module BarefootHelper
   # template, and wrap the result in the page layout.
   def render_component(component, heading: '', title: nil, props: nil, children: {}, signal_init: {}, stash: {}, extra_css: '', back: nil)
     bf = BarefootJS::Context.new(ExampleApp::BACKEND)
-    scope_id = "#{component}_#{ExampleApp.rand_suffix}"
-    bf._scope_id(scope_id)
     bf._props(props) if props && !props.empty?
 
     children.each do |slot, child_template|
       child_init = signal_init[slot]
-      bf.register_child_renderer(slot, lambda do |child_props, _caller|
-        child_bf = BarefootJS::Context.new(ExampleApp::BACKEND)
-        slot_id = child_props.delete(:_bf_slot)
-        # Loop children carry no _bf_slot; fall back to template + suffix so
-        # each instance gets a distinct scope id (client JS finds children by
-        # scope). Slot children pin to <parent>_<slot>.
-        child_bf._scope_id(slot_id ? "#{scope_id}_#{slot_id}" : "#{child_template}_#{ExampleApp.rand_suffix}")
-        child_bf._is_child(true)
-        # Share the parent's script collector so a child's register_script
-        # de-dupes against the page's existing <script> set. `_portal_elements`
-        # shares the same array-object-reference propagation (#3119) — an
-        # `ssrPortalOwnerScope`-flagged element (DialogContent,
-        # DropdownMenuContent, PopoverContent, the explicit `<Portal>`
-        # component) inside a hand-registered child like this one needs to
-        # reach the SAME collector the page root reads back via `bf.portals`
-        # below, exactly like PortalExample's own top-level Portal does.
-        child_bf._scripts(bf._scripts)
-        child_bf._script_seen(bf._script_seen)
-        child_bf._portal_elements(bf._portal_elements)
+      bf.register_child_renderer(slot, lambda do |child_props, caller|
+        # A child context shares the page's script collector (a child's
+        # register_script de-dupes against the page's <script> set) and its
+        # portal collector (#3119): an `ssrPortalOwnerScope`-flagged element
+        # inside a hand-registered child reaches the SAME collector the page
+        # root reads back via `bf.portals` below. The child's template names
+        # its own instance (`bf.client_root`), so no scope id is set here.
+        child_bf = (caller || bf).child_context
+        data_key = child_props.delete(:key)
+        child_bf._data_key(data_key) unless data_key.nil?
         # The child's ssrDefaults applied to its props, then the props
         # themselves, then the route's `signal_init` for a signal whose
         # initial value the manifest cannot express statically.
