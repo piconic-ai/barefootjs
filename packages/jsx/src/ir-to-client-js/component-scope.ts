@@ -28,16 +28,70 @@ import type { ImportInfo } from '../types.ts'
  */
 
 /**
+ * A path spelled with either separator, split into where it starts (the anchor)
+ * and its segments, with `.` and empty segments dropped and `..` resolved
+ * lexically where it can be. Two spellings of one location parse equal; two
+ * different locations never do, which is why the anchor keeps what a path
+ * starts with: `/` (rooted), `//` (a UNC share), a lower-cased drive with or
+ * without its separator (`c:/` rooted on the drive, `c:` relative to the
+ * drive's current directory), or nothing (relative).
+ */
+function parsePath(path: string): { anchor: string; parts: string[] } {
+  const text = path.replace(/\\/g, '/')
+  // A drive takes every separator after it (`C:/` and `C://` are one place); only a path with no
+  // drive can start a UNC share (`//`, exactly two separators) or be rooted (`/`).
+  const prefix = /^[A-Za-z]:\/*|^\/\/(?!\/)|^\/+/.exec(text)?.[0] ?? ''
+  const drive = /^[A-Za-z]:/.test(prefix)
+  const anchor = drive ? `${prefix[0].toLowerCase()}:${prefix.length > 2 ? '/' : ''}` : prefix === '//' ? '//' : prefix === '' ? '' : '/'
+  const parts: string[] = []
+  for (const part of text.slice(prefix.length).split('/')) {
+    if (part === '' || part === '.') continue
+    if (part === '..' && parts.length > 0 && parts[parts.length - 1] !== '..') parts.pop()
+    else parts.push(part)
+  }
+  return { anchor, parts }
+}
+
+/**
+ * The path a file scope is hashed from: `filePath` relative to `projectRoot`,
+ * `/`-separated, so the same source tree hashes the same on every machine and
+ * checkout path (a build's output must not depend on where it ran), however the
+ * two paths are spelled (`/.`, `//`, backslashes, drive-letter case).
+ *
+ * A file outside the root keeps its `..` path from the root (the shared
+ * components an app reaches for with `../shared/...` stay stable too); a path
+ * that starts somewhere else than the root (another drive, or one relative and
+ * one absolute) has no relative form and keeps its own normalised path. With no
+ * root the path is hashed exactly as given: callers that pass none keep their
+ * ids. Pure string work: this package is bundled for environments without
+ * `node:path`.
+ */
+function fileScopePath(filePath: string, projectRoot: string | undefined): string {
+  if (projectRoot === undefined) return filePath
+  const file = parsePath(filePath)
+  const root = parsePath(projectRoot)
+  if (file.anchor !== root.anchor) return file.anchor + file.parts.join('/')
+  let shared = 0
+  while (shared < root.parts.length && shared < file.parts.length - 1 && root.parts[shared] === file.parts[shared]) shared++
+  return [...root.parts.slice(shared).map(() => '..'), ...file.parts.slice(shared)].join('/')
+}
+
+/**
  * Compute a stable 8-char hex hash for a source file path.
  * Uses a simple FNV-1a 32-bit hash so the compiler does not need to
  * pull in `node:crypto` (the package is bundled for browser-friendly
  * environments via the playground worker, where node built-ins are
  * unavailable).
+ *
+ * `projectRoot` is the one door the machine-dependent part of a path leaves
+ * through: given it, the hash is taken over the path relative to it
+ * (`CompileOptions.projectRoot`). Without it the path is hashed as given.
  */
-export function computeFileScope(entryPath: string): string {
+export function computeFileScope(entryPath: string, projectRoot?: string): string {
+  const path = fileScopePath(entryPath, projectRoot)
   let h = 0x811c9dc5
-  for (let i = 0; i < entryPath.length; i++) {
-    h ^= entryPath.charCodeAt(i)
+  for (let i = 0; i < path.length; i++) {
+    h ^= path.charCodeAt(i)
     h = Math.imul(h, 0x01000193)
   }
   // Mix once more (FNV-1a + xorshift) to widen the entropy of the
