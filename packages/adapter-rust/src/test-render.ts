@@ -132,6 +132,20 @@ export interface RenderOptions {
   componentName?: string
 }
 
+/**
+ * The root scope id the harness sends. A fixture that pins it (`__instanceId:
+ * '<ComponentName>_test'`, the shared-component fixtures) keeps it, and so
+ * does one that says nothing (`'test'`), so the shared fixtures match the
+ * scope ids Hono / Go emit. `__instanceId: null` is the scope-id conformance
+ * input: the runtime mints the root id itself, as it does for a page root a
+ * host renders (spec/scope-ids.md "Positions"); `null` here leaves the
+ * payload's `scope_id` out.
+ */
+function rootScopeIdOf(props: Record<string, unknown> | undefined): string | null {
+  if (props?.__instanceId === null) return null
+  return typeof props?.__instanceId === 'string' ? props.__instanceId : 'test'
+}
+
 export async function renderMinijinjaComponent(options: RenderOptions): Promise<string> {
   const { source, adapter, props, components, componentName: requestedName } = options
 
@@ -286,13 +300,7 @@ export async function renderMinijinjaComponent(options: RenderOptions): Promise<
       await Bun.write(resolve(tempDir, `${toSnakeCase(childName)}.j2`), template)
     }
 
-    // The root scope id. A fixture that pins it (`__instanceId:
-    // '<ComponentName>_test'`, the shared-component fixtures) keeps it, and so
-    // does one that says nothing (`'test'`), so the shared fixtures match the
-    // scope ids Hono / Go emit. `__instanceId: null` is the scope-id
-    // conformance input: the runtime mints the root id itself, as it does for a
-    // page root a host renders (spec/scope-ids.md "Positions").
-    const rootScopeIdRaw = props?.__instanceId === null ? null : typeof props?.__instanceId === 'string' ? props.__instanceId : 'test'
+    const rootScopeIdRaw = rootScopeIdOf(props)
 
     // Build the JSON payload's `vars` field (a plain JS object — the JSON
     // equivalent of `buildPythonProps`'s Python dict SOURCE, minus the
