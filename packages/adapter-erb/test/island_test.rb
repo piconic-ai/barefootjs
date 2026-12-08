@@ -15,11 +15,13 @@ class IslandTest < Minitest::Test
   LIKE_BUTTON = <<~'ERB'
     <%- bf.register_preload('/client/runtime.js') -%>
     <%- bf.register_script('/client/LikeButton.js') -%>
+    <%- bf.client_root('LikeButton') -%>
     <% v[:likes] = v[:initial] %><button class="like" bf-s="<%= bf.scope_attr %>" <%= bf.hydration_attrs %> <%= bf.props_attr %>><% if bf.truthy?(v[:liked]) %><%= bf.h('♥') %><% else %><%= bf.h('♡') %><% end %><%= bf.h(' ') %><%= bf.h(v[:likes]) %></button>
   ERB
   COUNTER = <<~'ERB'
     <%- bf.register_preload('/client/runtime.js') -%>
     <%- bf.register_script('/client/Counter.js') -%>
+    <%- bf.client_root('Counter') -%>
     <% v[:count] = v[:start] %><button class="counter" bf-s="<%= bf.scope_attr %>" <%= bf.hydration_attrs %> <%= bf.props_attr %>><%= bf.h(v[:count]) %></button>
   ERB
   HOST = <<~'ERB'
@@ -56,10 +58,12 @@ class IslandTest < Minitest::Test
     scopes = html.scan(/bf-s="([^"]+)"/).flatten
     assert_equal 3, scopes.length
     assert_equal 3, scopes.uniq.length, 'every island has its own bf-s'
-    assert_match(/\ALikeButton_\d{6}\z/, scopes[0])
+    assert_match(/\ALikeButton_[0-9a-z]{6}\z/, scopes[0])
+    assert_equal 'LikeButton_', scopes[0][0, 11]
+    refute_equal scopes[0], scopes[1], 'two instances of one component are told apart by their render order'
     assert_includes html, %(bf-p='{&#34;id&#34;:1,&#34;initial&#34;:12}'>♡ 12</button>)
     assert_includes html, %(bf-p='{&#34;id&#34;:2,&#34;initial&#34;:3}'>♡ 3</button>)
-    assert_match(%r{class="counter" bf-s="Counter_\d{6}" bf-r=""\s*>5</button>}, html, 'omitted prop takes its default')
+    assert_match(%r{class="counter" bf-s="Counter_[0-9a-z]{6}" bf-r=""\s*>5</button>}, html, 'omitted prop takes its default')
     assert_includes html, '<article><h2>&lt;First&gt;</h2><button', 'host markup untouched'
   end
 
@@ -95,22 +99,22 @@ class IslandTest < Minitest::Test
     ), symbolize_names: true)
     Dir.mktmpdir do |dir|
       File.write(File.join(dir, 'Panel.erb'),
-                 %(<div bf-s="<%= bf.scope_attr %>"><%= bf.render_child('panel_item', { label: 'a' }) %></div>\n))
+                 %(<%- bf.client_root('Panel') -%><div bf-s="<%= bf.scope_attr %>"><%= bf.render_child('panel_item', { label: 'a', _bf_slot: 's0' }) %></div>\n))
       File.write(File.join(dir, 'Wrapper.erb'),
-                 %(<p bf-s="<%= bf.scope_attr %>"><%= bf.render_child('panel_item', { label: 'b' }) %></p>\n))
-      File.write(File.join(dir, 'Shelf.erb'), %(<p bf-s="<%= bf.scope_attr %>"><%= bf.render_child('chip', {}) %></p>\n))
+                 %(<%- bf.client_root('Wrapper') -%><p bf-s="<%= bf.scope_attr %>"><%= bf.render_child('panel_item', { label: 'b', _bf_slot: 's0' }) %></p>\n))
+      File.write(File.join(dir, 'Shelf.erb'), %(<%- bf.client_root('Shelf') -%><p bf-s="<%= bf.scope_attr %>"><%= bf.render_child('chip', { _bf_slot: 's0' }) %></p>\n))
       Dir.mkdir(File.join(dir, 'widgets'))
-      File.write(File.join(dir, 'widgets', 'Chip.erb'), %(<b bf-s="<%= bf.scope_attr %>">c</b>\n))
-      File.write(File.join(dir, 'PanelItem.erb'), %(<i bf-s="<%= bf.scope_attr %>"><%= v[:label] %>:<%= v[:on] %></i>\n))
+      File.write(File.join(dir, 'widgets', 'Chip.erb'), %(<%- bf.client_root('Chip') -%><b bf-s="<%= bf.scope_attr %>">c</b>\n))
+      File.write(File.join(dir, 'PanelItem.erb'), %(<%- bf.client_root('PanelItem') -%><i bf-s="<%= bf.scope_attr %>"><%= v[:label] %>:<%= v[:on] %></i>\n))
       backend = BarefootJS::Backend::Erb.new(path: dir)
 
       bf = BarefootJS::Context.new(backend, manifest: panel_manifest)
-      assert_match(/\A<div bf-s="Panel_\d{6}"><i bf-s="PanelItem_\d+">a:false<\/i><\/div>\z/, bf.island('Panel'))
-      assert_match(/\A<p bf-s="Wrapper_\d{6}"><i bf-s="PanelItem_\d+">b:false<\/i><\/p>\z/, bf.island('Wrapper'),
+      assert_match(/\A<div bf-s="(Panel_[0-9a-z]{6})"><i bf-s="\1_s0">a:false<\/i><\/div>\z/, bf.island('Panel'))
+      assert_match(/\A<p bf-s="(Wrapper_[0-9a-z]{6})"><i bf-s="\1_s0">b:false<\/i><\/p>\z/, bf.island('Wrapper'),
                    'a child imported from another source file')
-      # A slotless child built under a subdirectory loads `widgets/Chip` but
-      # is scoped by its export name, the prefix the client hydrates by.
-      assert_match(/\A<p bf-s="Shelf_\d{6}"><b bf-s="Chip_\d+">c<\/b><\/p>\z/, bf.island('Shelf'))
+      # A child built under a subdirectory loads `widgets/Chip`; its template
+      # names it by its export, the prefix the client hydrates by.
+      assert_match(/\A<p bf-s="(Shelf_[0-9a-z]{6})"><b bf-s="\1_s0">c<\/b><\/p>\z/, bf.island('Shelf'))
 
       kept = BarefootJS::Context.new(backend, manifest: panel_manifest)
       kept.register_child_renderer('panel_item', ->(_props, _caller) { 'kept' })
@@ -130,8 +134,8 @@ class IslandTest < Minitest::Test
     ), symbolize_names: true)
     Dir.mktmpdir do |dir|
       File.write(File.join(dir, 'Page.erb'),
-                 %(<i bf-s="<%= bf.scope_attr %>" <%= bf.hydration_attrs(false) %>><%= bf.render_from_server('row', { _bf_slot: 's0' }) %></i>\n))
-      File.write(File.join(dir, 'Row.erb'), %(<b bf-s="<%= bf.scope_attr %>" <%= bf.hydration_attrs(false) %>>row</b>\n))
+                 %(<%- bf.server_scope('Page') -%><i bf-s="<%= bf.scope_attr %>" <%= bf.hydration_attrs(false) %>><%= bf.render_from_server('row', { _bf_slot: 's0' }) %></i>\n))
+      File.write(File.join(dir, 'Row.erb'), %(<%- bf.server_scope('Row') -%><b bf-s="<%= bf.scope_attr %>" <%= bf.hydration_attrs(false) %>>row</b>\n))
       backend = BarefootJS::Backend::Erb.new(path: dir)
       root = BarefootJS::Context.new(backend, manifest: page_manifest)
       root._scope_id('Panel_test')
@@ -139,7 +143,7 @@ class IslandTest < Minitest::Test
 
       out = root.render_child('host', { _bf_slot: 's0' })
 
-      assert_match(/\A<i bf-s="(Page_\d{6})" ><b bf-s="\1_s0" >row<\/b><\/i>\z/, out)
+      assert_match(/\A<i bf-s="(Page_[0-9a-z]{6})" ><b bf-s="\1_s0" >row<\/b><\/i>\z/, out)
       refute_match(/bf-h=|bf-m=|bf-r=|bf-p=/, out)
     end
   end
