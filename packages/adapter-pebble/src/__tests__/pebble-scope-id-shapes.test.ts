@@ -515,3 +515,88 @@ export function Page(props: { enabled?: boolean; rows: { enabled: boolean }[] })
     }, 60_000)
   }
 })
+
+// The decision "is the value this prop selects a function, and so refused where the call crosses a unit" is made in
+// one place (`callbackMarkEntry`). Every operand kind meets every way of selecting it, and each outcome (the ids, the
+// payload and the refusal) is Hono's. `other` is what a branch that selects no function leaves the prop with.
+const OPERANDS: { name: string; decl: string; fn: string }[] = [
+  { name: 'a declared function', decl: 'function handler() { void 0 }', fn: 'handler' },
+  { name: 'a const arrow', decl: 'const handler = () => 1', fn: 'handler' },
+  { name: 'a block-bodied const arrow', decl: 'const handler = () => { void 0 }', fn: 'handler' },
+  { name: 'a const function expression', decl: 'const handler = function () { void 0 }', fn: 'handler' },
+  { name: 'a signal setter', decl: '', fn: 'setN' },
+  { name: 'an inline arrow', decl: '', fn: '(() => 1)' },
+  { name: 'an inline block-bodied arrow', decl: '', fn: '(() => { void 0 })' },
+]
+
+const COMBINATORS: { name: string; expr: (fn: string, other: string) => string }[] = [
+  { name: 'alone', expr: fn => fn },
+  { name: 'selected by a conditional', expr: (fn, other) => `props.enabled ? ${fn} : ${other}` },
+  { name: 'the other branch of a conditional', expr: (fn, other) => `props.enabled ? ${other} : ${fn}` },
+  { name: 'the right of &&', expr: fn => `props.enabled && ${fn}` },
+  { name: 'the left of &&', expr: (fn, other) => `${fn} && ${other}` },
+  { name: 'the right of ||', expr: fn => `props.label || ${fn}` },
+  { name: 'the left of ||', expr: (fn, other) => `${fn} || ${other}` },
+  { name: 'the right of ??', expr: fn => `props.label ?? ${fn}` },
+  { name: 'the left of ??', expr: (fn, other) => `${fn} ?? ${other}` },
+  { name: 'the right of ?? after void 0', expr: fn => `void 0 ?? ${fn}` },
+  { name: 'a conditional in a conditional test', expr: (fn, other) => `(props.enabled ? ${fn} : ${other}) ? ${fn} : ${other}` },
+  { name: 'a guard chain', expr: (fn, other) => `(${fn} && props.enabled && props.label) ? ${fn} : ${other}` },
+]
+
+describe('pebble scope ids: every callback operand, every way of selecting it', () => {
+  let refusals = 0
+  const run = async (source: string, enabled: boolean, adapter: 'hono' | 'pebble'): Promise<{ result: string; message: string }> => {
+    const common = {
+      source,
+      components: { './note.tsx': NOTE, './dock.tsx': VALUE_DOCK },
+      componentName: 'Page',
+      props: { ...MINT_ROOT_PROPS, enabled },
+    }
+    try {
+      const html = adapter === 'hono'
+        ? await renderHonoComponent({ ...common, adapter: new HonoAdapter() })
+        : await renderPebbleComponent({ ...common, adapter: new PebbleAdapter() })
+      return { result: [...refs(html), ...payloadsOf(html)].join('|'), message: '' }
+    } catch (err) {
+      if (err instanceof JavaNotAvailableError) return { result: 'skipped', message: '' }
+      return { result: 'refused', message: (err as Error).message }
+    }
+  }
+  const page = (decl: string, attrs: string) => `
+'use client'
+import { createSignal } from '@barefootjs/client'
+import { Dock } from './dock'
+export function Page(props: { enabled?: boolean; label?: string }) {
+  const [n, setN] = createSignal(0)
+  ${decl}
+  return (
+    <section>
+      <button onClick={() => setN(n() + 1)}>{n()}</button>
+      <Dock pinned={true} ${attrs} />
+    </section>
+  )
+}
+`
+  for (const [prop, other, operands] of [['onPick', 'undefined', OPERANDS], ['value', "'Ready'", OPERANDS.filter(o => o.fn === 'setN' || o.fn.startsWith('('))]] as const) {
+    for (const operand of operands) {
+      for (const combinator of COMBINATORS) {
+        for (const enabled of [true, false]) {
+          test(`${prop}: ${operand.name} as ${combinator.name}, enabled ${enabled}`, async () => {
+            const source = page(operand.decl, `${prop}={${combinator.expr(operand.fn, other)}}`)
+            const reference = await run(source, enabled, 'hono')
+            // Counted from the reference, so a machine without Java (which skips the Pebble side) still sees both outcomes.
+            if (reference.result === 'refused') refusals++
+            const actual = await run(source, enabled, 'pebble')
+            if (actual.result === 'skipped') return
+            expect(actual.result).toBe(reference.result)
+            if (reference.result === 'refused') expect(actual.message).toMatch(/'(onPick|value)' \(function\)/)
+          }, 60_000)
+        }
+      }
+    }
+  }
+  test('the matrix reaches both outcomes', () => {
+    expect(refusals).toBeGreaterThan(0)
+  })
+})
