@@ -1,5 +1,43 @@
 # @barefootjs/twig
 
+## 0.43.0
+
+### Minor Changes
+
+- 0729793: Twig and Blade renders no longer put a random suffix in a component's `bf-s`. The PHP runtime (`@barefootjs/php`) mints `Name_<6 base36>` from where the instance renders (spec/scope-ids.md; `Barefoot\ScopeId`, held to the shared golden vectors by `tests/test_scope_id_vectors.php`): a component placed by a compiled parent takes its host's slot scope and the row path of the loops around the call, a root nothing compiled placed (the page's own component, an `island`) takes an empty call path, and a per-render used-set settles repeats, so the same page renders to the same ids on every request. Ids equal the Hono reference's, including roots. An id carries a unit tag (`.region`, `~permanent-key`) when the instance renders inside a `<Region>` or a `data-bf-permanent` element. `random_bytes` / `random_int` suffixes are gone from the runtime.
+  
+  An interactive component that renders in another unit than the component that rendered it (a child written inside a `<Region>` or a `data-bf-permanent` node) is now an independent root, as on Hono: no `bf-h` / `bf-m`, a root marker, a `bf-p` of its own and `bf-call` naming the call site. A signal, a memo or a value read from one given to an independent root raises a `TypeError` at render, and so does a function a host passes; the compiler still reports BF121 where it can prove the crossing. A server component's loop row names its instance below the host's slot scope. The index of a `.filter().map()` row (its explicit index parameter and the index it hashes into a component's scope id) is its place among the kept rows, not in the source array, as in JS.
+  
+  **Breaking, host API.** The runtime always mints; a host can no longer name a scope id. `$bf->_scope_id(...)` is for the runtime and tests only, and `rand_suffix()` helpers in a host's child renderers are gone. Upgrade `@barefootjs/php` together with the compiler and rebuild your templates: compiled templates now start with `bf.client_root('Name'[, unit])` / `bf.server_root('Name'[, unit])` (Twig) or `$bf->client_root(...)` / `$bf->server_root(...)` (Blade) after their seeds and wrap component loops in `row_push(key)` / `row_pop()`, so a template built by an earlier version renders without a scope id.
+  
+  - A page root: create the `BarefootJS` and render. Do not call `_scope_id(...)` or build a suffix with `random_bytes`.
+  - A hand-written child renderer registered with `register_child_renderer`: build the child with `$bf->child_of($caller, $props)` (it takes the placement keys, the callback marks (a function the caller wrote is passed as a `CallbackMark` in its place) and the JSX `key` off `$props`, places the child by host scope and slot, row path and unit, and shares the render's script / preload / portal collectors, renderer registry and used-set) and render its template. Do not set the child's scope id, `_is_child`, `_bf_parent` or `_bf_mount`, and do not read `_bf_slot` from the props. `manifestChildRenderer` no longer takes a scope name.
+  - Several roots in one response, or an island built by hand: share the page's collectors with `$root->shareWith($island)` instead of copying them one by one.
+  - `$bf->island(name, props)` and the manifest renderers need no change. Two islands of one component are told apart by render order.
+  
+  The Twig, Blade and Laravel example apps show the new shape.
+- 1b6db26: Twig and Blade: a component without `"use client"` no longer sends its props to the browser, as on Hono. Its template emits no `bf-p` and no `bf-r`, no client JS is built for it, and each `"use client"` component it renders is a hydration root of its own that carries only the props passed to it.
+  
+  **Breaking.** A server component can no longer contain a function prop to a client component (`BF004`), an event handler or `ref` (`BF005`), a `/* @client */` expression (`BF006`) or a `Context.Provider` (`BF007`). Each error names the fix; adding `"use client"` to the file fixes all four.
+  
+  Upgrade `BarefootJS.php` together with the compiler: compiled templates now call `client_root(...)` and `render_from_server(...)` on the runtime. A child renderer registered with `register_child_renderer` needs no change.
+  
+  `scope_comment` writes `<` and `>` in its props JSON as `\u003c` / `\u003e`, so a prop value containing `-->` can no longer end the comment of a fragment-rooted component.
+
+### Patch Changes
+
+- 96a0c29: Test harness only, no runtime behavior change: each adapter's `test-render` gains an island renderer for the shared island conformance suite in `@barefootjs/adapter-tests`. The renderer calls the runtime's `island(name, props)` from a host the test owns, against a project laid out the way `vite build` writes it. The Rust `bf-render` binary and the Pebble runtime jar's `Main` gain an island mode for that renderer; their existing single-render mode is unchanged.
+- 1af19c3: Declare a known payload difference: when a component without `"use client"` passes several JSX children to a `"use client"` component, the template adapters leave `children` out of its `bf-p`, where Hono writes each JSX value as `null`. Recorded as the limitation `jsx-children-dropped-from-client-payload`; rendered markup is unchanged.
+- 922ef25: The packages on native registries now ship their release notes, taken from the package's `CHANGELOG.md` that the release PR writes. The CPAN dists (`BarefootJS`, `Mojolicious::Plugin::BarefootJS`, `BarefootJS::Backend::Xslate`) fill each `Changes` entry from it, and every earlier release that shipped with an empty entry is backfilled. The `barefoot_js` gem includes `CHANGELOG.md` and links it as `changelog_uri`, the `barefootjs` PyPI project links it as `Changelog`, and the `barefootjs/twig` and `barefootjs/blade` Packagist mirrors carry it (`barefootjs/php` already did).
+- 9437052: Test declarations only, no runtime behavior change: the shared scope-id suite in `@barefootjs/adapter-tests` holds every adapter to the Hono reference's scope ids. The Hono `test-render` gains a `calls` option that renders several sibling roots of one component in one response. Each template adapter's `renderDivergences` also names the new corpus fixtures it renders differently from the reference.
+- Updated dependencies [8438ca4]
+- Updated dependencies [07f6ae9]
+- Updated dependencies [48e38bc]
+- Updated dependencies [c01c807]
+- Updated dependencies [1123ef1]
+- Updated dependencies [a993335]
+  - @barefootjs/shared@0.43.0
+
 ## 0.42.0
 
 ### Minor Changes

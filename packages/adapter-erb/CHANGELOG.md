@@ -1,5 +1,56 @@
 # @barefootjs/erb
 
+## 0.43.0
+
+### Minor Changes
+
+- 9cb6191: ERB: scope ids follow the position-only contract of spec/scope-ids.md, so `bf-s` ids equal Hono's and two renders of one page are byte-identical. The runtime no longer draws `rand(1_000_000)` suffixes, and it ports `fnv1a32`, the id mint and the per-render used-set as `BarefootJS::ScopeId` (`lib/barefoot_js/scope_id.rb`), held to the shared scope-id vectors by `test/scope_id_vectors_test.rb`.
+  
+  A `"use client"` child written in another unit than its host (inside a `<Region>` or a `data-bf-permanent` node) or rendered by a server component is now an independent root: it takes a scope id of its own, no `bf-h` / `bf-m`, `bf-r`, a `bf-p` of its own and `bf-call` (the call site), as on Hono. A server component in a loop row names its instance below the host's slot scope. A prop that cannot be sent to an independent root (a function, a signal, a memo) raises a `TypeError` at render time when the compiler could not prove the crossing (BF121).
+  
+  **Breaking, host API.** A host no longer states a scope id. Compiled templates name their instance first (`bf.client_root(...)` / `bf.server_scope(...)`, emitted by the compiler), and the runtime derives the id from where the instance sits, so the compiler and `barefoot_js.rb` must be upgraded together.
+  
+  - A page root: create the `Context` and render. Do not call `bf._scope_id(...)` or build a suffix with `rand`; `_scope_id` only pins an id in a test.
+  - Several roots in one response: call `bf.new_root` for each (it shares the page's scripts, child renderers, portal collector and used ids) instead of `Context.new` plus copying those collectors.
+  - A hand-written child renderer registered with `register_child_renderer`: build the child with `caller.child_context` and render its template. Do not set the child's scope id, `_is_child`, `_bf_parent` or `_bf_mount`, and do not read `_bf_slot` from the props: the runtime strips the placement keys and the template names itself from them.
+  - `bf.island(name, props)` and the manifest renderers need no change. Two islands of one component are told apart by render order.
+- 88b3454: ERB: a component without `"use client"` no longer sends its props to the browser, as on Hono. Its template emits no `bf-p` and no `bf-r`, no client JS is built for it, and each `"use client"` component it renders is a hydration root of its own that carries only the props passed to it.
+  
+  **Breaking.** A server component can no longer contain a function prop to a client component (`BF004`), an event handler or `ref` (`BF005`), a `/* @client */` expression (`BF006`) or a `Context.Provider` (`BF007`). Each error names the fix; adding `"use client"` to the file fixes all four.
+  
+  Upgrade `barefoot_js.rb` together with the compiler: compiled templates now call `client_root(...)` and `render_from_server(...)` on the runtime. A child renderer registered with `register_child_renderer` needs no change.
+  
+  `scope_comment` writes `<` and `>` in its props JSON as `\u003c` / `\u003e`, so a prop value containing `-->` can no longer end the comment of a fragment-rooted component.
+
+### Patch Changes
+
+- 96a0c29: Test harness only, no runtime behavior change: each adapter's `test-render` gains an island renderer for the shared island conformance suite in `@barefootjs/adapter-tests`. The renderer calls the runtime's `island(name, props)` from a host the test owns, against a project laid out the way `vite build` writes it. The Rust `bf-render` binary and the Pebble runtime jar's `Main` gain an island mode for that renderer; their existing single-render mode is unchanged.
+- 1af19c3: Declare a known payload difference: when a component without `"use client"` passes several JSX children to a `"use client"` component, the template adapters leave `children` out of its `bf-p`, where Hono writes each JSX value as `null`. Recorded as the limitation `jsx-children-dropped-from-client-payload`; rendered markup is unchanged.
+- 922ef25: The packages on native registries now ship their release notes, taken from the package's `CHANGELOG.md` that the release PR writes. The CPAN dists (`BarefootJS`, `Mojolicious::Plugin::BarefootJS`, `BarefootJS::Backend::Xslate`) fill each `Changes` entry from it, and every earlier release that shipped with an empty entry is backfilled. The `barefoot_js` gem includes `CHANGELOG.md` and links it as `changelog_uri`, the `barefootjs` PyPI project links it as `Changelog`, and the `barefootjs/twig` and `barefootjs/blade` Packagist mirrors carry it (`barefootjs/php` already did).
+- 8459ecd: Write a non-finite number prop as `null` in the hydration payload on every runtime.
+  
+  The payload (`bf-p`, and the JSON of a fragment root's `<!--bf-scope:…-->` comment) is `JSON.stringify` of the props on the Hono reference, where `NaN`, `Infinity` and `-Infinity` are `null` at any depth.
+  
+  - **Perl** (Mojolicious, Text::Xslate): the number went to the host's encoder as it was. `Mojo::JSON` wrote it as a string in Perl's own spelling (`"Inf"`, `"NaN"`), so the client hydrated with a string where the server printed a number, and `JSON::PP` wrote a bare `Inf` / `NaN`, which is not JSON, so the payload did not parse.
+  - **Ruby** (ERB): `JSON.generate` raised on the float, which aborted the render.
+  - **Go**: a non-finite float in a struct-typed prop (`range: { min: number; max: number }`) failed the render with `json: unsupported value: +Inf`, for a server-only component too. Top-level props, slices and maps already wrote `null`. The `JSON.stringify` helper takes the same encoding. A struct with an embedded field is not rebuilt and still reports the float.
+  - **Go**: a value of a recursive container type (`type Tree []Tree`, or `type A []B` with `type B []A`) overflowed the stack in `JSON` and the hydration payload, an empty one included. It is now written as the encoder writes it.
+  - **Python** (Jinja): the default encoder already wrote `null`; a host's own `json_encoder` now never receives the float.
+  
+  A string that spells such a number (`'Infinity'`, `'nan'`) stays a string. The server HTML still prints the number as JS does (`Infinity`, `-Infinity`, `NaN`).
+- 9437052: Test declarations only, no runtime behavior change: the shared scope-id suite in `@barefootjs/adapter-tests` holds every adapter to the Hono reference's scope ids. The Hono `test-render` gains a `calls` option that renders several sibling roots of one component in one response. Each template adapter's `renderDivergences` also names the new corpus fixtures it renders differently from the reference.
+- 490f0f8: Resolve every export of a `ui/<name>/index` manifest entry, scoped by its export name.
+  
+  - `register_components_from_manifest` (Python, Ruby, PHP, Rust) registered such an entry only under its directory name, so a compiled template's `bf.render_child('toggle_group', ...)` for `ui/toggle-group/index` (and any second export of the module) failed with "no renderer registered". Each export in the entry's `components` map is now also registered under the snake_case key compiled templates call, with its own template and `ssrDefaults`, as the Perl runtime and Java `ManifestLoader` already did. An export key wins over another module's directory key whatever order the manifest lists them, and a renderer registered under a key before the bulk registration runs (by the host, or by an earlier registration the first `island` call repeats) is kept.
+  - A slotless child (a loop row's root) minted its scope id from its template path (`ui/badge/Badge_<suffix>`) or, in Java, from the directory name (`badge_<suffix>`). It is now scoped by its export name (`Badge_<suffix>`), the `<Name>_<suffix>` form every other render path emits; a build whose manifest has no `components` map keeps the template name.
+- Updated dependencies [8438ca4]
+- Updated dependencies [07f6ae9]
+- Updated dependencies [48e38bc]
+- Updated dependencies [c01c807]
+- Updated dependencies [1123ef1]
+- Updated dependencies [a993335]
+  - @barefootjs/shared@0.43.0
+
 ## 0.42.0
 
 ### Minor Changes

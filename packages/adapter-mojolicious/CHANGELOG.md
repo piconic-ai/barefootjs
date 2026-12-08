@@ -1,5 +1,38 @@
 # @barefootjs/mojolicious
 
+## 0.43.0
+
+### Minor Changes
+
+- 74598e9: Mojolicious and Xslate renders no longer put a random suffix in a component's `bf-s`. The Perl runtime (`BarefootJS`) mints `Name_<6 base36>` from where the instance renders (spec/scope-ids.md; `BarefootJS::ScopeId`, held to the shared golden vectors by `t/scope_id_vectors.t`): a component placed by a compiled parent takes its host's slot scope and the row path of the loops around the call, a root nothing compiled placed (the page's own component, an `island`) takes an empty call path, and a per-render used-set settles repeats, so the same page renders to the same ids on every request. Ids equal the Hono reference's, including roots. An id carries a unit tag (`.region`, `~permanent-key`) when the instance renders inside a `<Region>` or a `data-bf-permanent` element.
+  
+  An interactive component that renders in another unit than the component that rendered it (a child written inside a `<Region>` or a `data-bf-permanent` node) is now an independent root, as on Hono: no `bf-h` / `bf-m`, a root marker, a `bf-p` of its own and `bf-call` naming the call site. A signal, a memo or a value read from one given to an independent root raises an error at render; the compiler still reports BF121 where it can prove the crossing. The Text::Xslate backend (`BarefootJS::Backend::Xslate`) now fails a render when a method call dies instead of warning and rendering an empty value, so this error (and a missing child renderer) is raised under Xslate as it is under Mojolicious; an app that passes its own `xslate` instance sets a `warn_handler` that does the same. A loop row's root component now carries `bf-h` / `bf-m`, as on Hono. The index of a `.filter().map()` row (its explicit index parameter and the index it hashes into a component's scope id) is its place among the kept rows, not in the source array, as in JS.
+  
+  **Breaking, host API.** The runtime always mints; a host can no longer name a scope id. `BarefootJS::scope_id_suffix()` is removed, and so are the `rand_suffix()` helpers in a host's child renderers; `$bf->_scope_id(...)` is for the runtime and tests only. The Mojolicious plugin's `before_render` hook no longer mints an id, and a host that wires `bf` up by hand now says so with the stash key `bf.auto_init_done` (it used to set `_scope_id`). Upgrade the Perl runtime together with the compiler: compiled templates now start with `bf->client_root('Name'[, unit])` or `bf->server_root('Name'[, unit])` (Kolon: `$bf.client_root(...)`), after their seeds, and wrap component loops in `row_push(key)` / `row_pop`. A host's own child renderer calls the new `$bf->child_of($caller, $props)`, which places the child (host scope and slot, row path, unit, JSX `key`) and shares the render's script / preload / portal collectors, renderer registry and used-set, instead of building a `BarefootJS` and setting `_scope_id`, `_is_child`, `_bf_parent` and `_bf_mount` by hand; `register_components_from_manifest` does this already. A host that builds an island by hand shares the page's collectors with `$root->share_with($island)`. The Mojolicious and Xslate example apps show the new shape.
+  
+  `@barefootjs/cli`: the `xslate` app scaffold no longer defines `rand_suffix()` or sets `_scope_id`; the component template mints its own root id.
+- f1e9ef3: Mojolicious and Text::Xslate: a component without `"use client"` no longer sends its props to the browser, as on Hono. Its template emits no `bf-p` and no `bf-r`, no client JS is built for it, and each `"use client"` component it renders is a hydration root of its own that carries only the props passed to it.
+  
+  **Breaking.** A server component can no longer contain a function prop to a client component (`BF004`), an event handler or `ref` (`BF005`), a `/* @client */` expression (`BF006`) or a `Context.Provider` (`BF007`). Each error names the fix; adding `"use client"` to the file fixes all four.
+  
+  Upgrade `BarefootJS.pm` together with the compiler: compiled templates now call `bf->client_root(...)` and `bf->render_from_server(...)`. A child renderer registered with `register_child_renderer` needs no change.
+  
+  `scope_comment` writes `<` and `>` in its props JSON as `\u003c` / `\u003e`, so a prop value containing `-->` can no longer end the comment of a fragment-rooted component.
+
+### Patch Changes
+
+- 96a0c29: Test harness only, no runtime behavior change: each adapter's `test-render` gains an island renderer for the shared island conformance suite in `@barefootjs/adapter-tests`. The renderer calls the runtime's `island(name, props)` from a host the test owns, against a project laid out the way `vite build` writes it. The Rust `bf-render` binary and the Pebble runtime jar's `Main` gain an island mode for that renderer; their existing single-render mode is unchanged.
+- 1af19c3: Declare a known payload difference: when a component without `"use client"` passes several JSX children to a `"use client"` component, the template adapters leave `children` out of its `bf-p`, where Hono writes each JSX value as `null`. Recorded as the limitation `jsx-children-dropped-from-client-payload`; rendered markup is unchanged.
+- 922ef25: The packages on native registries now ship their release notes, taken from the package's `CHANGELOG.md` that the release PR writes. The CPAN dists (`BarefootJS`, `Mojolicious::Plugin::BarefootJS`, `BarefootJS::Backend::Xslate`) fill each `Changes` entry from it, and every earlier release that shipped with an empty entry is backfilled. The `barefoot_js` gem includes `CHANGELOG.md` and links it as `changelog_uri`, the `barefootjs` PyPI project links it as `Changelog`, and the `barefootjs/twig` and `barefootjs/blade` Packagist mirrors carry it (`barefootjs/php` already did).
+- 9437052: Test declarations only, no runtime behavior change: the shared scope-id suite in `@barefootjs/adapter-tests` holds every adapter to the Hono reference's scope ids. The Hono `test-render` gains a `calls` option that renders several sibling roots of one component in one response. Each template adapter's `renderDivergences` also names the new corpus fixtures it renders differently from the reference.
+- Updated dependencies [8438ca4]
+- Updated dependencies [07f6ae9]
+- Updated dependencies [48e38bc]
+- Updated dependencies [c01c807]
+- Updated dependencies [1123ef1]
+- Updated dependencies [a993335]
+  - @barefootjs/shared@0.43.0
+
 ## 0.42.0
 
 ### Minor Changes

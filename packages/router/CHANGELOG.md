@@ -1,5 +1,24 @@
 # @barefootjs/router
 
+## 0.43.0
+
+### Patch Changes
+
+- 48e38bc: Hono renders no longer put a random suffix in a component's `bf-s`. A compiled component names itself with the new `bfScope` (`@barefootjs/hono/scope-ids`), which mints `Name_<6 base36>` from where the instance renders (spec/scope-ids.md): the same page renders to the same ids on every request, whichever async boundary settles first. An id carries a unit tag (`.region`, `~permanent-key`) when the instance renders inside a `<Region>` or a `data-bf-permanent` element, and an `:n` tag when it renders inside an async component or `BfAsync`. An id a host passes in (`__instanceId`) is used only when it belongs to the instance's own unit. Ids are random only for a compiled component stringified outside every render entry (`renderToHtml`, `renderToStream`, a `jsxRenderer` request). `@barefootjs/shared` exports `BF_PERMANENT` and `permanentKeyOf` (the router and the Hono runtime read a permanent node's key the same way), and `@barefootjs/jsx` exports `containsComponentCall`.
+- 34fab54: `data-bf-permanent` nodes are now matched across the whole page on each navigation, not per swapped region. A permanent element that moves from one region to another keeps its live node (and its state and portals) instead of being disposed and recreated, and a permanent nested inside another kept permanent that the next page renders in a different region moves there instead of being duplicated. A live node is reused at most once per key. The placeholder renders fresh where the live node cannot move (it encloses the destination region, or the moves would form a cycle), and for every incoming copy of a key after the first.
+- 39e4b11: A region swap now carries portals with the scopes that own them. A portaled element sits outside its owner's region (at the `<BfPortals />` outlet or under `document.body`), so a soft navigation used to leave the outgoing page's portals in the document and drop the incoming page's: after navigating, a dialog either opened nothing or opened the previous page's panel. The swap now moves the outgoing page's portals out with the old region, so they are disposed with their owners, and imports the incoming page's portals. A portaled child component (which names its owner in `bf-h`) is followed like an explicit `<Portal>` wrapper, and so is ownership through a portal (a scope inside a portal that owns another portal). A scope carried by the region element itself stays, with its portals; a morph-preserved `[data-bf-permanent]` node keeps its live portals, and portals owned by the shell are left alone.
+  
+  The region diff also counts a region's portals as its content, so a navigation that changes only a server-rendered panel behind an unchanged trigger swaps that region instead of keeping the previous page's panel. Portal ids (`bf-po`, `bf-pi`, `bf-pp`) are ignored by the diff, like scope ids.
+- 7eda97b: A named region rendered inside a portal is now a boundary in the region diff, like a nested region. A change only inside it swaps that region alone, instead of also swapping the region that owns the portal and importing the inner region's portals twice. When both change, the outer swap carries the portal, and the inner region is not swapped a second time, unless morph keeps the portal (its owner is a matching `data-bf-permanent` node): then the inner region is swapped on its own. Which permanent nodes morph keeps is predicted with morph's own matching rules. A portal owned by a scope on a nested region element itself (directly or inside a portal) stays in the enclosing region's diff.
+- ca06ea7: Pass only the outermost committed regions to `rehydrate`. A region inside a morph-kept `data-bf-permanent` node can be committed beside the region enclosing it, and a custom `rehydrate` that scans each subtree used to receive the inner region's freshly inserted nodes twice.
+- Updated dependencies [8438ca4]
+- Updated dependencies [07f6ae9]
+- Updated dependencies [48e38bc]
+- Updated dependencies [c01c807]
+- Updated dependencies [1123ef1]
+- Updated dependencies [a993335]
+  - @barefootjs/shared@0.43.0
+
 ## 0.42.0
 
 ### Patch Changes

@@ -1,5 +1,35 @@
 # @barefootjs/hono
 
+## 0.43.0
+
+### Minor Changes
+
+- 07f6ae9: An interactive component that Hono renders in another unit than the component that rendered it (a child written inside a `<Region>` or a `data-bf-permanent` node, or placed there by a layout) is now an independent root (spec/scope-ids.md "Ownership across units"): no `bf-h` / `bf-m`, a root marker and a `bf-p` of its own, so the router can replace the region or keep the node without asking a host that is gone or already initialized. An instance in the same unit as its host keeps its host link as before. A function, a signal or a memo given to an independent root now throws at render (`TypeError`, naming the component, the prop and the unit, with the ways out) where the compiler marked the call or the callee received a function; BF121 still reports it at build time where the compiler can prove it. `bfScope` takes the host link and the call's unsendable props, and `__bfUnsendable` joins the hydration props a compiled component accepts. Output changes for a child across a unit boundary: it no longer carries `bf-h` / `bf-m`. `@barefootjs/shared` exports `describeScopeUnit`, `ownershipWaysOut` and `unsendableCrossingMessage`, the words both errors use. The callee checks the props the caller passed, before defaults: a handler marked by name that holds `undefined` crosses nothing, and a function that arrives through a spread is refused. An independent root carries `bf-call`, the id its host would have given the call (`<host scope id>_<slot>`); `@barefootjs/shared` exports `BF_CALL`. `@barefootjs/client` keeps a server-rendered independent root when the first hydration rebuilds the conditional that holds it, fragment or element (the node is moved, not rebuilt as a hosted child), matching it to its call by `bf-call` and never by component name or order, and drops the host-link fallback of `$c` / `findCommentChildScope`: a child in another unit carries no host link, so nothing looks it up through one.
+- 48e38bc: Hono renders no longer put a random suffix in a component's `bf-s`. A compiled component names itself with the new `bfScope` (`@barefootjs/hono/scope-ids`), which mints `Name_<6 base36>` from where the instance renders (spec/scope-ids.md): the same page renders to the same ids on every request, whichever async boundary settles first. An id carries a unit tag (`.region`, `~permanent-key`) when the instance renders inside a `<Region>` or a `data-bf-permanent` element, and an `:n` tag when it renders inside an async component or `BfAsync`. An id a host passes in (`__instanceId`) is used only when it belongs to the instance's own unit. Ids are random only for a compiled component stringified outside every render entry (`renderToHtml`, `renderToStream`, a `jsxRenderer` request). `@barefootjs/shared` exports `BF_PERMANENT` and `permanentKeyOf` (the router and the Hono runtime read a permanent node's key the same way), and `@barefootjs/jsx` exports `containsComponentCall`.
+- c01c807: `<Region>` works in a hand-written hono/jsx template (a `jsxRenderer` shell or a page rendered with `renderToHtml`), not only in a compiled tree. There it renders through a renderer `@barefootjs/hono` publishes, needs an explicit `id`, and supports `asChild` like the compiled form: `<Region id="nav" asChild><aside>…</aside></Region>` renders `<aside bf-region="nav">`. A missing or invalid id, or `asChild` without exactly one HTML element child, throws at render. `isValidRegionId` in `@barefootjs/shared` is the id rule the compiler and the runtime renderer share. `@barefootjs/hono` now requires `@barefootjs/shared` 0.43.0 or later as a peer, the first release with `isValidRegionId`.
+- e8bd573: Hono: a component without `"use client"` no longer sends its props to the browser. The only data in the page is the value of each prop passed to a `"use client"` component.
+  
+  Before, a server component that rendered a client component became a hydration root: all of its props were serialized into `bf-p` and its client JS was shipped, so a `token` or a whole `user` object passed to it ended up in the HTML. Now a server component emits no `bf-p`, no `bf-r` and no client JS. Each `"use client"` component it renders is its own root with its own props, so `<Avatar name={user.name} />` sends `{"name":"…"}` and nothing else of `user`. A JSX value among a root's props is rendered on the server and left out of `bf-p`.
+  
+  **Breaking, Hono only.** A server component can no longer contain the following. Each is a build error whose message names the fix:
+  
+  - `BF004`: a function passed to a `"use client"` component. Pass the values and define the function in the client component, or wrap it in a `"use client"` component.
+  - `BF005`: an event handler or `ref` on an element. Move the element into a `"use client"` component.
+  - `BF006`: a `/* @client */` expression. Move it into a `"use client"` component.
+  - `BF007`: a `Context.Provider`. Use a `"use client"` component that takes the value as a prop and renders its `children`.
+  
+  Adding `"use client"` to the file fixes all four; its props then go to the browser. A `"use client"` parent with `"use client"` children, and the CSR adapter, behave as before.
+  
+  Every template adapter in this repository behaves this way (each has its own entry). `TemplateAdapter.serverComponentsStayOnServer` is how an adapter declares it, and an adapter that does not set it keeps the old behavior; `@barefootjs/jsx` exports `isServerOnlyComponent`, and `discoverComponents` in `@barefootjs/vite` takes it into account when deciding which files need a client entry.
+
+### Patch Changes
+
+- 8fed632: A fragment-rooted component that is a hydration root now hydrates when one of its string props contains `|h=`. The runtime looked for that text anywhere in the `<!--bf-scope:…-->` comment and took the root for a slot child; it now reads the scope id, the `h=` / `m=` segment and the props JSON by position.
+  
+  Hono writes `<` and `>` in that comment's props JSON as `\u003c` / `\u003e`, so a prop value containing `-->` can no longer end the comment and put the rest of the value into the page as markup. A plain data record that has `tag` and `props` keys is no longer dropped from `bf-p` as if it were a JSX node.
+- 83f06a4: `<Portal>` ids are now counted per request. The SSR `<Portal>` numbered its `bf-pi` / `bf-pp` ids (`bf-portal-N`) from a module-level counter that grew for the life of the server process, so rendering the same page twice produced different HTML. Each request now starts at `bf-portal-1`, and concurrent requests no longer share a count. `resetPortalCounter()` is kept as a deprecated no-op.
+- 9437052: Test declarations only, no runtime behavior change: the shared scope-id suite in `@barefootjs/adapter-tests` holds every adapter to the Hono reference's scope ids. The Hono `test-render` gains a `calls` option that renders several sibling roots of one component in one response. Each template adapter's `renderDivergences` also names the new corpus fixtures it renders differently from the reference.
+
 ## 0.42.0
 
 ### Patch Changes
