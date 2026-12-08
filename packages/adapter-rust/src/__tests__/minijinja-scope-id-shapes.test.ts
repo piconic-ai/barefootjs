@@ -552,13 +552,13 @@ describe('minijinja scope ids: every callback operand, every way of selecting it
             test(title, async () => {
               const variant: CallbackCase = { attrs: `onPick={${combinator.expr(operand.fn)}}`, via, decl: operand.decl, rest: {}, own: { enabled } }
               const reference = await outcome(variant, pinned, 'hono')
+              // Counted from the reference, so a machine without cargo (which skips
+              // the Rust side) still sees both outcomes in the matrix.
+              if (reference.result === 'refused') refusals++
               const actual = await outcome(variant, pinned, 'minijinja')
               if (actual.result === 'skipped') return
               expect(actual.result).toBe(reference.result)
-              if (reference.result === 'refused') {
-                refusals++
-                expect(actual.message).toContain("'onPick' (function)")
-              }
+              if (reference.result === 'refused') expect(actual.message).toContain("'onPick' (function)")
             }, 60_000)
           }
         }
