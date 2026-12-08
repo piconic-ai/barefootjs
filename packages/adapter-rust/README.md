@@ -120,7 +120,7 @@ not apply. `barefootjs::Opt<T>` carries the same four presence states for a
 typed host struct (see `runtime/README.md` for the serde recipe).
 
 The crate also ships a `bf-render` binary — a conformance renderer that
-reads a JSON payload (`templates_dir`, `entry`, `scope_id`, `vars`,
+reads a JSON payload (`templates_dir`, `entry`, `scope_id?` (a string pins the root id, as the shared fixtures' `<Name>_test`; absent, the runtime mints it), `vars`,
 `root_ssr_defaults`, `seed_props`, `search_params?`, `children[]`) and writes the rendered HTML to stdout. It
 is what `src/test-render.ts` builds (once, memoized — `cargo build
 --manifest-path runtime/Cargo.toml --bin bf-render`) and spawns per
