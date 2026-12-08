@@ -370,7 +370,7 @@ namespace {
         $bf = bfsi_host();
         bfsi_register($bf, 'note');
         $marked = ['_bf_slot' => 's0', '_bf_unit' => $bf->region_unit('main'), '_bf_unsendable' => ['onPick' => 'function']];
-        $e = bfsi_throws(fn () => $bf->render_child('note', $marked + ['_bf_fn' => ['onPick']]), \TypeError::class);
+        $e = bfsi_throws(fn () => $bf->render_child('note', $marked + ['onPick' => $bf->callback_mark()]), \TypeError::class);
         bf_assert(str_contains($e->getMessage(), "'onPick' (function)"), $e->getMessage());
         // `onLike={props.onLike}` may hold undefined: nothing the template received says it is a function.
         $html = $bf->render_child('note', $marked);
@@ -382,22 +382,34 @@ namespace {
         bfsi_register($bf, 'note');
         // No `_bf_unsendable`: the call site could not tell the callee's root opens a unit. The call is in the unit
         // of its host (no `_bf_unit`) and the callee settles its own root in another one.
-        $e = bfsi_throws(fn () => $bf->render_child('note', ['_bf_slot' => 's0', '_bf_unit' => $bf->region_unit('main'), '_bf_fn' => ['onPick']]), \TypeError::class);
+        $e = bfsi_throws(fn () => $bf->render_child('note', ['_bf_slot' => 's0', '_bf_unit' => $bf->region_unit('main'), 'onPick' => $bf->callback_mark()]), \TypeError::class);
         bf_assert(str_contains($e->getMessage(), "'onPick' (function)"), $e->getMessage());
         // Inside the unit nothing crosses, so the function is not refused.
-        $html = $bf->render_child('note', ['_bf_slot' => 's0', '_bf_fn' => ['onPick']]);
+        $html = $bf->render_child('note', ['_bf_slot' => 's0', 'onPick' => $bf->callback_mark()]);
         bf_assert(str_contains($html, 'bf-h='), $html);
     });
 
-    bf_test('a function a later prop spread may replace is refused only when no spread gave the prop', function () {
+    bf_test('a callback mark a later prop spread replaced is not a function; the one in force is refused', function () {
         $bf = bfsi_host();
         bfsi_register($bf, 'note');
-        $across = ['_bf_slot' => 's0', '_bf_unit' => $bf->region_unit('main'), '_bf_fn_open' => ['onPick']];
-        $e = bfsi_throws(fn () => $bf->render_child('note', $across), \TypeError::class);
+        $across = ['_bf_slot' => 's0', '_bf_unit' => $bf->region_unit('main')];
+        $e = bfsi_throws(fn () => $bf->render_child('note', $across + ['onPick' => $bf->callback_mark()]), \TypeError::class);
         bf_assert(str_contains($e->getMessage(), "'onPick' (function)"), $e->getMessage());
-        // `{...rest}` with `onPick: null` replaced the callback: Hono renders it.
+        // `{...rest}` with `onPick: null` came after the callback and replaced it: Hono renders it.
         $html = $bf->render_child('note', $across + ['onPick' => null]);
         bf_assert(str_contains($html, 'bf-r=""'), $html);
+    });
+
+    bf_test('a callback mark does not reach the child or its bf-p', function () {
+        $bf = bfsi_host();
+        $seen = null;
+        $bf->register_child_renderer('probe', function (array $props, $caller) use ($bf, &$seen) {
+            $bf->child_of($caller, $props);
+            $seen = $props;
+            return '';
+        });
+        $bf->render_child('probe', ['label' => 'x', 'onPick' => $bf->callback_mark()]);
+        bf_assert_eq(array_keys($seen), ['label'], 'props the child receives');
     });
 
     bf_test('a closure a host passed is refused', function () {
@@ -423,7 +435,7 @@ namespace {
             $seen = $props;
             return '';
         });
-        $bf->render_child('probe', ['label' => 'x', '_bf_slot' => 's0', '_bf_own' => true, '_bf_unit' => null, '_bf_unsendable' => [], '_bf_fn' => [], 'key' => 'k']);
+        $bf->render_child('probe', ['label' => 'x', '_bf_slot' => 's0', '_bf_own' => true, '_bf_unit' => null, '_bf_unsendable' => [], 'key' => 'k']);
         bf_assert_eq($seen, ['label' => 'x']);
     });
 

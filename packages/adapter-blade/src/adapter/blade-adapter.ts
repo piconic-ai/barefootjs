@@ -316,7 +316,7 @@ import {
 } from '@barefootjs/jsx'
 import type { ParsedExpr, PrimitivePlan, BindingScope } from '@barefootjs/jsx'
 import { isOpaqueLocalAccessorName } from '@barefootjs/jsx'
-import { mayBeUnnamed, placementEntries, scopeHead, unitBlade, type EnclosingUnit } from './scope-placement.ts'
+import { callbackMarkEntry, markCallbackProps, mayBeUnnamed, placementEntries, scopeHead, unitBlade, type EnclosingUnit } from './scope-placement.ts'
 import { BF_SLOT, BF_COND, escapeHtml } from '@barefootjs/shared'
 
 import type { BladeRenderCtx } from './lib/types.ts'
@@ -1188,7 +1188,7 @@ export class BladeAdapter extends DslTemplateAdapter implements IRNodeEmitter<Bl
       )
       return captured
     }
-    const plan = planComponentProps(comp, {
+    const plan = planComponentProps(markCallbackProps(comp, this.functionNames, (name) => this.scope.isBound(name)), {
       propsObjectName: this.propsObjectName,
       propsParams: this.propsParams,
       callerKeys: true,
@@ -1197,7 +1197,7 @@ export class BladeAdapter extends DslTemplateAdapter implements IRNodeEmitter<Bl
       entry: (entry) => {
         switch (entry.kind) {
           case 'value':
-            return emitAttrValue(entry.value, this.componentPropEmitter, entry.name)
+            return callbackMarkEntry(entry.name) ?? emitAttrValue(entry.value, this.componentPropEmitter, entry.name)
           case 'named-slot':
             return `${bladeHashKey(entry.name)} => ${capture(entry.children, () => `bf_prop_${this.childrenCaptureCounter++}`)}`
           case 'props-param':
@@ -1220,8 +1220,6 @@ export class BladeAdapter extends DslTemplateAdapter implements IRNodeEmitter<Bl
     const placement = placementEntries(comp, {
       enclosing: this.enclosingUnits,
       attr: (value) => this.attrValueBlade(value),
-      functionNames: this.functionNames,
-      isBound: (name) => this.scope.isBound(name),
     })
     if (placement.length > 0) segments.push({ kind: 'entries', parts: placement })
     const dict = isEmptyComponentProps(segments) ? '' : `, ${this.combineComponentPropSegments(segments)}`

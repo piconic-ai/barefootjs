@@ -76,40 +76,60 @@ export function callUnitBlade(
 }
 
 /**
- * The names of the props the caller certainly wrote as a function: an arrow
- * written in place, a block-bodied arrow written as an event handler (the
- * parse leaves it `unsupported`), or a bare read of a function the component
- * declares. A template is given data, never a function (callback props are
- * dropped from the call), so this is how the runtime knows the caller passed
- * one. It is sent for every call, marked or not: whether the call crosses a
- * unit can depend on the callee's root, which only the callee's own template
- * settles (an imported component whose root opens a unit), and the runtime
- * refuses the function then. A handler read by name that may hold `undefined`
- * (`onLike={props.onLike}`) is not here: nothing the template receives says it
- * is a function.
- *
- * Props apply left to right, so a spread after the prop may replace it: such a
- * name is `open`, refused only when no spread gave the prop a value.
+ * The prefix of a prop the call carries in place of a function the caller wrote
+ * (`markCallbackProps`): the template spells it as `<name>: callback_mark()`.
  */
-function functionValuedNames(
-  props: readonly IRProp[],
+export const CALLBACK_PROP_PREFIX = '__bf_callback__'
+
+/**
+ * Whether the caller certainly wrote `prop` as a function: an arrow written in
+ * place, a block-bodied arrow written as an event handler (the parse leaves it
+ * `unsupported`), or a bare read of a function the component declares. A
+ * handler read by name that may hold `undefined` (`onLike={props.onLike}`) is
+ * not: nothing the template receives says it is a function.
+ */
+function isWrittenFunction(
+  { name, value }: IRProp,
   functionNames: ReadonlySet<string>,
   isBound: (name: string) => boolean,
-): { fixed: string[]; open: string[] } {
-  const fixed: string[] = []
-  const open: string[] = []
-  props.forEach(({ name, value }, i) => {
-    if (value.kind !== 'expression') return
-    const parsed = value.parsed
-    const isFunction =
-      parsed?.kind === 'arrow' ||
-      // A block-bodied arrow parses as `unsupported`; written as a handler it is a function.
-      (parsed?.kind === 'unsupported' && /^on[A-Z]/.test(name)) ||
-      (parsed?.kind === 'identifier' && functionNames.has(parsed.name) && !isBound(parsed.name))
-    if (!isFunction) return
-    ;(props.slice(i + 1).some(p => p.value.kind === 'spread') ? open : fixed).push(name)
-  })
-  return { fixed, open }
+): boolean {
+  if (value.kind !== 'expression') return false
+  const parsed = value.parsed
+  return (
+    parsed?.kind === 'arrow' ||
+    // A block-bodied arrow parses as `unsupported`; written as a handler it is a function.
+    (parsed?.kind === 'unsupported' && /^on[A-Z]/.test(name)) ||
+    (parsed?.kind === 'identifier' && functionNames.has(parsed.name) && !isBound(parsed.name))
+  )
+}
+
+/**
+ * The call with each function the caller wrote carried as a mark in the place
+ * it was written. A template is given data, never a function (callback props
+ * are dropped from the call), so this is how the runtime learns the caller
+ * passed one. It is done for every call, marked or not: whether the call
+ * crosses a unit can depend on the callee's root, which only the callee's own
+ * template settles (an imported component whose root opens a unit), and the
+ * runtime refuses the function then. The mark sits in the ordered fold of the
+ * props like any prop, so a later spread that supplies the prop replaces it and
+ * an earlier one does not, as in JSX: one decision, made by the same fold.
+ */
+export function markCallbackProps(
+  comp: IRComponent,
+  functionNames: ReadonlySet<string>,
+  isBound: (name: string) => boolean,
+): IRComponent {
+  if (!comp.props.some(p => isWrittenFunction(p, functionNames, isBound))) return comp
+  return {
+    ...comp,
+    props: comp.props.map(p => (isWrittenFunction(p, functionNames, isBound) ? { ...p, name: CALLBACK_PROP_PREFIX + p.name, value: { kind: 'expression', expr: 'null' } } : p)),
+  }
+}
+
+/** The spelling of a mark's entry (`'onPick': callback_mark()`), or null for any other prop name. */
+export function callbackMarkEntry(entryName: string): string | null {
+  if (!entryName.startsWith(CALLBACK_PROP_PREFIX)) return null
+  return `${bladeHashKey(entryName.slice(CALLBACK_PROP_PREFIX.length))} => $bf->callback_mark()`
 }
 
 export interface PlacementContext {
@@ -117,10 +137,6 @@ export interface PlacementContext {
   enclosing: readonly EnclosingUnit[]
   /** Spell a computed permanent key. */
   attr: AttrValueBlade
-  /** Names the component declares as functions (local functions, function-valued consts, signal setters). */
-  functionNames: ReadonlySet<string>
-  /** Whether a name is bound by a loop row or callback at the call (it hides a component-level name). */
-  isBound: (name: string) => boolean
 }
 
 /**
@@ -134,8 +150,10 @@ export interface PlacementContext {
  * - `_bf_unit`: the unit the call opens or is written in, when it shows one
  *   (`callUnitBlade`);
  * - `_bf_unsendable`: the props the compiler found cannot reach an independent
- *   root, on a call that may cross a unit; `_bf_fn` / `_bf_fn_open`: the props
- *   written as a function, on any call (see `functionValuedNames`).
+ *   root, on a call that may cross a unit.
+ *
+ * The functions the caller wrote are marks among the props, not entries here
+ * (`markCallbackProps`).
  *
  * The row path of the loops around the call is not here: `$bf->row_push` /
  * `$bf->row_pop` keep it on the instance whose template renders the loops.
@@ -151,9 +169,6 @@ export function placementEntries(comp: IRComponent, ctx: PlacementContext): stri
     const marks = comp.unsendableProps.map(p => `${bladeStringLiteral(p.name)} => ${bladeStringLiteral(p.why)}`)
     entries.push(`${bladeHashKey('_bf_unsendable')} => [${marks.join(', ')}]`)
   }
-  const { fixed, open } = functionValuedNames(comp.props, ctx.functionNames, ctx.isBound)
-  if (fixed.length > 0) entries.push(`${bladeHashKey('_bf_fn')} => [${fixed.map(bladeStringLiteral).join(', ')}]`)
-  if (open.length > 0) entries.push(`${bladeHashKey('_bf_fn_open')} => [${open.map(bladeStringLiteral).join(', ')}]`)
   return entries
 }
 

@@ -122,7 +122,7 @@ final class BarefootJS
      * found cannot cross a unit, and the names among them that are certainly
      * functions. Never the child's own props.
      */
-    private const RESERVED_CALL_KEYS = ['_bf_slot', '_bf_own', '_bf_unit', '_bf_unsendable', '_bf_fn', '_bf_fn_open'];
+    private const RESERVED_CALL_KEYS = ['_bf_slot', '_bf_own', '_bf_unit', '_bf_unsendable'];
 
     /** @var \ArrayObject<string, true>|null The `Name_suffix` bases this render
      * has minted (spec/scope-ids.md "Occurrence number"): one set per render of
@@ -809,7 +809,7 @@ final class BarefootJS
      * linked to, and so does a function (spec/scope-ids.md "Ownership across
      * units"). A template receives data, never a function: the adapter drops
      * callback props from the call, so a marked `function` is refused only for
-     * a prop the caller wrote as a function (`_bf_fn`, sent on every call), or a closure a host put
+     * a prop the caller wrote as a function (a `CallbackMark` in its place, on every call), or a closure a host put
      * among the props; the marks of any other kind are refused as marked, since
      * the value that arrives looks like plain data. The compiler reports the
      * crossings it can prove (BF121); this is for what only a render can see,
@@ -827,18 +827,10 @@ final class BarefootJS
             }
         }
         foreach ($recv['fn'] as $prop) {
-            // Written as a function by the caller, whether or not the compiler
-            // could tell the call crosses a unit (a callee compiled elsewhere).
+            // Written as a function by the caller and not replaced by a later
+            // spread, whether or not the compiler could tell the call crosses a
+            // unit (a callee compiled elsewhere).
             $refused[(string) $prop] = 'function';
-        }
-        foreach ($recv['fn_open'] as $prop) {
-            // Written as a function before a prop spread: a spread that carries
-            // the prop replaces it (`{...rest}` with `onPick: null`), and the
-            // callback is dropped from the call, so the key is there only when
-            // a spread gave it.
-            if (!array_key_exists((string) $prop, $recv['received'])) {
-                $refused[(string) $prop] = 'function';
-            }
         }
         foreach ($recv['received'] as $prop => $value) {
             if ($value instanceof \Closure && !isset($refused[(string) $prop])) {
@@ -875,8 +867,15 @@ final class BarefootJS
         $slot = ($slot === null || $slot === '') ? null : (string) $slot;
         $callUnit = $props['_bf_unit'] ?? null;
         $unsendable = $props['_bf_unsendable'] ?? [];
-        $fn = $props['_bf_fn'] ?? [];
-        $fnOpen = $props['_bf_fn_open'] ?? [];
+        // The functions the caller wrote, in the places it wrote them
+        // (`CallbackMark`): only the ones the ordered prop fold left in force.
+        $fn = [];
+        foreach ($props as $name => $value) {
+            if ($value instanceof CallbackMark) {
+                $fn[] = (string) $name;
+                unset($props[$name]);
+            }
+        }
         $ownsPosition = !empty($props['_bf_own']);
         foreach (self::RESERVED_CALL_KEYS as $key) {
             unset($props[$key]);
@@ -901,7 +900,6 @@ final class BarefootJS
             'from_server' => $call !== false && $call['from_server'],
             'unsendable' => is_array($unsendable) ? $unsendable : [],
             'fn' => is_array($fn) ? $fn : [],
-            'fn_open' => is_array($fnOpen) ? $fnOpen : [],
             'received' => $props,
         ];
         $child->_is_child(true);
@@ -943,7 +941,7 @@ final class BarefootJS
             }
             // The engines' raw-markup values. `instanceof` loads no class,
             // so naming both keeps this runtime free of either dependency.
-            if ($value instanceof \Closure || $value instanceof \Twig\Markup || $value instanceof \Illuminate\Contracts\Support\Htmlable) {
+            if ($value instanceof CallbackMark || $value instanceof \Closure || $value instanceof \Twig\Markup || $value instanceof \Illuminate\Contracts\Support\Htmlable) {
                 continue;
             }
             $out[$key] = $value;
@@ -989,8 +987,11 @@ final class BarefootJS
         // object; rendering is synchronous, so its top is always the call
         // whose template is running.
         $keys = [];
-        foreach (array_keys($props) as $k) {
-            $keys[(string) $k] = true;
+        foreach ($props as $k => $v) {
+            // A callback mark stands for a function the template never receives.
+            if (!$v instanceof CallbackMark) {
+                $keys[(string) $k] = true;
+            }
         }
         // A client component's template (`render_child`) links what it
         // renders. A server component's (`render_from_server`) passes on the
@@ -1696,6 +1697,15 @@ final class BarefootJS
     public function keep_nonnil($value): array
     {
         return Undefined::isNullish($value) ? [] : [$value];
+    }
+
+    /**
+     * The mark a compiled call puts where the caller wrote a function (see
+     * `CallbackMark`): `bf.callback_mark()` in a call's props.
+     */
+    public function callback_mark(): CallbackMark
+    {
+        return CallbackMark::value();
     }
 
     /**

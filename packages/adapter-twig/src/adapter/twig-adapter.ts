@@ -217,7 +217,7 @@ import {
   escapeBraceDelimiters,
 } from '@barefootjs/jsx'
 import type { ParsedExpr, PrimitivePlan, BindingScope } from '@barefootjs/jsx'
-import { callUnitTwig, mayBeUnnamed, placementEntries, scopeHead, unitTwig, type EnclosingUnit } from './scope-placement.ts'
+import { callbackMarkEntry, callUnitTwig, markCallbackProps, mayBeUnnamed, placementEntries, scopeHead, unitTwig, type EnclosingUnit } from './scope-placement.ts'
 import { isOpaqueLocalAccessorName } from '@barefootjs/jsx'
 import { BF_SLOT, BF_COND, escapeHtml } from '@barefootjs/shared'
 
@@ -1064,7 +1064,7 @@ export class TwigAdapter extends DslTemplateAdapter implements IRNodeEmitter<Twi
       // is an empty string (#4100).
       return this.serverOnly ? `bf.backend.mark_raw(${captured})` : captured
     }
-    const plan = planComponentProps(comp, {
+    const plan = planComponentProps(markCallbackProps(comp, this.functionNames, (name) => this.scope.isBound(name)), {
       propsObjectName: this.propsObjectName,
       propsParams: this.propsParams,
       callerKeys: true,
@@ -1073,7 +1073,7 @@ export class TwigAdapter extends DslTemplateAdapter implements IRNodeEmitter<Twi
       entry: (entry) => {
         switch (entry.kind) {
           case 'value':
-            return emitAttrValue(entry.value, this.componentPropEmitter, entry.name)
+            return callbackMarkEntry(entry.name) ?? emitAttrValue(entry.value, this.componentPropEmitter, entry.name)
           case 'named-slot':
             return `${twigHashKey(entry.name)}: ${capture(entry.children, () => `bf_prop_${this.childrenCaptureCounter++}`)}`
           case 'props-param':
@@ -1095,8 +1095,6 @@ export class TwigAdapter extends DslTemplateAdapter implements IRNodeEmitter<Twi
     const placement = placementEntries(comp, {
       enclosing: this.enclosingUnits,
       attr: (value) => this.attrValueTwig(value),
-      functionNames: this.functionNames,
-      isBound: (name) => this.scope.isBound(name),
     })
     if (placement.length > 0) segments.push({ kind: 'entries', parts: placement })
     const dict = isEmptyComponentProps(segments) ? '' : `, ${this.combineComponentPropSegments(segments)}`
