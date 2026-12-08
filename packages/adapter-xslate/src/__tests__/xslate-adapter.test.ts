@@ -37,9 +37,9 @@ runAdapterConformanceTests({
   // the composed `site/ui` demo corpus (#1467 / #1897) — renders to
   // Hono parity on real Text::Xslate. `data-table` came off via the
   // body-children `inLoop` reset (#1896): the loop-item component
-  // (TableRow) still gets `ComponentName_<random>` scope IDs, but its
-  // body children (TableCell) now receive `_bf_slot` for deterministic
-  // parent-scope-derived IDs matching Hono.
+  // (TableRow) mints its scope id from the row path and its body
+  // children (TableCell) receive `_bf_slot` for parent-scope-derived IDs,
+  // both matching Hono (spec/scope-ids.md).
   // Per-fixture build-time contracts for shapes the Xslate adapter
   // intentionally refuses to lower. Lives in `../conformance-pins` —
   // mirrors mojo's set (the lowering gates are shared code paths in

@@ -39,6 +39,10 @@ import type {
   TypeInfo,
   TemplatePrimitiveRegistry,
   LoopBindingPathSegment,
+  IRScopeUnit,
+  AttrValue,
+  AdapterOutput,
+  AdapterGenerateOptions,
 } from '@barefootjs/jsx'
 import {
   collectBooleanValueNames,
@@ -70,6 +74,7 @@ import {
   spellStaticConstMember,
   lookupLiteralConst,
   isLowerableLoopDestructure,
+  unitOpenedByElement,
   childTemplateName,
   isEmptyComponentProps,
   isBooleanTypedPropRef,
@@ -90,6 +95,7 @@ import {
   isAriaBooleanAttr,
   isBooleanResultExpr,
   hasClientInteractivity,
+  containsComponentCall,
   renderElementShell, rawTextPartList, rawTextChildError,
   renderFragmentScope,
   renderDangerousInnerHtml,
@@ -207,11 +213,6 @@ export class XslateAdapter extends DslTemplateAdapter implements IRNodeEmitter<X
   /** A no-directive component is server output only; its client children are their own roots (#4100). */
   override serverComponentsStayOnServer = true
 
-  // The throwaway `my` keeps the call's return value out of the output.
-  protected override clientRootEntry(componentName: string): string {
-    return `: my $_bf_root = $bf.client_root('${componentName}');\n`
-  }
-
   /**
    * Identifier-path callees the Xslate runtime can render in template scope.
    * The relocate pass consults this map to mark matching calls as
@@ -272,8 +273,65 @@ export class XslateAdapter extends DslTemplateAdapter implements IRNodeEmitter<X
     return generateContextConsumerSeed(ir)
   }
 
+  /** The units the elements and calls around the node being rendered open, outermost first (`renderElement`, `renderComponent`). */
+  private unitChain: IRScopeUnit[] = []
+  /** Whether the component's rendered roots differ in the unit they open (`IRScopeUnits.rootVaries`): each root element then names its own. */
+  private rootVaries = false
+  private scopeUnitName = ''
+  /** Set by `renderElement` for the root element whose marker is being written, taken by `renderScopeMarker`. */
+  private rootElementUnit: { unit: IRScopeUnit | undefined } | null = null
+
+  override generate(ir: ComponentIR, options?: AdapterGenerateOptions): AdapterOutput {
+    this.unitChain = []
+    this.rootElementUnit = null
+    this.rootVaries = ir.metadata.scopeUnits?.rootVaries === true
+    this.scopeUnitName = ir.metadata.componentName
+    return super.generate(ir, options)
+  }
+
   protected derivedMemoSeed(ir: ComponentIR): string {
-    return generateDerivedMemoSeed(this.memoCtx, ir)
+    // The scope entry follows the seeds, so the key of a root that opens a
+    // permanent unit (`data-bf-permanent={key()}`) reads a seeded value. The
+    // throwaway `my` keeps the call's return value out of the output.
+    const entry = this.rootVaries ? '' : `: my $_bf_root = ${this.scopeEntry(ir.metadata.scopeUnits?.root)};\n`
+    return `${generateDerivedMemoSeed(this.memoCtx, ir)}${entry}`
+  }
+
+  /**
+   * The call a template starts its body with: it settles the instance's scope
+   * id from where it renders (`client_root` / `server_root` in
+   * `BarefootJS.pm`; spec/scope-ids.md). Both return '', so nothing is
+   * written. `own` is the unit the root element opens
+   * (`IRMetadata.scopeUnits.root`). A component whose roots disagree
+   * (`rootVaries`) has no such unit up front: each root element names its own
+   * where it is written (`renderScopeMarker`), so the branch that renders
+   * decides.
+   */
+  private scopeEntry(own: IRScopeUnit | undefined): string {
+    const unit = own ? `, ${this.unitExpr(own)}` : ''
+    const method = this.serverOnly ? 'server_root' : 'client_root'
+    return `$bf.${method}(${kolonStringLiteral(this.scopeUnitName)}${unit})`
+  }
+
+  /**
+   * The runtime value of a unit a node opens (`region_unit` /
+   * `permanent_unit`). A key computed at render is evaluated here, where the
+   * node is written, and falls back to the node's `id` the way the router
+   * reads it; the runtime returns no unit when both come out empty.
+   */
+  private unitExpr(unit: IRScopeUnit): string {
+    if (unit.kind === 'region') return `$bf.region_unit(${kolonStringLiteral(unit.id)})`
+    const { key } = unit
+    if (key.kind === 'literal') return `$bf.permanent_unit(${kolonStringLiteral(key.value)})`
+    const fallback = key.fallback ? `, ${this.unitKeyExpr(key.fallback)}` : ''
+    return `$bf.permanent_unit(${this.unitKeyExpr(key.value)}${fallback})`
+  }
+
+  /** An attribute value as a bare Kolon expression (the value half of a props-hash entry). */
+  private unitKeyExpr(value: AttrValue): string {
+    const entry = emitAttrValue(value, this.componentPropEmitter, '_')
+    const prefix = `${kolonHashKey('_')} => `
+    return entry.startsWith(prefix) ? entry.slice(prefix.length) : 'nil'
   }
 
   // ===========================================================================
@@ -480,7 +538,25 @@ export class XslateAdapter extends DslTemplateAdapter implements IRNodeEmitter<X
   // ===========================================================================
 
   renderElement(element: IRElement): string {
-    return renderElementShell(element, this.elementShell)
+    // The root element of a component is the host's own: its unit is what the
+    // instance settles (`scopeEntry`), and a call inside it finds that through
+    // the host (`_bf_unit` falls back to the caller's unit), so it is not part
+    // of the chain the calls evaluate: its key would be read again in a scope
+    // a loop below may have rebound.
+    const unit = element.needsScope ? undefined : unitOpenedByElement(element)
+    // The root element of a component whose roots differ names its own unit in
+    // its scope marker (`renderScopeMarker`). The shell writes the children
+    // before it asks for the marker, so the pending entry is restored by
+    // whatever element is rendered inside this one.
+    const pending = this.rootElementUnit
+    if (this.rootVaries && element.needsScope) this.rootElementUnit = { unit: unitOpenedByElement(element) }
+    if (unit) this.unitChain.push(unit)
+    try {
+      return renderElementShell(element, this.elementShell)
+    } finally {
+      this.rootElementUnit = pending
+      if (unit) this.unitChain.pop()
+    }
   }
 
   /**
@@ -723,7 +799,13 @@ export class XslateAdapter extends DslTemplateAdapter implements IRNodeEmitter<X
     // needed (`.keys().map(k => ...)` or an explicit `index` param), comes
     // from Text::Xslate's loop variable `$~param.index`.
 
-    const { loopVar, rowNames, locals: indexLocalLines } = this.kolonRowBindings(loop, loopPlan)
+    // A `.filter().map((x, i) => …)` loop's `i` is the index after filtering,
+    // so it is bound per kept row from the runtime's count (`indexFromCount`)
+    // instead of from the source position the for loop reads. The row key of
+    // the components in the row counts the same way when it has no index to
+    // read (`rowPathLines`).
+    const indexFromCount = loopPlan.filter !== null && !!loopPlan.indexLocal && !loop.objectIteration && !loop.iterationShape
+    const { loopVar, rowNames, locals: indexLocalLines } = this.kolonRowBindings(loop, loopPlan, indexFromCount)
     const my = (name: string) => rowNames.get(name) ?? name
 
     // The row window (#3473): the row's scope around everything that
@@ -731,7 +813,7 @@ export class XslateAdapter extends DslTemplateAdapter implements IRNodeEmitter<X
     // under `inLoop`, the whole-item-conditional key anchor). The filter
     // predicate stays outside it: a filter callback's own param is a
     // separate frame, never folded into the `.map()` row.
-    const { rootAliases, preamble: preambleLines, body: bodyChildren } = this.renderLoopRow(loop, {
+    const { row, rootAliases, preamble: preambleLines, body: bodyChildren } = this.renderLoopRow(loop, {
       // A row local renamed off an enclosing row's binding (#3392) reads
       // under its new name wherever the row's frame resolves it.
       enter: (row) => {
@@ -751,6 +833,9 @@ export class XslateAdapter extends DslTemplateAdapter implements IRNodeEmitter<X
       lines.push(': if (1) {')
       for (const { name, alias } of rootAliases) lines.push(`: my $${alias} = $${name};`)
     }
+    const rowPath = this.rowPathLines(loop, loopPlan, row, loopVar, my, indexFromCount)
+    const countId = loop.markerId.replace(/\W/g, '_')
+    if (indexFromCount || rowPath.counted) lines.push(`: my $_bf_rc_${countId} = $bf.row_count_reset('${countId}');`)
     lines.push(this.kolonForHeader(loop, array, loopVar))
     for (const il of indexLocalLines) lines.push(il)
 
@@ -758,7 +843,14 @@ export class XslateAdapter extends DslTemplateAdapter implements IRNodeEmitter<X
     // filter without a predicate is refused (#3534). Kolon renames a
     // shadowing row local instead of aliasing the captures, so the
     // predicate renders as written.
-    lines.push(...spellFilteredRow(loopPlan.filter, [...preambleLines, bodyChildren], {
+    const rowLines = [
+      ...(indexFromCount ? [`: my $${my(loopPlan.indexLocal!)} = $bf.row_next('${countId}');`] : []),
+      ...preambleLines,
+      rowPath.push,
+      bodyChildren,
+      rowPath.pop,
+    ].filter((l) => l !== '')
+    lines.push(...spellFilteredRow(loopPlan.filter, rowLines, {
       // The filter's param reads as the loop's row local (`$t` →
       // `$todo`), under the row's renamed local when it has one (#3392).
       condition: (filter) =>
@@ -780,6 +872,51 @@ export class XslateAdapter extends DslTemplateAdapter implements IRNodeEmitter<X
   }
 
   /**
+   * The statements that add a row's key to the row path of the components in
+   * the row (spec/scope-ids.md "Positions"), as Hono's `rowKeyPlan` decides
+   * the key: the row's key expression, else its index. Empty for a row with
+   * no component call in it, which has nothing to pass the path to.
+   *
+   * The key is the index AFTER filtering, so a `.filter().map()` loop (and an
+   * object iteration, which binds no numeric index) counts the rows it keeps
+   * in the runtime (`row_push_counted`): `counted` says the loop resets that
+   * count where it starts. A loop that binds its index from the count
+   * (`indexFromCount`) pushes that index. Kolon has no assignment, and a `my` of
+   * a name an enclosing row declares is refused, so each statement binds a
+   * throwaway named for its loop.
+   */
+  private rowPathLines(
+    loop: IRLoop,
+    loopPlan: LoopPlan<unknown>,
+    row: BindingScope,
+    loopVar: string,
+    my: (name: string) => string,
+    indexFromCount: boolean,
+  ): { push: string; pop: string; counted: boolean } {
+    const none = { push: '', pop: '', counted: false }
+    if (!loop.children.some(containsComponentCall)) return none
+    const id = loop.markerId.replace(/\W/g, '_')
+    const pop = `: my $_bf_ro_${id} = $bf.row_pop();`
+    const push = (key: string) => `: my $_bf_rp_${id} = $bf.row_push(${key});`
+    if (loop.key && loop.key.trim()) {
+      const key = this.renderInScope(row, () => this.convertExpressionToKolon(loop.key!))
+      return { push: push(key), pop, counted: false }
+    }
+    // An object's `entries` loop with an index param binds the key as that
+    // param, so it is the row's key itself; the other object iterations bind
+    // no index.
+    const objectBindsKey = loop.objectIteration === 'entries' && !!loop.index
+    if (indexFromCount) return { push: push(`$${my(loopPlan.indexLocal!)}`), pop, counted: false }
+    if (loopPlan.filter || (loop.objectIteration && !objectBindsKey)) {
+      return { push: `: my $_bf_rp_${id} = $bf.row_push_counted('${id}');`, pop, counted: true }
+    }
+    const index = objectBindsKey
+      ? `$${my(loop.index!)}`
+      : loopPlan.indexLocal ? `$${my(loopPlan.indexLocal)}` : `$~${loopVar}.index`
+    return { push: push(index), pop, counted: false }
+  }
+
+  /**
    * The for-target of `loop` and the row's `: my` locals, with each row
    * local an enclosing row already binds renamed (#3392): `rowNames` maps a
    * renamed source name to its row local. Reads the scope outside the loop.
@@ -787,6 +924,7 @@ export class XslateAdapter extends DslTemplateAdapter implements IRNodeEmitter<X
   private kolonRowBindings(
     loop: IRLoop,
     loopPlan: LoopPlan<unknown>,
+    indexFromCount = false,
   ): { loopVar: string; rowNames: Map<string, string>; locals: string[] } {
     // An array iteration's for-target is `loopPlan.itemVar`: a throwaway item
     // var when the param is not the item (a `.keys()` param is the index, a
@@ -830,7 +968,8 @@ export class XslateAdapter extends DslTemplateAdapter implements IRNodeEmitter<X
       indexLocalLines.push(`: my $${my(loop.index ?? param)} = $${loopVar}.key;`)
       indexLocalLines.push(`: my $${my(param)} = $${loopVar}.value;`)
     }
-    if (loopPlan.indexLocal) indexLocalLines.push(`: my $${my(loopPlan.indexLocal)} = $~${loopVar}.index;`)
+    // Under `indexFromCount` the row binds it inside the filter's guard.
+    if (loopPlan.indexLocal && !indexFromCount) indexLocalLines.push(`: my $${my(loopPlan.indexLocal)} = $~${loopVar}.index;`)
     for (const { name, value } of spellDestructureLocals(loopPlan, `$${loopVar}`, DESTRUCTURE_SPELLING)) {
       indexLocalLines.push(`: my $${my(name)} = ${value};`)
     }
@@ -954,7 +1093,10 @@ export class XslateAdapter extends DslTemplateAdapter implements IRNodeEmitter<X
     const tplName = childTemplateName(comp.name, this.importAliases)
     const captures: string[] = []
     const capture = (children: IRNode[], name: () => string) => {
+      // The arguments render inside the unit the call opens.
+      if (comp.opens) this.unitChain.push(comp.opens)
       const body = this.renderChildren(children)
+      if (comp.opens) this.unitChain.pop()
       const macroName = name()
       captures.push(`<: macro ${macroName} -> () { :>${body}<: } :>`)
       return `${macroName}()`
@@ -986,12 +1128,55 @@ export class XslateAdapter extends DslTemplateAdapter implements IRNodeEmitter<X
       presentParam: (name) =>
         `($bf.passed(${kolonStringLiteral(name)}, !$bf.is_undefined($${name})) ? { ${name} => $${name} } : {})`,
     })
+    const placement = this.scopePlacementEntries(comp)
+    if (placement.length > 0) segments.push({ kind: 'entries', parts: placement })
     const hashEntries = isEmptyComponentProps(segments) ? '' : `, ${this.combineComponentPropSegments(segments)}`
     // A server component's child call says so: a "use client" child then
     // renders as a hydration root of its own (#4100).
     const call = this.serverOnly ? 'render_from_server' : 'render_child'
     return `${captures.join('')}<: $bf.${call}('${tplName}'${hashEntries}) | mark_raw :>`
   }
+  /**
+   * What the call tells the callee about where it sits, as reserved props the
+   * runtime takes off before the callee sees them (`BarefootJS::child_of`;
+   * spec/scope-ids.md "Positions"):
+   *
+   *   - `_bf_slot` of a row root too: the slot is the row root's link (`bf-h`
+   *     / `bf-m`) even though its id is its own; `_bf_own` says the id is
+   *     minted, not derived from the slot;
+   *   - `_bf_unit`: the units the call is written in, when the call or a
+   *     `<Region>` / `data-bf-permanent` node around it opens one: the
+   *     nearest that is a unit at render wins. A call in no unit takes its
+   *     host's;
+   *   - `_bf_unsendable`: the props the compiler found cannot be serialized
+   *     (signals, memos, reads of them), refused if the call crosses a unit.
+   *     A prop marked `function` is a handler the template never passes, so it
+   *     is left out.
+   *
+   * Where a layout itself places its children (a `<Region>` inside the
+   * layout's own template) is the layout's to say, and that template is a
+   * different file: the children captured here render in the units written
+   * around them in this file.
+   */
+  private scopePlacementEntries(comp: IRComponent): string[] {
+    const parts: string[] = []
+    if (comp.loopItemRoot) {
+      if (comp.slotId != null) parts.push(`_bf_slot => '${comp.slotId}'`)
+      parts.push('_bf_own => 1')
+    }
+    // The units around the call, innermost first: the first that is a unit at
+    // render (a computed key may come out empty) is the one the call sits in,
+    // and the caller's own unit is the last resort.
+    const units = [comp.opens, ...[...this.unitChain].reverse()].filter((u): u is IRScopeUnit => u !== undefined)
+    if (units.length > 0) parts.push(`_bf_unit => (${units.map((u) => this.unitExpr(u)).join(' // ')})`)
+    const unsendable = (comp.unsendableProps ?? []).filter((p) => p.why !== 'function')
+    if (unsendable.length > 0) {
+      const entries = unsendable.map((p) => `[${kolonStringLiteral(p.name)}, ${kolonStringLiteral(p.why)}]`)
+      parts.push(`_bf_unsendable => [${entries.join(', ')}]`)
+    }
+    return parts
+  }
+
   /** Memos declared under a renamed Kolon local (`collectMemoKolonRenames`, #3369). */
   private memoKolonNames: Map<string, string> = new Map()
   /**
@@ -1225,8 +1410,12 @@ export class XslateAdapter extends DslTemplateAdapter implements IRNodeEmitter<X
     // A server component is no hydration root and its props stay on the
     // server; it names its host only below a "use client" component, at
     // any depth, which the runtime decides (#4100).
-    if (this.serverOnly) return `bf-s="<: $bf.scope_attr() :>" <: $bf.hydration_attrs(0) | mark_raw :>`
-    return `bf-s="<: $bf.scope_attr() :>" <: $bf.hydration_attrs() | mark_raw :> <: $bf.props_attr() | mark_raw :>`
+    // The entry of a root that varies sits inside the attribute value, where
+    // it writes nothing, so the markers that follow read the settled id.
+    const entry = this.rootElementUnit ? `<: ${this.scopeEntry(this.rootElementUnit.unit)} :>` : ''
+    this.rootElementUnit = null
+    if (this.serverOnly) return `bf-s="${entry}<: $bf.scope_attr() :>" <: $bf.hydration_attrs(0) | mark_raw :>`
+    return `bf-s="${entry}<: $bf.scope_attr() :>" <: $bf.hydration_attrs() | mark_raw :> <: $bf.props_attr() | mark_raw :>`
   }
 
   renderSlotMarker(slotId: string): string {
