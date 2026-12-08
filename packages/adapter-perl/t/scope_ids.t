@@ -121,6 +121,18 @@ subtest 'root' => sub {
         like $plain, qr/\Qbf-s="$second"\E/, 'the unit it renders in already has one reserved';
     };
 
+    subtest 'a host-placed root whose branch opens a unit reserves the id of the unit it renders in' => sub {
+        # Two islands of one varying component in one response: the one that
+        # renders its permanent branch holds occurrence 0 of the document
+        # unit, so the plain one is the second, as Hono counts it.
+        my $bf = new_bf();
+        my ($pinned, $plain) = (sibling($bf), sibling($bf));
+        $pinned->client_root('Dock', $DOCK, 1);
+        $plain->client_root('Dock');
+        is $pinned->scope_attr, BarefootJS::ScopeId::scope_id('Dock', { kind => 'root', unit => $DOCK, path => '' }, 0);
+        is $plain->scope_attr, root_id('Dock', 1);
+    };
+
     subtest 'a scope id set by hand is kept' => sub {
         my $bf = new_bf();
         $bf->_scope_id('Widget_test');

@@ -631,19 +631,20 @@ sub _enter ($self, $name, $own, $host_scope, $reserve = 0) {
     if (!$recv) {
         # Nothing compiled placed it. A scope id set by hand (a test) stays;
         # otherwise the runtime mints a root.
+        return 0 if defined $self->_scope_id;
+        # A component whose root branches open different units (`$reserve`)
+        # mints in the unit it renders in first, and again in the unit of the
+        # branch that renders; the first id is held in the used-set and never
+        # written (spec/scope-ids.md "Positions").
+        BarefootJS::ScopeId::mint_scope_id($used, $name, { kind => 'root', unit => $context_unit, path => '' })
+            if $reserve && _opens_other_unit($own, $context_unit);
         $self->_scope_id(BarefootJS::ScopeId::mint_scope_id(
             $used, $name, { kind => 'root', unit => $unit, path => '' },
-        )) unless defined $self->_scope_id;
+        ));
         return 0;
     }
-    # A component whose root branches open different units (`$reserve`) mints
-    # in the unit it renders in first, and again in the unit of the branch that
-    # renders; the first id is held in the used-set and never written
-    # (spec/scope-ids.md "Positions").
-    if ($reserve && defined $own
-        && BarefootJS::ScopeId::unit_tag($context_unit) ne BarefootJS::ScopeId::unit_tag($own)) {
-        $self->_settle_scope_id($name, $context_unit, $recv, $host_scope, 0);
-    }
+    $self->_settle_scope_id($name, $context_unit, $recv, $host_scope, 0)
+        if $reserve && _opens_other_unit($own, $context_unit);
     my ($crossed, $parent, $instance, $scope) = $self->_settle_scope_id($name, $unit, $recv, $host_scope, 1);
     if ($crossed) {
         $self->_bf_parent(undef);
@@ -651,6 +652,13 @@ sub _enter ($self, $name, $own, $host_scope, $reserve = 0) {
         $self->_call_site($instance || $scope) if !$host_scope;
     }
     return $crossed || (!$host_scope && $recv->{from_server}) ? 1 : 0;
+}
+
+# Whether a branch's own unit (`$own`, undef when its key came out empty and it
+# opens none) is another unit than the one the component renders in.
+sub _opens_other_unit ($own, $context_unit) {
+    return defined $own
+        && BarefootJS::ScopeId::unit_tag($context_unit) ne BarefootJS::ScopeId::unit_tag($own);
 }
 
 # The scope id of this instance if it renders in `$unit`: adopted from its

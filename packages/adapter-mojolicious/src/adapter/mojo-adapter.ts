@@ -179,6 +179,15 @@ function stringifyBranchesKeepingNullish(expr: ParsedExpr): ParsedExpr {
 }
 
 /**
+ * Whether the unit an element opens can come out unnamed: a permanent key that
+ * is computed (or empty) names none when it evaluates to empty, and the node
+ * is then ordinary content for the units around it.
+ */
+function mayBeUnnamed(unit: IRScopeUnit): boolean {
+  return unit.kind === 'permanent' && (unit.key.kind !== 'literal' || unit.key.value === '')
+}
+
+/**
  * The `MojoAdapter` template adapter. Pass an instance as the `adapter` option of `@barefootjs/vite`.
  *
  * @since 0.1.0
@@ -260,7 +269,9 @@ export class MojoAdapter extends DslTemplateAdapter implements IRNodeEmitter<Moj
   }
 
   /** The units the elements and calls around the node being rendered open, outermost first (`renderElement`, `renderComponent`). */
-  private unitChain: IRScopeUnit[] = []
+  private unitChain: Array<{ unit: IRScopeUnit; expr: string }> = []
+  /** Names the locals that hold the units of elements with a computed key (`renderElement`). */
+  private unitLocalCounter = 0
   /** Whether the component's rendered roots differ in the unit they open (`IRScopeUnits.rootVaries`): each root element then names its own. */
   private rootVaries = false
   private scopeUnitName = ''
@@ -269,6 +280,7 @@ export class MojoAdapter extends DslTemplateAdapter implements IRNodeEmitter<Moj
 
   override generate(ir: ComponentIR, options?: AdapterGenerateOptions): AdapterOutput {
     this.unitChain = []
+    this.unitLocalCounter = 0
     this.rootElementUnit = null
     this.rootVaries = ir.metadata.scopeUnits?.rootVaries === true
     this.scopeUnitName = ir.metadata.componentName
@@ -606,9 +618,15 @@ export class MojoAdapter extends DslTemplateAdapter implements IRNodeEmitter<Moj
     // whatever element is rendered inside this one.
     const pending = this.rootElementUnit
     if (this.rootVaries && element.needsScope) this.rootElementUnit = { unit: unitOpenedByElement(element) }
-    if (unit) this.unitChain.push(unit)
+    // A computed key is read once, where the element opens, into a local: a
+    // loop below the element can bind the same name again, and the calls
+    // inside it must read the unit this element named (`unitChain`).
+    const expr = unit ? this.unitExpr(unit) : ''
+    const local = unit && mayBeUnnamed(unit) ? `$_bf_u${this.unitLocalCounter++}` : null
+    if (unit) this.unitChain.push({ unit, expr: local ?? expr })
     try {
-      return renderElementShell(element, this.elementShell)
+      const rendered = renderElementShell(element, this.elementShell)
+      return local ? `<% my ${local} = ${expr}; %>${rendered}` : rendered
     } finally {
       this.rootElementUnit = pending
       if (unit) this.unitChain.pop()
@@ -1083,11 +1101,18 @@ export class MojoAdapter extends DslTemplateAdapter implements IRNodeEmitter<Moj
     // variable name.
     const tplName = childTemplateName(comp.name, this.importAliases)
     const captures: string[] = []
+    let opened: { unit: IRScopeUnit; expr: string } | undefined
     const capture = (children: IRNode[], name: () => string) => {
-      // The arguments render inside the unit the call opens.
-      if (comp.opens) this.unitChain.push(comp.opens)
+      // The arguments render inside the unit the call opens, read once where
+      // the call is written (see `renderElement`).
+      if (comp.opens && !opened) {
+        const expr = this.unitExpr(comp.opens)
+        opened = { unit: comp.opens, expr: mayBeUnnamed(comp.opens) ? `$_bf_u${this.unitLocalCounter++}` : expr }
+        if (opened.expr !== expr) captures.push(`<% my ${opened.expr} = ${expr}; %>`)
+      }
+      if (opened) this.unitChain.push(opened)
       const body = this.renderChildren(children)
-      if (comp.opens) this.unitChain.pop()
+      if (opened) this.unitChain.pop()
       const varName = name()
       captures.push(`<% my ${varName} = begin %>${body}<% end %>`)
       return varName
@@ -1161,8 +1186,8 @@ export class MojoAdapter extends DslTemplateAdapter implements IRNodeEmitter<Moj
     // The units around the call, innermost first: the first that is a unit at
     // render (a computed key may come out empty) is the one the call sits in,
     // and the caller's own unit is the last resort.
-    const units = [comp.opens, ...[...this.unitChain].reverse()].filter((u): u is IRScopeUnit => u !== undefined)
-    if (units.length > 0) parts.push(`_bf_unit => (${units.map((u) => this.unitExpr(u)).join(' // ')})`)
+    const units = [...(comp.opens ? [this.unitExpr(comp.opens)] : []), ...[...this.unitChain].reverse().map((e) => e.expr)]
+    if (units.length > 0) parts.push(`_bf_unit => (${units.join(' // ')})`)
     const unsendable = (comp.unsendableProps ?? []).filter((p) => p.why !== 'function')
     if (unsendable.length > 0) {
       const entries = unsendable.map((p) => `[${perlStringLiteral(p.name)}, ${perlStringLiteral(p.why)}]`)

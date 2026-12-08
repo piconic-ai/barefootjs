@@ -141,6 +141,51 @@ export function Board({ items }: { items: { k: string; pin: boolean }[] }) {
 }
 `,
   },
+  ...['', 'inner'].map((inner): Shape => ({
+    title: `a loop below nested permanent keys reads the enclosing key outside the loop binding (inner key ${inner === '' ? 'empty' : 'set'})`,
+    componentName: 'Shell',
+    props: { dock: 'café-☃', inner, items: ['skip', 'two'] },
+    source: `
+'use client'
+import { Note } from './note'
+export function Shell({ dock, inner, items }: { dock: string; inner: string; items: string[] }) {
+  return (
+    <div>
+      <section data-bf-permanent={dock}>
+        <div data-bf-permanent={inner}>
+          {items.map(dock => (
+            <Note key={dock} label={dock} />
+          ))}
+        </div>
+      </section>
+    </div>
+  )
+}
+`,
+  })),
+  ...['', 'inner'].map((inner): Shape => ({
+    title: `a loop in the children of a call with a computed permanent key reads the enclosing key outside the loop binding (call key ${inner === '' ? 'empty' : 'set'})`,
+    componentName: 'Shell',
+    props: { dock: 'café-☃', inner, items: ['skip', 'two'] },
+    source: `
+'use client'
+import { Layout } from './layout'
+import { Note } from './note'
+export function Shell({ dock, inner, items }: { dock: string; inner: string; items: string[] }) {
+  return (
+    <div>
+      <section data-bf-permanent={dock}>
+        <Layout data-bf-permanent={inner}>
+          {items.map(dock => (
+            <Note key={dock} label={dock} />
+          ))}
+        </Layout>
+      </section>
+    </div>
+  )
+}
+`,
+  })),
   ...[true, false].map((pinned): Shape => ({
     title: `a varying root with a nested element renders the ${pinned ? 'permanent' : 'plain'} branch`,
     componentName: 'Dock',

@@ -17,6 +17,7 @@ sub spew { my ($name, $body) = @_;
     print $fh $body; close $fh }
 
 spew('boom.tx', "before <: \$bf.render_child('missing', {}) :> after\n");
+spew('nil.tx', "<: \$missing :>\n");
 spew('fine.tx', "ok <: \$bf.row_push('a') :>\n");
 
 my $backend = BarefootJS::Backend::Xslate->new(path => [$dir]);
@@ -33,11 +34,16 @@ subtest 'a render without an error is unchanged' => sub {
     is $backend->render_named('fine', $bf, {}), "ok \n";
 };
 
-subtest 'another warning stays a warning' => sub {
-    my @warnings;
-    local $SIG{__WARN__} = sub { push @warnings, @_ };
-    BarefootJS::Backend::Xslate::_rethrow_method_call_error("plain warning\n");
-    is \@warnings, ["plain warning\n"];
+subtest 'a warn_handler of the caller sees the other warnings, not the errors' => sub {
+    my @seen;
+    my $custom = BarefootJS::Backend::Xslate->new(
+        path => [$dir], xslate_options => { verbose => 2, warn_handler => sub { push @seen, $_[0] } },
+    );
+    my $bf = BarefootJS->new(undef, { backend => $custom });
+    like dies { $custom->render_named('boom', $bf, {}) }, qr/No renderer registered/, 'the error still fails the render';
+    is \@seen, [], 'the handler was not asked about it';
+    my $out = $custom->render_named('nil', $bf, {});
+    like $seen[0], qr/nil/i, 'an ordinary warning (printing nil) reaches it';
 };
 
 done_testing;

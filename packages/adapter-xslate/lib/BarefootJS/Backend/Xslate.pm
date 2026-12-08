@@ -51,30 +51,34 @@ sub new ($class, %args) {
     # needed here — a plain Kolon, html-escaping instance suffices.
     my $xslate = $args{xslate};
     unless ($xslate) {
+        my %options = %{ $args{xslate_options} // {} };
+        # A `warn_handler` of the caller still sees the ordinary warnings; the
+        # errors of a method call are raised before it (`_warn_handler`).
+        my $warn_handler = _warn_handler(delete $options{warn_handler});
         $xslate = Text::Xslate->new(
             syntax => 'Kolon',
             type   => 'html',
-            # Text::Xslate turns a `die` inside a method call into a warning
-            # and carries on with an empty value. A runtime error (a prop that
-            # cannot cross into another scope unit, a row key that is not
-            # finite, a missing child renderer) must fail the render, as it
-            # does under Mojolicious: a page written past it carries an empty
-            # `bf-s`. Any other warning stays a warning.
-            warn_handler => \&_rethrow_method_call_error,
             ($args{path} ? (path => $args{path}) : ()),
-            %{ $args{xslate_options} // {} },
+            %options,
+            warn_handler => $warn_handler,
         );
     }
 
     return bless { xslate => $xslate, json_encoder => $json_encoder }, $class;
 }
 
-# Text::Xslate reports an exception a method call raised as a warning ending
-# in "exception caught on method call": raise it again.
-sub _rethrow_method_call_error ($message) {
-    die $message if $message =~ /exception caught on (?:method )?call/;
-    warn $message;
-    return;
+# The `warn_handler` of the Text::Xslate the backend builds. Text::Xslate turns
+# a `die` inside a method call into a warning and carries on with an empty
+# value. A runtime error (a prop that cannot cross into another scope unit, a
+# row key that is not finite, a missing child renderer) must fail the render, as
+# it does under Mojolicious: a page written past it carries an empty `bf-s`.
+# Such a warning ends in "exception caught on method call" and is raised again;
+# any other goes to the caller's own handler, else to `warn`.
+sub _warn_handler ($custom) {
+    return sub ($message) {
+        die $message if $message =~ /exception caught on (?:method )?call/;
+        return $custom ? $custom->($message) : warn $message;
+    };
 }
 
 sub xslate ($self) { return $self->{xslate} }
@@ -145,8 +149,9 @@ Constructs a backend. Accepts a pre-built C<xslate> instance, or a C<path>
 Kolon, html-escaping Text::Xslate. The instance the backend builds fails a
 render when a method call dies (Text::Xslate would otherwise warn and render
 an empty value, which hides the runtime's errors, such as a prop that cannot
-cross into another scope unit); a pre-built instance needs a C<warn_handler>
-that does the same. C<json_encoder> overrides the default
+cross into another scope unit); a C<warn_handler> in C<xslate_options> still
+receives every other warning. A pre-built instance needs a C<warn_handler> that
+raises a method-call error as well. C<json_encoder> overrides the default
 canonical L<JSON::PP> encoder.
 
 No custom Kolon C<function> map is needed: the C<@barefootjs/xslate> adapter
