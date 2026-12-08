@@ -64,6 +64,9 @@ class ScopeIdRuntimeTest {
   @Test
   void twoRootsOfOneNameAreToldApartByTheirOccurrence(@TempDir Path dir) throws Exception {
     note(dir);
+    // Without a manifest an island loads the template named verbatim (a
+    // case-sensitive file system tells `Note` from `note`).
+    Files.writeString(dir.resolve("Note.peb"), "{{ bf.client_root('Note') }}" + MARKER);
     Files.writeString(dir.resolve("page.peb"), "{{ bf.island('Note') }}{{ bf.island('Note') }}");
     String html = render(dir, "page");
     Matcher m = Pattern.compile("bf-s=\"(Note_[0-9a-z]{6})\"").matcher(html);
