@@ -253,6 +253,8 @@ import type {
   IRProvider,
   IRAsync,
   IRProp,
+  IRScopeUnit,
+  AttrValue,
   IRTemplatePart,
   TypeInfo,
   TemplatePrimitiveRegistry,
@@ -303,6 +305,8 @@ import {
   planTestOfSource,
   isExplicitStringCall,
   hasClientInteractivity,
+  containsComponentCall,
+  unitOpenedByElement,
   renderElementShell, rawTextPartList, rawTextChildError,
   renderFragmentScope,
   renderDangerousInnerHtml,
@@ -312,6 +316,7 @@ import {
 } from '@barefootjs/jsx'
 import type { ParsedExpr, PrimitivePlan } from '@barefootjs/jsx'
 import { isOpaqueLocalAccessorName } from '@barefootjs/jsx'
+import { mayBeUnnamed, placementEntries, scopeHead, unitBlade, type EnclosingUnit } from './scope-placement.ts'
 import { BF_SLOT, BF_COND, escapeHtml } from '@barefootjs/shared'
 
 import type { BladeRenderCtx } from './lib/types.ts'
@@ -371,10 +376,6 @@ export class BladeAdapter extends DslTemplateAdapter implements IRNodeEmitter<Bl
   /** A no-directive component is server output only; its client children are their own roots (#4100). */
   override serverComponentsStayOnServer = true
 
-  // A bare statement, like the script registrations: it emits no output.
-  protected override clientRootEntry(componentName: string): string {
-    return `@php($bf->client_root('${componentName}'))\n`
-  }
   extension = '.blade.php'
   templatesPerComponent = true
 
@@ -422,15 +423,61 @@ export class BladeAdapter extends DslTemplateAdapter implements IRNodeEmitter<Bl
       ...ir.metadata.propsParams.map(p => p.name),
       ...(ir.metadata.localConstants ?? []).map(c => c.name),
     ])
+    this.functionNames = new Set([
+      ...ir.metadata.localFunctions.map(fn => fn.name),
+      ...ir.metadata.localConstants.filter(c => c.parsed?.kind === 'arrow').map(c => c.name),
+      ...ir.metadata.signals.flatMap(signal => (signal.setter ? [signal.setter] : [])),
+    ])
+    this.rootVaries = ir.metadata.scopeUnits?.rootVaries === true
+    this.enclosingUnits = []
+    this.unitLocalCounter = 0
   }
 
   protected contextConsumerSeed(ir: ComponentIR): string {
     return generateContextConsumerSeed(ir)
   }
 
+  /**
+   * The memo seeds, then the statement that names the instance (`scopeHead`):
+   * after them, so a permanent key computed from a memo reads the value the
+   * template computed. The name of the root's unit is fixed when the root
+   * element opens one; a component whose root branches disagree names it where
+   * the branch renders (`atRootUnit`).
+   */
   protected derivedMemoSeed(ir: ComponentIR): string {
-    return generateDerivedMemoSeed(this.memoCtx, ir)
+    const root = ir.metadata.scopeUnits?.root
+    const own = root ? unitBlade(root, value => this.attrValueBlade(value)) : null
+    return generateDerivedMemoSeed(this.memoCtx, ir) + scopeHead(ir.metadata.componentName, !this.serverOnly, own)
   }
+
+  /** An attribute value as a PHP expression: a permanent key that is computed at render (`unitBlade`). */
+  private attrValueBlade(value: AttrValue): string {
+    switch (value.kind) {
+      case 'literal': return bladeStringLiteral(String(value.value))
+      case 'template': return this.convertTemplateLiteralPartsToBlade(value.parts)
+      case 'expression': return value.parts
+        ? this.convertTemplateLiteralPartsToBlade(value.parts)
+        : this.convertExpressionToBlade(value.expr, value.parsed)
+      default: return 'null'
+    }
+  }
+
+  /**
+   * Names the component declares as functions (local functions, function-valued
+   * consts, signal setters), which tell a call's marked `function` props apart
+   * from a handler that may hold `undefined` (`placementEntries`).
+   */
+  private functionNames: Set<string> = new Set()
+  /**
+   * The units of the elements and calls being rendered that open one below the
+   * component's root element, innermost first: where a call written here sits
+   * (`placementEntries`).
+   */
+  private enclosingUnits: EnclosingUnit[] = []
+  /** Names the locals that hold the units of elements with a computed key (`renderElement`). */
+  private unitLocalCounter = 0
+  /** The component's root branches open different units (`IRMetadata.scopeUnits.rootVaries`). */
+  private rootVaries = false
 
   // ===========================================================================
   // Script Registration
@@ -629,7 +676,37 @@ export class BladeAdapter extends DslTemplateAdapter implements IRNodeEmitter<Bl
   // ===========================================================================
 
   renderElement(element: IRElement): string {
-    return renderElementShell(element, this.elementShell)
+    // An element that opens a unit below the root is the unit of every call
+    // written inside it (`enclosingUnits`). The component's own root element is
+    // the host's: its unit is what the instance settles (`derivedMemoSeed`, or
+    // `atRootUnit`), and a call inside it finds that through the host.
+    // A computed key is read once, where the element opens, into a local: a
+    // loop below the element can bind the same name again, and the call reads
+    // the unit the element named.
+    const opened = element.needsScope ? null : unitOpenedByElement(element)
+    if (!opened) return this.atRootUnit(element, renderElementShell(element, this.elementShell))
+    const php = unitBlade(opened, value => this.attrValueBlade(value))
+    const local = mayBeUnnamed(opened) ? `$__bf_unit_${this.unitLocalCounter++}` : null
+    this.enclosingUnits.unshift({ unit: opened, php: local ?? php })
+    try {
+      const rendered = this.atRootUnit(element, renderElementShell(element, this.elementShell))
+      return local ? `@php(${local} = ${php})${rendered}` : rendered
+    } finally {
+      this.enclosingUnits.shift()
+    }
+  }
+
+  /**
+   * A root element that opens a unit, in a component whose roots disagree on the
+   * unit they open: the instance is named again in this unit when this branch
+   * renders (`BarefootJS::root_unit`), so its id, and the ids of what it hosts,
+   * are the ones of this root. The id named for the context's unit stays
+   * reserved and is not emitted.
+   */
+  private atRootUnit(element: IRElement, rendered: string): string {
+    const unit = this.rootVaries && element.needsScope ? unitOpenedByElement(element) : null
+    if (!unit) return rendered
+    return `@php($bf->root_unit(${unitBlade(unit, value => this.attrValueBlade(value))}))${rendered}`
   }
 
   /**
@@ -865,8 +942,11 @@ export class BladeAdapter extends DslTemplateAdapter implements IRNodeEmitter<Bl
     // residual, not an alias of the whole item. An object iteration's key and value
     // bind through the for-header below instead.
     const loopVar = loopPlan.itemVar
-    const indexLocalLines: string[] = []
-    if (loopPlan.indexLocal) indexLocalLines.push(`@php(${bladeVar(loopPlan.indexLocal)} = $loop->index)`)
+    const rowIndex = this.rowIndexSource(loop, !!loopPlan.filter)
+    const indexSet = loopPlan.indexLocal ? [`@php(${bladeVar(loopPlan.indexLocal)} = ${rowIndex.expr})`] : []
+    // A filtered row reads its index after the guard has advanced the counter.
+    const indexLocalLines: string[] = rowIndex.counter ? [] : indexSet
+    const rowIndexLines: string[] = rowIndex.counter ? indexSet : []
     for (const { name, value } of spellDestructureLocals(loopPlan, bladeVar(loopVar), DESTRUCTURE_SPELLING)) {
       indexLocalLines.push(`@php(${bladeVar(name)} = ${value})`)
     }
@@ -928,13 +1008,17 @@ export class BladeAdapter extends DslTemplateAdapter implements IRNodeEmitter<Bl
         : loop.objectIteration === 'values'
           ? `@foreach($bf->values(${array} ?? []) as ${bladeVar(param)})`
           : `@foreach($bf->iterable((${array}) ?? null) as ${bladeVar(loopVar)})`
+    lines.push(...rowIndex.declare)
     lines.push(forHeader)
     for (const il of indexLocalLines) lines.push(il)
 
     // The row, inside the filter's guard for a filter().map() loop. The plan
     // renames the predicate's shadowed captures to their aliases (#3402) and
     // refuses a filter without a predicate (#3534).
-    lines.push(...spellFilteredRow(loopPlan.filter, [...preambleLines, bodyChildren], {
+    const rowPath = this.rowPathLines(loop, loopPlan.indexLocal, rowIndex.expr)
+    const advance = rowIndex.advance(rowIndexLines.length > 0 || rowPath.usesIndex)
+    const rowLines = [...advance, ...rowIndexLines, ...preambleLines, rowPath.push, bodyChildren, rowPath.pop]
+    lines.push(...spellFilteredRow(loopPlan.filter, rowLines.filter((l) => l !== ''), {
       // See the file header, divergence tied to `expr/emitters.ts`'s
       // divergence 4: the loop-hoist filter test is a condition position too.
       condition: (filter) =>
@@ -1035,6 +1119,50 @@ export class BladeAdapter extends DslTemplateAdapter implements IRNodeEmitter<Bl
     return `array_merge(${parts.join(', ')})`
   }
 
+  /**
+   * Where a loop row reads its index. The index of a `.filter().map()` row is
+   * its place among the rows the filter keeps, not in the source: a counter
+   * (`$bf->row_counter()`) the guard advances once per kept row, before the row
+   * reads its index (the local and the row key); an unfiltered loop reads
+   * Blade's own `$loop->index`.
+   */
+  private rowIndexSource(loop: IRLoop, filtered: boolean): { expr: string; counter: string | null; declare: string[]; advance: (needed: boolean) => string[] } {
+    if (!filtered) return { expr: '$loop->index', counter: null, declare: [], advance: () => [] }
+    const counter = `$__bf_fi_${loop.markerId.replace(/\W/g, '_')}`
+    return {
+      expr: counter,
+      counter,
+      declare: [`@php(${counter}_rows = $bf->row_counter())`],
+      advance: (needed) => (needed ? [`@php(${counter} = ${counter}_rows->next())`] : []),
+    }
+  }
+
+  /**
+   * The statements that add a row's key to the row path of the components in
+   * the row (spec/scope-ids.md "Positions"), as Hono's `rowKeyPlan` decides the
+   * key: the row's key expression, else its index. Empty for a row with no
+   * component call in it, which has nothing to pass the path to.
+   */
+  private rowPathLines(loop: IRLoop, indexLocal: string | null, indexExpr: string): { push: string; pop: string; usesIndex: boolean } {
+    if (!loop.children.some(containsComponentCall)) return { push: '', pop: '', usesIndex: false }
+    let key: string
+    let usesIndex = false
+    if (loop.key && loop.key.trim()) {
+      key = this.convertExpressionToBlade(loop.key)
+    } else {
+      // The `keys()` / `Object.keys()` / `Object.values()` shapes bind no index.
+      const bindsIndex = !!loop.index && loop.iterationShape !== 'keys' && loop.objectIteration !== 'keys' && loop.objectIteration !== 'values'
+      const bound = bindsIndex && (indexLocal === loop.index || loop.objectIteration === 'entries')
+      key = bound ? bladeVar(loop.index!) : indexExpr
+      usesIndex = !bound
+    }
+    return {
+      push: `@php($bf->row_push(${key}))`,
+      pop: `@php($bf->row_pop())`,
+      usesIndex,
+    }
+  }
+
   renderComponent(comp: IRComponent): string {
     // Each named JSX-valued prop (`header={<strong>Title</strong>}`, #2168)
     // and the forwarded children are captured with output buffering (this
@@ -1047,7 +1175,10 @@ export class BladeAdapter extends DslTemplateAdapter implements IRNodeEmitter<Bl
     const tplName = childTemplateName(comp.name, this.importAliases)
     const captures: string[] = []
     const capture = (children: IRNode[], name: () => string) => {
+      // The arguments render inside the unit the call opens.
+      if (comp.opens) this.enclosingUnits.unshift({ unit: comp.opens, php: unitBlade(comp.opens, value => this.attrValueBlade(value)) })
       const body = this.renderChildren(children)
+      if (comp.opens) this.enclosingUnits.shift()
       const captured = bladeVar(name())
       captures.push(
         `@php(ob_start())\n${body}\n` +
@@ -1083,6 +1214,14 @@ export class BladeAdapter extends DslTemplateAdapter implements IRNodeEmitter<Bl
       presentParam: (name) =>
         `($bf->passed(${bladeHashKey(name)}, !$bf->is_undefined(${bladeVar(name)} ?? null)) ? [${bladeHashKey(name)} => ${bladeVar(name)}] : [])`,
     })
+    // Where the call sits goes after the props, so no spread can override it.
+    const placement = placementEntries(comp, {
+      enclosing: this.enclosingUnits,
+      attr: (value) => this.attrValueBlade(value),
+      functionNames: this.functionNames,
+      isBound: (name) => this.scope.isBound(name),
+    })
+    if (placement.length > 0) segments.push({ kind: 'entries', parts: placement })
     const dict = isEmptyComponentProps(segments) ? '' : `, ${this.combineComponentPropSegments(segments)}`
     // A server component's child call says so: a "use client" child then
     // renders as a hydration root of its own (#4100).

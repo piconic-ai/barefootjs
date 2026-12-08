@@ -152,6 +152,8 @@ import type {
   IRProvider,
   IRAsync,
   IRProp,
+  IRScopeUnit,
+  AttrValue,
   IRTemplatePart,
   TypeInfo,
   TemplatePrimitiveRegistry,
@@ -176,6 +178,7 @@ import {
   extractArrowBodyExpression,
   collectContextConsumers,
   isLowerableLoopDestructure,
+  unitOpenedByElement,
   type ContextConsumer,
   lookupStaticRecordLiteral,
   spellStaticConstMember,
@@ -204,6 +207,7 @@ import {
   planTestOfSource,
   isExplicitStringCall,
   hasClientInteractivity,
+  containsComponentCall,
   renderElementShell, rawTextPartList, rawTextChildError,
   renderFragmentScope,
   renderDangerousInnerHtml,
@@ -213,6 +217,7 @@ import {
   escapeBraceDelimiters,
 } from '@barefootjs/jsx'
 import type { ParsedExpr, PrimitivePlan } from '@barefootjs/jsx'
+import { callUnitTwig, mayBeUnnamed, placementEntries, scopeHead, unitTwig, type EnclosingUnit } from './scope-placement.ts'
 import { isOpaqueLocalAccessorName } from '@barefootjs/jsx'
 import { BF_SLOT, BF_COND, escapeHtml } from '@barefootjs/shared'
 
@@ -266,10 +271,6 @@ export class TwigAdapter extends DslTemplateAdapter implements IRNodeEmitter<Twi
   /** A no-directive component is server output only; its client children are their own roots (#4100). */
   override serverComponentsStayOnServer = true
 
-  // An expression, not a `{% set %}`: the call returns '' and binds nothing.
-  protected override clientRootEntry(componentName: string): string {
-    return `{{ bf.client_root('${componentName}') }}`
-  }
   extension = '.twig'
   templatesPerComponent = true
 
@@ -317,15 +318,61 @@ export class TwigAdapter extends DslTemplateAdapter implements IRNodeEmitter<Twi
       ...ir.metadata.propsParams.map(p => p.name),
       ...(ir.metadata.localConstants ?? []).map(c => c.name),
     ])
+    this.functionNames = new Set([
+      ...ir.metadata.localFunctions.map(fn => fn.name),
+      ...ir.metadata.localConstants.filter(c => c.parsed?.kind === 'arrow').map(c => c.name),
+      ...ir.metadata.signals.flatMap(signal => (signal.setter ? [signal.setter] : [])),
+    ])
+    this.rootVaries = ir.metadata.scopeUnits?.rootVaries === true
+    this.enclosingUnits = []
+    this.unitLocalCounter = 0
   }
 
   protected contextConsumerSeed(ir: ComponentIR): string {
     return generateContextConsumerSeed(ir)
   }
 
+  /**
+   * The memo seeds, then the statement that names the instance (`scopeHead`):
+   * after them, so a permanent key computed from a memo reads the value the
+   * template computed. The name of the root's unit is fixed when the root
+   * element opens one; a component whose root branches disagree names it where
+   * the branch renders (`atRootUnit`).
+   */
   protected derivedMemoSeed(ir: ComponentIR): string {
-    return generateDerivedMemoSeed(this.memoCtx, ir)
+    const root = ir.metadata.scopeUnits?.root
+    const own = root ? unitTwig(root, value => this.attrValueTwig(value)) : null
+    return generateDerivedMemoSeed(this.memoCtx, ir) + scopeHead(ir.metadata.componentName, !this.serverOnly, own)
   }
+
+  /** An attribute value as a Twig expression: a permanent key that is computed at render (`unitTwig`). */
+  private attrValueTwig(value: AttrValue): string {
+    switch (value.kind) {
+      case 'literal': return twigStringLiteral(String(value.value))
+      case 'template': return this.convertTemplateLiteralPartsToTwig(value.parts)
+      case 'expression': return value.parts
+        ? this.convertTemplateLiteralPartsToTwig(value.parts)
+        : this.convertExpressionToTwig(value.expr, value.parsed)
+      default: return 'null'
+    }
+  }
+
+  /**
+   * Names the component declares as functions (local functions, function-valued
+   * consts, signal setters), which tell a call's marked `function` props apart
+   * from a handler that may hold `undefined` (`placementEntries`).
+   */
+  private functionNames: Set<string> = new Set()
+  /**
+   * The units of the elements and calls being rendered that open one below the
+   * component's root element, innermost first: where a call written here sits
+   * (`placementEntries`).
+   */
+  private enclosingUnits: EnclosingUnit[] = []
+  /** Names the locals that hold the units of elements with a computed key (`renderElement`). */
+  private unitLocalCounter = 0
+  /** The component's root branches open different units (`IRMetadata.scopeUnits.rootVaries`). */
+  private rootVaries = false
 
   // ===========================================================================
   // Script Registration
@@ -525,7 +572,37 @@ export class TwigAdapter extends DslTemplateAdapter implements IRNodeEmitter<Twi
   // ===========================================================================
 
   renderElement(element: IRElement): string {
-    return renderElementShell(element, this.elementShell)
+    // An element that opens a unit below the root is the unit of every call
+    // written inside it (`enclosingUnits`). The component's own root element is
+    // the host's: its unit is what the instance settles (`derivedMemoSeed`, or
+    // `atRootUnit`), and a call inside it finds that through the host.
+    // A computed key is read once, where the element opens, into a local: a
+    // loop below the element can bind the same name again, and the call reads
+    // the unit the element named.
+    const opened = element.needsScope ? null : unitOpenedByElement(element)
+    if (!opened) return this.atRootUnit(element, renderElementShell(element, this.elementShell))
+    const twig = unitTwig(opened, value => this.attrValueTwig(value))
+    const local = mayBeUnnamed(opened) ? `__bf_unit_${this.unitLocalCounter++}` : null
+    this.enclosingUnits.unshift({ unit: opened, twig: local ?? twig })
+    try {
+      const rendered = this.atRootUnit(element, renderElementShell(element, this.elementShell))
+      return local ? `{% set ${local} = ${twig} %}${rendered}` : rendered
+    } finally {
+      this.enclosingUnits.shift()
+    }
+  }
+
+  /**
+   * A root element that opens a unit, in a component whose roots disagree on the
+   * unit they open: the instance is named again in this unit when this branch
+   * renders (`BarefootJS::root_unit`), so its id, and the ids of what it hosts,
+   * are the ones of this root. The id named for the context's unit stays
+   * reserved and is not emitted.
+   */
+  private atRootUnit(element: IRElement, rendered: string): string {
+    const unit = this.rootVaries && element.needsScope ? unitOpenedByElement(element) : null
+    if (!unit) return rendered
+    return `{{ bf.root_unit(${unitTwig(unit, value => this.attrValueTwig(value))}) }}${rendered}`
   }
 
   /**
@@ -762,8 +839,11 @@ export class TwigAdapter extends DslTemplateAdapter implements IRNodeEmitter<Twi
     // residual, not an alias of the whole item. An object iteration's key and value
     // bind through the for-header below instead.
     const loopVar = loopPlan.itemVar
-    const indexLocalLines: string[] = []
-    if (loopPlan.indexLocal) indexLocalLines.push(`{% set ${twigIdent(loopPlan.indexLocal)} = loop.index0 %}`)
+    const rowIndex = this.rowIndexSource(loop, !!loopPlan.filter)
+    const indexSet = loopPlan.indexLocal ? [`{% set ${twigIdent(loopPlan.indexLocal)} = ${rowIndex.expr} %}`] : []
+    // A filtered row reads its index after the guard has advanced the counter.
+    const indexLocalLines: string[] = rowIndex.counter ? [] : indexSet
+    const rowIndexLines: string[] = rowIndex.counter ? indexSet : []
     for (const { name, value } of spellDestructureLocals(loopPlan, twigIdent(loopVar), DESTRUCTURE_SPELLING)) {
       indexLocalLines.push(`{% set ${twigIdent(name)} = ${value} %}`)
     }
@@ -808,13 +888,17 @@ export class TwigAdapter extends DslTemplateAdapter implements IRNodeEmitter<Twi
         : loop.objectIteration === 'values'
           ? `{% for ${twigIdent(param)} in bf.values(${array}) %}`
           : `{% for ${twigIdent(loopVar)} in ${array} %}`
+    lines.push(...rowIndex.declare)
     lines.push(forHeader)
     for (const il of indexLocalLines) lines.push(il)
 
     // The row, inside the filter's guard for a filter().map() loop. The plan
     // renames the predicate's shadowed captures to their aliases (#3402) and
     // refuses a filter without a predicate (#3534).
-    lines.push(...spellFilteredRow(loopPlan.filter, [...preambleLines, bodyChildren], {
+    const rowPath = this.rowPathLines(loop, loopPlan.indexLocal, rowIndex.expr)
+    const advance = rowIndex.advance(rowIndexLines.length > 0 || rowPath.usesIndex)
+    const rowLines = [...advance, ...rowIndexLines, ...preambleLines, rowPath.push, bodyChildren, rowPath.pop]
+    lines.push(...spellFilteredRow(loopPlan.filter, rowLines.filter((l) => l !== ''), {
       // See the file header, divergence 1: the loop-hoist filter test is a
       // condition position too.
       condition: (filter) =>
@@ -833,6 +917,51 @@ export class TwigAdapter extends DslTemplateAdapter implements IRNodeEmitter<Twi
     lines.push(`{{ bf.comment("/loop:${loop.markerId}") | raw }}`)
 
     return lines.join('\n')
+  }
+
+  /**
+   * Where a loop row reads its index. The index of a `.filter().map()` row is
+   * its place among the rows the filter keeps, not in the source: a counter
+   * (`bf.row_counter()`) the guard advances once per kept row, before the row
+   * reads its index (the local and the row key); an unfiltered loop reads
+   * Twig's own `loop.index0`.
+   */
+  private rowIndexSource(loop: IRLoop, filtered: boolean): { expr: string; counter: string | null; declare: string[]; advance: (needed: boolean) => string[] } {
+    if (!filtered) return { expr: 'loop.index0', counter: null, declare: [], advance: () => [] }
+    const counter = `__bf_fi_${loop.markerId.replace(/\W/g, '_')}`
+    return {
+      expr: counter,
+      counter,
+      declare: [`{% set ${counter}_rows = bf.row_counter() %}`],
+      advance: (needed) => (needed ? [`{% set ${counter} = ${counter}_rows.next() %}`] : []),
+    }
+  }
+
+  /**
+   * The statements that add a row's key to the row path of the components in
+   * the row (spec/scope-ids.md "Positions"), as Hono's `rowKeyPlan` decides the
+   * key: the row's key expression, else its index. Empty for a row with no
+   * component call in it, which has nothing to pass the path to. Emitted as
+   * `{% set %}`, so nothing is written.
+   */
+  private rowPathLines(loop: IRLoop, indexLocal: string | null, indexExpr: string): { push: string; pop: string; usesIndex: boolean } {
+    if (!loop.children.some(containsComponentCall)) return { push: '', pop: '', usesIndex: false }
+    let key: string
+    let usesIndex = false
+    if (loop.key && loop.key.trim()) {
+      key = this.convertExpressionToTwig(loop.key)
+    } else {
+      // The `keys()` / `Object.keys()` / `Object.values()` shapes bind no index.
+      const bindsIndex = !!loop.index && loop.iterationShape !== 'keys' && loop.objectIteration !== 'keys' && loop.objectIteration !== 'values'
+      const bound = bindsIndex && (indexLocal === loop.index || loop.objectIteration === 'entries')
+      key = bound ? twigIdent(loop.index!) : indexExpr
+      usesIndex = !bound
+    }
+    return {
+      push: `{% set __bf_row_in = bf.row_push(${key}) %}`,
+      pop: `{% set __bf_row_out = bf.row_pop() %}`,
+      usesIndex,
+    }
   }
 
   // ===========================================================================
@@ -920,7 +1049,10 @@ export class TwigAdapter extends DslTemplateAdapter implements IRNodeEmitter<Twi
     const tplName = childTemplateName(comp.name, this.importAliases)
     const captures: string[] = []
     const capture = (children: IRNode[], name: () => string) => {
+      // The arguments render inside the unit the call opens.
+      if (comp.opens) this.enclosingUnits.unshift({ unit: comp.opens, twig: unitTwig(comp.opens, value => this.attrValueTwig(value)) })
       const body = this.renderChildren(children)
+      if (comp.opens) this.enclosingUnits.shift()
       const captured = name()
       captures.push(`{% set ${captured} %}${body}{% endset %}`)
       // Twig's set-block yields a plain '' for an empty body, not a
@@ -957,6 +1089,14 @@ export class TwigAdapter extends DslTemplateAdapter implements IRNodeEmitter<Twi
       presentParam: (name) =>
         `(bf.passed(${twigHashKey(name)}, not bf.is_undefined(${twigIdent(name)})) ? {${twigHashKey(name)}: ${twigIdent(name)}} : {})`,
     })
+    // Where the call sits goes after the props, so no spread can override it.
+    const placement = placementEntries(comp, {
+      enclosing: this.enclosingUnits,
+      attr: (value) => this.attrValueTwig(value),
+      functionNames: this.functionNames,
+      isBound: (name) => this.scope.isBound(name),
+    })
+    if (placement.length > 0) segments.push({ kind: 'entries', parts: placement })
     const dict = isEmptyComponentProps(segments) ? '' : `, ${this.combineComponentPropSegments(segments)}`
     // A server component's child call says so: a "use client" child then
     // renders as a hydration root of its own (#4100).
