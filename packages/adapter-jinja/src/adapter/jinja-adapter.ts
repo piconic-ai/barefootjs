@@ -109,6 +109,8 @@ import type {
   IRTemplatePart,
   TypeInfo,
   TemplatePrimitiveRegistry,
+  AdapterOutput,
+  AdapterGenerateOptions,
 } from '@barefootjs/jsx'
 import {
   DslTemplateAdapter,
@@ -130,6 +132,7 @@ import {
   extractArrowBodyExpression,
   collectContextConsumers,
   isLowerableLoopDestructure,
+  unitOpenedByElement,
   type ContextConsumer,
   lookupStaticRecordLiteral,
   spellStaticConstMember,
@@ -263,10 +266,23 @@ export class JinjaAdapter extends DslTemplateAdapter implements IRNodeEmitter<Ji
     return generateContextConsumerSeed(ir)
   }
 
+  /** The units the elements and calls around the node being rendered open, outermost first (`renderElement`, `renderComponent`). */
+  private unitChain: IRScopeUnit[] = []
+  /** Whether the component's rendered roots differ in the unit they open (`IRScopeUnits.rootVaries`): each root element then names its own. */
+  private rootVaries = false
+  private scopeUnitName = ''
+
+  override generate(ir: ComponentIR, options?: AdapterGenerateOptions): AdapterOutput {
+    this.unitChain = []
+    this.rootVaries = ir.metadata.scopeUnits?.rootVaries === true
+    this.scopeUnitName = ir.metadata.componentName
+    return super.generate(ir, options)
+  }
+
   protected derivedMemoSeed(ir: ComponentIR): string {
     // The scope entry follows the seeds, so the key of a root that opens a
-    // permanent unit (`data-bf-permanent={id}`) can read a seeded value.
-    return `${this.scopeEntry(ir)}${generateDerivedMemoSeed(this.memoCtx, ir)}`
+    // permanent unit (`data-bf-permanent={key()}`) reads a seeded value.
+    return `${generateDerivedMemoSeed(this.memoCtx, ir)}${this.rootVaries ? '' : this.scopeEntry(ir.metadata.scopeUnits?.root)}`
   }
 
   /**
@@ -275,15 +291,15 @@ export class JinjaAdapter extends DslTemplateAdapter implements IRNodeEmitter<Ji
    * in the Python runtime; spec/scope-ids.md). An expression, not a
    * `{% set %}`: a binding would shadow a prop of the same name. Both return
    * '', so nothing is written. `own` is the unit the root element opens
-   * (`IRMetadata.scopeUnits.root`); a component whose roots disagree
-   * (`rootVaries`) names none, so its instance takes the unit around the
-   * call.
+   * (`IRMetadata.scopeUnits.root`). A component whose roots disagree
+   * (`rootVaries`) has no such unit up front: each root element names its own
+   * where it is written (`renderScopeMarker`), so the branch that renders
+   * decides.
    */
-  private scopeEntry(ir: ComponentIR): string {
-    const root = ir.metadata.scopeUnits?.root
-    const own = root ? `, ${this.unitExpr(root)}` : ''
+  private scopeEntry(own: IRScopeUnit | undefined): string {
+    const unit = own ? `, ${this.unitExpr(own)}` : ''
     const method = this.serverOnly ? 'server_root' : 'client_root'
-    return `{{ bf.${method}('${escapeJinjaSingleQuoted(ir.metadata.componentName)}'${own}) }}`
+    return `{{ bf.${method}('${escapeJinjaSingleQuoted(this.scopeUnitName)}'${unit}) }}`
   }
 
   /**
@@ -504,8 +520,21 @@ export class JinjaAdapter extends DslTemplateAdapter implements IRNodeEmitter<Ji
   // ===========================================================================
 
   renderElement(element: IRElement): string {
-    return renderElementShell(element, this.elementShell)
+    const unit = unitOpenedByElement(element)
+    // A root element of a component whose roots differ names its own unit in
+    // its scope marker (`renderScopeMarker`).
+    if (this.rootVaries && element.needsScope) this.rootElementUnit = { unit }
+    if (unit) this.unitChain.push(unit)
+    try {
+      return renderElementShell(element, this.elementShell)
+    } finally {
+      this.rootElementUnit = null
+      if (unit) this.unitChain.pop()
+    }
   }
+
+  /** Set by `renderElement` for the root element whose marker is being written, taken by `renderScopeMarker`. */
+  private rootElementUnit: { unit: IRScopeUnit | undefined } | null = null
 
   /**
    * Route an `ssrPortalOwnerScope`-flagged element's ALREADY-RENDERED
@@ -738,7 +767,17 @@ export class JinjaAdapter extends DslTemplateAdapter implements IRNodeEmitter<Ji
     // bind through the for-header below instead.
     const loopVar = loopPlan.itemVar
     const indexLocalLines: string[] = []
-    if (loopPlan.indexLocal) indexLocalLines.push(`{% set ${jinjaIdent(loopPlan.indexLocal)} = loop.index0 %}`)
+    // The index of a `.filter().map()` row is its place among the rows the
+    // filter keeps, not in the source: a counter the guard advances, where an
+    // unfiltered loop reads Jinja's own `loop.index0`.
+    const filterCounter = loopPlan.filter ? `bf_fi_${loop.markerId.replace(/\W/g, '_')}` : null
+    const indexExpr = filterCounter ? `${filterCounter}.i` : 'loop.index0'
+    const rowIndexLines: string[] = []
+    if (loopPlan.indexLocal) {
+      const set = `{% set ${jinjaIdent(loopPlan.indexLocal)} = ${indexExpr} %}`
+      if (filterCounter) rowIndexLines.push(set)
+      else indexLocalLines.push(set)
+    }
     for (const { name, value } of spellDestructureLocals(loopPlan, jinjaIdent(loopVar), DESTRUCTURE_SPELLING)) {
       indexLocalLines.push(`{% set ${jinjaIdent(name)} = ${value} %}`)
     }
@@ -775,14 +814,19 @@ export class JinjaAdapter extends DslTemplateAdapter implements IRNodeEmitter<Ji
         : loop.objectIteration === 'values'
           ? `{% for ${jinjaIdent(param)} in ${array}.values() %}`
           : `{% for ${jinjaIdent(loopVar)} in ${array} %}`
+    if (filterCounter) lines.push(`{% set ${filterCounter} = namespace(i=0) %}`)
     lines.push(forHeader)
     for (const il of indexLocalLines) lines.push(il)
 
     // The row, inside the filter's guard for a filter().map() loop. The plan
     // renames the predicate's shadowed captures to their aliases (#3402) and
     // refuses a filter without a predicate (#3534).
-    const rowPath = this.rowPathLines(loop, loopPlan.indexLocal)
-    lines.push(...spellFilteredRow(loopPlan.filter, [...preambleLines, rowPath.push, bodyChildren, rowPath.pop].filter((l) => l !== ''), {
+    const rowPath = this.rowPathLines(loop, loopPlan.indexLocal, indexExpr)
+    // The counter advances once the row has read its index (the local and the
+    // row key), inside the guard, so only kept rows count.
+    const advance = filterCounter && (rowIndexLines.length > 0 || rowPath.usesIndex) ? `{% set ${filterCounter}.i = ${filterCounter}.i + 1 %}` : ''
+    const rowLines = [...rowIndexLines, ...preambleLines, rowPath.push, advance, bodyChildren, rowPath.pop]
+    lines.push(...spellFilteredRow(loopPlan.filter, rowLines.filter((l) => l !== ''), {
       // See the file header, divergence 1: the loop-hoist filter test is a
       // condition position too.
       condition: (filter) =>
@@ -809,19 +853,23 @@ export class JinjaAdapter extends DslTemplateAdapter implements IRNodeEmitter<Ji
    * no component call in it, which has nothing to pass the path to. Emitted
    * as `{% set %}`, so nothing is written.
    */
-  private rowPathLines(loop: IRLoop, indexLocal: string | null): { push: string; pop: string } {
-    if (!loop.children.some(containsComponentCall)) return { push: '', pop: '' }
+  private rowPathLines(loop: IRLoop, indexLocal: string | null, indexExpr: string): { push: string; pop: string; usesIndex: boolean } {
+    if (!loop.children.some(containsComponentCall)) return { push: '', pop: '', usesIndex: false }
     let key: string
+    let usesIndex = false
     if (loop.key && loop.key.trim()) {
       key = this.convertExpressionToJinja(loop.key)
     } else {
       // The `keys()` / `Object.keys()` / `Object.values()` shapes bind no index.
       const bindsIndex = !!loop.index && loop.iterationShape !== 'keys' && loop.objectIteration !== 'keys' && loop.objectIteration !== 'values'
-      key = bindsIndex && (indexLocal === loop.index || loop.objectIteration === 'entries') ? jinjaIdent(loop.index!) : 'loop.index0'
+      const bound = bindsIndex && (indexLocal === loop.index || loop.objectIteration === 'entries')
+      key = bound ? jinjaIdent(loop.index!) : indexExpr
+      usesIndex = !bound
     }
     return {
       push: `{% set _bf_row_in = bf.row_push(${key}) %}`,
       pop: `{% set _bf_row_out = bf.row_pop() %}`,
+      usesIndex,
     }
   }
 
@@ -923,7 +971,10 @@ export class JinjaAdapter extends DslTemplateAdapter implements IRNodeEmitter<Ji
     const tplName = childTemplateName(comp.name, this.importAliases)
     const captures: string[] = []
     const capture = (children: IRNode[], name: () => string) => {
+      // The arguments render inside the unit the call opens.
+      if (comp.opens) this.unitChain.push(comp.opens)
       const body = this.renderChildren(children)
+      if (comp.opens) this.unitChain.pop()
       const captured = name()
       captures.push(`{% set ${captured} %}${body}{% endset %}`)
       return captured
@@ -974,17 +1025,20 @@ export class JinjaAdapter extends DslTemplateAdapter implements IRNodeEmitter<Ji
    *   - `_bf_slot` of a row root too: the slot is the row root's link (`bf-h`
    *     / `bf-m`) even though its id is its own; `_bf_own` says the id is
    *     minted, not derived from the slot;
-   *   - `_bf_unit`: the unit the call is written in, when a `<Region>` or a
-   *     `data-bf-permanent` node (or the call itself) opens one below the
-   *     component's own root element. A call in no unit takes its host's;
+   *   - `_bf_unit`: the units the call is written in, when the call or a
+   *     `<Region>` / `data-bf-permanent` node around it (in this component,
+   *     around a layout the call is an argument of included) opens one: the
+   *     nearest that is a unit at render wins. A call in no unit takes its
+   *     host's;
    *   - `_bf_unsendable`: the props the compiler found cannot be serialized
    *     (signals, memos, reads of them), refused if the call crosses a unit.
    *     A prop marked `function` is a handler the template never passes, so
    *     it is left out; a function a host passes is found by the runtime.
    *
-   * Where a call lands when a layout places it (`passedVia`) is the layout's
-   * to say, and its template is a different file: the children captured here
-   * render in this component's unit.
+   * Where the layout itself places its children (a `<Region>` inside the
+   * layout's own template) is the layout's to say, and that template is a
+   * different file: the children captured here render in the units written
+   * around them in this file.
    */
   private scopePlacementEntries(comp: IRComponent): string[] {
     const parts: string[] = []
@@ -992,7 +1046,10 @@ export class JinjaAdapter extends DslTemplateAdapter implements IRNodeEmitter<Ji
       if (comp.slotId != null) parts.push(`${jinjaHashKey('_bf_slot')}: '${comp.slotId}'`)
       parts.push(`${jinjaHashKey('_bf_own')}: true`)
     }
-    const units = [comp.opens, comp.inUnit].filter((u): u is IRScopeUnit => u !== undefined)
+    // The units around the call, innermost first: the first that is a unit at
+    // render (a computed key may come out empty) is the one the call sits in,
+    // and the caller's own unit is the last resort.
+    const units = [comp.opens, ...[...this.unitChain].reverse()].filter((u): u is IRScopeUnit => u !== undefined)
     if (units.length > 0) parts.push(`${jinjaHashKey('_bf_unit')}: (${units.map((u) => this.unitExpr(u)).join(' or ')})`)
     const unsendable = (comp.unsendableProps ?? []).filter((p) => p.why !== 'function')
     if (unsendable.length > 0) {
@@ -1215,8 +1272,12 @@ export class JinjaAdapter extends DslTemplateAdapter implements IRNodeEmitter<Ji
     // A server component is no hydration root and its props stay on the
     // server; it names its host only below a "use client" component, at
     // any depth, which the runtime decides (#4100).
-    if (this.serverOnly) return `bf-s="{{ bf.scope_attr() }}" {{ bf.hydration_attrs(false) | safe }}`
-    return `bf-s="{{ bf.scope_attr() }}" {{ bf.hydration_attrs() | safe }} {{ bf.props_attr() | safe }}`
+    // The entry of a root that varies sits inside the attribute value, where
+    // it writes nothing, so the markers that follow read the settled id.
+    const entry = this.rootElementUnit ? this.scopeEntry(this.rootElementUnit.unit) : ''
+    this.rootElementUnit = null
+    if (this.serverOnly) return `bf-s="${entry}{{ bf.scope_attr() }}" {{ bf.hydration_attrs(false) | safe }}`
+    return `bf-s="${entry}{{ bf.scope_attr() }}" {{ bf.hydration_attrs() | safe }} {{ bf.props_attr() | safe }}`
   }
 
   renderSlotMarker(slotId: string): string {

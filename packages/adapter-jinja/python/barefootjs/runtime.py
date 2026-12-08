@@ -813,6 +813,8 @@ class BarefootJS:
     _row_keys = _dual_accessor("_row_keys", lambda self: [])
     # `bf-call` of an independent root: the id its host would have given it.
     _call_site = _dual_accessor("_call_site")
+    # True once `client_root` / `server_root` settled this instance's id.
+    _entered = _dual_accessor("_entered", False)
 
     def __init__(self, c: Any = None, config: Optional[dict] = None):
         self._attrs: dict = {}
@@ -1186,6 +1188,12 @@ class BarefootJS:
         """Settle this instance's unit and scope id. Returns whether it is an
         independent root (a client component that renders in another unit
         than its host, or that a server component rendered)."""
+        # A template whose root varies names its scope where each root
+        # element is written, and two of them may render (a fragment of
+        # roots): the first settles the instance.
+        if self._entered():
+            return False
+        self._entered(True)
         recv = self._recv()
         unit = own if own is not None else (recv["unit"] if recv else DOCUMENT_UNIT)
         self._unit(unit)

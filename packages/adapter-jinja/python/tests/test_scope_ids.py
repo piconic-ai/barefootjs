@@ -82,6 +82,16 @@ class RootTest(unittest.TestCase):
 
         self.assertEqual(render(), render())
 
+    def test_the_first_scope_entry_settles_the_instance(self):
+        """A template whose roots differ names its scope where each root
+        element is written; if two render, the second changes nothing."""
+        bf = new_bf()
+        bf.client_root("Dock", PERMANENT_DOCK)
+        settled = bf.scope_attr()
+        bf.client_root("Dock")
+        self.assertEqual(bf.scope_attr(), settled)
+        self.assertEqual(sorted(bf._used()), [settled.split("~")[0]])
+
     def test_a_scope_id_set_by_hand_is_kept(self):
         bf = new_bf()
         bf._scope_id("Widget_test")
