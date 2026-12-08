@@ -18,7 +18,6 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 
 /**
  * Rendering helpers built on the Pebble Java runtime
@@ -100,7 +99,7 @@ public final class Render {
    * every `newRoot` clone of it) was built with.
    */
   public static Bf newRenderTreeSeed(BfContext ctx, Map<String, ChildMeta> manifest) {
-    return new Bf("_seed_" + randHex6(), ctx.engine(), manifest);
+    return new Bf(ctx.engine(), manifest);
   }
 
   /**
@@ -127,10 +126,6 @@ public final class Render {
         base != null ? base.restPropsName : null,
         base != null ? base.paramNames : List.of()));
     return out;
-  }
-
-  private static String randHex6() {
-    return UUID.randomUUID().toString().replace("-", "").substring(0, 6);
   }
 
   private static Map<String, Object> ssrDefaultsFor(Map<String, ChildMeta> manifest, String componentName) {
@@ -206,15 +201,14 @@ public final class Render {
     return renderRoot(ctx, componentName, props, vars, sharedRoot);
   }
 
-  /** Shared tail: mint a root scope id (or reuse `sharedRoot`'s accumulator via {@link Bf#newRoot}) and evaluate `componentName`'s compiled template with `vars`. */
+  /** Shared tail: build the root (or reuse `sharedRoot`'s accumulator and scope-id used-set via {@link Bf#newRoot}) and evaluate `componentName`'s compiled template with `vars`. The template names its own scope id, which the runtime mints from where the root renders. */
   private static Rendered renderRoot(
       BfContext ctx, String componentName, Map<String, Object> props, Map<String, Object> vars, Bf sharedRoot)
       throws IOException {
-    String scopeId = componentName + "_" + randHex6();
     // `root.props = Some(props.clone())` on a non-empty root `props` map —
     // the `bf-p` hydration payload a `@client`-marked root's compiled
-    // `bf.props_attr()` call emits (see `Bf`'s `(String, PebbleEngine, Map,
-    // Object)` constructor / `newRoot(String, Bf, Object)` overload, added
+    // `bf.props_attr()` call emits (see `Bf`'s `(PebbleEngine, Map,
+    // Object)` constructor / `newRoot(Bf, Object)` overload, added
     // for exactly this) — lets the client runtime re-hydrate with the
     // ORIGINAL root props rather than silently discarding an SSR'd list/
     // object prop and re-rendering from an empty default. Confirmed
@@ -223,8 +217,8 @@ public final class Render {
     // the server but vanish the instant the client runtime hydrates.
     Object rootProps = (props != null && !props.isEmpty()) ? props : null;
     Bf bf = sharedRoot == null
-        ? new Bf(scopeId, ctx.engine(), ctx.manifest, rootProps)
-        : Bf.newRoot(scopeId, sharedRoot, rootProps);
+        ? new Bf(ctx.engine(), ctx.manifest, rootProps)
+        : Bf.newRoot(sharedRoot, rootProps);
 
     Map<String, Object> context = new LinkedHashMap<>(vars);
     context.put("bf", bf);

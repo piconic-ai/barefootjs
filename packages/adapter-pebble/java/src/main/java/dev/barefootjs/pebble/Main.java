@@ -36,7 +36,10 @@ import java.util.Map;
  *       (see {@link JsNumber}); every other JSON shape decodes to this
  *       runtime's ordinary value domain (see {@link JsValue}).
  *   <li>{@code scopeId} — optional; the value {@code bf.scope_attr()}
- *       returns for this render (default {@code "test"}).
+ *       returns for this render (default {@code "test"}). The conformance
+ *       harness only: {@code --mint-root} instead lets the runtime mint the
+ *       root's id, as it does for a host's page root. A host has no such
+ *       input.
  * </ul>
  *
  * <p>Island mode, {@code java -jar barefootjs-pebble-runtime.jar --island
@@ -59,6 +62,9 @@ public final class Main {
       .setObjectToNumberStrategy(ToNumberPolicy.DOUBLE)
       .create();
 
+  /** The `scopeId` argument that leaves the root's scope id to the runtime. */
+  static final String MINT_ROOT = "--mint-root";
+
   public static void main(String[] args) {
     if (args.length == 4 && args[0].equals("--island")) {
       try {
@@ -80,7 +86,7 @@ public final class Main {
     String templatesDir = args[0];
     String entryName = args[1];
     String varsJsonFile = args[2];
-    String scopeId = args.length >= 4 ? args[3] : "test";
+    String scopeId = args.length >= 4 ? (args[3].equals(MINT_ROOT) ? null : args[3]) : "test";
 
     try {
       String result = render(templatesDir, entryName, varsJsonFile, scopeId);
@@ -117,7 +123,7 @@ public final class Main {
         .build();
     Map<String, ChildMeta> manifest = ManifestLoader.loadFromBuildManifest(Path.of(templatesDir, "manifest.json"));
     Files.writeString(Path.of(templatesDir, ISLAND_HOST + ".peb"), "{{ bf.island(island_name, island_props) }}");
-    Bf bf = new Bf("", engine, manifest);
+    Bf bf = new Bf(engine, manifest);
     PebbleTemplate host = engine.getTemplate(ISLAND_HOST);
     Object calls = JsonDecode.materialize(GSON.fromJson(Files.readString(Path.of(callsJsonFile)), JsonElement.class));
     java.util.List<String> out = new java.util.ArrayList<>();
@@ -189,7 +195,13 @@ public final class Main {
     if (rootProps instanceof Map && ((Map<?, ?>) rootProps).isEmpty()) {
       rootProps = null;
     }
-    Bf bf = new Bf(scopeId, engine, manifest, rootProps);
+    Bf bf = new Bf(engine, manifest, rootProps);
+    // A fixture's expected HTML names its root `test`, so the harness pins that
+    // id by hand; with `MINT_ROOT` the root template names itself and the runtime
+    // mints its id, as a host's page root does (spec/scope-ids.md "Positions").
+    if (scopeId != null) {
+      bf.pinScopeId(scopeId);
+    }
     context.put("bf", bf);
 
     StringWriter writer = new StringWriter();

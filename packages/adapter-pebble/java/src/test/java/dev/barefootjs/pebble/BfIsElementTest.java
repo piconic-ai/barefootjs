@@ -19,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class BfIsElementTest {
 
-  private static final Bf BF = new Bf("test");
+  private static final Bf BF = new Bf().pinScopeId("test");
 
   @Test
   void mapWithTagAndPropsIsAnElement() {

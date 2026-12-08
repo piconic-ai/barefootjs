@@ -38,7 +38,7 @@ class PrimitiveVectorsTest {
 
   private static final Path VECTORS_DIR = Path.of("../../adapter-tests/vectors").normalize();
 
-  private static final Bf BF = new Bf("test");
+  private static final Bf BF = new Bf().pinScopeId("test");
 
   /**
    * One binding per op, to the helper compiled templates call ({@code eq}

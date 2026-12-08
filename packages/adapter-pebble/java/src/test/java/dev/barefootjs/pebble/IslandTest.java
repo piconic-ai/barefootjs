@@ -51,11 +51,11 @@ class IslandTest {
   private static void writeComponents(Path dir) throws Exception {
     Files.writeString(
         dir.resolve("LikeButton.peb"),
-        "{% set _bf_reg0 = bf.register_script('/static/like.js') %}"
+        "{{ bf.client_root('LikeButton') }}{% set _bf_reg0 = bf.register_script('/static/like.js') %}"
             + "<button bf-s=\"{{ bf.scope_attr() }}\"{{ bf.props_attr() | raw }}>{{ initial }}</button>\n");
     Files.writeString(
         dir.resolve("Counter.peb"),
-        "{% set _bf_reg0 = bf.register_script('/static/counter.js') %}"
+        "{{ bf.client_root('Counter') }}{% set _bf_reg0 = bf.register_script('/static/counter.js') %}"
             + "<span bf-s=\"{{ bf.scope_attr() }}\">{{ count }}</span>\n");
   }
 
@@ -65,7 +65,7 @@ class IslandTest {
     PebbleEngine engine = engineFor(dir);
     PebbleTemplate template = engine.getTemplate("host");
     Map<String, Object> context = new LinkedHashMap<>(vars);
-    context.put("bf", new Bf("page", engine, manifest));
+    context.put("bf", new Bf(engine, manifest).pinScopeId("page"));
     StringWriter writer = new StringWriter();
     template.evaluate(writer, context);
     return writer.toString();
@@ -93,9 +93,9 @@ class IslandTest {
       scopes.add(m.group(1));
     }
     assertEquals(3, scopes.size(), html);
-    assertTrue(scopes.get(0).matches("LikeButton_[0-9a-f]{6}"), scopes.get(0));
-    assertTrue(scopes.get(1).matches("LikeButton_[0-9a-f]{6}"), scopes.get(1));
-    assertTrue(scopes.get(2).matches("Counter_[0-9a-f]{6}"), scopes.get(2));
+    assertTrue(scopes.get(0).matches("LikeButton_[0-9a-z]{6}"), scopes.get(0));
+    assertTrue(scopes.get(1).matches("LikeButton_[0-9a-z]{6}"), scopes.get(1));
+    assertTrue(scopes.get(2).matches("Counter_[0-9a-z]{6}"), scopes.get(2));
     assertNotEquals(scopes.get(0), scopes.get(1));
 
     // Props recorded for bf-p; ssrDefaults seed the omitted ones.
@@ -124,13 +124,13 @@ class IslandTest {
         """);
     Files.writeString(
         dir.resolve("Panel.peb"),
-        "<div bf-s=\"{{ bf.scope_attr() }}\">{{ title }}{{ bf.render_child('panel_item', {'label': 'a'}) | raw }}</div>\n");
+        "{{ bf.client_root('Panel') }}<div bf-s=\"{{ bf.scope_attr() }}\">{{ title }}{{ bf.render_child('panel_item', {'label': 'a'}) | raw }}</div>\n");
     // The child loads the file the build wrote, not a snake_case alias.
-    Files.writeString(dir.resolve("PanelItem.peb"), "<i>{{ label }}:{{ on ? 'on' : 'off' }}</i>\n");
+    Files.writeString(dir.resolve("PanelItem.peb"), "{{ bf.server_root('PanelItem') }}<i>{{ label }}:{{ on ? 'on' : 'off' }}</i>\n");
     Map<String, ChildMeta> manifest = ManifestLoader.loadFromBuildManifest(dir.resolve("manifest.json"));
 
     String html = render(dir, "{{ bf.island('Panel') }}", Map.of(), manifest);
-    assertTrue(html.matches("<div bf-s=\"Panel_[0-9a-f]{6}\">T<i>a:off</i></div>"), html);
+    assertTrue(html.matches("<div bf-s=\"Panel_[0-9a-z]{6}\">T<i>a:off</i></div>"), html);
   }
 
   @Test
@@ -141,11 +141,28 @@ class IslandTest {
           "components": {"Badge": {"markedTemplate": "ui/badge/Badge.peb",
             "ssrDefaults": {"text": {"propName": "text", "value": "new"}}}}}}
         """);
-    Files.writeString(dir.resolve("ui/badge/Badge.peb"), "<span bf-s=\"{{ bf.scope_attr() }}\">{{ text }}</span>\n");
+    Files.writeString(dir.resolve("ui/badge/Badge.peb"), "{{ bf.client_root('Badge') }}<span bf-s=\"{{ bf.scope_attr() }}\">{{ text }}</span>\n");
     Map<String, ChildMeta> manifest = ManifestLoader.loadFromBuildManifest(dir.resolve("manifest.json"));
 
     String html = render(dir, "{{ bf.island('Badge') }}", Map.of(), manifest);
-    assertTrue(html.matches("<span bf-s=\"Badge_[0-9a-f]{6}\">new</span>"), html);
+    assertTrue(html.matches("<span bf-s=\"Badge_[0-9a-z]{6}\">new</span>"), html);
+  }
+
+  @Test
+  void islandIdsAreDeterministicAndDistinctWithinARender(@TempDir Path dir) throws Exception {
+    writeComponents(dir);
+    String host = "{{ bf.island('Counter') }}{{ bf.island('Counter') }}{{ bf.island('LikeButton') }}";
+    String first = render(dir, host, Map.of(), manifest());
+    // Occurrence numbers follow render order: the two Counters differ, and a
+    // second render of the same page gives the same ids (no random mint).
+    Matcher m = Pattern.compile("bf-s=\"([^\"]+)\"").matcher(first);
+    List<String> ids = new java.util.ArrayList<>();
+    while (m.find()) {
+      ids.add(m.group(1));
+    }
+    assertEquals(3, ids.size(), first);
+    assertNotEquals(ids.get(0), ids.get(1));
+    assertEquals(first, render(dir, host, Map.of(), manifest()));
   }
 
   @Test
@@ -164,6 +181,6 @@ class IslandTest {
   void rendersByNameWithoutManifest(@TempDir Path dir) throws Exception {
     writeComponents(dir);
     String html = render(dir, "{{ bf.island('Counter', {'count': 7}) }}", Map.of(), Map.of());
-    assertTrue(html.matches("<span bf-s=\"Counter_[0-9a-f]{6}\">7</span>"), html);
+    assertTrue(html.matches("<span bf-s=\"Counter_[0-9a-z]{6}\">7</span>"), html);
   }
 }

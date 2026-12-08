@@ -45,7 +45,7 @@ class RenderChildTest {
     PebbleEngine engine = engineFor(dir);
     PebbleTemplate template = engine.getTemplate(entry);
     Map<String, Object> context = new LinkedHashMap<>(vars);
-    context.put("bf", new Bf(scopeId, engine, manifest));
+    context.put("bf", new Bf(engine, manifest).pinScopeId(scopeId));
     StringWriter writer = new StringWriter();
     template.evaluate(writer, context);
     return writer.toString();
@@ -102,18 +102,18 @@ class RenderChildTest {
         "{{ bf.render_child('child', {'_bf_slot': 's0'}) | raw }}");
     Files.writeString(
         dir.resolve("child.peb"),
-        "<span bf-s=\"{{ bf.scope_attr() }}\" {{ bf.hydration_attrs() | raw }}></span>");
+        "{{ bf.client_root('Child') }}<span bf-s=\"{{ bf.scope_attr() }}\" {{ bf.hydration_attrs() | raw }}></span>");
 
     String html = renderEntry(dir, "parent", Map.of(), "Parent_test", Map.of());
     assertEquals("<span bf-s=\"Parent_test_s0\" bf-h=\"Parent_test\" bf-m=\"s0\"></span>", html);
   }
 
   @Test
-  void noSlotMintsARandomComponentPrefixedScopeId(@TempDir Path dir) throws Exception {
+  void noSlotMintsADeterministicComponentPrefixedScopeId(@TempDir Path dir) throws Exception {
     Files.writeString(dir.resolve("parent.peb"), "{{ bf.render_child('child', {}) | raw }}");
     Files.writeString(
         dir.resolve("child.peb"),
-        "<span bf-s=\"{{ bf.scope_attr() }}\" {{ bf.hydration_attrs() | raw }}></span>");
+        "{{ bf.client_root('Child') }}<span bf-s=\"{{ bf.scope_attr() }}\" {{ bf.hydration_attrs() | raw }}></span>");
 
     Map<String, ChildMeta> manifest = Map.of("child", new ChildMeta("Child", Map.of(), null, List.of()));
 
@@ -121,8 +121,10 @@ class RenderChildTest {
     // No `_bf_slot` -> no `bf-h`/`bf-m`, and hydration_attrs() stays empty
     // (bf-r only marks a client-side hydration island root, orthogonal to
     // slot presence — see packages/shared/src/markers.ts) plus a
-    // `Child_<rand6>` scope id.
-    assertTrue(html.matches("<span bf-s=\"Child_[0-9a-f]{6}\" ></span>"));
+    // `Child_<suffix>` scope id minted from the parent's scope and the name.
+    assertTrue(html.matches("<span bf-s=\"Child_[0-9a-z]{6}\" ></span>"), html);
+    // Minted, so a second render of the same page gives the same id.
+    assertEquals(html, renderEntry(dir, "parent", Map.of(), "test", manifest));
   }
 
   @Test
@@ -130,10 +132,10 @@ class RenderChildTest {
     Files.writeString(dir.resolve("parent.peb"), "{{ bf.render_child('child', {'_bf_slot': 's0'}) | raw }}");
     Files.writeString(
         dir.resolve("child.peb"),
-        "<div>{{ bf.render_child('grandchild', {'_bf_slot': 'g0', 'label': 'deep'}) | raw }}</div>");
+        "{{ bf.client_root('Child') }}<div>{{ bf.render_child('grandchild', {'_bf_slot': 'g0', 'label': 'deep'}) | raw }}</div>");
     Files.writeString(
         dir.resolve("grandchild.peb"),
-        "<em bf-s=\"{{ bf.scope_attr() }}\">{{ label }}</em>");
+        "{{ bf.client_root('Grandchild') }}<em bf-s=\"{{ bf.scope_attr() }}\">{{ label }}</em>");
 
     String html = renderEntry(dir, "parent", Map.of(), "Parent_test", Map.of());
     assertEquals("<div><em bf-s=\"Parent_test_s0_g0\">deep</em></div>", html);
@@ -141,7 +143,7 @@ class RenderChildTest {
 
   @Test
   void renderChildWithNoEngineThrows() {
-    Bf bf = new Bf("test");
+    Bf bf = new Bf().pinScopeId("test");
     assertThrows(IllegalStateException.class, () -> bf.render_child("child", Map.of()));
   }
 
@@ -159,12 +161,12 @@ class RenderChildTest {
 
     assertEquals("true/false", renderEntry(dir, "parent", Map.of(), "test", Map.of()));
 
-    Bf bare = new Bf("test");
+    Bf bare = new Bf().pinScopeId("test");
     assertTrue(bare.passed("label", true));
     assertEquals(false, bare.passed("label", false));
     Map<String, Object> rootProps = new LinkedHashMap<>();
     rootProps.put("label", null);
-    Bf root = new Bf("test", engineFor(dir), Map.of(), rootProps);
+    Bf root = new Bf(engineFor(dir), Map.of(), rootProps).pinScopeId("test");
     assertTrue(root.passed("label", false));
     assertEquals(false, root.passed("tone", true));
   }
