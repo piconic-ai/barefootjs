@@ -19615,22 +19615,6 @@
           ]
         }
       },
-      "scope-id-loop-through-server-component": {
-        "minijinja": {
-          "kind": "render",
-          "limitations": [
-            "server-component-loop-root-mints-own-scope"
-          ]
-        }
-      },
-      "scope-id-permanent-in-region": {
-        "minijinja": {
-          "kind": "render",
-          "limitations": [
-            "independent-root-across-units"
-          ]
-        }
-      },
       "server-component-client-child-jsx-children": {
         "blade": {
           "kind": "render",
@@ -23143,30 +23127,6 @@
           ]
         }
       },
-      "unit-permanent-child-independent-root": {
-        "minijinja": {
-          "kind": "render",
-          "limitations": [
-            "independent-root-across-units"
-          ]
-        }
-      },
-      "unit-region-child-independent-root": {
-        "minijinja": {
-          "kind": "render",
-          "limitations": [
-            "independent-root-across-units"
-          ]
-        }
-      },
-      "unit-same-unit-child-keeps-host-link": {
-        "minijinja": {
-          "kind": "render",
-          "limitations": [
-            "independent-root-across-units"
-          ]
-        }
-      },
       "unlowered-global-call": {
         "blade": {
           "kind": "refusal",
@@ -24351,14 +24311,6 @@
         "description": "A client child passed as children to a component that places them in a region is an independent root",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/scope-id-children-through-region-layout.ts"
       },
-      "scope-id-loop-through-server-component": {
-        "description": "A server component in a loop passes the row path on to the client child it renders",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/scope-id-loop-through-server-component.ts"
-      },
-      "scope-id-permanent-in-region": {
-        "description": "A client child in a permanent node inside a region is in the permanent unit, a sibling is in the…",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/scope-id-permanent-in-region.ts"
-      },
       "server-component-client-child-jsx-children": {
         "description": "JSX children a no-directive component passes to a client component are rendered, not serialized",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-component-client-child-jsx-children.ts"
@@ -24562,18 +24514,6 @@
       "template-delimiter-contextual-escape": {
         "description": "A tag-opening brace in a template-literal URL attribute and in style element text prints as written",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/template-delimiter-contextual-escape.ts"
-      },
-      "unit-permanent-child-independent-root": {
-        "description": "A client child inside a permanent node whose host is outside it is an independent root",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/unit-permanent-child-independent-root.ts"
-      },
-      "unit-region-child-independent-root": {
-        "description": "A client child in a region of a client host is an independent root: no host link, its own bf-p",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/unit-region-child-independent-root.ts"
-      },
-      "unit-same-unit-child-keeps-host-link": {
-        "description": "A client child in the same unit as its host keeps bf-h / bf-m and is no root",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/unit-same-unit-child-keeps-host-link.ts"
       },
       "unlowered-global-call": {
         "description": "A zero-arg call on a JavaScript global refuses (BF101) instead of rendering a member read (#3505)",
@@ -26228,9 +26168,7 @@
         "unit-region-child-independent-root",
         "unit-same-unit-child-keeps-host-link"
       ],
-      "adapters": [
-        "minijinja"
-      ]
+      "adapters": []
     },
     "index-read-capitalised-key-only": {
       "title": "Lowercase index key on an object holding only the capitalised key",
@@ -27203,9 +27141,7 @@
         "scope-id-two-roots",
         "scope-id-unkeyed-loop"
       ],
-      "adapters": [
-        "minijinja"
-      ]
+      "adapters": []
     },
     "server-component-children-toggled-by-client": {
       "title": "JSX children a component without the directive passes to a client component cannot be toggled by it",
@@ -27239,9 +27175,7 @@
       "fixtures": [
         "scope-id-loop-through-server-component"
       ],
-      "adapters": [
-        "minijinja"
-      ]
+      "adapters": []
     },
     "server-read-unlowered-operator": {
       "title": "An operator no template lowers in a value read on the server",

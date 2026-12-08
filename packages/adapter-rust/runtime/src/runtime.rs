@@ -46,6 +46,10 @@ use crate::backend_minijinja;
 use crate::date;
 use crate::evaluator;
 use crate::num::{self, JsValue};
+use crate::scope_id::{
+    describe_scope_unit, mint_scope_id, permanent_key_of, row_key_text, row_path_push, unit_tag, unsendable_crossing_message,
+    ScopePosition, ScopeUnit,
+};
 use minijinja::value::{from_args, Enumerator, Kwargs, Object, ObjectRepr, Value as MjValue, ValueKind};
 use minijinja::{Error, ErrorKind, State};
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
@@ -916,8 +920,9 @@ pub fn find_last_index(recv: &JsValue, pred: impl Fn(&JsValue) -> bool) -> i64 {
 
 #[derive(Debug, Clone)]
 pub struct ChildRendererSpec {
-    /// PascalCase component name -- the loop-child scope-id prefix
-    /// (`<ComponentName>_<rand6>`) when a child has no `_bf_slot`.
+    /// PascalCase component name the registry resolved this renderer by. A
+    /// compiled template names its own scope id (`bf.client_root('<Name>')`),
+    /// so this is informational for a host reading the registry.
     pub component_name: String,
     /// snake_case `.j2` template base name.
     pub template: String,
@@ -971,7 +976,11 @@ pub struct RenderSession {
     /// The request's raw query string, seeded into each island as its
     /// `searchParams` reader (see [`RenderSession::set_request_query`]).
     request_query: Mutex<String>,
-    rng_counter: Mutex<u64>,
+    /// The `Name_xxxxxx` id bases this render has minted (spec/scope-ids.md,
+    /// "Occurrence number"): one set per render of one response, shared by
+    /// every instance of it through the session's `Arc`. A new session starts
+    /// empty, so a render never sees another's mints.
+    used: Mutex<HashSet<String>>,
 }
 
 impl RenderSession {
@@ -987,7 +996,7 @@ impl RenderSession {
             manifest: Mutex::new(None),
             manifest_children_registered: Mutex::new(false),
             request_query: Mutex::new(String::new()),
-            rng_counter: Mutex::new(0),
+            used: Mutex::new(HashSet::new()),
         })
     }
 
@@ -1009,19 +1018,6 @@ impl RenderSession {
         self.child_renderers.lock().unwrap().insert(key, spec);
     }
 
-    /// 6 lowercase hex chars, deterministic-per-session (splitmix64 over an
-    /// incrementing counter -- explicitly NOT `std::time`, per the design
-    /// doc: loop-child scope ids only need to be locally unique within one
-    /// render: `normalizeHTML` canonicalises `<ComponentName>_*` suffixes
-    /// away in the conformance fixtures anyway).
-    ///
-    /// `pub` (beyond `render_child`'s own internal use above) so a
-    /// production host can mint the SAME kind of locally-unique suffix for
-    /// a request's ROOT scope id (mirrors `packages/adapter-jinja/python/
-    /// barefootjs`-based integrations' `rand_suffix()` helper, e.g.
-    /// `integrations/flask/app.py`'s `f"{component}_{rand_suffix()}"`) --
-    /// see `packages/adapter-rust/runtime/src/manifest.rs` and the axum
-    /// integration's route handlers.
     /// Read back the FULL accumulated SSR-portal element list for this
     /// session (#3119) -- portal elements are session-level state (shared
     /// by every island rendered against it, exactly like `scripts` above),
@@ -1033,14 +1029,21 @@ impl RenderSession {
         self.portal_elements.lock().unwrap().join("\n")
     }
 
-    pub fn next_rand_hex6(&self) -> String {
-        let mut counter = self.rng_counter.lock().unwrap();
-        *counter = counter.wrapping_add(0x9E37_79B9_7F4A_7C15);
-        let mut z = *counter;
-        z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
-        z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
-        z ^= z >> 31;
-        format!("{:06x}", z & 0xFFFFFF)
+    /// Mint the scope id of a ROOT instance in the document unit: a component
+    /// nothing compiled placed (spec/scope-ids.md "Positions"). The id is
+    /// `Name_` + 6 base36 characters of the hash of the name, the empty call
+    /// path and the occurrence number; the session's used-set advances the
+    /// occurrence number, so roots of one name get their ids in the order they
+    /// are minted, which is render order. Two renders of one page therefore
+    /// give the same ids, and a new session starts again from an empty set.
+    ///
+    /// A compiled component's template does this itself (`bf.client_root`),
+    /// so a host that renders through templates never calls it. It is for a
+    /// host that writes a root's markup by hand, and it replaces the removed
+    /// `next_rand_hex6`, which no id can be derived from.
+    pub fn mint_root(&self, name: &str) -> String {
+        let position = ScopePosition::Root { unit: ScopeUnit::Document, path: String::new(), async_ordinals: Vec::new() };
+        mint_scope_id(&mut self.used.lock().unwrap(), name, &position)
     }
 }
 
@@ -1048,9 +1051,56 @@ impl RenderSession {
 // BfInstance: the template-facing `bf` object.
 // ---------------------------------------------------------------------------
 
+/// What the compiled call that rendered an instance told the runtime about
+/// where it sits (`BfInstance::child_of`): the host's scope and the slot the
+/// call is mounted at, the row path of the loops around the call, the unit
+/// the call is written in and the unit of the component that wrote it, and
+/// the props that cannot reach an independent root. The instance's own
+/// template then settles its scope id from this (`client_root`).
+#[derive(Debug, Clone)]
+struct CallRecv {
+    /// The slot the call is mounted at in its host; `None` for a call with no slot.
+    slot: Option<String>,
+    /// The host's scope id.
+    host_scope: String,
+    /// What a child that takes its host's position is placed by: the host's
+    /// scope id with the slot appended (`Host_ab12cd_s1`), else the host's own.
+    scope: String,
+    /// The call is the root of a loop row: it mints its own id below `scope`.
+    row_root: bool,
+    /// The row path of the loops around the call since the host minted.
+    row: String,
+    /// The unit the call is written in or opens: where the child renders.
+    unit: ScopeUnit,
+    /// The unit of the component whose template made the call.
+    caller_unit: ScopeUnit,
+    /// A server component's template made the call (`render_from_server`).
+    from_server: bool,
+    /// The props the compiler found cannot cross a unit, with the reason.
+    unsendable: Vec<(String, String)>,
+    /// The props the caller wrote as a function: the call put a `CallbackMark`
+    /// where it wrote each, and the ordered prop fold left it in force.
+    callbacks: Vec<String>,
+    /// The props whose value is a function a host handed the template.
+    host_functions: Vec<String>,
+}
+
+/// How an instance entered its scope: the component name and kind, and the
+/// instance as it was before, so `BfInstance::root_unit` can settle it again
+/// in another unit from the same call.
+#[derive(Debug, Clone)]
+struct ScopeEntry {
+    name: String,
+    interactive: bool,
+    before: Box<BfInstance>,
+}
+
 #[derive(Debug, Clone)]
 pub struct BfInstance {
     pub session: Arc<RenderSession>,
+    /// The instance's `bf-s`. Empty until its template enters its scope
+    /// (`bf.client_root` / `bf.server_root`), which mints it from where it
+    /// renders (spec/scope-ids.md); never set by a host.
     pub scope_id: String,
     pub is_child: bool,
     pub bf_parent: Option<String>,
@@ -1061,10 +1111,10 @@ pub struct BfInstance {
     /// for a child; `None` for a root, whose caller's keys are `props`'s.
     /// See [`BfInstance::passed`].
     pub caller_keys: Option<BTreeSet<String>>,
-    /// Set on an instance a server component's template rendered
-    /// (`render_from_server`): the props a `"use client"` component takes
-    /// as its own when it becomes a hydration root. `None` otherwise. See
-    /// [`BfInstance::client_root`].
+    /// The props of the call that rendered this instance (`render_child` /
+    /// `render_from_server`), as the instance's `bf-p` carries them when it
+    /// is an independent root: the caller's values, without captured JSX.
+    /// `None` for an instance no call rendered. See [`BfInstance::client_root`].
     pub island_props: Option<Arc<BTreeMap<String, MjValue>>>,
     /// Whether a server component rendered on this instance names its
     /// host. True below a `"use client"` component, at any depth: a client
@@ -1072,13 +1122,35 @@ pub struct BfInstance {
     /// server component's (`render_from_server`) passes on its own link.
     /// See [`BfInstance::hydration_attrs`].
     pub linked: bool,
+    /// What the compiled call told this instance; `None` for a root, which
+    /// nothing compiled placed (a page's own component, an island).
+    recv: Option<Arc<CallRecv>>,
+    /// The unit this instance renders in: its root element's own, else the
+    /// one it was called in. Its children compare theirs with it.
+    unit: ScopeUnit,
+    /// The row path this instance passes to the calls it makes: the one it
+    /// received when it took its host's scope, else empty.
+    row_base: String,
+    /// The texts of the keys of the loop rows being rendered, outermost first
+    /// (`row_push` / `row_pop`). Shared by every clone of one instance.
+    row_keys: Arc<Mutex<Vec<String>>>,
+    /// `bf-call` of an independent root: the id its host would have given it.
+    call_site: Option<String>,
+    /// Set once the template entered its scope.
+    entry: Option<Arc<ScopeEntry>>,
 }
 
 impl BfInstance {
-    pub fn root(session: Arc<RenderSession>, scope_id: impl Into<String>) -> BfInstance {
+    /// The instance a host renders a page's own component with: the `bf` of
+    /// its template. It has no scope id yet; the component's template mints
+    /// it as its first statement (`bf.client_root`), from the component's name
+    /// and an empty call path, and the session's used-set tells two roots of
+    /// one name apart in render order (spec/scope-ids.md "Positions"). There
+    /// is no host input for an id: the runtime always mints.
+    pub fn root(session: Arc<RenderSession>) -> BfInstance {
         BfInstance {
             session,
-            scope_id: scope_id.into(),
+            scope_id: String::new(),
             is_child: false,
             bf_parent: None,
             bf_mount: None,
@@ -1087,7 +1159,22 @@ impl BfInstance {
             caller_keys: None,
             island_props: None,
             linked: false,
+            recv: None,
+            unit: ScopeUnit::Document,
+            row_base: String::new(),
+            row_keys: Arc::new(Mutex::new(Vec::new())),
+            call_site: None,
+            entry: None,
         }
+    }
+
+    /// A root with the scope id a test pins. Conformance fixtures that spell
+    /// their root `<Name>_test` render through this; a production host has no
+    /// use for it (the runtime always mints), and `bf-render` is its only caller.
+    #[doc(hidden)]
+    pub fn pin_scope_id(mut self, scope_id: impl Into<String>) -> BfInstance {
+        self.scope_id = scope_id.into();
+        self
     }
 
     /// Whether this component's caller passed the prop `name`, even as
@@ -1130,6 +1217,10 @@ impl BfInstance {
         }
         if let Some(mount) = mount {
             parts.push(format!("bf-m=\"{}\"", mount.replace('"', "&quot;")));
+        }
+        // An independent root names the call site its host would have given it.
+        if let Some(site) = self.call_site.as_ref().filter(|site| hydratable && !site.is_empty()) {
+            parts.push(format!("bf-call=\"{}\"", site.replace('"', "&quot;")));
         }
         if hydratable && !self.is_child {
             parts.push("bf-r=\"\"".to_string());
@@ -1306,7 +1397,7 @@ impl BfInstance {
     /// `bf.render_child(name, {...})` (dict-literal form -- Jinja/minijinja
     /// can't splat a dict into positional/kwargs args) or
     /// `bf.render_child(name)` for a childless invocation. Keyword mangling
-    /// happens HERE, before rest-bag routing / `_bf_slot`/`key` popping --
+    /// happens HERE, before rest-bag routing / `key` popping --
     /// mirrors `runtime.py`'s `render_child` docstring: this is the ONE
     /// place a caller's raw prop keys become template-variable-safe names.
     ///
@@ -1323,7 +1414,7 @@ impl BfInstance {
     /// genuinely needs `js_string` JS-stringification semantics for a
     /// scalar attribute value, not safe-value semantics.
     pub fn render_child(&self, state: &State, name: &str, props: BTreeMap<String, MjValue>) -> Result<String, Error> {
-        self.render_child_as(state, name, props, false)
+        self.render_child_as(state, name, props, None, false)
     }
 
     /// `render_child` as the template of a component without `"use client"`
@@ -1333,33 +1424,160 @@ impl BfInstance {
     /// (see [`BfInstance::client_root`]). A child that is itself a server
     /// component renders as with `render_child`.
     pub fn render_from_server(&self, state: &State, name: &str, props: BTreeMap<String, MjValue>) -> Result<String, Error> {
-        self.render_child_as(state, name, props, true)
+        self.render_child_as(state, name, props, None, true)
     }
 
+    // -----------------------------------------------------------------
+    // Scope ids (spec/scope-ids.md)
+    // -----------------------------------------------------------------
+    //
+    // Every compiled template starts with `client_root` (a `"use client"`
+    // component) or `server_root` (a component without the directive), which
+    // settle the instance's scope id from where it renders and return the
+    // instance the rest of the template renders with (the template rebinds
+    // `bf` to it):
+    //
+    //   * a CHILD (`child_of`: a compiled parent called it): the id the parent
+    //     gave it when that id belongs to the instance's own unit, else an id
+    //     minted from the parent's slot scope, the row path of the loops
+    //     around the call, and the name;
+    //   * a ROOT (nothing compiled placed it: the page's own component, an
+    //     `island`): minted from its name and an EMPTY call path. A template
+    //     runtime cannot track the sibling ordinals a hand-written tree has, so
+    //     (spec "Positions") roots of one name are told apart by the
+    //     occurrence number alone, which follows render order. Template
+    //     rendering is synchronous, so render order is source order.
+    //
+    // There is no host input for a scope id: the runtime always mints.
+
     /// The instance a `"use client"` component's template renders with; the
-    /// template rebinds `bf` to it first thing. When a server component's
-    /// template is rendering this component (`render_from_server`), that is
-    /// a hydration root: its own `<name>_<suffix>` scope id (the one the
-    /// client resolves the component's init by), no host/slot identity, and
-    /// the caller's props as its `bf-p`. Rendered any other way (a page
-    /// root, an island, a child of a `"use client"` component) it is this
-    /// instance unchanged.
-    pub fn client_root(&self, name: &str) -> BfInstance {
-        let Some(props) = &self.island_props else {
-            return self.clone();
-        };
-        BfInstance {
-            session: Arc::clone(&self.session),
-            scope_id: format!("{name}_{}", self.session.next_rand_hex6()),
-            is_child: false,
-            bf_parent: None,
-            bf_mount: None,
-            props: Some(island_props_to_js(props)),
-            data_key: self.data_key.clone(),
-            caller_keys: self.caller_keys.clone(),
-            island_props: None,
-            linked: false,
+    /// template rebinds `bf` to it first thing, after its seeds. `own` is the
+    /// unit its root element opens (`region_unit` / `permanent_unit`), if any.
+    ///
+    /// An instance that renders in another unit than the component that
+    /// called it (a child written inside a `<Region>` or a permanent node of
+    /// its host, or whose root opens one), or that a server component's
+    /// template renders, is an independent root: it initializes itself, so it
+    /// carries no host link, a root marker, its own `bf-p` (the props of the
+    /// call, as the caller passed them) and, when its host is another client
+    /// component, `bf-call` naming the call site. A function, a signal or a
+    /// memo among its props is an error ([`BfInstance::render_child`] says
+    /// which can reach here). Rendered any other way (a page root, an island,
+    /// a child of a `"use client"` component in its host's unit) it only gets
+    /// its id.
+    pub fn client_root(&self, name: &str, own: Option<ScopeUnit>) -> Result<BfInstance, Error> {
+        if self.entry.is_some() {
+            return Ok(self.clone());
         }
+        self.enter(name, true, own)
+    }
+
+    /// `client_root` for the template of a component without `"use client"`:
+    /// such a component takes its host's scope instead of minting its own,
+    /// unless it renders in another unit than its host (its root element opens
+    /// one) or nothing placed it. Never a hydration root.
+    pub fn server_root(&self, name: &str, own: Option<ScopeUnit>) -> Result<BfInstance, Error> {
+        if self.entry.is_some() {
+            return Ok(self.clone());
+        }
+        self.enter(name, false, own)
+    }
+
+    /// The same instance named again in `own`, for a component whose root
+    /// branches open different units (`IRMetadata.scopeUnits.rootVaries`): the
+    /// root element that renders names its unit. The id named for the
+    /// context's unit stays reserved in the session's used-set and is not
+    /// emitted, even when the root names the very unit the context is in (the
+    /// reference mints twice there too, so the id emitted is the second
+    /// occurrence). A `None` (a key that came out empty) keeps the instance as it is.
+    pub fn root_unit(&self, own: Option<ScopeUnit>) -> Result<BfInstance, Error> {
+        let (Some(own), Some(entry)) = (own, &self.entry) else {
+            return Ok(self.clone());
+        };
+        let mut again = (*entry.before).clone();
+        again.row_keys = Arc::clone(&self.row_keys);
+        again.enter(&entry.name, entry.interactive, Some(own))
+    }
+
+    fn mint(&self, name: &str, position: ScopePosition) -> String {
+        mint_scope_id(&mut self.session.used.lock().unwrap(), name, &position)
+    }
+
+    /// Settle this instance's unit and scope id; the instance it returns also
+    /// carries what an independent root writes (no host link, its own props,
+    /// `bf-call`).
+    fn enter(&self, name: &str, interactive: bool, own: Option<ScopeUnit>) -> Result<BfInstance, Error> {
+        let mut inst = self.clone();
+        let unit = own.or_else(|| self.recv.as_ref().map(|r| r.unit.clone())).unwrap_or(ScopeUnit::Document);
+        inst.unit = unit.clone();
+        inst.entry = Some(Arc::new(ScopeEntry { name: name.to_string(), interactive, before: Box::new(self.clone()) }));
+        let Some(recv) = self.recv.clone() else {
+            // Nothing compiled placed it. A scope id a test pinned stays;
+            // otherwise the runtime mints a root.
+            if inst.scope_id.is_empty() {
+                inst.scope_id = self.mint(name, ScopePosition::Root { unit, path: String::new(), async_ordinals: Vec::new() });
+            }
+            return Ok(inst);
+        };
+        let crossed = unit_tag(&recv.caller_unit) != unit_tag(&unit);
+        // A call with a slot is mounted there: a `"use client"` host
+        // initializes it (`initChild`), so it is hosted unless it crosses a
+        // unit, is the root of a loop row of its own, or its host is a server
+        // component, which runs no init (`render_from_server`).
+        let adopts = !crossed && recv.slot.is_some() && (!interactive || (!recv.row_root && !recv.from_server));
+        let independent = interactive && (crossed || recv.from_server);
+        if adopts {
+            inst.scope_id = recv.scope.clone();
+            inst.row_base = recv.row.clone();
+        } else {
+            let position = ScopePosition::Child { unit: unit.clone(), parent: recv.scope.clone(), row: recv.row.clone(), async_ordinals: Vec::new() };
+            inst.scope_id = self.mint(name, position);
+            inst.row_base = String::new();
+        }
+        inst.is_child = !independent;
+        let linked_to_host = recv.slot.is_some() && !crossed && !independent;
+        inst.bf_parent = linked_to_host.then(|| recv.host_scope.clone());
+        inst.bf_mount = recv.slot.clone().filter(|_| linked_to_host);
+        inst.call_site = None;
+        if !independent {
+            return Ok(inst);
+        }
+        // The props of the call, as the caller passed them.
+        if let Some(props) = &self.island_props {
+            inst.props = Some(island_props_to_js(props));
+        }
+        inst.linked = false;
+        if crossed {
+            inst.call_site = Some(recv.scope.clone());
+            refuse_unsendable(name, &unit, &recv)?;
+        }
+        Ok(inst)
+    }
+
+    /// Called at the start of a loop row that renders a component call: `key`
+    /// (the row's key, else its index) joins the row path of the calls inside.
+    /// A key that is not a string or an integer is stringified as JS
+    /// `String()` does; a non-finite number is refused.
+    fn row_push(&self, key: &JsValue) -> Result<(), Error> {
+        let text = row_key_text(key).map_err(|msg| Error::new(ErrorKind::InvalidOperation, msg))?;
+        self.row_keys.lock().unwrap().push(text);
+        Ok(())
+    }
+
+    /// Called at the end of the row `row_push` began.
+    fn row_pop(&self) {
+        self.row_keys.lock().unwrap().pop();
+    }
+
+    /// The row path of the loops around the code being rendered: the path the
+    /// instance received when it took its host's scope, extended by the key of
+    /// each row being rendered.
+    fn row_path(&self) -> String {
+        let mut path = self.row_base.clone();
+        for key in self.row_keys.lock().unwrap().iter() {
+            row_path_push(&mut path, key);
+        }
+        path
     }
 
     fn render_child_as(
@@ -1367,6 +1585,7 @@ impl BfInstance {
         state: &State,
         name: &str,
         props: BTreeMap<String, MjValue>,
+        placement: Option<&MjValue>,
         from_server: bool,
     ) -> Result<String, Error> {
         let spec = {
@@ -1375,8 +1594,12 @@ impl BfInstance {
         }
         .ok_or_else(|| Error::new(ErrorKind::InvalidOperation, format!("No renderer registered for child component '{name}'")))?;
 
+        // What the compiled call says about where it sits: its placement
+        // argument, and the callback marks among its props.
+        let call = take_call_keys(&props, placement);
+
         let caller_keys: BTreeSet<String> = props.keys().cloned().collect();
-        let island_props = from_server.then(|| island_props_of(&props));
+        let island_props = Some(island_props_of(&props));
         let mut map: BTreeMap<String, MjValue> = props.into_iter().map(|(k, v)| (mangle_ident(&k), v)).collect();
 
         // Rest-bag routing -- mirrors
@@ -1389,7 +1612,6 @@ impl BfInstance {
             keep.insert(rest_key.clone());
             keep.insert("children".to_string());
             keep.insert(mangle_ident("key"));
-            keep.insert("_bf_slot".to_string());
 
             let mut rest_bag: BTreeMap<String, MjValue> = match map.remove(&rest_key) {
                 Some(v) => mj_map_to_btreemap(&v),
@@ -1404,7 +1626,6 @@ impl BfInstance {
             map.insert(rest_key, MjValue::from(rest_bag));
         }
 
-        let slot_id = map.remove("_bf_slot").and_then(|v| v.as_str().map(str::to_string));
         // JSX `key` (a reserved prop) -> data-key on the child's scope root
         // for keyed-loop reconciliation. `data_key_attr` needs JS
         // stringification semantics (`js_string`), not safe-value
@@ -1413,23 +1634,40 @@ impl BfInstance {
         let data_key = map.remove(&mangle_ident("key")).map(|v| mj_to_js(&v));
 
         let host_scope = self.scope_id.clone();
-        let (child_scope_id, bf_parent, bf_mount) = match &slot_id {
-            Some(slot) => (format!("{host_scope}_{slot}"), Some(host_scope.clone()), Some(slot.clone())),
-            // Loop child (no slot): a fresh `<ComponentName>_<rand6>` id.
-            None => (format!("{}_{}", spec.component_name, self.session.next_rand_hex6()), None, None),
+        let slot = call.slot.clone();
+        let recv = CallRecv {
+            scope: slot.as_ref().map_or_else(|| host_scope.clone(), |slot| format!("{host_scope}_{slot}")),
+            slot,
+            host_scope,
+            row_root: call.row_root,
+            row: self.row_path(),
+            unit: call.unit.unwrap_or_else(|| self.unit.clone()),
+            caller_unit: self.unit.clone(),
+            from_server,
+            unsendable: call.unsendable,
+            callbacks: call.callbacks,
+            host_functions: call.host_functions,
         };
 
+        // The child's id is settled by its own template (`client_root` /
+        // `server_root`), from `recv`.
         let child = BfInstance {
             session: Arc::clone(&self.session),
-            scope_id: child_scope_id,
+            scope_id: String::new(),
             is_child: true,
-            bf_parent,
-            bf_mount,
+            bf_parent: None,
+            bf_mount: None,
             props: None,
             data_key,
             caller_keys: Some(caller_keys),
             island_props,
             linked: !from_server || self.linked,
+            recv: Some(Arc::new(recv)),
+            unit: ScopeUnit::Document,
+            row_base: String::new(),
+            row_keys: Arc::new(Mutex::new(Vec::new())),
+            call_site: None,
+            entry: None,
         };
 
         // Seed template vars through `resolve_child_vars`, resolving each
@@ -1473,8 +1711,10 @@ impl BfInstance {
     /// {{ bf.island('LikeButton', {'id': 1, 'initial': 12}) }}
     /// ```
     ///
-    /// Each call gives the island a fresh scope id (`<Name>_<suffix>`),
-    /// records `props` for `bf-p` (so the client hydrates with the values
+    /// Each call gives the island its own scope id (`<Name>_<suffix>`, minted
+    /// from the session's used-set, so the ids of one render are distinct and
+    /// a second render of the same page gives the same ones), records `props`
+    /// for `bf-p` (so the client hydrates with the values
     /// the server rendered, including props no DOM attribute carries),
     /// seeds the component's `ssrDefaults` from the session's manifest for
     /// every template variable the caller did not pass, registers the
@@ -1510,19 +1750,13 @@ impl BfInstance {
             }
         }
 
+        // The island is a root: nothing compiled placed it. Its template mints
+        // its id (`client_root`) from the name and an empty call path, so two
+        // islands of one name get their ids from the occurrence number, in the
+        // order the host's template renders them.
         let js_props = JsValue::Object(props.iter().map(|(k, v)| (k.clone(), mj_to_js(v))).collect());
-        let island = BfInstance {
-            session: Arc::clone(&self.session),
-            scope_id: format!("{name}_{}", self.session.next_rand_hex6()),
-            is_child: false,
-            bf_parent: None,
-            bf_mount: None,
-            props: Some(js_props),
-            data_key: None,
-            caller_keys: None,
-            island_props: None,
-            linked: false,
-        };
+        let mut island = BfInstance::root(Arc::clone(&self.session));
+        island.props = Some(js_props);
 
         let map: BTreeMap<String, MjValue> = props.into_iter().map(|(k, v)| (mangle_ident(&k), v)).collect();
         let extra = resolve_child_vars(&ssr_defaults, &map);
@@ -1774,19 +2008,19 @@ pub(crate) fn raw_text(tag: &str, text: &str) -> String {
     out
 }
 
-/// The props a server component passed a child, as the child's `bf-p`
-/// carries them when it is a hydration root: the caller's values, without
-/// the render-only keys (`_bf_slot`, `key`) and without captured JSX
-/// (`children`, a JSX-valued prop: a SAFE value), which is markup already
-/// in the page and not data. The values stay as the engine holds them (a
-/// shallow copy): only a `"use client"` child serializes them, in
-/// [`BfInstance::client_root`], so a server child that passes a large
-/// value on does not pay for a conversion it never uses.
+/// The props a call passed a child, as the child's `bf-p` carries them when it
+/// is an independent root: the caller's values, without the render-only key
+/// (`key`) and without captured JSX (`children`, a JSX-valued prop: a SAFE
+/// value), which is markup already in the page and not data, without a
+/// callback mark and without a function a host handed the template. The values stay as the engine holds
+/// them (a shallow copy): only an independent root serializes them, in
+/// [`BfInstance::client_root`], so a child that passes a large value on does
+/// not pay for a conversion it never uses.
 fn island_props_of(props: &BTreeMap<String, MjValue>) -> Arc<BTreeMap<String, MjValue>> {
     Arc::new(
         props
             .iter()
-            .filter(|(k, v)| k.as_str() != "_bf_slot" && k.as_str() != "key" && !v.is_safe())
+            .filter(|(k, v)| k.as_str() != "key" && !v.is_safe() && !is_function_value(v) && v.downcast_object_ref::<CallbackMark>().is_none())
             .map(|(k, v)| (k.clone(), v.clone()))
             .collect(),
     )
@@ -1794,6 +2028,152 @@ fn island_props_of(props: &BTreeMap<String, MjValue>) -> Arc<BTreeMap<String, Mj
 
 fn island_props_to_js(props: &BTreeMap<String, MjValue>) -> JsValue {
     JsValue::Object(props.iter().map(|(k, v)| (k.clone(), mj_to_js(v))).collect())
+}
+
+/// A scope unit as a template value: what `bf.region_unit(id)` and
+/// `bf.permanent_unit(key)` return, and a compiled call passes as `unit`
+/// and a template as the `own` of `client_root`.
+#[derive(Debug)]
+struct UnitValue(ScopeUnit);
+
+impl Object for UnitValue {
+    fn repr(self: &Arc<Self>) -> ObjectRepr {
+        ObjectRepr::Plain
+    }
+
+    // A unit is a value to chain with `or` (the nearest that names itself
+    // wins), so it is always present; the absent one is `none`.
+    fn is_true(self: &Arc<Self>) -> bool {
+        true
+    }
+
+    fn render(self: &Arc<Self>, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result
+    where
+        Self: Sized + 'static,
+    {
+        write!(f, "{}", describe_scope_unit(&self.0))
+    }
+}
+
+/// The value a compiled call puts in the props at the place the caller wrote a
+/// function (`onPick={() => {}}`). A template is given data, never a function,
+/// so the call cannot pass the callback itself; passing this mark in its
+/// position lets the ordered fold of the props (spreads included) decide
+/// whether the function is still the effective value of the prop, exactly as
+/// JSX does: a later spread that supplies the prop replaces the mark, a spread
+/// before it does not. The mark stays among the child's props, so a wrapper that
+/// forwards them hands it on, and the child refuses the functions when it renders as an independent root
+/// across a unit (spec/scope-ids.md "Ownership across units").
+#[derive(Debug)]
+struct CallbackMark;
+
+impl Object for CallbackMark {
+    fn repr(self: &Arc<Self>) -> ObjectRepr {
+        ObjectRepr::Plain
+    }
+
+    fn is_true(self: &Arc<Self>) -> bool {
+        true
+    }
+}
+
+/// The attribute text of a value (`false` is the text `false`; only
+/// `undefined` and `null` omit the attribute): a unit's key is read the way
+/// the router reads the attribute.
+fn attr_text(v: &MjValue) -> String {
+    if v.is_undefined() || v.is_none() {
+        return String::new();
+    }
+    js_string(&mj_to_js(v))
+}
+
+fn unit_of(v: &MjValue) -> Option<ScopeUnit> {
+    v.downcast_object_ref::<UnitValue>().map(|u| u.0.clone())
+}
+
+/// Whether a template value is a function a host handed it: a minijinja
+/// callable (`Value::from_function`), which no JSON-shaped prop is. This
+/// runtime's own plain objects (a date, a unit, a callback mark) are not.
+fn is_function_value(v: &MjValue) -> bool {
+    v.kind() == ValueKind::Plain
+        && v.downcast_object_ref::<JsDate>().is_none()
+        && v.downcast_object_ref::<UnitValue>().is_none()
+        && v.downcast_object_ref::<CallbackMark>().is_none()
+}
+
+/// What a compiled call says about where it sits, from its placement
+/// argument and its props ([`take_call_keys`]).
+#[derive(Debug)]
+struct CallKeys {
+    /// `slot`: the slot of the caller the call is mounted at.
+    slot: Option<String>,
+    /// `own`: the call is the root of a loop row (it mints below its slot scope).
+    row_root: bool,
+    /// `unit`: the unit the call opens or is written in, when it shows one.
+    unit: Option<ScopeUnit>,
+    /// `unsendable`: the props the compiler found cannot cross a unit, with the reason.
+    unsendable: Vec<(String, String)>,
+    /// The props the caller wrote as a function that the ordered prop fold left in force.
+    callbacks: Vec<String>,
+    /// The props whose value is a function a host handed the template.
+    host_functions: Vec<String>,
+}
+
+/// The reserved keys a compiled call adds to a child call's props for the
+/// runtime, the callback marks and the function values, taken off `props` so
+/// no renderer or template ever sees them. Never the child's own props.
+fn take_call_keys(props: &BTreeMap<String, MjValue>, placement: Option<&MjValue>) -> CallKeys {
+    let slot = placement_entry(placement, "slot").and_then(|v| v.as_str().map(str::to_string)).filter(|slot| !slot.is_empty());
+    let row_root = placement_entry(placement, "own").is_some_and(|v| v.is_true());
+    let unit = placement_entry(placement, "unit").and_then(|v| unit_of(&v));
+    let unsendable = placement_entry(placement, "unsendable").map_or_else(Vec::new, |marked| {
+        mj_map_to_btreemap(&marked).into_iter().map(|(name, why)| (name, why.as_str().unwrap_or("").to_string())).collect()
+    });
+    // The marks stay among the props: a wrapper that forwards its props
+    // (`<Note {...props} />`) hands the mark on, so the callee that crosses a
+    // unit sees the function the original caller wrote.
+    let callbacks =
+        props.iter().filter(|(_, v)| v.downcast_object_ref::<CallbackMark>().is_some()).map(|(k, _)| k.clone()).collect();
+    let host_functions = props.iter().filter(|(_, v)| is_function_value(v)).map(|(k, _)| k.clone()).collect();
+    CallKeys { slot, row_root, unit, unsendable, callbacks, host_functions }
+}
+
+/// One entry of the placement a compiled call passes next to its props
+/// (`bf.render_child('Name', {props}, {slot, own, unit, unsendable})`). It is a
+/// separate argument, never a key of the props, so a prop a component author
+/// names `own` or `unit` is only ever a prop.
+fn placement_entry(placement: Option<&MjValue>, key: &str) -> Option<MjValue> {
+    placement?.get_item(&MjValue::from(key)).ok().filter(|v| !v.is_undefined())
+}
+
+/// An independent root takes props that can be serialized only: a signal, a
+/// memo or a value read from one belongs to the host it would have been
+/// linked to, and so does a function (spec/scope-ids.md "Ownership across
+/// units"). A template receives data, never a function: the adapter drops
+/// callback props from the call, so a marked `function` is refused only for a
+/// prop the caller wrote as a function (a `CallbackMark` in its place, on every
+/// call), or a function a host put among the props; the marks of any other
+/// kind are refused as marked, since the value that arrives looks like plain
+/// data. The compiler reports the crossings it can prove (BF121); this is for
+/// what only a render can see, because nothing earlier can see a callee
+/// compiled in another build.
+fn refuse_unsendable(name: &str, unit: &ScopeUnit, recv: &CallRecv) -> Result<(), Error> {
+    let mut refused: Vec<(String, String)> =
+        recv.unsendable.iter().filter(|(prop, why)| why != "function" || recv.callbacks.contains(prop)).cloned().collect();
+    // Written as a function by the caller (and not replaced by a later
+    // spread), whether or not the compiler could tell the call crosses a unit
+    // (a callee compiled elsewhere), or handed in by the host.
+    for prop in recv.callbacks.iter().chain(recv.host_functions.iter()) {
+        if !refused.iter().any(|(named, _)| named == prop) {
+            refused.push((prop.clone(), "function".to_string()));
+        }
+    }
+    if refused.is_empty() {
+        return Ok(());
+    }
+    let host = recv.scope.find('_').filter(|cut| *cut > 0).map(|cut| &recv.scope[..cut]);
+    let message = unsendable_crossing_message(name, &describe_scope_unit(unit), host, &refused);
+    Err(Error::new(ErrorKind::InvalidOperation, format!("[barefootjs] {message}")))
 }
 
 impl Object for BfInstance {
@@ -1830,12 +2210,39 @@ impl Object for BfInstance {
             let html = self.island(state, &name, props)?;
             return Ok(safe(html));
         }
-        if method == "client_root" {
-            let name = args
-                .first()
-                .and_then(|v| v.as_str())
-                .ok_or_else(|| Error::new(ErrorKind::MissingArgument, "client_root requires a component name"))?;
-            return Ok(self.client_root(name).as_mj_value());
+        // Scope ids (spec/scope-ids.md). Dispatched before the generic
+        // per-arg conversion: a unit is an object `mj_to_js` has no shape for.
+        match method {
+            "client_root" | "server_root" => {
+                let name = args
+                    .first()
+                    .and_then(|v| v.as_str())
+                    .ok_or_else(|| Error::new(ErrorKind::MissingArgument, format!("{method} requires a component name")))?;
+                let own = args.get(1).and_then(unit_of);
+                let entered = if method == "client_root" { self.client_root(name, own)? } else { self.server_root(name, own)? };
+                return Ok(entered.as_mj_value());
+            }
+            "root_unit" => return Ok(self.root_unit(args.first().and_then(unit_of))?.as_mj_value()),
+            "region_unit" => {
+                let id = attr_text(args.first().unwrap_or(&MjValue::UNDEFINED));
+                return Ok(MjValue::from_object(UnitValue(ScopeUnit::Region(id))));
+            }
+            "permanent_unit" => {
+                let marker = attr_text(args.first().unwrap_or(&MjValue::UNDEFINED));
+                let id = attr_text(args.get(1).unwrap_or(&MjValue::UNDEFINED));
+                return Ok(permanent_key_of(&marker, &id)
+                    .map_or_else(|| MjValue::from(()), |key| MjValue::from_object(UnitValue(ScopeUnit::Permanent(key)))));
+            }
+            "row_push" => {
+                self.row_push(&mj_to_js(args.first().unwrap_or(&MjValue::UNDEFINED)))?;
+                return Ok(MjValue::from(""));
+            }
+            "row_pop" => {
+                self.row_pop();
+                return Ok(MjValue::from(""));
+            }
+            "callback_mark" => return Ok(MjValue::from_object(CallbackMark)),
+            _ => {}
         }
         if method == "render_child" || method == "render_from_server" {
             let name = args
@@ -1856,7 +2263,9 @@ impl Object for BfInstance {
                 }
                 map
             };
-            let html = self.render_child_as(state, &name, props, method == "render_from_server")?;
+            // The third argument is where the compiled call says it sits.
+            let placement = positional.get(1);
+            let html = self.render_child_as(state, &name, props, placement, method == "render_from_server")?;
             return Ok(safe(html));
         }
 

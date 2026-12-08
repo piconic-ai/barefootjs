@@ -44,7 +44,10 @@ struct ChildPayload {
 struct Payload {
     templates_dir: String,
     entry: String,
-    scope_id: String,
+    /// The root's scope id, for a fixture that pins it (`<Name>_test`). Absent
+    /// (or null): the component's template mints it, as in production.
+    #[serde(default)]
+    scope_id: Option<String>,
     #[serde(default)]
     vars: JsonValue,
     #[serde(default)]
@@ -121,7 +124,7 @@ fn run_island(payload: IslandPayload) -> Result<String, String> {
     let env = backend_minijinja::build_environment(&PathBuf::from(&payload.templates_dir));
     let session = RenderSession::new();
     session.set_manifest(Arc::new(JsValue::from_json(&payload.manifest)));
-    let root = BfInstance::root(Arc::clone(&session), "");
+    let root = BfInstance::root(Arc::clone(&session));
     let mut out = Vec::with_capacity(payload.calls.len());
     for props in &payload.calls {
         let vars = JsValue::from_json(&serde_json::json!({ "island_name": payload.name, "island_props": props }));
@@ -165,7 +168,10 @@ fn run(payload_path: &str) -> Result<String, String> {
         );
     }
 
-    let mut root = BfInstance::root(Arc::clone(&session), payload.scope_id.clone());
+    let mut root = BfInstance::root(Arc::clone(&session));
+    if let Some(scope_id) = &payload.scope_id {
+        root = root.pin_scope_id(scope_id.clone());
+    }
     // Mirrors `integrations/axum`'s `render_root`: seed the root's `bf-p`
     // payload with the caller's props whenever they're non-empty.
     let props = decode_value(&payload.props);

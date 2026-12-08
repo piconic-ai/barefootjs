@@ -128,6 +128,8 @@ import type {
   IRProvider,
   IRAsync,
   IRProp,
+  IRScopeUnit,
+  AttrValue,
   IRTemplatePart,
   TypeInfo,
   TemplatePrimitiveRegistry,
@@ -152,6 +154,7 @@ import {
   extractArrowBodyExpression,
   collectContextConsumers,
   isLowerableLoopDestructure,
+  unitOpenedByElement,
   type ContextConsumer,
   lookupStaticRecordLiteral,
   spellStaticConstMember,
@@ -178,6 +181,7 @@ import {
   planTestOfSource,
   isExplicitStringCall,
   hasClientInteractivity,
+  containsComponentCall,
   renderElementShell, rawTextPartList, rawTextChildError,
   renderFragmentScope,
   renderDangerousInnerHtml,
@@ -186,7 +190,7 @@ import {
   inlineComputedConsts,
   escapeBraceDelimiters,
 } from '@barefootjs/jsx'
-import type { ParsedExpr, LoopBindingPathSegment, PrimitivePlan } from '@barefootjs/jsx'
+import type { ParsedExpr, LoopBindingPathSegment, PrimitivePlan, BindingScope } from '@barefootjs/jsx'
 import { isOpaqueLocalAccessorName } from '@barefootjs/jsx'
 import { BF_SLOT, BF_COND, escapeHtml } from '@barefootjs/shared'
 
@@ -206,6 +210,16 @@ import {
   generateDerivedMemoSeed,
 } from './memo/seed.ts'
 import { collectStringValueNames } from './props/prop-classes.ts'
+import {
+  callbackMarkEntry,
+  identifiersOf,
+  markCallbackProps,
+  mayBeUnnamed,
+  placementEntries,
+  scopeHead,
+  unitMj,
+  type EnclosingUnit,
+} from './scope-placement.ts'
 
 export type { MinijinjaAdapterOptions } from './lib/types.ts'
 import type { MinijinjaAdapterOptions } from './lib/types.ts'
@@ -302,18 +316,82 @@ export class MinijinjaAdapter extends DslTemplateAdapter implements IRNodeEmitte
     return collectStringValueNames(ir)
   }
 
-  // The runtime's `bf` is a value, so the template rebinds it: `client_root`
-  // returns the instance the rest of the template renders with.
-  protected override clientRootEntry(componentName: string): string {
-    return `{% set bf = bf.client_root('${componentName}') %}\n`
+  protected override resetAdapterState(ir: ComponentIR): void {
+    this.functionNames = new Set([
+      ...ir.metadata.localFunctions.map((fn) => fn.name),
+      ...ir.metadata.localConstants.filter((c) => c.isFunctionValue || c.parsed?.kind === 'arrow').map((c) => c.name),
+      ...ir.metadata.signals.flatMap((signal) => (signal.setter ? [signal.setter] : [])),
+    ])
+    this.rootVaries = ir.metadata.scopeUnits?.rootVaries === true
+    this.enclosingUnits = []
+    this.unitLocalCounter = 0
+    this.sourceNames = identifiersOf(ir)
   }
 
   protected contextConsumerSeed(ir: ComponentIR): string {
     return generateContextConsumerSeed(ir)
   }
 
+  /**
+   * The memo seeds, then the statement that names the instance (`scopeHead`):
+   * after them, so a permanent key computed from a memo reads the value the
+   * template computed. The runtime's `bf` is a value, so the statement rebinds
+   * it to the instance the rest of the template renders with. The name of the
+   * root's unit is fixed when the root element opens one; a component whose
+   * root branches disagree names it where the branch renders (`atRootUnit`).
+   */
   protected derivedMemoSeed(ir: ComponentIR): string {
-    return generateDerivedMemoSeed(this.memoCtx, ir)
+    const root = ir.metadata.scopeUnits?.root
+    const own = root ? unitMj(root, (value) => this.attrValueMj(value)) : null
+    return generateDerivedMemoSeed(this.memoCtx, ir) + scopeHead(ir.metadata.componentName, !this.serverOnly, own)
+  }
+
+  /** An attribute value as a MiniJinja expression: a permanent key that is computed at render (`unitMj`). */
+  private attrValueMj(value: AttrValue): string {
+    switch (value.kind) {
+      case 'literal':
+        return `'${escapeMinijinjaSingleQuoted(String(value.value))}'`
+      case 'template':
+        return this.convertTemplateLiteralPartsToJinja(value.parts)
+      case 'expression':
+        return value.parts
+          ? this.convertTemplateLiteralPartsToJinja(value.parts)
+          : this.convertExpressionToJinja(value.expr, value.parsed)
+      default:
+        return 'none'
+    }
+  }
+
+  /**
+   * Names the component declares as functions (local functions, function-valued
+   * consts, signal setters), which tell a call's functions apart from a handler
+   * that may hold `undefined` (`markCallbackProps`).
+   */
+  private functionNames: Set<string> = new Set()
+  /**
+   * The units of the elements and calls being rendered that open one below the
+   * component's root element, innermost first: where a call written here sits
+   * (`placementEntries`).
+   */
+  private enclosingUnits: EnclosingUnit[] = []
+  /** Names the locals that hold the units of elements with a computed key (`renderElement`). */
+  private unitLocalCounter = 0
+  /** The component's root branches open different units (`IRMetadata.scopeUnits.rootVaries`). */
+  private rootVaries = false
+  /** The identifiers the component spells, which a generated local avoids (`generatedName`). */
+  private sourceNames = new Set<string>()
+
+  /**
+   * The name of a local the template generates: `base`, moved off every
+   * identifier the component spells, so a binding of the source (a loop
+   * parameter named `__bf_unit_0`) is never shadowed or declared twice. A pure
+   * function of `base`, so each place that names a local agrees. Every local
+   * this adapter introduces for scope ids goes through here.
+   */
+  private generatedName(base: string): string {
+    let name = base
+    while (this.sourceNames.has(name)) name += '_'
+    return name
   }
 
   // ===========================================================================
@@ -517,7 +595,38 @@ export class MinijinjaAdapter extends DslTemplateAdapter implements IRNodeEmitte
   // ===========================================================================
 
   renderElement(element: IRElement): string {
-    return renderElementShell(element, this.elementShell)
+    // An element that opens a unit below the root is the unit of every call
+    // written inside it (`enclosingUnits`). The component's own root element is
+    // the host's: its unit is what the instance settles (`derivedMemoSeed`, or
+    // `atRootUnit`), and a call inside it finds that through the host.
+    // A computed key is read once, where the element opens, into a local: a
+    // loop below the element can bind the same name again, and the call reads
+    // the unit the element named.
+    const opened = element.needsScope ? null : unitOpenedByElement(element)
+    if (!opened) return this.atRootUnit(element, renderElementShell(element, this.elementShell))
+    const mj = unitMj(opened, (value) => this.attrValueMj(value))
+    const local = mayBeUnnamed(opened) ? this.generatedName(`__bf_unit_${this.unitLocalCounter++}`) : null
+    this.enclosingUnits.unshift({ unit: opened, mj: local ?? mj })
+    try {
+      const rendered = this.atRootUnit(element, renderElementShell(element, this.elementShell))
+      return local ? `{% set ${local} = ${mj} %}${rendered}` : rendered
+    } finally {
+      this.enclosingUnits.shift()
+    }
+  }
+
+  /**
+   * A root element that opens a unit, in a component whose roots disagree on the
+   * unit they open: the instance is named again in this unit when this branch
+   * renders (`root_unit`), so its id, and the ids of what it hosts, are the ones
+   * of this root. The id named for the context's unit stays reserved and is not
+   * emitted. The statement rebinds `bf` for the element and what is rendered
+   * inside it.
+   */
+  private atRootUnit(element: IRElement, rendered: string): string {
+    const unit = this.rootVaries && element.needsScope ? unitOpenedByElement(element) : null
+    if (!unit) return rendered
+    return `{% set bf = bf.root_unit(${unitMj(unit, (value) => this.attrValueMj(value))}) %}${rendered}`
   }
 
   /**
@@ -751,8 +860,14 @@ export class MinijinjaAdapter extends DslTemplateAdapter implements IRNodeEmitte
     // residual, not an alias of the whole item. An object iteration's key and value
     // bind through the for-header below instead.
     const loopVar = loopPlan.itemVar
-    const indexLocalLines: string[] = []
-    if (loopPlan.indexLocal) indexLocalLines.push(`{% set ${minijinjaIdent(loopPlan.indexLocal)} = loop.index0 %}`)
+    // The index of a `.filter().map()` row is its place among the rows the
+    // filter keeps, not in the source: a counter the guard advances, where an
+    // unfiltered loop reads MiniJinja's own `loop.index0`.
+    const rowIndex = this.rowIndexSource(loop, !!loopPlan.filter)
+    const indexSet = loopPlan.indexLocal ? [`{% set ${minijinjaIdent(loopPlan.indexLocal)} = ${rowIndex.expr} %}`] : []
+    // A filtered row reads its index inside the guard, before the counter advances.
+    const indexLocalLines: string[] = rowIndex.counter ? [] : indexSet
+    const rowIndexLines: string[] = rowIndex.counter ? indexSet : []
     for (const { name, value } of spellDestructureLocals(loopPlan, minijinjaIdent(loopVar), DESTRUCTURE_SPELLING)) {
       indexLocalLines.push(`{% set ${minijinjaIdent(name)} = ${value} %}`)
     }
@@ -762,7 +877,7 @@ export class MinijinjaAdapter extends DslTemplateAdapter implements IRNodeEmitte
     // under `inLoop`, the whole-item-conditional key anchor). The filter
     // predicate stays outside it: a filter callback's own param is a
     // separate frame, never folded into the `.map()` row.
-    const { rootAliases, preamble: preambleLines, body: bodyChildren } = this.renderLoopRow(loop, {
+    const { row, rootAliases, preamble: preambleLines, body: bodyChildren } = this.renderLoopRow(loop, {
       preamble: (d) => `{% set ${minijinjaIdent(d.name)} = ${this.convertExpressionToJinja(d.raw, d.valueParsed)} %}`,
       keyAnchor: (key) => `{{ bf.comment("loop-i:" ~ bf.escape_comment_key(${this.convertExpressionToJinja(key)})) | safe }}`,
     })
@@ -795,13 +910,19 @@ export class MinijinjaAdapter extends DslTemplateAdapter implements IRNodeEmitte
         : loop.objectIteration === 'values'
           ? `{% for __bf_k, ${minijinjaIdent(param)} in ${array}|items %}`
           : `{% for ${minijinjaIdent(loopVar)} in ${array} %}`
+    lines.push(...rowIndex.declare)
     lines.push(forHeader)
     for (const il of indexLocalLines) lines.push(il)
 
     // The row, inside the filter's guard for a filter().map() loop. The plan
     // renames the predicate's shadowed captures to their aliases (#3402) and
     // refuses a filter without a predicate (#3534).
-    lines.push(...spellFilteredRow(loopPlan.filter, [...preambleLines, bodyChildren], {
+    const rowPath = this.rowPathLines(loop, row, loopPlan.indexLocal, rowIndex.expr)
+    // The counter advances once the row has read its index (the local and the
+    // row key), inside the guard, so only kept rows count.
+    const advance = rowIndex.advance(rowIndexLines.length > 0 || rowPath.usesIndex)
+    const rowLines = [...rowIndexLines, ...preambleLines, rowPath.push, ...advance, bodyChildren, rowPath.pop]
+    lines.push(...spellFilteredRow(loopPlan.filter, rowLines.filter((l) => l !== ''), {
       // See the file header, divergence 1: the loop-hoist filter test is a
       // condition position too.
       condition: (filter) =>
@@ -819,6 +940,59 @@ export class MinijinjaAdapter extends DslTemplateAdapter implements IRNodeEmitte
     lines.push(`{{ bf.comment("/loop:${loop.markerId}") | safe }}`)
 
     return lines.join('\n')
+  }
+
+  /**
+   * Where a loop row reads its index: MiniJinja's own `loop.index0`, or, for a
+   * `.filter().map()` row, a counter (`namespace(i=0)`) the guard advances once
+   * per kept row, after the row has read its index.
+   */
+  private rowIndexSource(
+    loop: IRLoop,
+    filtered: boolean,
+  ): { expr: string; counter: string | null; declare: string[]; advance: (needed: boolean) => string[] } {
+    if (!filtered) return { expr: 'loop.index0', counter: null, declare: [], advance: () => [] }
+    const counter = this.generatedName(`__bf_fi_${loop.markerId.replace(/\W/g, '_')}`)
+    return {
+      expr: `${counter}.i`,
+      counter,
+      declare: [`{% set ${counter} = namespace(i=0) %}`],
+      advance: (needed) => (needed ? [`{% set ${counter}.i = ${counter}.i + 1 %}`] : []),
+    }
+  }
+
+  /**
+   * The statements that add a row's key to the row path of the components in
+   * the row (spec/scope-ids.md "Positions"), as Hono's `rowKeyPlan` decides the
+   * key: the row's key expression, else its index. Empty for a row with no
+   * component call in it, which has nothing to pass the path to. Emitted as
+   * `{% set %}`, so nothing is written.
+   */
+  private rowPathLines(
+    loop: IRLoop,
+    row: BindingScope,
+    indexLocal: string | null,
+    indexExpr: string,
+  ): { push: string; pop: string; usesIndex: boolean } {
+    if (!loop.children.some(containsComponentCall)) return { push: '', pop: '', usesIndex: false }
+    let key: string
+    let usesIndex = false
+    if (loop.key && loop.key.trim()) {
+      // Lowered in the row's own scope, as the child's `key` prop is: a callback
+      // argument can shadow the name the key reads (`rows.map(props => <X key={props.id} />)`).
+      key = this.renderInScope(row, () => this.convertExpressionToJinja(loop.key!))
+    } else {
+      // The `keys()` / `Object.keys()` / `Object.values()` shapes bind no index.
+      const bindsIndex = !!loop.index && loop.iterationShape !== 'keys' && loop.objectIteration !== 'keys' && loop.objectIteration !== 'values'
+      const bound = bindsIndex && (indexLocal === loop.index || loop.objectIteration === 'entries')
+      key = bound ? minijinjaIdent(loop.index!) : indexExpr
+      usesIndex = !bound
+    }
+    return {
+      push: `{% set ${this.generatedName('__bf_row_in')} = bf.row_push(${key}) %}`,
+      pop: `{% set ${this.generatedName('__bf_row_out')} = bf.row_pop() %}`,
+      usesIndex,
+    }
   }
 
   // ===========================================================================
@@ -909,6 +1083,12 @@ export class MinijinjaAdapter extends DslTemplateAdapter implements IRNodeEmitte
     return acc ?? '{}'
   }
 
+  /** How a prop that selects a function in some branch spells its tests and its other values. */
+  private readonly markedValueSpelling = {
+    test: (parsed: ParsedExpr) => this.convertConditionToJinja('', parsed),
+    value: (parsed: ParsedExpr) => this.convertExpressionToJinja('', parsed),
+  }
+
   renderComponent(comp: IRComponent): string {
     // Each named JSX-valued prop (`header={<strong>Title</strong>}`, #2168)
     // and the forwarded children are captured with a set-block, evaluated in
@@ -920,13 +1100,29 @@ export class MinijinjaAdapter extends DslTemplateAdapter implements IRNodeEmitte
     // characters (`data-slot`) that are no valid `{% set %}` target.
     const tplName = childTemplateName(comp.name, this.importAliases)
     const captures: string[] = []
+    // The unit the call opens, read once where the call is written: a computed
+    // key lives in a local, since the arguments can contain a loop that binds
+    // the same name again.
+    let opened: EnclosingUnit | null = null
+    const openedUnit = (): EnclosingUnit | null => {
+      if (!comp.opens || opened) return opened
+      const mj = unitMj(comp.opens, (value) => this.attrValueMj(value))
+      const local = mayBeUnnamed(comp.opens) ? this.generatedName(`__bf_unit_${this.unitLocalCounter++}`) : null
+      if (local) captures.push(`{% set ${local} = ${mj} %}`)
+      opened = { unit: comp.opens, mj: local ?? mj }
+      return opened
+    }
     const capture = (children: IRNode[], name: () => string) => {
+      // The arguments render inside the unit the call opens.
+      const unit = openedUnit()
+      if (unit) this.enclosingUnits.unshift(unit)
       const body = this.renderChildren(children)
+      if (unit) this.enclosingUnits.shift()
       const captured = name()
       captures.push(`{% set ${captured} %}${body}{% endset %}`)
       return captured
     }
-    const plan = planComponentProps(comp, {
+    const plan = planComponentProps(markCallbackProps(comp, this.functionNames, (name) => this.scope.isBound(name)), {
       propsObjectName: this.propsObjectName,
       propsParams: this.propsParams,
       callerKeys: true,
@@ -935,13 +1131,17 @@ export class MinijinjaAdapter extends DslTemplateAdapter implements IRNodeEmitte
       entry: (entry) => {
         switch (entry.kind) {
           case 'value':
-            return emitAttrValue(entry.value, this.componentPropEmitter, entry.name)
+            return (
+              callbackMarkEntry(entry.name, entry.value, this.functionNames, (name) => this.scope.isBound(name), this.markedValueSpelling) ??
+              emitAttrValue(entry.value, this.componentPropEmitter, entry.name)
+            )
           case 'named-slot':
             return `${minijinjaHashKey(entry.name)}: ${capture(entry.children, () => `bf_prop_${this.childrenCaptureCounter++}`)}`
           case 'props-param':
             return `${minijinjaHashKey(entry.name)}: ${minijinjaIdent(entry.name)}`
           case 'slot-id':
-            return `${minijinjaHashKey('_bf_slot')}: '${entry.slotId}'`
+            // The slot is part of where the call sits (`placementEntries`).
+            return ''
           case 'children':
             return `${minijinjaHashKey('children')}: ${capture(entry.children, () => `bf_children_${comp.slotId ?? 'c' + this.childrenCaptureCounter++}`)}`
         }
@@ -955,7 +1155,11 @@ export class MinijinjaAdapter extends DslTemplateAdapter implements IRNodeEmitte
         return `({${minijinjaHashKey(name)}: ${v}} if bf.passed(${minijinjaHashKey(name)}, ${v} is defined) else {})`
       },
     })
-    const dict = isEmptyComponentProps(segments) ? '' : `, ${this.combineComponentPropSegments(segments)}`
+    // Where the call sits is an argument of its own, next to the props: no
+    // prop, spread or not, can override it or be taken for it.
+    const placement = placementEntries(comp, { enclosing: this.enclosingUnits, opened: openedUnit() })
+    const props = isEmptyComponentProps(segments) ? (placement.length > 0 ? '{}' : '') : this.combineComponentPropSegments(segments)
+    const dict = [props, placement.length > 0 ? `{${placement.join(', ')}}` : ''].filter((a) => a !== '').map((a) => `, ${a}`).join('')
     // A server component's child call says so: a "use client" child then
     // renders as a hydration root of its own (#4100).
     const call = this.serverOnly ? 'render_from_server' : 'render_child'

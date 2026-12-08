@@ -12,7 +12,7 @@ cargo add barefootjs
 
 ## Usage
 
-Build a minijinja environment over the compiled template directory with `backend_minijinja::build_environment`, create a root `BfInstance` for the render (`BfInstance::root`), then render a named component template with `backend_minijinja::render_named`. `load_manifest` / `register_components_from_manifest` wire up the component manifest emitted by the compiler, and a `bf-render` binary is included for rendering from the command line.
+Build a minijinja environment over the compiled template directory with `backend_minijinja::build_environment`, create a root `BfInstance` for the render (`BfInstance::root(session)`; the runtime mints scope ids itself, a host never names one), then render a named component template with `backend_minijinja::render_named`. `load_manifest` / `register_components_from_manifest` wire up the component manifest emitted by the compiler, and a `bf-render` binary is included for rendering from the command line.
 
 ### `undefined` and `null`
 
@@ -47,6 +47,7 @@ Key modules:
 | Module | Role |
 |--------|------|
 | `runtime` | the engine-agnostic `bf` object (`BfInstance`, `RenderSession`) |
+| `scope_id` | scope ids from the shared contract (FNV-1a, call and row paths, units), held to the shared golden vectors |
 | `backend_minijinja` | the minijinja engine backend |
 | `evaluator` | ParsedExpr evaluator for the `*_eval` helpers |
 | `manifest` | component manifest loading and registration |

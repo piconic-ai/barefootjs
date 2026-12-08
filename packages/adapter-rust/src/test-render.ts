@@ -132,6 +132,44 @@ export interface RenderOptions {
   componentName?: string
 }
 
+
+/**
+ * Runs `compile` and returns, with its result, the component IRs the adapter
+ * was handed, by component name. They are the compiler's own objects: the
+ * `.ir.json` a compile writes loses the `Set`s the adapter reads (a computed
+ * permanent key's `freeIdentifiers`).
+ */
+function compileKeepingIr<T>(
+  adapter: import('@barefootjs/jsx').TemplateAdapter,
+  compile: () => T,
+): { result: T; live: Map<string, ComponentIR> } {
+  const live = new Map<string, ComponentIR>()
+  const generate = adapter.generate
+  adapter.generate = function (ir, options) {
+    live.set(ir.metadata.componentName, ir)
+    return generate.call(adapter, ir, options)
+  }
+  try {
+    return { result: compile(), live }
+  } finally {
+    adapter.generate = generate
+  }
+}
+
+/**
+ * The root scope id the harness sends. A fixture that pins it (`__instanceId:
+ * '<ComponentName>_test'`, the shared-component fixtures) keeps it, and so
+ * does one that says nothing (`'test'`), so the shared fixtures match the
+ * scope ids Hono / Go emit. `__instanceId: null` is the scope-id conformance
+ * input: the runtime mints the root id itself, as it does for a page root a
+ * host renders (spec/scope-ids.md "Positions"); `null` here leaves the
+ * payload's `scope_id` out.
+ */
+function rootScopeIdOf(props: Record<string, unknown> | undefined): string | null {
+  if (props?.__instanceId === null) return null
+  return typeof props?.__instanceId === 'string' ? props.__instanceId : 'test'
+}
+
 export async function renderMinijinjaComponent(options: RenderOptions): Promise<string> {
   const { source, adapter, props, components, componentName: requestedName } = options
 
@@ -152,12 +190,18 @@ export async function renderMinijinjaComponent(options: RenderOptions): Promise<
   const childTemplates: Map<string, { template: string; ir: ComponentIR }> = new Map()
   if (components) {
     for (const [filename, childSource] of Object.entries(components)) {
-      const childResult = compileFixtureJSX(childSource, filename, { adapter, outputIR: true })
+      const { result: childResult, live } = compileKeepingIr(adapter, () => compileFixtureJSX(childSource, filename, { adapter, outputIR: true }))
       const childTemplateFiles = childResult.files.filter(f => f.type === 'markedTemplate')
       if (childTemplateFiles.length === 0) throw new Error(`No marked template for ${filename}`)
       const childIrFiles = childResult.files.filter(f => f.type === 'ir')
       if (childIrFiles.length === 0) throw new Error(`No IR output for ${filename}`)
-      const childIrs = childIrFiles.map(f => JSON.parse(f.content) as ComponentIR)
+      // The IR as the compiler built it, not its `.ir.json`: JSON turns the
+      // `Set`s the adapter reads (`freeIdentifiers` of a computed permanent
+      // key) into plain objects.
+      const childIrs = childIrFiles.map(f => {
+        const parsed = JSON.parse(f.content) as ComponentIR
+        return live.get(parsed.metadata.componentName) ?? parsed
+      })
       if (childTemplateFiles.length === 1) {
         childTemplates.set(childIrs[0].metadata.componentName, { template: childTemplateFiles[0].content, ir: childIrs[0] })
       } else {
@@ -286,10 +330,7 @@ export async function renderMinijinjaComponent(options: RenderOptions): Promise<
       await Bun.write(resolve(tempDir, `${toSnakeCase(childName)}.j2`), template)
     }
 
-    // Honour `__instanceId` from props for the root scope id so
-    // shared-component fixtures (which pin `<ComponentName>_test`) match
-    // cross-adapter; default to 'test' otherwise.
-    const rootScopeIdRaw = typeof props?.__instanceId === 'string' ? props.__instanceId : 'test'
+    const rootScopeIdRaw = rootScopeIdOf(props)
 
     // Build the JSON payload's `vars` field (a plain JS object — the JSON
     // equivalent of `buildPythonProps`'s Python dict SOURCE, minus the
@@ -306,7 +347,7 @@ export async function renderMinijinjaComponent(options: RenderOptions): Promise<
     const payload: Record<string, unknown> = {
       templates_dir: tempDir,
       entry: toSnakeCase(componentName),
-      scope_id: rootScopeIdRaw,
+      ...(rootScopeIdRaw === null ? {} : { scope_id: rootScopeIdRaw }),
       vars,
       children: childrenPayload,
       ...buildSeedPayload(props, ir),

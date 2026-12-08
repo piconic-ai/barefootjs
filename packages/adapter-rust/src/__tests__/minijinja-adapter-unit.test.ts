@@ -821,7 +821,7 @@ describe('MinijinjaAdapter - server components (#4100)', () => {
     expect(template).not.toContain('bf.hydration_attrs()')
     expect(template).not.toContain('bf.props_attr()')
     expect(template).not.toContain('bf.client_root(')
-    expect(template).toContain("{{ bf.render_from_server('avatar', {'name': name, '_bf_slot': 's0'}) | safe }}")
+    expect(template).toContain("{{ bf.render_from_server('avatar', {'name': name}, {'slot': 's0'}) | safe }}")
   })
 
   test('a fragment-rooted no-directive component asks for its scope comment without props', () => {

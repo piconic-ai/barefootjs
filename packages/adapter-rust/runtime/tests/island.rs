@@ -6,6 +6,7 @@
 //! and `Counter({ start = 5 })`.
 
 use barefootjs::num::JsValue;
+use barefootjs::scope_id::{scope_id, ScopePosition, ScopeUnit};
 use barefootjs::{backend_minijinja, BfInstance, RenderSession};
 use std::collections::BTreeMap;
 use std::path::PathBuf;
@@ -37,11 +38,13 @@ impl Drop for TempDir {
 const LIKE_BUTTON: &str = "{% set _bf_pre0 = bf.register_preload('/client/runtime.js') %}
 {% set _bf_reg0 = bf.register_script('/client/LikeButton.js') %}
 {% set likes = initial %}
+{% set bf = bf.client_root('LikeButton') %}
 <button class=\"like\" bf-s=\"{{ bf.scope_attr() }}\" {{ bf.hydration_attrs() | safe }} {{ bf.props_attr() | safe }}>{% if liked %}{{ bf.string('♥') }}{% else %}{{ bf.string('♡') }}{% endif %}{{ bf.string(' ') }}{{ bf.string(likes) }}</button>
 ";
 const COUNTER: &str = "{% set _bf_pre0 = bf.register_preload('/client/runtime.js') %}
 {% set _bf_reg0 = bf.register_script('/client/Counter.js') %}
 {% set count = start %}
+{% set bf = bf.client_root('Counter') %}
 <button class=\"counter\" bf-s=\"{{ bf.scope_attr() }}\" {{ bf.hydration_attrs() | safe }} {{ bf.props_attr() | safe }}>{{ bf.string(count) }}</button>
 ";
 const HOST: &str = "{% for e in entries %}<article><h2>{{ e.title }}</h2>{{ bf.island('LikeButton', {'id': e.id, 'initial': e.likes}) }}</article>
@@ -64,7 +67,7 @@ fn render_host(session: Arc<RenderSession>) -> String {
     dir.write("Counter.j2", COUNTER);
     dir.write("index.j2", HOST);
     let env = backend_minijinja::build_environment(&dir.0);
-    let root = BfInstance::root(Arc::clone(&session), "");
+    let root = BfInstance::root(Arc::clone(&session));
     let entries = r#"{"entries": [{"id": 1, "title": "<First>", "likes": 12}, {"id": 2, "title": "Second", "likes": 3}]}"#;
     let vars = JsValue::from_json(&serde_json::from_str(entries).unwrap());
     backend_minijinja::render_named(&env, "index", root.as_mj_value(), &vars).unwrap()
@@ -84,12 +87,30 @@ fn instances_get_their_own_scope_props_and_values() {
     assert_eq!(scopes.len(), 3, "{html}");
     let unique: std::collections::BTreeSet<_> = scopes.iter().collect();
     assert_eq!(unique.len(), 3, "every island has its own bf-s: {scopes:?}");
-    assert!(scopes[0].starts_with("LikeButton_") && scopes[0].len() == "LikeButton_".len() + 6, "{}", scopes[0]);
+    // Each is a root of its own: the id the contract gives the Nth root of a
+    // name (empty call path, occurrence number N, document unit), in render order.
+    let root_id = |name: &str, k: u64| {
+        let position = ScopePosition::Root { unit: ScopeUnit::Document, path: String::new(), async_ordinals: Vec::new() };
+        scope_id(name, &position, k)
+    };
+    assert_eq!(scopes, vec![root_id("LikeButton", 0), root_id("LikeButton", 1), root_id("Counter", 0)]);
 
     assert!(html.contains("bf-p='{&#34;id&#34;:1,&#34;initial&#34;:12}'>♡ 12</button>"), "{html}");
     assert!(html.contains("bf-p='{&#34;id&#34;:2,&#34;initial&#34;:3}'>♡ 3</button>"), "{html}");
     assert!(html.contains("<article><h2>&lt;First&gt;</h2><button class=\"like\""), "host markup untouched: {html}");
     assert!(html.contains(" bf-r=\"\" >5</button>"), "omitted prop takes its default: {html}");
+}
+
+/// The ids follow from the page, not from chance: another render of it (a new
+/// session) gives the same ones.
+#[test]
+fn a_second_render_of_the_page_gives_the_same_ids() {
+    let render = || {
+        let session = RenderSession::new();
+        session.set_manifest(manifest());
+        render_host(session)
+    };
+    assert_eq!(render(), render());
 }
 
 #[test]
@@ -109,7 +130,7 @@ fn unknown_component_is_an_error() {
     let env = backend_minijinja::build_environment(&dir.0);
     let session = RenderSession::new();
     session.set_manifest(manifest());
-    let root = BfInstance::root(session, "");
+    let root = BfInstance::root(session);
     let err = backend_minijinja::render_named(&env, "index", root.as_mj_value(), &JsValue::Object(BTreeMap::new())).unwrap_err();
     assert!(format!("{err:#}").contains("island \"Nope\" is not a component in the build manifest"), "{err:#}");
 }
@@ -119,12 +140,12 @@ fn manifest_components_render_as_children() {
     // `Panel.tsx` exports `Panel` and `PanelItem`; the island's own
     // `render_child('panel_item', ...)` resolves without hand-registering.
     let dir = TempDir::new("siblings");
-    dir.write("Panel.j2", "<div bf-s=\"{{ bf.scope_attr() }}\">{{ bf.render_child('panel_item', {'label': 'a'}) }}</div>\n");
-    dir.write("PanelItem.j2", "<i bf-s=\"{{ bf.scope_attr() }}\">{{ label }}:{{ 'on' if on else 'off' }}</i>\n");
-    dir.write("Wrapper.j2", "<p bf-s=\"{{ bf.scope_attr() }}\">{{ bf.render_child('panel_item', {'label': 'b'}) }}</p>\n");
-    dir.write("Shelf.j2", "<p bf-s=\"{{ bf.scope_attr() }}\">{{ bf.render_child('chip', {}) }}</p>\n");
+    dir.write("Panel.j2", "{% set bf = bf.client_root('Panel') %}<div bf-s=\"{{ bf.scope_attr() }}\">{{ bf.render_child('panel_item', {'label': 'a'}) }}</div>\n");
+    dir.write("PanelItem.j2", "{% set bf = bf.client_root('PanelItem') %}<i bf-s=\"{{ bf.scope_attr() }}\">{{ label }}:{{ 'on' if on else 'off' }}</i>\n");
+    dir.write("Wrapper.j2", "{% set bf = bf.client_root('Wrapper') %}<p bf-s=\"{{ bf.scope_attr() }}\">{{ bf.render_child('panel_item', {'label': 'b'}) }}</p>\n");
+    dir.write("Shelf.j2", "{% set bf = bf.client_root('Shelf') %}<p bf-s=\"{{ bf.scope_attr() }}\">{{ bf.render_child('chip', {}) }}</p>\n");
     std::fs::create_dir_all(dir.0.join("widgets")).unwrap();
-    dir.write("widgets/Chip.j2", "<b bf-s=\"{{ bf.scope_attr() }}\">c</b>\n");
+    dir.write("widgets/Chip.j2", "{% set bf = bf.client_root('Chip') %}<b bf-s=\"{{ bf.scope_attr() }}\">c</b>\n");
     dir.write("index.j2", "{{ bf.island('Panel') }}|{{ bf.island('Wrapper') }}|{{ bf.island('Shelf') }}");
     let env = backend_minijinja::build_environment(&dir.0);
     let json = r#"{"Panel": {"markedTemplate": "PanelItem.j2", "components": {
@@ -135,7 +156,7 @@ fn manifest_components_render_as_children() {
         "widgets/Chip": {"markedTemplate": "widgets/Chip.j2", "components": {"Chip": {"markedTemplate": "widgets/Chip.j2"}}}}"#;
     let manifest = Arc::new(JsValue::from_json(&serde_json::from_str(json).unwrap()));
     let render = |session: Arc<RenderSession>| {
-        let root = BfInstance::root(Arc::clone(&session), "");
+        let root = BfInstance::root(Arc::clone(&session));
         backend_minijinja::render_named(&env, "index", root.as_mj_value(), &JsValue::Object(BTreeMap::new())).unwrap()
     };
 
@@ -179,16 +200,16 @@ fn a_server_only_tree_in_an_island_names_no_host() {
     let dir = TempDir::new("server-only");
     dir.write(
         "Page.j2",
-        "<main bf-s=\"{{ bf.scope_attr() }}\" {{ bf.hydration_attrs(false) | safe }}>{{ bf.render_from_server('row', {'_bf_slot': 's0'}) | safe }}</main>\n",
+        "{% set bf = bf.server_root('Page') %}<main bf-s=\"{{ bf.scope_attr() }}\" {{ bf.hydration_attrs(false) | safe }}>{{ bf.render_from_server('row', {}, {'slot': 's0'}) | safe }}</main>\n",
     );
-    dir.write("Row.j2", "<p bf-s=\"{{ bf.scope_attr() }}\" {{ bf.hydration_attrs(false) | safe }}>r</p>\n");
+    dir.write("Row.j2", "{% set bf = bf.server_root('Row') %}<p bf-s=\"{{ bf.scope_attr() }}\" {{ bf.hydration_attrs(false) | safe }}>r</p>\n");
     dir.write("index.j2", "{{ bf.island('Page') }}");
     let env = backend_minijinja::build_environment(&dir.0);
     let json = r#"{"Page": {"markedTemplate": "Page.j2", "components": {
         "Page": {"markedTemplate": "Page.j2"}, "Row": {"markedTemplate": "Row.j2"}}}}"#;
     let session = RenderSession::new();
     session.set_manifest(Arc::new(JsValue::from_json(&serde_json::from_str(json).unwrap())));
-    let root = BfInstance::root(Arc::clone(&session), "");
+    let root = BfInstance::root(Arc::clone(&session));
 
     let html =
         backend_minijinja::render_named(&env, "index", root.as_mj_value(), &JsValue::Object(BTreeMap::new())).unwrap();
