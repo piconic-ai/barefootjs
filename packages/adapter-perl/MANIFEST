@@ -30,6 +30,8 @@ t/render_child.t
 t/render_from_server.t
 t/scope_comment.t
 t/scope_id_suffix.t
+t/scope_id_vectors.t
+t/scope_ids.t
 t/search_params.t
 t/spread_attrs.t
 t/template_primitives.t
