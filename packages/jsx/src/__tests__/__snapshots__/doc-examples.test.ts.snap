@@ -2069,7 +2069,7 @@ hydrate('Counter', { init: initCounter, template: (_p) => \`<div><span bf="s1">C
 export function Counter(_p, __bfKey) { return createComponent('Counter', _p, __bfKey) }"
 `;
 
-exports[`docs/core/adapters/hono-adapter.md doc-examples L96 — (no label) 1`] = `
+exports[`docs/core/adapters/hono-adapter.md doc-examples L100 — (no label) 1`] = `
 "import { $c, createComponent, hydrate, initChild, markupOrEmpty, renderChild } from '@barefootjs/client/runtime'
 import '/* @bf-child:BfScripts */'
 
