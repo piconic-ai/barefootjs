@@ -1,5 +1,63 @@
 # @barefootjs/go-template
 
+## 0.43.0
+
+### Minor Changes
+
+- e3dce53: Go: scope ids are derived from where each instance renders (`spec/scope-ids.md`), so the same page renders the same ids on every request and equal to the Hono reference's. The Go runtime ports the contract (`runtime/scope_id.go`: FNV-1a, the call and row paths, the unit tags and the occurrence rule), held to `packages/adapter-tests/vectors/scope-ids.json`, and `Renderer.Render`, `RenderFragment` and `Island` assign every id of a component tree when a render begins. No `randomID` or random suffix remains in the runtime or in generated code.
+  
+  A component written in a `<Region>` or a `data-bf-permanent` node whose host is outside it is now an independent root, as on Hono: no `bf-h` / `bf-m`, a root marker and a `bf-p` of its own, and a `bf-call` naming the slot its host would have given it. A signal, a memo or a value read from one passed to such a root is refused at render time with the compiler's words (BF121 where the compiler can prove the crossing; the render refuses the rest, because only the callee knows which unit it opens). A component without the directive in a loop row takes the loop's slot scope, and a row whose key is the empty string keeps `data-key=""`.
+  
+  **Breaking (public Go signatures).** No scope id is an input any more, so a host can neither name nor pin one:
+  
+  - The generated `<Name>Input` has no `ScopeID` and no `BfParent` field. Delete `ScopeID: ...` from literals and `row.BfParent = ...` / `row.ScopeID = ""` from route handlers; the render assigns the host link from the slot a row records (`BfMount`). `ScopeID` on a Props value is written by the render, not read from you.
+  - `Renderer.RenderFragment(opts, scripts, portals)` is now `RenderFragment(opts, islands)`: pass one `*bf.Islands` (`bf.NewIslands()`) for the whole response. Its scope set is what tells two islands of one name apart.
+  - The generated `BfDataKey` field is a `*string` (`bf.RowKey(v)`), not a `string`, so that an empty key is a key (a nil pointer is no key). `bf_row_scope` takes the row path (`bf_row`) and returns an error.
+  - `Render`, `RenderFragment` and `Island` render a copy of the props they are given (the component Props, and the slices and maps they hold; application data a component only reads stays shared), so the caller's value is never written to and one Props value can be placed twice. Read ids from the rendered HTML, not from your props.
+  - Generated Props gain `BfSlot`, `BfUnit`, `BfUnsendable`, `BfCall`, `BfRow` and `Scopes` (`json:"-"`). An app that executes a component template directly, without a `Renderer`, calls `bf.AssignScopes(&props, bf.NewScopeSet())` after building the props and before `bf.PropagatePortals`.
+  
+  Upgrade the Go runtime (`github.com/barefootjs/runtime/bf`) together with the compiler, and regenerate the components file.
+  
+  Limits of a Go render, which has no per-request unit context: a unit is read from what the compiler sees in the source (the region or literal permanent key around a call, and the unit a component's own root opens). A callee of another build that opens a unit, a permanent key computed at render and an async streaming boundary (`bfAsyncBoundary` renders in its own set) are not tracked.
+- 8e95f5e: Go: a component without `"use client"` no longer sends its props to the browser, as on Hono. Its template emits no `bf-p` and no `bf-r`, no client JS is built for it, and each `"use client"` component it renders is a hydration root of its own that carries only the props passed to it.
+  
+  **Breaking.** A server component can no longer contain a function prop to a client component (`BF004`), an event handler or `ref` (`BF005`), a `/* @client */` expression (`BF006`) or a `Context.Provider` (`BF007`). Each error names the fix; adding `"use client"` to the file fixes all four.
+  
+  Upgrade the Go runtime (`github.com/barefootjs/runtime/bf`) together with the compiler, and regenerate the components file: compiled templates now call `bfServerHostAttrs`, `bfServerScopeComment` and `bf_from_server`, and the Props struct of a server component declares `BfNoHost`. `Renderer.Render`, `RenderFragment` and `Island` settle what those read. An app that executes a component template directly, without a `Renderer`, calls `bf.PropagateServer(&props, scripts)` first, as it calls `bf.PropagatePortals`.
+  
+  `bf_with_props` now also records the overridden field in the copy's hydration payload, so a client component rendered per row by a server component serializes the row's value.
+
+### Patch Changes
+
+- 9e06d2d: A loop-row component that hands a per-row prop to a component in its own template now renders that component with the row's value. `items.map(item => <Row key={item.id} n={item.n}><b>{item.label}</b></Row>)`, where `Row` renders `<RowCounter initial={n} />`, used to render every row's `RowCounter` with the zero value: the row's `n` was patched onto the already-built `RowProps`, after its constructor had built `RowCounter`'s props. The same held for a component inside an element row (`<li><Row n={item.n} /></li>`). Such a row component now has its constructor re-run per row (`bf_reprops`). A row component that can't be rebuilt (it collects a rest object, for example) is refused with `BF101` in place of the silently wrong render; mark the loop `/* @client */` to render it in the browser.
+  
+  Whether a component can be rebuilt per row no longer depends on the order a build compiles its files in, or on a same-file component being declared before the one that renders it. A cross-file component in an element row that seeds a signal from a per-row prop was refused with `BF101` for that reason alone.
+  
+  A row component whose destructure default reads a prop set per row (`function Row({ n, second = n })` rendered as `<Row n={item.n} />`) now computes the default from the row's `n`; it used to keep the value computed from the zero `n`. A rebuilt row component keeps a prop its caller left out as left out, so its default is computed again.
+  
+  Dynamic JSX passed to a prop that another prop's destructure default reads (`function Row({ header, fallback = header })` rendered as `<Row header={<i>{n}</i>} />`) is refused with `BF101`: the default is computed before the JSX is delivered, and `fallback` used to render empty. Passing `fallback` itself compiles as before.
+- 96a0c29: Test harness only, no runtime behavior change: each adapter's `test-render` gains an island renderer for the shared island conformance suite in `@barefootjs/adapter-tests`. The renderer calls the runtime's `island(name, props)` from a host the test owns, against a project laid out the way `vite build` writes it. The Rust `bf-render` binary and the Pebble runtime jar's `Main` gain an island mode for that renderer; their existing single-render mode is unchanged.
+- 1af19c3: Declare a known payload difference: when a component without `"use client"` passes several JSX children to a `"use client"` component, the template adapters leave `children` out of its `bf-p`, where Hono writes each JSX value as `null`. Recorded as the limitation `jsx-children-dropped-from-client-payload`; rendered markup is unchanged.
+- 8459ecd: Write a non-finite number prop as `null` in the hydration payload on every runtime.
+  
+  The payload (`bf-p`, and the JSON of a fragment root's `<!--bf-scope:…-->` comment) is `JSON.stringify` of the props on the Hono reference, where `NaN`, `Infinity` and `-Infinity` are `null` at any depth.
+  
+  - **Perl** (Mojolicious, Text::Xslate): the number went to the host's encoder as it was. `Mojo::JSON` wrote it as a string in Perl's own spelling (`"Inf"`, `"NaN"`), so the client hydrated with a string where the server printed a number, and `JSON::PP` wrote a bare `Inf` / `NaN`, which is not JSON, so the payload did not parse.
+  - **Ruby** (ERB): `JSON.generate` raised on the float, which aborted the render.
+  - **Go**: a non-finite float in a struct-typed prop (`range: { min: number; max: number }`) failed the render with `json: unsupported value: +Inf`, for a server-only component too. Top-level props, slices and maps already wrote `null`. The `JSON.stringify` helper takes the same encoding. A struct with an embedded field is not rebuilt and still reports the float.
+  - **Go**: a value of a recursive container type (`type Tree []Tree`, or `type A []B` with `type B []A`) overflowed the stack in `JSON` and the hydration payload, an empty one included. It is now written as the encoder writes it.
+  - **Python** (Jinja): the default encoder already wrote `null`; a host's own `json_encoder` now never receives the float.
+  
+  A string that spells such a number (`'Infinity'`, `'nan'`) stays a string. The server HTML still prints the number as JS does (`Infinity`, `-Infinity`, `NaN`).
+- 9437052: Test declarations only, no runtime behavior change: the shared scope-id suite in `@barefootjs/adapter-tests` holds every adapter to the Hono reference's scope ids. The Hono `test-render` gains a `calls` option that renders several sibling roots of one component in one response. Each template adapter's `renderDivergences` also names the new corpus fixtures it renders differently from the reference.
+- Updated dependencies [8438ca4]
+- Updated dependencies [07f6ae9]
+- Updated dependencies [48e38bc]
+- Updated dependencies [c01c807]
+- Updated dependencies [1123ef1]
+- Updated dependencies [a993335]
+  - @barefootjs/shared@0.43.0
+
 ## 0.42.0
 
 ### Minor Changes

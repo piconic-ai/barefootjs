@@ -1,5 +1,36 @@
 # @barefootjs/php
 
+## 0.43.0
+
+### Minor Changes
+
+- 0729793: Twig and Blade renders no longer put a random suffix in a component's `bf-s`. The PHP runtime (`@barefootjs/php`) mints `Name_<6 base36>` from where the instance renders (spec/scope-ids.md; `Barefoot\ScopeId`, held to the shared golden vectors by `tests/test_scope_id_vectors.php`): a component placed by a compiled parent takes its host's slot scope and the row path of the loops around the call, a root nothing compiled placed (the page's own component, an `island`) takes an empty call path, and a per-render used-set settles repeats, so the same page renders to the same ids on every request. Ids equal the Hono reference's, including roots. An id carries a unit tag (`.region`, `~permanent-key`) when the instance renders inside a `<Region>` or a `data-bf-permanent` element. `random_bytes` / `random_int` suffixes are gone from the runtime.
+  
+  An interactive component that renders in another unit than the component that rendered it (a child written inside a `<Region>` or a `data-bf-permanent` node) is now an independent root, as on Hono: no `bf-h` / `bf-m`, a root marker, a `bf-p` of its own and `bf-call` naming the call site. A signal, a memo or a value read from one given to an independent root raises a `TypeError` at render, and so does a function a host passes; the compiler still reports BF121 where it can prove the crossing. A server component's loop row names its instance below the host's slot scope. The index of a `.filter().map()` row (its explicit index parameter and the index it hashes into a component's scope id) is its place among the kept rows, not in the source array, as in JS.
+  
+  **Breaking, host API.** The runtime always mints; a host can no longer name a scope id. `$bf->_scope_id(...)` is for the runtime and tests only, and `rand_suffix()` helpers in a host's child renderers are gone. Upgrade `@barefootjs/php` together with the compiler and rebuild your templates: compiled templates now start with `bf.client_root('Name'[, unit])` / `bf.server_root('Name'[, unit])` (Twig) or `$bf->client_root(...)` / `$bf->server_root(...)` (Blade) after their seeds and wrap component loops in `row_push(key)` / `row_pop()`, so a template built by an earlier version renders without a scope id.
+  
+  - A page root: create the `BarefootJS` and render. Do not call `_scope_id(...)` or build a suffix with `random_bytes`.
+  - A hand-written child renderer registered with `register_child_renderer`: build the child with `$bf->child_of($caller, $props)` (it takes the placement keys, the callback marks (a function the caller wrote is passed as a `CallbackMark` in its place) and the JSX `key` off `$props`, places the child by host scope and slot, row path and unit, and shares the render's script / preload / portal collectors, renderer registry and used-set) and render its template. Do not set the child's scope id, `_is_child`, `_bf_parent` or `_bf_mount`, and do not read `_bf_slot` from the props. `manifestChildRenderer` no longer takes a scope name.
+  - Several roots in one response, or an island built by hand: share the page's collectors with `$root->shareWith($island)` instead of copying them one by one.
+  - `$bf->island(name, props)` and the manifest renderers need no change. Two islands of one component are told apart by render order.
+  
+  The Twig, Blade and Laravel example apps show the new shape.
+- 1b6db26: Twig and Blade: a component without `"use client"` no longer sends its props to the browser, as on Hono. Its template emits no `bf-p` and no `bf-r`, no client JS is built for it, and each `"use client"` component it renders is a hydration root of its own that carries only the props passed to it.
+  
+  **Breaking.** A server component can no longer contain a function prop to a client component (`BF004`), an event handler or `ref` (`BF005`), a `/* @client */` expression (`BF006`) or a `Context.Provider` (`BF007`). Each error names the fix; adding `"use client"` to the file fixes all four.
+  
+  Upgrade `BarefootJS.php` together with the compiler: compiled templates now call `client_root(...)` and `render_from_server(...)` on the runtime. A child renderer registered with `register_child_renderer` needs no change.
+  
+  `scope_comment` writes `<` and `>` in its props JSON as `\u003c` / `\u003e`, so a prop value containing `-->` can no longer end the comment of a fragment-rooted component.
+
+### Patch Changes
+
+- 490f0f8: Resolve every export of a `ui/<name>/index` manifest entry, scoped by its export name.
+  
+  - `register_components_from_manifest` (Python, Ruby, PHP, Rust) registered such an entry only under its directory name, so a compiled template's `bf.render_child('toggle_group', ...)` for `ui/toggle-group/index` (and any second export of the module) failed with "no renderer registered". Each export in the entry's `components` map is now also registered under the snake_case key compiled templates call, with its own template and `ssrDefaults`, as the Perl runtime and Java `ManifestLoader` already did. An export key wins over another module's directory key whatever order the manifest lists them, and a renderer registered under a key before the bulk registration runs (by the host, or by an earlier registration the first `island` call repeats) is kept.
+  - A slotless child (a loop row's root) minted its scope id from its template path (`ui/badge/Badge_<suffix>`) or, in Java, from the directory name (`badge_<suffix>`). It is now scoped by its export name (`Badge_<suffix>`), the `<Name>_<suffix>` form every other render path emits; a build whose manifest has no `components` map keeps the template name.
+
 ## 0.42.0
 
 ### Minor Changes

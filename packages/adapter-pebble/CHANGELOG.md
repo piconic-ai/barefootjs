@@ -1,5 +1,39 @@
 # @barefootjs/pebble
 
+## 0.43.0
+
+### Minor Changes
+
+- 8b87ba7: Pebble renders no longer put a random suffix in a component's `bf-s`. The Java runtime (`dev.barefootjs.pebble.Bf`, `ScopeId`, held to the shared golden vectors) mints `Name_<6 base36>` from where the instance renders (spec/scope-ids.md): a component placed by a compiled parent takes its host's slot scope and the row path of the loops around the call, a root nothing compiled placed (the page's own component, an `island`) takes an empty call path, and a per-render used-set settles repeats, so the same page renders to the same ids on every request. Ids equal the Hono reference's, including roots. An id carries a unit tag (`.region`, `~permanent-key`) when the instance renders inside a `<Region>` or a `data-bf-permanent` element.
+  
+  An interactive component that renders in another unit than the component that rendered it (a child written inside a `<Region>` or a `data-bf-permanent` node) is now an independent root, as on Hono: no `bf-h` / `bf-m`, a root marker, a `bf-p` of its own and `bf-call` naming the call site. A signal, a memo or a value read from one given to an independent root throws an `IllegalArgumentException` at render, and so does a function the caller wrote; the compiler still reports BF121 where it can prove the crossing. A template is given data, never a function, so the runtime refuses a function it can see written at the call: an arrow, a function the component declares, or an expression that picks one (`ok ? setN : undefined`, `ok && setN`, `callbacks.pick` when `callbacks` is a local object literal that holds it, also through a test in its initializer where the call rebinds none of the names the test reads). A spread of an object the template cannot read (`{ pick: setN, ...props.extra }`) hides the function only where the caller's object holds the key, which the template checks at render (`bf.has_key`). A function handed in from outside the component, or chosen by a test whose names the call rebinds (a row parameter that shadows a prop), is not seen (Hono refuses it by value at render). A loop row's root component now carries `bf-h` / `bf-m`, as on Hono, and a server component's root in a loop row takes the host's slot scope. The index of a `.filter().map()` row (its explicit index parameter and the index it hashes into a component's scope id) is its place among the kept rows, not in the source array, as in JS.
+  
+  **Breaking, host API.** The runtime always mints; a host can no longer name a scope id. `new Bf(rootScopeId, engine, manifest[, rootProps])` is now `new Bf(engine, manifest[, rootProps])`, and `Bf.newRoot(rootScopeId, sibling[, rootProps])` is now `Bf.newRoot(sibling[, rootProps])` (the new root shares the sibling's scope-id used-set, so the ids of one page stay distinct). The root template names itself, so no separate mint call is needed on the render value; `integrations/spring` is updated. Upgrade the Java runtime together with the compiler: compiled templates now start with `bf.client_root('Name'[, unit])` or `bf.server_root('Name'[, unit])` (after their seeds) and wrap component loops in `bf.row_push(key)` / `bf.row_pop()`.
+- 53a625f: Pebble: a component without `"use client"` no longer sends its props to the browser, as on Hono. Its template emits no `bf-p` and no `bf-r`, no client JS is built for it, and each `"use client"` component it renders is a hydration root of its own that carries only the props passed to it.
+  
+  **Breaking.** A server component can no longer contain a function prop to a client component (`BF004`), an event handler or `ref` (`BF005`), a `/* @client */` expression (`BF006`) or a `Context.Provider` (`BF007`). Each error names the fix; adding `"use client"` to the file fixes all four.
+  
+  Upgrade the Java runtime (`dev.barefootjs.pebble.Bf`) together with the compiler: compiled templates now call `client_root(...)` and `render_from_server(...)` on it.
+  
+  `scope_comment` writes `<` and `>` in its props JSON as `\u003c` / `\u003e`, so a prop value containing `-->` can no longer end the comment of a fragment-rooted component.
+
+### Patch Changes
+
+- 96a0c29: Test harness only, no runtime behavior change: each adapter's `test-render` gains an island renderer for the shared island conformance suite in `@barefootjs/adapter-tests`. The renderer calls the runtime's `island(name, props)` from a host the test owns, against a project laid out the way `vite build` writes it. The Rust `bf-render` binary and the Pebble runtime jar's `Main` gain an island mode for that renderer; their existing single-render mode is unchanged.
+- 1af19c3: Declare a known payload difference: when a component without `"use client"` passes several JSX children to a `"use client"` component, the template adapters leave `children` out of its `bf-p`, where Hono writes each JSX value as `null`. Recorded as the limitation `jsx-children-dropped-from-client-payload`; rendered markup is unchanged.
+- 9437052: Test declarations only, no runtime behavior change: the shared scope-id suite in `@barefootjs/adapter-tests` holds every adapter to the Hono reference's scope ids. The Hono `test-render` gains a `calls` option that renders several sibling roots of one component in one response. Each template adapter's `renderDivergences` also names the new corpus fixtures it renders differently from the reference.
+- 490f0f8: Resolve every export of a `ui/<name>/index` manifest entry, scoped by its export name.
+  
+  - `register_components_from_manifest` (Python, Ruby, PHP, Rust) registered such an entry only under its directory name, so a compiled template's `bf.render_child('toggle_group', ...)` for `ui/toggle-group/index` (and any second export of the module) failed with "no renderer registered". Each export in the entry's `components` map is now also registered under the snake_case key compiled templates call, with its own template and `ssrDefaults`, as the Perl runtime and Java `ManifestLoader` already did. An export key wins over another module's directory key whatever order the manifest lists them, and a renderer registered under a key before the bulk registration runs (by the host, or by an earlier registration the first `island` call repeats) is kept.
+  - A slotless child (a loop row's root) minted its scope id from its template path (`ui/badge/Badge_<suffix>`) or, in Java, from the directory name (`badge_<suffix>`). It is now scoped by its export name (`Badge_<suffix>`), the `<Name>_<suffix>` form every other render path emits; a build whose manifest has no `components` map keeps the template name.
+- Updated dependencies [8438ca4]
+- Updated dependencies [07f6ae9]
+- Updated dependencies [48e38bc]
+- Updated dependencies [c01c807]
+- Updated dependencies [1123ef1]
+- Updated dependencies [a993335]
+  - @barefootjs/shared@0.43.0
+
 ## 0.42.0
 
 ### Minor Changes
