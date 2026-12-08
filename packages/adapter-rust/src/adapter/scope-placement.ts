@@ -183,16 +183,35 @@ export function callbackMarkEntry(
   const parsed = CALLBACK_VALUES.get(value)
   if (!parsed) return null
   const isFunction = functionReader(name, functionNames, isBound)
+  const nullish: ParsedExpr = { kind: 'literal', value: null, literalType: 'null' }
+  // Whether the value `node` selects holds (`truthy`) or is present (not
+  // `null`/`undefined`): a function the caller wrote always is, which the
+  // template cannot read off a value it never receives; any other operand is
+  // read as the adapter reads it.
+  const truthy = (node: ParsedExpr): string => selected(node, 'truthy')
+  const present = (node: ParsedExpr): string => selected(node, 'present')
+  const selected = (node: ParsedExpr, as: 'truthy' | 'present'): string => {
+    if (isFunction(node)) return 'true'
+    if (!carriesFunction(node, isFunction)) {
+      return spelling.test(as === 'truthy' ? node : { kind: 'binary', op: '!=', left: node, right: nullish })
+    }
+    const of = as === 'truthy' ? truthy : present
+    if (node.kind === 'conditional') return `(${of(node.consequent)} if ${truthy(node.test)} else ${of(node.alternate)})`
+    if (node.kind !== 'logical') return spelling.test(node)
+    // The value of `l op r`: `r` where `l` holds for `&&`, `l` otherwise (and the mirror for `||`, `??`).
+    if (node.op === '&&') return `(${of(node.right)} if ${truthy(node.left)} else ${of(node.left)})`
+    if (node.op === '||') return `(${of(node.left)} if ${truthy(node.left)} else ${of(node.right)})`
+    return `(${of(node.left)} if ${present(node.left)} else ${of(node.right)})`
+  }
   const spell = (node: ParsedExpr): string => {
     if (isFunction(node)) return 'bf.callback_mark()'
     if (!carriesFunction(node, isFunction)) return spelling.value(node)
-    if (node.kind === 'conditional') return `(${spell(node.consequent)} if ${spelling.test(node.test)} else ${spell(node.alternate)})`
+    if (node.kind === 'conditional') return `(${spell(node.consequent)} if ${truthy(node.test)} else ${spell(node.alternate)})`
     if (node.kind !== 'logical') return spelling.value(node)
-    // `a && f` is `f` where `a` holds and `a` otherwise; `a || f` the other way round.
-    if (node.op === '&&') return `(${spell(node.right)} if ${spelling.test(node.left)} else ${spell(node.left)})`
-    if (node.op === '||') return `(${spell(node.left)} if ${spelling.test(node.left)} else ${spell(node.right)})`
-    const present: ParsedExpr = { kind: 'binary', op: '!=', left: node.left, right: { kind: 'literal', value: null, literalType: 'null' } }
-    return `(${spell(node.left)} if ${spelling.test(present)} else ${spell(node.right)})`
+    // `a && f` is `f` where `a` holds and `a` otherwise; `a || f` the other way round; `a ?? f` is `a` where it is present.
+    if (node.op === '&&') return `(${spell(node.right)} if ${truthy(node.left)} else ${spell(node.left)})`
+    if (node.op === '||') return `(${spell(node.left)} if ${truthy(node.left)} else ${spell(node.right)})`
+    return `(${spell(node.left)} if ${present(node.left)} else ${spell(node.right)})`
   }
   return `${minijinjaHashKey(name)}: ${spell(parsed)}`
 }
