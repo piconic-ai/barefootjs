@@ -426,6 +426,7 @@ const PAGE = (pinned: boolean, attrs: string, via: 'Dock' | 'Slot') => `
 'use client'
 import { ${via} } from './${via.toLowerCase()}'
 export function Page(props: { enabled?: boolean; rest?: Record<string, unknown>; before?: Record<string, unknown>; after?: Record<string, unknown>; onPick?: null }) {
+  function handler() { void 0 }
   return (
     <section>
       <${via} ${attrs.includes('$PINNED') ? attrs.replaceAll('$PINNED', String(pinned)) : `pinned={${pinned}} ${attrs}`} />
@@ -451,6 +452,13 @@ const CALLBACK_VARIANTS: { title: string; attrs: string; via?: 'Slot'; rest: Rec
   { title: 'a callback selected by a conditional that selects nothing', attrs: 'onPick={props.enabled ? () => {} : undefined}', rest: {}, own: { enabled: false }, refusedWhenPinned: false },
   { title: 'a callback behind && that holds', attrs: 'onPick={props.enabled && (() => {})}', rest: {}, own: { enabled: true }, refusedWhenPinned: true },
   { title: 'a callback behind && that does not hold', attrs: 'onPick={props.enabled && (() => {})}', rest: {}, own: { enabled: false }, refusedWhenPinned: false },
+  { title: 'a declared function and undefined', attrs: 'onPick={handler && undefined}', rest: {}, refusedWhenPinned: false },
+  { title: 'a declared function or undefined', attrs: 'onPick={handler || undefined}', rest: {}, refusedWhenPinned: true },
+  { title: 'a declared function and a nullish fallback', attrs: 'onPick={handler ?? undefined}', rest: {}, refusedWhenPinned: true },
+  { title: 'a nullish prop with a callback fallback that is used', attrs: 'onPick={props.onPick ?? (() => {})}', rest: {}, refusedWhenPinned: true },
+  { title: 'a nullish prop with a callback fallback that is not used', attrs: 'onPick={props.enabled ?? (() => {})}', rest: {}, own: { enabled: false }, refusedWhenPinned: false },
+  { title: 'a logical expression whose operand is itself a conditional callback', attrs: 'onPick={(props.enabled ? () => {} : undefined) && (() => {})}', rest: {}, own: { enabled: false }, refusedWhenPinned: false },
+  { title: 'a conditional whose test is a conditional callback that is selected', attrs: 'onPick={(props.enabled ? () => {} : undefined) ? handler : undefined}', rest: {}, own: { enabled: true }, refusedWhenPinned: true },
   { title: 'a conditional callback a wrapper hands on', attrs: 'onPick={props.enabled ? () => {} : undefined}', via: 'Slot', rest: {}, own: { enabled: true }, refusedWhenPinned: true },
 ]
 
