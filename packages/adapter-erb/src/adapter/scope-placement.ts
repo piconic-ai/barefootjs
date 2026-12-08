@@ -46,15 +46,22 @@ export function unitRuby(unit: IRScopeUnit, attr: AttrValueRuby): string {
  * is computed (or empty) names none when the key comes out empty, and the
  * router reads the node as ordinary content (`Context#unit_permanent`).
  */
-function mayBeUnnamed(unit: IRScopeUnit): boolean {
+export function mayBeUnnamed(unit: IRScopeUnit): boolean {
   return unit.kind === 'permanent' && (unit.key.kind !== 'literal' || unit.key.value === '')
+}
+
+/** A unit an enclosing element opens, with the Ruby that stands for it where a call below reads it (see `ErbAdapter#renderElement`). */
+export interface EnclosingUnit {
+  unit: IRScopeUnit
+  ruby: string
 }
 
 /**
  * The Ruby expression for the unit a call renders in, as far as the caller
  * shows it: the unit the call opens, else the innermost unit written around it
  * (`enclosing`, innermost first, the units of the elements the call is written
- * inside, outside the component's own root element). A permanent node whose key
+ * inside, outside the component's own root element; a computed key is read
+ * where its element opens, since a loop below can bind the name again). A permanent node whose key
  * comes out empty opens nothing, so the next enclosing unit applies, as in the
  * reference; the chain ends at the first unit that always names itself, and a
  * chain that ends open falls back to the host's own unit. A call that is the
@@ -67,12 +74,13 @@ function mayBeUnnamed(unit: IRScopeUnit): boolean {
  */
 export function callUnitRuby(
   comp: Pick<IRComponent, 'opens'>,
-  enclosing: readonly IRScopeUnit[],
+  enclosing: readonly EnclosingUnit[],
   attr: AttrValueRuby,
 ): string | null {
   const chain: string[] = []
-  for (const unit of [...(comp.opens ? [comp.opens] : []), ...enclosing]) {
-    chain.push(unitRuby(unit, attr))
+  const units: EnclosingUnit[] = [...(comp.opens ? [{ unit: comp.opens, ruby: unitRuby(comp.opens, attr) }] : []), ...enclosing]
+  for (const { unit, ruby } of units) {
+    chain.push(ruby)
     if (!mayBeUnnamed(unit)) break
   }
   if (chain.length === 0) return null
@@ -106,7 +114,7 @@ function functionValuedNames(
 
 export interface PlacementContext {
   /** The units of the elements the call is written inside, innermost first (see `callUnitRuby`). */
-  enclosing: readonly IRScopeUnit[]
+  enclosing: readonly EnclosingUnit[]
   /** Spell a computed permanent key. */
   attr: AttrValueRuby
   /** Names the component declares as functions (local functions, function-valued consts, signal setters). */

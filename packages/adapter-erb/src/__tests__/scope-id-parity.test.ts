@@ -108,6 +108,29 @@ export function Shell({ rows }: { rows: { name: string; show: boolean }[] }) {
 `,
     props: { rows: [{ name: 'a', show: false }, { name: 'b', show: true }, { name: 'c', show: true }] },
   },
+  {
+    // The outer key is read where its element opens: a loop below binds the
+    // same name again.
+    name: 'an enclosing permanent key is read where its element opens',
+    source: `
+'use client'
+import { createSignal } from '@barefootjs/client'
+import { Leaf } from './leaf'
+export function Shell({ item, marker, rows }: { item: string; marker: string; rows: { name: string }[] }) {
+  const [open, setOpen] = createSignal(false)
+  return (
+    <div data-open={open() ? 'y' : 'n'} onClick={() => setOpen(v => !v)}>
+      <section data-bf-permanent={item}>
+        <div data-bf-permanent={marker}>
+          {rows.map(item => <Leaf key={item.name} name={item.name} />)}
+        </div>
+      </section>
+    </div>
+  )
+}
+`,
+    props: { item: 'outer', marker: '', rows: [{ name: 'a' }, { name: 'b' }] },
+  },
 ]
 
 const scopeIds = (html: string): string[] => [...html.matchAll(/ bf-s="([^"]+)"/g)].map(m => m[1]!)

@@ -54,7 +54,6 @@ import type {
   AttrValue,
   TypeInfo,
   TemplatePrimitiveRegistry,
-  IRScopeUnit,
 } from '@barefootjs/jsx'
 import {
   DslTemplateAdapter,
@@ -137,7 +136,7 @@ import {
   generateDerivedMemoSeed,
 } from './memo/seed.ts'
 import { collectProviderDataNames, collectStringValueNames } from './props/prop-classes.ts'
-import { ROW_INDEX_LOCAL, ROW_LOCAL, placementEntries, scopeHead, unitRuby } from './scope-placement.ts'
+import { ROW_INDEX_LOCAL, ROW_LOCAL, mayBeUnnamed, placementEntries, scopeHead, unitRuby, type EnclosingUnit } from './scope-placement.ts'
 
 export type { ErbAdapterOptions } from './lib/types.ts'
 import type { ErbAdapterOptions } from './lib/types.ts'
@@ -239,7 +238,9 @@ export class ErbAdapter extends DslTemplateAdapter implements IRNodeEmitter<ErbR
    * root element, innermost first: where a call written here sits
    * (`placementEntries`). Pushed while an element's children render.
    */
-  private enclosingUnits: IRScopeUnit[] = []
+  private enclosingUnits: EnclosingUnit[] = []
+  /** Names the locals that hold the units of elements with a computed key (`renderElement`). */
+  private unitLocalCounter = 0
   /** The component's root branches open different units (`IRMetadata.scopeUnits.rootVaries`). */
   private rootVaries = false
 
@@ -272,6 +273,7 @@ export class ErbAdapter extends DslTemplateAdapter implements IRNodeEmitter<ErbR
     ])
     this.rootVaries = ir.metadata.scopeUnits?.rootVaries === true
     this.enclosingUnits = []
+    this.unitLocalCounter = 0
   }
 
   protected contextConsumerSeed(ir: ComponentIR): string {
@@ -583,12 +585,19 @@ export class ErbAdapter extends DslTemplateAdapter implements IRNodeEmitter<ErbR
   renderElement(element: IRElement): string {
     // An element that opens a unit below the root is the unit of every call
     // written inside it (`enclosingUnits`).
+    // A computed key is read once, where the element opens, into a local: a
+    // loop below the element can bind the same name again, and the call reads
+    // the unit the element named.
     const opened = element.needsScope ? null : unitOpenedByElement(element)
-    if (opened) this.enclosingUnits.unshift(opened)
+    if (!opened) return this.atRootUnit(element, renderElementShell(element, this.elementShell))
+    const ruby = unitRuby(opened, value => this.attrValueRuby(value))
+    const local = mayBeUnnamed(opened) ? `__bf_unit_${this.unitLocalCounter++}` : null
+    this.enclosingUnits.unshift({ unit: opened, ruby: local ?? ruby })
     try {
-      return this.atRootUnit(element, renderElementShell(element, this.elementShell))
+      const rendered = this.atRootUnit(element, renderElementShell(element, this.elementShell))
+      return local ? `<%- ${local} = ${ruby} -%>\n${rendered}` : rendered
     } finally {
-      if (opened) this.enclosingUnits.shift()
+      this.enclosingUnits.shift()
     }
   }
 
