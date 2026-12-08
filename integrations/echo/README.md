@@ -107,12 +107,10 @@ func (t *TemplateRenderer) Render(w io.Writer, name string, data interface{}, c 
 
 ```go
 func counterHandler(c echo.Context) error {
-    props := CounterProps{
-        ScopeID: "counter-1",
-        Initial: 0,
-        Count:   0,
-    }
-    return c.Render(http.StatusOK, "Counter", props)
+    // The constructor names no scope id: the render assigns every id from
+    // the component's position.
+    props := NewCounterProps(CounterInput{Initial: bf.Some[float64](0)})
+    return c.Render(http.StatusOK, "Counter", &props)
 }
 ```
 

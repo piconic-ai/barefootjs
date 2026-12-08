@@ -90,6 +90,22 @@ export interface RenderOptions {
   islandCalls?: number
 }
 
+/**
+ * The root scope id the harness names: a string `__instanceId`, `null` when the
+ * runtime is to mint it (a root a host places), else `test`.
+ */
+function harnessRootScopeId(instanceId: unknown): string | null {
+  if (instanceId === null) return null
+  return typeof instanceId === 'string' ? instanceId : 'test'
+}
+
+/** The Go call that assigns the render's scope ids, minting the root's unless the harness names it. */
+function assignScopesCall(rootScopeId: string | null): string {
+  return rootScopeId === null
+    ? 'bf.AssignScopes(&props, scopes)'
+    : `bf.AssignScopesAs(&props, scopes, ${JSON.stringify(rootScopeId)})`
+}
+
 export async function renderGoTemplateComponent(options: RenderOptions): Promise<string> {
   const { source, adapter, props, components, componentModules, componentName: requestedName, islandCalls } = options
 
@@ -250,9 +266,6 @@ export async function renderGoTemplateComponent(options: RenderOptions): Promise
   // Replace package declaration to match main.go
   goTypes = goTypes.replace(/^package \w+/, 'package main')
 
-  // Remove "math/rand" import from types (randomID is defined in main.go)
-  goTypes = goTypes.replace(/\t"math\/rand"\n/, '')
-
   // Collect sibling-component type definitions (multi-component source).
   const siblingTypeBlocks: string[] = []
   for (const siblingIR of irs) {
@@ -261,7 +274,6 @@ export async function renderGoTemplateComponent(options: RenderOptions): Promise
     if (!siblingTypes) continue
     siblingTypes = siblingTypes.replace(/^package \w+\n*/, '')
     siblingTypes = siblingTypes.replace(/import\s*\([^)]*\)\n*/g, '')
-    siblingTypes = siblingTypes.replace(/\t"math\/rand"\n/g, '')
     siblingTypeBlocks.push(siblingTypes.trim())
   }
 
@@ -335,10 +347,12 @@ export async function renderGoTemplateComponent(options: RenderOptions): Promise
     // an array-of-objects prop emits e.g. `[]ToggleSetting{…}`, not `[]any`).
     const propsInit = buildGoPropsInit(componentName, props, ir, goTypes)
 
-    // Honour `__instanceId` from props for the root scope id so
-    // shared-component fixtures (which pin `<ComponentName>_test`) match
-    // cross-adapter; default to 'test' otherwise.
-    const rootScopeId = typeof props?.__instanceId === 'string' ? props.__instanceId : 'test'
+    // The root's scope id: `__instanceId` names it when a string (shared
+    // fixtures pin `<ComponentName>_test`; default 'test'), and a `null`
+    // (`MINT_ROOT_PROPS`) asks the runtime to mint it, as it does for a root a
+    // host places (no call path, occurrence number from the render's scope set).
+    // A Go host cannot name an id, so naming one is this harness's own feature.
+    const rootScopeId = harnessRootScopeId(props?.__instanceId)
 
     // (#2209 part 2) The route handler's part of the child-component-loop
     // contract: `inputLines` complete the caller's Input before the
@@ -353,7 +367,6 @@ import (
 	_ "embed"
 	"encoding/json"
 	"html/template"
-	"math/rand"
 	"os"
 
 	bf "github.com/barefootjs/runtime/bf"
@@ -380,17 +393,6 @@ func bfTestFuncMap() template.FuncMap {
 //go:embed template.tmpl
 var tmplContent string
 
-// randomID generates a random alphanumeric string of given length.
-// Required by generated NewXxxProps constructors.
-func randomID(n int) string {
-	const letters = "abcdefghijklmnopqrstuvwxyz0123456789"
-	b := make([]byte, n)
-	for i := range b {
-		b[i] = letters[rand.Intn(len(letters))]
-	}
-	return string(b)
-}
-
 func main() {
 	// Two-step Funcs: bf_tmpl (children defines, #1896) needs a closure
 	// over the same template set the defines are parsed into.
@@ -402,7 +404,6 @@ func main() {
 	// inputLines). The generated constructor then builds every row it owns —
 	// nothing below overwrites what it computed.
 	in := ${componentName}Input{
-		ScopeID: ${JSON.stringify(rootScopeId)},
 ${propsInit}
 	}
 ${inputLines.length > 0 ? inputLines.join('\n') + '\n' : ''}	props := New${componentName}Props(in)
@@ -429,11 +430,19 @@ ${inputLines.length > 0 ? inputLines.join('\n') + '\n' : ''}	props := New${compo
 	// direct-ExecuteTemplate harness shape.
 	portalCollector := bf.NewPortalCollector()
 	bf.PropagatePortals(&props, portalCollector)
-	// Also renderComponentInto's: what a server component's template reads
-	// (its host link, #4100). No script collector, as in the rest of this
-	// harness.
+${propsLines.length > 0 ? propsLines.join('\n') + '\n' : ''}	// Likewise the scope ids: renderComponentInto assigns every id of the
+	// tree from its position, against the render's scope set, once the tree is
+	// built (the route handler's rows above included).
+	scopes := bf.NewScopeSet()
+	if err := ${assignScopesCall(rootScopeId)}; err != nil {
+		os.Stderr.WriteString("scope error: " + err.Error() + "\\n")
+		os.Exit(1)
+	}
+	// Also renderComponentInto's, and after the ids: what a server component's
+	// template reads (its host link, #4100) follows from the host link the walk
+	// assigned. No script collector, as in the rest of this harness.
 	bf.PropagateServer(&props, nil)
-${propsLines.length > 0 ? propsLines.join('\n') + '\n' : ''}${islandMainGo(componentName, islandCalls)}	if err := tmpl.ExecuteTemplate(os.Stdout, "${componentName}", props); err != nil {
+${islandMainGo(componentName, islandCalls)}	if err := tmpl.ExecuteTemplate(os.Stdout, "${componentName}", props); err != nil {
 		os.Stderr.WriteString("template error: " + err.Error() + "\\n")
 		os.Exit(1)
 	}
@@ -957,10 +966,9 @@ function signalLoopRowsSeeding(
   lines.push(`\tprops.${rowsField} = make([]${nested.name}Props, len(${datum}))`)
   lines.push(`\tfor i, ${rowValueBinding(rowReads.read || !!key?.readsRow)} := range ${datum} {`)
   lines.push(`\t\tprops.${rowsField}[i] = New${nested.name}Props(${nested.name}Input{${inputFields.join(', ')}})`)
-  lines.push(`\t\tprops.${rowsField}[i].BfParent = props.ScopeID`)
   lines.push(`\t\tprops.${rowsField}[i].BfMount = ${JSON.stringify(nested.slotId ?? '')}`)
   if (key) {
-    lines.push(`\t\tprops.${rowsField}[i].BfDataKey = bf.String(${key.go})`)
+    lines.push(`\t\tprops.${rowsField}[i].BfDataKey = bf.RowKey(${key.go})`)
   }
   lines.push(`\t}`)
   return lines

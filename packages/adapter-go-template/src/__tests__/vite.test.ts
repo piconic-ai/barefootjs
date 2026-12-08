@@ -90,11 +90,12 @@ describe('@barefootjs/go-template/vite: real vite build', () => {
       const template = await readFile(join(templatesDir, 'Counter.tmpl'), 'utf8')
       expect(template).toContain('Scripts.Register')
 
-      // components.go exists, is combined (one package header, randomID
-      // defined), and compiles-shaped (no per-component leftover headers).
+      // components.go exists, is combined (one package header, no scope-id
+      // minting of its own: the runtime assigns every id), and compiles-shaped
+      // (no per-component leftover headers).
       const componentsGo = await readFile(join(FIXTURE_ROOT, 'components.go'), 'utf8')
       expect(componentsGo).toContain('package main')
-      expect(componentsGo).toContain('func randomID(n int) string {')
+      expect(componentsGo).not.toContain('randomID')
       expect(componentsGo).toContain('CounterProps')
       expect(componentsGo.match(/^package main$/gm)).toHaveLength(1)
     } finally {
@@ -250,7 +251,7 @@ describe('@barefootjs/go-template/vite: afterEmit → components.go, via direct 
     const content = await readFile(componentsGoPath, 'utf8')
     expect(content).toContain('package main')
     expect(content).toContain('CounterProps')
-    expect(content).toContain('func randomID(n int) string {')
+    expect(content).not.toContain('randomID')
   })
 
   test('does not write components.go when no discovered component produces `types` (ctx.types.size === 0)', async () => {
