@@ -3002,52 +3002,12 @@ func TestReduce_RightConcatReverses(t *testing.T) {
 	}
 }
 
-// --- Auto-assigned child ScopeIDs (#absorb manual ScopeID) ------------------
+// --- Scope ids are assigned by the render, from the position ----------------
 
-// setScopeIDsOnSlice backfills an empty ScopeID on every child in a slice
-// with a `<Type>_<random>` id while leaving caller-pinned ids untouched.
-func TestSetScopeIDsOnSlice(t *testing.T) {
-	type itemProps struct {
-		ScopeID string
-		Scripts *ScriptCollector
-	}
-	items := []itemProps{{}, {ScopeID: "keep"}, {}}
-	setScopeIDsOnSlice(items)
-
-	if !strings.HasPrefix(items[0].ScopeID, "item_") {
-		t.Fatalf("item 0: expected an item_ prefix, got %q", items[0].ScopeID)
-	}
-	if items[1].ScopeID != "keep" {
-		t.Fatalf("item 1: explicit ScopeID must be preserved, got %q", items[1].ScopeID)
-	}
-	if items[2].ScopeID == "" || items[2].ScopeID == items[0].ScopeID {
-		t.Fatalf("item 2: expected a distinct generated ScopeID, got %q (item0=%q)", items[2].ScopeID, items[0].ScopeID)
-	}
-}
-
-// setScopeIDOnSingle backfills a single child's empty ScopeID and preserves
-// an explicit one.
-func TestSetScopeIDOnSingle(t *testing.T) {
-	type widgetProps struct {
-		ScopeID string
-		Scripts *ScriptCollector
-	}
-	w := &widgetProps{}
-	setScopeIDOnSingle(w)
-	if !strings.HasPrefix(w.ScopeID, "widget_") {
-		t.Fatalf("expected a widget_ prefix, got %q", w.ScopeID)
-	}
-
-	w2 := &widgetProps{ScopeID: "fixed"}
-	setScopeIDOnSingle(w2)
-	if w2.ScopeID != "fixed" {
-		t.Fatalf("explicit ScopeID must be preserved, got %q", w2.ScopeID)
-	}
-}
-
-// Render backfills empty child ScopeIDs in place before executing the
-// template, so application code no longer has to mint scope ids by hand.
-func TestRender_AutoAssignsChildScopeIDs(t *testing.T) {
+// Render assigns every scope id in place before executing the template, so
+// application code never mints or names one: a row of a slice is minted from
+// its position (the index when it has no key), twice the same in two renders.
+func TestRender_AssignsScopeIDs(t *testing.T) {
 	type childProps struct {
 		ScopeID   string
 		Scripts   *ScriptCollector
@@ -3065,17 +3025,21 @@ func TestRender_AutoAssignsChildScopeIDs(t *testing.T) {
 	template.Must(tmpl.New("List").Parse(`{{range .Items}}<i bf-s="{{bfScopeAttr .}}">{{.Label}}</i>{{end}}`))
 
 	r := NewRenderer(tmpl, func(ctx *RenderContext) string { return string(ctx.ComponentHTML) })
-	props := &listProps{Items: []childProps{{Label: "a"}, {ScopeID: "pinned", Label: "b"}}}
-	out := r.Render(RenderOptions{ComponentName: "List", Props: props})
+	render := func() (string, *listProps) {
+		props := &listProps{Items: []childProps{{Label: "a"}, {Label: "b"}}}
+		return r.Render(RenderOptions{ComponentName: "List", Props: props}), props
+	}
+	out, props := render()
 
-	if !strings.Contains(out, `bf-s="child_`) {
-		t.Fatalf("expected an auto-generated child_ ScopeID in output, got: %s", out)
+	ids := regexp.MustCompile(`bf-s="(child_[0-9a-z]{6})"`).FindAllStringSubmatch(out, -1)
+	if len(ids) != 2 || ids[0][1] == ids[1][1] {
+		t.Fatalf("expected two distinct child_ ids in output, got: %s", out)
 	}
-	if !strings.Contains(out, `bf-s="pinned"`) {
-		t.Fatalf("expected the explicit ScopeID to be preserved, got: %s", out)
+	if props.Items[0].ScopeID != ids[0][1] || props.ScopeID == "" {
+		t.Fatalf("expected Render to assign the ids in place: %+v", props)
 	}
-	if props.Items[0].ScopeID == "" {
-		t.Fatal("expected Render to backfill the empty child ScopeID in place")
+	if again, _ := render(); again != out {
+		t.Fatalf("two renders of one input differ:\n%s\n%s", out, again)
 	}
 }
 
@@ -3459,22 +3423,27 @@ func TestWithProps(t *testing.T) {
 }
 
 // A loop row whose row component renders from its one slot instance takes a
-// scope of its own per row: bf_row_scope mints "<name>_<random>" on a copy.
+// scope of its own per row: bf_row_scope mints it on a copy, from the slot
+// scope and the row path.
 func TestRowScope(t *testing.T) {
 	type BadgeProps struct {
 		ScopeID  string
 		BfParent string
+		Scopes   *ScopeSet
 		Label    string
 	}
 	scopeID := regexp.MustCompile(`^Badge_[a-z0-9]{6}$`)
+	row := func(key string) string { return RowPath("", key) }
 
-	t.Run("mints a fresh scope on a copy and leaves the instance untouched", func(t *testing.T) {
-		slot := BadgeProps{ScopeID: "test_s0", BfParent: "test", Label: "a"}
-		first, ok := RowScope(slot, "Badge").(BadgeProps)
-		if !ok {
-			t.Fatalf("RowScope returned %T, want BadgeProps", RowScope(slot, "Badge"))
+	t.Run("mints a scope on a copy and leaves the instance untouched", func(t *testing.T) {
+		slot := BadgeProps{ScopeID: "test_s0", BfParent: "test", Scopes: NewScopeSet(), Label: "a"}
+		out, err := RowScope(slot, "Badge", row("a"))
+		if err != nil {
+			t.Fatal(err)
 		}
-		second := RowScope(slot, "Badge").(BadgeProps)
+		first := out.(BadgeProps)
+		out, _ = RowScope(slot, "Badge", row("b"))
+		second := out.(BadgeProps)
 		if !scopeID.MatchString(first.ScopeID) || !scopeID.MatchString(second.ScopeID) {
 			t.Errorf("ScopeIDs = %q, %q, want Badge_<6 lowercase alphanumerics>", first.ScopeID, second.ScopeID)
 		}
@@ -3489,19 +3458,29 @@ func TestRowScope(t *testing.T) {
 		}
 	})
 
+	t.Run("the id is the position's: the slot scope and the row path", func(t *testing.T) {
+		slot := BadgeProps{ScopeID: "test_s0", Scopes: NewScopeSet()}
+		out, _ := RowScope(slot, "Badge", row("a"))
+		want := NewScopeSet().Child("Badge", "", "test_s0", row("a"))
+		if got := out.(BadgeProps).ScopeID; got != want {
+			t.Errorf("ScopeID = %q, want %q", got, want)
+		}
+	})
+
 	t.Run("accepts a pointer and returns the struct value", func(t *testing.T) {
-		got, ok := RowScope(&BadgeProps{ScopeID: "test_s0"}, "Badge").(BadgeProps)
+		out, _ := RowScope(&BadgeProps{ScopeID: "test_s0", Scopes: NewScopeSet()}, "Badge", row("a"))
+		got, ok := out.(BadgeProps)
 		if !ok || !scopeID.MatchString(got.ScopeID) {
-			t.Errorf("RowScope(pointer) = %#v, want a BadgeProps with a fresh scope", got)
+			t.Errorf("RowScope(pointer) = %#v, want a BadgeProps with a scope of its own", got)
 		}
 	})
 
 	t.Run("returns a value without a string ScopeID field unchanged", func(t *testing.T) {
 		type NoScope struct{ Label string }
-		if got := RowScope(NoScope{Label: "a"}, "Badge"); got != (NoScope{Label: "a"}) {
+		if got, _ := RowScope(NoScope{Label: "a"}, "Badge", ""); got != (NoScope{Label: "a"}) {
 			t.Errorf("RowScope(struct without ScopeID) = %#v, want it unchanged", got)
 		}
-		if got := RowScope("row", "Badge"); got != "row" {
+		if got, _ := RowScope("row", "Badge", ""); got != "row" {
 			t.Errorf("RowScope(non-struct) = %#v, want it unchanged", got)
 		}
 	})
