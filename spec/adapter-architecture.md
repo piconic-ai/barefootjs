@@ -21,6 +21,12 @@ backend adapter (Go, Mojolicious, and future languages) should converge on.
    public `extractFunctionParams(string)` utility is for standalone string
    inputs; compiler and adapter code must not call it. The emit-parse check
    rejects references to it independently of its parse-count baseline.
+   Whether an expression the template cannot lower is still a *function* is
+   part of that metadata: an arrow function or function expression whose body or
+   parameters no template expression can hold parses as `unsupported` with
+   `callable: true` (a non-function `unsupported` node, such as `void 0`, does
+   not carry the field). Adapters read `callable`; they do not infer a function
+   from the refusal `reason` or from the name of the prop it is passed under.
 2. **The adapter object holds state but minimal behaviour.** A backend adapter
    is a thin orchestrator that owns only per-compile state and implements the
    shared dispatcher interfaces. Real logic lives in pure free functions,

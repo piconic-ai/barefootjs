@@ -171,7 +171,9 @@ export type ParsedExpr =
   // operator expression no template lowers and that has no `binary` /
   // `unary` form of its own (`typeof x`), so a check can tell it apart from
   // other unsupported syntax structurally (`unloweredOperator`).
-  | { kind: 'unsupported'; raw: string; reason: string; operator?: 'typeof' }
+  // `callable` marks an arrow function or function expression the template cannot lower: it is a function,
+  // whatever the refusal reason says.
+  | { kind: 'unsupported'; raw: string; reason: string; operator?: 'typeof'; callable?: true }
 
 /**
  * Runtime registry of every `ParsedExpr` kind — the denominator for
@@ -1219,11 +1221,11 @@ function convertNode(node: ts.Node, outerRaw: string, nested = false): ParsedExp
           ? parseBlockBody(block, sf, n => n.getText(sf))
           : null
         if (!parsed) {
-          return { kind: 'unsupported', raw, reason: IMPERATIVE_BLOCK_REASON }
+          return unloweredFunction(raw, IMPERATIVE_BLOCK_REASON)
         }
         const folded = foldBlockToExpr(parsed)
         if (!folded.ok) {
-          return { kind: 'unsupported', raw, reason: folded.reason }
+          return unloweredFunction(raw, folded.reason)
         }
         body = folded.expr
       }
@@ -1254,7 +1256,7 @@ function convertNode(node: ts.Node, outerRaw: string, nested = false): ParsedExp
       const excludedTopKeys = new Set<string>()
       const collect = collectDestructureBindings(bindingPattern, [], fieldMap, raw, excludedTopKeys)
       if (!collect.ok) {
-        return { kind: 'unsupported', raw, reason: collect.reason }
+        return unloweredFunction(raw, collect.reason)
       }
       const restName = collect.restName
       // Post-validate defaults (#1536 review). The rewrite inlines the
@@ -1283,20 +1285,18 @@ function convertNode(node: ts.Node, outerRaw: string, nested = false): ParsedExp
         collectIdentifiers(entry.defaultExpr, refs)
         for (const ref of refs) {
           if (fieldMap.has(ref)) {
-            return {
-              kind: 'unsupported',
+            return unloweredFunction(
               raw,
-              reason: `Default value for '${name}' references destructured binding '${ref}'; cross-binding default references are not supported. Workaround: inline the default at the use site.`,
-            }
+              `Default value for '${name}' references destructured binding '${ref}'; cross-binding default references are not supported. Workaround: inline the default at the use site.`,
+            )
           }
         }
         const impure = findImpureDefaultNode(entry.defaultExpr)
         if (impure) {
-          return {
-            kind: 'unsupported',
+          return unloweredFunction(
             raw,
-            reason: `Default value for '${name}' contains a '${impure}' expression; defaults must have no function-call-like subnodes because the rewrite inlines the default at every reference site. Workaround: bind the result to a closure variable and reference that, or fold the default inline at the use site.`,
-          }
+            `Default value for '${name}' contains a '${impure}' expression; defaults must have no function-call-like subnodes because the rewrite inlines the default at every reference site. Workaround: bind the result to a closure variable and reference that, or fold the default inline at the use site.`,
+          )
         }
       }
       // Post-validate rest usage (#1532). Mode A — `restName.X` member
@@ -1311,7 +1311,7 @@ function convertNode(node: ts.Node, outerRaw: string, nested = false): ParsedExp
       if (restName !== undefined) {
         const check = validateRestUsage(body, restName, excludedTopKeys)
         if (!check.ok) {
-          return { kind: 'unsupported', raw, reason: check.reason }
+          return unloweredFunction(raw, check.reason)
         }
       }
       const syntheticParam = pickSyntheticParam(fieldMap, body)
@@ -1325,7 +1325,7 @@ function convertNode(node: ts.Node, outerRaw: string, nested = false): ParsedExp
     const params: string[] = []
     for (const p of node.parameters) {
       if (!ts.isIdentifier(p.name)) {
-        return { kind: 'unsupported', raw, reason: 'Only identifier (or a single object-destructure) function parameters are supported' }
+        return unloweredFunction(raw, 'Only identifier (or a single object-destructure) function parameters are supported')
       }
       params.push(p.name.text)
     }
@@ -1334,6 +1334,16 @@ function convertNode(node: ts.Node, outerRaw: string, nested = false): ParsedExp
 
   // Default: unsupported
   return unsupportedSyntax(node, raw)
+}
+
+/**
+ * The `unsupported` node of an arrow function or function expression the
+ * template cannot lower (an unlowerable body or parameter). It is still a
+ * function: `callable` says so, so no consumer guesses it from the refusal
+ * reason or from the name the function is passed under.
+ */
+function unloweredFunction(raw: string, reason: string): ParsedExpr {
+  return { kind: 'unsupported', raw, reason, callable: true }
 }
 
 /**
