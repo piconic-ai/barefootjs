@@ -139,13 +139,9 @@ class CallbackReader {
     switch (node.kind) {
       case 'arrow':
         return true
-      // A block-bodied arrow or a function expression is `unsupported`; it is a function in the prop of a callback.
+      // A function the template cannot lower (a block body, a destructured parameter) is `unsupported`, marked `callable`.
       case 'unsupported':
-        return (
-          node.reason === 'Unsupported syntax: FunctionExpression' ||
-          node.reason.startsWith('Block body cannot be normalized') ||
-          (this.isEvent && !node.reason.startsWith('Unsupported syntax:'))
-        )
+        return node.callable === true
       case 'identifier':
         return this.scope.functionNames.has(node.name) && !this.scope.isBound(node.name)
       default:

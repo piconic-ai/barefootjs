@@ -527,6 +527,7 @@ const OPERANDS: { name: string; decl: string; fn: string }[] = [
   { name: 'a signal setter', decl: '', fn: 'setN' },
   { name: 'an inline arrow', decl: '', fn: '(() => 1)' },
   { name: 'an inline block-bodied arrow', decl: '', fn: '(() => { void 0 })' },
+  { name: 'an inline arrow with a destructured array parameter', decl: '', fn: '(([x]: [string]) => x)' },
 ]
 
 const COMBINATORS: { name: string; expr: (fn: string, other: string) => string }[] = [

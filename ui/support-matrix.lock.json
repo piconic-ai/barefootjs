@@ -3340,8 +3340,8 @@
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
-        "line": 196,
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L196"
+        "line": 198,
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L198"
       },
       "example": {
         "fixture": "client-only-loop",
@@ -4208,8 +4208,8 @@
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
-        "line": 198,
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L198"
+        "line": 200,
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L200"
       },
       "example": {
         "fixture": "array-at-default",
@@ -7281,8 +7281,8 @@
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
-        "line": 194,
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L194"
+        "line": 196,
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L196"
       },
       "example": {
         "fixture": "component-const-iife-reads-written-prop",
@@ -9880,8 +9880,8 @@
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
-        "line": 189,
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L189"
+        "line": 191,
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L191"
       },
       "example": {
         "fixture": "entries-loop-string-addition",
@@ -17915,8 +17915,8 @@
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
-        "line": 186,
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L186"
+        "line": 188,
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L188"
       },
       "example": {
         "fixture": "aliased-prop-signal-tag-collision",
@@ -19008,8 +19008,8 @@
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
-        "line": 191,
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L191"
+        "line": 193,
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L193"
       },
       "example": {
         "fixture": "ternary-template-literal-branch",
@@ -30055,8 +30055,8 @@
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
-        "line": 184,
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L184"
+        "line": 186,
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L186"
       },
       "example": {
         "fixture": "aliased-destructured-prop",
@@ -30491,8 +30491,8 @@
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
-        "line": 188,
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L188"
+        "line": 190,
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L190"
       },
       "example": {
         "fixture": "nested-loop-child-component-record-cell",
@@ -39060,8 +39060,8 @@
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
-        "line": 185,
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L185"
+        "line": 187,
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L187"
       },
       "example": {
         "fixture": "boolean-attr-literals",
@@ -40855,8 +40855,8 @@
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
-        "line": 192,
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L192"
+        "line": 194,
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L194"
       },
       "example": {
         "fixture": "jsx-prop-dependent-default-overridden",
@@ -49279,8 +49279,8 @@
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
-        "line": 187,
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L187"
+        "line": 189,
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L189"
       },
       "example": {
         "fixture": "at-sign-beside-brace",
@@ -53918,8 +53918,8 @@
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
-        "line": 197,
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L197"
+        "line": 199,
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L199"
       },
       "example": {
         "fixture": "body-destructure-non-literal-default",
@@ -53943,8 +53943,8 @@
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
-        "line": 195,
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L195"
+        "line": 197,
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L197"
       }
     },
     "template-literal": {
@@ -54523,8 +54523,8 @@
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
-        "line": 193,
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L193"
+        "line": 195,
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L195"
       },
       "example": {
         "fixture": "template-delimiter-contextual-escape",
@@ -54725,8 +54725,8 @@
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
-        "line": 190,
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L190"
+        "line": 192,
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L192"
       },
       "example": {
         "fixture": "omitted-optional-number-negation",
@@ -57024,8 +57024,8 @@
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
-        "line": 199,
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L199"
+        "line": 201,
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L201"
       },
       "example": {
         "fixture": "ref-mount-attr",
@@ -57233,8 +57233,8 @@
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
-        "line": 224,
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L224"
+        "line": 226,
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L226"
       },
       "example": {
         "fixture": "array-at-default",
@@ -57258,8 +57258,8 @@
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
-        "line": 225,
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L225"
+        "line": 227,
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L227"
       },
       "example": {
         "fixture": "array-concat",
@@ -57283,8 +57283,8 @@
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
-        "line": 237,
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L237"
+        "line": 239,
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L239"
       },
       "example": {
         "fixture": "string-endsWith",
@@ -57308,8 +57308,8 @@
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
-        "line": 243,
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L243"
+        "line": 245,
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L245"
       },
       "example": {
         "fixture": "array-flat",
@@ -57414,8 +57414,8 @@
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
-        "line": 221,
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L221"
+        "line": 223,
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L223"
       },
       "example": {
         "fixture": "array-includes",
@@ -57439,8 +57439,8 @@
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
-        "line": 222,
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L222"
+        "line": 224,
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L224"
       },
       "example": {
         "fixture": "array-indexOf",
@@ -58013,8 +58013,8 @@
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
-        "line": 220,
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L220"
+        "line": 222,
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L222"
       },
       "example": {
         "fixture": "array-join-default",
@@ -58038,8 +58038,8 @@
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
-        "line": 223,
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L223"
+        "line": 225,
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L225"
       },
       "example": {
         "fixture": "array-lastIndexOf",
@@ -58063,8 +58063,8 @@
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
-        "line": 242,
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L242"
+        "line": 244,
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L244"
       },
       "example": {
         "fixture": "string-padEnd",
@@ -58088,8 +58088,8 @@
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
-        "line": 241,
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L241"
+        "line": 243,
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L243"
       },
       "example": {
         "fixture": "string-padStart",
@@ -58113,8 +58113,8 @@
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
-        "line": 240,
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L240"
+        "line": 242,
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L242"
       },
       "example": {
         "fixture": "string-repeat",
@@ -58138,8 +58138,8 @@
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
-        "line": 238,
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L238"
+        "line": 240,
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L240"
       },
       "example": {
         "fixture": "string-replace",
@@ -58163,8 +58163,8 @@
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
-        "line": 239,
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L239"
+        "line": 241,
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L241"
       },
       "example": {
         "fixture": "string-replaceall",
@@ -58188,8 +58188,8 @@
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
-        "line": 227,
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L227"
+        "line": 229,
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L229"
       },
       "example": {
         "fixture": "array-reverse",
@@ -58306,8 +58306,8 @@
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
-        "line": 226,
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L226"
+        "line": 228,
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L228"
       },
       "example": {
         "fixture": "array-slice-copy",
@@ -58340,8 +58340,8 @@
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
-        "line": 235,
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L235"
+        "line": 237,
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L237"
       },
       "example": {
         "fixture": "string-split",
@@ -58482,8 +58482,8 @@
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
-        "line": 236,
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L236"
+        "line": 238,
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L238"
       },
       "example": {
         "fixture": "string-startsWith",
@@ -58507,8 +58507,8 @@
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
-        "line": 234,
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L234"
+        "line": 236,
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L236"
       },
       "example": {
         "fixture": "number-tofixed",
@@ -58532,8 +58532,8 @@
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
-        "line": 229,
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L229"
+        "line": 231,
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L231"
       },
       "example": {
         "fixture": "string-toLowerCase",
@@ -58557,8 +58557,8 @@
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
-        "line": 228,
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L228"
+        "line": 230,
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L230"
       },
       "example": {
         "fixture": "array-toReversed",
@@ -58729,8 +58729,8 @@
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
-        "line": 230,
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L230"
+        "line": 232,
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L232"
       },
       "example": {
         "fixture": "string-toUpperCase",
@@ -58754,8 +58754,8 @@
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
-        "line": 231,
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L231"
+        "line": 233,
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L233"
       },
       "example": {
         "fixture": "string-trim",
@@ -58779,8 +58779,8 @@
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
-        "line": 233,
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L233"
+        "line": 235,
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L235"
       },
       "example": {
         "fixture": "string-trim-sided",
@@ -58804,8 +58804,8 @@
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
-        "line": 232,
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L232"
+        "line": 234,
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L234"
       },
       "example": {
         "fixture": "string-trim-sided",
