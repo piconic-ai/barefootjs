@@ -186,6 +186,28 @@ export function Shell({ dock, inner, items }: { dock: string; inner: string; ite
 }
 `,
   })),
+  {
+    title: 'a loop binding named like a generated local keeps its own value',
+    componentName: 'Shell',
+    props: { dock: 'outer', inner: '', items: ['row'] },
+    source: `
+'use client'
+import { Note } from './note'
+export function Shell({ dock, inner, items }: { dock: string; inner: string; items: string[] }) {
+  return (
+    <div>
+      <section data-bf-permanent={dock}>
+        <section data-bf-permanent={inner}>
+          {items.map(_bf_u0 => (
+            <Note key={_bf_u0} label={_bf_u0} />
+          ))}
+        </section>
+      </section>
+    </div>
+  )
+}
+`,
+  },
   ...[true, false].map((pinned): Shape => ({
     title: `a varying root with a nested element renders the ${pinned ? 'permanent' : 'plain'} branch`,
     componentName: 'Dock',
@@ -216,7 +238,7 @@ export function Dock({ pinned }: { pinned: boolean }) {
   {
     title: 'a loop below a permanent root that reuses the key variable name keeps the root unit',
     componentName: 'Rack',
-    props: { dock: 'outer', items: ['row'] },
+    props: { dock: 'outer', inner: '', items: ['row'] },
     source: `
 'use client'
 import { Note } from './note'

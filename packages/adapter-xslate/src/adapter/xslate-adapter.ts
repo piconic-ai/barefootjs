@@ -201,6 +201,20 @@ function stringifyBranchesKeepingNullish(expr: ParsedExpr): ParsedExpr {
 }
 
 /**
+ * Every identifier the component's IR spells (bindings, props, member names,
+ * expression text): the names a generated local must not take (`generatedName`).
+ */
+function identifiersOf(value: unknown, into: Set<string> = new Set(), seen: WeakSet<object> = new WeakSet()): Set<string> {
+  if (typeof value === 'string') {
+    for (const match of value.matchAll(/[A-Za-z_$][\w$]*/g)) into.add(match[0])
+  } else if (value !== null && typeof value === 'object' && !seen.has(value)) {
+    seen.add(value)
+    for (const entry of Object.values(value)) identifiersOf(entry, into, seen)
+  }
+  return into
+}
+
+/**
  * Whether the unit an element opens can come out unnamed: a permanent key that
  * is computed (or empty) names none when it evaluates to empty, and the node
  * is then ordinary content for the units around it.
@@ -286,6 +300,8 @@ export class XslateAdapter extends DslTemplateAdapter implements IRNodeEmitter<X
   private unitChain: Array<{ unit: IRScopeUnit; expr: string }> = []
   /** Names the locals that hold the units of elements with a computed key (`renderElement`). */
   private unitLocalCounter = 0
+  /** The identifiers the component spells, which a generated local avoids (`generatedName`). */
+  private sourceNames = new Set<string>()
   /** Whether the component's rendered roots differ in the unit they open (`IRScopeUnits.rootVaries`): each root element then names its own. */
   private rootVaries = false
   private scopeUnitName = ''
@@ -295,6 +311,7 @@ export class XslateAdapter extends DslTemplateAdapter implements IRNodeEmitter<X
   override generate(ir: ComponentIR, options?: AdapterGenerateOptions): AdapterOutput {
     this.unitChain = []
     this.unitLocalCounter = 0
+    this.sourceNames = identifiersOf(ir)
     this.rootElementUnit = null
     this.rootVaries = ir.metadata.scopeUnits?.rootVaries === true
     this.scopeUnitName = ir.metadata.componentName
@@ -305,7 +322,7 @@ export class XslateAdapter extends DslTemplateAdapter implements IRNodeEmitter<X
     // The scope entry follows the seeds, so the key of a root that opens a
     // permanent unit (`data-bf-permanent={key()}`) reads a seeded value. The
     // throwaway `my` keeps the call's return value out of the output.
-    const entry = this.rootVaries ? '' : `: my $_bf_root = ${this.scopeEntry(ir.metadata.scopeUnits?.root)};\n`
+    const entry = this.rootVaries ? '' : `: my $${this.generatedName('_bf_root')} = ${this.scopeEntry(ir.metadata.scopeUnits?.root)};\n`
     return `${generateDerivedMemoSeed(this.memoCtx, ir)}${entry}`
   }
 
@@ -325,6 +342,18 @@ export class XslateAdapter extends DslTemplateAdapter implements IRNodeEmitter<X
     const unit = own ? `, ${this.unitExpr(own)}${this.rootVaries ? ', 1' : ''}` : ''
     const method = this.serverOnly ? 'server_root' : 'client_root'
     return `$bf.${method}(${kolonStringLiteral(this.scopeUnitName)}${unit})`
+  }
+
+  /**
+   * The name of a local the template generates: `base`, moved off every
+   * identifier the component spells, so a binding of the source (a loop
+   * parameter named `_bf_u0`) is never shadowed or declared twice. A pure
+   * function of `base`, so each place that names a local agrees.
+   */
+  private generatedName(base: string): string {
+    let name = base
+    while (this.sourceNames.has(name)) name += '_'
+    return name
   }
 
   /**
@@ -568,7 +597,7 @@ export class XslateAdapter extends DslTemplateAdapter implements IRNodeEmitter<X
     // loop below the element can bind the same name again, and the calls
     // inside it must read the unit this element named (`unitChain`).
     const expr = unit ? this.unitExpr(unit) : ''
-    const local = unit && mayBeUnnamed(unit) ? `$_bf_u${this.unitLocalCounter++}` : null
+    const local = unit && mayBeUnnamed(unit) ? `$${this.generatedName(`_bf_u${this.unitLocalCounter++}`)}` : null
     if (unit) this.unitChain.push({ unit, expr: local ?? expr })
     try {
       const rendered = renderElementShell(element, this.elementShell)
@@ -855,7 +884,7 @@ export class XslateAdapter extends DslTemplateAdapter implements IRNodeEmitter<X
     }
     const rowPath = this.rowPathLines(loop, loopPlan, row, loopVar, my, indexFromCount)
     const countId = loop.markerId.replace(/\W/g, '_')
-    if (indexFromCount || rowPath.counted) lines.push(`: my $_bf_rc_${countId} = $bf.row_count_reset('${countId}');`)
+    if (indexFromCount || rowPath.counted) lines.push(`: my $${this.generatedName(`_bf_rc_${countId}`)} = $bf.row_count_reset('${countId}');`)
     lines.push(this.kolonForHeader(loop, array, loopVar))
     for (const il of indexLocalLines) lines.push(il)
 
@@ -916,8 +945,9 @@ export class XslateAdapter extends DslTemplateAdapter implements IRNodeEmitter<X
     const none = { push: '', pop: '', counted: false }
     if (!loop.children.some(containsComponentCall)) return none
     const id = loop.markerId.replace(/\W/g, '_')
-    const pop = `: my $_bf_ro_${id} = $bf.row_pop();`
-    const push = (key: string) => `: my $_bf_rp_${id} = $bf.row_push(${key});`
+    const pop = `: my $${this.generatedName(`_bf_ro_${id}`)} = $bf.row_pop();`
+    const pushed = this.generatedName(`_bf_rp_${id}`)
+    const push = (key: string) => `: my $${pushed} = $bf.row_push(${key});`
     if (loop.key && loop.key.trim()) {
       const key = this.renderInScope(row, () => this.convertExpressionToKolon(loop.key!))
       return { push: push(key), pop, counted: false }
@@ -928,7 +958,7 @@ export class XslateAdapter extends DslTemplateAdapter implements IRNodeEmitter<X
     const objectBindsKey = loop.objectIteration === 'entries' && !!loop.index
     if (indexFromCount) return { push: push(`$${my(loopPlan.indexLocal!)}`), pop, counted: false }
     if (loopPlan.filter || (loop.objectIteration && !objectBindsKey)) {
-      return { push: `: my $_bf_rp_${id} = $bf.row_push_counted('${id}');`, pop, counted: true }
+      return { push: `: my $${pushed} = $bf.row_push_counted('${id}');`, pop, counted: true }
     }
     const index = objectBindsKey
       ? `$${my(loop.index!)}`
@@ -1118,7 +1148,7 @@ export class XslateAdapter extends DslTemplateAdapter implements IRNodeEmitter<X
       // the call is written (see `renderElement`).
       if (comp.opens && !opened) {
         const expr = this.unitExpr(comp.opens)
-        opened = { unit: comp.opens, expr: mayBeUnnamed(comp.opens) ? `$_bf_u${this.unitLocalCounter++}` : expr }
+        opened = { unit: comp.opens, expr: mayBeUnnamed(comp.opens) ? `$${this.generatedName(`_bf_u${this.unitLocalCounter++}`)}` : expr }
         if (opened.expr !== expr) captures.push(`<: my ${opened.expr} = ${expr}; :>`)
       }
       if (opened) this.unitChain.push(opened)

@@ -179,6 +179,20 @@ function stringifyBranchesKeepingNullish(expr: ParsedExpr): ParsedExpr {
 }
 
 /**
+ * Every identifier the component's IR spells (bindings, props, member names,
+ * expression text): the names a generated local must not take (`generatedName`).
+ */
+function identifiersOf(value: unknown, into: Set<string> = new Set(), seen: WeakSet<object> = new WeakSet()): Set<string> {
+  if (typeof value === 'string') {
+    for (const match of value.matchAll(/[A-Za-z_$][\w$]*/g)) into.add(match[0])
+  } else if (value !== null && typeof value === 'object' && !seen.has(value)) {
+    seen.add(value)
+    for (const entry of Object.values(value)) identifiersOf(entry, into, seen)
+  }
+  return into
+}
+
+/**
  * Whether the unit an element opens can come out unnamed: a permanent key that
  * is computed (or empty) names none when it evaluates to empty, and the node
  * is then ordinary content for the units around it.
@@ -272,6 +286,8 @@ export class MojoAdapter extends DslTemplateAdapter implements IRNodeEmitter<Moj
   private unitChain: Array<{ unit: IRScopeUnit; expr: string }> = []
   /** Names the locals that hold the units of elements with a computed key (`renderElement`). */
   private unitLocalCounter = 0
+  /** The identifiers the component spells, which a generated local avoids (`generatedName`). */
+  private sourceNames = new Set<string>()
   /** Whether the component's rendered roots differ in the unit they open (`IRScopeUnits.rootVaries`): each root element then names its own. */
   private rootVaries = false
   private scopeUnitName = ''
@@ -281,6 +297,7 @@ export class MojoAdapter extends DslTemplateAdapter implements IRNodeEmitter<Moj
   override generate(ir: ComponentIR, options?: AdapterGenerateOptions): AdapterOutput {
     this.unitChain = []
     this.unitLocalCounter = 0
+    this.sourceNames = identifiersOf(ir)
     this.rootElementUnit = null
     this.rootVaries = ir.metadata.scopeUnits?.rootVaries === true
     this.scopeUnitName = ir.metadata.componentName
@@ -310,6 +327,18 @@ export class MojoAdapter extends DslTemplateAdapter implements IRNodeEmitter<Moj
     const unit = own ? `, ${this.unitExpr(own)}${this.rootVaries ? ', 1' : ''}` : ''
     const method = this.serverOnly ? 'server_root' : 'client_root'
     return `bf->${method}(${perlStringLiteral(this.scopeUnitName)}${unit})`
+  }
+
+  /**
+   * The name of a local the template generates: `base`, moved off every
+   * identifier the component spells, so a binding of the source (a loop
+   * parameter named `_bf_u0`) is never shadowed or declared twice. A pure
+   * function of `base`, so each place that names a local agrees.
+   */
+  private generatedName(base: string): string {
+    let name = base
+    while (this.sourceNames.has(name)) name += '_'
+    return name
   }
 
   /**
@@ -622,7 +651,7 @@ export class MojoAdapter extends DslTemplateAdapter implements IRNodeEmitter<Moj
     // loop below the element can bind the same name again, and the calls
     // inside it must read the unit this element named (`unitChain`).
     const expr = unit ? this.unitExpr(unit) : ''
-    const local = unit && mayBeUnnamed(unit) ? `$_bf_u${this.unitLocalCounter++}` : null
+    const local = unit && mayBeUnnamed(unit) ? `$${this.generatedName(`_bf_u${this.unitLocalCounter++}`)}` : null
     if (unit) this.unitChain.push({ unit, expr: local ?? expr })
     try {
       const rendered = renderElementShell(element, this.elementShell)
@@ -1016,7 +1045,7 @@ export class MojoAdapter extends DslTemplateAdapter implements IRNodeEmitter<Moj
     const indexVar = loop.iterationShape === 'keys'
       ? `$${param}`
       : indexFromCount
-        ? `$__bf_si_${perlIdentifierFromMarkerId(loop.markerId)}`
+        ? `$${this.generatedName(`__bf_si_${perlIdentifierFromMarkerId(loop.markerId)}`)}`
         : loop.index ? `$${loop.index}` : '$_i'
     const header = `% for my ${indexVar} (0..$#{${array}}) {`
     if (loop.iterationShape === 'keys') return [header]
@@ -1107,7 +1136,7 @@ export class MojoAdapter extends DslTemplateAdapter implements IRNodeEmitter<Moj
       // the call is written (see `renderElement`).
       if (comp.opens && !opened) {
         const expr = this.unitExpr(comp.opens)
-        opened = { unit: comp.opens, expr: mayBeUnnamed(comp.opens) ? `$_bf_u${this.unitLocalCounter++}` : expr }
+        opened = { unit: comp.opens, expr: mayBeUnnamed(comp.opens) ? `$${this.generatedName(`_bf_u${this.unitLocalCounter++}`)}` : expr }
         if (opened.expr !== expr) captures.push(`<% my ${opened.expr} = ${expr}; %>`)
       }
       if (opened) this.unitChain.push(opened)
