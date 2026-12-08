@@ -809,7 +809,7 @@ final class BarefootJS
      * linked to, and so does a function (spec/scope-ids.md "Ownership across
      * units"). A template receives data, never a function: the adapter drops
      * callback props from the call, so a marked `function` is refused only for
-     * a prop the caller wrote as a function (`_bf_fn`), or a closure a host put
+     * a prop the caller wrote as a function (`_bf_fn`, sent on every call), or a closure a host put
      * among the props; the marks of any other kind are refused as marked, since
      * the value that arrives looks like plain data. The compiler reports the
      * crossings it can prove (BF121); this is for what only a render can see,
@@ -825,6 +825,11 @@ final class BarefootJS
             if ($why !== 'function' || in_array((string) $prop, $recv['fn'], true)) {
                 $refused[(string) $prop] = (string) $why;
             }
+        }
+        foreach ($recv['fn'] as $prop) {
+            // Written as a function by the caller, whether or not the compiler
+            // could tell the call crosses a unit (a callee compiled elsewhere).
+            $refused[(string) $prop] = 'function';
         }
         foreach ($recv['received'] as $prop => $value) {
             if ($value instanceof \Closure && !isset($refused[(string) $prop])) {

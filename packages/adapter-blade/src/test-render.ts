@@ -101,6 +101,14 @@ function isBladeAvailable(): boolean {
   return _bladeAvailable
 }
 
+/**
+ * The php command line for a render script. Errors go to stderr, which the
+ * harness reports on failure: a fatal error (a render-time `TypeError` such as
+ * the ownership refusal) would otherwise go to stdout under a php.ini that
+ * displays errors, and a warning would be written into the rendered HTML.
+ */
+const PHP_ARGS = (script: string): string[] => ['php', '-d', 'display_errors=stderr', script]
+
 export interface RenderOptions {
   /** JSX source code */
   source: string
@@ -352,7 +360,7 @@ echo $bf->portals();
       )
     }
 
-    const proc = Bun.spawn(['php', 'render.php'], {
+    const proc = Bun.spawn(PHP_ARGS('render.php'), {
       cwd: tempDir,
       stdout: 'pipe',
       stderr: 'pipe',
@@ -833,7 +841,7 @@ foreach ($calls as $props) {
 echo json_encode($out, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 `,
     )
-    const proc = Bun.spawn(['php', 'host.php'], { cwd: tempDir, stdout: 'pipe', stderr: 'pipe' })
+    const proc = Bun.spawn(PHP_ARGS('host.php'), { cwd: tempDir, stdout: 'pipe', stderr: 'pipe' })
     const [stdout, stderr] = await Promise.all([new Response(proc.stdout).text(), new Response(proc.stderr).text()])
     if ((await proc.exited) !== 0) throw new Error(`php island render failed:\n${stderr}${stdout}`)
     return JSON.parse(stdout) as string[]

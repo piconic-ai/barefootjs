@@ -377,6 +377,18 @@ namespace {
         bf_assert(str_contains($html, 'bf-r=""'), $html);
     });
 
+    bf_test('a function the caller wrote is refused when the callee, not the compiler, put the call across a unit', function () {
+        $bf = bfsi_host();
+        bfsi_register($bf, 'note');
+        // No `_bf_unsendable`: the call site could not tell the callee's root opens a unit. The call is in the unit
+        // of its host (no `_bf_unit`) and the callee settles its own root in another one.
+        $e = bfsi_throws(fn () => $bf->render_child('note', ['_bf_slot' => 's0', '_bf_unit' => $bf->region_unit('main'), '_bf_fn' => ['onPick']]), \TypeError::class);
+        bf_assert(str_contains($e->getMessage(), "'onPick' (function)"), $e->getMessage());
+        // Inside the unit nothing crosses, so the function is not refused.
+        $html = $bf->render_child('note', ['_bf_slot' => 's0', '_bf_fn' => ['onPick']]);
+        bf_assert(str_contains($html, 'bf-h='), $html);
+    });
+
     bf_test('a closure a host passed is refused', function () {
         $bf = bfsi_host();
         bfsi_register($bf, 'note');

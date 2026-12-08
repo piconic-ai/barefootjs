@@ -216,7 +216,7 @@ import {
   inlineComputedConsts,
   escapeBraceDelimiters,
 } from '@barefootjs/jsx'
-import type { ParsedExpr, PrimitivePlan } from '@barefootjs/jsx'
+import type { ParsedExpr, PrimitivePlan, BindingScope } from '@barefootjs/jsx'
 import { callUnitTwig, mayBeUnnamed, placementEntries, scopeHead, unitTwig, type EnclosingUnit } from './scope-placement.ts'
 import { isOpaqueLocalAccessorName } from '@barefootjs/jsx'
 import { BF_SLOT, BF_COND, escapeHtml } from '@barefootjs/shared'
@@ -895,7 +895,7 @@ export class TwigAdapter extends DslTemplateAdapter implements IRNodeEmitter<Twi
     // The row, inside the filter's guard for a filter().map() loop. The plan
     // renames the predicate's shadowed captures to their aliases (#3402) and
     // refuses a filter without a predicate (#3534).
-    const rowPath = this.rowPathLines(loop, loopPlan.indexLocal, rowIndex.expr)
+    const rowPath = this.rowPathLines(loop, row, loopPlan.indexLocal, rowIndex.expr)
     const advance = rowIndex.advance(rowIndexLines.length > 0 || rowPath.usesIndex)
     const rowLines = [...advance, ...rowIndexLines, ...preambleLines, rowPath.push, bodyChildren, rowPath.pop]
     lines.push(...spellFilteredRow(loopPlan.filter, rowLines.filter((l) => l !== ''), {
@@ -944,12 +944,14 @@ export class TwigAdapter extends DslTemplateAdapter implements IRNodeEmitter<Twi
    * component call in it, which has nothing to pass the path to. Emitted as
    * `{% set %}`, so nothing is written.
    */
-  private rowPathLines(loop: IRLoop, indexLocal: string | null, indexExpr: string): { push: string; pop: string; usesIndex: boolean } {
+  private rowPathLines(loop: IRLoop, row: BindingScope, indexLocal: string | null, indexExpr: string): { push: string; pop: string; usesIndex: boolean } {
     if (!loop.children.some(containsComponentCall)) return { push: '', pop: '', usesIndex: false }
     let key: string
     let usesIndex = false
     if (loop.key && loop.key.trim()) {
-      key = this.convertExpressionToTwig(loop.key)
+      // Lowered in the row's own scope, as the child's `key` prop is: a callback
+      // argument can shadow the name the key reads (`rows.map(props => <X key={props.id} />)`).
+      key = this.renderInScope(row, () => this.convertExpressionToTwig(loop.key!))
     } else {
       // The `keys()` / `Object.keys()` / `Object.values()` shapes bind no index.
       const bindsIndex = !!loop.index && loop.iterationShape !== 'keys' && loop.objectIteration !== 'keys' && loop.objectIteration !== 'values'

@@ -14,7 +14,7 @@
  * them before a renderer or a template sees the props.
  */
 
-import { derivesScopeFromSlot, type AttrValue, type IRComponent, type IRProp, type IRScopeUnit } from '@barefootjs/jsx'
+import { derivesScopeFromSlot, isFunctionShapedExpression, parseExpression, type AttrValue, type IRComponent, type IRProp, type IRScopeUnit } from '@barefootjs/jsx'
 import { bladeHashKey, bladeStringLiteral } from './lib/blade-naming.ts'
 
 /** How the adapter spells an attribute value (a permanent key that is computed at render) as a PHP expression. */
@@ -76,25 +76,28 @@ export function callUnitBlade(
 }
 
 /**
- * The names among `unsendable` whose written value is certainly a function: an
- * arrow written in place, or a bare read of a function the component declares.
- * A template is given data, never a function (callback props are dropped from
- * the call), so this is how the runtime knows the caller passed one. A handler
- * read by name that may hold `undefined` (`onLike={props.onLike}`) is not here:
- * nothing the template receives says it is a function.
+ * The names of the props the caller certainly wrote as a function: an arrow
+ * written in place, or a bare read of a function the component declares. A
+ * template is given data, never a function (callback props are dropped from
+ * the call), so this is how the runtime knows the caller passed one. It is sent
+ * for every call, marked or not: whether the call crosses a unit can depend on
+ * the callee's root, which only the callee's own template settles (an imported
+ * component whose root opens a unit), and the runtime refuses the function
+ * then. A handler read by name that may hold `undefined` (`onLike={props.onLike}`)
+ * is not here: nothing the template receives says it is a function.
  */
 function functionValuedNames(
   props: readonly IRProp[],
-  unsendable: NonNullable<IRComponent['unsendableProps']>,
   functionNames: ReadonlySet<string>,
   isBound: (name: string) => boolean,
 ): string[] {
   const names: string[] = []
-  for (const { name, why } of unsendable) {
-    if (why !== 'function') continue
-    const prop = props.find(p => p.name === name)
-    const parsed = prop?.value.kind === 'expression' ? prop.value.parsed : undefined
-    if (parsed?.kind === 'arrow') names.push(name)
+  for (const { name, value } of props) {
+    if (value.kind !== 'expression') continue
+    const text = value.expr.trim()
+    const parsed = value.parsed ?? (text ? parseExpression(text) : undefined)
+    // A block-bodied arrow (`() => { ... }`) parses as unsupported: it is still a function.
+    if (parsed?.kind === 'arrow' || (parsed?.kind === 'unsupported' && isFunctionShapedExpression(text))) names.push(name)
     else if (parsed?.kind === 'identifier' && functionNames.has(parsed.name) && !isBound(parsed.name)) names.push(name)
   }
   return names
@@ -121,8 +124,9 @@ export interface PlacementContext {
  *   still names its host (`bf-h` / `bf-m`) and mints below the slot scope;
  * - `_bf_unit`: the unit the call opens or is written in, when it shows one
  *   (`callUnitBlade`);
- * - `_bf_unsendable` / `_bf_fn`: the props the compiler found cannot reach an
- *   independent root, on a call that may cross a unit.
+ * - `_bf_unsendable`: the props the compiler found cannot reach an independent
+ *   root, on a call that may cross a unit; `_bf_fn`: the props written as a
+ *   function, on any call (see `functionValuedNames`).
  *
  * The row path of the loops around the call is not here: `$bf->row_push` /
  * `$bf->row_pop` keep it on the instance whose template renders the loops.
@@ -137,9 +141,9 @@ export function placementEntries(comp: IRComponent, ctx: PlacementContext): stri
   if (comp.unsendableProps && comp.unsendableProps.length > 0) {
     const marks = comp.unsendableProps.map(p => `${bladeStringLiteral(p.name)} => ${bladeStringLiteral(p.why)}`)
     entries.push(`${bladeHashKey('_bf_unsendable')} => [${marks.join(', ')}]`)
-    const fn = functionValuedNames(comp.props, comp.unsendableProps, ctx.functionNames, ctx.isBound)
-    if (fn.length > 0) entries.push(`${bladeHashKey('_bf_fn')} => [${fn.map(bladeStringLiteral).join(', ')}]`)
   }
+  const fn = functionValuedNames(comp.props, ctx.functionNames, ctx.isBound)
+  if (fn.length > 0) entries.push(`${bladeHashKey('_bf_fn')} => [${fn.map(bladeStringLiteral).join(', ')}]`)
   return entries
 }
 

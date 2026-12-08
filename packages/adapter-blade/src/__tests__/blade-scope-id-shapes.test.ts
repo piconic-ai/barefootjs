@@ -246,6 +246,22 @@ export function Pair({ left, right }: { left: string[]; right: string[] }) {
 }
 `,
   },
+  ...[['a', 'b'], ['b', 'a']].map((order): Shape => ({
+    title: `a row key read from a callback argument that shadows the root props object (rows ${order.join(', ')})`,
+    componentName: 'Rows',
+    props: { rows: order.map(id => ({ id })) },
+    source: `
+'use client'
+import { Note } from './note'
+export function Rows(props: { rows: { id: string }[] }) {
+  return (
+    <ul>
+      {props.rows.map(props => <Note key={props.id} label={props.id} />)}
+    </ul>
+  )
+}
+`,
+  })),
 ]
 
 describe('blade scope ids: shapes where the template decides at render', () => {
@@ -260,6 +276,64 @@ describe('blade scope ids: shapes where the template decides at render', () => {
       }
       expect(ids.jinja).toEqual(ids.hono)
       expect(ids.again).toEqual(ids.jinja)
+    }, 60_000)
+  }
+})
+
+const DOCK = `
+'use client'
+import { Note } from './note'
+export function Dock({ pinned }: { pinned: boolean }) {
+  if (pinned) {
+    return (
+      <div data-bf-permanent="dock">
+        <Note label="x" />
+      </div>
+    )
+  }
+  return (
+    <div>
+      <Note label="x" />
+    </div>
+  )
+}
+`
+
+const PAGE = (pinned: boolean) => `
+'use client'
+import { Dock } from './dock'
+export function Page() {
+  return (
+    <section>
+      <Dock pinned={${pinned}} onPick={() => {}} />
+    </section>
+  )
+}
+`
+
+describe('blade scope ids: a callback given to a callee whose selected root opens a unit', () => {
+  const render = async (pinned: boolean, adapter: 'hono' | 'blade') => {
+    const common = { source: PAGE(pinned), components: { './note.tsx': NOTE, './dock.tsx': DOCK }, componentName: 'Page', props: MINT_ROOT_PROPS }
+    return adapter === 'hono'
+      ? renderHonoComponent({ ...common, adapter: new HonoAdapter() })
+      : renderBladeComponent({ ...common, adapter: new BladeAdapter() })
+  }
+  const outcome = async (pinned: boolean, adapter: 'hono' | 'blade'): Promise<{ result: string; message: string }> => {
+    try {
+      return { result: refs(await render(pinned, adapter)).join('|'), message: '' }
+    } catch (err) {
+      if (err instanceof BladeNotAvailableError) return { result: 'skipped', message: '' }
+      return { result: 'refused', message: (err as Error).message }
+    }
+  }
+  for (const pinned of [true, false]) {
+    test(`the permanent branch refuses the callback and the plain branch renders (pinned=${pinned})`, async () => {
+      const reference = await outcome(pinned, 'hono')
+      const actual = await outcome(pinned, 'blade')
+      if (actual.result === 'skipped') return
+      expect(actual.result).toBe(reference.result)
+      expect(reference.result === 'refused').toBe(pinned)
+      if (pinned) expect(actual.message).toContain("'onPick' (function)")
     }, 60_000)
   }
 })
