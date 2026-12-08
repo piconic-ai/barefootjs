@@ -19574,12 +19574,6 @@
             "server-component-loop-root-mints-own-scope"
           ]
         },
-        "erb": {
-          "kind": "render",
-          "limitations": [
-            "server-component-loop-root-mints-own-scope"
-          ]
-        },
         "go-template": {
           "kind": "render",
           "limitations": [
@@ -19625,12 +19619,6 @@
       },
       "scope-id-permanent-in-region": {
         "blade": {
-          "kind": "render",
-          "limitations": [
-            "independent-root-across-units"
-          ]
-        },
-        "erb": {
           "kind": "render",
           "limitations": [
             "independent-root-across-units"
@@ -23198,12 +23186,6 @@
             "independent-root-across-units"
           ]
         },
-        "erb": {
-          "kind": "render",
-          "limitations": [
-            "independent-root-across-units"
-          ]
-        },
         "go-template": {
           "kind": "render",
           "limitations": [
@@ -23254,12 +23236,6 @@
             "independent-root-across-units"
           ]
         },
-        "erb": {
-          "kind": "render",
-          "limitations": [
-            "independent-root-across-units"
-          ]
-        },
         "go-template": {
           "kind": "render",
           "limitations": [
@@ -23305,12 +23281,6 @@
       },
       "unit-same-unit-child-keeps-host-link": {
         "blade": {
-          "kind": "render",
-          "limitations": [
-            "independent-root-across-units"
-          ]
-        },
-        "erb": {
           "kind": "render",
           "limitations": [
             "independent-root-across-units"
@@ -26414,7 +26384,6 @@
       ],
       "adapters": [
         "blade",
-        "erb",
         "go-template",
         "jinja",
         "minijinja",
@@ -27396,7 +27365,6 @@
       ],
       "adapters": [
         "blade",
-        "erb",
         "go-template",
         "jinja",
         "minijinja",
@@ -27440,7 +27408,6 @@
       ],
       "adapters": [
         "blade",
-        "erb",
         "go-template",
         "jinja",
         "minijinja",
