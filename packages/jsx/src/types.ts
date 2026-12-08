@@ -3383,7 +3383,7 @@ export interface ScopeIdLedger {
   /**
    * The adapter still mints its own suffixes (a random one, or a counter in
    * render order) until its layer adopts spec/scope-ids.md: no input has to
-   * match. Cites the `silent` registry entry `scope-ids-random-suffix`. Delete it when the adapter mints per the
+   * match. Cites a `silent` registry entry. Delete it when the adapter mints per the
    * contract: the suite then holds every input to the reference. It fails
    * while the declaration is not needed (every input already matches).
    */

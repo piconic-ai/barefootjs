@@ -87,7 +87,7 @@ describe('firstDifference', () => {
 })
 
 describe('judgeScopeIds (the ledger is asserted both ways)', () => {
-  const pending = { pending: { limitation: 'scope-ids-random-suffix' } }
+  const pending = { pending: { limitation: 'a-silent-registry-entry' } }
   const byDesign = { byDesign: { 'scope-id-keyed-loop': { limitation: 'some-by-design-entry' } } }
 
   test('no declaration: an input must match', () => {

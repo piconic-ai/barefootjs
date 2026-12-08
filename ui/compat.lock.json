@@ -26156,20 +26156,6 @@
         "go-template"
       ]
     },
-    "independent-root-across-units": {
-      "title": "Client child rendered in another unit than its host",
-      "kind": "silent",
-      "given": "a `\"use client\"` component written inside a `<Region>` or a `data-bf-permanent` node whose host component is outside it",
-      "expected": "the child is an independent root: no `bf-h` / `bf-m`, a root marker `bf-r` and a `bf-p` payload of its own, so the router can replace or keep it without its host",
-      "actual": "renders the child as a slot of its host: it keeps `bf-h` / `bf-m` and carries no root marker or payload of its own",
-      "fixtures": [
-        "scope-id-permanent-in-region",
-        "unit-permanent-child-independent-root",
-        "unit-region-child-independent-root",
-        "unit-same-unit-child-keeps-host-link"
-      ],
-      "adapters": []
-    },
     "index-read-capitalised-key-only": {
       "title": "Lowercase index key on an object holding only the capitalised key",
       "kind": "silent",
@@ -27122,27 +27108,6 @@
       ],
       "reason": "Props cross the `bf-p` hydration boundary as `JSON.stringify` data with no type-aware revival, so these types lose their contents (`Map` / `Set` serialize to `{}`, `BigInt` throws, `Promise` / `Function` cannot cross a serialization boundary at all). A typed revival envelope was considered and rejected as a nine-adapter protocol change that still could not carry every listed type. The sound path is to pass a JSON-safe value and rebuild the rich value client-side."
     },
-    "scope-ids-random-suffix": {
-      "title": "Scope ids are not position-derived",
-      "kind": "silent",
-      "given": "a component rendered by the adapter: a root the host places, a child of a compiled parent, a row of a loop, an instance inside a region or a permanent node",
-      "expected": "every `bf-s` is `Name_<6 base36>` plus the unit tag, derived from where the instance renders (spec/scope-ids.md), so the same page renders the same ids on every request and in every adapter",
-      "actual": "renders ids with a suffix of its own (a random one, or a counter in render order), so ids differ from the reference and from render to render",
-      "fixtures": [
-        "fragment-root-keyed-loop-row",
-        "loop-row-child-own-child-row-prop-portal",
-        "scope-id-duplicate-keys",
-        "scope-id-empty-row-key",
-        "scope-id-index-key-loop",
-        "scope-id-keyed-loop",
-        "scope-id-nested-loops",
-        "scope-id-row-key-shapes",
-        "scope-id-slot-children",
-        "scope-id-two-roots",
-        "scope-id-unkeyed-loop"
-      ],
-      "adapters": []
-    },
     "server-component-children-toggled-by-client": {
       "title": "JSX children a component without the directive passes to a client component cannot be toggled by it",
       "kind": "silent",
@@ -27165,17 +27130,6 @@
         "twig",
         "xslate"
       ]
-    },
-    "server-component-loop-root-mints-own-scope": {
-      "title": "A server component in a loop row mints a scope of its own",
-      "kind": "silent",
-      "given": "a component without the `\"use client\"` directive rendered once per row of a keyed loop, whose root element holds a client component",
-      "expected": "the root element takes the loop's slot scope (`Host_xxxxxx_s0`, one per row, told apart by `data-key`), and the client component inside it is the instance that carries a scope of its own",
-      "actual": "renders a scope of its own on the component's root element (`Row_xxxxxx`), an instance the host did not create and the client never initializes",
-      "fixtures": [
-        "scope-id-loop-through-server-component"
-      ],
-      "adapters": []
     },
     "server-read-unlowered-operator": {
       "title": "An operator no template lowers in a value read on the server",
