@@ -157,4 +157,15 @@ class ScopeIdRuntimeTest {
     assertEquals(0, rows.next());
     assertEquals(1, rows.next());
   }
+
+  @Test
+  void hasKeyIsTrueForAKeySetToNullAndFalseForOneTheMapLacks() {
+    Bf bf = new Bf();
+    Map<String, Object> held = new LinkedHashMap<>();
+    held.put("pick", null);
+    assertTrue(bf.has_key(held, "pick"));
+    assertFalse(bf.has_key(held, "other"));
+    assertFalse(bf.has_key(null, "pick"));
+    assertFalse(bf.has_key("text", "pick"));
+  }
 }

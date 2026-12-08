@@ -1182,6 +1182,7 @@ export class PebbleAdapter extends DslTemplateAdapter implements IRNodeEmitter<P
             return callbackMarkEntry(entry.name, entry.value, functions, {
               condition: (test) => this.convertConditionToPebble(stringifyParsedExpr(test), test),
               value: (expr) => this.convertExpressionToPebble(stringifyParsedExpr(expr), expr, 'value'),
+              holds: (object, key) => `bf.has_key(${this.convertExpressionToPebble(stringifyParsedExpr(object), object, 'value')}, ${pebbleStringLiteral(key)})`,
             }) ?? emitAttrValue(entry.value, this.componentPropEmitter, entry.name)
           case 'named-slot':
             return `${pebbleHashKey(entry.name)}: ${capture(entry.children, () => `bf_prop_${this.childrenCaptureCounter++}`)}`

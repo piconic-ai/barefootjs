@@ -88,6 +88,8 @@ export interface SelectionPebble {
   condition: (test: ParsedExpr) => string
   /** A value a branch that picks no function leaves the prop with. */
   value: (expr: ParsedExpr) => string
+  /** Whether an object the template reads holds `key` (a key set to `null` is held). */
+  holds: (object: ParsedExpr, key: string) => string
 }
 
 /**
@@ -110,6 +112,8 @@ function isEventProp(name: string): boolean {
   return /^on[A-Z]/.test(name) || name === 'ref'
 }
 
+/** The test a spread of an object the template cannot read holds a key: `bf.has_key(object, key)` (see `entryFor`). */
+const HAS_KEY = '$has_key'
 const UNDEFINED: ParsedExpr = { kind: 'identifier', name: 'undefined' }
 const NULLISH: ParsedExpr = { kind: 'literal', value: null, literalType: 'null' }
 
@@ -124,6 +128,9 @@ const NULLISH: ParsedExpr = { kind: 'literal', value: null, literalType: 'null' 
  * template receives says it is a function. Every test and value below is
  * spelled from this one reading, each operand once.
  */
+/** An entry of an object literal after its spreads of literals are expanded. */
+type Flat = Extract<ObjectLiteralProperty, { kind: 'prop' }> | { kind: 'unreadable'; expr: ParsedExpr }
+
 class CallbackReader {
   private readonly isEvent: boolean
 
@@ -159,7 +166,7 @@ class CallbackReader {
   private follow(node: ParsedExpr): ParsedExpr | null {
     if (node.kind !== 'member' || node.computed || node.object.kind !== 'identifier' || this.scope.isBound(node.object.name)) return null
     const object = this.scope.constants.get(node.object.name)
-    const entry = object ? this.lastEntry(object.properties, node.property) : null
+    const entry = object ? this.entryFor(object.properties, node.property) : null
     return entry && this.carries(entry) && this.evaluates(entry, true) ? entry : null
   }
 
@@ -169,23 +176,37 @@ class CallbackReader {
   }
 
   /**
-   * The last entry of an object literal for `key`, as JS reads it: a later
-   * entry wins, a spread of another object literal (written in place, or a
-   * local constant that is one) is read through, and a spread of anything else
-   * may overwrite the key, so nothing is known (`undefined`; `null` is a key the
-   * object does not hold).
+   * What an object literal holds for `key`, as JS reads it: a later entry wins
+   * and a spread of another object literal (written in place, or a local
+   * constant that is one) is read through. A spread of anything else may hold
+   * the key, which only the caller's object says at render: the value is then
+   * its own where it holds the key and what comes before the spread otherwise.
+   * `null` is a key nothing holds.
    */
-  private lastEntry(properties: readonly ObjectLiteralProperty[], key: string): ParsedExpr | null | undefined {
-    for (let i = properties.length - 1; i >= 0; i--) {
-      const entry = properties[i]!
-      if (entry.kind === 'prop') {
-        if (entry.key === key) return entry.value
+  private entryFor(properties: readonly ObjectLiteralProperty[], key: string): ParsedExpr | null {
+    const items = this.flatten(properties, 0)
+    return this.lookup(items, items.length, key)
+  }
+
+  /** The entries of an object literal in the order JS applies them, the spreads of literals expanded in place. */
+  private flatten(properties: readonly ObjectLiteralProperty[], depth: number): Flat[] {
+    return properties.flatMap((entry): Flat[] => {
+      if (entry.kind === 'prop') return [entry]
+      const literal = entry.expr.kind === 'object-literal' ? entry.expr : this.constantObject(entry.expr)
+      return literal && depth < 8 ? this.flatten(literal.properties, depth + 1) : [{ kind: 'unreadable', expr: entry.expr }]
+    })
+  }
+
+  private lookup(items: readonly Flat[], end: number, key: string): ParsedExpr | null {
+    for (let i = end - 1; i >= 0; i--) {
+      const item = items[i]!
+      if (item.kind === 'prop') {
+        if (item.key === key) return item.value
         continue
       }
-      const spread = entry.expr.kind === 'object-literal' ? entry.expr : this.constantObject(entry.expr)
-      if (!spread) return undefined
-      const found = this.lastEntry(spread.properties, key)
-      if (found !== null) return found
+      const holds: ParsedExpr = { kind: 'call', callee: { kind: 'identifier', name: HAS_KEY }, args: [item.expr, { kind: 'literal', value: key, literalType: 'string' }] }
+      const own: ParsedExpr = { kind: 'member', object: item.expr, property: key, computed: false, optional: false }
+      return { kind: 'conditional', test: holds, consequent: own, alternate: this.lookup(items, i, key) ?? UNDEFINED }
     }
     return null
   }
@@ -232,6 +253,9 @@ class CallbackReader {
     const read = this.through(node)
     if (this.isFunction(read)) return 'true'
     if (this.isVoid(read)) return 'false'
+    if (read.kind === 'call' && read.callee.kind === 'identifier' && read.callee.name === HAS_KEY) {
+      return spell.holds(read.args[0]!, (read.args[1] as { value: string }).value)
+    }
     if (!this.carries(read)) return spell.condition(as === 'truthy' ? read : { kind: 'binary', op: '!=', left: read, right: NULLISH })
     const of = (n: ParsedExpr, how: 'truthy' | 'present' = as) => this.test(n, how, spell)
     if (read.kind === 'conditional') return `(${of(read.test, 'truthy')} ? ${of(read.consequent)} : ${of(read.alternate)})`

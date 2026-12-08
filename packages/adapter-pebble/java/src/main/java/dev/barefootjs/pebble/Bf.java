@@ -2018,6 +2018,15 @@ public final class Bf {
     return Boolean.TRUE.equals(fallback);
   }
 
+  /**
+   * Whether {@code object} (a map the template reads) holds {@code key}, even
+   * as {@code null}: JS spreads an own key, so a key set to {@code null} is
+   * held and a key the map does not have is not.
+   */
+  public boolean has_key(Object object, Object key) {
+    return object instanceof Map && ((Map<?, ?>) object).containsKey(JsValue.jsString(key));
+  }
+
   /** `bf-p='...'` hydration-props payload, when one accompanies this scope. */
   @SuppressWarnings("unchecked")
   public String props_attr() {
