@@ -3997,7 +3997,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     lines.push('\tScopes *bf.ScopeSet `json:"-"`')
     // Keyed-loop reconciliation key, stamped per item by the parent's loop init
     // and emitted as `data-key` on this component's scope root.
-    lines.push('\tBfDataKey bf.Key `json:"-"`')
+    lines.push('\tBfDataKey *string `json:"-"`')
 
     lines.push('\tScripts *bf.ScriptCollector `json:"-"`')
     // #3119: was never emitted on ANY generated Props struct, even though
@@ -4972,7 +4972,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
         // children value baked into a static Go string at compile time —
         // by construction not a loop row, and a surviving `{{if}}` action
         // there gets silently dropped by the caller rather than rendered.
-        hydrationAttrs += `{{if .BfDataKey.Set}} data-key="{{.BfDataKey}}"{{end}}`
+        hydrationAttrs += `{{if .BfDataKey}} data-key="{{.BfDataKey}}"{{end}}`
       }
     }
     if (element.slotId) {

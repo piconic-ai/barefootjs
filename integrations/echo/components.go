@@ -34,7 +34,7 @@ type AIChatInteractiveProps struct {
 	BfCall string `json:"-"`
 	BfRow string `json:"-"`
 	Scopes *bf.ScopeSet `json:"-"`
-	BfDataKey bf.Key `json:"-"`
+	BfDataKey *string `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
@@ -68,7 +68,7 @@ type BodyLiveChildProps struct {
 	BfCall string `json:"-"`
 	BfRow string `json:"-"`
 	Scopes *bf.ScopeSet `json:"-"`
-	BfDataKey bf.Key `json:"-"`
+	BfDataKey *string `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
@@ -100,7 +100,7 @@ type BodyDestructuredPropsLiveProps struct {
 	BfCall string `json:"-"`
 	BfRow string `json:"-"`
 	Scopes *bf.ScopeSet `json:"-"`
-	BfDataKey bf.Key `json:"-"`
+	BfDataKey *string `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
@@ -131,7 +131,7 @@ type CheckboxNativeProps struct {
 	BfCall string `json:"-"`
 	BfRow string `json:"-"`
 	Scopes *bf.ScopeSet `json:"-"`
-	BfDataKey bf.Key `json:"-"`
+	BfDataKey *string `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
@@ -160,7 +160,7 @@ type ConditionalReturnProps struct {
 	BfCall string `json:"-"`
 	BfRow string `json:"-"`
 	Scopes *bf.ScopeSet `json:"-"`
-	BfDataKey bf.Key `json:"-"`
+	BfDataKey *string `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
@@ -190,7 +190,7 @@ type CounterProps struct {
 	BfCall string `json:"-"`
 	BfRow string `json:"-"`
 	Scopes *bf.ScopeSet `json:"-"`
-	BfDataKey bf.Key `json:"-"`
+	BfDataKey *string `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
@@ -223,7 +223,7 @@ type LiveChildProps struct {
 	BfCall string `json:"-"`
 	BfRow string `json:"-"`
 	Scopes *bf.ScopeSet `json:"-"`
-	BfDataKey bf.Key `json:"-"`
+	BfDataKey *string `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
@@ -255,7 +255,7 @@ type DestructuredPropsLiveProps struct {
 	BfCall string `json:"-"`
 	BfRow string `json:"-"`
 	Scopes *bf.ScopeSet `json:"-"`
-	BfDataKey bf.Key `json:"-"`
+	BfDataKey *string `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
@@ -286,7 +286,7 @@ type DetailsFaqProps struct {
 	BfCall string `json:"-"`
 	BfRow string `json:"-"`
 	Scopes *bf.ScopeSet `json:"-"`
-	BfDataKey bf.Key `json:"-"`
+	BfDataKey *string `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
@@ -314,7 +314,7 @@ type FormProps struct {
 	BfCall string `json:"-"`
 	BfRow string `json:"-"`
 	Scopes *bf.ScopeSet `json:"-"`
-	BfDataKey bf.Key `json:"-"`
+	BfDataKey *string `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
@@ -350,7 +350,7 @@ type NestedCondToggleListProps struct {
 	BfCall string `json:"-"`
 	BfRow string `json:"-"`
 	Scopes *bf.ScopeSet `json:"-"`
-	BfDataKey bf.Key `json:"-"`
+	BfDataKey *string `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
@@ -378,7 +378,7 @@ type NoteBoxNativeProps struct {
 	BfCall string `json:"-"`
 	BfRow string `json:"-"`
 	Scopes *bf.ScopeSet `json:"-"`
-	BfDataKey bf.Key `json:"-"`
+	BfDataKey *string `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
@@ -406,7 +406,7 @@ type PortalExampleProps struct {
 	BfCall string `json:"-"`
 	BfRow string `json:"-"`
 	Scopes *bf.ScopeSet `json:"-"`
-	BfDataKey bf.Key `json:"-"`
+	BfDataKey *string `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
@@ -437,7 +437,7 @@ type ReactiveChildProps struct {
 	BfCall string `json:"-"`
 	BfRow string `json:"-"`
 	Scopes *bf.ScopeSet `json:"-"`
-	BfDataKey bf.Key `json:"-"`
+	BfDataKey *string `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
@@ -467,7 +467,7 @@ type ReactivePropsProps struct {
 	BfCall string `json:"-"`
 	BfRow string `json:"-"`
 	Scopes *bf.ScopeSet `json:"-"`
-	BfDataKey bf.Key `json:"-"`
+	BfDataKey *string `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
@@ -500,7 +500,7 @@ type PropsStyleChildProps struct {
 	BfCall string `json:"-"`
 	BfRow string `json:"-"`
 	Scopes *bf.ScopeSet `json:"-"`
-	BfDataKey bf.Key `json:"-"`
+	BfDataKey *string `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
@@ -532,7 +532,7 @@ type DestructuredStyleChildProps struct {
 	BfCall string `json:"-"`
 	BfRow string `json:"-"`
 	Scopes *bf.ScopeSet `json:"-"`
-	BfDataKey bf.Key `json:"-"`
+	BfDataKey *string `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
@@ -562,7 +562,7 @@ type PropsReactivityComparisonProps struct {
 	BfCall string `json:"-"`
 	BfRow string `json:"-"`
 	Scopes *bf.ScopeSet `json:"-"`
-	BfDataKey bf.Key `json:"-"`
+	BfDataKey *string `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
@@ -598,7 +598,7 @@ type SelectNativeProps struct {
 	BfCall string `json:"-"`
 	BfRow string `json:"-"`
 	Scopes *bf.ScopeSet `json:"-"`
-	BfDataKey bf.Key `json:"-"`
+	BfDataKey *string `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
@@ -628,7 +628,7 @@ type TextEscapeProps struct {
 	BfCall string `json:"-"`
 	BfRow string `json:"-"`
 	Scopes *bf.ScopeSet `json:"-"`
-	BfDataKey bf.Key `json:"-"`
+	BfDataKey *string `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
@@ -676,7 +676,7 @@ type TodoAppProps struct {
 	BfCall string `json:"-"`
 	BfRow string `json:"-"`
 	Scopes *bf.ScopeSet `json:"-"`
-	BfDataKey bf.Key `json:"-"`
+	BfDataKey *string `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
@@ -716,7 +716,7 @@ type TodoAppSSRProps struct {
 	BfCall string `json:"-"`
 	BfRow string `json:"-"`
 	Scopes *bf.ScopeSet `json:"-"`
-	BfDataKey bf.Key `json:"-"`
+	BfDataKey *string `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
@@ -753,7 +753,7 @@ type TodoItemProps struct {
 	BfCall string `json:"-"`
 	BfRow string `json:"-"`
 	Scopes *bf.ScopeSet `json:"-"`
-	BfDataKey bf.Key `json:"-"`
+	BfDataKey *string `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
@@ -793,7 +793,7 @@ type ToggleItemProps struct {
 	BfCall string `json:"-"`
 	BfRow string `json:"-"`
 	Scopes *bf.ScopeSet `json:"-"`
-	BfDataKey bf.Key `json:"-"`
+	BfDataKey *string `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
@@ -824,7 +824,7 @@ type ToggleProps struct {
 	BfCall string `json:"-"`
 	BfRow string `json:"-"`
 	Scopes *bf.ScopeSet `json:"-"`
-	BfDataKey bf.Key `json:"-"`
+	BfDataKey *string `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
@@ -853,7 +853,7 @@ type LikeButtonProps struct {
 	BfCall string `json:"-"`
 	BfRow string `json:"-"`
 	Scopes *bf.ScopeSet `json:"-"`
-	BfDataKey bf.Key `json:"-"`
+	BfDataKey *string `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
@@ -881,7 +881,7 @@ type NowPlayingProps struct {
 	BfCall string `json:"-"`
 	BfRow string `json:"-"`
 	Scopes *bf.ScopeSet `json:"-"`
-	BfDataKey bf.Key `json:"-"`
+	BfDataKey *string `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
@@ -911,7 +911,7 @@ type PageShellProps struct {
 	BfCall string `json:"-"`
 	BfRow string `json:"-"`
 	Scopes *bf.ScopeSet `json:"-"`
-	BfDataKey bf.Key `json:"-"`
+	BfDataKey *string `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
@@ -952,7 +952,7 @@ type PostArticleProps struct {
 	BfCall string `json:"-"`
 	BfRow string `json:"-"`
 	Scopes *bf.ScopeSet `json:"-"`
-	BfDataKey bf.Key `json:"-"`
+	BfDataKey *string `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
@@ -1010,7 +1010,7 @@ type PostListProps struct {
 	BfCall string `json:"-"`
 	BfRow string `json:"-"`
 	Scopes *bf.ScopeSet `json:"-"`
-	BfDataKey bf.Key `json:"-"`
+	BfDataKey *string `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	SearchParams bf.SearchParams `json:"-"`
@@ -1048,7 +1048,7 @@ type PostListItemProps struct {
 	BfCall string `json:"-"`
 	BfRow string `json:"-"`
 	Scopes *bf.ScopeSet `json:"-"`
-	BfDataKey bf.Key `json:"-"`
+	BfDataKey *string `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
@@ -1080,7 +1080,7 @@ type ReaderToolbarProps struct {
 	BfCall string `json:"-"`
 	BfRow string `json:"-"`
 	Scopes *bf.ScopeSet `json:"-"`
-	BfDataKey bf.Key `json:"-"`
+	BfDataKey *string `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
@@ -1108,7 +1108,7 @@ type ReadingTimerProps struct {
 	BfCall string `json:"-"`
 	BfRow string `json:"-"`
 	Scopes *bf.ScopeSet `json:"-"`
-	BfDataKey bf.Key `json:"-"`
+	BfDataKey *string `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
@@ -1136,7 +1136,7 @@ type SidebarProps struct {
 	BfCall string `json:"-"`
 	BfRow string `json:"-"`
 	Scopes *bf.ScopeSet `json:"-"`
-	BfDataKey bf.Key `json:"-"`
+	BfDataKey *string `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
@@ -1164,7 +1164,7 @@ type ThemeToggleProps struct {
 	BfCall string `json:"-"`
 	BfRow string `json:"-"`
 	Scopes *bf.ScopeSet `json:"-"`
-	BfDataKey bf.Key `json:"-"`
+	BfDataKey *string `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
@@ -1193,7 +1193,7 @@ type QueryTodoAppProps struct {
 	BfCall string `json:"-"`
 	BfRow string `json:"-"`
 	Scopes *bf.ScopeSet `json:"-"`
-	BfDataKey bf.Key `json:"-"`
+	BfDataKey *string `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
@@ -1226,7 +1226,7 @@ type QueryTodoItemProps struct {
 	BfCall string `json:"-"`
 	BfRow string `json:"-"`
 	Scopes *bf.ScopeSet `json:"-"`
-	BfDataKey bf.Key `json:"-"`
+	BfDataKey *string `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
@@ -1258,7 +1258,7 @@ type IslandCounterProps struct {
 	BfCall string `json:"-"`
 	BfRow string `json:"-"`
 	Scopes *bf.ScopeSet `json:"-"`
-	BfDataKey bf.Key `json:"-"`
+	BfDataKey *string `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
@@ -1290,7 +1290,7 @@ type IslandDialogProps struct {
 	BfCall string `json:"-"`
 	BfRow string `json:"-"`
 	Scopes *bf.ScopeSet `json:"-"`
-	BfDataKey bf.Key `json:"-"`
+	BfDataKey *string `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
@@ -1327,7 +1327,7 @@ type IslandThemeProviderProps struct {
 	BfCall string `json:"-"`
 	BfRow string `json:"-"`
 	Scopes *bf.ScopeSet `json:"-"`
-	BfDataKey bf.Key `json:"-"`
+	BfDataKey *string `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
@@ -1358,7 +1358,7 @@ type IslandThemeLabelProps struct {
 	BfCall string `json:"-"`
 	BfRow string `json:"-"`
 	Scopes *bf.ScopeSet `json:"-"`
-	BfDataKey bf.Key `json:"-"`
+	BfDataKey *string `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
@@ -1404,7 +1404,7 @@ type ServerIslandsProps struct {
 	BfCall string `json:"-"`
 	BfRow string `json:"-"`
 	Scopes *bf.ScopeSet `json:"-"`
-	BfDataKey bf.Key `json:"-"`
+	BfDataKey *string `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`
@@ -1444,7 +1444,7 @@ type ServerIslandsNoteProps struct {
 	BfCall string `json:"-"`
 	BfRow string `json:"-"`
 	Scopes *bf.ScopeSet `json:"-"`
-	BfDataKey bf.Key `json:"-"`
+	BfDataKey *string `json:"-"`
 	Scripts *bf.ScriptCollector `json:"-"`
 	Portals *bf.PortalCollector `json:"-"`
 	BfCallerProps map[string]interface{} `json:"-"`

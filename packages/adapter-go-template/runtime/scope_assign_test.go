@@ -1,6 +1,7 @@
 package bf
 
 import (
+	"html/template"
 	"regexp"
 	"strings"
 	"testing"
@@ -22,7 +23,7 @@ type walkLeaf struct {
 	BfCall       string           `json:"-"`
 	BfRow        string           `json:"-"`
 	Scopes       *ScopeSet        `json:"-"`
-	BfDataKey    Key              `json:"-"`
+	BfDataKey    *string          `json:"-"`
 	Scripts      *ScriptCollector `json:"-"`
 	Label        string           `json:"label"`
 }
@@ -50,7 +51,7 @@ type walkGroup struct {
 	BfParent  string           `json:"-"`
 	BfRow     string           `json:"-"`
 	Scopes    *ScopeSet        `json:"-"`
-	BfDataKey Key              `json:"-"`
+	BfDataKey *string          `json:"-"`
 	Scripts   *ScriptCollector `json:"-"`
 	Items     []walkLeaf       `json:"-"`
 }
@@ -166,12 +167,23 @@ func TestAssignScopes_DuplicateKeysStayDistinct(t *testing.T) {
 }
 
 func TestAssignScopes_EmptyRowKeyIsAKey(t *testing.T) {
-	if k := RowKey(""); !k.Set() || k.String() != "" {
-		t.Fatalf("RowKey(\"\") = %+v, want a set empty key", k)
+	if k := RowKey(""); k == nil || *k != "" {
+		t.Fatalf("RowKey(\"\") = %v, want a set empty key", k)
 	}
-	var unset Key
-	if unset.Set() {
-		t.Fatal("the zero Key is no key")
+	// A template reads a non-nil pointer to "" as present, and no pointer as absent.
+	tmpl := template.Must(template.New("k").Parse(`{{if .K}} data-key="{{.K}}"{{end}}`))
+	render := func(k *string) string {
+		var b strings.Builder
+		if err := tmpl.Execute(&b, struct{ K *string }{k}); err != nil {
+			t.Fatal(err)
+		}
+		return b.String()
+	}
+	if got := render(RowKey("")); got != ` data-key=""` {
+		t.Errorf("an empty key must keep data-key: %q", got)
+	}
+	if got := render(nil); got != "" {
+		t.Errorf("no key writes no data-key: %q", got)
 	}
 	h := walkHost{Rows: []walkLeaf{{BfMount: "s1", BfDataKey: RowKey("")}, {BfMount: "s1", BfDataKey: RowKey("a")}}}
 	assigned(t, &h, NewScopeSet())

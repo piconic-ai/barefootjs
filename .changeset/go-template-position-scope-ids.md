@@ -10,7 +10,7 @@ A component written in a `<Region>` or a `data-bf-permanent` node whose host is 
 
 - The generated `<Name>Input` has no `ScopeID` and no `BfParent` field. Delete `ScopeID: ...` from literals and `row.BfParent = ...` / `row.ScopeID = ""` from route handlers; the render assigns the host link from the slot a row records (`BfMount`). `ScopeID` on a Props value is written by the render, not read from you.
 - `Renderer.RenderFragment(opts, scripts, portals)` is now `RenderFragment(opts, islands)`: pass one `*bf.Islands` (`bf.NewIslands()`) for the whole response. Its scope set is what tells two islands of one name apart.
-- The generated `BfDataKey` field is a `bf.Key` (`bf.RowKey(v)`), not a `string`, so that an empty key is a key. `bf_row_scope` takes the row path (`bf_row`) and returns an error.
+- The generated `BfDataKey` field is a `*string` (`bf.RowKey(v)`), not a `string`, so that an empty key is a key (a nil pointer is no key). `bf_row_scope` takes the row path (`bf_row`) and returns an error.
 - Generated Props gain `BfSlot`, `BfUnit`, `BfUnsendable`, `BfCall`, `BfRow` and `Scopes` (`json:"-"`). An app that executes a component template directly, without a `Renderer`, calls `bf.AssignScopes(&props, bf.NewScopeSet())` after building the props and before `bf.PropagatePortals`.
 
 Upgrade the Go runtime (`github.com/barefootjs/runtime/bf`) together with the compiler, and regenerate the components file.

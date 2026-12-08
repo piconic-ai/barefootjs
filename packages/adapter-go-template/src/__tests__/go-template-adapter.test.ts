@@ -4633,7 +4633,7 @@ function Item(props: ItemProps) {
 `
   test('Props carries a BfDataKey field', () => {
     const { types } = compileAndGenerate(source)
-    expect(types).toContain('BfDataKey bf.Key `json:"-"`')
+    expect(types).toContain('BfDataKey *string `json:"-"`')
   })
 
   test('loop-child init stamps BfDataKey from the loop key (item.Label)', () => {
@@ -4647,7 +4647,7 @@ function Item(props: ItemProps) {
   test('child component root emits data-key from BfDataKey', () => {
     const { template } = compileAndGenerate(source)
     // Space is inside the `{{if}}` so a non-keyed render adds nothing.
-    expect(template).toContain('{{if .BfDataKey.Set}} data-key="{{.BfDataKey}}"{{end}}')
+    expect(template).toContain('{{if .BfDataKey}} data-key="{{.BfDataKey}}"{{end}}')
   })
 })
 

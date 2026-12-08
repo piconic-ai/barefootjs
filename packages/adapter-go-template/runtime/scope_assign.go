@@ -218,8 +218,8 @@ func (w *scopeWalk) instance(c reflect.Value, fr scopeFrame, row int) error {
 	path := fr.row
 	if row >= 0 {
 		key := fmt.Sprint(row)
-		if k, ok := keyFieldOf(c); ok && k.Set() {
-			key = k.String()
+		if text, ok := keyFieldOf(c); ok {
+			key = text
 		}
 		path = RowPath(path, key)
 	}
@@ -335,14 +335,14 @@ func componentNameOf(v reflect.Value) string {
 	return t.Name()
 }
 
-// keyFieldOf is the row key a constructor or a route handler stamped on c.
-func keyFieldOf(v reflect.Value) (Key, bool) {
+// keyFieldOf is the row key a constructor or a route handler stamped on c, and
+// whether it stamped one (an empty key is still a key).
+func keyFieldOf(v reflect.Value) (string, bool) {
 	f := v.FieldByName("BfDataKey")
-	if !f.IsValid() {
-		return Key{}, false
+	if !f.IsValid() || f.Kind() != reflect.Ptr || f.IsNil() || f.Elem().Kind() != reflect.String {
+		return "", false
 	}
-	k, ok := f.Interface().(Key)
-	return k, ok
+	return f.Elem().String(), true
 }
 
 func boolFieldOf(v reflect.Value, name string) bool {

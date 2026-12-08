@@ -766,7 +766,7 @@ function refusePropsSpreadMerge(ctx: GoEmitContext, childName: string, spread: I
  * it as the child root's `data-key`, never as a prop, so it is not a field of
  * `<Child>Input` (`lowerChildInputFields` is handed the call without it). The
  * Go value is stamped on the built child's `BfDataKey`, which the child's root
- * already relays (`{{if .BfDataKey.Set}} data-key=…{{end}}`). A quoted key is its
+ * already relays (`{{if .BfDataKey}} data-key=…{{end}}`). A quoted key is its
  * exact string; an expression key is lowered by the same per-prop steps as any
  * other prop and stringified with `bf.RowKey`. Null when there is no key, when
  * it reads a loop row (no constructor-time value), or when it does not lower.

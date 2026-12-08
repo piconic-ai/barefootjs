@@ -4270,6 +4270,13 @@ func setStructFieldValue(target reflect.Value, val interface{}) (err error) {
 	case target.Kind() == reflect.String:
 		target.SetString(String(val))
 		return nil
+	case target.Kind() == reflect.Ptr && target.Type().Elem().Kind() == reflect.String:
+		// A `*string` field (BfDataKey) holds the value's text, set even when
+		// that is the empty string.
+		text := reflect.New(target.Type().Elem())
+		text.Elem().SetString(String(val))
+		target.Set(text)
+		return nil
 	}
 	rv := reflect.ValueOf(val)
 	switch {
