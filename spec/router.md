@@ -61,7 +61,14 @@ string-matched). From the IR it already has, the compiler derives:
   marker to `packages/shared/src/markers.ts`, add `IRElement.regionId?: string`;
   each adapter emits a static `bf-region="<id>"` attribute (one line, no per-backend logic).
 - **Stable id** = `<layout file scope>:<structural index>`, deterministic via
-  `computeFileScope` (FNV hash, not per-run random). Layouts compile to a shared
+  `computeFileScope` (FNV hash, not per-run random). The file scope hashes the layout's
+  path **relative to the project root** (`CompileOptions.projectRoot`; `@barefootjs/vite`
+  passes its resolved `config.root`), `/`-separated, so the same source tree yields the
+  same ids at any checkout path or on any machine: a committed generated file that embeds
+  an id (a Go integration's `components.go`) must not change with where it was built. A
+  layout outside the root hashes its `..` path from the root (`../shared/Layout.tsx`),
+  which is the same from every checkout; a compile with no root hashes the path as given.
+  Moving or renaming a layout file changes its ids. Layouts compile to a shared
   partial, so every page renders the *same* region markup with the *same* id —
   cross-page matching falls out for free. **This is the load-bearing requirement**
   (random ids would break matching).
