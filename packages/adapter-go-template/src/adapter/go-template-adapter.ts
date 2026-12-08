@@ -8344,6 +8344,6 @@ function escapeGoTemplateString(s: string): string {
 
 /** Whether `content` reads the template variable `name` (`$x`), not one that only starts with it. */
 function readsTemplateVariable(content: string, name: string): boolean {
-  const escaped = name.replace(/[$]/g, '\\$&')
+  const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
   return new RegExp(`${escaped}(?![A-Za-z0-9_])`).test(content)
 }

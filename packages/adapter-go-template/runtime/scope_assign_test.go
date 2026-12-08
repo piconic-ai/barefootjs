@@ -189,8 +189,8 @@ func TestAssignScopes_RegionChildIsAnIndependentRoot(t *testing.T) {
 	if !strings.HasSuffix(c.ScopeID, region) {
 		t.Errorf("a region's instance carries the unit tag: %q", c.ScopeID)
 	}
-	if c.BfParent != "" || c.BfMount != "" {
-		t.Errorf("an independent root has no host link: parent %q mount %q", c.BfParent, c.BfMount)
+	if c.BfParent != "" {
+		t.Errorf("an independent root has no host link: parent %q", c.BfParent)
 	}
 	if c.BfCall != h.ScopeID+"_s0" {
 		t.Errorf("bf-call = %q, want the slot scope %q", c.BfCall, h.ScopeID+"_s0")
@@ -275,5 +275,27 @@ func TestScopeSuffixShape(t *testing.T) {
 		if !scopeSuffix.MatchString(id) {
 			t.Errorf("scope id %q has no Name_<6 base36> shape", id)
 		}
+	}
+}
+
+// A host that renders the same Props value again (props built once, rendered
+// per request) must get the same ids and markers: the walk reads what the
+// constructor recorded and writes only what it settles, so a crossing leaves
+// the recorded mount in place.
+func TestAssignScopes_SecondRenderOfSamePropsIsEqual(t *testing.T) {
+	h := walkHost{
+		Slot: walkLeaf{BfMount: "s0", BfSlot: true, BfUnit: RegionUnitTag("main")},
+		Rows: []walkLeaf{{BfMount: "s1", BfDataKey: RowKey("a")}},
+	}
+	assigned(t, &h, NewScopeSet())
+	first := h
+	firstAttrs := string(HydrationAttrs(&h.Slot))
+	assigned(t, &h, NewScopeSet())
+
+	if h.ScopeID != first.ScopeID || h.Slot.ScopeID != first.Slot.ScopeID || h.Slot.BfCall != first.Slot.BfCall || h.Rows[0].ScopeID != first.Rows[0].ScopeID {
+		t.Errorf("a second render of the same props changed the ids:\n%+v\n%+v", first, h)
+	}
+	if again := string(HydrationAttrs(&h.Slot)); again != firstAttrs || strings.Contains(again, "bf-m=") {
+		t.Errorf("an independent root writes no host link, in either render: %q vs %q", firstAttrs, again)
 	}
 }

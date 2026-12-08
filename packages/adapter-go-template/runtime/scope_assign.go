@@ -249,7 +249,6 @@ func (w *scopeWalk) instance(c reflect.Value, fr scopeFrame, row int) error {
 			return err
 		}
 		setStringField(c, "BfParent", "")
-		setStringField(c, "BfMount", "")
 		if !server {
 			setStringField(c, "BfCall", slotScope)
 			setBoolField(c.Addr().Interface(), "BfIsChild", false)

@@ -718,11 +718,14 @@ func ScopeAttr(props interface{}) string {
 // See spec/compiler.md "Slot identity".
 func HydrationAttrs(props interface{}) template.HTMLAttr {
 	parts := []string{}
+	// The slot an instance is mounted at is its host link's second half: an
+	// independent root keeps its BfMount (the walk reads it again on a second
+	// render of the same props) but names no host, so writes neither.
 	if host := getStringField(props, "BfParent"); host != "" {
 		parts = append(parts, fmt.Sprintf(`bf-h="%s"`, template.HTMLEscapeString(host)))
-	}
-	if mount := getStringField(props, "BfMount"); mount != "" {
-		parts = append(parts, fmt.Sprintf(`bf-m="%s"`, template.HTMLEscapeString(mount)))
+		if mount := getStringField(props, "BfMount"); mount != "" {
+			parts = append(parts, fmt.Sprintf(`bf-m="%s"`, template.HTMLEscapeString(mount)))
+		}
 	}
 	// An independent root (spec/scope-ids.md "Ownership across units") names
 	// the call site its host would have given it, for the client.
