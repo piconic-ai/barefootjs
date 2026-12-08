@@ -192,6 +192,21 @@ function spreadLiteral(expr: ParsedExpr, scope: FunctionScope): Extract<ParsedEx
   return expr.kind === 'identifier' && !scope.isBound(expr.name) ? (scope.constants.get(expr.name) ?? null) : null
 }
 
+/**
+ * Whether the call reads every expression the selection evaluates (its tests,
+ * and the values of the branches that pick no function) with the bindings the
+ * object's declaration had: none of the names they use is rebound at the call.
+ * The branches that pick a function are not evaluated, so what is inside a
+ * function body does not matter.
+ */
+function evaluatedAtCall(selection: Selection, scope: FunctionScope): boolean {
+  if (selection.kind === 'always') return true
+  const exprs = [selection.test, ...[selection.then, selection.otherwise].filter(b => !b.picks).map(b => b.expr)]
+  const free = exprs.map(freeIdentifiers)
+  return free.every(ids => ids !== null && [...ids].every(id => !scope.isBound(id)))
+    && [selection.then, selection.otherwise].every(b => !b.picks || evaluatedAtCall(b.picks, scope))
+}
+
 /** `callbacks.pick`, where `callbacks` is a local object literal. A function chosen by a test inside it is recognised where the call does not rebind a name the initializer uses. */
 function selectMember(parsed: Extract<ParsedExpr, { kind: 'member' }>, name: string, scope: FunctionScope): Selection | null {
   if (parsed.computed || parsed.object.kind !== 'identifier' || scope.isBound(parsed.object.name)) return null
@@ -203,8 +218,7 @@ function selectMember(parsed: Extract<ParsedExpr, { kind: 'member' }>, name: str
   // then the test is not evaluated at the call; where no name is rebound it is.
   const selection = entry ? selectFunction(entry, name, scope) : null
   if (!selection || selection.kind === 'always') return selection
-  const free = freeIdentifiers(entry!)
-  return free && [...free].every(id => !scope.isBound(id)) ? selection : null
+  return evaluatedAtCall(selection, scope) ? selection : null
 
 }
 
