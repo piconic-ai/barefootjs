@@ -20,5 +20,6 @@ export default defineLimitation({
     'fragment-root-keyed-loop-row',
     'loop-row-child-own-child-row-prop-portal',
     'scope-id-two-roots',
+    'scope-id-empty-row-key',
   ],
 })
