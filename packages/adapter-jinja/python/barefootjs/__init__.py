@@ -17,6 +17,7 @@ Quick start::
 Package layout (mirrors the Perl distribution's module layering):
 
     runtime.py       -- the engine-agnostic `bf` object (port of BarefootJS.pm)
+    scope_id.py      -- deterministic scope-id arithmetic (spec/scope-ids.md)
     evaluator.py      -- ParsedExpr evaluator for the `*_eval` helpers
                          (port of BarefootJS/Evaluator.pm)
     search_params.py -- searchParams() SSR reader (port of

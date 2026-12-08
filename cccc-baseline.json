@@ -128,7 +128,7 @@
     },
     "packages/adapter-jinja/src/test-render.ts": {
       "renderJinjaComponent": [
-        48
+        47
       ]
     },
     "packages/adapter-mojolicious/src/test-render.ts": {

@@ -215,10 +215,6 @@ def with_session_cookie(response: HttpResponse, minted: Optional[str]) -> HttpRe
 # Rendering: build a per-request runtime, register child renderers, render
 # the component template, and wrap the result in the page layout.
 # ---------------------------------------------------------------------------
-def rand_suffix() -> str:
-    return uuid.uuid4().hex[:6]
-
-
 def render_component(
     component: str,
     *,
@@ -231,9 +227,9 @@ def render_component(
     extra_css: str = "",
     back: Optional[str] = None,
 ) -> str:
+    # The root's own template mints its scope id (`bf.client_root`): the
+    # runtime always mints, a host has no id to name.
     bf = BarefootJS(None, {"backend": backend})
-    scope_id = f"{component}_{rand_suffix()}"
-    bf._scope_id(scope_id)
     if props:
         bf._props(props)
 
@@ -244,28 +240,12 @@ def render_component(
 
         def make_renderer(child_template: str = child_template, child_init=child_init) -> Callable:
             def renderer(props: dict, caller: Optional[BarefootJS] = None) -> str:
-                child_bf = BarefootJS(None, {"backend": backend})
-                # Loop children carry no `_bf_slot`; fall back to template +
-                # suffix so each instance gets a distinct scope id (client JS
-                # finds children by scope). Slot children pin to
-                # <parent>_<slot>.
-                slot_id = props.pop("_bf_slot", None)
-                child_bf._scope_id(f"{scope_id}_{slot_id}" if slot_id else f"{child_template}_{rand_suffix()}")
-                child_bf._is_child(True)
-                # Share the parent's script collector so a child's
-                # register_script de-dupes against the page's existing
-                # <script> set.
-                child_bf._scripts(bf._scripts())
-                child_bf._script_seen(bf._script_seen())
-                child_bf._preloads(bf._preloads())
-                child_bf._preload_seen(bf._preload_seen())
-                # Shares the SAME list object as `_scripts` above (#3119):
-                # an `ssrPortalOwnerScope`-flagged element (DialogContent,
-                # DropdownMenuContent, PopoverContent, the explicit
-                # `<Portal>` component) inside a hand-registered child like
-                # this one needs to reach the SAME collector the page root
-                # reads back via `bf.portals()` below.
-                child_bf._portal_elements(bf._portal_elements())
+                # `child_of` places the child from what the compiled call
+                # passed (host scope + slot, row path, scope unit) and shares
+                # this render's script / preload / portal collectors (#3119)
+                # and its scope-id bookkeeping; the child's own template then
+                # settles its id.
+                child_bf = bf.child_of(caller, props)
                 extra = child_init(props) if child_init else {}
                 return backend.render_named(child_template, child_bf, {**props, **extra})
 
@@ -718,9 +698,9 @@ def _register_blog_child(
 ) -> None:
     """Register a renderer for a flat (non-`ui/*`) child component from the
     build manifest (`post_list_item` -> PostListItem, `reader_toolbar` ->
-    ReaderToolbar): a fresh child scope chained off the caller's slot, the
-    shared script collector + renderer registry, and the manifest's
-    ssrDefaults seeded (caller prop wins)."""
+    ReaderToolbar): the child placed by `child_of` (its scope id chains off the
+    caller's slot), the shared script collector + renderer registry, and the
+    manifest's ssrDefaults seeded (caller prop wins)."""
     entry = MANIFEST.get(component)
     if not entry:
         return
@@ -730,27 +710,11 @@ def _register_blog_child(
         component: str = component, defaults: Optional[dict] = defaults, extra_seed: dict = extra_seed or {},
     ) -> Callable:
         def renderer(props: dict, caller: Optional[BarefootJS] = None) -> str:
-            host = caller or parent_bf
-            host_scope = host._scope_id()
-            child = BarefootJS(None, {"backend": backend})
-            slot_id = props.pop("_bf_slot", None)
-            data_key = props.pop("key", None)
-            if data_key is not None:
-                child._data_key(data_key)
-            child._scope_id(f"{host_scope}_{slot_id}" if slot_id else f"{component}_{rand_suffix()}")
-            child._is_child(True)
-            if slot_id:
-                child._bf_parent(host_scope)
-                child._bf_mount(slot_id)
-            child._child_renderers(parent_bf._child_renderers())
-            child._scripts(parent_bf._scripts())
-            child._script_seen(parent_bf._script_seen())
-            child._preloads(parent_bf._preloads())
-            child._preload_seen(parent_bf._preload_seen())
-            # Shares the SAME list object as `_scripts` above (#3119) so a
-            # portal-owning element nested inside this child reaches the
-            # same collector the page root reads back via `root.portals()`.
-            child._portal_elements(parent_bf._portal_elements())
+            # `child_of` places the child from what the compiled call passed
+            # (host scope + slot, row path, scope unit, JSX `key`) and shares
+            # the page's script / preload / portal collectors (#3119), the
+            # renderer registry and the scope-id bookkeeping.
+            child = parent_bf.child_of(caller, props)
             extra = stash_from_ssr_defaults(component, props) if defaults else {}
             return backend.render_named(component, child, {**extra, **extra_seed, **props})
 
@@ -778,19 +742,15 @@ def blog_island(
     props = props or {}
     extra = extra or {}
     children = children or {}
+    # The island's own template mints its scope id (`bf.client_root`) from its
+    # name and the render's occurrence number, so two islands of one name on a
+    # page differ and a second render of the page gives the same ids.
     bf = BarefootJS(None, {"backend": backend})
-    bf._scope_id(f"{component}_{rand_suffix()}")
     if props:
         bf._props(props)
-    bf._scripts(root._scripts())
-    bf._script_seen(root._script_seen())
-    bf._preloads(root._preloads())
-    bf._preload_seen(root._preload_seen())
-    bf._child_renderers(root._child_renderers())
-    # Shares the SAME list object as `_scripts` above (#3119): an
-    # `ssrPortalOwnerScope`-flagged element inside this island needs to
-    # reach the SAME collector `blog_page` reads back via `root.portals()`.
-    bf._portal_elements(root._portal_elements())
+    # Shares `root`'s script / preload / portal collectors (#3119), renderer
+    # registry and scope-id bookkeeping.
+    root.share_with(bf)
     for slot, spec in children.items():
         template_name, seed = spec if isinstance(spec, tuple) else (spec, {})
         _register_blog_child(bf, slot, template_name, seed)
