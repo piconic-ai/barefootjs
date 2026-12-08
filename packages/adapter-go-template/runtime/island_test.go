@@ -95,7 +95,7 @@ func TestIslandFromHostTemplate(t *testing.T) {
 	if len(seen) != 3 {
 		t.Errorf("islands share a scope id: %v", scopes)
 	}
-	if !regexp.MustCompile(`^LikeButton_[a-z0-9]{6}$`).MatchString(scopes[0][1]) {
+	if !regexp.MustCompile(`^likeButton_[a-z0-9]{6}$`).MatchString(scopes[0][1]) {
 		t.Errorf("scope id shape: %q", scopes[0][1])
 	}
 	for _, want := range []string{
@@ -138,14 +138,17 @@ func TestIslandRendersACopy(t *testing.T) {
 }
 
 // panelProps / panelItemProps mirror a constructor-built parent: the
-// constructor fills the root ScopeID and derives the nested child's
-// ScopeID (`<root>_s0`) and BfParent from it.
+// constructor assigns no id. It records where each child is mounted (the slot
+// the child takes the scope of, or the slot a loop row is minted under), and the
+// render assigns every id and host link from those positions.
 type panelItemProps struct {
-	ScopeID   string `json:"-"`
-	BfIsChild bool   `json:"-"`
-	BfParent  string `json:"-"`
-	BfMount   string `json:"-"`
-	Label     string `json:"label"`
+	ScopeID   string           `json:"-"`
+	BfParent  string           `json:"-"`
+	BfMount   string           `json:"-"`
+	BfSlot    bool             `json:"-"`
+	Scripts   *ScriptCollector `json:"-"`
+	BfIsChild bool             `json:"-"`
+	Label     string           `json:"label"`
 }
 
 type panelProps struct {
@@ -161,13 +164,14 @@ type panelProps struct {
 	Rows          []panelRow             `json:"-"`
 }
 
-// PanelRowProps is a loop row's component Props: its own constructor mints
-// `PanelRow_<suffix>`. Customer is an ordinary model whose JSON-visible
-// `ScopeID` field is user data.
+// PanelRowProps is a loop row's component Props. Customer is an ordinary model
+// whose JSON-visible `ScopeID` field is user data.
 type PanelRowProps struct {
-	ScopeID  string        `json:"-"`
-	BfParent string        `json:"-"`
-	Customer customerModel `json:"customer"`
+	ScopeID  string           `json:"-"`
+	BfParent string           `json:"-"`
+	BfMount  string           `json:"-"`
+	Scripts  *ScriptCollector `json:"-"`
+	Customer customerModel    `json:"customer"`
 }
 
 type customerModel struct {
@@ -182,19 +186,17 @@ type panelRow struct {
 }
 
 func newPanelProps() panelProps {
-	scopeID := "Panel_abc123"
 	return panelProps{
-		ScopeID:       scopeID,
 		BfCallerProps: map[string]interface{}{},
-		Item:          panelItemProps{ScopeID: scopeID + "_s0", BfParent: scopeID, BfMount: "s0", Label: "a"},
+		Item:          panelItemProps{BfMount: "s0", BfSlot: true, Label: "a"},
 		Rows: []panelRow{{
-			PanelRowProps: PanelRowProps{ScopeID: "PanelRow_zzz999", BfParent: scopeID, Customer: customerModel{ScopeID: "customer_123"}},
-			Child:         panelItemProps{ScopeID: "PanelRow_zzz999_s1", BfParent: "PanelRow_zzz999", BfMount: "s1"},
+			PanelRowProps: PanelRowProps{BfMount: "s1", Customer: customerModel{ScopeID: "customer_123"}},
+			Child:         panelItemProps{BfMount: "s1", BfSlot: true},
 		}},
 	}
 }
 
-func TestIslandRescopesConstructorBuiltProps(t *testing.T) {
+func TestIslandAssignsScopesToConstructorBuiltProps(t *testing.T) {
 	root := template.New("").Funcs(FuncMap())
 	root.Funcs(TemplateFuncMap(root))
 	template.Must(root.Parse(`{{define "Panel" -}}
@@ -207,36 +209,43 @@ func TestIslandRescopesConstructorBuiltProps(t *testing.T) {
 	a := string(r.Island("Panel", props, islands))
 	b := string(r.Island("Panel", &props, islands))
 
-	re := regexp.MustCompile(`^<div bf-s="(Panel_[0-9a-z]+)"><i bf-s="([^"]+)" data-parent="([^"]+)"></i><b bf-s="([^"]+)" data-parent="([^"]+)"><u bf-s="([^"]+)" data-parent="([^"]+)">([^<]*)</u></b></div>$`)
+	re := regexp.MustCompile(`^<div bf-s="(panel_[0-9a-z]{6})"><i bf-s="([^"]+)" data-parent="([^"]+)"></i><b bf-s="([^"]+)" data-parent="([^"]+)"><u bf-s="([^"]+)" data-parent="([^"]+)">([^<]*)</u></b></div>$`)
 	ma, mb := re.FindStringSubmatch(a), re.FindStringSubmatch(b)
 	if ma == nil || mb == nil {
 		t.Fatalf("unexpected markup:\n%s\n%s", a, b)
 	}
-	if ma[1] == mb[1] || ma[1] == "Panel_abc123" {
-		t.Errorf("each render needs its own root scope: %q %q", ma[1], mb[1])
+	// Two islands of one name, placed by the host with no call path, are told
+	// apart by the occurrence number: render order.
+	if ma[1] == mb[1] {
+		t.Errorf("each island needs its own root scope: %q %q", ma[1], mb[1])
 	}
 	for _, m := range [][]string{ma, mb} {
 		if m[2] != m[1]+"_s0" || m[3] != m[1] {
-			t.Errorf("nested child not moved under its root: %v", m)
+			t.Errorf("slotted child not under its root: %v", m)
 		}
-		if !regexp.MustCompile(`^PanelRow_[0-9a-z]{6}$`).MatchString(m[4]) || m[4] == "PanelRow_zzz999" || m[5] != m[1] {
-			t.Errorf("loop row not re-identified under its root: %v", m)
+		if !regexp.MustCompile(`^PanelRow_[0-9a-z]{6}$`).MatchString(m[4]) || m[5] != m[1] {
+			t.Errorf("loop row not minted under its root: %v", m)
 		}
-		// The wrapper embeds the row's Props: its scope id is settled once,
-		// so the slotted child's id and host link name the emitted row.
-		if m[6] != m[4]+"_s1" || m[7] != m[4] {
-			t.Errorf("a loop row's own child does not follow the row: %v", m)
+		// What the row's forwarded children render belongs to the host that wrote
+		// the loop, at its slot: not to the row component.
+		if m[6] != m[1]+"_s1" || m[7] != m[1] {
+			t.Errorf("a wrapper's child is not at the host's slot: %v", m)
 		}
 		if m[8] != "customer_123" {
 			t.Errorf("a model's own ScopeID field is data and must be kept: %v", m)
 		}
 	}
 	// A row owns portals and nested children by its scope id, which the
-	// client resolves document-wide: two renders must not share it.
+	// client resolves document-wide: two islands must not share it.
 	if ma[4] == mb[4] {
-		t.Errorf("both renders share the loop row id %q", ma[4])
+		t.Errorf("both islands share the loop row id %q", ma[4])
 	}
-	if props.ScopeID != "Panel_abc123" || props.Item.ScopeID != "Panel_abc123_s0" || props.Rows[0].BfParent != "Panel_abc123" || props.Rows[0].ScopeID != "PanelRow_zzz999" || props.Rows[0].Child.ScopeID != "PanelRow_zzz999_s1" {
+	if props.ScopeID != "" || props.Item.ScopeID != "" || props.Rows[0].ScopeID != "" || props.Rows[0].Child.ScopeID != "" || props.Rows[0].BfParent != "" {
 		t.Errorf("caller props mutated: %+v", props)
+	}
+	// The same page rendered again from a fresh set gives the same ids.
+	again := string(r.Island("Panel", newPanelProps(), NewIslands()))
+	if again != a {
+		t.Errorf("a render is not deterministic:\n%s\n%s", a, again)
 	}
 }

@@ -47,11 +47,12 @@ import (
 // (`{ n: count }`, whose field is `Count`) land correctly — the mapping lives
 // in generated code that knows both sides.
 //
-// Identity fields (ScopeID / BfParent / BfMount) MUST be carried over from the
-// base rather than re-derived: `New<Child>Props` mints a random ScopeID when
-// given an empty one, so a naive re-run would give every row its own scope and
-// break hydration. Fields that live only on Props and never on Input (Scripts,
-// BfIsChild, BfDataKey) must be carried over for the same reason.
+// The identity of the instance (its scope id and where it sits: ScopeID /
+// BfParent / BfMount / BfSlot / BfUnit / BfCall / Scopes) is carried over from
+// the base by Reprops itself: the constructor mints no id, and the ids of what
+// it builds below the instance are assigned again under the base's. Fields that
+// live only on Props and never on Input (Scripts, BfIsChild, BfDataKey) are
+// carried over by the generated rebuilder.
 type RepropsFunc func(base interface{}, kv ...interface{}) (interface{}, error)
 
 var (
@@ -107,7 +108,7 @@ func Reprops(name string, base interface{}, kv ...interface{}) (interface{}, err
 	if err != nil {
 		return nil, err
 	}
-	return adoptServerState(rebuilt, base, kv), nil
+	return adoptServerState(rebuilt, base, kv)
 }
 
 // RepropsTypeError is the error a generated rebuilder returns when handed a

@@ -9,7 +9,6 @@ import (
 	"fmt"
 	"html/template"
 	"math"
-	"math/rand"
 	"net/url"
 	"os"
 	"reflect"
@@ -248,6 +247,7 @@ func FuncMap() template.FuncMap {
 		// A fresh ScopeID on a copy of a once-built child instance, for a
 		// loop row whose row component is rendered from its slot instance.
 		"bf_row_scope": RowScope,
+		"bf_row":       RowPathOf,
 
 		// Per-row/per-slot override of ONE entry in a child's rest-bag field
 		// (#2805) — the dynamic-delivery route for a jsx-children prop that
@@ -718,11 +718,19 @@ func ScopeAttr(props interface{}) string {
 // See spec/compiler.md "Slot identity".
 func HydrationAttrs(props interface{}) template.HTMLAttr {
 	parts := []string{}
+	// The slot an instance is mounted at is its host link's second half: an
+	// independent root keeps its BfMount (the walk reads it again on a second
+	// render of the same props) but names no host, so writes neither.
 	if host := getStringField(props, "BfParent"); host != "" {
 		parts = append(parts, fmt.Sprintf(`bf-h="%s"`, template.HTMLEscapeString(host)))
+		if mount := getStringField(props, "BfMount"); mount != "" {
+			parts = append(parts, fmt.Sprintf(`bf-m="%s"`, template.HTMLEscapeString(mount)))
+		}
 	}
-	if mount := getStringField(props, "BfMount"); mount != "" {
-		parts = append(parts, fmt.Sprintf(`bf-m="%s"`, template.HTMLEscapeString(mount)))
+	// An independent root (spec/scope-ids.md "Ownership across units") names
+	// the call site its host would have given it, for the client.
+	if call := getStringField(props, "BfCall"); call != "" {
+		parts = append(parts, fmt.Sprintf(`bf-call="%s"`, template.HTMLEscapeString(call)))
 	}
 	if !getBoolField(props, "BfIsChild") {
 		parts = append(parts, `bf-r=""`)
@@ -1362,12 +1370,11 @@ func BfPropsAttr(props interface{}) (template.HTMLAttr, error) {
 	// literal `bf-p="{}"` for a root component that has declared
 	// client-tracked props but received none of them from the caller
 	// (`JSON.stringify({x: undefined})` drops the key but the object
-	// itself, and the attribute, are still real); it only skips the
-	// attribute altogether for a component with NO client-tracked props at
-	// all, a distinction Go's `BfIsRoot`-only gate doesn't draw. Matching
-	// that finer gate is a separate, pre-existing architectural difference
-	// (documented in the PR that introduced this comment), not something
-	// this substitution should paper over by guessing at emptiness.
+	// itself, and the attribute, are still real). It skips the attribute
+	// for a component that declares no props at all: the generated template
+	// does not call bfPropsAttr there (`renderScopeMarker`). A component
+	// whose declared props the client never reads still writes `{}`, a
+	// distinction this runtime gate does not draw.
 	payload, hasCallerProps := bfHydrationPayload(props)
 	if !hasCallerProps {
 		payload = props
@@ -4125,35 +4132,60 @@ func WithProps(props interface{}, kv ...interface{}) (interface{}, error) {
 	return copyPtr.Elem().Interface(), nil
 }
 
-// RowScope returns a shallow copy of a component Props struct whose ScopeID
-// is a fresh "<name>_<random>" id, the shape New<name>Props mints for a loop
-// row it builds. A child-component loop inside another loop's row has no
-// constructor-built rows: its row component is the one slot instance, built
+// RowScope returns a copy of a component Props struct with the scope id of one
+// row of a loop: the instance a compiled parent renders for that row, minted
+// like every instance below a loop, from its parent's slot scope and the keys
+// of the loops around it (`rowPath`, built with bf_row from the keys the
+// template ranges with). A child-component loop inside another loop's row has
+// no constructor-built rows: its row component is the one slot instance, built
 // once outside {{range}}, and every row needs a scope of its own, as each
 // constructor-built row has. `name` is the component's declared name.
 //
-// Only the copy's own ScopeID changes. An instance the child's constructor
-// derives from its scope (a nested child's ScopeID and BfParent) keeps the
-// slot instance's, so the compiler passes the result through bf_reprops for
-// a child that has any, which re-runs the constructor under the new scope.
-// A props value that is no struct, or has no ScopeID field, is returned
-// unchanged.
-func RowScope(props interface{}, name string) interface{} {
+// The instance the walk placed in the slot carries the slot scope as its own
+// id (`<host>_sN`, the scope its siblings in the loop share), which is the
+// parent position of the rows. What the child's constructor derives below it
+// is assigned again under the row's id. A props value that is no struct, has
+// no ScopeID field, or is not in a render (no scope set) is returned unchanged.
+func RowScope(props interface{}, name string, rowPath string) (interface{}, error) {
 	v := reflect.ValueOf(props)
 	if v.Kind() == reflect.Ptr {
 		v = v.Elem()
 	}
 	if v.Kind() != reflect.Struct {
-		return props
+		return props, nil
 	}
 	copyPtr := reflect.New(v.Type())
 	copyPtr.Elem().Set(v)
-	target := copyPtr.Elem().FieldByName("ScopeID")
-	if !target.IsValid() || !target.CanSet() || target.Kind() != reflect.String {
-		return props
+	row := copyPtr.Elem()
+	target := row.FieldByName("ScopeID")
+	var scopes *ScopeSet
+	if f := row.FieldByName("Scopes"); f.IsValid() {
+		scopes, _ = f.Interface().(*ScopeSet)
 	}
-	target.SetString(name + "_" + randomScopeSuffix(6))
-	return copyPtr.Elem().Interface()
+	if !target.IsValid() || !target.CanSet() || target.Kind() != reflect.String || scopes == nil {
+		return props, nil
+	}
+	target.SetString(scopes.Child(name, stringFieldOf(row, "BfUnit"), target.String(), rowPath))
+	if err := assignScopesBelow(copyPtr.Interface(), scopes); err != nil {
+		return nil, err
+	}
+	return row.Interface(), nil
+}
+
+// RowPathOf is `bf_row`: the row path of one more loop row, `key` being the
+// loop's key as the template reads it (a string, a number, or any value, which
+// is stringified).
+func RowPathOf(prefix string, key interface{}) (string, error) {
+	switch key.(type) {
+	case string, int, int8, int16, int32, int64, uint, uint8, uint16, uint32, uint64, float32, float64:
+		text, err := RowKeyText(key)
+		if err != nil {
+			return "", err
+		}
+		return RowPath(prefix, text), nil
+	}
+	// Any other key is stringified, as the reference does (`String(key)`).
+	return RowPath(prefix, String(key)), nil
 }
 
 // WithBagEntry returns a shallow copy of props with ONE entry set in its
@@ -4237,6 +4269,13 @@ func setStructFieldValue(target reflect.Value, val interface{}) (err error) {
 		return nil
 	case target.Kind() == reflect.String:
 		target.SetString(String(val))
+		return nil
+	case target.Kind() == reflect.Ptr && target.Type().Elem().Kind() == reflect.String:
+		// A `*string` field (BfDataKey) holds the value's text, set even when
+		// that is the empty string.
+		text := reflect.New(target.Type().Elem())
+		text.Elem().SetString(String(val))
+		target.Set(text)
 		return nil
 	}
 	rv := reflect.ValueOf(val)
@@ -4575,18 +4614,26 @@ func renderTemplateErrorPanel(componentName string, err error) string {
 		`</pre><div style="margin-top:.75em;font-size:12px;opacity:.7">Common cause: a JSX expression referenced a name the adapter could not resolve to a struct field. Open the matching <code>dist/templates/*.tmpl</code> for the unresolved reference, then fix the source component.</div></div>`
 }
 
-// renderComponentInto wires a component's props (script/portal collectors,
-// child-slot scope ids + hydration, root marking) against the PROVIDED
-// collectors and returns just the component's HTML — no layout. Both Render
-// (one fresh collector pair per page) and RenderFragment (a shared pair across
-// several islands) funnel through here so their wiring stays identical.
-func (r *Renderer) renderComponentInto(opts RenderOptions, scriptCollector *ScriptCollector, portalCollector *PortalCollector) template.HTML {
+// renderComponentInto assigns a component's scope ids and wires its props
+// (script/portal collectors, child flags, root marking) against the page's
+// collectors and scope set, and returns just the component's HTML — no layout.
+// Both Render (one fresh page per call) and RenderFragment (a shared page
+// across several islands) funnel through here so their wiring stays identical.
+func (r *Renderer) renderComponentInto(opts RenderOptions, page *Islands) template.HTML {
+	// A render assigns into the props it is given (scope ids, flags, the markup
+	// a constructor baked for forwarded children). Render a deep copy, so the
+	// caller's value is never changed and one value reused at two places (two
+	// fragments of one page, two requests) is placed afresh each time.
+	opts.Props = cloneProps(opts.Props)
 	// Portals propagate RECURSIVELY (PropagatePortals), not just to direct
 	// children like Scripts below — see that function's docstring (#3119).
-	PropagatePortals(opts.Props, portalCollector)
-	wireRoot(opts.Props, scriptCollector)
+	PropagatePortals(opts.Props, page.Portals)
+	if err := wireRoot(opts.Props, page); err != nil {
+		fmt.Fprintf(os.Stderr, "barefoot: component %q failed to render: %v\n", opts.ComponentName, err)
+		return template.HTML(renderTemplateErrorPanel(opts.ComponentName, err))
+	}
 	// What a server component's template reads at any depth (#4100).
-	PropagateServer(opts.Props, scriptCollector)
+	PropagateServer(opts.Props, page.Scripts)
 
 	// Render the component template.
 	//
@@ -4618,28 +4665,41 @@ func (r *Renderer) renderComponentInto(opts RenderOptions, scriptCollector *Scri
 	return template.HTML(componentBuf.String())
 }
 
-// wireRoot marks props as a hydration root and wires its direct children:
-// the script collector on the root and on each direct child, a scope id for
-// a child that has none, and the child flag. Shared by the page root
-// (renderComponentInto) and a "use client" component a server component
-// renders (FromServer), so the two kinds of root cannot drift.
-func wireRoot(props interface{}, scriptCollector *ScriptCollector) {
+// wireRoot assigns every scope id of props' tree (the root's own is minted as a
+// root: nothing compiled placed it), marks props as a hydration root and wires
+// its direct children: the script collector on the root and on each direct
+// child, and the child flag. Shared by the page root (renderComponentInto) and
+// a "use client" component a server component renders (FromServer), so the two
+// kinds of root cannot drift.
+func wireRoot(props interface{}, page *Islands) error {
+	// The walk hands the root's collector to every independent root it finds, at
+	// any depth: install the response's before it starts.
+	setScriptsField(props, page.Scripts)
+	if err := AssignScopes(props, page.Scopes); err != nil {
+		return err
+	}
+	wireChildren(props, page.Scripts)
+	return nil
+}
+
+// wireChildren is wireRoot without the scope ids: the script collector on the
+// root and its direct children, the child flag on them, the root flag on the
+// root.
+func wireChildren(props interface{}, scriptCollector *ScriptCollector) {
 	setScriptsField(props, scriptCollector)
 
 	// Auto-detect and process child component props (slices)
 	childSlices := findChildComponentSlices(props)
 	for _, slice := range childSlices {
-		setScopeIDsOnSlice(slice)
 		setScriptsOnSlice(slice, scriptCollector)
-		setBoolOnSlice(slice, "BfIsChild", true)
+		setChildFlagOnSlice(slice)
 	}
 
 	// Auto-detect and process single child component props
 	singleChildren := findSingleChildComponents(props)
 	for _, child := range singleChildren {
-		setScopeIDOnSingle(child)
 		setScriptsOnSingle(child, scriptCollector)
-		setBoolField(child, "BfIsChild", true)
+		setChildFlag(child)
 	}
 
 	// Mark the root component so BfPropsAttr emits bf-p only for it
@@ -4647,11 +4707,10 @@ func wireRoot(props interface{}, scriptCollector *ScriptCollector) {
 }
 
 func (r *Renderer) Render(opts RenderOptions) string {
-	// One script + portal collector pair for the whole page.
-	scriptCollector := NewScriptCollector()
-	portalCollector := NewPortalCollector()
+	// One page (script + portal collectors and scope set) per call.
+	page := NewIslands()
 
-	componentHTML := r.renderComponentInto(opts, scriptCollector, portalCollector)
+	componentHTML := r.renderComponentInto(opts, page)
 
 	// Determine title (default: "{ComponentName} - BarefootJS")
 	title := opts.Title
@@ -4667,8 +4726,8 @@ func (r *Renderer) Render(opts RenderOptions) string {
 		ComponentName: opts.ComponentName,
 		Props:         opts.Props,
 		ComponentHTML: componentHTML,
-		Portals:       portalCollector.Render(),
-		Scripts:       BfScripts(scriptCollector),
+		Portals:       page.Portals.Render(),
+		Scripts:       BfScripts(page.Scripts),
 		Title:         title,
 		Heading:       heading,
 		Extra:         opts.Extra,
@@ -4677,8 +4736,9 @@ func (r *Renderer) Render(opts RenderOptions) string {
 	return r.layout(ctx)
 }
 
-// RenderFragment renders a single island subtree into the caller-provided
-// script and portal collectors and returns just its HTML — no page layout.
+// RenderFragment renders a single island subtree into the page the caller
+// provides (its script and portal collectors and scope set) and returns just
+// its HTML — no page layout.
 //
 // It exists for hand-authored "region shell" pages (the `@barefootjs/router`
 // showcase): a layout that places several independent islands — e.g. a header
@@ -4691,9 +4751,13 @@ func (r *Renderer) Render(opts RenderOptions) string {
 //
 // Each fragment is treated as its own root (it emits `bf-p` like any top-level
 // island); nested children declared in its props are wired as children, exactly
-// as in Render.
-func (r *Renderer) RenderFragment(opts RenderOptions, scriptCollector *ScriptCollector, portalCollector *PortalCollector) template.HTML {
-	return r.renderComponentInto(opts, scriptCollector, portalCollector)
+// as in Render. Like Render and Island it renders a deep copy of opts.Props, so
+// one Props value can be placed in two fragments of a page.
+func (r *Renderer) RenderFragment(opts RenderOptions, page *Islands) template.HTML {
+	if page == nil {
+		page = NewIslands()
+	}
+	return r.renderComponentInto(opts, page)
 }
 
 // =============================================================================
@@ -4710,11 +4774,15 @@ func (r *Renderer) RenderFragment(opts RenderOptions, scriptCollector *ScriptCol
 type Islands struct {
 	Scripts *ScriptCollector
 	Portals *PortalCollector
+	// Scopes is the response's scope-id set: every instance of the page mints
+	// its id against it, so two instances at one position (two islands of one
+	// name) get different ids and the whole response is deterministic.
+	Scopes *ScopeSet
 }
 
-// NewIslands returns an empty per-request island collector pair.
+// NewIslands returns an empty per-request island collector set.
 func NewIslands() *Islands {
-	return &Islands{Scripts: NewScriptCollector(), Portals: NewPortalCollector()}
+	return &Islands{Scripts: NewScriptCollector(), Portals: NewPortalCollector(), Scopes: NewScopeSet()}
 }
 
 // ScriptTags renders every collected modulepreload hint and client script.
@@ -4740,27 +4808,31 @@ func (i *Islands) PortalTags() template.HTML {
 // `props` is the component's Props value as its generated constructor builds
 // it (`NewLikeButtonProps(LikeButtonInput{ID: 1, Initial: 12})`): the
 // constructor seeds the defaults for every prop the caller left out and
-// records the caller's props for `bf-p`. Island renders a deep copy under a
-// fresh `<Name>_<suffix>` scope id on every call. Every component instance
-// inside the copy gets a fresh identity as well: an id the constructor derived
-// from an ancestor's (`<root>_s0`) follows that ancestor, and an id it minted
-// on its own (a loop row's `<Child>_<suffix>`) is minted again, with the ids
-// and parent links derived from it following. One Props value passed twice
+// records the caller's props for `bf-p`. Island renders a deep copy and
+// assigns every scope id in it from the page's scope set: the island is a root
+// placed by the host with no call path, so two islands of one name get
+// occurrence numbers 0 and 1 in render order. One Props value passed twice
 // therefore renders two hydration roots that share no scope id, and the
 // caller's value is left untouched.
 func (r *Renderer) Island(name string, props interface{}, islands *Islands) template.HTML {
 	if islands == nil {
 		islands = NewIslands()
 	}
-	root := rescopeIslandProps(props, name+"_"+randomScopeSuffix(6))
-	return r.renderComponentInto(RenderOptions{ComponentName: name, Props: root}, islands.Scripts, islands.Portals)
+	return r.renderComponentInto(RenderOptions{ComponentName: name, Props: props}, islands)
 }
 
-// rescopeIslandProps returns a pointer to a deep copy of a Props struct
-// (given by value or by pointer) whose ScopeID is newID, with every nested
-// instance re-identified as `Island` describes. A non-struct value passes
-// through unchanged.
-func rescopeIslandProps(props interface{}, newID string) interface{} {
+// cloneProps returns a pointer to a copy of a Props struct (given by value or
+// by pointer) with everything a render writes into copied too, so what a render
+// assigns (scope ids, flags, collectors, the host's id in the markup a
+// constructor baked) never reaches the caller's value, and a Props reached from
+// two places is placed afresh at each. What a render writes into is the
+// component Props structs (every placement of one gets a copy of its own), the
+// slices and maps they hold (the baked markup lives in them), and the interface
+// values that hold those. Application data a component only reads (a model with
+// back-references, a record shared by several rows) is left shared, as it was
+// before the renderer copied its props. The request's collectors are shared. A
+// non-struct value passes through unchanged.
+func cloneProps(props interface{}) interface{} {
 	v := reflect.ValueOf(props)
 	for v.Kind() == reflect.Ptr {
 		if v.IsNil() {
@@ -4771,75 +4843,70 @@ func rescopeIslandProps(props interface{}, newID string) interface{} {
 	if v.Kind() != reflect.Struct {
 		return props
 	}
-	ids := &scopeRemap{}
-	// A loop row wrapper embeds its component's Props, so its ScopeID is a
-	// promoted field: map that id too, or the instances below would follow a
-	// freshly minted id and not newID.
-	if sf, ok := v.Type().FieldByName("ScopeID"); ok && isScopeMetaField(sf, "ScopeID") {
-		if old := v.FieldByIndex(sf.Index).String(); old != "" {
-			ids.add(old, newID)
-		}
-	}
 	cp := reflect.New(v.Type())
-	cp.Elem().Set(ids.value(v))
-	if f := cp.Elem().FieldByName("ScopeID"); f.IsValid() && f.CanSet() && f.Kind() == reflect.String {
-		f.SetString(newID)
-	}
+	cp.Elem().Set(newCloner().component(v))
 	return cp.Interface()
 }
 
-// scopeRemap maps the scope ids of the original props onto those of the copy.
-type scopeRemap struct{ ids map[string]string }
-
-func (m *scopeRemap) add(oldID, newID string) {
-	if m.ids == nil {
-		m.ids = map[string]string{}
-	}
-	m.ids[oldID] = newID
+// cloner copies the part of a Props graph a render writes into: what the scope
+// walk (scope_assign.go) descends through, the fields of a component Props, the
+// fields of a struct embedded in one, pointers and slices, plus the maps the
+// baked markup lives in. It remembers the slices and maps it is in the middle
+// of copying, so a container that holds itself copies once; a container
+// reached again by another path (one row slice in two fields) is copied again,
+// because each placement is rendered, and so assigned, on its own.
+type cloner struct {
+	seen map[cloneKey]reflect.Value
+	// maps holds the maps a placement has finished copying: one referenced twice
+	// by the same component is one copy, which keeps a graph of shared maps
+	// linear instead of exponential. A map is never a component, so no rows
+	// need telling apart in it; each component placement starts its own.
+	maps map[cloneKey]reflect.Value
 }
 
-// lookup moves id under the longest mapped id it equals or extends
-// (`<old>_...`), trying id and then each shorter `_`-delimited prefix, so a
-// lookup costs the id's segment count, not the number of mapped ids; ok is
-// false when no mapped id covers it.
-func (m *scopeRemap) lookup(id string) (string, bool) {
-	for prefix := id; prefix != ""; {
-		if moved, ok := m.ids[prefix]; ok {
-			return moved + id[len(prefix):], true
+type cloneKey struct {
+	t reflect.Type
+	p uintptr
+	n int
+}
+
+func newCloner() *cloner {
+	return &cloner{seen: map[cloneKey]reflect.Value{}, maps: map[cloneKey]reflect.Value{}}
+}
+
+// component copies a component Props struct: its fields are copied one by one,
+// so the copy owns what a render writes into.
+func (c *cloner) component(v reflect.Value) reflect.Value {
+	cp := reflect.New(v.Type()).Elem()
+	cp.Set(v)
+	outer := c.maps
+	c.maps = map[cloneKey]reflect.Value{}
+	c.fill(cp)
+	c.maps = outer
+	return cp
+}
+
+// fill replaces, in the addressable struct cp (a shallow copy), what a render
+// writes into with copies. A struct embedded in it is part of its host as far
+// as the walk goes, whether or not it has scope metadata of its own or an
+// exported name, so it is filled in place; its exported fields are settable.
+func (c *cloner) fill(cp reflect.Value) {
+	for i := 0; i < cp.NumField(); i++ {
+		f := cp.Field(i)
+		if cp.Type().Field(i).Anonymous && f.Kind() == reflect.Struct {
+			c.fill(f)
+			continue
 		}
-		i := strings.LastIndex(prefix, "_")
-		if i < 0 {
-			break
+		if f.CanSet() {
+			f.Set(c.value(f))
 		}
-		prefix = prefix[:i]
 	}
-	return id, false
 }
 
-// scope gives the copy's id for an instance's own ScopeID: the mapped id
-// when an ancestor covers it, else a fresh `<prefix>_<suffix>`, recorded so
-// the ids and parent links derived from it follow.
-func (m *scopeRemap) scope(id string) string {
-	if id == "" {
-		return id
-	}
-	if moved, ok := m.lookup(id); ok {
-		return moved
-	}
-	prefix := id
-	if i := strings.LastIndex(id, "_"); i > 0 {
-		prefix = id[:i]
-	}
-	fresh := prefix + "_" + randomScopeSuffix(6)
-	m.add(id, fresh)
-	return fresh
-}
-
-// value deep-copies structs, pointers to structs and slices, re-identifying
-// ScopeID / BfParent strings. A struct's own ScopeID is settled before its
-// fields, so its descendants follow it. Other values are shared with the
-// original.
-func (m *scopeRemap) value(v reflect.Value) reflect.Value {
+// value copies what a render writes into: component Props (by value or behind
+// a pointer, never memoized: every placement is its own instance), slices, maps
+// and interface values. Everything else is shared with the original.
+func (c *cloner) value(v reflect.Value) reflect.Value {
 	switch v.Kind() {
 	case reflect.Ptr:
 		if v.IsNil() || v.Elem().Kind() != reflect.Struct {
@@ -4849,56 +4916,71 @@ func (m *scopeRemap) value(v reflect.Value) reflect.Value {
 		// take the registrations of everything rendered from it (a client
 		// component a server component renders, FromServer).
 		switch v.Interface().(type) {
-		case *ScriptCollector, *PortalCollector:
+		case *ScriptCollector, *PortalCollector, *ScopeSet:
+			return v
+		}
+		if !isComponentProps(v.Elem()) {
 			return v
 		}
 		cp := reflect.New(v.Elem().Type())
-		cp.Elem().Set(m.value(v.Elem()))
+		cp.Elem().Set(c.component(v.Elem()))
 		return cp
 	case reflect.Slice:
 		if v.IsNil() {
 			return v
 		}
-		cp := reflect.MakeSlice(v.Type(), v.Len(), v.Len())
-		for i := 0; i < v.Len(); i++ {
-			cp.Index(i).Set(m.value(v.Index(i)))
+		var key cloneKey
+		if v.Len() > 0 {
+			key = cloneKey{v.Type(), v.Pointer(), v.Len()}
+			if done, ok := c.seen[key]; ok {
+				return done
+			}
 		}
+		cp := reflect.MakeSlice(v.Type(), v.Len(), v.Len())
+		if v.Len() > 0 {
+			c.seen[key] = cp
+			defer delete(c.seen, key)
+		}
+		for i := 0; i < v.Len(); i++ {
+			cp.Index(i).Set(c.value(v.Index(i)))
+		}
+		return cp
+	case reflect.Map:
+		// A map is shared with the original, and a render writes into the ones it
+		// owns (the markup a constructor baked carries the host's scope id).
+		if v.IsNil() {
+			return v
+		}
+		key := cloneKey{v.Type(), v.Pointer(), 0}
+		if done, ok := c.seen[key]; ok {
+			return done
+		}
+		if done, ok := c.maps[key]; ok {
+			return done
+		}
+		cp := reflect.MakeMapWithSize(v.Type(), v.Len())
+		c.seen[key] = cp
+		iter := v.MapRange()
+		for iter.Next() {
+			cp.SetMapIndex(iter.Key(), c.value(iter.Value()))
+		}
+		delete(c.seen, key)
+		c.maps[key] = cp
+		return cp
+	case reflect.Interface:
+		if v.IsNil() {
+			return v
+		}
+		cp := reflect.New(v.Type()).Elem()
+		cp.Set(c.value(v.Elem()))
 		return cp
 	case reflect.Struct:
-		cp := reflect.New(v.Type()).Elem()
-		cp.Set(v)
-		// Settle the struct's own scope id first, so the fields below that
-		// derive from it follow.
-		for i := 0; i < cp.NumField(); i++ {
-			if isScopeMetaField(v.Type().Field(i), "ScopeID") && cp.Field(i).CanSet() {
-				cp.Field(i).SetString(m.scope(cp.Field(i).String()))
-			}
+		if isComponentProps(v) {
+			return c.component(v)
 		}
-		for i := 0; i < cp.NumField(); i++ {
-			f, sf := cp.Field(i), v.Type().Field(i)
-			if !f.CanSet() || isScopeMetaField(sf, "ScopeID") {
-				continue
-			}
-			if isScopeMetaField(sf, "BfParent") {
-				moved, _ := m.lookup(f.String())
-				f.SetString(moved)
-				continue
-			}
-			// An embedded component Props (a loop row's wrapper) is walked
-			// as its own struct, so its ScopeID is settled there, once.
-			f.Set(m.value(f))
-		}
-		return cp
+		return v
 	}
 	return v
-}
-
-// isScopeMetaField reports whether sf is the generated scope metadata field
-// `name` that a component Props struct declares itself: a string tagged
-// `json:"-"`, not promoted from an embedded struct. A user model's own
-// JSON-visible `ScopeID` field is data and is left alone.
-func isScopeMetaField(sf reflect.StructField, name string) bool {
-	return sf.Name == name && !sf.Anonymous && sf.Type.Kind() == reflect.String && sf.Tag.Get("json") == "-"
 }
 
 // setScriptsField sets the Scripts field on a struct using reflection.
@@ -5034,89 +5116,6 @@ func getStringField(v interface{}, fieldName string) string {
 	return field.String()
 }
 
-// scopeIDChars is the alphabet for auto-generated ScopeID suffixes. It
-// mirrors the `randomID` helper the go-template adapter emits into the
-// generated New<Component>Props constructors so runtime-assigned and
-// constructor-assigned ids are indistinguishable.
-const scopeIDChars = "abcdefghijklmnopqrstuvwxyz0123456789"
-
-// randomScopeSuffix returns a random lowercase-alphanumeric string of
-// length n. math/rand (auto-seeded since Go 1.20) is sufficient here: the
-// suffix only needs to be unique enough to keep a page's bf-s scope ids
-// from colliding, not cryptographically unpredictable.
-func randomScopeSuffix(n int) string {
-	b := make([]byte, n)
-	for i := range b {
-		b[i] = scopeIDChars[rand.Intn(len(scopeIDChars))]
-	}
-	return string(b)
-}
-
-// scopeIDPrefix derives the human-readable ScopeID prefix from a child
-// component's type, e.g. `TodoItemProps` → `TodoItem`. Matches the
-// `"<Component>_" + randomID(6)` shape the generated constructors use.
-func scopeIDPrefix(t reflect.Type) string {
-	for t.Kind() == reflect.Ptr {
-		t = t.Elem()
-	}
-	return strings.TrimSuffix(t.Name(), "Props")
-}
-
-// assignScopeID fills a child component's ScopeID with a generated id when
-// the caller left it empty, so application code doesn't have to mint scope
-// ids by hand (the parent's New<Component>Props constructor does the same
-// for components built through it). A non-empty ScopeID is left untouched,
-// so callers can still pin a stable id when they need one.
-func assignScopeID(structVal reflect.Value, prefix string) {
-	field := structVal.FieldByName("ScopeID")
-	if !field.IsValid() || !field.CanSet() || field.Kind() != reflect.String {
-		return
-	}
-	if field.String() != "" {
-		return
-	}
-	id := randomScopeSuffix(6)
-	if prefix != "" {
-		id = prefix + "_" + id
-	}
-	field.SetString(id)
-}
-
-// setScopeIDsOnSlice assigns a generated ScopeID to every child in a slice
-// whose ScopeID is empty.
-func setScopeIDsOnSlice(slice interface{}) {
-	v := reflect.ValueOf(slice)
-	if v.Kind() != reflect.Slice {
-		return
-	}
-	prefix := scopeIDPrefix(v.Type().Elem())
-	for i := 0; i < v.Len(); i++ {
-		item := v.Index(i)
-		if item.Kind() == reflect.Ptr {
-			if item.IsNil() {
-				continue
-			}
-			item = item.Elem()
-		}
-		if item.Kind() == reflect.Struct {
-			assignScopeID(item, prefix)
-		}
-	}
-}
-
-// setScopeIDOnSingle assigns a generated ScopeID to a single child
-// component when its ScopeID is empty.
-func setScopeIDOnSingle(child interface{}) {
-	v := reflect.ValueOf(child)
-	if v.Kind() == reflect.Ptr {
-		v = v.Elem()
-	}
-	if v.Kind() != reflect.Struct {
-		return
-	}
-	assignScopeID(v, scopeIDPrefix(v.Type()))
-}
-
 // findChildComponentSlices finds slice fields containing child component props.
 // Child props are identified by having ScopeID and Scripts fields.
 func findChildComponentSlices(props interface{}) []interface{} {
@@ -5176,21 +5175,28 @@ func setScriptsOnSlice(slice interface{}, collector *ScriptCollector) {
 }
 
 // setBoolOnSlice sets a bool field on all items in a slice.
-func setBoolOnSlice(slice interface{}, fieldName string, val bool) {
+// setChildFlag marks a direct child of a root as a child (no root marker). An
+// independent root the scope walk found (it names its call site in BfCall)
+// stays a root: it is not hung off this one.
+func setChildFlag(child interface{}) {
+	if getStringField(child, "BfCall") != "" {
+		return
+	}
+	setBoolField(child, "BfIsChild", true)
+}
+
+func setChildFlagOnSlice(slice interface{}) {
 	v := reflect.ValueOf(slice)
 	if v.Kind() != reflect.Slice {
 		return
 	}
 	for i := 0; i < v.Len(); i++ {
 		item := v.Index(i)
-		if item.Kind() == reflect.Ptr {
-			item = item.Elem()
+		if item.Kind() != reflect.Ptr && item.CanAddr() {
+			item = item.Addr()
 		}
-		if item.Kind() == reflect.Struct {
-			field := item.FieldByName(fieldName)
-			if field.IsValid() && field.CanSet() && field.Kind() == reflect.Bool {
-				field.SetBool(val)
-			}
+		if item.Kind() == reflect.Ptr && !item.IsNil() {
+			setChildFlag(item.Interface())
 		}
 	}
 }

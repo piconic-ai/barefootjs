@@ -429,8 +429,8 @@ func todosHandler(w http.ResponseWriter, req *http.Request) {
 
 	todoItems := make([]TodoItemProps, len(currentTodos))
 	for i, t := range currentTodos {
-		// ScopeID is left empty on purpose: bf.Renderer.Render backfills a
-		// unique one for each child at render time.
+		// No scope id is named here: bf.Renderer.Render assigns one to each
+		// child at render time, from its position.
 		todoItems[i] = TodoItemProps{Todo: t}
 	}
 
@@ -453,8 +453,8 @@ func todosSSRHandler(w http.ResponseWriter, req *http.Request) {
 
 	todoItems := make([]TodoItemProps, len(currentTodos))
 	for i, t := range currentTodos {
-		// ScopeID is left empty on purpose: bf.Renderer.Render backfills a
-		// unique one for each child at render time.
+		// No scope id is named here: bf.Renderer.Render assigns one to each
+		// child at render time, from its position.
 		todoItems[i] = TodoItemProps{Todo: t}
 	}
 
@@ -483,11 +483,9 @@ func todosQueryHandler(w http.ResponseWriter, req *http.Request) {
 	props.QueryTodoItems = make([]QueryTodoItemProps, len(currentTodos))
 	for i, t := range currentTodos {
 		// The generated constructor seeds the row's signal defaults and
-		// caller props. Its random ScopeID is cleared on purpose:
-		// bf.Renderer.Render backfills a unique one for each child.
-		row := NewQueryTodoItemProps(QueryTodoItemInput{Todo: t})
-		row.ScopeID = ""
-		props.QueryTodoItems[i] = row
+		// caller props. It names no scope id: bf.Renderer.Render assigns one
+		// to each child at render time, from its position.
+		props.QueryTodoItems[i] = NewQueryTodoItemProps(QueryTodoItemInput{Todo: t})
 	}
 
 	render(w, http.StatusOK, "QueryTodoApp", bf.RenderOptions{

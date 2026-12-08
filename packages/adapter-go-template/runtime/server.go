@@ -164,23 +164,30 @@ func findScripts(v reflect.Value) *ScriptCollector {
 // hydration payload is carried too: the constructor resolves defaults and
 // reports them as passed, so the payload stays the caller's, with the row's
 // overrides (kv, as bf_reprops got them) applied.
-func adoptServerState(rebuilt, base interface{}, kv []interface{}) interface{} {
+func adoptServerState(rebuilt, base interface{}, kv []interface{}) (interface{}, error) {
 	bv, ok := propsStruct(base)
 	if !ok {
-		return rebuilt
+		return rebuilt, nil
 	}
 	rv, ok := propsStruct(rebuilt)
 	if !ok {
-		return rebuilt
+		return rebuilt, nil
 	}
 	cp := reflect.New(rv.Type()).Elem()
 	cp.Set(rv)
+	carryScopeIdentity(cp, bv)
 	if isServerProps(cp) && isServerProps(bv) {
 		cp.FieldByName(serverMarkerField).SetBool(bv.FieldByName(serverMarkerField).Bool())
 	}
 	carryCallerProps(cp, bv, kv)
 	propagateServer(cp, findScripts(bv))
-	return cp.Interface()
+	// What the constructor built below the instance derives from its id.
+	if scopes := scopesOf(cp); scopes != nil {
+		if err := assignScopesBelow(cp.Addr().Interface(), scopes); err != nil {
+			return nil, err
+		}
+	}
+	return cp.Interface(), nil
 }
 
 // carryCallerProps sets cp's hydration payload to base's, patched with the
@@ -236,23 +243,23 @@ func ServerScopeComment(props interface{}) template.HTML {
 
 // FromServer is how a server component's template passes a child's Props to
 // that child's template (`bf_from_server`). A server child is passed as it
-// is. A "use client" child becomes a hydration root of its own: a copy with a
-// fresh `<name>_<suffix>` scope id (every instance inside it follows, as for
-// Renderer.Island), no host or slot identity, and the root flag, so its
-// template writes `bf-r` and its own props as `bf-p`. The caller's value is
-// left untouched.
+// is. A "use client" child becomes a hydration root of its own: a copy with no
+// host or slot identity and the root flag, so its template writes `bf-r` and
+// its own props as `bf-p`. Its scope id is the one the render's walk gave it
+// at its position (scope_assign.go), the same id the reference gives it. The
+// caller's value is left untouched.
 func FromServer(name string, props interface{}) interface{} {
 	v, ok := propsStruct(props)
 	if !ok || !isComponentProps(v) || isServerProps(v) {
 		return props
 	}
-	root := reflect.ValueOf(rescopeIslandProps(props, name+"_"+randomScopeSuffix(6))).Elem()
+	root := reflect.ValueOf(cloneProps(props)).Elem()
 	for _, field := range []string{"BfParent", "BfMount"} {
 		if f := root.FieldByName(field); f.IsValid() && f.CanSet() && f.Kind() == reflect.String {
 			f.SetString("")
 		}
 	}
-	wireRoot(root.Addr().Interface(), scriptsOf(root))
+	wireChildren(root.Addr().Interface(), scriptsOf(root))
 	setBoolField(root.Addr().Interface(), "BfIsChild", false)
 	dropMarkupFromCallerProps(root)
 	return root.Interface()
@@ -357,4 +364,28 @@ func patchCallerProps(cp reflect.Value, overridden []string, values map[string]i
 	if patched != nil {
 		field.Set(reflect.ValueOf(patched))
 	}
+}
+
+// scopeIdentityFields are what places an instance in a render and is carried
+// from the base to a Props value rebuilt from it: the constructor knows none of
+// them (the walk settles ScopeID, BfParent, BfCall and Scopes; the call site
+// records the rest).
+var scopeIdentityFields = []string{"ScopeID", "BfParent", "BfMount", "BfSlot", "BfUnit", "BfUnsendable", "BfCall", "Scopes"}
+
+func carryScopeIdentity(cp, base reflect.Value) {
+	for _, name := range scopeIdentityFields {
+		from, to := base.FieldByName(name), cp.FieldByName(name)
+		if from.IsValid() && to.IsValid() && to.CanSet() && from.Type() == to.Type() {
+			to.Set(from)
+		}
+	}
+}
+
+func scopesOf(v reflect.Value) *ScopeSet {
+	f := v.FieldByName("Scopes")
+	if !f.IsValid() {
+		return nil
+	}
+	set, _ := f.Interface().(*ScopeSet)
+	return set
 }

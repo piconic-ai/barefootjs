@@ -116,14 +116,19 @@ func TestServerRootSerializesNothingAndItsClientChildIsARoot(t *testing.T) {
 	if strings.Contains(out, "tok_SECRET") {
 		t.Fatalf("the server component's prop reached the output:\n%s", out)
 	}
-	if !strings.HasPrefix(out, `<li bf-s="Row_test" >`) {
+	root := regexp.MustCompile(`^<li bf-s="(srvRow_[a-z0-9]{6})" >`).FindStringSubmatch(out)
+	if root == nil {
 		t.Fatalf("server root: want bf-s alone (no bf-r, no bf-p, no host), got:\n%s", out)
 	}
-	// With no client component above, the server child names no host.
-	if !strings.Contains(out, `<td bf-s="Row_test_s0" ></td><!--bf-scope:Row_test_s0--><i></i><!--bf-/scope:Row_test_s0-->`) {
+	// With no client component above, the server child names no host, and
+	// takes its host's slot scope.
+	cell := root[1] + "_s0"
+	if !strings.Contains(out, `<td bf-s="`+cell+`" ></td><!--bf-scope:`+cell+`--><i></i><!--bf-/scope:`+cell+`-->`) {
 		t.Fatalf("server child of a server root: want the scope id alone, got:\n%s", out)
 	}
-	avatar := regexp.MustCompile(`<b bf-s="(Avatar_[a-z0-9]{6})" bf-r="" bf-p="\{&#34;name&#34;:&#34;Ada&#34;\}"></b>`)
+	// A client child of a server component is on its own: it mints an id from
+	// the slot scope, and is not the slot.
+	avatar := regexp.MustCompile(`<b bf-s="(srvAvatar_[a-z0-9]{6})" bf-r="" bf-p="\{&#34;name&#34;:&#34;Ada&#34;\}"></b>`)
 	if !avatar.MatchString(out) {
 		t.Fatalf("client child: want its own scope, bf-r and its own props, no bf-h / bf-m, got:\n%s", out)
 	}
@@ -136,7 +141,7 @@ func TestServerRootSerializesNothingAndItsClientChildIsARoot(t *testing.T) {
 		t.Fatalf("the client child's script was not registered:\n%s", out)
 	}
 	// The caller's value is untouched.
-	if props.AvatarSlot1.ScopeID != "Row_test_s1" || props.AvatarSlot1.BfIsRoot {
+	if props.AvatarSlot1.BfIsRoot || props.AvatarSlot1.BfParent != props.ScopeID {
 		t.Fatalf("bf_from_server mutated the caller's props: %+v", props.AvatarSlot1)
 	}
 }
@@ -150,14 +155,19 @@ func TestServerComponentsBelowAClientComponentKeepAHostLink(t *testing.T) {
 	out := serverRenderer(t).Render(RenderOptions{ComponentName: "Panel", Props: &props})
 
 	// The walk skips them: each id starts with the client component's.
-	if !strings.Contains(out, `<li bf-s="Panel_test_s0" bf-h="Panel_test" bf-m="s0">`) {
+	panel := regexp.MustCompile(`<div bf-s="(srvPanel_[a-z0-9]{6})" bf-r="" bf-p="\{\}">`).FindStringSubmatch(out)
+	if panel == nil {
+		t.Fatalf("the client root: want its own id and payload, got:\n%s", out)
+	}
+	row, cell := panel[1]+"_s0", panel[1]+"_s0_s0"
+	if !strings.Contains(out, `<li bf-s="`+row+`" bf-h="`+panel[1]+`" bf-m="s0">`) {
 		t.Fatalf("server child of a client component: want its host link, got:\n%s", out)
 	}
-	if !strings.Contains(out, `<td bf-s="Panel_test_s0_s0" bf-h="Panel_test_s0" bf-m="s0"></td><!--bf-scope:Panel_test_s0_s0|h=Panel_test_s0|m=s0-->`) {
+	if !strings.Contains(out, `<td bf-s="`+cell+`" bf-h="`+row+`" bf-m="s0"></td><!--bf-scope:`+cell+`|h=`+row+`|m=s0-->`) {
 		t.Fatalf("server grandchild: want a host link on the element and the comment, got:\n%s", out)
 	}
 	// A client child down there is still its own root.
-	if !regexp.MustCompile(`<b bf-s="Avatar_[a-z0-9]{6}" bf-r="" bf-p="\{&#34;name&#34;:&#34;Ada&#34;\}"></b>`).MatchString(out) {
+	if !regexp.MustCompile(`<b bf-s="srvAvatar_[a-z0-9]{6}" bf-r="" bf-p="\{&#34;name&#34;:&#34;Ada&#34;\}"></b>`).MatchString(out) {
 		t.Fatalf("client child of the server child: want a root with its own props, got:\n%s", out)
 	}
 	if strings.Count(out, "bf-r") != 2 {
@@ -177,7 +187,7 @@ func TestIslandOfAServerComponentNamesNoHost(t *testing.T) {
 	if regexp.MustCompile(`bf-h=|\|h=`).MatchString(out) {
 		t.Fatalf("a server-only tree in an island names no host:\n%s", out)
 	}
-	if strings.Count(out, "bf-r") != 1 || !strings.Contains(out, `bf-s="Avatar_`) {
+	if strings.Count(out, "bf-r") != 1 || !strings.Contains(out, `bf-s="srvAvatar_`) {
 		t.Fatalf("want the client child as the only root, got:\n%s", out)
 	}
 }
@@ -414,7 +424,7 @@ func TestServerComponentInAStreamedBoundary(t *testing.T) {
 		return "<html><body>" + string(ctx.ComponentHTML) + "</body></html>"
 	})
 
-	scripts := NewScriptCollector()
+	page := NewIslands()
 	rec := httptest.NewRecorder()
 	w := &mockFlusher{ResponseRecorder: rec}
 	err := sr.Stream(w, StreamOptions{
@@ -425,8 +435,8 @@ func TestServerComponentInAStreamedBoundary(t *testing.T) {
 			FallbackHTML: "<p>Loading...</p>",
 			Resolve: func() (string, error) {
 				props := newSrvRow("Row_stream", "", "")
-				html := r.RenderFragment(RenderOptions{ComponentName: "Row", Props: &props}, scripts, NewPortalCollector())
-				return string(html) + string(BfScripts(scripts)), nil
+				html := r.RenderFragment(RenderOptions{ComponentName: "Row", Props: &props}, page)
+				return string(html) + string(BfScripts(page.Scripts)), nil
 			},
 		}},
 	})
@@ -438,10 +448,10 @@ func TestServerComponentInAStreamedBoundary(t *testing.T) {
 	if strings.Contains(body, "tok_SECRET") {
 		t.Fatalf("the server component's prop reached the stream:\n%s", body)
 	}
-	if !strings.Contains(chunk, `<li bf-s="Row_stream" >`) {
+	if !regexp.MustCompile(`<li bf-s="srvRow_[a-z0-9]{6}" >`).MatchString(chunk) {
 		t.Fatalf("server root in the chunk: want bf-s alone, got:\n%s", chunk)
 	}
-	avatar := regexp.MustCompile(`<b bf-s="Avatar_[a-z0-9]{6}" bf-r="" bf-p="\{&#34;name&#34;:&#34;Ada&#34;\}"></b>`)
+	avatar := regexp.MustCompile(`<b bf-s="srvAvatar_[a-z0-9]{6}" bf-r="" bf-p="\{&#34;name&#34;:&#34;Ada&#34;\}"></b>`)
 	if !avatar.MatchString(chunk) || strings.Count(chunk, "bf-r") != 1 {
 		t.Fatalf("client child in the chunk: want one root with its own props, got:\n%s", chunk)
 	}
