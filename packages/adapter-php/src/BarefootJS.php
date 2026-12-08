@@ -63,6 +63,15 @@ namespace Barefoot;
  *     `mod` mirror the Python-port additions the Twig TS emitter's lowering
  *     policy needs uniformly for JS-truthiness condition routing and JS `%`).
  *
+ * Scope ids are minted here, never drawn at random (spec/scope-ids.md,
+ * `ScopeId.php`): a compiled template names its instance first
+ * (`client_root` / `server_root`), and the runtime hashes where it renders
+ * (the host's slot scope, the row path of the loops around the call, the call
+ * path of a root nothing compiled placed) into `Name_<6 base36>` plus the
+ * unit tag, with a per-render used-set settling repeats. A host never states a
+ * scope id: a root is the `BarefootJS` it creates, a child comes from
+ * `child_of`, and `shareWith` joins an island to its page.
+ *
  * JS `undefined` is the singleton `Undefined::value()` (`bf.undefined()` /
  * `$bf->undefined()` in a template) and PHP's `null` is JS `null`
  * (spec/js-undefined-value.md). A props array has JS's four states for a
@@ -91,19 +100,58 @@ final class BarefootJS
     /** @var array<string, list<mixed>> SSR mirror of client provideContext/useContext. */
     private static array $contextStacks = [];
 
-    /** @var list<array<string, true>> The keys each `render_child` call
-     * passed, innermost last (see `passed`). */
-    private static array $callerKeys = [];
+    /**
+     * @var list<array{keys: array<string, true>, island_props: ?array<string, mixed>, linked: bool, from_server: bool}>
+     *   The `render_child` / `render_from_server` / `island` calls in
+     *   progress, innermost last. A frame holds the keys the call passed (see
+     *   `passed`); the props a `"use client"` child takes as its own `bf-p`
+     *   when it renders as an independent root (see `client_root`: a child a
+     *   server component renders, or one that renders in another scope unit
+     *   than its host; null for an `island` call, and again once a child took
+     *   them); whether a server component rendered by the call names its host
+     *   (true below a `"use client"` component, at any depth, see
+     *   `hydration_attrs`); and whether a server component's template made the
+     *   call. Empty outside any call (a page root).
+     */
+    private static array $calls = [];
 
-    /** @var array<string, mixed>|null The props the innermost
-     * `render_from_server` call passed, until the child's template takes
-     * them (see `client_root`); null otherwise. */
-    private static ?array $islandProps = null;
+    /**
+     * The keys a compiled template adds to a child call's props for the runtime
+     * (`child_of` takes them off): the slot the call is mounted at, the
+     * row-root flag, the unit the call is written in, the props the compiler
+     * found cannot cross a unit, and the names among them that are certainly
+     * functions. Never the child's own props.
+     */
+    private const RESERVED_CALL_KEYS = ['_bf_slot', '_bf_own', '_bf_unit', '_bf_unsendable', '_bf_fn'];
 
-    /** @var bool|null Whether a server component rendered by the innermost
-     * child call in progress names its host: true below a `"use client"`
-     * component, at any depth. Null outside any call (a page root). */
-    private static ?bool $linked = null;
+    /** @var \ArrayObject<string, true>|null The `Name_suffix` bases this render
+     * has minted (spec/scope-ids.md "Occurrence number"): one set per render of
+     * one response, shared by reference with every child and island of it. */
+    private ?\ArrayObject $used = null;
+
+    /** @var array<string, mixed> The scope unit this instance renders in: its
+     * root's own unit, else the one it was called in. */
+    private array $unit = ScopeId::DOCUMENT_UNIT;
+
+    /** @var array<string, mixed>|null What a compiled parent passed this
+     * instance (`child_of`); null for a root, which nothing compiled placed. */
+    private ?array $recv = null;
+
+    /** @var string The row path this instance received when it took its
+     * host's scope (empty otherwise); `$rowKeys` extend it. */
+    private string $rowBase = '';
+
+    /** @var list<mixed> The keys of the loop rows the template is rendering. */
+    private array $rowKeys = [];
+
+    /** @var string|null `bf-call` of an independent root: the id its host would have given the call. */
+    private ?string $callSite = null;
+
+    /** @var array{0: string, 1: bool}|null The name and kind the template named this instance with (`root_unit` names it again). */
+    private ?array $entry = null;
+
+    /** @var bool Whether the id of this instance was minted (not set by hand). */
+    private bool $minted = false;
 
     /** @var list<string> Dual get/set (Perl accessor-base) attribute names that
      * default to `null` when unread. */
@@ -183,8 +231,9 @@ final class BarefootJS
     }
 
     /**
-     * Emits `bf-h="<host>" bf-m="<slot>" bf-r=""` conditionally. See
-     * spec/compiler.md "Slot identity". A server component's template
+     * Emits `bf-h="<host>" bf-m="<slot>" bf-call="<call site>" bf-r=""`
+     * conditionally (`bf-call` only on an independent root, see
+     * `client_root`). See spec/compiler.md "Slot identity". A server component's template
      * passes a false `$hydratable`: it is never a root (no `bf-r`), and it
      * names its host only below a `"use client"` component, at any depth.
      * Its scope id then starts with that component's id, and `bf-h` is
@@ -204,6 +253,9 @@ final class BarefootJS
             $m = str_replace('"', '&quot;', $this->string($mount));
             $parts[] = 'bf-m="' . $m . '"';
         }
+        if ($hydratable && $this->callSite !== null && $this->callSite !== '') {
+            $parts[] = 'bf-call="' . str_replace('"', '&quot;', $this->callSite) . '"';
+        }
         if ($hydratable && !$this->_is_child()) {
             $parts[] = 'bf-r=""';
         }
@@ -219,7 +271,8 @@ final class BarefootJS
      */
     private function hostLink(bool $hydratable): array
     {
-        if (!$hydratable && self::$linked === false) {
+        $call = end(self::$calls);
+        if (!$hydratable && $call !== false && $call['linked'] === false) {
             return [null, null];
         }
         return [$this->_bf_parent(), $this->_bf_mount()];
@@ -548,42 +601,328 @@ final class BarefootJS
         return $this->renderChildAs($name, true, $args);
     }
 
-    /**
-     * Called first by the template of every `"use client"` component. When
-     * a server component's template is rendering this one
-     * (`render_from_server`), the instance turns into a hydration root: its
-     * own `<name>_<suffix>` scope id (the one the client resolves the
-     * component's init by), no host/slot identity, and the caller's props
-     * as its `bf-p`. Rendered any other way (a page root, an island, a
-     * child of a `"use client"` component) nothing changes. Returns ''.
-     */
-    public function client_root(string $name): string
+    // -----------------------------------------------------------------
+    // Scope ids (spec/scope-ids.md)
+    // -----------------------------------------------------------------
+    //
+    // Every compiled template starts with `client_root` (a `"use client"`
+    // component) or `server_root` (a component without the directive), which
+    // settle the instance's scope id from where it renders:
+    //
+    //   * a CHILD (`child_of`: a compiled parent called it): the id the parent
+    //     gave it when that id belongs to the instance's own unit, else an id
+    //     minted from the parent's slot scope, the row path of the loops
+    //     around the call, and the name;
+    //   * a ROOT (nothing compiled placed it: the page's own component, an
+    //     `island`): minted from its name and an EMPTY call path. A template
+    //     runtime cannot track the sibling ordinals a hand-written tree has, so
+    //     (spec "Positions") roots of one name are told apart by the
+    //     occurrence number alone, which follows render order. Template
+    //     rendering is synchronous, so render order is source order.
+    //
+    // There is no host input for a scope id: the runtime always mints.
+
+    /** The unit a `<Region id>` opens. */
+    public function region_unit($id): array
     {
-        $props = self::$islandProps;
-        if ($props === null) {
-            return '';
+        return ['kind' => 'region', 'id' => $this->attrText($id)];
+    }
+
+    /**
+     * The permanent unit a node with `data-bf-permanent={$marker}` and
+     * `id={$id}` opens, or null when it names no key (the router reads such a
+     * node as ordinary content). The key is evaluated here, at render, so a
+     * per-row key works; the router reads the marker's value, else the id.
+     */
+    public function permanent_unit($marker, $id = null): ?array
+    {
+        $key = $this->attrText($marker);
+        if ($key === '') {
+            $key = $this->attrText($id);
         }
-        self::$islandProps = null;
-        $this->_scope_id($name . '_' . substr(bin2hex(random_bytes(4)), 0, 6));
-        $this->_is_child(false);
-        $this->_bf_parent(null);
-        $this->_bf_mount(null);
-        $this->_props($props);
+        return $key === '' ? null : ['kind' => 'permanent', 'key' => $key];
+    }
+
+    /** The attribute text of a value (`false` is the text `false`; only `undefined` and `null` omit the attribute). */
+    private function attrText($value): string
+    {
+        return (string) $this->string($value);
+    }
+
+    /**
+     * Called at the start of a loop row that renders a component call: `$key`
+     * (the row's key, else its index) joins the row path of the calls inside.
+     * A key that is not a string or an integer is stringified as JS `String()`
+     * does; a non-finite number is refused. Returns ''.
+     */
+    public function row_push($key): string
+    {
+        ScopeId::rowKeyText($key);
+        $this->rowKeys[] = $key;
+        return '';
+    }
+
+    /** Called at the end of the row `row_push` began. Returns ''. */
+    public function row_pop(): string
+    {
+        array_pop($this->rowKeys);
         return '';
     }
 
     /**
+     * A counter for the rows a `.filter().map()` loop keeps: the index its body
+     * reads counts the kept rows, as in JS, where the loop's own index counts
+     * the source. An object, because a template's `{% set %}` / `@php` binds a
+     * value a loop row cannot update from inside.
+     */
+    public function row_counter(): RowCounter
+    {
+        return new RowCounter();
+    }
+
+    private function rowPath(): string
+    {
+        return ScopeId::rowPath($this->rowBase, ...$this->rowKeys);
+    }
+
+    /**
+     * Called by the template of every `"use client"` component, after its
+     * seeds. `$own` is the unit its root element opens (`region_unit` /
+     * `permanent_unit`), if any. Settles the instance's scope id (see above).
+     *
+     * An instance that renders in another unit than the component that called
+     * it (a child written inside a `<Region>` or a permanent node of its host,
+     * or whose root opens one), or that a server component's template renders,
+     * is an independent root: it initializes itself, so it carries no host
+     * link, a root marker, its own `bf-p` (the props of the call, as the caller
+     * passed them) and, when its host is another client component, `bf-call`
+     * naming the call site. Rendered any other way (a page root, an island, a
+     * child of a `"use client"` component in its host's unit) it only gets its
+     * id. Returns ''.
+     */
+    public function client_root(string $name, ?array $own = null): string
+    {
+        $this->enter($name, true, $own);
+        return '';
+    }
+
+    /**
+     * `client_root` for the template of a component without `"use client"`:
+     * such a component takes its host's scope instead of minting its own,
+     * unless it renders in another unit than its host (its root element opens
+     * one) or nothing placed it. Never a hydration root. Returns ''.
+     */
+    public function server_root(string $name, ?array $own = null): string
+    {
+        $this->enter($name, false, $own);
+        return '';
+    }
+
+    /**
+     * The same instance named again in `$own`, for a component whose root
+     * branches open different units (`IRMetadata.scopeUnits.rootVaries`): the
+     * root element that renders names its unit. The id named for the context's
+     * unit stays reserved in the used-set and is not emitted. A null `$own` (a
+     * key that came out empty) keeps the instance as it is. Returns ''.
+     */
+    public function root_unit(?array $own): string
+    {
+        if ($own === null || $this->entry === null || ScopeId::unitTag($own) === ScopeId::unitTag($this->unit)) {
+            return '';
+        }
+        if ($this->minted) {
+            $this->_scope_id(null);
+        }
+        [$name, $interactive] = $this->entry;
+        $this->enter($name, $interactive, $own);
+        return '';
+    }
+
+    /**
+     * Settle this instance's unit and scope id. Sets what an independent root
+     * carries (no host link, its own props, `bf-call`).
+     */
+    private function enter(string $name, bool $interactive, ?array $own): void
+    {
+        $recv = $this->recv;
+        $unit = $own ?? ($recv['unit'] ?? ScopeId::DOCUMENT_UNIT);
+        $this->unit = $unit;
+        $this->entry = [$name, $interactive];
+        $this->minted = false;
+        if ($recv === null) {
+            // Nothing compiled placed it. A scope id set by hand (a test
+            // harness) stays; otherwise the runtime mints a root.
+            $held = $this->_scope_id();
+            if ($held === null || $held === '') {
+                $this->mint($name, ['kind' => 'root', 'unit' => $unit, 'path' => '']);
+            }
+            $this->rowBase = '';
+            return;
+        }
+        $crossed = ScopeId::unitTag($recv['caller_unit']) !== ScopeId::unitTag($unit);
+        // A call with a slot is mounted there: a `"use client"` host initializes
+        // it (`initChild`), so it is hosted unless it crosses a unit, is the
+        // root of a loop row of its own, or its host is a server component,
+        // which runs no init (`render_from_server`).
+        $adopts = !$crossed && $recv['slot'] !== null && (!$interactive || (!$recv['row_root'] && !$recv['from_server']));
+        $independent = $interactive && ($crossed || $recv['from_server']);
+        if ($adopts) {
+            $this->_scope_id($recv['scope']);
+            $this->rowBase = $recv['row'];
+        } else {
+            $this->mint($name, ['kind' => 'child', 'unit' => $unit, 'parent' => $recv['scope'], 'row' => $recv['row']]);
+            $this->rowBase = '';
+        }
+        $this->_is_child(!$independent);
+        if ($crossed || $independent) {
+            $this->_bf_parent(null);
+            $this->_bf_mount(null);
+        }
+        if (!$independent) {
+            return;
+        }
+        $call = end(self::$calls);
+        if ($call !== false && $call['island_props'] !== null) {
+            $this->_props($call['island_props']);
+        }
+        if ($crossed) {
+            $this->callSite = $recv['scope'];
+            $this->refuseUnsendable($name, $unit, $recv);
+        }
+    }
+
+    /** @param array<string, mixed> $position */
+    private function mint(string $name, array $position): void
+    {
+        $this->_scope_id(ScopeId::mint($this->used(), $name, $position));
+        $this->minted = true;
+    }
+
+    private function used(): \ArrayObject
+    {
+        return $this->used ??= new \ArrayObject();
+    }
+
+    /**
+     * An independent root takes props that can be serialized only: a signal, a
+     * memo or a value read from one belongs to the host it would have been
+     * linked to, and so does a function (spec/scope-ids.md "Ownership across
+     * units"). A template receives data, never a function: the adapter drops
+     * callback props from the call, so a marked `function` is refused only for
+     * a prop the caller wrote as a function (`_bf_fn`), or a closure a host put
+     * among the props; the marks of any other kind are refused as marked, since
+     * the value that arrives looks like plain data. The compiler reports the
+     * crossings it can prove (BF121); this is for what only a render can see,
+     * because nothing earlier can see a callee compiled in another build.
+     *
+     * @param array<string, mixed> $unit
+     * @param array<string, mixed> $recv
+     */
+    private function refuseUnsendable(string $name, array $unit, array $recv): void
+    {
+        $refused = [];
+        foreach ($recv['unsendable'] as $prop => $why) {
+            if ($why !== 'function' || in_array((string) $prop, $recv['fn'], true)) {
+                $refused[(string) $prop] = (string) $why;
+            }
+        }
+        foreach ($recv['received'] as $prop => $value) {
+            if ($value instanceof \Closure && !isset($refused[(string) $prop])) {
+                $refused[(string) $prop] = 'function';
+            }
+        }
+        if ($refused === []) {
+            return;
+        }
+        $cut = strpos($recv['scope'], '_');
+        $host = ($cut !== false && $cut > 0) ? substr($recv['scope'], 0, $cut) : null;
+        throw new \TypeError('[barefootjs] ' . ScopeId::unsendableCrossingMessage($name, ScopeId::describeUnit($unit), $host, $refused));
+    }
+
+    /**
+     * The instance a child renderer renders a child component with, for a call
+     * `$caller`'s template made with `$props` (the array `render_child` hands
+     * the renderer). The one place that turns what a compiled call passes into
+     * the child's position: its host scope and slot, the row path of the loops
+     * around the call, the unit the call is written in and the props that
+     * cannot cross a unit. Takes those keys, and the JSX `key`, off `$props`;
+     * the child's template then settles its id (`client_root` /
+     * `server_root`). `$this` is the instance that holds the render's registry
+     * and collectors (the page root). A host's own child renderer calls this
+     * instead of building the child by hand.
+     *
+     * @param array<string, mixed> $props
+     */
+    public function child_of(?BarefootJS $caller, array &$props): BarefootJS
+    {
+        $host = $caller ?? $this;
+        $child = new BarefootJS($this->c, ['backend' => $this->backend]);
+        $slot = $props['_bf_slot'] ?? null;
+        $slot = ($slot === null || $slot === '') ? null : (string) $slot;
+        $callUnit = $props['_bf_unit'] ?? null;
+        $unsendable = $props['_bf_unsendable'] ?? [];
+        $fn = $props['_bf_fn'] ?? [];
+        $ownsPosition = !empty($props['_bf_own']);
+        foreach (self::RESERVED_CALL_KEYS as $key) {
+            unset($props[$key]);
+        }
+        // JSX `key` (a reserved prop) -> data-key on the child's scope root
+        // for keyed-loop reconciliation.
+        $dataKey = array_key_exists('key', $props) ? $props['key'] : null;
+        unset($props['key']);
+        if (!Undefined::isNullish($dataKey)) {
+            $child->_data_key($dataKey);
+        }
+        $hostScope = $host->_scope_id();
+        $hostScope = $hostScope === null ? '' : (string) $hostScope;
+        $call = end(self::$calls);
+        $child->recv = [
+            'slot' => $slot,
+            'scope' => $slot !== null ? $hostScope . '_' . $slot : $hostScope,
+            'row_root' => $ownsPosition,
+            'row' => $host->rowPath(),
+            'unit' => is_array($callUnit) ? $callUnit : $host->unit,
+            'caller_unit' => $host->unit,
+            'from_server' => $call !== false && $call['from_server'],
+            'unsendable' => is_array($unsendable) ? $unsendable : [],
+            'fn' => is_array($fn) ? $fn : [],
+            'received' => $props,
+        ];
+        $child->_is_child(true);
+        if ($slot !== null) {
+            $child->_bf_parent($hostScope);
+            $child->_bf_mount($slot);
+        }
+        $this->shareWith($child);
+        return $child;
+    }
+
+    /**
+     * Hand `$other` this render's registry, collectors and used-set, by
+     * reference: a child's `register_script`, a nested `render_child` and every
+     * mint land in the one page they belong to (#1897, #3119).
+     */
+    public function shareWith(BarefootJS $other): void
+    {
+        $other->_child_renderers($this->_child_renderers());
+        $other->used = $this->used();
+        foreach (['_scripts', '_script_seen', '_preloads', '_preload_seen', '_portal_elements'] as $collector) {
+            $other->$collector($this->$collector());
+        }
+    }
+
+    /**
      * The props a server component passed a child, as the child's `bf-p`
-     * carries them when it is a hydration root: the caller's values,
-     * without the render-only keys (`_bf_slot`, `key`) and without captured
-     * JSX (`children`, a JSX-valued prop: markup the engine already
-     * rendered), which is in the page and is not data.
+     * carries them when it is a hydration root: the caller's values, without
+     * the render-only keys (`_bf_slot`, `_bf_own`, `_bf_unit`, `_bf_unsendable`,
+     * `_bf_fn`, `key`) and without captured JSX (`children`, a JSX-valued prop:
+     * markup the engine already rendered), which is in the page and is not data.
      */
     private static function islandPropsOf(array $props): array
     {
         $out = [];
         foreach ($props as $key => $value) {
-            if ($key === '_bf_slot' || $key === 'key') {
+            if ($key === 'key' || in_array($key, self::RESERVED_CALL_KEYS, true)) {
                 continue;
             }
             // The engines' raw-markup values. `instanceof` loads no class,
@@ -626,32 +965,31 @@ final class BarefootJS
         foreach ($props as $k => $v) {
             $mangled[$this->backend->ident((string) $k)] = $v;
         }
-        // Record the keys this call passes for the child's `passed` while its
-        // template renders. The renderer builds the child's own instance, so
-        // the record rides on a stack rather than on that object; rendering
-        // is synchronous, so its top is always the keys of the component
+        // Record the call while the child's template renders: the keys it
+        // passes (for the child's `passed`), the props it takes as its own if
+        // it becomes an independent root, and whether a server component it
+        // renders names its host. The renderer builds the child's own
+        // instance, so the record rides on a stack rather than on that
+        // object; rendering is synchronous, so its top is always the call
         // whose template is running.
         $keys = [];
         foreach (array_keys($props) as $k) {
             $keys[(string) $k] = true;
         }
-        self::$callerKeys[] = $keys;
-        // A plain `render_child` clears the record, so a client component's
-        // own child never takes the props of the call that rendered its
-        // parent.
-        $outerIslandProps = self::$islandProps;
-        $outerLinked = self::$linked;
-        self::$islandProps = $fromServer ? self::islandPropsOf($props) : null;
         // A client component's template (`render_child`) links what it
-        // renders. A server component's (`render_from_server`) passes on
-        // the link it has itself, and a page root has none.
-        self::$linked = !$fromServer || $outerLinked === true;
+        // renders. A server component's (`render_from_server`) passes on the
+        // link it has itself, and a page root has none.
+        $outer = end(self::$calls);
+        self::$calls[] = [
+            'keys' => $keys,
+            'island_props' => self::islandPropsOf($props),
+            'linked' => !$fromServer || ($outer !== false && $outer['linked'] === true),
+            'from_server' => $fromServer,
+        ];
         try {
             return $renderer($mangled, $this);
         } finally {
-            self::$islandProps = $outerIslandProps;
-            self::$linked = $outerLinked;
-            array_pop(self::$callerKeys);
+            array_pop(self::$calls);
         }
     }
 
@@ -668,8 +1006,8 @@ final class BarefootJS
      */
     public function passed(string $name, $fallback = false): bool
     {
-        if (self::$callerKeys !== []) {
-            return isset(self::$callerKeys[count(self::$callerKeys) - 1][$name]);
+        if (self::$calls !== []) {
+            return isset(self::$calls[count(self::$calls) - 1]['keys'][$name]);
         }
         $props = $this->_props();
         if (is_array($props)) {
@@ -727,7 +1065,7 @@ final class BarefootJS
             if (!array_key_exists($slotKey, $held)) {
                 $this->register_child_renderer(
                     $slotKey,
-                    $this->manifestChildRenderer($templateName, $signalInit, $manifestDefaults, self::primaryComponentName($entryArr))
+                    $this->manifestChildRenderer($templateName, $signalInit, $manifestDefaults)
                 );
             }
 
@@ -763,8 +1101,7 @@ final class BarefootJS
                 $this->manifestChildRenderer(
                     self::templateNameFromMarked($rowMarked),
                     $signalInits[$key] ?? null,
-                    $row['ssrDefaults'] ?? null,
-                    $component
+                    $row['ssrDefaults'] ?? null
                 )
             );
         }
@@ -777,83 +1114,18 @@ final class BarefootJS
     }
 
     /**
-     * The export a manifest entry's own row renders: the `components` row
-     * whose template is the entry's `markedTemplate` (`ui/button/index` ->
-     * `Button`). A slotless child is scoped by it, the prefix the client
-     * hydrates by. Null for a build without a `components` map.
-     */
-    private static function primaryComponentName(array $entry): ?string
-    {
-        $marked = $entry['markedTemplate'] ?? null;
-        if (!isset($entry['components']) || !is_string($marked) || $marked === '') {
-            return null;
-        }
-        $components = self::toAssoc($entry['components']);
-        $names = array_map('strval', array_keys($components));
-        sort($names, SORT_STRING);
-        foreach ($names as $name) {
-            $row = self::toAssoc($components[$name]);
-            if (($row['markedTemplate'] ?? null) === $marked) {
-                return $name;
-            }
-        }
-        return null;
-    }
-
-    /**
      * A child renderer for `render_child` that renders `$templateName` with
      * `$manifestDefaults` (or `$signalInit`) seeding the template vars,
-     * sharing this instance's registry and collectors.
-     *
-     * A child without a slot id gets the scope id `<$scopeName>_<suffix>`
-     * (default: the template name); the client hydrates such a root by that
-     * prefix, so it must be the component's export name.
+     * sharing this instance's registry and collectors. The child's position
+     * comes from `child_of`; its template names the component (`client_root` /
+     * `server_root`), which is what the client hydrates a root by.
      */
-    private function manifestChildRenderer(string $templateName, $signalInit, $manifestDefaults, ?string $scopeName = null): \Closure
+    private function manifestChildRenderer(string $templateName, $signalInit, $manifestDefaults): \Closure
     {
-        $scopePrefix = $scopeName ?? $templateName;
-        $parentScope = $this->_scope_id();
         $parent = $this;
 
-        return function (array $props, ?BarefootJS $caller = null) use ($parent, $parentScope, $templateName, $scopePrefix, $signalInit, $manifestDefaults) {
-            $host = $caller ?? $parent;
-            $hostScope = $host->_scope_id() ?? $parentScope;
-            // Child shares the parent's backend so nested renders go
-            // through the same engine.
-            $childBf = new BarefootJS($parent->c, ['backend' => $parent->backend]);
-            $slotId = $props['_bf_slot'] ?? null;
-            unset($props['_bf_slot']);
-            // JSX `key` (a reserved prop) -> data-key on the child's
-            // scope root for keyed-loop reconciliation.
-            $dataKey = array_key_exists('key', $props) ? $props['key'] : null;
-            unset($props['key']);
-            if (!Undefined::isNullish($dataKey)) {
-                $childBf->_data_key($dataKey);
-            }
-            if ($slotId) {
-                $childBf->_scope_id($hostScope . '_' . $slotId);
-            } else {
-                $childBf->_scope_id($scopePrefix . '_' . substr(bin2hex(random_bytes(4)), 0, 6));
-            }
-            $childBf->_is_child(true);
-            // (#1249) Slot identity: host scope + slot id.
-            if ($slotId) {
-                $childBf->_bf_parent($hostScope);
-                $childBf->_bf_mount($slotId);
-            }
-            // Share the root registry so the child's own template can
-            // render further imported components (#1897).
-            $childBf->_child_renderers($parent->_child_renderers());
-            $childBf->_scripts($parent->_scripts());
-            $childBf->_script_seen($parent->_script_seen());
-            $childBf->_preloads($parent->_preloads());
-            $childBf->_preload_seen($parent->_preload_seen());
-            // (#3119) Same reference-sharing reasoning as scripts/preloads
-            // above -- a portal-owning element nested several "use client"
-            // boundaries deep (DialogContent inside Dialog inside the
-            // page's own component) must reach the SAME collector the
-            // root's `portals()` reads.
-            $childBf->_portal_elements($parent->_portal_elements());
+        return function (array $props, ?BarefootJS $caller = null) use ($parent, $templateName, $signalInit, $manifestDefaults) {
+            $childBf = $parent->child_of($caller, $props);
 
             $extra = [];
             if ($signalInit !== null) {
@@ -900,7 +1172,9 @@ final class BarefootJS
      *     {{ bf.island('LikeButton', {id: 1, initial: 12}) }}      (Twig)
      *     {{ $bf->island('LikeButton', ['id' => 1, 'initial' => 12]) }}  (Blade)
      *
-     * Each call gives the island a fresh scope id (`<Name>_<suffix>`),
+     * Each call names the island by its own scope id (`<Name>_<suffix>`, minted
+     * from the render's used-set: the ids of one render are distinct and a
+     * second render of the same page gives the same ones),
      * records the props for `bf-p` (so the client hydrates with the values
      * the server rendered, including props no DOM attribute carries), seeds
      * the component's `ssrDefaults` from the build manifest
@@ -957,13 +1231,13 @@ final class BarefootJS
             $this->registerManifestComponentsOnce($manifest);
         }
 
+        // The island is a root: nothing compiled placed it. Its template mints
+        // its id (`client_root`) from the name and an empty call path, so two
+        // islands of one name get their ids from the occurrence number, in the
+        // order the host's template renders them.
         $island = new BarefootJS($this->c, array_merge($this->config, ['backend' => $this->backend]));
-        $island->_scope_id($name . '_' . sprintf('%06d', random_int(0, 999_999)));
         $island->_props($props);
-        $island->_child_renderers($this->_child_renderers());
-        foreach (['_scripts', '_script_seen', '_preloads', '_preload_seen', '_portal_elements'] as $collector) {
-            $island->$collector($this->$collector());
-        }
+        $this->shareWith($island);
 
         $mangled = [];
         foreach ($props as $k => $v) {
@@ -984,21 +1258,15 @@ final class BarefootJS
         foreach (array_keys($props) as $k) {
             $keys[(string) $k] = true;
         }
-        self::$callerKeys[] = $keys;
-        // For the same reason it takes no props from an enclosing
-        // `render_from_server` call, and it starts unlinked: a server
-        // component it renders names a host only once a client component's
-        // template has rendered something (`render_child`).
-        $outerIslandProps = self::$islandProps;
-        $outerLinked = self::$linked;
-        self::$islandProps = null;
-        self::$linked = false;
+        // For the same reason it takes no props from an enclosing call, and it
+        // starts unlinked: a server component it renders names a host only once
+        // a client component's template has rendered something
+        // (`render_child`).
+        self::$calls[] = ['keys' => $keys, 'island_props' => null, 'linked' => false, 'from_server' => false];
         try {
             $html = $this->backend->render_named($template, $island, $vars);
         } finally {
-            array_pop(self::$callerKeys);
-            self::$islandProps = $outerIslandProps;
-            self::$linked = $outerLinked;
+            array_pop(self::$calls);
         }
         if (is_string($html) && str_ends_with($html, "\n")) {
             $html = substr($html, 0, -1);
@@ -1058,7 +1326,7 @@ final class BarefootJS
                 }
                 $this->register_child_renderer(
                     $key,
-                    $this->manifestChildRenderer(self::templateNameFromMarked($marked), null, $row['ssrDefaults'] ?? null, (string) $component)
+                    $this->manifestChildRenderer(self::templateNameFromMarked($marked), null, $row['ssrDefaults'] ?? null)
                 );
             }
         }

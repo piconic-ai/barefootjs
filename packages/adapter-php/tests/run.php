@@ -35,6 +35,8 @@ $testFiles = [
     'test_render_child.php',
     'test_render_from_server.php',
     'test_scope_comment.php',
+    'test_scope_id_vectors.php',
+    'test_scope_ids.php',
     'test_undefined.php',
 ];
 

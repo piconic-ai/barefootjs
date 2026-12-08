@@ -161,5 +161,7 @@ function bf_require_runtime(): void
     require_once __DIR__ . '/../src/Evaluator.php';
     require_once __DIR__ . '/../src/SearchParams.php';
     require_once __DIR__ . '/../src/Json.php';
+    require_once __DIR__ . '/../src/ScopeId.php';
+    require_once __DIR__ . '/../src/RowCounter.php';
     require_once __DIR__ . '/../src/BarefootJS.php';
 }
