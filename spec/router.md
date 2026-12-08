@@ -242,13 +242,15 @@ at `@barefootjs/client/runtime` (`disposeScope`/`rehydrateScope`). Neither may s
   its parent's owner: before a swap disposes the outgoing content, a permanent root that one of
   the outgoing roots owns (read from the reactive owner chain) and whose node has moved into the
   live document is detached, so the node keeps reacting (`packages/client/src/runtime/permanent.ts`).
-  This is now the exception, not the rule: a permanent node that Hono renders is an independent
+  This is now the exception, not the rule: a permanent node that a server render produces (Hono, and
+  every template adapter where it can see the crossing) is an independent
   root (`spec/scope-ids.md`, "Ownership across units"), with no host link, its own `bf-p`, and an
   init the hydration walk runs, so no host can be disposed under it and nothing is detached. The
-  detach handling stays for the two cases where a host still initializes a permanent child: a
-  component the client creates from a template (`createComponent`), and a child that a template
-  adapter renders until that adapter renders independent roots. Both are covered by
-  `packages/client/__tests__/runtime/permanent-child.test.ts`.
+  detach handling stays for the cases where a host still initializes a permanent child: a
+  component the client creates from a template (`createComponent`), and a template adapter's
+  child that its render cannot prove crosses the unit (children passed through a callee that
+  places them in a permanent node, `children-placed-in-callee-unit`; Go's calls into a callee
+  of another build). Both are covered by `packages/client/__tests__/runtime/permanent-child.test.ts`.
 - **v2 — compiler-derived nested regions.** ✅ Shipped. `BF_REGION` + `IRElement.regionId`
   + `<Region>` lowering in `jsx-to-ir.ts` (compiler) and the matching runtime in
   `@barefootjs/router`: on a navigation the router matches `[bf-region]` ids between the
@@ -256,8 +258,10 @@ at `@barefootjs/client/runtime` (`disposeScope`/`rehydrateScope`). Neither may s
   differs** (nested + sibling), falling back to the broadest single swap — or a hard
   navigation when the region structure diverges and no root contains all. The
   owned-content diff is taken against a **server-render baseline** (not the island-mutated
-  live DOM) and **normalizes per-render hydration scaffolding** (the random `bf-s` scope
-  ids), so a region containing an island is not mistaken for "changed". Covered by the
+  live DOM) and **normalizes hydration scaffolding that depends on where a page renders** (the
+  `bf-s` scope ids: spec/scope-ids.md derives them from position, so the same region content
+  under two pages carries different ids, and ids are deterministic but not equal across pages),
+  so a region containing an island is not mistaken for "changed". Covered by the
   cross-adapter `region-boundary` fixture (stable id), `router-regions.test.ts` (nested /
   sibling / divergence), and the `integrations/router-blog` example (hand-authored sibling
   + compiled nested regions, verified in a real browser).

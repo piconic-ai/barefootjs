@@ -362,7 +362,7 @@ rendered outside the compiler pipeline. See piconic-ai/barefootjs#1915.
 
 ### Scope units (`scope-units.ts`)
 
-A scope id is spelled with the unit its instance belongs to (`spec/scope-ids.md` "Units": the document, a `<Region>`, a `data-bf-permanent` node). The compiler is the one place that sees those boundaries, so it decides the facts below once, from the IR, in a pass that runs per file right after the IR of each component is built (`decideScopeUnits`, called from `compileJSX` for the single- and the multi-component path alike). No adapter changes its output because of them: backends read them when they mint ids (L2 and the template adapters of the scope-ids work).
+A scope id is spelled with the unit its instance belongs to (`spec/scope-ids.md` "Units": the document, a `<Region>`, a `data-bf-permanent` node). The compiler is the one place that sees those boundaries, so it decides the facts below once, from the IR, in a pass that runs per file right after the IR of each component is built (`decideScopeUnits`, called from `compileJSX` for the single- and the multi-component path alike). The pass changes no output by itself. Every backend reads the facts when it mints an id and when it decides ownership: an instance written in another unit than its host is an independent root on Hono and on every template adapter (`spec/scope-ids.md` "Ownership across units").
 
 **What opens a unit.** A `<Region>` host element (`IRElement.regionId`), or a `data-bf-permanent` attribute written on an element or on a component call (`IRProp` named `data-bf-permanent`). The key is what the router reads (`permanentKey`): the attribute's value, else `id`. A string literal (`"player"`, `{'player'}`, or bare with `id="player"`) is a **literal** key. A value computed at render (`data-bf-permanent={id}`, a template) is a **dynamic** key: the permanent unit is supported, its tag is spelled from the evaluated string, and `IRPermanentKey.value` is the attribute value lowered like any other, evaluated where the call is (so per-row keys work). The router reads an empty marker as no marker and falls back to `id`, so a dynamic key carries the node's `id` as `fallback`; with no `id`, an empty value makes the node ordinary content, which only a render can tell (`crossesUnit` answers `null` for a computed key). A node with no key at all is ordinary content to the router and opens no unit. A spread that may carry the attribute, and hand-written host HTML, are not seen by the compiler and are not units (spec/scope-ids.md "Units"); nothing is reported for them at compile time, and the render-time duplicate check covers keys only a render can see. At one element a region wins over a permanent attribute (the router matches permanent nodes inside a swap, never the swap host). A fragment unit is declared at render time and never written in a component, so it is not an `IRScopeUnit`.
 
@@ -526,8 +526,8 @@ A scope id is spelled with the unit its instance belongs to (`spec/scope-ids.md`
      and wrap the parsed markup in a matching `<!--bf-scope:-->` /
      `<!--bf-/scope:-->` comment pair — mirroring this section's SSR shape
      exactly, or a nested `renderChild()` call has no parent scope id to
-     prefix its own naming with (#1627's random-id fallback kicks in
-     instead), diverging from what SSR/hydrate produced.
+     prefix its own naming with (the browser-minted `Name_<n>!` fallback
+     kicks in instead, `spec/scope-ids.md`), diverging from what SSR/hydrate produced.
    - `ir.root.type === 'component'` (root is a single child component
      call, #2649) — no `fragmentRoot` flag. The parsed markup IS the
      child's own already-scoped element; `materializeComponent` must leave
@@ -802,6 +802,10 @@ interface level; `JsxAdapter` is purely code reuse.
 
 When implementing a new adapter, handle these concerns in addition to the basic `TemplateAdapter` interface:
 
+#### Scope ids
+
+A server render's `bf-s` ids are minted by the contract in `spec/scope-ids.md`, never from a random source. The adapter's runtime ports the scope-id functions of `packages/shared/src/scope-id.ts` and replays `packages/adapter-tests/vectors/scope-ids.json` (`packages/adapter-tests/vectors/README.md`, "Scope-id vectors"); the compiled template names its own instance and the loops around its component calls; an instance that `crossesUnit` is an independent root (`bf-r`, a `bf-p` of its own, `bf-call`, no `bf-h` / `bf-m`). The acceptance test is `packages/adapter-tests/src/__tests__/scope-id-cross-adapter.test.ts`: every adapter renders the same ids as Hono, byte for byte, with no declared exception.
+
 #### ParsedExpr Evaluator Semantics
 
 > Status: contract defined (issue [#2018](https://github.com/piconic-ai/barefootjs/issues/2018), Track A). Go (`bf.go`) and shared Perl (`BarefootJS::Evaluator`) implementations land in Tracks B / C.
@@ -858,7 +862,7 @@ This subsection pins the evaluator's contract so the backends stay byte-isomorph
 Child components produce `IRComponent` nodes. The adapter emits a call to the runtime's child-render mechanism (e.g., `render_child('name', prop => val)`). Key rules:
 
 - **Skip `onXxx` callback props** — Event handler props (names matching `/^on[A-Z]/`) are client-only and should be omitted from SSR output.
-- **Pass `_bf_slot` for slotted children** — A component derives its scope id from `{parentScope}_{slotId}` (`_bf_slot`) UNLESS it is a loop item root — the DIRECT root of a `.map()` row (`IRComponent.loopItemRoot`, set once in `jsx-to-ir.ts`'s loop builder). A loop item root owns its own per-row identity and gets the `{ChildName}_{random}` pattern instead; a component nested BELOW the row root (e.g. `<li><Badge/></li>`) still derives from its slot like any other slotted child (#2444). Every backend — each DSL adapter, Hono, and the CSR template emitters — consults the single shared predicate `derivesScopeFromSlot()` (`packages/jsx/src/adapters/child-scope.ts`) for this decision instead of an "am I inside a loop" flag, which can't distinguish a row root from a nested descendant.
+- **Pass `_bf_slot` for slotted children** — A component derives its scope id from `{parentScope}_{slotId}` (`_bf_slot`) UNLESS it is a loop item root — the DIRECT root of a `.map()` row (`IRComponent.loopItemRoot`, set once in `jsx-to-ir.ts`'s loop builder). A loop item root owns its own per-row identity and does not derive its id from the slot suffix: a server render mints it from its position (parent slot scope, the row path of the loops around it, its name; `spec/scope-ids.md` "Derivation"), and the browser names it `Name_<n>!`; a component nested BELOW the row root (e.g. `<li><Badge/></li>`) still derives from its slot like any other slotted child (#2444). Every backend — each DSL adapter, Hono, and the CSR template emitters — consults the single shared predicate `derivesScopeFromSlot()` (`packages/jsx/src/adapters/child-scope.ts`) for this decision instead of an "am I inside a loop" flag, which can't distinguish a row root from a nested descendant.
 - **`scriptBaseName` for in-file children** — Non-default-export components in the same file should register the default export's `.client.js` file, not their own.
 
 #### `bf-p` Props Serialization

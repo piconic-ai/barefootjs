@@ -63,8 +63,9 @@ response.
 
 A unit boundary is static: the compiler sees a `<Region>` element, or a `data-bf-permanent`
 attribute written on an element or a component call. A permanent node that arrives through
-an opaque spread or hand-written host HTML is not a unit; its content keeps the risk random
-ids carry today.
+an opaque spread or hand-written host HTML is not a unit; its content is minted in the unit
+around the node, so an id inside it can coincide with one in the response the router merges it
+with. A runtime that sees units at render time (Hono) still checks a duplicate key.
 
 ## Format
 
@@ -173,14 +174,14 @@ decided when it renders, and the same call placed where there is no region keeps
 The words of the error live in `packages/shared/src/unit-ownership.ts`, one source for the
 compiler and the runtime.
 
-Hono (the reference) renders this contract. A template adapter keeps a host link across a unit
-until its own layer lands; each such gap is a `silent` entry in the limitation registry
-(`independent-root-across-units`).
+Hono (the reference) and every template adapter render this contract. A runtime that has no
+per-render unit context (Go) reads the unit from what the compiler decided about the call, so a
+crossing the compiler cannot decide keeps the host link (see "Status").
 
 The detached root of a permanent child scope (`spec/router.md`, v1) stays for what a host still
-initializes: a component the client creates from a template (`createComponent`), and a template
-adapter's server-rendered child until that adapter renders independent roots. A server-rendered
-tree from Hono never reaches it.
+initializes: a component the client creates from a template (`createComponent`), and a child of
+a template adapter's render that cannot tell the crossing (children passed through a callee,
+"Status"). A server-rendered tree from Hono never reaches it.
 
 Ways to keep a shape that the error refuses:
 
@@ -262,15 +263,17 @@ names one instance in a domain, whatever the units. `k` is not a counter: it mov
 when two instances land on one position (duplicate loop keys in the data, one root written
 twice on one call path) or on a hash collision.
 
-The sets belong to one render of one response. Where an adapter has no per-render state to
-hold it, or cannot tell the unit of every instance it mints, it keeps minting random
-suffixes until it can.
+The sets belong to one render of one response. A runtime holds the set for the render it is
+in (Hono: the render entry points and `jsxRenderer`; a template runtime: the page's one
+runtime, `island` and the child renderers share it). Only a component stringified where no
+render holds a set (Hono, "Status") draws a random suffix.
 
 ## Router
 
 The router has no id rule: it never compares ids to decide what to keep. Its content
-comparison (`ownedContentKey`) keeps blanking ids, because the same content rendered under
-two pages carries different ids, and an unchanged region must not be swapped for that.
+comparison (`ownedContentKey`) keeps blanking ids. Position-derived ids are deterministic, but
+the same content rendered under two pages carries different ids (its host's slot scope is the
+page's), and an unchanged region must not be swapped for that.
 
 ## Reference and vectors
 
@@ -284,61 +287,101 @@ Every adapter runtime that mints ids is held to that file.
 
 ## Status
 
-The functions and vectors are in place, and the client mints browser ids (`Name_<n>!`,
-`packages/client/src/runtime/browser-scope-id.ts`). The compiler part is done
-(`packages/jsx/src/scope-units.ts`, `spec/compiler.md` "Scope units"): each component call
-carries the unit it is written in or opens, the loops around it (the source of its row path),
-the calls it is an argument of, and the props that cannot cross a unit; each component carries
-the unit its root element opens and where it renders what it receives. A dynamic
-`data-bf-permanent` key is supported (the tag is spelled from the evaluated string), a
-duplicate literal key in a file is BF120, and a call that provably sends a function, signal or
-memo across a unit is BF121. A fragment unit has no declaration yet: nothing in a component or
-a render option declares a namespace, so a fragment is only a unit kind a backend can be told
-about at render time.
+Landed and in force:
 
-Hono (the reference) mints every `bf-s` per this contract in a buffered render
-(`packages/adapter-hono/src/scope-ids.ts`; compiled components call `bfScope`, so the emitted
-code holds no random value). The used-set and the ordinals of an async domain live in a Hono
-context that the render entry points (`renderToHtml`, `renderToStream`) and a `jsxRenderer`
-request install; an async component and `BfAsync` each start a child domain, numbered when they
-are invoked. The unit of an instance is the Hono context value set by what opens a unit
-(`<Region>`, a `data-bf-permanent` element or call), because a layout renders the children it was
-passed inside its own region, so the unit is known only when the instance renders. Call paths come
-from the `@barefootjs/hono/jsx` runtime, which links each node to the node that received it. A
-captured portal keeps the unit and domain it was written in. An id is random only where there is
-no per-render state: a compiled component stringified outside every render entry. A call path
-continues through what a component returns, so a wrapper's call position is part of the path of
-the roots it renders. A dynamic `data-bf-permanent` key is evaluated where each use is written
-(the attribute, the unit of what is inside, the root's own id), so it has to be a pure function of
-the data, like a React key. A component whose root branches open different units mints its
-context-unit id first and again, in the unit of the branch that renders, when that branch
-renders; the first is reserved in the used-set and not emitted (a branch whose key comes out empty keeps
-it). The link from a returned subtree to its call lives on the node, so one prebuilt JSX node returned by
-two async components that settle in the same tick takes the path of the one that settled last: do not
-share a node that contains a component call between components.
+- The reference (`packages/shared/src/scope-id.ts`) and the vectors; browser-created components are
+  named `Name_<n>!` from a page-lifetime counter (`packages/client/src/runtime/browser-scope-id.ts`),
+  so a browser id cannot collide with a server id.
+- The compiler (`packages/jsx/src/scope-units.ts`, `spec/compiler.md` "Scope units"): each component
+  call carries the unit it is written in or opens, the loops around it (the source of its row path),
+  the calls it is an argument of, and the props that cannot cross a unit; each component carries the
+  unit its root element opens and where it renders what it receives. A dynamic `data-bf-permanent`
+  key is supported (the tag is spelled from the evaluated string), a duplicate literal key in a file
+  is BF120, a call that provably sends a function, signal or memo across a unit is BF121, and BF122
+  covers a loop that rebinds a name a dynamic key reads.
+- Hono (the reference) mints every `bf-s` per this contract in a buffered render
+  (`packages/adapter-hono/src/scope-ids.ts`; compiled components call `bfScope`, so the emitted code
+  holds no random value). The used-set and the ordinals of an async domain live in a Hono context
+  that the render entry points (`renderToHtml`, `renderToStream`) and a `jsxRenderer` request
+  install; an async component and `BfAsync` each start a child domain, numbered when they are
+  invoked. The unit of an instance is the Hono context value set by what opens a unit (`<Region>`, a
+  `data-bf-permanent` element or call), because a layout renders the children it was passed inside
+  its own region, so the unit is known only when the instance renders. Call paths come from the
+  `@barefootjs/hono/jsx` runtime, which links each node to the node that received it, and continue
+  through what a component returns, so a wrapper's call position is part of the path of the roots it
+  renders. A captured portal keeps the unit and domain it was written in. A dynamic
+  `data-bf-permanent` key is evaluated where each use is written (the attribute, the unit of what is
+  inside, the root's own id), so it has to be a pure function of the data, like a React key. A
+  component whose root branches open different units mints its context-unit id first and again, in
+  the unit of the branch that renders, when that branch renders; the first is reserved in the
+  used-set and not emitted (a branch whose key comes out empty keeps it). The link from a returned
+  subtree to its call lives on the node, so one prebuilt JSX node returned by two async components
+  that settle in the same tick takes the path of the one that settled last: do not share a node that
+  contains a component call between components.
+- Ownership is rendered by Hono (`bfScope` takes the host link and the call's unsendable props): an
+  instance whose unit differs from its host's is an independent root (no `bf-h` / `bf-m`, `bf-r`, its
+  own `bf-p`), and an unsendable prop at such a call throws. The hydration walk initializes an
+  element without `bf-h`, and a host's `initChild` for an element that is not its own is a no-op. The
+  one place the client acts on it is the first hydration of a conditional, which may rebuild the
+  content the server rendered: a call there that crossed a unit is not the host's to rebuild, so the
+  node the server rendered is kept (moved, never cloned) and is initialized once from its own
+  payload. Which call a node belongs to is written on it, not guessed from its component name or its
+  place: the server gives an independent root `bf-call="<host scope id>_<slot>"`, the id its host
+  would have given the call, and the host's template derives the same id from its own scope id and
+  the call's slot. The rows of a keyed loop share one call site, so a row is told apart by its key,
+  the `data-key` the server writes on it. A call that crossed no unit has no such node and is
+  rebuilt as the host's own, so a hosted and an independent call of one component in one conditional
+  are told apart in either order.
+- All nine template adapters (Go, Perl: Mojolicious and Xslate, PHP: Twig and Blade, Ruby, Python,
+  Java, Rust) mint through a port of the reference in their own runtime, each held to the vectors in
+  its own language (`packages/adapter-tests/vectors/README.md`). No runtime draws a random or
+  time-based id and no host passes one: a compiled template names its own instance first, the
+  runtime derives the id from the host's slot scope, the row path of the loops the compiler
+  recorded and the unit, and a root a host places (`island`, the page's own component) takes an
+  empty call path, so same-name roots are told apart by render order. Every adapter renders an
+  independent root (`bf-r`, `bf-p`, `bf-call`) where the compiler or the render sees a crossing,
+  and refuses an unsendable prop there. `packages/adapter-tests/src/__tests__/scope-id-cross-adapter.test.ts`
+  holds every adapter to Hono's `bf-s`, `bf-h`, `bf-po` and `bf-scope` values on one corpus, byte
+  for byte, with no declared exception and no pending state; each adapter's own CI workflow runs
+  the same suite with its real runtime. A runtime whose toolchain is not installed is reported as
+  not compared, never as a pass.
 
-Ownership is rendered by Hono (`bfScope` takes the host link and the call's unsendable props;
-`packages/adapter-hono/src/scope-ids.ts`): an instance whose unit differs from its host's is an
-independent root (no `bf-h` / `bf-m`, `bf-r`, its own `bf-p`), and an unsendable prop at such a
-call throws. The hydration walk initializes an element without `bf-h`, and a host's `initChild`
-for an element that is not its own is a no-op. The one place the client acts on it is the first
-hydration of a conditional, which may rebuild the content the server rendered: a call there that
-crossed a unit is not the host's to rebuild, so the node the server rendered is kept (moved, never
-cloned) and is initialized once from its own payload. Which call a node belongs to is written on
-it, not guessed from its component name or its place: the server gives an independent root
-`bf-call="<host scope id>_<slot>"`, the id its host would have given the call, and the host's
-template derives the same id from its own scope id and the call's slot. The rows of a keyed loop
-share one call site, so a row is told apart by its key, the `data-key` the server writes on it. A call that crossed no
-unit has no such node and is rebuilt as the host's own, so a hosted and an independent call of one
-component in one conditional are told apart in either order. The router and the runtime keep the
-detached-root handling of a permanent child that a host does initialize (a client-created child; a
-template adapter's child until its layer). Template adapters are the remaining work: a template
-adapter that renders an independent root writes `bf-call` too, or its conditionals rebuild that
-root as a hosted child on the first hydration.
+What stays random, and why:
 
-Not covered yet: Hono's own `Suspense` retry and `ErrorBoundary` fallback (their element ids and
-re-renders are Hono's), JSX stringified by user code, `hono/jsx` used directly (roots there have
-an empty call path and are told apart by the occurrence number), and byte-identity of a streamed
-render. Hosts' explicit scope ids (`__instanceId` on a call inside a compiled tree) are honoured
-only where they belong to the instance's own unit. The template adapters are the next step: until
-a template adapter adopts the placement the compiler gives it, it keeps minting random suffixes.
+- A Hono compiled component stringified outside every render entry (no per-render state to keep
+  the used-set in), and components rendered with `hono/jsx` directly (they track no call paths or
+  domains; their roots are told apart by the occurrence number).
+- A permanent node that arrives through an opaque spread or hand-written host HTML is not a
+  unit (see "Units").
+- Test tooling only: the `TestAdapter` of `@barefootjs/jsx` (a sketch for reading the IR), the CSR
+  conformance harness, and the temp-directory names of the native render harnesses. Their ids are
+  normalized away by conformance (`packages/adapter-tests/src/html-normalize.ts`), which compares
+  ids by shape.
+
+Not covered, by design or not yet:
+
+- A fragment unit has no declaration: nothing in a component or a render option declares a
+  namespace, so a fragment is only a unit kind a backend can be told about at render time.
+- Hono's own `Suspense` retry and `ErrorBoundary` fallback (their element ids and re-renders are
+  Hono's), JSX stringified by user code, and byte-identity of a streamed render (requirement 1 is
+  met for buffered renders). Template adapters have no async boundary, so they have no async
+  domains.
+- Children passed through a callee that places them in another unit
+  (`<Shell><Layout><Note /></Layout></Shell>` with `Layout` rendering `<Region id="main">{children}</Region>`).
+  Hono makes `Note` an independent root of the region; a template adapter evaluates the children
+  before it enters the callee, so it cannot know the callee's unit and renders `Note` as a hosted
+  child (limitation `children-placed-in-callee-unit`, fixture
+  `scope-id-children-through-region-layout`). Fixing it takes lazy children and a dynamic
+  slot-unit stack in every adapter.
+- Go has no per-request unit context: a callee compiled in another build that opens a unit, a
+  permanent key computed at render, and an async streaming boundary (which renders in its own
+  set) are not tracked, and the instance stays in its host's unit.
+- Nested keyed loops that reuse the same local keys, when an outer loop reorders on the first
+  hydration. An independent root's server node is found by its call site and the row's own key,
+  and the client has no key of the outer row, so a row of one group adopts the node of the same key
+  in the other group. Closing it means carrying the row path of the outer loops to the client; the
+  browser test pins the contract with `test.fail`
+  (`integrations/hono/e2e/blog-scope-ids.spec.ts`).
+- Explicit host ids: a Hono call inside a compiled tree that passes `__instanceId` is honoured only
+  where the id belongs to the instance's own unit. No template runtime takes a host-given id (some
+  keep a test-only pin); a host that needs to address a root uses a unit key or a region id.

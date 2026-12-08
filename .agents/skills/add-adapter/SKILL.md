@@ -117,6 +117,19 @@ The target language needs a runtime package shipping:
   `vector-divergences.json` in your package (auto-discovered by
   `packages/adapter-tests/src/__tests__/divergences.test.ts` — and note its `EXPECTED_BACKENDS`
   list must gain your language).
+- The **scope-id functions** ported from `packages/shared/src/scope-id.ts` (`spec/scope-ids.md`):
+  FNV-1a, the row and call path encoding, the unit and async tags, the per-render used-set with
+  the occurrence rule, and the id mint for a child and for a root. The runtime never draws a
+  random or time-based id; a host never passes one. The compiled template names its own
+  instance first (pattern: `bf.client_root('Name')` / `bf.server_root('Name')`, loops wrapped
+  in `row_push` / `row_pop`) and a host-placed root (`island`) uses an empty call path, with the
+  occurrence number telling same-name roots apart in render order. A runtime with no per-render
+  unit context reads the unit from what the compiler decided (`IRMetadata.scopeUnits`,
+  `crossesUnit`) and renders an instance that crosses a unit as an independent root (no `bf-h` /
+  `bf-m`, its own `bf-p`, `bf-call` naming the call site).
+- **Scope-id vector replay** in the target language for
+  `packages/adapter-tests/vectors/scope-ids.json` (all four sections: `hash`, `ids`, `mint`,
+  `domains`), held to the reference with no divergence allowance.
 - Dev-reload support if the scaffold story needs it (pattern: `lib/barefoot_js/dev_reload.rb`,
   `runtime/bfdev/`).
 
@@ -141,6 +154,15 @@ to fit your adapter. Rules for what remains skipped/pinned at the end:
 - `skipJsx` (derived from `renderDivergences`, which cites an entry the same way) /
   `skipTemplatePrimitives` / `skipMarkerConformance` entries likewise each carry a limitation
   pointer. An unexplained skip is a review blocker.
+
+Scope ids have no skip path: add the adapter to `ADAPTERS` in
+`packages/adapter-tests/src/__tests__/scope-id-cross-adapter.test.ts` (the same corpus, the same
+`bf-s` / `bf-h` / `bf-po` / `bf-scope` values as Hono byte for byte, two renders identical,
+none repeated) and give your `test-render.ts` a `renderIslands` renderer plus a harness root that
+mints when `props.__instanceId === null` (`MINT_ROOT_PROPS`). `runAdapterConformanceTests` runs
+the same suite in your own CI workflow with the real runtime. A difference is never declared in
+the adapter: fix the ids; when the runtime provably cannot match, that is a `by-design` registry
+entry and a reviewed change to the test, not a quiet skip.
 
 Also verify: `no-bun-coupling.test.ts` (published sources Bun-free except the `"bun"`-gated
 `./test-render`), marker conformance, and the CSR conformance suite (adapter-independent — you
@@ -202,7 +224,8 @@ easy to miss — check off each one:
 - [ ] New `docs/core/adapters/<lang>-adapter.md` page (pattern: `ruby-adapter.md`), plus its entry in `site/core/lib/navigation.ts` and `site/core/components/mobile-menu.tsx`.
 - [ ] `spec/compiler.md` — "Available Adapters" list.
 - [ ] `spec/template-helpers.md` — helper naming column, if a new convention.
-- [ ] `packages/adapter-tests/vectors/README.md` — runners table.
+- [ ] `packages/adapter-tests/vectors/README.md` — runners tables (helper and scope-id vectors).
+- [ ] A "Scope ids" section in the adapter's docs page (what a host does and does not pass).
 - [ ] `AGENTS.md` — Architecture adapter list.
 - [ ] `docs/core/llms.txt` index.
 

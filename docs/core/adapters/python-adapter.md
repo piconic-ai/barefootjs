@@ -63,6 +63,10 @@ The templates assume four `Environment` settings. `JinjaBackend` applies all fou
 | `trim_blocks=True` | `{% … %}` tags sit on their own source line; without this every tag leaks a newline into the HTML. |
 | `lstrip_blocks=True` | Same for the indentation before each tag. |
 
+## Scope ids
+
+The runtime names every instance itself: a `bf-s` id is derived from the instance's position (`Name_` plus six base36 characters), so rendering the same page twice gives the same ids and two islands of one component get different ones. A host never passes a scope id. A host that renders several roots of one response shares the page's scripts and used ids with `root.share_with(island)`; a hand-written child renderer builds its child with `bf.child_of(caller, props)` instead of constructing a `BarefootJS` itself. A client component rendered inside a `<Region>` (or another unit) of its host is its own hydration root; passing it a signal, a memo value or a function raises a `TypeError` at render (see [Scope ids](https://github.com/piconic-ai/barefootjs/blob/main/spec/scope-ids.md)).
+
 ## Notes
 
 - Template names are the snake_cased component name: `UserCard` → `user_card.jinja`.

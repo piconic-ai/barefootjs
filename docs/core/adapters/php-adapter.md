@@ -52,6 +52,10 @@ $html = "<!doctype html><body>{$body}{$bf->scripts()}</body>";
 
 In Blade the call is `{{ $bf->island('LikeButton', ['id' => $entry['id']]) }}`. Each call is its own hydration root; every island's scripts land in the one `scripts()` output. See [Partial adoption](../adapters.md#partial-adoption-islands-in-an-existing-app).
 
+## Scope ids
+
+The runtime names every instance itself: a `bf-s` id is derived from the instance's position (`Name_` plus six base36 characters), so rendering the same page twice gives the same ids and two islands of one component get different ones. A host never passes a scope id. A hand-written child renderer builds its child from its caller (`child_of`) instead of constructing a runtime and setting its scope. A client component rendered inside a `<Region>` (or another unit) of its host is its own hydration root; passing it a signal, a memo value or a function raises a `TypeError` at render (see [Scope ids](https://github.com/piconic-ai/barefootjs/blob/main/spec/scope-ids.md)).
+
 ## Notes
 
 - `TwigBackend` builds a `Twig\Environment` with `autoescape: 'html'` and `strict_variables: false`, the settings the templates assume. Pass `'env' => $env` to supply a pre-built Environment, or `'environment_options' => ['cache' => false, 'auto_reload' => true]` in development so rebuilt templates render on the next request.
