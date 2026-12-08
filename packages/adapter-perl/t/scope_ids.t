@@ -49,16 +49,16 @@ sub row_path { BarefootJS::ScopeId::row_path('', @_) }
 # starts with its scope entry and renders the root element.
 sub register {
     my ($bf, $key, %opt) = @_;
-    my $name   = ucfirst $key;
+    my $name   = $opt{name} // ucfirst $key;
     my $client = $opt{client} // 1;
     $bf->register_child_renderer($key, sub {
         my ($props, $caller) = @_;
         my $child = $bf->child_of($caller, $props);
         if ($client) {
-            $child->client_root($name, $opt{own});
+            $child->client_root($name, $opt{own}, $opt{reserve});
             return '<b bf-s="' . $child->scope_attr . '" ' . $child->hydration_attrs . $child->props_attr . '></b>';
         }
-        $child->server_root($name, $opt{own});
+        $child->server_root($name, $opt{own}, $opt{reserve});
         return '<i bf-s="' . $child->scope_attr . '" ' . $child->hydration_attrs(0) . '></i>';
     });
 }
@@ -102,6 +102,23 @@ subtest 'root' => sub {
         $bf->client_root('Dock');
         is $bf->scope_attr, $settled;
         is [sort keys %{ $bf->_used }], [(split /~/, $settled)[0]];
+    };
+
+    subtest 'a branch that opens a unit reserves the id of the unit it renders in' => sub {
+        # A component whose root branches differ mints in the unit it renders
+        # in first, and again in its branch's unit: a later instance at the
+        # same position is the second of its unit, as Hono counts it.
+        my $bf = new_bf();
+        $bf->client_root('Shell');
+        register($bf, 'pinned', name => 'Dock', own => $DOCK, reserve => 1);
+        register($bf, 'plain',  name => 'Dock');
+        my $slot = $bf->scope_attr . '_s0';
+        my $pinned = $bf->render_child('pinned', { _bf_slot => 's0', _bf_own => 1 });
+        my $plain  = $bf->render_child('plain',  { _bf_slot => 's0', _bf_own => 1 });
+        like $pinned, qr/\Qbf-s="@{[ child_id('Dock', $slot, '', $DOCK) ]}"\E/, 'the branch id is minted in its own unit';
+        my $second = BarefootJS::ScopeId::scope_id(
+            'Dock', { kind => 'child', unit => $DOC, parent => $slot, row => '' }, 1);
+        like $plain, qr/\Qbf-s="$second"\E/, 'the unit it renders in already has one reserved';
     };
 
     subtest 'a scope id set by hand is kept' => sub {

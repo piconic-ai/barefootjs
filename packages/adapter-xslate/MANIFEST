@@ -9,3 +9,4 @@ Makefile.PL
 t/island.t
 t/meta_provides.t
 t/render.t
+t/render_errors.t

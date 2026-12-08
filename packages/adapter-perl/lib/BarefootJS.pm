@@ -593,8 +593,8 @@ sub _row_path ($self) {
 # site. Rendered any other way (a page root, an island, a child of a
 # `"use client"` component in its host's unit) it only gets its id.
 # Returns ''.
-sub client_root ($self, $name, $own = undef) {
-    my $independent = $self->_enter($name, $own, 0);
+sub client_root ($self, $name, $own = undef, $reserve = 0) {
+    my $independent = $self->_enter($name, $own, 0, $reserve);
     my $props = $ISLAND_PROPS;
     return '' unless $independent && $props;
     $ISLAND_PROPS = undef;
@@ -609,22 +609,23 @@ sub client_root ($self, $name, $own = undef) {
 # component takes its host's scope instead of minting its own, unless it
 # renders in another unit than its host (its root element opens one) or
 # nothing placed it. Never a hydration root. Returns ''.
-sub server_root ($self, $name, $own = undef) {
-    $self->_enter($name, $own, 1);
+sub server_root ($self, $name, $own = undef, $reserve = 0) {
+    $self->_enter($name, $own, 1, $reserve);
     return '';
 }
 
 # Settle this instance's unit and scope id. Returns whether it is an
 # independent root (a client component that renders in another unit than its
 # host, or that a server component rendered).
-sub _enter ($self, $name, $own, $host_scope) {
+sub _enter ($self, $name, $own, $host_scope, $reserve = 0) {
     # A template whose root varies names its scope where each root element is
     # written, and two of them may render (a fragment of roots): the first
     # settles the instance.
     return 0 if $self->_entered;
     $self->_entered(1);
     my $recv = $self->_recv;
-    my $unit = $own // ($recv ? $recv->{unit} : $BarefootJS::ScopeId::DOCUMENT_UNIT);
+    my $context_unit = $recv ? $recv->{unit} : $BarefootJS::ScopeId::DOCUMENT_UNIT;
+    my $unit = $own // $context_unit;
     $self->_unit($unit);
     my $used = $self->_used;
     if (!$recv) {
@@ -635,8 +636,31 @@ sub _enter ($self, $name, $own, $host_scope) {
         )) unless defined $self->_scope_id;
         return 0;
     }
+    # A component whose root branches open different units (`$reserve`) mints
+    # in the unit it renders in first, and again in the unit of the branch that
+    # renders; the first id is held in the used-set and never written
+    # (spec/scope-ids.md "Positions").
+    if ($reserve && defined $own
+        && BarefootJS::ScopeId::unit_tag($context_unit) ne BarefootJS::ScopeId::unit_tag($own)) {
+        $self->_settle_scope_id($name, $context_unit, $recv, $host_scope, 0);
+    }
+    my ($crossed, $parent, $instance, $scope) = $self->_settle_scope_id($name, $unit, $recv, $host_scope, 1);
+    if ($crossed) {
+        $self->_bf_parent(undef);
+        $self->_bf_mount(undef);
+        $self->_call_site($instance || $scope) if !$host_scope;
+    }
+    return $crossed || (!$host_scope && $recv->{from_server}) ? 1 : 0;
+}
+
+# The scope id of this instance if it renders in `$unit`: adopted from its
+# caller, or minted into the render's used-set. `$final` is false for the id a
+# component reserves before its branch names its own unit: nothing is stored
+# then. Returns whether `$unit` is another unit than the caller's, and the
+# instance / scope the caller placed.
+sub _settle_scope_id ($self, $name, $unit, $recv, $host_scope, $final) {
     my $crossed = BarefootJS::ScopeId::unit_tag($recv->{caller_unit}) ne BarefootJS::ScopeId::unit_tag($unit);
-    _refuse_unsendable($name, $unit, $recv) if $crossed && !$host_scope;
+    _refuse_unsendable($name, $unit, $recv) if $crossed && !$host_scope && $final;
     my $base = $recv->{base};
     # `$instance` is what a client caller hands a slot child to adopt; `$scope`
     # is the position of one the caller leaves to mint (a row root, or any
@@ -647,21 +671,21 @@ sub _enter ($self, $name, $own, $host_scope) {
     my $parent   = $host_scope ? ($scope || $instance) : ($instance || $scope);
     my $adoptable = $host_scope ? $parent : $instance;
     if ($adoptable && !$crossed) {
-        $self->_scope_id($adoptable);
-        $self->_row_base($recv->{row});
+        if ($final) {
+            $self->_scope_id($adoptable);
+            $self->_row_base($recv->{row});
+        }
     } else {
         my $position = $parent
             ? { kind => 'child', unit => $unit, parent => $parent, row => $recv->{row} }
             : { kind => 'root',  unit => $unit, path => '' };
-        $self->_scope_id(BarefootJS::ScopeId::mint_scope_id($used, $name, $position));
-        $self->_row_base('');
+        my $id = BarefootJS::ScopeId::mint_scope_id($self->_used, $name, $position);
+        if ($final) {
+            $self->_scope_id($id);
+            $self->_row_base('');
+        }
     }
-    if ($crossed) {
-        $self->_bf_parent(undef);
-        $self->_bf_mount(undef);
-        $self->_call_site($instance || $scope) if !$host_scope;
-    }
-    return $crossed || (!$host_scope && $recv->{from_server}) ? 1 : 0;
+    return ($crossed, $parent, $instance, $scope);
 }
 
 # An independent root takes props that can be serialized only: a signal, a

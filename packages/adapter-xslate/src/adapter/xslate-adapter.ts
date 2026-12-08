@@ -308,7 +308,9 @@ export class XslateAdapter extends DslTemplateAdapter implements IRNodeEmitter<X
    * decides.
    */
   private scopeEntry(own: IRScopeUnit | undefined): string {
-    const unit = own ? `, ${this.unitExpr(own)}` : ''
+    // A branch that opens a unit of a component whose branches differ also
+    // reserves the id of the unit the component renders in (`rootVaries`).
+    const unit = own ? `, ${this.unitExpr(own)}${this.rootVaries ? ', 1' : ''}` : ''
     const method = this.serverOnly ? 'server_root' : 'client_root'
     return `$bf.${method}(${kolonStringLiteral(this.scopeUnitName)}${unit})`
   }

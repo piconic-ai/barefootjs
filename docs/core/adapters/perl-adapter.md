@@ -90,6 +90,10 @@ my $app = sub {
 };
 ```
 
+## Scope ids
+
+The runtime names every instance itself: a `bf-s` id is derived from the instance's position (`Name_` plus six base36 characters), so rendering the same page twice gives the same ids and two islands of one component get different ones. Nothing in the host passes a scope id, and the old `scope_id_suffix` helper and `_scope_id` stash key are gone. A host that renders several roots of one response renders each with `island` (or shares one runtime between them with `share_with`), which keeps the page's scripts, child renderers and ids already taken. A hand-written child renderer builds its child with `$bf->child_of($caller_bf, $props)` instead of constructing a `BarefootJS` itself. A client component rendered inside a `<Region>` (or another unit) of its host is its own hydration root; passing it a signal or memo value raises an error at render, in both backends (see [Scope ids](https://github.com/piconic-ai/barefootjs/blob/main/spec/scope-ids.md)).
+
 ## Notes
 
 - CPAN distributions: `BarefootJS` (the runtime, core Perl only), `BarefootJS-Backend-Xslate` (adds `Text::Xslate`), and `Mojolicious-Plugin-BarefootJS` (adds `Mojolicious`). The JS toolchain is needed at build time only.

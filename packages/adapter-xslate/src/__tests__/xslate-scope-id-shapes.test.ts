@@ -112,6 +112,35 @@ export function Dock({ pinned }: { pinned: boolean }) {
 }
 `,
   })),
+  {
+    title: 'rows of a component whose root branches differ keep the id each branch reserves',
+    componentName: 'Board',
+    props: { items: [{ k: 'a', pin: true }, { k: 'a', pin: false }, { k: 'a', pin: true }] },
+    components: {
+      './dock.tsx': `
+'use client'
+export function Dock({ pinned }: { pinned: boolean }) {
+  if (pinned) {
+    return <div data-bf-permanent="dock">pinned</div>
+  }
+  return <div>plain</div>
+}
+`,
+    },
+    source: `
+'use client'
+import { Dock } from './dock'
+export function Board({ items }: { items: { k: string; pin: boolean }[] }) {
+  return (
+    <section>
+      {items.map(x => (
+        <Dock key={x.k} pinned={x.pin} />
+      ))}
+    </section>
+  )
+}
+`,
+  },
   ...[true, false].map((pinned): Shape => ({
     title: `a varying root with a nested element renders the ${pinned ? 'permanent' : 'plain'} branch`,
     componentName: 'Dock',
@@ -208,4 +237,36 @@ describe('xslate scope ids: shapes where the template decides at render', () => 
       expect(ids.again).toEqual(ids.xslate)
     }, 60_000)
   }
+})
+
+describe('xslate scope ids: a prop that cannot cross a unit', () => {
+  // A signal read passed into a region is data the region's own root cannot
+  // hold: Hono throws while rendering, so the runtime must fail the render too
+  // (spec/scope-ids.md "Ownership across units"), not warn and write a root
+  // with an empty id.
+  const SHELL = `
+'use client'
+import { Region, createSignal } from '@barefootjs/client'
+import { Note } from './note'
+export function Shell() {
+  const [n] = createSignal('a')
+  return (
+    <div>
+      <Region id="r">
+        <Note label={n()} />
+      </Region>
+    </div>
+  )
+}
+`
+  test('the render fails, as the reference does', async () => {
+    const common = { source: SHELL, components: { './note.tsx': NOTE }, componentName: 'Shell', props: { ...MINT_ROOT_PROPS } }
+    await expect(renderHonoComponent({ ...common, adapter: new HonoAdapter() })).rejects.toThrow()
+    try {
+      await expect(renderXslateComponent({ ...common, adapter: new XslateAdapter() })).rejects.toThrow(/is rendered in the region/)
+    } catch (err) {
+      if (err instanceof XslateNotAvailableError) return
+      throw err
+    }
+  }, 60_000)
 })
