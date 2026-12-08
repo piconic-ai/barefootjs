@@ -520,15 +520,23 @@ export class JinjaAdapter extends DslTemplateAdapter implements IRNodeEmitter<Ji
   // ===========================================================================
 
   renderElement(element: IRElement): string {
-    const unit = unitOpenedByElement(element)
-    // A root element of a component whose roots differ names its own unit in
-    // its scope marker (`renderScopeMarker`).
-    if (this.rootVaries && element.needsScope) this.rootElementUnit = { unit }
+    // The root element of a component is the host's own: its unit is what the
+    // instance settles (`scopeEntry`), and a call inside it finds that through
+    // the host (`_bf_unit` falls back to the caller's unit), so it is not part
+    // of the chain the calls evaluate: its key would be read again in a scope
+    // a loop below may have rebound.
+    const unit = element.needsScope ? undefined : unitOpenedByElement(element)
+    // The root element of a component whose roots differ names its own unit in
+    // its scope marker (`renderScopeMarker`). The shell writes the children
+    // before it asks for the marker, so the pending entry is restored by
+    // whatever element is rendered inside this one.
+    const pending = this.rootElementUnit
+    if (this.rootVaries && element.needsScope) this.rootElementUnit = { unit: unitOpenedByElement(element) }
     if (unit) this.unitChain.push(unit)
     try {
       return renderElementShell(element, this.elementShell)
     } finally {
-      this.rootElementUnit = null
+      this.rootElementUnit = pending
       if (unit) this.unitChain.pop()
     }
   }

@@ -112,6 +112,49 @@ export function Dock({ pinned }: { pinned: boolean }) {
 }
 `,
   })),
+  ...[true, false].map((pinned): Shape => ({
+    title: `a varying root with a nested element renders the ${pinned ? 'permanent' : 'plain'} branch`,
+    componentName: 'Dock',
+    props: { pinned },
+    source: `
+'use client'
+import { Note } from './note'
+export function Dock({ pinned }: { pinned: boolean }) {
+  if (pinned) {
+    return (
+      <div data-bf-permanent="dock">
+        <section>
+          <Note label="x" />
+        </section>
+      </div>
+    )
+  }
+  return (
+    <div>
+      <section>
+        <Note label="x" />
+      </section>
+    </div>
+  )
+}
+`,
+  })),
+  {
+    title: 'a loop below a permanent root that reuses the key variable name keeps the root unit',
+    componentName: 'Rack',
+    props: { dock: 'outer', items: ['row'] },
+    source: `
+'use client'
+import { Note } from './note'
+export function Rack({ dock, items }: { dock: string; items: string[] }) {
+  return (
+    <main data-bf-permanent={dock}>
+      {items.map(dock => <Note key={dock} label={dock} />)}
+    </main>
+  )
+}
+`,
+  },
   {
     title: 'an index key after a filter is the index of the filtered list',
     componentName: 'Shelf',
