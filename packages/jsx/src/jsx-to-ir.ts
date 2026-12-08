@@ -826,14 +826,16 @@ function getDestructuredPropAliases(ctx: TransformContext): Map<string, string> 
 /** @internal exported for the per-decision loop tests (`map-call-decisions.test.ts`). */
 /** The `<Region>` ids of one source file, shared across the components it compiles. */
 export interface RegionIdState {
+  /** The file scope the ids are built from; absent, it is hashed from the analyzer's own path. */
+  fileScope?: string
   /** The next structural index (`<file scope>:<index>`). */
   counter: number
   /** The ids used so far, to refuse a duplicate (BF028). */
   ids: Set<string>
 }
 
-export function createRegionIdState(): RegionIdState {
-  return { counter: 0, ids: new Set() }
+export function createRegionIdState(fileScope?: string): RegionIdState {
+  return { fileScope, counter: 0, ids: new Set() }
 }
 
 export function createTransformContext(analyzer: AnalyzerContext, regions: RegionIdState = createRegionIdState()): TransformContext {
@@ -2558,7 +2560,7 @@ function readRegionProps(attrs: ts.JsxAttributes, ctx: TransformContext): Region
 
 /** The region id: the explicit one, else `<file scope>:<index>`. The index advances either way. */
 function regionId(node: ts.Node, props: RegionProps, ctx: TransformContext): string {
-  const derived = `${computeFileScope(ctx.filePath)}:${ctx.regions.counter++}`
+  const derived = `${ctx.regions.fileScope ?? computeFileScope(ctx.filePath)}:${ctx.regions.counter++}`
   const id = props.id ?? derived
   if (ctx.regions.ids.has(id)) {
     reportRegion(ctx, node, `Two <Region>s in this file have the id "${id}".`,

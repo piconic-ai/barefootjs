@@ -28,16 +28,45 @@ import type { ImportInfo } from '../types.ts'
  */
 
 /**
+ * The path a file scope is hashed from: `filePath` relative to `projectRoot`,
+ * `/`-separated, so the same source tree hashes the same on every machine and
+ * checkout path (a build's output must not depend on where it ran).
+ *
+ * A file outside the root keeps its `..` path from the root (the shared
+ * components an app reaches for with `../shared/...` stay stable too); a file
+ * on another drive than the root, or no root at all, keeps its own normalised
+ * path. Pure string work: this package is bundled for environments without
+ * `node:path`.
+ */
+function fileScopePath(filePath: string, projectRoot: string | undefined): string {
+  const file = filePath.replace(/\\/g, '/')
+  if (projectRoot === undefined) return file
+  const root = projectRoot.replace(/\\/g, '/').replace(/\/+$/, '')
+  const fileParts = file.split('/')
+  const rootParts = root.split('/')
+  let shared = 0
+  while (shared < rootParts.length && shared < fileParts.length - 1 && rootParts[shared] === fileParts[shared]) shared++
+  // Nothing in common (another drive, or a relative file under an absolute root): no relative form exists.
+  if (shared === 0 && (rootParts[0] !== '' || fileParts[0] !== '')) return file
+  return [...rootParts.slice(shared).map(() => '..'), ...fileParts.slice(shared)].join('/')
+}
+
+/**
  * Compute a stable 8-char hex hash for a source file path.
  * Uses a simple FNV-1a 32-bit hash so the compiler does not need to
  * pull in `node:crypto` (the package is bundled for browser-friendly
  * environments via the playground worker, where node built-ins are
  * unavailable).
+ *
+ * `projectRoot` is the one door the machine-dependent part of a path leaves
+ * through: given it, the hash is taken over the path relative to it
+ * (`CompileOptions.projectRoot`). Without it the path is hashed as given.
  */
-export function computeFileScope(entryPath: string): string {
+export function computeFileScope(entryPath: string, projectRoot?: string): string {
+  const path = fileScopePath(entryPath, projectRoot)
   let h = 0x811c9dc5
-  for (let i = 0; i < entryPath.length; i++) {
-    h ^= entryPath.charCodeAt(i)
+  for (let i = 0; i < path.length; i++) {
+    h ^= path.charCodeAt(i)
     h = Math.imul(h, 0x01000193)
   }
   // Mix once more (FNV-1a + xorshift) to widen the entropy of the

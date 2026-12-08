@@ -218,8 +218,10 @@ function compileMultipleComponents(
   // verdict via its default inference from `options.program`.
   const programIsShared = options.program !== undefined
 
+  // One file, one file scope: it names the `<Region>` ids and the private components' registry keys.
+  const fileScope = computeFileScope(filePath, options.projectRoot)
   // One file, one set of `<Region>` ids: numbered and checked across components.
-  const regions = createRegionIdState()
+  const regions = createRegionIdState(fileScope)
   for (const componentName of componentNames) {
     const ctx = analyzeComponent(source, filePath, componentName, program, adapter.acceptsCallbackBody, programIsShared)
 
@@ -433,7 +435,6 @@ function compileMultipleComponents(
   // with same-named components from another file in the global runtime
   // registry. Exported components keep their original name — their cross-
   // file consumers still resolve them as before.
-  const fileScope = computeFileScope(filePath)
   const nonExportedSiblings = new Set<string>()
   for (const { componentIR } of entries) {
     if (!componentIR.metadata.isExported) {
@@ -849,7 +850,7 @@ export function compileJSX(
 
   ctx.spreadKeyRenames = options.adapter.spreadKeyRenames
   ctx.spreadKeysVerbatim = options.adapter.spreadKeysVerbatim
-  const ir = jsxToIR(ctx)
+  const ir = jsxToIR(ctx, createRegionIdState(computeFileScope(filePath, options.projectRoot)))
   errors.push(...ctx.errors)  // All errors: analyzer + IR phase
 
   if (!ir) {
@@ -1014,7 +1015,7 @@ function emitSingleComponentClientJs(
   // when it's non-exported so a private helper can't be overwritten by an
   // identically-named exported component in another file.
   const singleScope = {
-    fileScope: computeFileScope(filePath),
+    fileScope: computeFileScope(filePath, options.projectRoot),
     nonExportedSiblings: componentIR.metadata.isExported
       ? new Set<string>()
       : new Set([componentIR.metadata.componentName]),
