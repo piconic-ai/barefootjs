@@ -1919,6 +1919,7 @@ import { fixture as scopeIdRowKeyShapes } from './scope-id-row-key-shapes'
 import { fixture as scopeIdEmptyRowKey } from './scope-id-empty-row-key'
 import { fixture as scopeIdLoopThroughServerComponent } from './scope-id-loop-through-server-component'
 import { fixture as scopeIdPermanentInRegion } from './scope-id-permanent-in-region'
+import { fixture as scopeIdChildrenThroughRegionLayout } from './scope-id-children-through-region-layout'
 import { fixture as scopeIdTwoRoots } from './scope-id-two-roots'
 import { fixture as clientParentServerFragmentChild } from './client-parent-server-fragment-child'
 import { fixture as clientParentServerGrandchild } from './client-parent-server-grandchild'
@@ -3640,6 +3641,7 @@ export const jsxFixtures: JSXFixture[] = [
   scopeIdRowKeyShapes,
   scopeIdEmptyRowKey,
   scopeIdLoopThroughServerComponent,
+  scopeIdChildrenThroughRegionLayout,
   scopeIdPermanentInRegion,
   scopeIdTwoRoots,
   clientParentServerFragmentChild,

@@ -281,11 +281,13 @@ export async function renderErbComponent(options: RenderOptions): Promise<string
     // the render script below.
     await writeRootSeedInputs(tempDir, props, ir)
 
-    // Honour `__instanceId` from props for the root scope id so
-    // shared-component fixtures (which pin `<ComponentName>_test`) match
-    // cross-adapter; default to 'test' otherwise.
-    const rootScopeIdRaw = typeof props?.__instanceId === 'string' ? props.__instanceId : 'test'
-    const rootScopeId = rubyStringLiteral(rootScopeIdRaw)
+    // The root's scope id. A fixture's expected HTML names its root `test`
+    // (the Hono harness passes `__instanceId="test"`), so a string
+    // `__instanceId` pins the id and an absent one defaults to `test`. A `null`
+    // one (`MINT_ROOT_PROPS`, the scope-id suite) pins nothing: the root names
+    // itself through the runtime (`Context#client_root`), as a page root or an
+    // `island` does in production (spec/scope-ids.md).
+    const rootScopeIdRaw = rootPinnedScopeId(props)
 
     // Static ssrDefaults per child, written VERBATIM — `propName` /
     // `isRestProps` / `value` intact, exactly the shape the production
@@ -319,9 +321,8 @@ require 'json'
 # Single ERB backend over the temp template dir.
 backend = BarefootJS::Backend::Erb.new(path: ${rubyStringLiteral(tempDir)})
 bf = BarefootJS::Context.new(backend)
-# Honour an explicit __instanceId so shared-component fixtures match the
-# scope ids Hono / Go emit; default to 'test'.
-bf._scope_id(${rootScopeId})
+${rootScopeIdRaw === null ? '# No pinned id: the root names itself, as in production.' : `# A pinned id, so shared-component fixtures match the scope ids Hono / Go emit.
+bf._scope_id(${rubyStringLiteral(rootScopeIdRaw)})`}
 
 ${rootSeedRuby(ir.metadata.restPropsName)}# Mirrors production's \`props_attr\` contract (see barefoot_js.rb and
 # props_attr_test.rb): the caller is expected to seed \`_props\` before
@@ -368,6 +369,16 @@ print bf.portals
   } finally {
     await rm(tempDir, { recursive: true, force: true }).catch(() => {})
   }
+}
+
+/**
+ * The id a fixture's root is pinned to: `test`, or a string `__instanceId`;
+ * `null` when the caller passes `__instanceId: null`, which asks the runtime to
+ * mint the root (`MINT_ROOT_PROPS` in the scope-id suite).
+ */
+function rootPinnedScopeId(props: Record<string, unknown> | undefined): string | null {
+  if (props && props.__instanceId === null) return null
+  return typeof props?.__instanceId === 'string' ? props.__instanceId : 'test'
 }
 
 /** The two inputs of {@link rootSeedRuby}'s seed, written next to the script. */
@@ -502,38 +513,17 @@ function buildChildRenderersRuby(
       lines.push(`    child_props[${restSym}][k] = child_props.delete(k)`)
       lines.push(`  end`)
     }
-    lines.push(`  slot_id = child_props.delete(:_bf_slot)`)
-    lines.push(`  child_bf = BarefootJS::Context.new(backend)`)
+    // The child names its own instance (`bf.client_root` / `bf.server_scope`,
+    // which its template calls first), from where the call sits
+    // (`render_child` states it), so this renderer mints no scope id.
+    lines.push(`  child_bf = (caller_bf || bf).child_context`)
     // JSX `key` (reserved prop) → data-key on the child scope root, for keyed
     // loop reconciliation parity with Hono.
     lines.push(`  data_key = child_props.delete(:key)`)
     lines.push(`  child_bf._data_key(data_key) unless data_key.nil?`)
-    // A loop child (no slot) gets a fresh `<ComponentName>_<rand>` id per
-    // iteration — the PascalCase name is what `normalizeHTML` canonicalises to
-    // `<ComponentName>_*`; a slotted child derives from the parent scope.
-    lines.push(`  child_bf._scope_id(slot_id ? "#{host_scope}_#{slot_id}" : "${componentName}_#{rand.to_s[2, 6]}")`)
-    lines.push(`  child_bf._is_child(true)`)
-    lines.push(`  if slot_id`)
-    lines.push(`    child_bf._bf_parent(host_scope)`)
-    lines.push(`    child_bf._bf_mount(slot_id)`)
-    lines.push(`  end`)
-    // (#1897) A child template may itself call `bf.render_child(...)`
-    // (AccordionTrigger renders ChevronDownIcon) — inside that template
-    // `bf` is THIS fresh child instance, whose renderer registry starts
-    // empty, so the nested call would silently render ''. Share the
-    // parent's registry so nested child renders resolve.
-    lines.push(`  child_bf._child_renderers(bf._child_renderers)`)
-    lines.push(`  child_bf._scripts(bf._scripts)`)
-    lines.push(`  child_bf._script_seen(bf._script_seen)`)
-    // Shares the root's `_portal_elements` array object (#3119) — same
-    // reference-propagation the production `register_components_from_
-    // manifest` closure and the hand-rolled Rails/Sinatra example
-    // `render_component` helpers now do (see `barefoot_js.rb`'s
-    // `register_portal_element` docstring): an `ssrPortalOwnerScope`-
-    // flagged element nested inside a child template (e.g.
-    // DialogContent inside Dialog) must reach the SAME collector this
-    // harness reads back via `bf.portals` below.
-    lines.push(`  child_bf._portal_elements(bf._portal_elements)`)
+    // (#1897, #3119) `child_context` shares the root's renderer registry (a
+    // child template may itself call `bf.render_child(...)`) and its script and
+    // portal collectors, the way the production renderers do.
     // Seed template vars through the production sequence — the exact
     // call `register_components_from_manifest` makes in the published gem
     // (lib/barefoot_js.rb ~lines 283-292) — instead of a harness-local
@@ -602,8 +592,8 @@ function buildRubyProps(
 ): { obj: Record<string, unknown>; needsSearchParams: boolean; userProps: Record<string, unknown> } {
   const obj: Record<string, unknown> = {}
 
-  const explicitScope = typeof props?.__instanceId === 'string' ? props.__instanceId : 'test'
-  obj.scope_id = explicitScope
+  const pinned = rootPinnedScopeId(props)
+  if (pinned !== null) obj.scope_id = pinned
 
   // Route undeclared props into the rest bag (`spread_attrs(v[:<rest>])`).
   const restPropsName = ir.metadata.restPropsName
