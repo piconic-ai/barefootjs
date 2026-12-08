@@ -453,10 +453,10 @@ describe('pebble scope ids: a callback the caller selects by an expression', () 
   }
 })
 
-// A function read through a local object is followed only when it is written there unconditionally: a test inside
-// the object's initializer is read with the bindings of the object's declaration, not of the call that reads it.
+// A function read through a local object whose initializer holds a test: the test is read with the bindings of the
+// object's declaration, so it is followed where the call rebinds none of the names the initializer uses.
 describe('pebble scope ids: a callback read through a local object whose initializer holds a test', () => {
-  const PAGE = `
+  const PAGE = (param: string) => `
 'use client'
 import { createSignal } from '@barefootjs/client'
 import { Dock } from './dock'
@@ -467,36 +467,43 @@ export function Page(props: { enabled?: boolean; rows: { enabled: boolean }[] })
   return (
     <section>
       <button onClick={() => setN(n() + 1)}>{n()}</button>
-      {props.rows.map(props => <Dock key="r" pinned={true} value={callbacks.pick} />)}
+      {props.rows.map(${param} => <Dock key="r" pinned={true} value={callbacks.pick} />)}
     </section>
   )
 }
 `
-  // With the outer flag true Hono refuses the setter the object holds; a template cannot see that function, so only
-  // the renders that carry data are held to Hono here.
-  for (const [outer, row] of [[false, true], [false, false]] as const) {
-    test(`outer flag ${outer}, row flag ${row}`, async () => {
-      const common = {
-        source: PAGE,
-        components: { './note.tsx': NOTE, './dock.tsx': VALUE_DOCK },
-        componentName: 'Page',
-        props: { ...MINT_ROOT_PROPS, enabled: outer, rows: [{ enabled: row }] },
-      }
-      const run = async (adapter: 'hono' | 'pebble'): Promise<string> => {
-        try {
-          const html = adapter === 'hono'
-            ? await renderHonoComponent({ ...common, adapter: new HonoAdapter() })
-            : await renderPebbleComponent({ ...common, adapter: new PebbleAdapter() })
-          // The ids and the absence of a refusal: what a template cannot hold (the object's setter) is not compared.
-          return refs(html).join('|')
-        } catch (err) {
-          if (err instanceof JavaNotAvailableError) return 'skipped'
-          return 'refused'
-        }
-      }
-      const actual = await run('pebble')
+  const run = async (source: string, outer: boolean, row: boolean, adapter: 'hono' | 'pebble', ids: boolean): Promise<string> => {
+    const common = {
+      source,
+      components: { './note.tsx': NOTE, './dock.tsx': VALUE_DOCK },
+      componentName: 'Page',
+      props: { ...MINT_ROOT_PROPS, enabled: outer, rows: [{ enabled: row }] },
+    }
+    try {
+      const html = adapter === 'hono'
+        ? await renderHonoComponent({ ...common, adapter: new HonoAdapter() })
+        : await renderPebbleComponent({ ...common, adapter: new PebbleAdapter() })
+      // What a template cannot hold (the object's setter) is not compared where the call rebinds a name.
+      return (ids ? [...refs(html), ...payloadsOf(html)] : refs(html)).join('|')
+    } catch (err) {
+      if (err instanceof JavaNotAvailableError) return 'skipped'
+      return 'refused'
+    }
+  }
+  for (const [outer, row] of [[false, true], [true, false], [false, false], [true, true]] as const) {
+    test(`a differently named row parameter, outer flag ${outer}, row flag ${row}`, async () => {
+      const actual = await run(PAGE('row'), outer, row, 'pebble', true)
       if (actual === 'skipped') return
-      expect(actual).toBe(await run('hono'))
+      expect(actual).toBe(await run(PAGE('row'), outer, row, 'hono', true))
+    }, 60_000)
+  }
+  // With the row parameter named `props` the call rebinds a name the initializer uses: nothing is refused that Hono
+  // renders (ids equal); the setter Hono refuses for the outer flag is not seen.
+  for (const [outer, row] of [[false, true], [false, false]] as const) {
+    test(`a row parameter that shadows props, outer flag ${outer}, row flag ${row}`, async () => {
+      const actual = await run(PAGE('props'), outer, row, 'pebble', false)
+      if (actual === 'skipped') return
+      expect(actual).toBe(await run(PAGE('props'), outer, row, 'hono', false))
     }, 60_000)
   }
 })

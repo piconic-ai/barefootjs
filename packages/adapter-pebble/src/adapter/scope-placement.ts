@@ -14,7 +14,7 @@
  * them before a renderer or a template sees the props.
  */
 
-import { derivesScopeFromSlot, type AttrValue, type IRComponent, type IRProp, type IRScopeUnit, type ObjectLiteralProperty, type ParsedExpr } from '@barefootjs/jsx'
+import { derivesScopeFromSlot, type AttrValue, type IRComponent, type IRProp, type IRScopeUnit, type ObjectLiteralProperty, type ParsedExpr, freeIdentifiers } from '@barefootjs/jsx'
 import { pebbleHashKey, pebbleStringLiteral } from './lib/pebble-naming.ts'
 
 /** How the adapter spells an attribute value (a permanent key that is computed at render) as a Pebble expression. */
@@ -192,17 +192,20 @@ function spreadLiteral(expr: ParsedExpr, scope: FunctionScope): Extract<ParsedEx
   return expr.kind === 'identifier' && !scope.isBound(expr.name) ? (scope.constants.get(expr.name) ?? null) : null
 }
 
-/** `callbacks.pick`, where `callbacks` is a local object literal. A function chosen by a test inside it is not recognised: only the template's own call scope can be read. */
+/** `callbacks.pick`, where `callbacks` is a local object literal. A function chosen by a test inside it is recognised where the call does not rebind a name the initializer uses. */
 function selectMember(parsed: Extract<ParsedExpr, { kind: 'member' }>, name: string, scope: FunctionScope): Selection | null {
   if (parsed.computed || parsed.object.kind !== 'identifier' || scope.isBound(parsed.object.name)) return null
   const object = scope.constants.get(parsed.object.name)
   const entry = object ? lastEntry(object.properties, parsed.property, scope) : null
-  // Only a function written there unconditionally: a test inside the object's
-  // initializer reads the bindings of the object's declaration, which the call
-  // that reads it can rebind (`rows.map(props => <X value={callbacks.pick} />)`),
-  // so it is not evaluated at the call.
+  // A test inside the object's initializer is read with the bindings of the
+  // object's declaration. The call that reads it can rebind a name the
+  // initializer uses (`rows.map(props => <X value={callbacks.pick} />)`), and
+  // then the test is not evaluated at the call; where no name is rebound it is.
   const selection = entry ? selectFunction(entry, name, scope) : null
-  return selection?.kind === 'always' ? selection : null
+  if (!selection || selection.kind === 'always') return selection
+  const free = freeIdentifiers(entry!)
+  return free && [...free].every(id => !scope.isBound(id)) ? selection : null
+
 }
 
 const ALWAYS: Selection = { kind: 'always' }
