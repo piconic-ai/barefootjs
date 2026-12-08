@@ -286,10 +286,13 @@ export async function renderMinijinjaComponent(options: RenderOptions): Promise<
       await Bun.write(resolve(tempDir, `${toSnakeCase(childName)}.j2`), template)
     }
 
-    // Honour `__instanceId` from props for the root scope id so
-    // shared-component fixtures (which pin `<ComponentName>_test`) match
-    // cross-adapter; default to 'test' otherwise.
-    const rootScopeIdRaw = typeof props?.__instanceId === 'string' ? props.__instanceId : 'test'
+    // The root scope id. A fixture that pins it (`__instanceId:
+    // '<ComponentName>_test'`, the shared-component fixtures) keeps it, and so
+    // does one that says nothing (`'test'`), so the shared fixtures match the
+    // scope ids Hono / Go emit. `__instanceId: null` is the scope-id
+    // conformance input: the runtime mints the root id itself, as it does for a
+    // page root a host renders (spec/scope-ids.md "Positions").
+    const rootScopeIdRaw = props?.__instanceId === null ? null : typeof props?.__instanceId === 'string' ? props.__instanceId : 'test'
 
     // Build the JSON payload's `vars` field (a plain JS object — the JSON
     // equivalent of `buildPythonProps`'s Python dict SOURCE, minus the
@@ -306,7 +309,7 @@ export async function renderMinijinjaComponent(options: RenderOptions): Promise<
     const payload: Record<string, unknown> = {
       templates_dir: tempDir,
       entry: toSnakeCase(componentName),
-      scope_id: rootScopeIdRaw,
+      ...(rootScopeIdRaw === null ? {} : { scope_id: rootScopeIdRaw }),
       vars,
       children: childrenPayload,
       ...buildSeedPayload(props, ir),
