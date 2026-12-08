@@ -19559,14 +19559,6 @@
           ]
         }
       },
-      "scope-id-empty-row-key": {
-        "go-template": {
-          "kind": "render",
-          "limitations": [
-            "empty-row-key-drops-data-key"
-          ]
-        }
-      },
       "scope-id-loop-through-server-component": {
         "blade": {
           "kind": "render",
@@ -19575,12 +19567,6 @@
           ]
         },
         "erb": {
-          "kind": "render",
-          "limitations": [
-            "server-component-loop-root-mints-own-scope"
-          ]
-        },
-        "go-template": {
           "kind": "render",
           "limitations": [
             "server-component-loop-root-mints-own-scope"
@@ -19631,12 +19617,6 @@
           ]
         },
         "erb": {
-          "kind": "render",
-          "limitations": [
-            "independent-root-across-units"
-          ]
-        },
-        "go-template": {
           "kind": "render",
           "limitations": [
             "independent-root-across-units"
@@ -23204,12 +23184,6 @@
             "independent-root-across-units"
           ]
         },
-        "go-template": {
-          "kind": "render",
-          "limitations": [
-            "independent-root-across-units"
-          ]
-        },
         "jinja": {
           "kind": "render",
           "limitations": [
@@ -23260,12 +23234,6 @@
             "independent-root-across-units"
           ]
         },
-        "go-template": {
-          "kind": "render",
-          "limitations": [
-            "independent-root-across-units"
-          ]
-        },
         "jinja": {
           "kind": "render",
           "limitations": [
@@ -23311,12 +23279,6 @@
           ]
         },
         "erb": {
-          "kind": "render",
-          "limitations": [
-            "independent-root-across-units"
-          ]
-        },
-        "go-template": {
           "kind": "render",
           "limitations": [
             "independent-root-across-units"
@@ -24538,10 +24500,6 @@
       "rich-prop-client-read": {
         "description": "A Map-typed prop used by client code (even via a method call, since BF021 never sees a handler…",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/rich-prop-client-read.ts"
-      },
-      "scope-id-empty-row-key": {
-        "description": "A row whose key is the empty string keeps data-key and gets the same id on every adapter",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/scope-id-empty-row-key.ts"
       },
       "scope-id-loop-through-server-component": {
         "description": "A server component in a loop passes the row path on to the client child it renders",
@@ -26266,19 +26224,6 @@
         "BF101"
       ]
     },
-    "empty-row-key-drops-data-key": {
-      "title": "A loop row whose key is the empty string loses its data-key",
-      "kind": "silent",
-      "given": "a keyed loop of components whose key value is the empty string for one row",
-      "expected": "the row carries `data-key=\"\"`, which is how the client tells the row from its siblings",
-      "actual": "leaves the attribute out of that row, as if the row had no key",
-      "fixtures": [
-        "scope-id-empty-row-key"
-      ],
-      "adapters": [
-        "go-template"
-      ]
-    },
     "foreign-rcdata-dynamic-child": {
       "title": "A reactive or non-text child of a `<title>` or `<textarea>` in SVG or MathML content, on the Go template adapter",
       "kind": "refusal",
@@ -26415,7 +26360,6 @@
       "adapters": [
         "blade",
         "erb",
-        "go-template",
         "jinja",
         "minijinja",
         "mojolicious",
@@ -27397,7 +27341,6 @@
       "adapters": [
         "blade",
         "erb",
-        "go-template",
         "jinja",
         "minijinja",
         "mojolicious",
@@ -27441,7 +27384,6 @@
       "adapters": [
         "blade",
         "erb",
-        "go-template",
         "jinja",
         "minijinja",
         "mojolicious",

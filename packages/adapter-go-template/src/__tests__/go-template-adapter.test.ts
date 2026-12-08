@@ -881,7 +881,8 @@ export function TodoApp(props: { initial?: Todo[] }) {
       expect(result.types).toContain('NOTE: `TodoItems`')
       expect(result.types).toContain('props.TodoItems = make([]TodoItemProps, len(items))')
       expect(result.types).toContain('NewTodoItemProps(TodoItemInput{')
-      expect(result.types).toContain('props.TodoItems[i].BfParent = props.ScopeID')
+      // No scope id or host link: the render assigns them from the mount.
+      expect(result.types).not.toContain('.BfParent =')
       expect(result.types).toContain('props.TodoItems[i].BfMount =')
     })
 
@@ -3085,7 +3086,7 @@ export function Host() { return <Box children={<span>x</span>} /> }
 function Box({ children }: { children: any }) { return <div>{children}</div> }
 `)
       const types = adapter.generateTypes(ir)!
-      expect(types).toContain('Children: template.HTML("<span bf-s=\\"" + scopeID + "\\">x</span>")')
+      expect(types).toContain('Children: template.HTML("<span bf-s=\\"" + bf.ScopeToken + "\\">x</span>")')
       expect(types).toContain('"html/template"')
     })
 
@@ -3097,7 +3098,7 @@ export function Host() { return <Box children={<><span>x</span></>} /> }
 function Box({ children }: { children: any }) { return <div>{children}</div> }
 `)
       const types = adapter.generateTypes(ir)!
-      expect(types).toContain('Children: template.HTML("<span bf-s=\\"" + scopeID + "\\">x</span>")')
+      expect(types).toContain('Children: template.HTML("<span bf-s=\\"" + bf.ScopeToken + "\\">x</span>")')
     })
 
     test('drops dynamic children that would emit Go template actions', () => {
@@ -3247,9 +3248,11 @@ export default function ReactiveProps() {
       const initMatches = types.match(/NewReactiveChildProps\(ReactiveChildInput\{/g) ?? []
       expect(initMatches.length).toBe(2)
 
-      // Each should have its own ScopeID derived from parent
-      const scopeMatches = types.match(/ScopeID: scopeID \+ "_/g) ?? []
-      expect(scopeMatches.length).toBe(2)
+      // Each is mounted at a slot of its own; the id follows from it at render
+      // time, so the constructor writes none.
+      const mounts = types.match(/BfMount: "s\d+"/g) ?? []
+      expect(mounts.length).toBe(2)
+      expect(types).not.toContain('ScopeID: scopeID')
 
       // Label values should be present
       expect(types).toContain('Label: bf.Coerce(ReactiveChildInput{}.Label, "Child A")')
@@ -4630,20 +4633,21 @@ function Item(props: ItemProps) {
 `
   test('Props carries a BfDataKey field', () => {
     const { types } = compileAndGenerate(source)
-    expect(types).toContain('BfDataKey string `json:"-"`')
+    expect(types).toContain('BfDataKey bf.Key `json:"-"`')
   })
 
   test('loop-child init stamps BfDataKey from the loop key (item.Label)', () => {
     const { types } = compileAndGenerate(source)
-    // `bf.String`, not `fmt.Sprint`: a `number` key is a float64, which
-    // `fmt.Sprint` would spell `1.7e+12`.
-    expect(types).toContain('[i].BfDataKey = bf.String(item.Label)')
+    // `bf.RowKey` stringifies as `bf.String` does, not as `fmt.Sprint`: a
+    // `number` key is a float64, which `fmt.Sprint` would spell `1.7e+12`.
+    // It is a key even when empty.
+    expect(types).toContain('[i].BfDataKey = bf.RowKey(item.Label)')
   })
 
   test('child component root emits data-key from BfDataKey', () => {
     const { template } = compileAndGenerate(source)
     // Space is inside the `{{if}}` so a non-keyed render adds nothing.
-    expect(template).toContain('{{if .BfDataKey}} data-key="{{.BfDataKey}}"{{end}}')
+    expect(template).toContain('{{if .BfDataKey.Set}} data-key="{{.BfDataKey}}"{{end}}')
   })
 })
 
@@ -6160,10 +6164,10 @@ describe('GoTemplateAdapter - #2448 per-row override of a prop feeding a derived
     expect(types).toContain('bf.RegisterReprops("Badge"')
     expect(types).toContain('p := NewBadgeProps(in)')
     expect(types).toContain('err = bf.RepropsAssign("Badge", "N", &in.N, kv[i+1])')
-    // Identity is carried over, never re-derived: NewBadgeProps mints a random
-    // ScopeID when handed an empty one, so re-running it without this would
-    // give every row its own scope and break hydration.
-    expect(types).toContain('ScopeID: b.ScopeID,')
+    // Identity is not the constructor's: it mints no ScopeID, and the runtime's
+    // bf_reprops carries the base's identity over to the rebuilt value, so a row
+    // keeps the scope the render assigned it.
+    expect(types).not.toContain('ScopeID: b.ScopeID,')
     expect(types).toContain('p.Scripts = b.Scripts')
   })
 
@@ -6969,8 +6973,8 @@ export function StaticList() {
     const types = result.files.find(f => f.type === 'types')!.content
     expect(types).toContain('NewListItemProps(ListItemInput{Label: bf.Coerce(ListItemInput{}.Label, "Alpha"), ClassName: bf.Coerce(ListItemInput{}.ClassName, "text-sm")})')
     expect(types).toContain('NewListItemProps(ListItemInput{Label: bf.Coerce(ListItemInput{}.Label, "Beta"), ClassName: bf.Coerce(ListItemInput{}.ClassName, "text-sm")})')
-    expect(types).toContain('BfDataKey = "Alpha"')
-    expect(types).toContain('BfDataKey = "Beta"')
+    expect(types).toContain('BfDataKey = bf.RowKey("Alpha")')
+    expect(types).toContain('BfDataKey = bf.RowKey("Beta")')
   })
 
   test('the Input struct carries no ListItems field (nothing for a caller to supply)', () => {
@@ -8295,16 +8299,10 @@ export function NestedNames() {
     // json tag, since `{{.Field}}` template access doesn't consult it.
     expect(html).toContain('<li')
     expect(html).toContain('Ada')
-    const bfPMatch = html.match(/bf-p="([^"]*)"/)
-    expect(bfPMatch).not.toBeNull()
-    const decoded = bfPMatch![1]
-      .replace(/&#34;/g, '"')
-      .replace(/&quot;/g, '"')
-    const payload = JSON.parse(decoded)
-    // No props at all on this component — bf-p carries nothing. Still a
-    // real, present `bf-p="{}"` (#2684's sidecar substitution isn't gated
-    // on emptiness — see `BfPropsAttr`'s doc comment for why).
-    expect(payload).toEqual({})
+    // No props at all on this component: there is no payload to serialize, so
+    // the root writes no `bf-p`, as the reference does (a component that
+    // declares props but was passed none still writes `bf-p="{}"`, #2684).
+    expect(html).not.toContain('bf-p=')
   })
 
   // #2684 end-to-end: an omitted optional prop must not resurrect the

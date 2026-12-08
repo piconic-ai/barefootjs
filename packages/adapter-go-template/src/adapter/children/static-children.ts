@@ -163,6 +163,7 @@ function collectComponentInstances(
       ? comp.children
       : resolveJsxChildrenProp(comp.props)
     result.push({
+      call: comp,
       name: comp.name,
       slotId: comp.slotId,
       props: comp.props,

@@ -36,7 +36,7 @@ import type {
   JsSourceText,
 } from '@barefootjs/jsx'
 import {
-  collectAbsentPropSeedReads, compileJSX, isElidedFactoryGetter, isServerOnlyComponent, loopValueTypeAt, type LoopValueType } from '@barefootjs/jsx'
+  collectAbsentPropSeedReads, compileJSX, crossesUnit, isElidedFactoryGetter, isServerOnlyComponent, loopValueTypeAt, resolveCallUnit, type LoopValueType } from '@barefootjs/jsx'
 import {
   BaseAdapter,
   type AdapterOutput,
@@ -125,7 +125,7 @@ import {
   planTextDisplay,
   rawTextChildError,
 } from '@barefootjs/jsx'
-import { BF_REGION, BF_PORTAL_OWNER, escapeHtml, isRawTextTag as isSharedRawTextTag, resolveJsxChildrenProp } from '@barefootjs/shared'
+import { BF_REGION, BF_PORTAL_OWNER, escapeHtml, isRawTextTag as isSharedRawTextTag, resolveJsxChildrenProp, unitTag, unsendableCrossingMessage } from '@barefootjs/shared'
 
 import {
   capitalize,
@@ -466,6 +466,8 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
   // Sentinel marking a parent-scope `bf-s` slot inside a hoisted-JSX children
   // bake (see `extractScopedHtmlChildren`). Can't appear in real HTML text.
   private static readonly SCOPE_SENTINEL = '__BF_SCOPE_SENTINEL__'
+  /** Stands for the unit's phrase in a refusal the runtime words once it knows the unit (`bf.UnitToken`). */
+  private static readonly UNIT_PLACEHOLDER = '\u0000bf-unit\u0000'
 
   /** Captured enclosing names a filtered loop's own `{{range}}` redeclares,
    * mapped to the Go variable that holds the enclosing value (#3396). */
@@ -636,6 +638,8 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
   private loopWrapperStack: boolean[] = []
   /** The row component of the innermost loop when that loop has no rows field (`isRowsFieldLoop`). */
   private rangedRowRoot: IRNode | null = null
+  /** The row-path variables of the loops being rendered, innermost last (`LoopRenderHost.rowPathStack`). */
+  private readonly rowPathStack: string[] = []
   private loopVarRefCount: Map<string, number> = new Map()
   /** Stack of destructure-param binding maps (binding name → Go accessor on the
    *  range var, e.g. `id` → `$__bf_item0.Id`, `rest` → `$__bf_item0`, an
@@ -2093,10 +2097,11 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
    *   Shapes that add Input fields with no Props counterpart (a rest bag, a
    *   spread slot, context consumers, nested child Inputs) are declined —
    *   `eligible` below — and the parent falls back to today's BF101.
-   * - **Identity is carried, never re-derived.** `New<Child>Props` mints a
-   *   random ScopeID when handed an empty one, so re-running it naively would
-   *   give every row its own scope and break hydration. ScopeID/BfParent/
-   *   BfMount come from the base, and the Props-only fields (Scripts,
+   * - **Identity is carried, never re-derived.** `New<Child>Props` assigns no
+   *   scope id (the render does, from the position), so the instance's id and
+   *   where it sits (ScopeID/BfParent/BfMount/BfSlot/BfUnit/BfCall) come from the
+   *   base, carried by `bf_reprops` itself, which also assigns the ids below the
+   *   rebuilt instance again. The Props-only fields (Scripts,
    *   BfIsRoot/BfIsChild/BfDataKey) are reapplied after the constructor.
    *
    * The override switch built from `params` is emitted by
@@ -2182,9 +2187,6 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     lines.push(`\t\tin := ${inputTypeName}{`)
     // Identity comes from the base instance — re-deriving it would re-mint the
     // ScopeID and break hydration.
-    lines.push('\t\t\tScopeID: b.ScopeID,')
-    lines.push('\t\t\tBfParent: b.BfParent,')
-    lines.push('\t\t\tBfMount: b.BfMount,')
     if (usesSearchParams) lines.push('\t\t\tSearchParams: b.SearchParams,')
     for (const p of params) {
       if (p.callerKey !== undefined) continue
@@ -2411,11 +2413,14 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     lines = []
     const shadowLines: string[] = []
     const copies: InputShadow['copies'] = []
-    lines.push('\tScopeID string // Optional: if empty, random ID is generated')
-    // Slot identity for child scopes mounted as a slot of an outer component.
-    // Forwarded to Props's BfParent / BfMount.
-    lines.push('\tBfParent string // Optional: parent scope id')
-    lines.push('\tBfMount string // Optional: slot id in parent')
+    // No scope id is an input: the runtime assigns every id from the
+    // component's position when a render begins (spec/scope-ids.md), so a host
+    // cannot name one. These record where the generated parent mounts the
+    // component; hand-written callers leave them zero.
+    lines.push('\tBfMount string // Set by generated code: slot id in the host')
+    lines.push('\tBfSlot bool // Set by generated code: takes the host\'s slot scope')
+    lines.push('\tBfUnit string // Set by generated code: the unit the call is written in')
+    lines.push('\tBfUnsendable string // Set by generated code: what an independent root refuses')
 
     // Request-scoped `searchParams()` binding. Zero value is an empty query, so
     // an omitted field resolves every `.Get` to "" and the author's `?? default`
@@ -2753,11 +2758,6 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     } else {
       lines.push(`func New${componentName}Props(in ${inputTypeName}) ${propsTypeName} {`)
     }
-    lines.push('\tscopeID := in.ScopeID')
-    lines.push('\tif scopeID == "" {')
-    lines.push(`\t\tscopeID = "${componentName}_" + randomID(6)`)
-    lines.push('\t}')
-    lines.push('')
     this.emitDependentDefaults(lines, ir, propTypeOverrides)
 
     // Static + prop-derived nested components auto-populate from input. An
@@ -2813,10 +2813,9 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
           const fields = this.bakedChildInputFields(ir, nested, item)
             .map(f => this.childInputField(nested.name, f.goField, f.goValue, f.coerce)).join(', ')
           lines.push(`\t${varName}[${i}] = New${declaredName}Props(${declaredName}Input{${fields}})`)
-          lines.push(`\t${varName}[${i}].BfParent = scopeID`)
           lines.push(`\t${varName}[${i}].BfMount = "${nested.slotId}"`)
           if (item.dataKey !== null) {
-            lines.push(`\t${varName}[${i}].BfDataKey = ${JSON.stringify(item.dataKey)}`)
+            lines.push(`\t${varName}[${i}].BfDataKey = bf.RowKey(${JSON.stringify(item.dataKey)})`)
           }
         })
         lines.push('')
@@ -2830,7 +2829,6 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
       lines.push(`\t${varName} := make([]${declaredName}Props, len(in.${rowsField}))`)
       lines.push(`\tfor i, item := range in.${rowsField} {`)
       lines.push(`\t\t${varName}[i] = New${declaredName}Props(item)`)
-      lines.push(`\t\t${varName}[i].BfParent = scopeID`)
       lines.push(`\t\t${varName}[i].BfMount = "${nested.slotId}"`)
       this.emitCallerRowDataKey(lines, nested, varName)
       lines.push('\t}')
@@ -2858,10 +2856,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     this.emitCallerPropsInit(lines, ir)
 
     lines.push(`\treturn ${propsTypeName}{`)
-    lines.push('\t\tScopeID: scopeID,')
-    // Host context, for when *this* component is itself a slot-attached child.
-    lines.push('\t\tBfParent: in.BfParent,')
-    lines.push('\t\tBfMount: in.BfMount,')
+    this.emitPositionFields(lines, ir)
     if (this.usesSearchParams(ir)) {
       lines.push('\t\tSearchParams: in.SearchParams,')
     }
@@ -3057,6 +3052,80 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     return `${goField}: ${childInputFieldValue(declaredName, goField, goValue, knownPlain)}`
   }
 
+  /**
+   * Whether the children this component mounts at a slot take the slot's
+   * scope (`<host>_sN`) as their own id: a client component initializes them
+   * itself (`initChild`), so they are its slots. A server component's children
+   * are on their own (#4100): a client child mints an id of its own from the
+   * slot (the same rule the reference follows with `__bfScope`), and only a
+   * server child adopts it.
+   */
+  private hostMountsSlots(ir: ComponentIR): boolean {
+    return !isServerOnlyComponent(ir, this)
+  }
+
+  /**
+   * The `BfUnit` / `BfUnsendable` Input lines of one component call: the
+   * scope-unit facts the walk compares at render (spec/scope-ids.md "Ownership
+   * across units"). `BfUnit` is the tag of the unit the call's instance is in
+   * when the facts decide it is not its host's (`crossesUnit`), and
+   * `BfUnsendable` what the instance refuses to take as an independent root
+   * (the compiler's words, `unsendableCrossingMessage`). A crossing the facts
+   * cannot decide (a callee this build does not know that opens its own unit,
+   * a permanent key evaluated at render) leaves the instance in its host's
+   * unit: a limitation of a runtime with no render-time unit context
+   * (`independent-root-across-units`).
+   */
+  private scopeUnitInputLines(call: IRComponent | undefined, ir: ComponentIR): string[] {
+    if (!call) return []
+    const lines: string[] = []
+    const resolved = resolveCallUnit(call, () => undefined)
+    if (crossesUnit(resolved, ir.metadata.scopeUnits?.root) === true) {
+      const unit = resolved.kind === 'unit' ? resolved.unit : resolved.kind === 'unknown' ? resolved.lexical : undefined
+      const tag = unit ? this.scopeUnitTag(unit) : null
+      if (tag !== null) lines.push(`BfUnit: ${JSON.stringify(tag)},`)
+    }
+    if (call.unsendableProps && call.unsendableProps.length > 0) {
+      const { message, suggestion } = unsendableCrossingMessage({
+        component: call.name,
+        unit: GoTemplateAdapter.UNIT_PLACEHOLDER,
+        host: ir.metadata.componentName,
+        props: call.unsendableProps,
+      })
+      const text = `${message} ${suggestion}`
+      lines.push(`BfUnsendable: ${text.split(GoTemplateAdapter.UNIT_PLACEHOLDER).map(seg => JSON.stringify(seg)).join(' + bf.UnitToken + ')},`)
+    }
+    return lines
+  }
+
+  /**
+   * The fields that record where the caller mounts this component, for when it
+   * is a slot-attached child. The render assigns its id and its host link from
+   * them.
+   */
+  private emitPositionFields(lines: string[], ir: ComponentIR): void {
+    const rootUnit = this.rootUnitTag(ir)
+    lines.push('\t\tBfMount: in.BfMount,')
+    lines.push('\t\tBfSlot: in.BfSlot,')
+    lines.push(rootUnit === null ? '\t\tBfUnit: in.BfUnit,' : `\t\tBfUnit: ${JSON.stringify(rootUnit)},`)
+    lines.push('\t\tBfUnsendable: in.BfUnsendable,')
+  }
+
+  /** The tag of a unit written in source, or null for a permanent key evaluated at render. */
+  private scopeUnitTag(unit: NonNullable<IRComponent['opens']>): string | null {
+    if (unit.kind === 'region') return unitTag({ kind: 'region', id: unit.id })
+    return unit.key.kind === 'literal' ? unitTag({ kind: 'permanent', key: unit.key.value }) : null
+  }
+
+  /**
+   * The unit the component's own root element opens, as the tag its instance
+   * carries: the instance is in it whatever its host's unit is.
+   */
+  private rootUnitTag(ir: ComponentIR): string | null {
+    const root = ir.metadata.scopeUnits?.root
+    return root ? this.scopeUnitTag(root) : null
+  }
+
   private emitStaticChildInstances(
     lines: string[],
     ir: ComponentIR,
@@ -3077,9 +3146,9 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
       lines.push(dataKey === null
         ? `\t\t${child.fieldName}: New${declaredName}Props(${declaredName}Input{`
         : `\t\t${child.fieldName}: func() ${declaredName}Props { p := New${declaredName}Props(${declaredName}Input{`)
-      lines.push(`\t\t\tScopeID: scopeID + "_${child.slotId}",`)
-      lines.push(`\t\t\tBfParent: scopeID,`)
       lines.push(`\t\t\tBfMount: "${child.slotId}",`)
+      if (this.hostMountsSlots(ir)) lines.push(`\t\t\tBfSlot: true,`)
+      for (const unitLine of this.scopeUnitInputLines(child.call, ir)) lines.push(`\t\t\t${unitLine}`)
       // SSR context propagation: a child wrapped in a `<Ctx.Provider value>` it
       // consumes gets the provider value set on its consumer field (else its own
       // NewProps applies the `createContext` default).
@@ -3129,9 +3198,8 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     for (const child of bodyChildInstances) {
       const childDeclaredName = this.resolveChildName(child.name)
       lines.push(`\tchild_${child.fieldName} := New${childDeclaredName}Props(${childDeclaredName}Input{`)
-      lines.push(`\t\tScopeID: scopeID + "_${child.slotId}",`)
-      lines.push(`\t\tBfParent: scopeID,`)
       lines.push(`\t\tBfMount: "${child.slotId}",`)
+      if (this.hostMountsSlots(ir)) lines.push(`\t\tBfSlot: true,`)
       for (const f of lowerLoopRowChildInputFields(this.childInputHost, child, ir, propFallbackVars, child.rowScope)) {
         lines.push(`\t\t${this.childInputField(child.name, f.goField, f.goValue, f.coerce)},`)
       }
@@ -3156,7 +3224,6 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     // declared the wrapper struct's embedded field under.
     const declaredName = this.resolveChildName(nested.name)
     lines.push(`\t\t\t${declaredName}Props: New${declaredName}Props(${declaredName}Input{`)
-    lines.push(`\t\t\t\tBfParent: scopeID,`)
     lines.push(`\t\t\t\tBfMount: "${nested.slotId}",`)
     const own = { name: nested.name, props: nested.rowProps, children: nested.children }
     for (const f of lowerLoopRowChildInputFields(this.childInputHost, own, ir, propFallbackVars, nested.rowScope)) {
@@ -3190,7 +3257,6 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
       lines.push(`//   props.${arrayField} = make([]${declaredName}Props, len(items))`)
       lines.push(`//   for i, item := range items {`)
       lines.push(`//     props.${arrayField}[i] = New${declaredName}Props(${declaredName}Input{ /* fields */ })`)
-      lines.push(`//     props.${arrayField}[i].BfParent = props.ScopeID`)
       lines.push(`//     props.${arrayField}[i].BfMount = "${nested.slotId}"`)
       lines.push(`//   }`)
     }
@@ -3370,7 +3436,6 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
         lines.push(`\t\t\t${child.fieldName}: child_${child.fieldName},`)
       }
       lines.push(`\t\t}`)
-      lines.push(`\t\t${varName}[i].BfParent = scopeID`)
       lines.push(`\t\t${varName}[i].BfMount = "${nested.slotId}"`)
       // The rows are the source data itself, so the key reads the row
       // (`key={n}` on a scalar row is the range value).
@@ -3737,7 +3802,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     if (!nested.loopKey) return
     const keyField = this.childInputRowKeyField(nested) ?? loopKeyToGoRowExpr(nested.loopKey, { index: nested.loopIndex })?.go
     if (keyField) {
-      lines.push(`\t\t${varName}[i].BfDataKey = bf.String(${keyField})`)
+      lines.push(`\t\t${varName}[i].BfDataKey = bf.RowKey(${keyField})`)
       return
     }
     // A `/* @client */` loop renders no rows at SSR, so its key is never read.
@@ -3809,7 +3874,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
   ): void {
     if (!nested.loopKey) return
     if (lowered) {
-      lines.push(`\t\t${varName}[i].BfDataKey = bf.String(${lowered.go})`)
+      lines.push(`\t\t${varName}[i].BfDataKey = bf.RowKey(${lowered.go})`)
       return
     }
     // A `/* @client */` loop renders no rows at SSR, so its key is never read.
@@ -3848,7 +3913,6 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     lines.push(`\t${varName} := make([]${declaredName}Props, len(${source.goExpr}))`)
     lines.push(`\tfor i, ${usesItem ? 'item' : '_'} := range ${source.goExpr} {`)
     lines.push(`\t\t${varName}[i] = New${declaredName}Props(${declaredName}Input{`)
-    lines.push(`\t\t\tBfParent: scopeID,`)
     lines.push(`\t\t\tBfMount: "${nested.slotId}",`)
     for (const f of fields) lines.push(`\t\t\t${this.childInputField(nested.name, f.goField, f.goValue, f.coerce)},`)
     lines.push(`\t\t})`)
@@ -3883,12 +3947,13 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     header.push('')
     header.push('import (')
     // Go's import block is conventionally sorted; emit in lexical order
-    // (`fmt` < `html/template` < `math/rand`).
-    if (this.state.usesFmt) header.push('\t"fmt"')
-    if (this.state.usesHtmlTemplate) header.push('\t"html/template"')
-    header.push('\t"math/rand"')
-    if (this.state.needsStringsImport) header.push('\t"strings"')
-    header.push('')
+    // (`fmt` < `html/template` < `strings`).
+    const stdlib: string[] = []
+    if (this.state.usesFmt) stdlib.push('\t"fmt"')
+    if (this.state.usesHtmlTemplate) stdlib.push('\t"html/template"')
+    if (this.state.needsStringsImport) stdlib.push('\t"strings"')
+    header.push(...stdlib)
+    if (stdlib.length > 0) header.push('')
     header.push('\tbf "github.com/barefootjs/runtime/bf"')
     header.push(')')
     header.push('')
@@ -3899,8 +3964,9 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
   private emitPropsStructHeader(lines: string[], ir: ComponentIR, propsTypeName: string, componentName: string): void {
     lines.push(`// ${propsTypeName} is the props type for the ${componentName} component.`)
     lines.push(`type ${propsTypeName} struct {`)
-    // Internal scope id: used by the Go template (`{{.ScopeID}}`) to render bf-s
-    // markers, but no client runtime consumer ever reads it back out of the
+    // Internal scope id: assigned by the runtime when a render begins (from the
+    // component's position, runtime/scope_assign.go), used by the Go template
+    // (`{{.ScopeID}}`) to render bf-s markers, but no client runtime consumer ever reads it back out of the
     // hydration bf-p JSON (audited: the only bf-p parser is
     // packages/client/src/runtime/hydrate.ts's parseProps/runInit, and nothing
     // downstream of it reads scopeID). Excluded from Marshal via `json:"-"` — Go's
@@ -3917,9 +3983,21 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     // bf-m HTML attributes by `bfHydrationAttrs`.
     lines.push('\tBfParent string `json:"-"`')
     lines.push('\tBfMount string `json:"-"`')
+    // Where the instance sits (spec/scope-ids.md), recorded by the generated
+    // parent that mounts it and read when a render assigns its scope id:
+    // `BfSlot` takes the host's slot scope instead of minting one, `BfUnit` is
+    // the unit tag it renders in when that is not its host's, `BfUnsendable`
+    // what it refuses as an independent root. `BfCall` is the call site an
+    // independent root names (`bf-call`), and `Scopes` the render's scope set.
+    lines.push('\tBfSlot bool `json:"-"`')
+    lines.push('\tBfUnit string `json:"-"`')
+    lines.push('\tBfUnsendable string `json:"-"`')
+    lines.push('\tBfCall string `json:"-"`')
+    lines.push('\tBfRow string `json:"-"`')
+    lines.push('\tScopes *bf.ScopeSet `json:"-"`')
     // Keyed-loop reconciliation key, stamped per item by the parent's loop init
     // and emitted as `data-key` on this component's scope root.
-    lines.push('\tBfDataKey string `json:"-"`')
+    lines.push('\tBfDataKey bf.Key `json:"-"`')
 
     lines.push('\tScripts *bf.ScriptCollector `json:"-"`')
     // #3119: was never emitted on ANY generated Props struct, even though
@@ -4298,7 +4376,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     return withSentinel
       .split(GoTemplateAdapter.SCOPE_SENTINEL)
       .map(seg => JSON.stringify(seg))
-      .join(' + scopeID + ')
+      .join(' + bf.ScopeToken + ')
   }
 
   /**
@@ -4894,7 +4972,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
         // children value baked into a static Go string at compile time —
         // by construction not a loop row, and a surviving `{{if}}` action
         // there gets silently dropped by the caller rather than rendered.
-        hydrationAttrs += `{{if .BfDataKey}} data-key="{{.BfDataKey}}"{{end}}`
+        hydrationAttrs += `{{if .BfDataKey.Set}} data-key="{{.BfDataKey}}"{{end}}`
       }
     }
     if (element.slotId) {
@@ -7515,7 +7593,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     try {
       const content = this.renderWrapperRowDefine(children)
       this.state.pendingChildrenDefines.push({ name, content })
-      const used = rowVarNames.filter(v => rowVars.used.has(v))
+      const used = [...rowVarNames, ...this.rowPathStack.map(v => v.slice(1))].filter(v => rowVars.used.has(v))
       if (used.length > 0) this.wrapperRowVarsByDefine.set(name, used)
       else this.wrapperRowVarsByDefine.delete(name)
       if (rowVars.rootUsed) this.wrapperRowRootDefines.add(name)
@@ -7620,6 +7698,18 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     for (const v of rowVars ? [...rowVars.names].filter(name => reads.has(name)) : []) {
       rowVars!.used.add(v)
       varsPrefix += `{{$${v} := index .BfRowVars ${JSON.stringify(v)}}}`
+    }
+    // The row paths of the loops around the call (spec/scope-ids.md
+    // "Positions"): a row component below reads the innermost one, which is a
+    // variable of the calling `{{range}}`, so it is handed over like any
+    // other row variable.
+    if (rowVars) {
+      for (const pathVar of this.rowPathStack) {
+        if (!readsTemplateVariable(content, pathVar)) continue
+        const name = pathVar.slice(1)
+        rowVars.used.add(name)
+        varsPrefix += `{{${pathVar} := index .BfRowVars ${JSON.stringify(name)}}}`
+      }
     }
     // The component's own data, read where `.` and `$` are the row wrapper
     // (`rootRefPrefix`).
@@ -7732,7 +7822,10 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
         })
       }
     }
-    const scoped = `(bf_row_scope ${slot} ${JSON.stringify(declaredName)})`
+    // The row's scope id comes from the keys of the loops around it: the
+    // innermost loop's row-path variable holds them all.
+    const rowPath = this.rowPathStack[this.rowPathStack.length - 1] ?? '$.BfRow'
+    const scoped = `(bf_row_scope ${slot} ${JSON.stringify(declaredName)} ${rowPath})`
     const row = this.wrapLoopRowPropOverrides(scoped, declaredName, rowOverrides)
     const keyArgs = rangedRowKeyArgs(this.loopRenderHost, comp)
     return keyArgs === null ? row : `(bf_with_props ${row} ${keyArgs})`
@@ -8140,6 +8233,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     loopScalarItemStack: () => this.loopScalarItemStack,
     loopWrapperStack: () => this.loopWrapperStack,
     rootRefPrefix: () => this.rootRefPrefix(true),
+    rowPathStack: () => this.rowPathStack,
     rangedRowRoot: () => this.rangedRowRoot,
     setRangedRowRoot: node => {
       this.rangedRowRoot = node
@@ -8201,6 +8295,13 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     // A server component is no root and serializes nothing: `bf-s`, and the
     // host link below a client component (`bfServerHostAttrs`).
     if (this.serverOnly) return `bf-s="{{bfScopeAttr .}}" {{bfServerHostAttrs .}}`
+    // A component that declares no props has no payload to serialize: the
+    // reference writes no `bf-p` for it (not even `{}`), and the exposure
+    // contract (`packages/adapter-tests/src/exposure-conformance.ts`) reads the
+    // attribute's absence.
+    if (this.state.currentPropsParams.length === 0 && !this.state.propsObjectName) {
+      return `bf-s="{{bfScopeAttr .}}" {{bfHydrationAttrs .}}`
+    }
     return `bf-s="{{bfScopeAttr .}}" {{bfHydrationAttrs .}} {{bfPropsAttr .}}`
   }
 
@@ -8239,4 +8340,10 @@ export const goTemplateAdapter = new GoTemplateAdapter()
 /** `s` as the body of a Go double-quoted string literal. */
 function escapeGoTemplateString(s: string): string {
   return s.replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\n/g, '\\n')
+}
+
+/** Whether `content` reads the template variable `name` (`$x`), not one that only starts with it. */
+function readsTemplateVariable(content: string, name: string): boolean {
+  const escaped = name.replace(/[$]/g, '\\$&')
+  return new RegExp(`${escaped}(?![A-Za-z0-9_])`).test(content)
 }

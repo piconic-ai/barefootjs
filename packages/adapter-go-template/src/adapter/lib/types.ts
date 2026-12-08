@@ -10,6 +10,7 @@ import { capitalizeFieldName } from './go-naming.ts'
 import type {
   BindingScope,
   HigherOrderMethod,
+  IRComponent,
   IRLoopChildComponent,
   IRNode,
   IRProp,
@@ -93,6 +94,8 @@ export interface NestedComponentInfo extends IRLoopChildComponent {
 }
 
 export interface StaticChildInstance {
+  /** The call in the IR: its scope-unit facts (`opens`, `inUnit`, `passedVia`, `unsendableProps`). */
+  call: IRComponent
   name: string
   slotId: string
   props: IRProp[]
