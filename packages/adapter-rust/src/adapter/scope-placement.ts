@@ -199,6 +199,9 @@ export function callbackMarkEntry(
     if (node.kind === 'conditional') return `(${of(node.consequent)} if ${truthy(node.test)} else ${of(node.alternate)})`
     if (node.kind !== 'logical') return spelling.test(node)
     // The value of `l op r`: `r` where `l` holds for `&&`, `l` otherwise (and the mirror for `||`, `??`).
+    // Whether `l && r` / `l || r` holds is a plain boolean of its operands, so the
+    // two tests are joined, not nested (each operand is spelled once).
+    if (as === 'truthy' && node.op !== '??') return `(${truthy(node.left)} ${node.op === '&&' ? 'and' : 'or'} ${truthy(node.right)})`
     if (node.op === '&&') return `(${of(node.right)} if ${truthy(node.left)} else ${of(node.left)})`
     if (node.op === '||') return `(${of(node.left)} if ${truthy(node.left)} else ${of(node.right)})`
     return `(${of(node.left)} if ${present(node.left)} else ${of(node.right)})`

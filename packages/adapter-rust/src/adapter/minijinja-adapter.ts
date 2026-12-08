@@ -319,7 +319,7 @@ export class MinijinjaAdapter extends DslTemplateAdapter implements IRNodeEmitte
   protected override resetAdapterState(ir: ComponentIR): void {
     this.functionNames = new Set([
       ...ir.metadata.localFunctions.map((fn) => fn.name),
-      ...ir.metadata.localConstants.filter((c) => c.parsed?.kind === 'arrow').map((c) => c.name),
+      ...ir.metadata.localConstants.filter((c) => c.isFunctionValue || c.parsed?.kind === 'arrow').map((c) => c.name),
       ...ir.metadata.signals.flatMap((signal) => (signal.setter ? [signal.setter] : [])),
     ])
     this.rootVaries = ir.metadata.scopeUnits?.rootVaries === true
