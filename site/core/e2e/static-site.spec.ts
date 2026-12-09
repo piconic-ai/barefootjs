@@ -88,4 +88,21 @@ test.describe('static site', () => {
     expect(chunk).toBeTruthy()
     expect((await request.get(chunk!)).status()).toBe(200)
   })
+
+  test('content-hashed client chunks are cached for a year, unhashed files revalidate', async ({ request }) => {
+    // _headers from site/shared/lib/static-asset-headers.ts: a chunk's URL
+    // changes with its content, so the browser keeps it without asking.
+    const html = await (await request.get('/docs/quick-start')).text()
+    const chunk = html.match(/\/static\/components\/assets\/router-entry-[\w-]+\.js/)?.[0]
+    expect(chunk).toBeTruthy()
+    const hashed = await request.get(chunk!)
+    expect(hashed.headers()['cache-control']).toBe('public, max-age=31536000, immutable')
+
+    // These keep one URL across deploys, so an immutable copy would go stale.
+    for (const path of ['/static/components/barefoot.js', '/static/globals.css']) {
+      const res = await request.get(path)
+      expect(res.status(), path).toBe(200)
+      expect(res.headers()['cache-control'] ?? '', path).not.toContain('immutable')
+    }
+  })
 })
