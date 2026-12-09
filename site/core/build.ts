@@ -41,6 +41,7 @@ const LANDING_COMPONENTS_DIR = resolve(ROOT_DIR, 'landing/components')
 import { scanCoreDocs } from '../../packages/cli/src/lib/docs-loader'
 import { generateCoreLlmsTxt } from '../../packages/cli/src/lib/llms-txt-generator'
 import { buildPlaygroundTypesBundle, ensureDeclarations } from './playground/types-bundle.ts'
+import { HASHED_ASSET_HEADERS } from '../shared/lib/static-asset-headers'
 
 console.log('Building BarefootJS site...\n')
 
@@ -318,7 +319,10 @@ console.log(`Generated: dist/playground/types-bundle.json (${Object.keys(typeBun
 // text (—, ├──). The dynamic route sent `text/markdown; charset=utf-8`;
 // these restore that. HTML declares its own <meta charset>. (wrangler dev
 // adds the charset by itself, so only the deployed site shows the gap.)
-const headersContent = `/static/components/*
+//
+// The content-hashed client chunks get a year's immutable cache
+// (site/shared/lib/static-asset-headers.ts).
+const headersContent = `${HASHED_ASSET_HEADERS}/static/components/*
   Access-Control-Allow-Origin: *
 
 /og/*

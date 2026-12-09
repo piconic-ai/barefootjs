@@ -21,6 +21,7 @@ import { mkdir, readdir, rm } from 'node:fs/promises'
 import { dirname, resolve, join, relative } from 'node:path'
 import { loadIndex } from '../../packages/cli/src/lib/meta-loader'
 import { generateUiLlmsTxt } from '../../packages/cli/src/lib/llms-txt-generator'
+import { HASHED_ASSET_HEADERS } from '../shared/lib/static-asset-headers'
 
 const ROOT_DIR = dirname(import.meta.path)
 
@@ -153,8 +154,9 @@ if (await Bun.file(faviconSvg).exists()) {
 }
 
 // ── 6. _headers for Cloudflare Workers static assets ──────────
-// CORS + cache for the registry.
-const headersContent = `/r/*
+// A year's immutable cache for the content-hashed client chunks, and CORS +
+// cache for the registry.
+const headersContent = `${HASHED_ASSET_HEADERS}/r/*
   Access-Control-Allow-Origin: *
   Access-Control-Allow-Methods: GET, OPTIONS
   Cache-Control: public, max-age=300
