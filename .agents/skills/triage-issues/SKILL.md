@@ -58,7 +58,10 @@ An entry listed as uncovered is a known defect no tracker owns. For each:
    reads only tracker bodies and comments: an entry filed as a standalone issue would
    come back as uncovered on every pass. So an entry whose cause is not yet analysed
    also gets a tracker, `needs-design`, whose Root cause says it is unanalysed and whose
-   first Acceptance item is the root-cause analysis. The entry already has a fixture,
+   first Acceptance item is a root-cause note: a short document at a path the tracker
+   names (a section of `spec/`), written by a PR. That note is the "design note" of
+   step 6, so merging it is what allows the flip to `ready`, even when it only
+   records that the path is clear. The entry already has a fixture,
    so it is never `needs-repro`; choose the readiness from the work that remains
    (`needs-design` if a decision or analysis is missing, `ready` if a path exists).
 
@@ -96,7 +99,8 @@ must appear in a fold record.
 ## 6. Advance tracker state
 
 - `needs-design` → `ready` only when the design note the tracker names is **merged** (a
-  merged PR into `spec/` or the named location). Flip with
+  merged PR into `spec/` or the named location; for a tracker adopted in step 3 with an
+  unanalysed cause, that note is its root-cause note). Flip with
   `gh issue edit <n> --remove-label needs-design --add-label ready`, and say which PR
   settled it. A tracker without a named design note: add the sentence before flipping.
 - A `ready` tracker may be handed to an agent ("fix tracker #N"). A `needs-design`
