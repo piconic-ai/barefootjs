@@ -1111,28 +1111,7 @@ function convertNode(node: ts.Node, outerRaw: string, nested = false): ParsedExp
   }
 
   // Binary expression: a === b, count > 0, a + b
-  if (ts.isBinaryExpression(node)) {
-    const unrepresentable = unrepresentableOperandReason(node)
-    if (unrepresentable !== null) return { kind: 'unsupported', raw, reason: unrepresentable }
-    const left = convertNode(node.left, raw, true)
-    const right = convertNode(node.right, raw, true)
-    const opToken = node.operatorToken
-
-    // Logical operators
-    if (opToken.kind === ts.SyntaxKind.AmpersandAmpersandToken) {
-      return { kind: 'logical', op: '&&', left, right }
-    }
-    if (opToken.kind === ts.SyntaxKind.BarBarToken) {
-      return { kind: 'logical', op: '||', left, right }
-    }
-    if (opToken.kind === ts.SyntaxKind.QuestionQuestionToken) {
-      return { kind: 'logical', op: '??', left, right }
-    }
-
-    // Convert operator token to string
-    const op = operatorTokenText(opToken.kind)
-    return { kind: 'binary', op, left, right }
-  }
+  if (ts.isBinaryExpression(node)) return convertBinaryExpression(node, raw)
 
   // Prefix unary expression: !value, -count
   if (ts.isPrefixUnaryExpression(node)) {
@@ -1346,6 +1325,20 @@ function convertNode(node: ts.Node, outerRaw: string, nested = false): ParsedExp
  */
 function unloweredFunction(raw: string, reason: string): ParsedExpr {
   return { kind: 'unsupported', raw, reason, callable: true }
+}
+
+/** A binary expression: `logical` for `&&` `||` `??`, `binary` for the rest, or `unsupported` when an operand has no value form. */
+function convertBinaryExpression(node: ts.BinaryExpression, raw: string): ParsedExpr {
+  const unrepresentable = unrepresentableOperandReason(node)
+  if (unrepresentable !== null) return { kind: 'unsupported', raw, reason: unrepresentable }
+  const left = convertNode(node.left, raw, true)
+  const right = convertNode(node.right, raw, true)
+  switch (node.operatorToken.kind) {
+    case ts.SyntaxKind.AmpersandAmpersandToken: return { kind: 'logical', op: '&&', left, right }
+    case ts.SyntaxKind.BarBarToken: return { kind: 'logical', op: '||', left, right }
+    case ts.SyntaxKind.QuestionQuestionToken: return { kind: 'logical', op: '??', left, right }
+    default: return { kind: 'binary', op: operatorTokenText(node.operatorToken.kind), left, right }
+  }
 }
 
 /**
