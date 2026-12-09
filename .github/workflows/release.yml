@@ -124,7 +124,7 @@ jobs:
         uses: ./.github/actions/setup-bun
 
       - name: Setup Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v6
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v6
         with:
           node-version: '24'
 
@@ -272,7 +272,7 @@ jobs:
           fi
 
       - name: Setup Perl
-        uses: shogo82148/actions-setup-perl@3b59bd33efdae98406a9bc4b75a4aa041e11993a # v1
+        uses: shogo82148/actions-setup-perl@5ea674d4659deeadfc66a192e90a239404c012f2 # v1
         with:
           perl-version: '5.40'
 
@@ -412,7 +412,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Setup Ruby
-        uses: ruby/setup-ruby@de492cf36cbab201753d720ce4f4e336cd688c94 # v1
+        uses: ruby/setup-ruby@7eaac3fe3108dfb746bef3a3c1a21344d57923c7 # v1
         with:
           ruby-version: '3.3'
           # Ruby 3.3 ships RubyGems 3.5, whose `gem push` has no
@@ -423,7 +423,7 @@ jobs:
       - name: Authenticate with RubyGems
         # No inputs → trusted-publisher mode; exports a temporary
         # GEM_HOST_API_KEY for the `gem push` below.
-        uses: rubygems/configure-rubygems-credentials@dc5a8d8553e6ee01fc26761a49e99e733d17954a # v2.1.0
+        uses: rubygems/configure-rubygems-credentials@c6ca7f4bac0e29c9bde8eeae0a0a986b27efa05f # v2.2.0
 
       # Nothing installed the gemspec's dependencies here, so the suite below
       # died on `require 'tzinfo'` and `gem push` was never reached — on every
