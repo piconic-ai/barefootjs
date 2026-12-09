@@ -36,7 +36,7 @@
  *   key or an out-of-range index is `UNDEF`, data `null` is `null`.
  */
 
-import type { ParsedExpr, TemplatePart } from '../expression-parser.ts'
+import { rewriteArrow, type ParsedExpr, type TemplatePart } from '../expression-parser.ts'
 import { operandFacts } from './primitive-plan.ts'
 import type { NilReading, OperandFacts, ScopedOperandTyping } from './operand-typing.ts'
 
@@ -184,8 +184,8 @@ export function rewriteNilReadings(expr: ParsedExpr, typing: ScopedOperandTyping
 export function rewriteNilReadingsDeep(expr: ParsedExpr, typing: ScopedOperandTyping): ParsedExpr {
   const walk = (e: ParsedExpr, at: ScopedOperandTyping): ParsedExpr => {
     if (e.kind === 'arrow') {
-      const body = walk(e.body, at.enterCallback(e.params))
-      return body === e.body ? e : { ...e, body }
+      const inner = at.enterCallback(e.params)
+      return rewriteArrow(e, child => walk(child, inner))
     }
     return rewriteNilReadings(mapChildren(e, child => walk(child, at)), at)
   }

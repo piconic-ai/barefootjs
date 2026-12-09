@@ -198,7 +198,11 @@ function collectNames(value: unknown, into: Set<string>): void {
   if (value === null || typeof value !== 'object') return
   const node = value as { kind?: unknown } & Record<string, unknown>
   if (node.kind === 'identifier' && typeof node.name === 'string') into.add(node.name)
-  if (node.kind === 'arrow' && Array.isArray(node.params)) for (const p of node.params as string[]) into.add(p)
+  if (node.kind === 'arrow' && Array.isArray(node.params)) {
+    for (const p of node.params as string[]) into.add(p)
+    collectNames(node.body, into)
+    return
+  }
   for (const v of Object.values(node)) collectNames(v, into)
 }
 

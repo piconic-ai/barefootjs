@@ -66,6 +66,11 @@ describe('unloweredOperator', () => {
 })
 
 describe('refuseUnloweredOperators', () => {
+  test('a default the evaluator ignores does not refuse a memo', () => {
+    expect(refused(`const k = createMemo(() => [1].map((x, i, arr, missing = typeof props.x) => x).length); return <p>{k()}</p>`)).toEqual([])
+  })
+
+
   test('an operator the server render reads, through each kind of declaration', () => {
     expect(refused(`const k = createMemo(() => typeof props.x); return <p>{k()}</p>`)).toEqual([`Memo 'k' computes`])
     expect(refused(`const [k] = createSignal(typeof props.x); return <p>{k()}</p>`)).toEqual([`Signal 'k' is seeded from`])
