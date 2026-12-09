@@ -211,7 +211,8 @@ easy to miss — check off each one:
       stacked PRs").
 - [ ] `.github/workflows/release.yml` — per-language registry publish job (gem/crates/PyPI/CPAN/
       Packagist…), following the existing Trusted-Publishing patterns.
-- [ ] Add a changeset (`.changeset/`) — CI enforces it.
+- [ ] Add a changeset (`.changeset/`) — CI enforces it. Write it as CONTRIBUTING.md "Changesets"
+      says: the first line is the release entry; a breaking change gets a `**Breaking.**` paragraph.
 - [ ] Optional, separate PRs: `bf init` scaffold (`ADAPTERS` map in
       `packages/cli/src/lib/templates.ts` + `packages/cli/src/lib/adapters/<name>.ts` +
       scaffold/dev-reload contract tests), an `integrations/<framework>/` example app
