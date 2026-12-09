@@ -7,6 +7,7 @@
  */
 
 import ts from 'typescript'
+import { isIdentifierName } from './props-binding.ts'
 import { readsFunctionName } from './value-references.ts'
 import { loweringNodeChildren, type LoweringMatcher } from './lowering-registry.ts'
 import {
@@ -91,12 +92,11 @@ export type ParsedExpr =
   // (`{...t, k: v}` vs `{k: v, ...t}` differ in which value wins a shared
   // key), so it is one list, never split into separate spread/prop
   // arrays. A computed key, method, or getter/setter still falls through
-  // to `unsupported` (unchanged). `raw` is the original expression
-  // string — the same value the old `unsupported` fallback carried — so
-  // an adapter that does not yet consume `properties` stays byte-identical
-  // by emitting it exactly as it emits `unsupported`. Extending the type
-  // adds a TS compile error in every exhaustive `ParsedExpr` switch, the
-  // same drift defence used for `array-literal` / `array-method`.
+  // to `unsupported`. The JS printer reads the properties after a rewrite.
+  // Keep the original grouped source for consumers that report it in a
+  // diagnostic or use it as a fallback in a template. It may describe the
+  // expression before a rename, substitution or fold, so it cannot supply
+  // the values of the current properties.
   | { kind: 'object-literal'; properties: ObjectLiteralProperty[]; raw: string }
   // Non-higher-order array methods. Discriminated by `method` so each
   // adapter handles the full set via one exhaustive switch instead of
@@ -284,7 +284,7 @@ export type ObjectLiteralProperty =
       keyKind?: 'identifier' | 'string' | 'numeric'
       // Shorthand `{ a }` (the value is the identifier `a`) vs explicit
       // `{ a: <value> }`. The `value` already carries the resolved tree
-      // either way; this flag is kept for re-stringification fidelity.
+      // either way; this flag records the spelling at parse time.
       shorthand: boolean
       value: ParsedExpr
     }
@@ -943,10 +943,8 @@ function nodeRaw(node: ts.Node, outerRaw: string, nested: boolean): string {
 }
 
 /**
- * The `raw` an object literal keeps, which the printers print it back as
- * (verbatim, so `?.`, template escapes and the rest stay as the source wrote
- * them) and which a consumer lowering the literal from its text reads. It is
- * grouped in every case, since a leading `{` parses as a block (#3965):
+ * Keep the original grouped source for adapter diagnostics. The JS printer
+ * reads the current properties because a rewrite can change their values.
  *
  *   - Top level (`nested` false): the caller's string, which already holds
  *     the parentheses the literal was parsed in.
@@ -1120,11 +1118,7 @@ function convertNode(node: ts.Node, outerRaw: string, nested = false): ParsedExp
     // (the literal forms above fold into a static property path; this
     // one can't). #1897 (data-table).
     const index = convertNode(argNode, raw, true)
-    // An object-literal index (`arr[{…}]`) isn't lowerable — surface it
-    // as the whole expression, exactly as an `unsupported` index did
-    // before the kind existed (byte-identical; Roadmap A-1). The index keeps
-    // its own text; the surfaced node carries the element access's.
-    if (index.kind === 'unsupported' || index.kind === 'object-literal') return { ...index, raw }
+    if (index.kind === 'unsupported' || index.kind === 'object-literal') return unsupportedIndex(index, raw)
     return { kind: 'index-access', object, index, optional: !!node.questionDotToken }
   }
 
@@ -1322,6 +1316,11 @@ function convertNode(node: ts.Node, outerRaw: string, nested = false): ParsedExp
   }
 
   return unsupportedSyntax(node, raw)
+}
+
+function unsupportedIndex(index: Extract<ParsedExpr, { kind: 'unsupported' | 'object-literal' }>, raw: string): ParsedExpr {
+  if (index.kind === 'unsupported') return { ...index, raw }
+  return { kind: 'unsupported', raw, reason: 'Unsupported object-literal index' }
 }
 
 function finishArrow(node: ts.ArrowFunction | ts.FunctionExpression, raw: string, arrow: ParsedExpr): ParsedExpr {
@@ -3487,10 +3486,15 @@ function arrayMethodText(expr: Extract<ParsedExpr, { kind: 'array-method' }>): s
   return `${object}.flat(${d === 1 ? '' : depthSrc})`
 }
 
-/**
- * Print JS source for downstream conversion. Escape string literals and keep
- * raw source for unsupported nodes and object literals so their text survives.
- */
+function objectPropertyText(property: ObjectLiteralProperty): string {
+  if (property.kind === 'spread') return `...${assignmentText(property.expr)}`
+  const { key, keyKind, value } = property
+  const kind = keyKind ?? (isIdentifierName(key) ? 'identifier' : 'string')
+  if (kind === 'identifier' && value.kind === 'identifier' && value.name === key) return key
+  return `${kind === 'string' ? JSON.stringify(key) : key}: ${assignmentText(value)}`
+}
+
+/** Print JS source for downstream conversion. */
 export function stringifyParsedExpr(expr: ParsedExpr): string {
   // Printed first, a leading `{` would open a block statement.
   return groupLeadingBrace(printJs(expr))
@@ -3539,12 +3543,9 @@ function printJs(expr: ParsedExpr): string {
     case 'array-method':
       return arrayMethodText(expr)
     case 'unsupported':
-    // `raw` is the node's own source text (the caller's string at the top
-    // level); an object literal's is its source text, grouped
-    // (`objectLiteralRaw`), so `?.`, template escapes and the rest print
-    // as written.
-    case 'object-literal':
       return expr.raw
+    case 'object-literal':
+      return expr.properties.length ? `{ ${expr.properties.map(objectPropertyText).join(', ')} }` : '{}'
   }
 }
 

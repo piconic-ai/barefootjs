@@ -44,7 +44,7 @@ describe('expandModuleArraySpreads (#3979)', () => {
 
   test('object rows are copied by their parsed trees', () => {
     const source = `const ROWS = [{ id: 'a' }]\nconst ALL = [...ROWS, { id: 'b' }]\n${component}`
-    expect(parsedOf(source, 'ALL')).toBe(`[({ id: 'a' }), ({ id: 'b' })]`)
+    expect(parsedOf(source, 'ALL')).toBe(`[{ id: "a" }, { id: "b" }]`)
   })
 
   test('a source with no compile-time elements leaves the spread as it is', () => {
