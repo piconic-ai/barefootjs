@@ -19758,6 +19758,44 @@
           }
         }
       },
+      "signal-seed-arrow-parameter-default": {
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "arrow-parameter-default-ignored"
+          ]
+        },
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "arrow-parameter-default-ignored"
+          ]
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "arrow-parameter-default-ignored"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "arrow-parameter-default-ignored"
+          ]
+        },
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "arrow-parameter-default-ignored"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "arrow-parameter-default-ignored"
+          ]
+        }
+      },
       "signal-seed-const-from-uninlinable-local-function": {
         "blade": {
           "kind": "refusal",
@@ -24297,6 +24335,10 @@
         "description": "Signal initializer spreads a prop-derived object directly, in value position",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/signal-object-spread-init.ts"
       },
+      "signal-seed-arrow-parameter-default": {
+        "description": "A local helper seeds a signal by mapping an undefined element through a default parameter",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/signal-seed-arrow-parameter-default.ts"
+      },
       "signal-seed-const-from-uninlinable-local-function": {
         "description": "A signal seeded from a const initialized by a local function a template cannot inline refuses",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/signal-seed-const-from-uninlinable-local-function.ts"
@@ -25023,6 +25065,24 @@
         "mojolicious",
         "pebble",
         "twig",
+        "xslate"
+      ]
+    },
+    "arrow-parameter-default-ignored": {
+      "title": "A callback parameter with a default value",
+      "kind": "silent",
+      "given": "a callback whose parameter has a default (`[undefined].map((x = 7) => x ?? 3)`), evaluated on the server to seed a signal or fill a text",
+      "expected": "the default applies when the argument is undefined (`7`)",
+      "actual": "renders as if the parameter had no default (`3`): the template evaluator binds `undefined` and skips the initializer",
+      "fixtures": [
+        "signal-seed-arrow-parameter-default"
+      ],
+      "adapters": [
+        "erb",
+        "go-template",
+        "jinja",
+        "minijinja",
+        "mojolicious",
         "xslate"
       ]
     },
