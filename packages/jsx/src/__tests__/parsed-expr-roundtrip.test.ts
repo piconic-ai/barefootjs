@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test'
+import ts from 'typescript'
 import {
   PARSED_EXPR_KINDS, exprToString, inlineBinding, isSupported, mapParsedExpr,
   parseExpression, renameFreeIdentifiers, stringifyParsedExpr, unloweredOperator,
@@ -166,17 +167,27 @@ export const KNOWN_FAILURES: ReadonlySet<string> = new Set([
 ])
 
 const registered = new Set<string>()
-function check(id: string, assertion: () => void): void {
+function runCheck<T>(id: string, known: ReadonlySet<string>, prepare: () => T, assert: (value: T) => void): void {
+  const value = prepare()
+  if (!known.has(id)) return assert(value)
+  try {
+    assert(value)
+  } catch {
+    return
+  }
+  throw new Error(`${id} now passes: remove it from KNOWN_FAILURES`)
+}
+
+test('a known failure propagates a printer crash', () => {
+  const id = 'roundtrip:stub:x++'
+  const print = (_tree: ParsedExpr): string => { throw new Error('printer crashed') }
+  expect(() => runCheck(id, new Set([id]), () => print(parseExpression('x++')), () => {}))
+    .toThrow('printer crashed')
+})
+
+function check<T>(id: string, prepare: () => T, assert: (value: T) => void): void {
   registered.add(id)
-  test(id, () => {
-    if (!KNOWN_FAILURES.has(id)) return assertion()
-    try {
-      assertion()
-    } catch {
-      return
-    }
-    throw new Error(`${id} now passes: remove it from KNOWN_FAILURES`)
-  })
+  test(id, () => runCheck(id, KNOWN_FAILURES, prepare, assert))
 }
 
 // Object source is a cache. Compare its properties, but keep raw text wherever it carries meaning.
@@ -185,6 +196,29 @@ function structure(tree: ParsedExpr): unknown {
     if (key === 'raw' && this.kind === 'object-literal') return undefined
     return value
   }))
+}
+
+// Parse in expression position so object and function expressions retain their grammar.
+function prepareComparison(printed: string, expected: ParsedExpr) {
+  const text = `(${printed}\n)`
+  const fileName = 'printed.js'
+  const file = ts.createSourceFile(fileName, text, ts.ScriptTarget.Latest, false, ts.ScriptKind.JS)
+  const { diagnostics } = ts.transpileModule(text, { fileName, reportDiagnostics: true })
+  const [statement] = file.statements
+  const singleExpression = file.statements.length === 1 && statement !== undefined && ts.isExpressionStatement(statement)
+    && ts.isParenthesizedExpression(statement.expression)
+  return {
+    diagnostics: diagnostics?.map(d => ts.flattenDiagnosticMessageText(d.messageText, '\n')) ?? [],
+    singleExpression,
+    actual: structure(parseExpression(printed)),
+    expected: structure(expected),
+  }
+}
+
+function assertComparison(result: ReturnType<typeof prepareComparison>): void {
+  expect(result.diagnostics).toEqual([])
+  expect(result.singleExpression).toBe(true)
+  expect(result.actual).toEqual(result.expected)
 }
 
 const binary = ['+', '-', '*', '/', '%', '===', '!==', '==', '!=', '<', '<=', '>', '>=',
@@ -226,12 +260,7 @@ describe('round-trip', () => {
   for (const source of corpus) {
     const tree = parseExpression(source)
     for (const [name, print] of printers) {
-      check(`roundtrip:${name}:${source}`, () => {
-        const reparsed = parseExpression(print(tree))
-        expect(structure(reparsed)).toEqual(structure(tree))
-        // A node the parser refuses stays refused; anything else must not degrade into one.
-        if (tree.kind !== 'unsupported') expect(reparsed.kind).not.toBe('unsupported')
-      })
+      check(`roundtrip:${name}:${source}`, () => prepareComparison(print(tree), tree), assertComparison)
     }
   }
 })
@@ -246,17 +275,15 @@ describe('distinctness', () => {
     ['a.flat(0)', 'a.flat(Infinity)'], ['a?.[0]', 'a[0]'],
   ]) {
     check(`distinct:${left} vs ${right}`, () => {
-      expect(structure(parseExpression(left))).not.toEqual(structure(parseExpression(right)))
-    })
+      return { lhs: structure(parseExpression(left)), rhs: structure(parseExpression(right)) }
+    }, ({ lhs, rhs }) => expect(lhs).not.toEqual(rhs))
   }
 })
 
 describe('rewrite', () => {
   function rewritten(label: string, tree: ParsedExpr, expected: string): void {
     for (const [name, print] of printers) {
-      check(`rewrite:${name}:${label}`, () => {
-        expect(structure(parseExpression(print(tree)))).toEqual(structure(parseExpression(expected)))
-      })
+      check(`rewrite:${name}:${label}`, () => prepareComparison(print(tree), parseExpression(expected)), assertComparison)
     }
   }
 
@@ -286,11 +313,10 @@ describe('loud refusal', () => {
   for (const [op, source] of cases) {
     const tree = parseExpression(source)
     test(`refuse:${source}`, () => expect(isSupported(tree).supported).toBe(false))
-    check(`reason:${source}`, () => expect(isSupported(tree).reason).toContain(op))
-    check(`operator:${source}`, () => expect(unloweredOperator(tree)).toBe(op))
+    check(`reason:${source}`, () => isSupported(tree).reason, reason => expect(reason).toContain(op))
+    check(`operator:${source}`, () => unloweredOperator(tree), operator => expect(operator).toBe(op))
     for (const [name, print] of printers) {
-      check(`refusal:${name}:${source}`, () => expect(print(tree)).not.toContain('unknown'))
+      check(`refusal:${name}:${source}`, () => print(tree), printed => expect(printed).not.toContain('unknown'))
     }
   }
 })
-
