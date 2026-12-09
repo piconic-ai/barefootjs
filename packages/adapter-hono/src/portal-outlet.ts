@@ -25,7 +25,8 @@ type RequestContextLike = {
 }
 
 /**
- * Mark the outlet as rendered and return everything collected so far.
+ * Mark the outlet as rendered and return everything collected so far,
+ * emptying the collection.
  * Portals rendered after this point (e.g. inside a Suspense boundary)
  * render inline.
  */
@@ -33,6 +34,10 @@ export function renderPortalOutlet(c: RequestContextLike): Child {
   c.set('bfPortalsRendered', true)
   const portals = (c.get('bfCollectedPortals') as CollectedPortal[] | undefined) ?? []
   const elements = (c.get('bfCollectedPortalElements') as Child[] | undefined) ?? []
+  // Consumed, so a second outlet (e.g. `<BfPortals />` after `<BfScripts />`)
+  // does not render them again.
+  c.set('bfCollectedPortals', [])
+  c.set('bfCollectedPortalElements', [])
   return jsx(
     Fragment,
     {},
@@ -51,8 +56,10 @@ export function resetMissingPortalOutletWarning(): void {
 }
 
 /**
- * Called by `<BfScripts />`. When portal content was collected but no
- * `<BfPortals />` has rendered, render it here (just before the scripts,
+ * Called by `<BfScripts />`. When no `<BfPortals />` has rendered, close the
+ * collection, so portals rendered later (e.g. in a streamed Suspense
+ * boundary) render inline instead of into a collection nothing reads. If
+ * content was already collected, render it here (just before the scripts,
  * where the documented layout puts the outlet) and warn once per process.
  * Returns `null` when there is nothing to place.
  */
@@ -60,7 +67,10 @@ export function flushPortalsBeforeScripts(c: RequestContextLike): Child {
   if (c.get('bfPortalsRendered')) return null
   const portals = (c.get('bfCollectedPortals') as unknown[] | undefined) ?? []
   const elements = (c.get('bfCollectedPortalElements') as unknown[] | undefined) ?? []
-  if (portals.length === 0 && elements.length === 0) return null
+  if (portals.length === 0 && elements.length === 0) {
+    c.set('bfPortalsRendered', true)
+    return null
+  }
   if (!missingOutletWarned) {
     missingOutletWarned = true
     console.warn(

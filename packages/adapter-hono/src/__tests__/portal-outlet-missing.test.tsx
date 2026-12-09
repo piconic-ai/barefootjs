@@ -7,6 +7,7 @@
 import { describe, test, expect, spyOn, beforeEach, afterEach } from 'bun:test'
 import { Hono } from 'hono'
 import { jsxRenderer } from 'hono/jsx-renderer'
+import { Suspense } from 'hono/jsx'
 import type { Child } from 'hono/jsx'
 import { Portal } from '../portal-ssr'
 import { BfPortals, collectSsrPortalElement } from '../portals'
@@ -48,9 +49,13 @@ function IslandPage({ async = false }: { async?: boolean }) {
   )
 }
 
-async function render(layout: (children: Child) => Child, page: () => Child = () => <Page />): Promise<string> {
+async function render(
+  layout: (children: Child) => Child,
+  page: () => Child = () => <Page />,
+  stream = false,
+): Promise<string> {
   const app = new Hono()
-  app.use('*', jsxRenderer(({ children }) => <>{layout(children)}</>, { docType: false }))
+  app.use('*', jsxRenderer(({ children }) => <>{layout(children)}</>, { docType: false, stream }))
   app.get('/', c => c.render(page()))
   return (await app.request('/')).text()
 }
@@ -89,11 +94,39 @@ describe('missing <BfPortals /> outlet', () => {
     expect(without).toContain('<b>portal</b></div><script type="module" src="/c/portal.js"></script><script type="module" src="/c/page.js"></script></body>')
   })
 
-  test('async portal content is awaited before the script list is built', async () => {
-    const html = await render(children => <body>{children}<BfScripts /></body>, () => <IslandPage async />)
-    expect(html).toContain('<div bf-pi="bf-portal-2" bf-po="Popover_2"><b>async</b></div>')
-    expect(html.match(/<script/g)).toHaveLength(3)
-    expect(html.indexOf('<b>async</b>')).toBeLessThan(html.indexOf('<script'))
+  test('async portal content renders as it would at the outlet', async () => {
+    const page = () => <IslandPage async />
+    const without = await render(children => <body>{children}<BfScripts /></body>, page)
+    const withOutlet = await render(children => <body>{children}<BfPortals /><BfScripts /></body>, page)
+    expect(without).toBe(withOutlet)
+    expect(without).toContain('<div bf-pi="bf-portal-2" bf-po="Popover_2"><b>async</b>')
+  })
+
+  test('a streamed Suspense boundary inside the portal content still resolves', async () => {
+    const page = () => (
+      <main>
+        <Portal scopeId="Popover_1">
+          <Suspense fallback={<i>loading</i>}><AsyncIsland /></Suspense>
+        </Portal>
+      </main>
+    )
+    const manifest = { __barefoot__: { clientJs: 'components/barefoot.js' } }
+    for (const scripts of [<BfScripts />, <BfManifestScripts manifest={manifest} base="/static/" />]) {
+      const html = await render(children => <body>{children}{scripts}</body>, page, true)
+      expect(html).toContain('<i>loading</i>')
+      expect(html).toContain('<b>async</b>')
+    }
+  })
+
+  test('a portal first rendered after BfScripts (streamed) renders inline', async () => {
+    async function Late() {
+      await new Promise(resolve => setTimeout(resolve, 1))
+      return <Portal scopeId="Popover_9"><p>late</p></Portal>
+    }
+    const page = () => <main><Suspense fallback={<i>loading</i>}><Late /></Suspense></main>
+    const html = await render(children => <body>{children}<BfScripts /></body>, page, true)
+    expect(html).toContain('<div bf-pi="bf-portal-1" bf-po="Popover_9"><p>late</p></div>')
+    expect(warn).not.toHaveBeenCalled()
   })
 
   test('warns once per process', async () => {
@@ -111,6 +144,23 @@ describe('missing <BfPortals /> outlet', () => {
     expect(html).toContain('<div bf-po="Select_1">item</div>')
     expect(html.indexOf('item')).toBeLessThan(html.indexOf('<script'))
     expect(warn).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('<BfPortals /> after <BfScripts />', () => {
+  test('renders each portal once', async () => {
+    const html = await render(children => <body>{children}<BfScripts /><BfPortals /></body>)
+    expect(html.match(/<p>dialog<\/p>/g)).toHaveLength(1)
+    expect(html.match(/>item</g)).toHaveLength(1)
+  })
+
+  test('renders each portal once with the manifest BfScripts', async () => {
+    const manifest = { __barefoot__: { clientJs: 'components/barefoot.js' } }
+    const html = await render(children => (
+      <body>{children}<BfManifestScripts manifest={manifest} base="/static/" /><BfPortals /></body>
+    ))
+    expect(html.match(/<p>dialog<\/p>/g)).toHaveLength(1)
+    expect(html.match(/>item</g)).toHaveLength(1)
   })
 })
 

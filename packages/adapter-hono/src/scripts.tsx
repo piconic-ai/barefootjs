@@ -39,7 +39,6 @@
  */
 
 import { useRequestContext } from 'hono/jsx-renderer'
-import { raw } from 'hono/html'
 import { Fragment } from 'hono/jsx'
 import type { JSX } from 'hono/jsx/jsx-runtime'
 import { relPathFromComponentsBase, type BarefootBuildManifest } from './app.ts'
@@ -108,14 +107,17 @@ export function BfScripts(props: BfScriptsProps = {}) {
     const c = useRequestContext()
 
     // A layout without `<BfPortals />` would otherwise drop the collected
-    // portal content from the page. It renders to a string first, so the
-    // components in it register their scripts before the list below is
-    // built, as they would at a `<BfPortals />` placed before this.
+    // portal content from the page. It renders here, followed by a second
+    // `<BfScripts />` that builds the list after the components in it have
+    // registered their scripts: the same output as `<BfPortals /><BfScripts />`.
     const portals = flushPortalsBeforeScripts(c)
     if (portals != null) {
-      const html = (portals as { toString(): string | Promise<string> }).toString()
-      const withScripts = (h: string): JSX.Element => <Fragment>{raw(h)}{BfScripts(props)}</Fragment>
-      return html instanceof Promise ? html.then(withScripts) : withScripts(html)
+      return (
+        <Fragment>
+          {portals}
+          <BfScripts {...props} />
+        </Fragment>
+      )
     }
 
     // Mark that BfScripts has been rendered.

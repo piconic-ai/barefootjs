@@ -29,6 +29,8 @@ import type { MiddlewareHandler } from 'hono'
 import { html, raw } from 'hono/html'
 import type { HtmlEscapedString } from 'hono/utils/html'
 import { useRequestContext } from 'hono/jsx-renderer'
+import { Fragment, jsx } from 'hono/jsx'
+import type { Child } from 'hono/jsx'
 import { createDevReloader } from './dev-worker.ts'
 import { flushPortalsBeforeScripts } from './portal-outlet.ts'
 // Side-effect import: auto-wires request-scoped `searchParams()` for SSR so any
@@ -129,13 +131,17 @@ export function BfScripts(props: BfScriptsProps): HtmlEscapedString | Promise<Ht
   const tags = urls
     .map((src) => `<script type="module" src="${src}"></script>`)
     .join('')
-  let portals: unknown = null
+  let portals: Child = null
   try {
     portals = flushPortalsBeforeScripts(useRequestContext())
   } catch {
     // No request context: nothing was collected.
   }
-  return html`${portals}${raw(tags)}`
+  const scripts = html`${raw(tags)}`
+  if (portals == null) return scripts
+  // A JSX node, not interpolated into `html`, so a streamed Suspense
+  // boundary inside the portal content keeps its replacement chunk.
+  return jsx(Fragment, {}, portals as never, scripts) as unknown as HtmlEscapedString
 }
 
 export interface BfDevReloadProps {
