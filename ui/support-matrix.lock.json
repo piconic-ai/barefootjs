@@ -5219,6 +5219,18 @@
               ]
             },
             {
+              "fixture": "optional-chain-signal-seed",
+              "limitations": [
+                "signal-seed-local-helper-member-read"
+              ]
+            },
+            {
+              "fixture": "optional-chain-signal-seed-index",
+              "limitations": [
+                "signal-seed-local-helper-member-read"
+              ]
+            },
+            {
               "fixture": "preamble-cells",
               "limitations": [
                 "statement-body-callback"
@@ -12526,6 +12538,18 @@
               "fixture": "open-rest-spread-child-children",
               "limitations": [
                 "template-time-children-read-into-state"
+              ]
+            },
+            {
+              "fixture": "optional-chain-signal-seed",
+              "limitations": [
+                "signal-seed-local-helper-member-read"
+              ]
+            },
+            {
+              "fixture": "optional-chain-signal-seed-index",
+              "limitations": [
+                "signal-seed-local-helper-member-read"
               ]
             },
             {
@@ -22593,6 +22617,18 @@
               ]
             },
             {
+              "fixture": "optional-chain-signal-seed",
+              "limitations": [
+                "signal-seed-local-helper-member-read"
+              ]
+            },
+            {
+              "fixture": "optional-chain-signal-seed-index",
+              "limitations": [
+                "signal-seed-local-helper-member-read"
+              ]
+            },
+            {
               "fixture": "optional-object-prop-member-signal-seed",
               "limitations": [
                 "prop-member-chain-signal-seed"
@@ -30103,6 +30139,12 @@
               ]
             },
             {
+              "fixture": "optional-chain-signal-seed-index",
+              "limitations": [
+                "signal-seed-local-helper-member-read"
+              ]
+            },
+            {
               "fixture": "record-const-index-inherited-key",
               "limitations": [
                 "record-const-index-unknown-keys"
@@ -33227,6 +33269,18 @@
               "fixture": "open-rest-spread-child-omits-keys",
               "limitations": [
                 "open-rest-spread-onto-child-component"
+              ]
+            },
+            {
+              "fixture": "optional-chain-signal-seed",
+              "limitations": [
+                "signal-seed-local-helper-member-read"
+              ]
+            },
+            {
+              "fixture": "optional-chain-signal-seed-index",
+              "limitations": [
+                "signal-seed-local-helper-member-read"
               ]
             },
             {
@@ -39555,6 +39609,18 @@
               ]
             },
             {
+              "fixture": "optional-chain-signal-seed",
+              "limitations": [
+                "signal-seed-local-helper-member-read"
+              ]
+            },
+            {
+              "fixture": "optional-chain-signal-seed-index",
+              "limitations": [
+                "signal-seed-local-helper-member-read"
+              ]
+            },
+            {
               "fixture": "optional-object-prop-member-signal-seed",
               "limitations": [
                 "prop-member-chain-signal-seed"
@@ -43578,6 +43644,12 @@
               "fixture": "open-rest-spread-child-omits-keys",
               "limitations": [
                 "open-rest-spread-onto-child-component"
+              ]
+            },
+            {
+              "fixture": "optional-chain-signal-seed",
+              "limitations": [
+                "signal-seed-local-helper-member-read"
               ]
             },
             {
@@ -67991,6 +68063,18 @@
               ]
             },
             {
+              "fixture": "optional-chain-signal-seed",
+              "limitations": [
+                "signal-seed-local-helper-member-read"
+              ]
+            },
+            {
+              "fixture": "optional-chain-signal-seed-index",
+              "limitations": [
+                "signal-seed-local-helper-member-read"
+              ]
+            },
+            {
               "fixture": "optional-object-prop-member-signal-seed",
               "limitations": [
                 "prop-member-chain-signal-seed"
@@ -73510,6 +73594,18 @@
               ]
             },
             {
+              "fixture": "optional-chain-signal-seed",
+              "limitations": [
+                "signal-seed-local-helper-member-read"
+              ]
+            },
+            {
+              "fixture": "optional-chain-signal-seed-index",
+              "limitations": [
+                "signal-seed-local-helper-member-read"
+              ]
+            },
+            {
               "fixture": "optional-object-prop-member-signal-seed",
               "limitations": [
                 "prop-member-chain-signal-seed"
@@ -75347,6 +75443,12 @@
         "erb": {},
         "go-template": {
           "gaps": [
+            {
+              "fixture": "optional-chain-signal-seed",
+              "limitations": [
+                "signal-seed-local-helper-member-read"
+              ]
+            },
             {
               "fixture": "optional-object-prop-member-signal-seed",
               "limitations": [
