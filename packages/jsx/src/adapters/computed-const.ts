@@ -592,7 +592,7 @@ function projectObjectReads(
     // An index whose keys are not known reads the literal itself, which no
     // template lowers: the adapter refuses it (BF101) instead of reading an
     // unbound name.
-    if (value === UNPROVABLE_INDEX && e.kind === 'index-access') return { kind: 'index-access', object: base, index: e.index }
+    if (value === UNPROVABLE_INDEX && e.kind === 'index-access') return { kind: 'index-access', object: base, index: e.index, optional: e.optional }
     return value ?? null
   }
   const result = mapParsedExpr(expr, (e, enclosing) => {

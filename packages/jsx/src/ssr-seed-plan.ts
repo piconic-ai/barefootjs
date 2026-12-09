@@ -522,7 +522,7 @@ export function computeSsrSeedPlan(metadata: IRMetadata): SsrSeedPlan {
   const getters = collectAliasableGetterNames(metadata.signals, metadata.memos)
   for (const [alias, origin] of resolveGetterAliases(metadata.localConstants ?? [], name => getters.has(name))) {
     if (metadata.propsParams.some(p => p.name === alias)) continue
-    const parsed: ParsedExpr = { kind: 'call', callee: { kind: 'identifier', name: origin }, args: [] }
+    const parsed: ParsedExpr = { kind: 'call', optional: false, callee: { kind: 'identifier', name: origin }, args: [] }
     steps.push(classify(alias, 'memo', `${origin}()`, parsed, available, inlined))
     available.add(alias)
   }

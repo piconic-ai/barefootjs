@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import ts from 'typescript'
 import {
-  PARSED_EXPR_KINDS, exprToString, inlineBinding, isSupported, mapParsedExpr,
+  PARSED_EXPR_KINDS, exprToString, inlineBinding, isSupported, mapParsedExpr, materializeGetterCalls,
   parseExpression, renameFreeIdentifiers, stringifyParsedExpr, unloweredOperator,
   type ParsedExpr,
 } from '../expression-parser'
@@ -11,18 +11,10 @@ const printers = Object.entries({ exprToString, stringifyParsedExpr })
 // An id names one property and excuses only that property, so other regressions stay visible.
 // This set may only shrink as the parser and printers become faithful. Delete it when empty.
 export const KNOWN_FAILURES: ReadonlySet<string> = new Set([
-  'tree:exprToString:a?.b',
-  'tree:stringifyParsedExpr:a?.b',
-  'tree:exprToString:a?.[0]',
-  'tree:stringifyParsedExpr:a?.[0]',
-  'tree:exprToString:f(a)?.c',
-  'tree:stringifyParsedExpr:f(a)?.c',
   'tree:exprToString:async x => x',
   'tree:stringifyParsedExpr:async x => x',
   'tree:exprToString:(function* () { return 1 })',
   'tree:stringifyParsedExpr:(function* () { return 1 })',
-  'distinct:a?.[i] vs a[i]',
-  'distinct:f?.(x) vs f(x)',
   'distinct:(a = 1) => a vs a => a',
   'distinct:(...xs) => xs vs xs => xs',
   'distinct:(function f(x) { return f }) vs x => f',
@@ -147,6 +139,8 @@ const corpus = [
   ...binary.map(op => `a ${op} b`), 'a, b', 'a += 1', 'a | 0', 'a << 1', 'a >> 1', 'a >>> 1',
   "'k' in o", 'o instanceof C', '!a', '-a', '+a', '~a', '++x', '--x',
   'a?.b', 'a?.[0]', 'a?.[i]', 'f?.(x)', 'f(a)?.c', 'a[i]', 'a["k"]',
+  'a?.b.c', 'a?.b?.c', 'a?.[i]?.[j]', 'a?.b?.(x)', 'a.b?.(x)', 'f?.(x)?.y',
+  '(a ?? b)?.c', '(a + b)?.[i]', 'a?.b(x)', 'a?.["k"]', 'x => x?.y', '({ v: a?.b })',
   'flag ? true : null', 'f(a, b)', '1_000', '/a+b/gi',
   '`a\\`b${x}`', '`\\${x}${y}`', '`a\\\\${x}`', '"a\\"b"', "'a\\nb'",
   '`a\nb${x}`', '`a\tb${x}`', '`${x}$`', '`$a${x}`',
@@ -221,7 +215,7 @@ describe('round-trip', () => {
 
 describe('distinctness', () => {
   for (const [left, right] of [
-    ['a?.[i]', 'a[i]'], ['f?.(x)', 'f(x)'], ['a?.b', 'a.b'],
+    ['a?.b.c', 'a.b.c'], ['a?.[i]', 'a[i]'], ['f?.(x)', 'f(x)'], ['a?.b', 'a.b'],
     ['(a = 1) => a', 'a => a'], ['(...xs) => xs', 'xs => xs'],
     ['async x => x', 'x => x'], ['a ** b', 'a * b'], ['a & b', 'a | b'],
     ['++x', '--x'], ['(function f(x) { return f })', 'x => f'],
@@ -273,5 +267,36 @@ describe('loud refusal', () => {
     for (const [name, print] of printers) {
       check(`refusal:${name}:${source}`, () => print(tree), printed => expect(printed).not.toContain('unknown'))
     }
+  }
+})
+
+test('the receiver guard preserves a separate optional call', () => {
+  expect(parseExpression('a?.b?.(x)')).toMatchObject({
+    kind: 'conditional',
+    alternate: { kind: 'call', optional: true, callee: { kind: 'member', optional: false } },
+  })
+  expect(stringifyParsedExpr(parseExpression('a.slice?.(1)'))).toBe('a.slice?.(1)')
+})
+
+test('a plain access cannot resume a parenthesized optional chain', () => {
+  for (const source of ['(a?.b).c', '(a?.b)[i]', '((a?.b))()']) {
+    expect(parseExpression(source)).toMatchObject({
+      kind: 'unsupported', raw: source, reason: expect.stringContaining('Parenthesized optional chain'),
+    })
+  }
+  expect(parseExpression('(a?.b)?.c').kind).toBe('member')
+})
+
+test('rewriters preserve the optional index and call hops', () => {
+  const tree = parseExpression('a?.[f?.(x)]')
+  const folded = parseExpression('() => { const x = 1; return a?.[f?.(x)] }')
+  for (const result of [
+    renameFreeIdentifiers(tree, new Map([['x', 'y']])),
+    inlineBinding(tree, 'x', parseExpression('y')),
+    mapParsedExpr(tree, () => null),
+    materializeGetterCalls(tree, new Set(['y'])),
+    folded.kind === 'arrow' && folded.body,
+  ]) {
+    expect(result).toMatchObject({ kind: 'index-access', optional: true, index: { kind: 'call', optional: true } })
   }
 })

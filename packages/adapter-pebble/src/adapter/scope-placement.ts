@@ -204,7 +204,7 @@ class CallbackReader {
         if (item.key === key) return item.value
         continue
       }
-      const holds: ParsedExpr = { kind: 'call', callee: { kind: 'identifier', name: HAS_KEY }, args: [item.expr, { kind: 'literal', value: key, literalType: 'string' }] }
+      const holds: ParsedExpr = { kind: 'call', optional: false, callee: { kind: 'identifier', name: HAS_KEY }, args: [item.expr, { kind: 'literal', value: key, literalType: 'string' }] }
       const own: ParsedExpr = { kind: 'member', object: item.expr, property: key, computed: false, optional: false }
       return { kind: 'conditional', test: holds, consequent: own, alternate: this.lookup(items, i, key) ?? UNDEFINED }
     }

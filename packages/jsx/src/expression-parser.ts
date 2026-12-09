@@ -35,7 +35,7 @@ export type ParsedExpr =
   // populated for numeric literals; string / boolean / null carry their
   // canonical form in `value`.
   | { kind: 'literal'; value: string | number | boolean | null; literalType: 'string' | 'number' | 'boolean' | 'null'; raw?: string }
-  | { kind: 'call'; callee: ParsedExpr; args: ParsedExpr[] }
+  | { kind: 'call'; callee: ParsedExpr; args: ParsedExpr[]; optional: boolean }
   // `optional` is true for a `?.`-written access (`user?.name`,
   // `arr?.[0]`) — the ONE hop that was actually optional-chained in JS
   // source; a plain `.`/`[]` access is `false`. Adapters whose member
@@ -58,7 +58,7 @@ export type ParsedExpr =
   // index travels as its own `ParsedExpr` for the adapter to lower
   // (array `->[$i]` vs hash `->{$k}` in Perl, `[index]` in JS). #1897
   // (data-table's per-row `selected()[index]`).
-  | { kind: 'index-access'; object: ParsedExpr; index: ParsedExpr }
+  | { kind: 'index-access'; object: ParsedExpr; index: ParsedExpr; optional: boolean }
   | { kind: 'binary'; op: string; left: ParsedExpr; right: ParsedExpr }
   | { kind: 'unary'; op: string; argument: ParsedExpr }
   | { kind: 'conditional'; test: ParsedExpr; consequent: ParsedExpr; alternate: ParsedExpr }
@@ -969,6 +969,29 @@ function ownSourceText(node: ts.Node, fallback: string): string {
   }
 }
 
+/** The `literal` for `true`, `false` and `null`, or `null` for any other node. */
+function keywordLiteral(node: ts.Node): ParsedExpr | null {
+  switch (node.kind) {
+    case ts.SyntaxKind.TrueKeyword: return { kind: 'literal', value: true, literalType: 'boolean' }
+    case ts.SyntaxKind.FalseKeyword: return { kind: 'literal', value: false, literalType: 'boolean' }
+    case ts.SyntaxKind.NullKeyword: return { kind: 'literal', value: null, literalType: 'null' }
+    default: return null
+  }
+}
+
+function isOptionalMember(expr: ParsedExpr): expr is Extract<ParsedExpr, { kind: 'member' }> & { optional: true } {
+  return expr.kind === 'member' && expr.optional
+}
+
+// Parentheses end short-circuiting before a plain access. ParsedExpr has no grouping node.
+function breaksOptionalChain(node: ts.Node): boolean {
+  if (!ts.isPropertyAccessExpression(node) && !ts.isElementAccessExpression(node) && !ts.isCallExpression(node)) return false
+  if (node.questionDotToken || !ts.isParenthesizedExpression(node.expression)) return false
+  let receiver = node.expression.expression
+  while (ts.isParenthesizedExpression(receiver)) receiver = receiver.expression
+  return ts.isOptionalChain(receiver)
+}
+
 /**
  * Convert a TypeScript AST node to ParsedExpr.
  *
@@ -980,6 +1003,7 @@ function ownSourceText(node: ts.Node, fallback: string): string {
  */
 function convertNode(node: ts.Node, outerRaw: string, nested = false): ParsedExpr {
   const raw = nodeRaw(node, outerRaw, nested)
+  if (breaksOptionalChain(node)) return { kind: 'unsupported', raw, reason: 'Parenthesized optional chain cannot be represented' }
   // Identifier: count, name, items
   if (ts.isIdentifier(node)) {
     return { kind: 'identifier', name: node.text }
@@ -1000,15 +1024,8 @@ function convertNode(node: ts.Node, outerRaw: string, nested = false): ParsedExp
   }
 
   // Boolean literals and null
-  if (node.kind === ts.SyntaxKind.TrueKeyword) {
-    return { kind: 'literal', value: true, literalType: 'boolean' }
-  }
-  if (node.kind === ts.SyntaxKind.FalseKeyword) {
-    return { kind: 'literal', value: false, literalType: 'boolean' }
-  }
-  if (node.kind === ts.SyntaxKind.NullKeyword) {
-    return { kind: 'literal', value: null, literalType: 'null' }
-  }
+  const keyword = keywordLiteral(node)
+  if (keyword) return keyword
 
   // Call expression: count(), items(), filter()
   if (ts.isCallExpression(node)) {
@@ -1020,7 +1037,7 @@ function convertNode(node: ts.Node, outerRaw: string, nested = false): ParsedExp
     // already lowers: `recv === null || recv === undefined ? undefined :
     // recv.method(args)`. Strict comparisons: several backends compare a
     // loose `== null` as falsy-equal, which would swallow a present `0`.
-    if (callee.kind === 'member' && callee.optional) {
+    if (isOptionalMember(callee)) {
       return {
         kind: 'conditional',
         test: {
@@ -1030,10 +1047,10 @@ function convertNode(node: ts.Node, outerRaw: string, nested = false): ParsedExp
           right: { kind: 'binary', op: '===', left: callee.object, right: { kind: 'identifier', name: 'undefined' } },
         },
         consequent: { kind: 'identifier', name: 'undefined' },
-        alternate: convertCallExpression(node, raw, { ...callee, optional: false }, args),
+        alternate: convertPossiblyOptionalCall(node, raw, { ...callee, optional: false }, args),
       }
     }
-    return convertCallExpression(node, raw, callee, args)
+    return convertPossiblyOptionalCall(node, raw, callee, args)
   }
 
   // Array literal: [a, b, c]
@@ -1107,7 +1124,7 @@ function convertNode(node: ts.Node, outerRaw: string, nested = false): ParsedExp
     // before the kind existed (byte-identical; Roadmap A-1). The index keeps
     // its own text; the surfaced node carries the element access's.
     if (index.kind === 'unsupported' || index.kind === 'object-literal') return { ...index, raw }
-    return { kind: 'index-access', object, index }
+    return { kind: 'index-access', object, index, optional: !!node.questionDotToken }
   }
 
   // Binary expression: a === b, count > 0, a + b
@@ -2116,7 +2133,7 @@ function substituteDestructuredFields(
         return node
       }
       case 'call':
-        return { kind: 'call', callee: walk(e.callee), args: e.args.map(walk) }
+        return { kind: 'call', callee: walk(e.callee), args: e.args.map(walk), optional: e.optional }
       case 'member':
         if (
           restName !== undefined &&
@@ -2134,7 +2151,7 @@ function substituteDestructuredFields(
         }
         return { kind: 'member', object: walk(e.object), property: e.property, computed: e.computed, optional: e.optional }
       case 'index-access':
-        return { kind: 'index-access', object: walk(e.object), index: walk(e.index) }
+        return { kind: 'index-access', object: walk(e.object), index: walk(e.index), optional: e.optional }
       case 'binary':
         return { kind: 'binary', op: e.op, left: walk(e.left), right: walk(e.right) }
       case 'logical':
@@ -3078,7 +3095,7 @@ export function inlineBinding(
 
   const walkCall = (e: Extract<ParsedExpr, { kind: 'call' }>, enclosing: ReadonlySet<string>): ParsedExpr => {
     if (callBody && isBareCallOf(e, name, enclosing)) return capturesValueFree(enclosing) ? e : callBody
-    return { kind: 'call', callee: walk(e.callee, enclosing), args: e.args.map(a => walk(a, enclosing)) }
+    return { kind: 'call', callee: walk(e.callee, enclosing), args: e.args.map(a => walk(a, enclosing)), optional: e.optional }
   }
 
   const walk = (e: ParsedExpr, enclosing: ReadonlySet<string>): ParsedExpr => {
@@ -3095,7 +3112,7 @@ export function inlineBinding(
       case 'member':
         return { kind: 'member', object: walk(e.object, enclosing), property: e.property, computed: e.computed, optional: e.optional }
       case 'index-access':
-        return { kind: 'index-access', object: walk(e.object, enclosing), index: walk(e.index, enclosing) }
+        return { kind: 'index-access', object: walk(e.object, enclosing), index: walk(e.index, enclosing), optional: e.optional }
       case 'binary':
         return { kind: 'binary', op: e.op, left: walk(e.left, enclosing), right: walk(e.right, enclosing) }
       case 'logical':
@@ -3165,11 +3182,11 @@ export function mapParsedExpr(
   const walk = (e: ParsedExpr): ParsedExpr => mapParsedExpr(e, replace, enclosing)
   switch (expr.kind) {
     case 'call':
-      return { kind: 'call', callee: walk(expr.callee), args: expr.args.map(walk) }
+      return { kind: 'call', callee: walk(expr.callee), args: expr.args.map(walk), optional: expr.optional }
     case 'member':
       return { ...expr, object: walk(expr.object) }
     case 'index-access':
-      return { kind: 'index-access', object: walk(expr.object), index: walk(expr.index) }
+      return { kind: 'index-access', object: walk(expr.object), index: walk(expr.index), optional: expr.optional }
     case 'binary':
       return { kind: 'binary', op: expr.op, left: walk(expr.left), right: walk(expr.right) }
     case 'logical':
@@ -3377,9 +3394,9 @@ function argsText(items: readonly ParsedExpr[]): string {
  * semantics).
  */
 function memberText(expr: Extract<ParsedExpr, { kind: 'member' }>): string {
-  if (!expr.computed) return `${receiverText(expr.object, true)}.${expr.property}`
+  if (!expr.computed) return `${receiverText(expr.object, true)}${expr.optional ? '?.' : '.'}${expr.property}`
   const key = /^-?\d+$/.test(expr.property) ? expr.property : JSON.stringify(expr.property)
-  return `${receiverText(expr.object, false)}[${key}]`
+  return `${receiverText(expr.object, false)}${expr.optional ? '?.' : ''}[${key}]`
 }
 
 // Escape cooked text so parsing restores its value and only expression parts interpolate.
@@ -3453,11 +3470,11 @@ function printJs(expr: ParsedExpr): string {
       if (expr.literalType === 'null') return 'null'
       return String(expr.value)
     case 'call':
-      return `${receiverText(expr.callee, false)}(${argsText(expr.args)})`
+      return `${receiverText(expr.callee, false)}${expr.optional ? '?.' : ''}(${argsText(expr.args)})`
     case 'member':
       return memberText(expr)
     case 'index-access':
-      return `${receiverText(expr.object, false)}[${printJs(expr.index)}]`
+      return `${receiverText(expr.object, false)}${expr.optional ? '?.' : ''}[${printJs(expr.index)}]`
     case 'binary':
     case 'logical':
       return binaryText(expr)
@@ -3523,7 +3540,7 @@ export function materializeGetterCalls(expr: ParsedExpr, names: ReadonlySet<stri
       ) {
         return { kind: 'identifier', name: expr.callee.name }
       }
-      return { kind: 'call', callee: rw(expr.callee), args: expr.args.map(rw) }
+      return { kind: 'call', callee: rw(expr.callee), args: expr.args.map(rw), optional: expr.optional }
     case 'binary':
       return { kind: 'binary', op: expr.op, left: rw(expr.left), right: rw(expr.right) }
     case 'logical':
@@ -3540,7 +3557,7 @@ export function materializeGetterCalls(expr: ParsedExpr, names: ReadonlySet<stri
     case 'member':
       return { kind: 'member', object: rw(expr.object), property: expr.property, computed: expr.computed, optional: expr.optional }
     case 'index-access':
-      return { kind: 'index-access', object: rw(expr.object), index: rw(expr.index) }
+      return { kind: 'index-access', object: rw(expr.object), index: rw(expr.index), optional: expr.optional }
     case 'template-literal':
       return {
         kind: 'template-literal',
@@ -4133,6 +4150,11 @@ export function identifierPath(callee: ParsedExpr): string | null {
   return null
 }
 
+function convertPossiblyOptionalCall(node: ts.CallExpression, raw: string, callee: ParsedExpr, args: ParsedExpr[]): ParsedExpr {
+  if (node.questionDotToken) return { kind: 'call', callee, args, optional: true }
+  return convertCallExpression(node, raw, callee, args)
+}
+
 /** A call expression `node` with its converted `callee` and `args` (see `convertNode`). */
 function convertCallExpression(node: ts.CallExpression, raw: string, callee: ParsedExpr, args: ParsedExpr[]): ParsedExpr {
 
@@ -4154,6 +4176,7 @@ function convertCallExpression(node: ts.CallExpression, raw: string, callee: Par
   ) {
     return {
       kind: 'call',
+      optional: false,
       callee,
       args: [{ kind: 'arrow', params: ['_'], body: { kind: 'identifier', name: '_' } }],
     }
@@ -4473,7 +4496,7 @@ function convertCallExpression(node: ts.CallExpression, raw: string, callee: Par
     // `sortComparatorFromArrow`.
   }
 
-  return { kind: 'call', callee, args }
+  return { kind: 'call', callee, args, optional: false }
 }
 
 /**
