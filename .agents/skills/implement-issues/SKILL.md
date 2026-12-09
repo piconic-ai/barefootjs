@@ -180,8 +180,13 @@ of a **root-cause tracker** (label `tracker`); a symptom is evidence attached to
    - If a tracker fits, put it under "Unverified" in the PR description and append a
      tracker comment marked `needs-repro`. No issue.
    - If no tracker fits, the PR description is not enough (it is gone once the PR
-     merges): open a standalone `needs-repro` issue as in step 4.
-4. **No tracker fits**: only then open a standalone issue, with exactly one type
+     merges): open a standalone `needs-repro` issue (labels as in step 4; an
+     unproven hypothesis is never a tracker).
+4. **No tracker fits**: only then open an issue (body shapes in
+   `.agents/skills/create-issues/SKILL.md`). If you can name the root cause (the
+   decision made in several places, or missing), open a **tracker** (label `tracker`,
+   plus `needs-design` or `ready`), even for a first symptom. If the cause is unknown,
+   open a standalone issue. Either way it carries exactly one type
    label (`bug`, `enhancement`, `tech-debt`, `chore`, `design`) and one readiness
    label (`ready`, `needs-repro`, `needs-design`). A `bug` also gets a contract label
    (`contract:silent`, `contract:loud`, `contract:reference`).
