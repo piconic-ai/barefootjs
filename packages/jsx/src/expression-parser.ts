@@ -1112,6 +1112,8 @@ function convertNode(node: ts.Node, outerRaw: string, nested = false): ParsedExp
 
   // Binary expression: a === b, count > 0, a + b
   if (ts.isBinaryExpression(node)) {
+    const unrepresentable = unrepresentableOperandReason(node)
+    if (unrepresentable !== null) return { kind: 'unsupported', raw, reason: unrepresentable }
     const left = convertNode(node.left, raw, true)
     const right = convertNode(node.right, raw, true)
     const opToken = node.operatorToken
@@ -1344,6 +1346,26 @@ function convertNode(node: ts.Node, outerRaw: string, nested = false): ParsedExp
  */
 function unloweredFunction(raw: string, reason: string): ParsedExpr {
   return { kind: 'unsupported', raw, reason, callable: true }
+}
+
+/**
+ * Why a binary expression cannot be a `binary` node, or `null` when it can.
+ * The target of a destructuring assignment (`({ x } = props)`, `[a, b] = pair`)
+ * is a pattern, not an object or array value, and the left side of a private
+ * brand check (`#x in obj`) names a class member, not a value. Printed from
+ * expression nodes, either becomes text a JavaScript parser rejects
+ * (`({ x }) = props`, `(#x) in obj`), so the whole expression stays its source
+ * text and is refused.
+ */
+function unrepresentableOperandReason(node: ts.BinaryExpression): string | null {
+  const operator = node.operatorToken.kind
+  if (operator === ts.SyntaxKind.EqualsToken && (ts.isObjectLiteralExpression(node.left) || ts.isArrayLiteralExpression(node.left))) {
+    return 'Unsupported syntax: destructuring assignment'
+  }
+  if (operator === ts.SyntaxKind.InKeyword && ts.isPrivateIdentifier(node.left)) {
+    return 'Unsupported syntax: private name brand check'
+  }
+  return null
 }
 
 /**

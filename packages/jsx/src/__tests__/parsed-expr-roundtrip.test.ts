@@ -85,17 +85,32 @@ function structure(tree: ParsedExpr): unknown {
   }))
 }
 
+// The TypeScript parser accepts text a JavaScript engine rejects (`({ x }) = props` is only a checker error
+// there), so the engine's own parser has the last word. Compiling does not run the code.
+function engineSyntaxError(text: string): string | null {
+  try {
+    new Function(`return ${text}`)
+    return null
+  } catch (error) {
+    return error instanceof Error ? error.message : String(error)
+  }
+}
+
 // Parse in expression position so object and function expressions retain their grammar.
 function prepareSyntax(printed: string) {
   const text = `(${printed}\n)`
   const fileName = 'printed.js'
   const file = ts.createSourceFile(fileName, text, ts.ScriptTarget.Latest, false, ts.ScriptKind.JS)
   const { diagnostics } = ts.transpileModule(text, { fileName, reportDiagnostics: true })
+  const engineError = engineSyntaxError(text)
   const [statement] = file.statements
   const singleExpression = file.statements.length === 1 && statement !== undefined && ts.isExpressionStatement(statement)
     && ts.isParenthesizedExpression(statement.expression)
   return {
-    diagnostics: diagnostics?.map(d => ts.flattenDiagnosticMessageText(d.messageText, '\n')) ?? [],
+    diagnostics: [
+      ...(diagnostics?.map(d => ts.flattenDiagnosticMessageText(d.messageText, '\n')) ?? []),
+      ...(engineError === null ? [] : [engineError]),
+    ],
     singleExpression,
   }
 }
@@ -152,6 +167,7 @@ const corpus = [
   'a.repeat(2)', 'a.padStart(4, b)', 'a.padEnd(4, b)',
   'a.flat()', 'a.flat(0)', 'a.flat(-1)', 'a.flat(2)', 'a.flat(Infinity)', 'a.flat(depth)',
   'typeof x', 'new Foo()', 'x++',
+  '({ x } = props)', '([{ x }] = props)', '[a, b] = pair', 'f(({ x } = props))', 'x => ({ x } = props)',
 ]
 
 describe('round-trip', () => {
@@ -171,6 +187,16 @@ describe('round-trip', () => {
       const tree = parseExpression(source)
       expect(exprToString(tree), source).toBe(stringifyParsedExpr(tree))
     }
+  })
+
+  test('an assignment target or brand check the tree cannot hold stays unsupported, with its source', () => {
+    for (const source of ['({ x } = props)', '([{ x }] = props)', '[a, b] = pair', '#x in o']) {
+      const tree = parseExpression(source)
+      expect(tree.kind, source).toBe('unsupported')
+      expect(isSupported(tree).supported, source).toBe(false)
+    }
+    // A plain target keeps its operands, so a rewrite still reaches them.
+    expect(parseExpression('a.b = c').kind).toBe('binary')
   })
 
   test('every known failure has a check', () => {
