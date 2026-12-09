@@ -1719,6 +1719,7 @@ import { fixture as optionalChainSignalSeed } from './optional-chain-signal-seed
 import { fixture as optionalChainSignalSeedIndexAttr } from './optional-chain-signal-seed-index-attr'
 import { fixture as optionalChainSignalSeedIndex } from './optional-chain-signal-seed-index'
 import { fixture as memberReadOnLowPrecedenceConst } from './member-read-on-low-precedence-const'
+import { fixture as signalSeedArrowParameterDefault } from './signal-seed-arrow-parameter-default'
 import { fixture as signalSeedLocalCallMemberOnConditional } from './signal-seed-local-call-member-on-conditional'
 import { fixture as loopRowChildAbsentOptionalFieldAttr } from './loop-row-child-absent-optional-field-attr'
 import { fixture as loopRowAbsentOptionalMemberAttr } from './loop-row-absent-optional-member-attr'
@@ -3583,6 +3584,7 @@ export const jsxFixtures: JSXFixture[] = [
   optionalChainSignalSeed,
   optionalChainSignalSeedIndexAttr,
   optionalChainSignalSeedIndex,
+  signalSeedArrowParameterDefault,
   signalSeedLocalCallMemberOnConditional,
   memoTypeofProp,
   memoTypeofPropClient,

@@ -23148,6 +23148,27 @@
         "text"
       ]
     },
+    "signal-seed-arrow-parameter-default": {
+      "kinds": [
+        "array-literal",
+        "array-method",
+        "arrow",
+        "call",
+        "identifier",
+        "literal",
+        "logical",
+        "member"
+      ],
+      "axes": [
+        "array-method:join",
+        "literal:number",
+        "literal:string",
+        "logical:??"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
     "signal-seed-const-from-uninlinable-local-function": {
       "kinds": [
         "call",
