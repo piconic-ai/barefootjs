@@ -103,6 +103,9 @@ describe('workersCache (etag() around workersCacheControl)', () => {
       expect(await res.text()).toBe('')
       expect(res.headers.get('ETag')).toBe(tag)
       expect(res.headers.get('Cache-Control')).toBe(PUBLIC)
+      // Workers Cache reads its own TTL from this header; a 304 that edge
+      // revalidation stores must not fall back to the browser's 5 minutes.
+      expect(res.headers.get('Cloudflare-CDN-Cache-Control')).toBe('public, max-age=86400, stale-while-revalidate=604800')
     }
   })
 

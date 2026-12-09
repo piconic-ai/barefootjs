@@ -31,7 +31,7 @@
  */
 
 import type { MiddlewareHandler } from 'hono'
-import { etag } from 'hono/etag'
+import { etag, RETAINED_304_HEADERS } from 'hono/etag'
 
 const CACHE_CONTROL = 'public, max-age=300, stale-while-revalidate=3600'
 // The edge's own freshness for the same responses, read by Workers Cache
@@ -86,6 +86,13 @@ export const workersCacheControl: MiddlewareHandler = async (c, next) => {
  * round, the policy would see the 304, which `etag()` has already stripped of
  * `Set-Cookie`, and could mark a cookie-setting page public.
  *
+ * The 304 also keeps `Cloudflare-CDN-Cache-Control`, which `etag()` drops by
+ * default: a 304 that edge revalidation stores would otherwise leave Workers
+ * Cache with the browser's `max-age` instead of its own.
+ *
  *   app.use('*', ...workersCache)
  */
-export const workersCache: MiddlewareHandler[] = [etag(), workersCacheControl]
+export const workersCache: MiddlewareHandler[] = [
+  etag({ retainedHeaders: [...RETAINED_304_HEADERS, 'cloudflare-cdn-cache-control'] }),
+  workersCacheControl,
+]
