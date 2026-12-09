@@ -125,14 +125,15 @@ jobs:
           - group: adapter-tests-3
             run: bun test $(bun scripts/ci/shard-test-files.ts packages/adapter-tests 3 3)
           - group: rest
-            # integrations/shared/lib runs in its own process: packages/client's
-            # tests register happy-dom's globals, whose Headers drop Set-Cookie /
-            # Cookie as a browser does, so the Workers Cache policy tests would
-            # see cookie-free responses if they shared the process.
+            # integrations/shared/lib and site/shared run in their own process:
+            # packages/client's tests register happy-dom's globals, whose Headers
+            # drop Set-Cookie / Cookie as a browser does, so the Workers Cache
+            # policy tests would see cookie-free responses if they shared the
+            # process.
             # site/core keeps unit tests next to its pages and build helpers
             # (lib/, pages/, playground/); e2e/ holds Playwright specs, which
             # bun test must not pick up, hence the directory list.
-            run: bun test packages/client packages/shared packages/test packages/router scripts/lib site/core/lib site/core/pages site/core/playground && bun test integrations/shared/lib
+            run: bun test packages/client packages/shared packages/test packages/router scripts/lib site/core/lib site/core/pages site/core/playground && bun test integrations/shared/lib site/shared
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
