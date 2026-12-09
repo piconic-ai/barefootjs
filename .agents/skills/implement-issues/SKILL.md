@@ -160,6 +160,43 @@ For a stack, work bottom-up: propagate each lower fix into higher branches befor
 reviewing them. A changed head invalidates its earlier review/CI evidence. After
 a base merges and a PR targets `main`, trigger heavy CI as required by `AGENTS.md`.
 
+## Findings outside this PR's scope
+
+A fix PR often turns up sibling defects it does not fix. Do not file one issue per
+symptom: symptom issues were the main source of backlog growth (about 70 of 84 open
+issues were "found while fixing" follow-ups), and an agent handed a single symptom
+patches that symptom instead of the shared root cause. Work is requested at the level
+of a **root-cause tracker** (label `tracker`); a symptom is evidence attached to it.
+
+1. **Reproducible** (a fixture shows the divergence): deliver the registry entry +
+   correct-output fixture + pins from `AGENTS.md`, in this PR or a follow-up PR. No issue.
+2. Find the tracker whose root cause it is an instance of
+   (`gh issue list --label tracker --state open`). **Append one comment** to it with
+   the registry id (or fixture id), one line of symptom, and the repro. Append a
+   comment; do not edit the tracker body, because parallel agents overwrite each
+   other's edits. The maintainer folds comments into the checklist later.
+3. **Not reproduced** (hypothesis, code reading only): do not claim it as a defect.
+   Writing the fixture is the next step.
+   - If a tracker fits, put it under "Unverified" in the PR description and append a
+     tracker comment marked `needs-repro`. No issue.
+   - If no tracker fits, the PR description is not enough (it is gone once the PR
+     merges): open a standalone `needs-repro` issue as in step 4.
+4. **No tracker fits**: only then open a standalone issue, with exactly one type
+   label (`bug`, `enhancement`, `tech-debt`, `chore`, `design`) and one readiness
+   label (`ready`, `needs-repro`, `needs-design`). A `bug` also gets a contract label
+   (`contract:silent`, `contract:loud`, `contract:reference`).
+5. **A tracker labelled `needs-design` takes no per-symptom fix.** If the case you are
+   fixing belongs to one, stop and report; the design note comes first. A tracker is
+   closed only when all of these hold: its listed pins are graduated (ideally in one PR
+   for the class, not one patch per symptom); every symptom comment appended to it is
+   either folded into the checklist and resolved, or dropped with a reason; and every
+   completion criterion the tracker states (its "Acceptance" or "Done when" section,
+   whatever the heading) is satisfied. Graduating the listed pins alone does not
+   close it.
+
+An outside report (an issue from someone else) is the exception: it stays an issue,
+is reproduced as a fixture, and is folded into a tracker the same way.
+
 ## Reusable task prompt
 
 > Follow the shared implement-issues skill for <issue URL or limitation id>.
