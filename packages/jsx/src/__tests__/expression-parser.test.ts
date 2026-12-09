@@ -2184,7 +2184,7 @@ describe('foldBlockToExpr', () => {
     const stmts = parseBlock('{ const d = next(); return d }')!
     const folded = foldBlockToExpr(stmts)
     expect(folded.ok).toBe(true)
-    expect(folded.ok && folded.expr).toEqual({ kind: 'call', callee: { kind: 'identifier', name: 'next' }, args: [] })
+    expect(folded.ok && folded.expr).toEqual({ kind: 'call', optional: false, callee: { kind: 'identifier', name: 'next' }, args: [] })
   })
 
   test('allows a pure init used many times (signal-getter / member access)', () => {

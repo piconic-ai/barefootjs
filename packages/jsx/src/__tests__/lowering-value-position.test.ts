@@ -78,7 +78,7 @@ const paramsObj = {
   raw: '{ tag: "a" }',
   properties: [{ kind: 'prop', key: 'tag', shorthand: false, value: tagValue }],
 } as ParsedExpr
-const demoCall = { kind: 'call', callee: { kind: 'identifier', name: 'demo' }, args: [base, paramsObj] } as ParsedExpr
+const demoCall = { kind: 'call', optional: false, callee: { kind: 'identifier', name: 'demo' }, args: [base, paramsObj] } as ParsedExpr
 
 function matchers(): ReturnType<typeof prepareLoweringMatchers> {
   registerLoweringPlugin(samplePlugin)
@@ -125,7 +125,7 @@ describe('isSupported / isSupportedValue with loweringMatchers (#2843)', () => {
   test('an unmatched call inside the same shapes still refuses (no regression)', () => {
     const ms = matchers()
     const unmatchedCall: ParsedExpr = {
-      kind: 'call',
+      kind: 'call', optional: false,
       callee: { kind: 'identifier', name: 'other' },
       args: [base, paramsObj],
     }
@@ -150,7 +150,7 @@ describe('isSupported / isSupportedValue with loweringMatchers (#2843)', () => {
       properties: [{ kind: 'prop', key: 'tag', shorthand: false, value: arrow }],
     } as ParsedExpr
     const badCall: ParsedExpr = {
-      kind: 'call',
+      kind: 'call', optional: false,
       callee: { kind: 'identifier', name: 'demo' },
       args: [base, badParams],
     }
@@ -227,7 +227,7 @@ describe('emitParsedExpr dispatch with an emitter.lowering seam (#2843)', () => 
     const ms = matchers()
     const lowering: LoweringEmitter = { matchers: ms, render: () => 'SHOULD NOT BE REACHED' }
     const unmatchedCall: ParsedExpr = {
-      kind: 'call',
+      kind: 'call', optional: false,
       callee: { kind: 'identifier', name: 'other' },
       args: [base],
     }

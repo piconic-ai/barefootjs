@@ -556,7 +556,7 @@ describe('block-bodied memo → parsed fold (#2040)', () => {
     // `!sel() ? ALL : ALL.filter(...)`. `sel()` (a signal read) inlined twice.
     expect(memo?.parsed?.kind).toBe('conditional')
     const cond = memo?.parsed as { kind: 'conditional'; test: any; consequent: any }
-    expect(cond.test).toEqual({ kind: 'unary', op: '!', argument: { kind: 'call', callee: { kind: 'identifier', name: 'sel' }, args: [] } })
+    expect(cond.test).toEqual({ kind: 'unary', op: '!', argument: { kind: 'call', optional: false, callee: { kind: 'identifier', name: 'sel' }, args: [] } })
     expect(cond.consequent).toEqual({ kind: 'identifier', name: 'ALL' })
   })
 
