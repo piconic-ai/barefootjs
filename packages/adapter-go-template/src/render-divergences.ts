@@ -160,6 +160,11 @@ export const renderDivergences: RenderDivergences = {
   // A signal seeded from a member of a module object literal const
   // (`createSignal(CFG.n)`): the constructor has no value for the seed.
   'module-const-object-member-signal-seed': { limitation: 'module-const-object-member-signal-seed' },
+  // A signal seeded through a local helper reading a member of a destructured
+  // prop (`createSignal(read())`, `read = () => word?.length`): the helper
+  // reads the prop as nil, with or without optional chaining.
+  'optional-chain-signal-seed': { limitation: 'signal-seed-local-helper-member-read' },
+  'optional-chain-signal-seed-index': { limitation: 'signal-seed-local-helper-member-read' },
   // A module array const spreading a value no compile-time evaluator
   // computes (`[...new Set(['y', 'y']), 'z']`): a memo reading it renders empty.
   'module-const-array-spread-unresolved': { limitation: 'module-const-array-spread-unresolved' },
