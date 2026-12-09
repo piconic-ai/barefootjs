@@ -1105,6 +1105,7 @@ import { fixture as callbackParamShadowsProp } from './callback-param-shadows-pr
 // `first` signal — a `.map()` callback body returning an object literal,
 // with a NON-EMPTY free set forcing a genuine in-template recompute on
 // every template-stash adapter (see the fixture file header).
+import { fixture as mapDestructuredObjectBody } from './map-destructured-object-body'
 import { fixture as mapObjectLiteralBody } from './map-object-literal-body'
 // #2696 Step 2: a signal initializer spreading a prop-derived object
 // directly, in value position (not nested in a `.map()` body) — see the
@@ -2824,6 +2825,7 @@ export const jsxFixtures: JSXFixture[] = [
   filterParamNameDiffers,
   loopParamShadowsRecordConst,
   callbackParamShadowsProp,
+  mapDestructuredObjectBody,
   mapObjectLiteralBody,
   signalObjectSpreadInit,
   signalObjectSpreadInitClient,

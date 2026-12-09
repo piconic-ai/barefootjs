@@ -5,6 +5,26 @@ import { collectAllTypeRanges, reconstructWithoutTypes } from '../strip-types'
 
 describe('expression-parser', () => {
   describe('parseExpression', () => {
+    test('substitutes destructured field reads in object values', () => {
+      expect(parseExpression('({ done }) => ({ d: done })')).toMatchObject({
+        kind: 'arrow', params: ['_t'], body: { kind: 'object-literal', properties: [
+          { kind: 'prop', key: 'd', value: parseExpression('_t.done') },
+        ] },
+      })
+    })
+
+    test('substitutes spread and nested values while preserving nested arrow bindings', () => {
+      expect(parseExpression('({ a }) => ({ ...a, nested: { a }, fn: a => a })')).toMatchObject({
+        kind: 'arrow', params: ['_t'], body: { kind: 'object-literal', properties: [
+          { kind: 'spread', expr: parseExpression('_t.a') },
+          { kind: 'prop', key: 'nested', value: { kind: 'object-literal', properties: [
+            { kind: 'prop', key: 'a', shorthand: false, value: parseExpression('_t.a') },
+          ] } },
+          { kind: 'prop', key: 'fn', value: parseExpression('a => a') },
+        ] },
+      })
+    })
+
     test('parses simple identifier', () => {
       const result = parseExpression('count')
       expect(result.kind).toBe('identifier')

@@ -12820,6 +12820,24 @@
         "text"
       ]
     },
+    "map-destructured-object-body": {
+      "kinds": [
+        "array-method",
+        "arrow",
+        "call",
+        "identifier",
+        "literal",
+        "member",
+        "object-literal"
+      ],
+      "axes": [
+        "array-method:join",
+        "literal:string"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
     "map-dynamic-class": {
       "kinds": [
         "array-literal",

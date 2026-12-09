@@ -10,10 +10,7 @@ const printers = Object.entries({ exprToString, stringifyParsedExpr })
 
 // An id names one property and excuses only that property, so other regressions stay visible.
 // This set may only shrink as the parser and printers become faithful. Delete it when empty.
-export const KNOWN_FAILURES: ReadonlySet<string> = new Set([
-  'rewrite-tree:exprToString:destructure',
-  'rewrite-tree:stringifyParsedExpr:destructure',
-])
+export const KNOWN_FAILURES: ReadonlySet<string> = new Set()
 
 const registered = new Set<string>()
 function runCheck<T>(id: string, known: ReadonlySet<string>, prepare: () => T, assert: (value: T) => void): void {
@@ -131,6 +128,8 @@ const corpus = [
   'items.map((x, i = 0) => x + i)', '(async x => x)(1)', '(function* (a) { return a })',
   '(function f(x) { return x })', '(a = k) => a', '(a, b = a + 1, ...rest) => b',
   '(function* () { return { a: 1 } })', '(async x => x).name', '(function* (x) { return x })(1)',
+  '({ done }) => ({ d: done })', '({ done }) => ({ done })', '({ a, b }) => ({ ...a, c: b })',
+  '({ a }) => ({ x: { y: a } })', '({ a }) => [{ k: a }]', '({ a = 1 }) => ({ v: a })',
   '({ a: 1 })', '({})', '({ a })', '({ a, b: 2 })', "({ 'a-b': 1 })", "({ 1: 'x' })",
   '({ ...s })', '({ ...(a, b) })', '({ ...s, a: 1 })', '({ a: 1, ...s })', '({ a: { b: 1 } })', '({ a: [{ b: 1 }] })',
   'f({ a: 1 })', '[{ a: 1 }, { b: 2 }]', 'x => ({ a: x })', 'x => ({ a: x ? 1 : 2 })',
