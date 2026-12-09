@@ -37,6 +37,8 @@ export interface ReleaseNoteGroup {
   heading: string;
   /** One entry per changeset; each is its lines, hash prefix removed. */
   items: string[][];
+  /** The short hash each item was prefixed with, parallel to `items`. */
+  commits: (string | undefined)[];
 }
 
 export interface ReleaseNotes {
@@ -66,14 +68,16 @@ export function parseChangesetsChangelog(markdown: string): Map<string, ReleaseN
     }
     if (!release) continue;
     if (line.startsWith('### ')) {
-      group = { heading: line.slice(4).trim(), items: [] };
+      group = { heading: line.slice(4).trim(), items: [], commits: [] };
       release.groups.push(group);
       item = undefined;
       continue;
     }
     if (group && line.startsWith('- ')) {
-      item = [stripCommitPrefix(line.slice(2))];
+      const { commit, text } = splitCommitPrefix(line.slice(2));
+      item = [text];
       group.items.push(item);
+      group.commits.push(commit);
       continue;
     }
     if (item) {
@@ -95,15 +99,15 @@ export function parseChangesetsChangelog(markdown: string): Map<string, ReleaseN
   return releases;
 }
 
-/** `93ccd4c: Add …` → `Add …` (the short hash Changesets prefixes). */
-function stripCommitPrefix(text: string): string {
+/** `93ccd4c: Add …` → `93ccd4c` and `Add …` (the short hash Changesets prefixes). */
+function splitCommitPrefix(text: string): { commit?: string; text: string } {
   const colon = text.indexOf(': ');
-  if (colon < 7 || colon > 40) return text;
+  if (colon < 7 || colon > 40) return { text };
   const head = text.slice(0, colon);
   for (const ch of head) {
-    if (!('0123456789abcdef'.includes(ch))) return text;
+    if (!('0123456789abcdef'.includes(ch))) return { text };
   }
-  return text.slice(colon + 2);
+  return { commit: head, text: text.slice(colon + 2) };
 }
 
 function trimTrailingBlankLines(lines: string[]): void {
@@ -127,7 +131,14 @@ const NPM_PACKAGE_AT_VERSION = /^(@[a-z0-9-]+\/)?[a-z0-9-]+@\d+\.\d+\.\d+\S*$/;
 /** Same release, with the npm-only dependency-bump items removed. */
 export function withoutDependencyBumps(notes: ReleaseNotes): ReleaseNotes {
   const groups = notes.groups
-    .map((g) => ({ heading: g.heading, items: g.items.filter((i) => !isDependencyBump(i)) }))
+    .map((g) => {
+      const keep = g.items.map((i) => !isDependencyBump(i));
+      return {
+        heading: g.heading,
+        items: g.items.filter((_, n) => keep[n]),
+        commits: g.commits.filter((_, n) => keep[n]),
+      };
+    })
     .filter((g) => g.items.length > 0);
   return { version: notes.version, groups, notes: notes.notes };
 }
