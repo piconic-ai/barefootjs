@@ -107,7 +107,7 @@ connector, or delegated agent is required.
    `generated-data-points.json`, `ui/compat.lock.json` and
    `ui/support-matrix.lock.json` in dependency order; regenerating one ledger by
    hand reads a stale adapter `dist` and fails the drift check one push later.
-   Check changesets and generated component artifacts as applicable. Compare generated diffs to the intended
+   Check changesets (written as CONTRIBUTING.md "Changesets" says) and generated component artifacts as applicable. Compare generated diffs to the intended
    change. Reproduce a claimed pre-existing failure on the actual base with the
    same command and environment; otherwise label the cause unverified. Never
    erase another checkout or disable hooks silently to make verification pass.

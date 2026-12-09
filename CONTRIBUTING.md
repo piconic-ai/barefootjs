@@ -229,6 +229,40 @@ bun changeset
 Describe the change and pick the appropriate semver bump. Internal-only
 packages are ignored (see `.changeset/config.json`).
 
+A changeset is written into the `CHANGELOG.md` of every package it names, and
+the release PR description is built from it (`scripts/release-pr-body.ts`).
+Write it for someone who uses the package:
+
+- **The first line is the entry.** One sentence that says what changed for
+  the user. The release PR lists that line alone, so it has to stand on its
+  own. Details, if any, go in the paragraphs below it, briefly; the pull
+  request holds the rest.
+- **Name only the packages whose users see the change.** The fixed group
+  bumps every package together anyway, and each package named repeats the
+  text in another `CHANGELOG.md`.
+- **Mark a breaking change with a paragraph that starts with `**Breaking.**`**
+  and say how to migrate in it and in the paragraphs and lists after it. The
+  release PR lists the change under "Breaking changes" and shows that text,
+  from the `**Breaking` paragraph to the end, as its migration.
+
+```md
+---
+"@barefootjs/go-template": minor
+---
+
+Go: scope ids no longer change between requests.
+
+**Breaking.** A host can no longer pass a scope id:
+
+- Delete `ScopeID: ...` from `<Name>Input` literals.
+- `RenderFragment(opts, scripts, portals)` is now `RenderFragment(opts, islands)`.
+```
+
+What the changesets cannot say (what the release is about, a "before you
+upgrade" table, known limitations) goes in `.github/release-highlights.md`,
+which opens the release PR description and the GitHub Release. The release PR
+resets that file, so each release starts empty.
+
 ## Commit conventions
 
 Every commit ends with `Co-authored-by:` trailers for **all** participants
