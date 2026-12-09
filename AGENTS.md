@@ -16,6 +16,10 @@ do not reintroduce a duplicate `CLAUDE.md` or an import bridge.
   `.agents/skills/implement-issues/SKILL.md`.
 - For finishing a PR, CI failures, or Pullfrog review responses, read
   `.agents/skills/polish-pr/SKILL.md`. Creating or undrafting a PR is not completion.
+- Before opening a GitHub issue, read `.agents/skills/create-issues/SKILL.md`: most findings
+  are a fixture or a comment on a root-cause tracker, not a new issue. For backlog upkeep
+  (Triage Lint findings, folding tracker comments, tracker state), read
+  `.agents/skills/triage-issues/SKILL.md`.
 - Existing component and adapter workflows live in the `barefootjs` and
   `add-adapter` skills in the same directory.
 

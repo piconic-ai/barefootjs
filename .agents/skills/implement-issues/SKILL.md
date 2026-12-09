@@ -181,7 +181,8 @@ of a **root-cause tracker** (label `tracker`); a symptom is evidence attached to
      tracker comment marked `needs-repro`. No issue.
    - If no tracker fits, the PR description is not enough (it is gone once the PR
      merges): open a standalone `needs-repro` issue as in step 4.
-4. **No tracker fits**: only then open a standalone issue, with exactly one type
+4. **No tracker fits**: only then open a standalone issue (see
+   `.agents/skills/create-issues/SKILL.md` for the body shapes), with exactly one type
    label (`bug`, `enhancement`, `tech-debt`, `chore`, `design`) and one readiness
    label (`ready`, `needs-repro`, `needs-design`). A `bug` also gets a contract label
    (`contract:silent`, `contract:loud`, `contract:reference`).
