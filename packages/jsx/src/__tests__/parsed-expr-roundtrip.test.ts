@@ -11,21 +11,6 @@ const printers = Object.entries({ exprToString, stringifyParsedExpr })
 // An id names one property and excuses only that property, so other regressions stay visible.
 // This set may only shrink as the parser and printers become faithful. Delete it when empty.
 export const KNOWN_FAILURES: ReadonlySet<string> = new Set([
-  'distinct:arr[{ a: 1 }] vs ({ a: 1 })',
-  'rewrite-tree:exprToString:explicit',
-  'rewrite-tree:stringifyParsedExpr:explicit',
-  'rewrite-tree:exprToString:shorthand',
-  'rewrite-tree:stringifyParsedExpr:shorthand',
-  'rewrite-tree:exprToString:spread',
-  'rewrite-tree:stringifyParsedExpr:spread',
-  'rewrite-tree:exprToString:nested',
-  'rewrite-tree:stringifyParsedExpr:nested',
-  'rewrite-tree:exprToString:array element',
-  'rewrite-tree:stringifyParsedExpr:array element',
-  'rewrite-tree:exprToString:inline',
-  'rewrite-tree:stringifyParsedExpr:inline',
-  'rewrite-tree:exprToString:fold',
-  'rewrite-tree:stringifyParsedExpr:fold',
   'rewrite-tree:exprToString:destructure',
   'rewrite-tree:stringifyParsedExpr:destructure',
 ])
@@ -152,6 +137,11 @@ const corpus = [
   'items.map((x, i = 0) => x + i)', '(async x => x)(1)', '(function* (a) { return a })',
   '(function f(x) { return x })', '(a = k) => a', '(a, b = a + 1, ...rest) => b',
   '(function* () { return { a: 1 } })', '(async x => x).name', '(function* (x) { return x })(1)',
+  '({ a: 1 })', '({})', '({ a })', '({ a, b: 2 })', "({ 'a-b': 1 })", "({ 1: 'x' })",
+  '({ ...s })', '({ ...(a, b) })', '({ ...s, a: 1 })', '({ a: 1, ...s })', '({ a: { b: 1 } })', '({ a: [{ b: 1 }] })',
+  'f({ a: 1 })', '[{ a: 1 }, { b: 2 }]', 'x => ({ a: x })', 'x => ({ a: x ? 1 : 2 })',
+  '({ a: (1, 2) })', '({ a: y => y })', '({ a: b ?? c })', '({ a: `t${x}` })', '({ a: -1 })',
+  '({ a: a?.b })', "({ 'a': 1 })",
   '[...a]', '({ a: x, "b-c": y, 2: z, name, ...rest, child: { v: o?.v, t: `x${y}` } })',
   'arr[{ a: 1 }]', 'a.join(",")', 'a.includes(x)', 'a.slice(1, 3)', 'a.filter(x => x.ok)',
   'a.indexOf(x)', 'a.lastIndexOf(x)', 'a.at(0)', 'a.concat(b)', 'a.reverse()', 'a.toReversed()',
@@ -272,6 +262,27 @@ describe('loud refusal', () => {
       check(`refusal:${name}:${source}`, () => print(tree), printed => expect(printed).not.toContain('unknown'))
     }
   }
+})
+
+test('object shorthand follows the current key and value', () => {
+  for (const [, print] of printers) {
+    for (const [key, name, shorthand, expected] of [
+      ['name', 'alias', true, '({ name: alias })'],
+      ['a', 'a', false, '({ a })'],
+      ['a-b', 'a', false, '({ "a-b": a })'],
+    ] as const) {
+      expect(print({ kind: 'object-literal', raw: '({ stale })', properties: [
+        { kind: 'prop', key, shorthand, value: { kind: 'identifier', name } },
+      ] })).toBe(expected)
+    }
+  }
+})
+
+test('an object-literal index preserves the whole unsupported access', () => {
+  const source = 'arr[{ a: 1 }]'
+  const tree = parseExpression(source)
+  expect(tree).toMatchObject({ kind: 'unsupported', raw: source, reason: expect.stringContaining('object-literal index') })
+  for (const [, print] of printers) expect(print(tree)).toBe(source)
 })
 
 test('the receiver guard preserves a separate optional call', () => {
