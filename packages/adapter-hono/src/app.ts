@@ -30,6 +30,7 @@ import { html, raw } from 'hono/html'
 import type { HtmlEscapedString } from 'hono/utils/html'
 import { useRequestContext } from 'hono/jsx-renderer'
 import { createDevReloader } from './dev-worker.ts'
+import { flushPortalsBeforeScripts } from './portal-outlet.ts'
 // Side-effect import: auto-wires request-scoped `searchParams()` for SSR so any
 // Hono app rendering the BarefootJS scripts gets it without an opt-in step.
 import './search-params-ssr.ts'
@@ -112,6 +113,9 @@ let __bfEmptyManifestWarned = false
  * signal the user is running the server before a build has produced
  * anything, which would otherwise present as a silent "page renders
  * but nothing is interactive."
+ *
+ * Like the `@barefootjs/hono/scripts` `BfScripts`, renders collected portal
+ * content ahead of the scripts when no `<BfPortals />` rendered.
  */
 export function BfScripts(props: BfScriptsProps): HtmlEscapedString | Promise<HtmlEscapedString> {
   const urls = manifestToScriptUrls(props.manifest, props.base)
@@ -125,7 +129,13 @@ export function BfScripts(props: BfScriptsProps): HtmlEscapedString | Promise<Ht
   const tags = urls
     .map((src) => `<script type="module" src="${src}"></script>`)
     .join('')
-  return html`${raw(tags)}`
+  let portals: unknown = null
+  try {
+    portals = flushPortalsBeforeScripts(useRequestContext())
+  } catch {
+    // No request context: nothing was collected.
+  }
+  return html`${portals}${raw(tags)}`
 }
 
 export interface BfDevReloadProps {

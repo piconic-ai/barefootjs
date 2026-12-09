@@ -52,6 +52,7 @@ export default app
 // Vite-resolved script URL(s) in at codegen time (see
 // \`registerComponentScripts\` in \`@barefootjs/hono/scripts\`).
 const HONO_RENDERER_TSX = `import { jsxRenderer } from 'hono/jsx-renderer'
+import { BfPortals } from '@barefootjs/hono/portals'
 import { BfScripts } from '@barefootjs/hono/scripts'
 
 declare module 'hono' {
@@ -80,6 +81,7 @@ export const renderer = jsxRenderer(({ children, title }) => (
     </head>
     <body>
       {children}
+      <BfPortals />
       <BfScripts />
     </body>
   </html>

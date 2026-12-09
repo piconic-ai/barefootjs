@@ -129,6 +129,7 @@ export function createApp(): Hono {
 // \`registerComponentScripts\` in \`@barefootjs/hono/scripts\`).
 const HONO_NODE_RENDERER_TSX = `import { jsxRenderer } from 'hono/jsx-renderer'
 import { BfDevReload } from '@barefootjs/hono/app'
+import { BfPortals } from '@barefootjs/hono/portals'
 import { BfScripts } from '@barefootjs/hono/scripts'
 
 declare module 'hono' {
@@ -159,6 +160,7 @@ export function createRenderer() {
         </head>
         <body>
           {children}
+          <BfPortals />
           <BfScripts />
           <BfDevReload />
         </body>

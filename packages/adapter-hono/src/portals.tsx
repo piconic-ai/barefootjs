@@ -25,15 +25,11 @@
  */
 
 import { useRequestContext } from 'hono/jsx-renderer'
-import { Fragment } from 'hono/jsx'
 import type { Child } from 'hono/jsx'
 import { captureScope, withCapturedScope } from './scope-ids.ts'
+import { renderPortalOutlet, type CollectedPortal } from './portal-outlet.ts'
 
-export type CollectedPortal = {
-  id: string
-  scopeId: string
-  content: Child
-}
+export type { CollectedPortal }
 
 /**
  * Collect portal content for SSR output.
@@ -106,6 +102,7 @@ export function collectSsrPortalElement(scopeId: string, content: Child): Child 
 /**
  * Renders all collected portal content.
  * Place this component at the end of your <body> element, before BfScripts.
+ * Without it, BfScripts renders the collected content itself and warns.
  *
  * After rendering, sets 'bfPortalsRendered' flag to true.
  * Portal components rendered after BfPortals (e.g., inside Suspense boundaries)
@@ -113,28 +110,7 @@ export function collectSsrPortalElement(scopeId: string, content: Child): Child 
  */
 export function BfPortals() {
   try {
-    const c = useRequestContext()
-
-    // Mark that BfPortals has been rendered.
-    // Portal components rendered after this point (e.g., inside Suspense)
-    // should output their content inline.
-    c.set('bfPortalsRendered', true)
-
-    const portals: CollectedPortal[] = c.get('bfCollectedPortals') || []
-    const elements: Child[] = c.get('bfCollectedPortalElements') || []
-
-    return (
-      <Fragment>
-        {portals.map(({ id, scopeId, content }) => (
-          <div key={id} bf-pi={id} bf-po={scopeId}>
-            {content}
-          </div>
-        ))}
-        {elements.map((content, i) => (
-          <Fragment key={`e${i}`}>{content}</Fragment>
-        ))}
-      </Fragment>
-    )
+    return renderPortalOutlet(useRequestContext())
   } catch {
     // Context unavailable (e.g., not using jsxRenderer)
     return null

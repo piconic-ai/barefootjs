@@ -42,6 +42,7 @@ import { useRequestContext } from 'hono/jsx-renderer'
 import { Fragment } from 'hono/jsx'
 import type { JSX } from 'hono/jsx/jsx-runtime'
 import { relPathFromComponentsBase, type BarefootBuildManifest } from './app.ts'
+import { flushPortalsBeforeScripts } from './portal-outlet.ts'
 
 export type CollectedScript = {
   src: string
@@ -93,6 +94,9 @@ export interface BfScriptsProps {
  * Renders all collected BarefootJS script tags.
  * Place this component at the end of your <body> element.
  *
+ * If portal content was collected and no `<BfPortals />` rendered before
+ * this, it is rendered here, ahead of the scripts, with a one-time warning.
+ *
  * After rendering, sets 'bfScriptsRendered' flag to true.
  * Components rendered after BfScripts (e.g., inside Suspense boundaries)
  * will check this flag and output their scripts inline instead of
@@ -101,6 +105,10 @@ export interface BfScriptsProps {
 export function BfScripts(props: BfScriptsProps = {}) {
   try {
     const c = useRequestContext()
+
+    // A layout without `<BfPortals />` would otherwise drop the collected
+    // portal content from the page.
+    const portals = flushPortalsBeforeScripts(c)
 
     // Mark that BfScripts has been rendered.
     // Components rendered after this point (e.g., inside Suspense)
@@ -159,6 +167,7 @@ export function BfScripts(props: BfScriptsProps = {}) {
     // import of one of those scripts.
     return (
       <Fragment>
+        {portals}
         {preloads.map(({ href }) => (
           <link rel="modulepreload" crossorigin="" href={href} />
         ))}
