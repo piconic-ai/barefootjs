@@ -3382,6 +3382,15 @@ function memberText(expr: Extract<ParsedExpr, { kind: 'member' }>): string {
   return `${receiverText(expr.object, false)}[${key}]`
 }
 
+// Escape cooked text so parsing restores its value and only expression parts interpolate.
+function escapeTemplateText(value: string): string {
+  return value.replace(/[\\`\x00-\x08\x0b-\x1f]|\$\{/g, match => {
+    const code = match.charCodeAt(0)
+    if (code < 32) return '\\x' + code.toString(16).padStart(2, '0')
+    return '\\' + match
+  })
+}
+
 function binaryText(expr: Extract<ParsedExpr, { kind: 'binary' | 'logical' }>): string {
   const left = parenthesize(printJs(expr.left), binaryOperandNeedsParens(expr, expr.left, 'left'))
   const right = parenthesize(printJs(expr.right), binaryOperandNeedsParens(expr, expr.right, 'right'))
@@ -3458,7 +3467,7 @@ function printJs(expr: ParsedExpr): string {
       return conditionalText(expr)
     case 'template-literal':
       return '`' + expr.parts.map(p =>
-        p.type === 'string' ? p.value : `\${${printJs(p.expr)}}`
+        p.type === 'string' ? escapeTemplateText(p.value) : `\${${printJs(p.expr)}}`
       ).join('') + '`'
     case 'arrow':
       // Round-trip to valid JS for the CSR / Hono path and downstream
