@@ -7,16 +7,14 @@
  * on the last arm only. The JS printer uses these rules to preserve the grouping
  * required at each child position.
  *
- * Levels follow the ECMAScript grammar (higher binds tighter). Only the
- * levels a `ParsedExpr` can carry are listed; a `binary` op the parser does
- * not name (`'unknown'`: `**`, `,`, `=`, bitwise, …) is placed at the lowest
- * level, so it is wrapped wherever it is an operand.
+ * Levels follow the ECMAScript grammar (higher binds tighter).
+ * Assignment and exponentiation group to the right; other binary operators group to the left.
  */
 
 import type { ParsedExpr } from './expression-parser.ts'
 
 const SEQUENCE = 1
-/** Assignment level: an arrow function and a conditional expression. */
+/** Assignment level: assignments, arrow functions and conditional expressions. */
 const ASSIGNMENT = 2
 const PREFIX = 14
 /** Member access, call, and every primary expression. */
@@ -25,10 +23,15 @@ const POSTFIX = 17
 const LOGICAL_PRECEDENCE: Readonly<Record<'&&' | '||' | '??', number>> = { '??': 3, '||': 3, '&&': 4 }
 
 const BINARY_PRECEDENCE: ReadonlyMap<string, number> = new Map([
+  [',', SEQUENCE],
+  ...['=', '+=', '-=', '*=', '/=', '%=', '**=', '<<=', '>>=', '>>>=', '&=', '|=', '^=', '&&=', '||=', '??=']
+    .map((op): [string, number] => [op, ASSIGNMENT]),
+  ['|', 5], ['^', 6], ['&', 7],
   ['==', 8], ['!=', 8], ['===', 8], ['!==', 8],
-  ['<', 9], ['>', 9], ['<=', 9], ['>=', 9],
+  ['<', 9], ['>', 9], ['<=', 9], ['>=', 9], ['in', 9], ['instanceof', 9],
+  ['<<', 10], ['>>', 10], ['>>>', 10],
   ['+', 11], ['-', 11],
-  ['*', 12], ['/', 12], ['%', 12],
+  ['*', 12], ['/', 12], ['%', 12], ['**', 13],
 ])
 
 function isNumberLiteral(expr: ParsedExpr): expr is Extract<ParsedExpr, { kind: 'literal' }> & { value: number } {
@@ -84,7 +87,7 @@ export function receiverNeedsParens(object: ParsedExpr, dotted: boolean): boolea
 export function unaryArgumentNeedsParens(op: string, argument: ParsedExpr): boolean {
   if (parsedExprPrecedence(argument) < PREFIX) return true
   if (op !== '-' && op !== '+') return false
-  if (argument.kind === 'unary') return argument.op === op
+  if (argument.kind === 'unary') return argument.op.startsWith(op)
   return op === '-' && isNegativeNumberLiteral(argument)
 }
 
@@ -95,16 +98,18 @@ function mixesNullishWithLogical(parent: ParsedExpr, operand: ParsedExpr): boole
 }
 
 /**
- * `operand` is the `side` operand of the binary or logical `parent`. Every
- * operator a `ParsedExpr` names is left-associative, so a right operand at
- * the parent's own level needs parentheses (`a - (b - c)`), a left one does
- * not (`a - b - c`).
+ * `operand` is the `side` operand of the binary or logical `parent`. At equal
+ * precedence only the side opposite the grouping direction needs parentheses.
  */
 export function binaryOperandNeedsParens(parent: ParsedExpr, operand: ParsedExpr, side: 'left' | 'right'): boolean {
   if (mixesNullishWithLogical(parent, operand)) return true
   const own = parsedExprPrecedence(parent)
   const child = parsedExprPrecedence(operand)
-  return side === 'left' ? child < own : child <= own
+  // Exponentiation forbids a bare prefix expression on the left, even though it binds tighter.
+  if (parent.kind === 'binary' && parent.op === '**' && side === 'left' && child === PREFIX) return true
+  if (child !== own) return child < own
+  const rightAssociative = own === ASSIGNMENT || (parent.kind === 'binary' && parent.op === '**')
+  return side === (rightAssociative ? 'left' : 'right')
 }
 
 /** `test` is a conditional's test, which binds tighter than the conditional itself: `(a ? b : c) ? d : e`. */

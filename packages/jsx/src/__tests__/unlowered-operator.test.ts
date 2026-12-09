@@ -55,9 +55,9 @@ describe('unloweredOperator', () => {
   test('names the operators the support check refuses, and no other node', () => {
     const op = (src: string): string | null => unloweredOperator(parseExpression(src))
     expect(op('typeof x')).toBe('typeof')
-    expect(op('a ** b')).toBe('unknown')
-    expect(op('a | 0')).toBe('unknown')
-    expect(op("'k' in o")).toBe('unknown')
+    expect(op('a ** b')).toBe('**')
+    expect(op('a | 0')).toBe('|')
+    expect(op("'k' in o")).toBe('in')
     expect(op('~a')).toBe('~')
     for (const src of ['a + b', 'a % b', 'a === b', '-a', '!a', 'void 0', 'new Date()', 'a.localeCompare(b)']) {
       expect(op(src)).toBeNull()
@@ -124,8 +124,8 @@ describe('refuseUnloweredOperators', () => {
   test('each operator no template lowers', () => {
     expect(operators(`const k = createMemo(() => typeof props.x); return <p>{k()}</p>`)).toEqual(['`typeof`'])
     expect(operators(`const k = createMemo(() => ~(props.n ?? 0)); return <p>{k()}</p>`)).toEqual(['`~`'])
-    for (const expr of ['(props.n ?? 0) ** 2', '(props.n ?? 0) | 0', "String('x' in props)"]) {
-      expect(operators(`const k = createMemo(() => ${expr}); return <p>{k()}</p>`)[0]).toStartWith('a binary operator other than')
+    for (const [expr, op] of [['(props.n ?? 0) ** 2', '**'], ['(props.n ?? 0) | 0', '|'], ["String('x' in props)", 'in']]) {
+      expect(operators(`const k = createMemo(() => ${expr}); return <p>{k()}</p>`)[0]).toBe(`\`${op}\``)
     }
   })
 

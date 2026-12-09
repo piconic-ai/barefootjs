@@ -158,6 +158,7 @@ describe('unary operands', () => {
   test('a negative number literal', () => {
     const negative: ParsedExpr = { kind: 'literal', value: -1, literalType: 'number' }
     for (const print of Object.values(PRINTERS)) {
+      expect(print({ kind: 'binary', op: '**', left: negative, right: negative })).toBe('(-1) ** -1')
       expect(print({ kind: 'unary', op: '-', argument: negative })).toBe('-(-1)')
       expect(print({ kind: 'unary', op: '+', argument: negative })).toBe('+-1')
       expect(print({ kind: 'member', object: negative, property: 'k', computed: false, optional: false })).toBe('(-1).k')
@@ -292,4 +293,14 @@ describe('an object literal', () => {
     expect(print('({ [k]: 1 }).a')).toBe('({ [k]: 1 }).a')
     expect(print('f({ [k]: 1 })')).toBe('f({ [k]: 1 })')
   })
+})
+
+describe('operator precedence and associativity', () => {
+  for (const source of [
+    '(-a) ** b', 'a ** -b', 'a ** b ** c', '(a ** b) ** c', 'a = b = c', '(a = b) + c',
+    'a | b & c', '(a | b) & c', 'a + b | c', 'a << b + c', '(a, b) + c', 'f((a, b))',
+    'x ? (a, b) : c', '"k" in o && o instanceof C', 'a **= 2', 'a ||= b', '-(--a)', '+(++a)',
+  ]) {
+    test(source, () => expectRoundTrip(source))
+  }
 })
