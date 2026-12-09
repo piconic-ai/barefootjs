@@ -8,7 +8,7 @@
 import { Hono } from 'hono'
 import { renderer } from './renderer'
 import { createOgRoute } from './og-route'
-import { workersCacheControl } from '@barefootjs/site-shared/lib/cache-control'
+import { workersCache } from '@barefootjs/site-shared/lib/cache-control'
 
 // Component pages
 import { AspectRatioRefPage } from './pages/components/aspect-ratio'
@@ -157,8 +157,11 @@ export function createApp() {
   // Sets Cache-Control on every route below that doesn't set its own —
   // what Workers Cache (`[cache] enabled = true` in wrangler.toml) reads to
   // decide whether, and for how long, a response is served without
-  // invoking this Worker.
-  app.use('*', workersCacheControl)
+  // invoking this Worker — and a content-hash ETag, so a browser holding a
+  // page revalidates to a 304 instead of downloading it again. The hash
+  // holds across renders and deploys because a page renders to the same
+  // bytes every time (scope ids are derived from position, spec/scope-ids.md).
+  app.use('*', ...workersCache)
 
   app.use(renderer)
 

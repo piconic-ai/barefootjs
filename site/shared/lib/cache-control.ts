@@ -31,6 +31,7 @@
  */
 
 import type { MiddlewareHandler } from 'hono'
+import { etag, RETAINED_304_HEADERS } from 'hono/etag'
 
 const CACHE_CONTROL = 'public, max-age=300, stale-while-revalidate=3600'
 // The edge's own freshness for the same responses, read by Workers Cache
@@ -74,3 +75,24 @@ export const workersCacheControl: MiddlewareHandler = async (c, next) => {
   c.res.headers.set('Cache-Control', CACHE_CONTROL)
   c.res.headers.set('Cloudflare-CDN-Cache-Control', CDN_CACHE_CONTROL)
 }
+
+/**
+ * `workersCacheControl` with revalidation: Hono's `etag()` sets a content hash
+ * as the ETag and answers a matching `If-None-Match` with a bodyless 304.
+ *
+ * The order is the point. `etag()` is outside, so the cache policy is decided
+ * on the complete 200 (its `Set-Cookie` included), and the 304 made from it
+ * keeps that 200's `Cache-Control`, as RFC 9110 §15.4.5 asks. The other way
+ * round, the policy would see the 304, which `etag()` has already stripped of
+ * `Set-Cookie`, and could mark a cookie-setting page public.
+ *
+ * The 304 also keeps `Cloudflare-CDN-Cache-Control`, which `etag()` drops by
+ * default: a 304 that edge revalidation stores would otherwise leave Workers
+ * Cache with the browser's `max-age` instead of its own.
+ *
+ *   app.use('*', ...workersCache)
+ */
+export const workersCache: MiddlewareHandler[] = [
+  etag({ retainedHeaders: [...RETAINED_304_HEADERS, 'cloudflare-cdn-cache-control'] }),
+  workersCacheControl,
+]
