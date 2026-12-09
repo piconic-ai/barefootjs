@@ -7,6 +7,14 @@
 #   - `bun pm pack` to resolve workspace:* protocol references
 #   - `npm publish <tarball> --provenance` for OIDC auth + provenance attestation
 #   - No long-lived NPM_TOKEN needed — uses npm Trusted Publishing (OIDC).
+#
+# Release notes:
+#   - The "Version Packages" PR description is written by
+#     scripts/release-pr-body.ts (one entry per changeset, migration text,
+#     the pull requests since the previous release, and the hand-written
+#     .github/release-highlights.md), not by Changesets.
+#   - On publish, `github-release` creates one `v<version>` GitHub Release
+#     with that description, next to Changesets' per-package releases.
 #   - Requires npm CLI >= 11.5.1 for OIDC support (Node 22 ships npm 10).
 #   Prerequisites (one-time setup on npmjs.com):
 #     For each package (or at org level for @barefootjs):
@@ -107,6 +115,10 @@ jobs:
       publishedPackages: ${{ steps.changesets.outputs['published-packages'] }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          # The release PR description lists the pull requests since the
+          # previous release's tag (scripts/release-pr-body.ts).
+          fetch-depth: 0
 
       - name: Setup Bun
         uses: ./.github/actions/setup-bun
@@ -146,9 +158,68 @@ jobs:
         if: steps.fresh.outputs.stale != 'true'
         uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
         with:
-          version-script: bunx changeset version
+          version-script: bun run release:version
           publish-script: bun run release:publish
           github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      # Changesets writes every package's CHANGELOG section into the PR
+      # description, once per package, and drops it whole past GitHub's
+      # 65,536-character limit (0.43.0's was empty). Replace it on every
+      # update with one entry per changeset, the migration text of each
+      # breaking change, the pull requests since the previous release and the
+      # hand-written .github/release-highlights.md. The highlights come from
+      # this main commit: the release branch already carries their reset.
+      - name: Write the release PR description
+        if: steps.changesets.outputs.pr-number != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ steps.changesets.outputs.pr-number }}
+        run: |
+          git fetch --no-tags origin changeset-release/main
+          bun scripts/release-pr-body.ts compose --release-ref FETCH_HEAD --base-ref "$GITHUB_SHA" > "$RUNNER_TEMP/release-pr-body.md"
+          gh pr edit "$PR_NUMBER" --body-file "$RUNNER_TEMP/release-pr-body.md"
+
+  # One GitHub Release for the whole version, next to the per-package ones
+  # Changesets creates: what changed and what to do, in one place. Its notes
+  # are the merged release PR's description (what was reviewed, including any
+  # last edit), or the same description composed again if the PR has none.
+  github-release:
+    needs: release
+    if: needs.release.outputs.published == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+
+      - name: Setup Bun
+        uses: ./.github/actions/setup-bun
+
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PUBLISHED: ${{ needs.release.outputs.publishedPackages }}
+        run: |
+          # The fixed group publishes one version; refuse to guess between two.
+          version=$(jq -r '[.[].version] | unique | if length == 1 then .[0] else error("published versions differ: \(.)") end' <<<"$PUBLISHED")
+          tag="v$version"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "::notice::$tag already exists"
+            exit 0
+          fi
+          gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" \
+            --jq '[.[] | select(.head.ref == "changeset-release/main")][0].body // "" | sub("^<!--[\\s\\S]*?-->\\s*"; "")' \
+            > "$RUNNER_TEMP/notes.md"
+          if [ ! -s "$RUNNER_TEMP/notes.md" ]; then
+            bun scripts/release-pr-body.ts compose --release-ref "$GITHUB_SHA" --base-ref "$GITHUB_SHA^1" \
+              | sed '1,/^-->$/d' > "$RUNNER_TEMP/notes.md"
+          fi
+          gh release create "$tag" --target "$GITHUB_SHA" --title "barefootjs $version" \
+            --notes-file "$RUNNER_TEMP/notes.md" --latest
 
   # Mirror whatever Changesets just published to npm onto JSR. Delegates to
   # the reusable jsr-publish.yml so the release-driven path and the manual
