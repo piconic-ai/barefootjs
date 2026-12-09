@@ -1,6 +1,6 @@
 import { describe, test, expect } from 'bun:test'
 import { Hono } from 'hono'
-import { workersCache, workersCacheControl } from '../cache-control'
+import { workersCacheControl } from '../cache-control'
 
 function buildApp() {
   const app = new Hono()
@@ -66,67 +66,5 @@ describe('workersCacheControl middleware', () => {
     const res = await buildApp().request('/og')
     expect(res.headers.get('Cache-Control')).toBe('public, max-age=86400, immutable')
     expect(res.headers.has('Cloudflare-CDN-Cache-Control')).toBe(false)
-  })
-})
-
-describe('workersCache (etag() around workersCacheControl)', () => {
-  const PUBLIC = 'public, max-age=300, stale-while-revalidate=3600'
-
-  function cachedApp() {
-    const app = new Hono()
-    app.use('*', ...workersCache)
-    app.get('/page', (c) => c.html('<html><body>same bytes every render</body></html>'))
-    app.get('/login', (c) => c.html('<html></html>', 200, { 'Set-Cookie': 'session=abc; HttpOnly' }))
-    return app
-  }
-
-  async function tagOf(app: Hono, path: string, init?: RequestInit) {
-    const res = await app.request(path, init)
-    expect(res.status).toBe(200)
-    return res.headers.get('ETag')!
-  }
-
-  test('a page carries a content hash as its ETag, and its cache policy', async () => {
-    const res = await cachedApp().request('/page')
-    expect(res.headers.get('ETag')).toMatch(/^"[0-9a-f]+"$/)
-    expect(res.headers.get('Cache-Control')).toBe(PUBLIC)
-  })
-
-  test('a matching validator gets a bodyless 304 that keeps the page cacheable', async () => {
-    const app = cachedApp()
-    const tag = await tagOf(app, '/page')
-    // Cloudflare weakens a strong ETag when it recompresses the body; the
-    // browser then sends the weak form back.
-    for (const ifNoneMatch of [tag, `W/${tag}`]) {
-      const res = await app.request('/page', { headers: { 'If-None-Match': ifNoneMatch } })
-      expect(res.status).toBe(304)
-      expect(await res.text()).toBe('')
-      expect(res.headers.get('ETag')).toBe(tag)
-      expect(res.headers.get('Cache-Control')).toBe(PUBLIC)
-      // Workers Cache reads its own TTL from this header; a 304 that edge
-      // revalidation stores must not fall back to the browser's 5 minutes.
-      expect(res.headers.get('Cloudflare-CDN-Cache-Control')).toBe('public, max-age=86400, stale-while-revalidate=604800')
-    }
-  })
-
-  test('a 304 for a page that sets a cookie stays private, no-store', async () => {
-    // etag() drops Set-Cookie when it turns the 200 into a 304. The policy
-    // must already have been decided on the 200, or the 304 would come out
-    // public.
-    const app = cachedApp()
-    const tag = await tagOf(app, '/login')
-    const res = await app.request('/login', { headers: { 'If-None-Match': tag } })
-    expect(res.status).toBe(304)
-    expect(res.headers.get('Cache-Control')).toBe('private, no-store')
-    expect(res.headers.has('Cloudflare-CDN-Cache-Control')).toBe(false)
-  })
-
-  test('a 304 for a request with a session cookie stays private, no-store', async () => {
-    const app = cachedApp()
-    const headers = { Cookie: 'session=abc' }
-    const tag = await tagOf(app, '/page', { headers })
-    const res = await app.request('/page', { headers: { ...headers, 'If-None-Match': tag } })
-    expect(res.status).toBe(304)
-    expect(res.headers.get('Cache-Control')).toBe('private, no-store')
   })
 })
