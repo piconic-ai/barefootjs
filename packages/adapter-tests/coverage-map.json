@@ -6304,7 +6304,7 @@
         "member"
       ],
       "axes": [
-        "binary:unknown",
+        "binary:=",
         "literal:number",
         "logical:??"
       ],
@@ -8988,7 +8988,7 @@
         "array-method:join",
         "literal:number",
         "literal:string",
-        "unary:unknown"
+        "unary:++"
       ],
       "contexts": [
         "text"
@@ -13456,7 +13456,7 @@
         "unary"
       ],
       "axes": [
-        "binary:unknown",
+        "binary:**",
         "literal:number",
         "unary:~"
       ],
@@ -13474,7 +13474,7 @@
         "unary"
       ],
       "axes": [
-        "binary:unknown",
+        "binary:**",
         "literal:number",
         "unary:~"
       ],
@@ -15152,7 +15152,7 @@
         "unsupported"
       ],
       "axes": [
-        "binary:unknown",
+        "binary:=",
         "literal:number",
         "literal:string"
       ],
@@ -15173,7 +15173,7 @@
         "unsupported"
       ],
       "axes": [
-        "binary:unknown",
+        "binary:=",
         "literal:number",
         "literal:string"
       ],
@@ -20529,7 +20529,7 @@
         "array-method:join",
         "literal:number",
         "literal:string",
-        "unary:unknown"
+        "unary:++"
       ],
       "contexts": [
         "text"

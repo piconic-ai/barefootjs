@@ -59054,6 +59054,112 @@
         "code": "n * 3"
       }
     },
+    "binary:**": {
+      "cells": {
+        "hono": {},
+        "blade": {
+          "gaps": [
+            {
+              "fixture": "memo-exponent-operator",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            }
+          ]
+        },
+        "erb": {
+          "gaps": [
+            {
+              "fixture": "memo-exponent-operator",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            }
+          ]
+        },
+        "go-template": {
+          "gaps": [
+            {
+              "fixture": "memo-exponent-operator",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            }
+          ]
+        },
+        "jinja": {
+          "gaps": [
+            {
+              "fixture": "memo-exponent-operator",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            }
+          ]
+        },
+        "minijinja": {
+          "gaps": [
+            {
+              "fixture": "memo-exponent-operator",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            }
+          ]
+        },
+        "mojolicious": {
+          "gaps": [
+            {
+              "fixture": "memo-exponent-operator",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            }
+          ]
+        },
+        "pebble": {
+          "gaps": [
+            {
+              "fixture": "memo-exponent-operator",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            }
+          ]
+        },
+        "twig": {
+          "gaps": [
+            {
+              "fixture": "memo-exponent-operator",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            }
+          ]
+        },
+        "xslate": {
+          "gaps": [
+            {
+              "fixture": "memo-exponent-operator",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            }
+          ]
+        }
+      },
+      "source": {
+        "file": "packages/adapter-tests/src/coverage-map.ts",
+        "line": 156,
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/src/coverage-map.ts#L156"
+      },
+      "example": {
+        "fixture": "memo-exponent-operator",
+        "description": "A memo applying ** and ~ to a prop renders the computed numbers (#3981)",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-exponent-operator.ts",
+        "code": "props.n ** 2"
+      }
+    },
     "binary:+": {
       "cells": {
         "hono": {},
@@ -59927,6 +60033,166 @@
         "description": "< / <= compare null as 0 and undefined as NaN",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/undef-null-relational.ts",
         "code": "props.v <= 0"
+      }
+    },
+    "binary:=": {
+      "cells": {
+        "hono": {},
+        "blade": {
+          "gaps": [
+            {
+              "fixture": "destructure-default-earlier-assignment",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "module-const-iife-write-body",
+              "limitations": [
+                "const-iife-unlowered"
+              ]
+            }
+          ]
+        },
+        "erb": {
+          "gaps": [
+            {
+              "fixture": "destructure-default-earlier-assignment",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "module-const-iife-write-body",
+              "limitations": [
+                "const-iife-unlowered"
+              ]
+            }
+          ]
+        },
+        "go-template": {
+          "gaps": [
+            {
+              "fixture": "destructure-default-earlier-assignment",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "module-const-iife-write-body",
+              "limitations": [
+                "const-iife-unlowered"
+              ]
+            }
+          ]
+        },
+        "jinja": {
+          "gaps": [
+            {
+              "fixture": "destructure-default-earlier-assignment",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "module-const-iife-write-body",
+              "limitations": [
+                "const-iife-unlowered"
+              ]
+            }
+          ]
+        },
+        "minijinja": {
+          "gaps": [
+            {
+              "fixture": "destructure-default-earlier-assignment",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "module-const-iife-write-body",
+              "limitations": [
+                "const-iife-unlowered"
+              ]
+            }
+          ]
+        },
+        "mojolicious": {
+          "gaps": [
+            {
+              "fixture": "destructure-default-earlier-assignment",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "module-const-iife-write-body",
+              "limitations": [
+                "const-iife-unlowered"
+              ]
+            }
+          ]
+        },
+        "pebble": {
+          "gaps": [
+            {
+              "fixture": "destructure-default-earlier-assignment",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "module-const-iife-write-body",
+              "limitations": [
+                "const-iife-unlowered"
+              ]
+            }
+          ]
+        },
+        "twig": {
+          "gaps": [
+            {
+              "fixture": "destructure-default-earlier-assignment",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "module-const-iife-write-body",
+              "limitations": [
+                "const-iife-unlowered"
+              ]
+            }
+          ]
+        },
+        "xslate": {
+          "gaps": [
+            {
+              "fixture": "destructure-default-earlier-assignment",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "module-const-iife-write-body",
+              "limitations": [
+                "const-iife-unlowered"
+              ]
+            }
+          ]
+        }
+      },
+      "source": {
+        "file": "packages/adapter-tests/src/coverage-map.ts",
+        "line": 156,
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/src/coverage-map.ts#L156"
+      },
+      "example": {
+        "fixture": "destructure-default-earlier-assignment",
+        "description": "A destructure default reading an earlier binding kept as a local reads that local (earlier-assignment)",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/destructure-default-earlier-assignment.ts",
+        "code": "a = 2"
       }
     },
     "binary:==": {
@@ -61875,219 +62141,6 @@
         "description": "A comparison over an omitted optional prop typed number | null (undefined → NaN → false)",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/omitted-optional-nullable-number-relational.ts",
         "code": "props.missing >= 1"
-      }
-    },
-    "binary:unknown": {
-      "cells": {
-        "hono": {},
-        "blade": {
-          "gaps": [
-            {
-              "fixture": "destructure-default-earlier-assignment",
-              "limitations": [
-                "destructure-default-assigns-earlier-binding"
-              ]
-            },
-            {
-              "fixture": "memo-exponent-operator",
-              "limitations": [
-                "server-read-unlowered-operator"
-              ]
-            },
-            {
-              "fixture": "module-const-iife-write-body",
-              "limitations": [
-                "const-iife-unlowered"
-              ]
-            }
-          ]
-        },
-        "erb": {
-          "gaps": [
-            {
-              "fixture": "destructure-default-earlier-assignment",
-              "limitations": [
-                "destructure-default-assigns-earlier-binding"
-              ]
-            },
-            {
-              "fixture": "memo-exponent-operator",
-              "limitations": [
-                "server-read-unlowered-operator"
-              ]
-            },
-            {
-              "fixture": "module-const-iife-write-body",
-              "limitations": [
-                "const-iife-unlowered"
-              ]
-            }
-          ]
-        },
-        "go-template": {
-          "gaps": [
-            {
-              "fixture": "destructure-default-earlier-assignment",
-              "limitations": [
-                "destructure-default-assigns-earlier-binding"
-              ]
-            },
-            {
-              "fixture": "memo-exponent-operator",
-              "limitations": [
-                "server-read-unlowered-operator"
-              ]
-            },
-            {
-              "fixture": "module-const-iife-write-body",
-              "limitations": [
-                "const-iife-unlowered"
-              ]
-            }
-          ]
-        },
-        "jinja": {
-          "gaps": [
-            {
-              "fixture": "destructure-default-earlier-assignment",
-              "limitations": [
-                "destructure-default-assigns-earlier-binding"
-              ]
-            },
-            {
-              "fixture": "memo-exponent-operator",
-              "limitations": [
-                "server-read-unlowered-operator"
-              ]
-            },
-            {
-              "fixture": "module-const-iife-write-body",
-              "limitations": [
-                "const-iife-unlowered"
-              ]
-            }
-          ]
-        },
-        "minijinja": {
-          "gaps": [
-            {
-              "fixture": "destructure-default-earlier-assignment",
-              "limitations": [
-                "destructure-default-assigns-earlier-binding"
-              ]
-            },
-            {
-              "fixture": "memo-exponent-operator",
-              "limitations": [
-                "server-read-unlowered-operator"
-              ]
-            },
-            {
-              "fixture": "module-const-iife-write-body",
-              "limitations": [
-                "const-iife-unlowered"
-              ]
-            }
-          ]
-        },
-        "mojolicious": {
-          "gaps": [
-            {
-              "fixture": "destructure-default-earlier-assignment",
-              "limitations": [
-                "destructure-default-assigns-earlier-binding"
-              ]
-            },
-            {
-              "fixture": "memo-exponent-operator",
-              "limitations": [
-                "server-read-unlowered-operator"
-              ]
-            },
-            {
-              "fixture": "module-const-iife-write-body",
-              "limitations": [
-                "const-iife-unlowered"
-              ]
-            }
-          ]
-        },
-        "pebble": {
-          "gaps": [
-            {
-              "fixture": "destructure-default-earlier-assignment",
-              "limitations": [
-                "destructure-default-assigns-earlier-binding"
-              ]
-            },
-            {
-              "fixture": "memo-exponent-operator",
-              "limitations": [
-                "server-read-unlowered-operator"
-              ]
-            },
-            {
-              "fixture": "module-const-iife-write-body",
-              "limitations": [
-                "const-iife-unlowered"
-              ]
-            }
-          ]
-        },
-        "twig": {
-          "gaps": [
-            {
-              "fixture": "destructure-default-earlier-assignment",
-              "limitations": [
-                "destructure-default-assigns-earlier-binding"
-              ]
-            },
-            {
-              "fixture": "memo-exponent-operator",
-              "limitations": [
-                "server-read-unlowered-operator"
-              ]
-            },
-            {
-              "fixture": "module-const-iife-write-body",
-              "limitations": [
-                "const-iife-unlowered"
-              ]
-            }
-          ]
-        },
-        "xslate": {
-          "gaps": [
-            {
-              "fixture": "destructure-default-earlier-assignment",
-              "limitations": [
-                "destructure-default-assigns-earlier-binding"
-              ]
-            },
-            {
-              "fixture": "memo-exponent-operator",
-              "limitations": [
-                "server-read-unlowered-operator"
-              ]
-            },
-            {
-              "fixture": "module-const-iife-write-body",
-              "limitations": [
-                "const-iife-unlowered"
-              ]
-            }
-          ]
-        }
-      },
-      "source": {
-        "file": "packages/adapter-tests/src/coverage-map.ts",
-        "line": 156,
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/src/coverage-map.ts#L156"
-      },
-      "example": {
-        "fixture": "destructure-default-earlier-assignment",
-        "description": "A destructure default reading an earlier binding kept as a local reads that local (earlier-assignment)",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/destructure-default-earlier-assignment.ts"
       }
     },
     "literal:boolean": {
@@ -75686,6 +75739,31 @@
         "code": "+props.missing"
       }
     },
+    "unary:++": {
+      "cells": {
+        "hono": {},
+        "blade": {},
+        "erb": {},
+        "go-template": {},
+        "jinja": {},
+        "minijinja": {},
+        "mojolicious": {},
+        "pebble": {},
+        "twig": {},
+        "xslate": {}
+      },
+      "source": {
+        "file": "packages/adapter-tests/src/coverage-map.ts",
+        "line": 159,
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/src/coverage-map.ts#L159"
+      },
+      "example": {
+        "fixture": "reassigned-prop-counter",
+        "description": "a destructured prop written by event handlers (++start, start += …, start = …) is a local the client declares once, not a live prop read",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/reassigned-prop-counter.ts",
+        "code": "++start"
+      }
+    },
     "unary:-": {
       "cells": {
         "hono": {},
@@ -75709,30 +75787,6 @@
         "description": "Unary minus over an omitted optional number prop (-undefined → NaN)",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/omitted-optional-number-negation.ts",
         "code": "-props.zero"
-      }
-    },
-    "unary:unknown": {
-      "cells": {
-        "hono": {},
-        "blade": {},
-        "erb": {},
-        "go-template": {},
-        "jinja": {},
-        "minijinja": {},
-        "mojolicious": {},
-        "pebble": {},
-        "twig": {},
-        "xslate": {}
-      },
-      "source": {
-        "file": "packages/adapter-tests/src/coverage-map.ts",
-        "line": 159,
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/src/coverage-map.ts#L159"
-      },
-      "example": {
-        "fixture": "reassigned-prop-counter",
-        "description": "a destructured prop written by event handlers (++start, start += …, start = …) is a local the client declares once, not a live prop read",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/reassigned-prop-counter.ts"
       }
     },
     "unary:~": {
