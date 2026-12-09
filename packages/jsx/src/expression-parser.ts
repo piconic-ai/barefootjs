@@ -2057,6 +2057,15 @@ function collectIdentifiers(expr: ParsedExpr, out: Set<string>): void {
   }
 }
 
+function rewriteObjectProperties(properties: ObjectLiteralProperty[], walk: (expr: ParsedExpr) => ParsedExpr): ObjectLiteralProperty[] {
+  return properties.map(property => {
+    if (property.kind === 'spread') return { ...property, expr: walk(property.expr) }
+    const value = walk(property.value)
+    const shorthand = property.shorthand && value.kind === 'identifier' && value.name === property.key
+    return { ...property, value, shorthand }
+  })
+}
+
 /**
  * Rewrite a parsed body that referenced destructured names (`done`)
  * into the equivalent dotted-access form against a synthetic param
@@ -2159,10 +2168,9 @@ function substituteDestructuredFields(
       case 'literal':
       case 'regex':
       case 'unsupported':
-      // Mirror `unsupported`: object literals were not substituted into
-      // before this kind existed — return verbatim (byte-identical A-1).
-      case 'object-literal':
         return e
+      case 'object-literal':
+        return { ...e, properties: rewriteObjectProperties(e.properties, walk) }
     }
   }
   return walk(expr)
