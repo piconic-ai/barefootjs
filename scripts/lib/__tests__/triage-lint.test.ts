@@ -13,6 +13,12 @@ describe('lintIssues', () => {
     expect(problems()).toHaveLength(2)
   })
 
+  test('two type labels are rejected; performance and documentation are topics, not types', () => {
+    expect(problems('tech-debt', 'chore', 'ready')[0]).toContain('more than one type')
+    expect(problems('enhancement', 'performance', 'ready')).toEqual([])
+    expect(problems('performance', 'ready')[0]).toContain('no type label')
+  })
+
   test('two readiness labels are rejected', () => {
     expect(problems('enhancement', 'ready', 'needs-design')[0]).toContain('more than one readiness')
   })
@@ -64,5 +70,10 @@ describe('render', () => {
     const out = render([{ number: 7, title: 'T', problem: 'no type label' }], ['a', 'b', 'c'], 2)
     expect(out).toContain('- #7 T: no type label')
     expect(out).toContain('… and 1 more')
+  })
+
+  test('prints the whole registry list by default', () => {
+    const ids = Array.from({ length: 60 }, (_, i) => `id-${i}`)
+    expect(render([], ids)).toContain('`id-59`')
   })
 })

@@ -73,7 +73,8 @@ const entries = readdirSync(dir)
   .filter((file) => file.endsWith('.ts') && file !== 'index.ts')
   .map((file) => ({ id: file.slice(0, -3), kind: entryKind(readFileSync(join(dir, file), 'utf8')) ?? 'unknown' }))
 
-const report = render(findings, uncoveredSilentEntries(entries, trackerTexts))
-console.log(report)
-if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${report}\n`)
+const uncovered = uncoveredSilentEntries(entries, trackerTexts)
+// The job log carries the full registry list; the step summary stays short.
+console.log(render(findings, uncovered))
+if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${render(findings, uncovered, 40)}\n`)
 process.exit(findings.length === 0 ? 0 : 1)

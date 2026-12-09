@@ -6,7 +6,7 @@
  * scope" in `.agents/skills/implement-issues/SKILL.md`). That only works while
  * every open issue says what it is and how ready it is, so this module lints:
  *
- * - every open issue has a type label;
+ * - every open issue has exactly one type label;
  * - every open issue has exactly one readiness label (`blocked` alone is a
  *   readiness too: an external dependency, composed with the type);
  * - a `bug` carries a contract label (`contract:silent|loud|reference`);
@@ -18,7 +18,8 @@
  * `scripts/ci/triage-lint.ts`.
  */
 
-export const TYPE_LABELS = ['bug', 'enhancement', 'tech-debt', 'chore', 'design', 'documentation', 'performance'] as const
+/** Exactly one per issue. `performance` and `documentation` are topic labels, not types. */
+export const TYPE_LABELS = ['bug', 'enhancement', 'tech-debt', 'chore', 'design'] as const
 export const READINESS_LABELS = ['ready', 'needs-repro', 'needs-design'] as const
 export const CONTRACT_LABELS = ['contract:silent', 'contract:loud', 'contract:reference'] as const
 export const TRACKER_LABEL = 'tracker'
@@ -46,7 +47,9 @@ export function lintIssues(issues: readonly LintIssue[]): Finding[] {
     if (has(labels, EXEMPT_LABELS).length > 0) continue
     const report = (problem: string) => findings.push({ number: issue.number, title: issue.title, problem })
 
-    if (has(labels, TYPE_LABELS).length === 0) report(`no type label (${TYPE_LABELS.join(' | ')})`)
+    const types = has(labels, TYPE_LABELS)
+    if (types.length === 0) report(`no type label (${TYPE_LABELS.join(' | ')})`)
+    else if (types.length > 1) report(`more than one type label (${types.join(', ')})`)
 
     const readiness = has(labels, READINESS_LABELS)
     const blocked = labels.includes('blocked')
@@ -80,7 +83,8 @@ export function entryKind(source: string): string | undefined {
   return /\bkind:\s*'([a-z-]+)'/.exec(source)?.[1]
 }
 
-export function render(findings: readonly Finding[], uncovered: readonly string[], listLimit = 40): string {
+/** `listLimit` truncates the registry list (for a short step summary); the default prints all of it. */
+export function render(findings: readonly Finding[], uncovered: readonly string[], listLimit = Number.POSITIVE_INFINITY): string {
   const lines: string[] = []
   lines.push(findings.length === 0 ? '### Label contract: clean' : `### Label contract: ${findings.length} finding(s)`)
   for (const f of findings) lines.push(`- #${f.number} ${f.title}: ${f.problem}`)
