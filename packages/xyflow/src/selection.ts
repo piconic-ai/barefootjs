@@ -88,7 +88,9 @@ const nodeSelectionWirings = new WeakMap<HTMLElement, NodeSelectionWiring>()
  * Idempotent per element: a second call on an already wired element adds no
  * second listener (two would each toggle on shift-click and cancel out, as
  * when an app also wires a `<NodeWrapper>` element that already calls this).
- * The shared listener stays until every calling owner is cleaned up.
+ * The shared listener stays until every calling owner is cleaned up, and it
+ * keeps the first call's `nodeId` and `store`: overlapping calls on one
+ * element must pass the same node and store.
  */
 export function setupNodeSelection<NodeType extends NodeBase>(
   nodeElement: HTMLElement,
