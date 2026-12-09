@@ -76,10 +76,17 @@ export function setupKeyboardHandlers<
   })
 }
 
+const wiredNodeElements = new WeakSet<HTMLElement>()
+
 /**
  * Set up click-to-select on node elements.
  * Called from `<NodeWrapper>`'s ref for each node; the listener is removed
  * when the calling owner is cleaned up.
+ *
+ * Idempotent per element: a second call on an already wired element is a
+ * no-op. Two listeners would each toggle on shift-click and cancel out,
+ * which happens when an app still wires `<NodeWrapper>` elements by hand
+ * (needed before 0.43, when `<NodeWrapper>` did not call this itself).
  */
 export function setupNodeSelection<NodeType extends NodeBase>(
   nodeElement: HTMLElement,
@@ -89,6 +96,9 @@ export function setupNodeSelection<NodeType extends NodeBase>(
   // Use mousedown instead of click — D3 zoom's mousedown handler on the
   // container calls stopImmediatePropagation, which prevents the native
   // click event from reaching the node element.
+  if (wiredNodeElements.has(nodeElement)) return
+  wiredNodeElements.add(nodeElement)
+
   const onMouseDown = (event: MouseEvent) => {
     if (event.button !== 0) return
 
@@ -113,7 +123,10 @@ export function setupNodeSelection<NodeType extends NodeBase>(
     )
   }
   nodeElement.addEventListener('mousedown', onMouseDown)
-  onCleanup(() => nodeElement.removeEventListener('mousedown', onMouseDown))
+  onCleanup(() => {
+    nodeElement.removeEventListener('mousedown', onMouseDown)
+    wiredNodeElements.delete(nodeElement)
+  })
 }
 
 /**

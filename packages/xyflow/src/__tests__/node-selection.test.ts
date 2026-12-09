@@ -6,7 +6,7 @@
  * Selection" E2E in `site/ui/e2e/xyflow.spec.ts`. These pin the helper's
  * own contract: plain click selects only this node, shift-click toggles it
  * into the selection, non-primary buttons are ignored, and the listener
- * goes away with its owner.
+ * goes away with its owner, and wiring an element twice adds no second listener.
  */
 
 import { beforeAll, describe, expect, test } from 'bun:test'
@@ -16,7 +16,7 @@ beforeAll(() => {
   if (!GlobalRegistrator.isRegistered) GlobalRegistrator.register()
 })
 
-async function setup() {
+async function setup({ wireTwice = false } = {}) {
   const { createRoot } = await import('@barefootjs/client')
   const { createFlowStore } = await import('../store')
   const { setupNodeSelection } = await import('../selection')
@@ -42,6 +42,10 @@ async function setup() {
     }
     setupNodeSelection(elA, 'a', store)
     setupNodeSelection(elB, 'b', store)
+    if (wireTwice) {
+      setupNodeSelection(elA, 'a', store)
+      setupNodeSelection(elB, 'b', store)
+    }
   })
 
   const press = (el: HTMLElement, init: MouseEventInit = {}) =>
@@ -87,5 +91,25 @@ describe('setupNodeSelection (#3267)', () => {
     dispose()
     press(elA)
     expect(selectedIds()).toEqual([])
+  })
+
+  test('wiring the same element twice keeps shift-click working', async () => {
+    const { elA, elB, press, selectedIds } = await setup({ wireTwice: true })
+    press(elA)
+    press(elB, { shiftKey: true })
+    expect(selectedIds()).toEqual(['a', 'b'])
+
+    press(elB, { shiftKey: true })
+    expect(selectedIds()).toEqual(['a'])
+  })
+
+  test('an element can be wired again after its owner is disposed', async () => {
+    const { createRoot } = await import('@barefootjs/client')
+    const { setupNodeSelection } = await import('../selection')
+    const { store, elA, press, selectedIds, dispose } = await setup()
+    dispose()
+    createRoot(() => setupNodeSelection(elA, 'a', store))
+    press(elA)
+    expect(selectedIds()).toEqual(['a'])
   })
 })
