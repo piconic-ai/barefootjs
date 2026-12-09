@@ -18357,6 +18357,114 @@
       }
     }
   ],
+  "optional-chain-signal-seed": [
+    {
+      "name": "gen:word:empty",
+      "props": {
+        "word": ""
+      }
+    },
+    {
+      "name": "gen:word:markup",
+      "props": {
+        "word": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:word:multibyte",
+      "props": {
+        "word": "日本語"
+      }
+    }
+  ],
+  "optional-chain-signal-seed-index": [
+    {
+      "name": "gen:word:empty",
+      "props": {
+        "word": "",
+        "index": 1
+      }
+    },
+    {
+      "name": "gen:word:markup",
+      "props": {
+        "word": "<b>&\"'</b>",
+        "index": 1
+      }
+    },
+    {
+      "name": "gen:word:multibyte",
+      "props": {
+        "word": "日本語",
+        "index": 1
+      }
+    },
+    {
+      "name": "gen:index:zero",
+      "props": {
+        "word": "abc",
+        "index": 0
+      }
+    },
+    {
+      "name": "gen:index:negative",
+      "props": {
+        "word": "abc",
+        "index": -7
+      }
+    },
+    {
+      "name": "gen:index:large",
+      "props": {
+        "word": "abc",
+        "index": 1234567890
+      }
+    }
+  ],
+  "optional-chain-signal-seed-index-attr": [
+    {
+      "name": "gen:word:empty",
+      "props": {
+        "word": "",
+        "index": 1
+      }
+    },
+    {
+      "name": "gen:word:markup",
+      "props": {
+        "word": "<b>&\"'</b>",
+        "index": 1
+      }
+    },
+    {
+      "name": "gen:word:multibyte",
+      "props": {
+        "word": "日本語",
+        "index": 1
+      }
+    },
+    {
+      "name": "gen:index:zero",
+      "props": {
+        "word": "abc",
+        "index": 0
+      }
+    },
+    {
+      "name": "gen:index:negative",
+      "props": {
+        "word": "abc",
+        "index": -7
+      }
+    },
+    {
+      "name": "gen:index:large",
+      "props": {
+        "word": "abc",
+        "index": 1234567890
+      }
+    }
+  ],
   "optional-number-arithmetic-matrix": [
     {
       "name": "gen:missing:zero",
