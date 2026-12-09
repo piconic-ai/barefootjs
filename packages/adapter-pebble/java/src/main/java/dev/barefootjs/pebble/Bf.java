@@ -1916,12 +1916,12 @@ public final class Bf {
     StringBuilder out = new StringBuilder();
     if (attrsObj instanceof Map) {
       for (Map.Entry<String, Object> e : ((Map<String, Object>) attrsObj).entrySet()) {
-        String attrName = spreadAttrName(e.getKey());
-        if (!isSafeAttrName(attrName)) {
-          continue;
-        }
         Object v = e.getValue();
         if (Undefined.isNullish(v) || Boolean.FALSE.equals(v)) {
+          continue;
+        }
+        String attrName = spreadAttrName(e.getKey());
+        if (!isSafeAttrName(attrName)) {
           continue;
         }
         if (out.length() > 0) {

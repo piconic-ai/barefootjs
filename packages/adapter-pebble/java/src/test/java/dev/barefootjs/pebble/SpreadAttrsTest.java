@@ -44,4 +44,12 @@ class SpreadAttrsTest {
     bag.put("dataX", "ok");
     assertEquals("dataX=\"ok\"", bf.spread_attrs(bag).toString());
   }
+
+  @Test
+  void skipsAnEntryWithoutAValueBeforeReadingItsName() {
+    LinkedHashMap<String, Object> bag = new LinkedHashMap<>();
+    bag.put(null, false);
+    bag.put("id", "ok");
+    assertEquals("id=\"ok\"", bf.spread_attrs(bag).toString());
+  }
 }

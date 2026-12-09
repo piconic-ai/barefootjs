@@ -47,6 +47,12 @@ class SpreadAttrsTest < Minitest::Test
     assert_equal 'data-x="ok"', spread({"dataX Y" => "x", "dataX" => "ok"})
   end
 
+  def test_non_utf8_attribute_name_is_checked_not_raised
+    key = "data-caf\xE9".dup.force_encoding(Encoding::ISO_8859_1)
+    assert_equal "data-caf\xE9=\"x\"".b, spread({ key => 'x' }).b
+    assert_equal '', spread({ 'a b'.encode(Encoding::ISO_8859_1) => 'x' })
+  end
+
   def test_key_remapping
     assert_equal 'class="foo"', spread({ className: 'foo' })
     assert_equal 'for="x"', spread({ htmlFor: 'x' })

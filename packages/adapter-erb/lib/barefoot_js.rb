@@ -2288,10 +2288,11 @@ module BarefootJS
         end
         next if key_s == 'children'
 
-        # Caller keys must form one attribute name. Reject JS whitespace and
-        # delimiters that could end the attribute or start another.
+        # Caller keys must form one attribute name: one that could end the
+        # attribute or start another is dropped.
         name = to_attr_name(key_s)
-        next unless /\A[^\x09-\x0D\x20\u00A0\u1680\u2000-\u200A\u2028\u2029\u202F\u205F\u3000\uFEFF"'<>\/=]+\z/.match?(name)
+        next unless safe_attr_name?(name)
+
         val = bag[key]
         next if BarefootJS.nullish?(val)
 
@@ -2391,6 +2392,20 @@ module BarefootJS
                                       xChannelSelector yChannelSelector zoomAndPan
                                     ]).freeze
     private_constant :SVG_CAMEL_CASE_ATTRS
+
+    # JS whitespace (`\s`, U+0085 excluded) and the delimiters that end or
+    # split an attribute name.
+    UNSAFE_ATTR_NAME_CHARS = /[\x09-\x0D\x20\u00A0\u1680\u2000-\u200A\u2028\u2029\u202F\u205F\u3000\uFEFF"'<>\/=]/
+    private_constant :UNSAFE_ATTR_NAME_CHARS
+
+    # The regexp is UTF-8, so a name in another encoding is matched as a UTF-8
+    # copy; a name that has no UTF-8 form is not one safe attribute name.
+    def safe_attr_name?(name)
+      utf8 = name.encode(Encoding::UTF_8)
+      !utf8.empty? && !UNSAFE_ATTR_NAME_CHARS.match?(utf8)
+    rescue EncodingError
+      false
+    end
 
     def to_attr_name(key)
       return 'class' if key == 'className'
