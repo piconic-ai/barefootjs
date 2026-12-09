@@ -190,8 +190,9 @@ of a **root-cause tracker** (label `tracker`); a symptom is evidence attached to
    closed only when all of these hold: its listed pins are graduated (ideally in one PR
    for the class, not one patch per symptom); every symptom comment appended to it is
    either folded into the checklist and resolved, or dropped with a reason; and every
-   item under its "Acceptance" section is satisfied. Graduating the listed pins alone
-   does not close it.
+   completion criterion the tracker states (its "Acceptance" or "Done when" section,
+   whatever the heading) is satisfied. Graduating the listed pins alone does not
+   close it.
 
 An outside report (an issue from someone else) is the exception: it stays an issue,
 is reproduced as a fixture, and is folded into a tracker the same way.
