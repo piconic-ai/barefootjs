@@ -111,6 +111,29 @@ export function Layout({ children }) {
 }
 ```
 
+## Portal outlet
+
+Content that the client moves to `document.body` (the content of a `Select`, `Popover`, `Dialog` or `DropdownMenu`, and `<Portal>` children) is collected during SSR and rendered at the `<BfPortals />` outlet, where hydration expects it. Render `<BfPortals />` once, just before `<BfScripts />`:
+
+```tsx
+import { BfPortals } from '@barefootjs/hono/portals'
+import { BfScripts } from '@barefootjs/hono/scripts'
+
+export function Layout({ children }) {
+  return (
+    <html>
+      <body>
+        {children}
+        <BfPortals />
+        <BfScripts />
+      </body>
+    </html>
+  )
+}
+```
+
+If a page collects portal content and no `<BfPortals />` has rendered by the time `<BfScripts />` renders, `<BfScripts />` renders that content ahead of the scripts and logs a warning once per process. Add the outlet to place the content yourself and silence the warning. A layout with neither component loses the collected content.
+
 ## Deploying to Cloudflare Workers
 
 `barefoot()` writes the SSR templates under `templates` (a server-side source directory your app imports from) and the client build under Vite's `build.outDir`. Point Workers Assets' `assets.directory` at `build.outDir` only; the template directory must not be served. The two trees are separate directories, so no `.assetsignore` is needed:
