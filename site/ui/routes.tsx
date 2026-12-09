@@ -6,6 +6,7 @@
  */
 
 import { Hono } from 'hono'
+import { etag } from 'hono/etag'
 import { renderer } from './renderer'
 import { createOgRoute } from './og-route'
 import { workersCacheControl } from '@barefootjs/site-shared/lib/cache-control'
@@ -159,6 +160,13 @@ export function createApp() {
   // decide whether, and for how long, a response is served without
   // invoking this Worker.
   app.use('*', workersCacheControl)
+
+  // A content hash as the ETag, so a browser (or Workers Cache) holding the
+  // page revalidates to a 304 instead of downloading it again. It holds
+  // across renders and deploys because a page renders to the same bytes
+  // every time (scope ids are derived from position, spec/scope-ids.md).
+  // Inside workersCacheControl so the 304 gets the Cache-Control of its 200.
+  app.use('*', etag())
 
   app.use(renderer)
 
