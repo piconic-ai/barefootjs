@@ -58,6 +58,11 @@ const PRIVATE_CACHE_CONTROL = 'private, no-store'
  * `Set-Cookie` response (or a request that already has a `Cookie`) as
  * `public` would replay one visitor's cookie or personalized response to
  * everyone else, so the guard stays even though it's currently a no-op.
+ *
+ * A 304 (from Hono's `etag()` answering `If-None-Match`) counts as the 200 it
+ * stands for: RFC 9110 §15.4.5 has it carry that 200's `Cache-Control`, and a
+ * browser updates its stored copy from those headers, so `no-store` on a 304
+ * would make it drop the page it just revalidated.
  */
 export const workersCacheControl: MiddlewareHandler = async (c, next) => {
   await next()
@@ -66,7 +71,8 @@ export const workersCacheControl: MiddlewareHandler = async (c, next) => {
   if (c.res.headers.has('Cache-Control')) return
 
   // Default: do not cache. The one case below must explicitly opt in.
-  if (!c.res.ok || c.req.header('Cookie') || c.res.headers.has('Set-Cookie')) {
+  const success = c.res.ok || c.res.status === 304
+  if (!success || c.req.header('Cookie') || c.res.headers.has('Set-Cookie')) {
     c.res.headers.set('Cache-Control', PRIVATE_CACHE_CONTROL)
     return
   }
