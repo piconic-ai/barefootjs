@@ -1,12 +1,11 @@
 /**
- * Where a printed `ParsedExpr` needs parentheses to keep its tree (#3965).
+ * Where a printed `ParsedExpr` needs parentheses to keep its tree.
  *
  * The parser drops a `ParenthesizedExpression` and keeps only the grouping
  * the tree's shape implies, so a printer that writes each child as-is loses
  * it: `(size ? A : B).xmlns` printed as `size ? A : B.xmlns` reads `.xmlns`
- * on the last arm only. Both JS printers (`exprToString` and
- * `stringifyParsedExpr`, `expression-parser.ts`) ask this ONE module which
- * child positions need parentheses, so they cannot drift apart.
+ * on the last arm only. The JS printer uses these rules to preserve the grouping
+ * required at each child position.
  *
  * Levels follow the ECMAScript grammar (higher binds tighter). Only the
  * levels a `ParsedExpr` can carry are listed; a `binary` op the parser does

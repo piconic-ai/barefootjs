@@ -1183,9 +1183,7 @@ export class JinjaAdapter extends DslTemplateAdapter implements IRNodeEmitter<Ji
           return `\n{% set ${tmp} = ${v} %}\n{% if ${this.wrapConditionExpr(value.expr, tmp, value.parsed)} %}\n${attr(tmp, plan.boolStr)}\n{% endif %}\n`
         }
         case 'undefined-alternate': {
-          // Pass the parsed sub-trees through (#2843 review): the string forms
-          // are `exprToString` debug text, which renders a nested object
-          // literal as a non-reparseable placeholder.
+          // Reuse the parsed branches so lowering can inspect them directly.
           const m = plan.ternary
           const cond = this.convertConditionToJinja(m.condition, m.testParsed)
           const val = this.convertExpressionToJinja(m.consequent, m.consequentParsed)
@@ -1526,22 +1524,7 @@ export class JinjaAdapter extends DslTemplateAdapter implements IRNodeEmitter<Ji
     return this.isStringValueNameAt(name, componentProperty, path, scope)
   }
 
-  /**
-   * Parse `cond ? value : undefined` (or `: null`), returning the
-   * condition/consequent source spans, else `null`. Used for the
-   * attribute-omission rule (#1897).
-   *
-   * `testParsed`/`consequentParsed` (#2843 review) are the ACTUAL parsed
-   * sub-trees, for the caller to pass through as `preParsed` — `condition`/
-   * `consequent` are `exprToString` output, a DEBUG formatter that renders
-   * any nested `object-literal` as the non-reparseable `[UNSUPPORTED: …]`
-   * placeholder (unlike `stringifyParsedExpr`, meant for round-tripping).
-   * Re-parsing THAT string for a consequent like `queryHref(base, { tag })`
-   * would corrupt the call's args before the lowering registry — now
-   * consulted at any nesting depth (#2843) — ever sees them. Kept for any
-   * caller that only needs the string form; the parsed trees are the
-   * correct input wherever the caller can accept `preParsed`.
-   */  /** Position-accurate loop-bound-name check — see `this.scope`'s docstring. */
+  /** Position-accurate loop-bound-name check — see `this.scope`'s docstring. */
   private isLoopBoundName(name: string): boolean {
     return this.scope.isBound(name)
   }

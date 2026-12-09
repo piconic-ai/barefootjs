@@ -1865,8 +1865,7 @@ describe('expression-parser — .flat(depth?) lowering (#1448 Tier C)', () => {
     }
   })
 
-  // exprToString (diagnostics / debug output) must preserve the normalised
-  // depth, not collapse every form to `.flat()`.
+  // Preserve the normalised depth so reparsing retains the flattening behavior.
   test('exprToString round-trips the normalised depth', () => {
     expect(exprToString(parseExpression('arr.flat()'))).toBe('arr.flat()')
     expect(exprToString(parseExpression('arr.flat(2)'))).toBe('arr.flat(2)')

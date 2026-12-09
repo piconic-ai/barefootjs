@@ -109,15 +109,11 @@ function nullableBareRead(value: ExpressionAttr, ctx: AttrPlanContext): { restKe
 
 /**
  * `cond ? value : undefined` (or `: null`), whose falsy branch drops the
- * attribute (#1897).
+ * attribute.
  *
- * `testParsed` / `consequentParsed` are the parsed sub-trees, for the caller
- * to lower directly (#2843 review). `condition` / `consequent` are
- * `exprToString` output, a debug formatter that renders a nested object
- * literal as a non-reparseable `[UNSUPPORTED: …]` placeholder: re-parsing it
- * would corrupt a call like `queryHref(base, { tag })` before the lowering
- * registry sees it. They are serialised from the parsed tree rather than
- * sliced from the text, which would mis-split `cond ? 'a:b' : undefined`.
+ * Lower `testParsed` and `consequentParsed` directly to reuse the parsed
+ * subtrees. Callers that need text use `condition` and `consequent`, printed
+ * from those subtrees so a colon inside a string stays part of its branch.
  */
 export interface UndefinedAlternateTernary {
   condition: string

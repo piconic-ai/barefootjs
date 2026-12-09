@@ -3375,65 +3375,14 @@ function parseIfBranch(
   return [parsed]
 }
 
-/**
- * Convert ParsedExpr back to a string for debugging. A child that binds
- * looser than its position allows is parenthesized
- * ({@link ./parsed-expr-precedence.ts}), so `(a ? b : c).k` does not print as
- * `a ? b : c.k` (#3965).
- */
-export function exprToString(expr: ParsedExpr): string {
-  const s = exprToString
-  switch (expr.kind) {
-    case 'identifier':
-      return expr.name
-    case 'literal':
-      if (expr.literalType === 'string') return `"${expr.value}"`
-      if (expr.value === null) return 'null'
-      return String(expr.value)
-    case 'call':
-      return `${receiverText(expr.callee, false, s)}(${argsText(expr.args, s)})`
-    case 'member':
-      return memberText(expr, s)
-    case 'index-access':
-      return `${receiverText(expr.object, false, s)}[${s(expr.index)}]`
-    case 'binary':
-    case 'logical':
-      return binaryText(expr, s)
-    case 'unary':
-      return unaryText(expr, s)
-    case 'conditional':
-      return conditionalText(expr, s)
-    case 'template-literal':
-      return '`' + expr.parts.map(p =>
-        p.type === 'string' ? p.value : `\${${s(p.expr)}}`
-      ).join('') + '`'
-    case 'arrow':
-      return arrowText(expr, s)
-    case 'regex':
-      return expr.raw
-    case 'array-literal':
-      return `[${argsText(expr.elements, s)}]`
-    case 'array-method':
-      return arrayMethodText(expr, s)
-    case 'unsupported':
-    // `raw` holds the original expression string (same value the old
-    // `unsupported` carried), so the round-trip stays byte-identical.
-    case 'object-literal':
-      return `[UNSUPPORTED: ${expr.raw}]`
-  }
-}
-
-/** A child printer: `exprToString` or `stringifyParsedExpr`. */
-type PrintChild = (expr: ParsedExpr) => string
-
-/** The receiver of a member / index read or a call, parenthesized when it binds looser (#3965). */
-function receiverText(object: ParsedExpr, dotted: boolean, print: PrintChild): string {
-  return groupLeadingBrace(parenthesize(print(object), receiverNeedsParens(object, dotted)))
+/** The receiver of a member / index read or a call, parenthesized when it binds looser. */
+function receiverText(object: ParsedExpr, dotted: boolean): string {
+  return groupLeadingBrace(parenthesize(printJs(object), receiverNeedsParens(object, dotted)))
 }
 
 /** Call arguments or array elements, comma-joined. */
-function argsText(items: readonly ParsedExpr[], print: PrintChild): string {
-  return items.map(item => assignmentText(item, print)).join(', ')
+function argsText(items: readonly ParsedExpr[]): string {
+  return items.map(assignmentText).join(', ')
 }
 
 /**
@@ -3442,67 +3391,65 @@ function argsText(items: readonly ParsedExpr[], print: PrintChild): string {
  * doesn't degrade to `obj[key]` (a bare-identifier lookup with different
  * semantics).
  */
-function memberText(expr: Extract<ParsedExpr, { kind: 'member' }>, print: PrintChild): string {
-  if (!expr.computed) return `${receiverText(expr.object, true, print)}.${expr.property}`
+function memberText(expr: Extract<ParsedExpr, { kind: 'member' }>): string {
+  if (!expr.computed) return `${receiverText(expr.object, true)}.${expr.property}`
   const key = /^-?\d+$/.test(expr.property) ? expr.property : JSON.stringify(expr.property)
-  return `${receiverText(expr.object, false, print)}[${key}]`
+  return `${receiverText(expr.object, false)}[${key}]`
 }
 
-function binaryText(expr: Extract<ParsedExpr, { kind: 'binary' | 'logical' }>, print: PrintChild): string {
-  const left = parenthesize(print(expr.left), binaryOperandNeedsParens(expr, expr.left, 'left'))
-  const right = parenthesize(print(expr.right), binaryOperandNeedsParens(expr, expr.right, 'right'))
+function binaryText(expr: Extract<ParsedExpr, { kind: 'binary' | 'logical' }>): string {
+  const left = parenthesize(printJs(expr.left), binaryOperandNeedsParens(expr, expr.left, 'left'))
+  const right = parenthesize(printJs(expr.right), binaryOperandNeedsParens(expr, expr.right, 'right'))
   return `${left} ${expr.op} ${right}`
 }
 
-function unaryText(expr: Extract<ParsedExpr, { kind: 'unary' }>, print: PrintChild): string {
-  return `${expr.op}${parenthesize(print(expr.argument), unaryArgumentNeedsParens(expr.op, expr.argument))}`
+function unaryText(expr: Extract<ParsedExpr, { kind: 'unary' }>): string {
+  return `${expr.op}${parenthesize(printJs(expr.argument), unaryArgumentNeedsParens(expr.op, expr.argument))}`
 }
 
-function conditionalText(expr: Extract<ParsedExpr, { kind: 'conditional' }>, print: PrintChild): string {
-  const test = parenthesize(print(expr.test), conditionalTestNeedsParens(expr.test))
-  const consequent = parenthesize(print(expr.consequent), assignmentOperandNeedsParens(expr.consequent))
-  const alternate = parenthesize(print(expr.alternate), assignmentOperandNeedsParens(expr.alternate))
+function conditionalText(expr: Extract<ParsedExpr, { kind: 'conditional' }>): string {
+  const test = parenthesize(printJs(expr.test), conditionalTestNeedsParens(expr.test))
+  const consequent = parenthesize(printJs(expr.consequent), assignmentOperandNeedsParens(expr.consequent))
+  const alternate = parenthesize(printJs(expr.alternate), assignmentOperandNeedsParens(expr.alternate))
   return `${test} ? ${consequent} : ${alternate}`
 }
 
-function arrowText(expr: Extract<ParsedExpr, { kind: 'arrow' }>, print: PrintChild): string {
+function arrowText(expr: Extract<ParsedExpr, { kind: 'arrow' }>): string {
   // Single-param arrows round-trip without parens (`x => …`); multi-param
   // need them (`(a, b) => …`).
   const params = expr.params.length === 1 ? expr.params[0] : `(${expr.params.join(', ')})`
-  return `${params} => ${groupLeadingBrace(parenthesize(print(expr.body), arrowBodyNeedsParens(expr.body)))}`
+  return `${params} => ${groupLeadingBrace(parenthesize(printJs(expr.body), arrowBodyNeedsParens(expr.body)))}`
 }
 
-function arrayMethodText(expr: Extract<ParsedExpr, { kind: 'array-method' }>, print: PrintChild): string {
-  const object = receiverText(expr.object, true, print)
-  if (expr.method !== 'flat') return `${object}.${expr.method}(${argsText(expr.args, print)})`
+function arrayMethodText(expr: Extract<ParsedExpr, { kind: 'array-method' }>): string {
+  const object = receiverText(expr.object, true)
+  if (expr.method !== 'flat') return `${object}.${expr.method}(${argsText(expr.args)})`
   // Preserve the normalised / dynamic depth: `'infinity'` → `Infinity`, `1`
   // is left implicit (`.flat()`), a dynamic depth prints its own expression,
   // so a `.flat(2)` / `.flat(Infinity)` / `.flat(depthProp)` source does not
   // print as `.flat()`.
-  if (expr.depthExpr) return `${object}.flat(${print(expr.depthExpr)})`
+  if (expr.depthExpr) return `${object}.flat(${printJs(expr.depthExpr)})`
   const d = expr.flatDepth
   const depthSrc = d === 'infinity' ? 'Infinity' : String(d)
   return `${object}.flat(${d === 1 ? '' : depthSrc})`
 }
 
 /**
- * Round-trip a ParsedExpr back to JS source text. Unlike `exprToString`
- * (which is a debug formatter), this aims for lossless re-parsing:
- * string literals are JSON-escaped, computed-member keys preserve
- * their quoted form, and unsupported nodes pass through their raw
- * source. Used by adapter-side AST rewrites (templatePrimitives
- * substitution, etc.) where the result must be re-fed into a
- * downstream conversion pipeline. Grouping is decided by the same
- * {@link ./parsed-expr-precedence.ts} helpers as `exprToString` (#3965).
+ * Print JS source for downstream conversion. Escape string literals and keep
+ * raw source for unsupported nodes and object literals so their text survives.
  */
 export function stringifyParsedExpr(expr: ParsedExpr): string {
   // Printed first, a leading `{` would open a block statement.
   return groupLeadingBrace(printJs(expr))
 }
 
+/** The public name `exprToString` still exports: the same printer as {@link stringifyParsedExpr}, so the two cannot print differently. */
+export function exprToString(expr: ParsedExpr): string {
+  return stringifyParsedExpr(expr)
+}
+
 /** {@link stringifyParsedExpr} for a sub-expression, which never starts a statement. */
 function printJs(expr: ParsedExpr): string {
-  const s = printJs
   switch (expr.kind) {
     case 'identifier':
       return expr.name
@@ -3511,33 +3458,33 @@ function printJs(expr: ParsedExpr): string {
       if (expr.literalType === 'null') return 'null'
       return String(expr.value)
     case 'call':
-      return `${receiverText(expr.callee, false, s)}(${argsText(expr.args, s)})`
+      return `${receiverText(expr.callee, false)}(${argsText(expr.args)})`
     case 'member':
-      return memberText(expr, s)
+      return memberText(expr)
     case 'index-access':
-      return `${receiverText(expr.object, false, s)}[${s(expr.index)}]`
+      return `${receiverText(expr.object, false)}[${printJs(expr.index)}]`
     case 'binary':
     case 'logical':
-      return binaryText(expr, s)
+      return binaryText(expr)
     case 'unary':
-      return unaryText(expr, s)
+      return unaryText(expr)
     case 'conditional':
-      return conditionalText(expr, s)
+      return conditionalText(expr)
     case 'template-literal':
       return '`' + expr.parts.map(p =>
-        p.type === 'string' ? p.value : `\${${s(p.expr)}}`
+        p.type === 'string' ? p.value : `\${${printJs(p.expr)}}`
       ).join('') + '`'
     case 'arrow':
       // Round-trip to valid JS for the CSR / Hono path and downstream
       // re-parsers. A higher-order callback (`.sort`/`.filter`/…) reaches here
       // as the arrow argument of a generic `call`.
-      return arrowText(expr, s)
+      return arrowText(expr)
     case 'regex':
       return expr.raw
     case 'array-literal':
-      return `[${argsText(expr.elements, s)}]`
+      return `[${argsText(expr.elements)}]`
     case 'array-method':
-      return arrayMethodText(expr, s)
+      return arrayMethodText(expr)
     case 'unsupported':
     // `raw` is the node's own source text (the caller's string at the top
     // level); an object literal's is its source text, grouped
@@ -3549,8 +3496,8 @@ function printJs(expr: ParsedExpr): string {
 }
 
 /** An expression in an assignment-level position: an argument, an element, a property value. */
-function assignmentText(item: ParsedExpr, print: PrintChild): string {
-  return parenthesize(print(item), assignmentOperandNeedsParens(item))
+function assignmentText(item: ParsedExpr): string {
+  return parenthesize(printJs(item), assignmentOperandNeedsParens(item))
 }
 
 /**

@@ -5425,8 +5425,7 @@ export function C() {
 // none, so `GoTemplateAdapter.objectLiteral` is the one place left to refuse
 // it — self-reporting BF101 (the shared gate no longer does, since it now
 // considers the expression supported) and falling back to the safe `""`
-// sentinel so the emitted action stays valid Go template syntax rather than
-// splicing the `[UNSUPPORTED: …]` marker into an `or`/`and` operand.
+// sentinel so the emitted action stays valid Go template syntax.
 describe('GoTemplateAdapter - #2087 empty object-literal `?? {}` fallback', () => {
   test('a value-position `?? {}` (outside a Provider) raises BF101 and still emits a syntactically valid template', () => {
     const adapter = new GoTemplateAdapter()
@@ -5439,10 +5438,7 @@ export function C(props: Props) {
 `.trimStart(), 'test.tsx', { adapter })
     expect(result.errors?.some(e => e.code === 'BF101')).toBe(true)
     const template = result.files?.find(f => f.path.endsWith('.tmpl'))?.content ?? ''
-    // The `{}` fallback lowers to the safe `""` Go string sentinel — never the
-    // `[UNSUPPORTED: …]` marker text, which would break `text/template` parsing
-    // once spliced as an operand. `??` on a nillable prop lowers to the
-    // nil-testing `bf_nullish` (#2248), equally valid template syntax.
+    // The empty string gives the nullish fallback a valid Go template operand.
     expect(template).toContain('{{bf_text (index (or (bf_keep_nonnil .Config) (bf_arr "")) 0)}}')
     expect(template).not.toContain('UNSUPPORTED')
   })
