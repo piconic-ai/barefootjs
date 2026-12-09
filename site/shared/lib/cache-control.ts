@@ -31,6 +31,7 @@
  */
 
 import type { MiddlewareHandler } from 'hono'
+import { etag } from 'hono/etag'
 
 const CACHE_CONTROL = 'public, max-age=300, stale-while-revalidate=3600'
 // The edge's own freshness for the same responses, read by Workers Cache
@@ -58,11 +59,6 @@ const PRIVATE_CACHE_CONTROL = 'private, no-store'
  * `Set-Cookie` response (or a request that already has a `Cookie`) as
  * `public` would replay one visitor's cookie or personalized response to
  * everyone else, so the guard stays even though it's currently a no-op.
- *
- * A 304 (from Hono's `etag()` answering `If-None-Match`) counts as the 200 it
- * stands for: RFC 9110 §15.4.5 has it carry that 200's `Cache-Control`, and a
- * browser updates its stored copy from those headers, so `no-store` on a 304
- * would make it drop the page it just revalidated.
  */
 export const workersCacheControl: MiddlewareHandler = async (c, next) => {
   await next()
@@ -71,8 +67,7 @@ export const workersCacheControl: MiddlewareHandler = async (c, next) => {
   if (c.res.headers.has('Cache-Control')) return
 
   // Default: do not cache. The one case below must explicitly opt in.
-  const success = c.res.ok || c.res.status === 304
-  if (!success || c.req.header('Cookie') || c.res.headers.has('Set-Cookie')) {
+  if (!c.res.ok || c.req.header('Cookie') || c.res.headers.has('Set-Cookie')) {
     c.res.headers.set('Cache-Control', PRIVATE_CACHE_CONTROL)
     return
   }
@@ -80,3 +75,17 @@ export const workersCacheControl: MiddlewareHandler = async (c, next) => {
   c.res.headers.set('Cache-Control', CACHE_CONTROL)
   c.res.headers.set('Cloudflare-CDN-Cache-Control', CDN_CACHE_CONTROL)
 }
+
+/**
+ * `workersCacheControl` with revalidation: Hono's `etag()` sets a content hash
+ * as the ETag and answers a matching `If-None-Match` with a bodyless 304.
+ *
+ * The order is the point. `etag()` is outside, so the cache policy is decided
+ * on the complete 200 (its `Set-Cookie` included), and the 304 made from it
+ * keeps that 200's `Cache-Control`, as RFC 9110 §15.4.5 asks. The other way
+ * round, the policy would see the 304, which `etag()` has already stripped of
+ * `Set-Cookie`, and could mark a cookie-setting page public.
+ *
+ *   app.use('*', ...workersCache)
+ */
+export const workersCache: MiddlewareHandler[] = [etag(), workersCacheControl]
