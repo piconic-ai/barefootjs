@@ -17,14 +17,6 @@ export const KNOWN_FAILURES: ReadonlySet<string> = new Set([
   'tree:stringifyParsedExpr:a?.[0]',
   'tree:exprToString:f(a)?.c',
   'tree:stringifyParsedExpr:f(a)?.c',
-  'syntax:exprToString:`a\\`b${x}`',
-  'tree:exprToString:`a\\`b${x}`',
-  'syntax:stringifyParsedExpr:`a\\`b${x}`',
-  'tree:stringifyParsedExpr:`a\\`b${x}`',
-  'tree:exprToString:`\\${x}${y}`',
-  'tree:stringifyParsedExpr:`\\${x}${y}`',
-  'tree:exprToString:`a\\\\${x}`',
-  'tree:stringifyParsedExpr:`a\\\\${x}`',
   'tree:exprToString:async x => x',
   'tree:stringifyParsedExpr:async x => x',
   'tree:exprToString:(function* () { return 1 })',
@@ -157,6 +149,9 @@ const corpus = [
   'a?.b', 'a?.[0]', 'a?.[i]', 'f?.(x)', 'f(a)?.c', 'a[i]', 'a["k"]',
   'flag ? true : null', 'f(a, b)', '1_000', '/a+b/gi',
   '`a\\`b${x}`', '`\\${x}${y}`', '`a\\\\${x}`', '"a\\"b"', "'a\\nb'",
+  '`a\nb${x}`', '`a\tb${x}`', '`${x}$`', '`$a${x}`',
+  '`${x}\\${tail}`', '`\\\\${x}`', '`a\\rb${x}`', '`\\u00007${x}`',
+  '`${a}${b}`', '`${`inner ${x}`}`', '({ value: `\\${text}${x}` })', 'x => `\\${text}${x}`',
   'x => x', '(x, y) => x + y', 'async x => x', '(function* () { return 1 })',
   '(a = 1) => a', '(...xs) => xs', '({ done }) => done', '(function f(x) { return f })',
   '[...a]', '({ a: x, "b-c": y, 2: z, name, ...rest, child: { v: o?.v, t: `x${y}` } })',
@@ -171,6 +166,19 @@ const corpus = [
 ]
 
 describe('round-trip', () => {
+  test('printing cooked template text preserves its value and interpolation boundary', () => {
+    const controls = Array.from({ length: 32 }, (_, code) => String.fromCharCode(code))
+    for (const value of ['`', '\\', '${', '$', '$a', '\0' + '7', '\r\n', ...controls]) {
+      const tree: ParsedExpr = { kind: 'template-literal', parts: [
+        { type: 'string', value },
+        { type: 'expression', expr: { kind: 'identifier', name: 'x' } },
+      ] }
+      const printed = stringifyParsedExpr(tree)
+      expect(printed).not.toMatch(/[\x00-\x08\x0b-\x1f]/)
+      expect(parseExpression(printed)).toEqual(tree)
+    }
+  })
+
   test('the corpus exercises every ParsedExpr kind', () => {
     const seen = new Set<ParsedExpr['kind']>()
     for (const source of corpus) {
