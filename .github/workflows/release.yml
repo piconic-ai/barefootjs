@@ -143,7 +143,11 @@ jobs:
         id: fresh
         if: github.event_name == 'push'
         run: |
-          git fetch --no-tags --depth=1 origin main
+          # No --depth: on this full clone it would make the repository
+          # shallow, and the release PR description walks the history back to
+          # the previous release's tag (scripts/release-pr-body.ts refuses a
+          # shallow clone rather than listing part of it).
+          git fetch --no-tags origin main
           here=$(git rev-parse HEAD:.changeset)
           tip=$(git rev-parse FETCH_HEAD:.changeset)
           if [ "$here" != "$tip" ]; then
@@ -214,7 +218,8 @@ jobs:
           gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" \
             --jq '[.[] | select(.head.ref == "changeset-release/main")][0].body // "" | sub("^<!--[\\s\\S]*?-->\\s*"; "")' \
             > "$RUNNER_TEMP/notes.md"
-          if [ ! -s "$RUNNER_TEMP/notes.md" ]; then
+          # `--jq` prints a newline even for an empty body, so test for text.
+          if ! grep -q '[^[:space:]]' "$RUNNER_TEMP/notes.md"; then
             bun scripts/release-pr-body.ts compose --release-ref "$GITHUB_SHA" --base-ref "$GITHUB_SHA^1" \
               | sed '1,/^-->$/d' > "$RUNNER_TEMP/notes.md"
           fi

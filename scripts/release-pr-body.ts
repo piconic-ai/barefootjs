@@ -52,6 +52,13 @@ function compose(): string {
   const releaseRef = option('--release-ref')
   const baseRef = option('--base-ref')
 
+  // A shallow clone ends the history before the previous release's tag, so
+  // the pull request list and the entries' pull requests would come out
+  // short without any error.
+  if (git(['rev-parse', '--is-shallow-repository']).trim() === 'true') {
+    throw new Error('the repository is shallow: fetch its full history (fetch-depth: 0) first')
+  }
+
   // Every package CHANGELOG on the release branch, in path order.
   const paths = git(['ls-tree', '-r', '--name-only', releaseRef, '--', 'packages'])
     .split('\n')
