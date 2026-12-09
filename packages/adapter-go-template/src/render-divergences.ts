@@ -471,6 +471,9 @@ export const dataPointDivergences: Readonly<Record<string, { limitation: string 
   'spread-body-rest-repeated-omitted:gen:id:empty': { limitation: 'closed-rest-repeated' },
   'spread-body-rest-repeated-omitted:gen:id:markup': { limitation: 'closed-rest-repeated' },
   'spread-body-rest-repeated-omitted:gen:id:multibyte': { limitation: 'closed-rest-repeated' },
+  // A callback parameter default (`(x = 7) => …`) is ignored when the
+  // template evaluator runs the callback.
+  'signal-seed-arrow-parameter-default': { limitation: 'arrow-parameter-default-ignored' },
 
   // `signal-array-prop-fallback-seed-default:items-null` used to sit here:
   // the destructure default applied to an explicit `null`. It now applies
