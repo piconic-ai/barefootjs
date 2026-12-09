@@ -2288,13 +2288,17 @@ module BarefootJS
         end
         next if key_s == 'children'
 
+        # Caller keys must form one attribute name. Reject JS whitespace and
+        # delimiters that could end the attribute or start another.
+        name = to_attr_name(key_s)
+        next unless /\A[^\x09-\x0D\x20\u00A0\u1680\u2000-\u200A\u2028\u2029\u202F\u205F\u3000\uFEFF"'<>\/=]+\z/.match?(name)
         val = bag[key]
         next if BarefootJS.nullish?(val)
 
         if val.is_a?(TrueClass) || val.is_a?(FalseClass)
           next unless val
 
-          parts << to_attr_name(key_s)
+          parts << name
           next
         end
 
@@ -2306,7 +2310,7 @@ module BarefootJS
           next
         end
 
-        parts << %(#{to_attr_name(key_s)}="#{html_escape(string(val))}")
+        parts << %(#{name}="#{html_escape(string(val))}")
       end
       return '' if parts.empty?
 

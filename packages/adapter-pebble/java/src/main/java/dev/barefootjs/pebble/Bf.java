@@ -1895,12 +1895,31 @@ public final class Bf {
     return SPREAD_KEY_ATTR_NAMES.getOrDefault(key, key);
   }
 
+  // Caller keys are data: reject JS whitespace and delimiters so a key
+  // cannot close an attribute or open another one.
+  private static boolean isSafeAttrName(String name) {
+    for (int i = 0; i < name.length(); i++) {
+      char c = name.charAt(i);
+      if ("\"'<>/=".indexOf(c) >= 0 || (c >= 0x09 && c <= 0x0D) || c == 0x20
+          || c == 0xA0 || c == 0x1680 || (c >= 0x2000 && c <= 0x200A)
+          || c == 0x2028 || c == 0x2029 || c == 0x202F || c == 0x205F
+          || c == 0x3000 || c == 0xFEFF) {
+        return false;
+      }
+    }
+    return !name.isEmpty();
+  }
+
   /** `{...attrs}` spread onto an intrinsic element — one `key="value"` per entry, boolean-shorthand aware. */
   @SuppressWarnings("unchecked")
   public SafeString spread_attrs(Object attrsObj) {
     StringBuilder out = new StringBuilder();
     if (attrsObj instanceof Map) {
       for (Map.Entry<String, Object> e : ((Map<String, Object>) attrsObj).entrySet()) {
+        String attrName = spreadAttrName(e.getKey());
+        if (!isSafeAttrName(attrName)) {
+          continue;
+        }
         Object v = e.getValue();
         if (Undefined.isNullish(v) || Boolean.FALSE.equals(v)) {
           continue;
@@ -1908,7 +1927,7 @@ public final class Bf {
         if (out.length() > 0) {
           out.append(' ');
         }
-        String name = htmlEscape(spreadAttrName(e.getKey()));
+        String name = htmlEscape(attrName);
         if (Boolean.TRUE.equals(v)) {
           out.append(name);
         } else {

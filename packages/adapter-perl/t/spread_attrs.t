@@ -47,6 +47,19 @@ subtest 'alphabetic key order (deterministic SSR)' => sub {
        'sorted by key name';
 };
 
+subtest 'unsafe attribute names dropped' => sub {
+    my $bag = {
+        "id" => "ok", "a b" => "x", "x=y" => "x",
+        "x>y" => true, "onload\"" => "x", "o'k" => true,
+        "a/b" => "x", "a<b" => "x", "a\tb" => true,
+        "a\x{00A0}b" => "x", "a\x{2003}b" => "x", "a\x{FEFF}b" => true,
+        "" => "x", "hidden" => true, "x onmouseover=alert(1)" => "x",
+    };
+    is run($bag), 'hidden id="ok"';
+    is run({"a\x{0085}b" => "x"}), "a\x{0085}b=\"x\"";
+    is run({"dataX Y" => "x", "dataX" => "ok"}), 'data-x="ok"';
+};
+
 subtest 'key remapping' => sub {
     is run({className => 'foo'}), 'class="foo"',  'className → class';
     is run({htmlFor   => 'x'}),   'for="x"',      'htmlFor → for';

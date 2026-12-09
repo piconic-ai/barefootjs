@@ -36,6 +36,18 @@ class SpreadAttrsTest(unittest.TestCase):
     def test_alphabetic_key_order(self):
         self.assertEqual(run({"id": "a", "class": "on"}), 'class="on" id="a"')
 
+    def test_unsafe_attribute_names_dropped(self):
+        bag = {
+            "id": "ok", "a b": "x", "x=y": "x",
+            "x>y": True, "onload\"": "x", "o'k": True,
+            "a/b": "x", "a<b": "x", "a\tb": True,
+            "a\u00A0b": "x", "a\u2003b": "x", "a\uFEFFb": True,
+            "": "x", "hidden": True, "x onmouseover=alert(1)": "x",
+        }
+        self.assertEqual(run(bag), 'hidden id="ok"')
+        self.assertEqual(run({"a\u0085b": "x"}), "a\u0085b=\"x\"")
+        self.assertEqual(run({"dataX Y": "x", "dataX": "ok"}), 'data-x="ok"')
+
     def test_key_remapping(self):
         self.assertEqual(run({"className": "foo"}), 'class="foo"')
         self.assertEqual(run({"htmlFor": "x"}), 'for="x"')

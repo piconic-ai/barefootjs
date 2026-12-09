@@ -2577,12 +2577,17 @@ class BarefootJS:
                     continue
             if key == "children":
                 continue
+            # Caller keys must form one attribute name. Reject JS whitespace and
+            # delimiters that could end the attribute or start another.
+            name = _to_attr_name(key)
+            if not re.fullmatch(r'[^\x09-\x0D\x20\u00A0\u1680\u2000-\u200A\u2028\u2029\u202F\u205F\u3000\uFEFF"\'<>/=]+', name):
+                continue
             val = bag.get(key)
             if is_nullish(val):
                 continue
             if isinstance(val, bool):
                 if val:
-                    parts.append(_to_attr_name(key))
+                    parts.append(name)
                 continue
             if key == "style":
                 css = _style_to_css(val)
@@ -2590,7 +2595,6 @@ class BarefootJS:
                     continue
                 parts.append(f'style="{_html_escape(css)}"')
                 continue
-            name = _to_attr_name(key)
             parts.append(f'{name}="{_html_escape(val)}"')
         if not parts:
             return ""

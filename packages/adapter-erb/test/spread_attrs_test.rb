@@ -34,6 +34,19 @@ class SpreadAttrsTest < Minitest::Test
     assert_equal 'class="on" id="a"', spread({ id: 'a', class: 'on' })
   end
 
+  def test_unsafe_attribute_names_dropped
+    bag = {
+        "id" => "ok", "a b" => "x", "x=y" => "x",
+        "x>y" => true, "onload\"" => "x", "o'k" => true,
+        "a/b" => "x", "a<b" => "x", "a\tb" => true,
+        "a\u00A0b" => "x", "a\u2003b" => "x", "a\uFEFFb" => true,
+        "" => "x", "hidden" => true, "x onmouseover=alert(1)" => "x",
+    }
+    assert_equal 'hidden id="ok"', spread(bag)
+    assert_equal "a\u0085b=\"x\"", spread({"a\u0085b" => "x"})
+    assert_equal 'data-x="ok"', spread({"dataX Y" => "x", "dataX" => "ok"})
+  end
+
   def test_key_remapping
     assert_equal 'class="foo"', spread({ className: 'foo' })
     assert_equal 'for="x"', spread({ htmlFor: 'x' })
