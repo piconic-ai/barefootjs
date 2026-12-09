@@ -198,6 +198,9 @@ export const renderDivergences: RenderDivergences = {
   'spread-closed-rest-svg-case-keys': { limitation: 'closed-rest-svg-camel-key-name' },
   // A closed rest key `HIDDEN` holding a string renders as a bare boolean.
   'spread-closed-rest-boolean-case-keys': { limitation: 'rest-key-boolean-name-case' },
+  // A callback parameter default (`(x = 7) => …`) is ignored when the
+  // template evaluator runs the callback.
+  'signal-seed-arrow-parameter-default': { limitation: 'arrow-parameter-default-ignored' },
 }
 
 /**
@@ -214,9 +217,6 @@ export const dataPointDivergences: Readonly<Record<string, { limitation: string 
   'spread-body-rest-repeated-omitted:gen:id:empty': { limitation: 'closed-rest-repeated' },
   'spread-body-rest-repeated-omitted:gen:id:markup': { limitation: 'closed-rest-repeated' },
   'spread-body-rest-repeated-omitted:gen:id:multibyte': { limitation: 'closed-rest-repeated' },
-  // A callback parameter default (`(x = 7) => …`) is ignored when the
-  // template evaluator runs the callback.
-  'signal-seed-arrow-parameter-default': { limitation: 'arrow-parameter-default-ignored' },
 
   // `signal-array-prop-fallback-seed-default:items-null` used to sit here:
   // the seed applied a destructure default to an explicit `null`. It now

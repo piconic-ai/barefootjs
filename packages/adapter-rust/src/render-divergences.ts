@@ -206,6 +206,9 @@ export const renderDivergences: RenderDivergences = {
   // Markup the component receives (children, a JSX-valued prop) bound into
   // an attribute renders unescaped there, so its quotes end the value.
   'received-markup-in-attribute': { limitation: 'received-markup-in-attribute' },
+  // A callback parameter default (`(x = 7) => …`) is ignored when the
+  // template evaluator runs the callback.
+  'signal-seed-arrow-parameter-default': { limitation: 'arrow-parameter-default-ignored' },
 }
 
 /**
@@ -222,9 +225,6 @@ export const dataPointDivergences: Readonly<Record<string, { limitation: string 
   'spread-body-rest-repeated-omitted:gen:id:empty': { limitation: 'closed-rest-repeated' },
   'spread-body-rest-repeated-omitted:gen:id:markup': { limitation: 'closed-rest-repeated' },
   'spread-body-rest-repeated-omitted:gen:id:multibyte': { limitation: 'closed-rest-repeated' },
-  // A callback parameter default (`(x = 7) => …`) is ignored when the
-  // template evaluator runs the callback.
-  'signal-seed-arrow-parameter-default': { limitation: 'arrow-parameter-default-ignored' },
 
   // `signal-array-prop-fallback-seed-default:items-null` used to sit here:
   // the seed applied a destructure default to an explicit `null`. It now
