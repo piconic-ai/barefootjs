@@ -1,0 +1,57 @@
+name: Triage Lint
+
+# Scheduled-only, read-only, no model. Checks the issue tracker's label contract
+# (`scripts/lib/triage-lint.ts`): every open issue has a type and one readiness
+# label, a bug has a contract label, a tracker is `needs-design` or `ready`. It
+# also lists the `silent` registry entries no tracker mentions (informational,
+# never fails the run). Results go to the tracking issue `Nightly: Triage Lint`
+# through the same `report` job the sweeps use, so the issue is open while the
+# label contract is broken and closed once it holds.
+on:
+  schedule:
+    - cron: '30 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  triage-lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Setup Bun
+        uses: ./.github/actions/setup-bun
+
+      - name: Lint the label contract
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bun scripts/ci/triage-lint.ts
+
+  # Posts the outcome to the tracking issue (scripts/ci/nightly-report.ts): a
+  # comment on every run, the issue reopened while the lint is red and closed
+  # once it passes.
+  report:
+    needs: [triage-lint]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Setup Bun
+        uses: ./.github/actions/setup-bun
+
+      - name: Report to the tracking issue
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bun scripts/ci/nightly-report.ts
