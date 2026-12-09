@@ -175,17 +175,23 @@ of a **root-cause tracker** (label `tracker`); a symptom is evidence attached to
    the registry id (or fixture id), one line of symptom, and the repro. Append a
    comment; do not edit the tracker body, because parallel agents overwrite each
    other's edits. The maintainer folds comments into the checklist later.
-3. **Not reproduced** (hypothesis, code reading only): do not file an issue, and do
-   not claim it as a defect. Put it under "Unverified" in the PR description and in a
-   tracker comment marked `needs-repro`. Writing the fixture is the next step, not an issue.
+3. **Not reproduced** (hypothesis, code reading only): do not claim it as a defect.
+   Writing the fixture is the next step.
+   - If a tracker fits, put it under "Unverified" in the PR description and append a
+     tracker comment marked `needs-repro`. No issue.
+   - If no tracker fits, the PR description is not enough (it is gone once the PR
+     merges): open a standalone `needs-repro` issue as in step 4.
 4. **No tracker fits**: only then open a standalone issue, with exactly one type
    label (`bug`, `enhancement`, `tech-debt`, `chore`, `design`) and one readiness
    label (`ready`, `needs-repro`, `needs-design`). A `bug` also gets a contract label
    (`contract:silent`, `contract:loud`, `contract:reference`).
 5. **A tracker labelled `needs-design` takes no per-symptom fix.** If the case you are
-   fixing belongs to one, stop and report; the design note comes first. Closing a
-   tracker means its listed pins are graduated, ideally in one PR for the class, not
-   one patch per symptom.
+   fixing belongs to one, stop and report; the design note comes first. A tracker is
+   closed only when all of these hold: its listed pins are graduated (ideally in one PR
+   for the class, not one patch per symptom); every symptom comment appended to it is
+   either folded into the checklist and resolved, or dropped with a reason; and every
+   item under its "Acceptance" section is satisfied. Graduating the listed pins alone
+   does not close it.
 
 An outside report (an issue from someone else) is the exception: it stays an issue,
 is reproduced as a fixture, and is folded into a tracker the same way.
