@@ -6,7 +6,7 @@
  * Selection" E2E in `site/ui/e2e/xyflow.spec.ts`. These pin the helper's
  * own contract: plain click selects only this node, shift-click toggles it
  * into the selection, non-primary buttons are ignored, and the listener
- * goes away with its owner, and wiring an element twice adds no second listener.
+ * goes away with its owners, and wiring an element twice adds no second listener.
  */
 
 import { beforeAll, describe, expect, test } from 'bun:test'
@@ -101,6 +101,26 @@ describe('setupNodeSelection (#3267)', () => {
 
     press(elB, { shiftKey: true })
     expect(selectedIds()).toEqual(['a'])
+  })
+
+  test('a listener shared by two owners stays until both are disposed', async () => {
+    const { createRoot } = await import('@barefootjs/client')
+    const { setupNodeSelection } = await import('../selection')
+    const { store, elA, press, selectedIds, dispose } = await setup()
+    let disposeSecond = () => {}
+    createRoot((d) => {
+      disposeSecond = d
+      setupNodeSelection(elA, 'a', store)
+    })
+
+    dispose()
+    press(elA)
+    expect(selectedIds()).toEqual(['a'])
+
+    store.unselectNodesAndEdges()
+    disposeSecond()
+    press(elA)
+    expect(selectedIds()).toEqual([])
   })
 
   test('an element can be wired again after its owner is disposed', async () => {

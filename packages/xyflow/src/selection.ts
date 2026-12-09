@@ -76,30 +76,50 @@ export function setupKeyboardHandlers<
   })
 }
 
-const wiredNodeElements = new WeakSet<HTMLElement>()
+type NodeSelectionWiring = { onMouseDown: (event: MouseEvent) => void; owners: number }
+
+const nodeSelectionWirings = new WeakMap<HTMLElement, NodeSelectionWiring>()
 
 /**
  * Set up click-to-select on node elements.
  * Called from `<NodeWrapper>`'s ref for each node; the listener is removed
  * when the calling owner is cleaned up.
  *
- * Idempotent per element: a second call on an already wired element is a
- * no-op. Two listeners would each toggle on shift-click and cancel out,
- * which happens when an app still wires `<NodeWrapper>` elements by hand
- * (needed before 0.43, when `<NodeWrapper>` did not call this itself).
+ * Idempotent per element: a second call on an already wired element adds no
+ * second listener (two would each toggle on shift-click and cancel out, as
+ * when an app also wires a `<NodeWrapper>` element that already calls this).
+ * The shared listener stays until every calling owner is cleaned up.
  */
 export function setupNodeSelection<NodeType extends NodeBase>(
   nodeElement: HTMLElement,
   nodeId: string,
   store: FlowStore<NodeType>,
 ): void {
-  // Use mousedown instead of click — D3 zoom's mousedown handler on the
-  // container calls stopImmediatePropagation, which prevents the native
-  // click event from reaching the node element.
-  if (wiredNodeElements.has(nodeElement)) return
-  wiredNodeElements.add(nodeElement)
+  const existing = nodeSelectionWirings.get(nodeElement)
+  const wiring = existing ?? {
+    onMouseDown: createNodeMouseDown(nodeId, store),
+    owners: 0,
+  }
+  wiring.owners++
+  if (!existing) {
+    nodeSelectionWirings.set(nodeElement, wiring)
+    nodeElement.addEventListener('mousedown', wiring.onMouseDown)
+  }
+  onCleanup(() => {
+    if (--wiring.owners > 0) return
+    nodeElement.removeEventListener('mousedown', wiring.onMouseDown)
+    nodeSelectionWirings.delete(nodeElement)
+  })
+}
 
-  const onMouseDown = (event: MouseEvent) => {
+// Use mousedown instead of click — D3 zoom's mousedown handler on the
+// container calls stopImmediatePropagation, which prevents the native
+// click event from reaching the node element.
+function createNodeMouseDown<NodeType extends NodeBase>(
+  nodeId: string,
+  store: FlowStore<NodeType>,
+): (event: MouseEvent) => void {
+  return (event) => {
     if (event.button !== 0) return
 
     const multiSelect = untrack(store.multiSelectionActive) || event.shiftKey
@@ -122,11 +142,6 @@ export function setupNodeSelection<NodeType extends NodeBase>(
       ),
     )
   }
-  nodeElement.addEventListener('mousedown', onMouseDown)
-  onCleanup(() => {
-    nodeElement.removeEventListener('mousedown', onMouseDown)
-    wiredNodeElements.delete(nodeElement)
-  })
 }
 
 /**
