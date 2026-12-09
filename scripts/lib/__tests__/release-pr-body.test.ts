@@ -158,6 +158,14 @@ describe('readHighlights', () => {
     expect(readHighlights('<!--\nWrite here.\n-->\n')).toBe('')
   })
 
+  test('no comment opener survives, even one assembled from the pieces of another', () => {
+    expect(readHighlights('<!<!---->-- hidden')).not.toContain('<!--')
+  })
+
+  test('an unclosed comment hides the rest, as it does in HTML', () => {
+    expect(readHighlights('Shown.\n<!-- never closed\nHidden.')).toBe('Shown.')
+  })
+
   test('the file a release resets to has no highlight', () => {
     expect(readHighlights(HIGHLIGHTS_TEMPLATE)).toBe('')
   })

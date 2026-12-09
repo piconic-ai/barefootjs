@@ -177,9 +177,20 @@ The Version Packages PR resets this file, so each release starts empty.
 -->
 `;
 
-/** The hand-written highlights, without the file's own instructions (HTML comments). */
+/**
+ * The hand-written highlights, without the file's own instructions (HTML
+ * comments). An unclosed comment hides the rest of the text, as in HTML.
+ * Removing one comment can join the text around it into a new opener
+ * (`<!<!---->--`), so it repeats until no opener is left.
+ */
 export function readHighlights(text: string): string {
-  return text.replace(/<!--[\s\S]*?-->/g, '').trim();
+  let out = text;
+  let before: string;
+  do {
+    before = out;
+    out = out.replace(/<!--[\s\S]*?(?:-->|$)/g, '');
+  } while (out !== before);
+  return out.trim();
 }
 
 export interface ReleaseBodyInput {
