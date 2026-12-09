@@ -1,0 +1,298 @@
+import { describe, expect, test } from 'bun:test'
+import {
+  PARSED_EXPR_KINDS, exprToString, inlineBinding, isSupported, mapParsedExpr,
+  parseExpression, renameFreeIdentifiers, stringifyParsedExpr, unloweredOperator,
+  type ParsedExpr,
+} from '../expression-parser'
+
+const printers = Object.entries({ exprToString, stringifyParsedExpr })
+
+// This set may only shrink as the parser and printers become faithful. Delete it when empty.
+export const KNOWN_FAILURES: ReadonlySet<string> = new Set([
+  'roundtrip:exprToString:a ** b',
+  'roundtrip:stringifyParsedExpr:a ** b',
+  'roundtrip:exprToString:a = b',
+  'roundtrip:stringifyParsedExpr:a = b',
+  'roundtrip:exprToString:a ??= b',
+  'roundtrip:stringifyParsedExpr:a ??= b',
+  'roundtrip:exprToString:a & b',
+  'roundtrip:stringifyParsedExpr:a & b',
+  'roundtrip:exprToString:a ^ b',
+  'roundtrip:stringifyParsedExpr:a ^ b',
+  'roundtrip:exprToString:a += b',
+  'roundtrip:stringifyParsedExpr:a += b',
+  'roundtrip:exprToString:a << b',
+  'roundtrip:stringifyParsedExpr:a << b',
+  'roundtrip:exprToString:a >> b',
+  'roundtrip:stringifyParsedExpr:a >> b',
+  'roundtrip:exprToString:a >>> b',
+  'roundtrip:stringifyParsedExpr:a >>> b',
+  'roundtrip:exprToString:a | b',
+  'roundtrip:stringifyParsedExpr:a | b',
+  'roundtrip:exprToString:a in b',
+  'roundtrip:stringifyParsedExpr:a in b',
+  'roundtrip:exprToString:a instanceof b',
+  'roundtrip:stringifyParsedExpr:a instanceof b',
+  'roundtrip:exprToString:a, b',
+  'roundtrip:stringifyParsedExpr:a, b',
+  'roundtrip:exprToString:a += 1',
+  'roundtrip:stringifyParsedExpr:a += 1',
+  'roundtrip:exprToString:a | 0',
+  'roundtrip:stringifyParsedExpr:a | 0',
+  'roundtrip:exprToString:a << 1',
+  'roundtrip:stringifyParsedExpr:a << 1',
+  'roundtrip:exprToString:a >> 1',
+  'roundtrip:stringifyParsedExpr:a >> 1',
+  'roundtrip:exprToString:a >>> 1',
+  'roundtrip:stringifyParsedExpr:a >>> 1',
+  'roundtrip:exprToString:\'k\' in o',
+  'roundtrip:stringifyParsedExpr:\'k\' in o',
+  'roundtrip:exprToString:o instanceof C',
+  'roundtrip:stringifyParsedExpr:o instanceof C',
+  'roundtrip:exprToString:++x',
+  'roundtrip:stringifyParsedExpr:++x',
+  'roundtrip:exprToString:--x',
+  'roundtrip:stringifyParsedExpr:--x',
+  'roundtrip:exprToString:a?.b',
+  'roundtrip:stringifyParsedExpr:a?.b',
+  'roundtrip:exprToString:a?.[0]',
+  'roundtrip:stringifyParsedExpr:a?.[0]',
+  'roundtrip:exprToString:f(a)?.c',
+  'roundtrip:stringifyParsedExpr:f(a)?.c',
+  'roundtrip:exprToString:`a\\`b${x}`',
+  'roundtrip:stringifyParsedExpr:`a\\`b${x}`',
+  'roundtrip:exprToString:`\\${x}${y}`',
+  'roundtrip:stringifyParsedExpr:`\\${x}${y}`',
+  'roundtrip:exprToString:`a\\\\${x}`',
+  'roundtrip:stringifyParsedExpr:`a\\\\${x}`',
+  'roundtrip:exprToString:"a\\"b"',
+  'roundtrip:exprToString:\'a\\nb\'',
+  'roundtrip:exprToString:async x => x',
+  'roundtrip:stringifyParsedExpr:async x => x',
+  'roundtrip:exprToString:(function* () { return 1 })',
+  'roundtrip:stringifyParsedExpr:(function* () { return 1 })',
+  'roundtrip:exprToString:[...a]',
+  'roundtrip:exprToString:({ a: x, "b-c": y, 2: z, name, ...rest, child: { v: o?.v, t: `x${y}` } })',
+  'roundtrip:exprToString:arr[{ a: 1 }]',
+  'roundtrip:exprToString:typeof x',
+  'roundtrip:stringifyParsedExpr:typeof x',
+  'roundtrip:exprToString:new Foo()',
+  'roundtrip:stringifyParsedExpr:new Foo()',
+  'roundtrip:exprToString:x++',
+  'roundtrip:stringifyParsedExpr:x++',
+  'distinct:a?.[i] vs a[i]',
+  'distinct:f?.(x) vs f(x)',
+  'distinct:(a = 1) => a vs a => a',
+  'distinct:(...xs) => xs vs xs => xs',
+  'distinct:a & b vs a | b',
+  'distinct:++x vs --x',
+  'distinct:(function f(x) { return f }) vs x => f',
+  'distinct:arr[{ a: 1 }] vs ({ a: 1 })',
+  'distinct:a >> b vs a >>> b',
+  'rewrite:exprToString:explicit',
+  'rewrite:stringifyParsedExpr:explicit',
+  'rewrite:exprToString:shorthand',
+  'rewrite:stringifyParsedExpr:shorthand',
+  'rewrite:exprToString:spread',
+  'rewrite:stringifyParsedExpr:spread',
+  'rewrite:exprToString:nested',
+  'rewrite:stringifyParsedExpr:nested',
+  'rewrite:exprToString:array element',
+  'rewrite:stringifyParsedExpr:array element',
+  'rewrite:exprToString:inline',
+  'rewrite:stringifyParsedExpr:inline',
+  'rewrite:exprToString:fold',
+  'rewrite:stringifyParsedExpr:fold',
+  'rewrite:exprToString:destructure',
+  'rewrite:stringifyParsedExpr:destructure',
+  'reason:a ** b',
+  'operator:a ** b',
+  'refusal:exprToString:a ** b',
+  'refusal:stringifyParsedExpr:a ** b',
+  'reason:a & b',
+  'operator:a & b',
+  'refusal:exprToString:a & b',
+  'refusal:stringifyParsedExpr:a & b',
+  'reason:a | b',
+  'operator:a | b',
+  'refusal:exprToString:a | b',
+  'refusal:stringifyParsedExpr:a | b',
+  'reason:a ^ b',
+  'operator:a ^ b',
+  'refusal:exprToString:a ^ b',
+  'refusal:stringifyParsedExpr:a ^ b',
+  'reason:a << b',
+  'operator:a << b',
+  'refusal:exprToString:a << b',
+  'refusal:stringifyParsedExpr:a << b',
+  'reason:a >> b',
+  'operator:a >> b',
+  'refusal:exprToString:a >> b',
+  'refusal:stringifyParsedExpr:a >> b',
+  'reason:a >>> b',
+  'operator:a >>> b',
+  'refusal:exprToString:a >>> b',
+  'refusal:stringifyParsedExpr:a >>> b',
+  'reason:a in b',
+  'operator:a in b',
+  'refusal:exprToString:a in b',
+  'refusal:stringifyParsedExpr:a in b',
+  'reason:a instanceof b',
+  'operator:a instanceof b',
+  'refusal:exprToString:a instanceof b',
+  'refusal:stringifyParsedExpr:a instanceof b',
+  'reason:a = b',
+  'operator:a = b',
+  'refusal:exprToString:a = b',
+  'refusal:stringifyParsedExpr:a = b',
+  'reason:a += b',
+  'operator:a += b',
+  'refusal:exprToString:a += b',
+  'refusal:stringifyParsedExpr:a += b',
+  'reason:a ??= b',
+  'operator:a ??= b',
+  'refusal:exprToString:a ??= b',
+  'refusal:stringifyParsedExpr:a ??= b',
+  'reason:a, b',
+  'operator:a, b',
+  'refusal:exprToString:a, b',
+  'refusal:stringifyParsedExpr:a, b',
+  'reason:++x',
+  'operator:++x',
+  'refusal:exprToString:++x',
+  'refusal:stringifyParsedExpr:++x',
+  'reason:--x',
+  'operator:--x',
+  'refusal:exprToString:--x',
+  'refusal:stringifyParsedExpr:--x',
+  'reason:typeof x',
+])
+
+const registered = new Set<string>()
+function check(id: string, assertion: () => void): void {
+  registered.add(id)
+  test(id, () => {
+    if (!KNOWN_FAILURES.has(id)) return assertion()
+    try {
+      assertion()
+    } catch {
+      return
+    }
+    throw new Error(`${id} now passes: remove it from KNOWN_FAILURES`)
+  })
+}
+
+// Object source is a cache. Compare its properties, but keep raw text wherever it carries meaning.
+function structure(tree: ParsedExpr): unknown {
+  return JSON.parse(JSON.stringify(tree, function (key, value) {
+    if (key === 'raw' && this.kind === 'object-literal') return undefined
+    return value
+  }))
+}
+
+const binary = ['+', '-', '*', '/', '%', '===', '!==', '==', '!=', '<', '<=', '>', '>=',
+  '&&', '||', '??', '**', '=', '??=', '&', '^', '+=','<<', '>>', '>>>', '|', 'in', 'instanceof']
+const corpus = [
+  ...binary.map(op => `a ${op} b`), 'a, b', 'a += 1', 'a | 0', 'a << 1', 'a >> 1', 'a >>> 1',
+  "'k' in o", 'o instanceof C', '!a', '-a', '+a', '~a', '++x', '--x',
+  'a?.b', 'a?.[0]', 'a?.[i]', 'f?.(x)', 'f(a)?.c', 'a[i]', 'a["k"]',
+  'flag ? true : null', 'f(a, b)', '1_000', '/a+b/gi',
+  '`a\\`b${x}`', '`\\${x}${y}`', '`a\\\\${x}`', '"a\\"b"', "'a\\nb'",
+  'x => x', '(x, y) => x + y', 'async x => x', '(function* () { return 1 })',
+  '(a = 1) => a', '(...xs) => xs', '({ done }) => done', '(function f(x) { return f })',
+  '[...a]', '({ a: x, "b-c": y, 2: z, name, ...rest, child: { v: o?.v, t: `x${y}` } })',
+  'arr[{ a: 1 }]', 'a.join(",")', 'a.includes(x)', 'a.slice(1, 3)', 'a.filter(x => x.ok)',
+  'a.indexOf(x)', 'a.lastIndexOf(x)', 'a.at(0)', 'a.concat(b)', 'a.reverse()', 'a.toReversed()',
+  'a.toLowerCase()', 'a.toUpperCase()', 'a.trim()', 'a.trimStart()', 'a.trimEnd()', 'a.toFixed(2)',
+  'a.split(",")', 'a.startsWith(b)', 'a.endsWith(b)', 'a.replace(b, c)', 'a.replaceAll(b, c)',
+  'a.repeat(2)', 'a.padStart(4, b)', 'a.padEnd(4, b)',
+  'a.flat()', 'a.flat(0)', 'a.flat(-1)', 'a.flat(2)', 'a.flat(Infinity)', 'a.flat(depth)',
+  'typeof x', 'new Foo()', 'x++',
+]
+
+describe('round-trip', () => {
+  test('the corpus exercises every ParsedExpr kind', () => {
+    const seen = new Set<ParsedExpr['kind']>()
+    for (const source of corpus) {
+      mapParsedExpr(parseExpression(source), node => {
+        seen.add(node.kind)
+        return null
+      })
+    }
+    expect(PARSED_EXPR_KINDS.filter(kind => !seen.has(kind))).toEqual([])
+  })
+
+  test('every known failure has a check', () => {
+    expect([...KNOWN_FAILURES].filter(id => !registered.has(id))).toEqual([])
+  })
+
+  for (const source of corpus) {
+    const tree = parseExpression(source)
+    for (const [name, print] of printers) {
+      check(`roundtrip:${name}:${source}`, () => {
+        const reparsed = parseExpression(print(tree))
+        expect(structure(reparsed)).toEqual(structure(tree))
+        expect(reparsed.kind).not.toBe('unsupported')
+      })
+    }
+  }
+})
+
+describe('distinctness', () => {
+  for (const [left, right] of [
+    ['a?.[i]', 'a[i]'], ['f?.(x)', 'f(x)'], ['a?.b', 'a.b'],
+    ['(a = 1) => a', 'a => a'], ['(...xs) => xs', 'xs => xs'],
+    ['async x => x', 'x => x'], ['a ** b', 'a * b'], ['a & b', 'a | b'],
+    ['++x', '--x'], ['(function f(x) { return f })', 'x => f'],
+    ['arr[{ a: 1 }]', '({ a: 1 })'], ['a >> b', 'a >>> b'],
+    ['a.flat(0)', 'a.flat(Infinity)'], ['a?.[0]', 'a[0]'],
+  ]) {
+    check(`distinct:${left} vs ${right}`, () => {
+      expect(structure(parseExpression(left))).not.toEqual(structure(parseExpression(right)))
+    })
+  }
+})
+
+describe('rewrite', () => {
+  function rewritten(label: string, tree: ParsedExpr, expected: string): void {
+    for (const [name, print] of printers) {
+      check(`rewrite:${name}:${label}`, () => {
+        expect(structure(parseExpression(print(tree)))).toEqual(structure(parseExpression(expected)))
+      })
+    }
+  }
+
+  for (const [label, before, after] of [
+    ['explicit', '{ a: name }', '{ a: alias }'],
+    ['shorthand', '{ a: name, name }', '{ a: alias, name: alias }'],
+    ['spread', '{ ...name }', '{ ...alias }'],
+    ['nested', '{ child: { a: name } }', '{ child: { a: alias } }'],
+    ['array element', '[{ a: name }]', '[{ a: alias }]'],
+  ]) {
+    const tree = parseExpression(`x => (${before})`)
+    rewritten(label, renameFreeIdentifiers(tree, new Map([['name', 'alias']])), `x => (${after})`)
+  }
+
+  rewritten('inline', inlineBinding(parseExpression('x => ({ a: t })'), 't', parseExpression('props.v')),
+    'x => ({ a: props.v })')
+  rewritten('fold', parseExpression('() => { const t = 1; return { a: t } }'), '() => ({ a: 1 })')
+  rewritten('destructure', parseExpression('({ done }) => ({ d: done })'), '_t => ({ d: _t.done })')
+})
+
+describe('loud refusal', () => {
+  const cases = [
+    ...['**', '&', '|', '^', '<<', '>>', '>>>', 'in', 'instanceof', '=', '+=', '??=']
+      .map(op => [op, `a ${op} b`]),
+    [',', 'a, b'], ['~', '~a'], ['++', '++x'], ['--', '--x'], ['typeof', 'typeof x'],
+  ]
+  for (const [op, source] of cases) {
+    const tree = parseExpression(source)
+    test(`refuse:${source}`, () => expect(isSupported(tree).supported).toBe(false))
+    check(`reason:${source}`, () => expect(isSupported(tree).reason).toContain(op))
+    check(`operator:${source}`, () => expect(unloweredOperator(tree)).toBe(op))
+    for (const [name, print] of printers) {
+      check(`refusal:${name}:${source}`, () => expect(print(tree)).not.toContain('unknown'))
+    }
+  }
+})
+
