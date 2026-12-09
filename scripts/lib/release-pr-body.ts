@@ -69,7 +69,9 @@ export function collectChanges(sections: Array<{ pkg: string; notes: ReleaseNote
       const groupKind = HEADING_KIND[group.heading] ?? 'fix';
       group.items.forEach((lines, n) => {
         const commit = group.commits[n];
-        const key = commit ?? lines.join('\n');
+        // The text, not the hash, is what identifies a changeset: one commit
+        // that adds two changesets gives both entries its hash.
+        const key = `${commit ?? ''}\n${lines.join('\n')}`;
         const at = lines.findIndex((line) => BREAKING_PARAGRAPH.test(line));
         const kind: ChangeKind = at >= 0 ? 'breaking' : groupKind;
         const seen = byKey.get(key);

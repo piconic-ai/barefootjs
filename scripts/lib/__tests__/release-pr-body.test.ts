@@ -73,6 +73,22 @@ describe('collectChanges', () => {
     expect(changes.filter((c) => c.commit === 'bbbbbbb')).toHaveLength(1)
   })
 
+  test('two changesets added by one commit stay two changes', () => {
+    // Changesets prefixes every entry with the commit that added its file, so
+    // one commit that adds two changesets gives two entries the same hash.
+    const twin = changelog('@barefootjs/x', [
+      '## 1.1.0',
+      '',
+      '### Minor Changes',
+      '',
+      '- 1234567: First change.',
+      '- 1234567: Second change.',
+    ])
+    const changes = collectChanges([{ pkg: '@barefootjs/x', notes: twin.get('1.1.0')! }])
+    expect(changes.map((c) => c.summary)).toEqual(['First change.', 'Second change.'])
+    expect(changes.every((c) => c.commit === '1234567')).toBe(true)
+  })
+
   test('the strongest bump of a shared changeset decides its kind', () => {
     expect(changes.find((c) => c.commit === 'bbbbbbb')!.kind).toBe('feature')
   })
