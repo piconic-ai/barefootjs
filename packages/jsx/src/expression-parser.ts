@@ -4512,7 +4512,11 @@ function convertCallExpression(node: ts.CallExpression, raw: string, callee: Par
     // `sortComparatorFromArrow`.
   }
 
-  // Recognized built-in methods are never nullish. Only a generic call needs the optional hop.
+  // A method recognized above by its name (`slice`, `map`, `trim`, ...) is lowered as that built-in
+  // whatever the receiver is, so a call the source wrote with `?.(` keeps no flag: the receiver is
+  // taken to be the built-in type whose method always exists. A user object whose method is
+  // optional is not distinguishable from it by name, with or without `?.`. Only a call no
+  // recognition claimed is a generic `call`, which records the hop so the printer writes it.
   return { kind: 'call', callee, args, optional: !!node.questionDotToken }
 }
 
