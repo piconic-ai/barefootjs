@@ -1,6 +1,11 @@
 ---
 name: triage-issues
-description: Maintain the BarefootJS issue backlog: read the Triage Lint report, fold symptom comments into root-cause trackers, flip `needs-design` to `ready`, adopt untracked silent registry entries, and close trackers whose closing rule holds. Use for "triage the issues", "tidy the backlog", "fold the tracker comments", or a failing Triage Lint run. Not for filing a new issue (create-issues) or fixing one (implement-issues).
+description: >-
+  Maintain the BarefootJS issue backlog. Read the Triage Lint report, fold symptom comments
+  into root-cause trackers, flip `needs-design` to `ready`, adopt untracked silent registry
+  entries, and close trackers whose closing rule holds. Use for "triage the issues", "tidy
+  the backlog", "fold the tracker comments", or a failing Triage Lint run. Not for filing a
+  new issue (create-issues) or fixing one (implement-issues).
 ---
 
 # Triage issues
@@ -46,16 +51,20 @@ An entry listed as uncovered is a known defect no tracker owns. For each:
 2. Find the tracker whose root cause it is an instance of. If one fits, append a
    comment there: the registry id, one line of symptom, and one line of why it belongs.
    Mark an uncertain assignment as such.
-3. If several uncovered entries share a root cause no tracker names, create a tracker
-   for them (body shape in `.agents/skills/create-issues/SKILL.md`, section 4).
-4. If the cause is unknown, say so in a standalone `needs-repro` issue only when no
-   existing tracker could reasonably take it; otherwise prefer the closest tracker.
+3. If no tracker fits, route the entry through the filing rules in
+   `.agents/skills/create-issues/SKILL.md`, one entry or several sharing a cause. A
+   nameable root cause gets a **tracker** (body shape in section 4 there), even for a
+   single entry. An entry with an unknown cause gets a standalone issue. The entry
+   already has a fixture, so it is never `needs-repro`; choose the readiness from the
+   work that remains (`needs-design` if a decision is missing, `ready` if a path exists).
 
 ## 4. Fold symptom comments into each tracker
 
 For each open tracker with comments you have not folded:
 
-1. Read the body and every comment since the last "Folded" record (step 5).
+1. Read the body and every comment. A symptom comment is **pending** when its link is
+   not listed in any earlier fold record (step 5); do not use "comments after the last
+   record", because a comment can land between reading and posting the record.
 2. For each comment, decide its disposition:
    - **Add**: a new symptom. Add a checklist line under "Symptoms" with the registry id
      and the repro code in a `<details>` block (a registry id alone can be graduated

@@ -1,6 +1,11 @@
 ---
 name: create-issues
-description: File a BarefootJS GitHub issue the right way: route a finding to a fixture, an existing root-cause tracker, a standalone issue, or a new tracker, then label and write it. Use before running `gh issue create`, or when asked to "file an issue", "open a ticket" or "report this bug". Not for implementing an issue (implement-issues) or reconciling the backlog (triage-issues).
+description: >-
+  File a BarefootJS GitHub issue the right way. Route a finding to a fixture, an existing
+  root-cause tracker, a standalone issue, or a new tracker, then label and write it. Use
+  before running `gh issue create`, or when asked to "file an issue", "open a ticket" or
+  "report this bug". Not for implementing an issue (implement-issues) or reconciling the
+  backlog (triage-issues).
 ---
 
 # Create issues
@@ -103,7 +108,10 @@ fits a fixture should become a fixture and a registry entry instead (step 1).
 ## 5. Create it
 
 ```
+# standalone issue
 gh issue create --title "<title>" --label <type>,<readiness>[,contract:...] --body-file <file>
+# root-cause tracker: `tracker` is required, readiness is `needs-design` or `ready`
+gh issue create --title "<title>" --label tracker,<type>,<needs-design|ready>[,contract:...] --body-file <file>
 ```
 
 - Use `gh` subcommands (REST); avoid `gh api graphql`.
