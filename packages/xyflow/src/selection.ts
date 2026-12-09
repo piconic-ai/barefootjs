@@ -76,20 +76,52 @@ export function setupKeyboardHandlers<
   })
 }
 
+type NodeSelectionWiring = { onMouseDown: (event: MouseEvent) => void; owners: number }
+
+const nodeSelectionWirings = new WeakMap<HTMLElement, NodeSelectionWiring>()
+
 /**
  * Set up click-to-select on node elements.
  * Called from `<NodeWrapper>`'s ref for each node; the listener is removed
  * when the calling owner is cleaned up.
+ *
+ * Idempotent per element: a second call on an already wired element adds no
+ * second listener (two would each toggle on shift-click and cancel out, as
+ * when an app also wires a `<NodeWrapper>` element that already calls this).
+ * The shared listener stays until every calling owner is cleaned up, and it
+ * keeps the first call's `nodeId` and `store`: overlapping calls on one
+ * element must pass the same node and store.
  */
 export function setupNodeSelection<NodeType extends NodeBase>(
   nodeElement: HTMLElement,
   nodeId: string,
   store: FlowStore<NodeType>,
 ): void {
-  // Use mousedown instead of click — D3 zoom's mousedown handler on the
-  // container calls stopImmediatePropagation, which prevents the native
-  // click event from reaching the node element.
-  const onMouseDown = (event: MouseEvent) => {
+  const existing = nodeSelectionWirings.get(nodeElement)
+  const wiring = existing ?? {
+    onMouseDown: createNodeMouseDown(nodeId, store),
+    owners: 0,
+  }
+  wiring.owners++
+  if (!existing) {
+    nodeSelectionWirings.set(nodeElement, wiring)
+    nodeElement.addEventListener('mousedown', wiring.onMouseDown)
+  }
+  onCleanup(() => {
+    if (--wiring.owners > 0) return
+    nodeElement.removeEventListener('mousedown', wiring.onMouseDown)
+    nodeSelectionWirings.delete(nodeElement)
+  })
+}
+
+// Use mousedown instead of click — D3 zoom's mousedown handler on the
+// container calls stopImmediatePropagation, which prevents the native
+// click event from reaching the node element.
+function createNodeMouseDown<NodeType extends NodeBase>(
+  nodeId: string,
+  store: FlowStore<NodeType>,
+): (event: MouseEvent) => void {
+  return (event) => {
     if (event.button !== 0) return
 
     const multiSelect = untrack(store.multiSelectionActive) || event.shiftKey
@@ -112,8 +144,6 @@ export function setupNodeSelection<NodeType extends NodeBase>(
       ),
     )
   }
-  nodeElement.addEventListener('mousedown', onMouseDown)
-  onCleanup(() => nodeElement.removeEventListener('mousedown', onMouseDown))
 }
 
 /**
