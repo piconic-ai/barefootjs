@@ -21,7 +21,7 @@ import { Portal } from '../portal-ssr'
 import { BfPortals } from '../portals'
 import { renderToHtml, renderToStream } from '../render'
 import { jsxs } from '@barefootjs/hono/jsx/jsx-runtime'
-import { bfPermanentUnit, bfRegionUnit, bfRow, bfScope, BfUnit } from '../scope-ids'
+import { BfDomain, bfPermanentUnit, bfRegionUnit, bfRow, bfScope, BfUnit } from '../scope-ids'
 import { renderHonoComponent } from '../test-render'
 
 /** An interactive component: names itself from where it is rendered. */
@@ -195,6 +195,14 @@ describe('units', () => {
   test('BfUnit puts what it wraps in the unit', async () => {
     const html = await renderToHtml(<BfUnit unit={bfRegionUnit('x')}><Counter /></BfUnit>)
     expect(bfIds(html)[0]).toMatch(/\.x$/)
+  })
+
+  test('BfUnit and BfDomain never return a bare array when they pass children through (Hono < 4.13 cannot render one)', async () => {
+    const children = [<i>a</i>, <b>b</b>]
+    expect(Array.isArray(BfUnit({ unit: null, children }))).toBe(false)
+    expect(Array.isArray(BfDomain({ children }))).toBe(false)
+    expect(await renderToHtml(<BfUnit unit={null}>{children}</BfUnit>)).toBe('<i>a</i><b>b</b>')
+    expect((await (<div><BfDomain>{children}</BfDomain></div>).toString())).toBe('<div><i>a</i><b>b</b></div>')
   })
 })
 

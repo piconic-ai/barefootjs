@@ -154,6 +154,11 @@ export function withRenderScope(node: unknown): unknown {
   return jsx(DomainContext.Provider as unknown as Function, { value: newDomain([]), children: node })
 }
 
+/** `children` as a component's return value: a list goes in a Fragment, since Hono before 4.13 cannot render an array a component returns. */
+function passThrough(children: Child | undefined): Child | undefined {
+  return Array.isArray(children) ? (jsx(Fragment as unknown as Function, null, ...(children as never[])) as Child) : children
+}
+
 /**
  * An async boundary written in compiled output (`<Async>`): its content is
  * a domain of its own, entered when the boundary is invoked, so a retry after
@@ -161,7 +166,7 @@ export function withRenderScope(node: unknown): unknown {
  */
 export const BfDomain = internal(function BfDomain(props: { children?: Child }): Child {
   const parent = currentDomain()
-  if (!parent) return props.children
+  if (!parent) return passThrough(props.children)
   return jsx(DomainContext.Provider as unknown as Function, { value: enterDomain(parent), children: props.children })
 })
 
@@ -192,7 +197,7 @@ function attrText(value: unknown): string {
 
 /** `unit` for everything rendered under it; `null` (no unit) renders `children` as they are. */
 export const BfUnit = internal(function BfUnit(props: { unit: ScopeUnit | null; children?: Child }): Child {
-  if (!props.unit) return props.children
+  if (!props.unit) return passThrough(props.children)
   return jsx(UnitContext.Provider as unknown as Function, { value: props.unit, children: props.children })
 })
 
