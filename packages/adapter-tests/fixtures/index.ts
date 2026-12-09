@@ -1680,6 +1680,7 @@ import { fixture as destructureDefaultComputedScalar } from './destructure-defau
 import { fixture as destructureDefaultParamRenamedCallback } from './destructure-default-param-renamed-callback'
 import { fixture as capturedMarkupEscaping } from './captured-markup-escaping'
 import { fixture as optionalChainMethodCall } from './optional-chain-method-call'
+import { fixture as optionalChainMethodLength } from './optional-chain-method-length'
 import { fixture as objectSignalFieldLength } from './object-signal-field-length'
 import { fixture as objectSignalFieldMemo } from './object-signal-field-memo'
 import { fixture as objectSignalFieldChildProp } from './object-signal-field-child-prop'
@@ -3205,6 +3206,7 @@ export const jsxFixtures: JSXFixture[] = [
   destructureDefaultParamRenamedCallback,
   capturedMarkupEscaping,
   optionalChainMethodCall,
+  optionalChainMethodLength,
   objectSignalFieldLength,
   objectSignalFieldMemo,
   objectSignalFieldChildProp,

@@ -132,6 +132,11 @@ test('a known tree mismatch exposes invalid printed syntax', () => {
 const binary = ['+', '-', '*', '/', '%', '===', '!==', '==', '!=', '<', '<=', '>', '>=',
   '&&', '||', '??', '**', '=', '??=', '&', '^', '+=', '<<', '>>', '>>>', '|', 'in', 'instanceof',
   '-=', '*=', '/=', '%=', '**=', '<<=', '>>=', '>>>=', '&=', '|=', '^=', '&&=', '||=']
+const guardedContinuations = [
+  'word?.trim().length ?? 0', 'a?.b(1).c', 'word?.trim?.().length',
+  'a?.b(1)[i]', 'a?.b(1)(2)', 'a?.b(1)?.c',
+]
+
 const corpus = [
   '(-a) ** b', 'a ** -b', 'a ** b ** c', '(a ** b) ** c', 'a = b = c', '(a = b) + c',
   'a | b & c', '(a | b) & c', 'a + b | c', 'a << b + c', '(a, b) + c', 'f((a, b))',
@@ -140,6 +145,7 @@ const corpus = [
   "'k' in o", 'o instanceof C', '!a', '-a', '+a', '~a', '++x', '--x',
   'a?.b', 'a?.[0]', 'a?.[i]', 'f?.(x)', 'f(a)?.c', 'a[i]', 'a["k"]',
   'a?.b.c', 'a?.b?.c', 'a?.[i]?.[j]', 'a?.b?.(x)', 'a.b?.(x)', 'f?.(x)?.y',
+  ...guardedContinuations,
   '(a ?? b)?.c', '(a + b)?.[i]', 'a?.b(x)', 'a?.["k"]', 'x => x?.y', '({ v: a?.b })',
   'flag ? true : null', 'f(a, b)', '1_000', '/a+b/gi',
   '`a\\`b${x}`', '`\\${x}${y}`', '`a\\\\${x}`', '"a\\"b"', "'a\\nb'",
@@ -275,16 +281,48 @@ test('the receiver guard preserves a separate optional call', () => {
     kind: 'conditional',
     alternate: { kind: 'call', optional: true, callee: { kind: 'member', optional: false } },
   })
-  expect(stringifyParsedExpr(parseExpression('a.slice?.(1)'))).toBe('a.slice?.(1)')
+  expect(stringifyParsedExpr(parseExpression('a.method?.(1)'))).toBe('a.method?.(1)')
 })
 
+test('optional calls recognize built-ins and preserve a generic optional callee', () => {
+  const plain = parseExpression("items.slice(1).join(',')")
+  expect(plain).toMatchObject({ kind: 'array-method', object: { kind: 'array-method', method: 'slice' } })
+  expect(parseExpression("items.slice?.(1).join(',')")).toEqual(plain)
+  expect(stringifyParsedExpr(parseExpression('a.slice?.(1)'))).toBe('a.slice(1)')
+  expect(parseExpression('f?.(x)')).toMatchObject({ kind: 'call', optional: true })
+})
+
+test('the guard encloses the continuation and groups under nullish coalescing', () => {
+  expect(exprToString(parseExpression('word?.trim().length ?? 0')))
+    .toBe('(word === null || word === undefined ? undefined : word.trim().length) ?? 0')
+  expect(exprToString(parseExpression('a?.b(1).c')))
+    .toBe('a === null || a === undefined ? undefined : a.b(1).c')
+  expect(exprToString(parseExpression('a?.b(1)?.c')))
+    .toBe('a === null || a === undefined ? undefined : a.b(1)?.c')
+})
+
+for (const source of guardedContinuations) {
+  test(`printed evaluation matches JavaScript for ${source}`, () => {
+    const evaluate = (text: string) => new Function('word', 'a', 'i', `return (${text})`)
+    const printed = evaluate(exprToString(parseExpression(source)))
+    const original = evaluate(source)
+    const present = { b: (x: number) => Object.assign((y: number) => x + y, { c: x }) }
+    for (const [word, a] of [[undefined, undefined], [' abc ', present]]) {
+      expect(printed(word, a, 'c')).toBe(original(word, a, 'c'))
+    }
+  })
+}
+
 test('a plain access cannot resume a parenthesized optional chain', () => {
-  for (const source of ['(a?.b).c', '(a?.b)[i]', '((a?.b))()']) {
+  for (const source of ['(a?.b).c', '(a?.b)[i]', '((a?.b))()', '(a?.b(1)).c']) {
     expect(parseExpression(source)).toMatchObject({
       kind: 'unsupported', raw: source, reason: expect.stringContaining('Parenthesized optional chain'),
     })
   }
   expect(parseExpression('(a?.b)?.c').kind).toBe('member')
+  for (const source of ['(c ? a : b).x', '(c ? a : b)?.x']) {
+    expect(parseExpression(source)).toMatchObject({ kind: 'member', object: { kind: 'conditional' } })
+  }
 })
 
 test('rewriters preserve the optional index and call hops', () => {

@@ -18231,6 +18231,26 @@
       }
     }
   ],
+  "optional-chain-method-length": [
+    {
+      "name": "gen:word:empty",
+      "props": {
+        "word": ""
+      }
+    },
+    {
+      "name": "gen:word:markup",
+      "props": {
+        "word": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:word:multibyte",
+      "props": {
+        "word": "日本語"
+      }
+    }
+  ],
   "optional-chain-numeric-key-condition": [
     {
       "name": "gen:items:absent",

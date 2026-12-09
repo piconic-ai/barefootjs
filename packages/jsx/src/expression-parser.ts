@@ -1029,28 +1029,8 @@ function convertNode(node: ts.Node, outerRaw: string, nested = false): ParsedExp
 
   // Call expression: count(), items(), filter()
   if (ts.isCallExpression(node)) {
-    const callee = convertNode(node.expression, raw, true)
     const args = node.arguments.map(arg => convertNode(arg, raw, true))
-    // `recv?.method(args)` is `undefined` when `recv` is nullish (#3435).
-    // The lowerings below (an `array-method` node above all) model a plain
-    // call, so the optional hop becomes an explicit guard every adapter
-    // already lowers: `recv === null || recv === undefined ? undefined :
-    // recv.method(args)`. Strict comparisons: several backends compare a
-    // loose `== null` as falsy-equal, which would swallow a present `0`.
-    if (isOptionalMember(callee)) {
-      return {
-        kind: 'conditional',
-        test: {
-          kind: 'logical',
-          op: '||',
-          left: { kind: 'binary', op: '===', left: callee.object, right: { kind: 'literal', value: null, literalType: 'null' } },
-          right: { kind: 'binary', op: '===', left: callee.object, right: { kind: 'identifier', name: 'undefined' } },
-        },
-        consequent: { kind: 'identifier', name: 'undefined' },
-        alternate: convertPossiblyOptionalCall(node, raw, { ...callee, optional: false }, args),
-      }
-    }
-    return convertPossiblyOptionalCall(node, raw, callee, args)
+    return continueOptionalChain(node, raw, callee => convertMemberCall(node, raw, callee, args))
   }
 
   // Array literal: [a, b, c]
@@ -1086,45 +1066,14 @@ function convertNode(node: ts.Node, outerRaw: string, nested = false): ParsedExp
 
   // Property access: user.name, items().length
   if (ts.isPropertyAccessExpression(node)) {
-    const object = convertNode(node.expression, raw, true)
-    const property = node.name.text
-
-    // Return as normal member - filter.length is handled in adapter
-    return { kind: 'member', object, property, computed: false, optional: !!node.questionDotToken }
+    return continueOptionalChain(node, raw, object => ({
+      kind: 'member', object, property: node.name.text, computed: false, optional: !!node.questionDotToken,
+    }))
   }
 
   // Element access: items[0], obj['key']
   if (ts.isElementAccessExpression(node)) {
-    const object = convertNode(node.expression, raw, true)
-    const argNode = node.argumentExpression
-    // `argumentExpression` is non-optional in the TS types but CAN be
-    // undefined on an AST recovered from incomplete source (`arr[`). Guard
-    // so a half-typed expression surfaces a recoverable BF101 instead of
-    // throwing inside `ts.isNumericLiteral(undefined)`.
-    if (!argNode) {
-      return { kind: 'unsupported', raw, reason: 'Element access with no index expression' }
-    }
-    // For simple number/string access, store as property
-    if (ts.isNumericLiteral(argNode)) {
-      return { kind: 'member', object, property: argNode.text, computed: true, optional: !!node.questionDotToken }
-    }
-    // A no-substitution template literal key (`` obj[`key`] ``) is the
-    // same static key as `obj['key']` — fold both so every adapter sees
-    // one shape (#3763).
-    if (ts.isStringLiteralLike(argNode)) {
-      return { kind: 'member', object, property: argNode.text, computed: true, optional: !!node.questionDotToken }
-    }
-    // Variable / expression index (`selected()[index]`, `rows[i + 1]`):
-    // carry the index as its own ParsedExpr so the adapter can lower it
-    // (the literal forms above fold into a static property path; this
-    // one can't). #1897 (data-table).
-    const index = convertNode(argNode, raw, true)
-    // An object-literal index (`arr[{…}]`) isn't lowerable — surface it
-    // as the whole expression, exactly as an `unsupported` index did
-    // before the kind existed (byte-identical; Roadmap A-1). The index keeps
-    // its own text; the surfaced node carries the element access's.
-    if (index.kind === 'unsupported' || index.kind === 'object-literal') return { ...index, raw }
-    return { kind: 'index-access', object, index, optional: !!node.questionDotToken }
+    return continueOptionalChain(node, raw, object => convertElementAccess(node, raw, object))
   }
 
   // Binary expression: a === b, count > 0, a + b
@@ -4150,8 +4099,75 @@ export function identifierPath(callee: ParsedExpr): string | null {
   return null
 }
 
-function convertPossiblyOptionalCall(node: ts.CallExpression, raw: string, callee: ParsedExpr, args: ParsedExpr[]): ParsedExpr {
-  if (node.questionDotToken) return { kind: 'call', callee, args, optional: true }
+// In an unbroken chain, a lowered receiver guard short-circuits every later hop.
+// Parentheses end the chain and let a source conditional serve as the receiver.
+function continueOptionalChain(
+  node: ts.PropertyAccessExpression | ts.ElementAccessExpression | ts.CallExpression,
+  raw: string,
+  apply: (receiver: ParsedExpr) => ParsedExpr,
+): ParsedExpr {
+  const receiver = convertNode(node.expression, raw, true)
+  if (!ts.isOptionalChain(node) || ts.isParenthesizedExpression(node.expression)) return apply(receiver)
+  function continueGuard(expr: ParsedExpr): ParsedExpr {
+    return expr.kind === 'conditional'
+      ? { ...expr, alternate: continueGuard(expr.alternate) }
+      : apply(expr)
+  }
+  return continueGuard(receiver)
+}
+
+function convertElementAccess(node: ts.ElementAccessExpression, raw: string, object: ParsedExpr): ParsedExpr {
+  const argNode = node.argumentExpression
+  // `argumentExpression` is non-optional in the TS types but CAN be
+  // undefined on an AST recovered from incomplete source (`arr[`). Guard
+  // so a half-typed expression surfaces a recoverable BF101 instead of
+  // throwing inside `ts.isNumericLiteral(undefined)`.
+  if (!argNode) {
+    return { kind: 'unsupported', raw, reason: 'Element access with no index expression' }
+  }
+  // For simple number/string access, store as property
+  if (ts.isNumericLiteral(argNode)) {
+    return { kind: 'member', object, property: argNode.text, computed: true, optional: !!node.questionDotToken }
+  }
+  // A no-substitution template literal key (`` obj[`key`] ``) is the
+  // same static key as `obj['key']` — fold both so every adapter sees
+  // one shape (#3763).
+  if (ts.isStringLiteralLike(argNode)) {
+    return { kind: 'member', object, property: argNode.text, computed: true, optional: !!node.questionDotToken }
+  }
+  // Variable / expression index (`selected()[index]`, `rows[i + 1]`):
+  // carry the index as its own ParsedExpr so the adapter can lower it
+  // (the literal forms above fold into a static property path; this
+  // one can't). #1897 (data-table).
+  const index = convertNode(argNode, raw, true)
+  // An object-literal index (`arr[{…}]`) isn't lowerable — surface it
+  // as the whole expression, exactly as an `unsupported` index did
+  // before the kind existed (byte-identical; Roadmap A-1). The index keeps
+  // its own text; the surfaced node carries the element access's.
+  if (index.kind === 'unsupported' || index.kind === 'object-literal') return { ...index, raw }
+  return { kind: 'index-access', object, index, optional: !!node.questionDotToken }
+}
+
+function convertMemberCall(node: ts.CallExpression, raw: string, callee: ParsedExpr, args: ParsedExpr[]): ParsedExpr {
+  // `recv?.method(args)` is `undefined` when `recv` is nullish (#3435).
+  // The lowerings below (an `array-method` node above all) model a plain
+  // call, so the optional hop becomes an explicit guard every adapter
+  // already lowers: `recv === null || recv === undefined ? undefined :
+  // recv.method(args)`. Strict comparisons: several backends compare a
+  // loose `== null` as falsy-equal, which would swallow a present `0`.
+  if (isOptionalMember(callee)) {
+    return {
+      kind: 'conditional',
+      test: {
+        kind: 'logical',
+        op: '||',
+        left: { kind: 'binary', op: '===', left: callee.object, right: { kind: 'literal', value: null, literalType: 'null' } },
+        right: { kind: 'binary', op: '===', left: callee.object, right: { kind: 'identifier', name: 'undefined' } },
+      },
+      consequent: { kind: 'identifier', name: 'undefined' },
+      alternate: convertCallExpression(node, raw, { ...callee, optional: false }, args),
+    }
+  }
   return convertCallExpression(node, raw, callee, args)
 }
 
@@ -4496,7 +4512,8 @@ function convertCallExpression(node: ts.CallExpression, raw: string, callee: Par
     // `sortComparatorFromArrow`.
   }
 
-  return { kind: 'call', callee, args, optional: false }
+  // Recognized built-in methods are never nullish. Only a generic call needs the optional hop.
+  return { kind: 'call', callee, args, optional: !!node.questionDotToken }
 }
 
 /**

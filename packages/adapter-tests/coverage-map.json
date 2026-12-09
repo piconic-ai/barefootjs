@@ -19336,6 +19336,28 @@
         "text"
       ]
     },
+    "optional-chain-method-length": {
+      "kinds": [
+        "array-method",
+        "binary",
+        "conditional",
+        "identifier",
+        "literal",
+        "logical",
+        "member"
+      ],
+      "axes": [
+        "array-method:trim",
+        "binary:===",
+        "literal:null",
+        "literal:string",
+        "logical:??",
+        "logical:||"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
     "optional-chain-numeric-key-condition": {
       "kinds": [
         "binary",

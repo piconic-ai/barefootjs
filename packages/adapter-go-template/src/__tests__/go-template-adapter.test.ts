@@ -4443,6 +4443,16 @@ export { A }`)
       expect(result.template).toContain('bf_join (bf_slice .Items 1 3) " "')
     })
 
+    test('optional slice call lowers through bf_slice', () => {
+      const adapter = new GoTemplateAdapter()
+      const result = compileAndGenerate(`function A({ items }: { items: string[] }) {
+  return <p>{items.slice?.(1).join(',')}</p>
+}
+export { A }`, adapter)
+      expect(adapter.errors).toEqual([])
+      expect(result.template).toContain('bf_join (bf_slice .Items 1) ","')
+    })
+
     test('items.slice(start) emits the 1-arg form (no `end`)', () => {
       // 1-arg form. The Go helper's variadic `end ...int` parameter
       // distinguishes "absent" from "0"; the absent case slices to
