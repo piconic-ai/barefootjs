@@ -98,11 +98,15 @@ test.describe('static site', () => {
     const hashed = await request.get(chunk!)
     expect(hashed.headers()['cache-control']).toBe('public, max-age=31536000, immutable')
 
-    // These keep one URL across deploys, so an immutable copy would go stale.
+    // These keep one URL across deploys, so any lifetime would serve a stale
+    // copy after the next one: they stay on Workers Assets' max-age=0 and
+    // revalidate (to a 304) on every use.
     for (const path of ['/static/components/barefoot.js', '/static/globals.css']) {
       const res = await request.get(path)
       expect(res.status(), path).toBe(200)
-      expect(res.headers()['cache-control'] ?? '', path).not.toContain('immutable')
+      const cacheControl = res.headers()['cache-control'] ?? ''
+      expect(cacheControl, path).toMatch(/(^|[\s,])max-age=0($|[\s,])/)
+      expect(cacheControl, path).not.toContain('immutable')
     }
   })
 })
