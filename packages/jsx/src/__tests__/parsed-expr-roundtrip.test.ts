@@ -109,26 +109,10 @@ export const KNOWN_FAILURES: ReadonlySet<string> = new Set([
   'tree:stringifyParsedExpr:`\\${x}${y}`',
   'tree:exprToString:`a\\\\${x}`',
   'tree:stringifyParsedExpr:`a\\\\${x}`',
-  'syntax:exprToString:"a\\"b"',
-  'tree:exprToString:"a\\"b"',
-  'syntax:exprToString:\'a\\nb\'',
-  'tree:exprToString:\'a\\nb\'',
   'tree:exprToString:async x => x',
   'tree:stringifyParsedExpr:async x => x',
   'tree:exprToString:(function* () { return 1 })',
   'tree:stringifyParsedExpr:(function* () { return 1 })',
-  'syntax:exprToString:[...a]',
-  'tree:exprToString:[...a]',
-  'syntax:exprToString:({ a: x, "b-c": y, 2: z, name, ...rest, child: { v: o?.v, t: `x${y}` } })',
-  'tree:exprToString:({ a: x, "b-c": y, 2: z, name, ...rest, child: { v: o?.v, t: `x${y}` } })',
-  'syntax:exprToString:arr[{ a: 1 }]',
-  'tree:exprToString:arr[{ a: 1 }]',
-  'syntax:exprToString:typeof x',
-  'tree:exprToString:typeof x',
-  'syntax:exprToString:new Foo()',
-  'tree:exprToString:new Foo()',
-  'syntax:exprToString:x++',
-  'tree:exprToString:x++',
   'distinct:a?.[i] vs a[i]',
   'distinct:f?.(x) vs f(x)',
   'distinct:(a = 1) => a vs a => a',
@@ -138,28 +122,20 @@ export const KNOWN_FAILURES: ReadonlySet<string> = new Set([
   'distinct:(function f(x) { return f }) vs x => f',
   'distinct:arr[{ a: 1 }] vs ({ a: 1 })',
   'distinct:a >> b vs a >>> b',
-  'rewrite-syntax:exprToString:explicit',
   'rewrite-tree:exprToString:explicit',
   'rewrite-tree:stringifyParsedExpr:explicit',
-  'rewrite-syntax:exprToString:shorthand',
   'rewrite-tree:exprToString:shorthand',
   'rewrite-tree:stringifyParsedExpr:shorthand',
-  'rewrite-syntax:exprToString:spread',
   'rewrite-tree:exprToString:spread',
   'rewrite-tree:stringifyParsedExpr:spread',
-  'rewrite-syntax:exprToString:nested',
   'rewrite-tree:exprToString:nested',
   'rewrite-tree:stringifyParsedExpr:nested',
-  'rewrite-syntax:exprToString:array element',
   'rewrite-tree:exprToString:array element',
   'rewrite-tree:stringifyParsedExpr:array element',
-  'rewrite-syntax:exprToString:inline',
   'rewrite-tree:exprToString:inline',
   'rewrite-tree:stringifyParsedExpr:inline',
-  'rewrite-syntax:exprToString:fold',
   'rewrite-tree:exprToString:fold',
   'rewrite-tree:stringifyParsedExpr:fold',
-  'rewrite-syntax:exprToString:destructure',
   'rewrite-tree:exprToString:destructure',
   'rewrite-tree:stringifyParsedExpr:destructure',
   'reason:a ** b',
@@ -332,6 +308,13 @@ describe('round-trip', () => {
       })
     }
     expect(PARSED_EXPR_KINDS.filter(kind => !seen.has(kind))).toEqual([])
+  })
+
+  test('both exported names print identical text for every corpus source', () => {
+    for (const source of corpus) {
+      const tree = parseExpression(source)
+      expect(exprToString(tree), source).toBe(stringifyParsedExpr(tree))
+    }
   })
 
   test('every known failure has a check', () => {

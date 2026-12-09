@@ -1282,9 +1282,7 @@ export class MinijinjaAdapter extends DslTemplateAdapter implements IRNodeEmitte
           return `\n{% set ${tmp} = ${v} %}\n{% if ${this.wrapConditionExpr(value.expr, tmp, value.parsed)} %}\n${attr(tmp, plan.boolStr)}\n{% endif %}\n`
         }
         case 'undefined-alternate': {
-          // Pass the parsed sub-trees through (#2843 review): the string forms
-          // are `exprToString` debug text, which renders a nested object
-          // literal as a non-reparseable placeholder.
+          // Reuse the parsed branches so lowering can inspect them directly.
           const m = plan.ternary
           const cond = this.convertConditionToJinja('', m.testParsed)
           const val = this.convertExpressionToJinja('', m.consequentParsed)

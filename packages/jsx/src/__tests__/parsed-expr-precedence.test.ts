@@ -1,10 +1,10 @@
 /**
- * Printing a `ParsedExpr` keeps its tree (#3965). The parser drops
+ * Printing a `ParsedExpr` keeps its tree. The parser drops
  * parentheses, so `exprToString` and `stringifyParsedExpr` must put back
  * the ones the tree's shape needs: `(size ? A : B).xmlns` printed as
  * `size ? A : B.xmlns` reads `.xmlns` on the last arm only.
  *
- * Each case parses a source, prints it with both printers, and re-parses
+ * Each case parses a source, prints it through both exported names, and re-parses
  * the printed text: the re-parsed tree must equal the original. A case also
  * pins the printed text, so a printer that adds parentheses nowhere needed
  * is caught too.
@@ -191,7 +191,7 @@ describe('arrow bodies, arguments and elements', () => {
     // back in and adds no second pair.
     expectStringifyRoundTrip('x => ({ a: x })')
     expectStringifyRoundTrip('xs.map(x => ({ a: x }))')
-    expect(exprToString(parseExpression('x => ({ a: x })'))).toBe('x => [UNSUPPORTED: ({ a: x })]')
+    expect(exprToString(parseExpression('x => ({ a: x })'))).toBe('x => ({ a: x })')
   })
 
   test('low-precedence arguments, elements and template parts need no parentheses', () => {
@@ -206,7 +206,7 @@ describe('a nested node the parser leaves unsupported', () => {
     const tree = parseExpression('(await a).k')
     expect(stringifyParsedExpr(tree)).toBe('(await a).k')
     expect(parseExpression(stringifyParsedExpr(tree))).toEqual(tree)
-    expect(exprToString(tree)).toBe('([UNSUPPORTED: await a]).k')
+    expect(exprToString(tree)).toBe('(await a).k')
   })
 
   test('is not wrapped as an argument', () => {
@@ -232,27 +232,27 @@ describe('an object literal', () => {
     expectStringifyRoundTrip('({ a: 1 })["a"]')
     expectPrinted("({ a: 1 })['a']", '({ a: 1 })["a"]')
     expectPrinted('(({ a: 1 })).a', '({ a: 1 }).a')
-    expect(exprToString(parseExpression('({ a: 1 }).a'))).toBe('[UNSUPPORTED: ({ a: 1 })].a')
-    expect(exprToString(parseExpression("({ a: 1 })['a']"))).toBe('[UNSUPPORTED: ({ a: 1 })]["a"]')
+    expect(exprToString(parseExpression('({ a: 1 }).a'))).toBe('({ a: 1 }).a')
+    expect(exprToString(parseExpression("({ a: 1 })['a']"))).toBe('({ a: 1 })["a"]')
   })
 
   test('a concise arrow body', () => {
     expectStringifyRoundTrip('() => ({ a: 1 }).a')
     expectStringifyRoundTrip('x => ({ a: x })')
     expectStringifyRoundTrip('xs.map(x => ({ a: x }))')
-    expect(exprToString(parseExpression('() => ({ a: 1 }).a'))).toBe('() => [UNSUPPORTED: ({ a: 1 })].a')
+    expect(exprToString(parseExpression('() => ({ a: 1 }).a'))).toBe('() => ({ a: 1 }).a')
   })
 
   test('an arrow body whose leftmost operand is the literal', () => {
     expectPrinted('() => ({ a: 1 } ? 1 : 2)', '() => ({ a: 1 }) ? 1 : 2')
     expectPrinted('() => ({ a: 1 } === x)', '() => ({ a: 1 }) === x')
-    expect(exprToString(parseExpression('() => ({ a: 1 } ? 1 : 2)'))).toBe('() => [UNSUPPORTED: ({ a: 1 })] ? 1 : 2')
+    expect(exprToString(parseExpression('() => ({ a: 1 } ? 1 : 2)'))).toBe('() => ({ a: 1 }) ? 1 : 2')
   })
 
   test('a block body collapsed to its returned literal', () => {
     for (const source of ['() => { return { a: 1 } }', '() => { return ({ a: 1 }) }']) {
       expect(print(source)).toBe('() => ({ a: 1 })')
-      expect(exprToString(parseExpression(source))).toBe('() => [UNSUPPORTED: ({ a: 1 })]')
+      expect(exprToString(parseExpression(source))).toBe('() => ({ a: 1 })')
     }
     expect(print('() => { return { a: 1, b: 2 } }')).toBe('() => ({ a: 1, b: 2 })')
     expect(print('f(function () { return { a: 1 } })')).toBe('f(() => ({ a: 1 }))')
