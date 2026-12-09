@@ -203,6 +203,5 @@ export const renderer = jsxRenderer(
   // Not `{ stream: true }`: no page here suspends (no <Suspense>, no async
   // component), so streaming sends the same bytes, only with
   // `Content-Encoding: Identity`, which keeps Cloudflare from compressing
-  // the HTML (330 KB on /components instead of ~25 KB with brotli). The
-  // buffered body is also what `etag()` hashes anyway.
+  // the HTML (330 KB on /components instead of ~25 KB with brotli).
 )
