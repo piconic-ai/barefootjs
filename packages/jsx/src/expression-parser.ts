@@ -1111,31 +1111,12 @@ function convertNode(node: ts.Node, outerRaw: string, nested = false): ParsedExp
   }
 
   // Binary expression: a === b, count > 0, a + b
-  if (ts.isBinaryExpression(node)) {
-    const left = convertNode(node.left, raw, true)
-    const right = convertNode(node.right, raw, true)
-    const opToken = node.operatorToken
-
-    // Logical operators
-    if (opToken.kind === ts.SyntaxKind.AmpersandAmpersandToken) {
-      return { kind: 'logical', op: '&&', left, right }
-    }
-    if (opToken.kind === ts.SyntaxKind.BarBarToken) {
-      return { kind: 'logical', op: '||', left, right }
-    }
-    if (opToken.kind === ts.SyntaxKind.QuestionQuestionToken) {
-      return { kind: 'logical', op: '??', left, right }
-    }
-
-    // Convert operator token to string
-    const op = getOperatorString(opToken.kind)
-    return { kind: 'binary', op, left, right }
-  }
+  if (ts.isBinaryExpression(node)) return convertBinaryExpression(node, raw)
 
   // Prefix unary expression: !value, -count
   if (ts.isPrefixUnaryExpression(node)) {
     const argument = convertNode(node.operand, raw, true)
-    const op = getUnaryOperatorString(node.operator)
+    const op = operatorTokenText(node.operator)
     return { kind: 'unary', op, argument }
   }
 
@@ -1346,14 +1327,50 @@ function unloweredFunction(raw: string, reason: string): ParsedExpr {
   return { kind: 'unsupported', raw, reason, callable: true }
 }
 
+/** A binary expression: `logical` for `&&` `||` `??`, `binary` for the rest, or `unsupported` when an operand has no value form. */
+function convertBinaryExpression(node: ts.BinaryExpression, raw: string): ParsedExpr {
+  const unrepresentable = unrepresentableOperandReason(node)
+  if (unrepresentable !== null) return { kind: 'unsupported', raw, reason: unrepresentable }
+  const left = convertNode(node.left, raw, true)
+  const right = convertNode(node.right, raw, true)
+  switch (node.operatorToken.kind) {
+    case ts.SyntaxKind.AmpersandAmpersandToken: return { kind: 'logical', op: '&&', left, right }
+    case ts.SyntaxKind.BarBarToken: return { kind: 'logical', op: '||', left, right }
+    case ts.SyntaxKind.QuestionQuestionToken: return { kind: 'logical', op: '??', left, right }
+    default: return { kind: 'binary', op: operatorTokenText(node.operatorToken.kind), left, right }
+  }
+}
+
+/**
+ * Why a binary expression cannot be a `binary` node, or `null` when it can.
+ * The target of a destructuring assignment (`({ x } = props)`, `[a, b] = pair`)
+ * is a pattern, not an object or array value, and the left side of a private
+ * brand check (`#x in obj`) names a class member, not a value. Printed from
+ * expression nodes, either becomes text a JavaScript parser rejects
+ * (`({ x }) = props`, `(#x) in obj`), so the whole expression stays its source
+ * text and is refused.
+ */
+function unrepresentableOperandReason(node: ts.BinaryExpression): string | null {
+  const operator = node.operatorToken.kind
+  if (operator === ts.SyntaxKind.EqualsToken && (ts.isObjectLiteralExpression(node.left) || ts.isArrayLiteralExpression(node.left))) {
+    return 'Unsupported syntax: destructuring assignment'
+  }
+  if (operator === ts.SyntaxKind.InKeyword && ts.isPrivateIdentifier(node.left)) {
+    return 'Unsupported syntax: private name brand check'
+  }
+  return null
+}
+
 /**
  * The `unsupported` node for syntax no other form represents. `typeof x` has
  * no template lowering either; it is tagged so `unloweredOperator` reads it
  * from the tree.
  */
 function unsupportedSyntax(node: ts.Node, raw: string): ParsedExpr {
-  const reason = `Unsupported syntax: ${ts.SyntaxKind[node.kind]}`
-  return ts.isTypeOfExpression(node) ? { kind: 'unsupported', raw, reason, operator: 'typeof' } : { kind: 'unsupported', raw, reason }
+  if (ts.isTypeOfExpression(node)) {
+    return { kind: 'unsupported', raw, reason: 'Unsupported unary operator: typeof', operator: 'typeof' }
+  }
+  return { kind: 'unsupported', raw, reason: `Unsupported syntax: ${ts.SyntaxKind[node.kind]}` }
 }
 
 /**
@@ -2170,50 +2187,18 @@ function substituteDestructuredFields(
   return walk(expr)
 }
 
-/**
- * Convert TypeScript binary operator to string representation.
- */
-function getOperatorString(kind: ts.SyntaxKind): string {
-  switch (kind) {
-    // Comparison
-    case ts.SyntaxKind.EqualsEqualsToken: return '=='
-    case ts.SyntaxKind.EqualsEqualsEqualsToken: return '==='
-    case ts.SyntaxKind.ExclamationEqualsToken: return '!='
-    case ts.SyntaxKind.ExclamationEqualsEqualsToken: return '!=='
-    case ts.SyntaxKind.GreaterThanToken: return '>'
-    case ts.SyntaxKind.LessThanToken: return '<'
-    case ts.SyntaxKind.GreaterThanEqualsToken: return '>='
-    case ts.SyntaxKind.LessThanEqualsToken: return '<='
-
-    // Arithmetic
-    case ts.SyntaxKind.PlusToken: return '+'
-    case ts.SyntaxKind.MinusToken: return '-'
-    case ts.SyntaxKind.AsteriskToken: return '*'
-    case ts.SyntaxKind.SlashToken: return '/'
-    case ts.SyntaxKind.PercentToken: return '%'
-
-    default: return 'unknown'
-  }
-}
-
-/**
- * Convert TypeScript prefix unary operator to string representation.
- */
-function getUnaryOperatorString(op: ts.PrefixUnaryOperator): string {
-  switch (op) {
-    case ts.SyntaxKind.ExclamationToken: return '!'
-    case ts.SyntaxKind.MinusToken: return '-'
-    case ts.SyntaxKind.PlusToken: return '+'
-    case ts.SyntaxKind.TildeToken: return '~'
-    default: return 'unknown'
-  }
+/** Binary and prefix operator tokens always have a fixed spelling in the TypeScript grammar. */
+function operatorTokenText(kind: ts.BinaryOperator | ts.PrefixUnaryOperator): string {
+  const text = ts.tokenToString(kind)
+  if (text === undefined) throw new Error(`Missing operator spelling for ${ts.SyntaxKind[kind]}`)
+  return text
 }
 
 // =============================================================================
 // Support Checking
 // =============================================================================
 
-/** The `binary` operators a template lowers: comparison and arithmetic. Any other parses as `'unknown'`. */
+/** The `binary` operators a template lowers: comparison and arithmetic. */
 const TEMPLATE_BINARY_OPERATORS: ReadonlySet<string> = new Set(['===', '==', '!==', '!=', '>', '<', '>=', '<=', '+', '-', '*', '/', '%'])
 
 /** The `unary` operators a template lowers: negation and numeric `-` / `+`. */
@@ -2222,8 +2207,8 @@ const TEMPLATE_UNARY_OPERATORS: ReadonlySet<string> = new Set(['!', '-', '+'])
 /**
  * The operator `expr` applies, when it is one no template lowers: a
  * `binary` operator outside comparison and arithmetic (`**`, a bitwise or
- * shift operator, `in`, `instanceof`; all parse as `'unknown'`), a `unary`
- * one other than `!`, `-` and `+` (`~`), or `typeof`. `null` for any other
+ * shift operator, `in`, `instanceof`, assignment or comma), a `unary`
+ * one other than `!`, `-` and `+` (`~`, `++`, `--`), or `typeof`. `null` for any other
  * node, children not looked at. The support check refuses the same
  * operators (`checkSupport`), so a value position the check classifies
  * opaque for one of them has no server value at all.
@@ -2540,7 +2525,7 @@ function checkSupport(
         return { supported: true, level: 'L3' }
       }
 
-      return { supported: false, reason: `Unknown operator: ${expr.op}` }
+      return { supported: false, reason: `Unsupported binary operator: ${expr.op}` }
     }
 
     case 'unary': {
@@ -3400,6 +3385,7 @@ function memberText(expr: Extract<ParsedExpr, { kind: 'member' }>): string {
 function binaryText(expr: Extract<ParsedExpr, { kind: 'binary' | 'logical' }>): string {
   const left = parenthesize(printJs(expr.left), binaryOperandNeedsParens(expr, expr.left, 'left'))
   const right = parenthesize(printJs(expr.right), binaryOperandNeedsParens(expr, expr.right, 'right'))
+  if (expr.op === ',') return `${left}, ${right}`
   return `${left} ${expr.op} ${right}`
 }
 
@@ -3822,7 +3808,7 @@ export function freeIdentifiers(expr: ParsedExpr): Set<string> | null {
 
 // Operators the evaluator implements (Go `eval.go` evalBinary / evalUnary, Perl
 // `Evaluator.pm` _binary / _unary). An op outside these sets — loose `==`,
-// `instanceof`, `**`, bitwise/shift, or the parser's `'unknown'` sentinel — is
+// `instanceof`, `**`, bitwise/shift, or assignment — is
 // refused so the body falls back to BF101 rather than serializing an op the
 // evaluator would silently mis-handle.
 const EVAL_BINARY_OPS: ReadonlySet<string> = new Set([

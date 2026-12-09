@@ -256,13 +256,8 @@ const SUBJECT: Record<ServerRead['kind'], (name: string) => string> = {
   function: name => `Function '${name}' returns`,
 }
 
-/** How the message names the operator of `node`: an `'unknown'` one parsed without its token. */
 function operatorText(node: ParsedExpr): string {
-  const operator = unloweredOperator(node)
-  if (operator !== 'unknown') return `\`${operator}\``
-  return node.kind === 'binary'
-    ? 'a binary operator other than comparison and arithmetic (`**`, a bitwise or shift operator, `in`, `instanceof`)'
-    : 'a prefix `++` / `--`'
+  return `\`${unloweredOperator(node)}\``
 }
 
 const FIX = 'Pre-compute the value in the backend and pass it as a prop'

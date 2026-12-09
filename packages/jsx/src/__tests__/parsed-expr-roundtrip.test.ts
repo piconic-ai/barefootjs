@@ -11,90 +11,6 @@ const printers = Object.entries({ exprToString, stringifyParsedExpr })
 // An id names one property and excuses only that property, so other regressions stay visible.
 // This set may only shrink as the parser and printers become faithful. Delete it when empty.
 export const KNOWN_FAILURES: ReadonlySet<string> = new Set([
-  'syntax:exprToString:a ** b',
-  'tree:exprToString:a ** b',
-  'syntax:stringifyParsedExpr:a ** b',
-  'tree:stringifyParsedExpr:a ** b',
-  'syntax:exprToString:a = b',
-  'tree:exprToString:a = b',
-  'syntax:stringifyParsedExpr:a = b',
-  'tree:stringifyParsedExpr:a = b',
-  'syntax:exprToString:a ??= b',
-  'tree:exprToString:a ??= b',
-  'syntax:stringifyParsedExpr:a ??= b',
-  'tree:stringifyParsedExpr:a ??= b',
-  'syntax:exprToString:a & b',
-  'tree:exprToString:a & b',
-  'syntax:stringifyParsedExpr:a & b',
-  'tree:stringifyParsedExpr:a & b',
-  'syntax:exprToString:a ^ b',
-  'tree:exprToString:a ^ b',
-  'syntax:stringifyParsedExpr:a ^ b',
-  'tree:stringifyParsedExpr:a ^ b',
-  'syntax:exprToString:a += b',
-  'tree:exprToString:a += b',
-  'syntax:stringifyParsedExpr:a += b',
-  'tree:stringifyParsedExpr:a += b',
-  'syntax:exprToString:a << b',
-  'tree:exprToString:a << b',
-  'syntax:stringifyParsedExpr:a << b',
-  'tree:stringifyParsedExpr:a << b',
-  'syntax:exprToString:a >> b',
-  'tree:exprToString:a >> b',
-  'syntax:stringifyParsedExpr:a >> b',
-  'tree:stringifyParsedExpr:a >> b',
-  'syntax:exprToString:a >>> b',
-  'tree:exprToString:a >>> b',
-  'syntax:stringifyParsedExpr:a >>> b',
-  'tree:stringifyParsedExpr:a >>> b',
-  'syntax:exprToString:a | b',
-  'tree:exprToString:a | b',
-  'syntax:stringifyParsedExpr:a | b',
-  'tree:stringifyParsedExpr:a | b',
-  'syntax:exprToString:a in b',
-  'tree:exprToString:a in b',
-  'syntax:stringifyParsedExpr:a in b',
-  'tree:stringifyParsedExpr:a in b',
-  'syntax:exprToString:a instanceof b',
-  'tree:exprToString:a instanceof b',
-  'syntax:stringifyParsedExpr:a instanceof b',
-  'tree:stringifyParsedExpr:a instanceof b',
-  'syntax:exprToString:a, b',
-  'tree:exprToString:a, b',
-  'syntax:stringifyParsedExpr:a, b',
-  'tree:stringifyParsedExpr:a, b',
-  'syntax:exprToString:a += 1',
-  'tree:exprToString:a += 1',
-  'syntax:stringifyParsedExpr:a += 1',
-  'tree:stringifyParsedExpr:a += 1',
-  'syntax:exprToString:a | 0',
-  'tree:exprToString:a | 0',
-  'syntax:stringifyParsedExpr:a | 0',
-  'tree:stringifyParsedExpr:a | 0',
-  'syntax:exprToString:a << 1',
-  'tree:exprToString:a << 1',
-  'syntax:stringifyParsedExpr:a << 1',
-  'tree:stringifyParsedExpr:a << 1',
-  'syntax:exprToString:a >> 1',
-  'tree:exprToString:a >> 1',
-  'syntax:stringifyParsedExpr:a >> 1',
-  'tree:stringifyParsedExpr:a >> 1',
-  'syntax:exprToString:a >>> 1',
-  'tree:exprToString:a >>> 1',
-  'syntax:stringifyParsedExpr:a >>> 1',
-  'tree:stringifyParsedExpr:a >>> 1',
-  'syntax:exprToString:\'k\' in o',
-  'tree:exprToString:\'k\' in o',
-  'syntax:stringifyParsedExpr:\'k\' in o',
-  'tree:stringifyParsedExpr:\'k\' in o',
-  'syntax:exprToString:o instanceof C',
-  'tree:exprToString:o instanceof C',
-  'syntax:stringifyParsedExpr:o instanceof C',
-  'tree:stringifyParsedExpr:o instanceof C',
-  'tree:exprToString:++x',
-  'tree:stringifyParsedExpr:++x',
-  'tree:exprToString:--x',
-  'tree:stringifyParsedExpr:--x',
   'tree:exprToString:a?.b',
   'tree:stringifyParsedExpr:a?.b',
   'tree:exprToString:a?.[0]',
@@ -117,11 +33,8 @@ export const KNOWN_FAILURES: ReadonlySet<string> = new Set([
   'distinct:f?.(x) vs f(x)',
   'distinct:(a = 1) => a vs a => a',
   'distinct:(...xs) => xs vs xs => xs',
-  'distinct:a & b vs a | b',
-  'distinct:++x vs --x',
   'distinct:(function f(x) { return f }) vs x => f',
   'distinct:arr[{ a: 1 }] vs ({ a: 1 })',
-  'distinct:a >> b vs a >>> b',
   'rewrite-tree:exprToString:explicit',
   'rewrite-tree:stringifyParsedExpr:explicit',
   'rewrite-tree:exprToString:shorthand',
@@ -138,67 +51,6 @@ export const KNOWN_FAILURES: ReadonlySet<string> = new Set([
   'rewrite-tree:stringifyParsedExpr:fold',
   'rewrite-tree:exprToString:destructure',
   'rewrite-tree:stringifyParsedExpr:destructure',
-  'reason:a ** b',
-  'operator:a ** b',
-  'refusal:exprToString:a ** b',
-  'refusal:stringifyParsedExpr:a ** b',
-  'reason:a & b',
-  'operator:a & b',
-  'refusal:exprToString:a & b',
-  'refusal:stringifyParsedExpr:a & b',
-  'reason:a | b',
-  'operator:a | b',
-  'refusal:exprToString:a | b',
-  'refusal:stringifyParsedExpr:a | b',
-  'reason:a ^ b',
-  'operator:a ^ b',
-  'refusal:exprToString:a ^ b',
-  'refusal:stringifyParsedExpr:a ^ b',
-  'reason:a << b',
-  'operator:a << b',
-  'refusal:exprToString:a << b',
-  'refusal:stringifyParsedExpr:a << b',
-  'reason:a >> b',
-  'operator:a >> b',
-  'refusal:exprToString:a >> b',
-  'refusal:stringifyParsedExpr:a >> b',
-  'reason:a >>> b',
-  'operator:a >>> b',
-  'refusal:exprToString:a >>> b',
-  'refusal:stringifyParsedExpr:a >>> b',
-  'reason:a in b',
-  'operator:a in b',
-  'refusal:exprToString:a in b',
-  'refusal:stringifyParsedExpr:a in b',
-  'reason:a instanceof b',
-  'operator:a instanceof b',
-  'refusal:exprToString:a instanceof b',
-  'refusal:stringifyParsedExpr:a instanceof b',
-  'reason:a = b',
-  'operator:a = b',
-  'refusal:exprToString:a = b',
-  'refusal:stringifyParsedExpr:a = b',
-  'reason:a += b',
-  'operator:a += b',
-  'refusal:exprToString:a += b',
-  'refusal:stringifyParsedExpr:a += b',
-  'reason:a ??= b',
-  'operator:a ??= b',
-  'refusal:exprToString:a ??= b',
-  'refusal:stringifyParsedExpr:a ??= b',
-  'reason:a, b',
-  'operator:a, b',
-  'refusal:exprToString:a, b',
-  'refusal:stringifyParsedExpr:a, b',
-  'reason:++x',
-  'operator:++x',
-  'refusal:exprToString:++x',
-  'refusal:stringifyParsedExpr:++x',
-  'reason:--x',
-  'operator:--x',
-  'refusal:exprToString:--x',
-  'refusal:stringifyParsedExpr:--x',
-  'reason:typeof x',
 ])
 
 const registered = new Set<string>()
@@ -233,17 +85,32 @@ function structure(tree: ParsedExpr): unknown {
   }))
 }
 
+// The TypeScript parser accepts text a JavaScript engine rejects (`({ x }) = props` is only a checker error
+// there), so the engine's own parser has the last word. Compiling does not run the code.
+function engineSyntaxError(text: string): string | null {
+  try {
+    new Function(`return ${text}`)
+    return null
+  } catch (error) {
+    return error instanceof Error ? error.message : String(error)
+  }
+}
+
 // Parse in expression position so object and function expressions retain their grammar.
 function prepareSyntax(printed: string) {
   const text = `(${printed}\n)`
   const fileName = 'printed.js'
   const file = ts.createSourceFile(fileName, text, ts.ScriptTarget.Latest, false, ts.ScriptKind.JS)
   const { diagnostics } = ts.transpileModule(text, { fileName, reportDiagnostics: true })
+  const engineError = engineSyntaxError(text)
   const [statement] = file.statements
   const singleExpression = file.statements.length === 1 && statement !== undefined && ts.isExpressionStatement(statement)
     && ts.isParenthesizedExpression(statement.expression)
   return {
-    diagnostics: diagnostics?.map(d => ts.flattenDiagnosticMessageText(d.messageText, '\n')) ?? [],
+    diagnostics: [
+      ...(diagnostics?.map(d => ts.flattenDiagnosticMessageText(d.messageText, '\n')) ?? []),
+      ...(engineError === null ? [] : [engineError]),
+    ],
     singleExpression,
   }
 }
@@ -279,8 +146,12 @@ test('a known tree mismatch exposes invalid printed syntax', () => {
 })
 
 const binary = ['+', '-', '*', '/', '%', '===', '!==', '==', '!=', '<', '<=', '>', '>=',
-  '&&', '||', '??', '**', '=', '??=', '&', '^', '+=','<<', '>>', '>>>', '|', 'in', 'instanceof']
+  '&&', '||', '??', '**', '=', '??=', '&', '^', '+=', '<<', '>>', '>>>', '|', 'in', 'instanceof',
+  '-=', '*=', '/=', '%=', '**=', '<<=', '>>=', '>>>=', '&=', '|=', '^=', '&&=', '||=']
 const corpus = [
+  '(-a) ** b', 'a ** -b', 'a ** b ** c', '(a ** b) ** c', 'a = b = c', '(a = b) + c',
+  'a | b & c', '(a | b) & c', 'a + b | c', 'a << b + c', '(a, b) + c', 'f((a, b))',
+  'x ? (a, b) : c', "'k' in o && o instanceof C", 'a **= 2', 'a ||= b',
   ...binary.map(op => `a ${op} b`), 'a, b', 'a += 1', 'a | 0', 'a << 1', 'a >> 1', 'a >>> 1',
   "'k' in o", 'o instanceof C', '!a', '-a', '+a', '~a', '++x', '--x',
   'a?.b', 'a?.[0]', 'a?.[i]', 'f?.(x)', 'f(a)?.c', 'a[i]', 'a["k"]',
@@ -296,6 +167,7 @@ const corpus = [
   'a.repeat(2)', 'a.padStart(4, b)', 'a.padEnd(4, b)',
   'a.flat()', 'a.flat(0)', 'a.flat(-1)', 'a.flat(2)', 'a.flat(Infinity)', 'a.flat(depth)',
   'typeof x', 'new Foo()', 'x++',
+  '({ x } = props)', '([{ x }] = props)', '[a, b] = pair', 'f(({ x } = props))', 'x => ({ x } = props)',
 ]
 
 describe('round-trip', () => {
@@ -315,6 +187,16 @@ describe('round-trip', () => {
       const tree = parseExpression(source)
       expect(exprToString(tree), source).toBe(stringifyParsedExpr(tree))
     }
+  })
+
+  test('an assignment target or brand check the tree cannot hold stays unsupported, with its source', () => {
+    for (const source of ['({ x } = props)', '([{ x }] = props)', '[a, b] = pair', '#x in o']) {
+      const tree = parseExpression(source)
+      expect(tree.kind, source).toBe('unsupported')
+      expect(isSupported(tree).supported, source).toBe(false)
+    }
+    // A plain target keeps its operands, so a rewrite still reaches them.
+    expect(parseExpression('a.b = c').kind).toBe('binary')
   })
 
   test('every known failure has a check', () => {
@@ -370,7 +252,8 @@ describe('rewrite', () => {
 
 describe('loud refusal', () => {
   const cases = [
-    ...['**', '&', '|', '^', '<<', '>>', '>>>', 'in', 'instanceof', '=', '+=', '??=']
+    ...['**', '&', '|', '^', '<<', '>>', '>>>', 'in', 'instanceof', '=', '+=', '??=',
+      '-=', '*=', '/=', '%=', '**=', '<<=', '>>=', '>>>=', '&=', '|=', '^=', '&&=', '||=']
       .map(op => [op, `a ${op} b`]),
     [',', 'a, b'], ['~', '~a'], ['++', '++x'], ['--', '--x'], ['typeof', 'typeof x'],
   ]
