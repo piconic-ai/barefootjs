@@ -20694,56 +20694,6 @@
           }
         }
       },
-      "spread-bag-unsafe-attr-names": {
-        "blade": {
-          "kind": "render",
-          "limitations": [
-            "spread-bag-unsafe-attr-name"
-          ]
-        },
-        "erb": {
-          "kind": "render",
-          "limitations": [
-            "spread-bag-unsafe-attr-name"
-          ]
-        },
-        "jinja": {
-          "kind": "render",
-          "limitations": [
-            "spread-bag-unsafe-attr-name"
-          ]
-        },
-        "minijinja": {
-          "kind": "render",
-          "limitations": [
-            "spread-bag-unsafe-attr-name"
-          ]
-        },
-        "mojolicious": {
-          "kind": "render",
-          "limitations": [
-            "spread-bag-unsafe-attr-name"
-          ]
-        },
-        "pebble": {
-          "kind": "render",
-          "limitations": [
-            "spread-bag-unsafe-attr-name"
-          ]
-        },
-        "twig": {
-          "kind": "render",
-          "limitations": [
-            "spread-bag-unsafe-attr-name"
-          ]
-        },
-        "xslate": {
-          "kind": "render",
-          "limitations": [
-            "spread-bag-unsafe-attr-name"
-          ]
-        }
-      },
       "spread-closed-rest-boolean-case-keys": {
         "blade": {
           "kind": "render",
@@ -24355,10 +24305,6 @@
         "description": "A `.toSorted()` comparator outside the evaluator and the descriptor — DSL diagnostic",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/sort-opaque-comparator.ts"
       },
-      "spread-bag-unsafe-attr-names": {
-        "description": "Spread bag keys that are not one attribute name are dropped, valid keys render",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/spread-bag-unsafe-attr-names.ts"
-      },
       "spread-closed-rest-boolean-case-keys": {
         "description": "Closed rest keys hidden and HIDDEN render as separate writes, beside a bare hidden",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/spread-closed-rest-boolean-case-keys.ts"
@@ -27232,26 +27178,6 @@
         "jinja",
         "minijinja",
         "mojolicious",
-        "twig",
-        "xslate"
-      ]
-    },
-    "spread-bag-unsafe-attr-name": {
-      "title": "A spread bag key that is not one attribute name",
-      "kind": "silent",
-      "given": "an open spread bag (a record prop, an index-signature rest, a signal getter) carrying a key with a space, `=`, `>`, `<`, `/` or a quote (`{ \"x onmouseover=alert(1)\": \"x\" }`)",
-      "expected": "the key is dropped, and the bag's valid keys render",
-      "actual": "Renders the key into the markup as it is, so it can close the attribute or add another one (`x onmouseover=alert(1)=\"x\"`)",
-      "fixtures": [
-        "spread-bag-unsafe-attr-names"
-      ],
-      "adapters": [
-        "blade",
-        "erb",
-        "jinja",
-        "minijinja",
-        "mojolicious",
-        "pebble",
         "twig",
         "xslate"
       ]

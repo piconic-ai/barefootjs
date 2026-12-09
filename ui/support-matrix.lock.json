@@ -10739,12 +10739,6 @@
               ]
             },
             {
-              "fixture": "spread-bag-unsafe-attr-names",
-              "limitations": [
-                "spread-bag-unsafe-attr-name"
-              ]
-            },
-            {
               "fixture": "spread-closed-rest-repeated-after-bag",
               "limitations": [
                 "closed-rest-repeated"
@@ -11574,12 +11568,6 @@
               "fixture": "sort-opaque-comparator",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "spread-bag-unsafe-attr-names",
-              "limitations": [
-                "spread-bag-unsafe-attr-name"
               ]
             },
             {
@@ -13559,12 +13547,6 @@
               ]
             },
             {
-              "fixture": "spread-bag-unsafe-attr-names",
-              "limitations": [
-                "spread-bag-unsafe-attr-name"
-              ]
-            },
-            {
               "fixture": "spread-closed-rest-repeated-after-bag",
               "limitations": [
                 "closed-rest-repeated"
@@ -14421,12 +14403,6 @@
               ]
             },
             {
-              "fixture": "spread-bag-unsafe-attr-names",
-              "limitations": [
-                "spread-bag-unsafe-attr-name"
-              ]
-            },
-            {
               "fixture": "spread-closed-rest-repeated-after-bag",
               "limitations": [
                 "closed-rest-repeated"
@@ -15268,12 +15244,6 @@
               "fixture": "sort-opaque-comparator",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "spread-bag-unsafe-attr-names",
-              "limitations": [
-                "spread-bag-unsafe-attr-name"
               ]
             },
             {
@@ -16127,12 +16097,6 @@
               ]
             },
             {
-              "fixture": "spread-bag-unsafe-attr-names",
-              "limitations": [
-                "spread-bag-unsafe-attr-name"
-              ]
-            },
-            {
               "fixture": "spread-closed-rest-repeated-after-bag",
               "limitations": [
                 "closed-rest-repeated"
@@ -16968,12 +16932,6 @@
               "fixture": "sort-opaque-comparator",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "spread-bag-unsafe-attr-names",
-              "limitations": [
-                "spread-bag-unsafe-attr-name"
               ]
             },
             {
@@ -17824,12 +17782,6 @@
               "fixture": "sort-opaque-comparator",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "spread-bag-unsafe-attr-names",
-              "limitations": [
-                "spread-bag-unsafe-attr-name"
               ]
             },
             {
@@ -20137,12 +20089,6 @@
               ]
             },
             {
-              "fixture": "spread-bag-unsafe-attr-names",
-              "limitations": [
-                "spread-bag-unsafe-attr-name"
-              ]
-            },
-            {
               "fixture": "spread-closed-rest-boolean-case-keys",
               "limitations": [
                 "rest-key-boolean-name-case"
@@ -21254,12 +21200,6 @@
               "fixture": "sort-opaque-comparator",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "spread-bag-unsafe-attr-names",
-              "limitations": [
-                "spread-bag-unsafe-attr-name"
               ]
             },
             {
@@ -24061,12 +24001,6 @@
               ]
             },
             {
-              "fixture": "spread-bag-unsafe-attr-names",
-              "limitations": [
-                "spread-bag-unsafe-attr-name"
-              ]
-            },
-            {
               "fixture": "spread-closed-rest-boolean-case-keys",
               "limitations": [
                 "rest-key-boolean-name-case"
@@ -25229,12 +25163,6 @@
               ]
             },
             {
-              "fixture": "spread-bag-unsafe-attr-names",
-              "limitations": [
-                "spread-bag-unsafe-attr-name"
-              ]
-            },
-            {
               "fixture": "spread-closed-rest-boolean-case-keys",
               "limitations": [
                 "rest-key-boolean-name-case"
@@ -26382,12 +26310,6 @@
               "fixture": "sort-opaque-comparator",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "spread-bag-unsafe-attr-names",
-              "limitations": [
-                "spread-bag-unsafe-attr-name"
               ]
             },
             {
@@ -27553,12 +27475,6 @@
               ]
             },
             {
-              "fixture": "spread-bag-unsafe-attr-names",
-              "limitations": [
-                "spread-bag-unsafe-attr-name"
-              ]
-            },
-            {
               "fixture": "spread-closed-rest-boolean-case-keys",
               "limitations": [
                 "rest-key-boolean-name-case"
@@ -28688,12 +28604,6 @@
               "fixture": "sort-opaque-comparator",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "spread-bag-unsafe-attr-names",
-              "limitations": [
-                "spread-bag-unsafe-attr-name"
               ]
             },
             {
@@ -29844,12 +29754,6 @@
               "fixture": "sort-opaque-comparator",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "spread-bag-unsafe-attr-names",
-              "limitations": [
-                "spread-bag-unsafe-attr-name"
               ]
             },
             {
@@ -31368,12 +31272,6 @@
               ]
             },
             {
-              "fixture": "spread-bag-unsafe-attr-names",
-              "limitations": [
-                "spread-bag-unsafe-attr-name"
-              ]
-            },
-            {
               "fixture": "spread-closed-rest-boolean-case-keys",
               "limitations": [
                 "rest-key-boolean-name-case"
@@ -32251,12 +32149,6 @@
               "fixture": "sort-opaque-comparator",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "spread-bag-unsafe-attr-names",
-              "limitations": [
-                "spread-bag-unsafe-attr-name"
               ]
             },
             {
@@ -34410,12 +34302,6 @@
               ]
             },
             {
-              "fixture": "spread-bag-unsafe-attr-names",
-              "limitations": [
-                "spread-bag-unsafe-attr-name"
-              ]
-            },
-            {
               "fixture": "spread-closed-rest-boolean-case-keys",
               "limitations": [
                 "rest-key-boolean-name-case"
@@ -35311,12 +35197,6 @@
               "fixture": "sort-opaque-comparator",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "spread-bag-unsafe-attr-names",
-              "limitations": [
-                "spread-bag-unsafe-attr-name"
               ]
             },
             {
@@ -36224,12 +36104,6 @@
               ]
             },
             {
-              "fixture": "spread-bag-unsafe-attr-names",
-              "limitations": [
-                "spread-bag-unsafe-attr-name"
-              ]
-            },
-            {
               "fixture": "spread-closed-rest-boolean-case-keys",
               "limitations": [
                 "rest-key-boolean-name-case"
@@ -37128,12 +37002,6 @@
               ]
             },
             {
-              "fixture": "spread-bag-unsafe-attr-names",
-              "limitations": [
-                "spread-bag-unsafe-attr-name"
-              ]
-            },
-            {
               "fixture": "spread-closed-rest-boolean-case-keys",
               "limitations": [
                 "rest-key-boolean-name-case"
@@ -38005,12 +37873,6 @@
               "fixture": "sort-opaque-comparator",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "spread-bag-unsafe-attr-names",
-              "limitations": [
-                "spread-bag-unsafe-attr-name"
               ]
             },
             {
@@ -38903,12 +38765,6 @@
               "fixture": "sort-opaque-comparator",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "spread-bag-unsafe-attr-names",
-              "limitations": [
-                "spread-bag-unsafe-attr-name"
               ]
             },
             {
@@ -49778,12 +49634,6 @@
               ]
             },
             {
-              "fixture": "spread-bag-unsafe-attr-names",
-              "limitations": [
-                "spread-bag-unsafe-attr-name"
-              ]
-            },
-            {
               "fixture": "spread-closed-rest-repeated-after-bag",
               "limitations": [
                 "closed-rest-repeated"
@@ -50277,12 +50127,6 @@
               "fixture": "signal-seed-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
-              ]
-            },
-            {
-              "fixture": "spread-bag-unsafe-attr-names",
-              "limitations": [
-                "spread-bag-unsafe-attr-name"
               ]
             },
             {
@@ -51326,12 +51170,6 @@
               ]
             },
             {
-              "fixture": "spread-bag-unsafe-attr-names",
-              "limitations": [
-                "spread-bag-unsafe-attr-name"
-              ]
-            },
-            {
               "fixture": "spread-closed-rest-repeated-after-bag",
               "limitations": [
                 "closed-rest-repeated"
@@ -51825,12 +51663,6 @@
               "fixture": "signal-seed-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
-              ]
-            },
-            {
-              "fixture": "spread-bag-unsafe-attr-names",
-              "limitations": [
-                "spread-bag-unsafe-attr-name"
               ]
             },
             {
@@ -52333,12 +52165,6 @@
               "fixture": "signal-seed-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
-              ]
-            },
-            {
-              "fixture": "spread-bag-unsafe-attr-names",
-              "limitations": [
-                "spread-bag-unsafe-attr-name"
               ]
             },
             {
@@ -52850,12 +52676,6 @@
               ]
             },
             {
-              "fixture": "spread-bag-unsafe-attr-names",
-              "limitations": [
-                "spread-bag-unsafe-attr-name"
-              ]
-            },
-            {
               "fixture": "spread-closed-rest-repeated-after-bag",
               "limitations": [
                 "closed-rest-repeated"
@@ -53331,12 +53151,6 @@
               "fixture": "signal-seed-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
-              ]
-            },
-            {
-              "fixture": "spread-bag-unsafe-attr-names",
-              "limitations": [
-                "spread-bag-unsafe-attr-name"
               ]
             },
             {
@@ -53833,12 +53647,6 @@
               "fixture": "signal-seed-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
-              ]
-            },
-            {
-              "fixture": "spread-bag-unsafe-attr-names",
-              "limitations": [
-                "spread-bag-unsafe-attr-name"
               ]
             },
             {
@@ -66448,12 +66256,6 @@
               ]
             },
             {
-              "fixture": "spread-bag-unsafe-attr-names",
-              "limitations": [
-                "spread-bag-unsafe-attr-name"
-              ]
-            },
-            {
               "fixture": "spread-closed-rest-repeated",
               "limitations": [
                 "closed-rest-repeated"
@@ -67187,12 +66989,6 @@
               "fixture": "sort-opaque-comparator",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "spread-bag-unsafe-attr-names",
-              "limitations": [
-                "spread-bag-unsafe-attr-name"
               ]
             },
             {
@@ -69016,12 +68812,6 @@
               ]
             },
             {
-              "fixture": "spread-bag-unsafe-attr-names",
-              "limitations": [
-                "spread-bag-unsafe-attr-name"
-              ]
-            },
-            {
               "fixture": "spread-closed-rest-repeated",
               "limitations": [
                 "closed-rest-repeated"
@@ -69767,12 +69557,6 @@
               "fixture": "sort-opaque-comparator",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "spread-bag-unsafe-attr-names",
-              "limitations": [
-                "spread-bag-unsafe-attr-name"
               ]
             },
             {
@@ -70524,12 +70308,6 @@
               ]
             },
             {
-              "fixture": "spread-bag-unsafe-attr-names",
-              "limitations": [
-                "spread-bag-unsafe-attr-name"
-              ]
-            },
-            {
               "fixture": "spread-closed-rest-repeated",
               "limitations": [
                 "closed-rest-repeated"
@@ -71278,12 +71056,6 @@
               ]
             },
             {
-              "fixture": "spread-bag-unsafe-attr-names",
-              "limitations": [
-                "spread-bag-unsafe-attr-name"
-              ]
-            },
-            {
               "fixture": "spread-closed-rest-repeated",
               "limitations": [
                 "closed-rest-repeated"
@@ -72011,12 +71783,6 @@
               "fixture": "sort-opaque-comparator",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "spread-bag-unsafe-attr-names",
-              "limitations": [
-                "spread-bag-unsafe-attr-name"
               ]
             },
             {
@@ -72759,12 +72525,6 @@
               "fixture": "sort-opaque-comparator",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "spread-bag-unsafe-attr-names",
-              "limitations": [
-                "spread-bag-unsafe-attr-name"
               ]
             },
             {
