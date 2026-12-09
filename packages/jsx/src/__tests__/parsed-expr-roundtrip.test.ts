@@ -8,76 +8,127 @@ import {
 
 const printers = Object.entries({ exprToString, stringifyParsedExpr })
 
+// An id names one property and excuses only that property, so other regressions stay visible.
 // This set may only shrink as the parser and printers become faithful. Delete it when empty.
 export const KNOWN_FAILURES: ReadonlySet<string> = new Set([
-  'roundtrip:exprToString:a ** b',
-  'roundtrip:stringifyParsedExpr:a ** b',
-  'roundtrip:exprToString:a = b',
-  'roundtrip:stringifyParsedExpr:a = b',
-  'roundtrip:exprToString:a ??= b',
-  'roundtrip:stringifyParsedExpr:a ??= b',
-  'roundtrip:exprToString:a & b',
-  'roundtrip:stringifyParsedExpr:a & b',
-  'roundtrip:exprToString:a ^ b',
-  'roundtrip:stringifyParsedExpr:a ^ b',
-  'roundtrip:exprToString:a += b',
-  'roundtrip:stringifyParsedExpr:a += b',
-  'roundtrip:exprToString:a << b',
-  'roundtrip:stringifyParsedExpr:a << b',
-  'roundtrip:exprToString:a >> b',
-  'roundtrip:stringifyParsedExpr:a >> b',
-  'roundtrip:exprToString:a >>> b',
-  'roundtrip:stringifyParsedExpr:a >>> b',
-  'roundtrip:exprToString:a | b',
-  'roundtrip:stringifyParsedExpr:a | b',
-  'roundtrip:exprToString:a in b',
-  'roundtrip:stringifyParsedExpr:a in b',
-  'roundtrip:exprToString:a instanceof b',
-  'roundtrip:stringifyParsedExpr:a instanceof b',
-  'roundtrip:exprToString:a, b',
-  'roundtrip:stringifyParsedExpr:a, b',
-  'roundtrip:exprToString:a += 1',
-  'roundtrip:stringifyParsedExpr:a += 1',
-  'roundtrip:exprToString:a | 0',
-  'roundtrip:stringifyParsedExpr:a | 0',
-  'roundtrip:exprToString:a << 1',
-  'roundtrip:stringifyParsedExpr:a << 1',
-  'roundtrip:exprToString:a >> 1',
-  'roundtrip:stringifyParsedExpr:a >> 1',
-  'roundtrip:exprToString:a >>> 1',
-  'roundtrip:stringifyParsedExpr:a >>> 1',
-  'roundtrip:exprToString:\'k\' in o',
-  'roundtrip:stringifyParsedExpr:\'k\' in o',
-  'roundtrip:exprToString:o instanceof C',
-  'roundtrip:stringifyParsedExpr:o instanceof C',
-  'roundtrip:exprToString:++x',
-  'roundtrip:stringifyParsedExpr:++x',
-  'roundtrip:exprToString:--x',
-  'roundtrip:stringifyParsedExpr:--x',
-  'roundtrip:exprToString:a?.b',
-  'roundtrip:stringifyParsedExpr:a?.b',
-  'roundtrip:exprToString:a?.[0]',
-  'roundtrip:stringifyParsedExpr:a?.[0]',
-  'roundtrip:exprToString:f(a)?.c',
-  'roundtrip:stringifyParsedExpr:f(a)?.c',
-  'roundtrip:exprToString:`a\\`b${x}`',
-  'roundtrip:stringifyParsedExpr:`a\\`b${x}`',
-  'roundtrip:exprToString:`\\${x}${y}`',
-  'roundtrip:stringifyParsedExpr:`\\${x}${y}`',
-  'roundtrip:exprToString:`a\\\\${x}`',
-  'roundtrip:stringifyParsedExpr:`a\\\\${x}`',
-  'roundtrip:exprToString:"a\\"b"',
-  'roundtrip:exprToString:\'a\\nb\'',
-  'roundtrip:exprToString:async x => x',
-  'roundtrip:stringifyParsedExpr:async x => x',
-  'roundtrip:exprToString:(function* () { return 1 })',
-  'roundtrip:stringifyParsedExpr:(function* () { return 1 })',
-  'roundtrip:exprToString:[...a]',
-  'roundtrip:exprToString:({ a: x, "b-c": y, 2: z, name, ...rest, child: { v: o?.v, t: `x${y}` } })',
-  'roundtrip:exprToString:arr[{ a: 1 }]',
-  'roundtrip:exprToString:typeof x',
-  'roundtrip:exprToString:new Foo()',
-  'roundtrip:exprToString:x++',
+  'syntax:exprToString:a ** b',
+  'tree:exprToString:a ** b',
+  'syntax:stringifyParsedExpr:a ** b',
+  'tree:stringifyParsedExpr:a ** b',
+  'syntax:exprToString:a = b',
+  'tree:exprToString:a = b',
+  'syntax:stringifyParsedExpr:a = b',
+  'tree:stringifyParsedExpr:a = b',
+  'syntax:exprToString:a ??= b',
+  'tree:exprToString:a ??= b',
+  'syntax:stringifyParsedExpr:a ??= b',
+  'tree:stringifyParsedExpr:a ??= b',
+  'syntax:exprToString:a & b',
+  'tree:exprToString:a & b',
+  'syntax:stringifyParsedExpr:a & b',
+  'tree:stringifyParsedExpr:a & b',
+  'syntax:exprToString:a ^ b',
+  'tree:exprToString:a ^ b',
+  'syntax:stringifyParsedExpr:a ^ b',
+  'tree:stringifyParsedExpr:a ^ b',
+  'syntax:exprToString:a += b',
+  'tree:exprToString:a += b',
+  'syntax:stringifyParsedExpr:a += b',
+  'tree:stringifyParsedExpr:a += b',
+  'syntax:exprToString:a << b',
+  'tree:exprToString:a << b',
+  'syntax:stringifyParsedExpr:a << b',
+  'tree:stringifyParsedExpr:a << b',
+  'syntax:exprToString:a >> b',
+  'tree:exprToString:a >> b',
+  'syntax:stringifyParsedExpr:a >> b',
+  'tree:stringifyParsedExpr:a >> b',
+  'syntax:exprToString:a >>> b',
+  'tree:exprToString:a >>> b',
+  'syntax:stringifyParsedExpr:a >>> b',
+  'tree:stringifyParsedExpr:a >>> b',
+  'syntax:exprToString:a | b',
+  'tree:exprToString:a | b',
+  'syntax:stringifyParsedExpr:a | b',
+  'tree:stringifyParsedExpr:a | b',
+  'syntax:exprToString:a in b',
+  'tree:exprToString:a in b',
+  'syntax:stringifyParsedExpr:a in b',
+  'tree:stringifyParsedExpr:a in b',
+  'syntax:exprToString:a instanceof b',
+  'tree:exprToString:a instanceof b',
+  'syntax:stringifyParsedExpr:a instanceof b',
+  'tree:stringifyParsedExpr:a instanceof b',
+  'syntax:exprToString:a, b',
+  'tree:exprToString:a, b',
+  'syntax:stringifyParsedExpr:a, b',
+  'tree:stringifyParsedExpr:a, b',
+  'syntax:exprToString:a += 1',
+  'tree:exprToString:a += 1',
+  'syntax:stringifyParsedExpr:a += 1',
+  'tree:stringifyParsedExpr:a += 1',
+  'syntax:exprToString:a | 0',
+  'tree:exprToString:a | 0',
+  'syntax:stringifyParsedExpr:a | 0',
+  'tree:stringifyParsedExpr:a | 0',
+  'syntax:exprToString:a << 1',
+  'tree:exprToString:a << 1',
+  'syntax:stringifyParsedExpr:a << 1',
+  'tree:stringifyParsedExpr:a << 1',
+  'syntax:exprToString:a >> 1',
+  'tree:exprToString:a >> 1',
+  'syntax:stringifyParsedExpr:a >> 1',
+  'tree:stringifyParsedExpr:a >> 1',
+  'syntax:exprToString:a >>> 1',
+  'tree:exprToString:a >>> 1',
+  'syntax:stringifyParsedExpr:a >>> 1',
+  'tree:stringifyParsedExpr:a >>> 1',
+  'syntax:exprToString:\'k\' in o',
+  'tree:exprToString:\'k\' in o',
+  'syntax:stringifyParsedExpr:\'k\' in o',
+  'tree:stringifyParsedExpr:\'k\' in o',
+  'syntax:exprToString:o instanceof C',
+  'tree:exprToString:o instanceof C',
+  'syntax:stringifyParsedExpr:o instanceof C',
+  'tree:stringifyParsedExpr:o instanceof C',
+  'tree:exprToString:++x',
+  'tree:stringifyParsedExpr:++x',
+  'tree:exprToString:--x',
+  'tree:stringifyParsedExpr:--x',
+  'tree:exprToString:a?.b',
+  'tree:stringifyParsedExpr:a?.b',
+  'tree:exprToString:a?.[0]',
+  'tree:stringifyParsedExpr:a?.[0]',
+  'tree:exprToString:f(a)?.c',
+  'tree:stringifyParsedExpr:f(a)?.c',
+  'syntax:exprToString:`a\\`b${x}`',
+  'tree:exprToString:`a\\`b${x}`',
+  'syntax:stringifyParsedExpr:`a\\`b${x}`',
+  'tree:stringifyParsedExpr:`a\\`b${x}`',
+  'tree:exprToString:`\\${x}${y}`',
+  'tree:stringifyParsedExpr:`\\${x}${y}`',
+  'tree:exprToString:`a\\\\${x}`',
+  'tree:stringifyParsedExpr:`a\\\\${x}`',
+  'syntax:exprToString:"a\\"b"',
+  'tree:exprToString:"a\\"b"',
+  'syntax:exprToString:\'a\\nb\'',
+  'tree:exprToString:\'a\\nb\'',
+  'tree:exprToString:async x => x',
+  'tree:stringifyParsedExpr:async x => x',
+  'tree:exprToString:(function* () { return 1 })',
+  'tree:stringifyParsedExpr:(function* () { return 1 })',
+  'syntax:exprToString:[...a]',
+  'tree:exprToString:[...a]',
+  'syntax:exprToString:({ a: x, "b-c": y, 2: z, name, ...rest, child: { v: o?.v, t: `x${y}` } })',
+  'tree:exprToString:({ a: x, "b-c": y, 2: z, name, ...rest, child: { v: o?.v, t: `x${y}` } })',
+  'syntax:exprToString:arr[{ a: 1 }]',
+  'tree:exprToString:arr[{ a: 1 }]',
+  'syntax:exprToString:typeof x',
+  'tree:exprToString:typeof x',
+  'syntax:exprToString:new Foo()',
+  'tree:exprToString:new Foo()',
+  'syntax:exprToString:x++',
+  'tree:exprToString:x++',
   'distinct:a?.[i] vs a[i]',
   'distinct:f?.(x) vs f(x)',
   'distinct:(a = 1) => a vs a => a',
@@ -87,22 +138,30 @@ export const KNOWN_FAILURES: ReadonlySet<string> = new Set([
   'distinct:(function f(x) { return f }) vs x => f',
   'distinct:arr[{ a: 1 }] vs ({ a: 1 })',
   'distinct:a >> b vs a >>> b',
-  'rewrite:exprToString:explicit',
-  'rewrite:stringifyParsedExpr:explicit',
-  'rewrite:exprToString:shorthand',
-  'rewrite:stringifyParsedExpr:shorthand',
-  'rewrite:exprToString:spread',
-  'rewrite:stringifyParsedExpr:spread',
-  'rewrite:exprToString:nested',
-  'rewrite:stringifyParsedExpr:nested',
-  'rewrite:exprToString:array element',
-  'rewrite:stringifyParsedExpr:array element',
-  'rewrite:exprToString:inline',
-  'rewrite:stringifyParsedExpr:inline',
-  'rewrite:exprToString:fold',
-  'rewrite:stringifyParsedExpr:fold',
-  'rewrite:exprToString:destructure',
-  'rewrite:stringifyParsedExpr:destructure',
+  'rewrite-syntax:exprToString:explicit',
+  'rewrite-tree:exprToString:explicit',
+  'rewrite-tree:stringifyParsedExpr:explicit',
+  'rewrite-syntax:exprToString:shorthand',
+  'rewrite-tree:exprToString:shorthand',
+  'rewrite-tree:stringifyParsedExpr:shorthand',
+  'rewrite-syntax:exprToString:spread',
+  'rewrite-tree:exprToString:spread',
+  'rewrite-tree:stringifyParsedExpr:spread',
+  'rewrite-syntax:exprToString:nested',
+  'rewrite-tree:exprToString:nested',
+  'rewrite-tree:stringifyParsedExpr:nested',
+  'rewrite-syntax:exprToString:array element',
+  'rewrite-tree:exprToString:array element',
+  'rewrite-tree:stringifyParsedExpr:array element',
+  'rewrite-syntax:exprToString:inline',
+  'rewrite-tree:exprToString:inline',
+  'rewrite-tree:stringifyParsedExpr:inline',
+  'rewrite-syntax:exprToString:fold',
+  'rewrite-tree:exprToString:fold',
+  'rewrite-tree:stringifyParsedExpr:fold',
+  'rewrite-syntax:exprToString:destructure',
+  'rewrite-tree:exprToString:destructure',
+  'rewrite-tree:stringifyParsedExpr:destructure',
   'reason:a ** b',
   'operator:a ** b',
   'refusal:exprToString:a ** b',
@@ -179,7 +238,7 @@ function runCheck<T>(id: string, known: ReadonlySet<string>, prepare: () => T, a
 }
 
 test('a known failure propagates a printer crash', () => {
-  const id = 'roundtrip:stub:x++'
+  const id = 'tree:stub:x++'
   const print = (_tree: ParsedExpr): string => { throw new Error('printer crashed') }
   expect(() => runCheck(id, new Set([id]), () => print(parseExpression('x++')), () => {}))
     .toThrow('printer crashed')
@@ -199,7 +258,7 @@ function structure(tree: ParsedExpr): unknown {
 }
 
 // Parse in expression position so object and function expressions retain their grammar.
-function prepareComparison(printed: string, expected: ParsedExpr) {
+function prepareSyntax(printed: string) {
   const text = `(${printed}\n)`
   const fileName = 'printed.js'
   const file = ts.createSourceFile(fileName, text, ts.ScriptTarget.Latest, false, ts.ScriptKind.JS)
@@ -210,16 +269,38 @@ function prepareComparison(printed: string, expected: ParsedExpr) {
   return {
     diagnostics: diagnostics?.map(d => ts.flattenDiagnosticMessageText(d.messageText, '\n')) ?? [],
     singleExpression,
-    actual: structure(parseExpression(printed)),
-    expected: structure(expected),
   }
 }
 
-function assertComparison(result: ReturnType<typeof prepareComparison>): void {
+function assertSyntax(result: ReturnType<typeof prepareSyntax>): void {
   expect(result.diagnostics).toEqual([])
   expect(result.singleExpression).toBe(true)
-  expect(result.actual).toEqual(result.expected)
 }
+
+function checkPrinted(prefix: '' | 'rewrite-', label: string, print: () => string, expected: ParsedExpr, register = check): void {
+  register(`${prefix}syntax:${label}`, () => prepareSyntax(print()), assertSyntax)
+  register(`${prefix}tree:${label}`, () => ({
+    actual: structure(parseExpression(print())),
+    expected: structure(expected),
+  }), result => {
+    expect(result.actual).toEqual(result.expected)
+  })
+}
+
+test('a known tree mismatch exposes invalid printed syntax', () => {
+  const label = 'exprToString:a?.b'
+  const print = () => 'a.b unknown'
+  const known = new Set([`tree:${label}`])
+  const failures: string[] = []
+  checkPrinted('', label, print, parseExpression('a?.b'), (id, prepare, assert) => {
+    try {
+      runCheck(id, known, prepare, assert)
+    } catch {
+      failures.push(id)
+    }
+  })
+  expect(failures).toEqual([`syntax:${label}`])
+})
 
 const binary = ['+', '-', '*', '/', '%', '===', '!==', '==', '!=', '<', '<=', '>', '>=',
   '&&', '||', '??', '**', '=', '??=', '&', '^', '+=','<<', '>>', '>>>', '|', 'in', 'instanceof']
@@ -260,7 +341,7 @@ describe('round-trip', () => {
   for (const source of corpus) {
     const tree = parseExpression(source)
     for (const [name, print] of printers) {
-      check(`roundtrip:${name}:${source}`, () => prepareComparison(print(tree), tree), assertComparison)
+      checkPrinted('', `${name}:${source}`, () => print(tree), tree)
     }
   }
 })
@@ -283,7 +364,7 @@ describe('distinctness', () => {
 describe('rewrite', () => {
   function rewritten(label: string, tree: ParsedExpr, expected: string): void {
     for (const [name, print] of printers) {
-      check(`rewrite:${name}:${label}`, () => prepareComparison(print(tree), parseExpression(expected)), assertComparison)
+      checkPrinted('rewrite-', `${name}:${label}`, () => print(tree), parseExpression(expected))
     }
   }
 
