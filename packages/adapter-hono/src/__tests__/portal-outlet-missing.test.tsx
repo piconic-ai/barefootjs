@@ -10,7 +10,7 @@ import { jsxRenderer } from 'hono/jsx-renderer'
 import type { Child } from 'hono/jsx'
 import { Portal } from '../portal-ssr'
 import { BfPortals, collectSsrPortalElement } from '../portals'
-import { BfScripts } from '../scripts'
+import { BfScripts, registerComponentScripts, wrapWithInlineScripts } from '../scripts'
 import { BfScripts as BfManifestScripts } from '../app'
 import { resetMissingPortalOutletWarning } from '../portal-outlet'
 
@@ -27,10 +27,31 @@ function Page() {
   )
 }
 
-async function render(layout: (children: Child) => Child): Promise<string> {
+// A client component, as the Hono adapter compiles one: it registers its
+// script, or renders it inline once BfScripts has run.
+function Island({ name }: { name: string }) {
+  return wrapWithInlineScripts(<b>{name}</b>, registerComponentScripts([`/c/${name}.js`]))
+}
+
+async function AsyncIsland() {
+  await new Promise(resolve => setTimeout(resolve, 1))
+  return <Island name="async" />
+}
+
+function IslandPage({ async = false }: { async?: boolean }) {
+  return (
+    <main>
+      <Island name="page" />
+      <Portal scopeId="Popover_1"><Island name="portal" /></Portal>
+      {async && <Portal scopeId="Popover_2"><AsyncIsland /></Portal>}
+    </main>
+  )
+}
+
+async function render(layout: (children: Child) => Child, page: () => Child = () => <Page />): Promise<string> {
   const app = new Hono()
   app.use('*', jsxRenderer(({ children }) => <>{layout(children)}</>, { docType: false }))
-  app.get('/', c => c.render(<Page />))
+  app.get('/', c => c.render(page()))
   return (await app.request('/')).text()
 }
 
@@ -59,6 +80,20 @@ describe('missing <BfPortals /> outlet', () => {
     const without = await render(children => <body>{children}<BfScripts /></body>)
     const withOutlet = await render(children => <body>{children}<BfPortals /><BfScripts /></body>)
     expect(without).toBe(withOutlet)
+  })
+
+  test('components in the portal content register their scripts in the list', async () => {
+    const without = await render(children => <body>{children}<BfScripts /></body>, () => <IslandPage />)
+    const withOutlet = await render(children => <body>{children}<BfPortals /><BfScripts /></body>, () => <IslandPage />)
+    expect(without).toBe(withOutlet)
+    expect(without).toContain('<b>portal</b></div><script type="module" src="/c/portal.js"></script><script type="module" src="/c/page.js"></script></body>')
+  })
+
+  test('async portal content is awaited before the script list is built', async () => {
+    const html = await render(children => <body>{children}<BfScripts /></body>, () => <IslandPage async />)
+    expect(html).toContain('<div bf-pi="bf-portal-2" bf-po="Popover_2"><b>async</b></div>')
+    expect(html.match(/<script/g)).toHaveLength(3)
+    expect(html.indexOf('<b>async</b>')).toBeLessThan(html.indexOf('<script'))
   })
 
   test('warns once per process', async () => {
