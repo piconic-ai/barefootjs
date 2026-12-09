@@ -54,9 +54,13 @@ An entry listed as uncovered is a known defect no tracker owns. For each:
 3. If no tracker fits, route the entry through the filing rules in
    `.agents/skills/create-issues/SKILL.md`, one entry or several sharing a cause. A
    nameable root cause gets a **tracker** (body shape in section 4 there), even for a
-   single entry. An entry with an unknown cause gets a standalone issue. The entry
-   already has a fixture, so it is never `needs-repro`; choose the readiness from the
-   work that remains (`needs-design` if a decision is missing, `ready` if a path exists).
+   single entry. A registry entry must be carried by a tracker, because Triage Lint
+   reads only tracker bodies and comments: an entry filed as a standalone issue would
+   come back as uncovered on every pass. So an entry whose cause is not yet analysed
+   also gets a tracker, `needs-design`, whose Root cause says it is unanalysed and whose
+   first Acceptance item is the root-cause analysis. The entry already has a fixture,
+   so it is never `needs-repro`; choose the readiness from the work that remains
+   (`needs-design` if a decision or analysis is missing, `ready` if a path exists).
 
 ## 4. Fold symptom comments into each tracker
 
