@@ -11,13 +11,6 @@ const printers = Object.entries({ exprToString, stringifyParsedExpr })
 // An id names one property and excuses only that property, so other regressions stay visible.
 // This set may only shrink as the parser and printers become faithful. Delete it when empty.
 export const KNOWN_FAILURES: ReadonlySet<string> = new Set([
-  'tree:exprToString:async x => x',
-  'tree:stringifyParsedExpr:async x => x',
-  'tree:exprToString:(function* () { return 1 })',
-  'tree:stringifyParsedExpr:(function* () { return 1 })',
-  'distinct:(a = 1) => a vs a => a',
-  'distinct:(...xs) => xs vs xs => xs',
-  'distinct:(function f(x) { return f }) vs x => f',
   'distinct:arr[{ a: 1 }] vs ({ a: 1 })',
   'rewrite-tree:exprToString:explicit',
   'rewrite-tree:stringifyParsedExpr:explicit',
@@ -154,6 +147,11 @@ const corpus = [
   '`${a}${b}`', '`${`inner ${x}`}`', '({ value: `\\${text}${x}` })', 'x => `\\${text}${x}`',
   'x => x', '(x, y) => x + y', 'async x => x', '(function* () { return 1 })',
   '(a = 1) => a', '(...xs) => xs', '({ done }) => done', '(function f(x) { return f })',
+  'async (a, b) => a + b', 'async () => ({ a: 1 })', '(a, b = a + 1) => b',
+  '(a, ...rest) => rest.length', '(a = f(1)) => a', 'x => (y = x) => y',
+  'items.map((x, i = 0) => x + i)', '(async x => x)(1)', '(function* (a) { return a })',
+  '(function f(x) { return x })', '(a = k) => a', '(a, b = a + 1, ...rest) => b',
+  '(function* () { return { a: 1 } })', '(async x => x).name', '(function* (x) { return x })(1)',
   '[...a]', '({ a: x, "b-c": y, 2: z, name, ...rest, child: { v: o?.v, t: `x${y}` } })',
   'arr[{ a: 1 }]', 'a.join(",")', 'a.includes(x)', 'a.slice(1, 3)', 'a.filter(x => x.ok)',
   'a.indexOf(x)', 'a.lastIndexOf(x)', 'a.at(0)', 'a.concat(b)', 'a.reverse()', 'a.toReversed()',
@@ -337,4 +335,45 @@ test('rewriters preserve the optional index and call hops', () => {
   ]) {
     expect(result).toMatchObject({ kind: 'index-access', optional: true, index: { kind: 'call', optional: true } })
   }
+})
+
+test('arrow bindings survive parsing', () => {
+  expect(parseExpression('(a = 1) => a')).not.toEqual(parseExpression('a => a'))
+  expect(parseExpression('(function f(x) { return f })').kind).toBe('unsupported')
+  for (const source of [
+    '(function f(x) { return x })', '(function f(f) { return f })',
+    '(function f() { const f = 1; return f })', '(function f() { return (f = 1) => f })',
+    '(function f(x) { return x.f })',
+  ]) expect(parseExpression(source).kind).toBe('arrow')
+  expect(parseExpression('(function f(x = f) { return x })').kind).toBe('unsupported')
+})
+
+describe('arrow parameter rewrites', () => {
+  const free = '(a = k, ...xs) => a'
+  const bound = '(k, a = k, ...xs) => k'
+  const alias = parseExpression('alias')
+  for (const [name, rewrite] of Object.entries({
+    rename: (tree: ParsedExpr) => renameFreeIdentifiers(tree, new Map([['k', 'alias']])),
+    inline: (tree: ParsedExpr) => inlineBinding(tree, 'k', alias),
+    map: (tree: ParsedExpr) => mapParsedExpr(tree, (e, scope) =>
+      e.kind === 'identifier' && e.name === 'k' && !scope.has('k') ? alias : null),
+  })) {
+    test(name, () => {
+      expect(rewrite(parseExpression(free))).toEqual(parseExpression('(a = alias, ...xs) => a'))
+      expect(rewrite(parseExpression(bound))).toEqual(parseExpression(bound))
+    })
+  }
+  test('fold', () => {
+    for (const [source, expected] of [[free, '(a = 7, ...xs) => a'], [bound, bound]]) {
+      expect(parseExpression(`() => { const k = 7; return ${source} }`)).toEqual(parseExpression(`() => ${expected}`))
+    }
+  })
+  test('materialize', () => {
+    for (const [source, expected] of [
+      ['(a = k(), ...xs) => a', free],
+      ['(k, a = k(), ...xs) => k()', '(k, a = k(), ...xs) => k()'],
+    ]) {
+      expect(materializeGetterCalls(parseExpression(source), new Set(['k']))).toEqual(parseExpression(expected))
+    }
+  })
 })

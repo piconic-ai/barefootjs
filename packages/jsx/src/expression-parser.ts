@@ -7,6 +7,7 @@
  */
 
 import ts from 'typescript'
+import { readsFunctionName } from './value-references.ts'
 import { loweringNodeChildren, type LoweringMatcher } from './lowering-registry.ts'
 import {
   arrowBodyNeedsParens,
@@ -74,7 +75,7 @@ export type ParsedExpr =
   // and array-binding-pattern params, stay `unsupported`. `callKind` marks an
   // async arrow / function or a generator function: calling one returns a
   // Promise or an iterator, not `body`'s value (#3562 review).
-  | { kind: 'arrow'; params: string[]; body: ParsedExpr; callKind?: 'async' | 'generator' }
+  | { kind: 'arrow'; params: string[]; defaults?: (ParsedExpr | undefined)[]; rest?: true; body: ParsedExpr; callKind?: 'async' | 'generator' }
   // A regex literal carried as its exact source text (`/\/+$/`), so the Go
   // ctor lowering matches the one trailing-slash-strip pattern it recognises
   // (`String.replace`). Outside that narrow surface a regex resolves to
@@ -1263,24 +1264,35 @@ function convertNode(node: ts.Node, outerRaw: string, nested = false): ParsedExp
       }
       const syntheticParam = pickSyntheticParam(fieldMap, body)
       const rewritten = substituteDestructuredFields(body, fieldMap, syntheticParam, restName)
-      return { kind: 'arrow', params: [syntheticParam], body: rewritten, ...callKind }
+      return finishArrow(node, raw, { kind: 'arrow', params: [syntheticParam], body: rewritten, ...callKind })
     }
 
-    // Every (remaining) parameter must be a plain identifier. Multi-param
-    // arrows (sort comparators `(a, b) => …`) and single-param identifier
-    // arrows (`x => …`) both land here.
-    const params: string[] = []
-    for (const p of node.parameters) {
-      if (!ts.isIdentifier(p.name)) {
-        return unloweredFunction(raw, 'Only identifier (or a single object-destructure) function parameters are supported')
-      }
-      params.push(p.name.text)
-    }
-    return { kind: 'arrow', params, body, ...callKind }
+    return identifierArrow(node, body, raw)
   }
 
-  // Default: unsupported
   return unsupportedSyntax(node, raw)
+}
+
+function finishArrow(node: ts.ArrowFunction | ts.FunctionExpression, raw: string, arrow: ParsedExpr): ParsedExpr {
+  return ts.isFunctionExpression(node) && readsFunctionName(node)
+    ? unloweredFunction(raw, 'A named function that reads its own binding cannot be represented as an arrow')
+    : arrow
+}
+
+function identifierArrow(node: ts.ArrowFunction | ts.FunctionExpression, body: ParsedExpr, raw: string): ParsedExpr {
+  const params: string[] = []
+  for (const param of node.parameters) {
+    if (!ts.isIdentifier(param.name)) {
+      return unloweredFunction(raw, 'Only identifier (or a single object-destructure) function parameters are supported')
+    }
+    params.push(param.name.text)
+  }
+  const defaults = node.parameters.map(p => p.initializer && convertNode(p.initializer, raw, true))
+  return finishArrow(node, raw, {
+    kind: 'arrow', params, body, ...arrowCallKind(node),
+    ...(defaults.some(Boolean) && { defaults }),
+    ...(node.parameters.at(-1)?.dotDotDotToken && { rest: true }),
+  })
 }
 
 /**
@@ -2120,9 +2132,9 @@ function substituteDestructuredFields(
         // A nested arrow inside the predicate body shadows the outer
         // param (a higher-order callback like `.sort(cmp)` / `.filter(p)`
         // reaches here as the arrow argument of a generic `call`). Leave
-        // its body alone — its comparator/predicate references its own
-        // params, never the enclosing destructure. Skipping the rewrite is
-        // the conservative choice; worst case the adapter emits BF101.
+        // it alone — its comparator/predicate references its own params,
+        // never the enclosing destructure. Skipping the rewrite is the
+        // conservative choice; worst case the adapter emits BF101.
         return e
       case 'array-literal':
         return { kind: 'array-literal', elements: e.elements.map(walk) }
@@ -3079,7 +3091,16 @@ export function inlineBinding(
         }
       case 'arrow': {
         const innerEnclosing = e.params.length === 0 ? enclosing : new Set([...enclosing, ...e.params])
-        return { ...e, body: walk(e.body, innerEnclosing) }
+        const rewrite = (child: ParsedExpr) => walk(child, innerEnclosing)
+        // A capture confined to a default must not refuse an otherwise valid inline.
+        return rewriteArrow(e, rewrite, init => {
+          const previous = captured
+          captured = false
+          const result = rewrite(init)
+          const safe = !captured
+          captured = previous
+          return safe ? result : init
+        })
       }
       case 'array-literal':
         return { kind: 'array-literal', elements: e.elements.map(el => walk(el, enclosing)) }
@@ -3114,6 +3135,19 @@ export function inlineBinding(
   return captured ? null : result
 }
 
+/** Rewrite the executable parts of a function under its parameter bindings. */
+export function rewriteArrow(
+  arrow: Extract<ParsedExpr, { kind: 'arrow' }>,
+  rewrite: (expr: ParsedExpr) => ParsedExpr,
+  rewriteDefault = rewrite,
+): Extract<ParsedExpr, { kind: 'arrow' }> {
+  const body = rewrite(arrow.body)
+  const defaults = arrow.defaults?.map(init => init && rewriteDefault(init))
+  const sameDefaults = !defaults || defaults.every((init, i) => init === arrow.defaults?.[i])
+  if (body === arrow.body && sameDefaults) return arrow
+  return { ...arrow, body, ...(defaults && { defaults }) }
+}
+
 /**
  * `expr` rebuilt top-down: `replace` sees each node with the param names the
  * arrows enclosing it bind, and returns the node's replacement (not walked
@@ -3125,10 +3159,11 @@ export function mapParsedExpr(
   expr: ParsedExpr,
   replace: (e: ParsedExpr, enclosing: ReadonlySet<string>) => ParsedExpr | null,
   enclosing: ReadonlySet<string> = new Set(),
+  defaults: 'rewrite' | 'preserve' = 'rewrite',
 ): ParsedExpr {
   const replaced = replace(expr, enclosing)
   if (replaced) return replaced
-  const walk = (e: ParsedExpr): ParsedExpr => mapParsedExpr(e, replace, enclosing)
+  const walk = (e: ParsedExpr): ParsedExpr => mapParsedExpr(e, replace, enclosing, defaults)
   switch (expr.kind) {
     case 'call':
       return { kind: 'call', callee: walk(expr.callee), args: expr.args.map(walk), optional: expr.optional }
@@ -3148,7 +3183,8 @@ export function mapParsedExpr(
       return { kind: 'template-literal', parts: expr.parts.map(p => (p.type === 'expression' ? { type: 'expression', expr: walk(p.expr) } : p)) }
     case 'arrow': {
       const inner = expr.params.length === 0 ? enclosing : new Set([...enclosing, ...expr.params])
-      return { ...expr, body: mapParsedExpr(expr.body, replace, inner) }
+      const rewrite = (child: ParsedExpr) => mapParsedExpr(child, replace, inner, defaults)
+      return rewriteArrow(expr, rewrite, defaults === 'preserve' ? init => init : rewrite)
     }
     case 'array-literal':
       return { kind: 'array-literal', elements: expr.elements.map(walk) }
@@ -3376,10 +3412,15 @@ function conditionalText(expr: Extract<ParsedExpr, { kind: 'conditional' }>): st
 }
 
 function arrowText(expr: Extract<ParsedExpr, { kind: 'arrow' }>): string {
-  // Single-param arrows round-trip without parens (`x => …`); multi-param
-  // need them (`(a, b) => …`).
-  const params = expr.params.length === 1 ? expr.params[0] : `(${expr.params.join(', ')})`
-  return `${params} => ${groupLeadingBrace(parenthesize(printJs(expr.body), arrowBodyNeedsParens(expr.body)))}`
+  const list = expr.params.map((name, index) => {
+    const init = expr.defaults?.[index]
+    if (init) return `${name} = ${assignmentText(init)}`
+    return expr.rest && index === expr.params.length - 1 ? `...${name}` : name
+  })
+  const body = printJs(expr.body)
+  if (expr.callKind === 'generator') return `(function* (${list.join(', ')}) { return ${body} })`
+  const params = list.length === 1 && !expr.defaults && !expr.rest ? list[0] : `(${list.join(', ')})`
+  return `${expr.callKind === 'async' ? 'async ' : ''}${params} => ${groupLeadingBrace(parenthesize(body, arrowBodyNeedsParens(expr.body)))}`
 }
 
 function arrayMethodText(expr: Extract<ParsedExpr, { kind: 'array-method' }>): string {
@@ -3529,8 +3570,11 @@ export function materializeGetterCalls(expr: ParsedExpr, names: ReadonlySet<stri
         raw: expr.raw,
         properties: expr.properties.map(p => (p.kind === 'spread' ? { ...p, expr: rw(p.expr) } : { ...p, value: rw(p.value) })),
       }
-    case 'arrow':
-      return { ...expr, body: rw(expr.body) }
+    case 'arrow': {
+      const visible = new Set(names)
+      for (const param of expr.params) visible.delete(param)
+      return rewriteArrow(expr, child => materializeGetterCalls(child, visible))
+    }
     // Leaves / opaque shapes — nothing to rewrite.
     case 'identifier':
     case 'literal':
@@ -3852,6 +3896,7 @@ export function hasOpaqueCall(expr: ParsedExpr): boolean {
       e.args.forEach(visit)
       return
     }
+    if (e.kind === 'arrow') return visit(e.body)
     for (const value of Object.values(e)) visit(value)
   }
   visit(expr)
@@ -3878,6 +3923,8 @@ export function readsNestedCallbackIndex(expr: ParsedExpr): boolean {
       found = true
       return
     }
+    const e = node as ParsedExpr
+    if (e.kind === 'arrow') return visit(e.body)
     for (const value of Object.values(node)) visit(value)
   }
   visit(expr)

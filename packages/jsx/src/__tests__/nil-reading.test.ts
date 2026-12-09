@@ -69,6 +69,14 @@ describe('rewriteNilReadings', () => {
     expect(rewrite('(props.n + props.x)')).toBe('(props.n + props.x)')
   })
 
+  test('the deep form rewrites parameter defaults under callback bindings', () => {
+    const tree = rewriteNilReadingsDeep(parseExpression('(x = props.n * 2, ...xs) => x'), typing())
+    expect(tree.kind === 'arrow' && tree.rest).toBe(true)
+    expect(tree.kind === 'arrow' && show(tree.defaults![0]!)).toBe('((props.n ?? NaN) * 2)')
+    const shadowed = parseExpression('(props, x = props.n * 2, ...xs) => x')
+    expect(rewriteNilReadingsDeep(shadowed, typing())).toEqual(shadowed)
+  })
+
   test('the deep form enters callbacks and serializes NaN through Number', () => {
     const deep = rewriteNilReadingsDeep(parseExpression('props.items.filter(i => i > props.n)'), typing())
     const arrow = deep.kind === 'call' ? deep.args[0] : undefined

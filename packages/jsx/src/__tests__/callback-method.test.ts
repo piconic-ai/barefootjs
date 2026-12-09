@@ -292,6 +292,11 @@ describe('lowerCallbackMethod: props.X reads in an evaluator body', () => {
     )
   })
 
+  test('a nested default adds neither an evaluator field nor a props capture', () => {
+    expect(renderProps('items.filter(i => i.tags.filter((t = props.fallback) => t.on).length > props.n)'))
+      .toBe(renderProps('items.filter(i => i.tags.filter(t => t.on).length > props.n)'))
+  })
+
   test('the fresh name avoids every name the body uses', () => {
     expect(renderProps('props.items.filter(__bf_props_n => __bf_props_n > props.n)')).toEndWith(
       `'__bf_props_n', {__bf_props_n_=$n})`,

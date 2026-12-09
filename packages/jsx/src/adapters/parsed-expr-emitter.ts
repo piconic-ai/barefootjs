@@ -34,7 +34,7 @@
  */
 
 import type { ParsedExpr, FlatDepth, TemplatePart, ObjectLiteralProperty } from '../expression-parser.ts'
-import { asCallbackMethodCall } from '../expression-parser.ts'
+import { asCallbackMethodCall, rewriteArrow } from '../expression-parser.ts'
 import type { LoweringMatcher, LoweringNode } from '../lowering-registry.ts'
 import { booleanValueSites, foldNegatedNumberLiteral, nilTestOperand, planPrimitive, planToString, refuseUnspelledNilTest, type NilTestHelper, type PrimitiveInputs, type PrimitivePlan } from './primitive-plan.ts'
 import { rewriteNilReadings, rewriteNilReadingsDeep } from './nil-reading.ts'
@@ -585,8 +585,8 @@ function withNilReadingBody(
   arrow: Extract<ParsedExpr, { kind: 'arrow' }>,
   emitter: Pick<ParsedExprEmitter, 'primitives'>,
 ): Extract<ParsedExpr, { kind: 'arrow' }> {
-  const body = rewriteNilReadingsDeep(arrow.body, emitter.primitives.typing().enterCallback(arrow.params))
-  return body === arrow.body ? arrow : { ...arrow, body }
+  const inner = emitter.primitives.typing().enterCallback(arrow.params)
+  return rewriteArrow(arrow, child => rewriteNilReadingsDeep(child, inner))
 }
 
 function dispatchParsedExpr(

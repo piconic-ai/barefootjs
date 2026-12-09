@@ -46,6 +46,25 @@ describe('function-reference .map(cb) callback (#2206)', () => {
     expect(isSupported(joinCall).supported).toBe(true)
   })
 
+  test('references in defaults resolve under the callback parameters', () => {
+    for (const shadow of [false, true]) {
+      const params = shadow ? 'format, ' : ''
+      const source = `
+        const format = x => x.id
+        function TagLine({ tags }) {
+          return <p>{tags.map((${params}x = tags.map(format), ...xs) => x).join(' ')}</p>
+        }
+      `
+      const parsed = textExpr(jsxToIR(analyzeComponent(source, 'TagLine.tsx'))).parsed
+      expect(parsed).toMatchObject({ object: { args: [{
+        rest: true,
+        defaults: [...(shadow ? [undefined] : []), { args: [shadow
+          ? { kind: 'identifier', name: 'format' }
+          : { kind: 'arrow', params: ['x'] }] }, undefined],
+      }] } })
+    }
+  })
+
   test('function-declaration reference resolves too', () => {
     const source = `
       function format(t: string) { return '#' + t }

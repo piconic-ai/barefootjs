@@ -179,7 +179,7 @@ function bindingNames(name: ts.BindingName, out: string[]): string[] {
 }
 
 /** The scope each declaration in `sourceFile` binds its names into. */
-function collectScopeBindings(sourceFile: ts.SourceFile): Map<ts.Node, Set<string>> {
+function collectScopeBindings(root: ts.SourceFile | ts.FunctionExpression): Map<ts.Node, Set<string>> {
   const bindings = new Map<ts.Node, Set<string>>()
   const bind = (scope: ts.Node, names: readonly string[]): void => {
     let set = bindings.get(scope)
@@ -202,14 +202,27 @@ function collectScopeBindings(sourceFile: ts.SourceFile): Map<ts.Node, Set<strin
       node.block.statements.forEach(visit)
       return
     } else if (ts.isImportClause(node) && node.name) {
-      bind(sourceFile, [node.name.text])
+      bind(root, [node.name.text])
     } else if (ts.isNamespaceImport(node) || ts.isImportSpecifier(node)) {
-      bind(sourceFile, [node.name.text])
+      bind(root, [node.name.text])
     }
     ts.forEachChild(node, visit)
   }
-  visit(sourceFile)
+  ts.forEachChild(root, visit)
   return bindings
+}
+
+/** Whether erasing a function expression's private name would leave a value reference unbound. */
+export function readsFunctionName(fn: ts.FunctionExpression): boolean {
+  const name = fn.name?.text
+  if (!name) return false
+  const bindings = collectScopeBindings(fn)
+  const visit = (node: ts.Node): true | undefined => {
+    if (ts.isTypeNode(node) || bindings.get(node)?.has(name)) return
+    if (ts.isIdentifier(node)) return node.text === name && isValueReferenceIdentifier(node) || undefined
+    return ts.forEachChild(node, visit)
+  }
+  return visit(fn) === true
 }
 
 /** What {@link analyzeEmittedReferences} reports about one emitted module. */

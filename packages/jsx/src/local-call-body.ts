@@ -175,7 +175,7 @@ function inlinedBody(binding: LocalBinding, resolve: LocalBindingResolver, runni
     const free = inlined && freeIdentifiers(inlined)
     if (!inlined || !free || [...free].some(name => enclosing.has(name))) inlinable = false
     return inlined
-  })
+  }, undefined, 'preserve')
   return inlinable ? body : null
 }
 
