@@ -44,6 +44,20 @@ bf_test('alphabetic key order', function () {
     bf_assert_eq(bfs_run(['id' => 'a', 'class' => 'on']), 'class="on" id="a"');
 });
 
+bf_test('unsafe attribute names dropped', function () {
+    $bag = [
+        "id" => "ok", "a b" => "x", "x=y" => "x",
+        "x>y" => true, "onload\"" => "x", "o'k" => true,
+        "a/b" => "x", "a<b" => "x", "a\tb" => true,
+        "a\u{00A0}b" => "x", "a\u{2003}b" => "x", "a\u{FEFF}b" => true,
+        "" => "x", "hidden" => true, "x onmouseover=alert(1)" => "x",
+        "a\xFFb" => "x",
+    ];
+    bf_assert_eq(bfs_run($bag), 'hidden id="ok"');
+    bf_assert_eq(bfs_run(["a\u{0085}b" => "x"]), "a\u{0085}b=\"x\"");
+    bf_assert_eq(bfs_run(["dataX Y" => "x", "dataX" => "ok"]), 'data-x="ok"');
+});
+
 bf_test('key remapping', function () {
     bf_assert_eq(bfs_run(['className' => 'foo']), 'class="foo"');
     bf_assert_eq(bfs_run(['htmlFor' => 'x']), 'for="x"');

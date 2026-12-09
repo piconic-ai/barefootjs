@@ -92,3 +92,26 @@ fn style_object_lowering() {
     );
     assert_eq!(run(&obj(&[("style", s("color:red"))])), "style=\"color:red\"");
 }
+
+#[test]
+fn unsafe_attribute_names_dropped() {
+    let yes = JsValue::Bool(true);
+    let bag = obj(&[
+        ("id", s("ok")), ("a b", s("x")), ("x=y", s("x")), ("x>y", yes.clone()),
+        ("onload\"", s("x")), ("o'k", yes.clone()), ("a/b", s("x")), ("a<b", s("x")),
+        ("a\tb", yes.clone()), ("a\u{00A0}b", s("x")), ("a\u{3000}b", s("x")),
+        ("a\u{FEFF}b", yes.clone()), ("", s("x")), ("hidden", yes),
+        ("x onmouseover=alert(1)", s("x")),
+    ]);
+    assert_eq!(run(&bag), "hidden id=\"ok\"");
+}
+
+#[test]
+fn next_line_is_kept() {
+    assert_eq!(run(&obj(&[("a\u{0085}b", s("x"))])), "a\u{0085}b=\"x\"");
+}
+
+#[test]
+fn converted_attribute_names_checked() {
+    assert_eq!(run(&obj(&[("dataX Y", s("x")), ("dataX", s("ok"))])), "data-x=\"ok\"");
+}

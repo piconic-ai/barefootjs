@@ -2989,6 +2989,10 @@ sub spread_attrs ($self, $bag) {
             next if CORE::uc($c) eq $c;
         }
         next if $key eq 'children';
+        # Caller keys must form one attribute name. Reject JS whitespace and
+        # delimiters that could end the attribute or start another.
+        my $name = _to_attr_name($key);
+        next unless $name =~ m{\A[^\x09-\x0D\x20\x{00A0}\x{1680}\x{2000}-\x{200A}\x{2028}\x{2029}\x{202F}\x{205F}\x{3000}\x{FEFF}"'<>/=]+\z};
         my $val = $bag->{$key};
         # null / undefined → drop.
         next if _nullish($val);
@@ -3003,7 +3007,7 @@ sub spread_attrs ($self, $bag) {
         # `spreadAttrs` treats a `0`/`1` JS number.
         if (ref($val) eq 'JSON::PP::Boolean' || ref($val) eq 'Mojo::JSON::_Bool') {
             next unless $val;
-            push @parts, _to_attr_name($key);
+            push @parts, $name;
             next;
         }
         # `style` routes through `_style_to_css` so object literals
@@ -3014,7 +3018,6 @@ sub spread_attrs ($self, $bag) {
             push @parts, qq{style="} . _html_escape($css) . qq{"};
             next;
         }
-        my $name = _to_attr_name($key);
         push @parts, $name . qq{="} . _html_escape($val) . qq{"};
     }
     return '' unless @parts;

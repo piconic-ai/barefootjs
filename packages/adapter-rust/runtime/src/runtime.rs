@@ -495,13 +495,23 @@ fn is_on_handler_skip(key: &str) -> bool {
     // and `_` because `'0'.upper() == '0'` and `'_'.upper() == '_'` -- see
     // `packages/adapter-jinja/python/tests/test_spread_attrs.py`'s
     // `on0`/`on_custom` cases, which pin this exact behaviour).
-    if key.len() <= 2 || &key[0..2] != "on" {
+    if !key.starts_with("on") {
         return false;
     }
     match key[2..].chars().next() {
         Some(c) => c.to_uppercase().collect::<String>() == c.to_string(),
         None => false,
     }
+}
+
+// Caller keys are data: reject JS whitespace and delimiters so a key
+// cannot close an attribute or open another one.
+fn is_safe_attr_name(name: &str) -> bool {
+    !name.is_empty() && !name.chars().any(|c| matches!(c,
+        '"' | '\'' | '<' | '>' | '/' | '=' | '\u{0009}'..='\u{000D}' | ' ' |
+        '\u{00A0}' | '\u{1680}' | '\u{2000}'..='\u{200A}' | '\u{2028}' |
+        '\u{2029}' | '\u{202F}' | '\u{205F}' | '\u{3000}' | '\u{FEFF}'
+    ))
 }
 
 pub fn spread_attrs(bag: &JsValue) -> String {
@@ -517,12 +527,16 @@ pub fn spread_attrs(bag: &JsValue) -> String {
         if key == "children" {
             continue;
         }
+        let name = to_attr_name(key);
+        if !is_safe_attr_name(&name) {
+            continue;
+        }
         if val.is_nullish() {
             continue;
         }
         if let JsValue::Bool(b) = val {
             if *b {
-                parts.push(to_attr_name(key));
+                parts.push(name);
             }
             continue;
         }
@@ -532,7 +546,6 @@ pub fn spread_attrs(bag: &JsValue) -> String {
             }
             continue;
         }
-        let name = to_attr_name(key);
         parts.push(format!("{name}=\"{}\"", html_escape(val)));
     }
     parts.join(" ")

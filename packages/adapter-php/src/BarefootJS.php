@@ -3384,13 +3384,19 @@ final class BarefootJS
             if ($key === 'children') {
                 continue;
             }
+            // Caller keys must form one attribute name. Reject JS whitespace and
+            // delimiters that could end the attribute or start another.
+            $name = self::toAttrName($key);
+            if (preg_match('~\A[^\x09-\x0D\x20\x{00A0}\x{1680}\x{2000}-\x{200A}\x{2028}\x{2029}\x{202F}\x{205F}\x{3000}\x{FEFF}"\'<>/=]+\z~u', $name) !== 1) {
+                continue;
+            }
             // null / undefined -> drop.
             if (Undefined::isNullish($val)) {
                 continue;
             }
             if (is_bool($val)) {
                 if ($val) {
-                    $parts[] = self::toAttrName($key);
+                    $parts[] = $name;
                 }
                 continue;
             }
@@ -3402,7 +3408,7 @@ final class BarefootJS
                 $parts[] = 'style="' . $this->htmlEscape($css) . '"';
                 continue;
             }
-            $parts[] = self::toAttrName($key) . '="' . $this->htmlEscape($val) . '"';
+            $parts[] = $name . '="' . $this->htmlEscape($val) . '"';
         }
         if (!$parts) {
             return '';
