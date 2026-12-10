@@ -165,6 +165,7 @@ import {
   escapeGoStaticText,
   GO_NATIVE_SAFE,
   goNumberLiteral,
+  goAttrNameToken,
 } from "./lib/go-emit.ts"
 import { emitRawTextLiteral, goRawTextContext, literalRawText, needsRawTextLiteralAction } from './lib/raw-text-literal.ts'
 import type {
@@ -4939,7 +4940,8 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     if (isRawTextTag(tag)) this.refuseDynamicRawText(element)
     const foreignRcdata = element.foreignRawTextTag === true && !isRawTextTag(tag)
     if (foreignRcdata) this.refuseForeignRcdataMarkup(element)
-    const attrs = renderElementAttributes(element, this.elementAttrEmitter)
+    const attrEmitter = tag.toLowerCase() === 'script' ? this.scriptAttrEmitter : this.elementAttrEmitter
+    const attrs = renderElementAttributes(element, attrEmitter)
     const dangerousHtml = this.renderDangerousInnerHtml(element)
     const children = dangerousHtml !== null ? dangerousHtml : this.renderElementContent(element)
 
@@ -4958,7 +4960,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
       if (element.keyAttr.value !== undefined) {
         const lowered = emitAttrValue(
           { kind: 'expression', expr: element.keyAttr.value },
-          this.elementAttrEmitter,
+          attrEmitter,
           element.keyAttr.name,
         )
         if (lowered) hydrationAttrs += ` ${lowered}`
@@ -8085,42 +8087,45 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
    * `collectStaticChildInstances`), not as string-emitted markup, so that path
    * doesn't share a contract with the intrinsic-attribute one.
    */
-  private readonly elementAttrEmitter: AttrValueEmitter = {
-    emitLiteral: (value, name) => emitLiteralAttr(name, value.value),
-    emitExpression: (source, name) => {
-      // A computed const reads as its initializer (#3494).
-      const value = inlineComputedConstAttr(source, this.state.computedConsts)
-      const unparsed = emitStyleOrPresenceAttr(this.elementAttrHost, value, name)
-      if (unparsed !== null) return unparsed
-      const parsed = value.parsed ?? parseExpression(value.expr.trim())
-      // The bare reads for the nil-guarded omission paths
-      // (`attr/element-attrs.ts`) stay here, next to the parse above. A
-      // props-object access (`props.id` / `props['id']`, #3776) is normalized
-      // to its bare prop name (`id`); a closed-type `{...rest}` key (#3057) is
-      // a bare `rest.key`.
-      const propsKey = propsObjectKeyRead(this.state.propsObjectName, parsed)
-      const bareId = value.expr.trim()
-      const restKeyRead = Boolean(
-        this.state.restPropsName &&
-        bareId.startsWith(`${this.state.restPropsName}.`) &&
-        /^[A-Za-z_$][\w$]*$/.test(bareId.slice(this.state.restPropsName.length + 1)),
-      )
-      return emitParsedExpressionAttr(this.elementAttrHost, value, name, parsed, {
-        nillablePropName: propsKey ?? (parsed.kind === 'identifier' ? parsed.name : null),
-        viaPropsObject: propsKey !== null,
-        restKeyRead,
-      })
-    },
-    emitBooleanAttr: (_value, name) => name,
-    emitSpread: (value) => emitSpreadAttr(this.elementAttrHost, value),
-    emitTemplate: (value, name) => emitTemplateAttr(this.elementAttrHost, value, name),
-    // Neither variant is legal on intrinsic elements.
-    emitBooleanShorthand: () => '',
-    emitJsxChildren: () => '',
+  private createElementAttrEmitter(host: ElementAttrHost): AttrValueEmitter {
+    return {
+      emitLiteral: (value, name) => emitLiteralAttr(name, value.value),
+      emitExpression: (source, name) => {
+        // A computed const reads as its initializer (#3494).
+        const value = inlineComputedConstAttr(source, this.state.computedConsts)
+        const unparsed = emitStyleOrPresenceAttr(host, value, name)
+        if (unparsed !== null) return unparsed
+        const parsed = value.parsed ?? parseExpression(value.expr.trim())
+        // The bare reads for the nil-guarded omission paths
+        // (`attr/element-attrs.ts`) stay here, next to the parse above. A
+        // props-object access (`props.id` / `props['id']`, #3776) is normalized
+        // to its bare prop name (`id`); a closed-type `{...rest}` key (#3057) is
+        // a bare `rest.key`.
+        const propsKey = propsObjectKeyRead(this.state.propsObjectName, parsed)
+        const bareId = value.expr.trim()
+        const restKeyRead = Boolean(
+          this.state.restPropsName &&
+          bareId.startsWith(`${this.state.restPropsName}.`) &&
+          /^[A-Za-z_$][\w$]*$/.test(bareId.slice(this.state.restPropsName.length + 1)),
+        )
+        return emitParsedExpressionAttr(host, value, name, parsed, {
+          nillablePropName: propsKey ?? (parsed.kind === 'identifier' ? parsed.name : null),
+          viaPropsObject: propsKey !== null,
+          restKeyRead,
+        })
+      },
+      emitBooleanAttr: (_value, name) => name,
+      emitSpread: (value) => emitSpreadAttr(host, value),
+      emitTemplate: (value, name) => emitTemplateAttr(host, value, name),
+      // Neither variant is legal on intrinsic elements.
+      emitBooleanShorthand: () => '',
+      emitJsxChildren: () => '',
+    }
   }
 
   /** The adapter-owned renders and lookups the attribute emission (`attr/element-attrs.ts`) reads. */
   private readonly elementAttrHost: ElementAttrHost = {
+    attrNameToken: goAttrNameToken,
     ctx: this.emitCtx,
     renderParsedExpr: (expr) => this.renderParsedExpr(expr),
     isTemplateFragment: (go, kind) => this.isTemplateFragment(go, kind),
@@ -8133,6 +8138,12 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     noteWrapperRowRead: (name, rendered) => this.noteWrapperRowRead(name, rendered),
     makeLoc: () => this.makeLoc(),
   }
+
+  private readonly elementAttrEmitter = this.createElementAttrEmitter(this.elementAttrHost)
+  private readonly scriptAttrEmitter = this.createElementAttrEmitter({
+    ...this.elementAttrHost,
+    attrNameToken: name => goAttrNameToken(name, true),
+  })
 
   /** The adapter-owned renders and lookups the condition and filter-predicate lowering (`expr/condition-expr.ts`) reads. */
   private readonly conditionExprHost: ConditionExprHost = {

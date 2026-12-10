@@ -44,6 +44,8 @@ import { escapeGoStaticText, escapeGoString, goAttrNameToken, wrapIfMultiToken }
  */
 export interface ElementAttrHost {
   readonly ctx: GoEmitContext
+  /** The attribute name inside a conditional omission branch. */
+  attrNameToken(name: string): string
   /** Render a `ParsedExpr` through the adapter's `ParsedExprEmitter`. */
   renderParsedExpr(expr: ParsedExpr): string
   /** Whether a lowered Go string already carries its own `{{...}}` actions. */
@@ -103,7 +105,7 @@ export function emitStyleOrPresenceAttr(host: ElementAttrHost, value: Expression
     // ARIA attributes are string-valued ("true"/"false"), not HTML5 presence
     // booleans — the truthy presence form renders as `aria-x="true"`
     // (`aria-disabled={isDisabled() || undefined}`).
-    const body = name.startsWith('aria-') ? `${name}="true"` : name
+    const body = name.startsWith('aria-') ? `${name}="true"` : host.attrNameToken(name)
     return `${preamble}{{if ${goCond}}}${body}{{end}}`
   }
   return null
@@ -120,11 +122,10 @@ export function emitParsedExpressionAttr(
   // #3309 / #3326: a `data-…` name html/template would classify as
   // script / URL / CSS (`data-on…`, `data-src`, `data-style`) is emitted
   // as a `bf_attr_name` action so the value below is escaped as plain text.
-  const nameTok = goAttrNameToken(name)
-  if (parsed.kind === 'conditional') return emitConditionalAttr(host, name, nameTok, parsed)
+  if (parsed.kind === 'conditional') return emitConditionalAttr(host, name, parsed)
   if (parsed.kind === 'template-literal') {
     // Inline Go template syntax with embedded `{{...}}` actions.
-    return `${nameTok}="${host.renderParsedExpr(parsed)}"`
+    return `${goAttrNameToken(name)}="${host.renderParsedExpr(parsed)}"`
   }
   // #2743: a `query` guard-list value (queryHref) emits the WHOLE
   // attribute via `bf_attr` (template.HTMLAttr) so html/template's
@@ -132,14 +133,13 @@ export function emitParsedExpressionAttr(
   // the base. See `lowerRegisteredAttrCall`.
   const attrAction = lowerRegisteredAttrCall(host.ctx, name, parsed)
   if (attrAction !== null) return attrAction
-  return emitNilGuardedAttr(host, value, nameTok, bare)
+  return emitNilGuardedAttr(host, value, name, bare)
 }
 
 /** A ternary attribute value (`name={c ? a : b}`). */
 function emitConditionalAttr(
   host: ElementAttrHost,
   name: string,
-  nameTok: string,
   parsed: Extract<ParsedExpr, { kind: 'conditional' }>,
 ): string {
   // A ternary whose falsy branch is `undefined` / `null` OMITS the
@@ -150,7 +150,7 @@ function emitConditionalAttr(
     (e.kind === 'identifier' && (e.name === 'undefined' || e.name === 'null')) ||
     (e.kind === 'literal' && (e.value === null || e.value === undefined))
   if (undef(parsed.alternate) && !undef(parsed.consequent)) {
-    return emitOmittableTernaryAttr(host, name, nameTok, parsed)
+    return emitOmittableTernaryAttr(host, name, parsed)
   }
   // #2743 follow-up (pullfrog review on #2841): a `query` guard-list
   // value (queryHref) reachable through EITHER branch of this ternary
@@ -168,16 +168,15 @@ function emitConditionalAttr(
   // A branch that can be nullish (#3322, `attrValueMayBeNullish`) omits
   // the attribute when the taken branch is nil.
   if (attrValueMayBeNullish(parsed, host.ctx.state.nullishAttrCtx, n => host.isBound(n))) {
-    return `{{if ne ${ternary} nil}}${nameTok}="{{${ternaryText}}}"{{end}}`
+    return `{{if ne ${ternary} nil}}${host.attrNameToken(name)}="{{${ternaryText}}}"{{end}}`
   }
-  return `${nameTok}="{{${ternaryText}}}"`
+  return `${goAttrNameToken(name)}="{{${ternaryText}}}"`
 }
 
 /** `name={test ? value : undefined}`: the attribute wrapped in `{{if test}}`. */
 function emitOmittableTernaryAttr(
   host: ElementAttrHost,
   name: string,
-  nameTok: string,
   parsed: Extract<ParsedExpr, { kind: 'conditional' }>,
 ): string {
   const test = parsed.test
@@ -203,7 +202,7 @@ function emitOmittableTernaryAttr(
   const attrConsequent = lowerRegisteredAttrCall(host.ctx, name, parsed.consequent)
   const body = attrConsequent !== null
     ? attrConsequent
-    : `${nameTok}="{{${host.numericTextExpression(host.renderParsedExpr(parsed.consequent), parsed.consequent)}}}"`
+    : `${host.attrNameToken(name)}="{{${host.numericTextExpression(host.renderParsedExpr(parsed.consequent), parsed.consequent)}}}"`
   return `${preamble}{{if ${goCond}}}${body}{{end}}`
 }
 
@@ -212,7 +211,7 @@ function emitOmittableTernaryAttr(
  * nillable prop, a nullable signal read, a `rest.key` read, a value that may
  * be nullish) and the plain `name="{{…}}"` form.
  */
-function emitNilGuardedAttr(host: ElementAttrHost, value: ExpressionAttr, nameTok: string, bare: BareAttrRead): string {
+function emitNilGuardedAttr(host: ElementAttrHost, value: ExpressionAttr, name: string, bare: BareAttrRead): string {
   const { ctx } = host
   // Nullish-attribute omission: when the attribute value is a BARE reference
   // to a nillable (`interface{}`) prop field, guard emission on `ne .X nil`
@@ -229,13 +228,13 @@ function emitNilGuardedAttr(host: ElementAttrHost, value: ExpressionAttr, nameTo
     // `float64`: `bf_text` spells it as JS `String(n)` does (`1500000`, not
     // `fmt`'s `1.5e+06`).
     const goText = host.numericTextExpression(ctx.convertExpressionToGo(value.expr, undefined, value.parsed), value.parsed)
-    return `{{if ne ${field} nil}}${nameTok}="{{${goText}}}"{{end}}`
+    return `{{if ne ${field} nil}}${host.attrNameToken(name)}="{{${goText}}}"{{end}}`
   }
   // The same omission for a bare read of a nullable signal (`title={s()}`
   // with `s()` undefined, #3304): its `interface{}` field holds `nil`.
   if (nullableSignalAttrGetter(value.parsed, ctx.state.nillableSignalGetters) !== null) {
     const goExpr = ctx.convertExpressionToGo(value.expr, undefined, value.parsed)
-    return `{{if ne (${goExpr}) nil}}${nameTok}="{{${host.numericTextExpression(goExpr, value.parsed)}}}"{{end}}`
+    return `{{if ne (${goExpr}) nil}}${host.attrNameToken(name)}="{{${host.numericTextExpression(goExpr, value.parsed)}}}"{{end}}`
   }
   // A closed-type `{...rest}` key (#3057) reads off the rest bag's
   // `map[string]any` field via `bf_get` (see the `restPropsName` member-
@@ -246,7 +245,7 @@ function emitNilGuardedAttr(host: ElementAttrHost, value: ExpressionAttr, nameTo
   // guard share the identical `bf_get` expression.
   if (bare.restKeyRead) {
     const goExpr = ctx.convertExpressionToGo(value.expr, undefined, value.parsed)
-    return `{{if ne (${goExpr}) nil}}${nameTok}="{{${host.numericTextExpression(goExpr, value.parsed)}}}"{{end}}`
+    return `{{if ne (${goExpr}) nil}}${host.attrNameToken(name)}="{{${host.numericTextExpression(goExpr, value.parsed)}}}"{{end}}`
   }
   // A value that is `undefined` or `null` at compile time (written so, or a
   // literal const member the literal lacks, #3813) omits the attribute, as
@@ -257,7 +256,7 @@ function emitNilGuardedAttr(host: ElementAttrHost, value: ExpressionAttr, nameTo
   // than double-wrapping it in another `{{…}}`.
   const exprOut: { parsed?: ParsedExpr } = {}
   const go = ctx.convertExpressionToGo(value.expr, exprOut, value.parsed)
-  if (host.isTemplateFragment(go, exprOut.parsed?.kind)) return `${nameTok}="${go}"`
+  if (host.isTemplateFragment(go, exprOut.parsed?.kind)) return `${goAttrNameToken(name)}="${go}"`
   // #3359: an arithmetic result or numeric memo is a boxed `float64`
   // here as in text position, so the attribute string takes the same
   // JS number spelling (`1234567890.5`, not `1.2345678905e+09`).
@@ -267,9 +266,9 @@ function emitNilGuardedAttr(host: ElementAttrHost, value: ExpressionAttr, nameTo
   // omits the attribute on a nil value, as Hono does. `ne x nil` is
   // false only for an untyped nil, so a typed field always renders.
   if (attrValueMayBeNullish(value.parsed, ctx.state.nullishAttrCtx, n => host.isBound(n))) {
-    return `{{if ne (${go}) nil}}${nameTok}="{{${goText}}}"{{end}}`
+    return `{{if ne (${go}) nil}}${host.attrNameToken(name)}="{{${goText}}}"{{end}}`
   }
-  return `${nameTok}="{{${goText}}}"`
+  return `${goAttrNameToken(name)}="{{${goText}}}"`
 }
 
 // Spread attributes (`<div {...attrs()} />`) lower through the
