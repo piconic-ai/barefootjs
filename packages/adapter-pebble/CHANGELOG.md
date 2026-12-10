@@ -1,5 +1,20 @@
 # @barefootjs/pebble
 
+## 0.44.0
+
+### Minor Changes
+
+- 376856a: Remove the `raw` field from the exported `ParsedExpr` object-literal variant, and change `ParsedExprEmitter.objectLiteral(properties, raw, emit)` to `objectLiteral(object, emit)`. The `raw` copy of the source was never updated when a rewrite changed the literal's properties, so what it printed could differ from the tree. Print the current properties with `stringifyParsedExpr(object)` instead.
+  
+  **Breaking.** An adapter or emitter of your own that implements `objectLiteral`, or reads `raw` from an object-literal node, must take the node and read `object.properties`. The nine bundled template adapters changed with it, so their published manifests now require `@barefootjs/jsx` of the same release or later (`>=` their own version, written when the package is packed): upgrade `@barefootjs/jsx` and the adapter together, and a package manager reports an adapter installed next to an older compiler, which would call its emitter with the old arguments.
+
+### Patch Changes
+
+- e186027: A spread bag key that is not one attribute name is no longer written into the HTML on the Mojolicious, Xslate, Blade, Twig, ERB, Jinja, Rust (minijinja) and Pebble runtimes.
+  
+  Before, a key such as `x onmouseover=alert(1)` became an attribute of its own, and `a b` or `q"` broke the markup, when a bag (`{...rest}`, a record prop, a signal getter) was built from untrusted input. Now such a key is dropped and the bag's valid keys still render, as in Hono, Go templates and the client runtime. A key is dropped when its attribute name has whitespace, `"`, `'`, `<`, `>`, `/` or `=`, or is empty.
+- @barefootjs/shared@0.44.0
+
 ## 0.43.0
 
 ### Minor Changes
