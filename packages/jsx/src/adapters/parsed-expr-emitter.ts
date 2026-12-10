@@ -237,12 +237,9 @@ export interface ParsedExprEmitter {
   arrayLiteral(elements: ParsedExpr[], emit: (e: ParsedExpr) => string): string
   // Emit an object literal `{ a: 1, b: x, ...rest }` (#2696 Step 2 adds
   // spread entries — `properties` is ORDER-PRESERVING, so an adapter must
-  // merge left-to-right, later entries winning, to match JS). `raw` is the
-  // original expression string so an adapter that doesn't lower object
-  // values yet can delegate to `unsupported(raw, …)` and stay byte-identical.
+  // merge left-to-right, later entries winning, to match JS).
   objectLiteral(
-    properties: ObjectLiteralProperty[],
-    raw: string,
+    object: Extract<ParsedExpr, { kind: 'object-literal' }>,
     emit: (e: ParsedExpr) => string,
   ): string
   arrayMethod(
@@ -659,7 +656,7 @@ function dispatchParsedExpr(
     case 'array-literal':
       return emitter.arrayLiteral(expr.elements, emit)
     case 'object-literal':
-      return emitter.objectLiteral(expr.properties, expr.raw, emit)
+      return emitter.objectLiteral(expr, emit)
     case 'array-method':
       if (expr.method === 'flat') {
         return emitter.flatMethod(

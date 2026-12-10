@@ -138,8 +138,7 @@ export function arrowBodyNeedsParens(body: ParsedExpr): boolean {
  * operand is the literal), and the start of the whole printed text. It reads
  * the printed text, not the tree, so it covers whatever leads it: an object
  * literal written bare, or an `unsupported` node whose source is one
- * (`{ [k]: 1 }`); and text that already starts with a pair the source wrote
- * (an object literal's `raw`, `objectLiteralRaw`) is never wrapped again.
+ * (`{ [k]: 1 }`). Already grouped text keeps its parentheses.
  * Elsewhere (an argument, an element, a branch) a bare `{` stays bare.
  */
 export function groupLeadingBrace(text: string): string {

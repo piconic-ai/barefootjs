@@ -22,6 +22,7 @@ import {
   type PrimitivePlan,
   type SourceLocation,
   staticIndexKey,
+  stringifyParsedExpr,
 } from '@barefootjs/jsx'
 
 import type { GoEmitContext } from '../emit-context.ts'
@@ -665,10 +666,10 @@ export function renderConditionExpr(host: ConditionExprHost, original: ParsedExp
       return plain(host.renderParsedExpr(expr))
 
     case 'unsupported':
-    // `raw` holds the original expression string, so a bare object literal in
-    // a condition lowers to that raw text.
-    case 'object-literal':
       return plain(expr.raw)
+
+    case 'object-literal':
+      return plain(stringifyParsedExpr(expr))
   }
 }
 

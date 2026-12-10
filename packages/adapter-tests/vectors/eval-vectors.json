@@ -1506,8 +1506,7 @@
               "optional": false
             }
           }
-        ],
-        "raw": "({ a: item.missing })"
+        ]
       },
       "env": {
         "item": {}
@@ -1685,8 +1684,7 @@
               }
             }
           }
-        ],
-        "raw": "({ id: item.id, doubled: item.n * 2 })"
+        ]
       },
       "env": {
         "item": {
@@ -1723,8 +1721,7 @@
               "literalType": "boolean"
             }
           }
-        ],
-        "raw": "({ ...item, done: true })"
+        ]
       },
       "env": {
         "item": {
@@ -1761,8 +1758,7 @@
               "name": "item"
             }
           }
-        ],
-        "raw": "({ done: true, ...item })"
+        ]
       },
       "env": {
         "item": {
@@ -1795,8 +1791,7 @@
               "name": "b"
             }
           }
-        ],
-        "raw": "({ ...a, ...b })"
+        ]
       },
       "env": {
         "a": {
@@ -1838,8 +1833,7 @@
               "literalType": "boolean"
             }
           }
-        ],
-        "raw": "({ ...item, editing: false })"
+        ]
       },
       "env": {
         "item": {
@@ -1878,8 +1872,7 @@
               "literalType": "boolean"
             }
           }
-        ],
-        "raw": "({ ...item, done: true })"
+        ]
       },
       "env": {
         "item": null
@@ -1918,8 +1911,7 @@
               "literalType": "boolean"
             }
           }
-        ],
-        "raw": "({ ...item.missing, done: true })"
+        ]
       },
       "env": {
         "item": {}

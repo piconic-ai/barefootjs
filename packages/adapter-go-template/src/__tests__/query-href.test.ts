@@ -149,8 +149,7 @@ export function P(props: { base: string }) {
 
   // Known limitation (pre-existing, not queryHref-specific): the generic helper
   // inliner declines a body whose object literal references the helper's params,
-  // because an object literal lowers opaquely from its `raw` source — so the
-  // param can't be substituted. queryHref's idiom is the direct call, so this is
+  // because its substitution walk treats object literals as leaves. queryHref's idiom is the direct call, so this is
   // a minor gap; helper-delegation ergonomics are a follow-up (#2042). #2994:
   // not being inlined used to fall back to an (un-backed) `.HrefFor` method-call
   // reference that crashes `html/template` at RENDER time with no compile

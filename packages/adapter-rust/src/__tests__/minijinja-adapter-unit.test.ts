@@ -28,7 +28,9 @@
 
 import { describe, test, expect } from 'bun:test'
 import { MinijinjaAdapter } from '../adapter'
-import { compileJSX, type ComponentIR } from '@barefootjs/jsx'
+import { JinjaTopLevelEmitter } from '../adapter/expr/emitters'
+import type { JinjaEmitContext } from '../adapter/emit-context'
+import { compileJSX, emitParsedExpr, parseExpression, renameFreeIdentifiers, type ComponentIR } from '@barefootjs/jsx'
 
 // =============================================================================
 // Helpers
@@ -51,6 +53,16 @@ function compileAndGenerate(source: string) {
 // =============================================================================
 // Jinja-Specific Tests
 // =============================================================================
+
+test('unsupported object spread reports the rewritten operand', () => {
+  const messages: string[] = []
+  const emitter = new JinjaTopLevelEmitter({
+    _recordExprBF101: (message: string) => messages.push(message),
+  } as JinjaEmitContext)
+  const object = renameFreeIdentifiers(parseExpression('({ id: 1, ...row })'), new Map([['row', 'item']]))
+  expect(emitParsedExpr(object, emitter)).toBe("''")
+  expect(messages).toEqual([expect.stringContaining("Object-literal spread '({ id: 1, ...item })'")])
+})
 
 describe('MinijinjaAdapter - SSR context propagation (#1297)', () => {
   // `<Ctx.Provider value>` brackets its children with inline provide/revoke

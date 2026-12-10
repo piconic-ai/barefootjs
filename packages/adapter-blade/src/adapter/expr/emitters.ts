@@ -570,7 +570,7 @@ export class BladeFilterEmitter implements ParsedExprEmitter {
     return this.refuseShape(`an expression with no template form (${reason})`)
   }
 
-  objectLiteral(_properties: ObjectLiteralProperty[], _raw: string, _emit: (e: ParsedExpr) => string): string {
+  objectLiteral(): string {
     return this.refuseShape('an object literal')
   }
 
@@ -938,7 +938,7 @@ export class BladeTopLevelEmitter implements ParsedExprEmitter {
     return "''"
   }
 
-  objectLiteral(properties: ObjectLiteralProperty[], _raw: string, emit: (e: ParsedExpr) => string): string {
+  objectLiteral({ properties }: Extract<ParsedExpr, { kind: 'object-literal' }>, emit: (e: ParsedExpr) => string): string {
     // Reachable here in VALUE position (a `.map()` receiver/callback body, an
     // array-literal element, …) since `isSupportedValue` admits an object
     // literal whose every property value is itself supported

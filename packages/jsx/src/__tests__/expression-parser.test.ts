@@ -389,8 +389,7 @@ describe('expression-parser', () => {
           'literal', 'identifier', 'call',
         ])
         expect(result.properties.every(p => !p.shorthand)).toBe(true)
-        // `raw` preserves the original string for byte-identical fallback.
-        expect(result.raw).toBe('({ a: 1, b: x, "c-d": foo() })')
+        expect('raw' in result).toBe(false)
       }
     })
 

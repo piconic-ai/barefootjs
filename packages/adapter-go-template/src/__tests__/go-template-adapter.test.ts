@@ -5437,6 +5437,14 @@ export function C() {
 // considers the expression supported) and falling back to the safe `""`
 // sentinel so the emitted action stays valid Go template syntax.
 describe('GoTemplateAdapter - #2087 empty object-literal `?? {}` fallback', () => {
+  test('an empty object literal in a structured condition keeps its printed grouping', () => {
+    const { template } = compileAndGenerate(`
+export function C(props: { config?: Record<string, string> }) {
+  return <div>{(props.config ?? {}) ? 'yes' : 'no'}</div>
+}`)
+    expect(template).toContain('(bf_arr ({}))')
+  })
+
   test('a value-position `?? {}` (outside a Provider) raises BF101 and still emits a syntactically valid template', () => {
     const adapter = new GoTemplateAdapter()
     const result = compileJSX(`
@@ -5446,7 +5454,7 @@ export function C(props: Props) {
   return <div>{props.config ?? {}}</div>
 }
 `.trimStart(), 'test.tsx', { adapter })
-    expect(result.errors?.some(e => e.code === 'BF101')).toBe(true)
+    expect(result.errors).toContainEqual(expect.objectContaining({ code: 'BF101', message: 'Expression not supported: ({})' }))
     const template = result.files?.find(f => f.path.endsWith('.tmpl'))?.content ?? ''
     // The empty string gives the nullish fallback a valid Go template operand.
     expect(template).toContain('{{bf_text (index (or (bf_keep_nonnil .Config) (bf_arr "")) 0)}}')
