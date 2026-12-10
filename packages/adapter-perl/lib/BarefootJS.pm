@@ -1,5 +1,5 @@
 package BarefootJS;
-our $VERSION = "0.43.0";
+our $VERSION = "0.44.0";
 use strict;
 use warnings;
 use utf8;
@@ -3060,7 +3060,7 @@ sub spread_attrs ($self, $bag) {
 package BarefootJS::ScopeId;
 
 # A literal, for the same reason as BarefootJS::Date's (see the note there).
-our $VERSION = "0.43.0";
+our $VERSION = "0.44.0";
 
 # Length of the base36 part after `Name_`. Existing selectors expect 6.
 use constant SCOPE_ID_SUFFIX_LENGTH => 6;
@@ -3262,7 +3262,7 @@ package BarefootJS::Date;
 # compartment where `$BarefootJS::VERSION` is not visible and collapses to
 # 0. scripts/sync-perl-versions.ts bumps every `our $VERSION` line in the
 # file, so this stays in lockstep with the package version above.
-our $VERSION = "0.43.0";
+our $VERSION = "0.44.0";
 
 sub new {
     my ($class, $epoch_ms) = @_;

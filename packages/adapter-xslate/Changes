@@ -2,6 +2,12 @@ Revision history for Perl extension BarefootJS-Backend-Xslate
 
 {{$NEXT}}
 
+0.44.0 - 2026-12-10
+    [Minor Changes]
+    - Remove the `raw` field from the exported `ParsedExpr` object-literal variant, and change `ParsedExprEmitter.objectLiteral(properties, raw, emit)` to `objectLiteral(object, emit)`. The `raw` copy of the source was never updated when a rewrite changed the literal's properties, so what it printed could differ from the tree. Print the current properties with `stringifyParsedExpr(object)` instead.
+
+      **Breaking.** An adapter or emitter of your own that implements `objectLiteral`, or reads `raw` from an object-literal node, must take the node and read `object.properties`. The nine bundled template adapters changed with it, so their published manifests now require `@barefootjs/jsx` of the same release or later (`>=` their own version, written when the package is packed): upgrade `@barefootjs/jsx` and the adapter together, and a package manager reports an adapter installed next to an older compiler, which would call its emitter with the old arguments.
+
 0.43.0 - 2026-12-08
     [Minor Changes]
     - Mojolicious and Xslate renders no longer put a random suffix in a component's `bf-s`. The Perl runtime (`BarefootJS`) mints `Name_<6 base36>` from where the instance renders (spec/scope-ids.md; `BarefootJS::ScopeId`, held to the shared golden vectors by `t/scope_id_vectors.t`): a component placed by a compiled parent takes its host's slot scope and the row path of the loops around the call, a root nothing compiled placed (the page's own component, an `island`) takes an empty call path, and a per-render used-set settles repeats, so the same page renders to the same ids on every request. Ids equal the Hono reference's, including roots. An id carries a unit tag (`.region`, `~permanent-key`) when the instance renders inside a `<Region>` or a `data-bf-permanent` element.

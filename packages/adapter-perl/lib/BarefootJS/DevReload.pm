@@ -1,5 +1,5 @@
 package BarefootJS::DevReload;
-our $VERSION = "0.43.0";
+our $VERSION = "0.44.0";
 use strict;
 use warnings;
 use feature 'signatures';

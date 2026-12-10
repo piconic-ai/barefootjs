@@ -1,5 +1,5 @@
 package BarefootJS::Backend::Mojo;
-our $VERSION = "0.43.0";
+our $VERSION = "0.44.0";
 use Mojo::Base -base, -signatures;
 
 use Mojo::ByteStream qw(b);
