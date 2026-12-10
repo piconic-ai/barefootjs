@@ -31,6 +31,18 @@
  * is the follow-up once the inventory this module produces has been
  * triaged into `known-limitation` issues + pins.
  *
+ * JS-runtime mount plumbing is not part of the contract. The reference
+ * (Hono) payload also carries the `children` subtree and the `__bf*`
+ * mount keys (`__instanceId`, `__bfChild`, `__bfParent`, `__bfMount`):
+ * state the JS runtime needs to mount a child, which a template adapter
+ * has no tree to emit because it renders composed children into markup
+ * server-side. `userPropsView` removes them from the REFERENCE side before
+ * comparing, and an unpaired reference occurrence left with nothing after
+ * that is declared absent, not `missing-in-adapter`. The rule is
+ * structural (key shape), never per adapter. The adapter side is left
+ * whole, so a `children` or `__bf*` key an adapter does emit still shows up
+ * as a mismatch (the #1952 leak).
+ *
  * Constraint this oracle depends on: each `test-render.ts` harness's
  * `_props(...)` seeding must mirror production's own call verbatim —
  * the caller's raw fixture props, unmodified (no defaults, no
@@ -249,6 +261,49 @@ export function jsonDeepEqual(a: unknown, b: unknown): boolean {
 }
 
 // ---------------------------------------------------------------------------
+// JS-runtime mount plumbing
+// ---------------------------------------------------------------------------
+
+/**
+ * Whether a top-level payload key is JS-runtime mount plumbing, not a user
+ * prop: `children`, `__instanceId` (the one mount key without the `__bf`
+ * prefix) and every `__bf*` key.
+ */
+export function isMountPlumbingKey(key: string): boolean {
+  return key === 'children' || key === '__instanceId' || key.startsWith('__bf')
+}
+
+/**
+ * The reference payload as the user-props contract: a plain-object value
+ * without its top-level mount-plumbing keys. Any other value (array,
+ * primitive, `null`) is returned as is. Only top-level keys are removed, so a
+ * `children` or `__bf*` key nested inside a user prop stays user data.
+ */
+export function userPropsView(value: unknown): unknown {
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) return value
+  const kept: Record<string, unknown> = {}
+  for (const [key, v] of Object.entries(value as Record<string, unknown>)) {
+    if (!isMountPlumbingKey(key)) kept[key] = v
+  }
+  return kept
+}
+
+/**
+ * True when a reference occurrence parsed to a plain object that is nothing
+ * but mount plumbing (so its user-props view is `{}` while the payload was
+ * not). An adapter without that plumbing has nothing to emit for it. An
+ * originally empty payload is not plumbing-only, and a parse failure is
+ * never declared absent.
+ */
+function isPlumbingOnly(occ: BfPOccurrence): boolean {
+  if (occ.parseError !== undefined) return false
+  const v = occ.value
+  if (v === null || typeof v !== 'object' || Array.isArray(v)) return false
+  const keys = Object.keys(v as Record<string, unknown>)
+  return keys.length > 0 && keys.every(isMountPlumbingKey)
+}
+
+// ---------------------------------------------------------------------------
 // Comparison
 // ---------------------------------------------------------------------------
 
@@ -285,6 +340,12 @@ export interface HydrationPropsComparisonResult {
    * this render path) rather than a per-value bug.
    */
   adapterEmitsNothing: boolean
+  /**
+   * Reference occurrences with no adapter counterpart whose payload is
+   * entirely mount plumbing (see `userPropsView`): declared absent by rule,
+   * so they are neither a divergence nor counted toward `adapterEmitsNothing`.
+   */
+  declaredAbsent: number
 }
 
 /**
@@ -366,19 +427,24 @@ export function compareOccurrences(
       })
       continue
     }
-    if (jsonDeepEqual(ref.value, adp.value)) {
+    if (jsonDeepEqual(userPropsView(ref.value), adp.value)) {
       matched++
     } else {
       divergences.push({
         kind: 'value-mismatch',
         referenceOccurrence: ref,
         adapterOccurrence: adp,
-        detail: `reference=${JSON.stringify(ref.value)} adapter=${JSON.stringify(adp.value)}`,
+        detail: `reference=${JSON.stringify(userPropsView(ref.value))} adapter=${JSON.stringify(adp.value)}`,
       })
     }
   }
 
+  let declaredAbsent = 0
   for (const ref of refUnpaired) {
+    if (isPlumbingOnly(ref)) {
+      declaredAbsent++
+      continue
+    }
     divergences.push({
       kind: 'missing-in-adapter',
       referenceOccurrence: ref,
@@ -398,6 +464,8 @@ export function compareOccurrences(
     adapterCount: adapterOccurrences.length,
     matched,
     divergences,
-    adapterEmitsNothing: referenceOccurrences.length > 0 && adapterOccurrences.length === 0,
+    adapterEmitsNothing:
+      referenceOccurrences.some((o) => !isPlumbingOnly(o)) && adapterOccurrences.length === 0,
+    declaredAbsent,
   }
 }
