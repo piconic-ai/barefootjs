@@ -345,4 +345,25 @@ describe('JS-runtime mount plumbing is not part of the bf-p contract', () => {
     expect(result.divergences).toHaveLength(0)
     expect(result.declaredAbsent).toBe(1)
   })
+
+  test('an adapter that keeps {} for the plumbing-only reference still pairs it in document order', () => {
+    const reference =
+      `<div bf-s="Foo_test" bf-p='{"children":{"t":"x"}}'>x</div>` +
+      `<div bf-s="Foo_test" bf-p='{"label":"a"}'>y</div>`
+    const adapter =
+      `<div bf-s="Foo_test" bf-p='{}'>x</div>` + `<div bf-s="Foo_test" bf-p='{"label":"a"}'>y</div>`
+    const result = compareHydrationProps(reference, adapter)
+    expect(result.matched).toBe(2)
+    expect(result.divergences).toHaveLength(0)
+    expect(result.declaredAbsent).toBe(0)
+  })
+
+  test('the same holds through the positional fallback when there is no bf-s', () => {
+    const reference =
+      `<div bf-p='{"__bfChild":true}'>x</div>` + `<div bf-p='{"label":"a"}'>y</div>`
+    const adapter = `<div bf-p='{}'>x</div>` + `<div bf-p='{"label":"a"}'>y</div>`
+    const result = compareHydrationProps(reference, adapter)
+    expect(result.matched).toBe(2)
+    expect(result.divergences).toHaveLength(0)
+  })
 })

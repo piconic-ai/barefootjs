@@ -372,24 +372,30 @@ interface OccurrencePairing {
   adpUnpaired: BfPOccurrence[]
 }
 
+/**
+ * Remove and return the first reference candidate in `queue` that `adp` can
+ * pair with, keeping document order. A plumbing-only reference (see
+ * `userPropsView`) is optional: it is taken only by an adapter occurrence that
+ * is itself empty (`{}`), and is skipped, left in the queue, for any other.
+ * Without this, a plumbing-only reference ahead of a real one in the same
+ * scope would take the real one's adapter occurrence. Returns undefined when
+ * no candidate fits.
+ */
+function takeCandidate(queue: BfPOccurrence[], adp: BfPOccurrence): BfPOccurrence | undefined {
+  const idx = queue.findIndex((ref) => !isPlumbingOnly(ref) || jsonDeepEqual({}, adp.value))
+  return idx === -1 ? undefined : queue.splice(idx, 1)[0]
+}
+
 /** The fixed pairing rule documented on `compareHydrationProps`. */
 function pairOccurrences(
   referenceOccurrences: BfPOccurrence[],
   adapterOccurrences: BfPOccurrence[],
 ): OccurrencePairing {
-  // A plumbing-only reference (see `userPropsView`) is paired last, so it can
-  // never take the adapter occurrence that belongs to a reference carrying
-  // user props: both passes below consume candidates in this order.
-  const refRemaining = [
-    ...referenceOccurrences.filter((o) => !isPlumbingOnly(o)),
-    ...referenceOccurrences.filter(isPlumbingOnly),
-  ]
-  const adpRemaining = [...adapterOccurrences]
   const pairs: Array<[BfPOccurrence, BfPOccurrence]> = []
 
   // Pass 1: pair by normalized bf-s, in document order within each key.
   const refByBfS = new Map<string, BfPOccurrence[]>()
-  for (const occ of refRemaining) {
+  for (const occ of referenceOccurrences) {
     if (occ.bfS === null) continue
     const list = refByBfS.get(occ.bfS) ?? []
     list.push(occ)
@@ -397,25 +403,24 @@ function pairOccurrences(
   }
   const consumedRef = new Set<BfPOccurrence>()
   const consumedAdp = new Set<BfPOccurrence>()
-  for (const adp of adpRemaining) {
+  for (const adp of adapterOccurrences) {
     if (adp.bfS === null) continue
     const candidates = refByBfS.get(adp.bfS)
-    if (!candidates || candidates.length === 0) continue
-    const ref = candidates.shift()!
+    const ref = candidates && takeCandidate(candidates, adp)
+    if (!ref) continue
     pairs.push([ref, adp])
     consumedRef.add(ref)
     consumedAdp.add(adp)
   }
 
   // Pass 2: pair whatever's left, positionally in original document order.
-  const refLeftover = refRemaining.filter((o) => !consumedRef.has(o))
-  const adpLeftover = adpRemaining.filter((o) => !consumedAdp.has(o))
-  const positionalCount = Math.min(refLeftover.length, adpLeftover.length)
-  for (let i = 0; i < positionalCount; i++) {
-    pairs.push([refLeftover[i], adpLeftover[i]])
+  const refUnpaired = referenceOccurrences.filter((o) => !consumedRef.has(o))
+  const adpUnpaired: BfPOccurrence[] = []
+  for (const adp of adapterOccurrences.filter((o) => !consumedAdp.has(o))) {
+    const ref = takeCandidate(refUnpaired, adp)
+    if (ref) pairs.push([ref, adp])
+    else adpUnpaired.push(adp)
   }
-  const refUnpaired = refLeftover.slice(positionalCount)
-  const adpUnpaired = adpLeftover.slice(positionalCount)
   return { pairs, refUnpaired, adpUnpaired }
 }
 
