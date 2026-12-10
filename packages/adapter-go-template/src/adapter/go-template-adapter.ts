@@ -133,6 +133,7 @@ import {
   goFieldNameForKey,
   slotIdToFieldSuffix,
   structFieldNamePairs,
+  toJsonTag,
 } from "./lib/go-naming.ts"
 import { isFieldlessRowType, loopKeyToGoRowExpr, rowItemPath, type LoopRowBinding, type LoopRowShape, type LoweredLoopKey } from './lib/loop-row-path.ts'
 import { allocateRowsFields, loopDrivingProp, nestedRowsFieldName, rowsFieldSiteKey, type RowsFieldSite } from './lib/nested-rows-field.ts'
@@ -196,7 +197,8 @@ import {
   objectLiteralToGoMap,
 } from "./value/value-lowering.ts"
 import { numberLiteralTemplateGo, parsedLiteralToGo } from "./value/parsed-literal-to-go.ts"
-import { optFieldElemType, propertyInfoToGo, typeInfoToGo, withoutNilMembers } from "./type/type-codegen.ts"
+import { optFieldElemType, typeInfoToGo, withoutNilMembers } from "./type/type-codegen.ts"
+import { registerSynthStruct, structFieldsFor, typeDefinitionToGo } from "./type/struct-decls.ts"
 import { declaredNilRead, isKnownArray, isKnownNonNumber, loopRowType } from "./type/number-read.ts"
 import { isAnonymousObjectType, planSynthPropStructs, readsThroughBfGet } from "./type/synth-prop-structs.ts"
 import { collectPropFallbackVars, inferMemoType, isNillableSeedSignal, isPrimitiveLiteralArray, signalFieldGoType, signalLoopRows, signalSeedGo } from "./type/state-fields.ts"
@@ -224,20 +226,6 @@ import { ensureCrossFileChildShapes, type CrossFileChildShapeHost } from './lib/
 import { buildLocalTypeTables, resolveNestedLoopItemTypes, synthesizeStructsFromElements, synthSliceTypeInfo, untypedSignalSeedRows, type TypeSynthesisHost } from "./type/type-synthesis.ts"
 
 export type { GoTemplateAdapterOptions } from "./lib/types.ts"
-
-/**
- * Placeholder `SourceLocation` for a `TypeDefinition` `emitSynthPropStructs`
- * (#2674) pushes onto `ctx.state.currentTypeDefinitions` for a synthesized
- * anonymous-object struct. Never rendered or used for diagnostics — the
- * synthesized entry exists only so `parsed-literal-to-go.ts`'s
- * `structPropertyType` can look its properties up BY NAME the same way it
- * looks up a real user type.
- */
-const SYNTH_TYPE_LOC: SourceLocation = {
-  file: '<synthesized>',
-  start: { line: 0, column: 0 },
-  end: { line: 0, column: 0 },
-}
 
 type PropsParam = ComponentIR['metadata']['propsParams'][number]
 
@@ -2249,60 +2237,6 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     lines.push('')
   }
 
-  /** Convert a TS type definition to Go: object types → structs, string-literal unions → a `string` alias. */
-  private typeDefinitionToGo(td: TypeDefinition): string | null {
-    // A string-literal union (`type Filter = 'all' | 'active'`) carries no
-    // `properties`; Phase 1 records its members instead.
-    if (td.stringLiteralUnion) {
-      return `// ${td.name} is a string type.\ntype ${td.name} = string`
-    }
-
-    const fields = this.structFieldsFor(td.name, td)
-    if (fields.length === 0) return null
-
-    const goFields = fields.map(f => this.structFieldDeclaration(f))
-    return `// ${td.name} represents a ${td.name.toLowerCase()}.\ntype ${td.name} struct {\n${goFields.join('\n')}\n}`
-  }
-
-  /**
-   * Single source of truth for a generated struct's Go fields, derived from the
-   * analyzer's structured properties (no definition-string parsing). Both the
-   * struct emitter and the object-literal baker consume it, so a baked literal
-   * can't name a field the struct lacks. A non-Go-identifier source key
-   * (`"data-priority"`, a numeric key) still gets a field via
-   * `goFieldNameForKey`'s segment-splitting PascalCase (#2087 Phase B —
-   * `rest-destructure-object-spread-in-map`'s `'data-priority'` residual key
-   * needs a real field to bake into, or the whole literal defers to nil); a
-   * dedup guard drops a later key that sanitizes to a Go name already taken
-   * (rare, but two fields can't share one Go identifier).
-   *
-   * Accepts anything carrying a `PropertyInfo[]` — a `TypeDefinition` (a
-   * user-named type) OR a bare `TypeInfo` of `kind: 'object'` (an anonymous
-   * type `emitSynthPropStructs` is synthesizing a struct for, #2674) — so
-   * both the named-type struct emitter and the anonymous-type synthesis
-   * pre-pass share one field-derivation path.
-   */
-  private structFieldsFor(owner: string, td: { properties?: PropertyInfo[] }): Array<{ tsName: string; goName: string; goType: string; nullableSeed: boolean }> {
-    const propertyByName = new Map((td.properties ?? []).map(p => [p.name, p]))
-    return structFieldNamePairs(td.properties ?? []).map(({ tsName, goName }) => ({
-      tsName,
-      goName,
-      goType: propertyInfoToGo(this.emitCtx, propertyByName.get(tsName)!, owner),
-      nullableSeed: this.state.nullableSeedStructFields.has(`${owner}.${tsName}`),
-    }))
-  }
-
-  private structFieldDeclaration(field: { tsName: string; goName: string; goType: string; nullableSeed?: boolean }): string {
-    // Pointer fields represent optional nested objects. Keep a nil field
-    // absent from the hydration payload rather than serializing it as null.
-    // A field flipped to `interface{}` for a nullable signal seed (#3323)
-    // likewise leaves a missing member out of the payload, as JS does.
-    // A `bf.Opt[T]` field (an optional scalar) drops an omitted member the
-    // same way, through `omitzero` (`Opt.IsZero`).
-    const omit = field.goType.startsWith('bf.Opt[') ? ',omitzero' : field.goType.startsWith('*') || field.nullableSeed ? ',omitempty' : ''
-    return `\t${field.goName} ${field.goType} \`json:"${this.toJsonTag(field.tsName)}${omit}"\``
-  }
-
   /**
    * Synthesise a Go struct (plus, per #2800, one nested struct for each
    * array-of-objects field, recursively) from an untyped object-array
@@ -2334,37 +2268,6 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     if (!rows) return null
     const name = `${componentName}${capitalizeFieldName(signal.getter)}Item`
     return synthesizeStructsFromElements(this.emitCtx, rows, name)
-  }
-
-  /**
-   * Register a synthesized struct (fields as Go source lines, `properties`
-   * for `structPropertyType`'s nested-type lookups) and emit its
-   * declaration — the one register+emit sequence shared by
-   * `emitSynthPropStructs.visitObject` (anonymous TS object types, #2674)
-   * and `emitSynthStructs` (untyped object-array signals, #2800), so
-   * localTypeNames/localStructFields/currentTypeDefinitions registration
-   * can't drift between the two synthesis call sites.
-   */
-  private registerSynthStruct(
-    lines: string[],
-    name: string,
-    fields: Array<{ tsName: string; goName: string; goType: string }>,
-    properties: PropertyInfo[],
-    comment: string,
-  ): void {
-    this.state.localTypeNames.add(name)
-    this.state.localStructFields.set(name, new Map(fields.map(f => [f.tsName, f.goName])))
-    this.state.currentTypeDefinitions.push({
-      kind: 'type',
-      name,
-      definition: '',
-      properties,
-      loc: SYNTH_TYPE_LOC,
-    })
-    const goFields = fields.map(f => this.structFieldDeclaration(f))
-    lines.push(comment)
-    lines.push(`type ${name} struct {\n${goFields.join('\n')}\n}`)
-    lines.push('')
   }
 
   /**
@@ -2462,7 +2365,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
       if (isOptInputParam(param)) {
         // A prop that may be absent or `null` carries the JS state
         // (spec/js-undefined-value.md §3, `bf.Opt[T]`).
-        const tag = this.toJsonTag(param.sourceName ?? param.name)
+        const tag = toJsonTag(param.sourceName ?? param.name)
         lines.push(`\t${fieldName} ${goOptType(optElemGoType(this.emitCtx, param, goType))} \`json:"${tag},omitzero"\``)
         shadowLines.push(`\t${fieldName} ${goType}`)
         copies.push({ field: fieldName, value: optDefaultedInputRead(this.emitCtx, param, ir.metadata.propsParams, goType) ?? optInputRead(fieldName, goType) })
@@ -2516,7 +2419,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     const restField = restBagField(ir.metadata)
     if (restPropsName && restField) {
       const fieldName = restField
-      const jsonTag = this.toJsonTag(restPropsName)
+      const jsonTag = toJsonTag(restPropsName)
       lines.push(`\t${fieldName} map[string]any \`json:"${jsonTag}"\``)
     }
 
@@ -2634,7 +2537,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
         // (`'data-priority'` → `DataPriority`): the wrapper copies each one
         // by the same `structFieldNamePairs` name, and a destructured row
         // binding (#3313) may read any of them.
-        const fields = this.structFieldsFor(td.name, td)
+        const fields = structFieldsFor(this.emitCtx, td.name, td)
         if (fields.length > 0) return fields
         break
       }
@@ -3002,7 +2905,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     const keys = new Map<PropsParam, string>()
     for (const param of params) {
       if (isChildrenPropParam(param)) continue
-      const key = this.claimJsonTag(this.toJsonTag(param.sourceName ?? param.name), taken)
+      const key = this.claimJsonTag(toJsonTag(param.sourceName ?? param.name), taken)
       if (key !== '-') keys.set(param, key)
     }
     return keys
@@ -3599,8 +3502,9 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     for (const entry of planSynthPropStructs(ir.metadata, componentName)) {
       this.state.localTypeNames.add(entry.name)
       this.state.synthObjectStructNames.set(entry.typeInfo, entry.name)
-      const fields = this.structFieldsFor(entry.name, entry)
-      this.registerSynthStruct(
+      const fields = structFieldsFor(this.emitCtx, entry.name, entry)
+      registerSynthStruct(
+        this.emitCtx,
         lines,
         entry.name,
         fields,
@@ -3614,7 +3518,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     for (const td of ir.metadata.typeDefinitions) {
       if (td.name === 'Props' || td.name === `${componentName}Props`) continue
       if (td.name.endsWith('Props')) continue
-      const goStruct = this.typeDefinitionToGo(td)
+      const goStruct = typeDefinitionToGo(this.emitCtx, td)
       if (goStruct) {
         lines.push(goStruct)
         lines.push('')
@@ -3645,7 +3549,8 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
       // after it, so no declaration ever forward-references an
       // undeclared Go type.
       for (const s of synth) {
-        this.registerSynthStruct(
+        registerSynthStruct(
+          this.emitCtx,
           lines,
           s.name,
           s.fields,
@@ -4065,7 +3970,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
       const jsonTag =
         isChildrenPropParam(param)
           ? '-'
-          : this.claimJsonTag(this.toJsonTag(param.sourceName ?? param.name), takenJsonTags)
+          : this.claimJsonTag(toJsonTag(param.sourceName ?? param.name), takenJsonTags)
       lines.push(`\t${fieldName} ${goType} \`json:"${jsonTag}"\``)
       propFieldNames.add(fieldName)
     }
@@ -4183,7 +4088,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
         // be non-literal, request-time Input the caller supplies with no
         // prop-field twin to fall back on).
         const jsonTag = this.claimJsonTag(
-          this.toJsonTag(`${rowsField.charAt(0).toLowerCase()}${rowsField.slice(1)}`),
+          toJsonTag(`${rowsField.charAt(0).toLowerCase()}${rowsField.slice(1)}`),
           takenJsonTags,
         )
         lines.push(`\t${rowsField} []${elemType} \`json:"${jsonTag}"\``)
@@ -4218,11 +4123,6 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     // the same way reserved `children` does, not through `bf-p` JSON.
     const restField = restBagField(ir.metadata)
     if (restField) lines.push(`\t${restField} map[string]any \`json:"-"\``)
-  }
-
-  /** Convert a field name to its JSON tag (camelCase). */
-  private toJsonTag(name: string): string {
-    return name.charAt(0).toLowerCase() + name.slice(1)
   }
 
   /**
@@ -8293,9 +8193,6 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     crossFileStructFields: () => this.crossFileStructFields,
     crossFileTypeDefinitions: () => this.crossFileTypeDefinitions,
     scannedCrossFileSources: () => this.scannedCrossFileSources,
-    structFieldsFor: (owner, td) => this.structFieldsFor(owner, td),
-    registerSynthStruct: (lines, name, fields, properties, comment) =>
-      this.registerSynthStruct(lines, name, fields, properties, comment),
     propArrayLoopRowSource: (ir, nested) => this.propArrayLoopRowSource(ir, nested),
     extractMemoNameFromLoopArray: (loopArray) => this.extractMemoNameFromLoopArray(loopArray),
     makeLoc: () => this.makeLoc(),
