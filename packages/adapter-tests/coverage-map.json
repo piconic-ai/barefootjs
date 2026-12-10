@@ -19336,6 +19336,28 @@
         "text"
       ]
     },
+    "optional-chain-method-length": {
+      "kinds": [
+        "array-method",
+        "binary",
+        "conditional",
+        "identifier",
+        "literal",
+        "logical",
+        "member"
+      ],
+      "axes": [
+        "array-method:trim",
+        "binary:===",
+        "literal:null",
+        "literal:string",
+        "logical:??",
+        "logical:||"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
     "optional-chain-numeric-key-condition": {
       "kinds": [
         "binary",
@@ -19427,6 +19449,56 @@
         "attribute",
         "condition",
         "text"
+      ]
+    },
+    "optional-chain-signal-seed": {
+      "kinds": [
+        "arrow",
+        "call",
+        "identifier",
+        "literal",
+        "logical",
+        "member"
+      ],
+      "axes": [
+        "literal:string",
+        "logical:??",
+        "member:optional"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "optional-chain-signal-seed-index": {
+      "kinds": [
+        "arrow",
+        "call",
+        "identifier",
+        "index-access",
+        "literal",
+        "logical"
+      ],
+      "axes": [
+        "literal:string",
+        "logical:??"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "optional-chain-signal-seed-index-attr": {
+      "kinds": [
+        "identifier",
+        "index-access",
+        "literal",
+        "logical"
+      ],
+      "axes": [
+        "literal:string",
+        "logical:??"
+      ],
+      "contexts": [
+        "attribute"
       ]
     },
     "optional-chaining-prop": {

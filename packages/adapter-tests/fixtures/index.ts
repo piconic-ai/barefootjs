@@ -1680,6 +1680,7 @@ import { fixture as destructureDefaultComputedScalar } from './destructure-defau
 import { fixture as destructureDefaultParamRenamedCallback } from './destructure-default-param-renamed-callback'
 import { fixture as capturedMarkupEscaping } from './captured-markup-escaping'
 import { fixture as optionalChainMethodCall } from './optional-chain-method-call'
+import { fixture as optionalChainMethodLength } from './optional-chain-method-length'
 import { fixture as objectSignalFieldLength } from './object-signal-field-length'
 import { fixture as objectSignalFieldMemo } from './object-signal-field-memo'
 import { fixture as objectSignalFieldChildProp } from './object-signal-field-child-prop'
@@ -1715,6 +1716,9 @@ import { fixture as loopRowChildBodylessPropNamedRowPlural } from './loop-row-ch
 import { fixture as loopRowScalarMemberLength } from './loop-row-scalar-member-length'
 import { fixture as loopUndefinedElement } from './loop-undefined-element'
 import { fixture as absentOptionalPropClassAttr } from './absent-optional-prop-class-attr'
+import { fixture as optionalChainSignalSeed } from './optional-chain-signal-seed'
+import { fixture as optionalChainSignalSeedIndexAttr } from './optional-chain-signal-seed-index-attr'
+import { fixture as optionalChainSignalSeedIndex } from './optional-chain-signal-seed-index'
 import { fixture as memberReadOnLowPrecedenceConst } from './member-read-on-low-precedence-const'
 import { fixture as signalSeedLocalCallMemberOnConditional } from './signal-seed-local-call-member-on-conditional'
 import { fixture as loopRowChildAbsentOptionalFieldAttr } from './loop-row-child-absent-optional-field-attr'
@@ -3202,6 +3206,7 @@ export const jsxFixtures: JSXFixture[] = [
   destructureDefaultParamRenamedCallback,
   capturedMarkupEscaping,
   optionalChainMethodCall,
+  optionalChainMethodLength,
   objectSignalFieldLength,
   objectSignalFieldMemo,
   objectSignalFieldChildProp,
@@ -3577,6 +3582,9 @@ export const jsxFixtures: JSXFixture[] = [
   csrConstLiteralMethodCallShadow,
   searchParamsDerivedConst,
   memberReadOnLowPrecedenceConst,
+  optionalChainSignalSeed,
+  optionalChainSignalSeedIndexAttr,
+  optionalChainSignalSeedIndex,
   signalSeedLocalCallMemberOnConditional,
   memoTypeofProp,
   memoTypeofPropClient,

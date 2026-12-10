@@ -18330,6 +18330,22 @@
           ]
         }
       },
+      "optional-chain-signal-seed": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "signal-seed-local-helper-member-read"
+          ]
+        }
+      },
+      "optional-chain-signal-seed-index": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "signal-seed-local-helper-member-read"
+          ]
+        }
+      },
       "optional-object-prop-member-signal-seed": {
         "go-template": {
           "kind": "refusal",
@@ -24141,6 +24157,14 @@
         "description": "An open rest bag spread onto a child component leaves out the destructured keys",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/open-rest-spread-child-omits-keys.ts"
       },
+      "optional-chain-signal-seed": {
+        "description": "Optional member read in a local helper seeds a signal",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/optional-chain-signal-seed.ts"
+      },
+      "optional-chain-signal-seed-index": {
+        "description": "Optional variable index read in a local helper seeds a signal",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/optional-chain-signal-seed-index.ts"
+      },
       "optional-object-prop-member-signal-seed": {
         "description": "a signal seeded from a member of an optional object prop renders its seed (or the fallback) at SSR",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/optional-object-prop-member-signal-seed.ts"
@@ -27135,6 +27159,20 @@
         "pebble",
         "twig",
         "xslate"
+      ]
+    },
+    "signal-seed-local-helper-member-read": {
+      "title": "A signal seeded through a local helper that reads a member of a destructured prop",
+      "kind": "silent",
+      "given": "a `createSignal` whose initial value calls a local arrow helper whose body reads a member of a parameter-destructured prop (`const read = () => word.length; createSignal(read())`), rendered as text with the prop present",
+      "expected": "the server HTML renders the seed read from the prop (`3`, `b`)",
+      "actual": "renders the seed as absent: the helper reads the prop as nil",
+      "fixtures": [
+        "optional-chain-signal-seed",
+        "optional-chain-signal-seed-index"
+      ],
+      "adapters": [
+        "go-template"
       ]
     },
     "spread-bag-boolean-value": {

@@ -40,7 +40,7 @@ describe('computeSsrSeedPlan', () => {
       const alias = step(plan, name)
       expect(alias.kind).toBe('derived')
       if (alias.kind === 'derived') {
-        expect(alias.parsed).toEqual({ kind: 'call', callee: { kind: 'identifier', name: 'total' }, args: [] })
+        expect(alias.parsed).toEqual({ kind: 'call', optional: false, callee: { kind: 'identifier', name: 'total' }, args: [] })
         expect(alias.frees).toContain('total')
       }
     }
