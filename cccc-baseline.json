@@ -108,7 +108,7 @@
         52
       ],
       "renderGoTemplateComponent": [
-        57
+        54
       ]
     },
     "packages/adapter-hono/src/adapter/hono-adapter.ts": {
