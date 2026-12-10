@@ -24,18 +24,6 @@ function expectRoundTrip(source: string, printed: string = source): void {
   }
 }
 
-/**
- * `stringifyParsedExpr` prints `source` back as written and re-parses to the
- * same tree. (`exprToString` prints an object literal as a placeholder, so
- * only its text is pinned.)
- */
-function expectStringifyRoundTrip(source: string): void {
-  const tree = parseExpression(source)
-  const text = stringifyParsedExpr(tree)
-  expect(text).toBe(source)
-  expect(parseExpression(text)).toEqual(tree)
-}
-
 /** One operand of each kind that binds looser than member access. */
 const LOW_PRECEDENCE_OPERANDS = [
   'size ? A : B',
@@ -187,11 +175,8 @@ describe('arrow bodies, arguments and elements', () => {
   })
 
   test('an object-literal arrow body', () => {
-    // A nested object literal keeps the parentheses its source wrote, not the
-    // whole expression's text, so printing does not splice the expression
-    // back in and adds no second pair.
-    expectStringifyRoundTrip('x => ({ a: x })')
-    expectStringifyRoundTrip('xs.map(x => ({ a: x }))')
+    expectRoundTrip('x => ({ a: x })')
+    expectRoundTrip('xs.map(x => ({ a: x }))')
     expect(exprToString(parseExpression('x => ({ a: x })'))).toBe('x => ({ a: x })')
   })
 
@@ -220,8 +205,6 @@ describe('a nested node the parser leaves unsupported', () => {
 })
 
 describe('an object literal', () => {
-  // Printed as its `raw`, the source text grouped by the parser; a printed
-  // text that starts with `{` is grouped where that `{` would open a block.
   const print = (source: string) => stringifyParsedExpr(parseExpression(source))
   const expectPrinted = (source: string, printed: string) => {
     expect(print(source)).toBe(printed)
@@ -229,8 +212,8 @@ describe('an object literal', () => {
   }
 
   test('a receiver, with one pair whether or not the source wrote extra', () => {
-    expectStringifyRoundTrip('({ a: 1 }).a')
-    expectStringifyRoundTrip('({ a: 1 })["a"]')
+    expectRoundTrip('({ a: 1 }).a')
+    expectRoundTrip('({ a: 1 })["a"]')
     expectPrinted("({ a: 1 })['a']", '({ a: 1 })["a"]')
     expectPrinted('(({ a: 1 })).a', '({ a: 1 }).a')
     expect(exprToString(parseExpression('({ a: 1 }).a'))).toBe('({ a: 1 }).a')
@@ -238,16 +221,16 @@ describe('an object literal', () => {
   })
 
   test('a concise arrow body', () => {
-    expectStringifyRoundTrip('() => ({ a: 1 }).a')
-    expectStringifyRoundTrip('x => ({ a: x })')
-    expectStringifyRoundTrip('xs.map(x => ({ a: x }))')
+    expectRoundTrip('() => ({ a: 1 }).a')
+    expectRoundTrip('x => ({ a: x })')
+    expectRoundTrip('xs.map(x => ({ a: x }))')
     expect(exprToString(parseExpression('() => ({ a: 1 }).a'))).toBe('() => ({ a: 1 }).a')
   })
 
   test('an arrow body whose leftmost operand is the literal', () => {
-    expectPrinted('() => ({ a: 1 } ? 1 : 2)', '() => ({ a: 1 }) ? 1 : 2')
-    expectPrinted('() => ({ a: 1 } === x)', '() => ({ a: 1 }) === x')
-    expect(exprToString(parseExpression('() => ({ a: 1 } ? 1 : 2)'))).toBe('() => ({ a: 1 }) ? 1 : 2')
+    expectPrinted('() => ({ a: 1 } ? 1 : 2)', '() => ({ a: 1 } ? 1 : 2)')
+    expectPrinted('() => ({ a: 1 } === x)', '() => ({ a: 1 } === x)')
+    expect(exprToString(parseExpression('() => ({ a: 1 } ? 1 : 2)'))).toBe('() => ({ a: 1 } ? 1 : 2)')
   })
 
   test('a block body collapsed to its returned literal', () => {
@@ -260,25 +243,26 @@ describe('an object literal', () => {
   })
 
   test('the start of the printed text', () => {
-    expectStringifyRoundTrip('({ a: 1 })')
-    expectStringifyRoundTrip('({ a: 1 }) === x')
-    expectStringifyRoundTrip('({ a: 1 }) ? b : c')
-    expectStringifyRoundTrip('({ a: { b: 1 } })')
+    expectRoundTrip('({ a: 1 })')
+    expectPrinted('({ a: 1 }) === x', '({ a: 1 } === x)')
+    expectPrinted('({ a: 1 }) ? b : c', '({ a: 1 } ? b : c)')
+    expectRoundTrip('({ a: { b: 1 } })')
   })
 
-  test('the source text is printed verbatim', () => {
-    expectStringifyRoundTrip('({ value: model?.name })')
-    expectStringifyRoundTrip('({ value: model?.["name"] })')
-    expectStringifyRoundTrip('({ value: `\\${name}${1}` })')
-    expectStringifyRoundTrip("({ 'a-b': 1, 2: x, c, ...o })")
-    expectStringifyRoundTrip('x => ({ v: x?.name })')
+  test('property keys and values round-trip', () => {
+    expectRoundTrip('({ value: model?.name })')
+    expectRoundTrip('({ value: model?.["name"] })')
+    expectRoundTrip('({ value: `\\${name}${1}` })')
+    const canonical = '({ "a-b": 1, 2: x, c, ...o })'
+    expect(print("({ 'a-b': 1, 2: x, c, ...o })")).toBe(canonical)
+    expectRoundTrip(canonical)
+    expectRoundTrip('x => ({ v: x?.name })')
   })
 
-  test('a literal its source writes bare keeps the parser\'s one pair', () => {
-    // `raw` is grouped for every position (`objectLiteralRaw`): one pair, never two.
-    expectPrinted('f({ a: 1 })', 'f(({ a: 1 }))')
-    expectPrinted('[{ a: 1 }]', '[({ a: 1 })]')
-    expectPrinted('c ? { a: 1 } : { b: 2 }', 'c ? ({ a: 1 }) : ({ b: 2 })')
+  test('an argument, array element or conditional branch stays bare', () => {
+    expectPrinted('f({ a: 1 })', 'f({ a: 1 })')
+    expectPrinted('[{ a: 1 }]', '[{ a: 1 }]')
+    expectPrinted('c ? { a: 1 } : { b: 2 }', 'c ? { a: 1 } : { b: 2 }')
   })
 
   test('a bare literal converted from a node at the top level', () => {

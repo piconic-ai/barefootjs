@@ -225,6 +225,37 @@ export function readsFunctionName(fn: ts.FunctionExpression): boolean {
   return visit(fn) === true
 }
 
+/**
+ * Whether a function expression reads a binding an arrow does not have: its own
+ * `this`, `arguments` or `new.target`. Printed as an arrow, those reads would
+ * resolve in the enclosing scope and change the value. Arrows nested in it
+ * inherit the same bindings, so they are searched; nested functions, methods
+ * and classes bring their own, so they are not.
+ */
+export function readsFunctionReceiver(fn: ts.FunctionExpression): boolean {
+  const bindings = collectScopeBindings(fn)
+  const visit = (node: ts.Node): true | undefined => {
+    if (ts.isTypeNode(node)) return
+    if (node.kind === ts.SyntaxKind.ThisKeyword || ts.isMetaProperty(node)) return true
+    if (ts.isIdentifier(node)) return node.text === 'arguments' && isValueReferenceIdentifier(node) || undefined
+    if (bindings.get(node)?.has('arguments')) return
+    if (node !== fn && (ts.isFunctionLike(node) && !ts.isArrowFunction(node) || ts.isClassLike(node))) return visitOutsideOwnBody(node)
+    return ts.forEachChild(node, visit)
+  }
+  // What a function or class evaluates in the enclosing receiver: a computed member name and a class heritage clause.
+  const visitOutsideOwnBody = (node: ts.Node): true | undefined => {
+    const computedName = (member: ts.Node): ts.Node | undefined => {
+      const name = (member as ts.NamedDeclaration).name
+      return name && ts.isComputedPropertyName(name) ? name : undefined
+    }
+    const outside = ts.isClassLike(node)
+      ? [...(node.heritageClauses ?? []).flatMap(clause => clause.types.map(base => base.expression)), ...node.members.map(computedName)]
+      : [computedName(node)]
+    return outside.some(part => part !== undefined && visit(part) === true) || undefined
+  }
+  return visit(fn) === true
+}
+
 /** What {@link analyzeEmittedReferences} reports about one emitted module. */
 export interface EmittedReferences {
   /** Value references that no enclosing scope binds: imports or globals. */

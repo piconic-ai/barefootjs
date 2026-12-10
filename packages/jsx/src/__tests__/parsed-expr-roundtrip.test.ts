@@ -10,25 +10,7 @@ const printers = Object.entries({ exprToString, stringifyParsedExpr })
 
 // An id names one property and excuses only that property, so other regressions stay visible.
 // This set may only shrink as the parser and printers become faithful. Delete it when empty.
-export const KNOWN_FAILURES: ReadonlySet<string> = new Set([
-  'distinct:arr[{ a: 1 }] vs ({ a: 1 })',
-  'rewrite-tree:exprToString:explicit',
-  'rewrite-tree:stringifyParsedExpr:explicit',
-  'rewrite-tree:exprToString:shorthand',
-  'rewrite-tree:stringifyParsedExpr:shorthand',
-  'rewrite-tree:exprToString:spread',
-  'rewrite-tree:stringifyParsedExpr:spread',
-  'rewrite-tree:exprToString:nested',
-  'rewrite-tree:stringifyParsedExpr:nested',
-  'rewrite-tree:exprToString:array element',
-  'rewrite-tree:stringifyParsedExpr:array element',
-  'rewrite-tree:exprToString:inline',
-  'rewrite-tree:stringifyParsedExpr:inline',
-  'rewrite-tree:exprToString:fold',
-  'rewrite-tree:stringifyParsedExpr:fold',
-  'rewrite-tree:exprToString:destructure',
-  'rewrite-tree:stringifyParsedExpr:destructure',
-])
+export const KNOWN_FAILURES: ReadonlySet<string> = new Set()
 
 const registered = new Set<string>()
 function runCheck<T>(id: string, known: ReadonlySet<string>, prepare: () => T, assert: (value: T) => void): void {
@@ -152,6 +134,13 @@ const corpus = [
   'items.map((x, i = 0) => x + i)', '(async x => x)(1)', '(function* (a) { return a })',
   '(function f(x) { return x })', '(a = k) => a', '(a, b = a + 1, ...rest) => b',
   '(function* () { return { a: 1 } })', '(async x => x).name', '(function* (x) { return x })(1)',
+  '({ done }) => ({ d: done })', '({ done }) => ({ done })', '({ a, b }) => ({ ...a, c: b })',
+  '({ a }) => ({ x: { y: a } })', '({ a }) => [{ k: a }]', '({ a = 1 }) => ({ v: a })',
+  '({ a: 1 })', '({})', '({ a })', '({ a, b: 2 })', "({ 'a-b': 1 })", "({ 1: 'x' })",
+  '({ ...s })', '({ ...(a, b) })', '({ ...s, a: 1 })', '({ a: 1, ...s })', '({ a: { b: 1 } })', '({ a: [{ b: 1 }] })',
+  'f({ a: 1 })', '[{ a: 1 }, { b: 2 }]', 'x => ({ a: x })', 'x => ({ a: x ? 1 : 2 })',
+  '({ a: (1, 2) })', '({ a: y => y })', '({ a: b ?? c })', '({ a: `t${x}` })', '({ a: -1 })',
+  '({ a: a?.b })', "({ 'a': 1 })",
   '[...a]', '({ a: x, "b-c": y, 2: z, name, ...rest, child: { v: o?.v, t: `x${y}` } })',
   'arr[{ a: 1 }]', 'a.join(",")', 'a.includes(x)', 'a.slice(1, 3)', 'a.filter(x => x.ok)',
   'a.indexOf(x)', 'a.lastIndexOf(x)', 'a.at(0)', 'a.concat(b)', 'a.reverse()', 'a.toReversed()',
@@ -161,6 +150,10 @@ const corpus = [
   'a.flat()', 'a.flat(0)', 'a.flat(-1)', 'a.flat(2)', 'a.flat(Infinity)', 'a.flat(depth)',
   'typeof x', 'new Foo()', 'x++',
   '({ x } = props)', '([{ x }] = props)', '[a, b] = pair', 'f(({ x } = props))', 'x => ({ x } = props)',
+  '({ n: 2, getN: function () { return this.n } }).getN()', '[1].map(function (x) { return this.n + x })',
+  '(function () { return arguments.length })', '(function () { return () => this.n })',
+  '(function () { return function () { return this.n } })', '(function () { return new.target })',
+  '({ mapRow: ({ id }) => ({ id }) })', '({ __proto__: p })', '({ __proto__ })', "({ '__proto__': p })",
 ]
 
 describe('round-trip', () => {
@@ -274,6 +267,27 @@ describe('loud refusal', () => {
   }
 })
 
+test('object shorthand follows the current key and value', () => {
+  for (const [, print] of printers) {
+    for (const [key, name, shorthand, expected] of [
+      ['name', 'alias', true, '({ name: alias })'],
+      ['a', 'a', false, '({ a })'],
+      ['a-b', 'a', false, '({ "a-b": a })'],
+    ] as const) {
+      expect(print({ kind: 'object-literal', raw: '({ stale })', properties: [
+        { kind: 'prop', key, shorthand, value: { kind: 'identifier', name } },
+      ] })).toBe(expected)
+    }
+  }
+})
+
+test('an object-literal index preserves the whole unsupported access', () => {
+  const source = 'arr[{ a: 1 }]'
+  const tree = parseExpression(source)
+  expect(tree).toMatchObject({ kind: 'unsupported', raw: source, reason: expect.stringContaining('object-literal index') })
+  for (const [, print] of printers) expect(print(tree)).toBe(source)
+})
+
 test('the receiver guard preserves a separate optional call', () => {
   expect(parseExpression('a?.b?.(x)')).toMatchObject({
     kind: 'conditional',
@@ -375,5 +389,71 @@ describe('arrow parameter rewrites', () => {
     ]) {
       expect(materializeGetterCalls(parseExpression(source), new Set(['k']))).toEqual(parseExpression(expected))
     }
+  })
+})
+
+describe('functions that read their own receiver', () => {
+  const run = (printed: string, ...args: unknown[]) => new Function('o', `return ${printed}`)(...args)
+  for (const source of [
+    '({ n: 2, getN: function () { return this.n } }).getN()',
+    '(function () { return () => this.n })',
+    '(function () { return arguments.length })',
+    '(function () { return new.target })',
+    '(function () { return { [this.n]() { return 1 } } })',
+    '(function () { return class extends this.Base {} })',
+    '(function () { return class { [this.n]() {} } })',
+  ]) {
+    test(`refuse:${source}`, () => {
+      const tree = parseExpression(source)
+      expect(isSupported(tree).supported).toBe(false)
+      expect(stringifyParsedExpr(tree)).toBe(source.startsWith('(') ? source : `(${source})`)
+    })
+  }
+  test('the printed text still evaluates as the source does', () => {
+    const source = '({ n: 2, getN: function () { return this.n } }).getN()'
+    expect(run(stringifyParsedExpr(parseExpression(source)))).toBe(2)
+  })
+  test('a nested function that owns its receiver does not taint the outer function', () => {
+    for (const source of [
+      '(function (x) { return function () { return this } })',
+      '(function () { return class { m() { return this } } })',
+      '(function () { return { m() { return this.n } } })',
+    ]) expect(parseExpression(source).kind).toBe('arrow')
+  })
+})
+
+describe('__proto__ keeps the spelling that defines it', () => {
+  const proto = { marker: true }
+  const evaluate = (tree: ParsedExpr) => new Function('p', '__proto__', `return ${stringifyParsedExpr(tree)}`)(proto, { a: 1 })
+  test('an explicit initializer sets the prototype, quoted or not', () => {
+    expect(Object.getPrototypeOf(evaluate(parseExpression('({ __proto__: p })')))).toBe(proto)
+    expect(Object.getPrototypeOf(evaluate(parseExpression('({ "__proto__": p })')))).toBe(proto)
+  })
+  test('a shorthand defines an own property, and still does after its value is rewritten', () => {
+    const shorthand = parseExpression('({ __proto__ })')
+    for (const tree of [shorthand, renameFreeIdentifiers(shorthand, new Map([['__proto__', 'p']]))]) {
+      const value = evaluate(tree) as Record<string, unknown>
+      expect(Object.getPrototypeOf(value)).toBe(Object.prototype)
+      expect(Object.keys(value)).toEqual(['__proto__'])
+    }
+  })
+})
+
+describe('rest bindings read inside an object literal', () => {
+  for (const source of [
+    '({ id, ...rest }) => ({ label: rest.id })',
+    '({ id, ...rest }) => ({ ...rest })',
+    '({ id, ...rest }) => ({ v: rest.read() })',
+    '({ id, ...rest }) => ({ a: { b: rest[id] } })',
+    '({ id, ...rest }) => rest[id]',
+  ]) {
+    test(`refuse:${source}`, () => {
+      const tree = parseExpression(source)
+      expect(tree.kind).toBe('unsupported')
+      expect(stringifyParsedExpr(tree)).toBe(source)
+    })
+  }
+  test('a permitted read of the rest binding is still rewritten', () => {
+    expect(stringifyParsedExpr(parseExpression('({ id, ...rest }) => ({ v: rest.name })'))).toBe('_t => ({ v: _t.name })')
   })
 })
