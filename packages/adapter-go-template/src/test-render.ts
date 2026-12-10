@@ -6,7 +6,7 @@
  */
 
 import { compileFixtureJSX, registerFixtureSiblingShapes } from '@barefootjs/adapter-tests/harness-program'
-import type { TemplateAdapter, ComponentIR, IRNode, AttrValue, ParsedExpr } from '@barefootjs/jsx'
+import type { TemplateAdapter, ComponentIR, IRNode, IRLoop, AttrValue, ParsedExpr } from '@barefootjs/jsx'
 import { GoTemplateAdapter } from './adapter/go-template-adapter.ts'
 import { deduplicateGoTypes } from './go-types.ts'
 import { capitalizeFieldName, goFieldNameForKey } from './adapter/lib/go-naming.ts'
@@ -605,16 +605,21 @@ function* componentReferences(node: IRNode): Generator<string> {
       yield* componentReferences(node.fallback)
       break
     case 'loop':
-      for (const call of [node.childComponent, ...(node.nestedComponents ?? [])]) {
-        if (!call) continue
-        yield call.name
-        yield* propComponentReferences(call.props)
-        for (const child of call.children) yield* componentReferences(child)
-      }
-      for (const segment of [...(node.preamble?.segments ?? []), ...(node.flatMapCallback?.segments ?? [])]) {
-        if (segment.kind === 'jsx') yield* componentReferences(segment.ir)
-      }
+      yield* loopReferences(node)
       break
+  }
+}
+
+function* loopReferences(node: IRLoop): Generator<string> {
+  for (const call of [node.childComponent, ...(node.nestedComponents ?? [])]) {
+    if (!call) continue
+    yield call.name
+    yield* propComponentReferences(call.props)
+    for (const child of call.children) yield* componentReferences(child)
+  }
+  const segments = [...(node.preamble?.segments ?? []), ...(node.flatMapCallback?.segments ?? [])]
+  for (const segment of segments) {
+    if (segment.kind === 'jsx') yield* componentReferences(segment.ir)
   }
 }
 
