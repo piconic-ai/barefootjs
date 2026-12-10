@@ -366,11 +366,17 @@ export function compareHydrationProps(
   return compareOccurrences(referenceOccurrences, adapterOccurrences)
 }
 
-/** Same as `compareHydrationProps`, but takes pre-extracted occurrence lists (for callers that already extracted both sides, e.g. to report tag/bf-s context alongside the comparison). */
-export function compareOccurrences(
+interface OccurrencePairing {
+  pairs: Array<[BfPOccurrence, BfPOccurrence]>
+  refUnpaired: BfPOccurrence[]
+  adpUnpaired: BfPOccurrence[]
+}
+
+/** The fixed pairing rule documented on `compareHydrationProps`. */
+function pairOccurrences(
   referenceOccurrences: BfPOccurrence[],
   adapterOccurrences: BfPOccurrence[],
-): HydrationPropsComparisonResult {
+): OccurrencePairing {
   const refRemaining = [...referenceOccurrences]
   const adpRemaining = [...adapterOccurrences]
   const pairs: Array<[BfPOccurrence, BfPOccurrence]> = []
@@ -404,6 +410,15 @@ export function compareOccurrences(
   }
   const refUnpaired = refLeftover.slice(positionalCount)
   const adpUnpaired = adpLeftover.slice(positionalCount)
+  return { pairs, refUnpaired, adpUnpaired }
+}
+
+/** Same as `compareHydrationProps`, but takes pre-extracted occurrence lists (for callers that already extracted both sides, e.g. to report tag/bf-s context alongside the comparison). */
+export function compareOccurrences(
+  referenceOccurrences: BfPOccurrence[],
+  adapterOccurrences: BfPOccurrence[],
+): HydrationPropsComparisonResult {
+  const { pairs, refUnpaired, adpUnpaired } = pairOccurrences(referenceOccurrences, adapterOccurrences)
 
   const divergences: BfPDivergence[] = []
   let matched = 0
