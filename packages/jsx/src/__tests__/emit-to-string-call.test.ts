@@ -6,7 +6,7 @@
  */
 
 import { describe, test, expect } from 'bun:test'
-import { BindingScope, EMPTY_OPERAND_TYPING, emitParsedExpr, parseExpression, primitivesAt, type ParsedExpr, type ParsedExprEmitter } from '../index'
+import { BindingScope, EMPTY_OPERAND_TYPING, emitParsedExpr, stringifyParsedExpr, parseExpression, primitivesAt, type ParsedExpr, type ParsedExprEmitter } from '../index'
 
 // Spells every node as a JS-like string so the dispatched shape is visible.
 function makeEmitter(): ParsedExprEmitter {
@@ -27,7 +27,7 @@ function makeEmitter(): ParsedExprEmitter {
     arrow: () => 'ARROW',
     regex: raw => raw,
     arrayLiteral: (els, emit) => `[${els.map(emit).join(', ')}]`,
-    objectLiteral: (_p, raw) => raw,
+    objectLiteral: stringifyParsedExpr,
     callbackMethod: (method, object, _arrow, _rest, emit) => `${emit(object)}.${method}(CB)`,
     arrayMethod: (method, object, args, emit) => `${emit(object)}.${method}(${args.map(emit).join(', ')})`,
     flatMethod: (object, _depth, emit) => `${emit(object)}.flat()`,

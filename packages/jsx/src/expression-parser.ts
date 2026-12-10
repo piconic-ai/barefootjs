@@ -93,11 +93,7 @@ export type ParsedExpr =
   // key), so it is one list, never split into separate spread/prop
   // arrays. A computed key, method, or getter/setter still falls through
   // to `unsupported`. The JS printer reads the properties after a rewrite.
-  // Keep the original grouped source for consumers that report it in a
-  // diagnostic or use it as a fallback in a template. It may describe the
-  // expression before a rename, substitution or fold, so it cannot supply
-  // the values of the current properties.
-  | { kind: 'object-literal'; properties: ObjectLiteralProperty[]; raw: string }
+  | { kind: 'object-literal'; properties: ObjectLiteralProperty[] }
   // Non-higher-order array methods. Discriminated by `method` so each
   // adapter handles the full set via one exhaustive switch instead of
   // sprinkling per-method branches across the call / member emitters.
@@ -833,9 +829,7 @@ export function tsNodeToParsedExpr(node: ts.Node): ParsedExpr {
   } catch {
     /* synthetic node without a source file */
   }
-  // A bare object literal has no caller parentheses to keep: it is grouped as
-  // a nested one is (`objectLiteralRaw`).
-  return convertNode(node, raw, ts.isObjectLiteralExpression(node))
+  return convertNode(node, raw)
 }
 
 /**
@@ -942,23 +936,6 @@ function nodeRaw(node: ts.Node, outerRaw: string, nested: boolean): string {
   return nested ? ownSourceText(node, outerRaw) : outerRaw
 }
 
-/**
- * Keep the original grouped source for adapter diagnostics. The JS printer
- * reads the current properties because a rewrite can change their values.
- *
- *   - Top level (`nested` false): the caller's string, which already holds
- *     the parentheses the literal was parsed in.
- *   - Nested and written in parentheses: the text of those parentheses, so a
- *     pair the source supplied is reused, never doubled.
- *   - Nested and written bare (an argument, an element, a property value, a
- *     returned value): its own text in parentheses.
- */
-function objectLiteralRaw(node: ts.ObjectLiteralExpression, raw: string, nested: boolean): string {
-  if (!nested) return raw
-  const parent = node.parent as ts.Node | undefined
-  return parent && ts.isParenthesizedExpression(parent) ? ownSourceText(parent, raw) : `(${raw})`
-}
-
 /** `node`'s own source text, or `fallback` for a synthetic node with no source file. */
 function ownSourceText(node: ts.Node, fallback: string): string {
   try {
@@ -994,11 +971,11 @@ function breaksOptionalChain(node: ts.Node): boolean {
 /**
  * Convert a TypeScript AST node to ParsedExpr.
  *
- * `raw` is the text an `unsupported` / `object-literal` node keeps. The
+ * `raw` is the text an `unsupported` node keeps. The
  * caller's `raw` is kept for the top-level node (and through its own
  * parentheses), byte-identical to the expression string it parsed; a nested
  * node keeps its OWN source text (#3965), so printing a tree that holds one
- * (`xs.map(x => ({ a: x }))`) does not splice the whole expression back in.
+ * (`xs.map(x => typeof x)`) does not splice the whole expression back in.
  */
 function convertNode(node: ts.Node, outerRaw: string, nested = false): ParsedExpr {
   const raw = nodeRaw(node, outerRaw, nested)
@@ -1060,7 +1037,7 @@ function convertNode(node: ts.Node, outerRaw: string, nested = false): ParsedExp
         return { kind: 'unsupported', raw, reason: `Unsupported syntax: ${ts.SyntaxKind[node.kind]}` }
       }
     }
-    return { kind: 'object-literal', properties, raw: objectLiteralRaw(node, raw, nested) }
+    return { kind: 'object-literal', properties }
   }
 
   // Property access: user.name, items().length
@@ -3149,7 +3126,6 @@ export function inlineBinding(
           properties: e.properties.map(p =>
             p.kind === 'spread' ? { ...p, expr: walk(p.expr, enclosing) } : { ...p, value: walk(p.value, enclosing) },
           ),
-          raw: e.raw,
         }
       case 'literal':
       case 'regex':
@@ -3223,7 +3199,6 @@ export function mapParsedExpr(
     case 'object-literal':
       return {
         kind: 'object-literal',
-        raw: expr.raw,
         properties: expr.properties.map(p => (p.kind === 'spread' ? { ...p, expr: walk(p.expr) } : { ...p, value: walk(p.value) })),
       }
     case 'identifier':
@@ -3603,7 +3578,6 @@ export function materializeGetterCalls(expr: ParsedExpr, names: ReadonlySet<stri
     case 'object-literal':
       return {
         kind: 'object-literal',
-        raw: expr.raw,
         properties: expr.properties.map(p => (p.kind === 'spread' ? { ...p, expr: rw(p.expr) } : { ...p, value: rw(p.value) })),
       }
     case 'arrow': {

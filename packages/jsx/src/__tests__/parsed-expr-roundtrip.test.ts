@@ -8,40 +8,8 @@ import {
 
 const printers = Object.entries({ exprToString, stringifyParsedExpr })
 
-// An id names one property and excuses only that property, so other regressions stay visible.
-// This set may only shrink as the parser and printers become faithful. Delete it when empty.
-export const KNOWN_FAILURES: ReadonlySet<string> = new Set()
-
-const registered = new Set<string>()
-function runCheck<T>(id: string, known: ReadonlySet<string>, prepare: () => T, assert: (value: T) => void): void {
-  const value = prepare()
-  if (!known.has(id)) return assert(value)
-  try {
-    assert(value)
-  } catch {
-    return
-  }
-  throw new Error(`${id} now passes: remove it from KNOWN_FAILURES`)
-}
-
-test('a known failure propagates a printer crash', () => {
-  const id = 'tree:stub:x++'
-  const print = (_tree: ParsedExpr): string => { throw new Error('printer crashed') }
-  expect(() => runCheck(id, new Set([id]), () => print(parseExpression('x++')), () => {}))
-    .toThrow('printer crashed')
-})
-
 function check<T>(id: string, prepare: () => T, assert: (value: T) => void): void {
-  registered.add(id)
-  test(id, () => runCheck(id, KNOWN_FAILURES, prepare, assert))
-}
-
-// Object source is a cache. Compare its properties, but keep raw text wherever it carries meaning.
-function structure(tree: ParsedExpr): unknown {
-  return JSON.parse(JSON.stringify(tree, function (key, value) {
-    if (key === 'raw' && this.kind === 'object-literal') return undefined
-    return value
-  }))
+  test(id, () => assert(prepare()))
 }
 
 // The TypeScript parser accepts text a JavaScript engine rejects (`({ x }) = props` is only a checker error
@@ -82,26 +50,32 @@ function assertSyntax(result: ReturnType<typeof prepareSyntax>): void {
 function checkPrinted(prefix: '' | 'rewrite-', label: string, print: () => string, expected: ParsedExpr, register = check): void {
   register(`${prefix}syntax:${label}`, () => prepareSyntax(print()), assertSyntax)
   register(`${prefix}tree:${label}`, () => ({
-    actual: structure(parseExpression(print())),
-    expected: structure(expected),
+    actual: parseExpression(print()),
+    expected,
   }), result => {
     expect(result.actual).toEqual(result.expected)
   })
 }
 
-test('a known tree mismatch exposes invalid printed syntax', () => {
+test('invalid printed syntax fails the syntax and tree checks', () => {
   const label = 'exprToString:a?.b'
   const print = () => 'a.b unknown'
-  const known = new Set([`tree:${label}`])
   const failures: string[] = []
   checkPrinted('', label, print, parseExpression('a?.b'), (id, prepare, assert) => {
     try {
-      runCheck(id, known, prepare, assert)
+      assert(prepare())
     } catch {
       failures.push(id)
     }
   })
-  expect(failures).toEqual([`syntax:${label}`])
+  expect(failures).toEqual([`syntax:${label}`, `tree:${label}`])
+})
+
+test('a crashing printer propagates from preparation', () => {
+  const print = () => { throw new Error('printer crashed') }
+  checkPrinted('', 'crash', print, parseExpression('x'), (_id, prepare, assert) => {
+    expect(() => assert(prepare())).toThrow('printer crashed')
+  })
 })
 
 const binary = ['+', '-', '*', '/', '%', '===', '!==', '==', '!=', '<', '<=', '>', '>=',
@@ -198,10 +172,6 @@ describe('round-trip', () => {
     expect(parseExpression('a.b = c').kind).toBe('binary')
   })
 
-  test('every known failure has a check', () => {
-    expect([...KNOWN_FAILURES].filter(id => !registered.has(id))).toEqual([])
-  })
-
   for (const source of corpus) {
     const tree = parseExpression(source)
     for (const [name, print] of printers) {
@@ -220,7 +190,7 @@ describe('distinctness', () => {
     ['a.flat(0)', 'a.flat(Infinity)'], ['a?.[0]', 'a[0]'],
   ]) {
     check(`distinct:${left} vs ${right}`, () => {
-      return { lhs: structure(parseExpression(left)), rhs: structure(parseExpression(right)) }
+      return { lhs: parseExpression(left), rhs: parseExpression(right) }
     }, ({ lhs, rhs }) => expect(lhs).not.toEqual(rhs))
   }
 })
@@ -242,6 +212,24 @@ describe('rewrite', () => {
     const tree = parseExpression(`x => (${before})`)
     rewritten(label, renameFreeIdentifiers(tree, new Map([['name', 'alias']])), `x => (${after})`)
   }
+
+  test('object rewrites retain only the current properties', () => {
+    const object = parseExpression('({ v: x })')
+    const cases: [ParsedExpr, string][] = [
+      [inlineBinding(object, 'x', parseExpression('p.v')), '({ v: p.v })'],
+      [mapParsedExpr(object, n => n.kind === 'identifier' ? parseExpression('y') : null), '({ v: y })'],
+      [materializeGetterCalls(parseExpression('({ v: x() })'), new Set(['x'])), '({ v: x })'],
+      [renameFreeIdentifiers(object, new Map([['x', 'z']])), '({ v: z })'],
+      [parseExpression('({ done }) => ({ v: done })'), '({ v: _t.done })'],
+      [parseExpression('() => { const t = 1; return { v: t } }'), '({ v: 1 })'],
+    ]
+    for (const [tree, expected] of cases) {
+      const node = tree.kind === 'arrow' ? tree.body : tree
+      expect(node.kind).toBe('object-literal')
+      expect('raw' in node).toBe(false)
+      expect(stringifyParsedExpr(node)).toBe(expected)
+    }
+  })
 
   rewritten('inline', inlineBinding(parseExpression('x => ({ a: t })'), 't', parseExpression('props.v')),
     'x => ({ a: props.v })')
@@ -274,7 +262,7 @@ test('object shorthand follows the current key and value', () => {
       ['a', 'a', false, '({ a })'],
       ['a-b', 'a', false, '({ "a-b": a })'],
     ] as const) {
-      expect(print({ kind: 'object-literal', raw: '({ stale })', properties: [
+      expect(print({ kind: 'object-literal', properties: [
         { kind: 'prop', key, shorthand, value: { kind: 'identifier', name } },
       ] })).toBe(expected)
     }

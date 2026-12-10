@@ -68,6 +68,7 @@ import {
   type ArrayMethod,
   type LiteralType,
   type ParsedExpr,
+  stringifyParsedExpr,
   type ObjectLiteralProperty,
   type FlatDepth,
   type TemplatePart,
@@ -514,7 +515,7 @@ export class JinjaFilterEmitter implements ParsedExprEmitter {
     return this.refuseShape(`an expression with no template form (${reason})`)
   }
 
-  objectLiteral(_properties: ObjectLiteralProperty[], _raw: string, _emit: (e: ParsedExpr) => string): string {
+  objectLiteral(): string {
     return this.refuseShape('an object literal')
   }
 
@@ -873,7 +874,8 @@ export class JinjaTopLevelEmitter implements ParsedExprEmitter {
     return "''"
   }
 
-  objectLiteral(properties: ObjectLiteralProperty[], raw: string, emit: (e: ParsedExpr) => string): string {
+  objectLiteral(object: Extract<ParsedExpr, { kind: 'object-literal' }>, emit: (e: ParsedExpr) => string): string {
+    const { properties } = object
     // Reachable here in VALUE position (a `.map()` receiver/callback body, an
     // array-literal element, …) since `isSupportedValue` admits an object
     // literal whose every property value is itself supported
@@ -904,7 +906,7 @@ export class JinjaTopLevelEmitter implements ParsedExprEmitter {
       rest.every(p => p.kind === 'prop' && kwargSafe(p))
     if (!shapeOk) {
       this.ctx._recordExprBF101(
-        `Object-literal spread '${raw}' isn't expressible in minijinja — a spread must be the FIRST entry, followed only by plain properties with bareword-identifier keys (minijinja's 'dict(value, **kwargs)' has no '**expr' unpack for a dynamic override)`,
+        `Object-literal spread '${stringifyParsedExpr(object)}' isn't expressible in minijinja — a spread must be the FIRST entry, followed only by plain properties with bareword-identifier keys (minijinja's 'dict(value, **kwargs)' has no '**expr' unpack for a dynamic override)`,
         `Reorder so the spread comes first with only simple identifier keys after it, or precompute the merged object and move this position to a '/* @client */' boundary.`,
       )
       return "''"

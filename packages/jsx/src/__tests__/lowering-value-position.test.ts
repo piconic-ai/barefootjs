@@ -27,6 +27,7 @@ import {
   isSupported,
   isSupportedValue,
   emitParsedExpr,
+  stringifyParsedExpr,
   primitivesAt,
   EMPTY_OPERAND_TYPING,
   BindingScope,
@@ -75,7 +76,6 @@ const base = { kind: 'literal', value: '/x', literalType: 'string' } as ParsedEx
 const tagValue = { kind: 'literal', value: 'a', literalType: 'string' } as ParsedExpr
 const paramsObj = {
   kind: 'object-literal',
-  raw: '{ tag: "a" }',
   properties: [{ kind: 'prop', key: 'tag', shorthand: false, value: tagValue }],
 } as ParsedExpr
 const demoCall = { kind: 'call', optional: false, callee: { kind: 'identifier', name: 'demo' }, args: [base, paramsObj] } as ParsedExpr
@@ -146,7 +146,6 @@ describe('isSupported / isSupportedValue with loweringMatchers (#2843)', () => {
     const arrow: ParsedExpr = { kind: 'arrow', params: ['x'], body: { kind: 'identifier', name: 'x' } }
     const badParams = {
       kind: 'object-literal',
-      raw: '{ tag: (x) => x }',
       properties: [{ kind: 'prop', key: 'tag', shorthand: false, value: arrow }],
     } as ParsedExpr
     const badCall: ParsedExpr = {
@@ -192,7 +191,7 @@ describe('emitParsedExpr dispatch with an emitter.lowering seam (#2843)', () => 
       arrow: unimplemented('arrow'),
       regex: unimplemented('regex'),
       arrayLiteral: unimplemented('arrayLiteral'),
-      objectLiteral: (_props, raw) => `OBJ(${raw})`,
+      objectLiteral: object => `OBJ(${stringifyParsedExpr(object)})`,
       arrayMethod: unimplemented('arrayMethod'),
       flatMethod: unimplemented('flatMethod'),
       unsupported: (raw) => `UNSUPPORTED(${raw})`,
@@ -214,13 +213,13 @@ describe('emitParsedExpr dispatch with an emitter.lowering seam (#2843)', () => 
   })
 
   test('without emitter.lowering, the same call falls through to the ordinary call() dispatch', () => {
-    expect(emitParsedExpr(demoCall, stubEmitter())).toBe('CALL(ID(demo), LIT("/x"), OBJ({ tag: "a" }))')
+    expect(emitParsedExpr(demoCall, stubEmitter())).toBe('CALL(ID(demo), LIT("/x"), OBJ(({ tag: "a" })))')
   })
 
   test('lowering present but the node kind/helper has no mapping falls through to call()', () => {
     const ms = matchers()
     const lowering: LoweringEmitter = { matchers: ms, render: () => null }
-    expect(emitParsedExpr(demoCall, stubEmitter(lowering))).toBe('CALL(ID(demo), LIT("/x"), OBJ({ tag: "a" }))')
+    expect(emitParsedExpr(demoCall, stubEmitter(lowering))).toBe('CALL(ID(demo), LIT("/x"), OBJ(({ tag: "a" })))')
   })
 
   test('an unmatched call is unaffected by an emitter.lowering seam', () => {

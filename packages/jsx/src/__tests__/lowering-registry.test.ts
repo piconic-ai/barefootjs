@@ -105,7 +105,6 @@ describe('built-in plugins are applied by default', () => {
   const tagValue = { kind: 'literal', value: 'a', literalType: 'string' } as ParsedExpr
   const paramsObj = {
     kind: 'object-literal',
-    raw: '{ tag: "a" }',
     properties: [{ key: 'tag', shorthand: false, value: tagValue }],
   } as ParsedExpr
 

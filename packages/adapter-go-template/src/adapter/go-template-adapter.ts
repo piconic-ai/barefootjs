@@ -6455,7 +6455,8 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     return `bf_arr ${parts.join(' ')}`
   }
 
-  objectLiteral(properties: ObjectLiteralProperty[], raw: string, emit: (e: ParsedExpr) => string): string {
+  objectLiteral(object: Extract<ParsedExpr, { kind: 'object-literal' }>, emit: (e: ParsedExpr) => string): string {
+    const { properties } = object
     // A POPULATED literal is reachable here only in VALUE position (a
     // `.map()` receiver/callback body, an array-literal element, …) —
     // `isSupportedValue` admits it when every property value is itself
@@ -6491,14 +6492,10 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     // result can land in. Object values that DO reach a Go map today
     // (signal/const inits, spread bags) go through the dedicated
     // `objectLiteralToGoMap` lowering, not here.
-    // `raw` is the whole top-level expression's source text (threaded
-    // unchanged through `convertNode`, same convention every `unsupported`
-    // node relies on for its diagnostic) — e.g. `props.config ?? {}`, not
-    // just the `{}` sub-node — so it reads naturally in the message below.
     this.state.errors.push({
       code: 'BF101',
       severity: 'error',
-      message: `Expression not supported: ${raw}`,
+      message: `Expression not supported: ${stringifyParsedExpr(object)}`,
       loc: this.makeLoc(),
       suggestion: {
         message: `Go templates have no object/map literal syntax, so the \`?? {}\` fallback can't render server-side. ${GO_REMEDIATION_OPTIONS}`,

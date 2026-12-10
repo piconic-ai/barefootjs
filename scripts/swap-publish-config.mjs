@@ -12,6 +12,12 @@
 //    version ranges. npm does not understand the workspace: protocol and
 //    publishes the raw string, causing EUNSUPPORTEDPROTOCOL on install.
 //
+// 3. Raise a `>=` floor on a sibling `@barefootjs/*` peer to this package's own
+//    version. The `@barefootjs/*` packages are one fixed release group
+//    (.changeset/config.json), so a package of release N is only tested against
+//    siblings of release N. The in-tree range stays loose (`>=0.2.0`): a floor
+//    above the workspace version makes `bun add` resolve an unpublished version.
+//
 // Usage (wired through package.json scripts):
 //   "scripts": {
 //     "prepack":  "node ../../scripts/swap-publish-config.mjs pack",
@@ -99,6 +105,20 @@ function resolveWorkspaceDeps(pkg, repoRoot) {
   return changed
 }
 
+function raiseSiblingPeerFloors(pkg) {
+  const peers = pkg.peerDependencies
+  if (!peers || typeof pkg.version !== 'string') return false
+  let changed = false
+  for (const [name, spec] of Object.entries(peers)) {
+    if (!name.startsWith('@barefootjs/') || typeof spec !== 'string' || !/^>=\d/.test(spec)) continue
+    const floor = `>=${pkg.version}`
+    if (spec === floor) continue
+    peers[name] = floor
+    changed = true
+  }
+  return changed
+}
+
 const mode = argv[2]
 if (mode !== 'pack' && mode !== 'unpack') usage()
 
@@ -116,8 +136,9 @@ if (mode === 'pack') {
   const repoRoot = findRepoRoot(resolve(cwd(), '..'))
   const hasPublishConfig = !!pkg.publishConfig
   const hasWorkspaceDeps = repoRoot && resolveWorkspaceDeps(pkg, repoRoot)
+  const hasRaisedFloors = raiseSiblingPeerFloors(pkg)
 
-  if (!hasPublishConfig && !hasWorkspaceDeps) {
+  if (!hasPublishConfig && !hasWorkspaceDeps && !hasRaisedFloors) {
     writeFileSync(BAK_PATH, raw)
     exit(0)
   }

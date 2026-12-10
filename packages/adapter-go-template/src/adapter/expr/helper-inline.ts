@@ -73,8 +73,8 @@ export function inlineLocalHelperCall(
 }
 
 /**
- * Guard for `substituteHelperParams`: an `object-literal` lowers opaquely from
- * its `raw` source string, so a param referenced ANYWHERE inside it survives
+ * Guard for `substituteHelperParams`: the substitution walk leaves object literals
+ * intact, so a param referenced ANYWHERE inside it survives
  * un-substituted — a shorthand key (`{ p }`) or a value position (`{ x: p }`,
  * `{ x: f(p) }`) — and would emit the param's original name instead of the call
  * arg. A body is substitute-safe only when no object literal it contains
@@ -103,8 +103,8 @@ function isSubstituteSafeBody(body: ParsedExpr, paramNames: ReadonlySet<string>)
   const visit = (n: ParsedExpr): void => {
     if (!safe) return
     if (n.kind === 'object-literal') {
-      // The whole object literal lowers from `raw`; a param mentioned anywhere
-      // inside can't be substituted — decline the body.
+      // Substitution leaves object literals intact, so decline a body that
+      // would retain a reference to a helper parameter.
       if (referencesParam(n)) safe = false
       return
     }
@@ -173,10 +173,6 @@ export function substituteHelperParams(
         const sub = subs.get(n.name)
         return sub !== undefined ? sub : n
       }
-      // `object-literal` / `unsupported` lower from their `raw` string, and a
-      // `regex` carries its exact source text — re-lowering structured children
-      // has no effect, so leave as-is (a param inside an object literal is
-      // rejected by the shorthand guard upstream).
       case 'literal':
       case 'object-literal':
       case 'unsupported':
