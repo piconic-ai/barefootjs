@@ -477,7 +477,7 @@ function membersRead(expr: ParsedExpr | undefined, name: string): MembersRead {
     }
     if (e.kind === 'identifier' && e.name === name) whole = true
     return null
-  })
+  }, undefined, 'preserve')
   return whole ? null : members
 }
 

@@ -307,6 +307,7 @@ function arrowParamNames(expr: ParsedExpr): Set<string> {
     }
     const e = node as ParsedExpr
     if (e.kind === 'arrow') for (const p of e.params) names.add(p)
+    if (e.kind === 'arrow') return visit(e.body)
     for (const value of Object.values(e)) visit(value)
   }
   visit(expr)
@@ -480,6 +481,7 @@ function callsOnlyGetters(init: ParsedExpr, getters: ReadonlySet<string>): boole
       ok = false
       return
     }
+    if (e.kind === 'arrow') return visit(e.body)
     for (const value of Object.values(e)) visit(value)
   }
   visit(init)
@@ -602,7 +604,7 @@ function projectObjectReads(
     // object read whole, has no projection.
     if (value.kind === 'object-literal' || [...enclosing].some(p => objectFree.has(p))) ok = false
     return value
-  })
+  }, undefined, 'preserve')
   return ok ? foldUndefinedTests(result) : null
 }
 

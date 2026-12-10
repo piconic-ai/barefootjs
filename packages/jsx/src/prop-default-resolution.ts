@@ -143,7 +143,7 @@ class DeclarationResolver {
       if (r?.kind === 'value') return take(e.name, r.value, enclosing)
       if (r?.kind === 'blocked' || (r?.kind === 'call' && r.otherwise === 'blocked')) blocked.add(e.name)
       return null
-    })
+    }, undefined, 'preserve')
     return { expr: replaced ? resolved : expr, blocked, replaced }
   }
 

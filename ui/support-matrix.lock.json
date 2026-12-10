@@ -394,6 +394,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
+              ]
+            },
+            {
               "fixture": "some-typeof-predicate",
               "limitations": [
                 "off-subset-callback-body"
@@ -731,6 +737,12 @@
               "fixture": "reduce-typeof-body",
               "limitations": [
                 "off-subset-callback-body"
+              ]
+            },
+            {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
               ]
             },
             {
@@ -1152,6 +1164,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
+              ]
+            },
+            {
               "fixture": "some-typeof-predicate",
               "limitations": [
                 "off-subset-callback-body"
@@ -1528,6 +1546,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
+              ]
+            },
+            {
               "fixture": "some-typeof-predicate",
               "limitations": [
                 "off-subset-callback-body"
@@ -1883,6 +1907,12 @@
               "fixture": "reduce-typeof-body",
               "limitations": [
                 "off-subset-callback-body"
+              ]
+            },
+            {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
               ]
             },
             {
@@ -2232,6 +2262,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
+              ]
+            },
+            {
               "fixture": "some-typeof-predicate",
               "limitations": [
                 "off-subset-callback-body"
@@ -2587,6 +2623,12 @@
               "fixture": "reduce-typeof-body",
               "limitations": [
                 "off-subset-callback-body"
+              ]
+            },
+            {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
               ]
             },
             {
@@ -2942,6 +2984,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
+              ]
+            },
+            {
               "fixture": "some-typeof-predicate",
               "limitations": [
                 "off-subset-callback-body"
@@ -3288,6 +3336,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
+              ]
+            },
+            {
               "fixture": "some-typeof-predicate",
               "limitations": [
                 "off-subset-callback-body"
@@ -3340,8 +3394,8 @@
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
-        "line": 198,
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L198"
+        "line": 199,
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L199"
       },
       "example": {
         "fixture": "client-only-loop",
@@ -3413,6 +3467,12 @@
               "fixture": "module-const-arrow-helper",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
               ]
             },
             {
@@ -3501,6 +3561,12 @@
               "fixture": "module-const-arrow-helper",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
               ]
             },
             {
@@ -3628,6 +3694,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
+              ]
+            },
+            {
               "fixture": "sort-opaque-comparator",
               "limitations": [
                 "callback-outside-evaluator"
@@ -3719,6 +3791,12 @@
               "fixture": "module-const-arrow-helper",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
               ]
             },
             {
@@ -3816,6 +3894,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
+              ]
+            },
+            {
               "fixture": "sort-opaque-comparator",
               "limitations": [
                 "callback-outside-evaluator"
@@ -3901,6 +3985,12 @@
               "fixture": "module-const-arrow-helper",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
               ]
             },
             {
@@ -3998,6 +4088,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
+              ]
+            },
+            {
               "fixture": "sort-opaque-comparator",
               "limitations": [
                 "callback-outside-evaluator"
@@ -4083,6 +4179,12 @@
               "fixture": "module-const-arrow-helper",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
               ]
             },
             {
@@ -4174,6 +4276,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
+              ]
+            },
+            {
               "fixture": "sort-opaque-comparator",
               "limitations": [
                 "callback-outside-evaluator"
@@ -4208,8 +4316,8 @@
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
-        "line": 200,
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L200"
+        "line": 201,
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L201"
       },
       "example": {
         "fixture": "array-at-default",
@@ -4563,6 +4671,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
+              ]
+            },
+            {
               "fixture": "some-typeof-predicate",
               "limitations": [
                 "off-subset-callback-body"
@@ -4882,6 +4996,12 @@
               "fixture": "reduce-nonliteral-seed",
               "limitations": [
                 "callback-outside-evaluator"
+              ]
+            },
+            {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
               ]
             },
             {
@@ -5243,6 +5363,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
+              ]
+            },
+            {
               "fixture": "some-typeof-predicate",
               "limitations": [
                 "off-subset-callback-body"
@@ -5580,6 +5706,12 @@
               "fixture": "reduce-nonliteral-seed",
               "limitations": [
                 "callback-outside-evaluator"
+              ]
+            },
+            {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
               ]
             },
             {
@@ -5923,6 +6055,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
+              ]
+            },
+            {
               "fixture": "some-typeof-predicate",
               "limitations": [
                 "off-subset-callback-body"
@@ -6248,6 +6386,12 @@
               "fixture": "reduce-nonliteral-seed",
               "limitations": [
                 "callback-outside-evaluator"
+              ]
+            },
+            {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
               ]
             },
             {
@@ -6591,6 +6735,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
+              ]
+            },
+            {
               "fixture": "some-typeof-predicate",
               "limitations": [
                 "off-subset-callback-body"
@@ -6931,6 +7081,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
+              ]
+            },
+            {
               "fixture": "some-typeof-predicate",
               "limitations": [
                 "off-subset-callback-body"
@@ -7265,6 +7421,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
+              ]
+            },
+            {
               "fixture": "some-typeof-predicate",
               "limitations": [
                 "off-subset-callback-body"
@@ -7293,8 +7455,8 @@
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
-        "line": 196,
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L196"
+        "line": 197,
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L197"
       },
       "example": {
         "fixture": "component-const-iife-reads-written-prop",
@@ -9892,8 +10054,8 @@
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
-        "line": 191,
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L191"
+        "line": 192,
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L192"
       },
       "example": {
         "fixture": "entries-loop-string-addition",
@@ -10700,6 +10862,12 @@
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
+              ]
+            },
+            {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
               ]
             },
             {
@@ -11532,6 +11700,12 @@
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
+              ]
+            },
+            {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
               ]
             },
             {
@@ -12661,6 +12835,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
+              ]
+            },
+            {
               "fixture": "signal-seed-const-from-uninlinable-local-function",
               "limitations": [
                 "uninlinable-local-function-call"
@@ -13523,6 +13703,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
+              ]
+            },
+            {
               "fixture": "signal-seed-const-from-uninlinable-local-function",
               "limitations": [
                 "uninlinable-local-function-call"
@@ -14379,6 +14565,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
+              ]
+            },
+            {
               "fixture": "signal-seed-const-from-uninlinable-local-function",
               "limitations": [
                 "uninlinable-local-function-call"
@@ -15220,6 +15412,12 @@
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
+              ]
+            },
+            {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
               ]
             },
             {
@@ -16073,6 +16271,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
+              ]
+            },
+            {
               "fixture": "signal-seed-const-from-uninlinable-local-function",
               "limitations": [
                 "uninlinable-local-function-call"
@@ -16908,6 +17112,12 @@
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
+              ]
+            },
+            {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
               ]
             },
             {
@@ -17761,6 +17971,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
+              ]
+            },
+            {
               "fixture": "signal-seed-const-from-uninlinable-local-function",
               "limitations": [
                 "uninlinable-local-function-call"
@@ -17891,8 +18107,8 @@
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
-        "line": 188,
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L188"
+        "line": 189,
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L189"
       },
       "example": {
         "fixture": "aliased-prop-signal-tag-collision",
@@ -18984,8 +19200,8 @@
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
-        "line": 193,
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L193"
+        "line": 194,
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L194"
       },
       "example": {
         "fixture": "ternary-template-literal-branch",
@@ -20062,6 +20278,12 @@
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
+              ]
+            },
+            {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
               ]
             },
             {
@@ -21176,6 +21398,12 @@
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
+              ]
+            },
+            {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
               ]
             },
             {
@@ -22785,6 +23013,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
+              ]
+            },
+            {
               "fixture": "signal-seed-const-from-uninlinable-local-function",
               "limitations": [
                 "uninlinable-local-function-call"
@@ -23989,6 +24223,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
+              ]
+            },
+            {
               "fixture": "signal-seed-const-from-uninlinable-local-function",
               "limitations": [
                 "uninlinable-local-function-call"
@@ -25148,6 +25388,12 @@
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
+              ]
+            },
+            {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
               ]
             },
             {
@@ -26301,6 +26547,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
+              ]
+            },
+            {
               "fixture": "signal-seed-const-from-uninlinable-local-function",
               "limitations": [
                 "uninlinable-local-function-call"
@@ -27463,6 +27715,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
+              ]
+            },
+            {
               "fixture": "signal-seed-const-from-uninlinable-local-function",
               "limitations": [
                 "uninlinable-local-function-call"
@@ -28592,6 +28850,12 @@
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
+              ]
+            },
+            {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
               ]
             },
             {
@@ -29745,6 +30009,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
+              ]
+            },
+            {
               "fixture": "signal-seed-const-from-uninlinable-local-function",
               "limitations": [
                 "uninlinable-local-function-call"
@@ -29995,8 +30265,8 @@
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
-        "line": 186,
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L186"
+        "line": 187,
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L187"
       },
       "example": {
         "fixture": "aliased-destructured-prop",
@@ -30437,8 +30707,8 @@
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
-        "line": 190,
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L190"
+        "line": 191,
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L191"
       },
       "example": {
         "fixture": "nested-loop-child-component-record-cell",
@@ -31296,6 +31566,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
+              ]
+            },
+            {
               "fixture": "signal-seed-uninlinable-local-function-hides-module-function",
               "limitations": [
                 "uninlinable-local-function-call"
@@ -32173,6 +32449,12 @@
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
+              ]
+            },
+            {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
               ]
             },
             {
@@ -33416,6 +33698,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
+              ]
+            },
+            {
               "fixture": "signal-seed-uninlinable-local-function-hides-module-function",
               "limitations": [
                 "uninlinable-local-function-call"
@@ -34338,6 +34626,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
+              ]
+            },
+            {
               "fixture": "signal-seed-uninlinable-local-function-hides-module-function",
               "limitations": [
                 "uninlinable-local-function-call"
@@ -35233,6 +35527,12 @@
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
+              ]
+            },
+            {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
               ]
             },
             {
@@ -36140,6 +36440,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
+              ]
+            },
+            {
               "fixture": "signal-seed-uninlinable-local-function-hides-module-function",
               "limitations": [
                 "uninlinable-local-function-call"
@@ -37038,6 +37344,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
+              ]
+            },
+            {
               "fixture": "signal-seed-uninlinable-local-function-hides-module-function",
               "limitations": [
                 "uninlinable-local-function-call"
@@ -37909,6 +38221,12 @@
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
+              ]
+            },
+            {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
               ]
             },
             {
@@ -38804,6 +39122,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
+              ]
+            },
+            {
               "fixture": "signal-seed-uninlinable-local-function-hides-module-function",
               "limitations": [
                 "uninlinable-local-function-call"
@@ -38970,8 +39294,8 @@
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
-        "line": 187,
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L187"
+        "line": 188,
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L188"
       },
       "example": {
         "fixture": "boolean-attr-literals",
@@ -39124,6 +39448,12 @@
               "fixture": "object-prop-member-boolean-text-child",
               "limitations": [
                 "object-prop-member-boolean-text-child"
+              ]
+            },
+            {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
               ]
             },
             {
@@ -39296,6 +39626,12 @@
               "fixture": "object-prop-member-boolean-text-child",
               "limitations": [
                 "object-prop-member-boolean-text-child"
+              ]
+            },
+            {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
               ]
             },
             {
@@ -39627,6 +39963,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
+              ]
+            },
+            {
               "fixture": "spread-closed-rest-repeated",
               "limitations": [
                 "closed-rest-repeated"
@@ -39808,6 +40150,12 @@
               "fixture": "object-prop-member-boolean-text-child",
               "limitations": [
                 "object-prop-member-boolean-text-child"
+              ]
+            },
+            {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
               ]
             },
             {
@@ -39995,6 +40343,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
+              ]
+            },
+            {
               "fixture": "spread-closed-rest-repeated",
               "limitations": [
                 "closed-rest-repeated"
@@ -40179,6 +40533,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
+              ]
+            },
+            {
               "fixture": "spread-closed-rest-repeated",
               "limitations": [
                 "closed-rest-repeated"
@@ -40357,6 +40717,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
+              ]
+            },
+            {
               "fixture": "spread-closed-rest-repeated",
               "limitations": [
                 "closed-rest-repeated"
@@ -40526,6 +40892,12 @@
               "fixture": "object-prop-member-boolean-text-child",
               "limitations": [
                 "object-prop-member-boolean-text-child"
+              ]
+            },
+            {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
               ]
             },
             {
@@ -40713,6 +41085,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
+              ]
+            },
+            {
               "fixture": "spread-closed-rest-repeated",
               "limitations": [
                 "closed-rest-repeated"
@@ -40777,8 +41155,8 @@
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
-        "line": 194,
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L194"
+        "line": 195,
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L195"
       },
       "example": {
         "fixture": "jsx-prop-dependent-default-overridden",
@@ -41671,6 +42049,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
+              ]
+            },
+            {
               "fixture": "signal-seed-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -42512,6 +42896,12 @@
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
+              ]
+            },
+            {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
               ]
             },
             {
@@ -43719,6 +44109,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
+              ]
+            },
+            {
               "fixture": "signal-seed-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -44635,6 +45031,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
+              ]
+            },
+            {
               "fixture": "signal-seed-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -45527,6 +45929,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
+              ]
+            },
+            {
               "fixture": "signal-seed-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -46404,6 +46812,12 @@
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
+              ]
+            },
+            {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
               ]
             },
             {
@@ -47305,6 +47719,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
+              ]
+            },
+            {
               "fixture": "signal-seed-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -48182,6 +48602,12 @@
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
+              ]
+            },
+            {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
               ]
             },
             {
@@ -49065,6 +49491,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
+              ]
+            },
+            {
               "fixture": "signal-seed-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -49207,8 +49639,8 @@
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
-        "line": 189,
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L189"
+        "line": 190,
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L190"
       },
       "example": {
         "fixture": "at-sign-beside-brace",
@@ -53798,8 +54230,8 @@
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
-        "line": 199,
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L199"
+        "line": 200,
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L200"
       },
       "example": {
         "fixture": "body-destructure-non-literal-default",
@@ -53823,8 +54255,8 @@
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
-        "line": 197,
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L197"
+        "line": 198,
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L198"
       }
     },
     "template-literal": {
@@ -54403,8 +54835,8 @@
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
-        "line": 195,
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L195"
+        "line": 196,
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L196"
       },
       "example": {
         "fixture": "template-delimiter-contextual-escape",
@@ -54605,8 +55037,8 @@
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
-        "line": 192,
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L192"
+        "line": 193,
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L193"
       },
       "example": {
         "fixture": "omitted-optional-number-negation",
@@ -56904,8 +57336,8 @@
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
-        "line": 201,
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L201"
+        "line": 202,
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L202"
       },
       "example": {
         "fixture": "ref-mount-attr",
@@ -57113,8 +57545,8 @@
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
-        "line": 226,
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L226"
+        "line": 227,
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L227"
       },
       "example": {
         "fixture": "array-at-default",
@@ -57138,8 +57570,8 @@
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
-        "line": 227,
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L227"
+        "line": 228,
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L228"
       },
       "example": {
         "fixture": "array-concat",
@@ -57163,8 +57595,8 @@
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
-        "line": 239,
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L239"
+        "line": 240,
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L240"
       },
       "example": {
         "fixture": "string-endsWith",
@@ -57188,8 +57620,8 @@
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
-        "line": 245,
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L245"
+        "line": 246,
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L246"
       },
       "example": {
         "fixture": "array-flat",
@@ -57294,8 +57726,8 @@
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
-        "line": 223,
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L223"
+        "line": 224,
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L224"
       },
       "example": {
         "fixture": "array-includes",
@@ -57319,8 +57751,8 @@
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
-        "line": 224,
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L224"
+        "line": 225,
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L225"
       },
       "example": {
         "fixture": "array-indexOf",
@@ -57389,6 +57821,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
+              ]
+            },
+            {
               "fixture": "sort-opaque-comparator",
               "limitations": [
                 "callback-outside-evaluator"
@@ -57444,6 +57882,12 @@
               "fixture": "module-const-array-method-call",
               "limitations": [
                 "module-const-array-method-call"
+              ]
+            },
+            {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
               ]
             },
             {
@@ -57511,6 +57955,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
+              ]
+            },
+            {
               "fixture": "sort-opaque-comparator",
               "limitations": [
                 "callback-outside-evaluator"
@@ -57572,6 +58022,12 @@
               "fixture": "module-const-array-method-call",
               "limitations": [
                 "module-const-array-method-call"
+              ]
+            },
+            {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
               ]
             },
             {
@@ -57639,6 +58095,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
+              ]
+            },
+            {
               "fixture": "sort-opaque-comparator",
               "limitations": [
                 "callback-outside-evaluator"
@@ -57694,6 +58156,12 @@
               "fixture": "module-const-array-method-call",
               "limitations": [
                 "module-const-array-method-call"
+              ]
+            },
+            {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
               ]
             },
             {
@@ -57761,6 +58229,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
+              ]
+            },
+            {
               "fixture": "sort-opaque-comparator",
               "limitations": [
                 "callback-outside-evaluator"
@@ -57825,6 +58299,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
+              ]
+            },
+            {
               "fixture": "sort-opaque-comparator",
               "limitations": [
                 "callback-outside-evaluator"
@@ -57883,6 +58363,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
+              ]
+            },
+            {
               "fixture": "sort-opaque-comparator",
               "limitations": [
                 "callback-outside-evaluator"
@@ -57893,8 +58379,8 @@
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
-        "line": 222,
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L222"
+        "line": 223,
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L223"
       },
       "example": {
         "fixture": "array-join-default",
@@ -57918,8 +58404,8 @@
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
-        "line": 225,
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L225"
+        "line": 226,
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L226"
       },
       "example": {
         "fixture": "array-lastIndexOf",
@@ -57943,8 +58429,8 @@
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
-        "line": 244,
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L244"
+        "line": 245,
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L245"
       },
       "example": {
         "fixture": "string-padEnd",
@@ -57968,8 +58454,8 @@
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
-        "line": 243,
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L243"
+        "line": 244,
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L244"
       },
       "example": {
         "fixture": "string-padStart",
@@ -57993,8 +58479,8 @@
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
-        "line": 242,
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L242"
+        "line": 243,
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L243"
       },
       "example": {
         "fixture": "string-repeat",
@@ -58018,8 +58504,8 @@
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
-        "line": 240,
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L240"
+        "line": 241,
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L241"
       },
       "example": {
         "fixture": "string-replace",
@@ -58043,8 +58529,8 @@
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
-        "line": 241,
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L241"
+        "line": 242,
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L242"
       },
       "example": {
         "fixture": "string-replaceall",
@@ -58068,8 +58554,8 @@
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
-        "line": 229,
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L229"
+        "line": 230,
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L230"
       },
       "example": {
         "fixture": "array-reverse",
@@ -58186,8 +58672,8 @@
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
-        "line": 228,
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L228"
+        "line": 229,
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L229"
       },
       "example": {
         "fixture": "array-slice-copy",
@@ -58220,8 +58706,8 @@
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
-        "line": 237,
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L237"
+        "line": 238,
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L238"
       },
       "example": {
         "fixture": "string-split",
@@ -58362,8 +58848,8 @@
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
-        "line": 238,
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L238"
+        "line": 239,
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L239"
       },
       "example": {
         "fixture": "string-startsWith",
@@ -58387,8 +58873,8 @@
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
-        "line": 236,
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L236"
+        "line": 237,
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L237"
       },
       "example": {
         "fixture": "number-tofixed",
@@ -58412,8 +58898,8 @@
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
-        "line": 231,
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L231"
+        "line": 232,
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L232"
       },
       "example": {
         "fixture": "string-toLowerCase",
@@ -58437,8 +58923,8 @@
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
-        "line": 230,
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L230"
+        "line": 231,
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L231"
       },
       "example": {
         "fixture": "array-toReversed",
@@ -58609,8 +59095,8 @@
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
-        "line": 232,
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L232"
+        "line": 233,
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L233"
       },
       "example": {
         "fixture": "string-toUpperCase",
@@ -58634,8 +59120,8 @@
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
-        "line": 233,
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L233"
+        "line": 234,
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L234"
       },
       "example": {
         "fixture": "string-trim",
@@ -58659,8 +59145,8 @@
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
-        "line": 235,
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L235"
+        "line": 236,
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L236"
       },
       "example": {
         "fixture": "string-trim-sided",
@@ -58684,8 +59170,8 @@
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
-        "line": 234,
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L234"
+        "line": 235,
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L235"
       },
       "example": {
         "fixture": "string-trim-sided",
@@ -63422,6 +63908,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
+              ]
+            },
+            {
               "fixture": "signal-seed-uninlinable-local-function-hides-module-function",
               "limitations": [
                 "uninlinable-local-function-call"
@@ -63669,6 +64161,12 @@
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
+              ]
+            },
+            {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
               ]
             },
             {
@@ -64000,6 +64498,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
+              ]
+            },
+            {
               "fixture": "signal-seed-uninlinable-local-function-hides-module-function",
               "limitations": [
                 "uninlinable-local-function-call"
@@ -64268,6 +64772,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
+              ]
+            },
+            {
               "fixture": "signal-seed-uninlinable-local-function-hides-module-function",
               "limitations": [
                 "uninlinable-local-function-call"
@@ -64521,6 +65031,12 @@
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
+              ]
+            },
+            {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
               ]
             },
             {
@@ -64792,6 +65308,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
+              ]
+            },
+            {
               "fixture": "signal-seed-uninlinable-local-function-hides-module-function",
               "limitations": [
                 "uninlinable-local-function-call"
@@ -65060,6 +65582,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
+              ]
+            },
+            {
               "fixture": "signal-seed-uninlinable-local-function-hides-module-function",
               "limitations": [
                 "uninlinable-local-function-call"
@@ -65301,6 +65829,12 @@
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
+              ]
+            },
+            {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
               ]
             },
             {
@@ -65557,6 +66091,12 @@
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
+              ]
+            },
+            {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
               ]
             },
             {
@@ -66369,6 +66909,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
+              ]
+            },
+            {
               "fixture": "some-typeof-predicate",
               "limitations": [
                 "off-subset-callback-body"
@@ -67102,6 +67648,12 @@
               "fixture": "record-const-index-inherited-key",
               "limitations": [
                 "record-const-index-unknown-keys"
+              ]
+            },
+            {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
               ]
             },
             {
@@ -68171,6 +68723,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
+              ]
+            },
+            {
               "fixture": "some-typeof-predicate",
               "limitations": [
                 "off-subset-callback-body"
@@ -68937,6 +69495,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
+              ]
+            },
+            {
               "fixture": "some-typeof-predicate",
               "limitations": [
                 "off-subset-callback-body"
@@ -69682,6 +70246,12 @@
               "fixture": "record-const-index-inherited-key",
               "limitations": [
                 "record-const-index-unknown-keys"
+              ]
+            },
+            {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
               ]
             },
             {
@@ -70433,6 +71003,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
+              ]
+            },
+            {
               "fixture": "some-typeof-predicate",
               "limitations": [
                 "off-subset-callback-body"
@@ -71181,6 +71757,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
+              ]
+            },
+            {
               "fixture": "some-typeof-predicate",
               "limitations": [
                 "off-subset-callback-body"
@@ -71908,6 +72490,12 @@
               "fixture": "record-const-index-inherited-key",
               "limitations": [
                 "record-const-index-unknown-keys"
+              ]
+            },
+            {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
               ]
             },
             {
@@ -72653,6 +73241,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
+              ]
+            },
+            {
               "fixture": "some-typeof-predicate",
               "limitations": [
                 "off-subset-callback-body"
@@ -73136,6 +73730,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
+              ]
+            },
+            {
               "fixture": "spread-closed-rest-repeated",
               "limitations": [
                 "closed-rest-repeated"
@@ -73293,6 +73893,12 @@
               "fixture": "object-prop-member-boolean-text-child",
               "limitations": [
                 "object-prop-member-boolean-text-child"
+              ]
+            },
+            {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
               ]
             },
             {
@@ -73612,6 +74218,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
+              ]
+            },
+            {
               "fixture": "spread-closed-rest-repeated",
               "limitations": [
                 "closed-rest-repeated"
@@ -73781,6 +74393,12 @@
               "fixture": "object-prop-member-boolean-text-child",
               "limitations": [
                 "object-prop-member-boolean-text-child"
+              ]
+            },
+            {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
               ]
             },
             {
@@ -73956,6 +74574,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
+              ]
+            },
+            {
               "fixture": "spread-closed-rest-repeated",
               "limitations": [
                 "closed-rest-repeated"
@@ -74119,6 +74743,12 @@
               "fixture": "object-prop-member-boolean-text-child",
               "limitations": [
                 "object-prop-member-boolean-text-child"
+              ]
+            },
+            {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
               ]
             },
             {
@@ -74288,6 +74918,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
+              ]
+            },
+            {
               "fixture": "spread-closed-rest-repeated",
               "limitations": [
                 "closed-rest-repeated"
@@ -74445,6 +75081,12 @@
               "fixture": "object-prop-member-boolean-text-child",
               "limitations": [
                 "object-prop-member-boolean-text-child"
+              ]
+            },
+            {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
               ]
             },
             {
@@ -74611,6 +75253,12 @@
               "fixture": "object-prop-member-boolean-text-child",
               "limitations": [
                 "object-prop-member-boolean-text-child"
+              ]
+            },
+            {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
               ]
             },
             {
