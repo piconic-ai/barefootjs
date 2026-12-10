@@ -123,7 +123,7 @@ export async function renderGoTemplateComponent(options: RenderOptions): Promise
   // break the whole template parse even though the parent never uses them.
   // (#checkbox)
   interface ChildComponentArtifacts {
-    define: string
+    defines: string[]
     typeBlock: string | null
     dependencies: string[]
   }
@@ -175,7 +175,9 @@ export async function renderGoTemplateComponent(options: RenderOptions): Promise
         typeBlock = typeBlock.trim()
       }
       childArtifacts.set(name, {
-        define: defines.get(name) ?? '',
+        defines: [...defines]
+          .filter(([key]) => key === name || key.startsWith(`${name}__`))
+          .map(([, block]) => block),
         typeBlock,
         dependencies: [
           ...collectImportedComponentNames(childIR, childSpecifiers),
@@ -254,7 +256,7 @@ export async function renderGoTemplateComponent(options: RenderOptions): Promise
   for (const name of reachableChildNames) {
     const artifact = childArtifacts.get(name)
     if (!artifact) continue
-    if (artifact.define) childTemplates.push(artifact.define)
+    childTemplates.push(...artifact.defines)
     if (artifact.typeBlock) childTypeBlocks.push(artifact.typeBlock)
   }
 
