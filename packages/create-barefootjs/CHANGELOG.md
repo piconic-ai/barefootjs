@@ -1,5 +1,12 @@
 # create-barefootjs
 
+## 0.44.0
+
+### Patch Changes
+
+- Updated dependencies [8c1c24e]
+  - @barefootjs/cli@0.44.0
+
 ## 0.43.0
 
 ### Patch Changes

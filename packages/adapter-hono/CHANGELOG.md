@@ -1,5 +1,33 @@
 # @barefootjs/hono
 
+## 0.44.0
+
+### Minor Changes
+
+- 96b34d9: `@barefootjs/hono` accepts Hono v5 as a peer, and requires Hono 4.13.19 or later on Hono 4 (`hono: ^4.13.19 || ^5.0.0`).
+  
+  The adapter only uses `hono/jsx`, `hono/jsx/streaming`, `hono/jsx-renderer`, `hono/html`, `hono/utils/html` and the `Context` / `MiddlewareHandler` types, none of which v5's breaking changes touch, and its test suite passes on Hono 4.13.19+ and Hono 5. `BfUnit` and `BfDomain` now wrap a list of children in a Fragment when they pass it through, so they never return a bare array, which Hono before 4.13 could not render.
+  
+  **Breaking.** Hono 4 versions before 4.13.19 are no longer in the peer range. They did not fully work before either: on Hono 4.12.24 and earlier a `BfAsync` retry mints a different scope id on every render, and before 4.13.19 TypeScript rejects `BfDomain` / `BfUnit` as JSX components (TS2786). Upgrade Hono to 4.13.19 or later (or to Hono 5) together with the adapter, or stay on the previous `@barefootjs/hono` release.
+
+### Patch Changes
+
+- 8c1c24e: A Hono layout without `<BfPortals />` no longer loses the content collected for SSR portals (the content of `Select`, `Popover`, `Dialog`, `DropdownMenu` and `<Portal>`). Before, that content was collected and never written, so the page silently lost it. Now `<BfScripts />` (from `@barefootjs/hono/scripts` or `@barefootjs/hono/app`) renders it ahead of the scripts when no `<BfPortals />` has rendered, and logs a warning once per process. The HTML matches a layout that has `<BfPortals />` just before `<BfScripts />`.
+  
+  To upgrade, add the outlet to your layout, just before `<BfScripts />`:
+  
+  ```tsx
+  import { BfPortals } from '@barefootjs/hono/portals'
+  
+  <body>
+    {children}
+    <BfPortals />
+    <BfScripts />
+  </body>
+  ```
+  
+  The Hono layouts `bf init` scaffolds now include `<BfPortals />`.
+
 ## 0.43.0
 
 ### Minor Changes
