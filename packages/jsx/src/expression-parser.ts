@@ -8,7 +8,7 @@
 
 import ts from 'typescript'
 import { isIdentifierName } from './props-binding.ts'
-import { readsFunctionName } from './value-references.ts'
+import { readsFunctionName, readsFunctionReceiver } from './value-references.ts'
 import { loweringNodeChildren, type LoweringMatcher } from './lowering-registry.ts'
 import {
   arrowBodyNeedsParens,
@@ -1277,9 +1277,10 @@ function unsupportedIndex(index: Extract<ParsedExpr, { kind: 'unsupported' | 'ob
 }
 
 function finishArrow(node: ts.ArrowFunction | ts.FunctionExpression, raw: string, arrow: ParsedExpr): ParsedExpr {
-  return ts.isFunctionExpression(node) && readsFunctionName(node)
-    ? unloweredFunction(raw, 'A named function that reads its own binding cannot be represented as an arrow')
-    : arrow
+  if (!ts.isFunctionExpression(node)) return arrow
+  if (readsFunctionName(node)) return unloweredFunction(raw, 'A named function that reads its own binding cannot be represented as an arrow')
+  if (readsFunctionReceiver(node)) return unloweredFunction(raw, 'A function that reads this, arguments or new.target cannot be represented as an arrow')
+  return arrow
 }
 
 function identifierArrow(node: ts.ArrowFunction | ts.FunctionExpression, body: ParsedExpr, raw: string): ParsedExpr {
@@ -2061,7 +2062,9 @@ function rewriteObjectProperties(properties: ObjectLiteralProperty[], walk: (exp
   return properties.map(property => {
     if (property.kind === 'spread') return { ...property, expr: walk(property.expr) }
     const value = walk(property.value)
-    const shorthand = property.shorthand && value.kind === 'identifier' && value.name === property.key
+    // A rewritten value ends the shorthand, except for `__proto__`, whose flag also records that
+    // the property is an own data property (see `objectPropertyText`).
+    const shorthand = property.shorthand && (property.key === '__proto__' || value.kind === 'identifier' && value.name === property.key)
     return { ...property, value, shorthand }
   })
 }
@@ -3451,7 +3454,14 @@ function objectPropertyText(property: ObjectLiteralProperty): string {
   if (property.kind === 'spread') return `...${assignmentText(property.expr)}`
   const { key, keyKind, value } = property
   const kind = keyKind ?? (isIdentifierName(key) ? 'identifier' : 'string')
-  if (kind === 'identifier' && value.kind === 'identifier' && value.name === key) return key
+  const sameName = kind === 'identifier' && value.kind === 'identifier' && value.name === key
+  // `{ __proto__: v }` sets the prototype, `{ __proto__ }` and `{ ['__proto__']: v }` define an own
+  // property: the spelling is the meaning, so it is kept by the `shorthand` flag, never derived.
+  if (key === '__proto__') {
+    if (property.shorthand) return sameName ? key : `["__proto__"]: ${assignmentText(value)}`
+    return `${kind === 'string' ? JSON.stringify(key) : key}: ${assignmentText(value)}`
+  }
+  if (sameName) return key
   return `${kind === 'string' ? JSON.stringify(key) : key}: ${assignmentText(value)}`
 }
 

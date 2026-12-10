@@ -150,6 +150,10 @@ const corpus = [
   'a.flat()', 'a.flat(0)', 'a.flat(-1)', 'a.flat(2)', 'a.flat(Infinity)', 'a.flat(depth)',
   'typeof x', 'new Foo()', 'x++',
   '({ x } = props)', '([{ x }] = props)', '[a, b] = pair', 'f(({ x } = props))', 'x => ({ x } = props)',
+  '({ n: 2, getN: function () { return this.n } }).getN()', '[1].map(function (x) { return this.n + x })',
+  '(function () { return arguments.length })', '(function () { return () => this.n })',
+  '(function () { return function () { return this.n } })', '(function () { return new.target })',
+  '({ mapRow: ({ id }) => ({ id }) })', '({ __proto__: p })', '({ __proto__ })', "({ '__proto__': p })",
 ]
 
 describe('round-trip', () => {
@@ -384,6 +388,46 @@ describe('arrow parameter rewrites', () => {
       ['(k, a = k(), ...xs) => k()', '(k, a = k(), ...xs) => k()'],
     ]) {
       expect(materializeGetterCalls(parseExpression(source), new Set(['k']))).toEqual(parseExpression(expected))
+    }
+  })
+})
+
+describe('functions that read their own receiver', () => {
+  const run = (printed: string, ...args: unknown[]) => new Function('o', `return ${printed}`)(...args)
+  for (const source of [
+    '({ n: 2, getN: function () { return this.n } }).getN()',
+    '(function () { return () => this.n })',
+    '(function () { return arguments.length })',
+    '(function () { return new.target })',
+  ]) {
+    test(`refuse:${source}`, () => {
+      const tree = parseExpression(source)
+      expect(isSupported(tree).supported).toBe(false)
+      expect(stringifyParsedExpr(tree)).toBe(source.startsWith('(') ? source : `(${source})`)
+    })
+  }
+  test('the printed text still evaluates as the source does', () => {
+    const source = '({ n: 2, getN: function () { return this.n } }).getN()'
+    expect(run(stringifyParsedExpr(parseExpression(source)))).toBe(2)
+  })
+  test('a nested function that owns its receiver does not taint the outer function', () => {
+    expect(parseExpression('(function (x) { return function () { return this } })').kind).toBe('arrow')
+  })
+})
+
+describe('__proto__ keeps the spelling that defines it', () => {
+  const proto = { marker: true }
+  const evaluate = (tree: ParsedExpr) => new Function('p', '__proto__', `return ${stringifyParsedExpr(tree)}`)(proto, { a: 1 })
+  test('an explicit initializer sets the prototype, quoted or not', () => {
+    expect(Object.getPrototypeOf(evaluate(parseExpression('({ __proto__: p })')))).toBe(proto)
+    expect(Object.getPrototypeOf(evaluate(parseExpression('({ "__proto__": p })')))).toBe(proto)
+  })
+  test('a shorthand defines an own property, and still does after its value is rewritten', () => {
+    const shorthand = parseExpression('({ __proto__ })')
+    for (const tree of [shorthand, renameFreeIdentifiers(shorthand, new Map([['__proto__', 'p']]))]) {
+      const value = evaluate(tree) as Record<string, unknown>
+      expect(Object.getPrototypeOf(value)).toBe(Object.prototype)
+      expect(Object.keys(value)).toEqual(['__proto__'])
     }
   })
 })
