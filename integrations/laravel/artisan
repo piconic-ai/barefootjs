@@ -2,7 +2,7 @@
 <?php
 
 /**
- * Stock Laravel 12 artisan entry point, plus the same "runtime not found"
+ * Stock Laravel 13 artisan entry point, plus the same "runtime not found"
  * guidance integrations/blade's index.php prints: unlike the plain-PHP
  * sibling there is NO workspace-package autoload fallback here --
  * laravel/framework itself only exists in this directory's vendor/, so a
