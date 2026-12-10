@@ -394,6 +394,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
+              ]
+            },
+            {
               "fixture": "some-typeof-predicate",
               "limitations": [
                 "off-subset-callback-body"
@@ -2620,6 +2626,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
+              ]
+            },
+            {
               "fixture": "some-typeof-predicate",
               "limitations": [
                 "off-subset-callback-body"
@@ -2969,6 +2981,12 @@
               "fixture": "reduce-typeof-body",
               "limitations": [
                 "off-subset-callback-body"
+              ]
+            },
+            {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
               ]
             },
             {
@@ -3449,6 +3467,12 @@
               "fixture": "module-const-arrow-helper",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
               ]
             },
             {
@@ -4064,6 +4088,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
+              ]
+            },
+            {
               "fixture": "sort-opaque-comparator",
               "limitations": [
                 "callback-outside-evaluator"
@@ -4149,6 +4179,12 @@
               "fixture": "module-const-arrow-helper",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
               ]
             },
             {
@@ -4632,6 +4668,12 @@
               "fixture": "reduce-nonliteral-seed",
               "limitations": [
                 "callback-outside-evaluator"
+              ]
+            },
+            {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
               ]
             },
             {
@@ -6693,6 +6735,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
+              ]
+            },
+            {
               "fixture": "some-typeof-predicate",
               "limitations": [
                 "off-subset-callback-body"
@@ -7030,6 +7078,12 @@
               "fixture": "reduce-nonliteral-seed",
               "limitations": [
                 "callback-outside-evaluator"
+              ]
+            },
+            {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
               ]
             },
             {
@@ -10808,6 +10862,12 @@
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
+              ]
+            },
+            {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
               ]
             },
             {
@@ -16211,6 +16271,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
+              ]
+            },
+            {
               "fixture": "signal-seed-const-from-uninlinable-local-function",
               "limitations": [
                 "uninlinable-local-function-call"
@@ -17046,6 +17112,12 @@
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
+              ]
+            },
+            {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
               ]
             },
             {
@@ -20206,6 +20278,12 @@
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
+              ]
+            },
+            {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
               ]
             },
             {
@@ -27637,6 +27715,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
+              ]
+            },
+            {
               "fixture": "signal-seed-const-from-uninlinable-local-function",
               "limitations": [
                 "uninlinable-local-function-call"
@@ -28766,6 +28850,12 @@
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
+              ]
+            },
+            {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
               ]
             },
             {
@@ -31473,6 +31563,12 @@
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
+              ]
+            },
+            {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
               ]
             },
             {
@@ -37248,6 +37344,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
+              ]
+            },
+            {
               "fixture": "signal-seed-uninlinable-local-function-hides-module-function",
               "limitations": [
                 "uninlinable-local-function-call"
@@ -38119,6 +38221,12 @@
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
+              ]
+            },
+            {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
               ]
             },
             {
@@ -39340,6 +39448,12 @@
               "fixture": "object-prop-member-boolean-text-child",
               "limitations": [
                 "object-prop-member-boolean-text-child"
+              ]
+            },
+            {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
               ]
             },
             {
@@ -40603,6 +40717,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
+              ]
+            },
+            {
               "fixture": "spread-closed-rest-repeated",
               "limitations": [
                 "closed-rest-repeated"
@@ -40772,6 +40892,12 @@
               "fixture": "object-prop-member-boolean-text-child",
               "limitations": [
                 "object-prop-member-boolean-text-child"
+              ]
+            },
+            {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
               ]
             },
             {
@@ -41920,6 +42046,12 @@
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
+              ]
+            },
+            {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
               ]
             },
             {
@@ -47587,6 +47719,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
+              ]
+            },
+            {
               "fixture": "signal-seed-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -48464,6 +48602,12 @@
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
+              ]
+            },
+            {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
               ]
             },
             {
@@ -57677,6 +57821,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
+              ]
+            },
+            {
               "fixture": "sort-opaque-comparator",
               "limitations": [
                 "callback-outside-evaluator"
@@ -58079,6 +58229,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
+              ]
+            },
+            {
               "fixture": "sort-opaque-comparator",
               "limitations": [
                 "callback-outside-evaluator"
@@ -58140,6 +58296,12 @@
               "fixture": "module-const-array-method-call",
               "limitations": [
                 "module-const-array-method-call"
+              ]
+            },
+            {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
               ]
             },
             {
@@ -63746,6 +63908,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
+              ]
+            },
+            {
               "fixture": "signal-seed-uninlinable-local-function-hides-module-function",
               "limitations": [
                 "uninlinable-local-function-call"
@@ -65414,6 +65582,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
+              ]
+            },
+            {
               "fixture": "signal-seed-uninlinable-local-function-hides-module-function",
               "limitations": [
                 "uninlinable-local-function-call"
@@ -65655,6 +65829,12 @@
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
+              ]
+            },
+            {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
               ]
             },
             {
@@ -66726,6 +66906,12 @@
               "fixture": "record-const-index-inherited-key",
               "limitations": [
                 "record-const-index-unknown-keys"
+              ]
+            },
+            {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
               ]
             },
             {
@@ -71571,6 +71757,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
+              ]
+            },
+            {
               "fixture": "some-typeof-predicate",
               "limitations": [
                 "off-subset-callback-body"
@@ -72298,6 +72490,12 @@
               "fixture": "record-const-index-inherited-key",
               "limitations": [
                 "record-const-index-unknown-keys"
+              ]
+            },
+            {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
               ]
             },
             {
@@ -73532,6 +73730,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
+              ]
+            },
+            {
               "fixture": "spread-closed-rest-repeated",
               "limitations": [
                 "closed-rest-repeated"
@@ -74714,6 +74918,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
+              ]
+            },
+            {
               "fixture": "spread-closed-rest-repeated",
               "limitations": [
                 "closed-rest-repeated"
@@ -74871,6 +75081,12 @@
               "fixture": "object-prop-member-boolean-text-child",
               "limitations": [
                 "object-prop-member-boolean-text-child"
+              ]
+            },
+            {
+              "fixture": "signal-seed-arrow-parameter-default",
+              "limitations": [
+                "arrow-parameter-default-ignored"
               ]
             },
             {

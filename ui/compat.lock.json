@@ -19759,6 +19759,12 @@
         }
       },
       "signal-seed-arrow-parameter-default": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "arrow-parameter-default-ignored"
+          ]
+        },
         "erb": {
           "kind": "render",
           "limitations": [
@@ -19784,6 +19790,18 @@
           ]
         },
         "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "arrow-parameter-default-ignored"
+          ]
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "arrow-parameter-default-ignored"
+          ]
+        },
+        "twig": {
           "kind": "render",
           "limitations": [
             "arrow-parameter-default-ignored"
@@ -25078,11 +25096,14 @@
         "signal-seed-arrow-parameter-default"
       ],
       "adapters": [
+        "blade",
         "erb",
         "go-template",
         "jinja",
         "minijinja",
         "mojolicious",
+        "pebble",
+        "twig",
         "xslate"
       ]
     },

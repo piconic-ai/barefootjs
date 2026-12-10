@@ -218,6 +218,9 @@ export const renderDivergences: RenderDivergences = {
   // an attribute renders unescaped there, so its quotes end the value; a
   // template literal over it renders `[object Object]`.
   'received-markup-in-attribute': { limitation: 'received-markup-in-attribute' },
+  // A callback parameter default (`(x = 7) => …`) is ignored when the
+  // template evaluator runs the callback.
+  'signal-seed-arrow-parameter-default': { limitation: 'arrow-parameter-default-ignored' },
 }
 
 /**
