@@ -11,6 +11,7 @@ import { HonoAdapter } from '@barefootjs/hono/adapter'
 import { conformancePins as honoConformancePins } from '@barefootjs/hono'
 import { renderHonoComponent } from '@barefootjs/hono/test-render'
 import { normalizeHTML } from '../src/jsx-runner'
+import { replaceExpectedHtml } from './replace-expected-html'
 import { indentHTML } from '../src/indent-html'
 import { generateAllSharedComponentSnapshots } from '../src/snapshot-generator'
 import { loadAllSharedSpecs } from '../fixtures/_helpers'
@@ -120,12 +121,6 @@ async function main() {
 
       const normalizedHtml = normalizeHTML(html)
       const indentedHtml = indentHTML(normalizedHtml)
-      // The HTML is written into a template literal: a backslash or a `${`
-      // in the rendered text would otherwise be read back as an escape or
-      // an interpolation, and the fixture would assert different HTML.
-      const literalBody = indentedHtml.replaceAll('\\', '\\\\').replaceAll('${', '\\${')
-      const expectedHtmlBlock = `  expectedHtml: \`${literalBody}\`,`
-
       // Read the fixture file and update it. `resolveFixturePath`
       // walks the known fixture sub-directories so groupings like
       // `methods/` work without per-fixture path metadata.
@@ -135,19 +130,8 @@ async function main() {
           `cannot locate fixture file for id="${fixture.id}" under any of: ${FIXTURE_SUBDIRS.map(s => s || '.').join(', ')}`,
         )
       }
-      let content = readFileSync(filePath, 'utf-8')
-
-      if (content.includes('expectedHtml:')) {
-        // Replace existing expectedHtml (single-line or multi-line)
-        // A replacer function, not a string: a `$$` / `$&` in the HTML is
-        // text, not a replacement pattern.
-        content = content.replace(/  expectedHtml: `[^`]*`,/s, () => expectedHtmlBlock)
-      } else {
-        // Insert expectedHtml before the closing `})`
-        content = content.replace(/\}\)\s*$/, () => `${expectedHtmlBlock}\n})\n`)
-      }
-
-      writeFileSync(filePath, content)
+      const content = readFileSync(filePath, 'utf-8')
+      writeFileSync(filePath, replaceExpectedHtml(content, fixture.id, indentedHtml))
       console.log(`✓ ${fixture.id}`)
       updated++
     } catch (err) {
