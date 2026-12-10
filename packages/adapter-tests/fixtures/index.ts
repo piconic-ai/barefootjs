@@ -1048,6 +1048,12 @@ import { fixture as rawTextBraceDelimiterScriptType } from './raw-text-brace-del
 import { fixture as rawTextBraceDelimiterScriptTypeExpression } from './raw-text-brace-delimiter-script-type-expression'
 import { fixture as rawTextBraceDelimiterScriptTypeNonAscii } from './raw-text-brace-delimiter-script-type-non-ascii'
 import { fixture as rawTextBraceDelimiterScriptSpread } from './raw-text-brace-delimiter-script-spread'
+import { fixture as scriptTypeOptional } from './script-type-optional'
+import { fixture as scriptTypeConditional } from './script-type-conditional'
+import { fixture as scriptTypeSpread } from './script-type-spread'
+import { fixture as scriptTypeProps } from './script-type-props'
+import { fixture as scriptTypeRest } from './script-type-rest'
+import { fixture as scriptTypeLoop } from './script-type-loop'
 import { fixture as rawTextHostAnnotationXml } from './raw-text-host-annotation-xml'
 import { fixture as rawTextHostAnnotationXmlSvg } from './raw-text-host-annotation-xml-svg'
 import { fixture as rawTextHostAnnotationXmlEncodings } from './raw-text-host-annotation-xml-encodings'
@@ -2796,6 +2802,12 @@ export const jsxFixtures: JSXFixture[] = [
   rawTextBraceDelimiterScriptTypeExpression,
   rawTextBraceDelimiterScriptTypeNonAscii,
   rawTextBraceDelimiterScriptSpread,
+  scriptTypeOptional,
+  scriptTypeConditional,
+  scriptTypeSpread,
+  scriptTypeProps,
+  scriptTypeRest,
+  scriptTypeLoop,
   rawTextHostAnnotationXml,
   rawTextHostAnnotationXmlSvg,
   rawTextHostAnnotationXmlEncodings,
