@@ -377,7 +377,13 @@ function pairOccurrences(
   referenceOccurrences: BfPOccurrence[],
   adapterOccurrences: BfPOccurrence[],
 ): OccurrencePairing {
-  const refRemaining = [...referenceOccurrences]
+  // A plumbing-only reference (see `userPropsView`) is paired last, so it can
+  // never take the adapter occurrence that belongs to a reference carrying
+  // user props: both passes below consume candidates in this order.
+  const refRemaining = [
+    ...referenceOccurrences.filter((o) => !isPlumbingOnly(o)),
+    ...referenceOccurrences.filter(isPlumbingOnly),
+  ]
   const adpRemaining = [...adapterOccurrences]
   const pairs: Array<[BfPOccurrence, BfPOccurrence]> = []
 
