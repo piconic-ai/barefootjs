@@ -1883,10 +1883,8 @@ function validateRestUsage(
         walk(e.object)
         return
       case 'index-access':
-        // `restName[k]` reads the residual object at a runtime key: the same refusal as a computed member.
-        if (e.object.kind === 'identifier' && e.object.name === restName) valueUse = true
-        else walk(e.object)
-        walk(e.index)
+        // `restName[k]` reaches the identifier case through `object`: a read of the residual object at a runtime key.
+        ;[e.object, e.index].forEach(walk)
         return
       case 'call':
         // `restName.foo(...)` method call — the substitution rewrites
@@ -1944,7 +1942,7 @@ function validateRestUsage(
       case 'object-literal':
         // Substitution rewrites a read inside a property value or a spread
         // source, so the same guards apply there.
-        for (const property of e.properties) walk(property.kind === 'spread' ? property.expr : property.value)
+        objectLiteralOperands(e.properties).forEach(walk)
         return
       case 'literal':
       case 'unsupported':
@@ -2066,6 +2064,11 @@ function collectIdentifiers(expr: ParsedExpr, out: Set<string>): void {
     case 'object-literal':
       return
   }
+}
+
+/** The expressions an object literal evaluates: each property value and each spread source. */
+function objectLiteralOperands(properties: ObjectLiteralProperty[]): ParsedExpr[] {
+  return properties.map(property => property.kind === 'spread' ? property.expr : property.value)
 }
 
 function rewriteObjectProperties(properties: ObjectLiteralProperty[], walk: (expr: ParsedExpr) => ParsedExpr): ObjectLiteralProperty[] {
