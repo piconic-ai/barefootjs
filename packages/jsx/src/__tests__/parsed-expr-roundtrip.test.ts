@@ -399,6 +399,9 @@ describe('functions that read their own receiver', () => {
     '(function () { return () => this.n })',
     '(function () { return arguments.length })',
     '(function () { return new.target })',
+    '(function () { return { [this.n]() { return 1 } } })',
+    '(function () { return class extends this.Base {} })',
+    '(function () { return class { [this.n]() {} } })',
   ]) {
     test(`refuse:${source}`, () => {
       const tree = parseExpression(source)
@@ -411,7 +414,11 @@ describe('functions that read their own receiver', () => {
     expect(run(stringifyParsedExpr(parseExpression(source)))).toBe(2)
   })
   test('a nested function that owns its receiver does not taint the outer function', () => {
-    expect(parseExpression('(function (x) { return function () { return this } })').kind).toBe('arrow')
+    for (const source of [
+      '(function (x) { return function () { return this } })',
+      '(function () { return class { m() { return this } } })',
+      '(function () { return { m() { return this.n } } })',
+    ]) expect(parseExpression(source).kind).toBe('arrow')
   })
 })
 
@@ -429,5 +436,24 @@ describe('__proto__ keeps the spelling that defines it', () => {
       expect(Object.getPrototypeOf(value)).toBe(Object.prototype)
       expect(Object.keys(value)).toEqual(['__proto__'])
     }
+  })
+})
+
+describe('rest bindings read inside an object literal', () => {
+  for (const source of [
+    '({ id, ...rest }) => ({ label: rest.id })',
+    '({ id, ...rest }) => ({ ...rest })',
+    '({ id, ...rest }) => ({ v: rest.read() })',
+    '({ id, ...rest }) => ({ a: { b: rest[id] } })',
+    '({ id, ...rest }) => rest[id]',
+  ]) {
+    test(`refuse:${source}`, () => {
+      const tree = parseExpression(source)
+      expect(tree.kind).toBe('unsupported')
+      expect(stringifyParsedExpr(tree)).toBe(source)
+    })
+  }
+  test('a permitted read of the rest binding is still rewritten', () => {
+    expect(stringifyParsedExpr(parseExpression('({ id, ...rest }) => ({ v: rest.name })'))).toBe('_t => ({ v: _t.name })')
   })
 })

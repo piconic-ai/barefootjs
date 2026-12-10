@@ -239,8 +239,19 @@ export function readsFunctionReceiver(fn: ts.FunctionExpression): boolean {
     if (node.kind === ts.SyntaxKind.ThisKeyword || ts.isMetaProperty(node)) return true
     if (ts.isIdentifier(node)) return node.text === 'arguments' && isValueReferenceIdentifier(node) || undefined
     if (bindings.get(node)?.has('arguments')) return
-    if (node !== fn && (ts.isFunctionLike(node) && !ts.isArrowFunction(node) || ts.isClassLike(node))) return
+    if (node !== fn && (ts.isFunctionLike(node) && !ts.isArrowFunction(node) || ts.isClassLike(node))) return visitOutsideOwnBody(node)
     return ts.forEachChild(node, visit)
+  }
+  // What a function or class evaluates in the enclosing receiver: a computed member name and a class heritage clause.
+  const visitOutsideOwnBody = (node: ts.Node): true | undefined => {
+    const computedName = (member: ts.Node): ts.Node | undefined => {
+      const name = (member as ts.NamedDeclaration).name
+      return name && ts.isComputedPropertyName(name) ? name : undefined
+    }
+    const outside = ts.isClassLike(node)
+      ? [...(node.heritageClauses ?? []).flatMap(clause => clause.types.map(base => base.expression)), ...node.members.map(computedName)]
+      : [computedName(node)]
+    return outside.some(part => part !== undefined && visit(part) === true) || undefined
   }
   return visit(fn) === true
 }

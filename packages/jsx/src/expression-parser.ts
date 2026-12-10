@@ -1882,6 +1882,12 @@ function validateRestUsage(
         }
         walk(e.object)
         return
+      case 'index-access':
+        // `restName[k]` reads the residual object at a runtime key: the same refusal as a computed member.
+        if (e.object.kind === 'identifier' && e.object.name === restName) valueUse = true
+        else walk(e.object)
+        walk(e.index)
+        return
       case 'call':
         // `restName.foo(...)` method call — the substitution rewrites
         // `restName.foo` to `_t.foo`, but JS evaluates the call with
@@ -1935,9 +1941,13 @@ function validateRestUsage(
         for (const a of e.args) walk(a)
         if (e.method === 'flat' && e.depthExpr) walk(e.depthExpr)
         return
+      case 'object-literal':
+        // Substitution rewrites a read inside a property value or a spread
+        // source, so the same guards apply there.
+        for (const property of e.properties) walk(property.kind === 'spread' ? property.expr : property.value)
+        return
       case 'literal':
       case 'unsupported':
-      case 'object-literal':
         return
     }
   }
