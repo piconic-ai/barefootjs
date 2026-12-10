@@ -210,6 +210,8 @@
     "@barefootjs/adapter-tests": "workspace:*",
     "@barefootjs/vite": "workspace:*",
     "@types/jsdom": "^27.0.0",
+    "@unocss/core": "^66.0.0",
+    "@unocss/preset-wind4": "^66.0.0",
     "hono": "^4.13.19",
     "jsdom": "^27.3.0",
     "typescript": "^5.0.0",
