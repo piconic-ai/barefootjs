@@ -366,4 +366,29 @@ describe('JS-runtime mount plumbing is not part of the bf-p contract', () => {
     expect(result.matched).toBe(2)
     expect(result.divergences).toHaveLength(0)
   })
+
+  test('a skipped plumbing-only reference cannot claim a later required {} payload', () => {
+    const reference =
+      `<div bf-s="Foo_test" bf-p='{"children":{"t":"x"}}'>a</div>` +
+      `<div bf-s="Foo_test" bf-p='{"label":"a"}'>b</div>` +
+      `<div bf-s="Foo_test" bf-p='{}'>c</div>`
+    const adapter =
+      `<div bf-s="Foo_test" bf-p='{"label":"a"}'>b</div>` + `<div bf-s="Foo_test" bf-p='{}'>c</div>`
+    const result = compareHydrationProps(reference, adapter)
+    expect(result.matched).toBe(2)
+    expect(result.divergences).toHaveLength(0)
+    expect(result.declaredAbsent).toBe(1)
+  })
+
+  test('the same holds through the positional fallback when there is no bf-s', () => {
+    const reference =
+      `<div bf-p='{"__bfChild":true}'>a</div>` +
+      `<div bf-p='{"label":"a"}'>b</div>` +
+      `<div bf-p='{}'>c</div>`
+    const adapter = `<div bf-p='{"label":"a"}'>b</div>` + `<div bf-p='{}'>c</div>`
+    const result = compareHydrationProps(reference, adapter)
+    expect(result.matched).toBe(2)
+    expect(result.divergences).toHaveLength(0)
+    expect(result.declaredAbsent).toBe(1)
+  })
 })

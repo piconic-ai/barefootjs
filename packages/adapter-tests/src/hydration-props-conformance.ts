@@ -373,17 +373,22 @@ interface OccurrencePairing {
 }
 
 /**
- * Remove and return the first reference candidate in `queue` that `adp` can
- * pair with, keeping document order. A plumbing-only reference (see
- * `userPropsView`) is optional: it is taken only by an adapter occurrence that
- * is itself empty (`{}`), and is skipped, left in the queue, for any other.
- * Without this, a plumbing-only reference ahead of a real one in the same
- * scope would take the real one's adapter occurrence. Returns undefined when
- * no candidate fits.
+ * Take the first reference candidate in `queue` that `adp` can pair with,
+ * keeping document order. A plumbing-only reference (see `userPropsView`) is
+ * optional: it is taken only by an adapter occurrence that is itself empty
+ * (`{}`). Any plumbing-only candidate passed over to reach the match is
+ * retired: it leaves the queue for good, so a later adapter occurrence cannot
+ * claim it out of order (it is declared absent, or paired by the next pass).
+ * `ref` is undefined, and the queue untouched, when no candidate fits.
  */
-function takeCandidate(queue: BfPOccurrence[], adp: BfPOccurrence): BfPOccurrence | undefined {
+function takeCandidate(
+  queue: BfPOccurrence[],
+  adp: BfPOccurrence,
+): { ref?: BfPOccurrence; skipped: BfPOccurrence[] } {
   const idx = queue.findIndex((ref) => !isPlumbingOnly(ref) || jsonDeepEqual({}, adp.value))
-  return idx === -1 ? undefined : queue.splice(idx, 1)[0]
+  if (idx === -1) return { skipped: [] }
+  const taken = queue.splice(0, idx + 1)
+  return { ref: taken[idx], skipped: taken.slice(0, idx) }
 }
 
 /** The fixed pairing rule documented on `compareHydrationProps`. */
@@ -406,7 +411,7 @@ function pairOccurrences(
   for (const adp of adapterOccurrences) {
     if (adp.bfS === null) continue
     const candidates = refByBfS.get(adp.bfS)
-    const ref = candidates && takeCandidate(candidates, adp)
+    const ref = candidates && takeCandidate(candidates, adp).ref
     if (!ref) continue
     pairs.push([ref, adp])
     consumedRef.add(ref)
@@ -414,14 +419,16 @@ function pairOccurrences(
   }
 
   // Pass 2: pair whatever's left, positionally in original document order.
-  const refUnpaired = referenceOccurrences.filter((o) => !consumedRef.has(o))
+  const pool = referenceOccurrences.filter((o) => !consumedRef.has(o))
+  const retired: BfPOccurrence[] = []
   const adpUnpaired: BfPOccurrence[] = []
   for (const adp of adapterOccurrences.filter((o) => !consumedAdp.has(o))) {
-    const ref = takeCandidate(refUnpaired, adp)
+    const { ref, skipped } = takeCandidate(pool, adp)
+    retired.push(...skipped)
     if (ref) pairs.push([ref, adp])
     else adpUnpaired.push(adp)
   }
-  return { pairs, refUnpaired, adpUnpaired }
+  return { pairs, refUnpaired: [...retired, ...pool], adpUnpaired }
 }
 
 /** Same as `compareHydrationProps`, but takes pre-extracted occurrence lists (for callers that already extracted both sides, e.g. to report tag/bf-s context alongside the comparison). */
