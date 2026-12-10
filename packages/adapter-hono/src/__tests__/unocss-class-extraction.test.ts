@@ -1,4 +1,5 @@
-// site/ui/build.ts scans both ./**/*.tsx and ./dist/**/*.tsx with UnoCSS.
+// site/ui/build.ts scans both ./**/*.tsx and ./dist/**/*.tsx with UnoCSS. This is the end-to-end
+// backstop for how the compiler spells class strings (see packages/jsx/src/js-string-literal.ts).
 import { beforeAll, describe, expect, test } from 'bun:test'
 import { createGenerator } from '@unocss/core'
 import presetWind4 from '@unocss/preset-wind4'

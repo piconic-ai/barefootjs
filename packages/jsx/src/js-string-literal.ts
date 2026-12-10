@@ -19,7 +19,6 @@
  * spelled `"[&\u003e*]:w-full"` is extracted as a garbage class whose
  * selector is invalid CSS, which drops every rule it is grouped with
  * (`.w-full` among them).
- * End-to-end backstop: packages/adapter-hono/src/__tests__/unocss-class-extraction.test.ts.
  *
  * The guarantee is about string literals only: the client JS also carries
  * markup in template literals (the row / branch HTML templates), which this
