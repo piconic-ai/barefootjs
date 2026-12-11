@@ -83,6 +83,17 @@ IIFE const, a const inherited from a parent that the server reads, a prop defaul
 is not applied) plus `unresolved`. The passes fold into these reasons with their
 messages unchanged, so S5d is a move, not a rewording.
 
+**Refusals without a step.** Some of today's BF101s have no declaration to hang on: a
+const IIFE, a const inherited from a parent, a prop default that is applied nowhere, and
+an unsupported operator in an inline child prop (`<Child v={a.localeCompare(b)} />`).
+The shadow classifier already records these as `unmatchedRefusals` rather than as steps.
+The unit of a refusal is therefore a **source expression**, not a step: a `refuse` step
+is a refusal attached to the declaration it belongs to, and a site refusal is the same
+record with no step. One shared function records both, with the existing message and
+suggestion, and a pass is retired only when a test pins its site refusals (including the
+inline child-prop operator) on the unchanged message. S5d must not delete a pass whose
+diagnostics only this path carries.
+
 The decision order is fixed: `unread` first (nothing to prove if nothing reads it), then
 `static` (the strict value), then `derived` (a lowerable shape with all free names in
 scope), else `refuse`.
@@ -139,11 +150,13 @@ CSR template's own binding gaps are a separate tracker (#4160).
 `packages/adapter-tests/src/__tests__/server-value-ledger.test.ts`. For every fixture in
 the corpus and every template adapter (the list comes from the adapter registry, not
 from a hand-written array), compile only, and for each server-read step assert exactly
-one outcome:
+one outcome. A BF101 settles a step only when it names that declaration (its location),
+so an unrelated BF101 elsewhere in the file cannot hide a missing value:
 
 - `static`: the seed value is present;
-- `derived`: the adapter reports that it lowered the step. The shared adapter base keeps
-  a per-compile record (`settled: Map<stepName, 'seeded' | 'lowered' | 'refused'>`) that
+- `derived`: the adapter reports that it lowered the step, or its emitter refused with a
+  BF101 at that declaration (section 3 lets it). The shared adapter base keeps a
+  per-compile record (`settled: Map<stepName, 'seeded' | 'lowered' | 'refused'>`) that
   the seed paths fill, so the test never matches template text;
 - `refuse`: a BF101 is in the compile errors;
 - anything else is a hole.
@@ -152,6 +165,17 @@ Known holes are a per-adapter, shrink-only set declared in each adapter's own pa
 not in the shared test. A new adapter starts with none and adds none. The set is empty
 when the last step of S5 lands. The ledger follows the pattern of
 `map-body-no-silent-divergence.test.ts`.
+
+**What the ledger does not prove.** It accounts for every server read; it is not a value
+check. It cannot see a lowering that was recorded and still renders an empty or wrong
+value, and it does not look at reads outside the plan (inline child props). Value
+correctness stays with the render comparison that already exists: each fixture is
+rendered by every adapter and compared with Hono (`jsx-runner.ts`), and the matrix of
+section 7 puts every position and shape through it, including the child-prop position.
+Where Hono is still wrong, the fixture carries a hand-verified expectation. The
+`ui/` and `site/` components are compiled by the ledger but rendered nowhere in this
+suite, so for them the ledger is the only check; section 7 says what that means for the
+compatibility baseline.
 
 ## 5. Out of scope
 
@@ -210,9 +234,12 @@ the `site/` components):
 | of which `operator` / `uninlinable-call` / `array-element` / `inherited-const` | 16 / 6 / 6 / 1 |
 
 Of the 199 `unresolved` steps, 92 are in a source that already gets a BF101 today. The
-other **107 compile clean on at least one adapter, and 77 of them on all nine**. They
-are real components: charts, the calendar, data-table, the social messages demo, `ui/`
-building blocks, plus fixtures.
+other **107 compile without error on at least one adapter, and 77 of them on all nine**.
+They are real components: charts, the calendar, data-table, the social messages demo,
+`ui/` building blocks, plus fixtures. This is a **compile-acceptance inventory**: the
+report does not render, so it says nothing about whether those compiles produce the right
+value. The report also attributes a BF101 to every refusal row of its source file, so a
+source with one BF101 hides which declaration caused it.
 
 | Cause the plan could not lower | Steps (of the 107) |
 |---|---|
@@ -221,13 +248,25 @@ building blocks, plus fixtures.
 | a shape the plan does not recognise (`new Date(...)`, `(void 0) ?? 'a'`, ...) | 6 |
 
 **The decision taken.** Turning every `unresolved` step into `refuse` would newly
-reject 107 shapes that compile and render correctly today. That is not a fix; it
-breaks working components to reach a classification. The design therefore treats these
-steps as `derived` with a **widened plan scope**: block bodies are walked, and module
+reject 107 shapes that compile today, some unknown share of which render correctly. That
+is not a fix; it breaks working components to reach a classification. The design
+therefore treats these steps as `derived` with a **widened plan scope**: block bodies are walked, and module
 data consts and helpers become names the plan binds. An adapter that has no form for
 the widened shape then refuses through its emitter (section 3), which is the same
 outcome as any other `derived` step. Only what stays outside the widened scope after
 that is `refuse`.
+
+**The compatibility requirement.** A compile that succeeds today keeps succeeding, unless
+the value it produces is wrong. Widening the scope does not stop an emitter from
+refusing, so some of the 107 will start to refuse on some adapters. S5a classifies every
+such pair (declaration, adapter) before the PR is ready, and each is one of two things:
+a **previously silent wrong value**, where the new BF101 is the fix and the registry
+entry moves from `silent` to `refusal`; or a **regression**, where a correct render is
+lost and the emitter or the scope is fixed instead. Where the declaration is in an
+adapter-tests fixture, the render comparison decides which; for `ui/` and `site/`
+components, which no suite renders, S5a renders the affected component on the adapter
+once by hand and records the result in the PR body. Nothing is accepted on the ground
+that it "probably" rendered right.
 
 What this changes in the plan of work: S5a is larger than first sketched (the plan
 scope widens, not just a relabel), and the refusals S5a introduces are the 16 + 6 + 6 + 1
