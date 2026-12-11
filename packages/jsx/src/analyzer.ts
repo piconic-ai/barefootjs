@@ -976,7 +976,7 @@ function visitComponentBody(node: ts.Node, ctx: AnalyzerContext): void {
   // If statement with JSX return (early return pattern)
   if (ts.isIfStatement(node)) {
     const jsxReturn = findJsxReturnInBlock(node.thenStatement)
-    if (jsxReturn || isTopLevel) checkEarlyReturnBindings(node, ctx)
+    checkEarlyReturnBindings(node, ctx, jsxReturn !== null, isTopLevel)
     if (jsxReturn) {
       const scopeVars = collectScopeVariables(node.thenStatement)
       ctx.conditionalReturns.push({
@@ -1198,21 +1198,29 @@ function extractJsxFromExpression(
 }
 
 /** Check branches skipped when the body visitor captures or preserves an entire if. */
-function checkEarlyReturnBindings(node: ts.IfStatement, ctx: AnalyzerContext): void {
+function checkEarlyReturnBindings(node: ts.IfStatement, ctx: AnalyzerContext, hasJsxReturn: boolean, isTopLevel: boolean): void {
+  if (hasJsxReturn || isTopLevel) checkEarlyReturnBranches(node, ctx)
+}
+
+function checkEarlyReturnBranches(node: ts.IfStatement, ctx: AnalyzerContext): void {
   for (const branch of [node.thenStatement, node.elseStatement]) {
     if (!branch) continue
     if (ts.isIfStatement(branch)) {
-      checkEarlyReturnBindings(branch, ctx)
+      checkEarlyReturnBranches(branch, ctx)
     } else if (ts.isBlock(branch)) {
-      if (findJsxReturnInBlock(branch)) {
-        for (const decl of collectScopeVariables(branch)) {
-          if (destructuresPropsObject(decl, ctx)) refuseNestedPropsBindings(decl.name, decl, ctx)
-        }
-      }
-      for (const stmt of branch.statements) {
-        if (ts.isIfStatement(stmt)) checkEarlyReturnBindings(stmt, ctx)
-      }
+      checkEarlyReturnBlock(branch, ctx)
     }
+  }
+}
+
+function checkEarlyReturnBlock(branch: ts.Block, ctx: AnalyzerContext): void {
+  if (findJsxReturnInBlock(branch)) {
+    for (const decl of collectScopeVariables(branch)) {
+      if (destructuresPropsObject(decl, ctx)) refuseNestedPropsBindings(decl.name, decl, ctx)
+    }
+  }
+  for (const stmt of branch.statements) {
+    if (ts.isIfStatement(stmt)) checkEarlyReturnBranches(stmt, ctx)
   }
 }
 
