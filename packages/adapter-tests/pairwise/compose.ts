@@ -747,6 +747,20 @@ function PairwiseRow({ label, children, ...rest }: { label: string; children?: u
 }
 `
 
+const KEYED_FRAGMENT_ROW_LOOP_TEMPLATE = `
+    <div>
+      {__source.map((row, idx) => (
+        <PairwiseFragRow key={row.id} {...__eventAttrs}>{__rowContent}</PairwiseFragRow>
+      ))}
+    </div>
+`
+
+const KEYED_FRAGMENT_ROW_CHILD_DECL = `
+function PairwiseFragRow({ children, ...rest }: { children?: unknown; [key: string]: unknown }) {
+  return <><span {...rest}>{children}</span></>
+}
+`
+
 const FRAGMENT_ROW_LOOP_TEMPLATE = `
     <div>
       {__source.map((row, idx) => (
@@ -839,13 +853,13 @@ function buildStructure(structure: StructureValue, inputs: StructureInputs): Str
       return loopTemplate(FRAGMENT_ROW_LOOP_TEMPLATE)
     case 'preamble-builder-body':
       return loopTemplate(PREAMBLE_BUILDER_TEMPLATE)
+    case 'keyed-fragment-row-loop':
     case 'component-row-root-loop': {
-      const childDecl = substituteMarkers(parseTopLevelStatement(COMPONENT_ROW_ROOT_CHILD_DECL), {}) as ts.Statement
-      return {
-        preStatements: [],
-        returnExpr: injectRowScopedDeclarations(substituteMarkers(parseTemplateExpression(COMPONENT_ROW_ROOT_TEMPLATE), subs) as ts.Expression, inputs.rowScopedDeclarations),
-        extraTopLevelDecls: [childDecl],
-      }
+      const fragmentRow = structure === 'keyed-fragment-row-loop'
+      const template = fragmentRow ? KEYED_FRAGMENT_ROW_LOOP_TEMPLATE : COMPONENT_ROW_ROOT_TEMPLATE
+      const child = fragmentRow ? KEYED_FRAGMENT_ROW_CHILD_DECL : COMPONENT_ROW_ROOT_CHILD_DECL
+      const childDecl = substituteMarkers(parseTopLevelStatement(child), {}) as ts.Statement
+      return { ...loopTemplate(template), extraTopLevelDecls: [childDecl] }
     }
     case 'conditional-ternary':
       return { preStatements: [], returnExpr: substituteMarkers(parseTemplateExpression(CONDITIONAL_TERNARY_TEMPLATE), subs) as ts.Expression, extraTopLevelDecls: [] }
