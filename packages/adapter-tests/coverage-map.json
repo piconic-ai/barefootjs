@@ -22449,20 +22449,6 @@
         "text"
       ]
     },
-    "server-value-child-prop-method-out-of-vocabulary": {
-      "kinds": [
-        "call",
-        "identifier",
-        "literal",
-        "member"
-      ],
-      "axes": [
-        "literal:string"
-      ],
-      "contexts": [
-        "text"
-      ]
-    },
     "server-value-child-prop-module-element": {
       "kinds": [
         "array-literal",
@@ -22837,20 +22823,6 @@
         "text"
       ]
     },
-    "server-value-memo-body-method-out-of-vocabulary": {
-      "kinds": [
-        "call",
-        "identifier",
-        "literal",
-        "member"
-      ],
-      "axes": [
-        "literal:string"
-      ],
-      "contexts": [
-        "text"
-      ]
-    },
     "server-value-memo-body-module-element": {
       "kinds": [
         "array-literal",
@@ -23102,20 +23074,6 @@
         "member"
       ],
       "axes": [],
-      "contexts": [
-        "text"
-      ]
-    },
-    "server-value-signal-seed-method-out-of-vocabulary": {
-      "kinds": [
-        "call",
-        "identifier",
-        "literal",
-        "member"
-      ],
-      "axes": [
-        "literal:string"
-      ],
       "contexts": [
         "text"
       ]

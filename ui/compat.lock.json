@@ -19887,62 +19887,6 @@
           ]
         }
       },
-      "server-value-child-prop-method-out-of-vocabulary": {
-        "blade": {
-          "kind": "render",
-          "limitations": [
-            "server-value-dropped-method-call"
-          ]
-        },
-        "erb": {
-          "kind": "render",
-          "limitations": [
-            "server-value-dropped-method-call"
-          ]
-        },
-        "go-template": {
-          "kind": "render",
-          "limitations": [
-            "server-value-dropped-method-call"
-          ]
-        },
-        "jinja": {
-          "kind": "render",
-          "limitations": [
-            "server-value-dropped-method-call"
-          ]
-        },
-        "minijinja": {
-          "kind": "render",
-          "limitations": [
-            "server-value-dropped-method-call"
-          ]
-        },
-        "mojolicious": {
-          "kind": "render",
-          "limitations": [
-            "server-value-dropped-method-call"
-          ]
-        },
-        "pebble": {
-          "kind": "render",
-          "limitations": [
-            "server-value-dropped-method-call"
-          ]
-        },
-        "twig": {
-          "kind": "render",
-          "limitations": [
-            "server-value-dropped-method-call"
-          ]
-        },
-        "xslate": {
-          "kind": "render",
-          "limitations": [
-            "server-value-dropped-method-call"
-          ]
-        }
-      },
       "server-value-child-prop-module-helper": {
         "blade": {
           "kind": "refusal",
@@ -20554,62 +20498,6 @@
           ]
         }
       },
-      "server-value-memo-body-method-out-of-vocabulary": {
-        "blade": {
-          "kind": "render",
-          "limitations": [
-            "server-value-dropped-method-call"
-          ]
-        },
-        "erb": {
-          "kind": "render",
-          "limitations": [
-            "server-value-dropped-method-call"
-          ]
-        },
-        "go-template": {
-          "kind": "render",
-          "limitations": [
-            "server-value-dropped-method-call"
-          ]
-        },
-        "jinja": {
-          "kind": "render",
-          "limitations": [
-            "server-value-dropped-method-call"
-          ]
-        },
-        "minijinja": {
-          "kind": "render",
-          "limitations": [
-            "server-value-dropped-method-call"
-          ]
-        },
-        "mojolicious": {
-          "kind": "render",
-          "limitations": [
-            "server-value-dropped-method-call"
-          ]
-        },
-        "pebble": {
-          "kind": "render",
-          "limitations": [
-            "server-value-dropped-method-call"
-          ]
-        },
-        "twig": {
-          "kind": "render",
-          "limitations": [
-            "server-value-dropped-method-call"
-          ]
-        },
-        "xslate": {
-          "kind": "render",
-          "limitations": [
-            "server-value-dropped-method-call"
-          ]
-        }
-      },
       "server-value-memo-body-module-element": {
         "go-template": {
           "kind": "render",
@@ -20889,62 +20777,6 @@
           "escape": {
             "state": "debt"
           }
-        }
-      },
-      "server-value-signal-seed-method-out-of-vocabulary": {
-        "blade": {
-          "kind": "render",
-          "limitations": [
-            "server-value-dropped-method-call"
-          ]
-        },
-        "erb": {
-          "kind": "render",
-          "limitations": [
-            "server-value-dropped-method-call"
-          ]
-        },
-        "go-template": {
-          "kind": "render",
-          "limitations": [
-            "server-value-dropped-method-call"
-          ]
-        },
-        "jinja": {
-          "kind": "render",
-          "limitations": [
-            "server-value-dropped-method-call"
-          ]
-        },
-        "minijinja": {
-          "kind": "render",
-          "limitations": [
-            "server-value-dropped-method-call"
-          ]
-        },
-        "mojolicious": {
-          "kind": "render",
-          "limitations": [
-            "server-value-dropped-method-call"
-          ]
-        },
-        "pebble": {
-          "kind": "render",
-          "limitations": [
-            "server-value-dropped-method-call"
-          ]
-        },
-        "twig": {
-          "kind": "render",
-          "limitations": [
-            "server-value-dropped-method-call"
-          ]
-        },
-        "xslate": {
-          "kind": "render",
-          "limitations": [
-            "server-value-dropped-method-call"
-          ]
         }
       },
       "server-value-signal-seed-module-element": {
@@ -25784,10 +25616,6 @@
         "description": "Read at-or from child-prop during server rendering",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-child-prop-at-or.ts"
       },
-      "server-value-child-prop-method-out-of-vocabulary": {
-        "description": "Read method-out-of-vocabulary from child-prop during server rendering",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-child-prop-method-out-of-vocabulary.ts"
-      },
       "server-value-child-prop-module-helper": {
         "description": "Read module-helper from child-prop during server rendering",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-child-prop-module-helper.ts"
@@ -25816,10 +25644,6 @@
         "description": "Read at-or from memo-body during server rendering",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-memo-body-at-or.ts"
       },
-      "server-value-memo-body-method-out-of-vocabulary": {
-        "description": "Read method-out-of-vocabulary from memo-body during server rendering",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-memo-body-method-out-of-vocabulary.ts"
-      },
       "server-value-memo-body-module-element": {
         "description": "Read module-element from memo-body during server rendering",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-memo-body-module-element.ts"
@@ -25847,10 +25671,6 @@
       "server-value-signal-seed-length": {
         "description": "Read length from signal-seed during server rendering",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-signal-seed-length.ts"
-      },
-      "server-value-signal-seed-method-out-of-vocabulary": {
-        "description": "Read method-out-of-vocabulary from signal-seed during server rendering",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-signal-seed-method-out-of-vocabulary.ts"
       },
       "server-value-signal-seed-module-element": {
         "description": "Read module-element from signal-seed during server rendering",
@@ -28850,29 +28670,6 @@
       ],
       "diagnostics": [
         "BF101"
-      ]
-    },
-    "server-value-dropped-method-call": {
-      "title": "An unlowered method call in a signal seed, memo body or child prop",
-      "kind": "silent",
-      "given": "a signal seed, memo body or child prop calls a method outside the template vocabulary, such as localeCompare",
-      "expected": "the rendered text contains the JavaScript result of the call",
-      "actual": "drops the computed value without a diagnostic",
-      "fixtures": [
-        "server-value-child-prop-method-out-of-vocabulary",
-        "server-value-memo-body-method-out-of-vocabulary",
-        "server-value-signal-seed-method-out-of-vocabulary"
-      ],
-      "adapters": [
-        "blade",
-        "erb",
-        "go-template",
-        "jinja",
-        "minijinja",
-        "mojolicious",
-        "pebble",
-        "twig",
-        "xslate"
       ]
     },
     "signal-const-object-child-prop": {

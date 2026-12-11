@@ -21745,26 +21745,6 @@
       }
     }
   ],
-  "server-value-child-prop-method-out-of-vocabulary": [
-    {
-      "name": "gen:x:empty",
-      "props": {
-        "x": ""
-      }
-    },
-    {
-      "name": "gen:x:markup",
-      "props": {
-        "x": "<b>&\"'</b>"
-      }
-    },
-    {
-      "name": "gen:x:multibyte",
-      "props": {
-        "x": "日本語"
-      }
-    }
-  ],
   "server-value-child-prop-nullish": [
     {
       "name": "gen:x:absent",
@@ -22233,26 +22213,6 @@
       }
     }
   ],
-  "server-value-memo-body-method-out-of-vocabulary": [
-    {
-      "name": "gen:x:empty",
-      "props": {
-        "x": ""
-      }
-    },
-    {
-      "name": "gen:x:markup",
-      "props": {
-        "x": "<b>&\"'</b>"
-      }
-    },
-    {
-      "name": "gen:x:multibyte",
-      "props": {
-        "x": "日本語"
-      }
-    }
-  ],
   "server-value-memo-body-nullish": [
     {
       "name": "gen:x:absent",
@@ -22486,26 +22446,6 @@
       "props": {
         "a": 1,
         "b": 1234567890
-      }
-    }
-  ],
-  "server-value-signal-seed-method-out-of-vocabulary": [
-    {
-      "name": "gen:x:empty",
-      "props": {
-        "x": ""
-      }
-    },
-    {
-      "name": "gen:x:markup",
-      "props": {
-        "x": "<b>&\"'</b>"
-      }
-    },
-    {
-      "name": "gen:x:multibyte",
-      "props": {
-        "x": "日本語"
       }
     }
   ],

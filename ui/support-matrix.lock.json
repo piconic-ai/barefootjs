@@ -11141,12 +11141,6 @@
               ]
             },
             {
-              "fixture": "server-value-child-prop-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-child-prop-module-helper",
               "limitations": [
                 "module-scope-helper-call"
@@ -11171,12 +11165,6 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-typeof-out-of-vocabulary",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -11186,12 +11174,6 @@
               "fixture": "server-value-module-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
               ]
             },
             {
@@ -12045,12 +12027,6 @@
               ]
             },
             {
-              "fixture": "server-value-child-prop-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-child-prop-module-helper",
               "limitations": [
                 "module-scope-helper-call"
@@ -12075,12 +12051,6 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-typeof-out-of-vocabulary",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -12090,12 +12060,6 @@
               "fixture": "server-value-module-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
               ]
             },
             {
@@ -13231,12 +13195,6 @@
               ]
             },
             {
-              "fixture": "server-value-child-prop-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-component-const-filter-length",
               "limitations": [
                 "component-const-callback-array-method"
@@ -13258,12 +13216,6 @@
               "fixture": "server-value-memo-body-at-or",
               "limitations": [
                 "static-seed-fallback-over-unresolved"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
               ]
             },
             {
@@ -13306,12 +13258,6 @@
               "fixture": "server-value-signal-seed-length",
               "limitations": [
                 "prop-member-chain-signal-seed"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
               ]
             },
             {
@@ -14213,12 +14159,6 @@
               ]
             },
             {
-              "fixture": "server-value-child-prop-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-child-prop-module-helper",
               "limitations": [
                 "module-scope-helper-call"
@@ -14243,12 +14183,6 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-typeof-out-of-vocabulary",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -14258,12 +14192,6 @@
               "fixture": "server-value-module-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
               ]
             },
             {
@@ -15141,12 +15069,6 @@
               ]
             },
             {
-              "fixture": "server-value-child-prop-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-child-prop-module-helper",
               "limitations": [
                 "module-scope-helper-call"
@@ -15171,12 +15093,6 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-typeof-out-of-vocabulary",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -15186,12 +15102,6 @@
               "fixture": "server-value-module-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
               ]
             },
             {
@@ -16051,12 +15961,6 @@
               ]
             },
             {
-              "fixture": "server-value-child-prop-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-child-prop-module-helper",
               "limitations": [
                 "module-scope-helper-call"
@@ -16081,12 +15985,6 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-typeof-out-of-vocabulary",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -16096,12 +15994,6 @@
               "fixture": "server-value-module-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
               ]
             },
             {
@@ -16967,12 +16859,6 @@
               ]
             },
             {
-              "fixture": "server-value-child-prop-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-child-prop-module-helper",
               "limitations": [
                 "module-scope-helper-call"
@@ -16997,12 +16883,6 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-typeof-out-of-vocabulary",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -17012,12 +16892,6 @@
               "fixture": "server-value-module-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
               ]
             },
             {
@@ -17877,12 +17751,6 @@
               ]
             },
             {
-              "fixture": "server-value-child-prop-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-child-prop-module-helper",
               "limitations": [
                 "module-scope-helper-call"
@@ -17907,12 +17775,6 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-typeof-out-of-vocabulary",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -17922,12 +17784,6 @@
               "fixture": "server-value-module-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
               ]
             },
             {
@@ -18799,12 +18655,6 @@
               ]
             },
             {
-              "fixture": "server-value-child-prop-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-child-prop-module-helper",
               "limitations": [
                 "module-scope-helper-call"
@@ -18829,12 +18679,6 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-typeof-out-of-vocabulary",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -18844,12 +18688,6 @@
               "fixture": "server-value-module-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
               ]
             },
             {
@@ -21193,12 +21031,6 @@
               ]
             },
             {
-              "fixture": "server-value-child-prop-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-child-prop-module-helper",
               "limitations": [
                 "module-scope-helper-call"
@@ -21235,12 +21067,6 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-typeof-out-of-vocabulary",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -21250,12 +21076,6 @@
               "fixture": "server-value-module-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
               ]
             },
             {
@@ -22403,12 +22223,6 @@
               ]
             },
             {
-              "fixture": "server-value-child-prop-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-child-prop-module-helper",
               "limitations": [
                 "module-scope-helper-call"
@@ -22445,12 +22259,6 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-typeof-out-of-vocabulary",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -22460,12 +22268,6 @@
               "fixture": "server-value-module-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
               ]
             },
             {
@@ -24099,12 +23901,6 @@
               ]
             },
             {
-              "fixture": "server-value-child-prop-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-child-prop-typeof-out-of-vocabulary",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -24138,12 +23934,6 @@
               "fixture": "server-value-memo-body-at-or",
               "limitations": [
                 "static-seed-fallback-over-unresolved"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
               ]
             },
             {
@@ -24186,12 +23976,6 @@
               "fixture": "server-value-signal-seed-length",
               "limitations": [
                 "prop-member-chain-signal-seed"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
               ]
             },
             {
@@ -25447,12 +25231,6 @@
               ]
             },
             {
-              "fixture": "server-value-child-prop-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-child-prop-module-helper",
               "limitations": [
                 "module-scope-helper-call"
@@ -25489,12 +25267,6 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-typeof-out-of-vocabulary",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -25504,12 +25276,6 @@
               "fixture": "server-value-module-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
               ]
             },
             {
@@ -26705,12 +26471,6 @@
               ]
             },
             {
-              "fixture": "server-value-child-prop-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-child-prop-module-helper",
               "limitations": [
                 "module-scope-helper-call"
@@ -26747,12 +26507,6 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-typeof-out-of-vocabulary",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -26762,12 +26516,6 @@
               "fixture": "server-value-module-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
               ]
             },
             {
@@ -27945,12 +27693,6 @@
               ]
             },
             {
-              "fixture": "server-value-child-prop-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-child-prop-module-helper",
               "limitations": [
                 "module-scope-helper-call"
@@ -27987,12 +27729,6 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-typeof-out-of-vocabulary",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -28002,12 +27738,6 @@
               "fixture": "server-value-module-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
               ]
             },
             {
@@ -29197,12 +28927,6 @@
               ]
             },
             {
-              "fixture": "server-value-child-prop-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-child-prop-module-helper",
               "limitations": [
                 "module-scope-helper-call"
@@ -29239,12 +28963,6 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-typeof-out-of-vocabulary",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -29254,12 +28972,6 @@
               "fixture": "server-value-module-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
               ]
             },
             {
@@ -30425,12 +30137,6 @@
               ]
             },
             {
-              "fixture": "server-value-child-prop-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-child-prop-module-helper",
               "limitations": [
                 "module-scope-helper-call"
@@ -30467,12 +30173,6 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-typeof-out-of-vocabulary",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -30482,12 +30182,6 @@
               "fixture": "server-value-module-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
               ]
             },
             {
@@ -31671,12 +31365,6 @@
               ]
             },
             {
-              "fixture": "server-value-child-prop-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-child-prop-module-helper",
               "limitations": [
                 "module-scope-helper-call"
@@ -31713,12 +31401,6 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-typeof-out-of-vocabulary",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -31728,12 +31410,6 @@
               "fixture": "server-value-module-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
               ]
             },
             {
@@ -33300,12 +32976,6 @@
               ]
             },
             {
-              "fixture": "server-value-child-prop-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-child-prop-module-helper",
               "limitations": [
                 "module-scope-helper-call"
@@ -33324,21 +32994,9 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-module-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
               ]
             },
             {
@@ -34234,12 +33892,6 @@
               ]
             },
             {
-              "fixture": "server-value-child-prop-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-child-prop-module-helper",
               "limitations": [
                 "module-scope-helper-call"
@@ -34258,21 +33910,9 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-module-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
               ]
             },
             {
@@ -35522,12 +35162,6 @@
               ]
             },
             {
-              "fixture": "server-value-child-prop-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-component-const-method-out-of-vocabulary",
               "limitations": [
                 "unlowered-method-call"
@@ -35543,12 +35177,6 @@
               "fixture": "server-value-memo-body-at-or",
               "limitations": [
                 "static-seed-fallback-over-unresolved"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
               ]
             },
             {
@@ -35573,12 +35201,6 @@
               "fixture": "server-value-signal-seed-at-or",
               "limitations": [
                 "static-seed-fallback-over-unresolved"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
               ]
             },
             {
@@ -36534,12 +36156,6 @@
               ]
             },
             {
-              "fixture": "server-value-child-prop-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-child-prop-module-helper",
               "limitations": [
                 "module-scope-helper-call"
@@ -36558,21 +36174,9 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-module-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
               ]
             },
             {
@@ -37486,12 +37090,6 @@
               ]
             },
             {
-              "fixture": "server-value-child-prop-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-child-prop-module-helper",
               "limitations": [
                 "module-scope-helper-call"
@@ -37510,21 +37108,9 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-module-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
               ]
             },
             {
@@ -38438,12 +38024,6 @@
               ]
             },
             {
-              "fixture": "server-value-child-prop-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-child-prop-module-helper",
               "limitations": [
                 "module-scope-helper-call"
@@ -38462,21 +38042,9 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-module-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
               ]
             },
             {
@@ -39384,12 +38952,6 @@
               ]
             },
             {
-              "fixture": "server-value-child-prop-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-child-prop-module-helper",
               "limitations": [
                 "module-scope-helper-call"
@@ -39408,21 +38970,9 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-module-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
               ]
             },
             {
@@ -40312,12 +39862,6 @@
               ]
             },
             {
-              "fixture": "server-value-child-prop-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-child-prop-module-helper",
               "limitations": [
                 "module-scope-helper-call"
@@ -40336,21 +39880,9 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-module-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
               ]
             },
             {
@@ -41258,12 +40790,6 @@
               ]
             },
             {
-              "fixture": "server-value-child-prop-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-child-prop-module-helper",
               "limitations": [
                 "module-scope-helper-call"
@@ -41282,21 +40808,9 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-module-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
               ]
             },
             {
@@ -44275,12 +43789,6 @@
               ]
             },
             {
-              "fixture": "server-value-child-prop-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-child-prop-module-helper",
               "limitations": [
                 "module-scope-helper-call"
@@ -44311,21 +43819,9 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-module-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
               ]
             },
             {
@@ -45179,12 +44675,6 @@
               ]
             },
             {
-              "fixture": "server-value-child-prop-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-child-prop-module-helper",
               "limitations": [
                 "module-scope-helper-call"
@@ -45215,21 +44705,9 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-module-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
               ]
             },
             {
@@ -46443,12 +45921,6 @@
               ]
             },
             {
-              "fixture": "server-value-child-prop-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-child-prop-typeof-out-of-vocabulary",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -46470,12 +45942,6 @@
               "fixture": "server-value-component-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
               ]
             },
             {
@@ -46506,12 +45972,6 @@
               "fixture": "server-value-signal-seed-length",
               "limitations": [
                 "prop-member-chain-signal-seed"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
               ]
             },
             {
@@ -47455,12 +46915,6 @@
               ]
             },
             {
-              "fixture": "server-value-child-prop-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-child-prop-module-helper",
               "limitations": [
                 "module-scope-helper-call"
@@ -47491,21 +46945,9 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-module-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
               ]
             },
             {
@@ -48407,12 +47849,6 @@
               ]
             },
             {
-              "fixture": "server-value-child-prop-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-child-prop-module-helper",
               "limitations": [
                 "module-scope-helper-call"
@@ -48443,21 +47879,9 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-module-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
               ]
             },
             {
@@ -49347,12 +48771,6 @@
               ]
             },
             {
-              "fixture": "server-value-child-prop-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-child-prop-module-helper",
               "limitations": [
                 "module-scope-helper-call"
@@ -49383,21 +48801,9 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-module-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
               ]
             },
             {
@@ -50305,12 +49711,6 @@
               ]
             },
             {
-              "fixture": "server-value-child-prop-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-child-prop-module-helper",
               "limitations": [
                 "module-scope-helper-call"
@@ -50341,21 +49741,9 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-module-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
               ]
             },
             {
@@ -51245,12 +50633,6 @@
               ]
             },
             {
-              "fixture": "server-value-child-prop-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-child-prop-module-helper",
               "limitations": [
                 "module-scope-helper-call"
@@ -51281,21 +50663,9 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-module-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
               ]
             },
             {
@@ -52185,12 +51555,6 @@
               ]
             },
             {
-              "fixture": "server-value-child-prop-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-child-prop-module-helper",
               "limitations": [
                 "module-scope-helper-call"
@@ -52221,21 +51585,9 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-module-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
               ]
             },
             {
@@ -70149,12 +69501,6 @@
               ]
             },
             {
-              "fixture": "server-value-child-prop-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-child-prop-module-helper",
               "limitations": [
                 "module-scope-helper-call"
@@ -70173,21 +69519,9 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-module-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
               ]
             },
             {
@@ -70939,12 +70273,6 @@
               ]
             },
             {
-              "fixture": "server-value-child-prop-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-child-prop-module-helper",
               "limitations": [
                 "module-scope-helper-call"
@@ -70963,21 +70291,9 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-module-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
               ]
             },
             {
@@ -72053,12 +71369,6 @@
               ]
             },
             {
-              "fixture": "server-value-child-prop-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-component-const-method-out-of-vocabulary",
               "limitations": [
                 "unlowered-method-call"
@@ -72074,12 +71384,6 @@
               "fixture": "server-value-memo-body-at-or",
               "limitations": [
                 "static-seed-fallback-over-unresolved"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
               ]
             },
             {
@@ -72104,12 +71408,6 @@
               "fixture": "server-value-signal-seed-at-or",
               "limitations": [
                 "static-seed-fallback-over-unresolved"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
               ]
             },
             {
@@ -72903,12 +72201,6 @@
               ]
             },
             {
-              "fixture": "server-value-child-prop-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-child-prop-module-helper",
               "limitations": [
                 "module-scope-helper-call"
@@ -72927,21 +72219,9 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-module-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
               ]
             },
             {
@@ -73705,12 +72985,6 @@
               ]
             },
             {
-              "fixture": "server-value-child-prop-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-child-prop-module-helper",
               "limitations": [
                 "module-scope-helper-call"
@@ -73729,21 +73003,9 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-module-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
               ]
             },
             {
@@ -74501,12 +73763,6 @@
               ]
             },
             {
-              "fixture": "server-value-child-prop-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-child-prop-module-helper",
               "limitations": [
                 "module-scope-helper-call"
@@ -74525,21 +73781,9 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-module-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
               ]
             },
             {
@@ -75297,12 +74541,6 @@
               ]
             },
             {
-              "fixture": "server-value-child-prop-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-child-prop-module-helper",
               "limitations": [
                 "module-scope-helper-call"
@@ -75321,21 +74559,9 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-module-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
               ]
             },
             {
@@ -76081,12 +75307,6 @@
               ]
             },
             {
-              "fixture": "server-value-child-prop-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-child-prop-module-helper",
               "limitations": [
                 "module-scope-helper-call"
@@ -76105,21 +75325,9 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-module-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
               ]
             },
             {
@@ -76877,12 +76085,6 @@
               ]
             },
             {
-              "fixture": "server-value-child-prop-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-child-prop-module-helper",
               "limitations": [
                 "module-scope-helper-call"
@@ -76901,21 +76103,9 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-module-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
-              "limitations": [
-                "server-value-dropped-method-call"
               ]
             },
             {
