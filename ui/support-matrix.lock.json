@@ -7489,10 +7489,10 @@
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L193"
       },
       "example": {
-        "fixture": "component-const-iife-reads-written-prop",
-        "description": "a component IIFE const reading props the body later writes renders the values at the call",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/component-const-iife-reads-written-prop.ts",
-        "code": "() => ({ label, n, m })"
+        "fixture": "server-value-child-prop-filter-length",
+        "description": "Read filter-length from child-prop during server rendering",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-child-prop-filter-length.ts",
+        "code": "r => r.on"
       }
     },
     "binary": {

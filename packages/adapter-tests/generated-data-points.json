@@ -21649,6 +21649,934 @@
       }
     }
   ],
+  "server-value-child-prop-array-literal-length": [
+    {
+      "name": "gen:x:absent",
+      "props": {}
+    },
+    {
+      "name": "gen:x:empty",
+      "props": {
+        "x": ""
+      }
+    },
+    {
+      "name": "gen:x:markup",
+      "props": {
+        "x": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:x:multibyte",
+      "props": {
+        "x": "日本語"
+      }
+    }
+  ],
+  "server-value-child-prop-filter-length": [
+    {
+      "name": "gen:xs:empty",
+      "props": {
+        "xs": []
+      }
+    }
+  ],
+  "server-value-child-prop-length": [
+    {
+      "name": "gen:x:empty",
+      "props": {
+        "x": ""
+      }
+    },
+    {
+      "name": "gen:x:markup",
+      "props": {
+        "x": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:x:multibyte",
+      "props": {
+        "x": "日本語"
+      }
+    }
+  ],
+  "server-value-child-prop-math-max": [
+    {
+      "name": "gen:a:zero",
+      "props": {
+        "a": 0,
+        "b": 3
+      }
+    },
+    {
+      "name": "gen:a:negative",
+      "props": {
+        "a": -7,
+        "b": 3
+      }
+    },
+    {
+      "name": "gen:a:large",
+      "props": {
+        "a": 1234567890,
+        "b": 3
+      }
+    },
+    {
+      "name": "gen:b:zero",
+      "props": {
+        "a": 1,
+        "b": 0
+      }
+    },
+    {
+      "name": "gen:b:negative",
+      "props": {
+        "a": 1,
+        "b": -7
+      }
+    },
+    {
+      "name": "gen:b:large",
+      "props": {
+        "a": 1,
+        "b": 1234567890
+      }
+    }
+  ],
+  "server-value-child-prop-method-out-of-vocabulary": [
+    {
+      "name": "gen:x:empty",
+      "props": {
+        "x": ""
+      }
+    },
+    {
+      "name": "gen:x:markup",
+      "props": {
+        "x": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:x:multibyte",
+      "props": {
+        "x": "日本語"
+      }
+    }
+  ],
+  "server-value-child-prop-nullish": [
+    {
+      "name": "gen:x:absent",
+      "props": {}
+    },
+    {
+      "name": "gen:x:empty",
+      "props": {
+        "x": ""
+      }
+    },
+    {
+      "name": "gen:x:markup",
+      "props": {
+        "x": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:x:multibyte",
+      "props": {
+        "x": "日本語"
+      }
+    }
+  ],
+  "server-value-child-prop-template": [
+    {
+      "name": "gen:x:absent",
+      "props": {}
+    },
+    {
+      "name": "gen:x:empty",
+      "props": {
+        "x": ""
+      }
+    },
+    {
+      "name": "gen:x:markup",
+      "props": {
+        "x": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:x:multibyte",
+      "props": {
+        "x": "日本語"
+      }
+    }
+  ],
+  "server-value-child-prop-ternary": [
+    {
+      "name": "gen:x:absent",
+      "props": {}
+    },
+    {
+      "name": "gen:x:empty",
+      "props": {
+        "x": ""
+      }
+    },
+    {
+      "name": "gen:x:markup",
+      "props": {
+        "x": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:x:multibyte",
+      "props": {
+        "x": "日本語"
+      }
+    }
+  ],
+  "server-value-child-prop-typeof-out-of-vocabulary": [
+    {
+      "name": "gen:x:absent",
+      "props": {}
+    },
+    {
+      "name": "gen:x:empty",
+      "props": {
+        "x": ""
+      }
+    },
+    {
+      "name": "gen:x:markup",
+      "props": {
+        "x": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:x:multibyte",
+      "props": {
+        "x": "日本語"
+      }
+    }
+  ],
+  "server-value-child-prop-upper": [
+    {
+      "name": "gen:x:empty",
+      "props": {
+        "x": ""
+      }
+    },
+    {
+      "name": "gen:x:markup",
+      "props": {
+        "x": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:x:multibyte",
+      "props": {
+        "x": "日本語"
+      }
+    }
+  ],
+  "server-value-component-const-array-literal-length": [
+    {
+      "name": "gen:x:absent",
+      "props": {}
+    },
+    {
+      "name": "gen:x:empty",
+      "props": {
+        "x": ""
+      }
+    },
+    {
+      "name": "gen:x:markup",
+      "props": {
+        "x": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:x:multibyte",
+      "props": {
+        "x": "日本語"
+      }
+    }
+  ],
+  "server-value-component-const-filter-length": [
+    {
+      "name": "gen:xs:empty",
+      "props": {
+        "xs": []
+      }
+    }
+  ],
+  "server-value-component-const-length": [
+    {
+      "name": "gen:x:empty",
+      "props": {
+        "x": ""
+      }
+    },
+    {
+      "name": "gen:x:markup",
+      "props": {
+        "x": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:x:multibyte",
+      "props": {
+        "x": "日本語"
+      }
+    }
+  ],
+  "server-value-component-const-math-max": [
+    {
+      "name": "gen:a:zero",
+      "props": {
+        "a": 0,
+        "b": 3
+      }
+    },
+    {
+      "name": "gen:a:negative",
+      "props": {
+        "a": -7,
+        "b": 3
+      }
+    },
+    {
+      "name": "gen:a:large",
+      "props": {
+        "a": 1234567890,
+        "b": 3
+      }
+    },
+    {
+      "name": "gen:b:zero",
+      "props": {
+        "a": 1,
+        "b": 0
+      }
+    },
+    {
+      "name": "gen:b:negative",
+      "props": {
+        "a": 1,
+        "b": -7
+      }
+    },
+    {
+      "name": "gen:b:large",
+      "props": {
+        "a": 1,
+        "b": 1234567890
+      }
+    }
+  ],
+  "server-value-component-const-method-out-of-vocabulary": [
+    {
+      "name": "gen:x:empty",
+      "props": {
+        "x": ""
+      }
+    },
+    {
+      "name": "gen:x:markup",
+      "props": {
+        "x": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:x:multibyte",
+      "props": {
+        "x": "日本語"
+      }
+    }
+  ],
+  "server-value-component-const-nullish": [
+    {
+      "name": "gen:x:absent",
+      "props": {}
+    },
+    {
+      "name": "gen:x:empty",
+      "props": {
+        "x": ""
+      }
+    },
+    {
+      "name": "gen:x:markup",
+      "props": {
+        "x": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:x:multibyte",
+      "props": {
+        "x": "日本語"
+      }
+    }
+  ],
+  "server-value-component-const-template": [
+    {
+      "name": "gen:x:absent",
+      "props": {}
+    },
+    {
+      "name": "gen:x:empty",
+      "props": {
+        "x": ""
+      }
+    },
+    {
+      "name": "gen:x:markup",
+      "props": {
+        "x": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:x:multibyte",
+      "props": {
+        "x": "日本語"
+      }
+    }
+  ],
+  "server-value-component-const-ternary": [
+    {
+      "name": "gen:x:absent",
+      "props": {}
+    },
+    {
+      "name": "gen:x:empty",
+      "props": {
+        "x": ""
+      }
+    },
+    {
+      "name": "gen:x:markup",
+      "props": {
+        "x": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:x:multibyte",
+      "props": {
+        "x": "日本語"
+      }
+    }
+  ],
+  "server-value-component-const-typeof-out-of-vocabulary": [
+    {
+      "name": "gen:x:absent",
+      "props": {}
+    },
+    {
+      "name": "gen:x:empty",
+      "props": {
+        "x": ""
+      }
+    },
+    {
+      "name": "gen:x:markup",
+      "props": {
+        "x": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:x:multibyte",
+      "props": {
+        "x": "日本語"
+      }
+    }
+  ],
+  "server-value-component-const-upper": [
+    {
+      "name": "gen:x:empty",
+      "props": {
+        "x": ""
+      }
+    },
+    {
+      "name": "gen:x:markup",
+      "props": {
+        "x": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:x:multibyte",
+      "props": {
+        "x": "日本語"
+      }
+    }
+  ],
+  "server-value-memo-body-array-literal-length": [
+    {
+      "name": "gen:x:absent",
+      "props": {}
+    },
+    {
+      "name": "gen:x:empty",
+      "props": {
+        "x": ""
+      }
+    },
+    {
+      "name": "gen:x:markup",
+      "props": {
+        "x": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:x:multibyte",
+      "props": {
+        "x": "日本語"
+      }
+    }
+  ],
+  "server-value-memo-body-filter-length": [
+    {
+      "name": "gen:xs:empty",
+      "props": {
+        "xs": []
+      }
+    }
+  ],
+  "server-value-memo-body-length": [
+    {
+      "name": "gen:x:empty",
+      "props": {
+        "x": ""
+      }
+    },
+    {
+      "name": "gen:x:markup",
+      "props": {
+        "x": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:x:multibyte",
+      "props": {
+        "x": "日本語"
+      }
+    }
+  ],
+  "server-value-memo-body-math-max": [
+    {
+      "name": "gen:a:zero",
+      "props": {
+        "a": 0,
+        "b": 3
+      }
+    },
+    {
+      "name": "gen:a:negative",
+      "props": {
+        "a": -7,
+        "b": 3
+      }
+    },
+    {
+      "name": "gen:a:large",
+      "props": {
+        "a": 1234567890,
+        "b": 3
+      }
+    },
+    {
+      "name": "gen:b:zero",
+      "props": {
+        "a": 1,
+        "b": 0
+      }
+    },
+    {
+      "name": "gen:b:negative",
+      "props": {
+        "a": 1,
+        "b": -7
+      }
+    },
+    {
+      "name": "gen:b:large",
+      "props": {
+        "a": 1,
+        "b": 1234567890
+      }
+    }
+  ],
+  "server-value-memo-body-method-out-of-vocabulary": [
+    {
+      "name": "gen:x:empty",
+      "props": {
+        "x": ""
+      }
+    },
+    {
+      "name": "gen:x:markup",
+      "props": {
+        "x": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:x:multibyte",
+      "props": {
+        "x": "日本語"
+      }
+    }
+  ],
+  "server-value-memo-body-nullish": [
+    {
+      "name": "gen:x:absent",
+      "props": {}
+    },
+    {
+      "name": "gen:x:empty",
+      "props": {
+        "x": ""
+      }
+    },
+    {
+      "name": "gen:x:markup",
+      "props": {
+        "x": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:x:multibyte",
+      "props": {
+        "x": "日本語"
+      }
+    }
+  ],
+  "server-value-memo-body-template": [
+    {
+      "name": "gen:x:absent",
+      "props": {}
+    },
+    {
+      "name": "gen:x:empty",
+      "props": {
+        "x": ""
+      }
+    },
+    {
+      "name": "gen:x:markup",
+      "props": {
+        "x": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:x:multibyte",
+      "props": {
+        "x": "日本語"
+      }
+    }
+  ],
+  "server-value-memo-body-ternary": [
+    {
+      "name": "gen:x:absent",
+      "props": {}
+    },
+    {
+      "name": "gen:x:empty",
+      "props": {
+        "x": ""
+      }
+    },
+    {
+      "name": "gen:x:markup",
+      "props": {
+        "x": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:x:multibyte",
+      "props": {
+        "x": "日本語"
+      }
+    }
+  ],
+  "server-value-memo-body-typeof-out-of-vocabulary": [
+    {
+      "name": "gen:x:absent",
+      "props": {}
+    },
+    {
+      "name": "gen:x:empty",
+      "props": {
+        "x": ""
+      }
+    },
+    {
+      "name": "gen:x:markup",
+      "props": {
+        "x": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:x:multibyte",
+      "props": {
+        "x": "日本語"
+      }
+    }
+  ],
+  "server-value-memo-body-upper": [
+    {
+      "name": "gen:x:empty",
+      "props": {
+        "x": ""
+      }
+    },
+    {
+      "name": "gen:x:markup",
+      "props": {
+        "x": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:x:multibyte",
+      "props": {
+        "x": "日本語"
+      }
+    }
+  ],
+  "server-value-signal-seed-array-literal-length": [
+    {
+      "name": "gen:x:absent",
+      "props": {}
+    },
+    {
+      "name": "gen:x:empty",
+      "props": {
+        "x": ""
+      }
+    },
+    {
+      "name": "gen:x:markup",
+      "props": {
+        "x": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:x:multibyte",
+      "props": {
+        "x": "日本語"
+      }
+    }
+  ],
+  "server-value-signal-seed-filter-length": [
+    {
+      "name": "gen:xs:empty",
+      "props": {
+        "xs": []
+      }
+    }
+  ],
+  "server-value-signal-seed-length": [
+    {
+      "name": "gen:x:empty",
+      "props": {
+        "x": ""
+      }
+    },
+    {
+      "name": "gen:x:markup",
+      "props": {
+        "x": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:x:multibyte",
+      "props": {
+        "x": "日本語"
+      }
+    }
+  ],
+  "server-value-signal-seed-math-max": [
+    {
+      "name": "gen:a:zero",
+      "props": {
+        "a": 0,
+        "b": 3
+      }
+    },
+    {
+      "name": "gen:a:negative",
+      "props": {
+        "a": -7,
+        "b": 3
+      }
+    },
+    {
+      "name": "gen:a:large",
+      "props": {
+        "a": 1234567890,
+        "b": 3
+      }
+    },
+    {
+      "name": "gen:b:zero",
+      "props": {
+        "a": 1,
+        "b": 0
+      }
+    },
+    {
+      "name": "gen:b:negative",
+      "props": {
+        "a": 1,
+        "b": -7
+      }
+    },
+    {
+      "name": "gen:b:large",
+      "props": {
+        "a": 1,
+        "b": 1234567890
+      }
+    }
+  ],
+  "server-value-signal-seed-method-out-of-vocabulary": [
+    {
+      "name": "gen:x:empty",
+      "props": {
+        "x": ""
+      }
+    },
+    {
+      "name": "gen:x:markup",
+      "props": {
+        "x": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:x:multibyte",
+      "props": {
+        "x": "日本語"
+      }
+    }
+  ],
+  "server-value-signal-seed-nullish": [
+    {
+      "name": "gen:x:absent",
+      "props": {}
+    },
+    {
+      "name": "gen:x:empty",
+      "props": {
+        "x": ""
+      }
+    },
+    {
+      "name": "gen:x:markup",
+      "props": {
+        "x": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:x:multibyte",
+      "props": {
+        "x": "日本語"
+      }
+    }
+  ],
+  "server-value-signal-seed-template": [
+    {
+      "name": "gen:x:absent",
+      "props": {}
+    },
+    {
+      "name": "gen:x:empty",
+      "props": {
+        "x": ""
+      }
+    },
+    {
+      "name": "gen:x:markup",
+      "props": {
+        "x": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:x:multibyte",
+      "props": {
+        "x": "日本語"
+      }
+    }
+  ],
+  "server-value-signal-seed-ternary": [
+    {
+      "name": "gen:x:absent",
+      "props": {}
+    },
+    {
+      "name": "gen:x:empty",
+      "props": {
+        "x": ""
+      }
+    },
+    {
+      "name": "gen:x:markup",
+      "props": {
+        "x": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:x:multibyte",
+      "props": {
+        "x": "日本語"
+      }
+    }
+  ],
+  "server-value-signal-seed-typeof-out-of-vocabulary": [
+    {
+      "name": "gen:x:absent",
+      "props": {}
+    },
+    {
+      "name": "gen:x:empty",
+      "props": {
+        "x": ""
+      }
+    },
+    {
+      "name": "gen:x:markup",
+      "props": {
+        "x": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:x:multibyte",
+      "props": {
+        "x": "日本語"
+      }
+    }
+  ],
+  "server-value-signal-seed-upper": [
+    {
+      "name": "gen:x:empty",
+      "props": {
+        "x": ""
+      }
+    },
+    {
+      "name": "gen:x:markup",
+      "props": {
+        "x": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:x:multibyte",
+      "props": {
+        "x": "日本語"
+      }
+    }
+  ],
   "sibling-loops-key-isolation": [
     {
       "name": "gen:fruits:empty",
