@@ -4149,9 +4149,28 @@ function bindingElementKey(el: ts.BindingElement): string | null {
  */
 function collectBodyDestructure(decl: ts.VariableDeclaration, flags: ts.NodeFlags, isTopLevel: boolean, ctx: AnalyzerContext): void {
   if (destructuresPropsObject(decl, ctx)) {
+    refuseNestedPropsBindings(decl.name, decl, ctx)
     collectConstant(decl, ctx, false, (flags & ts.NodeFlags.Let) !== 0 ? 'let' : 'const')
   } else if (isTopLevel && !((flags & ts.NodeFlags.Const) !== 0 && collectConstDestructure(decl, ctx))) {
     refuseBodyDestructure(decl, flags, ctx)
+  }
+}
+
+/** A nested pattern has no shared binding for its intermediate object or its leaves. */
+function refuseNestedPropsBindings(
+  pattern: ts.ObjectBindingPattern,
+  declaration: ts.ParameterDeclaration | ts.VariableDeclaration,
+  ctx: AnalyzerContext,
+): void {
+  for (const element of pattern.elements) {
+    if (ts.isIdentifier(element.name)) continue
+    ctx.errors.push({
+      code: 'BF101',
+      severity: 'error',
+      message: `The destructure \`${declaration.getText(ctx.sourceFile)}\` has no compiled form: nested props bindings are unsupported.`,
+      loc: getSourceLocation(element, ctx.sourceFile, ctx.filePath),
+      suggestion: { message: 'Bind the outer prop and read its fields explicitly.' },
+    })
   }
 }
 
@@ -4732,6 +4751,7 @@ function callsFunctionLiteralFlag(initializer: ts.Expression | undefined): true 
 function extractProps(param: ts.ParameterDeclaration, ctx: AnalyzerContext): void {
   // Pattern 1: Destructured props - { prop1, prop2 }
   if (ts.isObjectBindingPattern(param.name)) {
+    refuseNestedPropsBindings(param.name, param, ctx)
     ctx.propsDestructuring = { loc: getSourceLocation(param, ctx.sourceFile, ctx.filePath) }
 
     // Resolve each destructured binding's declared type from the param's type
