@@ -6,7 +6,9 @@
 import { describe, test, expect } from 'bun:test'
 import { analyzeComponent } from '../analyzer'
 import { buildMetadata } from '../compiler'
+import { parseExpression, stringifyParsedExpr } from '../expression-parser'
 import { jsxToIR } from '../jsx-to-ir'
+import { computedConstContext, inlineComputedConsts } from '../adapters/computed-const'
 import { refuseUnloweredArrayElements } from '../adapters/unlowered-array-element'
 import type { CompilerError, ComponentIR } from '../types'
 
@@ -41,6 +43,18 @@ function escapes(body: string): string[][] {
 }
 
 describe('refuseUnloweredArrayElements', () => {
+  test.each([
+    ["[...b, 'z']", '[...b, "z"].length'],
+    ["[[...b], 'z']", '[[...b], "z"].length'],
+    ['[...b, ...b]', '[...b, ...b].length'],
+  ])('prints the inlined %s in BF101 without the analyzer wrapper (#3982)', (initializer, expected) => {
+    const ir = irFor(`const local = ${initializer}; return <p>{local.length}</p>`)
+    const ctx = computedConstContext(ir.metadata, () => false)
+    const text = stringifyParsedExpr(inlineComputedConsts(parseExpression('local.length'), ctx))
+    expect(text).toBe(expected)
+    expect(text).not.toContain('([')
+  })
+
   test('a spread array the server render reads, through each kind of declaration', () => {
     expect(refused(`const local = [...b, 'z']; return <p>{local.length}</p>`)).toEqual([`'local' is initialized from`])
     // Refused at the const the memo reads, not again at the memo.
