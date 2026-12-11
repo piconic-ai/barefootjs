@@ -976,8 +976,9 @@ function visitComponentBody(node: ts.Node, ctx: AnalyzerContext): void {
   // If statement with JSX return (early return pattern)
   if (ts.isIfStatement(node)) {
     const jsxReturn = findJsxReturnInBlock(node.thenStatement)
+    if (jsxReturn || isTopLevel) checkEarlyReturnBindings(node, ctx)
     if (jsxReturn) {
-      const scopeVars = collectScopeVariables(node.thenStatement, ctx)
+      const scopeVars = collectScopeVariables(node.thenStatement)
       ctx.conditionalReturns.push({
         condition: node.expression,
         jsxReturn,
@@ -1196,13 +1197,29 @@ function extractJsxFromExpression(
   return null
 }
 
+/** Check branches skipped when the body visitor captures or preserves an entire if. */
+function checkEarlyReturnBindings(node: ts.IfStatement, ctx: AnalyzerContext): void {
+  for (const branch of [node.thenStatement, node.elseStatement]) {
+    if (!branch) continue
+    if (ts.isIfStatement(branch)) {
+      checkEarlyReturnBindings(branch, ctx)
+    } else if (ts.isBlock(branch)) {
+      if (findJsxReturnInBlock(branch)) {
+        for (const decl of collectScopeVariables(branch)) {
+          if (destructuresPropsObject(decl, ctx)) refuseNestedPropsBindings(decl.name, decl, ctx)
+        }
+      }
+      for (const stmt of branch.statements) {
+        if (ts.isIfStatement(stmt)) checkEarlyReturnBindings(stmt, ctx)
+      }
+    }
+  }
+}
+
 /**
  * Collect variable declarations from an if block scope.
  */
-function collectScopeVariables(
-  node: ts.Statement,
-  ctx: AnalyzerContext
-): ts.VariableDeclaration[] {
+function collectScopeVariables(node: ts.Statement): ts.VariableDeclaration[] {
   const variables: ts.VariableDeclaration[] = []
 
   if (ts.isBlock(node)) {

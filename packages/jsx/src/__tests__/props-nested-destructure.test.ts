@@ -31,3 +31,39 @@ for (const position of ['parameter', 'body'] as const) {
     }
   })
 }
+
+describe('destructuring in early JSX return branches', () => {
+  const declaration = 'const { o: { c } } = props'
+  const branch = `{ ${declaration}; return <b>{c}</b> }`
+  function analyze(statements: string) {
+    return analyzeComponent(`
+      const conf = { o: { c: 1 } }
+      export function Note(props: { ok: boolean; o: { c: number } }) {
+        ${statements}
+        return <i>no</i>
+      }
+    `, 'test.tsx').errors
+  }
+
+  for (const [position, statements] of [
+    ['then', `if (props.ok) ${branch}`],
+    ['nested if', `if (props.ok) { if (props.o.c) ${branch} }`],
+    ['else', `if (props.ok) return <i/>; else ${branch}`],
+    ['else if', `if (props.ok) return <i/>; else if (props.o.c) ${branch}`],
+  ]) {
+    test(`refuses nested props in the ${position} branch`, () => {
+      const errors = analyze(statements)
+      expect(errors).toHaveLength(1)
+      expect(errors[0]).toMatchObject({ code: 'BF101', severity: 'error' })
+      expect(errors[0].message).toContain('{ o: { c } } = props')
+    })
+  }
+
+  test('accepts a single-level props binding', () => {
+    expect(analyze('if (props.ok) { const { o } = props; return <b>{o.c}</b> }')).toEqual([])
+  })
+
+  test('accepts a nested module constant binding', () => {
+    expect(analyze('if (props.ok) { const { o: { c } } = conf; return <b>{c}</b> }')).toEqual([])
+  })
+})
