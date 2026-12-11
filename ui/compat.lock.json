@@ -19879,6 +19879,1041 @@
           ]
         }
       },
+      "server-value-child-prop-at-or": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "static-seed-fallback-over-unresolved"
+          ]
+        }
+      },
+      "server-value-child-prop-module-helper": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-scope-helper-call"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-scope-helper-call"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-scope-helper-call"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-scope-helper-call"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-scope-helper-call"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-scope-helper-call"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-scope-helper-call"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-scope-helper-call"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        }
+      },
+      "server-value-child-prop-typeof-out-of-vocabulary": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "server-read-unlowered-operator"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "server-read-unlowered-operator"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "server-read-unlowered-operator"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "server-read-unlowered-operator"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "server-read-unlowered-operator"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "server-read-unlowered-operator"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "server-read-unlowered-operator"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "server-read-unlowered-operator"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "server-read-unlowered-operator"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        }
+      },
+      "server-value-component-const-filter-length": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "component-const-callback-array-method"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "component-const-callback-array-method"
+          ]
+        },
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "component-const-callback-array-method"
+          ]
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "component-const-callback-array-method"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "component-const-callback-array-method"
+          ]
+        },
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "component-const-callback-array-method"
+          ]
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "component-const-callback-array-method"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "component-const-callback-array-method"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "component-const-callback-array-method"
+          ]
+        }
+      },
+      "server-value-component-const-method-out-of-vocabulary": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "unlowered-method-call"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "unlowered-method-call"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "unlowered-method-call"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "unlowered-method-call"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "unlowered-method-call"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "unlowered-method-call"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "unlowered-method-call"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "unlowered-method-call"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "unlowered-method-call"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        }
+      },
+      "server-value-component-const-module-helper": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-scope-helper-call"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-scope-helper-call"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-scope-helper-call"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-scope-helper-call"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-scope-helper-call"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-scope-helper-call"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-scope-helper-call"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-scope-helper-call"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-scope-helper-call"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        }
+      },
+      "server-value-component-const-typeof-out-of-vocabulary": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "server-read-unlowered-operator"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-component-const-typeof-out-of-vocabulary-client"
+          }
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "server-read-unlowered-operator"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-component-const-typeof-out-of-vocabulary-client"
+          }
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "server-read-unlowered-operator"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-component-const-typeof-out-of-vocabulary-client"
+          }
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "server-read-unlowered-operator"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-component-const-typeof-out-of-vocabulary-client"
+          }
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "server-read-unlowered-operator"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-component-const-typeof-out-of-vocabulary-client"
+          }
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "server-read-unlowered-operator"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-component-const-typeof-out-of-vocabulary-client"
+          }
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "server-read-unlowered-operator"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-component-const-typeof-out-of-vocabulary-client"
+          }
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "server-read-unlowered-operator"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-component-const-typeof-out-of-vocabulary-client"
+          }
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "server-read-unlowered-operator"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-component-const-typeof-out-of-vocabulary-client"
+          }
+        }
+      },
+      "server-value-memo-body-at-or": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "static-seed-fallback-over-unresolved"
+          ]
+        }
+      },
+      "server-value-memo-body-module-element": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "memo-array-literal-element-read"
+          ]
+        }
+      },
+      "server-value-memo-body-module-helper": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "memo-helper-result-member"
+          ]
+        }
+      },
+      "server-value-memo-body-typeof-out-of-vocabulary": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "server-read-unlowered-operator"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-memo-body-typeof-out-of-vocabulary-client"
+          }
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "server-read-unlowered-operator"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-memo-body-typeof-out-of-vocabulary-client"
+          }
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "server-read-unlowered-operator"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-memo-body-typeof-out-of-vocabulary-client"
+          }
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "server-read-unlowered-operator"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-memo-body-typeof-out-of-vocabulary-client"
+          }
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "server-read-unlowered-operator"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-memo-body-typeof-out-of-vocabulary-client"
+          }
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "server-read-unlowered-operator"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-memo-body-typeof-out-of-vocabulary-client"
+          }
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "server-read-unlowered-operator"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-memo-body-typeof-out-of-vocabulary-client"
+          }
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "server-read-unlowered-operator"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-memo-body-typeof-out-of-vocabulary-client"
+          }
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "server-read-unlowered-operator"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-memo-body-typeof-out-of-vocabulary-client"
+          }
+        }
+      },
+      "server-value-module-const-module-helper": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-scope-helper-call"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-scope-helper-call"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-scope-helper-call"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-scope-helper-call"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-scope-helper-call"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-scope-helper-call"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-scope-helper-call"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-scope-helper-call"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-scope-helper-call"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        }
+      },
+      "server-value-signal-seed-at-or": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "static-seed-fallback-over-unresolved"
+          ]
+        }
+      },
+      "server-value-signal-seed-filter-length": {
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "prop-member-chain-signal-seed"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        }
+      },
+      "server-value-signal-seed-length": {
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "prop-member-chain-signal-seed"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        }
+      },
+      "server-value-signal-seed-module-element": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "module-const-array-member-signal-seed"
+          ]
+        }
+      },
+      "server-value-signal-seed-module-member": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "module-const-object-member-signal-seed"
+          ]
+        }
+      },
+      "server-value-signal-seed-typeof-out-of-vocabulary": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "server-read-unlowered-operator"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-signal-seed-typeof-out-of-vocabulary-client"
+          }
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "server-read-unlowered-operator"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-signal-seed-typeof-out-of-vocabulary-client"
+          }
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "server-read-unlowered-operator"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-signal-seed-typeof-out-of-vocabulary-client"
+          }
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "server-read-unlowered-operator"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-signal-seed-typeof-out-of-vocabulary-client"
+          }
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "server-read-unlowered-operator"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-signal-seed-typeof-out-of-vocabulary-client"
+          }
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "server-read-unlowered-operator"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-signal-seed-typeof-out-of-vocabulary-client"
+          }
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "server-read-unlowered-operator"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-signal-seed-typeof-out-of-vocabulary-client"
+          }
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "server-read-unlowered-operator"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-signal-seed-typeof-out-of-vocabulary-client"
+          }
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "server-read-unlowered-operator"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-signal-seed-typeof-out-of-vocabulary-client"
+          }
+        }
+      },
       "signal-const-object-child-prop": {
         "blade": {
           "kind": "render",
@@ -24577,6 +25612,78 @@
         "description": "JSX children a no-directive component passes to a client component are rendered, not serialized",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-component-client-child-jsx-children.ts"
       },
+      "server-value-child-prop-at-or": {
+        "description": "Read at-or from child-prop during server rendering",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-child-prop-at-or.ts"
+      },
+      "server-value-child-prop-module-helper": {
+        "description": "Read module-helper from child-prop during server rendering",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-child-prop-module-helper.ts"
+      },
+      "server-value-child-prop-typeof-out-of-vocabulary": {
+        "description": "Read typeof-out-of-vocabulary from child-prop during server rendering",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-child-prop-typeof-out-of-vocabulary.ts"
+      },
+      "server-value-component-const-filter-length": {
+        "description": "Read filter-length from component-const during server rendering",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-component-const-filter-length.ts"
+      },
+      "server-value-component-const-method-out-of-vocabulary": {
+        "description": "Read method-out-of-vocabulary from component-const during server rendering",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-component-const-method-out-of-vocabulary.ts"
+      },
+      "server-value-component-const-module-helper": {
+        "description": "Read module-helper from component-const during server rendering",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-component-const-module-helper.ts"
+      },
+      "server-value-component-const-typeof-out-of-vocabulary": {
+        "description": "Read typeof-out-of-vocabulary from component-const during server rendering",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-component-const-typeof-out-of-vocabulary.ts"
+      },
+      "server-value-memo-body-at-or": {
+        "description": "Read at-or from memo-body during server rendering",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-memo-body-at-or.ts"
+      },
+      "server-value-memo-body-module-element": {
+        "description": "Read module-element from memo-body during server rendering",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-memo-body-module-element.ts"
+      },
+      "server-value-memo-body-module-helper": {
+        "description": "Read module-helper from memo-body during server rendering",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-memo-body-module-helper.ts"
+      },
+      "server-value-memo-body-typeof-out-of-vocabulary": {
+        "description": "Read typeof-out-of-vocabulary from memo-body during server rendering",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-memo-body-typeof-out-of-vocabulary.ts"
+      },
+      "server-value-module-const-module-helper": {
+        "description": "Read module-helper from module-const during server rendering",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-module-const-module-helper.ts"
+      },
+      "server-value-signal-seed-at-or": {
+        "description": "Read at-or from signal-seed during server rendering",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-signal-seed-at-or.ts"
+      },
+      "server-value-signal-seed-filter-length": {
+        "description": "Read filter-length from signal-seed during server rendering",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-signal-seed-filter-length.ts"
+      },
+      "server-value-signal-seed-length": {
+        "description": "Read length from signal-seed during server rendering",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-signal-seed-length.ts"
+      },
+      "server-value-signal-seed-module-element": {
+        "description": "Read module-element from signal-seed during server rendering",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-signal-seed-module-element.ts"
+      },
+      "server-value-signal-seed-module-member": {
+        "description": "Read module-member from signal-seed during server rendering",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-signal-seed-module-member.ts"
+      },
+      "server-value-signal-seed-typeof-out-of-vocabulary": {
+        "description": "Read typeof-out-of-vocabulary from signal-seed during server rendering",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-signal-seed-typeof-out-of-vocabulary.ts"
+      },
       "signal-const-object-child-prop": {
         "description": "A const object that reads a signal, passed as a child prop, renders its value in the child",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/signal-const-object-child-prop.ts"
@@ -25080,6 +26187,18 @@
       "reserved-name-filter-param-renamed": {
         "description": "A filter param renamed away from loop filters by the item next to a prop named __bf_loop",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/reserved-name-filter-param-renamed.ts"
+      },
+      "server-value-component-const-typeof-out-of-vocabulary-client": {
+        "description": "Read typeof-out-of-vocabulary from component-const on the client only",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-component-const-typeof-out-of-vocabulary-client.ts"
+      },
+      "server-value-memo-body-typeof-out-of-vocabulary-client": {
+        "description": "Read typeof-out-of-vocabulary from memo-body on the client only",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-memo-body-typeof-out-of-vocabulary-client.ts"
+      },
+      "server-value-signal-seed-typeof-out-of-vocabulary-client": {
+        "description": "Read typeof-out-of-vocabulary from signal-seed on the client only",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-signal-seed-typeof-out-of-vocabulary-client.ts"
       },
       "signal-object-spread-init-client": {
         "description": "Signal initializer spreads a prop-derived object, reads deferred to the client via /* @client */",
@@ -25905,6 +27024,28 @@
         "xslate"
       ]
     },
+    "component-const-callback-array-method": {
+      "title": "A component const computed from an array method with a callback",
+      "kind": "silent",
+      "given": "a component const initialized from an array method with a callback, such as props.xs.filter(r => r.on).length, is read in text",
+      "expected": "the text contains the computed value (`1` for one matching row)",
+      "actual": "renders the text empty",
+      "fixtures": [
+        "server-value-component-const-filter-length"
+      ],
+      "adapters": [
+        "hono",
+        "blade",
+        "erb",
+        "go-template",
+        "jinja",
+        "minijinja",
+        "mojolicious",
+        "pebble",
+        "twig",
+        "xslate"
+      ]
+    },
     "component-scope-helper-call": {
       "title": "Component-scope helper called with arguments from a template position",
       "kind": "refusal",
@@ -26109,6 +27250,29 @@
         "xslate"
       ],
       "reason": "A no-directive component stays on the server only where a server renders it. A client-only render has no server: every component, with or without the directive, is built in the browser from its client JS, so the parent exists there and creates the child through the ordinary parent-to-child path. Nothing crosses a server boundary in that render, so the guarantee about which props reach the browser has no subject. Giving the child a root-style scope id there would change the mounted output of every client-only app for no effect."
+    },
+    "csr-template-component-const-method-call": {
+      "title": "A component const computed by a method call on prop data",
+      "kind": "silent",
+      "given": "a component const computed by a method call on prop data, such as Math.max(props.a, props.b) or props.x.toUpperCase(), read in text",
+      "expected": "the text contains the computed maximum or uppercase string",
+      "actual": "renders the text slot empty",
+      "fixtures": [
+        "server-value-component-const-math-max",
+        "server-value-component-const-upper"
+      ],
+      "adapters": [
+        "hono",
+        "blade",
+        "erb",
+        "go-template",
+        "jinja",
+        "minijinja",
+        "mojolicious",
+        "pebble",
+        "twig",
+        "xslate"
+      ]
     },
     "csr-template-object-const-function-property": {
       "title": "CSR template reading an object const that holds a function",
@@ -26669,11 +27833,12 @@
     "memo-array-literal-element-read": {
       "title": "A memo reading an element of an array literal by a literal index",
       "kind": "silent",
-      "given": "a `createMemo` whose body reads an element of an array literal, written in place or held by a component-scope const (`local[1]`, `grid[0].length`)",
+      "given": "a `createMemo` whose body reads an element of an array literal, written in place or held by a component- or module-scope const (`local[1]`, `grid[0].length`)",
       "expected": "the memo holds the element (or its length) in the server HTML",
       "actual": "renders the memo empty, or `0` where the field is numeric",
       "fixtures": [
-        "memo-over-array-const-index"
+        "memo-over-array-const-index",
+        "server-value-memo-body-module-element"
       ],
       "adapters": [
         "go-template"
@@ -26700,6 +27865,19 @@
         "xslate"
       ]
     },
+    "memo-helper-result-member": {
+      "title": "A memo reading a member of a module helper result",
+      "kind": "silent",
+      "given": "a memo body reads a field of the object returned by a module-scope helper",
+      "expected": "the text contains the returned field value (`v`)",
+      "actual": "renders the memo without its field value",
+      "fixtures": [
+        "server-value-memo-body-module-helper"
+      ],
+      "adapters": [
+        "go-template"
+      ]
+    },
     "memo-void-operand": {
       "title": "A memo body reading a `void` expression",
       "kind": "silent",
@@ -26721,7 +27899,8 @@
       "actual": "renders the seed type's zero value (`0`, or empty)",
       "fixtures": [
         "module-const-array-member-signal-seed",
-        "module-const-array-spread-signal-seed"
+        "module-const-array-spread-signal-seed",
+        "server-value-signal-seed-module-element"
       ],
       "adapters": [
         "go-template"
@@ -26776,7 +27955,8 @@
       "expected": "the server HTML renders the seed (`2`, `v`)",
       "actual": "renders empty",
       "fixtures": [
-        "module-const-object-member-signal-seed"
+        "module-const-object-member-signal-seed",
+        "server-value-signal-seed-module-member"
       ],
       "adapters": [
         "go-template"
@@ -26785,7 +27965,7 @@
     "module-scope-helper-call": {
       "title": "Module-scope helper called from a template position",
       "kind": "refusal",
-      "given": "a template expression calling a module-scope helper by bare name (an arrow-valued `const`, a `function` declaration, or a chain of them), in text or boolean-test position, directly or through a module const whose initializer calls it (`const B = mk()` read as `B.k`)",
+      "given": "a template expression calling a module-scope helper by bare name (an arrow-valued `const`, a `function` declaration, or a chain of them), in text, child-prop or boolean-test position, directly or through a component or module const whose initializer calls it (`const B = mk()` read as `B.k`)",
       "expected": "the helper runs at render time and its result renders in the server HTML",
       "actual": "the compiler refuses with BF101 / BF102",
       "fixtures": [
@@ -26805,7 +27985,10 @@
         "module-helper-reads-module-const-init",
         "module-helper-reads-module-const-prop-hidden",
         "module-helper-reads-module-const-shadowed",
-        "module-helper-reads-module-const-values"
+        "module-helper-reads-module-const-values",
+        "server-value-child-prop-module-helper",
+        "server-value-component-const-module-helper",
+        "server-value-module-const-module-helper"
       ],
       "adapters": [
         "blade",
@@ -27212,13 +28395,15 @@
     "prop-member-chain-signal-seed": {
       "title": "Signal seeded through a prop member chain that is not a plain path to an object field",
       "kind": "refusal",
-      "given": "a `createSignal` whose initial value reads a member chain rooted at a prop through an optional object-typed prop (`{ initial }: { initial?: State }`, `createSignal(initial?.label ?? 'none')`), through an array or primitive member (`createSignal(initial.items.length)`), or inside a larger expression (`createSignal(initial.count + 1)`), rendered as text",
+      "given": "a `createSignal` whose initial value reads a member chain rooted at a prop through an optional object-typed prop (`{ initial }: { initial?: State }`, `createSignal(initial?.label ?? 'none')`), through an array or primitive member (including the length of a filtered prop array) (`createSignal(initial.items.length)`), or inside a larger expression (`createSignal(initial.count + 1)`), rendered as text",
       "expected": "the server HTML renders the seeded value: the member the caller passed (the fallback when the prop is absent), the array's length, or the computed expression",
       "actual": "the compiler refuses with BF101",
       "fixtures": [
         "embedded-prop-member-signal-seed",
         "optional-object-prop-member-signal-seed",
-        "prop-member-length-signal-seed"
+        "prop-member-length-signal-seed",
+        "server-value-signal-seed-filter-length",
+        "server-value-signal-seed-length"
       ],
       "adapters": [
         "go-template"
@@ -27465,6 +28650,10 @@
         "memo-typeof-object-member",
         "memo-typeof-prop",
         "memo-typeof-through-memo",
+        "server-value-child-prop-typeof-out-of-vocabulary",
+        "server-value-component-const-typeof-out-of-vocabulary",
+        "server-value-memo-body-typeof-out-of-vocabulary",
+        "server-value-signal-seed-typeof-out-of-vocabulary",
         "signal-seed-reads-typeof-const",
         "signal-seed-typeof-prop"
       ],
@@ -27646,10 +28835,13 @@
     "static-seed-fallback-over-unresolved": {
       "title": "A fallback seed with a statically unresolved left operand",
       "kind": "silent",
-      "given": "a server render reads a signal or memo seeded by `||` or `??` whose left operand cannot be evaluated statically, as in `S.at(1) || 'none'` with a module constant `S = 'abc'`",
+      "given": "a server render reads a child prop, signal or memo initialized by `||` or `??` whose left operand cannot be evaluated statically, as in `S.at(1) || 'none'` with a module constant `S = 'abc'`",
       "expected": "the JavaScript result (`'b'`) in both the title attribute and the text",
       "actual": "renders the seed empty without a diagnostic because the plan leaves it nonconstant and the template cannot lower the left operand",
       "fixtures": [
+        "server-value-child-prop-at-or",
+        "server-value-memo-body-at-or",
+        "server-value-signal-seed-at-or",
         "static-seed-unresolved-left-or"
       ],
       "adapters": [
@@ -27801,6 +28993,7 @@
         "computed-const-read-unlowerable",
         "destructure-default-shared-array",
         "destructure-default-shared-array-renamed",
+        "server-value-component-const-method-out-of-vocabulary",
         "unlowered-global-call",
         "unlowered-method-call"
       ],

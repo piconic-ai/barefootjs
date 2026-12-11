@@ -2018,7 +2018,10 @@ import { fixture as defaultedArrayPropNullCoercion } from './defaulted-array-pro
 
 import type { JSXFixture } from '../src/types'
 
+import { serverValueFixtures } from './server-value'
+
 export const jsxFixtures: JSXFixture[] = [
+  ...serverValueFixtures,
   conditionalSiblingRoots,
   templateLiteralStaticDelimiters,
   templateLiteralAttributeQuotes,

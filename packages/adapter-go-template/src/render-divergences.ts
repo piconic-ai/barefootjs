@@ -117,6 +117,14 @@ import type { RenderDivergences } from '@barefootjs/jsx'
 // in markup outside a `{{…}}` action, so a `"` no longer closes the
 // surrounding attribute.
 export const renderDivergences: RenderDivergences = {
+  'server-value-child-prop-at-or': { limitation: 'static-seed-fallback-over-unresolved' },
+  'server-value-component-const-filter-length': { limitation: 'component-const-callback-array-method' },
+  'server-value-memo-body-at-or': { limitation: 'static-seed-fallback-over-unresolved' },
+  'server-value-memo-body-module-element': { limitation: 'memo-array-literal-element-read' },
+  'server-value-memo-body-module-helper': { limitation: 'memo-helper-result-member' },
+  'server-value-signal-seed-at-or': { limitation: 'static-seed-fallback-over-unresolved' },
+  'server-value-signal-seed-module-element': { limitation: 'module-const-array-member-signal-seed' },
+  'server-value-signal-seed-module-member': { limitation: 'module-const-object-member-signal-seed' },
   // Children passed to a component that places them in a region: the host
   // renders them before it knows the unit, so the child stays a slot of its host.
   'scope-id-children-through-region-layout': { limitation: 'children-placed-in-callee-unit' },

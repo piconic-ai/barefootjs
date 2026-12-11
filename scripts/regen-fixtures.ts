@@ -52,6 +52,10 @@ const STEPS: ReadonlyArray<{ label: string; cmd: string[] }> = [
     cmd: ['bun', 'run', '--filter', pkg, 'build'],
   })),
   {
+    label: 'server value matrix',
+    cmd: ['bun', 'packages/adapter-tests/scripts/generate-server-value-matrix.ts'],
+  },
+  {
     label: 'expectedHtml',
     cmd: ['bun', 'run', 'packages/adapter-tests/scripts/generate-expected-html.ts'],
   },

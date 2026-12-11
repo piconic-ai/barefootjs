@@ -10,6 +10,15 @@
 import type { ConformancePins } from '@barefootjs/jsx'
 
 export const conformancePins: ConformancePins = {
+  'server-value-child-prop-typeof-out-of-vocabulary': [{ code: 'BF101', severity: 'error', limitation: 'server-read-unlowered-operator', unescapable: true }],
+  'server-value-component-const-method-out-of-vocabulary': [{ code: 'BF101', severity: 'error', limitation: 'unlowered-method-call', unescapable: true }],
+  'server-value-component-const-module-helper': [{ code: 'BF101', severity: 'error', limitation: 'module-scope-helper-call', unescapable: true }],
+  'server-value-component-const-typeof-out-of-vocabulary': [{ code: 'BF101', severity: 'error', limitation: 'server-read-unlowered-operator' }],
+  'server-value-memo-body-typeof-out-of-vocabulary': [{ code: 'BF101', severity: 'error', limitation: 'server-read-unlowered-operator' }],
+  'server-value-module-const-module-helper': [{ code: 'BF101', severity: 'error', limitation: 'module-scope-helper-call', unescapable: true }],
+  'server-value-signal-seed-filter-length': [{ code: 'BF101', severity: 'error', limitation: 'prop-member-chain-signal-seed', unescapable: true }],
+  'server-value-signal-seed-length': [{ code: 'BF101', severity: 'error', limitation: 'prop-member-chain-signal-seed', unescapable: true }],
+  'server-value-signal-seed-typeof-out-of-vocabulary': [{ code: 'BF101', severity: 'error', limitation: 'server-read-unlowered-operator' }],
   'format-date': [{ code: 'BF056', severity: 'error', limitation: 'authored-format-date-call' }],
   'filter-typeof-predicate': [{ code: 'BF021', severity: 'error', limitation: 'off-subset-callback-body' }],
   'map-array-builder-body': [{ code: 'BF021', severity: 'error', limitation: 'statement-body-callback' }],

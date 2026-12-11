@@ -10,6 +10,14 @@
 import type { ConformancePins } from '@barefootjs/jsx'
 
 export const conformancePins: ConformancePins = {
+  'server-value-child-prop-module-helper': [{ code: 'BF101', severity: 'error', limitation: 'module-scope-helper-call', unescapable: true }],
+  'server-value-child-prop-typeof-out-of-vocabulary': [{ code: 'BF101', severity: 'error', limitation: 'server-read-unlowered-operator', unescapable: true }],
+  'server-value-component-const-method-out-of-vocabulary': [{ code: 'BF101', severity: 'error', limitation: 'unlowered-method-call', unescapable: true }],
+  'server-value-component-const-module-helper': [{ code: 'BF101', severity: 'error', limitation: 'module-scope-helper-call', unescapable: true }],
+  'server-value-component-const-typeof-out-of-vocabulary': [{ code: 'BF101', severity: 'error', limitation: 'server-read-unlowered-operator' }],
+  'server-value-memo-body-typeof-out-of-vocabulary': [{ code: 'BF101', severity: 'error', limitation: 'server-read-unlowered-operator' }],
+  'server-value-module-const-module-helper': [{ code: 'BF101', severity: 'error', limitation: 'module-scope-helper-call', unescapable: true }],
+  'server-value-signal-seed-typeof-out-of-vocabulary': [{ code: 'BF101', severity: 'error', limitation: 'server-read-unlowered-operator' }],
   'format-date': [{ code: 'BF056', severity: 'error', limitation: 'authored-format-date-call' }],
   // #2843: graduated — a registered lowering call inside a ternary
   // attribute branch (or any nested value position) is now recognised via
