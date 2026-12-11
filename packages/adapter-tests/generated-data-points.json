@@ -21142,6 +21142,167 @@
       }
     }
   ],
+  "script-type-conditional": [
+    {
+      "name": "gen:on:false",
+      "props": {
+        "on": false,
+        "off": false
+      }
+    },
+    {
+      "name": "gen:off:true",
+      "props": {
+        "on": true,
+        "off": true
+      }
+    },
+    {
+      "name": "gen:kind:empty",
+      "props": {
+        "on": true,
+        "off": false,
+        "kind": ""
+      }
+    },
+    {
+      "name": "gen:kind:markup",
+      "props": {
+        "on": true,
+        "off": false,
+        "kind": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:kind:multibyte",
+      "props": {
+        "on": true,
+        "off": false,
+        "kind": "日本語"
+      }
+    }
+  ],
+  "script-type-loop": [
+    {
+      "name": "gen:rows:empty",
+      "props": {
+        "rows": []
+      }
+    }
+  ],
+  "script-type-optional": [
+    {
+      "name": "gen:kind:absent",
+      "props": {}
+    },
+    {
+      "name": "gen:kind:empty",
+      "props": {
+        "kind": ""
+      }
+    },
+    {
+      "name": "gen:kind:markup",
+      "props": {
+        "kind": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:kind:multibyte",
+      "props": {
+        "kind": "日本語"
+      }
+    },
+    {
+      "name": "gen:missing:empty",
+      "props": {
+        "kind": "module",
+        "missing": ""
+      }
+    },
+    {
+      "name": "gen:missing:markup",
+      "props": {
+        "kind": "module",
+        "missing": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:missing:multibyte",
+      "props": {
+        "kind": "module",
+        "missing": "日本語"
+      }
+    }
+  ],
+  "script-type-props": [
+    {
+      "name": "gen:type:absent",
+      "props": {}
+    },
+    {
+      "name": "gen:type:empty",
+      "props": {
+        "type": ""
+      }
+    },
+    {
+      "name": "gen:type:markup",
+      "props": {
+        "type": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:type:multibyte",
+      "props": {
+        "type": "日本語"
+      }
+    },
+    {
+      "name": "gen:missing:empty",
+      "props": {
+        "type": "module",
+        "missing": ""
+      }
+    },
+    {
+      "name": "gen:missing:markup",
+      "props": {
+        "type": "module",
+        "missing": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:missing:multibyte",
+      "props": {
+        "type": "module",
+        "missing": "日本語"
+      }
+    }
+  ],
+  "script-type-rest": [
+    {
+      "name": "gen:label:empty",
+      "props": {
+        "label": "",
+        "type": "module"
+      }
+    },
+    {
+      "name": "gen:label:markup",
+      "props": {
+        "label": "<b>&\"'</b>",
+        "type": "module"
+      }
+    },
+    {
+      "name": "gen:label:multibyte",
+      "props": {
+        "label": "日本語",
+        "type": "module"
+      }
+    }
+  ],
   "search-params-derived-const": [
     {
       "name": "gen:param:empty",

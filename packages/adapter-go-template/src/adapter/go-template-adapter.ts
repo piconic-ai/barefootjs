@@ -165,6 +165,7 @@ import {
   escapeGoStaticText,
   GO_NATIVE_SAFE,
   goNumberLiteral,
+  goAttrNameToken,
 } from "./lib/go-emit.ts"
 import { emitRawTextLiteral, goRawTextContext, literalRawText, needsRawTextLiteralAction } from './lib/raw-text-literal.ts'
 import type {
@@ -4939,7 +4940,13 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     if (isRawTextTag(tag)) this.refuseDynamicRawText(element)
     const foreignRcdata = element.foreignRawTextTag === true && !isRawTextTag(tag)
     if (foreignRcdata) this.refuseForeignRcdataMarkup(element)
-    const attrs = renderElementAttributes(element, this.elementAttrEmitter)
+    this.attrsOnScript = tag.toLowerCase() === 'script'
+    let attrs: string
+    try {
+      attrs = renderElementAttributes(element, this.elementAttrEmitter)
+    } finally {
+      this.attrsOnScript = false
+    }
     const dangerousHtml = this.renderDangerousInnerHtml(element)
     const children = dangerousHtml !== null ? dangerousHtml : this.renderElementContent(element)
 
@@ -8119,8 +8126,16 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     emitJsxChildren: () => '',
   }
 
+  /**
+   * True while the attributes of a `<script>` element are being rendered, so a
+   * conditionally emitted `type` spells its name through `bf_attr_name` (see
+   * `goAttrNameToken`).
+   */
+  private attrsOnScript = false
+
   /** The adapter-owned renders and lookups the attribute emission (`attr/element-attrs.ts`) reads. */
   private readonly elementAttrHost: ElementAttrHost = {
+    attrNameToken: name => goAttrNameToken(name, this.attrsOnScript),
     ctx: this.emitCtx,
     renderParsedExpr: (expr) => this.renderParsedExpr(expr),
     isTemplateFragment: (go, kind) => this.isTemplateFragment(go, kind),
