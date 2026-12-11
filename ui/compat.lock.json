@@ -1997,6 +1997,7 @@
               "object-equality-by-contents",
               "off-subset-callback-body",
               "opaque-local-accessor-call",
+              "props-nested-destructure",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "uninlinable-local-function-call",
@@ -2034,6 +2035,7 @@
               "object-equality-by-contents",
               "off-subset-callback-body",
               "opaque-local-accessor-call",
+              "props-nested-destructure",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "uninlinable-local-function-call",
@@ -2074,6 +2076,7 @@
               "object-equality-by-contents",
               "off-subset-callback-body",
               "opaque-local-accessor-call",
+              "props-nested-destructure",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "uninlinable-local-function-call",
@@ -2111,6 +2114,7 @@
               "object-equality-by-contents",
               "off-subset-callback-body",
               "opaque-local-accessor-call",
+              "props-nested-destructure",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "uninlinable-local-function-call",
@@ -2149,6 +2153,7 @@
               "object-equality-by-contents",
               "off-subset-callback-body",
               "opaque-local-accessor-call",
+              "props-nested-destructure",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "uninlinable-local-function-call",
@@ -2186,6 +2191,7 @@
               "object-equality-by-contents",
               "off-subset-callback-body",
               "opaque-local-accessor-call",
+              "props-nested-destructure",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "uninlinable-local-function-call",
@@ -2223,6 +2229,7 @@
               "object-equality-by-contents",
               "off-subset-callback-body",
               "opaque-local-accessor-call",
+              "props-nested-destructure",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "uninlinable-local-function-call",
@@ -2261,6 +2268,7 @@
               "object-equality-by-contents",
               "off-subset-callback-body",
               "opaque-local-accessor-call",
+              "props-nested-destructure",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "uninlinable-local-function-call",
@@ -18507,6 +18515,190 @@
           }
         }
       },
+      "props-nested-destructure-body": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "props-nested-destructure"
+          ]
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "props-nested-destructure"
+          ]
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "props-nested-destructure"
+          ]
+        },
+        "hono": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "props-nested-destructure"
+          ]
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "props-nested-destructure"
+          ]
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "props-nested-destructure"
+          ]
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "props-nested-destructure"
+          ]
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "props-nested-destructure"
+          ]
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "props-nested-destructure"
+          ]
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "props-nested-destructure"
+          ]
+        }
+      },
+      "props-nested-destructure-param": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "props-nested-destructure"
+          ]
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "props-nested-destructure"
+          ]
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "props-nested-destructure"
+          ]
+        },
+        "hono": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "props-nested-destructure"
+          ]
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "props-nested-destructure"
+          ]
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "props-nested-destructure"
+          ]
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "props-nested-destructure"
+          ]
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "props-nested-destructure"
+          ]
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "props-nested-destructure"
+          ]
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "props-nested-destructure"
+          ]
+        }
+      },
       "props-object-non-props-name-operand-typing": {
         "mojolicious": {
           "kind": "render",
@@ -24237,6 +24429,14 @@
         "description": "a signal seeded from `.length` of an array member of an object prop renders its seed at SSR",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/prop-member-length-signal-seed.ts"
       },
+      "props-nested-destructure-body": {
+        "description": "A nested props destructure in the component body is refused",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/props-nested-destructure-body.ts"
+      },
+      "props-nested-destructure-param": {
+        "description": "A nested props destructure in the parameter is refused",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/props-nested-destructure-param.ts"
+      },
       "props-object-non-props-name-operand-typing": {
         "description": "A props object named p types its string, number and boolean props in +, || and attribute positions",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/props-object-non-props-name-operand-typing.ts"
@@ -26986,6 +27186,32 @@
       ],
       "adapters": [
         "go-template"
+      ],
+      "diagnostics": [
+        "BF101"
+      ]
+    },
+    "props-nested-destructure": {
+      "title": "Nested bindings in a props destructure",
+      "kind": "refusal",
+      "given": "a component destructures props with a nested binding pattern in its parameter or body",
+      "expected": "each leaf holds the value JavaScript binds to it, including its default when applicable",
+      "actual": "the compiler refuses with BF101",
+      "fixtures": [
+        "props-nested-destructure-body",
+        "props-nested-destructure-param"
+      ],
+      "adapters": [
+        "hono",
+        "blade",
+        "erb",
+        "go-template",
+        "jinja",
+        "minijinja",
+        "mojolicious",
+        "pebble",
+        "twig",
+        "xslate"
       ],
       "diagnostics": [
         "BF101"

@@ -19329,6 +19329,18 @@
               ]
             },
             {
+              "fixture": "props-nested-destructure-body",
+              "limitations": [
+                "props-nested-destructure"
+              ]
+            },
+            {
+              "fixture": "props-nested-destructure-param",
+              "limitations": [
+                "props-nested-destructure"
+              ]
+            },
+            {
               "fixture": "spread-closed-rest-both-cases-later-write",
               "limitations": [
                 "closed-rest-both-cases-later-write"
@@ -20218,6 +20230,18 @@
               "fixture": "preamble-cells",
               "limitations": [
                 "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "props-nested-destructure-body",
+              "limitations": [
+                "props-nested-destructure"
+              ]
+            },
+            {
+              "fixture": "props-nested-destructure-param",
+              "limitations": [
+                "props-nested-destructure"
               ]
             },
             {
@@ -21356,6 +21380,18 @@
               "fixture": "preamble-cells",
               "limitations": [
                 "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "props-nested-destructure-body",
+              "limitations": [
+                "props-nested-destructure"
+              ]
+            },
+            {
+              "fixture": "props-nested-destructure-param",
+              "limitations": [
+                "props-nested-destructure"
               ]
             },
             {
@@ -22875,6 +22911,18 @@
               ]
             },
             {
+              "fixture": "props-nested-destructure-body",
+              "limitations": [
+                "props-nested-destructure"
+              ]
+            },
+            {
+              "fixture": "props-nested-destructure-param",
+              "limitations": [
+                "props-nested-destructure"
+              ]
+            },
+            {
               "fixture": "raw-text-backslash-escape",
               "limitations": [
                 "dynamic-text-in-style-script-element"
@@ -24163,6 +24211,18 @@
               ]
             },
             {
+              "fixture": "props-nested-destructure-body",
+              "limitations": [
+                "props-nested-destructure"
+              ]
+            },
+            {
+              "fixture": "props-nested-destructure-param",
+              "limitations": [
+                "props-nested-destructure"
+              ]
+            },
+            {
               "fixture": "received-markup-in-attribute",
               "limitations": [
                 "received-markup-in-attribute"
@@ -25331,6 +25391,18 @@
               ]
             },
             {
+              "fixture": "props-nested-destructure-body",
+              "limitations": [
+                "props-nested-destructure"
+              ]
+            },
+            {
+              "fixture": "props-nested-destructure-param",
+              "limitations": [
+                "props-nested-destructure"
+              ]
+            },
+            {
               "fixture": "received-markup-in-attribute",
               "limitations": [
                 "received-markup-in-attribute"
@@ -26490,6 +26562,18 @@
               "fixture": "preamble-cells",
               "limitations": [
                 "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "props-nested-destructure-body",
+              "limitations": [
+                "props-nested-destructure"
+              ]
+            },
+            {
+              "fixture": "props-nested-destructure-param",
+              "limitations": [
+                "props-nested-destructure"
               ]
             },
             {
@@ -27655,6 +27739,18 @@
               ]
             },
             {
+              "fixture": "props-nested-destructure-body",
+              "limitations": [
+                "props-nested-destructure"
+              ]
+            },
+            {
+              "fixture": "props-nested-destructure-param",
+              "limitations": [
+                "props-nested-destructure"
+              ]
+            },
+            {
               "fixture": "received-markup-in-attribute",
               "limitations": [
                 "received-markup-in-attribute"
@@ -28790,6 +28886,18 @@
               "fixture": "preamble-cells",
               "limitations": [
                 "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "props-nested-destructure-body",
+              "limitations": [
+                "props-nested-destructure"
+              ]
+            },
+            {
+              "fixture": "props-nested-destructure-param",
+              "limitations": [
+                "props-nested-destructure"
               ]
             },
             {
@@ -29952,6 +30060,18 @@
               "fixture": "preamble-cells",
               "limitations": [
                 "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "props-nested-destructure-body",
+              "limitations": [
+                "props-nested-destructure"
+              ]
+            },
+            {
+              "fixture": "props-nested-destructure-param",
+              "limitations": [
+                "props-nested-destructure"
               ]
             },
             {
