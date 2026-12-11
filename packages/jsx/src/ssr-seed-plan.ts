@@ -45,7 +45,7 @@ import {
   type ParsedExpr,
 } from './expression-parser.ts'
 import { templatePropReadParams } from './props-binding.ts'
-import { evaluateSeeds, UNRESOLVED, type SeedEvaluation } from './ssr-defaults.ts'
+import { evaluateSeeds, holdsUnresolved, type SeedEvaluation } from './ssr-defaults.ts'
 import { localCallBodies, type LocalCallBindings } from './local-call-body.ts'
 import { propDefaultResolver, type PropDefaultBindings, type ResolvedPropDefault } from './prop-default-resolution.ts'
 import type { IRMetadata, ParamInfo } from './types.ts'
@@ -150,7 +150,7 @@ function classify(
 function keepStaticSeed(step: SsrSeedStep, resolved: () => SeedEvaluation): SsrSeedStep {
   if (step.kind !== 'derived' || !step.constant || step.origin === 'prop') return step
   const seeds = step.origin === 'signal' ? resolved().signals : resolved().memos
-  return seeds.get(step.name) === UNRESOLVED ? { ...step, constant: false } : step
+  return holdsUnresolved(seeds.get(step.name)) ? { ...step, constant: false } : step
 }
 
 /**

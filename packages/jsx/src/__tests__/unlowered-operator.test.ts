@@ -66,6 +66,18 @@ describe('unloweredOperator', () => {
 })
 
 describe('refuseUnloweredOperators', () => {
+  test('reading a sibling of a stored callback does not read its captured const', () => {
+    expect(errorsOf(`
+      const c = { x: typeof [] }
+      const value = createMemo(() => {
+        const fn = () => c.x
+        return { label: 'ok', fn: () => c.x }
+      })
+      const label = createMemo(() => value().label)
+      return <p>{label()}</p>
+    `)).toEqual([])
+  })
+
   test('a default the evaluator ignores does not refuse a memo', () => {
     expect(refused(`const k = createMemo(() => [1].map((x, i, arr, missing = typeof props.x) => x).length); return <p>{k()}</p>`)).toEqual([])
   })

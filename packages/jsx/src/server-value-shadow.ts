@@ -5,7 +5,7 @@ import { refuseUnloweredArrayElements } from './adapters/unlowered-array-element
 import { refuseUnloweredIifeConsts } from './adapters/unlowered-iife-const.ts'
 import { refuseUnloweredOperators } from './adapters/unlowered-operator.ts'
 import { walkServerReads } from './server-read-walk.ts'
-import { evaluateSeeds } from './ssr-defaults.ts'
+import { evaluateSeeds, holdsUnresolved } from './ssr-defaults.ts'
 import type { SsrSeedStep } from './ssr-seed-plan.ts'
 import type { CompilerError, ComponentIR, SourceLocation } from './types.ts'
 
@@ -86,7 +86,7 @@ export function computeServerValueShadow(ir: ComponentIR): { steps: ShadowStep[]
     if (!read) return { name, origin, cause, kind: 'unread' }
     seeds ??= evaluateSeeds(ir.metadata, { strict: true })
     const value = origin === 'prop' ? undefined : (origin === 'signal' ? seeds.signals : seeds.memos).get(name)
-    if (isJsonSeed(value)) return { name, origin, cause, kind: 'static', value }
+    if (!holdsUnresolved(value) && isJsonSeed(value)) return { name, origin, cause, kind: 'static', value }
     return { ...read, kind: 'refuse', reason: reasons.get(read) ?? 'unresolved' }
   })
   return { steps, unmatchedRefusals }

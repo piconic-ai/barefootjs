@@ -59,15 +59,19 @@ describe('evaluateSeeds modes', () => {
     })
   }
 
-  test('a strict seed cannot contain a function member', () => {
+  test.each([
+    ["{ label: 'ok', fn: () => 42 }", { label: 'ok', fn: UNRESOLVED }],
+    ['{ nested: [{ f: () => 42 }] }', { nested: [{ f: UNRESOLVED }] }],
+    ['{ nested: [1, () => 42] }', { nested: [1, UNRESOLVED] }],
+  ] as const)('strict evaluation keeps the shape of %s', (source, expected) => {
     const metadata = metadataFor(`
       import { createSignal } from '@barefootjs/client'
       function Example() {
-        const [value] = createSignal({ nested: [{ f: () => 42 }] })
+        const [value] = createSignal(${source})
         return <p>{value()}</p>
       }
     `)
-    expect(evaluateSeeds(metadata, { strict: true }).signals.get('value')).toBe(UNRESOLVED)
+    expect(evaluateSeeds(metadata, { strict: true }).signals.get('value')).toEqual(expected)
   })
 
   const memoCases = [

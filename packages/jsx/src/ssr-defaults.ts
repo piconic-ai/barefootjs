@@ -822,7 +822,11 @@ function resultToJsonable(v: EvalResult): unknown {
 function isFunctionMember(prop: ts.ObjectLiteralElementLike): boolean {
   if (ts.isMethodDeclaration(prop)) return true
   if (!ts.isPropertyAssignment(prop)) return false
-  let init = prop.initializer
+  return isStoredFunction(prop.initializer)
+}
+
+function isStoredFunction(expression: ts.Expression): boolean {
+  let init = expression
   while (ts.isParenthesizedExpression(init) || ts.isAsExpression(init) || ts.isSatisfiesExpression(init)) init = init.expression
   return ts.isArrowFunction(init) || ts.isFunctionExpression(init)
 }
@@ -881,16 +885,30 @@ function joinElements(recv: unknown[], sep: string): EvalResult {
   return recv.map(x => (x === null || x === undefined ? '' : `${x}`)).join(sep)
 }
 
-// Keep partial objects in bindings for sibling property reads, but expose
-// only complete JavaScript values as strict seeds.
+// Preserve evaluated siblings for server-read analysis. Consumers that need
+// the complete value check the returned tree for unresolved members.
 function seedResult(value: EvalResult, strict: boolean): EvalResult {
-  return strict && holdsFunctionMember(value) ? UNRESOLVED : value
+  return strict ? strictSeedResult(value) : value
 }
 
-function holdsFunctionMember(v: unknown): boolean {
-  if (v === FUNCTION_MEMBER) return true
-  if (Array.isArray(v)) return v.some(holdsFunctionMember)
-  return v !== null && typeof v === 'object' && Object.values(v).some(holdsFunctionMember)
+function strictSeedResult(value: unknown): unknown {
+  if (value === FUNCTION_MEMBER) return UNRESOLVED
+  if (Array.isArray(value)) return value.map(strictSeedResult)
+  if (value === null || typeof value !== 'object') return value
+  return Object.fromEntries(Object.entries(value).map(([key, member]) => [key, strictSeedResult(member)]))
+}
+
+function holdsMarker(value: unknown, marker: symbol): boolean {
+  if (value === marker) return true
+  return value !== null && typeof value === 'object' && Object.values(value).some(member => holdsMarker(member, marker))
+}
+
+function holdsFunctionMember(value: unknown): boolean {
+  return holdsMarker(value, FUNCTION_MEMBER)
+}
+
+export function holdsUnresolved(value: unknown): boolean {
+  return holdsMarker(value, UNRESOLVED)
 }
 
 /**
@@ -1155,6 +1173,11 @@ function evalArrow(node: ts.ArrowFunction, { memoComputation, ...ctx }: EvalCont
   return result === NO_RETURN ? UNRESOLVED : result
 }
 
+function evalArrayMember(elem: ts.Expression, ctx: EvalContext): EvalResult {
+  if (ctx.strict && isStoredFunction(unwrapJsxTransparent(elem))) return FUNCTION_MEMBER
+  return evalNode(elem, ctx)
+}
+
 function evalNode(node: ts.Expression, ctx: EvalContext): EvalResult {
   // Strip parentheses / `as` / `satisfies` — they don't affect the value.
   if (ts.isParenthesizedExpression(node)) return evalNode(node.expression, ctx)
@@ -1217,7 +1240,7 @@ function evalNode(node: ts.Expression, ctx: EvalContext): EvalResult {
     const arr: unknown[] = []
     for (const elem of node.elements) {
       if (ts.isOmittedExpression(elem)) return UNRESOLVED
-      const v = evalNode(elem, ctx)
+      const v = evalArrayMember(elem, ctx)
       if (v === UNRESOLVED) return UNRESOLVED
       arr.push(v)
     }
