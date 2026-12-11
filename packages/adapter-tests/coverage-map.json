@@ -22747,6 +22747,16 @@
         "text"
       ]
     },
+    "server-value-component-const-typeof-out-of-vocabulary-client": {
+      "kinds": [
+        "identifier",
+        "unsupported"
+      ],
+      "axes": [],
+      "contexts": [
+        "text"
+      ]
+    },
     "server-value-component-const-upper": {
       "kinds": [
         "array-method",
@@ -22932,6 +22942,17 @@
       ]
     },
     "server-value-memo-body-typeof-out-of-vocabulary": {
+      "kinds": [
+        "call",
+        "identifier",
+        "unsupported"
+      ],
+      "axes": [],
+      "contexts": [
+        "text"
+      ]
+    },
+    "server-value-memo-body-typeof-out-of-vocabulary-client": {
       "kinds": [
         "call",
         "identifier",
@@ -23190,6 +23211,17 @@
       ]
     },
     "server-value-signal-seed-typeof-out-of-vocabulary": {
+      "kinds": [
+        "call",
+        "identifier",
+        "unsupported"
+      ],
+      "axes": [],
+      "contexts": [
+        "text"
+      ]
+    },
+    "server-value-signal-seed-typeof-out-of-vocabulary-client": {
       "kinds": [
         "call",
         "identifier",

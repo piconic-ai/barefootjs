@@ -1164,6 +1164,18 @@
               ]
             },
             {
+              "fixture": "server-value-memo-body-module-element",
+              "limitations": [
+                "memo-array-literal-element-read"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-module-element",
+              "limitations": [
+                "module-const-array-member-signal-seed"
+              ]
+            },
+            {
               "fixture": "signal-seed-arrow-parameter-default",
               "limitations": [
                 "arrow-parameter-default-ignored"
@@ -3700,6 +3712,24 @@
               ]
             },
             {
+              "fixture": "server-value-child-prop-at-or",
+              "limitations": [
+                "static-seed-fallback-over-unresolved"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-at-or",
+              "limitations": [
+                "static-seed-fallback-over-unresolved"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-at-or",
+              "limitations": [
+                "static-seed-fallback-over-unresolved"
+              ]
+            },
+            {
               "fixture": "signal-seed-arrow-parameter-default",
               "limitations": [
                 "arrow-parameter-default-ignored"
@@ -4701,6 +4731,30 @@
               ]
             },
             {
+              "fixture": "server-value-child-prop-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-filter-length",
+              "limitations": [
+                "component-const-callback-array-method"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-module-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
               "fixture": "signal-seed-arrow-parameter-default",
               "limitations": [
                 "arrow-parameter-default-ignored"
@@ -5026,6 +5080,30 @@
               "fixture": "reduce-nonliteral-seed",
               "limitations": [
                 "callback-outside-evaluator"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-filter-length",
+              "limitations": [
+                "component-const-callback-array-method"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-module-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
               ]
             },
             {
@@ -5393,6 +5471,36 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-filter-length",
+              "limitations": [
+                "component-const-callback-array-method"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-module-helper",
+              "limitations": [
+                "memo-helper-result-member"
+              ]
+            },
+            {
+              "fixture": "server-value-module-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-filter-length",
+              "limitations": [
+                "prop-member-chain-signal-seed"
+              ]
+            },
+            {
               "fixture": "signal-seed-arrow-parameter-default",
               "limitations": [
                 "arrow-parameter-default-ignored"
@@ -5736,6 +5844,30 @@
               "fixture": "reduce-nonliteral-seed",
               "limitations": [
                 "callback-outside-evaluator"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-filter-length",
+              "limitations": [
+                "component-const-callback-array-method"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-module-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
               ]
             },
             {
@@ -6085,6 +6217,30 @@
               ]
             },
             {
+              "fixture": "server-value-child-prop-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-filter-length",
+              "limitations": [
+                "component-const-callback-array-method"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-module-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
               "fixture": "signal-seed-arrow-parameter-default",
               "limitations": [
                 "arrow-parameter-default-ignored"
@@ -6416,6 +6572,30 @@
               "fixture": "reduce-nonliteral-seed",
               "limitations": [
                 "callback-outside-evaluator"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-filter-length",
+              "limitations": [
+                "component-const-callback-array-method"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-module-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
               ]
             },
             {
@@ -6765,6 +6945,30 @@
               ]
             },
             {
+              "fixture": "server-value-child-prop-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-filter-length",
+              "limitations": [
+                "component-const-callback-array-method"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-module-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
               "fixture": "signal-seed-arrow-parameter-default",
               "limitations": [
                 "arrow-parameter-default-ignored"
@@ -7111,6 +7315,30 @@
               ]
             },
             {
+              "fixture": "server-value-child-prop-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-filter-length",
+              "limitations": [
+                "component-const-callback-array-method"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-module-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
               "fixture": "signal-seed-arrow-parameter-default",
               "limitations": [
                 "arrow-parameter-default-ignored"
@@ -7448,6 +7676,30 @@
               "fixture": "reduce-nonliteral-seed",
               "limitations": [
                 "callback-outside-evaluator"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-filter-length",
+              "limitations": [
+                "component-const-callback-array-method"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-module-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
               ]
             },
             {
@@ -10889,6 +11141,66 @@
               ]
             },
             {
+              "fixture": "server-value-child-prop-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-filter-length",
+              "limitations": [
+                "component-const-callback-array-method"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-method-out-of-vocabulary",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "server-value-module-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
@@ -11730,6 +12042,66 @@
               "fixture": "server-component-client-child-jsx-children",
               "limitations": [
                 "jsx-children-dropped-from-client-payload"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-filter-length",
+              "limitations": [
+                "component-const-callback-array-method"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-method-out-of-vocabulary",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "server-value-module-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
               ]
             },
             {
@@ -12859,6 +13231,108 @@
               ]
             },
             {
+              "fixture": "server-value-child-prop-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-filter-length",
+              "limitations": [
+                "component-const-callback-array-method"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-method-out-of-vocabulary",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-at-or",
+              "limitations": [
+                "static-seed-fallback-over-unresolved"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-module-element",
+              "limitations": [
+                "memo-array-literal-element-read"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-module-helper",
+              "limitations": [
+                "memo-helper-result-member"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "server-value-module-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-at-or",
+              "limitations": [
+                "static-seed-fallback-over-unresolved"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-filter-length",
+              "limitations": [
+                "prop-member-chain-signal-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-length",
+              "limitations": [
+                "prop-member-chain-signal-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-module-element",
+              "limitations": [
+                "module-const-array-member-signal-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-module-member",
+              "limitations": [
+                "module-const-object-member-signal-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
@@ -13739,6 +14213,66 @@
               ]
             },
             {
+              "fixture": "server-value-child-prop-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-filter-length",
+              "limitations": [
+                "component-const-callback-array-method"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-method-out-of-vocabulary",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "server-value-module-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
@@ -14607,6 +15141,66 @@
               ]
             },
             {
+              "fixture": "server-value-child-prop-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-filter-length",
+              "limitations": [
+                "component-const-callback-array-method"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-method-out-of-vocabulary",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "server-value-module-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
@@ -15454,6 +16048,66 @@
               "fixture": "server-component-client-child-jsx-children",
               "limitations": [
                 "jsx-children-dropped-from-client-payload"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-filter-length",
+              "limitations": [
+                "component-const-callback-array-method"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-method-out-of-vocabulary",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "server-value-module-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
               ]
             },
             {
@@ -16313,6 +16967,66 @@
               ]
             },
             {
+              "fixture": "server-value-child-prop-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-filter-length",
+              "limitations": [
+                "component-const-callback-array-method"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-method-out-of-vocabulary",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "server-value-module-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
@@ -17160,6 +17874,66 @@
               "fixture": "server-component-client-child-jsx-children",
               "limitations": [
                 "jsx-children-dropped-from-client-payload"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-filter-length",
+              "limitations": [
+                "component-const-callback-array-method"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-method-out-of-vocabulary",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "server-value-module-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
               ]
             },
             {
@@ -18022,6 +18796,66 @@
               "fixture": "server-component-client-child-jsx-children",
               "limitations": [
                 "jsx-children-dropped-from-client-payload"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-filter-length",
+              "limitations": [
+                "component-const-callback-array-method"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-method-out-of-vocabulary",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "server-value-module-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
               ]
             },
             {
@@ -20359,6 +21193,78 @@
               ]
             },
             {
+              "fixture": "server-value-child-prop-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-filter-length",
+              "limitations": [
+                "component-const-callback-array-method"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-method-out-of-vocabulary",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "server-value-module-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
@@ -21494,6 +22400,78 @@
               "fixture": "server-component-client-child-jsx-children",
               "limitations": [
                 "jsx-children-dropped-from-client-payload"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-filter-length",
+              "limitations": [
+                "component-const-callback-array-method"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-method-out-of-vocabulary",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "server-value-module-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
               ]
             },
             {
@@ -23115,6 +24093,126 @@
               ]
             },
             {
+              "fixture": "server-value-child-prop-at-or",
+              "limitations": [
+                "static-seed-fallback-over-unresolved"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-filter-length",
+              "limitations": [
+                "component-const-callback-array-method"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-method-out-of-vocabulary",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-at-or",
+              "limitations": [
+                "static-seed-fallback-over-unresolved"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-module-element",
+              "limitations": [
+                "memo-array-literal-element-read"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-module-helper",
+              "limitations": [
+                "memo-helper-result-member"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "server-value-module-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-at-or",
+              "limitations": [
+                "static-seed-fallback-over-unresolved"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-filter-length",
+              "limitations": [
+                "prop-member-chain-signal-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-length",
+              "limitations": [
+                "prop-member-chain-signal-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-module-element",
+              "limitations": [
+                "module-const-array-member-signal-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-module-member",
+              "limitations": [
+                "module-const-object-member-signal-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
@@ -24349,6 +25447,78 @@
               ]
             },
             {
+              "fixture": "server-value-child-prop-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-filter-length",
+              "limitations": [
+                "component-const-callback-array-method"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-method-out-of-vocabulary",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "server-value-module-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
@@ -25535,6 +26705,78 @@
               ]
             },
             {
+              "fixture": "server-value-child-prop-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-filter-length",
+              "limitations": [
+                "component-const-callback-array-method"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-method-out-of-vocabulary",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "server-value-module-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
@@ -26700,6 +27942,78 @@
               "fixture": "server-component-client-child-jsx-children",
               "limitations": [
                 "jsx-children-dropped-from-client-payload"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-filter-length",
+              "limitations": [
+                "component-const-callback-array-method"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-method-out-of-vocabulary",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "server-value-module-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
               ]
             },
             {
@@ -27883,6 +29197,78 @@
               ]
             },
             {
+              "fixture": "server-value-child-prop-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-filter-length",
+              "limitations": [
+                "component-const-callback-array-method"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-method-out-of-vocabulary",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "server-value-module-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
@@ -29036,6 +30422,78 @@
               "fixture": "server-component-client-child-jsx-children",
               "limitations": [
                 "jsx-children-dropped-from-client-payload"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-filter-length",
+              "limitations": [
+                "component-const-callback-array-method"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-method-out-of-vocabulary",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "server-value-module-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
               ]
             },
             {
@@ -30210,6 +31668,78 @@
               "fixture": "server-component-client-child-jsx-children",
               "limitations": [
                 "jsx-children-dropped-from-client-payload"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-filter-length",
+              "limitations": [
+                "component-const-callback-array-method"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-method-out-of-vocabulary",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "server-value-module-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
               ]
             },
             {
@@ -31770,6 +33300,48 @@
               ]
             },
             {
+              "fixture": "server-value-child-prop-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-method-out-of-vocabulary",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-module-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
@@ -32659,6 +34231,48 @@
               "fixture": "server-component-client-child-jsx-children",
               "limitations": [
                 "jsx-children-dropped-from-client-payload"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-method-out-of-vocabulary",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-module-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
               ]
             },
             {
@@ -33902,6 +35516,84 @@
               ]
             },
             {
+              "fixture": "server-value-child-prop-at-or",
+              "limitations": [
+                "static-seed-fallback-over-unresolved"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-method-out-of-vocabulary",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-at-or",
+              "limitations": [
+                "static-seed-fallback-over-unresolved"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-module-element",
+              "limitations": [
+                "memo-array-literal-element-read"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-module-helper",
+              "limitations": [
+                "memo-helper-result-member"
+              ]
+            },
+            {
+              "fixture": "server-value-module-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-at-or",
+              "limitations": [
+                "static-seed-fallback-over-unresolved"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-module-element",
+              "limitations": [
+                "module-const-array-member-signal-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-module-member",
+              "limitations": [
+                "module-const-object-member-signal-seed"
+              ]
+            },
+            {
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
@@ -34842,6 +36534,48 @@
               ]
             },
             {
+              "fixture": "server-value-child-prop-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-method-out-of-vocabulary",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-module-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
@@ -35749,6 +37483,48 @@
               "fixture": "server-component-client-child-jsx-children",
               "limitations": [
                 "jsx-children-dropped-from-client-payload"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-method-out-of-vocabulary",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-module-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
               ]
             },
             {
@@ -36662,6 +38438,48 @@
               ]
             },
             {
+              "fixture": "server-value-child-prop-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-method-out-of-vocabulary",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-module-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
@@ -37566,6 +39384,48 @@
               ]
             },
             {
+              "fixture": "server-value-child-prop-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-method-out-of-vocabulary",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-module-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
@@ -38449,6 +40309,48 @@
               "fixture": "server-component-client-child-jsx-children",
               "limitations": [
                 "jsx-children-dropped-from-client-payload"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-method-out-of-vocabulary",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-module-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
               ]
             },
             {
@@ -39356,6 +41258,48 @@
               ]
             },
             {
+              "fixture": "server-value-child-prop-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-method-out-of-vocabulary",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-module-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
@@ -40206,6 +42150,24 @@
               "fixture": "optional-object-prop-member-signal-seed",
               "limitations": [
                 "prop-member-chain-signal-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-at-or",
+              "limitations": [
+                "static-seed-fallback-over-unresolved"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-at-or",
+              "limitations": [
+                "static-seed-fallback-over-unresolved"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-at-or",
+              "limitations": [
+                "static-seed-fallback-over-unresolved"
               ]
             },
             {
@@ -42313,6 +44275,60 @@
               ]
             },
             {
+              "fixture": "server-value-child-prop-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-filter-length",
+              "limitations": [
+                "component-const-callback-array-method"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-method-out-of-vocabulary",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-module-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
@@ -43160,6 +45176,60 @@
               "fixture": "server-component-client-child-jsx-children",
               "limitations": [
                 "jsx-children-dropped-from-client-payload"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-filter-length",
+              "limitations": [
+                "component-const-callback-array-method"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-method-out-of-vocabulary",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-module-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
               ]
             },
             {
@@ -44367,6 +46437,96 @@
               ]
             },
             {
+              "fixture": "server-value-child-prop-at-or",
+              "limitations": [
+                "static-seed-fallback-over-unresolved"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-filter-length",
+              "limitations": [
+                "component-const-callback-array-method"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-method-out-of-vocabulary",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-module-element",
+              "limitations": [
+                "memo-array-literal-element-read"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-module-helper",
+              "limitations": [
+                "memo-helper-result-member"
+              ]
+            },
+            {
+              "fixture": "server-value-module-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-filter-length",
+              "limitations": [
+                "prop-member-chain-signal-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-length",
+              "limitations": [
+                "prop-member-chain-signal-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-module-element",
+              "limitations": [
+                "module-const-array-member-signal-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-module-member",
+              "limitations": [
+                "module-const-object-member-signal-seed"
+              ]
+            },
+            {
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
@@ -45295,6 +47455,60 @@
               ]
             },
             {
+              "fixture": "server-value-child-prop-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-filter-length",
+              "limitations": [
+                "component-const-callback-array-method"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-method-out-of-vocabulary",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-module-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
@@ -46190,6 +48404,60 @@
               "fixture": "server-component-client-child-jsx-children",
               "limitations": [
                 "jsx-children-dropped-from-client-payload"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-filter-length",
+              "limitations": [
+                "component-const-callback-array-method"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-method-out-of-vocabulary",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-module-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
               ]
             },
             {
@@ -47079,6 +49347,60 @@
               ]
             },
             {
+              "fixture": "server-value-child-prop-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-filter-length",
+              "limitations": [
+                "component-const-callback-array-method"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-method-out-of-vocabulary",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-module-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
@@ -47980,6 +50302,60 @@
               "fixture": "server-component-client-child-jsx-children",
               "limitations": [
                 "jsx-children-dropped-from-client-payload"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-filter-length",
+              "limitations": [
+                "component-const-callback-array-method"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-method-out-of-vocabulary",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-module-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
               ]
             },
             {
@@ -48869,6 +51245,60 @@
               ]
             },
             {
+              "fixture": "server-value-child-prop-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-filter-length",
+              "limitations": [
+                "component-const-callback-array-method"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-method-out-of-vocabulary",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-module-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
@@ -49755,6 +52185,60 @@
               ]
             },
             {
+              "fixture": "server-value-child-prop-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-filter-length",
+              "limitations": [
+                "component-const-callback-array-method"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-method-out-of-vocabulary",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-module-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
@@ -50396,6 +52880,24 @@
               ]
             },
             {
+              "fixture": "server-value-child-prop-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-module-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
@@ -50889,6 +53391,24 @@
               "fixture": "record-const-index-inherited-key",
               "limitations": [
                 "record-const-index-unknown-keys"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-module-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
               ]
             },
             {
@@ -51418,6 +53938,30 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-module-helper",
+              "limitations": [
+                "memo-helper-result-member"
+              ]
+            },
+            {
+              "fixture": "server-value-module-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-module-member",
+              "limitations": [
+                "module-const-object-member-signal-seed"
+              ]
+            },
+            {
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
@@ -51932,6 +54476,24 @@
               ]
             },
             {
+              "fixture": "server-value-child-prop-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-module-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
@@ -52425,6 +54987,24 @@
               "fixture": "record-const-index-inherited-key",
               "limitations": [
                 "record-const-index-unknown-keys"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-module-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
               ]
             },
             {
@@ -52927,6 +55507,24 @@
               "fixture": "record-const-index-inherited-key",
               "limitations": [
                 "record-const-index-unknown-keys"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-module-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
               ]
             },
             {
@@ -53438,6 +56036,24 @@
               ]
             },
             {
+              "fixture": "server-value-child-prop-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-module-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
@@ -53913,6 +56529,24 @@
               "fixture": "record-const-index-inherited-key",
               "limitations": [
                 "record-const-index-unknown-keys"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-module-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
               ]
             },
             {
@@ -54409,6 +57043,24 @@
               "fixture": "record-const-index-inherited-key",
               "limitations": [
                 "record-const-index-unknown-keys"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-module-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
               ]
             },
             {
@@ -55554,6 +58206,30 @@
               ]
             },
             {
+              "fixture": "server-value-child-prop-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
               "fixture": "signal-seed-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -55801,6 +58477,30 @@
               "fixture": "ref-mount-attr",
               "limitations": [
                 "ref-effect-attr-state-ssr"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
               ]
             },
             {
@@ -56060,6 +58760,30 @@
               ]
             },
             {
+              "fixture": "server-value-child-prop-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
               "fixture": "signal-seed-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -56310,6 +59034,30 @@
               ]
             },
             {
+              "fixture": "server-value-child-prop-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
               "fixture": "signal-seed-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -56557,6 +59305,30 @@
               "fixture": "ref-mount-attr",
               "limitations": [
                 "ref-effect-attr-state-ssr"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
               ]
             },
             {
@@ -56816,6 +59588,30 @@
               ]
             },
             {
+              "fixture": "server-value-child-prop-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
               "fixture": "signal-seed-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -57063,6 +59859,30 @@
               "fixture": "ref-mount-attr",
               "limitations": [
                 "ref-effect-attr-state-ssr"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
               ]
             },
             {
@@ -57316,6 +60136,30 @@
               ]
             },
             {
+              "fixture": "server-value-child-prop-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
               "fixture": "signal-seed-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -57566,6 +60410,30 @@
               ]
             },
             {
+              "fixture": "server-value-child-prop-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-typeof-out-of-vocabulary",
+              "limitations": [
+                "server-read-unlowered-operator"
+              ]
+            },
+            {
               "fixture": "signal-seed-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -57672,6 +60540,24 @@
         },
         "go-template": {
           "gaps": [
+            {
+              "fixture": "server-value-child-prop-at-or",
+              "limitations": [
+                "static-seed-fallback-over-unresolved"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-at-or",
+              "limitations": [
+                "static-seed-fallback-over-unresolved"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-at-or",
+              "limitations": [
+                "static-seed-fallback-over-unresolved"
+              ]
+            },
             {
               "fixture": "static-seed-unresolved-left-or",
               "limitations": [
@@ -64798,6 +67684,30 @@
               ]
             },
             {
+              "fixture": "server-value-child-prop-at-or",
+              "limitations": [
+                "static-seed-fallback-over-unresolved"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-at-or",
+              "limitations": [
+                "static-seed-fallback-over-unresolved"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-at-or",
+              "limitations": [
+                "static-seed-fallback-over-unresolved"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-module-member",
+              "limitations": [
+                "module-const-object-member-signal-seed"
+              ]
+            },
+            {
               "fixture": "signal-const-object-child-prop",
               "limitations": [
                 "signal-const-object-child-prop"
@@ -67239,6 +70149,48 @@
               ]
             },
             {
+              "fixture": "server-value-child-prop-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-method-out-of-vocabulary",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-module-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
               "fixture": "signal-seed-arrow-parameter-default",
               "limitations": [
                 "arrow-parameter-default-ignored"
@@ -67984,6 +70936,48 @@
               "fixture": "record-const-index-inherited-key",
               "limitations": [
                 "record-const-index-unknown-keys"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-method-out-of-vocabulary",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-module-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
               ]
             },
             {
@@ -69053,6 +72047,78 @@
               ]
             },
             {
+              "fixture": "server-value-child-prop-at-or",
+              "limitations": [
+                "static-seed-fallback-over-unresolved"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-method-out-of-vocabulary",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-at-or",
+              "limitations": [
+                "static-seed-fallback-over-unresolved"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-module-element",
+              "limitations": [
+                "memo-array-literal-element-read"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-module-helper",
+              "limitations": [
+                "memo-helper-result-member"
+              ]
+            },
+            {
+              "fixture": "server-value-module-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-at-or",
+              "limitations": [
+                "static-seed-fallback-over-unresolved"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-module-element",
+              "limitations": [
+                "module-const-array-member-signal-seed"
+              ]
+            },
+            {
               "fixture": "signal-object-spread-init",
               "limitations": [
                 "derived-object-literal-signal"
@@ -69837,6 +72903,48 @@
               ]
             },
             {
+              "fixture": "server-value-child-prop-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-method-out-of-vocabulary",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-module-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
               "fixture": "signal-seed-arrow-parameter-default",
               "limitations": [
                 "arrow-parameter-default-ignored"
@@ -70597,6 +73705,48 @@
               ]
             },
             {
+              "fixture": "server-value-child-prop-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-method-out-of-vocabulary",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-module-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
               "fixture": "signal-seed-arrow-parameter-default",
               "limitations": [
                 "arrow-parameter-default-ignored"
@@ -71348,6 +74498,48 @@
               "fixture": "record-const-index-inherited-key",
               "limitations": [
                 "record-const-index-unknown-keys"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-method-out-of-vocabulary",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-module-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
               ]
             },
             {
@@ -72105,6 +75297,48 @@
               ]
             },
             {
+              "fixture": "server-value-child-prop-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-method-out-of-vocabulary",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-module-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
               "fixture": "signal-seed-arrow-parameter-default",
               "limitations": [
                 "arrow-parameter-default-ignored"
@@ -72844,6 +76078,48 @@
               "fixture": "record-const-index-inherited-key",
               "limitations": [
                 "record-const-index-unknown-keys"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-method-out-of-vocabulary",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-module-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
               ]
             },
             {
@@ -73598,6 +76874,48 @@
               "fixture": "record-const-index-inherited-key",
               "limitations": [
                 "record-const-index-unknown-keys"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-child-prop-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-method-out-of-vocabulary",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-module-const-module-helper",
+              "limitations": [
+                "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-method-out-of-vocabulary",
+              "limitations": [
+                "server-value-dropped-method-call"
               ]
             },
             {
@@ -75745,6 +79063,24 @@
               ]
             },
             {
+              "fixture": "server-value-child-prop-at-or",
+              "limitations": [
+                "static-seed-fallback-over-unresolved"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-at-or",
+              "limitations": [
+                "static-seed-fallback-over-unresolved"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-at-or",
+              "limitations": [
+                "static-seed-fallback-over-unresolved"
+              ]
+            },
+            {
               "fixture": "static-seed-unresolved-left-or",
               "limitations": [
                 "static-seed-fallback-over-unresolved"
@@ -76157,6 +79493,18 @@
               "fixture": "module-helper-reads-module-const-values",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-module-element",
+              "limitations": [
+                "memo-array-literal-element-read"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-module-element",
+              "limitations": [
+                "module-const-array-member-signal-seed"
               ]
             },
             {
