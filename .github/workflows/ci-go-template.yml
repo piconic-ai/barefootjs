@@ -51,7 +51,18 @@ concurrency:
 
 jobs:
   test:
+    name: test (go ${{ matrix.label }})
     if: github.event_name != 'pull_request' || (github.base_ref == 'main' && (github.event.pull_request.stack == null || github.event.pull_request.stack.position <= 1)) || (github.event.pull_request.stack.base.ref == 'main' && github.event.pull_request.stack.position >= github.event.pull_request.stack.size)
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: '1.26'
+            go-version: '1.26'
+            full: true
+          - label: floor
+            go-version-file: packages/adapter-go-template/runtime/go.mod
+            full: false
     runs-on: ubuntu-latest
     # Since the harness stopped re-parsing declarations per compile (#3666)
     # the job takes ~15-17 min on the `pr` tier (~31 min before); the
@@ -62,6 +73,7 @@ jobs:
     # (and a manual `workflow_dispatch`) run the full generated-point matrix
     # (#2278).
     env:
+      GOTOOLCHAIN: local
       BF_DATA_POINT_TIER: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'full' || 'pr' }}
 
     steps:
@@ -70,9 +82,11 @@ jobs:
       - name: Setup Go
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          # integrations/echo's go.mod requires 1.26 (labstack/echo v4.16.1);
-          # the runtime and the other integrations still declare 1.25.6.
-          go-version: '1.26'
+          # integrations/echo's go.mod requires Go 1.26 via labstack/echo v4.16.1.
+          # The floor cell uses the runtime go.mod minimum because html/template
+          # context rules vary by release (e.g. isJSType("") changed in 1.26, see #4011).
+          go-version: ${{ matrix.go-version }}
+          go-version-file: ${{ matrix.go-version-file }}
           # Its built-in cache keys on a root go.sum, which does not exist (the
           # go.sum files are under integrations/*/), so it never saves. Keep it
           # off rather than fix the key: no cross-run cache that could be
@@ -111,6 +125,7 @@ jobs:
       # accepted cost: re-running a flaky E2E step re-runs the whole job,
       # unit suite included, instead of a ~1 min E2E job.
       - name: Build integrations/echo
+        if: matrix.full
         run: cd integrations/echo && bun run build
 
       # #2327: generated components.go must not drift from the compiler.
@@ -121,12 +136,14 @@ jobs:
       # the drift check — echo carries the E2E coverage. Same gate pattern
       # as ci-compat.yml's lockfile drift check.
       - name: Build remaining Go integrations (drift-check inputs)
+        if: matrix.full
         run: |
           (cd integrations/chi && bun run build)
           (cd integrations/gin && bun run build)
           (cd integrations/nethttp && bun run build)
 
       - name: Check generated components.go for drift
+        if: matrix.full
         run: |
           if ! git diff --exit-code -- integrations/chi/components.go integrations/echo/components.go integrations/gin/components.go integrations/nethttp/components.go; then
             echo "::error::integrations/*/components.go are out of date. Run 'bun run build' in each Go integration and commit the result."
@@ -134,9 +151,11 @@ jobs:
           fi
 
       - name: Download Go dependencies
+        if: matrix.full
         run: cd integrations/echo && go mod download
 
       - name: Cache Playwright browsers
+        if: matrix.full
         id: playwright-cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -146,10 +165,11 @@ jobs:
           key: playwright-${{ runner.os }}-${{ hashFiles('**/package.json') }}
 
       - name: Install Playwright browser binaries
-        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        if: matrix.full && steps.playwright-cache.outputs.cache-hit != 'true'
         run: bunx playwright install chromium
 
       - name: Run integrations/echo E2E tests
+        if: matrix.full
         id: e2e_echo
         run: cd integrations/echo && bun run test:e2e
 
