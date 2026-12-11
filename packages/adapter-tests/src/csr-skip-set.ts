@@ -34,6 +34,11 @@ export const CSR_SKIP_FIXTURES: ReadonlySet<string> = new Set([
   // loop; SSR refuses it on the template adapters and the CSR template has
   // no value for it either.
   'computed-const-read-unlowerable',
+  // A component or module const reads a module helper's result. The template adapters
+  // refuse with BF101 under module-scope-helper-call, and the CSR template has no
+  // value for the helper call either, so the member read renders empty.
+  'server-value-component-const-module-helper',
+  'server-value-module-const-module-helper',
   // #4022: a component const initialized by an immediately invoked arrow
   // with a block body. SSR refuses it on the template adapters (BF101,
   // pinned under `const-iife-unlowered`), and the CSR template has no value
@@ -418,6 +423,9 @@ export const CSR_SKIP_FIXTURES: ReadonlySet<string> = new Set([
  * and that the entry lists the fixture.
  */
 export const CSR_RENDER_DIVERGENCES: Readonly<Record<string, { limitation: string }>> = {
+  'server-value-component-const-filter-length': { limitation: 'component-const-callback-array-method' },
+  'server-value-component-const-math-max': { limitation: 'csr-template-component-const-method-call' },
+  'server-value-component-const-upper': { limitation: 'csr-template-component-const-method-call' },
   // A `"use client"` child of a no-directive parent: the reference renders
   // it as its own root (`Avatar_*`); a client-only render builds the parent
   // in the browser too, so the child stays a slot of it (`test_s0`).

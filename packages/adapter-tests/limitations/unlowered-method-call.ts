@@ -12,5 +12,6 @@ export default defineLimitation({
     'unlowered-global-call',
     'destructure-default-shared-array',
     'destructure-default-shared-array-renamed',
+    'server-value-component-const-method-out-of-vocabulary',
   ],
 })

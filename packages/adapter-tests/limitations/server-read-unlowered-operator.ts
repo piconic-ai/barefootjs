@@ -24,5 +24,9 @@ export default defineLimitation({
     'const-typeof-prop',
     'memo-typeof-child-prop',
     'child-prop-typeof',
+    'server-value-child-prop-typeof-out-of-vocabulary',
+    'server-value-component-const-typeof-out-of-vocabulary',
+    'server-value-memo-body-typeof-out-of-vocabulary',
+    'server-value-signal-seed-typeof-out-of-vocabulary',
   ],
 })
