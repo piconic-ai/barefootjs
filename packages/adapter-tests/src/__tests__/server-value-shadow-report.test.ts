@@ -1,28 +1,34 @@
 import { expect, test } from 'bun:test'
 import { HonoAdapter } from '@barefootjs/hono/adapter'
 import { fixture } from '../../fixtures/server-value/server-value-signal-seed-typeof-out-of-vocabulary'
+import { fixture as blockMemo } from '../../fixtures/memo-block-shadowing-local-reads-typeof-const'
 import { compileFixtureJSX } from '../harness-program'
-import { collectSteps, hasBF101, renderReport } from '../server-value-shadow-report'
+import { collectSteps, measureSource, renderReport, type ShadowReport } from '../server-value-shadow-report'
 
-const loc = { file: 'c.tsx', start: { line: 4, column: 1 }, end: { line: 4, column: 2 } }
-
-test('matches BF101 by file and declaration line or by component for unlocated errors', () => {
-  const matches = (code: string, file: string, line: number) =>
-    hasBF101('C', loc, [{ code, loc: { file, start: { line } } }])
-  expect(matches('BF101', 'c.tsx', 4)).toBe(true)
-  expect(matches('BF101', 'd.tsx', 4)).toBe(false)
-  expect(matches('BF101', 'c.tsx', 5)).toBe(false)
-  expect(matches('BF021', 'c.tsx', 4)).toBe(false)
-  expect(hasBF101('C', loc, [{ code: 'BF101', component: 'D' }])).toBe(false)
-  expect(hasBF101('C', loc, [{ code: 'BF101', component: 'C' }])).toBe(true)
+test('counts a read-site BF101 for the entire source', () => {
+  const report: ShadowReport = { rows: [], failures: [] }
+  const text = blockMemo.source + `
+    export function Other() {
+      const value = createMemo(() => external())
+      return <p>{value()}</p>
+    }`
+  measureSource(report, { path: blockMemo.id, filename: 'memo.tsx', text })
+  expect(report.failures).toEqual([])
+  expect(report.rows.map(row => row.component)).toEqual(['MemoBlockShadowingLocalReadsTypeofConst', 'Other'])
+  for (const row of report.rows) {
+    expect(row.bf101).toHaveLength(9)
+    expect(row.clean).toEqual([])
+  }
 })
 
 test('renders unresolved clean rows again in the decision list', () => {
   const report = renderReport([{
-    source: 'c.tsx', component: 'C', step: { name: 'v', kind: 'refuse', origin: 'signal', reason: 'unresolved' },
+    source: 'c.tsx', component: 'C', step: { name: 'v', kind: 'refuse', origin: 'signal', cause: 'unsupported-shape', reason: 'unresolved' },
     clean: ['go-template'], bf101: ['erb'],
   }], [])
-  expect(report).toContain('| c.tsx#C | v (signal) | unresolved | go-template | erb |')
+  expect(report).toContain('- by cause (unsupported-shape): 1')
+  expect(report).toContain('### unsupported-shape (1)')
+  expect(report).toContain('| c.tsx#C | v (signal) | unsupported-shape | unresolved | go-template | erb |')
   expect(report.split('## Decision list')[1]).toContain('| c.tsx#C | v (signal) | go-template |')
   expect(renderReport([], [])).toContain('## Decision list\n\n(none)')
 })

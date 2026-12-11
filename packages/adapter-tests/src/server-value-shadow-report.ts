@@ -5,9 +5,6 @@ import { DSL_ADAPTERS } from './dsl-helper-calls'
 import { compileFixtureJSX, registerFixtureSiblingShapes } from './harness-program'
 
 type Step = NonNullable<ComponentIR['metadata']['serverValueShadow']>[number]
-type Location = { file: string; start: { line: number } }
-type Diagnostic = { code: string; loc?: Location; component?: string }
-
 interface Row {
   source: string
   component: string
@@ -19,12 +16,6 @@ interface Row {
 export interface ShadowReport {
   rows: Row[]
   failures: string[]
-}
-
-export function hasBF101(component: string, loc: Location | undefined, errors: Diagnostic[]): boolean {
-  return errors.some(error => error.code === 'BF101' && (error.loc
-    ? loc?.file === error.loc.file && loc.start.line === error.loc.start.line
-    : error.component === component))
 }
 
 export function collectSteps(source: string, compiled: CompileResult): Row[] {
@@ -45,24 +36,17 @@ interface Source {
   siblings?: Record<string, string>
 }
 
+/** BF101 today is per source file: any BF101 error from its adapter compile applies to every refusal row. */
 function classify(report: ShadowReport, source: Source, rows: Row[], name: string, adapter: TemplateAdapter) {
   if (source.siblings) registerFixtureSiblingShapes(adapter, source.siblings)
-  // CompileResult merges every export's errors. Retain ownership for unlocated diagnostics.
-  const owners = new Map<CompileResult['errors'][number], string>()
-  const generate = adapter.generate.bind(adapter)
-  adapter.generate = (ir, options) => {
-    const output = generate(ir, options)
-    for (const error of ir.errors) owners.set(error, ir.metadata.componentName)
-    return output
-  }
   const result = compileFixtureJSX(source.text, source.filename, { adapter })
   const errors = result.errors.filter(error => error.severity === 'error')
   const failures = errors.filter(error => error.code !== 'BF101')
   for (const error of failures) report.failures.push(`${source.path} (${name}): ${error.code} ${error.message}`)
-  const diagnostics = errors.map(error => ({ ...error, component: owners.get(error) }))
-  for (const { component, step, clean, bf101 } of rows) {
+  const hasBF101 = errors.some(error => error.code === 'BF101')
+  for (const { step, clean, bf101 } of rows) {
     if (step.kind !== 'refuse') continue
-    if (hasBF101(component, step.loc, diagnostics)) bf101.push(name)
+    if (hasBF101) bf101.push(name)
     else if (!failures.length) clean.push(name)
   }
 }
@@ -98,28 +82,38 @@ export function renderReport(rows: Row[], failures: string[]): string {
   const reasons = new Map<string, number>()
   const components = new Set<string>()
   const refusals: string[][] = []
-  const decisions: string[][] = []
+  const causes = new Map<Step['cause'], number>()
+  const decisions = new Map<Step['cause'], string[][]>()
   const sorted = [...rows].sort((a, b) => a.source.localeCompare(b.source) ||
     a.step.name.localeCompare(b.step.name) || a.component.localeCompare(b.component))
   for (const { source, component, step, clean, bf101 } of sorted) {
     counts[step.kind]++
+    causes.set(step.cause, (causes.get(step.cause) ?? 0) + 1)
     const id = source + '#' + component
     components.add(id)
     if (step.kind !== 'refuse') continue
     reasons.set(step.reason, (reasons.get(step.reason) ?? 0) + 1)
     const declaration = `${step.name} (${step.origin})`
     const accepted = [...clean].sort().join(', ')
-    refusals.push([id, declaration, step.reason, accepted, [...bf101].sort().join(', ')])
-    if (step.reason === 'unresolved' && clean.length) decisions.push([id, declaration, accepted])
+    refusals.push([id, declaration, step.cause, step.reason, accepted, [...bf101].sort().join(', ')])
+    if (step.reason === 'unresolved' && clean.length) {
+      const group = decisions.get(step.cause) ?? []
+      group.push([id, declaration, accepted])
+      decisions.set(step.cause, group)
+    }
   }
   return [
+    'BF101 today is per source file: any BF101 error from an adapter compile applies to every declaration in that source.',
     '## Totals', [
       ...Object.entries(counts).map(([kind, count]) => `- ${kind}: ${count}`),
+      ...[...causes].sort().map(([cause, count]) => `- by cause (${cause}): ${count}`),
       ...[...reasons].sort().map(([reason, count]) => `- refuse (${reason}): ${count}`),
       `- Components with opaque steps: ${components.size}`,
     ].join('\n'),
-    '## Refuse', table(['source', 'declaration (name, origin)', 'reason', 'clean on', 'BF101 on'], refusals),
-    '## Decision list', table(['source', 'declaration (name, origin)', 'clean on'], decisions),
+    '## Refuse', table(['source', 'declaration (name, origin)', 'cause', 'reason', 'clean on', 'BF101 on'], refusals),
+    '## Decision list', [...decisions].sort(([a], [b]) => a.localeCompare(b)).map(([cause, group]) => {
+      return `### ${cause} (${group.length})\n\n` + table(['source', 'declaration (name, origin)', 'clean on'], group)
+    }).join('\n\n') || '(none)',
     '## Compile failures', failures.length ? [...failures].sort().map(f => '- ' + escapeCell(f)).join('\n') : '(none)',
   ].join('\n\n')
 }
