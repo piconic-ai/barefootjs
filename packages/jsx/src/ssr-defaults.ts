@@ -1077,6 +1077,10 @@ function zeroArgCallResult(node: ts.CallExpression, ctx: EvalContext): EvalResul
   return name in ctx.bindings ? ctx.bindings[name] : NOT_BOUND
 }
 
+function unboundRead(ctx: EvalContext): typeof UNRESOLVED | undefined {
+  return ctx.strict ? UNRESOLVED : undefined
+}
+
 /**
  * `<base>.<name>`: `undefined` for a read off an unbound or `undefined` base
  * (`props.X`, a chain of them), `.length` of a resolved array or string, and a
@@ -1087,7 +1091,7 @@ function evalPropertyAccess(node: ts.PropertyAccessExpression, ctx: EvalContext)
   // `props.X` / `props?.X` — read of a binding we know nothing about, so
   // resolve to `undefined`. Chained access (`a.b.c`) collapses the same way
   // because the base read is already undefined.
-  if (baseResult === undefined) return ctx.strict ? UNRESOLVED : undefined
+  if (baseResult === undefined) return unboundRead(ctx)
   // `.length` of a resolved array or string is the length JS reads: this
   // evaluator runs in JS, so a string counts UTF-16 code units as the
   // reference render does (#3953).
@@ -1108,6 +1112,26 @@ function evalPropertyAccess(node: ts.PropertyAccessExpression, ctx: EvalContext)
   // key → JS `undefined`, mirroring `isElementAccessExpression`'s own
   // missing-key handling above.
   return ownMember(baseResult, node.name.text)
+}
+
+function evalLogical(node: ts.BinaryExpression, op: ts.LogicalOperator | ts.SyntaxKind.QuestionQuestionToken, ctx: EvalContext): EvalResult {
+  const left = evalNode(node.left, ctx)
+  if (left === UNRESOLVED) {
+    if (ctx.strict || op === ts.SyntaxKind.AmpersandAmpersandToken) return UNRESOLVED
+  } else {
+    switch (op) {
+      case ts.SyntaxKind.QuestionQuestionToken:
+        if (left !== null && left !== undefined) return left
+        break
+      case ts.SyntaxKind.BarBarToken:
+        if (left) return left
+        break
+      case ts.SyntaxKind.AmpersandAmpersandToken:
+        if (!left) return left
+        break
+    }
+  }
+  return evalNode(node.right, ctx)
 }
 
 function evalNode(node: ts.Expression, ctx: EvalContext): EvalResult {
@@ -1143,7 +1167,7 @@ function evalNode(node: ts.Expression, ctx: EvalContext): EvalResult {
   if (ts.isIdentifier(node)) {
     if (node.text === 'undefined') return undefined
     if (node.text in ctx.bindings) return ctx.bindings[node.text]
-    if (ctx.propsLike.has(node.text)) return ctx.strict ? UNRESOLVED : undefined
+    if (ctx.propsLike.has(node.text)) return unboundRead(ctx)
     return UNRESOLVED
   }
 
@@ -1198,7 +1222,7 @@ function evalNode(node: ts.Expression, ctx: EvalContext): EvalResult {
     // Toggle `classes` memo's `variantClasses[variant]` where `variantClasses`
     // is a seeded module-const object and `variant` resolved to `'default'`.
     const base = evalNode(node.expression, ctx)
-    if (base === undefined) return ctx.strict ? UNRESOLVED : undefined
+    if (base === undefined) return unboundRead(ctx)
     if (base === UNRESOLVED || base === null || typeof base !== 'object') return UNRESOLVED
     if (!node.argumentExpression) return UNRESOLVED
     const key = evalNode(node.argumentExpression, ctx)
@@ -1279,23 +1303,8 @@ function evalNode(node: ts.Expression, ctx: EvalContext): EvalResult {
   if (ts.isBinaryExpression(node)) {
     const op = node.operatorToken.kind
 
-    if (op === ts.SyntaxKind.QuestionQuestionToken) {
-      const l = evalNode(node.left, ctx)
-      if (ctx.strict && l === UNRESOLVED) return UNRESOLVED
-      if (l !== UNRESOLVED && l !== null && l !== undefined) return l
-      return evalNode(node.right, ctx)
-    }
-    if (op === ts.SyntaxKind.BarBarToken) {
-      const l = evalNode(node.left, ctx)
-      if (ctx.strict && l === UNRESOLVED) return UNRESOLVED
-      if (l !== UNRESOLVED && l) return l
-      return evalNode(node.right, ctx)
-    }
-    if (op === ts.SyntaxKind.AmpersandAmpersandToken) {
-      const l = evalNode(node.left, ctx)
-      if (l === UNRESOLVED) return UNRESOLVED
-      if (!l) return l
-      return evalNode(node.right, ctx)
+    if (op === ts.SyntaxKind.QuestionQuestionToken || op === ts.SyntaxKind.BarBarToken || op === ts.SyntaxKind.AmpersandAmpersandToken) {
+      return evalLogical(node, op, ctx)
     }
 
     const l = evalNode(node.left, ctx)
