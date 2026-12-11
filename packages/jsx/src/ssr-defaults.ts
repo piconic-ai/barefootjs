@@ -180,7 +180,7 @@ const NO_RETURN = Symbol('no-return')
 /** A zero-argument call of a name nothing static is bound to. */
 const NOT_BOUND = Symbol('not-bound')
 /**
- * An object member that holds a function (`{ get: () => … }`, `{ get() {…} }`).
+ * A lenient-mode object member that holds a function (`{ get: () => … }`, `{ get() {…} }`).
  * Its body is never evaluated here, so the member has no static value: the
  * object's other members still resolve, a read or call of this one does not,
  * and an object that still holds one never reaches a seed (`resultToJsonable`).
@@ -364,14 +364,14 @@ export function evaluateSeeds(metadata: IRMetadata, { strict = false }: { strict
   for (const sig of metadata.signals) {
     if (!sig.getter || sig.isModule || sig.envReader || isElidedFactoryGetter(sig)) continue
     const value = tryStaticEval(sig.initialValue, { ...scope, bindings })
-    signals.set(sig.getter, seedResult(value, strict))
+    signals.set(sig.getter, value)
     bindings[sig.getter] = value
   }
   const memos = new Map<string, EvalResult>()
   for (const memo of metadata.memos) {
     if (memo.isModule) continue
     const value = tryStaticEval(memo.computation, { ...scope, bindings, memoComputation: true })
-    memos.set(memo.name, seedResult(value, strict))
+    memos.set(memo.name, value)
     bindings[memo.name] = value
   }
   return { signals, memos }
@@ -851,11 +851,11 @@ function ownMember(base: object, key: string): EvalResult {
  * method the evaluator never models, so every coercion site asks first.
  */
 function coercible(v: unknown): boolean {
-  if (v === FUNCTION_MEMBER) return false
+  if (v === FUNCTION_MEMBER || v === UNRESOLVED) return false
   if (Array.isArray(v)) return v.every(coercible)
   if (v === null || typeof v !== 'object') return true
   if (Object.prototype.hasOwnProperty.call(v, 'toString') || Object.prototype.hasOwnProperty.call(v, 'valueOf')) return false
-  return !holdsFunctionMember(v)
+  return !holdsFunctionMember(v) && !holdsUnresolved(v)
 }
 
 /** An evaluated value a template span or `+` operand can read as a primitive. */
@@ -883,19 +883,6 @@ function operandsReadable(op: ts.SyntaxKind, l: EvalResult, r: EvalResult): bool
 function joinElements(recv: unknown[], sep: string): EvalResult {
   if (!coercible(recv)) return UNRESOLVED
   return recv.map(x => (x === null || x === undefined ? '' : `${x}`)).join(sep)
-}
-
-// Preserve evaluated siblings for server-read analysis. Consumers that need
-// the complete value check the returned tree for unresolved members.
-function seedResult(value: EvalResult, strict: boolean): EvalResult {
-  return strict ? strictSeedResult(value) : value
-}
-
-function strictSeedResult(value: unknown): unknown {
-  if (value === FUNCTION_MEMBER) return UNRESOLVED
-  if (Array.isArray(value)) return value.map(strictSeedResult)
-  if (value === null || typeof value !== 'object') return value
-  return Object.fromEntries(Object.entries(value).map(([key, member]) => [key, strictSeedResult(member)]))
 }
 
 function holdsMarker(value: unknown, marker: symbol): boolean {
@@ -1103,6 +1090,7 @@ function parseExpression(expr: string): ts.Expression | null {
 function zeroArgCallResult(node: ts.CallExpression, ctx: EvalContext): EvalResult | typeof NOT_BOUND {
   if (node.arguments.length > 0 || !ts.isIdentifier(node.expression)) return NOT_BOUND
   const name = node.expression.text
+  if (ctx.strict && ctx.bindings[name] === UNRESOLVED) return UNRESOLVED
   const called = ctx.calls ? ctx.calls(name) : NOT_BOUND
   if (called !== NOT_BOUND) return called
   return name in ctx.bindings ? ctx.bindings[name] : NOT_BOUND
@@ -1173,9 +1161,18 @@ function evalArrow(node: ts.ArrowFunction, { memoComputation, ...ctx }: EvalCont
   return result === NO_RETURN ? UNRESOLVED : result
 }
 
-function evalArrayMember(elem: ts.Expression, ctx: EvalContext): EvalResult {
-  if (ctx.strict && isStoredFunction(unwrapJsxTransparent(elem))) return FUNCTION_MEMBER
-  return evalNode(elem, ctx)
+/** A stored function preserves its slot. Any other failed evaluation invalidates the literal. */
+function evalContainerMember(
+  node: ts.Expression | ts.MethodDeclaration,
+  container: 'array' | 'object',
+  ctx: EvalContext,
+): { value: EvalResult } | undefined {
+  const storedFunction = ts.isMethodDeclaration(node) || (
+    (ctx.strict || container === 'object') && isStoredFunction(ctx.strict ? unwrapJsxTransparent(node) : node)
+  )
+  if (storedFunction) return { value: ctx.strict ? UNRESOLVED : FUNCTION_MEMBER }
+  const value = evalNode(node, ctx)
+  return value === UNRESOLVED ? undefined : { value }
 }
 
 function evalNode(node: ts.Expression, ctx: EvalContext): EvalResult {
@@ -1227,11 +1224,12 @@ function evalNode(node: ts.Expression, ctx: EvalContext): EvalResult {
       } else {
         return UNRESOLVED
       }
-      const v = isFunctionMember(prop) ? FUNCTION_MEMBER : evalNode((prop as ts.PropertyAssignment).initializer, ctx)
-      if (v === UNRESOLVED) return UNRESOLVED
+      const initializer = ts.isMethodDeclaration(prop) ? prop : prop.initializer
+      const member = evalContainerMember(initializer, 'object', ctx)
+      if (!member) return UNRESOLVED
       // An `undefined` member is a present key holding `undefined`; the
       // manifest carries it as `{"$undef": true}` (`encodeUndefinedMembers`).
-      obj[key] = v
+      obj[key] = member.value
     }
     return obj
   }
@@ -1240,9 +1238,9 @@ function evalNode(node: ts.Expression, ctx: EvalContext): EvalResult {
     const arr: unknown[] = []
     for (const elem of node.elements) {
       if (ts.isOmittedExpression(elem)) return UNRESOLVED
-      const v = evalArrayMember(elem, ctx)
-      if (v === UNRESOLVED) return UNRESOLVED
-      arr.push(v)
+      const member = evalContainerMember(elem, 'array', ctx)
+      if (!member) return UNRESOLVED
+      arr.push(member.value)
     }
     return arr
   }

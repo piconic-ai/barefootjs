@@ -75,6 +75,25 @@ describe('evaluateSeeds modes', () => {
   })
 
   const memoCases = [
+    ["() => [() => false].map(fn => fn() ? 'yes' : 'no')", ['no'], UNRESOLVED],
+    ["() => [() => false].map(outer => outer() ? 'yes' : 'no')", ['yes'], UNRESOLVED],
+    ['() => [() => false].map(fn => fn())', [false], UNRESOLVED],
+    ['() => [() => false].filter(fn => fn())', UNRESOLVED, UNRESOLVED],
+    ['() => [() => false].find(fn => fn())', UNRESOLVED, UNRESOLVED],
+    ['() => [() => false].some(fn => fn())', UNRESOLVED, UNRESOLVED],
+    ['() => [() => false].every(fn => fn())', UNRESOLVED, UNRESOLVED],
+    ['() => { const arr = [() => false]; return arr[0]() }', UNRESOLVED, UNRESOLVED],
+    ["() => { const arr = [() => false]; return arr.at(0) ? 'a' : 'b' }", UNRESOLVED, UNRESOLVED],
+    ['() => { const arr = [() => false]; return `${arr[0]}` }', 'false', UNRESOLVED],
+    ['() => { const arr = [() => false]; return !arr[0] }', true, UNRESOLVED],
+    ['() => { const arr = [() => false]; return typeof arr[0] }', UNRESOLVED, UNRESOLVED],
+    ['() => { const obj = { fn: () => false }; return obj.fn() }', UNRESOLVED, UNRESOLVED],
+    ["() => { const obj = { fn: () => false }; return obj.fn ? 'a' : 'b' }", UNRESOLVED, UNRESOLVED],
+    ['() => { const obj = { fn: () => false }; return ({ ...obj }).fn }', UNRESOLVED, UNRESOLVED],
+    ['() => { const obj = { fn: () => false }; return Object.keys(obj).length }', UNRESOLVED, UNRESOLVED],
+    ['() => [[() => false]].join()', 'false', UNRESOLVED],
+    ['() => [() => false, 7][1]', 7, 7],
+    ['() => [missing, 7][1]', UNRESOLVED, UNRESOLVED],
     ['() => () => 42', 42, UNRESOLVED],
     ['() => { return () => 1 }', 1, UNRESOLVED],
     ['() => 42', 42, 42],
@@ -86,12 +105,13 @@ describe('evaluateSeeds modes', () => {
       const metadata = metadataFor(`
         import { createMemo } from '@barefootjs/client'
         function Example() {
+          function outer() { return true }
           const value = createMemo(${computation})
           return <p>{value()}</p>
         }
       `)
-      expect(evaluateSeeds(metadata).memos.get('value')).toBe(lenient)
-      expect(evaluateSeeds(metadata, { strict: true }).memos.get('value')).toBe(strict)
+      expect(evaluateSeeds(metadata).memos.get('value')).toEqual(lenient)
+      expect(evaluateSeeds(metadata, { strict: true }).memos.get('value')).toEqual(strict)
     })
   }
 

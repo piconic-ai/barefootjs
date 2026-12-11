@@ -34,6 +34,7 @@ const cases = [
   { title: 'memo through const', body: 'const value = createMemo(() => external()); const alias = value()', jsx: '<p>{alias}</p>', kind: 'refuse', reason: 'unresolved', origin: 'memo' },
   { title: 'static module number', preamble: 'const BASE = 42', body: 'const [value] = createSignal(BASE)', kind: 'static', value: 42 },
   { title: 'function-valued signal', body: 'const [value] = createSignal(() => 42)', kind: 'refuse', reason: 'unresolved' },
+  { title: 'memo calling a stored callback', body: "const value = createMemo(() => [() => false].map(fn => fn() ? 'yes' : 'no'))", origin: 'memo', kind: 'refuse', reason: 'unresolved' },
   { title: 'memo storing a callback', body: "const value = createMemo(() => { const fn = () => c.x; return { label: 'ok', fn: () => c.x } }); const label = createMemo(() => value().label)", preamble: 'const c = { x: typeof [] }', jsx: '<p>{label()}</p>', origin: 'memo', kind: 'refuse', reason: 'unresolved' },
   { title: 'lossy nested value', preamble: 'const BASE = [-0]', body: 'const [value] = createSignal(BASE)', kind: 'refuse', reason: 'unresolved' },
   { title: 'operator', body: 'const [value] = createSignal(typeof props.label)', kind: 'refuse', reason: 'operator' },
