@@ -265,8 +265,12 @@ entry moves from `silent` to `refusal`; or a **regression**, where a correct ren
 lost and the emitter or the scope is fixed instead. Where the declaration is in an
 adapter-tests fixture, the render comparison decides which; for `ui/` and `site/`
 components, which no suite renders, S5a renders the affected component on the adapter
-once by hand and records the result in the PR body. Nothing is accepted on the ground
-that it "probably" rendered right.
+once by hand and records the result in the PR body. The fixture runner returns as soon
+as a pinned diagnostic is found and never renders, so the evidence has to be captured
+before the pin goes in: S5a renders the declaration on the pre-S5a revision with the same
+inputs and compares it with the Hono reference (or a hand-verified expectation). That
+comparison is what separates an existing wrong value from a newly rejected correct
+render. Nothing is accepted on the ground that it "probably" rendered right.
 
 What this changes in the plan of work: S5a is larger than first sketched (the plan
 scope widens, not just a relabel), and the refusals S5a introduces are the 16 + 6 + 6 + 1
