@@ -4,6 +4,7 @@ import {
   extractBfPOccurrences,
   jsonDeepEqual,
   compareHydrationProps,
+  userPropsView,
 } from '../hydration-props-conformance'
 
 describe('decodeHtmlEntities', () => {
@@ -251,5 +252,143 @@ describe('compareHydrationProps', () => {
     expect(result.matched).toBe(0)
     expect(result.divergences).toHaveLength(0)
     expect(result.adapterEmitsNothing).toBe(false)
+  })
+})
+
+describe('JS-runtime mount plumbing is not part of the bf-p contract', () => {
+  // The Hono reference also boards the `children` subtree and the `__bf*`
+  // mount keys into bf-p; a template adapter renders composed children into
+  // markup, so it has nothing of that kind to emit.
+  const plumbed = `<div bf-s="Foo_test" bf-p='{"label":"a","children":{"t":"x"},"__instanceId":"Foo_1","__bfChild":true}'>x</div>`
+
+  test('userPropsView drops top-level children and __bf* keys and keeps user props', () => {
+    expect(
+      userPropsView({ label: 'a', children: { t: 'x' }, __instanceId: 'i', __bfMount: 1 }),
+    ).toEqual({ label: 'a' })
+  })
+
+  test('userPropsView keeps a children or __bf* key nested inside a user prop', () => {
+    const value = { config: { children: 1, __bfX: 2 } }
+    expect(userPropsView(value)).toEqual(value)
+  })
+
+  test('userPropsView returns a non-object value unchanged', () => {
+    expect(userPropsView([1, 2])).toEqual([1, 2])
+    expect(userPropsView('s')).toBe('s')
+    expect(userPropsView(null)).toBeNull()
+  })
+
+  test('an adapter payload with only the user props matches the plumbed reference', () => {
+    const adapter = `<div bf-s="Foo_test" bf-p='{"label":"a"}'>x</div>`
+    const result = compareHydrationProps(plumbed, adapter)
+    expect(result.matched).toBe(1)
+    expect(result.divergences).toHaveLength(0)
+  })
+
+  test('a real user-prop mismatch is still reported, and the detail omits the plumbing', () => {
+    const adapter = `<div bf-s="Foo_test" bf-p='{"label":"b"}'>x</div>`
+    const result = compareHydrationProps(plumbed, adapter)
+    expect(result.divergences).toHaveLength(1)
+    expect(result.divergences[0].kind).toBe('value-mismatch')
+    expect(result.divergences[0].detail).toContain('reference={"label":"a"}')
+  })
+
+  test('a children or __bf* key the ADAPTER emits is still a mismatch (the #1952 leak)', () => {
+    const adapter = `<div bf-s="Foo_test" bf-p='{"label":"a","children":{"t":"x"}}'>x</div>`
+    const result = compareHydrationProps(plumbed, adapter)
+    expect(result.divergences.map((d) => d.kind)).toEqual(['value-mismatch'])
+  })
+
+  test('a reference-only occurrence that is entirely plumbing is declared absent, not missing', () => {
+    const reference = `<div bf-s="Foo_test" bf-p='{"children":{"t":"x"},"__bfChild":true}'>x</div>`
+    const adapter = `<div bf-s="Foo_test">x</div>`
+    const result = compareHydrationProps(reference, adapter)
+    expect(result.divergences).toHaveLength(0)
+    expect(result.declaredAbsent).toBe(1)
+    expect(result.adapterEmitsNothing).toBe(false)
+  })
+
+  test('a reference-only occurrence with a real user prop is still missing-in-adapter', () => {
+    const adapter = `<div bf-s="Foo_test">x</div>`
+    const result = compareHydrationProps(plumbed, adapter)
+    expect(result.divergences.map((d) => d.kind)).toEqual(['missing-in-adapter'])
+    expect(result.declaredAbsent).toBe(0)
+    expect(result.adapterEmitsNothing).toBe(true)
+  })
+
+  test('an empty reference payload is not plumbing, so it is still missing-in-adapter', () => {
+    const reference = `<div bf-s="Foo_test" bf-p='{}'>x</div>`
+    const adapter = `<div bf-s="Foo_test">x</div>`
+    const result = compareHydrationProps(reference, adapter)
+    expect(result.divergences.map((d) => d.kind)).toEqual(['missing-in-adapter'])
+    expect(result.declaredAbsent).toBe(0)
+  })
+
+  test('a plumbing-only reference does not take the adapter occurrence of a later real one', () => {
+    // Same scope, plumbing-only first: document order must not decide the pairing.
+    const reference =
+      `<div bf-s="Foo_test" bf-p='{"children":{"t":"x"}}'>x</div>` +
+      `<div bf-s="Foo_test" bf-p='{"label":"a"}'>y</div>`
+    const adapter = `<div bf-s="Foo_test" bf-p='{"label":"a"}'>y</div>`
+    const result = compareHydrationProps(reference, adapter)
+    expect(result.matched).toBe(1)
+    expect(result.divergences).toHaveLength(0)
+    expect(result.declaredAbsent).toBe(1)
+  })
+
+  test('positional fallback gives a real reference the adapter occurrence before a plumbing-only one', () => {
+    const reference =
+      `<div bf-p='{"__bfChild":true}'>x</div>` + `<div bf-p='{"label":"a"}'>y</div>`
+    const adapter = `<div bf-p='{"label":"a"}'>y</div>`
+    const result = compareHydrationProps(reference, adapter)
+    expect(result.matched).toBe(1)
+    expect(result.divergences).toHaveLength(0)
+    expect(result.declaredAbsent).toBe(1)
+  })
+
+  test('an adapter that keeps {} for the plumbing-only reference still pairs it in document order', () => {
+    const reference =
+      `<div bf-s="Foo_test" bf-p='{"children":{"t":"x"}}'>x</div>` +
+      `<div bf-s="Foo_test" bf-p='{"label":"a"}'>y</div>`
+    const adapter =
+      `<div bf-s="Foo_test" bf-p='{}'>x</div>` + `<div bf-s="Foo_test" bf-p='{"label":"a"}'>y</div>`
+    const result = compareHydrationProps(reference, adapter)
+    expect(result.matched).toBe(2)
+    expect(result.divergences).toHaveLength(0)
+    expect(result.declaredAbsent).toBe(0)
+  })
+
+  test('the same holds through the positional fallback when there is no bf-s', () => {
+    const reference =
+      `<div bf-p='{"__bfChild":true}'>x</div>` + `<div bf-p='{"label":"a"}'>y</div>`
+    const adapter = `<div bf-p='{}'>x</div>` + `<div bf-p='{"label":"a"}'>y</div>`
+    const result = compareHydrationProps(reference, adapter)
+    expect(result.matched).toBe(2)
+    expect(result.divergences).toHaveLength(0)
+  })
+
+  test('a skipped plumbing-only reference cannot claim a later required {} payload', () => {
+    const reference =
+      `<div bf-s="Foo_test" bf-p='{"children":{"t":"x"}}'>a</div>` +
+      `<div bf-s="Foo_test" bf-p='{"label":"a"}'>b</div>` +
+      `<div bf-s="Foo_test" bf-p='{}'>c</div>`
+    const adapter =
+      `<div bf-s="Foo_test" bf-p='{"label":"a"}'>b</div>` + `<div bf-s="Foo_test" bf-p='{}'>c</div>`
+    const result = compareHydrationProps(reference, adapter)
+    expect(result.matched).toBe(2)
+    expect(result.divergences).toHaveLength(0)
+    expect(result.declaredAbsent).toBe(1)
+  })
+
+  test('the same holds through the positional fallback when there is no bf-s', () => {
+    const reference =
+      `<div bf-p='{"__bfChild":true}'>a</div>` +
+      `<div bf-p='{"label":"a"}'>b</div>` +
+      `<div bf-p='{}'>c</div>`
+    const adapter = `<div bf-p='{"label":"a"}'>b</div>` + `<div bf-p='{}'>c</div>`
+    const result = compareHydrationProps(reference, adapter)
+    expect(result.matched).toBe(2)
+    expect(result.divergences).toHaveLength(0)
+    expect(result.declaredAbsent).toBe(1)
   })
 })
