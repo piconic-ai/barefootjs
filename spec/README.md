@@ -17,6 +17,10 @@ normative documents for contributors and adapter authors; user-facing docs live 
 - [`dsl-adapter-shared-lowering.md`](./dsl-adapter-shared-lowering.md) — design note (#3426):
   which functions the eight DSL template adapters duplicate, which of them are one
   semantic decision spelled eight times, and the follow-up work to share them.
+- [`server-value-evaluation.md`](./server-value-evaluation.md) — design note (#4159): who
+  decides the value of each signal seed, memo and const the server render reads, the step
+  kinds, the strict evaluator, the shared refusal rule and the ledger test that holds every
+  template adapter to "a value or BF101".
 - [`js-primitive-semantics.md`](./js-primitive-semantics.md) — design note (#3824): one
   Phase-1 decision per JS primitive operation (native operator or runtime helper), the
   shared helpers, and the vectors that pin them on every runtime.
