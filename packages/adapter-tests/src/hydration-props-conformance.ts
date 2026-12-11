@@ -31,6 +31,18 @@
  * is the follow-up once the inventory this module produces has been
  * triaged into `known-limitation` issues + pins.
  *
+ * JS-runtime mount plumbing is not part of the contract. The reference
+ * (Hono) payload also carries the `children` subtree and the `__bf*`
+ * mount keys (`__instanceId`, `__bfChild`, `__bfParent`, `__bfMount`):
+ * state the JS runtime needs to mount a child, which a template adapter
+ * has no tree to emit because it renders composed children into markup
+ * server-side. `userPropsView` removes them from the REFERENCE side before
+ * comparing, and an unpaired reference occurrence left with nothing after
+ * that is declared absent, not `missing-in-adapter`. The rule is
+ * structural (key shape), never per adapter. The adapter side is left
+ * whole, so a `children` or `__bf*` key an adapter does emit still shows up
+ * as a mismatch (the #1952 leak).
+ *
  * Constraint this oracle depends on: each `test-render.ts` harness's
  * `_props(...)` seeding must mirror production's own call verbatim —
  * the caller's raw fixture props, unmodified (no defaults, no
@@ -249,6 +261,49 @@ export function jsonDeepEqual(a: unknown, b: unknown): boolean {
 }
 
 // ---------------------------------------------------------------------------
+// JS-runtime mount plumbing
+// ---------------------------------------------------------------------------
+
+/**
+ * Whether a top-level payload key is JS-runtime mount plumbing, not a user
+ * prop: `children`, `__instanceId` (the one mount key without the `__bf`
+ * prefix) and every `__bf*` key.
+ */
+export function isMountPlumbingKey(key: string): boolean {
+  return key === 'children' || key === '__instanceId' || key.startsWith('__bf')
+}
+
+/**
+ * The reference payload as the user-props contract: a plain-object value
+ * without its top-level mount-plumbing keys. Any other value (array,
+ * primitive, `null`) is returned as is. Only top-level keys are removed, so a
+ * `children` or `__bf*` key nested inside a user prop stays user data.
+ */
+export function userPropsView(value: unknown): unknown {
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) return value
+  const kept: Record<string, unknown> = {}
+  for (const [key, v] of Object.entries(value as Record<string, unknown>)) {
+    if (!isMountPlumbingKey(key)) kept[key] = v
+  }
+  return kept
+}
+
+/**
+ * True when a reference occurrence parsed to a plain object that is nothing
+ * but mount plumbing (so its user-props view is `{}` while the payload was
+ * not). An adapter without that plumbing has nothing to emit for it. An
+ * originally empty payload is not plumbing-only, and a parse failure is
+ * never declared absent.
+ */
+function isPlumbingOnly(occ: BfPOccurrence): boolean {
+  if (occ.parseError !== undefined) return false
+  const v = occ.value
+  if (v === null || typeof v !== 'object' || Array.isArray(v)) return false
+  const keys = Object.keys(v as Record<string, unknown>)
+  return keys.length > 0 && keys.every(isMountPlumbingKey)
+}
+
+// ---------------------------------------------------------------------------
 // Comparison
 // ---------------------------------------------------------------------------
 
@@ -285,6 +340,12 @@ export interface HydrationPropsComparisonResult {
    * this render path) rather than a per-value bug.
    */
   adapterEmitsNothing: boolean
+  /**
+   * Reference occurrences with no adapter counterpart whose payload is
+   * entirely mount plumbing (see `userPropsView`): declared absent by rule,
+   * so they are neither a divergence nor counted toward `adapterEmitsNothing`.
+   */
+  declaredAbsent: number
 }
 
 /**
@@ -305,18 +366,41 @@ export function compareHydrationProps(
   return compareOccurrences(referenceOccurrences, adapterOccurrences)
 }
 
-/** Same as `compareHydrationProps`, but takes pre-extracted occurrence lists (for callers that already extracted both sides, e.g. to report tag/bf-s context alongside the comparison). */
-export function compareOccurrences(
+interface OccurrencePairing {
+  pairs: Array<[BfPOccurrence, BfPOccurrence]>
+  refUnpaired: BfPOccurrence[]
+  adpUnpaired: BfPOccurrence[]
+}
+
+/**
+ * Take the first reference candidate in `queue` that `adp` can pair with,
+ * keeping document order. A plumbing-only reference (see `userPropsView`) is
+ * optional: it is taken only by an adapter occurrence that is itself empty
+ * (`{}`). Any plumbing-only candidate passed over to reach the match is
+ * retired: it leaves the queue for good, so a later adapter occurrence cannot
+ * claim it out of order (it is declared absent, or paired by the next pass).
+ * `ref` is undefined, and the queue untouched, when no candidate fits.
+ */
+function takeCandidate(
+  queue: BfPOccurrence[],
+  adp: BfPOccurrence,
+): { ref?: BfPOccurrence; skipped: BfPOccurrence[] } {
+  const idx = queue.findIndex((ref) => !isPlumbingOnly(ref) || jsonDeepEqual({}, adp.value))
+  if (idx === -1) return { skipped: [] }
+  const taken = queue.splice(0, idx + 1)
+  return { ref: taken[idx], skipped: taken.slice(0, idx) }
+}
+
+/** The fixed pairing rule documented on `compareHydrationProps`. */
+function pairOccurrences(
   referenceOccurrences: BfPOccurrence[],
   adapterOccurrences: BfPOccurrence[],
-): HydrationPropsComparisonResult {
-  const refRemaining = [...referenceOccurrences]
-  const adpRemaining = [...adapterOccurrences]
+): OccurrencePairing {
   const pairs: Array<[BfPOccurrence, BfPOccurrence]> = []
 
   // Pass 1: pair by normalized bf-s, in document order within each key.
   const refByBfS = new Map<string, BfPOccurrence[]>()
-  for (const occ of refRemaining) {
+  for (const occ of referenceOccurrences) {
     if (occ.bfS === null) continue
     const list = refByBfS.get(occ.bfS) ?? []
     list.push(occ)
@@ -324,25 +408,35 @@ export function compareOccurrences(
   }
   const consumedRef = new Set<BfPOccurrence>()
   const consumedAdp = new Set<BfPOccurrence>()
-  for (const adp of adpRemaining) {
+  for (const adp of adapterOccurrences) {
     if (adp.bfS === null) continue
     const candidates = refByBfS.get(adp.bfS)
-    if (!candidates || candidates.length === 0) continue
-    const ref = candidates.shift()!
+    const ref = candidates && takeCandidate(candidates, adp).ref
+    if (!ref) continue
     pairs.push([ref, adp])
     consumedRef.add(ref)
     consumedAdp.add(adp)
   }
 
   // Pass 2: pair whatever's left, positionally in original document order.
-  const refLeftover = refRemaining.filter((o) => !consumedRef.has(o))
-  const adpLeftover = adpRemaining.filter((o) => !consumedAdp.has(o))
-  const positionalCount = Math.min(refLeftover.length, adpLeftover.length)
-  for (let i = 0; i < positionalCount; i++) {
-    pairs.push([refLeftover[i], adpLeftover[i]])
+  const pool = referenceOccurrences.filter((o) => !consumedRef.has(o))
+  const retired: BfPOccurrence[] = []
+  const adpUnpaired: BfPOccurrence[] = []
+  for (const adp of adapterOccurrences.filter((o) => !consumedAdp.has(o))) {
+    const { ref, skipped } = takeCandidate(pool, adp)
+    retired.push(...skipped)
+    if (ref) pairs.push([ref, adp])
+    else adpUnpaired.push(adp)
   }
-  const refUnpaired = refLeftover.slice(positionalCount)
-  const adpUnpaired = adpLeftover.slice(positionalCount)
+  return { pairs, refUnpaired: [...retired, ...pool], adpUnpaired }
+}
+
+/** Same as `compareHydrationProps`, but takes pre-extracted occurrence lists (for callers that already extracted both sides, e.g. to report tag/bf-s context alongside the comparison). */
+export function compareOccurrences(
+  referenceOccurrences: BfPOccurrence[],
+  adapterOccurrences: BfPOccurrence[],
+): HydrationPropsComparisonResult {
+  const { pairs, refUnpaired, adpUnpaired } = pairOccurrences(referenceOccurrences, adapterOccurrences)
 
   const divergences: BfPDivergence[] = []
   let matched = 0
@@ -366,19 +460,24 @@ export function compareOccurrences(
       })
       continue
     }
-    if (jsonDeepEqual(ref.value, adp.value)) {
+    if (jsonDeepEqual(userPropsView(ref.value), adp.value)) {
       matched++
     } else {
       divergences.push({
         kind: 'value-mismatch',
         referenceOccurrence: ref,
         adapterOccurrence: adp,
-        detail: `reference=${JSON.stringify(ref.value)} adapter=${JSON.stringify(adp.value)}`,
+        detail: `reference=${JSON.stringify(userPropsView(ref.value))} adapter=${JSON.stringify(adp.value)}`,
       })
     }
   }
 
+  let declaredAbsent = 0
   for (const ref of refUnpaired) {
+    if (isPlumbingOnly(ref)) {
+      declaredAbsent++
+      continue
+    }
     divergences.push({
       kind: 'missing-in-adapter',
       referenceOccurrence: ref,
@@ -398,6 +497,8 @@ export function compareOccurrences(
     adapterCount: adapterOccurrences.length,
     matched,
     divergences,
-    adapterEmitsNothing: referenceOccurrences.length > 0 && adapterOccurrences.length === 0,
+    adapterEmitsNothing:
+      referenceOccurrences.some((o) => !isPlumbingOnly(o)) && adapterOccurrences.length === 0,
+    declaredAbsent,
   }
 }

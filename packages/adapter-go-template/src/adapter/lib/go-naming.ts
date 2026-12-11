@@ -120,7 +120,7 @@ export function isSynthStructFieldKey(key: string): boolean {
  * Source-key → Go-field-name pairs for a struct's properties, deduped
  * first-wins on the Go name (two source keys that sanitize to the same Go
  * identifier can't both get a field). The name-only half of
- * `structFieldsFor` (`go-template-adapter.ts`) — factored out so a caller
+ * `structFieldsFor` (`type/struct-decls.ts`) — factored out so a caller
  * that only needs the name mapping (not `structFieldsFor`'s Go
  * type-per-field, which needs a `GoEmitContext`) can share the exact same
  * dedup rule instead of re-deriving it (`registerChildComponentShape`, #2925).
@@ -152,4 +152,9 @@ export function slotIdToFieldSuffix(slotId: string): string {
   }
   // Fallback for non-standard IDs.
   return cleanId.replace('slot_', 'Slot')
+}
+
+/** Convert a field name to its JSON tag (camelCase). */
+export function toJsonTag(name: string): string {
+  return name.charAt(0).toLowerCase() + name.slice(1)
 }

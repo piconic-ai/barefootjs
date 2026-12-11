@@ -259,6 +259,23 @@ function withoutOptional(actual: Set<string>, required: Set<string>, all: Set<st
   return [...actual].filter((id) => required.has(id) || !all.has(id)).sort()
 }
 
+export function markerIdViolations(actual: MarkerIdSets, expected: MarkerIdSets, all: MarkerIdSets): string[] {
+  const violations: string[] = []
+  function compare(label: string, found: string[], wanted: string[]) {
+    if (found.length !== wanted.length || found.some((id, i) => id !== wanted[i])) {
+      violations.push(`${label}: expected ${JSON.stringify(wanted)}, got ${JSON.stringify(found)}`)
+    }
+  }
+
+  for (const kind of ['slots', 'conds', 'loops', 'loopEnds'] as const) {
+    const irKind = kind === 'loopEnds' ? 'loops' : kind
+    compare(kind, withoutOptional(actual[kind], expected[irKind], all[irKind]), [...expected[irKind]].sort())
+  }
+  // Optional loops may be omitted only as a pair.
+  compare('loop ends matching emitted starts', [...actual.loopEnds].sort(), [...actual.loops].sort())
+  return violations
+}
+
 /**
  * Extract marker ids from a target-language template string.
  *
@@ -386,13 +403,7 @@ export function runMarkerConformance(opts: RunMarkerConformanceOptions): void {
           return
         }
         const actual = extractTemplateMarkerIds(output.template)
-        expect(withoutOptional(actual.slots, expected.slots, all.slots)).toEqual([...expected.slots].sort())
-        expect(withoutOptional(actual.conds, expected.conds, all.conds)).toEqual([...expected.conds].sort())
-        expect(withoutOptional(actual.loops, expected.loops, all.loops)).toEqual([...expected.loops].sort())
-        // Boundary-pair contract: every loop id must ALSO close with its
-        // `/loop:<id>` end marker. The IR carries one loop-id set; the
-        // template's start and end sets must both match it (#2066).
-        expect(withoutOptional(actual.loopEnds, expected.loops, all.loops)).toEqual([...expected.loops].sort())
+        expect(markerIdViolations(actual, expected, all)).toEqual([])
       })
     }
   })

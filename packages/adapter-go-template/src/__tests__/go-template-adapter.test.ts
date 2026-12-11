@@ -2897,6 +2897,16 @@ export function Demo() {
     })
   })
 
+  test('emits a conditional script type name through an action on every Go version', () => {
+    const { template } = compileAndGenerate(`
+function C({ kind }: { kind?: string }) {
+  return <div><script type={kind}></script><input type={kind} /></div>
+}
+`)
+    expect(template).toContain('{{if ne .Kind nil}}{{bf_attr_name "type"}}="{{.Kind}}"{{end}}')
+    expect(template).toContain('{{if ne .Kind nil}}type="{{.Kind}}"{{end}}')
+  })
+
   describe('nullish optional-attribute omission (textarea rows)', () => {
     // An optional, no-default prop whose Go field type resolves to
     // `interface{}` (nillable) is emitted with a `ne .X nil` guard so an

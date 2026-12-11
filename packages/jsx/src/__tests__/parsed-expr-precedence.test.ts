@@ -188,6 +188,18 @@ describe('arrow bodies, arguments and elements', () => {
 })
 
 describe('a nested node the parser leaves unsupported', () => {
+  test('a spread keeps its own source inside the analyzer wrapper (#3982)', () => {
+    const tree = parseExpression("([...b, 'z'])")
+    expect(tree.kind === 'array-literal' && tree.elements[0]).toMatchObject({ kind: 'unsupported', raw: '...b' })
+    expect(stringifyParsedExpr(tree)).toBe('[...b, "z"]')
+  })
+
+  test('spreads print in nested arrays, call arguments and adjacent elements', () => {
+    expectRoundTrip("([[...b], 'z'])", '[[...b], "z"]')
+    expectRoundTrip('(f(...x))', 'f(...x)')
+    expectRoundTrip('([...b, ...c])', '[...b, ...c]')
+  })
+
   test('keeps its own source text and is grouped as an operand', () => {
     const tree = parseExpression('(await a).k')
     expect(stringifyParsedExpr(tree)).toBe('(await a).k')

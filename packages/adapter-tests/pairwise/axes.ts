@@ -28,6 +28,7 @@ export const STRUCTURE_VALUES = [
   'nested-loop-depth-2',
   'component-row-root-loop',
   'fragment-row-loop',
+  'keyed-fragment-row-loop',
   'preamble-builder-body',
   'conditional-ternary',
   'early-return',
@@ -86,7 +87,7 @@ export const AXIS_VALUES: { readonly [K in AxisName]: readonly AxisCombo[K][] } 
 }
 
 /**
- * The eight `structure` values whose row body sits inside a `.map()` (or
+ * The nine `structure` values whose row body sits inside a `.map()` (or
  * `.flatMap()`) call over an array. The remaining four (`conditional-ternary`,
  * `early-return`, `child-component`, `fragment`) have no per-row iteration —
  * `event`/`callback` values that only make sense against iteration (see the
@@ -101,6 +102,7 @@ export function isLoopStructure(structure: StructureValue): boolean {
     structure === 'nested-loop-depth-2' ||
     structure === 'component-row-root-loop' ||
     structure === 'fragment-row-loop' ||
+    structure === 'keyed-fragment-row-loop' ||
     structure === 'preamble-builder-body'
   )
 }
@@ -110,8 +112,8 @@ export function isLoopStructure(structure: StructureValue): boolean {
  * (and so without `data-pw-event`) BY DESIGN — see `CONDITIONAL_TERNARY_TEMPLATE`
  * / `EARLY_RETURN_BODY` in `compose.ts`. Which branch actually renders on
  * first SSR is decided entirely by `stateInitialValueIsTruthy(state)` — NOT
- * by the `event` axis. A real `bun run pairwise:generate` sweep of all 97
- * cases found the split is 100% consistent along exactly this table:
+ * by the `event` axis. A real `bun run pairwise:generate` sweep
+ * found the split is 100% consistent along exactly this table:
  * falsy-seeded states (`signal`, `memo`, `getter-elided-signal`, all
  * seeded/derived from `0`) never render the row; truthy-seeded ones
  * (`prop`, `prop-shadowing-signal`, sampled at `7`) always do. See

@@ -390,11 +390,12 @@ export function isGoNonPlainDataAttrName(name: string): boolean {
  * instead of as literal text: html/template does not classify an
  * action-supplied (`template.HTMLAttr`) name, so the value that follows is
  * escaped as plain attribute text whatever its shape — a bare action, a
- * template literal's text-plus-actions, an `{{if}}` chain. Every other name
- * is returned unchanged.
+ * template literal's text-plus-actions, an `{{if}}` chain. A conditional script
+ * type also uses the action so Go 1.25 keeps both branches in script context.
  */
-export function goAttrNameToken(name: string): string {
-  return isGoNonPlainDataAttrName(name) ? `{{bf_attr_name ${JSON.stringify(name)}}}` : name
+export function goAttrNameToken(name: string, onScript = false): string {
+  const scriptType = onScript && name.toLowerCase() === 'type'
+  return scriptType || isGoNonPlainDataAttrName(name) ? `{{bf_attr_name ${JSON.stringify(name)}}}` : name
 }
 
 /**

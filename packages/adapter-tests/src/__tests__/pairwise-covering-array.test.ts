@@ -1,6 +1,6 @@
 import { describe, test, expect } from 'bun:test'
 import ts from 'typescript'
-import { AXIS_NAMES, AXIS_VALUES, EVENT_VALUES, LEGITIMATELY_ROW_LESS, type AxisCombo, type AxisName } from '../../pairwise/axes'
+import { AXIS_NAMES, AXIS_VALUES, EVENT_VALUES, LEGITIMATELY_ROW_LESS, isLoopStructure, type AxisCombo, type AxisName } from '../../pairwise/axes'
 import { buildCoveringArray, isValidCombo } from '../../pairwise/covering-array'
 import { assertNoMarkers, composeCase, stateInitialValueIsTruthy } from '../../pairwise/compose'
 
@@ -73,9 +73,7 @@ describe('pairwise covering array — declared constraints', () => {
     const { cases } = buildCoveringArray()
     for (const combo of cases) {
       if (combo.event === 'handler-reading-loop-param' || combo.event === 'delegated-handler-in-row') {
-        expect(['keyed-loop', 'unkeyed-loop', 'static-array-loop', 'signal-array-loop', 'nested-loop-depth-2', 'component-row-root-loop', 'fragment-row-loop', 'preamble-builder-body']).toContain(
-          combo.structure,
-        )
+        expect(isLoopStructure(combo.structure)).toBe(true)
       }
     }
   })
@@ -84,9 +82,7 @@ describe('pairwise covering array — declared constraints', () => {
     const { cases } = buildCoveringArray()
     for (const combo of cases) {
       if (combo.callback === 'sort-comparator' || combo.callback === 'filter-predicate' || combo.callback === 'flatmap-callback') {
-        expect(['keyed-loop', 'unkeyed-loop', 'static-array-loop', 'signal-array-loop', 'nested-loop-depth-2', 'component-row-root-loop', 'fragment-row-loop', 'preamble-builder-body']).toContain(
-          combo.structure,
-        )
+        expect(isLoopStructure(combo.structure)).toBe(true)
       }
     }
   })

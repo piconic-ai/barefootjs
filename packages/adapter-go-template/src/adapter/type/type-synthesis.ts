@@ -39,6 +39,7 @@ import { findModuleScopeConst, findValuedLocalConst } from '../lib/compile-state
 import { capitalizeFieldName, goFieldNameForKey, isSynthStructFieldKey } from '../lib/go-naming.ts'
 import type { NestedComponentInfo } from '../lib/types.ts'
 import { resolveBlockBodyMemoModuleConst } from '../memo/memo-value.ts'
+import { registerSynthStruct, structFieldsFor } from './struct-decls.ts'
 import { planSynthPropStructs } from './synth-prop-structs.ts'
 import { typeInfoToGo } from './type-codegen.ts'
 import { signalLoopRows } from './state-fields.ts'
@@ -59,16 +60,6 @@ export interface TypeSynthesisHost {
   crossFileTypeDefinitions(): Map<string, TypeDefinition>
   /** Definer files `ensureCrossFileTypes` already scanned. */
   scannedCrossFileSources(): Set<string>
-  /** The Go struct fields of a named type or an anonymous object type. */
-  structFieldsFor(owner: string, td: { properties?: PropertyInfo[] }): Array<{ tsName: string; goName: string; goType: string; nullableSeed: boolean }>
-  /** Register a synthesized struct in the type tables and emit its declaration. */
-  registerSynthStruct(
-    lines: string[],
-    name: string,
-    fields: Array<{ tsName: string; goName: string; goType: string }>,
-    properties: PropertyInfo[],
-    comment: string,
-  ): void
   /** The constructor-side row source of a loop over an array prop, else null. */
   propArrayLoopRowSource(ir: ComponentIR, nested: NestedComponentInfo): { itemType: TypeInfo } | null
   /** A memo name from a loop array like `sortedData()`, else null. */
@@ -398,7 +389,7 @@ function registerCrossFileTypes(host: TypeSynthesisHost, typeDefinitions: readon
     if (td.stringLiteralUnion) {
       host.crossFileTypeAliases().set(td.name, 'string')
     } else {
-      const fields = host.structFieldsFor(td.name, td)
+      const fields = structFieldsFor(host.ctx, td.name, td)
       if (fields.length > 0) {
         host.crossFileStructFields().set(td.name, new Map(fields.map(f => [f.tsName, f.goName])))
         host.crossFileTypeDefinitions().set(td.name, td)
@@ -493,7 +484,7 @@ function seedLocalTypeTables(host: TypeSynthesisHost, typeDefinitions: readonly 
     } else {
       // Source-key → Go-field-name map for the baker, from the same field
       // derivation the struct emitter uses.
-      const fields = host.structFieldsFor(td.name, td)
+      const fields = structFieldsFor(host.ctx, td.name, td)
       if (fields.length > 0) {
         host.ctx.state.localStructFields.set(td.name, new Map(fields.map(f => [f.tsName, f.goName])))
       }
@@ -811,7 +802,8 @@ function synthesizeModuleConstArrayItemType(
   const synth = synthesizeStructsFromElements(host.ctx, node.elements, name)
   if (!synth) return null
   for (const s of synth) {
-    host.registerSynthStruct(
+    registerSynthStruct(
+      host.ctx,
       lines,
       s.name,
       s.fields,
