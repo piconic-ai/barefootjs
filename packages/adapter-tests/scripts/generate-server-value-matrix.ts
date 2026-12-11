@@ -31,7 +31,7 @@ function expectedHtmlBlock(source: string | undefined): string {
   return ''
 }
 
-function fixtureSource(position: typeof POSITIONS[number], shape: typeof SHAPES[number]) {
+function fixtureSource(position: typeof POSITIONS[number], shape: typeof SHAPES[number], markup: string) {
   const e = shape.expression
   const declaration = position.localConst?.(e)
   return [
@@ -41,7 +41,7 @@ function fixtureSource(position: typeof POSITIONS[number], shape: typeof SHAPES[
     position.moduleConst?.(e),
     `export function C(${shape.propType ? 'props: ' + shape.propType : ''}) {`,
     declaration && '  ' + declaration,
-    `  return ${position.markup(e)}`,
+    `  return ${markup}`,
     '}',
   ].filter(Boolean).join('\n')
 }
@@ -52,21 +52,33 @@ export function generateFiles(existing: ReadonlyMap<string, string>): Map<string
     for (const shape of SHAPES) {
       if (position.moduleConst && shape.propType) continue
       const id = `server-value-${position.id}-${shape.id}`
-      const name = id + '.ts'
-      const escaped = fixtureSource(position, shape).replaceAll('\\', '\\\\').replaceAll('`', '\\`').replaceAll('${', '\\${')
-      const components = position.id === 'child-prop' ? `  components: {\n${child}\n  },\n` : ''
-      files.set(name, `${header}
+      const clientMarkup = shape.clientEscape && position.clientMarkup
+      const twin = clientMarkup ? id + '-client' : undefined
+      emitFixture(id, position.markup(shape.expression))
+      if (clientMarkup && twin) emitFixture(twin, clientMarkup)
+
+      function emitFixture(fixtureId: string, markup: string) {
+        const doc = (fixtureId !== id) ? `/** Client-directive escape of ${id}. The server leaves the read's slot empty. */\n` : ''
+        const description = (fixtureId !== id)
+          ? `Read ${shape.id} from ${position.id} on the client only`
+          : `Read ${shape.id} from ${position.id} during server rendering`
+        const escapeField = twin && fixtureId === id ? `\n  escapes: [{ kind: 'client-directive', fixture: '${twin}' }],` : ''
+        const name = fixtureId + '.ts'
+        const escaped = fixtureSource(position, shape, markup).replaceAll('\\', '\\\\').replaceAll('`', '\\`').replaceAll('${', '\\${')
+        const components = position.id === 'child-prop' ? `  components: {\n${child}\n  },\n` : ''
+        files.set(name, `${header}
 import { createFixture } from '../../src/types'
 
-export const fixture = createFixture({
-  id: '${id}',
-  description: 'Read ${shape.id} from ${position.id} during server rendering',
+${doc}export const fixture = createFixture({
+  id: '${fixtureId}',
+  description: '${description}',${escapeField}
   source: \`
 ${escaped}
 \`,
 ${components}  props: ${JSON.stringify(shape.props)},${expectedHtmlBlock(existing.get(name))}
 })
 `)
+      }
     }
   }
   const sorted = [...files.keys()].sort()

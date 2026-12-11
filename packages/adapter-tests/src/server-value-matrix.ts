@@ -3,6 +3,7 @@ interface Position {
   importLine?: string
   moduleConst?: (expression: string) => string
   localConst?: (expression: string) => string
+  clientMarkup?: string
   markup: (expression: string) => string
 }
 
@@ -12,14 +13,16 @@ export const POSITIONS: readonly Position[] = [
     importLine: "import { createSignal } from '@barefootjs/client'",
     localConst: e => `const [v] = createSignal(${e})`,
     markup: () => '<p>{v()}</p>',
+    clientMarkup: '<p>{/* @client */ v()}</p>',
   },
   {
     id: 'memo-body',
     importLine: "import { createMemo } from '@barefootjs/client'",
     localConst: e => `const v = createMemo(() => ${e})`,
     markup: () => '<p>{v()}</p>',
+    clientMarkup: '<p>{/* @client */ v()}</p>',
   },
-  { id: 'component-const', localConst: e => `const v = ${e}`, markup: () => '<p>{v}</p>' },
+  { id: 'component-const', localConst: e => `const v = ${e}`, markup: () => '<p>{v}</p>', clientMarkup: '<p>{/* @client */ v}</p>' },
   { id: 'module-const', moduleConst: e => `const V = ${e}`, markup: () => '<p>{V}</p>' },
   { id: 'child-prop', importLine: "import { Child } from './child'", markup: e => `<Child v={${e}} />` },
 ]
@@ -29,6 +32,7 @@ interface Shape {
   expression: string
   propType?: string
   props: Record<string, unknown>
+  clientEscape?: true
   preamble?: string
 }
 
@@ -49,5 +53,5 @@ export const SHAPES: readonly Shape[] = [
   { id: 'module-helper', expression: 'mk().k', preamble: "const mk = () => ({ k: 'v' })", props: {} },
   { id: 'at-or', expression: "S.at(1) || 'none'", preamble: "const S = 'abc'", props: {} },
   { id: 'method-out-of-vocabulary', expression: "props.x.localeCompare('m')", propType: requiredX.propType, props: { x: 'v' } },
-  { id: 'typeof-out-of-vocabulary', expression: 'typeof props.x', ...optionalX },
+  { id: 'typeof-out-of-vocabulary', expression: 'typeof props.x', clientEscape: true, ...optionalX },
 ]

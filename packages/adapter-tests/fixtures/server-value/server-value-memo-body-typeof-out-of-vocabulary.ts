@@ -4,6 +4,7 @@ import { createFixture } from '../../src/types'
 export const fixture = createFixture({
   id: 'server-value-memo-body-typeof-out-of-vocabulary',
   description: 'Read typeof-out-of-vocabulary from memo-body during server rendering',
+  escapes: [{ kind: 'client-directive', fixture: 'server-value-memo-body-typeof-out-of-vocabulary-client' }],
   source: `
 'use client'
 import { createMemo } from '@barefootjs/client'

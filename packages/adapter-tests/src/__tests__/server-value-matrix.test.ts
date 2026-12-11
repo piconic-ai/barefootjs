@@ -8,8 +8,19 @@ import { serverValueFixtures } from '../../fixtures/server-value'
 
 test('the matrix covers every legal position and shape', () => {
   const fixtures = new Map(serverValueFixtures.map(f => [f.id, f]))
-  expect(serverValueFixtures).toHaveLength(60)
-  expect(fixtures.size).toBe(60)
+  expect(serverValueFixtures).toHaveLength(63)
+  expect(fixtures.size).toBe(63)
+  for (const fixture of fixtures.values()) {
+    for (const escape of fixture.escapes ?? []) expect(fixtures.has(escape.fixture)).toBe(true)
+  }
+  for (const position of ['signal-seed', 'memo-body', 'component-const']) {
+    const id = `server-value-${position}-typeof-out-of-vocabulary`
+    const cell = fixtures.get(id)!
+    const twin = fixtures.get(id + '-client')!
+    expect(cell.escapes).toEqual([{ kind: 'client-directive', fixture: twin.id }])
+    expect(twin.props).toEqual(cell.props)
+    expect(twin.source).toBe(cell.source.replace('<p>{', '<p>{/* @client */ '))
+  }
   for (const shape of SHAPES) {
     expect(Boolean(shape.propType)).toBe(Object.keys(shape.props).length > 0)
     for (const position of POSITIONS) {
