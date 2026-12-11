@@ -13,7 +13,7 @@
 //     computations that derive from those signals (`count() * 2`).
 
 import { describe, test, expect } from 'bun:test'
-import { extractSsrDefaults, deriveStashFromDefaults, encodeUndefinedMembers, decodeUndefinedMembers } from '../ssr-defaults'
+import { evaluateSeeds, UNRESOLVED, extractSsrDefaults, deriveStashFromDefaults, encodeUndefinedMembers, decodeUndefinedMembers } from '../ssr-defaults'
 import type { SsrDefault } from '../ssr-defaults'
 import { analyzeComponent } from '../analyzer'
 import { buildMetadata, compileJSX } from '../compiler'
@@ -23,6 +23,78 @@ function metadataFor(source: string, componentName?: string) {
   const ctx = analyzeComponent(source, 'test.tsx', componentName)
   return buildMetadata(ctx)
 }
+
+describe('evaluateSeeds modes', () => {
+  const cases = [
+    ['props.x ?? 5', '', 5, UNRESOLVED],
+    ["ROWS.find(r => r.on)?.v ?? 'none'", "const ROWS = [{ on: false, v: 'a' }, { on: true, v: 'b' }]", 'none', UNRESOLVED],
+    ["S.at(1) || 'none'", "const S = 'abc'", 'none', UNRESOLVED],
+    ['n', 'let n = 1; n = 2', 1, UNRESOLVED],
+    ['undefined.x', '', undefined, UNRESOLVED],
+    ["undefined['x']", '', undefined, UNRESOLVED],
+    ['1 + 2', '', 3, 3],
+    ["'a' ?? 'b'", '', 'a', 'a'],
+    ["null ?? 'b'", '', 'b', 'b'],
+    ["0 || 'b'", '', 'b', 'b'],
+    ['literal()', '', 7, 7],
+  ] as const
+
+  for (const [expression, declarations, lenient, strict] of cases) {
+    test(expression, () => {
+      const metadata = metadataFor(`
+        import { createSignal } from '@barefootjs/client'
+        ${declarations}
+        function Example(props: { x?: number }) {
+          function literal() { return 3 + 4 }
+          const [value, setValue] = createSignal(${expression})
+          return <p>{value()}</p>
+        }
+      `, 'Example')
+      expect(evaluateSeeds(metadata).signals.get('value')).toBe(lenient)
+      expect(evaluateSeeds(metadata, { strict: true }).signals.get('value')).toBe(strict)
+    })
+  }
+
+  test('prop read in a memo block', () => {
+    const metadata = metadataFor(`
+      import { createMemo } from '@barefootjs/client'
+      function Example(props: { on?: boolean }) {
+        const value = createMemo(() => { const v = props.on; return v ? 'ON' : 'OFF' })
+        return <p>{value()}</p>
+      }
+    `)
+    expect(evaluateSeeds(metadata).memos.get('value')).toBe('OFF')
+    expect(evaluateSeeds(metadata, { strict: true }).memos.get('value')).toBe(UNRESOLVED)
+  })
+
+  test('bare destructured prop with a literal default', () => {
+    const metadata = metadataFor(`
+      import { createSignal } from '@barefootjs/client'
+      function Example({ n = 3 }: { n?: number }) {
+        const [value, setValue] = createSignal(n)
+        return <p>{value()}</p>
+      }
+    `)
+    expect(evaluateSeeds(metadata).signals.get('value')).toBeUndefined()
+    expect(evaluateSeeds(metadata, { strict: true }).signals.get('value')).toBe(UNRESOLVED)
+  })
+
+  test('stash defaults for a prop, signal and dependent memo', () => {
+    const metadata = metadataFor(`
+      import { createSignal, createMemo } from '@barefootjs/client'
+      function Example(props: { n?: number; x?: number }) {
+        const { n = 3 } = props
+        const [value, setValue] = createSignal(props.x ?? 5)
+        const doubled = createMemo(() => value() * 2)
+        return <p>{n}{doubled()}</p>
+      }
+    `)
+    const defaults = extractSsrDefaults(metadata)
+    expect(defaults?.n).toEqual({ propName: 'n', value: 3 })
+    expect(defaults?.value).toEqual({ value: 5 })
+    expect(defaults?.doubled).toEqual({ value: 10 })
+  })
+})
 
 describe('extractSsrDefaults', () => {
   test('destructured prop defaults extract literal values', () => {

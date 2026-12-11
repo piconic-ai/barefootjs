@@ -188,6 +188,8 @@ const NOT_BOUND = Symbol('not-bound')
 const FUNCTION_MEMBER = Symbol('function-member')
 
 interface EvalContext {
+  /** Strict returns the JS value or UNRESOLVED, never another value. */
+  strict?: boolean
   /** Identifier name → previously-resolved value (signal getters, memos). */
   bindings: Record<string, EvalResult>
   /** Names whose `<name>.X` / `<name>[X]` reads should resolve to `undefined`. */
@@ -215,13 +217,13 @@ interface EvalContext {
  * so a module function reads the module's `label` beside a component const
  * of that name.
  */
-function componentEvalScope(metadata: IRMetadata, bindings: Record<string, EvalResult>): Omit<EvalContext, 'bindings'> {
+function componentEvalScope(metadata: IRMetadata, bindings: Record<string, EvalResult>, strict: boolean): Omit<EvalContext, 'bindings'> {
   const propsLike = new Set(templatePropReadParams(metadata).map(p => p.name))
   if (metadata.propsObjectName) propsLike.add(metadata.propsObjectName)
   const noProps: ReadonlySet<string> = new Set()
   const constants = metadata.localConstants ?? []
   const scopes: Record<LocalScope, Record<string, EvalResult>> = { component: bindings, module: { ...bindings } }
-  const calls = scopedCallEvaluator(localBindings({ ...metadata, localConstants: constants }), scopes, noProps)
+  const calls = scopedCallEvaluator(localBindings({ ...metadata, localConstants: constants }), scopes, noProps, strict)
   for (const c of constants) {
     if (c.isModule && c.shadowedInComponent) delete bindings[c.name]
   }
@@ -230,10 +232,10 @@ function componentEvalScope(metadata: IRMetadata, bindings: Record<string, EvalR
     // A function-valued const is not its return value; a call of it is (`calls`).
     if (propsLike.has(c.name) || c.isFunctionValue) continue
     if (c.containsArrow && !functionsOnlyAsObjectMembers(c.value)) continue
-    const v = tryStaticEval(c.value, { bindings, propsLike: noProps, calls: calls('component') })
+    const v = tryStaticEval(c.value, { strict, bindings, propsLike: noProps, calls: calls('component') })
     if (v !== UNRESOLVED) bindings[c.name] = v
   }
-  return { propsLike, calls: calls('component') }
+  return { strict, propsLike, calls: calls('component') }
 }
 
 /**
@@ -247,6 +249,7 @@ function scopedCallEvaluator(
   resolve: LocalBindingResolver,
   scopes: Readonly<Record<LocalScope, Record<string, EvalResult>>>,
   propsLike: ReadonlySet<string>,
+  strict: boolean,
 ): (from: LocalScope) => NonNullable<EvalContext['calls']> {
   const running = new Set<unknown>()
   const callsFrom = (from: LocalScope) => (name: string): EvalResult | typeof NOT_BOUND => {
@@ -256,7 +259,7 @@ function scopedCallEvaluator(
     if (call.kind === 'refuse' || running.has(binding)) return UNRESOLVED
     running.add(binding)
     try {
-      return tryStaticEval(stringifyParsedExpr(call.body), { bindings: scopes[binding.scope], propsLike, calls: callsFrom(binding.scope) })
+      return tryStaticEval(stringifyParsedExpr(call.body), { strict, bindings: scopes[binding.scope], propsLike, calls: callsFrom(binding.scope) })
     } finally {
       running.delete(binding)
     }
@@ -330,7 +333,7 @@ export interface SeedEvaluation {
  * (`computeSsrSeedPlan`): the two read the same values, so a step the
  * evaluator cannot resolve is never left to a seed that is `null`.
  */
-export function evaluateSeeds(metadata: IRMetadata): SeedEvaluation {
+export function evaluateSeeds(metadata: IRMetadata, { strict = false }: { strict?: boolean } = {}): SeedEvaluation {
   const propsLike = new Set<string>()
   if (metadata.propsObjectName) propsLike.add(metadata.propsObjectName)
   for (const p of metadata.propsParams) propsLike.add(p.name)
@@ -345,13 +348,14 @@ export function evaluateSeeds(metadata: IRMetadata): SeedEvaluation {
   // depend on signals/props and are evaluated lazily elsewhere).
   for (const c of metadata.localConstants ?? []) {
     if (!c.isModule || c.value === undefined) continue
+    if (strict && ((c.declarationKind ?? 'const') !== 'const' || c.mutatedAfterDeclaration)) continue
     if (c.name in bindings) continue
-    const v = tryStaticEval(c.value, { bindings, propsLike })
+    const v = tryStaticEval(c.value, { strict, bindings, propsLike })
     if (v !== UNRESOLVED) bindings[c.name] = v
     else seedExpandedArray(c, bindings)
   }
   // Signals and memos read the names their component scope binds (#3721).
-  const scope = componentEvalScope(metadata, bindings)
+  const scope = componentEvalScope(metadata, bindings, strict)
   const signals = new Map<string, EvalResult>()
   for (const sig of metadata.signals) {
     if (!sig.getter || sig.isModule || sig.envReader || isElidedFactoryGetter(sig)) continue
@@ -1081,7 +1085,7 @@ function evalPropertyAccess(node: ts.PropertyAccessExpression, ctx: EvalContext)
   // `props.X` / `props?.X` — read of a binding we know nothing about, so
   // resolve to `undefined`. Chained access (`a.b.c`) collapses the same way
   // because the base read is already undefined.
-  if (baseResult === undefined) return undefined
+  if (baseResult === undefined) return ctx.strict ? UNRESOLVED : undefined
   // `.length` of a resolved array or string is the length JS reads: this
   // evaluator runs in JS, so a string counts UTF-16 code units as the
   // reference render does (#3953).
@@ -1137,7 +1141,7 @@ function evalNode(node: ts.Expression, ctx: EvalContext): EvalResult {
   if (ts.isIdentifier(node)) {
     if (node.text === 'undefined') return undefined
     if (node.text in ctx.bindings) return ctx.bindings[node.text]
-    if (ctx.propsLike.has(node.text)) return undefined
+    if (ctx.propsLike.has(node.text)) return ctx.strict ? UNRESOLVED : undefined
     return UNRESOLVED
   }
 
@@ -1192,7 +1196,7 @@ function evalNode(node: ts.Expression, ctx: EvalContext): EvalResult {
     // Toggle `classes` memo's `variantClasses[variant]` where `variantClasses`
     // is a seeded module-const object and `variant` resolved to `'default'`.
     const base = evalNode(node.expression, ctx)
-    if (base === undefined) return undefined // `props['X']` → undefined
+    if (base === undefined) return ctx.strict ? UNRESOLVED : undefined
     if (base === UNRESOLVED || base === null || typeof base !== 'object') return UNRESOLVED
     if (!node.argumentExpression) return UNRESOLVED
     const key = evalNode(node.argumentExpression, ctx)
@@ -1275,11 +1279,13 @@ function evalNode(node: ts.Expression, ctx: EvalContext): EvalResult {
 
     if (op === ts.SyntaxKind.QuestionQuestionToken) {
       const l = evalNode(node.left, ctx)
+      if (ctx.strict && l === UNRESOLVED) return UNRESOLVED
       if (l !== UNRESOLVED && l !== null && l !== undefined) return l
       return evalNode(node.right, ctx)
     }
     if (op === ts.SyntaxKind.BarBarToken) {
       const l = evalNode(node.left, ctx)
+      if (ctx.strict && l === UNRESOLVED) return UNRESOLVED
       if (l !== UNRESOLVED && l) return l
       return evalNode(node.right, ctx)
     }
