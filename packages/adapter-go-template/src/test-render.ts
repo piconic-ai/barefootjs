@@ -6,7 +6,7 @@
  */
 
 import { compileFixtureJSX, registerFixtureSiblingShapes } from '@barefootjs/adapter-tests/harness-program'
-import type { TemplateAdapter, ComponentIR, ParsedExpr } from '@barefootjs/jsx'
+import type { TemplateAdapter, ComponentIR, IRNode, IRLoop, AttrValue, ParsedExpr } from '@barefootjs/jsx'
 import { GoTemplateAdapter } from './adapter/go-template-adapter.ts'
 import { deduplicateGoTypes } from './go-types.ts'
 import { capitalizeFieldName, goFieldNameForKey } from './adapter/lib/go-naming.ts'
@@ -123,10 +123,9 @@ export async function renderGoTemplateComponent(options: RenderOptions): Promise
   // break the whole template parse even though the parent never uses them.
   // (#checkbox)
   interface ChildComponentArtifacts {
-    define: string
+    defines: string[]
     typeBlock: string | null
-    /** Component names this child component imports from sibling files. */
-    importedNames: string[]
+    dependencies: string[]
   }
   const childArtifacts = new Map<string, ChildComponentArtifacts>()
   // Import specifiers the harness holds child sources for — recognised as
@@ -176,9 +175,14 @@ export async function renderGoTemplateComponent(options: RenderOptions): Promise
         typeBlock = typeBlock.trim()
       }
       childArtifacts.set(name, {
-        define: defines.get(name) ?? '',
+        defines: [...defines]
+          .filter(([key]) => key === name || key.startsWith(`${name}__`))
+          .map(([, block]) => block),
         typeBlock,
-        importedNames: collectImportedComponentNames(childIR, childSpecifiers),
+        dependencies: [
+          ...collectImportedComponentNames(childIR, childSpecifiers),
+          ...Array.from(componentReferences(childIR.root)).filter(ref => defines.has(ref)),
+        ],
       })
     }
   }
@@ -226,7 +230,7 @@ export async function renderGoTemplateComponent(options: RenderOptions): Promise
 
   // (#checkbox) Resolve which child components the combined unit actually
   // needs: start from the entry component's cross-file imports, then close
-  // transitively over each included child's own imports. Components a child
+  // transitively over each included child's imports and same-file calls. Components a child
   // *file* exports but nobody references are dropped (see comment at the
   // child-collection loop above).
   const reachableChildNames = new Set<string>()
@@ -244,7 +248,7 @@ export async function renderGoTemplateComponent(options: RenderOptions): Promise
       const artifact = childArtifacts.get(name)
       if (!artifact) continue // not a compiled child (e.g. an in-source sibling)
       reachableChildNames.add(name)
-      for (const dep of artifact.importedNames) queue.push(dep)
+      for (const dep of artifact.dependencies) queue.push(dep)
     }
   }
   const childTemplates: string[] = []
@@ -252,7 +256,7 @@ export async function renderGoTemplateComponent(options: RenderOptions): Promise
   for (const name of reachableChildNames) {
     const artifact = childArtifacts.get(name)
     if (!artifact) continue
-    if (artifact.define) childTemplates.push(artifact.define)
+    childTemplates.push(...artifact.defines)
     if (artifact.typeBlock) childTypeBlocks.push(artifact.typeBlock)
   }
 
@@ -571,6 +575,54 @@ function splitTemplateDefines(content: string): Map<string, string> {
     if (openName !== null) depth++
   }
   return out
+}
+
+function* propComponentReferences(props: readonly { value: AttrValue }[]): Generator<string> {
+  for (const { value } of props) {
+    if (value.kind === 'jsx-children') {
+      for (const child of value.children) yield* componentReferences(child)
+    }
+  }
+}
+
+/** Same-file calls have no import declaration. Read their names from the rendered IR. */
+function* componentReferences(node: IRNode): Generator<string> {
+  if ('children' in node) {
+    for (const child of node.children) yield* componentReferences(child)
+  }
+  switch (node.type) {
+    case 'component':
+      yield node.name
+      yield* propComponentReferences(node.props)
+      break
+    case 'conditional':
+      yield* componentReferences(node.whenTrue)
+      yield* componentReferences(node.whenFalse)
+      break
+    case 'if-statement':
+      yield* componentReferences(node.consequent)
+      if (node.alternate) yield* componentReferences(node.alternate)
+      break
+    case 'async':
+      yield* componentReferences(node.fallback)
+      break
+    case 'loop':
+      yield* loopReferences(node)
+      break
+  }
+}
+
+function* loopReferences(node: IRLoop): Generator<string> {
+  for (const call of [node.childComponent, ...(node.nestedComponents ?? [])]) {
+    if (!call) continue
+    yield call.name
+    yield* propComponentReferences(call.props)
+    for (const child of call.children) yield* componentReferences(child)
+  }
+  const segments = [...(node.preamble?.segments ?? []), ...(node.flatMapCallback?.segments ?? [])]
+  for (const segment of segments) {
+    if (segment.kind === 'jsx') yield* componentReferences(segment.ir)
+  }
 }
 
 /**
