@@ -450,6 +450,25 @@ describe('computeSsrSeedPlan', () => {
     expect(constantOf('both')).toBe(false)
   })
 
+  test('only a strict static value makes a derived seed constant', () => {
+    const plan = planFor(`
+      'use client'
+      import { createSignal, createMemo } from '@barefootjs/client'
+      const S = 'abc'
+      function C(props: { x?: string }) {
+        const [v] = createSignal(S.at(1) || 'none')
+        const [literal] = createSignal('a' ?? 'b')
+        const [sum] = createSignal(1 + 2)
+        const m = createMemo(() => props.x ?? 'k')
+        return <p title={v()}>{v()}{literal()}{sum()}{m()}</p>
+      }
+    `)
+    expect(step(plan, 'literal')).toMatchObject({ kind: 'derived', constant: true })
+    expect(step(plan, 'sum')).toMatchObject({ kind: 'derived', constant: true })
+    expect(step(plan, 'm')).toMatchObject({ kind: 'derived', constant: false })
+    expect(step(plan, 'v')).toMatchObject({ kind: 'derived', constant: false })
+  })
+
   test('a constant step the static evaluator cannot resolve is computed in-template (#3953)', () => {
     const plan = planFor(`
       'use client'

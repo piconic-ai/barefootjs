@@ -328,10 +328,12 @@ export interface SeedEvaluation {
  * string (#checkbox). Env signals and an elided async-factory getter have no
  * static value and are absent.
  *
- * The one evaluation behind both the SSR stash seeds (`extractSsrDefaults`)
- * and the plan's decision that a derived step keeps its static seed
- * (`computeSsrSeedPlan`): the two read the same values, so a step the
- * evaluator cannot resolve is never left to a seed that is `null`.
+ * The one evaluation behind both the SSR stash seeds (`extractSsrDefaults`,
+ * default mode: the value when the caller passes nothing) and the plan's
+ * decision that a derived step keeps its static seed (`computeSsrSeedPlan`,
+ * `strict: true`: the JS value or UNRESOLVED). A step only the default mode
+ * resolves is not constant in the plan, so the template computes it and the
+ * stash default is never taken for its value.
  */
 export function evaluateSeeds(metadata: IRMetadata, { strict = false }: { strict?: boolean } = {}): SeedEvaluation {
   const propsLike = new Set<string>()
