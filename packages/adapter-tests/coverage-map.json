@@ -24969,6 +24969,25 @@
         "text"
       ]
     },
+    "static-seed-unresolved-left-or": {
+      "kinds": [
+        "array-method",
+        "call",
+        "identifier",
+        "literal",
+        "logical"
+      ],
+      "axes": [
+        "array-method:at",
+        "literal:number",
+        "literal:string",
+        "logical:||"
+      ],
+      "contexts": [
+        "attribute",
+        "text"
+      ]
+    },
     "stored-boolean-value-outputs": {
       "kinds": [
         "binary",
