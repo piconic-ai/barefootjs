@@ -18892,6 +18892,16 @@
       }
     }
   ],
+  "props-nested-destructure-body": [
+    {
+      "name": "gen:o:object:minimal",
+      "props": {
+        "o": {
+          "c": 0
+        }
+      }
+    }
+  ],
   "props-object-body-rest-spread": [
     {
       "name": "gen:label:empty",

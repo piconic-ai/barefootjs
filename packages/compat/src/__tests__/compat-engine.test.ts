@@ -91,6 +91,7 @@ describe('compileForCompat', () => {
           'opaque-local-accessor-call',
           'open-object-prop-bag-spread',
           'prop-member-chain-signal-seed',
+          'props-nested-destructure',
           'server-read-unlowered-operator',
           'static-literal-loop-absent-row-field',
           'static-literal-loop-component-row',

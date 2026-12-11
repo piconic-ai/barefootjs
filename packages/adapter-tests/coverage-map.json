@@ -19992,6 +19992,24 @@
         "text"
       ]
     },
+    "props-nested-destructure-body": {
+      "kinds": [
+        "identifier"
+      ],
+      "axes": [],
+      "contexts": [
+        "text"
+      ]
+    },
+    "props-nested-destructure-param": {
+      "kinds": [
+        "identifier"
+      ],
+      "axes": [],
+      "contexts": [
+        "text"
+      ]
+    },
     "props-object-body-rest-spread": {
       "kinds": [
         "identifier",

@@ -976,8 +976,9 @@ function visitComponentBody(node: ts.Node, ctx: AnalyzerContext): void {
   // If statement with JSX return (early return pattern)
   if (ts.isIfStatement(node)) {
     const jsxReturn = findJsxReturnInBlock(node.thenStatement)
+    checkEarlyReturnBindings(node, ctx, jsxReturn !== null, isTopLevel)
     if (jsxReturn) {
-      const scopeVars = collectScopeVariables(node.thenStatement, ctx)
+      const scopeVars = collectScopeVariables(node.thenStatement)
       ctx.conditionalReturns.push({
         condition: node.expression,
         jsxReturn,
@@ -1196,13 +1197,37 @@ function extractJsxFromExpression(
   return null
 }
 
+/** Check branches skipped when the body visitor captures or preserves an entire if. */
+function checkEarlyReturnBindings(node: ts.IfStatement, ctx: AnalyzerContext, hasJsxReturn: boolean, isTopLevel: boolean): void {
+  if (hasJsxReturn || isTopLevel) checkEarlyReturnBranches(node, ctx)
+}
+
+function checkEarlyReturnBranches(node: ts.IfStatement, ctx: AnalyzerContext): void {
+  for (const branch of [node.thenStatement, node.elseStatement]) {
+    if (!branch) continue
+    if (ts.isIfStatement(branch)) {
+      checkEarlyReturnBranches(branch, ctx)
+    } else if (ts.isBlock(branch)) {
+      checkEarlyReturnBlock(branch, ctx)
+    }
+  }
+}
+
+function checkEarlyReturnBlock(branch: ts.Block, ctx: AnalyzerContext): void {
+  if (findJsxReturnInBlock(branch)) {
+    for (const decl of collectScopeVariables(branch)) {
+      if (destructuresPropsObject(decl, ctx)) refuseNestedPropsBindings(decl.name, decl, ctx)
+    }
+  }
+  for (const stmt of branch.statements) {
+    if (ts.isIfStatement(stmt)) checkEarlyReturnBranches(stmt, ctx)
+  }
+}
+
 /**
  * Collect variable declarations from an if block scope.
  */
-function collectScopeVariables(
-  node: ts.Statement,
-  ctx: AnalyzerContext
-): ts.VariableDeclaration[] {
+function collectScopeVariables(node: ts.Statement): ts.VariableDeclaration[] {
   const variables: ts.VariableDeclaration[] = []
 
   if (ts.isBlock(node)) {
@@ -4149,9 +4174,28 @@ function bindingElementKey(el: ts.BindingElement): string | null {
  */
 function collectBodyDestructure(decl: ts.VariableDeclaration, flags: ts.NodeFlags, isTopLevel: boolean, ctx: AnalyzerContext): void {
   if (destructuresPropsObject(decl, ctx)) {
+    refuseNestedPropsBindings(decl.name, decl, ctx)
     collectConstant(decl, ctx, false, (flags & ts.NodeFlags.Let) !== 0 ? 'let' : 'const')
   } else if (isTopLevel && !((flags & ts.NodeFlags.Const) !== 0 && collectConstDestructure(decl, ctx))) {
     refuseBodyDestructure(decl, flags, ctx)
+  }
+}
+
+/** A nested pattern has no shared binding for its intermediate object or its leaves. */
+function refuseNestedPropsBindings(
+  pattern: ts.ObjectBindingPattern,
+  declaration: ts.ParameterDeclaration | ts.VariableDeclaration,
+  ctx: AnalyzerContext,
+): void {
+  for (const element of pattern.elements) {
+    if (ts.isIdentifier(element.name)) continue
+    ctx.errors.push({
+      code: 'BF101',
+      severity: 'error',
+      message: `The destructure \`${declaration.getText(ctx.sourceFile)}\` has no compiled form: nested props bindings are unsupported.`,
+      loc: getSourceLocation(element, ctx.sourceFile, ctx.filePath),
+      suggestion: { message: 'Bind the outer prop and read its fields explicitly.' },
+    })
   }
 }
 
@@ -4732,6 +4776,7 @@ function callsFunctionLiteralFlag(initializer: ts.Expression | undefined): true 
 function extractProps(param: ts.ParameterDeclaration, ctx: AnalyzerContext): void {
   // Pattern 1: Destructured props - { prop1, prop2 }
   if (ts.isObjectBindingPattern(param.name)) {
+    refuseNestedPropsBindings(param.name, param, ctx)
     ctx.propsDestructuring = { loc: getSourceLocation(param, ctx.sourceFile, ctx.filePath) }
 
     // Resolve each destructured binding's declared type from the param's type

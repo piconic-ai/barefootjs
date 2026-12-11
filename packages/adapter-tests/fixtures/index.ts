@@ -1012,6 +1012,8 @@ import { fixture as loopRowChildOmittedPropRowFieldShapes } from './loop-row-chi
 import { fixture as childSignalArrayTypedProp } from './child-signal-array-typed-prop'
 import { fixture as childSignalArrayTypedPropShapes } from './child-signal-array-typed-prop-shapes'
 import { fixture as bodyDestructureNonIdentifierSource } from './body-destructure-non-identifier-source'
+import { fixture as propsNestedDestructureParam } from './props-nested-destructure-param'
+import { fixture as propsNestedDestructureBody } from './props-nested-destructure-body'
 import { fixture as bodyRestTakenKeyRead } from './body-rest-taken-key-read'
 import { fixture as bodyRestPropsNameShadowed } from './body-rest-props-name-shadowed'
 import { fixture as childUndeclaredPropWholePropsSpread } from './child-undeclared-prop-whole-props-spread'
@@ -2767,6 +2769,8 @@ export const jsxFixtures: JSXFixture[] = [
   bodyDestructureRestNonPropsSource,
   bodyDestructureNonLiteralDefault,
   bodyDestructureNonIdentifierSource,
+  propsNestedDestructureParam,
+  propsNestedDestructureBody,
   bodyRestTakenKeyRead,
   bodyRestPropsNameShadowed,
   childUndeclaredPropWholePropsSpread,
