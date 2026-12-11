@@ -36,6 +36,10 @@ describe('evaluateSeeds modes', () => {
     ["'a' ?? 'b'", '', 'a', 'a'],
     ["null ?? 'b'", '', 'b', 'b'],
     ["0 || 'b'", '', 'b', 'b'],
+    ['() => 42', '', 42, UNRESOLVED],
+    ['[() => 42][0]', '', 42, UNRESOLVED],
+    ['({ f: () => 42 }).f', '', UNRESOLVED, UNRESOLVED],
+    ['f', 'const f = () => 42', 42, UNRESOLVED],
     ['literal()', '', 7, 7],
   ] as const
 
@@ -52,6 +56,38 @@ describe('evaluateSeeds modes', () => {
       `, 'Example')
       expect(evaluateSeeds(metadata).signals.get('value')).toBe(lenient)
       expect(evaluateSeeds(metadata, { strict: true }).signals.get('value')).toBe(strict)
+    })
+  }
+
+  test('a strict seed cannot contain a function member', () => {
+    const metadata = metadataFor(`
+      import { createSignal } from '@barefootjs/client'
+      function Example() {
+        const [value] = createSignal({ nested: [{ f: () => 42 }] })
+        return <p>{value()}</p>
+      }
+    `)
+    expect(evaluateSeeds(metadata, { strict: true }).signals.get('value')).toBe(UNRESOLVED)
+  })
+
+  const memoCases = [
+    ['() => () => 42', 42, UNRESOLVED],
+    ['() => { return () => 1 }', 1, UNRESOLVED],
+    ['() => 42', 42, 42],
+    ['() => { const v = 1; return v }', 1, 1],
+  ] as const
+
+  for (const [computation, lenient, strict] of memoCases) {
+    test(`memo ${computation}`, () => {
+      const metadata = metadataFor(`
+        import { createMemo } from '@barefootjs/client'
+        function Example() {
+          const value = createMemo(${computation})
+          return <p>{value()}</p>
+        }
+      `)
+      expect(evaluateSeeds(metadata).memos.get('value')).toBe(lenient)
+      expect(evaluateSeeds(metadata, { strict: true }).memos.get('value')).toBe(strict)
     })
   }
 

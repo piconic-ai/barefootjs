@@ -30,7 +30,7 @@
 // `undef`, which Mojo renders as empty string).
 
 import ts from 'typescript'
-import { extractFreeIdentifiersFromNode } from './analyzer.ts'
+import { extractFreeIdentifiersFromNode, unwrapJsxTransparent } from './analyzer.ts'
 import { resolveGetterAliases, collectAliasableGetterNames } from './ir-to-client-js/csr-substitute.ts'
 import { resolveBodyDestructuredPropAliases, templatePropReadParams } from './props-binding.ts'
 import { localBindings, localCall, type LocalBindingResolver, type LocalScope } from './local-call-body.ts'
@@ -190,6 +190,8 @@ const FUNCTION_MEMBER = Symbol('function-member')
 interface EvalContext {
   /** Strict returns the JS value or UNRESOLVED, never another value. */
   strict?: boolean
+  /** Only the root arrow of a memo computation is invoked. */
+  memoComputation?: boolean
   /** Identifier name → previously-resolved value (signal getters, memos). */
   bindings: Record<string, EvalResult>
   /** Names whose `<name>.X` / `<name>[X]` reads should resolve to `undefined`. */
@@ -362,14 +364,14 @@ export function evaluateSeeds(metadata: IRMetadata, { strict = false }: { strict
   for (const sig of metadata.signals) {
     if (!sig.getter || sig.isModule || sig.envReader || isElidedFactoryGetter(sig)) continue
     const value = tryStaticEval(sig.initialValue, { ...scope, bindings })
-    signals.set(sig.getter, value)
+    signals.set(sig.getter, seedResult(value, strict))
     bindings[sig.getter] = value
   }
   const memos = new Map<string, EvalResult>()
   for (const memo of metadata.memos) {
     if (memo.isModule) continue
-    const value = tryStaticEval(memo.computation, { ...scope, bindings })
-    memos.set(memo.name, value)
+    const value = tryStaticEval(memo.computation, { ...scope, bindings, memoComputation: true })
+    memos.set(memo.name, seedResult(value, strict))
     bindings[memo.name] = value
   }
   return { signals, memos }
@@ -879,6 +881,12 @@ function joinElements(recv: unknown[], sep: string): EvalResult {
   return recv.map(x => (x === null || x === undefined ? '' : `${x}`)).join(sep)
 }
 
+// Keep partial objects in bindings for sibling property reads, but expose
+// only complete JavaScript values as strict seeds.
+function seedResult(value: EvalResult, strict: boolean): EvalResult {
+  return strict && holdsFunctionMember(value) ? UNRESOLVED : value
+}
+
 function holdsFunctionMember(v: unknown): boolean {
   if (v === FUNCTION_MEMBER) return true
   if (Array.isArray(v)) return v.some(holdsFunctionMember)
@@ -911,6 +919,11 @@ function tryStaticEval(expr: string, ctx: EvalContext): EvalResult {
   if (!expr || !expr.trim()) return null
   const node = parseExpression(expr)
   if (!node) return UNRESOLVED
+  if (ctx.memoComputation) {
+    const root = unwrapJsxTransparent(node)
+    if (ts.isArrowFunction(root)) return evalArrow(root, ctx)
+    return evalNode(root, { ...ctx, memoComputation: false })
+  }
   return evalNode(node, ctx)
 }
 
@@ -1134,6 +1147,14 @@ function evalLogical(node: ts.BinaryExpression, op: ts.LogicalOperator | ts.Synt
   return evalNode(node.right, ctx)
 }
 
+function evalArrow(node: ts.ArrowFunction, { memoComputation, ...ctx }: EvalContext): EvalResult {
+  if (node.parameters.length !== 0 || (ctx.strict && !memoComputation)) return UNRESOLVED
+  if (!ts.isBlock(node.body)) return evalNode(node.body, ctx)
+  const localCtx = { ...ctx, bindings: functionBodyBindings(ctx.bindings, node.body.statements) }
+  const result = evalStatementsForReturn(node.body.statements, localCtx)
+  return result === NO_RETURN ? UNRESOLVED : result
+}
+
 function evalNode(node: ts.Expression, ctx: EvalContext): EvalResult {
   // Strip parentheses / `as` / `satisfies` — they don't affect the value.
   if (ts.isParenthesizedExpression(node)) return evalNode(node.expression, ctx)
@@ -1142,21 +1163,7 @@ function evalNode(node: ts.Expression, ctx: EvalContext): EvalResult {
   if (ts.isTypeAssertionExpression(node)) return evalNode(node.expression, ctx)
   if (ts.isNonNullExpression(node)) return evalNode(node.expression, ctx)
 
-  // `createMemo(() => count() * 2)` stores the full arrow expression
-  // string. For evaluation, we only care about the body. The
-  // expression-bodied form (`() => expr`) evaluates its body directly; a
-  // block-bodied arrow (`() => { const v = …; return \`…\` }`, the Toggle
-  // `classes` memo) evaluates its leading `const` declarations into a local
-  // binding scope and then its single `return` expression. We don't attempt
-  // branch tracking — any control flow before the `return` leaves it
-  // unresolved.
-  if (ts.isArrowFunction(node)) {
-    if (node.parameters.length !== 0) return UNRESOLVED
-    if (!ts.isBlock(node.body)) return evalNode(node.body as ts.Expression, ctx)
-    const localCtx: EvalContext = { ...ctx, bindings: functionBodyBindings(ctx.bindings, node.body.statements) }
-    const result = evalStatementsForReturn(node.body.statements, localCtx)
-    return result === NO_RETURN ? UNRESOLVED : result
-  }
+  if (ts.isArrowFunction(node)) return evalArrow(node, ctx)
 
   if (ts.isNumericLiteral(node)) return Number(node.text)
   if (ts.isStringLiteralLike(node)) return node.text

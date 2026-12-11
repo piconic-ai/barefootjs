@@ -33,6 +33,7 @@ const cases = [
   { title: 'child prop', body: unknownSignal, jsx: '<Child label={value()} />', preamble: 'function Child(props: { label: string }) { return <p>{props.label}</p> }', kind: 'refuse', reason: 'unresolved' },
   { title: 'memo through const', body: 'const value = createMemo(() => external()); const alias = value()', jsx: '<p>{alias}</p>', kind: 'refuse', reason: 'unresolved', origin: 'memo' },
   { title: 'static module number', preamble: 'const BASE = 42', body: 'const [value] = createSignal(BASE)', kind: 'static', value: 42 },
+  { title: 'function-valued signal', body: 'const [value] = createSignal(() => 42)', kind: 'refuse', reason: 'unresolved' },
   { title: 'lossy nested value', preamble: 'const BASE = [-0]', body: 'const [value] = createSignal(BASE)', kind: 'refuse', reason: 'unresolved' },
   { title: 'operator', body: 'const [value] = createSignal(typeof props.label)', kind: 'refuse', reason: 'operator' },
   { title: 'local call', body: "function read(x = 'x') { return x }; const [value] = createSignal(read())", kind: 'refuse', reason: 'uninlinable-call' },
