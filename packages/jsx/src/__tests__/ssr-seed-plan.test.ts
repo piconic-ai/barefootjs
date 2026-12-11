@@ -111,7 +111,7 @@ describe('computeSsrSeedPlan', () => {
       }
     `)
 
-    expect(step(plan, 'early').kind).toBe('opaque')
+    expect(step(plan, 'early')).toMatchObject({ kind: 'opaque', cause: 'out-of-scope-free' })
     expect(step(plan, 'late').kind).toBe('derived')
   })
 
@@ -197,8 +197,7 @@ describe('computeSsrSeedPlan', () => {
     `)
 
     const label = step(plan, 'label')
-    expect(label.kind).toBe('opaque')
-    if (label.kind === 'opaque') expect(label.origin).toBe('memo')
+    expect(label).toMatchObject({ kind: 'opaque', origin: 'memo', cause: 'block-body' })
   })
 
   test.each([
@@ -214,7 +213,7 @@ describe('computeSsrSeedPlan', () => {
         return <p>{m()}{on() ? 'y' : 'n'}</p>
       }
     `)
-    expect(step(plan, 'm').kind).toBe('opaque')
+    expect(step(plan, 'm')).toMatchObject({ kind: 'opaque', cause: 'unsupported-shape' })
   })
 
   test('block memo with a /* @client */ directive → opaque', () => {

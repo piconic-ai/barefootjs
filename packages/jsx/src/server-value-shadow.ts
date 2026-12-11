@@ -6,6 +6,7 @@ import { refuseUnloweredIifeConsts } from './adapters/unlowered-iife-const.ts'
 import { refuseUnloweredOperators } from './adapters/unlowered-operator.ts'
 import { walkServerReads } from './server-read-walk.ts'
 import { evaluateSeeds } from './ssr-defaults.ts'
+import type { SsrSeedStep } from './ssr-seed-plan.ts'
 import type { CompilerError, ComponentIR, SourceLocation } from './types.ts'
 
 const refusalPasses = [
@@ -19,7 +20,7 @@ const refusalPasses = [
 
 export type ShadowRefuseReason = typeof refusalPasses[number][0] | 'unresolved'
 type JsonValue = null | boolean | number | string | JsonValue[] | { [key: string]: JsonValue }
-type Binding = { name: string; origin: 'signal' | 'memo' | 'prop' }
+type Binding = Omit<Extract<SsrSeedStep, { kind: 'opaque' }>, 'kind'>
 export type ShadowStep = Binding & (
   | { kind: 'unread' }
   | { kind: 'static'; value: JsonValue }
@@ -75,17 +76,17 @@ export function computeServerValueShadow(ir: ComponentIR): { steps: ShadowStep[]
   const readSteps = new Map<Binding, ReadStep>()
   for (const step of opaque) {
     const key = `${step.origin}:${step.name}`
-    if (reads.has(key)) readSteps.set(step, { name: step.name, origin: step.origin, loc: reads.get(key) })
+    if (reads.has(key)) readSteps.set(step, { name: step.name, origin: step.origin, cause: step.cause, loc: reads.get(key) })
   }
   const { reasons, unmatchedRefusals } = collectRefusals(ir, [...readSteps.values()])
   let seeds: ReturnType<typeof evaluateSeeds> | undefined
   const steps = opaque.map((step): ShadowStep => {
-    const { name, origin } = step
+    const { name, origin, cause } = step
     const read = readSteps.get(step)
-    if (!read) return { name, origin, kind: 'unread' }
+    if (!read) return { name, origin, cause, kind: 'unread' }
     seeds ??= evaluateSeeds(ir.metadata, { strict: true })
     const value = origin === 'prop' ? undefined : (origin === 'signal' ? seeds.signals : seeds.memos).get(name)
-    if (isJsonSeed(value)) return { name, origin, kind: 'static', value }
+    if (isJsonSeed(value)) return { name, origin, cause, kind: 'static', value }
     return { ...read, kind: 'refuse', reason: reasons.get(read) ?? 'unresolved' }
   })
   return { steps, unmatchedRefusals }

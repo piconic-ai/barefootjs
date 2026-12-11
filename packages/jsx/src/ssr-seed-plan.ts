@@ -51,6 +51,10 @@ import { propDefaultResolver, type PropDefaultBindings, type ResolvedPropDefault
 import type { IRMetadata, ParamInfo } from './types.ts'
 import { isElidedFactoryGetter } from './types.ts'
 
+export type OpaqueSeedCause =
+  | 'unsupported-shape' | 'unanalyzable-free-set' | 'out-of-scope-free'
+  | 'empty-init' | 'block-body' | 'elided-getter'
+
 /**
  * One binding in dependency order (dependent prop defaults, signals, memos,
  * then getter aliases — matching `IRMetadata` order and the adapters'
@@ -94,7 +98,7 @@ export type SsrSeedStep =
        */
       constant: boolean
     }
-  | { kind: 'opaque'; name: string; origin: 'signal' | 'memo' | 'prop' }
+  | { kind: 'opaque'; cause: OpaqueSeedCause; name: string; origin: 'signal' | 'memo' | 'prop' }
 
 export interface SsrSeedPlan {
   /**
@@ -127,12 +131,12 @@ function classify(
   available: ReadonlySet<string>,
   inlined: ReadonlySet<string>,
 ): SsrSeedStep {
-  const opaque: SsrSeedStep = { kind: 'opaque', name, origin }
-  if (!isSupportedValue(parsed).supported) return opaque
+  const opaque = { kind: 'opaque', name, origin } as const
+  if (!isSupportedValue(parsed).supported) return { ...opaque, cause: 'unsupported-shape' }
   const frees = freeIdentifiers(parsed)
-  if (frees === null) return opaque
+  if (frees === null) return { ...opaque, cause: 'unanalyzable-free-set' }
   for (const free of frees) {
-    if (!available.has(free)) return opaque
+    if (!available.has(free)) return { ...opaque, cause: 'out-of-scope-free' }
   }
   const constant = [...frees].every(free => inlined.has(free))
   return { kind: 'derived', name, origin, expr, parsed, frees: [...frees], constant }
@@ -261,6 +265,11 @@ function resolveThroughLocalConsts(
 function memoSeedExpr(memo: IRMetadata['memos'][number]): string {
   if (!memo.bodyExprIsCall) return memo.bodyExpr?.trim() ?? ''
   return memo.parsed ? stringifyParsedExpr(memo.parsed) : ''
+}
+
+function missingMemoSeedCause(memo: IRMetadata['memos'][number]): OpaqueSeedCause {
+  if (memo.parsedBlock) return 'block-body'
+  return memo.bodyExpr ? 'unsupported-shape' : 'empty-init'
 }
 
 /**
@@ -472,7 +481,7 @@ export function computeSsrSeedPlan(metadata: IRMetadata): SsrSeedPlan {
       // the name's presence in `steps`/`available` for other signals'
       // scope checks).
       expr === '' || isElidedFactoryGetter(signal)
-        ? { kind: 'opaque', name: signal.getter, origin: 'signal' }
+        ? { kind: 'opaque', name: signal.getter, origin: 'signal', cause: expr === '' ? 'empty-init' : 'elided-getter' }
         : classify(
             signal.getter,
             'signal',
@@ -501,7 +510,7 @@ export function computeSsrSeedPlan(metadata: IRMetadata): SsrSeedPlan {
     const expr = memoSeedExpr(memo)
     const step: SsrSeedStep =
       expr === ''
-        ? { kind: 'opaque', name: memo.name, origin: 'memo' }
+        ? { kind: 'opaque', name: memo.name, origin: 'memo', cause: missingMemoSeedCause(memo) }
         : classify(
             memo.name,
             'memo',

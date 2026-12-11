@@ -46,7 +46,7 @@ test.each(cases)('$title', row => {
   const result = computeServerValueShadow(ir)
   const origin = row.origin ?? 'signal'
   const loc = origin === 'memo' ? ir.metadata.memos[0].loc : ir.metadata.signals[0].loc
-  const expected = { name: 'value', origin, kind: row.kind, ...(row.reason && { reason: row.reason, loc }), ...(row.kind === 'static' && { value: row.value }) }
+  const expected = { cause: ir.metadata.ssrSeedPlan?.steps.find(s => s.kind === 'opaque')?.cause, name: 'value', origin, kind: row.kind, ...(row.reason && { reason: row.reason, loc }), ...(row.kind === 'static' && { value: row.value }) }
   expect(result).toEqual({ steps: [expected], unmatchedRefusals: [] })
   expect(ir.metadata.serverValueShadow).toEqual(result.steps)
 })
@@ -69,4 +69,13 @@ test('derived seed alone omits the field', () => {
   const ir = liveIR('const [value] = createSignal(1)', render)
   expect(computeServerValueShadow(ir)).toEqual({ steps: [], unmatchedRefusals: [] })
   expect(ir.metadata).not.toHaveProperty('serverValueShadow')
+})
+
+test.each([
+  'unsupported-shape', 'unanalyzable-free-set', 'out-of-scope-free',
+  'empty-init', 'block-body', 'elided-getter',
+] as const)('preserves the plan cause %s', cause => {
+  const ir = liveIR(unknownSignal, render)
+  ir.metadata.ssrSeedPlan = { baseScope: [], steps: [{ kind: 'opaque', origin: 'signal', name: 'value', cause }] }
+  expect(computeServerValueShadow(ir).steps[0]).toMatchObject({ kind: 'refuse', cause })
 })
