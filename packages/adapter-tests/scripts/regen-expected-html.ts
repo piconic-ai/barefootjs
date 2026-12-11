@@ -9,7 +9,7 @@
  *
  * Fails loudly (non-zero exit) when invoked without ids, when an id
  * doesn't exist in the corpus, when its fixture file can't be located,
- * or when the file carries no inline `expectedHtml:` block to replace
+ * or when the fixture has no inline `expectedHtml` to replace
  * (snapshot-backed shared fixtures keep their expected output in
  * `__snapshots__/`, not inline — regenerate those with
  * `scripts/snapshot.ts` instead).
@@ -19,6 +19,8 @@ import { renderHonoComponent } from '@barefootjs/hono/test-render'
 import { normalizeHTML } from '../src/jsx-runner'
 import { indentHTML } from '../src/indent-html'
 import { jsxFixtures } from '../fixtures'
+import { loadAllSharedSpecs } from '../fixtures/_helpers'
+import { replaceExpectedHtml } from './replace-expected-html'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
@@ -42,6 +44,7 @@ if (ids.length === 0) {
   process.exit(1)
 }
 
+const snapshotBackedIds = new Set((await loadAllSharedSpecs()).map(spec => spec.id))
 let failed = false
 for (const id of ids) {
   const fixture = jsxFixtures.find(f => f.id === id)
@@ -57,23 +60,21 @@ for (const id of ids) {
     continue
   }
 
-  const html = await renderHonoComponent({
-    source: fixture.source,
-    adapter: new HonoAdapter(),
-    props: fixture.props,
-    components: fixture.components,
-  })
-  const block = `  expectedHtml: \`${indentHTML(normalizeHTML(html))}\`,`
-
-  const content = readFileSync(filePath, 'utf-8')
-  if (!/  expectedHtml: `[^`]*`,/s.test(content)) {
+  if (snapshotBackedIds.has(id) || fixture.rawExpectedHtml === undefined) {
     console.error(
       `✗ ${id}: no inline expectedHtml block in ${filePath} — snapshot-backed fixtures regenerate via scripts/snapshot.ts`,
     )
     failed = true
     continue
   }
-  writeFileSync(filePath, content.replace(/  expectedHtml: `[^`]*`,/s, block))
+  const html = await renderHonoComponent({
+    source: fixture.source,
+    adapter: new HonoAdapter(),
+    props: fixture.props,
+    components: fixture.components,
+  })
+  const content = readFileSync(filePath, 'utf-8')
+  writeFileSync(filePath, replaceExpectedHtml(content, id, indentHTML(normalizeHTML(html))))
   console.log('✓', id)
 }
 
