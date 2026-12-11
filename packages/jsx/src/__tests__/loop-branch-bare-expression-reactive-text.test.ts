@@ -165,8 +165,8 @@ describe('loop-row conditional: a branch that can reach a caller-supplied elemen
     ['a callback stored in a const object', 'o.draw(row)', { body: 'const o = { draw: _p.render }' }],
     ['a const alias of a callback prop', 'draw(row)', { body: 'const draw = _p.render' }],
     ['a const alias of the props object', 'p.render(row)', { body: 'const p = _p' }],
+    // The analyzer refuses nested props patterns (see props-nested-destructure.test.ts), so they have no row here.
     ['a body destructure of a callback prop', 'render(row)', { body: 'const { render } = _p' }],
-    ['a nested pattern in a body destructure', 'cell(row)', { body: 'const { slots: { cell } } = _p' }],
     ['a memo holding the prop', 'draw()(row)', { body: 'const draw = createMemo(() => _p.render)' }],
     ['a signal seeded from the prop', 'draw()(row)', { body: 'const [draw] = createSignal(_p.render)' }],
     ['a `let`', 'draw(row)', { body: 'let draw = fmt' }],
@@ -174,7 +174,6 @@ describe('loop-row conditional: a branch that can reach a caller-supplied elemen
     ['a destructured callback prop', 'render(row)', { params: '{ render }: Props' }],
     ['a renamed destructured callback prop', 'draw(row)', { params: '{ render: draw }: Props' }],
     ['a rest bag', 'rest.render(row)', { params: '{ count, ...rest }: Props' }],
-    ['a nested pattern in the parameter', 'cell(row)', { params: '{ slots: { cell } }: Props' }],
     ['a wrapper over a destructured callback prop', 'draw(row)', { params: '{ render }: Props', body: 'const draw = (r: Row) => render(r)' }],
   ]
   for (const [name, branch, opts] of NO_EFFECT) {

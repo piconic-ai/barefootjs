@@ -339,6 +339,8 @@ export const conformancePins: ConformancePins = {
   'body-destructure-rest-non-props-source': [{ code: 'BF101', severity: 'error', limitation: 'body-destructure-without-const-form' }],
   'body-destructure-non-literal-default': [{ code: 'BF101', severity: 'error', limitation: 'body-destructure-without-const-form' }],
   'body-destructure-non-identifier-source': [{ code: 'BF101', severity: 'error', limitation: 'body-destructure-without-const-form' }],
+  'props-nested-destructure-param': [{ code: 'BF101', severity: 'error', limitation: 'props-nested-destructure' }],
+  'props-nested-destructure-body': [{ code: 'BF101', severity: 'error', limitation: 'props-nested-destructure' }],
   'body-rest-taken-key-read': [{ code: 'BF101', severity: 'error', limitation: 'body-rest-taken-key-read' }],
   'body-rest-props-name-shadowed': [{ code: 'BF101', severity: 'error', limitation: 'body-rest-props-name-shadowed' }],
   // A binding a body statement writes after its declaration, read by the
