@@ -55,3 +55,11 @@ export const SHAPES: readonly Shape[] = [
   { id: 'method-out-of-vocabulary', expression: "props.x.localeCompare('m')", propType: requiredX.propType, props: { x: 'v' } },
   { id: 'typeof-out-of-vocabulary', expression: 'typeof props.x', clientEscape: true, ...optionalX },
 ]
+
+const mixedMethodReason = 'loud on some adapters and silent on others; the registry cannot give one fixture both owners, so it returns when every adapter refuses'
+
+export const WITHHELD = [
+  { position: 'child-prop', shape: 'method-out-of-vocabulary', reason: mixedMethodReason },
+  { position: 'memo-body', shape: 'method-out-of-vocabulary', reason: mixedMethodReason },
+  { position: 'signal-seed', shape: 'method-out-of-vocabulary', reason: mixedMethodReason },
+] as const

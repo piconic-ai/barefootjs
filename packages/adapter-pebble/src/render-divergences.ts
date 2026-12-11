@@ -27,12 +27,7 @@ import type { RenderDivergences } from '@barefootjs/jsx'
 // runtime's shape-check method, `java/.../Bf.java`) ahead of `call()`'s
 // generic fallback, so it never reaches the refusal at all.
 export const renderDivergences: RenderDivergences = {
-  // Refuses with BF101 here. The registry gives each fixture one owner, so it is declared with the silent adapters.
-  // Move it to unlowered-method-call when every adapter refuses.
-  'server-value-child-prop-method-out-of-vocabulary': { limitation: 'server-value-dropped-method-call' },
   'server-value-component-const-filter-length': { limitation: 'component-const-callback-array-method' },
-  'server-value-memo-body-method-out-of-vocabulary': { limitation: 'server-value-dropped-method-call' },
-  'server-value-signal-seed-method-out-of-vocabulary': { limitation: 'server-value-dropped-method-call' },
   // Children passed to a component that places them in a region: the host
   // renders them before it knows the unit, so the child stays a slot of its host.
   'scope-id-children-through-region-layout': { limitation: 'children-placed-in-callee-unit' },

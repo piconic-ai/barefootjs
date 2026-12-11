@@ -1,15 +1,15 @@
 import { expect, test } from 'bun:test'
-import { readdirSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { POSITIONS, SHAPES } from '../server-value-matrix'
+import { POSITIONS, SHAPES, WITHHELD } from '../server-value-matrix'
 import { generateFiles, outputDirectory } from '../../scripts/generate-server-value-matrix'
 import { replaceExpectedHtml } from '../../scripts/replace-expected-html'
 import { serverValueFixtures } from '../../fixtures/server-value'
 
-test('the matrix covers every legal position and shape', () => {
+test('the matrix covers every included position and shape', () => {
   const fixtures = new Map(serverValueFixtures.map(f => [f.id, f]))
-  expect(serverValueFixtures).toHaveLength(63)
-  expect(fixtures.size).toBe(63)
+  expect(serverValueFixtures).toHaveLength(60)
+  expect(fixtures.size).toBe(60)
   for (const fixture of fixtures.values()) {
     for (const escape of fixture.escapes ?? []) expect(fixtures.has(escape.fixture)).toBe(true)
   }
@@ -25,13 +25,30 @@ test('the matrix covers every legal position and shape', () => {
     expect(Boolean(shape.propType)).toBe(Object.keys(shape.props).length > 0)
     for (const position of POSITIONS) {
       const fixture = fixtures.get(`server-value-${position.id}-${shape.id}`)
-      if (position.id === 'module-const' && shape.propType) {
+      if ((position.id === 'module-const' && shape.propType) || WITHHELD.some(row => row.position === position.id && row.shape === shape.id)) {
         expect(fixture).toBeUndefined()
         continue
       }
       expect(fixture?.source).toContain(position.markup(shape.expression))
       expect(fixture?.props).toEqual(shape.props)
     }
+  }
+})
+
+test('withheld cells stay out of the generated matrix and the fixture directory', () => {
+  const generated = generateFiles(new Map())
+  expect(WITHHELD.map(row => [row.position, row.shape]).sort()).toEqual([
+    ['child-prop', 'method-out-of-vocabulary'],
+    ['memo-body', 'method-out-of-vocabulary'],
+    ['signal-seed', 'method-out-of-vocabulary'],
+  ])
+  for (const { position, shape } of WITHHELD) {
+    expect(POSITIONS.some(p => p.id === position)).toBe(true)
+    expect(SHAPES.some(s => s.id === shape)).toBe(true)
+    const id = `server-value-${position}-${shape}`
+    expect(generated.has(id + '.ts')).toBe(false)
+    expect(generated.get('index.ts')).not.toContain(id)
+    expect(existsSync(join(outputDirectory, id + '.ts'))).toBe(false)
   }
 })
 
