@@ -83,7 +83,8 @@ export function refuseUnloweredOperators(ir: ComponentIR, sink: UninlinableSeedC
  * The literal consts a signal or memo with no tree to walk (a block-bodied
  * memo with more than one statement) reads whole: the names the analyzer
  * found in it (`ServerRead.untreedNames`), for a declaration whose value
- * the static evaluator cannot compute (`evaluateSeeds`). A value it does
+ * the strict static evaluator cannot compute. A no-props default alone cannot
+ * exempt the const from refusal. A value strict evaluation does
  * compute is the server value whatever the body names, a function it only
  * stores included; one it cannot compute renders empty already, and a const
  * it names is the read the refusal can point at.
@@ -97,7 +98,7 @@ function untreedConstReads(
   const names = new Set<string>()
   const untreed = reads.filter(r => (r.kind === 'signal' || r.kind === 'memo') && !valueOf(r) && r.untreedNames && [...r.untreedNames].some(n => literalConsts.has(n)))
   if (untreed.length === 0) return names
-  const seeds = evaluateSeeds(ir.metadata)
+  const seeds = evaluateSeeds(ir.metadata, { strict: true })
   for (const read of untreed) {
     const seed = (read.kind === 'memo' ? seeds.memos : seeds.signals).get(read.name)
     if (seed !== undefined && seed !== UNRESOLVED) continue

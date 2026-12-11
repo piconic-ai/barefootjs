@@ -22386,6 +22386,38 @@
           }
         }
       },
+      "static-seed-unresolved-left-or": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "static-seed-fallback-over-unresolved"
+          ]
+        },
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "static-seed-fallback-over-unresolved"
+          ]
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "static-seed-fallback-over-unresolved"
+          ]
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "static-seed-fallback-over-unresolved"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "static-seed-fallback-over-unresolved"
+          ]
+        }
+      },
       "strict-equality-destructure-default-distinct": {
         "blade": {
           "kind": "refusal",
@@ -24700,6 +24732,10 @@
       "static-loop-row-child-signal-prop": {
         "description": "a child component in a static array row, with or without a row-only conditional, is imported by the…",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/static-loop-row-child-signal-prop.ts"
+      },
+      "static-seed-unresolved-left-or": {
+        "description": "a signal uses the character from a module string in its title and text",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/static-seed-unresolved-left-or.ts"
       },
       "strict-equality-destructure-default-distinct": {
         "description": "=== between a prop object and an equal-content object const in a destructure default is false",
@@ -27605,6 +27641,23 @@
       ],
       "diagnostics": [
         "BF101"
+      ]
+    },
+    "static-seed-fallback-over-unresolved": {
+      "title": "A fallback seed with a statically unresolved left operand",
+      "kind": "silent",
+      "given": "a server render reads a signal or memo seeded by `||` or `??` whose left operand cannot be evaluated statically, as in `S.at(1) || 'none'` with a module constant `S = 'abc'`",
+      "expected": "the JavaScript result (`'b'`) in both the title attribute and the text",
+      "actual": "renders the seed empty without a diagnostic because the plan leaves it nonconstant and the template cannot lower the left operand",
+      "fixtures": [
+        "static-seed-unresolved-left-or"
+      ],
+      "adapters": [
+        "blade",
+        "go-template",
+        "jinja",
+        "pebble",
+        "twig"
       ]
     },
     "string-at-lone-surrogate": {

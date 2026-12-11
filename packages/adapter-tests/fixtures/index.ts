@@ -196,6 +196,7 @@ import { fixture as memoTemplateLiteralNillableProp } from './memo-template-lite
 import { fixture as memoTemplateLiteralNillablePropDestructured } from './memo-template-literal-nillable-prop-destructured'
 import { fixture as signalSeedDependentDefaultNullishLiteral } from './signal-seed-dependent-default-nullish-literal'
 import { fixture as signalSeedDependentDefaultNullishLiteralBody } from './signal-seed-dependent-default-nullish-literal-body'
+import { fixture as staticSeedUnresolvedLeftOr } from './static-seed-unresolved-left-or'
 import { fixture as signalSeedLocalHelperCall } from './signal-seed-local-helper-call'
 import { fixture as signalSeedSameNamedTransform } from './signal-seed-same-named-transform'
 import { fixture as signalSeedSameNamedTransformKinds } from './signal-seed-same-named-transform-kinds'
@@ -2084,6 +2085,7 @@ export const jsxFixtures: JSXFixture[] = [
   memoTemplateLiteralNillablePropDestructured,
   signalSeedDependentDefaultNullishLiteral,
   signalSeedDependentDefaultNullishLiteralBody,
+  staticSeedUnresolvedLeftOr,
   signalSeedLocalHelperCall,
   signalDefaultFromJsx,
   controlledSignal,
