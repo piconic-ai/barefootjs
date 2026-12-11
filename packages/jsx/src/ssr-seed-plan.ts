@@ -139,11 +139,9 @@ function classify(
 }
 
 /**
- * `step`, no longer `constant` when the static evaluator has no value for it:
- * a constant step keeps the static ssr-defaults seed ({@link SsrSeedStep}),
- * which is `null` for a seed the evaluator cannot resolve. The same
- * evaluation (`evaluateSeeds`) writes the seeds, so the plan and the seeds
- * agree on which steps have one.
+ * Keep a derived step constant only when strict evaluation yields its JS value.
+ * The stash default answers what the value is when the caller passes nothing.
+ * If only that default is known, compute the step in the template.
  */
 function keepStaticSeed(step: SsrSeedStep, resolved: () => SeedEvaluation): SsrSeedStep {
   if (step.kind !== 'derived' || !step.constant || step.origin === 'prop') return step
@@ -448,7 +446,7 @@ export function computeSsrSeedPlan(metadata: IRMetadata): SsrSeedPlan {
   const steps: SsrSeedStep[] = []
   // The static seeds, evaluated once and only when a constant step needs them.
   let seeds: SeedEvaluation | undefined
-  const staticSeeds = (): SeedEvaluation => (seeds ??= evaluateSeeds(metadata))
+  const staticSeeds = (): SeedEvaluation => (seeds ??= evaluateSeeds(metadata, { strict: true }))
 
   steps.push(...dependentPropDefaultSteps(metadata, inlined))
 
