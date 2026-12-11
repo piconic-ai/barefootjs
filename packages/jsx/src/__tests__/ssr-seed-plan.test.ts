@@ -7,7 +7,7 @@
 import { describe, test, expect } from 'bun:test'
 import { analyzeComponent } from '../analyzer'
 import { buildMetadata } from '../compiler'
-import type { SsrSeedPlan, SsrSeedStep } from '../ssr-seed-plan'
+import { computeSsrSeedPlan, type SsrSeedPlan, type SsrSeedStep } from '../ssr-seed-plan'
 
 function planFor(source: string, componentName?: string): SsrSeedPlan {
   const ctx = analyzeComponent(source, 'test.tsx', componentName)
@@ -111,7 +111,7 @@ describe('computeSsrSeedPlan', () => {
       }
     `)
 
-    expect(step(plan, 'early').kind).toBe('opaque')
+    expect(step(plan, 'early')).toMatchObject({ kind: 'opaque', cause: 'out-of-scope-free' })
     expect(step(plan, 'late').kind).toBe('derived')
   })
 
@@ -197,8 +197,7 @@ describe('computeSsrSeedPlan', () => {
     `)
 
     const label = step(plan, 'label')
-    expect(label.kind).toBe('opaque')
-    if (label.kind === 'opaque') expect(label.origin).toBe('memo')
+    expect(label).toMatchObject({ kind: 'opaque', origin: 'memo', cause: 'block-body' })
   })
 
   test.each([
@@ -214,7 +213,7 @@ describe('computeSsrSeedPlan', () => {
         return <p>{m()}{on() ? 'y' : 'n'}</p>
       }
     `)
-    expect(step(plan, 'm').kind).toBe('opaque')
+    expect(step(plan, 'm')).toMatchObject({ kind: 'opaque', cause: 'unsupported-shape' })
   })
 
   test('block memo with a /* @client */ directive → opaque', () => {
@@ -448,6 +447,24 @@ describe('computeSsrSeedPlan', () => {
     expect(constantOf('tagged')).toBe(true)
     expect(constantOf('shout')).toBe(false)
     expect(constantOf('both')).toBe(false)
+  })
+
+  test('a derived candidate needs a complete stash value to stay constant', () => {
+    const ctx = analyzeComponent(`
+      import { createSignal } from '@barefootjs/client'
+      function C() {
+        const [record] = createSignal({ nested: [{ fn: () => 42 }] })
+        return <p>{record().nested.length}</p>
+      }
+    `, 'test.tsx', 'C')
+    const metadata = buildMetadata(ctx)
+    // Isolate the constant guard from expression support, which currently
+    // classifies a literal containing an arrow as opaque before this guard.
+    const signals = metadata.signals.map(signal => ({
+      ...signal, parsed: { kind: 'object-literal' as const, properties: [] },
+    }))
+    const plan = computeSsrSeedPlan({ ...metadata, signals })
+    expect(step(plan, 'record')).toMatchObject({ kind: 'derived', constant: false })
   })
 
   test('only a strict static value makes a derived seed constant', () => {

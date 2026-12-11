@@ -36,6 +36,10 @@ describe('evaluateSeeds modes', () => {
     ["'a' ?? 'b'", '', 'a', 'a'],
     ["null ?? 'b'", '', 'b', 'b'],
     ["0 || 'b'", '', 'b', 'b'],
+    ['() => 42', '', 42, UNRESOLVED],
+    ['[() => 42][0]', '', 42, UNRESOLVED],
+    ['({ f: () => 42 }).f', '', UNRESOLVED, UNRESOLVED],
+    ['f', 'const f = () => 42', 42, UNRESOLVED],
     ['literal()', '', 7, 7],
   ] as const
 
@@ -52,6 +56,62 @@ describe('evaluateSeeds modes', () => {
       `, 'Example')
       expect(evaluateSeeds(metadata).signals.get('value')).toBe(lenient)
       expect(evaluateSeeds(metadata, { strict: true }).signals.get('value')).toBe(strict)
+    })
+  }
+
+  test.each([
+    ["{ label: 'ok', fn: () => 42 }", { label: 'ok', fn: UNRESOLVED }],
+    ['{ nested: [{ f: () => 42 }] }', { nested: [{ f: UNRESOLVED }] }],
+    ['{ nested: [1, () => 42] }', { nested: [1, UNRESOLVED] }],
+  ] as const)('strict evaluation keeps the shape of %s', (source, expected) => {
+    const metadata = metadataFor(`
+      import { createSignal } from '@barefootjs/client'
+      function Example() {
+        const [value] = createSignal(${source})
+        return <p>{value()}</p>
+      }
+    `)
+    expect(evaluateSeeds(metadata, { strict: true }).signals.get('value')).toEqual(expected)
+  })
+
+  const memoCases = [
+    ["() => [() => false].map(fn => fn() ? 'yes' : 'no')", ['no'], UNRESOLVED],
+    ["() => [() => false].map(outer => outer() ? 'yes' : 'no')", ['yes'], UNRESOLVED],
+    ['() => [() => false].map(fn => fn())', [false], UNRESOLVED],
+    ['() => [() => false].filter(fn => fn())', UNRESOLVED, UNRESOLVED],
+    ['() => [() => false].find(fn => fn())', UNRESOLVED, UNRESOLVED],
+    ['() => [() => false].some(fn => fn())', UNRESOLVED, UNRESOLVED],
+    ['() => [() => false].every(fn => fn())', UNRESOLVED, UNRESOLVED],
+    ['() => { const arr = [() => false]; return arr[0]() }', UNRESOLVED, UNRESOLVED],
+    ["() => { const arr = [() => false]; return arr.at(0) ? 'a' : 'b' }", UNRESOLVED, UNRESOLVED],
+    ['() => { const arr = [() => false]; return `${arr[0]}` }', 'false', UNRESOLVED],
+    ['() => { const arr = [() => false]; return !arr[0] }', true, UNRESOLVED],
+    ['() => { const arr = [() => false]; return typeof arr[0] }', UNRESOLVED, UNRESOLVED],
+    ['() => { const obj = { fn: () => false }; return obj.fn() }', UNRESOLVED, UNRESOLVED],
+    ["() => { const obj = { fn: () => false }; return obj.fn ? 'a' : 'b' }", UNRESOLVED, UNRESOLVED],
+    ['() => { const obj = { fn: () => false }; return ({ ...obj }).fn }', UNRESOLVED, UNRESOLVED],
+    ['() => { const obj = { fn: () => false }; return Object.keys(obj).length }', UNRESOLVED, UNRESOLVED],
+    ['() => [[() => false]].join()', 'false', UNRESOLVED],
+    ['() => [() => false, 7][1]', 7, 7],
+    ['() => [missing, 7][1]', UNRESOLVED, UNRESOLVED],
+    ['() => () => 42', 42, UNRESOLVED],
+    ['() => { return () => 1 }', 1, UNRESOLVED],
+    ['() => 42', 42, 42],
+    ['() => { const v = 1; return v }', 1, 1],
+  ] as const
+
+  for (const [computation, lenient, strict] of memoCases) {
+    test(`memo ${computation}`, () => {
+      const metadata = metadataFor(`
+        import { createMemo } from '@barefootjs/client'
+        function Example() {
+          function outer() { return true }
+          const value = createMemo(${computation})
+          return <p>{value()}</p>
+        }
+      `)
+      expect(evaluateSeeds(metadata).memos.get('value')).toEqual(lenient)
+      expect(evaluateSeeds(metadata, { strict: true }).memos.get('value')).toEqual(strict)
     })
   }
 
