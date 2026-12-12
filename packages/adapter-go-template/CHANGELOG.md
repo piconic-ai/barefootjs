@@ -1,5 +1,17 @@
 # @barefootjs/go-template
 
+## 0.44.1
+
+### Patch Changes
+
+- 531d340: Go: an optional or conditional `type` on a `<script>` now renders on Go 1.25 too.
+  
+  On Go 1.25, `html/template` failed at render time with "`{{if}}` branches end in different contexts" for `<script type={kind}>`, `type={on ? 'module' : undefined}` and a literal `type` that a spread can override. The attribute name is now written through `bf_attr_name`, so every branch ends in the same script context on every Go version.
+- e94954d: Record how each adapter settles the server-read plan steps; no output change.
+- 83fd96a: Each template adapter's published conformance pins and render divergences now cover the server-value matrix: which shapes of a value the server reads (a signal seed, memo body, component const, module const or child prop) it refuses with BF101, and which it renders wrongly without a diagnostic.
+- 08a79b6: Declare which server-value shape witnesses each template adapter refuses or renders differently from the reference.
+- @barefootjs/shared@0.44.1
+
 ## 0.44.0
 
 ### Minor Changes

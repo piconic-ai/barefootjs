@@ -1,5 +1,11 @@
 # @barefootjs/vite
 
+## 0.44.1
+
+### Patch Changes
+
+- @barefootjs/shared@0.44.1
+
 ## 0.44.0
 
 ### Patch Changes

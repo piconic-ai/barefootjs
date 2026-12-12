@@ -1,5 +1,21 @@
 # @barefootjs/jsx
 
+## 0.44.1
+
+### Patch Changes
+
+- bc920b5: A nested object pattern over props (`function N({ o: { x = 1 } = {} })`, `const { o: { c } } = props`) is now refused with BF101 on every adapter.
+  
+  Before, the leaf name (`x`, `c`) was bound in no output: Hono read it unbound (a 500 at render), CSR threw a `ReferenceError` on mount, and the template adapters emitted a read of a name nothing declared, with no diagnostic. Read the outer prop and its fields explicitly (`props.o?.c`) until the nested form is supported.
+- e94954d: Record how each adapter settles the server-read plan steps; no output change.
+- c5312d1: A component's IR metadata gains an observational `serverValueShadow` list, and each `opaque` step of the SSR seed plan records why the plan left it opaque (`cause`).
+  
+  The shadow says what each opaque step would become under the planned strict design (`unread`, `static` or `refuse`) and is computed on the live IR. No adapter reads either field and compiled templates and client JS are unchanged.
+- d6f1b36: A template adapter no longer seeds a stale fallback for a signal or memo whose `||` / `??` left operand the compiler cannot evaluate.
+  
+  The SSR seed plan decided a derived step had a static value with an evaluator that treated an unresolved left operand as `undefined`, so `createSignal(S.at(1) || 'none')` over `const S = 'abc'` seeded `"none"` where JavaScript yields `'b'`. The plan now uses a strict evaluation (the JS value, or no value), so the template computes the step; an adapter that cannot lower the operand renders it empty and is pinned under the registry entry `static-seed-fallback-over-unresolved` until it is lowered or refused. Stash defaults for props are unchanged.
+- @barefootjs/shared@0.44.1
+
 ## 0.44.0
 
 ### Minor Changes
