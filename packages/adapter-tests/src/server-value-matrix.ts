@@ -1,3 +1,5 @@
+import { serverValueFixtures } from '../fixtures/server-value'
+
 type PositionId = 'signal-seed' | 'memo-body' | 'component-const' | 'module-const' | 'child-prop'
 type ReadBinding = (binding: string) => string
 const identity: ReadBinding = binding => binding
@@ -83,17 +85,17 @@ export const SHAPES: readonly Shape[] = [
   },
   {
     id: 'module-map-false', positions: valuePositions, preamble: rows, props: {},
-    expression: 'ROWS.map(() => false)', read: binding => `${binding}.length`,
+    expression: 'ROWS.map(() => false)', read: binding => `${binding}[0] === false ? 'false' : 'other'`,
   },
   {
     id: 'module-filter-signal', positions: memoOnly, propType: '{ id: number }', props: { id: 2 },
     preamble: "import { createSignal } from '@barefootjs/client'\n" + rows,
     setup: 'const [id] = createSignal(props.id)', expression: 'ROWS.filter(row => row.id === id())',
-    read: binding => `${binding}.length`,
+    read: binding => `${binding}.length > 0 ? ${binding}[0].id : 'none'`,
   },
   {
     id: 'module-math-round', positions: valuePositions, props: {},
-    preamble: 'const A = 0.5', expression: 'Math.round(10 * A)',
+    preamble: 'const A = 0.56', expression: 'Math.round(10 * A)',
   },
   {
     id: 'module-helper-argument', clientEscape: ['component-const'], positions: valuePositions, propType: '{ n: number }', props: { n: 6 },
@@ -134,3 +136,14 @@ export const WITHHELD = [
   { position: 'memo-body', shape: 'method-out-of-vocabulary', reason: mixedMethodReason },
   { position: 'signal-seed', shape: 'method-out-of-vocabulary', reason: mixedMethodReason },
 ] as const
+
+export const serverValueWitnesses: ReadonlySet<string> = new Set([
+  ...serverValueFixtures.map(fixture => fixture.id),
+  'server-value-extra-earlier-memo-signal',
+  'server-value-extra-provider-context',
+  'combobox-form-demo',
+  'select-form-demo',
+  'data-table-filtering-demo',
+  'data-table-selection-demo',
+  'toggle:outline-lg',
+])

@@ -12,11 +12,11 @@ const ROWS = [{ id: 1 }, { id: 2 }]
 export function C(props: { id: number }) {
   const [id] = createSignal(props.id)
   const v = createMemo(() => ROWS.filter(row => row.id === id()))
-  return <p>{v().length}</p>
+  return <p>{v().length > 0 ? v()[0].id : 'none'}</p>
 }
 `,
   props: {"id":2},
   expectedHtml: `
-    <p bf-s="test" bf="s1"><!--bf:s0-->1<!--/--></p>
+    <p bf-s="test" bf="s2"><!--bf-cond-start:s0--><!--bf:s1-->2<!--/--><!--bf-cond-end:s0--></p>
   `,
 })

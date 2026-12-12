@@ -6,7 +6,7 @@ export const fixture = createFixture({
   description: 'Read module-math-round from component-const during server rendering',
   source: `
 'use client'
-const A = 0.5
+const A = 0.56
 export function C() {
   const v = Math.round(10 * A)
   return <p>{v}</p>
@@ -14,6 +14,6 @@ export function C() {
 `,
   props: {},
   expectedHtml: `
-    <p bf-s="test">5</p>
+    <p bf-s="test">6</p>
   `,
 })

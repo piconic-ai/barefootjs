@@ -9748,6 +9748,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
               "fixture": "server-value-component-const-object-values-reduce",
               "limitations": [
                 "module-record-values-reduction"
@@ -9778,6 +9784,12 @@
               ]
             },
             {
+              "fixture": "server-value-memo-body-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-module-math-round",
               "limitations": [
                 "module-number-rounded-seed"
@@ -9793,6 +9805,12 @@
               "fixture": "server-value-signal-seed-module-helper-argument",
               "limitations": [
                 "module-helper-argument-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
               ]
             },
             {
@@ -10094,6 +10112,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
               "fixture": "server-value-component-const-object-values-reduce",
               "limitations": [
                 "module-record-values-reduction"
@@ -10124,6 +10148,12 @@
               ]
             },
             {
+              "fixture": "server-value-memo-body-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-module-math-round",
               "limitations": [
                 "module-number-rounded-seed"
@@ -10139,6 +10169,12 @@
               "fixture": "server-value-signal-seed-module-helper-argument",
               "limitations": [
                 "module-helper-argument-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
               ]
             },
             {
@@ -10578,6 +10614,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
               "fixture": "server-value-component-const-object-values-reduce",
               "limitations": [
                 "module-record-values-reduction"
@@ -10617,6 +10659,12 @@
               "fixture": "server-value-signal-seed-module-helper-argument",
               "limitations": [
                 "module-helper-argument-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
               ]
             },
             {
@@ -10948,6 +10996,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
               "fixture": "server-value-component-const-object-values-reduce",
               "limitations": [
                 "module-record-values-reduction"
@@ -10978,6 +11032,12 @@
               ]
             },
             {
+              "fixture": "server-value-memo-body-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-module-math-round",
               "limitations": [
                 "module-number-rounded-seed"
@@ -10993,6 +11053,12 @@
               "fixture": "server-value-signal-seed-module-helper-argument",
               "limitations": [
                 "module-helper-argument-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
               ]
             },
             {
@@ -11312,6 +11378,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
               "fixture": "server-value-component-const-object-values-reduce",
               "limitations": [
                 "module-record-values-reduction"
@@ -11342,6 +11414,12 @@
               ]
             },
             {
+              "fixture": "server-value-memo-body-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-module-math-round",
               "limitations": [
                 "module-number-rounded-seed"
@@ -11357,6 +11435,12 @@
               "fixture": "server-value-signal-seed-module-helper-argument",
               "limitations": [
                 "module-helper-argument-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
               ]
             },
             {
@@ -11664,6 +11748,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
               "fixture": "server-value-component-const-object-values-reduce",
               "limitations": [
                 "module-record-values-reduction"
@@ -11694,6 +11784,12 @@
               ]
             },
             {
+              "fixture": "server-value-memo-body-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-module-math-round",
               "limitations": [
                 "module-number-rounded-seed"
@@ -11709,6 +11805,12 @@
               "fixture": "server-value-signal-seed-module-helper-argument",
               "limitations": [
                 "module-helper-argument-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
               ]
             },
             {
@@ -12022,6 +12124,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
               "fixture": "server-value-component-const-object-values-reduce",
               "limitations": [
                 "module-record-values-reduction"
@@ -12052,6 +12160,12 @@
               ]
             },
             {
+              "fixture": "server-value-memo-body-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-module-math-round",
               "limitations": [
                 "module-number-rounded-seed"
@@ -12067,6 +12181,12 @@
               "fixture": "server-value-signal-seed-module-helper-argument",
               "limitations": [
                 "module-helper-argument-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
               ]
             },
             {
@@ -12386,6 +12506,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
               "fixture": "server-value-component-const-object-values-reduce",
               "limitations": [
                 "module-record-values-reduction"
@@ -12416,6 +12542,12 @@
               ]
             },
             {
+              "fixture": "server-value-memo-body-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-module-math-round",
               "limitations": [
                 "module-number-rounded-seed"
@@ -12431,6 +12563,12 @@
               "fixture": "server-value-signal-seed-module-helper-argument",
               "limitations": [
                 "module-helper-argument-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
               ]
             },
             {
@@ -12750,6 +12888,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
               "fixture": "server-value-component-const-object-values-reduce",
               "limitations": [
                 "module-record-values-reduction"
@@ -12780,6 +12924,12 @@
               ]
             },
             {
+              "fixture": "server-value-memo-body-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-module-math-round",
               "limitations": [
                 "module-number-rounded-seed"
@@ -12795,6 +12945,12 @@
               "fixture": "server-value-signal-seed-module-helper-argument",
               "limitations": [
                 "module-helper-argument-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
               ]
             },
             {
@@ -77248,7 +77404,25 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-module-filter-signal",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-module-map-false",
               "limitations": [
                 "module-const-array-method-call"
               ]
@@ -77432,7 +77606,25 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-module-filter-signal",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-module-map-false",
               "limitations": [
                 "module-const-array-method-call"
               ]
@@ -77682,6 +77874,18 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
               "fixture": "some-typeof-predicate",
               "limitations": [
                 "off-subset-callback-body"
@@ -77890,7 +78094,25 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-module-filter-signal",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-module-map-false",
               "limitations": [
                 "module-const-array-method-call"
               ]
@@ -78092,7 +78314,25 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-module-filter-signal",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-module-map-false",
               "limitations": [
                 "module-const-array-method-call"
               ]
@@ -78276,7 +78516,25 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-module-filter-signal",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-module-map-false",
               "limitations": [
                 "module-const-array-method-call"
               ]
@@ -78472,7 +78730,25 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-module-filter-signal",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-module-map-false",
               "limitations": [
                 "module-const-array-method-call"
               ]
@@ -78668,7 +78944,25 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-module-filter-signal",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-module-map-false",
               "limitations": [
                 "module-const-array-method-call"
               ]
@@ -78864,7 +79158,25 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-module-filter-signal",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-module-map-false",
               "limitations": [
                 "module-const-array-method-call"
               ]
@@ -78996,6 +79308,12 @@
               "limitations": [
                 "block-memo-local-mutation"
               ]
+            },
+            {
+              "fixture": "server-value-memo-body-module-filter-signal",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
             }
           ]
         },
@@ -79059,6 +79377,12 @@
               "fixture": "server-value-memo-body-local-array-relational",
               "limitations": [
                 "block-memo-local-mutation"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-module-filter-signal",
+              "limitations": [
+                "module-const-array-method-call"
               ]
             }
           ]
@@ -79182,6 +79506,12 @@
               "limitations": [
                 "block-memo-local-mutation"
               ]
+            },
+            {
+              "fixture": "server-value-memo-body-module-filter-signal",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
             }
           ]
         },
@@ -79245,6 +79575,12 @@
               "fixture": "server-value-memo-body-local-array-relational",
               "limitations": [
                 "block-memo-local-mutation"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-module-filter-signal",
+              "limitations": [
+                "module-const-array-method-call"
               ]
             }
           ]
@@ -79310,6 +79646,12 @@
               "limitations": [
                 "block-memo-local-mutation"
               ]
+            },
+            {
+              "fixture": "server-value-memo-body-module-filter-signal",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
             }
           ]
         },
@@ -79373,6 +79715,12 @@
               "fixture": "server-value-memo-body-local-array-relational",
               "limitations": [
                 "block-memo-local-mutation"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-module-filter-signal",
+              "limitations": [
+                "module-const-array-method-call"
               ]
             }
           ]
@@ -79438,6 +79786,12 @@
               "limitations": [
                 "block-memo-local-mutation"
               ]
+            },
+            {
+              "fixture": "server-value-memo-body-module-filter-signal",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
             }
           ]
         },
@@ -79501,6 +79855,12 @@
               "fixture": "server-value-memo-body-local-array-relational",
               "limitations": [
                 "block-memo-local-mutation"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-module-filter-signal",
+              "limitations": [
+                "module-const-array-method-call"
               ]
             }
           ]
@@ -85485,6 +85845,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
               "fixture": "server-value-component-const-void-nullish",
               "limitations": [
                 "memo-void-operand"
@@ -85500,6 +85866,18 @@
               "fixture": "server-value-memo-body-local-array-relational",
               "limitations": [
                 "block-memo-local-mutation"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-module-filter-signal",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
               ]
             },
             {
@@ -85524,6 +85902,12 @@
               "fixture": "server-value-module-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
               ]
             },
             {
@@ -86323,6 +86707,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
               "fixture": "server-value-component-const-void-nullish",
               "limitations": [
                 "memo-void-operand"
@@ -86338,6 +86728,18 @@
               "fixture": "server-value-memo-body-local-array-relational",
               "limitations": [
                 "block-memo-local-mutation"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-module-filter-signal",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
               ]
             },
             {
@@ -86362,6 +86764,12 @@
               "fixture": "server-value-module-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
               ]
             },
             {
@@ -87473,6 +87881,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
               "fixture": "server-value-component-const-void-nullish",
               "limitations": [
                 "memo-void-operand"
@@ -87536,6 +87950,12 @@
               "fixture": "server-value-signal-seed-module-element",
               "limitations": [
                 "module-const-array-member-signal-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
               ]
             },
             {
@@ -88377,6 +88797,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
               "fixture": "server-value-component-const-void-nullish",
               "limitations": [
                 "memo-void-operand"
@@ -88392,6 +88818,18 @@
               "fixture": "server-value-memo-body-local-array-relational",
               "limitations": [
                 "block-memo-local-mutation"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-module-filter-signal",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
               ]
             },
             {
@@ -88416,6 +88854,12 @@
               "fixture": "server-value-module-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
               ]
             },
             {
@@ -89227,6 +89671,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
               "fixture": "server-value-component-const-void-nullish",
               "limitations": [
                 "memo-void-operand"
@@ -89242,6 +89692,18 @@
               "fixture": "server-value-memo-body-local-array-relational",
               "limitations": [
                 "block-memo-local-mutation"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-module-filter-signal",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
               ]
             },
             {
@@ -89266,6 +89728,12 @@
               "fixture": "server-value-module-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
               ]
             },
             {
@@ -90071,6 +90539,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
               "fixture": "server-value-component-const-void-nullish",
               "limitations": [
                 "memo-void-operand"
@@ -90086,6 +90560,18 @@
               "fixture": "server-value-memo-body-local-array-relational",
               "limitations": [
                 "block-memo-local-mutation"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-module-filter-signal",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
               ]
             },
             {
@@ -90110,6 +90596,12 @@
               "fixture": "server-value-module-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
               ]
             },
             {
@@ -90915,6 +91407,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
               "fixture": "server-value-component-const-void-nullish",
               "limitations": [
                 "memo-void-operand"
@@ -90930,6 +91428,18 @@
               "fixture": "server-value-memo-body-local-array-relational",
               "limitations": [
                 "block-memo-local-mutation"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-module-filter-signal",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
               ]
             },
             {
@@ -90954,6 +91464,12 @@
               "fixture": "server-value-module-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
               ]
             },
             {
@@ -91747,6 +92263,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
               "fixture": "server-value-component-const-void-nullish",
               "limitations": [
                 "memo-void-operand"
@@ -91762,6 +92284,18 @@
               "fixture": "server-value-memo-body-local-array-relational",
               "limitations": [
                 "block-memo-local-mutation"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-module-filter-signal",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
               ]
             },
             {
@@ -91786,6 +92320,12 @@
               "fixture": "server-value-module-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
               ]
             },
             {
@@ -92591,6 +93131,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
               "fixture": "server-value-component-const-void-nullish",
               "limitations": [
                 "memo-void-operand"
@@ -92606,6 +93152,18 @@
               "fixture": "server-value-memo-body-local-array-relational",
               "limitations": [
                 "block-memo-local-mutation"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-module-filter-signal",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
               ]
             },
             {
@@ -92630,6 +93188,12 @@
               "fixture": "server-value-module-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
               ]
             },
             {
@@ -95682,6 +96246,30 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-module-filter-signal",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
               "fixture": "strict-equality-optional-array-element",
               "limitations": [
                 "array-self-equality"
@@ -95749,6 +96337,30 @@
               "fixture": "select-form-demo",
               "limitations": [
                 "block-memo-local-mutation"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-module-filter-signal",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
               ]
             },
             {
@@ -95864,6 +96476,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-module-element",
               "limitations": [
                 "memo-array-literal-element-read"
@@ -95873,6 +96491,12 @@
               "fixture": "server-value-signal-seed-module-element",
               "limitations": [
                 "module-const-array-member-signal-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
               ]
             },
             {
@@ -95952,6 +96576,30 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-module-filter-signal",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
               "fixture": "strict-equality-optional-array-element",
               "limitations": [
                 "array-self-equality"
@@ -96028,6 +96676,30 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-module-filter-signal",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
               "fixture": "strict-equality-optional-array-element",
               "limitations": [
                 "array-self-equality"
@@ -96098,6 +96770,30 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-module-filter-signal",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
               "fixture": "strict-equality-optional-array-element",
               "limitations": [
                 "array-self-equality"
@@ -96165,6 +96861,30 @@
               "fixture": "select-form-demo",
               "limitations": [
                 "block-memo-local-mutation"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-module-filter-signal",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
               ]
             },
             {
@@ -96244,6 +96964,30 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-module-filter-signal",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
               "fixture": "strict-equality-optional-array-element",
               "limitations": [
                 "array-self-equality"
@@ -96311,6 +97055,30 @@
               "fixture": "select-form-demo",
               "limitations": [
                 "block-memo-local-mutation"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-module-filter-signal",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-memo-body-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-signal-seed-module-map-false",
+              "limitations": [
+                "module-const-array-method-call"
               ]
             },
             {

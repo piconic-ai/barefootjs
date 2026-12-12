@@ -10,11 +10,11 @@ import { createSignal } from '@barefootjs/client'
 const ROWS = [{ id: 1 }, { id: 2 }]
 export function C() {
   const [v] = createSignal(ROWS.map(() => false))
-  return <p>{v().length}</p>
+  return <p>{v()[0] === false ? 'false' : 'other'}</p>
 }
 `,
   props: {},
   expectedHtml: `
-    <p bf-s="test" bf="s1"><!--bf:s0-->2<!--/--></p>
+    <p bf-s="test" bf="s1"><!--bf-cond-start:s0-->false<!--bf-cond-end:s0--></p>
   `,
 })

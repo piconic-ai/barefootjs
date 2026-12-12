@@ -22921,6 +22921,7 @@
       "kinds": [
         "array-literal",
         "arrow",
+        "binary",
         "call",
         "identifier",
         "literal",
@@ -22928,10 +22929,14 @@
         "object-literal"
       ],
       "axes": [
+        "binary:===",
         "literal:boolean",
-        "literal:number"
+        "literal:number",
+        "literal:string",
+        "member:computed"
       ],
       "contexts": [
+        "condition",
         "text"
       ]
     },
@@ -23274,9 +23279,13 @@
       ],
       "axes": [
         "binary:===",
-        "literal:number"
+        "binary:>",
+        "literal:number",
+        "literal:string",
+        "member:computed"
       ],
       "contexts": [
+        "condition",
         "text"
       ]
     },
@@ -23317,6 +23326,7 @@
       "kinds": [
         "array-literal",
         "arrow",
+        "binary",
         "call",
         "identifier",
         "literal",
@@ -23324,10 +23334,14 @@
         "object-literal"
       ],
       "axes": [
+        "binary:===",
         "literal:boolean",
-        "literal:number"
+        "literal:number",
+        "literal:string",
+        "member:computed"
       ],
       "contexts": [
+        "condition",
         "text"
       ]
     },
@@ -23726,6 +23740,7 @@
       "kinds": [
         "array-literal",
         "arrow",
+        "binary",
         "call",
         "identifier",
         "literal",
@@ -23733,10 +23748,14 @@
         "object-literal"
       ],
       "axes": [
+        "binary:===",
         "literal:boolean",
-        "literal:number"
+        "literal:number",
+        "literal:string",
+        "member:computed"
       ],
       "contexts": [
+        "condition",
         "text"
       ]
     },

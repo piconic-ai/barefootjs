@@ -9,11 +9,11 @@ export const fixture = createFixture({
 const ROWS = [{ id: 1 }, { id: 2 }]
 export function C() {
   const v = ROWS.map(() => false)
-  return <p>{v.length}</p>
+  return <p>{v[0] === false ? 'false' : 'other'}</p>
 }
 `,
   props: {},
   expectedHtml: `
-    <p bf-s="test">2</p>
+    <p bf-s="test">false</p>
   `,
 })

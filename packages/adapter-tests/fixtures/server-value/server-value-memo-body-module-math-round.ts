@@ -7,7 +7,7 @@ export const fixture = createFixture({
   source: `
 'use client'
 import { createMemo } from '@barefootjs/client'
-const A = 0.5
+const A = 0.56
 export function C() {
   const v = createMemo(() => Math.round(10 * A))
   return <p>{v()}</p>
@@ -15,6 +15,6 @@ export function C() {
 `,
   props: {},
   expectedHtml: `
-    <p bf-s="test" bf="s1"><!--bf:s0-->5<!--/--></p>
+    <p bf-s="test" bf="s1"><!--bf:s0-->6<!--/--></p>
   `,
 })
