@@ -14,51 +14,82 @@ import { fixture as fixture11 } from './server-value-child-prop-typeof-out-of-vo
 import { fixture as fixture12 } from './server-value-child-prop-upper'
 import { fixture as fixture13 } from './server-value-component-const-array-literal-length'
 import { fixture as fixture14 } from './server-value-component-const-at-or'
-import { fixture as fixture15 } from './server-value-component-const-filter-length'
-import { fixture as fixture16 } from './server-value-component-const-length'
-import { fixture as fixture17 } from './server-value-component-const-math-max'
-import { fixture as fixture18 } from './server-value-component-const-method-out-of-vocabulary'
-import { fixture as fixture19 } from './server-value-component-const-module-element'
-import { fixture as fixture20 } from './server-value-component-const-module-helper'
-import { fixture as fixture21 } from './server-value-component-const-module-member'
-import { fixture as fixture22 } from './server-value-component-const-nullish'
-import { fixture as fixture23 } from './server-value-component-const-template'
-import { fixture as fixture24 } from './server-value-component-const-ternary'
-import { fixture as fixture25 } from './server-value-component-const-typeof-out-of-vocabulary-client'
-import { fixture as fixture26 } from './server-value-component-const-typeof-out-of-vocabulary'
-import { fixture as fixture27 } from './server-value-component-const-upper'
-import { fixture as fixture28 } from './server-value-memo-body-array-literal-length'
-import { fixture as fixture29 } from './server-value-memo-body-at-or'
-import { fixture as fixture30 } from './server-value-memo-body-filter-length'
-import { fixture as fixture31 } from './server-value-memo-body-length'
-import { fixture as fixture32 } from './server-value-memo-body-math-max'
-import { fixture as fixture33 } from './server-value-memo-body-module-element'
-import { fixture as fixture34 } from './server-value-memo-body-module-helper'
-import { fixture as fixture35 } from './server-value-memo-body-module-member'
-import { fixture as fixture36 } from './server-value-memo-body-nullish'
-import { fixture as fixture37 } from './server-value-memo-body-template'
-import { fixture as fixture38 } from './server-value-memo-body-ternary'
-import { fixture as fixture39 } from './server-value-memo-body-typeof-out-of-vocabulary-client'
-import { fixture as fixture40 } from './server-value-memo-body-typeof-out-of-vocabulary'
-import { fixture as fixture41 } from './server-value-memo-body-upper'
-import { fixture as fixture42 } from './server-value-module-const-at-or'
-import { fixture as fixture43 } from './server-value-module-const-module-element'
-import { fixture as fixture44 } from './server-value-module-const-module-helper'
-import { fixture as fixture45 } from './server-value-module-const-module-member'
-import { fixture as fixture46 } from './server-value-signal-seed-array-literal-length'
-import { fixture as fixture47 } from './server-value-signal-seed-at-or'
-import { fixture as fixture48 } from './server-value-signal-seed-filter-length'
-import { fixture as fixture49 } from './server-value-signal-seed-length'
-import { fixture as fixture50 } from './server-value-signal-seed-math-max'
-import { fixture as fixture51 } from './server-value-signal-seed-module-element'
-import { fixture as fixture52 } from './server-value-signal-seed-module-helper'
-import { fixture as fixture53 } from './server-value-signal-seed-module-member'
-import { fixture as fixture54 } from './server-value-signal-seed-nullish'
-import { fixture as fixture55 } from './server-value-signal-seed-template'
-import { fixture as fixture56 } from './server-value-signal-seed-ternary'
-import { fixture as fixture57 } from './server-value-signal-seed-typeof-out-of-vocabulary-client'
-import { fixture as fixture58 } from './server-value-signal-seed-typeof-out-of-vocabulary'
-import { fixture as fixture59 } from './server-value-signal-seed-upper'
+import { fixture as fixture15 } from './server-value-component-const-date-day'
+import { fixture as fixture16 } from './server-value-component-const-date-month'
+import { fixture as fixture17 } from './server-value-component-const-filter-length'
+import { fixture as fixture18 } from './server-value-component-const-imported-helper'
+import { fixture as fixture19 } from './server-value-component-const-length'
+import { fixture as fixture20 } from './server-value-component-const-math-max'
+import { fixture as fixture21 } from './server-value-component-const-method-out-of-vocabulary'
+import { fixture as fixture22 } from './server-value-component-const-module-element'
+import { fixture as fixture23 } from './server-value-component-const-module-helper-argument-client'
+import { fixture as fixture24 } from './server-value-component-const-module-helper-argument'
+import { fixture as fixture25 } from './server-value-component-const-module-helper'
+import { fixture as fixture26 } from './server-value-component-const-module-map-false'
+import { fixture as fixture27 } from './server-value-component-const-module-math-round'
+import { fixture as fixture28 } from './server-value-component-const-module-member'
+import { fixture as fixture29 } from './server-value-component-const-module-record-prop'
+import { fixture as fixture30 } from './server-value-component-const-nullish'
+import { fixture as fixture31 } from './server-value-component-const-object-values-reduce'
+import { fixture as fixture32 } from './server-value-component-const-template'
+import { fixture as fixture33 } from './server-value-component-const-ternary'
+import { fixture as fixture34 } from './server-value-component-const-typeof-out-of-vocabulary-client'
+import { fixture as fixture35 } from './server-value-component-const-typeof-out-of-vocabulary'
+import { fixture as fixture36 } from './server-value-component-const-upper'
+import { fixture as fixture37 } from './server-value-component-const-void-nullish'
+import { fixture as fixture38 } from './server-value-memo-body-array-literal-length'
+import { fixture as fixture39 } from './server-value-memo-body-at-or'
+import { fixture as fixture40 } from './server-value-memo-body-date-day'
+import { fixture as fixture41 } from './server-value-memo-body-date-month'
+import { fixture as fixture42 } from './server-value-memo-body-filter-length'
+import { fixture as fixture43 } from './server-value-memo-body-imported-helper'
+import { fixture as fixture44 } from './server-value-memo-body-length'
+import { fixture as fixture45 } from './server-value-memo-body-local-array-relational'
+import { fixture as fixture46 } from './server-value-memo-body-math-max'
+import { fixture as fixture47 } from './server-value-memo-body-module-element'
+import { fixture as fixture48 } from './server-value-memo-body-module-filter-signal'
+import { fixture as fixture49 } from './server-value-memo-body-module-helper-argument'
+import { fixture as fixture50 } from './server-value-memo-body-module-helper'
+import { fixture as fixture51 } from './server-value-memo-body-module-map-false'
+import { fixture as fixture52 } from './server-value-memo-body-module-math-round'
+import { fixture as fixture53 } from './server-value-memo-body-module-member'
+import { fixture as fixture54 } from './server-value-memo-body-module-record-prop'
+import { fixture as fixture55 } from './server-value-memo-body-nullish'
+import { fixture as fixture56 } from './server-value-memo-body-object-values-reduce'
+import { fixture as fixture57 } from './server-value-memo-body-statement-loop'
+import { fixture as fixture58 } from './server-value-memo-body-statement-reassignment'
+import { fixture as fixture59 } from './server-value-memo-body-template'
+import { fixture as fixture60 } from './server-value-memo-body-ternary'
+import { fixture as fixture61 } from './server-value-memo-body-typeof-out-of-vocabulary-client'
+import { fixture as fixture62 } from './server-value-memo-body-typeof-out-of-vocabulary'
+import { fixture as fixture63 } from './server-value-memo-body-upper'
+import { fixture as fixture64 } from './server-value-module-const-at-or'
+import { fixture as fixture65 } from './server-value-module-const-module-element'
+import { fixture as fixture66 } from './server-value-module-const-module-helper'
+import { fixture as fixture67 } from './server-value-module-const-module-member'
+import { fixture as fixture68 } from './server-value-signal-seed-array-literal-length'
+import { fixture as fixture69 } from './server-value-signal-seed-at-or'
+import { fixture as fixture70 } from './server-value-signal-seed-date-day'
+import { fixture as fixture71 } from './server-value-signal-seed-date-month'
+import { fixture as fixture72 } from './server-value-signal-seed-filter-length'
+import { fixture as fixture73 } from './server-value-signal-seed-imported-helper'
+import { fixture as fixture74 } from './server-value-signal-seed-length'
+import { fixture as fixture75 } from './server-value-signal-seed-math-max'
+import { fixture as fixture76 } from './server-value-signal-seed-module-element'
+import { fixture as fixture77 } from './server-value-signal-seed-module-helper-argument'
+import { fixture as fixture78 } from './server-value-signal-seed-module-helper'
+import { fixture as fixture79 } from './server-value-signal-seed-module-map-false'
+import { fixture as fixture80 } from './server-value-signal-seed-module-math-round'
+import { fixture as fixture81 } from './server-value-signal-seed-module-member'
+import { fixture as fixture82 } from './server-value-signal-seed-module-record-prop'
+import { fixture as fixture83 } from './server-value-signal-seed-nullish'
+import { fixture as fixture84 } from './server-value-signal-seed-object-values-reduce'
+import { fixture as fixture85 } from './server-value-signal-seed-template'
+import { fixture as fixture86 } from './server-value-signal-seed-ternary'
+import { fixture as fixture87 } from './server-value-signal-seed-typeof-out-of-vocabulary-client'
+import { fixture as fixture88 } from './server-value-signal-seed-typeof-out-of-vocabulary'
+import { fixture as fixture89 } from './server-value-signal-seed-upper'
+import { fixture as fixture90 } from './server-value-signal-seed-void-nullish'
 
 export const serverValueFixtures = [
   fixture0,
@@ -121,4 +152,35 @@ export const serverValueFixtures = [
   fixture57,
   fixture58,
   fixture59,
+  fixture60,
+  fixture61,
+  fixture62,
+  fixture63,
+  fixture64,
+  fixture65,
+  fixture66,
+  fixture67,
+  fixture68,
+  fixture69,
+  fixture70,
+  fixture71,
+  fixture72,
+  fixture73,
+  fixture74,
+  fixture75,
+  fixture76,
+  fixture77,
+  fixture78,
+  fixture79,
+  fixture80,
+  fixture81,
+  fixture82,
+  fixture83,
+  fixture84,
+  fixture85,
+  fixture86,
+  fixture87,
+  fixture88,
+  fixture89,
+  fixture90,
 ]

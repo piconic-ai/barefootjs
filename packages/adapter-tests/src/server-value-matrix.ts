@@ -1,10 +1,14 @@
+type PositionId = 'signal-seed' | 'memo-body' | 'component-const' | 'module-const' | 'child-prop'
+type ReadBinding = (binding: string) => string
+const identity: ReadBinding = binding => binding
+
 interface Position {
-  id: string
+  id: PositionId
   importLine?: string
   moduleConst?: (expression: string) => string
   localConst?: (expression: string) => string
   clientMarkup?: string
-  markup: (expression: string) => string
+  markup: (expression: string, read?: ReadBinding) => string
 }
 
 export const POSITIONS: readonly Position[] = [
@@ -12,17 +16,17 @@ export const POSITIONS: readonly Position[] = [
     id: 'signal-seed',
     importLine: "import { createSignal } from '@barefootjs/client'",
     localConst: e => `const [v] = createSignal(${e})`,
-    markup: () => '<p>{v()}</p>',
+    markup: (_, read = identity) => `<p>{${read('v()')}}</p>`,
     clientMarkup: '<p>{/* @client */ v()}</p>',
   },
   {
     id: 'memo-body',
     importLine: "import { createMemo } from '@barefootjs/client'",
     localConst: e => `const v = createMemo(() => ${e})`,
-    markup: () => '<p>{v()}</p>',
+    markup: (_, read = identity) => `<p>{${read('v()')}}</p>`,
     clientMarkup: '<p>{/* @client */ v()}</p>',
   },
-  { id: 'component-const', localConst: e => `const v = ${e}`, markup: () => '<p>{v}</p>', clientMarkup: '<p>{/* @client */ v}</p>' },
+  { id: 'component-const', localConst: e => `const v = ${e}`, markup: (_, read = identity) => `<p>{${read('v')}}</p>`, clientMarkup: '<p>{/* @client */ v}</p>' },
   { id: 'module-const', moduleConst: e => `const V = ${e}`, markup: () => '<p>{V}</p>' },
   { id: 'child-prop', importLine: "import { Child } from './child'", markup: e => `<Child v={${e}} />` },
 ]
@@ -32,14 +36,81 @@ interface Shape {
   expression: string
   propType?: string
   props: Record<string, unknown>
-  clientEscape?: true
+  clientEscape?: true | readonly PositionId[]
+  positions?: readonly PositionId[]
+  setup?: string
+  read?: ReadBinding
+  components?: Record<string, string>
   preamble?: string
 }
 
 const optionalX = { propType: '{ x?: string }', props: { x: 'v' } }
 const requiredX = { propType: '{ x: string }', props: { x: 'abc' } }
 
+const valuePositions: readonly PositionId[] = ['signal-seed', 'memo-body', 'component-const']
+const memoOnly: readonly PositionId[] = ['memo-body']
+const rows = 'const ROWS = [{ id: 1 }, { id: 2 }]'
+
 export const SHAPES: readonly Shape[] = [
+  {
+    id: 'statement-loop', positions: memoOnly, props: {},
+    preamble: "const LIST = ['red', 'blue']",
+    expression: `{
+    const parts: string[] = []
+    for (const s of LIST) parts.push(s)
+    return parts.join(',')
+  }`,
+  },
+  {
+    id: 'statement-reassignment', positions: memoOnly, ...requiredX,
+    expression: `{
+    let c = 'a'
+    if (props.x) c += props.x
+    return c
+  }`,
+  },
+  {
+    id: 'local-array-relational', positions: memoOnly, ...requiredX,
+    expression: `{
+    const parts: string[] = []
+    if (props.x) parts.push(props.x)
+    return parts.length > 0 ? parts.join(' ') : 'none'
+  }`,
+  },
+  {
+    id: 'module-record-prop', positions: valuePositions, propType: "{ k?: 'a' | 'b' }", props: { k: 'b' },
+    preamble: "const CLS = { a: 'x', b: 'y' }", expression: "CLS[props.k ?? 'a']",
+  },
+  {
+    id: 'module-map-false', positions: valuePositions, preamble: rows, props: {},
+    expression: 'ROWS.map(() => false)', read: binding => `${binding}.length`,
+  },
+  {
+    id: 'module-filter-signal', positions: memoOnly, propType: '{ id: number }', props: { id: 2 },
+    preamble: "import { createSignal } from '@barefootjs/client'\n" + rows,
+    setup: 'const [id] = createSignal(props.id)', expression: 'ROWS.filter(row => row.id === id())',
+    read: binding => `${binding}.length`,
+  },
+  {
+    id: 'module-math-round', positions: valuePositions, props: {},
+    preamble: 'const A = 0.5', expression: 'Math.round(10 * A)',
+  },
+  {
+    id: 'module-helper-argument', clientEscape: ['component-const'], positions: valuePositions, propType: '{ n: number }', props: { n: 6 },
+    preamble: 'const f = (n: number) => n + 1', expression: 'f(props.n)',
+  },
+  {
+    id: 'imported-helper', positions: valuePositions, props: {},
+    preamble: "import { initialValue } from './values'", expression: 'initialValue()',
+    components: { './values.tsx': 'export const initialValue = () => 9\nexport function Value() { return <p>{initialValue()}</p> }' },
+  },
+  { id: 'date-month', positions: valuePositions, expression: 'new Date(2020, 1, 15).getMonth()', props: {} },
+  { id: 'date-day', positions: valuePositions, expression: 'new Date(2020, 1, 15).getDate()', props: {} },
+  {
+    id: 'object-values-reduce', positions: valuePositions, props: {},
+    preamble: 'const COUNTS = { a: 2, b: 5 }', expression: 'Object.values(COUNTS).reduce((s, n) => s + n, 0)',
+  },
+  { id: 'void-nullish', positions: ['signal-seed', 'component-const'], expression: "(void 0) ?? 'a'", props: {} },
   { id: 'nullish', expression: "props.x ?? 'd'", ...optionalX },
   { id: 'ternary', expression: "props.x ? 'A' : 'B'", ...optionalX },
   { id: 'length', expression: 'props.x.length', ...requiredX },

@@ -8,8 +8,8 @@ import { serverValueFixtures } from '../../fixtures/server-value'
 
 test('the matrix covers every included position and shape', () => {
   const fixtures = new Map(serverValueFixtures.map(f => [f.id, f]))
-  expect(serverValueFixtures).toHaveLength(60)
-  expect(fixtures.size).toBe(60)
+  expect(serverValueFixtures).toHaveLength(91)
+  expect(fixtures.size).toBe(91)
   for (const fixture of fixtures.values()) {
     for (const escape of fixture.escapes ?? []) expect(fixtures.has(escape.fixture)).toBe(true)
   }
@@ -25,11 +25,11 @@ test('the matrix covers every included position and shape', () => {
     expect(Boolean(shape.propType)).toBe(Object.keys(shape.props).length > 0)
     for (const position of POSITIONS) {
       const fixture = fixtures.get(`server-value-${position.id}-${shape.id}`)
-      if ((position.id === 'module-const' && shape.propType) || WITHHELD.some(row => row.position === position.id && row.shape === shape.id)) {
+      if ((shape.positions && !shape.positions.includes(position.id)) || (position.id === 'module-const' && shape.propType) || WITHHELD.some(row => row.position === position.id && row.shape === shape.id)) {
         expect(fixture).toBeUndefined()
         continue
       }
-      expect(fixture?.source).toContain(position.markup(shape.expression))
+      expect(fixture?.source).toContain(position.markup(shape.expression, shape.read))
       expect(fixture?.props).toEqual(shape.props)
     }
   }
