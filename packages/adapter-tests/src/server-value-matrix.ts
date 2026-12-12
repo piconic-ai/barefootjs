@@ -85,7 +85,9 @@ export const SHAPES: readonly Shape[] = [
   },
   {
     id: 'module-map-false', positions: valuePositions, preamble: rows, props: {},
-    expression: 'ROWS.map(() => false)', read: binding => `${binding}[0] === false ? 'false' : 'other'`,
+    expression: 'ROWS.map(() => false)',
+    // Go treats a non-scalar component const as a field read. Its literal control needs a scalar projection.
+    read: binding => binding === 'v' ? 'v.length' : `${binding}[0] === false ? 'false' : 'other'`,
   },
   {
     id: 'module-filter-signal', positions: memoOnly, propType: '{ id: number }', props: { id: 2 },

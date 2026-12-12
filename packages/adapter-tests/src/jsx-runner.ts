@@ -237,7 +237,7 @@ export async function checkJSXFixture(
     })
   } catch (err) {
     const acceptsError = divergence ? acceptWitnessRenderError : canSkipRenderError
-    if (acceptsError(err, fixture.id, options.onRenderError)) return
+    if (acceptsError(err, fixture.id, options.onRenderError, adapter.name)) return
     throw err
   }
   // Compare HTML output against the reference.

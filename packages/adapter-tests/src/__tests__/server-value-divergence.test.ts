@@ -1,4 +1,4 @@
-import { expect, test } from 'bun:test'
+import { expect, spyOn, test } from 'bun:test'
 import { HonoAdapter } from '@barefootjs/hono/adapter'
 import { fixture } from '../../fixtures/server-value/server-value-memo-body-module-map-false'
 import { checkJSXFixture, type RunJSXConformanceOptions } from '../jsx-runner'
@@ -22,7 +22,14 @@ test('a differing render confirms the declared divergence', async () => {
 })
 
 test('a render error confirms the declared divergence', async () => {
-  await expect(checkRender(async () => { throw new Error('render failed') })).resolves.toBeUndefined()
+  const warn = spyOn(console, 'warn').mockImplementation(() => {})
+  try {
+    const firstLine = 'x'.repeat(165)
+    await expect(checkRender(async () => { throw new Error(`${firstLine}\nmore detail`) })).resolves.toBeUndefined()
+    expect(warn.mock.calls).toEqual([[`[hono] ${fixture.id}: declared divergence confirmed by a render error: ${firstLine.slice(0, 160)}`]])
+  } finally {
+    warn.mockRestore()
+  }
 })
 
 test('an unavailable renderer follows the normal skip policy', async () => {

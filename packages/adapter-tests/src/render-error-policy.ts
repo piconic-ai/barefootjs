@@ -13,7 +13,12 @@ export function acceptWitnessRenderError(
   error: unknown,
   fixtureId: string,
   handler: Parameters<typeof canSkipRenderError>[2],
+  name: string,
 ): boolean {
   const unavailable = error instanceof Error && handler?.(error, fixtureId)
-  return !unavailable || canSkipRenderError(error, fixtureId, () => true)
+  if (unavailable) return canSkipRenderError(error, fixtureId, () => true)
+  const message = error instanceof Error ? error.message : String(error)
+  const firstLine = message.split(/[\r\n]/, 1)[0].slice(0, 160)
+  console.warn(`[${name}] ${fixtureId}: declared divergence confirmed by a render error: ${firstLine}`)
+  return true
 }

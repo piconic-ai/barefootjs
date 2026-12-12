@@ -267,7 +267,7 @@ export function runDataPointConformance(opts: RunDataPointConformanceOptions): v
                 adapterHtml = await opts.render(renderOptions(fixture, opts.factory(), point.props))
               } catch (err) {
                 const acceptsError = skipped ? acceptWitnessRenderError : canSkipRenderError
-                if (acceptsError(err, fixture.id, opts.onRenderError)) return
+                if (acceptsError(err, fixture.id, opts.onRenderError, opts.name)) return
                 throw err
               }
               const oracleHtml = await renderHonoComponent(

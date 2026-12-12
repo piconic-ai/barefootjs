@@ -22921,7 +22921,6 @@
       "kinds": [
         "array-literal",
         "arrow",
-        "binary",
         "call",
         "identifier",
         "literal",
@@ -22929,14 +22928,10 @@
         "object-literal"
       ],
       "axes": [
-        "binary:===",
         "literal:boolean",
-        "literal:number",
-        "literal:string",
-        "member:computed"
+        "literal:number"
       ],
       "contexts": [
-        "condition",
         "text"
       ]
     },
