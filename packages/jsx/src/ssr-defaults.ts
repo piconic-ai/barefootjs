@@ -207,6 +207,8 @@ interface EvalContext {
   calls?: (name: string) => EvalResult | typeof NOT_BOUND
 }
 
+type Vocabulary = Record<LocalScope, Pick<EvalContext, 'globalMath' | 'extended'>>
+
 /**
  * The context a signal seed or memo body is evaluated in: the props in
  * scope by their bare name (`templatePropReadParams`, so a `(props)`-arg
@@ -222,13 +224,13 @@ interface EvalContext {
  * so a module function reads the module's `label` beside a component const
  * of that name.
  */
-function componentEvalScope(metadata: IRMetadata, bindings: Record<string, EvalResult>, strict: boolean, vocabulary: Pick<EvalContext, 'globalMath' | 'extended'>): Omit<EvalContext, 'bindings'> {
+function componentEvalScope(metadata: IRMetadata, bindings: Record<string, EvalResult>, strict: boolean, vocabulary: Vocabulary, resolve: LocalBindingResolver): Omit<EvalContext, 'bindings'> {
   const propsLike = new Set(templatePropReadParams(metadata).map(p => p.name))
   if (metadata.propsObjectName) propsLike.add(metadata.propsObjectName)
   const noProps: ReadonlySet<string> = new Set()
   const constants = metadata.localConstants ?? []
   const scopes: Record<LocalScope, Record<string, EvalResult>> = { component: bindings, module: { ...bindings } }
-  const calls = scopedCallEvaluator(localBindings({ ...metadata, localConstants: constants }), scopes, noProps, strict, vocabulary)
+  const calls = scopedCallEvaluator(resolve, scopes, noProps, strict, vocabulary)
   for (const c of constants) {
     if (c.isModule && c.shadowedInComponent) delete bindings[c.name]
   }
@@ -237,10 +239,10 @@ function componentEvalScope(metadata: IRMetadata, bindings: Record<string, EvalR
     // A function-valued const is not its return value; a call of it is (`calls`).
     if (propsLike.has(c.name) || c.isFunctionValue) continue
     if (c.containsArrow && !functionsOnlyAsObjectMembers(c.value)) continue
-    const v = tryStaticEval(c.value, { strict, ...vocabulary, bindings, propsLike: noProps, calls: calls('component') })
+    const v = tryStaticEval(c.value, { strict, ...vocabulary.component, bindings, propsLike: noProps, calls: calls('component') })
     if (v !== UNRESOLVED) bindings[c.name] = v
   }
-  return { strict, ...vocabulary, propsLike, calls: calls('component') }
+  return { strict, ...vocabulary.component, propsLike, calls: calls('component') }
 }
 
 /**
@@ -255,7 +257,7 @@ function scopedCallEvaluator(
   scopes: Readonly<Record<LocalScope, Record<string, EvalResult>>>,
   propsLike: ReadonlySet<string>,
   strict: boolean,
-  vocabulary: Pick<EvalContext, 'globalMath' | 'extended'>,
+  vocabulary: Vocabulary,
 ): (from: LocalScope) => NonNullable<EvalContext['calls']> {
   const running = new Set<unknown>()
   const callsFrom = (from: LocalScope) => (name: string): EvalResult | typeof NOT_BOUND => {
@@ -265,7 +267,7 @@ function scopedCallEvaluator(
     if (call.kind === 'refuse' || running.has(binding)) return UNRESOLVED
     running.add(binding)
     try {
-      return tryStaticEval(stringifyParsedExpr(call.body), { strict, ...vocabulary, bindings: scopes[binding.scope], propsLike, calls: callsFrom(binding.scope) })
+      return tryStaticEval(stringifyParsedExpr(call.body), { strict, ...vocabulary[binding.scope], bindings: scopes[binding.scope], propsLike, calls: callsFrom(binding.scope) })
     } finally {
       running.delete(binding)
     }
@@ -318,13 +320,13 @@ function addPropSsrDefaults(
   }
 }
 
-function shadowsMath(metadata: IRMetadata): boolean {
-  return metadata.componentName === 'Math' || metadata.propsObjectName === 'Math' || metadata.propsParams.some(p => p.name === 'Math') ||
-    metadata.localConstants?.some(c => c.name === 'Math') ||
-    metadata.localFunctions?.some(f => f.name === 'Math') ||
-    metadata.signals.some(s => s.getter === 'Math' || s.setter === 'Math') ||
-    metadata.memos.some(m => m.name === 'Math') ||
-    (metadata.imports ?? []).some(i => i.specifiers.some(s => (s.alias ?? s.name) === 'Math'))
+function seedVocabulary(metadata: IRMetadata, resolve: LocalBindingResolver, extended: boolean): Vocabulary {
+  const globalMath = metadata.componentName !== 'Math' &&
+    !(metadata.imports ?? []).some(i => !i.isTypeOnly && i.specifiers.some(s => !s.isTypeOnly && (s.alias ?? s.name) === 'Math'))
+  return {
+    module: { globalMath: globalMath && !resolve('Math', 'module'), extended },
+    component: { globalMath: globalMath && !resolve('Math', 'component'), extended },
+  }
 }
 
 function seedReader(plan: IRMetadata['ssrSeedPlan']) {
@@ -367,7 +369,8 @@ function evaluateSeedBindings(metadata: IRMetadata, mode: 'strict' | 'lenient' |
   for (const p of metadata.propsParams) propsLike.add(p.name)
 
   const bindings: Record<string, EvalResult> = {}
-  const vocabulary = { globalMath: !shadowsMath(metadata), extended: mode !== 'stash' }
+  const resolve = localBindings({ ...metadata, localConstants: metadata.localConstants ?? [] })
+  const vocabulary = seedVocabulary(metadata, resolve, mode !== 'stash')
   // (#checkbox) Seed module-scope constants so a memo template-literal that
   // references them resolves to a concrete string. Checkbox's `classes` memo
   // interpolates `baseClasses` / `focusClasses` / `errorClasses` (pure string
@@ -379,12 +382,12 @@ function evaluateSeedBindings(metadata: IRMetadata, mode: 'strict' | 'lenient' |
     if (!c.isModule || c.value === undefined) continue
     if (strict && ((c.declarationKind ?? 'const') !== 'const' || c.mutatedAfterDeclaration)) continue
     if (c.name in bindings) continue
-    const v = tryStaticEval(c.value, { strict, ...vocabulary, bindings, propsLike })
+    const v = tryStaticEval(c.value, { strict, ...vocabulary.module, bindings, propsLike })
     if (v !== UNRESOLVED) bindings[c.name] = v
     else seedExpandedArray(c, bindings)
   }
   // Signals and memos read the names their component scope binds (#3721).
-  const scope = componentEvalScope(metadata, bindings, strict, vocabulary)
+  const scope = componentEvalScope(metadata, bindings, strict, vocabulary, resolve)
   const readSeed = seedReader(mode === 'stash' ? metadata.ssrSeedPlan : undefined)
   const signals = new Map<string, EvalResult>()
   for (const sig of metadata.signals) {
@@ -884,6 +887,7 @@ function coercible(v: unknown): boolean {
   if (v === FUNCTION_MEMBER || v === UNRESOLVED) return false
   if (Array.isArray(v)) return v.every(coercible)
   if (v === null || typeof v !== 'object') return true
+  if (Object.getPrototypeOf(v) !== Object.prototype) return false
   if (Object.prototype.hasOwnProperty.call(v, 'toString') || Object.prototype.hasOwnProperty.call(v, 'valueOf')) return false
   return !holdsFunctionMember(v) && !holdsUnresolved(v)
 }
@@ -910,7 +914,9 @@ function operandsReadable(op: ts.SyntaxKind, l: EvalResult, r: EvalResult): bool
 }
 
 /** `recv.join(sep)` over an evaluated array, unresolved when an element has no primitive. */
-function joinElements(recv: unknown[], sep: string): EvalResult {
+function joinElements(recv: unknown[], sep: string, node: ts.CallExpression, ctx: EvalContext): EvalResult {
+  // JavaScript evaluates even surplus arguments, which may mutate the receiver.
+  if (ctx.strict && node.arguments.slice(1).some(arg => holdsUnresolved(evaluateNode(arg, ctx)))) return UNRESOLVED
   if (!coercible(recv)) return UNRESOLVED
   return recv.map(x => (x === null || x === undefined ? '' : `${x}`)).join(sep)
 }
@@ -1205,6 +1211,10 @@ function evalContainerMember(
   return value === UNRESOLVED ? undefined : { value }
 }
 
+function nullishSpan(value: unknown, ctx: EvalContext): string {
+  return ctx.strict ? String(value) : ''
+}
+
 function seedNumber(value: unknown): value is number {
   return typeof value === 'number' && Number.isFinite(value) && !Object.is(value, -0)
 }
@@ -1232,7 +1242,7 @@ const mathFunctions = new Map<string, (...args: number[]) => number>([
 function evalMath(node: ts.CallExpression, ctx: EvalContext): EvalResult {
   const callee = node.expression
   if (!ts.isPropertyAccessExpression(callee) || !ts.isIdentifier(callee.expression) ||
-      !ctx.globalMath || callee.expression.text !== 'Math' || 'Math' in ctx.bindings || ctx.propsLike.has('Math')) return UNRESOLVED
+      !ctx.globalMath || callee.expression.text !== 'Math' || 'Math' in ctx.bindings) return UNRESOLVED
   if (!ctx.extended) return UNRESOLVED
   const fn = mathFunctions.get(callee.name.text)
   if (!fn) return UNRESOLVED
@@ -1242,8 +1252,28 @@ function evalMath(node: ts.CallExpression, ctx: EvalContext): EvalResult {
   return seedNumber(value) ? value : UNRESOLVED
 }
 
+function strictMapBlock(body: ts.Block, ctx: EvalContext): EvalResult {
+  const statements = body.statements
+  const last = statements.at(-1)
+  if (!last || !ts.isReturnStatement(last) || !last.expression) return UNRESOLVED
+  const bindings = functionBodyBindings(ctx.bindings, statements)
+  shadowBlockScoped(statements, bindings)
+  const inner = { ...ctx, bindings }
+  for (const statement of statements.slice(0, -1)) {
+    if (!ts.isVariableStatement(statement) || (statement.declarationList.flags & ts.NodeFlags.Using)) return UNRESOLVED
+    for (const decl of statement.declarationList.declarations) {
+      if (!ts.isIdentifier(decl.name) || !decl.initializer) return UNRESOLVED
+      const value = evaluateNode(decl.initializer, inner)
+      if (holdsUnresolved(value)) return UNRESOLVED
+      bindings[decl.name.text] = value
+    }
+  }
+  return evaluateNode(last.expression, inner)
+}
+
 function evalMapBody(body: ts.ConciseBody, ctx: EvalContext): EvalResult {
   if (!ts.isBlock(body)) return evaluateNode(body, ctx)
+  if (ctx.strict) return strictMapBlock(body, ctx)
   const bindings = functionBodyBindings(ctx.bindings, body.statements)
   const result = evalStatementsForReturn(body.statements, { ...ctx, bindings })
   return result === NO_RETURN ? UNRESOLVED : result
@@ -1398,7 +1428,7 @@ function evalNode(node: ts.Expression, ctx: EvalContext): EvalResult {
           if (typeof sepVal !== 'string') return UNRESOLVED
           sep = sepVal
         }
-        return joinElements(recv, sep)
+        return joinElements(recv, sep, node, ctx)
       }
       return UNRESOLVED
     }
@@ -1452,7 +1482,7 @@ function evalNode(node: ts.Expression, ctx: EvalContext): EvalResult {
     for (const span of node.templateSpans) {
       const v = evaluateNode(span.expression, ctx)
       if (!isCoercedValue(v)) return UNRESOLVED
-      acc += `${v ?? ''}${span.literal.text}`
+      acc += `${v ?? nullishSpan(v, ctx)}${span.literal.text}`
     }
     return acc
   }
