@@ -308,7 +308,7 @@ export class MojoAdapter extends DslTemplateAdapter implements IRNodeEmitter<Moj
     // The scope entry follows the seeds, so the key of a root that opens a
     // permanent unit (`data-bf-permanent={key()}`) reads a seeded value.
     const entry = this.rootVaries ? '' : `% ${this.scopeEntry(ir.metadata.scopeUnits?.root)};\n`
-    return `${generateDerivedMemoSeed(this.memoCtx, ir)}${entry}`
+    return `${generateDerivedMemoSeed(this.memoCtx, ir, this.serverValueSettlements)}${entry}`
   }
 
   /**
@@ -1606,7 +1606,10 @@ export class MojoAdapter extends DslTemplateAdapter implements IRNodeEmitter<Moj
 
   /** Build the narrow context the extracted memo seeding depends on. */
   private get memoCtx(): MojoMemoContext {
-    return { convertExpressionToPerl: (e, preParsed, pos) => this.convertExpressionToPerl(e, preParsed, pos) }
+    return {
+      errors: this.errors,
+      convertExpressionToPerl: (e, preParsed, pos) => this.convertExpressionToPerl(e, preParsed, pos),
+    }
   }
 
   /**

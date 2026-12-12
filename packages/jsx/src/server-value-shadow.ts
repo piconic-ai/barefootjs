@@ -1,12 +1,12 @@
 import { refuseInheritedConstServerReads } from './adapters/inherited-const-server-read.ts'
-import { refuseUnappliedPropDefaults } from './adapters/unapplied-prop-default.ts'
+import { reachablePropDefaults, refuseUnappliedPropDefaults } from './adapters/unapplied-prop-default.ts'
 import { refuseUninlinableSeedCalls } from './adapters/uninlinable-seed-call.ts'
 import { refuseUnloweredArrayElements } from './adapters/unlowered-array-element.ts'
 import { refuseUnloweredIifeConsts } from './adapters/unlowered-iife-const.ts'
 import { refuseUnloweredOperators } from './adapters/unlowered-operator.ts'
 import { walkServerReads } from './server-read-walk.ts'
 import { evaluateSeeds, holdsUnresolved } from './ssr-defaults.ts'
-import type { SsrSeedStep } from './ssr-seed-plan.ts'
+import { appliedPropDefaults, type SsrSeedStep } from './ssr-seed-plan.ts'
 import type { CompilerError, ComponentIR, SourceLocation } from './types.ts'
 
 const refusalPasses = [
@@ -41,15 +41,22 @@ function isJsonSeed(value: unknown): value is JsonValue {
 
 function serverReads(ir: ComponentIR) {
   const locations = new Map<string, SourceLocation | undefined>()
+  const props = new Set<string>()
   walkServerReads(ir, read => {
+    if (read.scope !== 'component') return
+    if (read.kind === 'const') locations.set(`memo:${read.name}`, read.loc)
     if (read.kind === 'signal' || read.kind === 'memo') locations.set(`${read.kind}:${read.name}`, read.loc)
-  }, { visitProp: name => locations.set(`prop:${name}`, undefined) })
+  }, { visitProp: name => props.add(name) })
+  if (props.size) {
+    const { defaults } = appliedPropDefaults(ir.metadata)
+    for (const name of reachablePropDefaults(props, defaults)) locations.set(`prop:${name}`, undefined)
+  }
   return locations
 }
 
 type ReadStep = Binding & { loc?: SourceLocation }
 
-function refusalOwner(steps: ReadStep[], error: CompilerError): ReadStep | undefined {
+export function refusalOwner<T extends Pick<ReadStep, 'name' | 'origin' | 'loc'>>(steps: T[], error: CompilerError): T | undefined {
   const { file, start } = error.loc
   return steps.find(({ loc }) => loc?.file === file && loc.start.line === start.line && loc.start.column === start.column) ??
     steps.find(step => error.message.startsWith(`${step.origin === 'memo' ? 'Memo' : 'Signal'} '${step.name}' `))
@@ -70,8 +77,7 @@ function collectRefusals(ir: ComponentIR, readSteps: ReadStep[]) {
   return { reasons, unmatchedRefusals }
 }
 
-export function computeServerValueShadow(ir: ComponentIR): { steps: ShadowStep[]; unmatchedRefusals: Refusal[] } {
-  const reads = serverReads(ir)
+export function computeServerValueShadow(ir: ComponentIR, reads = serverReads(ir)): { steps: ShadowStep[]; unmatchedRefusals: Refusal[] } {
   const opaque = ir.metadata.ssrSeedPlan?.steps.filter(step => step.kind === 'opaque') ?? []
   const readSteps = new Map<Binding, ReadStep>()
   for (const step of opaque) {
@@ -93,6 +99,11 @@ export function computeServerValueShadow(ir: ComponentIR): { steps: ShadowStep[]
 }
 
 export function attachServerValueShadow(ir: ComponentIR): void {
-  if (!ir.metadata.ssrSeedPlan?.steps.some(step => step.kind === 'opaque')) return
-  ir.metadata.serverValueShadow = computeServerValueShadow(ir).steps
+  const steps = ir.metadata.ssrSeedPlan?.steps
+  if (!steps?.length) return
+  const reads = serverReads(ir)
+  for (const step of steps) {
+    if (step.kind === 'derived') step.serverRead = reads.has(`${step.origin}:${step.name}`)
+  }
+  if (steps.some(step => step.kind === 'opaque')) ir.metadata.serverValueShadow = computeServerValueShadow(ir, reads).steps
 }

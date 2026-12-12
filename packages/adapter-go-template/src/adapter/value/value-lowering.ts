@@ -174,10 +174,12 @@ export function convertInitialValue(
   preParsed?: ParsedExpr,
   /** The destination is an `interface{}` field that keeps a nillable seed whole (#3323). */
   ownNillableField = false,
+  onDrop?: () => void,
 ): string {
   // Literal unions collapse to their backing primitive the same way
   // `typeInfoToGo` collapses the field's type — the two MUST agree, or a
   // `string` field gets a `nil` seed (#2477's `go run` failure).
+  const fallback = (zero: string) => droppedInitialValue(zero, onDrop)
   const typeInfo = collapseLiteralUnion(_typeInfo)
   const propRef = (param: { name: string; sourceName?: string }): string =>
     // A nullable seed of a prop flipped for it (#3323) bakes into the
@@ -289,7 +291,7 @@ export function convertInitialValue(
       if (preParsed?.kind === 'literal' && preParsed.literalType === 'boolean' && typeof preParsed.value === 'boolean') {
         return preParsed.value ? 'true' : 'false'
       }
-      return value === 'true' ? 'true' : 'false'
+      return value === 'true' ? 'true' : falseInitialValue(value, fallback)
     }
     if (literalTypeInfo.primitive === 'number') {
       // Structural first — `numberLiteralRawGo` unwraps a leading unary minus
@@ -303,7 +305,7 @@ export function convertInitialValue(
       // zero-value fallback, regardless of the field's Go type).
       if (/^-?\d+$/.test(value)) return value
       if (/^-?\d+\.\d+$/.test(value)) return value
-      return '0'
+      return fallback('0')
     }
     if (literalTypeInfo.primitive === 'string') {
       // Structural first: `JSON.stringify` re-quotes/escapes the literal's
@@ -332,17 +334,17 @@ export function convertInitialValue(
           if (chainGo !== null) return chainGo
         }
       }
-      return '""'
+      return fallback('""')
     }
   }
 
   if (literalTypeInfo.kind === 'array') {
-    return jsLiteralToGo(ctx, literalTypeInfo, preParsed) ?? 'nil'
+    return jsLiteralToGo(ctx, literalTypeInfo, preParsed) ?? fallback('nil')
   }
 
   // A named local type: a string alias, a struct, or another alias (#3542).
   if (literalTypeInfo.kind === 'interface' && literalTypeInfo.raw) {
-    const named = namedLocalTypeSeed(ctx, literalTypeInfo, literalTypeInfo.raw, value, preParsed)
+    const named = namedLocalTypeSeed(ctx, literalTypeInfo, literalTypeInfo.raw, value, preParsed, fallback)
     if (named !== null) return named
   }
 
@@ -364,7 +366,20 @@ export function convertInitialValue(
     }
   }
 
-  return 'nil'
+  return nilInitialValue(preParsed, fallback)
+}
+
+function droppedInitialValue(zero: string, onDrop?: () => void): string {
+  onDrop?.()
+  return zero
+}
+
+function falseInitialValue(value: string, fallback: (zero: string) => string): string {
+  return value === 'false' ? 'false' : fallback('false')
+}
+
+function nilInitialValue(parsed: ParsedExpr | undefined, fallback: (zero: string) => string): string {
+  return isNullishLiteral(parsed) ? 'nil' : fallback('nil')
 }
 
 /** A seed that reads a prop whole (`props.x`, `x ?? 'd'`): that prop's field, else null. */
@@ -424,13 +439,14 @@ function namedLocalTypeSeed(
   raw: string,
   value: string,
   preParsed: ParsedExpr | undefined,
+  fallback: (zero: string) => string,
 ): string | null {
   const aliasBase = ctx.state.localTypeAliases.get(raw)
   if (aliasBase === 'string') {
     if (value.startsWith("'") || value.startsWith('"')) {
       return value.replace(/'/g, '"')
     }
-    return '""'
+    return fallback('""')
   }
   // A struct-backed `interface` kind (an explicitly-typed object signal,
   // `createSignal<User>({...})`) — #2168 signal-object-field. Mirrors the
@@ -451,7 +467,7 @@ function namedLocalTypeSeed(
     // correct fallback here — mirrors this function's own docstring
     // ("falls back to the type's zero value") for every other typed
     // branch above.
-    return `${raw}{}`
+    return fallback(`${raw}{}`)
   }
   // Any other local alias (a union mixing in a non-string member,
   // `type Size = 'auto' | number`) types the field `interface{}`, which

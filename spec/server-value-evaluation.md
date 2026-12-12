@@ -147,18 +147,24 @@ CSR template's own binding gaps are a separate tracker (#4160).
 
 ## 4. The ledger
 
-`packages/adapter-tests/src/__tests__/server-value-ledger.test.ts`. For every fixture in
+`packages/compat/src/__tests__/server-value-ledger.test.ts`. For every fixture in
 the corpus and every template adapter (the list comes from the adapter registry, not
 from a hand-written array), compile only, and for each server-read step assert exactly
-one outcome. A BF101 settles a step only when it names that declaration (its location),
-so an unrelated BF101 elsewhere in the file cannot hide a missing value:
+one outcome. A BF101 settles only the declaration that produced it.
+
+On the eight stash adapters, `seeded` means the compiler wrote a value for the
+declaration into the component's emitted `ssrDefaults`. On Go it means the
+constructor selected a value for the static declaration before its zero-value fallback.
 
 - `static`: the seed value is present;
 - `derived`: the adapter reports that it lowered the step, or its emitter refused with a
-  BF101 at that declaration (section 3 lets it). The shared adapter base keeps a
-  per-compile record (`settled: Map<stepName, 'seeded' | 'lowered' | 'refused'>`) that
+  BF101 attributed to that declaration. A step with `constant: true` also settles
+  with the same seed evidence as a `static` step. The shared adapter base keeps a
+  per-compile record (`serverValueSettlements`, keyed by component, origin and name) that
   the seed paths fill, so the test never matches template text;
-- `refuse`: a BF101 is in the compile errors;
+- `refuse`: the final errors contain the recorded BF101 object. The seed emitter
+  supplies its identity directly; the six refusal passes match its declaration
+  by location or diagnostic owner. Rolled-back diagnostics count as dropped;
 - anything else is a hole.
 
 Known holes are a per-adapter, shrink-only set declared in each adapter's own package,

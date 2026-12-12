@@ -539,7 +539,7 @@ function compileMultipleComponents(
       // the matching basename (the build pipeline pairs them in
       // `compileEntry`).
       const ir = entries.find(e => e.componentIR.metadata.componentName === output.componentName)
-      const ssrDefaults = ir ? extractSsrDefaults(ir.componentIR.metadata) : undefined
+      const ssrDefaults = ir ? observedDefaults(ir.componentIR, adapter) : undefined
       if (ssrDefaults) {
         files.push({
           path: dir + output.componentName + '.ssr-defaults.json',
@@ -644,7 +644,7 @@ function compileMultipleComponents(
       entries.find(e => e.componentIR.metadata.hasDefaultExport) ??
       entries.find(e => e.componentIR.metadata.isExported) ??
       entries[0]
-    const ssrDefaults = entryIR ? extractSsrDefaults(entryIR.componentIR.metadata) : undefined
+    const ssrDefaults = entryIR ? observedDefaults(entryIR.componentIR, adapter) : undefined
     if (ssrDefaults) {
       files.push({
         path: filePath.replace(/\.tsx?$/, '.ssr-defaults.json'),
@@ -763,6 +763,19 @@ function markShadowedModuleConsts(metadata: IRMetadata): IRMetadata['localConsta
 // Main Entry Point
 // =============================================================================
 
+function observedDefaults(ir: ComponentIR, adapter: TemplateAdapter) {
+  const defaults = extractSsrDefaults(ir.metadata)
+  if (!adapter.usesStashSeeds || !defaults) return defaults
+  for (const step of ir.metadata.ssrSeedPlan?.steps ?? []) {
+    if (step.kind === 'env-reader' || !Object.hasOwn(defaults[step.name] ?? {}, 'value')) continue
+    const isStatic = step.kind === 'derived' ? step.constant : ir.metadata.serverValueShadow?.some(
+      s => s.origin === step.origin && s.name === step.name && s.kind === 'static',
+    )
+    if (isStatic) adapter.serverValueSettlements?.recordDefault(ir.metadata.componentName, step)
+  }
+  return defaults
+}
+
 export function compileJSX(
   source: string,
   filePath: string,
@@ -770,6 +783,8 @@ export function compileJSX(
 ): CompileResult {
   const files: FileOutput[] = []
   const errors: CompileResult['errors'] = []
+
+  options.adapter.serverValueSettlements?.clear()
 
   // Inline JSX-callback preprocessing (#1211): hoist
   // `renderNode={(n) => <div/>}` style arrows into synthesized
@@ -970,7 +985,7 @@ export function compileJSX(
   // attaches it to the manifest entry so adapters can populate the
   // SSR stash without per-component wire-up in user code.
   {
-    const ssrDefaults = extractSsrDefaults(componentIR.metadata)
+    const ssrDefaults = observedDefaults(componentIR, adapter)
     if (ssrDefaults) {
       files.push({
         path: filePath.replace(/\.tsx?$/, '.ssr-defaults.json'),

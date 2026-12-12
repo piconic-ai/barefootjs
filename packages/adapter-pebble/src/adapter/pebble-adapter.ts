@@ -415,7 +415,7 @@ export class PebbleAdapter extends DslTemplateAdapter implements IRNodeEmitter<P
   protected derivedMemoSeed(ir: ComponentIR): string {
     const root = ir.metadata.scopeUnits?.root
     const own = root ? unitPebble(root, value => this.attrValuePebble(value)) : null
-    return generateDerivedMemoSeed(this.memoCtx, ir) + scopeHead(ir.metadata.componentName, !this.serverOnly, own)
+    return generateDerivedMemoSeed(this.memoCtx, ir, this.serverValueSettlements) + scopeHead(ir.metadata.componentName, !this.serverOnly, own)
   }
 
   /** An attribute value as a Pebble expression: a permanent key that is computed at render (`unitPebble`). */

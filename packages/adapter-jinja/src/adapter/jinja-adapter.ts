@@ -282,7 +282,7 @@ export class JinjaAdapter extends DslTemplateAdapter implements IRNodeEmitter<Ji
   protected derivedMemoSeed(ir: ComponentIR): string {
     // The scope entry follows the seeds, so the key of a root that opens a
     // permanent unit (`data-bf-permanent={key()}`) reads a seeded value.
-    return `${generateDerivedMemoSeed(this.memoCtx, ir)}${this.rootVaries ? '' : this.scopeEntry(ir.metadata.scopeUnits?.root)}`
+    return `${generateDerivedMemoSeed(this.memoCtx, ir, this.serverValueSettlements)}${this.rootVaries ? '' : this.scopeEntry(ir.metadata.scopeUnits?.root)}`
   }
 
   /**

@@ -129,6 +129,8 @@ export interface PropertyInfo {
 }
 
 export interface ParamInfo {
+  /** Binding element declaring the destructure default. */
+  defaultLoc?: SourceLocation
   name: string
   type: TypeInfo
   /**

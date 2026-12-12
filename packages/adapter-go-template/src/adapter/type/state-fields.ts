@@ -573,6 +573,7 @@ export function signalSeedGo(
   propFallbackVars: ReadonlyMap<string, PropFallbackVar>,
   bakeType: TypeInfo = signal.type,
   nillableDest = false,
+  onDrop?: () => void,
 ): string {
   // A computed prop seed (#3519) is evaluated, the same value every reader
   // gets, converted to the destination: a concrete child Input takes the
@@ -589,5 +590,5 @@ export function signalSeedGo(
   // child Input keeps the asserted form.
   const ownNillableField = nillableDest && (
     isNillableSeedSignal(ctx, signal) || propMemberSeedGoType(ctx, signal) === 'interface{}')
-  return convertInitialValue(ctx, signal.initialValue, bakeType, propsParams, signal.parsed, ownNillableField)
+  return convertInitialValue(ctx, signal.initialValue, bakeType, propsParams, signal.parsed, ownNillableField, onDrop)
 }

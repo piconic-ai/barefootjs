@@ -48,7 +48,7 @@ import { templatePropReadParams } from './props-binding.ts'
 import { evaluateSeeds, holdsUnresolved, type SeedEvaluation } from './ssr-defaults.ts'
 import { localCallBodies, type LocalCallBindings } from './local-call-body.ts'
 import { propDefaultResolver, type PropDefaultBindings, type ResolvedPropDefault } from './prop-default-resolution.ts'
-import type { IRMetadata, ParamInfo } from './types.ts'
+import type { IRMetadata, ParamInfo, SourceLocation } from './types.ts'
 import { isElidedFactoryGetter } from './types.ts'
 
 export type OpaqueSeedCause =
@@ -78,7 +78,7 @@ export type OpaqueSeedCause =
  *   The name still enters scope for later steps; adapters keep their static
  *   ssr-defaults seeding for it.
  */
-export type SsrSeedStep =
+export type SsrSeedStep = { loc?: SourceLocation } & (
   | { kind: 'env-reader'; name: string; reader: EnvSignalReader }
   | {
       kind: 'derived'
@@ -96,9 +96,13 @@ export type SsrSeedStep =
        * over literals) is not constant: its seed would be `null`, so the
        * template computes it (#3953).
        */
+      /** Filled by the server-read walk once the component's render IR exists. */
+      serverRead: boolean
       constant: boolean
     }
   | { kind: 'opaque'; cause: OpaqueSeedCause; name: string; origin: 'signal' | 'memo' | 'prop' }
+
+)
 
 export interface SsrSeedPlan {
   /**
@@ -139,7 +143,7 @@ function classify(
     if (!available.has(free)) return { ...opaque, cause: 'out-of-scope-free' }
   }
   const constant = [...frees].every(free => inlined.has(free))
-  return { kind: 'derived', name, origin, expr, parsed, frees: [...frees], constant }
+  return { kind: 'derived', name, origin, expr, parsed, frees: [...frees], constant, serverRead: false }
 }
 
 /**
@@ -533,5 +537,17 @@ export function computeSsrSeedPlan(metadata: IRMetadata): SsrSeedPlan {
     steps.push(classify(alias, 'memo', `${origin}()`, parsed, available, inlined))
     available.add(alias)
   }
+  attachDeclarationLocations(metadata, steps)
   return { baseScope, steps }
+}
+
+function attachDeclarationLocations(metadata: IRMetadata, steps: SsrSeedStep[]) {
+  const locations = new Map<string, SourceLocation | undefined>()
+  for (const prop of metadata.propsParams) locations.set('prop:' + prop.name, prop.defaultLoc)
+  for (const signal of metadata.signals) locations.set('signal:' + signal.getter, signal.loc)
+  for (const local of metadata.localConstants ?? []) {
+    locations.set((local.propsDestructure ? 'prop:' : 'memo:') + local.name, local.loc)
+  }
+  for (const memo of metadata.memos) locations.set('memo:' + memo.name, memo.loc)
+  for (const step of steps) step.loc = locations.get((step.kind === 'env-reader' ? 'signal' : step.origin) + ':' + step.name)
 }

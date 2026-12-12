@@ -9,6 +9,8 @@
  * active context value at SSR time. Mirror of the Go / Mojo adapter's `memo/*`.
  */
 
+import type { ServerValueSettlements } from '@barefootjs/jsx'
+
 import {
   type ComponentIR,
   type ContextConsumer,
@@ -85,7 +87,7 @@ export function collectMemoKolonRenames(ir: ComponentIR): Map<string, string> {
   return renames
 }
 
-export function generateDerivedMemoSeed(ctx: XslateMemoContext, ir: ComponentIR): string {
+export function generateDerivedMemoSeed(ctx: XslateMemoContext, ir: ComponentIR, settlements: ServerValueSettlements): string {
   // Package G attached this to metadata at compile time; the `??` fallback
   // only covers hand-built metadata in older tests that predate the attached
   // plan — same shared function, so there's no divergence from the compiler.
@@ -93,6 +95,7 @@ export function generateDerivedMemoSeed(ctx: XslateMemoContext, ir: ComponentIR)
   const lines: string[] = []
   for (const step of plan.steps) {
     if (step.kind !== 'derived') continue
+    const errorsBefore = ctx.errors.length
     // `'value'` — this RHS is an assignment, not a render (#2696 review).
     // `reads` collects each Kolon variable the lowering reads, as the
     // emitter spells it: the plan's `frees` never name the step itself, but
@@ -100,6 +103,7 @@ export function generateDerivedMemoSeed(ctx: XslateMemoContext, ir: ComponentIR)
     const reads = new Set<string>()
     const kolon = ctx.convertExpressionToKolon(step.expr, step.parsed, 'value', name => reads.add(name))
     const local = ctx.memoKolonName(step.name)
+    settlements.recordLowering(ir.metadata.componentName, step, kolon, ctx.errors, errorsBefore)
     if (kolon === '' || step.constant) {
       // Not computed in-template: the value arrives as the stash var
       // `$<name>`. A renamed memo still needs its local bound to it.

@@ -107,6 +107,7 @@ export interface LoopRefusalSpelling {
 }
 
 export abstract class DslTemplateAdapter extends BaseAdapter {
+  readonly usesStashSeeds = true
   // ===========================================================================
   // Per-compile state, set at `generate()` entry
   // ===========================================================================
@@ -498,6 +499,7 @@ export abstract class DslTemplateAdapter extends BaseAdapter {
     // `===` / `!==` over an object or array (#3774, #3824 step 8).
     refuseNonPrimitiveStrictEquality(ir, this.operandTyping, this.errorSink())
     // An inherited literal-const read in a value the server render computes off the emitter (#3813).
+    const beforeSeedPasses = this.errors.length
     refuseInheritedConstServerReads(ir, this.errorSink())
     // A server-read signal seed, memo body or const applying an operator no template lowers (#3981).
     refuseUnloweredOperators(ir, this.errorSink())
@@ -509,6 +511,7 @@ export abstract class DslTemplateAdapter extends BaseAdapter {
     refuseUnloweredIifeConsts(ir, this.errorSink())
     // A server-read prop whose computed destructure default no template can apply (#3725).
     refuseUnappliedPropDefaults(ir, this.errorSink())
+    this.serverValueSettlements.recordPassErrors(ir.metadata, this.errors, beforeSeedPasses)
   }
 }
 

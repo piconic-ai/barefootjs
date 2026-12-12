@@ -290,7 +290,7 @@ export class ErbAdapter extends DslTemplateAdapter implements IRNodeEmitter<ErbR
   protected derivedMemoSeed(ir: ComponentIR): string {
     const root = ir.metadata.scopeUnits?.root
     const own = root ? unitRuby(root, value => this.attrValueRuby(value)) : null
-    return generateDerivedMemoSeed(this.memoCtx, ir) + scopeHead(ir.metadata.componentName, !isServerComponent(ir), own)
+    return generateDerivedMemoSeed(this.memoCtx, ir, this.serverValueSettlements) + scopeHead(ir.metadata.componentName, !isServerComponent(ir), own)
   }
 
   /** An attribute value as a Ruby expression: a permanent key that is computed at render (`unitRuby`). */
@@ -1659,7 +1659,10 @@ export class ErbAdapter extends DslTemplateAdapter implements IRNodeEmitter<ErbR
 
   /** Build the narrow context the extracted memo seeding depends on. */
   private get memoCtx(): ErbMemoContext {
-    return { convertExpressionToRuby: (e, preParsed, pos) => this.convertExpressionToRuby(e, preParsed, pos) }
+    return {
+      errors: this.errors,
+      convertExpressionToRuby: (e, preParsed, pos) => this.convertExpressionToRuby(e, preParsed, pos),
+    }
   }
 
   private convertExpressionToRuby(

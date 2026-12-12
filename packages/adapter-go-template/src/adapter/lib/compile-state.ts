@@ -28,6 +28,7 @@ import type {
   ParsedExpr,
   PropDefaultApplication,
   SsrSeedPlan,
+  ServerValueSettlements,
   TypeDefinition,
   TypeInfo,
 } from '@barefootjs/jsx'
@@ -35,6 +36,22 @@ import { EMPTY_OPERAND_TYPING, type OperandTyping, type PrimitiveInputs } from '
 import type { RowsFieldAllocation } from './nested-rows-field.ts'
 
 export class CompileState {
+  constructor(private readonly settlements?: ServerValueSettlements) {}
+
+  observeSeed(origin: 'signal' | 'memo', name: string, emit: (onDrop: () => void) => string): string {
+    const before = this.errors.length
+    let dropped = false
+    const value = emit(() => { dropped = true })
+    this.recordSeed(origin, name, dropped, before)
+    return value
+  }
+
+  recordSeed(origin: 'memo' | 'signal' | 'prop', name: string, dropped = false, from = this.errors.length) {
+    const step = this.ssrSeedPlan.steps.find(s => s.kind !== 'env-reader' && s.origin === origin && s.name === name)
+    if (!step || step.kind === 'env-reader') return
+    this.settlements?.record(this.componentName, step, dropped ? 'dropped' : step.kind === 'opaque' ? 'seeded' : 'lowered', this.errors, from)
+  }
+
   // --- Reset at the start of `generate()` -----------------------------------
 
   componentName: string = ''

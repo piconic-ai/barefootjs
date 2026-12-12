@@ -447,7 +447,7 @@ export class BladeAdapter extends DslTemplateAdapter implements IRNodeEmitter<Bl
   protected derivedMemoSeed(ir: ComponentIR): string {
     const root = ir.metadata.scopeUnits?.root
     const own = root ? unitBlade(root, value => this.attrValueBlade(value)) : null
-    return generateDerivedMemoSeed(this.memoCtx, ir) + scopeHead(ir.metadata.componentName, !this.serverOnly, own)
+    return generateDerivedMemoSeed(this.memoCtx, ir, this.serverValueSettlements) + scopeHead(ir.metadata.componentName, !this.serverOnly, own)
   }
 
   /** An attribute value as a PHP expression: a permanent key that is computed at render (`unitBlade`). */

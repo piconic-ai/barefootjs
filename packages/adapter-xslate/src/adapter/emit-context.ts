@@ -157,6 +157,7 @@ export interface XslateSpreadContext {
  * default; that recursive entry is its only adapter coupling.
  */
 export interface XslateMemoContext {
+  readonly errors: CompilerError[]
   /**
    * Lower a JS expression to its Kolon form (the core recursive entry).
    *
