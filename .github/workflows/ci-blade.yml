@@ -85,7 +85,21 @@ jobs:
         run: composer install --no-interaction --working-dir=packages/adapter-blade/php
 
       - name: Run live Blade render test
-        run: php packages/adapter-blade/php/tests/test_render.php
+        run: |
+          composer show illuminate/view --working-dir=packages/adapter-blade/php | grep -E '^(name|versions)'
+          php packages/adapter-blade/php/tests/test_render.php
+
+      # The constraint is `^12.0 || ^13.0`, so the step above renders against
+      # the newest illuminate/view the runner's PHP allows (13.x). Render once
+      # more against 12.x so the older supported major stays covered, then
+      # restore the default resolution for the conformance suite below. `--with`
+      # is a temporary constraint: composer.json is not rewritten.
+      - name: Run live Blade render test against illuminate/view 12
+        run: |
+          composer update --no-interaction --working-dir=packages/adapter-blade/php --with 'illuminate/view:^12.0'
+          composer show illuminate/view --working-dir=packages/adapter-blade/php | grep -E '^(name|versions)'
+          php packages/adapter-blade/php/tests/test_render.php
+          composer update --no-interaction --working-dir=packages/adapter-blade/php
 
       - name: Setup Bun
         uses: ./.github/actions/setup-bun
