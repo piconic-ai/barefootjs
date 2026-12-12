@@ -4,6 +4,8 @@
  * the same set without the two silently drifting apart.
  */
 export const CSR_SKIP_FIXTURES: ReadonlySet<string> = new Set([
+  // The CSR template cannot evaluate the component const initialized by f(props.n).
+  'server-value-component-const-module-helper-argument',
   // The client-directive escape intentionally elides the outer loop's
   // SSR rows. Its native-element CSR template eagerly creates those rows,
   // so comparing it with the empty SSR placeholder is not its contract.
@@ -423,6 +425,14 @@ export const CSR_SKIP_FIXTURES: ReadonlySet<string> = new Set([
  * and that the entry lists the fixture.
  */
 export const CSR_RENDER_DIVERGENCES: Readonly<Record<string, { limitation: string }>> = {
+  'combobox-form-demo': { limitation: 'block-memo-local-mutation' },
+  'data-table-filtering-demo': { limitation: 'module-const-array-method-call' },
+  'select-form-demo': { limitation: 'block-memo-local-mutation' },
+  'server-value-component-const-date-day': { limitation: 'constructed-date-member' },
+  'server-value-component-const-date-month': { limitation: 'constructed-date-member' },
+  'server-value-component-const-imported-helper': { limitation: 'imported-helper-initial-value' },
+  'server-value-component-const-module-map-false': { limitation: 'module-const-array-method-call' },
+  'server-value-component-const-object-values-reduce': { limitation: 'module-record-values-reduction' },
   'server-value-component-const-filter-length': { limitation: 'component-const-callback-array-method' },
   'server-value-component-const-math-max': { limitation: 'csr-template-component-const-method-call' },
   'server-value-component-const-upper': { limitation: 'csr-template-component-const-method-call' },

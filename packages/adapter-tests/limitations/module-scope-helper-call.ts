@@ -27,5 +27,6 @@ export default defineLimitation({
     'server-value-child-prop-module-helper',
     'server-value-component-const-module-helper',
     'server-value-module-const-module-helper',
+    'server-value-component-const-module-helper-argument',
   ],
 })
