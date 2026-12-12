@@ -65,6 +65,8 @@ export interface LoadedCompatAdapter {
    * a new one for every compile rather than reusing this factory's result.
    */
   factory: () => TemplateAdapter
+  /** Declared holes in the server-read settlement ledger, sorted by source and binding. */
+  serverValueHoles: readonly string[]
   /** The package's exported `conformancePins`, or `{}` when it exports none. */
   pins: ConformancePins
   /**
@@ -127,6 +129,7 @@ export async function loadCompatAdapters(): Promise<{
       id: probe.name,
       pkg: spec.pkg,
       factory: () => new AdapterClass(),
+      serverValueHoles: (mod.serverValueHoles as readonly string[] | undefined) ?? [],
       pins,
       renderDivergences,
       dataPointDivergences,

@@ -5,6 +5,11 @@ on:
     branches: [main]
     paths:
       - 'ui/components/**'
+      - 'site/ui/components/**'
+      - 'site/shared/components/**'
+      - 'site/core/components/**'
+      - 'site/core/landing/components/**'
+      - 'integrations/shared/components/**'
       - 'ui/compat.lock.json'
       - 'ui/support-matrix.lock.json'
       - 'packages/jsx/**'
@@ -19,6 +24,7 @@ on:
       # change must re-run this job or the floor test's guarantees weaken
       # silently for that PR.
       - 'packages/adapter-tests/**'
+      - 'packages/adapter-blade/**'
       - 'packages/adapter-erb/**'
       - 'packages/adapter-go-template/**'
       - 'packages/adapter-hono/**'
@@ -32,6 +38,11 @@ on:
   pull_request:
     paths:
       - 'ui/components/**'
+      - 'site/ui/components/**'
+      - 'site/shared/components/**'
+      - 'site/core/components/**'
+      - 'site/core/landing/components/**'
+      - 'integrations/shared/components/**'
       - 'ui/compat.lock.json'
       - 'ui/support-matrix.lock.json'
       - 'packages/jsx/**'
@@ -40,6 +51,7 @@ on:
       - 'packages/compat/**'
       # See the push-trigger comment above.
       - 'packages/adapter-tests/**'
+      - 'packages/adapter-blade/**'
       - 'packages/adapter-erb/**'
       - 'packages/adapter-go-template/**'
       - 'packages/adapter-hono/**'

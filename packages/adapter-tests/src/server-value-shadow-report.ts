@@ -1,3 +1,4 @@
+import type { CorpusSource } from './server-value-corpus'
 import type { CompileResult, ComponentIR, TemplateAdapter } from '@barefootjs/jsx'
 import { GoTemplateAdapter } from '@barefootjs/go-template/adapter'
 import { HonoAdapter } from '@barefootjs/hono/adapter'
@@ -29,15 +30,8 @@ export function collectSteps(source: string, compiled: CompileResult): Row[] {
 
 const adapters = [...DSL_ADAPTERS, { name: 'go-template', make: () => new GoTemplateAdapter() }]
 
-interface Source {
-  path: string
-  filename: string
-  text: string
-  siblings?: Record<string, string>
-}
-
 /** BF101 today is per source file: any BF101 error from its adapter compile applies to every refusal row. */
-function classify(report: ShadowReport, source: Source, rows: Row[], name: string, adapter: TemplateAdapter) {
+function classify(report: ShadowReport, source: CorpusSource, rows: Row[], name: string, adapter: TemplateAdapter) {
   if (source.siblings) registerFixtureSiblingShapes(adapter, source.siblings)
   const result = compileFixtureJSX(source.text, source.filename, { adapter })
   const errors = result.errors.filter(error => error.severity === 'error')
@@ -51,7 +45,7 @@ function classify(report: ShadowReport, source: Source, rows: Row[], name: strin
   }
 }
 
-export function measureSource(report: ShadowReport, source: Source) {
+export function measureSource(report: ShadowReport, source: CorpusSource) {
   const result = compileFixtureJSX(source.text, source.filename, { adapter: new HonoAdapter(), outputIR: true })
   const errors = result.errors.filter(error => error.severity === 'error')
   for (const error of errors) report.failures.push(`${source.path} (hono): ${error.code} ${error.message}`)
