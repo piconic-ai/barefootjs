@@ -1,12 +1,12 @@
 import { refuseInheritedConstServerReads } from './adapters/inherited-const-server-read.ts'
-import { refuseUnappliedPropDefaults } from './adapters/unapplied-prop-default.ts'
+import { reachablePropDefaults, refuseUnappliedPropDefaults } from './adapters/unapplied-prop-default.ts'
 import { refuseUninlinableSeedCalls } from './adapters/uninlinable-seed-call.ts'
 import { refuseUnloweredArrayElements } from './adapters/unlowered-array-element.ts'
 import { refuseUnloweredIifeConsts } from './adapters/unlowered-iife-const.ts'
 import { refuseUnloweredOperators } from './adapters/unlowered-operator.ts'
 import { walkServerReads } from './server-read-walk.ts'
 import { evaluateSeeds, holdsUnresolved } from './ssr-defaults.ts'
-import type { SsrSeedStep } from './ssr-seed-plan.ts'
+import { appliedPropDefaults, type SsrSeedStep } from './ssr-seed-plan.ts'
 import type { CompilerError, ComponentIR, SourceLocation } from './types.ts'
 
 const refusalPasses = [
@@ -41,10 +41,16 @@ function isJsonSeed(value: unknown): value is JsonValue {
 
 function serverReads(ir: ComponentIR) {
   const locations = new Map<string, SourceLocation | undefined>()
+  const props = new Set<string>()
   walkServerReads(ir, read => {
+    if (read.scope !== 'component') return
     if (read.kind === 'const') locations.set(`memo:${read.name}`, read.loc)
     if (read.kind === 'signal' || read.kind === 'memo') locations.set(`${read.kind}:${read.name}`, read.loc)
-  }, { visitProp: name => locations.set(`prop:${name}`, undefined) })
+  }, { visitProp: name => props.add(name) })
+  if (props.size) {
+    const { defaults } = appliedPropDefaults(ir.metadata)
+    for (const name of reachablePropDefaults(props, defaults)) locations.set(`prop:${name}`, undefined)
+  }
   return locations
 }
 

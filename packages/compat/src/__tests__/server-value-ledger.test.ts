@@ -14,3 +14,28 @@ test('every server-read step settles or has a declared hole', async () => {
   })
   expect(differences.sort()).toEqual([])
 }, 600_000)
+
+async function bladeHoles(text: string) {
+  const filename = 'example.tsx'
+  const { results } = await runServerValueLedger('', 'blade', [{ text, filename, path: filename }])
+  return [...results[0]!.holes.keys()]
+}
+
+test('a dropped upstream prop default is a hole through one or two defaults', async () => {
+  for (const [tail, rendered] of [['', 'b'], [', c = b + 1', 'c']]) {
+    expect(await bladeHoles(`export function C({ n, a = n.localeCompare('x'), b = a + 1${tail} }) {
+      return <p>{${rendered}}</p>
+    }`)).toEqual(['example.tsx#C.prop:a'])
+  }
+})
+
+test('a module helper reading a module const leaves a same-named component memo unread', async () => {
+  expect(await bladeHoles(`'use client'
+    import { createMemo } from '@barefootjs/client'
+    const n = 1
+    function value() { return n }
+    export function C({ text }: { text: string }) {
+      const n = createMemo(() => text.localeCompare('x'))
+      return <p>{value()}</p>
+    }`)).toEqual([])
+})

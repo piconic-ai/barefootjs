@@ -68,6 +68,16 @@ export function propsReadFrom(
   defaults: PropDefaultApplication['defaults'],
   startsAt?: ServerReadWalkOptions['startsAt'],
 ): ReadonlySet<string> {
+  const roots = new Set<string>()
+  walkServerReads(ir, () => {}, { visitProp: name => roots.add(name), startsAt })
+  return reachablePropDefaults(roots, defaults)
+}
+
+/** Computed defaults reachable from the props read by the template. */
+export function reachablePropDefaults(
+  roots: Iterable<string>,
+  defaults: PropDefaultApplication['defaults'],
+): ReadonlySet<string> {
   const read = new Set<string>()
   const pending: string[] = []
   const visitProp = (name: string): void => {
@@ -75,7 +85,7 @@ export function propsReadFrom(
     read.add(name)
     pending.push(name)
   }
-  walkServerReads(ir, () => {}, { visitProp, startsAt })
+  for (const name of roots) visitProp(name)
   for (let name = pending.pop(); name !== undefined; name = pending.pop()) {
     for (const free of freeIdentifiers(defaults.get(name)!.expr) ?? []) visitProp(free)
   }

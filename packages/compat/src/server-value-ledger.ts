@@ -70,7 +70,7 @@ function measureAdapter(
   return !result.errors.some(e => e.severity === 'error')
 }
 
-export async function runServerValueLedger(prefix = '', adapterId?: string) {
+export async function runServerValueLedger(prefix = '', adapterId?: string, sources: Iterable<CorpusSource> | AsyncIterable<CorpusSource> = serverValueCorpus(prefix)) {
   const includes = (key: string) => matchesSource(key.split('#')[0]!, prefix)
   const results = (await loadAllCompatAdapters()).filter(a => a.id !== 'hono' && (!adapterId || adapterId === a.id))
     .map(adapter => ({ adapter, holes: new Map<string, Expectation>(), includes }))
@@ -78,7 +78,7 @@ export async function runServerValueLedger(prefix = '', adapterId?: string) {
   let siblings: CorpusSource['siblings']
   let shapes = new Map<string, ComponentIR[]>()
   const shadow = { unread: 0, static: 0, refuse: 0, knownReason: 0, anyClean: 0, allClean: 0 }
-  for await (const source of serverValueCorpus(prefix)) {
+  for await (const source of sources) {
     if (source.siblings !== siblings) {
       siblings = source.siblings
       shapes = siblings ? siblingReferences(siblings) : new Map()
