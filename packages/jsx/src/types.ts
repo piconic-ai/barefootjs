@@ -3037,13 +3037,12 @@ export interface IRMetadata {
    */
   clientSignalImportSources?: Set<string>
   /**
-   * Backend-neutral SSR seed plan: per-binding derived/opaque/env-reader
+   * Backend-neutral SSR seed plan: per-binding static/derived/opaque/env-reader
    * classification in declaration order, plus the base scope, computed by
    * `computeSsrSeedPlan` from this metadata. Attached by `buildMetadata` and
    * serialized into IR JSON like the rest of the metadata; template adapters
    * consume it instead of re-deriving scope/derivability themselves (their
-   * target-syntax choices — lowering, self-shadow rules, constant-emit
-   * guards — stay adapter-side).
+   * target-syntax choices — lowering and self-shadow rules — stay adapter-side).
    */
   ssrSeedPlan?: SsrSeedPlan
   /** Observational only. Compute on live IR because JSON loses server-read binding sets. No adapter consumes it. */

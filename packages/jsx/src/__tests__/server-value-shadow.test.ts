@@ -49,7 +49,13 @@ test.each(cases)('$title', row => {
   const result = computeServerValueShadow(ir)
   const origin = row.origin ?? 'signal'
   const loc = origin === 'memo' ? ir.metadata.memos[0].loc : ir.metadata.signals[0].loc
-  const expected = { cause: ir.metadata.ssrSeedPlan?.steps.find(s => s.kind === 'opaque')?.cause, name: 'value', origin, kind: row.kind, ...(row.reason && { reason: row.reason, loc }), ...(row.kind === 'static' && { value: row.value }) }
+  if (row.kind === 'static') {
+    expect(ir.metadata.ssrSeedPlan?.steps).toContainEqual({ kind: 'static', name: 'value', origin, value: row.value, serverRead: true, loc })
+    expect(result.steps).toEqual([])
+    expect(ir.metadata.serverValueShadow).toBeUndefined()
+    return
+  }
+  const expected = { cause: ir.metadata.ssrSeedPlan?.steps.find(s => s.kind === 'opaque')?.cause, name: 'value', origin, kind: row.kind, ...(row.reason && { reason: row.reason, loc }) }
   expect(result).toEqual({ steps: [expected], unmatchedRefusals: [] })
   expect(ir.metadata.serverValueShadow).toEqual(result.steps)
 })

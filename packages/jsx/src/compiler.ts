@@ -767,11 +767,8 @@ function observedDefaults(ir: ComponentIR, adapter: TemplateAdapter) {
   const defaults = extractSsrDefaults(ir.metadata)
   if (!adapter.usesStashSeeds || !defaults) return defaults
   for (const step of ir.metadata.ssrSeedPlan?.steps ?? []) {
-    if (step.kind === 'env-reader' || !Object.hasOwn(defaults[step.name] ?? {}, 'value')) continue
-    const isStatic = step.kind === 'derived' ? step.constant : ir.metadata.serverValueShadow?.some(
-      s => s.origin === step.origin && s.name === step.name && s.kind === 'static',
-    )
-    if (isStatic) adapter.serverValueSettlements?.recordDefault(ir.metadata.componentName, step)
+    if (step.kind !== 'static' || !Object.hasOwn(defaults[step.name] ?? {}, 'value')) continue
+    adapter.serverValueSettlements?.recordDefault(ir.metadata.componentName, step)
   }
   return defaults
 }
