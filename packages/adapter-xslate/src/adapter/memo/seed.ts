@@ -45,26 +45,8 @@ export function generateContextConsumerSeed(ir: ComponentIR): string {
 }
 
 /**
- * Emit `: my $<name> = <kolon>;` line-statements for every `derived` step of
- * the backend-neutral SSR seed plan — the scope/availability/ordering
- * analysis lives in `computeSsrSeedPlan` (packages/jsx/src/ssr-seed-plan.ts);
- * this only lowers each step's expression to Kolon and applies the
- * backend-specific emit guards: skip an empty lowering, skip a lowering that
- * the plan marks `constant` (a constant init/body — e.g. a `derived` step
- * reading only inlined module consts — keeps the existing static ssr-defaults seed instead),
- * and capture-before-shadow a self-referencing lowering (Kolon's `my`
- * shadows the RHS, so `: my $x = … $x …` would read the just-declared
- * undefined lexical rather than the render var — the plan rules out
- * SOURCE-level self-refs, but a lowered canonical name could still collide,
- * e.g. `createMemo(() => props.size ?? 'icon')` lowers `props.size` straight
- * to the stash var `$size`, colliding with the memo's own name). The
- * self-referencing case still emits the SAME verbatim Kolon — nothing about
- * `kolon` changes — just as the RHS of a throwaway `__bf_seed_*` local
- * declared BEFORE `$<name>` is shadowed, so `$<name>` inside `kolon` still
- * resolves to the stash var, not the fresh lexical; a second statement then
- * binds the real name off the already-evaluated capture. `env-reader` and
- * `opaque` steps emit nothing (the runtime supplies the reader, or the
- * adapter's ssr-defaults path already covers it). (#1297, #2075, #2679)
+ * Lower the plan's derived expressions in dependency order. Static values
+ * arrive in the stash; an empty lowering emits no assignment.
  */
 /**
  * Derived memos whose name some `.map()`/`.filter()` callback in the same
@@ -82,7 +64,7 @@ export function collectMemoKolonRenames(ir: ComponentIR): Map<string, string> {
   const loopBound = collectLoopBoundNames(ir)
   const renames = new Map<string, string>()
   for (const step of plan.steps) {
-    if (step.kind === 'derived' && loopBound.has(step.name)) renames.set(step.name, `__bf_memo_${step.name}`)
+    if ((step.kind === 'derived' || step.kind === 'static') && loopBound.has(step.name)) renames.set(step.name, `__bf_memo_${step.name}`)
   }
   return renames
 }
@@ -94,6 +76,10 @@ export function generateDerivedMemoSeed(ctx: XslateMemoContext, ir: ComponentIR,
   const plan = ir.metadata.ssrSeedPlan ?? computeSsrSeedPlan(ir.metadata)
   const lines: string[] = []
   for (const step of plan.steps) {
+    if (step.kind === 'static') {
+      const local = ctx.memoKolonName(step.name)
+      if (local !== step.name) lines.push(`: my $${local} = $${step.name};`)
+    }
     if (step.kind !== 'derived') continue
     const errorsBefore = ctx.errors.length
     // `'value'` — this RHS is an assignment, not a render (#2696 review).
@@ -104,7 +90,7 @@ export function generateDerivedMemoSeed(ctx: XslateMemoContext, ir: ComponentIR,
     const kolon = ctx.convertExpressionToKolon(step.expr, step.parsed, 'value', name => reads.add(name))
     const local = ctx.memoKolonName(step.name)
     settlements.recordLowering(ir.metadata.componentName, step, kolon, ctx.errors, errorsBefore)
-    if (kolon === '' || step.constant) {
+    if (kolon === '') {
       // Not computed in-template: the value arrives as the stash var
       // `$<name>`. A renamed memo still needs its local bound to it.
       if (local !== step.name) lines.push(`: my $${local} = $${step.name};`)

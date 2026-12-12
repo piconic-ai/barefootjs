@@ -74,6 +74,51 @@ describe('evaluateSeeds modes', () => {
     expect(evaluateSeeds(metadata, { strict: true }).signals.get('value')).toEqual(expected)
   })
 
+  test.each([
+    ['1 < 2', true], ["'b' <= 'a'", false], ['2 > 2', false], ["'aa' >= 'a'", true],
+    ['({}).toString ? 1 : 2', UNRESOLVED], ["({})['toString'] ? 1 : 2", UNRESOLVED],
+    ['1 < props.x', UNRESOLVED], ["1 < '2'", UNRESOLVED],
+    ['void 0', undefined], ["(void 0) ?? 'a'", 'a'],
+    ['Math.round(2.5)', 3], ['Math.floor(-1.2)', -2], ['Math.ceil(1.2)', 2],
+    ['Math.trunc(-1.9)', -1], ['Math.abs(-4)', 4], ['Math.min(4, 1)', 1], ['Math.max(1, 4)', 4],
+    ['Math.abs(-0)', UNRESOLVED], ['1e308 * 1e308', UNRESOLVED], ['-0', UNRESOLVED],
+    ['Math.round(-0.1)', UNRESOLVED], ["Math.abs('1')", UNRESOLVED], ['Math.min()', UNRESOLVED],
+    ['Math.floor(NaN)', UNRESOLVED], ['Math.max(1e309)', UNRESOLVED],
+    ['[1, 2].map(() => false)', [false, false]], ['[1].map((x, i) => 7)', [7]],
+    ['[1].map((x, i) => i)', UNRESOLVED], ['[1].map(() => { return 7 })', [7]],
+    ['[1].map(x => { return x })', UNRESOLVED],
+  ] as const)('strict vocabulary: %s', (expression, expected) => {
+    const metadata = metadataFor(`import { createSignal } from '@barefootjs/client'
+      function Example(props: { x: number }) {
+        const [value] = createSignal(${expression})
+        return <p>{value()}</p>
+      }`)
+    expect(evaluateSeeds(metadata, { strict: true }).signals.get('value')).toEqual(expected)
+  })
+
+  test('an unresolved opaque memo keeps its original stash fallback', () => {
+    const metadata = metadataFor(`import { createMemo } from '@barefootjs/client'
+      function Example(props: { x: string }) {
+        const v = createMemo(() => {
+          const parts: string[] = []
+          if (props.x) parts.push(props.x)
+          return parts.length > 0 ? parts.join(' ') : 'none'
+        })
+        return <p>{v()}</p>
+      }`)
+    expect(evaluateSeeds(metadata, { strict: true }).memos.get('v')).toBe(UNRESOLVED)
+    expect(extractSsrDefaults(metadata)?.v).toEqual({ value: null })
+  })
+
+  test('a component binding can shadow the global Math object', () => {
+    const metadata = metadataFor(`import { createSignal } from '@barefootjs/client'
+      function Example({ Math }: { Math: { abs(n: number): number } }) {
+        const [value] = createSignal(Math.abs(-4))
+        return <p>{value()}</p>
+      }`)
+    expect(evaluateSeeds(metadata, { strict: true }).signals.get('value')).toBe(UNRESOLVED)
+  })
+
   const memoCases = [
     ["() => [() => false].map(fn => fn() ? 'yes' : 'no')", ['no'], UNRESOLVED],
     ["() => [() => false].map(outer => outer() ? 'yes' : 'no')", ['yes'], UNRESOLVED],
@@ -1306,5 +1351,82 @@ describe('extractSsrDefaults: an object const holding a function member', () => 
         return <p>{m()}</p>
       }
     `)).toEqual({ m: null })
+  })
+})
+
+describe('strict seed parity with JavaScript', () => {
+  const cases = [
+    ['0.1 + 0.2', true],
+    ['`x${1 < 2 ? null : 0}`', true], ['`x${void 0}`', true],
+    ['`x${[null, 2]}${{}}`', true],
+    ["`x${{ __proto__: { toString() { return 'custom' } } }}`", false],
+    ["'x' + null", true], ["(void 0) + 'x'", true], ["'x' + true + 2", true],
+    ["[null, void 0, 2].join('')", true], ['String(null)', false],
+    ['(12).toString()', false], ["'x'.concat(null)", false],
+    ["rows.map(() => { const _ = rows.pop(); return 'x' }).join('')", false],
+    ["rows.map(() => rows.join('', rows.pop())).join('')", false],
+    ["rows.map(() => rows.pop()).join('')", false],
+    ["rows.map(() => rows[0]++).join('')", false],
+    ["rows.map(() => rows[0] = 3).join('')", false],
+    ["rows.map(() => { const n = 2; return n }).join('')", true],
+  ] as const
+  test.each(cases)('%s', (expression, resolved) => {
+    const body = 'const rows = [1, 2]; return ' + expression
+    const metadata = metadataFor(`
+      import { createMemo } from '@barefootjs/client'
+      function C() { const v = createMemo(() => { ${body} }); return <p>{v()}</p> }
+    `)
+    const actual = evaluateSeeds(metadata, { strict: true }).memos.get('v')
+    const expected = new Function(body)()
+    if (resolved) expect(actual).not.toBe(UNRESOLVED)
+    else expect(actual).toBe(UNRESOLVED)
+    if (actual !== UNRESOLVED) expect(JSON.parse(JSON.stringify(actual))).toEqual(expected)
+  })
+
+  test('map does not fold a declaration that must dispose a resource', () => {
+    const metadata = metadataFor(`import { createMemo } from '@barefootjs/client'
+      function C() {
+        const v = createMemo(() => [1].map(() => { using resource = {}; return 'x' }).join(''))
+        return <p>{v()}</p>
+      }`)
+    expect(evaluateSeeds(metadata, { strict: true }).memos.get('v')).toBe(UNRESOLVED)
+  })
+
+  test('lenient template spans keep empty nullish text', () => {
+    const metadata = metadataFor(`import { createMemo } from '@barefootjs/client'
+      function C() { const v = createMemo(() => \`x\${1 < 2 ? null : 0}\${void 0}\`); return <p>{v()}</p> }`)
+    expect(evaluateSeeds(metadata).memos.get('v')).toBe('x')
+  })
+
+  test('a module binding of Math shadows the builtin in both scopes', () => {
+    const metadata = metadataFor(`
+      import { createMemo } from '@barefootjs/client'
+      const Math = { round: () => 99 }
+      const base = Math.round(2.5)
+      function C() {
+        const v = createMemo(() => base)
+        const w = createMemo(() => Math.round(2.5))
+        return <p>{v()}{w()}</p>
+      }
+    `)
+    const { memos } = evaluateSeeds(metadata, { strict: true })
+    expect(memos.get('v')).toBe(UNRESOLVED)
+    expect(memos.get('w')).toBe(UNRESOLVED)
+  })
+
+  test('module Math uses its declaration scope', () => {
+    const metadata = metadataFor(`
+      import { createMemo } from '@barefootjs/client'
+      const base = Math.round(2.5)
+      function C() {
+        const Math = { round: () => 99 }
+        const v = createMemo(() => base)
+        const w = createMemo(() => Math.round(2.5))
+        return <p>{v()}{w()}</p>
+      }
+    `)
+    const { memos } = evaluateSeeds(metadata, { strict: true })
+    expect(memos.get('v')).toBe(3)
+    expect(memos.get('w')).toBe(UNRESOLVED)
   })
 })

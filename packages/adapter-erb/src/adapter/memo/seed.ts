@@ -45,16 +45,8 @@ export function generateContextConsumerSeed(ir: ComponentIR): string {
 }
 
 /**
- * Emit `<% v[:<name>] = <ruby> %>` seed lines for every `derived` step of
- * the backend-neutral SSR seed plan — the scope/availability/ordering
- * analysis lives in `computeSsrSeedPlan` (packages/jsx/src/ssr-seed-plan.ts);
- * this only lowers each step's expression to Ruby and applies the two
- * backend-specific emit guards: skip an empty lowering, and skip a lowering
- * that the plan marks `constant` (a constant init/body — e.g. a
- * `derived` step reading only inlined module consts — keeps the existing static ssr-defaults
- * seed instead). `env-reader` and `opaque` steps emit nothing (the runtime
- * supplies the reader, or the adapter's ssr-defaults path already covers
- * it). (#1297, #2075)
+ * Lower the plan's derived expressions in dependency order. Static values
+ * arrive in the stash; an empty lowering emits no assignment.
  */
 export function generateDerivedMemoSeed(ctx: ErbMemoContext, ir: ComponentIR, settlements: ServerValueSettlements): string {
   // Package G attached this to metadata at compile time; the `??` fallback
@@ -68,7 +60,7 @@ export function generateDerivedMemoSeed(ctx: ErbMemoContext, ir: ComponentIR, se
     // `'value'` — this RHS is an assignment, not a render (#2696 review).
     const ruby = ctx.convertExpressionToRuby(step.expr, step.parsed, 'value')
     settlements.recordLowering(ir.metadata.componentName, step, ruby, ctx.errors, errorsBefore)
-    if (ruby === '' || step.constant) continue
+    if (ruby === '') continue
     lines.push(`<% v[:${step.name}] = ${ruby} %>`)
   }
   return lines.length > 0 ? lines.join('\n') + '\n' : ''

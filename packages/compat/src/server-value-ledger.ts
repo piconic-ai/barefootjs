@@ -6,17 +6,15 @@ import { loadAllCompatAdapters, type LoadedCompatAdapter } from './adapter-regis
 
 type Expectation = 'static' | 'derived' | 'refuse'
 
-type SettlementRule = Expectation | 'constant-derived'
-
 function expectations(ir: ComponentIR) {
-  const rows = new Map<string, SettlementRule>()
+  const rows = new Map<string, Expectation>()
   const { componentName, ssrSeedPlan, serverValueShadow } = ir.metadata
   for (const step of ssrSeedPlan?.steps ?? []) {
     if (step.kind === 'env-reader') continue
-    if (step.kind === 'derived' && !step.serverRead) continue
+    if (step.kind !== 'opaque' && !step.serverRead) continue
     const kind = step.kind === 'opaque'
       ? serverValueShadow?.find(s => s.origin === step.origin && s.name === step.name)?.kind
-      : step.kind === 'derived' && step.constant ? 'constant-derived' : step.kind
+      : step.kind
     if (!kind) throw Error(`Missing shadow for ${componentName}.${step.name}`)
     if (kind !== 'unread') rows.set(`${componentName}.${step.origin}:${step.name}`, kind)
   }
@@ -34,15 +32,13 @@ function siblingReferences(siblings: Record<string, string>) {
   return new Map(Object.entries(siblings).map(([filename, text]) => [filename, referenceIR(text, filename)]))
 }
 
-/** Constant derived steps also settle with the same recorded seed as static steps. */
-function settled(kind: SettlementRule, key: string, adapter: TemplateAdapter, result: CompileResult) {
+function settled(kind: Expectation, key: string, adapter: TemplateAdapter, result: CompileResult) {
   const record = adapter.serverValueSettlements?.get(key)
   if (kind === 'static') return record?.outcome === 'seeded'
-  if (kind === 'constant-derived' && record?.outcome === 'seeded') return true
   if (record?.outcome === 'refused') {
     return record.error.code === 'BF101' && record.error.severity === 'error' && result.errors.includes(record.error)
   }
-  return (kind === 'derived' || kind === 'constant-derived') && record?.outcome === 'lowered'
+  return kind === 'derived' && record?.outcome === 'lowered'
 }
 
 interface AdapterLedger {
@@ -55,7 +51,7 @@ function measureAdapter(
   source: CorpusSource,
   program: ReturnType<typeof harnessProgramFor>,
   shapes: Map<string, ComponentIR[]>,
-  rows: [string, SettlementRule][],
+  rows: [string, Expectation][],
 ): boolean {
   const instance = ledger.adapter.factory()
   if (instance.registerChildComponentShape) {
@@ -65,7 +61,7 @@ function measureAdapter(
   }
   const result = compileJSX(source.text, source.filename, { adapter: instance, program })
   for (const [key, kind] of rows) {
-    if (!settled(kind, key, instance, result)) ledger.holes.set(source.path + '#' + key, kind === 'constant-derived' ? 'derived' : kind)
+    if (!settled(kind, key, instance, result)) ledger.holes.set(source.path + '#' + key, kind)
   }
   return !result.errors.some(e => e.severity === 'error')
 }

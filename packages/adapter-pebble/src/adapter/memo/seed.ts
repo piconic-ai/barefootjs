@@ -66,17 +66,8 @@ export function generateContextConsumerSeed(ir: ComponentIR): string {
 }
 
 /**
- * Emit `{% set <name> = <pebble> %}` statements for every `derived` step of
- * the backend-neutral SSR seed plan — the scope/availability/ordering
- * analysis lives in `computeSsrSeedPlan` (packages/jsx/src/ssr-seed-plan.ts);
- * this only lowers each step's expression to Pebble and applies the
- * backend-specific emit guards: skip an empty lowering, and skip a lowering
- * that the plan marks `constant` (a constant init/body —
- * e.g. a `derived` step reading only inlined module consts — keeps the existing static
- * ssr-defaults seed instead). Unlike the Kolon port there is no self-ref
- * guard — see the file header. `env-reader` and `opaque` steps emit nothing
- * (the runtime supplies the reader, or the adapter's ssr-defaults path
- * already covers it). (#1297, #2075)
+ * Lower the plan's derived expressions in dependency order. Static values
+ * arrive in the stash; an empty lowering emits no assignment.
  *
  * `convertExpressionToPebble` can still fail DEEPER than the plan's
  * structural `isSupported` pre-check — e.g. a `.filter(predicate)` whose
@@ -109,6 +100,7 @@ export function generateContextConsumerSeed(ir: ComponentIR): string {
  * `env-reader` names are excluded from the materializable set — the runtime
  * supplies those via the per-request reader, not a template-var lexical, so
  * a call to one (`searchParams()`) must stay a real call, not a bare var.
+
  */
 export function generateDerivedMemoSeed(ctx: PebbleMemoContext, ir: ComponentIR, settlements: ServerValueSettlements): string {
   // Package G attached this to metadata at compile time; the `??` fallback
@@ -130,9 +122,8 @@ export function generateDerivedMemoSeed(ctx: PebbleMemoContext, ir: ComponentIR,
       settlements.record(ir.metadata.componentName, step, 'dropped')
       continue
     }
-    // A constant lowering keeps the static ssr-defaults seed (#3542).
     settlements.recordLowering(ir.metadata.componentName, step, pebble, ctx.errors, errorsBefore)
-    if (pebble === '' || step.constant) continue
+    if (pebble === '') continue
     lines.push(`{% set ${pebbleIdent(step.name)} = ${pebble} %}`)
   }
   return lines.length > 0 ? lines.join('\n') + '\n' : ''

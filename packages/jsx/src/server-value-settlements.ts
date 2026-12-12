@@ -25,8 +25,7 @@ export class ServerValueSettlements extends Map<string, Settlement> {
   }
 
   recordLowering(component: string, step: Extract<Step, { kind: 'derived' }>, text: string, errors: CompilerError[], from: number) {
-    if (step.constant && errors.length === from) return
-    this.record(component, step, text && !step.constant ? 'lowered' : 'dropped', errors, from)
+    this.record(component, step, text ? 'lowered' : 'dropped', errors, from)
   }
 
   recordPassErrors(metadata: IRMetadata, errors: CompilerError[], from: number) {

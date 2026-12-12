@@ -49,7 +49,7 @@ export class CompileState {
   recordSeed(origin: 'memo' | 'signal' | 'prop', name: string, dropped = false, from = this.errors.length) {
     const step = this.ssrSeedPlan.steps.find(s => s.kind !== 'env-reader' && s.origin === origin && s.name === name)
     if (!step || step.kind === 'env-reader') return
-    this.settlements?.record(this.componentName, step, dropped ? 'dropped' : step.kind === 'opaque' ? 'seeded' : 'lowered', this.errors, from)
+    this.settlements?.record(this.componentName, step, dropped ? 'dropped' : step.kind === 'derived' ? 'lowered' : 'seeded', this.errors, from)
   }
 
   // --- Reset at the start of `generate()` -----------------------------------
@@ -469,7 +469,7 @@ export function resolveSignalParsedThroughSeedPlan(
   const step = state.ssrSeedPlan.steps.find(
     s => s.kind === 'derived' && s.origin === 'signal' && s.name === signal.getter,
   )
-  return step?.kind === 'derived' ? step.parsed : signal.parsed
+  return step?.kind === 'derived' ? step.parsed : state.ssrSeedPlan.staticSignalInputs?.[signal.getter]?.parsed ?? signal.parsed
 }
 
 /**

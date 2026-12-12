@@ -24,13 +24,9 @@
  * literal value — `collectModuleStringConsts` is the shared source of that
  * set — so a reference to one is never a template-variable read.
  *
- * A `derived` step whose `frees` name only module pure-string consts (or
- * nothing, e.g. `createSignal('b')`) is a constant expression, marked
- * `constant`: the plan still classifies it as derived because the expression
- * is fully analyzable, and adapters keep their static ssr-defaults seed for
- * it instead of computing it in-template. Likewise the plan makes no backend-specific choices —
- * no target-variable checks, no self-shadowing rules, no per-backend shape
- * catalogs — those stay in the adapters.
+ * A static step carries the strict JSON seed shared by every caller. A
+ * constant expression can be classified from metadata alone. An opaque
+ * expression needs the render walk first, so unread declarations stay opaque.
  */
 
 import { collectModuleStringConsts } from './augment-inherited-props.ts'
@@ -45,7 +41,7 @@ import {
   type ParsedExpr,
 } from './expression-parser.ts'
 import { templatePropReadParams } from './props-binding.ts'
-import { evaluateSeeds, holdsUnresolved, type SeedEvaluation } from './ssr-defaults.ts'
+import { encodeUndefinedMembers, evaluateSeeds, UNDEFINED_SENTINEL, type SeedEvaluation } from './ssr-defaults.ts'
 import { localCallBodies, type LocalCallBindings } from './local-call-body.ts'
 import { propDefaultResolver, type PropDefaultBindings, type ResolvedPropDefault } from './prop-default-resolution.ts'
 import type { IRMetadata, ParamInfo, SourceLocation } from './types.ts'
@@ -73,6 +69,7 @@ export type OpaqueSeedCause =
  *   static ssr-defaults seed cannot hold a value that depends on what the
  *   caller passed, so the template applies the default itself, reading the
  *   earlier prop's template variable.
+ * - `static`: the strict value, stored in the stash for each render.
  * - `opaque`: not seedable this way (empty init, unsupported shape,
  *   unanalyzable free set, out-of-scope reference, or a block-bodied memo).
  *   The name still enters scope for later steps; adapters keep their static
@@ -87,19 +84,10 @@ export type SsrSeedStep = { loc?: SourceLocation } & (
       expr: string
       parsed: ParsedExpr
       frees: string[]
-      /**
-       * The step reads no template variable (every free identifier is a
-       * module pure-string const, which every adapter inlines, #3542) AND the
-       * static evaluator resolved its value, so the adapters keep the static
-       * ssr-defaults seed instead of computing it in-template. A step the
-       * evaluator cannot resolve (`['y', 'z'].length`, `rows.filter(…).length`
-       * over literals) is not constant: its seed would be `null`, so the
-       * template computes it (#3953).
-       */
       /** Filled by the server-read walk once the component's render IR exists. */
       serverRead: boolean
-      constant: boolean
     }
+  | { kind: 'static'; name: string; origin: 'signal' | 'memo' | 'prop'; value: JsonValue; encoding?: 'undefined-members'; serverRead: boolean }
   | { kind: 'opaque'; cause: OpaqueSeedCause; name: string; origin: 'signal' | 'memo' | 'prop' }
 
 )
@@ -112,6 +100,8 @@ export interface SsrSeedPlan {
    */
   baseScope: string[]
   steps: SsrSeedStep[]
+  /** Constructor inputs whose binding substitution would be lost by folding the step. */
+  staticSignalInputs?: Record<string, { parsed: ParsedExpr; frees: string[] }>
 }
 
 /**
@@ -133,7 +123,6 @@ function classify(
   expr: string,
   parsed: ParsedExpr,
   available: ReadonlySet<string>,
-  inlined: ReadonlySet<string>,
 ): SsrSeedStep {
   const opaque = { kind: 'opaque', name, origin } as const
   if (!isSupportedValue(parsed).supported) return { ...opaque, cause: 'unsupported-shape' }
@@ -142,19 +131,56 @@ function classify(
   for (const free of frees) {
     if (!available.has(free)) return { ...opaque, cause: 'out-of-scope-free' }
   }
-  const constant = [...frees].every(free => inlined.has(free))
-  return { kind: 'derived', name, origin, expr, parsed, frees: [...frees], constant, serverRead: false }
+  return { kind: 'derived', name, origin, expr, parsed, frees: [...frees], serverRead: false }
 }
 
-/**
- * Keep a derived step constant only when strict evaluation yields its JS value.
- * The stash default answers what the value is when the caller passes nothing.
- * If only that default is known, compute the step in the template.
- */
-function keepStaticSeed(step: SsrSeedStep, resolved: () => SeedEvaluation): SsrSeedStep {
-  if (step.kind !== 'derived' || !step.constant || step.origin === 'prop') return step
-  const seeds = step.origin === 'signal' ? resolved().signals : resolved().memos
-  return holdsUnresolved(seeds.get(step.name)) ? { ...step, constant: false } : step
+export type JsonValue = null | boolean | number | string | JsonValue[] | { [key: string]: JsonValue }
+
+/** Evaluator records and arrays must retain every member, including nested numbers. */
+function hasSeedShape(value: unknown, allowUndefined: boolean): boolean {
+  if (value === undefined) return allowUndefined
+  if (value === null || typeof value === 'boolean' || typeof value === 'string') return true
+  if (typeof value === 'number') return Number.isFinite(value) && !Object.is(value, -0)
+  if (Array.isArray(value)) return Object.keys(value).length === value.length && value.every(member => hasSeedShape(member, allowUndefined))
+  if (typeof value !== 'object') return false
+  const proto = Object.getPrototypeOf(value)
+  return (proto === null || proto === Object.prototype) && Object.values(value).every(member => hasSeedShape(member, allowUndefined))
+}
+
+function isJsonSeed(value: unknown): value is JsonValue {
+  return hasSeedShape(value, false)
+}
+
+function staticSeedFor(step: { name: string; origin: 'signal' | 'memo' | 'prop' }, seeds: SeedEvaluation, allowEncoded = false): Extract<SsrSeedStep, { kind: 'static' }> | undefined {
+  const { name, origin } = step
+  if (origin === 'prop') return undefined
+  const values = origin === 'signal' ? seeds.signals : seeds.memos
+  if (!values.has(name)) return undefined
+  const value = values.get(name)
+  const binding = { kind: 'static', name, origin, serverRead: false } as const
+  if (isJsonSeed(value)) return { ...binding, value }
+  if (!allowEncoded || !hasSeedShape(value, true)) return undefined
+  // Existing constant seeds can contain JS undefined. Preserve its established
+  // lossless stash representation while the plan travels through JSON.
+  const encoded = value === undefined ? UNDEFINED_SENTINEL : encodeUndefinedMembers(value)
+  return isJsonSeed(encoded) ? { ...binding, value: encoded, encoding: 'undefined-members' } : undefined
+}
+
+/** Finish the plan when the render IR supplies its transitive server reads. */
+export function finalizeSeedReads(metadata: IRMetadata, reads: ReadonlyMap<string, unknown>): void {
+  const steps = metadata.ssrSeedPlan?.steps ?? []
+  let seeds: SeedEvaluation | undefined
+  for (const [index, step] of steps.entries()) {
+    if (step.kind === 'env-reader') continue
+    const serverRead = reads.has(`${step.origin}:${step.name}`)
+    if (step.kind !== 'opaque') {
+      step.serverRead = serverRead
+    } else if (serverRead) {
+      seeds ??= evaluateSeeds(metadata, { strict: true })
+      const proven = staticSeedFor(step, seeds)
+      if (proven) steps[index] = { ...proven, serverRead, loc: step.loc }
+    }
+  }
 }
 
 /**
@@ -332,7 +358,7 @@ export function isLiteralData(e: ParsedExpr): boolean {
  * no step and keeps the static ssr-defaults seed.
  */
 function dependentPropDefaultSteps(metadata: IRMetadata, inlined: ReadonlySet<string>): SsrSeedStep[] {
-  const { available, unshadowed } = propDefaultScope(metadata, inlined)
+  const available = propDefaultScope(metadata, inlined)
   const steps: SsrSeedStep[] = []
   const { order, defaults } = appliedPropDefaults(metadata)
   for (const param of order) {
@@ -340,7 +366,7 @@ function dependentPropDefaultSteps(metadata: IRMetadata, inlined: ReadonlySet<st
     if (!resolved || resolved.blocked.length > 0) continue
     const { expr } = resolved
     const parsed: ParsedExpr = { kind: 'logical', op: '??', left: { kind: 'identifier', name: param.name }, right: expr }
-    const step = classify(param.name, 'prop', stringifyParsedExpr(parsed), parsed, available, unshadowed)
+    const step = classify(param.name, 'prop', stringifyParsedExpr(parsed), parsed, available)
     if (step.kind === 'derived') steps.push(step)
   }
   return steps
@@ -391,7 +417,7 @@ export function appliedPropDefaults(metadata: PropDefaultBindings): PropDefaultA
 function propDefaultScope(
   metadata: IRMetadata,
   inlined: ReadonlySet<string>,
-): { available: ReadonlySet<string>; unshadowed: ReadonlySet<string> } {
+): ReadonlySet<string> {
   const readable = new Set(templatePropReadParams(metadata).map(p => p.name))
   const locals = new Set<string>()
   for (const c of metadata.localConstants ?? []) if (!c.isModule) locals.add(c.name)
@@ -404,7 +430,7 @@ function propDefaultScope(
   const unshadowed = new Set([...inlined].filter(name => !locals.has(name)))
   const available = new Set([...readable, ...unshadowed])
   if (metadata.propsObjectName) available.add(metadata.propsObjectName)
-  return { available, unshadowed }
+  return available
 }
 
 /**
@@ -461,6 +487,17 @@ export function computeSsrSeedPlan(metadata: IRMetadata): SsrSeedPlan {
   let seeds: SeedEvaluation | undefined
   const staticSeeds = (): SeedEvaluation => (seeds ??= evaluateSeeds(metadata, { strict: true }))
 
+  const staticSignalInputs: NonNullable<SsrSeedPlan['staticSignalInputs']> = Object.create(null)
+  function fold(step: SsrSeedStep, signal?: IRMetadata['signals'][number]): SsrSeedStep {
+    if (step.kind !== 'derived' || !step.frees.every(free => inlined.has(free))) return step
+    const proven = staticSeedFor(step, staticSeeds(), true)
+    if (!proven) return step
+    if (signal && (step.parsed !== signal.parsed || step.frees.length)) {
+      staticSignalInputs[step.name] = { parsed: step.parsed, frees: step.frees }
+    }
+    return proven
+  }
+
   steps.push(...dependentPropDefaultSteps(metadata, inlined))
 
   for (const signal of metadata.signals) {
@@ -504,9 +541,8 @@ export function computeSsrSeedPlan(metadata: IRMetadata): SsrSeedPlan {
             // undefined) equally safe.
             resolveThroughLocalConsts(signal.parsed ?? parseExpression(`(${expr})`), localConsts),
             available,
-            inlined,
           )
-    steps.push(keepStaticSeed(step, staticSeeds))
+    steps.push(fold(step, signal))
     available.add(signal.getter)
   }
 
@@ -521,12 +557,18 @@ export function computeSsrSeedPlan(metadata: IRMetadata): SsrSeedPlan {
             expr,
             resolveThroughLocalConsts(memo.parsed ?? parseExpression(expr), localConsts),
             available,
-            inlined,
           )
-    steps.push(keepStaticSeed(step, staticSeeds))
+    steps.push(fold(step))
     available.add(memo.name)
   }
 
+  appendGetterAliasSteps(metadata, steps, available)
+  attachDeclarationLocations(metadata, steps)
+  return Object.keys(staticSignalInputs).length ? { baseScope, steps, staticSignalInputs } : { baseScope, steps }
+}
+
+/** Append getter aliases after the declarations they can reference. */
+function appendGetterAliasSteps(metadata: IRMetadata, steps: SsrSeedStep[], available: Set<string>): void {
   // A getter alias names the live binding, not its pre-recompute default.
   // Seed aliases after every signal/memo so stash adapters do not freeze an
   // unresolved prop-derived memo before its runtime value is available.
@@ -534,11 +576,9 @@ export function computeSsrSeedPlan(metadata: IRMetadata): SsrSeedPlan {
   for (const [alias, origin] of resolveGetterAliases(metadata.localConstants ?? [], name => getters.has(name))) {
     if (metadata.propsParams.some(p => p.name === alias)) continue
     const parsed: ParsedExpr = { kind: 'call', optional: false, callee: { kind: 'identifier', name: origin }, args: [] }
-    steps.push(classify(alias, 'memo', `${origin}()`, parsed, available, inlined))
+    steps.push(classify(alias, 'memo', `${origin}()`, parsed, available))
     available.add(alias)
   }
-  attachDeclarationLocations(metadata, steps)
-  return { baseScope, steps }
 }
 
 function attachDeclarationLocations(metadata: IRMetadata, steps: SsrSeedStep[]) {
