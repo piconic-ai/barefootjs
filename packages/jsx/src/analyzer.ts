@@ -3899,7 +3899,7 @@ function bindingElementDefaultFields(
   initializer: ts.Expression | undefined,
   ctx: AnalyzerContext,
   earlier: ReadonlyMap<string, PropDefaultRead> = new Map(),
-): Pick<ParamInfo, 'defaultValue' | 'parsed' | 'defaultContainsArrow' | 'defaultFreeIdentifiers' | 'defaultParts'> {
+): Pick<ParamInfo, 'defaultValue' | 'defaultLoc' | 'parsed' | 'defaultContainsArrow' | 'defaultFreeIdentifiers' | 'defaultParts'> {
   const defaultValue = initializer ? ctx.getJS(initializer) : undefined
   const defaultContainsArrow = initializer ? nodeContainsArrow(initializer) : false
   const parsedDefault = initializer ? tsNodeToParsedExpr(initializer) : undefined
@@ -3909,6 +3909,7 @@ function bindingElementDefaultFields(
     : undefined
   return {
     defaultValue,
+    defaultLoc: initializer && getSourceLocation(initializer.parent, ctx.sourceFile, ctx.filePath),
     ...(parsedDefault && parsedDefault.kind !== 'unsupported' && { parsed: parsedDefault }),
     defaultContainsArrow: defaultContainsArrow || undefined,
     ...(defaultFreeIdentifiers.length > 0 && { defaultFreeIdentifiers }),

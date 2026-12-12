@@ -4,6 +4,8 @@
  * Defines the interface for language-specific template adapters.
  */
 
+import { ServerValueSettlements } from '../server-value-settlements.ts'
+
 import type {
   ComponentIR,
   IRNode,
@@ -234,6 +236,8 @@ export type CallbackBodyKind =
 export type CallbackBodyAcceptor = (kind: CallbackBodyKind) => boolean
 
 export interface TemplateAdapter {
+  readonly serverValueSettlements?: ServerValueSettlements
+  readonly usesStashSeeds?: boolean
   name: string
   extension: string
   /**
@@ -406,6 +410,7 @@ export interface TemplateAdapter {
 
 // Base class with common functionality
 export abstract class BaseAdapter implements TemplateAdapter {
+  readonly serverValueSettlements = new ServerValueSettlements()
   abstract name: string
   abstract extension: string
 

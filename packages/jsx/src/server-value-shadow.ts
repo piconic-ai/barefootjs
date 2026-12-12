@@ -42,6 +42,7 @@ function isJsonSeed(value: unknown): value is JsonValue {
 function serverReads(ir: ComponentIR) {
   const locations = new Map<string, SourceLocation | undefined>()
   walkServerReads(ir, read => {
+    if (read.kind === 'const') locations.set(`memo:${read.name}`, read.loc)
     if (read.kind === 'signal' || read.kind === 'memo') locations.set(`${read.kind}:${read.name}`, read.loc)
   }, { visitProp: name => locations.set(`prop:${name}`, undefined) })
   return locations
@@ -49,7 +50,7 @@ function serverReads(ir: ComponentIR) {
 
 type ReadStep = Binding & { loc?: SourceLocation }
 
-function refusalOwner(steps: ReadStep[], error: CompilerError): ReadStep | undefined {
+export function refusalOwner<T extends Pick<ReadStep, 'name' | 'origin' | 'loc'>>(steps: T[], error: CompilerError): T | undefined {
   const { file, start } = error.loc
   return steps.find(({ loc }) => loc?.file === file && loc.start.line === start.line && loc.start.column === start.column) ??
     steps.find(step => error.message.startsWith(`${step.origin === 'memo' ? 'Memo' : 'Signal'} '${step.name}' `))
@@ -70,8 +71,7 @@ function collectRefusals(ir: ComponentIR, readSteps: ReadStep[]) {
   return { reasons, unmatchedRefusals }
 }
 
-export function computeServerValueShadow(ir: ComponentIR): { steps: ShadowStep[]; unmatchedRefusals: Refusal[] } {
-  const reads = serverReads(ir)
+export function computeServerValueShadow(ir: ComponentIR, reads = serverReads(ir)): { steps: ShadowStep[]; unmatchedRefusals: Refusal[] } {
   const opaque = ir.metadata.ssrSeedPlan?.steps.filter(step => step.kind === 'opaque') ?? []
   const readSteps = new Map<Binding, ReadStep>()
   for (const step of opaque) {
@@ -93,6 +93,11 @@ export function computeServerValueShadow(ir: ComponentIR): { steps: ShadowStep[]
 }
 
 export function attachServerValueShadow(ir: ComponentIR): void {
-  if (!ir.metadata.ssrSeedPlan?.steps.some(step => step.kind === 'opaque')) return
-  ir.metadata.serverValueShadow = computeServerValueShadow(ir).steps
+  const steps = ir.metadata.ssrSeedPlan?.steps
+  if (!steps?.length) return
+  const reads = serverReads(ir)
+  for (const step of steps) {
+    if (step.kind === 'derived') step.serverRead = reads.has(`${step.origin}:${step.name}`)
+  }
+  if (steps.some(step => step.kind === 'opaque')) ir.metadata.serverValueShadow = computeServerValueShadow(ir, reads).steps
 }

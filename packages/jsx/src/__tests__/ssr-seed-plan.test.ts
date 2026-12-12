@@ -6,7 +6,8 @@
 
 import { describe, test, expect } from 'bun:test'
 import { analyzeComponent } from '../analyzer'
-import { buildMetadata } from '../compiler'
+import { TestAdapter } from '../adapters/test-adapter'
+import { compileJSX, buildMetadata } from '../compiler'
 import { computeSsrSeedPlan, type SsrSeedPlan, type SsrSeedStep } from '../ssr-seed-plan'
 
 function planFor(source: string, componentName?: string): SsrSeedPlan {
@@ -591,4 +592,17 @@ describe('computeSsrSeedPlan', () => {
     // the destructure, so a TDZ read in JS), never the module one.
     expect(plan.steps.map(s => s.name)).toEqual(['c'])
   })
+})
+
+test('the attached plan distinguishes read and unread declarations', () => {
+  const result = compileJSX(`'use client'
+import { createSignal } from '@barefootjs/client'
+export function Example() {
+  const [shown] = createSignal(1)
+  const [hidden] = createSignal(2)
+  return <p>{shown()}</p>
+}`, 'example.tsx', { adapter: new TestAdapter(), outputIR: true })
+  const plan = JSON.parse(result.files.find(f => f.type === 'ir')!.content).metadata.ssrSeedPlan
+  expect(step(plan, 'shown')).toMatchObject({ serverRead: true, loc: { file: 'example.tsx', start: { line: 4 } } })
+  expect(step(plan, 'hidden')).toMatchObject({ serverRead: false })
 })
