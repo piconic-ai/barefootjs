@@ -342,7 +342,7 @@ export class TwigAdapter extends DslTemplateAdapter implements IRNodeEmitter<Twi
   protected derivedMemoSeed(ir: ComponentIR): string {
     const root = ir.metadata.scopeUnits?.root
     const own = root ? unitTwig(root, value => this.attrValueTwig(value)) : null
-    return generateDerivedMemoSeed(this.memoCtx, ir) + scopeHead(ir.metadata.componentName, !this.serverOnly, own)
+    return generateDerivedMemoSeed(this.memoCtx, ir, this.serverValueSettlements) + scopeHead(ir.metadata.componentName, !this.serverOnly, own)
   }
 
   /** An attribute value as a Twig expression: a permanent key that is computed at render (`unitTwig`). */

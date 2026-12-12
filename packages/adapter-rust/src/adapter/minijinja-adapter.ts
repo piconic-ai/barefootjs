@@ -343,7 +343,7 @@ export class MinijinjaAdapter extends DslTemplateAdapter implements IRNodeEmitte
   protected derivedMemoSeed(ir: ComponentIR): string {
     const root = ir.metadata.scopeUnits?.root
     const own = root ? unitMj(root, (value) => this.attrValueMj(value)) : null
-    return generateDerivedMemoSeed(this.memoCtx, ir) + scopeHead(ir.metadata.componentName, !this.serverOnly, own)
+    return generateDerivedMemoSeed(this.memoCtx, ir, this.serverValueSettlements) + scopeHead(ir.metadata.componentName, !this.serverOnly, own)
   }
 
   /** An attribute value as a MiniJinja expression: a permanent key that is computed at render (`unitMj`). */

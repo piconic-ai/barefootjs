@@ -499,7 +499,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
   private options: Required<GoTemplateAdapterOptions>
 
   /** Per-compile mutable state, reset at `generate()` / `generateTypes()` entry. See `CompileState` for the field-by-field docs. */
-  private readonly state = new CompileState()
+  private readonly state = new CompileState(this.serverValueSettlements)
 
   /** The primitive plans' inputs (#3824): the component's operand typing at the current scope, and Go's native-safe table. */
   readonly primitives: PrimitiveInputs = {
@@ -1079,6 +1079,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     // `===` / `!==` over an object or array (#3774, #3824 step 8).
     refuseNonPrimitiveStrictEquality(ir, this.state.operandTyping, this.state)
     // An inherited literal-const read in a value the server render computes off the emitter (#3813).
+    const beforeSeedPasses = this.state.errors.length
     refuseInheritedConstServerReads(authoredIr, this.state)
     // A server-read signal seed, memo body or const applying an operator no template lowers (#3981).
     refuseUnloweredOperators(authoredIr, this.state)
@@ -1090,6 +1091,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     refuseUnloweredIifeConsts(authoredIr, this.state)
     // A server-read prop whose computed destructure default no template can apply (#3725).
     refuseUnappliedPropDefaults(authoredIr, this.state)
+    this.serverValueSettlements.recordPassErrors(authoredIr.metadata, this.state.errors, beforeSeedPasses)
     // A spread of an arbitrary object onto a child component (#3861).
     refuseObjectSpreadsOntoChildren(this.emitCtx, ir)
     this.state.stringValueNames = collectStringValueNames(ir)
@@ -2854,6 +2856,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     lines.push(...normalization)
     this.dependentDefaultRawLocals = rawLocals
     for (const name of unsupported) {
+      const before = this.state.errors.length
       this.state.errors.push({
         code: 'BF101',
         severity: 'error',
@@ -2863,6 +2866,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
           message: `Destructure '${name}' without a default and compute its value in the component body instead.`,
         },
       })
+      this.state.recordSeed('prop', name, true, before)
     }
   }
 

@@ -323,7 +323,7 @@ export class XslateAdapter extends DslTemplateAdapter implements IRNodeEmitter<X
     // permanent unit (`data-bf-permanent={key()}`) reads a seeded value. The
     // throwaway `my` keeps the call's return value out of the output.
     const entry = this.rootVaries ? '' : `: my $${this.generatedName('_bf_root')} = ${this.scopeEntry(ir.metadata.scopeUnits?.root)};\n`
-    return `${generateDerivedMemoSeed(this.memoCtx, ir)}${entry}`
+    return `${generateDerivedMemoSeed(this.memoCtx, ir, this.serverValueSettlements)}${entry}`
   }
 
   /**
@@ -1607,6 +1607,7 @@ export class XslateAdapter extends DslTemplateAdapter implements IRNodeEmitter<X
   /** Build the narrow context the extracted memo seeding depends on. */
   private get memoCtx(): XslateMemoContext {
     return {
+      errors: this.errors,
       convertExpressionToKolon: (e, preParsed, pos, onRead) => this.convertExpressionToKolon(e, preParsed, pos, onRead),
       memoKolonName: (name) => this.memoKolonNames.get(name) ?? name,
     }

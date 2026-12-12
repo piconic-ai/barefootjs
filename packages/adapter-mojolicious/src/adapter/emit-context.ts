@@ -152,6 +152,7 @@ export interface MojoSpreadContext {
  * default; that recursive entry is its only adapter coupling.
  */
 export interface MojoMemoContext {
+  readonly errors: CompilerError[]
   /**
    * Lower a JS expression to its Perl form (the core recursive entry).
    *

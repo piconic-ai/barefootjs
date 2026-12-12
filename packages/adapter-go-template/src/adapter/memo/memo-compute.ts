@@ -208,6 +208,7 @@ export function computeMemoInitialValue(
   propsParams: { name: string; sourceName?: string; type?: TypeInfo; defaultValue?: string }[],
   propFallbackVars: ReadonlyMap<string, PropFallbackVar> = EMPTY_PROP_FALLBACK_VARS,
   goType?: string,
+  onDrop?: () => void,
 ): string {
   // Seed the resolution stack with this memo's own name — every external call
   // is a fresh top-level computation, so self-reference must be caught on the
@@ -253,6 +254,7 @@ export function computeMemoInitialValue(
     : null
   const typed = evaluated === null ? null : evaluatedAsGoType(evaluated, goType)
   if (typed !== null) return typed
+  onDrop?.()
   // Zero value for the memo's Go type: `false` for bool, `""` for string,
   // `nil` for reference types, else the int `0`.
   if (goType === 'bool') return 'false'

@@ -23,6 +23,8 @@
  * this reason.
  */
 
+import type { ServerValueSettlements } from '@barefootjs/jsx'
+
 import {
   type ComponentIR,
   type ContextConsumer,
@@ -101,7 +103,7 @@ export function generateContextConsumerSeed(ir: ComponentIR): string {
  * supplies those via the per-request reader, not a template-var lexical, so
  * a call to one (`searchParams()`) must stay a real call, not a bare var.
  */
-export function generateDerivedMemoSeed(ctx: TwigMemoContext, ir: ComponentIR): string {
+export function generateDerivedMemoSeed(ctx: TwigMemoContext, ir: ComponentIR, settlements: ServerValueSettlements): string {
   // Package G attached this to metadata at compile time; the `??` fallback
   // only covers hand-built metadata in older tests that predate the attached
   // plan — same shared function, so there's no divergence from the compiler.
@@ -112,15 +114,17 @@ export function generateDerivedMemoSeed(ctx: TwigMemoContext, ir: ComponentIR): 
   const lines: string[] = []
   for (const step of plan.steps) {
     if (step.kind !== 'derived') continue
-    const materialized = materializeGetterCalls(step.parsed, knownGetterNames)
     const errorsBefore = ctx.errors.length
+    const materialized = materializeGetterCalls(step.parsed, knownGetterNames)
     // `'value'` — this RHS is an assignment, not a render (#2696 review).
     const twig = ctx.convertExpressionToTwig('', materialized, 'value')
     if (ctx.errors.length > errorsBefore) {
       ctx.errors.length = errorsBefore
+      settlements.record(ir.metadata.componentName, step, 'dropped')
       continue
     }
     // A constant lowering keeps the static ssr-defaults seed (#3542).
+    settlements.recordLowering(ir.metadata.componentName, step, twig, ctx.errors, errorsBefore)
     if (twig === '' || step.constant) continue
     lines.push(`{% set ${twigIdent(step.name)} = ${twig} %}`)
   }

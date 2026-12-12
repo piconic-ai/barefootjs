@@ -333,7 +333,9 @@ export function dependentDefaultNormalization(
     // A literal default on a field that stays concrete (a string-union prop,
     // a required one) keeps `defaultedBindingGo`'s zero-value test.
     if (!hasComputedDefault(param) && !isNillableGoType(goType)) continue
+    const before = ctx.state.errors.length
     const value = isNillableGoType(goType) ? dependentDefaultGo(ctx, param, goType, propsParams, propTypeOverrides) : null
+    ctx.state.recordSeed('prop', param.name, value === null, before)
     if (value === null) {
       // A default reading an earlier prop, a const or a function is refused.
       // Any other computed one the evaluator can't build (a callback) is

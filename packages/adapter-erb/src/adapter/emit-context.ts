@@ -145,6 +145,7 @@ export interface ErbSpreadContext {
  * default; that recursive entry is its only adapter coupling.
  */
 export interface ErbMemoContext {
+  readonly errors: CompilerError[]
   /**
    * Lower a JS expression to its Ruby form (the core recursive entry).
    *
