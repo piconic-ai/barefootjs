@@ -9,7 +9,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Char-by-char SSE stream for the AI chat demo. `response()->stream()` (not
- * Laravel 12's `eventStream()`, whose StreamedEvent envelope is a different
+ * Laravel 13's `eventStream()`, whose StreamedEvent envelope is a different
  * wire format from the plain `data: "<char>"` frames the shared
  * AIChatInteractive island expects) writes each character with a 30ms delay;
  * the built-in server's worker pool (PHP_CLI_SERVER_WORKERS=8) keeps the

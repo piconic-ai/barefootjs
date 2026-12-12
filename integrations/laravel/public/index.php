@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Stock Laravel 12 HTTP entry point, plus the same "runtime not found" guard
+ * Stock Laravel 13 HTTP entry point, plus the same "runtime not found" guard
  * integrations/blade's index.php has (see artisan's docstring for why there
  * is no workspace-package autoload fallback in this integration).
  */

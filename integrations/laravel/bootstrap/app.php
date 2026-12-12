@@ -4,7 +4,7 @@ use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
-use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
@@ -34,11 +34,9 @@ return Application::configure(basePath: dirname(__DIR__))
             // have. ShareErrorsFromSession depends on StartSession.
             StartSession::class,
             ShareErrorsFromSession::class,
-            // Stateless JSON API + hydration showcase -- no CSRF tokens
-            // (mirrors integrations/rails' `skip_forgery_protection`; the
-            // plain-PHP/Twig/Blade siblings have no forgery protection at
-            // all).
-            ValidateCsrfToken::class,
+            // Disable request forgery protection for the stateless JSON API,
+            // matching `skip_forgery_protection` in integrations/rails.
+            PreventRequestForgery::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

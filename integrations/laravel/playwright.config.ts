@@ -8,7 +8,9 @@ export default defineConfig({
   retries: process.env.CI ? 2 : 0,
   // Use single worker to avoid conflicts with shared server state (/api/todos/reset)
   workers: process.env.CI ? 1 : undefined,
-  reporter: 'html',
+  // `list` prints each test as it starts/finishes, so a stalled run names the
+  // test it is stuck on; `html` alone prints nothing until the run ends.
+  reporter: process.env.CI ? [['list'], ['html']] : 'html',
   use: {
     baseURL: 'http://localhost:3016',
     trace: 'on-first-retry',
@@ -31,5 +33,11 @@ export default defineConfig({
     url: 'http://localhost:3016/integrations/laravel/',
     reuseExistingServer: !process.env.CI,
     timeout: 30000,
+    // Laravel 13's `artisan serve` runs the PHP server (and its workers) in its
+    // own process group and stops them when it receives SIGTERM. Playwright's
+    // default is to SIGKILL the group it started, which skips that cleanup: the
+    // server survives holding the pipe open, and Playwright then waits 300s for
+    // the teardown and fails an otherwise green run.
+    gracefulShutdown: { signal: 'SIGTERM', timeout: 10000 },
   },
 })
