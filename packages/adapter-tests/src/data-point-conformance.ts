@@ -25,15 +25,17 @@
 
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { describe, expect } from 'bun:test'
+import { describe } from 'bun:test'
+import { serverValueWitnesses } from './server-value-matrix'
 import { renderTest } from './render-test'
-import { canSkipRenderError } from './render-error-policy'
+import { acceptWitnessRenderError, canSkipRenderError } from './render-error-policy'
 import { HonoAdapter } from '@barefootjs/hono/adapter'
 import { renderHonoComponent } from '@barefootjs/hono/test-render'
 import type { TemplateAdapter } from '../../jsx/src/types'
 import { jsxFixtures } from '../fixtures'
 import type { JSXFixture, JSXDataPoint } from './types'
 import {
+  compareReferenceHtml,
   normalizeHTML,
   stripConditionalMarkersForCrossAdapter,
   type RenderOptions,
@@ -240,10 +242,12 @@ export function runDataPointConformance(opts: RunDataPointConformanceOptions): v
         }
 
         for (const point of runPointsForFixture(fixture)) {
-          if (opts.skipDataPoints?.has(`${fixture.id}:${point.name}`)) continue
+          const id = `${fixture.id}:${point.name}`
+          const skipped = opts.skipDataPoints?.has(id)
+          if (skipped && !serverValueWitnesses.has(id)) continue
 
           renderTest(
-            `point '${point.name}' matches the JS reference render`,
+            skipped ? `[${id}] declared divergence still diverges from the reference` : `point '${point.name}' matches the JS reference render`,
             async () => {
               const gateResult = await runGate()
               if (gateResult === 'unavailable') return
@@ -262,14 +266,15 @@ export function runDataPointConformance(opts: RunDataPointConformanceOptions): v
               try {
                 adapterHtml = await opts.render(renderOptions(fixture, opts.factory(), point.props))
               } catch (err) {
-                if (canSkipRenderError(err, fixture.id, opts.onRenderError)) return
+                const acceptsError = skipped ? acceptWitnessRenderError : canSkipRenderError
+                if (acceptsError(err, fixture.id, opts.onRenderError)) return
                 throw err
               }
               const oracleHtml = await renderHonoComponent(
                 renderOptions(fixture, new HonoAdapter(), point.props),
               )
 
-              expect(canonical(adapterHtml)).toBe(canonical(oracleHtml))
+              compareReferenceHtml(adapterHtml, oracleHtml, skipped ? { id, ledger: 'dataPointDivergences' } : undefined)
             },
           )
         }
