@@ -261,9 +261,10 @@ export function emitSignalFieldInits(
     const resolvedParsed = resolveSignalParsedThroughSeedPlan(ctx.state, signal)
     if (resolvedParsed?.kind === 'object-literal' && jsLiteralToGo(ctx, bakeType, resolvedParsed) === null) {
       const step = ctx.state.ssrSeedPlan.steps.find(s => s.kind === 'derived' && s.origin === 'signal' && s.name === signal.getter)
-      if (step?.kind === 'derived') {
+      const frees = step?.kind === 'derived' ? step.frees : ctx.state.ssrSeedPlan.staticSignalInputs?.[signal.getter]?.frees
+      if (frees) {
         const before = ctx.state.errors.length
-        refuseUnbakeableDerivedObjectLiteral(ctx, signal.getter, signal.loc, step.frees)
+        refuseUnbakeableDerivedObjectLiteral(ctx, signal.getter, signal.loc, frees)
         if (ctx.state.errors.length > before) ctx.state.recordSeed('signal', signal.getter, true, before)
       }
     }
