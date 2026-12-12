@@ -21,7 +21,7 @@
  */
 
 import type { ComponentIR, ParsedExpr, ParsedStatement, TypeInfo, JsSourceText } from '@barefootjs/jsx'
-import { isStringConcatBinary } from '@barefootjs/jsx'
+import { freeIdentifiers, isStringConcatBinary } from '@barefootjs/jsx'
 
 import type { GoEmitContext } from '../emit-context.ts'
 import { resolveSignalParsedThroughSeedPlan } from '../lib/compile-state.ts'
@@ -575,6 +575,13 @@ export function signalSeedGo(
   nillableDest = false,
   onDrop?: () => void,
 ): string {
+  // Go's untyped constant arithmetic can round differently from JS doubles.
+  // Bake the proven double for closed arithmetic. Seeds that reference
+  // another binding still use the constructor's binding-lowering path.
+  if (signal.parsed?.kind === 'binary' && freeIdentifiers(signal.parsed)?.size === 0) {
+    const seed = ctx.state.ssrSeedPlan.steps.find(s => s.kind === 'static' && s.origin === 'signal' && s.name === signal.getter)
+    if (seed?.kind === 'static' && typeof seed.value === 'number') return `bf.Number(${JSON.stringify(String(seed.value))})`
+  }
   // A computed prop seed (#3519) is evaluated, the same value every reader
   // gets, converted to the destination: a concrete child Input takes the
   // signal's concrete type even when its own field keeps nil.

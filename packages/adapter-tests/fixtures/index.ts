@@ -2022,6 +2022,8 @@ import { fixture as comboboxFormDemo } from './combobox-form-demo'
 import { fixture as selectFormDemo } from './select-form-demo'
 import { fixture as dataTableFilteringDemo } from './data-table-filtering-demo'
 import { fixture as dataTableSelectionDemo } from './data-table-selection-demo'
+import { fixture as staticNumberMemo } from './server-value-extra/server-value-extra-static-number-memo'
+import { fixture as staticNumberSignal } from './server-value-extra/server-value-extra-static-number-signal'
 import { fixture as earlierMemoSignal } from './server-value-extra/server-value-extra-earlier-memo-signal'
 import { fixture as providerContext } from './server-value-extra/server-value-extra-provider-context'
 import { serverValueFixtures } from './server-value'
@@ -2031,6 +2033,8 @@ export const jsxFixtures: JSXFixture[] = [
   selectFormDemo,
   dataTableFilteringDemo,
   dataTableSelectionDemo,
+  staticNumberMemo,
+  staticNumberSignal,
   earlierMemoSignal,
   providerContext,
   ...serverValueFixtures,

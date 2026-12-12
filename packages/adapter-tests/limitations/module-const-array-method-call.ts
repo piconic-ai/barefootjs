@@ -13,7 +13,6 @@ export default defineLimitation({
     'data-table-selection-demo',
     'server-value-component-const-module-map-false',
     'server-value-memo-body-module-filter-signal',
-    'server-value-memo-body-module-map-false',
     'server-value-signal-seed-module-map-false',
   ],
 })

@@ -72,7 +72,7 @@ step has exactly one kind:
 | Kind | Meaning | Who acts |
 |---|---|---|
 | `env-reader` | A signal whose seed is read from the host environment (cookies, request data). | The adapter emits its reader. Unchanged. |
-| `static` | The strict evaluator has the value. It is JSON-shaped and every member is known. | The adapter seeds the value and lowers nothing. |
+| `static` | The plan carries the strict JSON seed. Previously constant seeds containing JS `undefined` use the stash’s lossless undefined-member encoding, marked on the step. | The adapter seeds the value and lowers nothing. |
 | `unread` | The server render never reads the name (`walkServerReads`). | Nothing. An adapter gap in dead code refuses nothing. |
 | `derived` | A supported shape whose free names are all in scope. | The adapter lowers the expression. Its emitter may refuse. |
 | `refuse` | Not `static`, not `unread`, not `derived`. Carries a reason. | The shared layer records one BF101 per declaration, naming the reason. |
@@ -116,7 +116,16 @@ value (`holdsUnresolved`), and neither the plan nor the shadow classifies it as
 `static`. Only the strict mode feeds the plan. The lenient mode stays for
 `extractSsrDefaults`, where "the value when the caller passes nothing" is the intended
 meaning (prop defaults and the pre-seed of a `derived` step, which the template
-overwrites).
+overwrites), and declarations the render never reads. Until opaque steps are retired,
+their stash fallback keeps its earlier vocabulary. The new folds enter the emitted stash
+through a proven static step.
+
+Strict evaluation admits same-type relational comparisons on finite numbers and strings,
+`void` of an evaluated operand, and the finite numeric results of `Math.round`, `floor`,
+`ceil`, `trunc`, `abs`, `min` and `max` on the global Math object. A resolved array
+also supports a mapping arrow that ignores its parameters. The existing expression-bodied
+single-element mapping remains supported. A prototype member outside this vocabulary is
+unresolved. An inherited-key BF101 therefore remains attributed to its declaration.
 
 ## 3. The division of labour
 
@@ -158,8 +167,7 @@ constructor selected a value for the static declaration before its zero-value fa
 
 - `static`: the seed value is present;
 - `derived`: the adapter reports that it lowered the step, or its emitter refused with a
-  BF101 attributed to that declaration. A step with `constant: true` also settles
-  with the same seed evidence as a `static` step. The shared adapter base keeps a
+  BF101 attributed to that declaration. The shared adapter base keeps a
   per-compile record (`serverValueSettlements`, keyed by component, origin and name) that
   the seed paths fill, so the test never matches template text;
 - `refuse`: the final errors contain the recorded BF101 object. The seed emitter
@@ -291,9 +299,10 @@ S5a.
 | Strict evaluator (`evaluateSeeds(..., { strict })`, registry entry `static-seed-fallback-over-unresolved`) | landed |
 | Nested props destructuring refused (S1b) | landed |
 | Generated matrix and its declarations (S3) | landed; three cells withheld |
-| Shadow classifier and corpus report (S4a) | landed; nothing consumes `serverValueShadow` yet |
+| Shadow classifier and corpus report (S4a) | landed; classifies the remaining opaque steps for the ledger |
 | This note | this PR |
-| Remove `opaque`; widen plan scope; the ledger with its known holes (S5a) | not started |
+| Static seed steps, strict vocabulary and the shrink-only ledger (S5a-1 to S5a-3) | landed; the plan carries the value for stash adapters and records server reads on static and derived steps |
+| Widen plan scope and remove `opaque` | pending |
 | Remove the five DSL rollbacks; one shared `derived` walker (S5b) | not started |
 | Go constructor rule (S5c) | not started |
 | Fold the six refusal passes into `refuse` reasons (S5d) | not started |

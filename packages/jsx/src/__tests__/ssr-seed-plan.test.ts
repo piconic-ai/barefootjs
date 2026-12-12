@@ -258,7 +258,7 @@ describe('computeSsrSeedPlan', () => {
     }
   })
 
-  test('literal signal init → derived with empty frees (constant-skip is emit-side)', () => {
+  test('literal signal init carries its static value', () => {
     const plan = planFor(`
       'use client'
       import { createSignal } from '@barefootjs/client'
@@ -269,12 +269,21 @@ describe('computeSsrSeedPlan', () => {
     `)
 
     const v = step(plan, 'v')
-    expect(v.kind).toBe('derived')
-    if (v.kind === 'derived') {
-      expect(v.origin).toBe('signal')
-      expect(v.frees).toEqual([])
-      expect(v.expr).toBe("'b'")
-    }
+    expect(v).toMatchObject({ kind: 'static', origin: 'signal', value: 'b' })
+    expect(v).not.toHaveProperty('constant')
+  })
+
+  test('a constant with an undefined member survives the plan JSON round trip', () => {
+    const plan = planFor(`import { createSignal } from '@barefootjs/client'
+      function Example() {
+        const [data] = createSignal({ missing: undefined, payload: { $undef: true } })
+        return <p>{data().missing}</p>
+      }`)
+    expect(step(JSON.parse(JSON.stringify(plan)), 'data')).toMatchObject({
+      kind: 'static',
+      encoding: 'undefined-members',
+      value: { missing: { $undef: true }, payload: { $$undef: true } },
+    })
   })
 
   test('prop-derived signal init → derived with the prop free', () => {
@@ -442,7 +451,7 @@ describe('computeSsrSeedPlan', () => {
     `)
     const constantOf = (name: string) => {
       const s = step(plan, name)
-      return s.kind === 'derived' ? s.constant : null
+      return s.kind === 'static'
     }
     expect(constantOf('first')).toBe(true)
     expect(constantOf('tagged')).toBe(true)
@@ -465,7 +474,7 @@ describe('computeSsrSeedPlan', () => {
       ...signal, parsed: { kind: 'object-literal' as const, properties: [] },
     }))
     const plan = computeSsrSeedPlan({ ...metadata, signals })
-    expect(step(plan, 'record')).toMatchObject({ kind: 'derived', constant: false })
+    expect(step(plan, 'record')).toMatchObject({ kind: 'derived' })
   })
 
   test('only a strict static value makes a derived seed constant', () => {
@@ -481,10 +490,10 @@ describe('computeSsrSeedPlan', () => {
         return <p title={v()}>{v()}{literal()}{sum()}{m()}</p>
       }
     `)
-    expect(step(plan, 'literal')).toMatchObject({ kind: 'derived', constant: true })
-    expect(step(plan, 'sum')).toMatchObject({ kind: 'derived', constant: true })
-    expect(step(plan, 'm')).toMatchObject({ kind: 'derived', constant: false })
-    expect(step(plan, 'v')).toMatchObject({ kind: 'derived', constant: false })
+    expect(step(plan, 'literal')).toMatchObject({ kind: 'static' })
+    expect(step(plan, 'sum')).toMatchObject({ kind: 'static' })
+    expect(step(plan, 'm')).toMatchObject({ kind: 'derived' })
+    expect(step(plan, 'v')).toMatchObject({ kind: 'derived' })
   })
 
   test('a constant step the static evaluator cannot resolve is computed in-template (#3953)', () => {
@@ -503,7 +512,7 @@ describe('computeSsrSeedPlan', () => {
     `)
     const constantOf = (name: string) => {
       const s = step(plan, name)
-      return s.kind === 'derived' ? s.constant : null
+      return s.kind === 'static'
     }
     // `.length` of a resolved array is a static seed; a `.filter()` is not.
     expect(constantOf('n')).toBe(true)
@@ -533,7 +542,7 @@ describe('computeSsrSeedPlan', () => {
         left: { kind: 'identifier', name: 'b' },
         right: { kind: 'identifier', name: 'a' },
       })
-      expect(b.constant).toBe(false)
+      expect(b).not.toHaveProperty('constant')
     }
     const on = step(plan, 'on')
     if (on.kind === 'derived') expect(on.expr).toBe('on ?? !off')
@@ -574,7 +583,7 @@ describe('computeSsrSeedPlan', () => {
       expect(rows.origin).toBe('prop')
       // The callback's own `rows` parameter is not a read of the prop.
       expect(rows.frees).toEqual(['rows'])
-      expect(rows.constant).toBe(false)
+      expect(rows).not.toHaveProperty('constant')
     }
   })
 
@@ -597,9 +606,9 @@ describe('computeSsrSeedPlan', () => {
 test('the attached plan distinguishes read and unread declarations', () => {
   const result = compileJSX(`'use client'
 import { createSignal } from '@barefootjs/client'
-export function Example() {
-  const [shown] = createSignal(1)
-  const [hidden] = createSignal(2)
+export function Example(props: { n: number }) {
+  const [shown] = createSignal(props.n)
+  const [hidden] = createSignal(props.n + 1)
   return <p>{shown()}</p>
 }`, 'example.tsx', { adapter: new TestAdapter(), outputIR: true })
   const plan = JSON.parse(result.files.find(f => f.type === 'ir')!.content).metadata.ssrSeedPlan

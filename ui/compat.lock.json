@@ -4071,55 +4071,7 @@
         }
       },
       "combobox-form-demo": {
-        "blade": {
-          "kind": "render",
-          "limitations": [
-            "block-memo-local-mutation"
-          ]
-        },
-        "erb": {
-          "kind": "render",
-          "limitations": [
-            "block-memo-local-mutation"
-          ]
-        },
         "go-template": {
-          "kind": "render",
-          "limitations": [
-            "block-memo-local-mutation"
-          ]
-        },
-        "jinja": {
-          "kind": "render",
-          "limitations": [
-            "block-memo-local-mutation"
-          ]
-        },
-        "minijinja": {
-          "kind": "render",
-          "limitations": [
-            "block-memo-local-mutation"
-          ]
-        },
-        "mojolicious": {
-          "kind": "render",
-          "limitations": [
-            "block-memo-local-mutation"
-          ]
-        },
-        "pebble": {
-          "kind": "render",
-          "limitations": [
-            "block-memo-local-mutation"
-          ]
-        },
-        "twig": {
-          "kind": "render",
-          "limitations": [
-            "block-memo-local-mutation"
-          ]
-        },
-        "xslate": {
           "kind": "render",
           "limitations": [
             "block-memo-local-mutation"
@@ -19986,55 +19938,7 @@
         }
       },
       "select-form-demo": {
-        "blade": {
-          "kind": "render",
-          "limitations": [
-            "block-memo-local-mutation"
-          ]
-        },
-        "erb": {
-          "kind": "render",
-          "limitations": [
-            "block-memo-local-mutation"
-          ]
-        },
         "go-template": {
-          "kind": "render",
-          "limitations": [
-            "block-memo-local-mutation"
-          ]
-        },
-        "jinja": {
-          "kind": "render",
-          "limitations": [
-            "block-memo-local-mutation"
-          ]
-        },
-        "minijinja": {
-          "kind": "render",
-          "limitations": [
-            "block-memo-local-mutation"
-          ]
-        },
-        "mojolicious": {
-          "kind": "render",
-          "limitations": [
-            "block-memo-local-mutation"
-          ]
-        },
-        "pebble": {
-          "kind": "render",
-          "limitations": [
-            "block-memo-local-mutation"
-          ]
-        },
-        "twig": {
-          "kind": "render",
-          "limitations": [
-            "block-memo-local-mutation"
-          ]
-        },
-        "xslate": {
           "kind": "render",
           "limitations": [
             "block-memo-local-mutation"
@@ -21629,106 +21533,8 @@
           ]
         }
       },
-      "server-value-memo-body-module-map-false": {
-        "blade": {
-          "kind": "render",
-          "limitations": [
-            "module-const-array-method-call"
-          ]
-        },
-        "erb": {
-          "kind": "render",
-          "limitations": [
-            "module-const-array-method-call"
-          ]
-        },
-        "jinja": {
-          "kind": "render",
-          "limitations": [
-            "module-const-array-method-call"
-          ]
-        },
-        "minijinja": {
-          "kind": "render",
-          "limitations": [
-            "module-const-array-method-call"
-          ]
-        },
-        "mojolicious": {
-          "kind": "render",
-          "limitations": [
-            "module-const-array-method-call"
-          ]
-        },
-        "pebble": {
-          "kind": "render",
-          "limitations": [
-            "module-const-array-method-call"
-          ]
-        },
-        "twig": {
-          "kind": "render",
-          "limitations": [
-            "module-const-array-method-call"
-          ]
-        },
-        "xslate": {
-          "kind": "render",
-          "limitations": [
-            "module-const-array-method-call"
-          ]
-        }
-      },
       "server-value-memo-body-module-math-round": {
-        "blade": {
-          "kind": "render",
-          "limitations": [
-            "module-number-rounded-seed"
-          ]
-        },
-        "erb": {
-          "kind": "render",
-          "limitations": [
-            "module-number-rounded-seed"
-          ]
-        },
         "go-template": {
-          "kind": "render",
-          "limitations": [
-            "module-number-rounded-seed"
-          ]
-        },
-        "jinja": {
-          "kind": "render",
-          "limitations": [
-            "module-number-rounded-seed"
-          ]
-        },
-        "minijinja": {
-          "kind": "render",
-          "limitations": [
-            "module-number-rounded-seed"
-          ]
-        },
-        "mojolicious": {
-          "kind": "render",
-          "limitations": [
-            "module-number-rounded-seed"
-          ]
-        },
-        "pebble": {
-          "kind": "render",
-          "limitations": [
-            "module-number-rounded-seed"
-          ]
-        },
-        "twig": {
-          "kind": "render",
-          "limitations": [
-            "module-number-rounded-seed"
-          ]
-        },
-        "xslate": {
           "kind": "render",
           "limitations": [
             "module-number-rounded-seed"
@@ -22451,55 +22257,7 @@
         }
       },
       "server-value-signal-seed-module-map-false": {
-        "blade": {
-          "kind": "render",
-          "limitations": [
-            "module-const-array-method-call"
-          ]
-        },
-        "erb": {
-          "kind": "render",
-          "limitations": [
-            "module-const-array-method-call"
-          ]
-        },
         "go-template": {
-          "kind": "render",
-          "limitations": [
-            "module-const-array-method-call"
-          ]
-        },
-        "jinja": {
-          "kind": "render",
-          "limitations": [
-            "module-const-array-method-call"
-          ]
-        },
-        "minijinja": {
-          "kind": "render",
-          "limitations": [
-            "module-const-array-method-call"
-          ]
-        },
-        "mojolicious": {
-          "kind": "render",
-          "limitations": [
-            "module-const-array-method-call"
-          ]
-        },
-        "pebble": {
-          "kind": "render",
-          "limitations": [
-            "module-const-array-method-call"
-          ]
-        },
-        "twig": {
-          "kind": "render",
-          "limitations": [
-            "module-const-array-method-call"
-          ]
-        },
-        "xslate": {
           "kind": "render",
           "limitations": [
             "module-const-array-method-call"
@@ -22507,55 +22265,7 @@
         }
       },
       "server-value-signal-seed-module-math-round": {
-        "blade": {
-          "kind": "render",
-          "limitations": [
-            "module-number-rounded-seed"
-          ]
-        },
-        "erb": {
-          "kind": "render",
-          "limitations": [
-            "module-number-rounded-seed"
-          ]
-        },
         "go-template": {
-          "kind": "render",
-          "limitations": [
-            "module-number-rounded-seed"
-          ]
-        },
-        "jinja": {
-          "kind": "render",
-          "limitations": [
-            "module-number-rounded-seed"
-          ]
-        },
-        "minijinja": {
-          "kind": "render",
-          "limitations": [
-            "module-number-rounded-seed"
-          ]
-        },
-        "mojolicious": {
-          "kind": "render",
-          "limitations": [
-            "module-number-rounded-seed"
-          ]
-        },
-        "pebble": {
-          "kind": "render",
-          "limitations": [
-            "module-number-rounded-seed"
-          ]
-        },
-        "twig": {
-          "kind": "render",
-          "limitations": [
-            "module-number-rounded-seed"
-          ]
-        },
-        "xslate": {
           "kind": "render",
           "limitations": [
             "module-number-rounded-seed"
@@ -27623,10 +27333,6 @@
         "description": "Read module-helper-argument from memo-body during server rendering",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-memo-body-module-helper-argument.ts"
       },
-      "server-value-memo-body-module-map-false": {
-        "description": "Read module-map-false from memo-body during server rendering",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-memo-body-module-map-false.ts"
-      },
       "server-value-memo-body-module-math-round": {
         "description": "Read module-math-round from memo-body during server rendering",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-memo-body-module-math-round.ts"
@@ -30040,7 +29746,6 @@
         "module-const-array-method-call",
         "server-value-component-const-module-map-false",
         "server-value-memo-body-module-filter-signal",
-        "server-value-memo-body-module-map-false",
         "server-value-signal-seed-module-map-false"
       ],
       "adapters": [
@@ -30124,15 +29829,7 @@
         "server-value-signal-seed-module-math-round"
       ],
       "adapters": [
-        "blade",
-        "erb",
-        "go-template",
-        "jinja",
-        "minijinja",
-        "mojolicious",
-        "pebble",
-        "twig",
-        "xslate"
+        "go-template"
       ]
     },
     "module-record-prop-lookup": {

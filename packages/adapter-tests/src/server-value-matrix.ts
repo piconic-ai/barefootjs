@@ -143,6 +143,8 @@ export const serverValueWitnesses: ReadonlySet<string> = new Set([
   ...serverValueFixtures.map(fixture => fixture.id),
   'server-value-extra-earlier-memo-signal',
   'server-value-extra-provider-context',
+  'server-value-extra-static-number-memo',
+  'server-value-extra-static-number-signal',
   'combobox-form-demo',
   'select-form-demo',
   'data-table-filtering-demo',

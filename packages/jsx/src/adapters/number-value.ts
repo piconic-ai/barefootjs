@@ -110,8 +110,8 @@ export function isNumberValuedExpr(
 }
 
 /**
- * Signals and memos whose in-template seed (a `derived` step of the SSR seed
- * plan) is a JS number by construction: arithmetic, or a read of a
+ * Signals and memos with a numeric static seed, or whose derived seed is
+ * a JS number by construction: arithmetic, or a read of a
  * number-typed name or of an earlier such seed (an identity memo). Their
  * declared type is often `unknown` (`createMemo(() => count() / 0)` infers
  * none without a checker), so the seed's shape is the evidence (#3711).
@@ -125,7 +125,9 @@ export function numberValuedSeedNames(
   const isNumber = (n: string, componentProperty?: boolean) =>
     isNumberName(n, componentProperty) || (!componentProperty && names.has(n))
   for (const step of plan.steps) {
-    if (step.kind !== 'derived' || step.origin === 'prop') continue
+    if (step.kind === 'env-reader' || step.origin === 'prop') continue
+    if (step.kind === 'static' && typeof step.value === 'number') names.add(step.name)
+    if (step.kind !== 'derived') continue
     if (isNumberValuedExpr(step.parsed, isStringName, isNumber)) names.add(step.name)
   }
   return names

@@ -42,10 +42,8 @@ import type { RenderDivergences } from '@barefootjs/jsx'
 // `module-const-arrow-helper` / `module-function-helper-chain` already do
 // — see `conformance-pins.ts`.
 export const renderDivergences: RenderDivergences = {
-  'combobox-form-demo': { limitation: 'block-memo-local-mutation' },
   'data-table-filtering-demo': { limitation: 'module-const-array-method-call' },
   'data-table-selection-demo': { limitation: 'module-const-array-method-call' },
-  'select-form-demo': { limitation: 'block-memo-local-mutation' },
   'server-value-component-const-date-day': { limitation: 'constructed-date-member' },
   'server-value-component-const-date-month': { limitation: 'constructed-date-member' },
   'server-value-component-const-imported-helper': { limitation: 'imported-helper-initial-value' },
@@ -58,8 +56,6 @@ export const renderDivergences: RenderDivergences = {
   'server-value-memo-body-local-array-relational': { limitation: 'block-memo-local-mutation' },
   'server-value-memo-body-module-filter-signal': { limitation: 'module-const-array-method-call' },
   'server-value-memo-body-module-helper-argument': { limitation: 'module-helper-argument-seed' },
-  'server-value-memo-body-module-map-false': { limitation: 'module-const-array-method-call' },
-  'server-value-memo-body-module-math-round': { limitation: 'module-number-rounded-seed' },
   'server-value-memo-body-module-record-prop': { limitation: 'module-record-prop-lookup' },
   'server-value-memo-body-object-values-reduce': { limitation: 'module-record-values-reduction' },
   'server-value-memo-body-statement-loop': { limitation: 'block-memo-local-mutation' },
@@ -68,8 +64,6 @@ export const renderDivergences: RenderDivergences = {
   'server-value-signal-seed-date-month': { limitation: 'constructed-date-member' },
   'server-value-signal-seed-imported-helper': { limitation: 'imported-helper-initial-value' },
   'server-value-signal-seed-module-helper-argument': { limitation: 'module-helper-argument-seed' },
-  'server-value-signal-seed-module-map-false': { limitation: 'module-const-array-method-call' },
-  'server-value-signal-seed-module-math-round': { limitation: 'module-number-rounded-seed' },
   'server-value-signal-seed-module-record-prop': { limitation: 'module-record-prop-lookup' },
   'server-value-signal-seed-object-values-reduce': { limitation: 'module-record-values-reduction' },
   'server-value-extra-earlier-memo-signal': { limitation: 'signal-seed-earlier-memo' },
