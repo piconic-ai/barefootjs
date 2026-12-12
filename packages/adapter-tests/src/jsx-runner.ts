@@ -7,6 +7,7 @@
 
 import { describe, expect } from 'bun:test'
 import { serverValueWitnesses } from './server-value-matrix'
+import { decodeHtmlEntities } from './render.contract'
 import { renderTest } from './render-test'
 import { acceptWitnessRenderError, canSkipRenderError } from './render-error-policy'
 import type { CompilerError, TemplateAdapter } from '@barefootjs/jsx'
@@ -272,13 +273,7 @@ export async function checkJSXFixture(
   //    into bf-p leaks nested scope IDs (bf-s=) and causes the
   //    router's region diff to false-swap on every navigation.
   for (const m of html.matchAll(/bf-p="([^"]*)"/g)) {
-    const raw = m[1]
-      .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)))
-      .replace(/&quot;/g, '"')
-      .replace(/&amp;/g, '&')
-      .replace(/&lt;/g, '<')
-      .replace(/&gt;/g, '>')
-      .replace(/&#39;/g, "'")
+    const raw = decodeHtmlEntities(m[1])
     try {
       const obj = JSON.parse(raw)
       if (obj && typeof obj === 'object' && 'children' in obj && typeof obj.children === 'string') {
