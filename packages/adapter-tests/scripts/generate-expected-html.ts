@@ -25,7 +25,7 @@ const FIXTURES_DIR = resolve(import.meta.dir, '../fixtures')
 // (e.g. `methods/` for #1448's JS array/string method catalog). Add
 // new groupings here so the auto-update script finds them without
 // having to bake the fixture's location into the fixture itself.
-const FIXTURE_SUBDIRS = ['', 'methods', 'server-value']
+const FIXTURE_SUBDIRS = ['', 'methods', 'server-value', 'server-value-extra']
 
 /**
  * Locate a fixture's source file under one of the supported

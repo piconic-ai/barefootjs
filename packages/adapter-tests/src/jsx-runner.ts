@@ -6,12 +6,14 @@
  */
 
 import { describe, expect } from 'bun:test'
+import { serverValueWitnesses } from './server-value-matrix'
+import { decodeHtmlEntities } from './render.contract'
 import { renderTest } from './render-test'
-import { canSkipRenderError } from './render-error-policy'
+import { acceptWitnessRenderError, canSkipRenderError } from './render-error-policy'
 import type { CompilerError, TemplateAdapter } from '@barefootjs/jsx'
 import { compileFixtureJSX, registerFixtureSiblingShapes } from './harness-program'
 import { jsxFixtures } from '../fixtures'
-import type { ExpectedDiagnostic } from './types'
+import type { ExpectedDiagnostic, JSXFixture } from './types'
 import { normalizeHTML, stripConditionalMarkersForCrossAdapter } from './html-normalize'
 import { exposureViolations } from './exposure-conformance'
 
@@ -152,125 +154,142 @@ function assertExpectedDiagnostics(
   }
 }
 
+export function compareReferenceHtml(
+  actual: string,
+  reference: string,
+  divergence?: { id: string, ledger: 'renderDivergences' | 'dataPointDivergences' },
+): void {
+  const normalized = stripConditionalMarkersForCrossAdapter(normalizeHTML(actual))
+  const expected = stripConditionalMarkersForCrossAdapter(normalizeHTML(reference))
+  if (divergence) {
+    if (normalized === expected) {
+      throw new Error(
+        `[${divergence.id}] declaration is stale: delete the cell from ${divergence.ledger} ` +
+        "and remove the fixture from the silent entry's fixture list if this was the last adapter.",
+      )
+    }
+    return
+  }
+  expect(normalized).toBe(expected)
+}
+
 export function runJSXConformanceTests(options: RunJSXConformanceOptions): void {
-  const { createAdapter, render, referenceAdapter, referenceRender, skip = [], expectedDiagnostics: diagnosticsMap } = options
-  const skipSet = new Set(skip)
+  const skipSet = new Set(options.skip)
 
   describe('JSX Conformance Tests', () => {
     for (const fixture of jsxFixtures) {
-      if (skipSet.has(fixture.id)) continue
+      const skipped = skipSet.has(fixture.id)
+      if (skipped && (!serverValueWitnesses.has(fixture.id) || options.expectedDiagnostics?.[fixture.id])) continue
+      const description = skipped ? 'declared divergence still diverges from the reference' : fixture.description
 
-      renderTest(`[${fixture.id}] ${fixture.description}`, async () => {
-        // expectedDiagnostics path: compile-only, no HTML comparison.
-        // The adapter test file declares the contract per fixture id
-        // (e.g. `static-array-children` → BF103 for this adapter).
-        // We assert those diagnostics fired and skip rendering —
-        // the adapter would either throw or emit invalid template
-        // syntax for these intentionally-refused shapes.
-        const expectedDiagnostics = diagnosticsMap?.[fixture.id]
-        if (expectedDiagnostics && expectedDiagnostics.length > 0) {
-          const adapter = createAdapter()
-          const diagnostics = collectFixtureDiagnostics({
-            source: fixture.source,
-            components: fixture.components,
-            adapter,
-          })
-          assertExpectedDiagnostics(fixture.id, expectedDiagnostics, diagnostics)
-          return
-        }
-
-        const adapter = createAdapter()
-
-        // 1. Render with the adapter under test.
-        //
-        // `structuredClone` isolates the prop object per render so a
-        // mutating method in the fixture's source (e.g. `.reverse()`,
-        // `.sort()`) can't poison subsequent renders against the same
-        // fixture object — same fixture instance is shared by the
-        // reference render below and by csr-conformance, so without
-        // the clone the second run sees an already-mutated array.
-        // CI didn't catch this previously because each adapter
-        // package's tests run in a separate `bun test` process, but a
-        // local `bun test packages/` across packages would.
-        let html: string
-        try {
-          html = await render({
-            source: fixture.source,
-            adapter,
-            props: fixture.props !== undefined ? structuredClone(fixture.props) : undefined,
-            components: fixture.components,
-            componentModules: fixture.componentModules,
-            componentName: fixture.componentName,
-          })
-        } catch (err) {
-          if (canSkipRenderError(err, fixture.id, options.onRenderError)) return
-          throw err
-        }
-        expect(html).toBeTruthy()
-
-        // 2. bf-p contract: children must not leak scope IDs (#1952).
-        //    Rendered children are already in the DOM; serialising them
-        //    into bf-p leaks nested scope IDs (bf-s=) and causes the
-        //    router's region diff to false-swap on every navigation.
-        for (const m of html.matchAll(/bf-p="([^"]*)"/g)) {
-          const raw = m[1]
-            .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)))
-            .replace(/&quot;/g, '"')
-            .replace(/&amp;/g, '&')
-            .replace(/&lt;/g, '<')
-            .replace(/&gt;/g, '>')
-            .replace(/&#39;/g, "'")
-          try {
-            const obj = JSON.parse(raw)
-            if (obj && typeof obj === 'object' && 'children' in obj && typeof obj.children === 'string') {
-              expect(obj.children).not.toMatch(/bf-s=/)
-            }
-          } catch { /* not JSON — skip */ }
-        }
-
-        // 2b. Exposure contract (#4100): the hydration roots, their
-        //     serialized props, and the values that must never reach the
-        //     browser. Read off the raw HTML, before `normalizeHTML` erases
-        //     `bf-r` and `bf-p`.
-        if (fixture.exposure) {
-          const violations = exposureViolations(html, fixture.exposure)
-          if (violations.length > 0) {
-            throw new Error(`[${fixture.id}] exposure contract broken:\n- ${violations.join('\n- ')}\n\nHTML:\n${html}`)
-          }
-        }
-
-        // 3. Compare HTML output against reference
-        if (referenceAdapter && referenceRender) {
-          // Live reference: render with reference adapter and compare.
-          // Strip the conditional-branch marker divergence on both sides
-          // so the Hono `bf-c="sN"` attribute and Go comment-pair forms
-          // collapse to the same canonical shape (#1266).
-          const refAdapter = referenceAdapter()
-          const refHtml = await referenceRender({
-            source: fixture.source,
-            adapter: refAdapter,
-            // Same prop-mutation isolation as the adapter-under-test
-            // call above (see comment there).
-            props: fixture.props !== undefined ? structuredClone(fixture.props) : undefined,
-            components: fixture.components,
-            componentModules: fixture.componentModules,
-            componentName: fixture.componentName,
-          })
-
-          const normalizedHtml = stripConditionalMarkersForCrossAdapter(normalizeHTML(html))
-          const normalizedRefHtml = stripConditionalMarkersForCrossAdapter(normalizeHTML(refHtml))
-
-          expect(normalizedHtml).toBe(normalizedRefHtml)
-        } else if (fixture.expectedHtml) {
-          // Pre-generated reference: compare against fixture's expectedHtml.
-          // Both sides go through normalizeHTML so cross-adapter marker
-          // divergences (bf-c attribute vs comment-pair markers) collapse
-          // to a single canonical token before comparison (#1266).
-          const normalizedHtml = stripConditionalMarkersForCrossAdapter(normalizeHTML(html))
-          const normalizedExpected = stripConditionalMarkersForCrossAdapter(normalizeHTML(fixture.expectedHtml))
-          expect(normalizedHtml).toBe(normalizedExpected)
-        }
-      })
+      renderTest(`[${fixture.id}] ${description}`, () => checkJSXFixture(fixture, options, skipped))
     }
   })
+}
+
+export async function checkJSXFixture(
+  fixture: JSXFixture,
+  options: RunJSXConformanceOptions,
+  skipped: boolean,
+): Promise<void> {
+  const { createAdapter, render, referenceAdapter, referenceRender, expectedDiagnostics: diagnosticsMap } = options
+  const divergence = skipped ? { id: fixture.id, ledger: 'renderDivergences' as const } : undefined
+  // expectedDiagnostics path: compile-only, no HTML comparison.
+  // The adapter test file declares the contract per fixture id
+  // (e.g. `static-array-children` → BF103 for this adapter).
+  // We assert those diagnostics fired and skip rendering —
+  // the adapter would either throw or emit invalid template
+  // syntax for these intentionally-refused shapes.
+  const expectedDiagnostics = diagnosticsMap?.[fixture.id]
+  if (expectedDiagnostics && expectedDiagnostics.length > 0) {
+    const adapter = createAdapter()
+    const diagnostics = collectFixtureDiagnostics({
+      source: fixture.source,
+      components: fixture.components,
+      adapter,
+    })
+    assertExpectedDiagnostics(fixture.id, expectedDiagnostics, diagnostics)
+    return
+  }
+
+  const adapter = createAdapter()
+
+  // 1. Render with the adapter under test.
+  //
+  // `structuredClone` isolates the prop object per render so a
+  // mutating method in the fixture's source (e.g. `.reverse()`,
+  // `.sort()`) can't poison subsequent renders against the same
+  // fixture object — same fixture instance is shared by the
+  // reference render below and by csr-conformance, so without
+  // the clone the second run sees an already-mutated array.
+  // CI didn't catch this previously because each adapter
+  // package's tests run in a separate `bun test` process, but a
+  // local `bun test packages/` across packages would.
+  let html: string
+  try {
+    html = await render({
+      source: fixture.source,
+      adapter,
+      props: fixture.props !== undefined ? structuredClone(fixture.props) : undefined,
+      components: fixture.components,
+      componentModules: fixture.componentModules,
+      componentName: fixture.componentName,
+    })
+  } catch (err) {
+    const acceptsError = divergence ? acceptWitnessRenderError : canSkipRenderError
+    if (acceptsError(err, fixture.id, options.onRenderError, adapter.name)) return
+    throw err
+  }
+  // Compare HTML output against the reference.
+  if (referenceAdapter && referenceRender) {
+    // Live reference: render with reference adapter and compare.
+    // Strip the conditional-branch marker divergence on both sides
+    // so the Hono `bf-c="sN"` attribute and Go comment-pair forms
+    // collapse to the same canonical shape (#1266).
+    const refAdapter = referenceAdapter()
+    const refHtml = await referenceRender({
+      source: fixture.source,
+      adapter: refAdapter,
+      // Same prop-mutation isolation as the adapter-under-test
+      // call above (see comment there).
+      props: fixture.props !== undefined ? structuredClone(fixture.props) : undefined,
+      components: fixture.components,
+      componentModules: fixture.componentModules,
+      componentName: fixture.componentName,
+    })
+
+    compareReferenceHtml(html, refHtml, divergence)
+  } else if (fixture.expectedHtml !== undefined) {
+    compareReferenceHtml(html, fixture.expectedHtml, divergence)
+  } else if (divergence) {
+    throw new Error(`[${fixture.id}] missing reference HTML for declared divergence`)
+  }
+  if (divergence) return
+
+  expect(html).toBeTruthy()
+
+  // 2. bf-p contract: children must not leak scope IDs (#1952).
+  //    Rendered children are already in the DOM; serialising them
+  //    into bf-p leaks nested scope IDs (bf-s=) and causes the
+  //    router's region diff to false-swap on every navigation.
+  for (const m of html.matchAll(/bf-p="([^"]*)"/g)) {
+    const raw = decodeHtmlEntities(m[1])
+    try {
+      const obj = JSON.parse(raw)
+      if (obj && typeof obj === 'object' && 'children' in obj && typeof obj.children === 'string') {
+        expect(obj.children).not.toMatch(/bf-s=/)
+      }
+    } catch { /* not JSON — skip */ }
+  }
+
+  // 2b. Exposure contract (#4100): the hydration roots, their
+  //     serialized props, and the values that must never reach the
+  //     browser. Read off the raw HTML, before `normalizeHTML` erases
+  //     `bf-r` and `bf-p`.
+  if (fixture.exposure) {
+    const violations = exposureViolations(html, fixture.exposure)
+    if (violations.length > 0) {
+      throw new Error(`[${fixture.id}] exposure contract broken:\n- ${violations.join('\n- ')}\n\nHTML:\n${html}`)
+    }
+  }
 }

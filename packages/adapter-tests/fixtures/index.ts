@@ -2018,9 +2018,21 @@ import { fixture as defaultedArrayPropNullCoercion } from './defaulted-array-pro
 
 import type { JSXFixture } from '../src/types'
 
+import { fixture as comboboxFormDemo } from './combobox-form-demo'
+import { fixture as selectFormDemo } from './select-form-demo'
+import { fixture as dataTableFilteringDemo } from './data-table-filtering-demo'
+import { fixture as dataTableSelectionDemo } from './data-table-selection-demo'
+import { fixture as earlierMemoSignal } from './server-value-extra/server-value-extra-earlier-memo-signal'
+import { fixture as providerContext } from './server-value-extra/server-value-extra-provider-context'
 import { serverValueFixtures } from './server-value'
 
 export const jsxFixtures: JSXFixture[] = [
+  comboboxFormDemo,
+  selectFormDemo,
+  dataTableFilteringDemo,
+  dataTableSelectionDemo,
+  earlierMemoSignal,
+  providerContext,
   ...serverValueFixtures,
   conditionalSiblingRoots,
   templateLiteralStaticDelimiters,

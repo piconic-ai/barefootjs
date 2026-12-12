@@ -40,6 +40,7 @@ function fixtureSource(position: typeof POSITIONS[number], shape: typeof SHAPES[
     shape.preamble,
     position.moduleConst?.(e),
     `export function C(${shape.propType ? 'props: ' + shape.propType : ''}) {`,
+    shape.setup && '  ' + shape.setup,
     declaration && '  ' + declaration,
     `  return ${markup}`,
     '}',
@@ -50,12 +51,13 @@ export function generateFiles(existing: ReadonlyMap<string, string>): Map<string
   const files = new Map<string, string>()
   for (const position of POSITIONS) {
     for (const shape of SHAPES) {
+      if (shape.positions && !shape.positions.includes(position.id)) continue
       if (position.moduleConst && shape.propType) continue
       if (WITHHELD.some(row => row.position === position.id && row.shape === shape.id)) continue
       const id = `server-value-${position.id}-${shape.id}`
-      const clientMarkup = shape.clientEscape && position.clientMarkup
+      const clientMarkup = (shape.clientEscape === true || shape.clientEscape?.includes(position.id)) && position.clientMarkup
       const twin = clientMarkup ? id + '-client' : undefined
-      emitFixture(id, position.markup(shape.expression))
+      emitFixture(id, position.markup(shape.expression, shape.read))
       if (clientMarkup && twin) emitFixture(twin, clientMarkup)
 
       function emitFixture(fixtureId: string, markup: string) {
@@ -66,7 +68,7 @@ export function generateFiles(existing: ReadonlyMap<string, string>): Map<string
         const escapeField = twin && fixtureId === id ? `\n  escapes: [{ kind: 'client-directive', fixture: '${twin}' }],` : ''
         const name = fixtureId + '.ts'
         const escaped = fixtureSource(position, shape, markup).replaceAll('\\', '\\\\').replaceAll('`', '\\`').replaceAll('${', '\\${')
-        const components = position.id === 'child-prop' ? `  components: {\n${child}\n  },\n` : ''
+        const components = shape.components ? `  components: ${JSON.stringify(shape.components)},\n` : position.id === 'child-prop' ? `  components: {\n${child}\n  },\n` : ''
         files.set(name, `${header}
 import { createFixture } from '../../src/types'
 

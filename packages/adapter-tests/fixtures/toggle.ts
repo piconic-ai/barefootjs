@@ -44,4 +44,10 @@ export const spec: SharedFixtureSpec = {
   ],
 }
 
-export const fixture = defineUiFixture(spec)
+export const fixture = {
+  ...defineUiFixture(spec),
+  dataPoints: [{
+    name: 'outline-lg',
+    props: { variant: 'outline', size: 'lg', className: 's5a-caller', children: 'Bold' },
+  }],
+}

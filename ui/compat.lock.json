@@ -4070,6 +4070,62 @@
           }
         }
       },
+      "combobox-form-demo": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "block-memo-local-mutation"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "block-memo-local-mutation"
+          ]
+        },
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "block-memo-local-mutation"
+          ]
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "block-memo-local-mutation"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "block-memo-local-mutation"
+          ]
+        },
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "block-memo-local-mutation"
+          ]
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "block-memo-local-mutation"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "block-memo-local-mutation"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "block-memo-local-mutation"
+          ]
+        }
+      },
       "component-const-iife-block-body": {
         "blade": {
           "kind": "refusal",
@@ -5239,6 +5295,112 @@
           "kind": "render",
           "limitations": [
             "context-consumer-in-provider-component-children"
+          ]
+        }
+      },
+      "data-table-filtering-demo": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "module-const-array-method-call"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "module-const-array-method-call"
+          ]
+        },
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "module-const-array-method-call"
+          ]
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "module-const-array-method-call"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "module-const-array-method-call"
+          ]
+        },
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "module-const-array-method-call"
+          ]
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "module-const-array-method-call"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "module-const-array-method-call"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "module-const-array-method-call"
+          ]
+        }
+      },
+      "data-table-selection-demo": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "module-const-array-method-call"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "module-const-array-method-call"
+          ]
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "module-const-array-method-call"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "module-const-array-method-call"
+          ]
+        },
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "module-const-array-method-call"
+          ]
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "module-const-array-method-call"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "module-const-array-method-call"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "module-const-array-method-call"
           ]
         }
       },
@@ -19823,6 +19985,62 @@
           ]
         }
       },
+      "select-form-demo": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "block-memo-local-mutation"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "block-memo-local-mutation"
+          ]
+        },
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "block-memo-local-mutation"
+          ]
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "block-memo-local-mutation"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "block-memo-local-mutation"
+          ]
+        },
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "block-memo-local-mutation"
+          ]
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "block-memo-local-mutation"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "block-memo-local-mutation"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "block-memo-local-mutation"
+          ]
+        }
+      },
       "server-component-client-child-jsx-children": {
         "blade": {
           "kind": "render",
@@ -20095,6 +20313,118 @@
           }
         }
       },
+      "server-value-component-const-date-day": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "constructed-date-member"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "constructed-date-member"
+          ]
+        },
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "constructed-date-member"
+          ]
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "constructed-date-member"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "constructed-date-member"
+          ]
+        },
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "constructed-date-member"
+          ]
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "constructed-date-member"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "constructed-date-member"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "constructed-date-member"
+          ]
+        }
+      },
+      "server-value-component-const-date-month": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "constructed-date-member"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "constructed-date-member"
+          ]
+        },
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "constructed-date-member"
+          ]
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "constructed-date-member"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "constructed-date-member"
+          ]
+        },
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "constructed-date-member"
+          ]
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "constructed-date-member"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "constructed-date-member"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "constructed-date-member"
+          ]
+        }
+      },
       "server-value-component-const-filter-length": {
         "blade": {
           "kind": "render",
@@ -20148,6 +20478,62 @@
           "kind": "render",
           "limitations": [
             "component-const-callback-array-method"
+          ]
+        }
+      },
+      "server-value-component-const-imported-helper": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "imported-helper-initial-value"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "imported-helper-initial-value"
+          ]
+        },
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "imported-helper-initial-value"
+          ]
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "imported-helper-initial-value"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "imported-helper-initial-value"
+          ]
+        },
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "imported-helper-initial-value"
+          ]
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "imported-helper-initial-value"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "imported-helper-initial-value"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "imported-helper-initial-value"
           ]
         }
       },
@@ -20371,6 +20757,237 @@
           }
         }
       },
+      "server-value-component-const-module-helper-argument": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-scope-helper-call"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-component-const-module-helper-argument-client"
+          }
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-scope-helper-call"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-component-const-module-helper-argument-client"
+          }
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-scope-helper-call"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-component-const-module-helper-argument-client"
+          }
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-scope-helper-call"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-component-const-module-helper-argument-client"
+          }
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-scope-helper-call"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-component-const-module-helper-argument-client"
+          }
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-scope-helper-call"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-component-const-module-helper-argument-client"
+          }
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-scope-helper-call"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-component-const-module-helper-argument-client"
+          }
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-scope-helper-call"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-component-const-module-helper-argument-client"
+          }
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-scope-helper-call"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-component-const-module-helper-argument-client"
+          }
+        }
+      },
+      "server-value-component-const-module-map-false": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "module-const-array-method-call"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "module-const-array-method-call"
+          ]
+        },
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "module-const-array-method-call"
+          ]
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "module-const-array-method-call"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "module-const-array-method-call"
+          ]
+        },
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "module-const-array-method-call"
+          ]
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "module-const-array-method-call"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "module-const-array-method-call"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "module-const-array-method-call"
+          ]
+        }
+      },
+      "server-value-component-const-object-values-reduce": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "module-record-values-reduction"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "module-record-values-reduction"
+          ]
+        },
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "module-record-values-reduction"
+          ]
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "module-record-values-reduction"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "module-record-values-reduction"
+          ]
+        },
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "module-record-values-reduction"
+          ]
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "module-record-values-reduction"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "module-record-values-reduction"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "module-record-values-reduction"
+          ]
+        }
+      },
       "server-value-component-const-typeof-out-of-vocabulary": {
         "blade": {
           "kind": "refusal",
@@ -20490,11 +21107,403 @@
           }
         }
       },
+      "server-value-component-const-void-nullish": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "memo-void-operand"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "memo-void-operand"
+          ]
+        },
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "memo-void-operand"
+          ]
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "memo-void-operand"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "memo-void-operand"
+          ]
+        },
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "memo-void-operand"
+          ]
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "memo-void-operand"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "memo-void-operand"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "memo-void-operand"
+          ]
+        }
+      },
+      "server-value-extra-earlier-memo-signal": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "signal-seed-earlier-memo"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "signal-seed-earlier-memo"
+          ]
+        },
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "signal-seed-earlier-memo"
+          ]
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "signal-seed-earlier-memo"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "signal-seed-earlier-memo"
+          ]
+        },
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "signal-seed-earlier-memo"
+          ]
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "signal-seed-earlier-memo"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "signal-seed-earlier-memo"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "signal-seed-earlier-memo"
+          ]
+        }
+      },
+      "server-value-extra-provider-context": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "provider-context-memo"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "provider-context-memo"
+          ]
+        },
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "provider-context-memo"
+          ]
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "provider-context-memo"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "provider-context-memo"
+          ]
+        },
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "provider-context-memo"
+          ]
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "provider-context-memo"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "provider-context-memo"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "provider-context-memo"
+          ]
+        }
+      },
       "server-value-memo-body-at-or": {
         "go-template": {
           "kind": "render",
           "limitations": [
             "static-seed-fallback-over-unresolved"
+          ]
+        }
+      },
+      "server-value-memo-body-date-day": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "constructed-date-member"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "constructed-date-member"
+          ]
+        },
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "constructed-date-member"
+          ]
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "constructed-date-member"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "constructed-date-member"
+          ]
+        },
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "constructed-date-member"
+          ]
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "constructed-date-member"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "constructed-date-member"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "constructed-date-member"
+          ]
+        }
+      },
+      "server-value-memo-body-date-month": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "constructed-date-member"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "constructed-date-member"
+          ]
+        },
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "constructed-date-member"
+          ]
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "constructed-date-member"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "constructed-date-member"
+          ]
+        },
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "constructed-date-member"
+          ]
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "constructed-date-member"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "constructed-date-member"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "constructed-date-member"
+          ]
+        }
+      },
+      "server-value-memo-body-imported-helper": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "imported-helper-initial-value"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "imported-helper-initial-value"
+          ]
+        },
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "imported-helper-initial-value"
+          ]
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "imported-helper-initial-value"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "imported-helper-initial-value"
+          ]
+        },
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "imported-helper-initial-value"
+          ]
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "imported-helper-initial-value"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "imported-helper-initial-value"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "imported-helper-initial-value"
+          ]
+        }
+      },
+      "server-value-memo-body-local-array-relational": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "block-memo-local-mutation"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "block-memo-local-mutation"
+          ]
+        },
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "block-memo-local-mutation"
+          ]
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "block-memo-local-mutation"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "block-memo-local-mutation"
+          ]
+        },
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "block-memo-local-mutation"
+          ]
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "block-memo-local-mutation"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "block-memo-local-mutation"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "block-memo-local-mutation"
           ]
         }
       },
@@ -20506,11 +21515,441 @@
           ]
         }
       },
+      "server-value-memo-body-module-filter-signal": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "module-const-array-method-call"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "module-const-array-method-call"
+          ]
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "module-const-array-method-call"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "module-const-array-method-call"
+          ]
+        },
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "module-const-array-method-call"
+          ]
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "module-const-array-method-call"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "module-const-array-method-call"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "module-const-array-method-call"
+          ]
+        }
+      },
       "server-value-memo-body-module-helper": {
         "go-template": {
           "kind": "render",
           "limitations": [
             "memo-helper-result-member"
+          ]
+        }
+      },
+      "server-value-memo-body-module-helper-argument": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "module-helper-argument-seed"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "module-helper-argument-seed"
+          ]
+        },
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "module-helper-argument-seed"
+          ]
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "module-helper-argument-seed"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "module-helper-argument-seed"
+          ]
+        },
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "module-helper-argument-seed"
+          ]
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "module-helper-argument-seed"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "module-helper-argument-seed"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "module-helper-argument-seed"
+          ]
+        }
+      },
+      "server-value-memo-body-module-map-false": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "module-const-array-method-call"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "module-const-array-method-call"
+          ]
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "module-const-array-method-call"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "module-const-array-method-call"
+          ]
+        },
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "module-const-array-method-call"
+          ]
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "module-const-array-method-call"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "module-const-array-method-call"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "module-const-array-method-call"
+          ]
+        }
+      },
+      "server-value-memo-body-module-math-round": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "module-number-rounded-seed"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "module-number-rounded-seed"
+          ]
+        },
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "module-number-rounded-seed"
+          ]
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "module-number-rounded-seed"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "module-number-rounded-seed"
+          ]
+        },
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "module-number-rounded-seed"
+          ]
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "module-number-rounded-seed"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "module-number-rounded-seed"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "module-number-rounded-seed"
+          ]
+        }
+      },
+      "server-value-memo-body-module-record-prop": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "module-record-prop-lookup"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "module-record-prop-lookup"
+          ]
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "module-record-prop-lookup"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "module-record-prop-lookup"
+          ]
+        },
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "module-record-prop-lookup"
+          ]
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "module-record-prop-lookup"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "module-record-prop-lookup"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "module-record-prop-lookup"
+          ]
+        }
+      },
+      "server-value-memo-body-object-values-reduce": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "module-record-values-reduction"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "module-record-values-reduction"
+          ]
+        },
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "module-record-values-reduction"
+          ]
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "module-record-values-reduction"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "module-record-values-reduction"
+          ]
+        },
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "module-record-values-reduction"
+          ]
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "module-record-values-reduction"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "module-record-values-reduction"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "module-record-values-reduction"
+          ]
+        }
+      },
+      "server-value-memo-body-statement-loop": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "block-memo-local-mutation"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "block-memo-local-mutation"
+          ]
+        },
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "block-memo-local-mutation"
+          ]
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "block-memo-local-mutation"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "block-memo-local-mutation"
+          ]
+        },
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "block-memo-local-mutation"
+          ]
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "block-memo-local-mutation"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "block-memo-local-mutation"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "block-memo-local-mutation"
+          ]
+        }
+      },
+      "server-value-memo-body-statement-reassignment": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "block-memo-local-mutation"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "block-memo-local-mutation"
+          ]
+        },
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "block-memo-local-mutation"
+          ]
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "block-memo-local-mutation"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "block-memo-local-mutation"
+          ]
+        },
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "block-memo-local-mutation"
+          ]
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "block-memo-local-mutation"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "block-memo-local-mutation"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "block-memo-local-mutation"
           ]
         }
       },
@@ -20751,6 +22190,118 @@
           ]
         }
       },
+      "server-value-signal-seed-date-day": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "constructed-date-member"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "constructed-date-member"
+          ]
+        },
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "constructed-date-member"
+          ]
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "constructed-date-member"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "constructed-date-member"
+          ]
+        },
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "constructed-date-member"
+          ]
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "constructed-date-member"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "constructed-date-member"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "constructed-date-member"
+          ]
+        }
+      },
+      "server-value-signal-seed-date-month": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "constructed-date-member"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "constructed-date-member"
+          ]
+        },
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "constructed-date-member"
+          ]
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "constructed-date-member"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "constructed-date-member"
+          ]
+        },
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "constructed-date-member"
+          ]
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "constructed-date-member"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "constructed-date-member"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "constructed-date-member"
+          ]
+        }
+      },
       "server-value-signal-seed-filter-length": {
         "go-template": {
           "kind": "refusal",
@@ -20763,6 +22314,62 @@
           "escape": {
             "state": "debt"
           }
+        }
+      },
+      "server-value-signal-seed-imported-helper": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "imported-helper-initial-value"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "imported-helper-initial-value"
+          ]
+        },
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "imported-helper-initial-value"
+          ]
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "imported-helper-initial-value"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "imported-helper-initial-value"
+          ]
+        },
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "imported-helper-initial-value"
+          ]
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "imported-helper-initial-value"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "imported-helper-initial-value"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "imported-helper-initial-value"
+          ]
         }
       },
       "server-value-signal-seed-length": {
@@ -20787,11 +22394,291 @@
           ]
         }
       },
+      "server-value-signal-seed-module-helper-argument": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "module-helper-argument-seed"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "module-helper-argument-seed"
+          ]
+        },
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "module-helper-argument-seed"
+          ]
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "module-helper-argument-seed"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "module-helper-argument-seed"
+          ]
+        },
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "module-helper-argument-seed"
+          ]
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "module-helper-argument-seed"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "module-helper-argument-seed"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "module-helper-argument-seed"
+          ]
+        }
+      },
+      "server-value-signal-seed-module-map-false": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "module-const-array-method-call"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "module-const-array-method-call"
+          ]
+        },
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "module-const-array-method-call"
+          ]
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "module-const-array-method-call"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "module-const-array-method-call"
+          ]
+        },
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "module-const-array-method-call"
+          ]
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "module-const-array-method-call"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "module-const-array-method-call"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "module-const-array-method-call"
+          ]
+        }
+      },
+      "server-value-signal-seed-module-math-round": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "module-number-rounded-seed"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "module-number-rounded-seed"
+          ]
+        },
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "module-number-rounded-seed"
+          ]
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "module-number-rounded-seed"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "module-number-rounded-seed"
+          ]
+        },
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "module-number-rounded-seed"
+          ]
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "module-number-rounded-seed"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "module-number-rounded-seed"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "module-number-rounded-seed"
+          ]
+        }
+      },
       "server-value-signal-seed-module-member": {
         "go-template": {
           "kind": "render",
           "limitations": [
             "module-const-object-member-signal-seed"
+          ]
+        }
+      },
+      "server-value-signal-seed-module-record-prop": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "module-record-prop-lookup"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "module-record-prop-lookup"
+          ]
+        },
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "module-record-prop-lookup"
+          ]
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "module-record-prop-lookup"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "module-record-prop-lookup"
+          ]
+        },
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "module-record-prop-lookup"
+          ]
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "module-record-prop-lookup"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "module-record-prop-lookup"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "module-record-prop-lookup"
+          ]
+        }
+      },
+      "server-value-signal-seed-object-values-reduce": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "module-record-values-reduction"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "module-record-values-reduction"
+          ]
+        },
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "module-record-values-reduction"
+          ]
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "module-record-values-reduction"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "module-record-values-reduction"
+          ]
+        },
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "module-record-values-reduction"
+          ]
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "module-record-values-reduction"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "module-record-values-reduction"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "module-record-values-reduction"
           ]
         }
       },
@@ -20912,6 +22799,14 @@
             "state": "escapable",
             "twin": "server-value-signal-seed-typeof-out-of-vocabulary-client"
           }
+        }
+      },
+      "server-value-signal-seed-void-nullish": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "memo-void-operand"
+          ]
         }
       },
       "signal-const-object-child-prop": {
@@ -24772,6 +26667,10 @@
         "description": "Dynamic text children a component prints from state render as the children node",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/children-text-read-into-state.ts"
       },
+      "combobox-form-demo": {
+        "description": "Server-render the ComboboxFormDemo export",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/combobox-form-demo.ts"
+      },
       "component-const-iife-block-body": {
         "description": "a component const initialized by an immediately invoked arrow with a block body renders what the…",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/component-const-iife-block-body.ts"
@@ -24823,6 +26722,14 @@
       "context-provider-component-children": {
         "description": "A consumer passed as children to a component that provides the context reads the provided value",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/context-provider-component-children.ts"
+      },
+      "data-table-filtering-demo": {
+        "description": "Server-render the DataTableFilteringDemo export",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/data-table-filtering-demo.ts"
+      },
+      "data-table-selection-demo": {
+        "description": "Server-render the DataTableSelectionDemo export",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/data-table-selection-demo.ts"
       },
       "date-intersection-nested-narrowing": {
         "description": "Nested Date member declared as Date & Date | null across intersection arms renders via the date…",
@@ -25608,6 +27515,10 @@
         "description": "A client child passed as children to a component that places them in a region is an independent root",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/scope-id-children-through-region-layout.ts"
       },
+      "select-form-demo": {
+        "description": "Server-render the SelectFormDemo export",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/select-form-demo.ts"
+      },
       "server-component-client-child-jsx-children": {
         "description": "JSX children a no-directive component passes to a client component are rendered, not serialized",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-component-client-child-jsx-children.ts"
@@ -25624,9 +27535,21 @@
         "description": "Read typeof-out-of-vocabulary from child-prop during server rendering",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-child-prop-typeof-out-of-vocabulary.ts"
       },
+      "server-value-component-const-date-day": {
+        "description": "Read date-day from component-const during server rendering",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-component-const-date-day.ts"
+      },
+      "server-value-component-const-date-month": {
+        "description": "Read date-month from component-const during server rendering",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-component-const-date-month.ts"
+      },
       "server-value-component-const-filter-length": {
         "description": "Read filter-length from component-const during server rendering",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-component-const-filter-length.ts"
+      },
+      "server-value-component-const-imported-helper": {
+        "description": "Read imported-helper from component-const during server rendering",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-component-const-imported-helper.ts"
       },
       "server-value-component-const-method-out-of-vocabulary": {
         "description": "Read method-out-of-vocabulary from component-const during server rendering",
@@ -25636,21 +27559,93 @@
         "description": "Read module-helper from component-const during server rendering",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-component-const-module-helper.ts"
       },
+      "server-value-component-const-module-helper-argument": {
+        "description": "Read module-helper-argument from component-const during server rendering",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-component-const-module-helper-argument.ts"
+      },
+      "server-value-component-const-module-map-false": {
+        "description": "Read module-map-false from component-const during server rendering",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-component-const-module-map-false.ts"
+      },
+      "server-value-component-const-object-values-reduce": {
+        "description": "Read object-values-reduce from component-const during server rendering",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-component-const-object-values-reduce.ts"
+      },
       "server-value-component-const-typeof-out-of-vocabulary": {
         "description": "Read typeof-out-of-vocabulary from component-const during server rendering",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-component-const-typeof-out-of-vocabulary.ts"
+      },
+      "server-value-component-const-void-nullish": {
+        "description": "Read void-nullish from component-const during server rendering",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-component-const-void-nullish.ts"
+      },
+      "server-value-extra-earlier-memo-signal": {
+        "description": "Signal seed reads an earlier prop-dependent memo",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-earlier-memo-signal.ts"
+      },
+      "server-value-extra-provider-context": {
+        "description": "Memo reads the label supplied by the enclosing provider",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-provider-context.ts"
       },
       "server-value-memo-body-at-or": {
         "description": "Read at-or from memo-body during server rendering",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-memo-body-at-or.ts"
       },
+      "server-value-memo-body-date-day": {
+        "description": "Read date-day from memo-body during server rendering",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-memo-body-date-day.ts"
+      },
+      "server-value-memo-body-date-month": {
+        "description": "Read date-month from memo-body during server rendering",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-memo-body-date-month.ts"
+      },
+      "server-value-memo-body-imported-helper": {
+        "description": "Read imported-helper from memo-body during server rendering",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-memo-body-imported-helper.ts"
+      },
+      "server-value-memo-body-local-array-relational": {
+        "description": "Read local-array-relational from memo-body during server rendering",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-memo-body-local-array-relational.ts"
+      },
       "server-value-memo-body-module-element": {
         "description": "Read module-element from memo-body during server rendering",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-memo-body-module-element.ts"
       },
+      "server-value-memo-body-module-filter-signal": {
+        "description": "Read module-filter-signal from memo-body during server rendering",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-memo-body-module-filter-signal.ts"
+      },
       "server-value-memo-body-module-helper": {
         "description": "Read module-helper from memo-body during server rendering",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-memo-body-module-helper.ts"
+      },
+      "server-value-memo-body-module-helper-argument": {
+        "description": "Read module-helper-argument from memo-body during server rendering",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-memo-body-module-helper-argument.ts"
+      },
+      "server-value-memo-body-module-map-false": {
+        "description": "Read module-map-false from memo-body during server rendering",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-memo-body-module-map-false.ts"
+      },
+      "server-value-memo-body-module-math-round": {
+        "description": "Read module-math-round from memo-body during server rendering",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-memo-body-module-math-round.ts"
+      },
+      "server-value-memo-body-module-record-prop": {
+        "description": "Read module-record-prop from memo-body during server rendering",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-memo-body-module-record-prop.ts"
+      },
+      "server-value-memo-body-object-values-reduce": {
+        "description": "Read object-values-reduce from memo-body during server rendering",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-memo-body-object-values-reduce.ts"
+      },
+      "server-value-memo-body-statement-loop": {
+        "description": "Read statement-loop from memo-body during server rendering",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-memo-body-statement-loop.ts"
+      },
+      "server-value-memo-body-statement-reassignment": {
+        "description": "Read statement-reassignment from memo-body during server rendering",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-memo-body-statement-reassignment.ts"
       },
       "server-value-memo-body-typeof-out-of-vocabulary": {
         "description": "Read typeof-out-of-vocabulary from memo-body during server rendering",
@@ -25664,9 +27659,21 @@
         "description": "Read at-or from signal-seed during server rendering",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-signal-seed-at-or.ts"
       },
+      "server-value-signal-seed-date-day": {
+        "description": "Read date-day from signal-seed during server rendering",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-signal-seed-date-day.ts"
+      },
+      "server-value-signal-seed-date-month": {
+        "description": "Read date-month from signal-seed during server rendering",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-signal-seed-date-month.ts"
+      },
       "server-value-signal-seed-filter-length": {
         "description": "Read filter-length from signal-seed during server rendering",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-signal-seed-filter-length.ts"
+      },
+      "server-value-signal-seed-imported-helper": {
+        "description": "Read imported-helper from signal-seed during server rendering",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-signal-seed-imported-helper.ts"
       },
       "server-value-signal-seed-length": {
         "description": "Read length from signal-seed during server rendering",
@@ -25676,13 +27683,37 @@
         "description": "Read module-element from signal-seed during server rendering",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-signal-seed-module-element.ts"
       },
+      "server-value-signal-seed-module-helper-argument": {
+        "description": "Read module-helper-argument from signal-seed during server rendering",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-signal-seed-module-helper-argument.ts"
+      },
+      "server-value-signal-seed-module-map-false": {
+        "description": "Read module-map-false from signal-seed during server rendering",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-signal-seed-module-map-false.ts"
+      },
+      "server-value-signal-seed-module-math-round": {
+        "description": "Read module-math-round from signal-seed during server rendering",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-signal-seed-module-math-round.ts"
+      },
       "server-value-signal-seed-module-member": {
         "description": "Read module-member from signal-seed during server rendering",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-signal-seed-module-member.ts"
       },
+      "server-value-signal-seed-module-record-prop": {
+        "description": "Read module-record-prop from signal-seed during server rendering",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-signal-seed-module-record-prop.ts"
+      },
+      "server-value-signal-seed-object-values-reduce": {
+        "description": "Read object-values-reduce from signal-seed during server rendering",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-signal-seed-object-values-reduce.ts"
+      },
       "server-value-signal-seed-typeof-out-of-vocabulary": {
         "description": "Read typeof-out-of-vocabulary from signal-seed during server rendering",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-signal-seed-typeof-out-of-vocabulary.ts"
+      },
+      "server-value-signal-seed-void-nullish": {
+        "description": "Read void-nullish from signal-seed during server rendering",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-signal-seed-void-nullish.ts"
       },
       "signal-const-object-child-prop": {
         "description": "A const object that reads a signal, passed as a child prop, renders its value in the child",
@@ -26188,6 +28219,10 @@
         "description": "A filter param renamed away from loop filters by the item next to a prop named __bf_loop",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/reserved-name-filter-param-renamed.ts"
       },
+      "server-value-component-const-module-helper-argument-client": {
+        "description": "Read module-helper-argument from component-const on the client only",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-component-const-module-helper-argument-client.ts"
+      },
       "server-value-component-const-typeof-out-of-vocabulary-client": {
         "description": "Read typeof-out-of-vocabulary from component-const on the client only",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-component-const-typeof-out-of-vocabulary-client.ts"
@@ -26508,6 +28543,32 @@
       ],
       "diagnostics": [
         "BF056"
+      ]
+    },
+    "block-memo-local-mutation": {
+      "title": "A memo block mutates local state before returning",
+      "kind": "silent",
+      "given": "a block memo accumulates a string or pushes into a local array before reading the result",
+      "expected": "the text computed after executing the statements, including the empty-selection fallback",
+      "actual": "renders the memo without executing the statement list that supplies its initial value",
+      "fixtures": [
+        "combobox-form-demo",
+        "select-form-demo",
+        "server-value-memo-body-local-array-relational",
+        "server-value-memo-body-statement-loop",
+        "server-value-memo-body-statement-reassignment"
+      ],
+      "adapters": [
+        "hono",
+        "blade",
+        "erb",
+        "go-template",
+        "jinja",
+        "minijinja",
+        "mojolicious",
+        "pebble",
+        "twig",
+        "xslate"
       ]
     },
     "block-memo-static-value-unseeded": {
@@ -27201,6 +29262,33 @@
         "BF101"
       ]
     },
+    "constructed-date-member": {
+      "title": "A server value reads a newly constructed date",
+      "kind": "silent",
+      "given": "a component const, memo or signal initializer calls getDate or getMonth on a date constructed from numeric fields",
+      "expected": "the day of the month or zero-based month",
+      "actual": "omits the numeric value because the initial render does not evaluate the date construction and accessor",
+      "fixtures": [
+        "server-value-component-const-date-day",
+        "server-value-component-const-date-month",
+        "server-value-memo-body-date-day",
+        "server-value-memo-body-date-month",
+        "server-value-signal-seed-date-day",
+        "server-value-signal-seed-date-month"
+      ],
+      "adapters": [
+        "hono",
+        "blade",
+        "erb",
+        "go-template",
+        "jinja",
+        "minijinja",
+        "mojolicious",
+        "pebble",
+        "twig",
+        "xslate"
+      ]
+    },
     "context-consumer-in-provider-component-children": {
       "title": "Context consumer passed as children to a component that provides the context",
       "kind": "silent",
@@ -27607,6 +29695,30 @@
         "go-template"
       ]
     },
+    "imported-helper-initial-value": {
+      "title": "An imported helper supplies an initial value",
+      "kind": "silent",
+      "given": "a component const, memo or signal seed calls an imported function",
+      "expected": "the value returned by the imported function",
+      "actual": "omits the initial value because the template has no binding for the imported helper",
+      "fixtures": [
+        "server-value-component-const-imported-helper",
+        "server-value-memo-body-imported-helper",
+        "server-value-signal-seed-imported-helper"
+      ],
+      "adapters": [
+        "hono",
+        "blade",
+        "erb",
+        "go-template",
+        "jinja",
+        "minijinja",
+        "mojolicious",
+        "pebble",
+        "twig",
+        "xslate"
+      ]
+    },
     "index-read-capitalised-key-only": {
       "title": "Lowercase index key on an object holding only the capitalised key",
       "kind": "silent",
@@ -27879,16 +29991,26 @@
       ]
     },
     "memo-void-operand": {
-      "title": "A memo body reading a `void` expression",
+      "title": "An initial value reading a `void` expression",
       "kind": "silent",
-      "given": "a memo body that reads `void <expr>` and falls back from it (`createMemo(() => (void 0) ?? 'a')`), read on the server",
+      "given": "a component const, signal seed or memo body that reads `void <expr>` and falls back from it (`createMemo(() => (void 0) ?? 'a')`), read on the server",
       "expected": "the read renders the fallback (`a`)",
       "actual": "renders the slot empty",
       "fixtures": [
-        "memo-void-nullish-fallback"
+        "memo-void-nullish-fallback",
+        "server-value-component-const-void-nullish",
+        "server-value-signal-seed-void-nullish"
       ],
       "adapters": [
-        "go-template"
+        "blade",
+        "erb",
+        "go-template",
+        "jinja",
+        "minijinja",
+        "mojolicious",
+        "pebble",
+        "twig",
+        "xslate"
       ]
     },
     "module-const-array-member-signal-seed": {
@@ -27911,11 +30033,18 @@
       "kind": "silent",
       "given": "a module-scope array literal const with a method called on it in a template position (`const QS = ['a', 'b']`, `QS.join('-')`, `QS.includes('a')`)",
       "expected": "the method's result (`'a-b'`, `true`)",
-      "actual": "renders the result empty or false, or fails the render, since the call reads the const as a template variable the backend does not bind",
+      "actual": "renders an empty or incorrect result, or fails the render, since the call reads the const as a template variable the backend does not bind",
       "fixtures": [
-        "module-const-array-method-call"
+        "data-table-filtering-demo",
+        "data-table-selection-demo",
+        "module-const-array-method-call",
+        "server-value-component-const-module-map-false",
+        "server-value-memo-body-module-filter-signal",
+        "server-value-memo-body-module-map-false",
+        "server-value-signal-seed-module-map-false"
       ],
       "adapters": [
+        "hono",
         "blade",
         "erb",
         "go-template",
@@ -27962,6 +30091,97 @@
         "go-template"
       ]
     },
+    "module-helper-argument-seed": {
+      "title": "A seed calls a module helper with a prop",
+      "kind": "silent",
+      "given": "a memo or signal seed passes a prop to a module helper",
+      "expected": "the result of applying the helper to the supplied prop",
+      "actual": "omits the computed value because the seed does not evaluate the helper with its argument",
+      "fixtures": [
+        "server-value-memo-body-module-helper-argument",
+        "server-value-signal-seed-module-helper-argument"
+      ],
+      "adapters": [
+        "blade",
+        "erb",
+        "go-template",
+        "jinja",
+        "minijinja",
+        "mojolicious",
+        "pebble",
+        "twig",
+        "xslate"
+      ]
+    },
+    "module-number-rounded-seed": {
+      "title": "A seed rounds a product involving a module constant",
+      "kind": "silent",
+      "given": "a memo or signal seed applies Math.round to a product containing a module constant",
+      "expected": "the rounded product",
+      "actual": "omits the rounded result because the seed does not evaluate the calculation over the module binding",
+      "fixtures": [
+        "server-value-memo-body-module-math-round",
+        "server-value-signal-seed-module-math-round"
+      ],
+      "adapters": [
+        "blade",
+        "erb",
+        "go-template",
+        "jinja",
+        "minijinja",
+        "mojolicious",
+        "pebble",
+        "twig",
+        "xslate"
+      ]
+    },
+    "module-record-prop-lookup": {
+      "title": "A server value selects a module record member by prop",
+      "kind": "silent",
+      "given": "a seed or memo indexes a module record using a key derived from caller props",
+      "expected": "the member selected by the supplied prop, including non-default variant classes",
+      "actual": "renders a missing or default value because the initial read does not resolve the lookup for the caller",
+      "fixtures": [
+        "server-value-memo-body-module-record-prop",
+        "server-value-signal-seed-module-record-prop",
+        "toggle"
+      ],
+      "adapters": [
+        "blade",
+        "erb",
+        "go-template",
+        "jinja",
+        "minijinja",
+        "mojolicious",
+        "pebble",
+        "twig",
+        "xslate"
+      ]
+    },
+    "module-record-values-reduction": {
+      "title": "A callback reduces the values of a module record",
+      "kind": "silent",
+      "given": "an initializer sums the numbers returned by Object.values on a module record",
+      "expected": "the sum of the record values",
+      "actual": "omits the sum because the initializer does not lower the enumeration and reduction",
+      "fixtures": [
+        "server-value-component-const-object-values-reduce",
+        "server-value-memo-body-object-values-reduce",
+        "server-value-signal-seed-object-values-reduce"
+      ],
+      "adapters": [
+        "hono",
+        "blade",
+        "erb",
+        "go-template",
+        "jinja",
+        "minijinja",
+        "mojolicious",
+        "pebble",
+        "twig",
+        "xslate"
+      ]
+    },
     "module-scope-helper-call": {
       "title": "Module-scope helper called from a template position",
       "kind": "refusal",
@@ -27988,6 +30208,7 @@
         "module-helper-reads-module-const-values",
         "server-value-child-prop-module-helper",
         "server-value-component-const-module-helper",
+        "server-value-component-const-module-helper-argument",
         "server-value-module-const-module-helper"
       ],
       "adapters": [
@@ -28466,6 +30687,27 @@
         "go-template"
       ]
     },
+    "provider-context-memo": {
+      "title": "A memo reads a provider value",
+      "kind": "silent",
+      "given": "a child memo reads a field from an enclosing context provider",
+      "expected": "the field supplied by the enclosing provider",
+      "actual": "omits the provided field because the memo seed does not resolve the provider binding",
+      "fixtures": [
+        "server-value-extra-provider-context"
+      ],
+      "adapters": [
+        "blade",
+        "erb",
+        "go-template",
+        "jinja",
+        "minijinja",
+        "mojolicious",
+        "pebble",
+        "twig",
+        "xslate"
+      ]
+    },
     "received-markup-in-attribute": {
       "title": "Markup a component receives bound into an attribute",
       "kind": "silent",
@@ -28680,6 +30922,27 @@
       "actual": "renders the child with the prop absent (empty text, or `0` where the backend has a zero value), or throws because the template never binds the const",
       "fixtures": [
         "signal-const-object-child-prop"
+      ],
+      "adapters": [
+        "blade",
+        "erb",
+        "go-template",
+        "jinja",
+        "minijinja",
+        "mojolicious",
+        "pebble",
+        "twig",
+        "xslate"
+      ]
+    },
+    "signal-seed-earlier-memo": {
+      "title": "A signal initializer calls an earlier memo",
+      "kind": "silent",
+      "given": "a signal seed calls an earlier memo that depends on a prop",
+      "expected": "the signal starts with the memo value for the current props",
+      "actual": "omits the computed value because the signal initializer does not resolve the earlier memo",
+      "fixtures": [
+        "server-value-extra-earlier-memo-signal"
       ],
       "adapters": [
         "blade",

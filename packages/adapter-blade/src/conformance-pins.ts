@@ -10,6 +10,7 @@
 import type { ConformancePins } from '@barefootjs/jsx'
 
 export const conformancePins: ConformancePins = {
+  'server-value-component-const-module-helper-argument': [{ code: 'BF101', severity: 'error', limitation: 'module-scope-helper-call' }],
   'server-value-child-prop-module-helper': [{ code: 'BF101', severity: 'error', limitation: 'module-scope-helper-call', unescapable: true }],
   'server-value-child-prop-typeof-out-of-vocabulary': [{ code: 'BF101', severity: 'error', limitation: 'server-read-unlowered-operator', unescapable: true }],
   'server-value-component-const-method-out-of-vocabulary': [{ code: 'BF101', severity: 'error', limitation: 'unlowered-method-call', unescapable: true }],
