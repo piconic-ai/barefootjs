@@ -21,9 +21,13 @@ import { describe, test, expect } from 'bun:test'
 import { analyzeComponent } from '../analyzer'
 import { buildMetadata } from '../compiler'
 
+/**
+ * `defaultLoc` (the declaration site, read by the server-value ledger) is out
+ * of scope for these pins, so it is dropped from the compared entries.
+ */
 function propsParamsFor(source: string) {
   const ctx = analyzeComponent(source, 'test.tsx')
-  return buildMetadata(ctx).propsParams
+  return buildMetadata(ctx).propsParams.map(({ defaultLoc: _defaultLoc, ...param }) => param)
 }
 
 describe('body-destructured prop defaults overlay onto propsParams (#2943)', () => {
