@@ -562,6 +562,13 @@ export function computeSsrSeedPlan(metadata: IRMetadata): SsrSeedPlan {
     available.add(memo.name)
   }
 
+  appendGetterAliasSteps(metadata, steps, available)
+  attachDeclarationLocations(metadata, steps)
+  return Object.keys(staticSignalInputs).length ? { baseScope, steps, staticSignalInputs } : { baseScope, steps }
+}
+
+/** Append getter aliases after the declarations they can reference. */
+function appendGetterAliasSteps(metadata: IRMetadata, steps: SsrSeedStep[], available: Set<string>): void {
   // A getter alias names the live binding, not its pre-recompute default.
   // Seed aliases after every signal/memo so stash adapters do not freeze an
   // unresolved prop-derived memo before its runtime value is available.
@@ -572,8 +579,6 @@ export function computeSsrSeedPlan(metadata: IRMetadata): SsrSeedPlan {
     steps.push(classify(alias, 'memo', `${origin}()`, parsed, available))
     available.add(alias)
   }
-  attachDeclarationLocations(metadata, steps)
-  return Object.keys(staticSignalInputs).length ? { baseScope, steps, staticSignalInputs } : { baseScope, steps }
 }
 
 function attachDeclarationLocations(metadata: IRMetadata, steps: SsrSeedStep[]) {

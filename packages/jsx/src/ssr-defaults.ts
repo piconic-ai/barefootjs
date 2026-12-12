@@ -362,15 +362,13 @@ export function evaluateSeeds(metadata: IRMetadata, { strict = false }: { strict
   return evaluateSeedBindings(metadata, strict ? 'strict' : 'lenient')
 }
 
-function evaluateSeedBindings(metadata: IRMetadata, mode: 'strict' | 'lenient' | 'stash'): SeedEvaluation {
-  const strict = mode === 'strict'
+/** Evaluate module constants in declaration order before component seeds read them. */
+function moduleSeedBindings(metadata: IRMetadata, strict: boolean, vocabulary: Vocabulary): Record<string, EvalResult> {
   const propsLike = new Set<string>()
   if (metadata.propsObjectName) propsLike.add(metadata.propsObjectName)
   for (const p of metadata.propsParams) propsLike.add(p.name)
 
   const bindings: Record<string, EvalResult> = {}
-  const resolve = localBindings({ ...metadata, localConstants: metadata.localConstants ?? [] })
-  const vocabulary = seedVocabulary(metadata, resolve, mode !== 'stash')
   // (#checkbox) Seed module-scope constants so a memo template-literal that
   // references them resolves to a concrete string. Checkbox's `classes` memo
   // interpolates `baseClasses` / `focusClasses` / `errorClasses` (pure string
@@ -386,6 +384,14 @@ function evaluateSeedBindings(metadata: IRMetadata, mode: 'strict' | 'lenient' |
     if (v !== UNRESOLVED) bindings[c.name] = v
     else seedExpandedArray(c, bindings)
   }
+  return bindings
+}
+
+function evaluateSeedBindings(metadata: IRMetadata, mode: 'strict' | 'lenient' | 'stash'): SeedEvaluation {
+  const strict = mode === 'strict'
+  const resolve = localBindings({ ...metadata, localConstants: metadata.localConstants ?? [] })
+  const vocabulary = seedVocabulary(metadata, resolve, mode !== 'stash')
+  const bindings = moduleSeedBindings(metadata, strict, vocabulary)
   // Signals and memos read the names their component scope binds (#3721).
   const scope = componentEvalScope(metadata, bindings, strict, vocabulary, resolve)
   const readSeed = seedReader(mode === 'stash' ? metadata.ssrSeedPlan : undefined)
@@ -1279,10 +1285,8 @@ function evalMapBody(body: ts.ConciseBody, ctx: EvalContext): EvalResult {
   return result === NO_RETURN ? UNRESOLVED : result
 }
 
-function evalMap(node: ts.CallExpression, receiver: ts.Expression, ctx: EvalContext): EvalResult {
-  const arrow = node.arguments[0]
-  if (!arrow || !ts.isArrowFunction(arrow) || arrow.modifiers?.length) return UNRESOLVED
-  if (!ctx.extended && (arrow.parameters.length !== 1 || ts.isBlock(arrow.body))) return UNRESOLVED
+/** Collect parameter names only for map callbacks the evaluator can bind. */
+function mapParameterNames(arrow: ts.ArrowFunction, ctx: EvalContext): string[] | typeof UNRESOLVED {
   const names: string[] = []
   for (const param of arrow.parameters) {
     if (!ts.isIdentifier(param.name) || (param.initializer && (ctx.strict || arrow.parameters.length !== 1)) || param.dotDotDotToken) return UNRESOLVED
@@ -1292,6 +1296,15 @@ function evalMap(node: ts.CallExpression, receiver: ts.Expression, ctx: EvalCont
     const reads = extractFreeIdentifiersFromNode(arrow.body)
     if (names.some(name => reads.has(name))) return UNRESOLVED
   }
+  return names
+}
+
+function evalMap(node: ts.CallExpression, receiver: ts.Expression, ctx: EvalContext): EvalResult {
+  const arrow = node.arguments[0]
+  if (!arrow || !ts.isArrowFunction(arrow) || arrow.modifiers?.length) return UNRESOLVED
+  if (!ctx.extended && (arrow.parameters.length !== 1 || ts.isBlock(arrow.body))) return UNRESOLVED
+  const names = mapParameterNames(arrow, ctx)
+  if (names === UNRESOLVED) return UNRESOLVED
   const array = evaluateNode(receiver, ctx)
   if (!Array.isArray(array)) return UNRESOLVED
   const bindings = { ...ctx.bindings }
