@@ -8,7 +8,11 @@ export default defineConfig({
   retries: process.env.CI ? 2 : 0,
   // Use single worker to avoid conflicts with shared server state (/api/todos/reset)
   workers: process.env.CI ? 1 : undefined,
-  reporter: 'html',
+  // `list` prints each test as it starts/finishes, so a stalled run names the
+  // test it is stuck on; `html` alone prints nothing until the run ends.
+  reporter: process.env.CI ? [['list'], ['html']] : 'html',
+  // Fail fast instead of hanging until the job's 25-minute timeout.
+  globalTimeout: process.env.CI ? 5 * 60 * 1000 : undefined,
   use: {
     baseURL: 'http://localhost:3016',
     trace: 'on-first-retry',
