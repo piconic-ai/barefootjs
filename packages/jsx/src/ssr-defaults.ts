@@ -190,6 +190,9 @@ const FUNCTION_MEMBER = Symbol('function-member')
 interface EvalContext {
   /** Strict returns the JS value or UNRESOLVED, never another value. */
   strict?: boolean
+  /** The stash keeps its historical fallback vocabulary for unproven declarations. */
+  extended?: boolean
+  globalMath?: boolean
   /** Only the root arrow of a memo computation is invoked. */
   memoComputation?: boolean
   /** Identifier name → previously-resolved value (signal getters, memos). */
@@ -219,13 +222,13 @@ interface EvalContext {
  * so a module function reads the module's `label` beside a component const
  * of that name.
  */
-function componentEvalScope(metadata: IRMetadata, bindings: Record<string, EvalResult>, strict: boolean): Omit<EvalContext, 'bindings'> {
+function componentEvalScope(metadata: IRMetadata, bindings: Record<string, EvalResult>, strict: boolean, vocabulary: Pick<EvalContext, 'globalMath' | 'extended'>): Omit<EvalContext, 'bindings'> {
   const propsLike = new Set(templatePropReadParams(metadata).map(p => p.name))
   if (metadata.propsObjectName) propsLike.add(metadata.propsObjectName)
   const noProps: ReadonlySet<string> = new Set()
   const constants = metadata.localConstants ?? []
   const scopes: Record<LocalScope, Record<string, EvalResult>> = { component: bindings, module: { ...bindings } }
-  const calls = scopedCallEvaluator(localBindings({ ...metadata, localConstants: constants }), scopes, noProps, strict)
+  const calls = scopedCallEvaluator(localBindings({ ...metadata, localConstants: constants }), scopes, noProps, strict, vocabulary)
   for (const c of constants) {
     if (c.isModule && c.shadowedInComponent) delete bindings[c.name]
   }
@@ -234,10 +237,10 @@ function componentEvalScope(metadata: IRMetadata, bindings: Record<string, EvalR
     // A function-valued const is not its return value; a call of it is (`calls`).
     if (propsLike.has(c.name) || c.isFunctionValue) continue
     if (c.containsArrow && !functionsOnlyAsObjectMembers(c.value)) continue
-    const v = tryStaticEval(c.value, { strict, bindings, propsLike: noProps, calls: calls('component') })
+    const v = tryStaticEval(c.value, { strict, ...vocabulary, bindings, propsLike: noProps, calls: calls('component') })
     if (v !== UNRESOLVED) bindings[c.name] = v
   }
-  return { strict, propsLike, calls: calls('component') }
+  return { strict, ...vocabulary, propsLike, calls: calls('component') }
 }
 
 /**
@@ -252,6 +255,7 @@ function scopedCallEvaluator(
   scopes: Readonly<Record<LocalScope, Record<string, EvalResult>>>,
   propsLike: ReadonlySet<string>,
   strict: boolean,
+  vocabulary: Pick<EvalContext, 'globalMath' | 'extended'>,
 ): (from: LocalScope) => NonNullable<EvalContext['calls']> {
   const running = new Set<unknown>()
   const callsFrom = (from: LocalScope) => (name: string): EvalResult | typeof NOT_BOUND => {
@@ -261,7 +265,7 @@ function scopedCallEvaluator(
     if (call.kind === 'refuse' || running.has(binding)) return UNRESOLVED
     running.add(binding)
     try {
-      return tryStaticEval(stringifyParsedExpr(call.body), { strict, bindings: scopes[binding.scope], propsLike, calls: callsFrom(binding.scope) })
+      return tryStaticEval(stringifyParsedExpr(call.body), { strict, ...vocabulary, bindings: scopes[binding.scope], propsLike, calls: callsFrom(binding.scope) })
     } finally {
       running.delete(binding)
     }
@@ -314,6 +318,25 @@ function addPropSsrDefaults(
   }
 }
 
+function shadowsMath(metadata: IRMetadata): boolean {
+  return metadata.componentName === 'Math' || metadata.propsObjectName === 'Math' || metadata.propsParams.some(p => p.name === 'Math') ||
+    metadata.localConstants?.some(c => c.name === 'Math') ||
+    metadata.localFunctions?.some(f => f.name === 'Math') ||
+    metadata.signals.some(s => s.getter === 'Math' || s.setter === 'Math') ||
+    metadata.memos.some(m => m.name === 'Math') ||
+    (metadata.imports ?? []).some(i => i.specifiers.some(s => (s.alias ?? s.name) === 'Math'))
+}
+
+function seedReader(plan: IRMetadata['ssrSeedPlan']) {
+  const values = new Map<string, EvalResult>()
+  for (const step of plan?.steps ?? []) {
+    if (step.kind !== 'static') continue
+    values.set(`${step.origin}:${step.name}`, step.encoding ? decodeUndefinedMembers(step.value) : step.value)
+  }
+  return (key: string, expression: string, ctx: EvalContext) =>
+    values.has(key) ? values.get(key) : tryStaticEval(expression, ctx)
+}
+
 /** What {@link evaluateSeeds} resolved, by the name the template variable carries. */
 export interface SeedEvaluation {
   /** Each signal getter's initial value ({@link UNRESOLVED} when it has none). */
@@ -330,19 +353,21 @@ export interface SeedEvaluation {
  * string (#checkbox). Env signals and an elided async-factory getter have no
  * static value and are absent.
  *
- * The one evaluation behind both the SSR stash seeds (`extractSsrDefaults`,
- * default mode: the value when the caller passes nothing) and the plan's
- * decision that a derived step keeps its static seed (`computeSsrSeedPlan`,
- * `strict: true`: the JS value or UNRESOLVED). A step only the default mode
- * resolves is not constant in the plan, so the template computes it and the
- * stash default is never taken for its value.
+ * Strict evaluation supplies the plan. Stash extraction reuses each planned
+ * static value, including it in the environment for later declarations.
  */
 export function evaluateSeeds(metadata: IRMetadata, { strict = false }: { strict?: boolean } = {}): SeedEvaluation {
+  return evaluateSeedBindings(metadata, strict ? 'strict' : 'lenient')
+}
+
+function evaluateSeedBindings(metadata: IRMetadata, mode: 'strict' | 'lenient' | 'stash'): SeedEvaluation {
+  const strict = mode === 'strict'
   const propsLike = new Set<string>()
   if (metadata.propsObjectName) propsLike.add(metadata.propsObjectName)
   for (const p of metadata.propsParams) propsLike.add(p.name)
 
   const bindings: Record<string, EvalResult> = {}
+  const vocabulary = { globalMath: !shadowsMath(metadata), extended: mode !== 'stash' }
   // (#checkbox) Seed module-scope constants so a memo template-literal that
   // references them resolves to a concrete string. Checkbox's `classes` memo
   // interpolates `baseClasses` / `focusClasses` / `errorClasses` (pure string
@@ -354,23 +379,26 @@ export function evaluateSeeds(metadata: IRMetadata, { strict = false }: { strict
     if (!c.isModule || c.value === undefined) continue
     if (strict && ((c.declarationKind ?? 'const') !== 'const' || c.mutatedAfterDeclaration)) continue
     if (c.name in bindings) continue
-    const v = tryStaticEval(c.value, { strict, bindings, propsLike })
+    const v = tryStaticEval(c.value, { strict, ...vocabulary, bindings, propsLike })
     if (v !== UNRESOLVED) bindings[c.name] = v
     else seedExpandedArray(c, bindings)
   }
   // Signals and memos read the names their component scope binds (#3721).
-  const scope = componentEvalScope(metadata, bindings, strict)
+  const scope = componentEvalScope(metadata, bindings, strict, vocabulary)
+  const readSeed = seedReader(mode === 'stash' ? metadata.ssrSeedPlan : undefined)
   const signals = new Map<string, EvalResult>()
   for (const sig of metadata.signals) {
     if (!sig.getter || sig.isModule || sig.envReader || isElidedFactoryGetter(sig)) continue
-    const value = tryStaticEval(sig.initialValue, { ...scope, bindings })
+    const key = `signal:${sig.getter}`
+    const value = readSeed(key, sig.initialValue, { ...scope, bindings })
     signals.set(sig.getter, value)
     bindings[sig.getter] = value
   }
   const memos = new Map<string, EvalResult>()
   for (const memo of metadata.memos) {
     if (memo.isModule) continue
-    const value = tryStaticEval(memo.computation, { ...scope, bindings, memoComputation: true })
+    const key = `memo:${memo.name}`
+    const value = readSeed(key, memo.computation, { ...scope, bindings, memoComputation: true })
     memos.set(memo.name, value)
     bindings[memo.name] = value
   }
@@ -378,7 +406,9 @@ export function evaluateSeeds(metadata: IRMetadata, { strict = false }: { strict
 }
 
 /**
- * Extract a JSON-encodable defaults map for the SSR stash.
+ * Extract a JSON-encodable defaults map for the SSR stash. Static signal and
+ * memo entries use their plan value. Lenient evaluation supplies prop defaults,
+ * derived pre-seeds and the declaration seeds of unread bindings.
  *
  * The result keys are the template variables the generated SSR
  * template references — every destructured prop parameter plus every
@@ -419,7 +449,7 @@ export function extractSsrDefaults(metadata: IRMetadata): Record<string, SsrDefa
 
   // Signal initial values, in declaration order, as `evaluateSeeds` resolved
   // them (each one joins the bindings the next signal / memo reads).
-  const seeds = evaluateSeeds(metadata)
+  const seeds = evaluateSeedBindings(metadata, 'stash')
   // Component-scope const locals, for the transitive prop-reference
   // resolution both `referencesOwnProp` calls below and the bare-props
   // safety net (further down) use — computed once so every caller shares
@@ -836,8 +866,8 @@ function isStoredFunction(expression: ts.Expression): boolean {
  * so), {@link UNRESOLVED} for a function member, whose value is the function
  * and not anything a template holds.
  */
-function ownMember(base: object, key: string): EvalResult {
-  if (!Object.prototype.hasOwnProperty.call(base, key)) return undefined
+function ownMember(base: object, key: string, strict = false): EvalResult {
+  if (!Object.prototype.hasOwnProperty.call(base, key)) return strict && key in base ? UNRESOLVED : undefined
   const member = (base as Record<string, unknown>)[key]
   return member === FUNCTION_MEMBER ? UNRESOLVED : member
 }
@@ -927,9 +957,9 @@ function tryStaticEval(expr: string, ctx: EvalContext): EvalResult {
   if (ctx.memoComputation) {
     const root = unwrapJsxTransparent(node)
     if (ts.isArrowFunction(root)) return evalArrow(root, ctx)
-    return evalNode(root, { ...ctx, memoComputation: false })
+    return evaluateNode(root, { ...ctx, memoComputation: false })
   }
-  return evalNode(node, ctx)
+  return evaluateNode(node, ctx)
 }
 
 /**
@@ -967,9 +997,9 @@ function evalStatementsForReturn(
     if (ts.isVariableStatement(stmt)) {
       bindLocals(stmt, ctx, scopes)
     } else if (ts.isReturnStatement(stmt)) {
-      return stmt.expression ? evalNode(stmt.expression, ctx) : UNRESOLVED
+      return stmt.expression ? evaluateNode(stmt.expression, ctx) : UNRESOLVED
     } else if (ts.isIfStatement(stmt)) {
-      const cond = evalNode(stmt.expression, ctx)
+      const cond = evaluateNode(stmt.expression, ctx)
       if (cond === UNRESOLVED) return UNRESOLVED
       const branch = cond ? stmt.thenStatement : stmt.elseStatement
       if (branch) {
@@ -1002,7 +1032,7 @@ function bindLocals(stmt: ts.VariableStatement, ctx: EvalContext, scopes: Readon
     // `var v` alone assigns nothing: `v` keeps its hoisted `undefined`, or
     // the value an earlier `var v = …` gave it.
     if (isVar && !d.initializer) continue
-    const v = ts.isIdentifier(d.name) && d.initializer ? evalNode(d.initializer, ctx) : UNRESOLVED
+    const v = ts.isIdentifier(d.name) && d.initializer ? evaluateNode(d.initializer, ctx) : UNRESOLVED
     for (const name of bindingNames(d.name)) {
       ctx.bindings[name] = v
       if (isVar) for (const scope of scopes) scope[name] = v
@@ -1106,7 +1136,7 @@ function unboundRead(ctx: EvalContext): typeof UNRESOLVED | undefined {
  * member of a resolved plain object.
  */
 function evalPropertyAccess(node: ts.PropertyAccessExpression, ctx: EvalContext): EvalResult {
-  const baseResult = evalNode(node.expression, ctx)
+  const baseResult = evaluateNode(node.expression, ctx)
   // `props.X` / `props?.X` — read of a binding we know nothing about, so
   // resolve to `undefined`. Chained access (`a.b.c`) collapses the same way
   // because the base read is already undefined.
@@ -1130,11 +1160,11 @@ function evalPropertyAccess(node: ts.PropertyAccessExpression, ctx: EvalContext)
   // `.map()` callback param bound to one element (#2696's `t.a`). Missing
   // key → JS `undefined`, mirroring `isElementAccessExpression`'s own
   // missing-key handling above.
-  return ownMember(baseResult, node.name.text)
+  return ownMember(baseResult, node.name.text, ctx.strict)
 }
 
 function evalLogical(node: ts.BinaryExpression, op: ts.LogicalOperator | ts.SyntaxKind.QuestionQuestionToken, ctx: EvalContext): EvalResult {
-  const left = evalNode(node.left, ctx)
+  const left = evaluateNode(node.left, ctx)
   if (left === UNRESOLVED) {
     if (ctx.strict || op === ts.SyntaxKind.AmpersandAmpersandToken) return UNRESOLVED
   } else {
@@ -1150,12 +1180,12 @@ function evalLogical(node: ts.BinaryExpression, op: ts.LogicalOperator | ts.Synt
         break
     }
   }
-  return evalNode(node.right, ctx)
+  return evaluateNode(node.right, ctx)
 }
 
 function evalArrow(node: ts.ArrowFunction, { memoComputation, ...ctx }: EvalContext): EvalResult {
   if (node.parameters.length !== 0 || (ctx.strict && !memoComputation)) return UNRESOLVED
-  if (!ts.isBlock(node.body)) return evalNode(node.body, ctx)
+  if (!ts.isBlock(node.body)) return evaluateNode(node.body, ctx)
   const localCtx = { ...ctx, bindings: functionBodyBindings(ctx.bindings, node.body.statements) }
   const result = evalStatementsForReturn(node.body.statements, localCtx)
   return result === NO_RETURN ? UNRESOLVED : result
@@ -1171,17 +1201,96 @@ function evalContainerMember(
     (ctx.strict || container === 'object') && isStoredFunction(ctx.strict ? unwrapJsxTransparent(node) : node)
   )
   if (storedFunction) return { value: ctx.strict ? UNRESOLVED : FUNCTION_MEMBER }
-  const value = evalNode(node, ctx)
+  const value = evaluateNode(node, ctx)
   return value === UNRESOLVED ? undefined : { value }
+}
+
+function seedNumber(value: unknown): value is number {
+  return typeof value === 'number' && Number.isFinite(value) && !Object.is(value, -0)
+}
+
+const relations = new Map<ts.SyntaxKind, (a: number | string, b: number | string) => boolean>([
+  [ts.SyntaxKind.LessThanToken, (a, b) => a < b],
+  [ts.SyntaxKind.LessThanEqualsToken, (a, b) => a <= b],
+  [ts.SyntaxKind.GreaterThanToken, (a, b) => a > b],
+  [ts.SyntaxKind.GreaterThanEqualsToken, (a, b) => a >= b],
+])
+
+function evalRelation(op: ts.SyntaxKind, left: EvalResult, right: EvalResult, ctx: EvalContext): EvalResult {
+  if (!ctx.extended) return UNRESOLVED
+  if ((seedNumber(left) && seedNumber(right)) || (typeof left === 'string' && typeof right === 'string')) {
+    return relations.get(op)?.(left, right) ?? UNRESOLVED
+  }
+  return UNRESOLVED
+}
+
+const mathFunctions = new Map<string, (...args: number[]) => number>([
+  ['round', Math.round], ['floor', Math.floor], ['ceil', Math.ceil], ['trunc', Math.trunc],
+  ['abs', Math.abs], ['min', Math.min], ['max', Math.max],
+])
+
+function evalMath(node: ts.CallExpression, ctx: EvalContext): EvalResult {
+  const callee = node.expression
+  if (!ts.isPropertyAccessExpression(callee) || !ts.isIdentifier(callee.expression) ||
+      !ctx.globalMath || callee.expression.text !== 'Math' || 'Math' in ctx.bindings || ctx.propsLike.has('Math')) return UNRESOLVED
+  if (!ctx.extended) return UNRESOLVED
+  const fn = mathFunctions.get(callee.name.text)
+  if (!fn) return UNRESOLVED
+  const args = node.arguments.map(arg => evaluateNode(arg, ctx))
+  if (!args.every(seedNumber)) return UNRESOLVED
+  const value = fn(...args)
+  return seedNumber(value) ? value : UNRESOLVED
+}
+
+function evalMapBody(body: ts.ConciseBody, ctx: EvalContext): EvalResult {
+  if (!ts.isBlock(body)) return evaluateNode(body, ctx)
+  const bindings = functionBodyBindings(ctx.bindings, body.statements)
+  const result = evalStatementsForReturn(body.statements, { ...ctx, bindings })
+  return result === NO_RETURN ? UNRESOLVED : result
+}
+
+function evalMap(node: ts.CallExpression, receiver: ts.Expression, ctx: EvalContext): EvalResult {
+  const arrow = node.arguments[0]
+  if (!arrow || !ts.isArrowFunction(arrow) || arrow.modifiers?.length) return UNRESOLVED
+  if (!ctx.extended && (arrow.parameters.length !== 1 || ts.isBlock(arrow.body))) return UNRESOLVED
+  const names: string[] = []
+  for (const param of arrow.parameters) {
+    if (!ts.isIdentifier(param.name) || (param.initializer && (ctx.strict || arrow.parameters.length !== 1)) || param.dotDotDotToken) return UNRESOLVED
+    names.push(param.name.text)
+  }
+  if (names.length > 1 || ts.isBlock(arrow.body)) {
+    const reads = extractFreeIdentifiersFromNode(arrow.body)
+    if (names.some(name => reads.has(name))) return UNRESOLVED
+  }
+  const array = evaluateNode(receiver, ctx)
+  if (!Array.isArray(array)) return UNRESOLVED
+  const bindings = { ...ctx.bindings }
+  for (const name of names) bindings[name] = UNRESOLVED
+  const result: unknown[] = []
+  for (const item of array) {
+    // Preserve the established one-parameter element mapping. Additional
+    // parameters may be declared only when the result is independent of them.
+    if (names.length === 1) bindings[names[0]!] = item
+    const value = evalMapBody(arrow.body, { ...ctx, bindings })
+    if (value === UNRESOLVED) return UNRESOLVED
+    result.push(value)
+  }
+  return result
+}
+
+function evaluateNode(node: ts.Expression, ctx: EvalContext): EvalResult {
+  if (ts.isVoidExpression(node)) return ctx.extended && evaluateNode(node.expression, ctx) !== UNRESOLVED ? undefined : UNRESOLVED
+  const value = evalNode(node, ctx)
+  return ctx.strict && typeof value === 'number' && !seedNumber(value) ? UNRESOLVED : value
 }
 
 function evalNode(node: ts.Expression, ctx: EvalContext): EvalResult {
   // Strip parentheses / `as` / `satisfies` — they don't affect the value.
-  if (ts.isParenthesizedExpression(node)) return evalNode(node.expression, ctx)
-  if (ts.isAsExpression(node)) return evalNode(node.expression, ctx)
-  if (ts.isSatisfiesExpression(node)) return evalNode(node.expression, ctx)
-  if (ts.isTypeAssertionExpression(node)) return evalNode(node.expression, ctx)
-  if (ts.isNonNullExpression(node)) return evalNode(node.expression, ctx)
+  if (ts.isParenthesizedExpression(node)) return evaluateNode(node.expression, ctx)
+  if (ts.isAsExpression(node)) return evaluateNode(node.expression, ctx)
+  if (ts.isSatisfiesExpression(node)) return evaluateNode(node.expression, ctx)
+  if (ts.isTypeAssertionExpression(node)) return evaluateNode(node.expression, ctx)
+  if (ts.isNonNullExpression(node)) return evaluateNode(node.expression, ctx)
 
   if (ts.isArrowFunction(node)) return evalArrow(node, ctx)
 
@@ -1199,7 +1308,7 @@ function evalNode(node: ts.Expression, ctx: EvalContext): EvalResult {
   }
 
   if (ts.isPrefixUnaryExpression(node)) {
-    const arg = evalNode(node.operand, ctx)
+    const arg = evaluateNode(node.operand, ctx)
     if (arg === UNRESOLVED) return UNRESOLVED
     switch (node.operator) {
       case ts.SyntaxKind.MinusToken:
@@ -1249,15 +1358,15 @@ function evalNode(node: ts.Expression, ctx: EvalContext): EvalResult {
     // Index into a resolved object / array with a resolved scalar key — the
     // Toggle `classes` memo's `variantClasses[variant]` where `variantClasses`
     // is a seeded module-const object and `variant` resolved to `'default'`.
-    const base = evalNode(node.expression, ctx)
+    const base = evaluateNode(node.expression, ctx)
     if (base === undefined) return unboundRead(ctx)
     if (base === UNRESOLVED || base === null || typeof base !== 'object') return UNRESOLVED
     if (!node.argumentExpression) return UNRESOLVED
-    const key = evalNode(node.argumentExpression, ctx)
+    const key = evaluateNode(node.argumentExpression, ctx)
     if (!isIndexKey(key)) return UNRESOLVED
     const k = String(key as string | number)
     // Missing key → JS `undefined` (the `??`/`||` defaulting flows through it).
-    return ownMember(base, k)
+    return ownMember(base, k, ctx.strict)
   }
 
   if (ts.isPropertyAccessExpression(node)) return evalPropertyAccess(node, ctx)
@@ -1267,38 +1376,12 @@ function evalNode(node: ts.Expression, ctx: EvalContext): EvalResult {
     // pattern (`count() * 2` in a memo).
     const zeroArg = zeroArgCallResult(node, ctx)
     if (zeroArg !== NOT_BOUND) return zeroArg
-    // `<array>.map(cb)` — a single-param, expression-bodied arrow over a
-    // resolved array receiver; anything else (block body, multi-param,
-    // non-array receiver) stays `UNRESOLVED`, same conservative narrowing as
-    // every other arm here. A `derived` step with empty `frees` gets no
-    // in-template recompute (#2696), so this static value is what production
-    // actually reads.
     if (
       ts.isPropertyAccessExpression(node.expression) &&
       node.expression.name.text === 'map' &&
       node.arguments.length === 1
     ) {
-      const arrow = node.arguments[0]
-      if (
-        ts.isArrowFunction(arrow) &&
-        arrow.parameters.length === 1 &&
-        ts.isIdentifier(arrow.parameters[0].name) &&
-        !ts.isBlock(arrow.body)
-      ) {
-        const recv = evalNode(node.expression.expression, ctx)
-        if (Array.isArray(recv)) {
-          const paramName = (arrow.parameters[0].name as ts.Identifier).text
-          const mapped: unknown[] = []
-          for (const item of recv) {
-            const localBindings: Record<string, EvalResult> = { ...ctx.bindings, [paramName]: item }
-            const v = evalNode(arrow.body as ts.Expression, { ...ctx, bindings: localBindings })
-            if (v === UNRESOLVED) return UNRESOLVED
-            mapped.push(v)
-          }
-          return mapped
-        }
-      }
-      return UNRESOLVED
+      return evalMap(node, node.expression.expression, ctx)
     }
     // `<array>.join(<sep?>)` — evaluate when the receiver resolves to an array
     // and the separator (default `,`) is a string. Covers `stateClasses =
@@ -1307,11 +1390,11 @@ function evalNode(node: ts.Expression, ctx: EvalContext): EvalResult {
       ts.isPropertyAccessExpression(node.expression) &&
       node.expression.name.text === 'join'
     ) {
-      const recv = evalNode(node.expression.expression, ctx)
+      const recv = evaluateNode(node.expression.expression, ctx)
       if (Array.isArray(recv)) {
         let sep = ','
         if (node.arguments.length >= 1) {
-          const sepVal = evalNode(node.arguments[0], ctx)
+          const sepVal = evaluateNode(node.arguments[0], ctx)
           if (typeof sepVal !== 'string') return UNRESOLVED
           sep = sepVal
         }
@@ -1319,13 +1402,13 @@ function evalNode(node: ts.Expression, ctx: EvalContext): EvalResult {
       }
       return UNRESOLVED
     }
-    return UNRESOLVED
+    return evalMath(node, ctx)
   }
 
   if (ts.isConditionalExpression(node)) {
-    const cond = evalNode(node.condition, ctx)
+    const cond = evaluateNode(node.condition, ctx)
     if (cond === UNRESOLVED) return UNRESOLVED
-    return cond ? evalNode(node.whenTrue, ctx) : evalNode(node.whenFalse, ctx)
+    return cond ? evaluateNode(node.whenTrue, ctx) : evaluateNode(node.whenFalse, ctx)
   }
 
   if (ts.isBinaryExpression(node)) {
@@ -1335,8 +1418,8 @@ function evalNode(node: ts.Expression, ctx: EvalContext): EvalResult {
       return evalLogical(node, op, ctx)
     }
 
-    const l = evalNode(node.left, ctx)
-    const r = evalNode(node.right, ctx)
+    const l = evaluateNode(node.left, ctx)
+    const r = evaluateNode(node.right, ctx)
     if (!operandsReadable(op, l, r)) return UNRESOLVED
 
     switch (op) {
@@ -1359,7 +1442,7 @@ function evalNode(node: ts.Expression, ctx: EvalContext): EvalResult {
       case ts.SyntaxKind.ExclamationEqualsToken:
         return l !== r
     }
-    return UNRESOLVED
+    return evalRelation(op, l, r, ctx)
   }
 
   if (ts.isTemplateExpression(node)) {
@@ -1367,7 +1450,7 @@ function evalNode(node: ts.Expression, ctx: EvalContext): EvalResult {
     if (node.templateSpans.length === 0) return node.head.text
     let acc = node.head.text
     for (const span of node.templateSpans) {
-      const v = evalNode(span.expression, ctx)
+      const v = evaluateNode(span.expression, ctx)
       if (!isCoercedValue(v)) return UNRESOLVED
       acc += `${v ?? ''}${span.literal.text}`
     }

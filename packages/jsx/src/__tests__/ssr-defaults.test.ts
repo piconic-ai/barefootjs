@@ -74,6 +74,51 @@ describe('evaluateSeeds modes', () => {
     expect(evaluateSeeds(metadata, { strict: true }).signals.get('value')).toEqual(expected)
   })
 
+  test.each([
+    ['1 < 2', true], ["'b' <= 'a'", false], ['2 > 2', false], ["'aa' >= 'a'", true],
+    ['({}).toString ? 1 : 2', UNRESOLVED], ["({})['toString'] ? 1 : 2", UNRESOLVED],
+    ['1 < props.x', UNRESOLVED], ["1 < '2'", UNRESOLVED],
+    ['void 0', undefined], ["(void 0) ?? 'a'", 'a'],
+    ['Math.round(2.5)', 3], ['Math.floor(-1.2)', -2], ['Math.ceil(1.2)', 2],
+    ['Math.trunc(-1.9)', -1], ['Math.abs(-4)', 4], ['Math.min(4, 1)', 1], ['Math.max(1, 4)', 4],
+    ['Math.abs(-0)', UNRESOLVED], ['1e308 * 1e308', UNRESOLVED], ['-0', UNRESOLVED],
+    ['Math.round(-0.1)', UNRESOLVED], ["Math.abs('1')", UNRESOLVED], ['Math.min()', UNRESOLVED],
+    ['Math.floor(NaN)', UNRESOLVED], ['Math.max(1e309)', UNRESOLVED],
+    ['[1, 2].map(() => false)', [false, false]], ['[1].map((x, i) => 7)', [7]],
+    ['[1].map((x, i) => i)', UNRESOLVED], ['[1].map(() => { return 7 })', [7]],
+    ['[1].map(x => { return x })', UNRESOLVED],
+  ] as const)('strict vocabulary: %s', (expression, expected) => {
+    const metadata = metadataFor(`import { createSignal } from '@barefootjs/client'
+      function Example(props: { x: number }) {
+        const [value] = createSignal(${expression})
+        return <p>{value()}</p>
+      }`)
+    expect(evaluateSeeds(metadata, { strict: true }).signals.get('value')).toEqual(expected)
+  })
+
+  test('an unresolved opaque memo keeps its original stash fallback', () => {
+    const metadata = metadataFor(`import { createMemo } from '@barefootjs/client'
+      function Example(props: { x: string }) {
+        const v = createMemo(() => {
+          const parts: string[] = []
+          if (props.x) parts.push(props.x)
+          return parts.length > 0 ? parts.join(' ') : 'none'
+        })
+        return <p>{v()}</p>
+      }`)
+    expect(evaluateSeeds(metadata, { strict: true }).memos.get('v')).toBe(UNRESOLVED)
+    expect(extractSsrDefaults(metadata)?.v).toEqual({ value: null })
+  })
+
+  test('a component binding can shadow the global Math object', () => {
+    const metadata = metadataFor(`import { createSignal } from '@barefootjs/client'
+      function Example({ Math }: { Math: { abs(n: number): number } }) {
+        const [value] = createSignal(Math.abs(-4))
+        return <p>{value()}</p>
+      }`)
+    expect(evaluateSeeds(metadata, { strict: true }).signals.get('value')).toBe(UNRESOLVED)
+  })
+
   const memoCases = [
     ["() => [() => false].map(fn => fn() ? 'yes' : 'no')", ['no'], UNRESOLVED],
     ["() => [() => false].map(outer => outer() ? 'yes' : 'no')", ['yes'], UNRESOLVED],
