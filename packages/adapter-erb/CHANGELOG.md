@@ -1,5 +1,14 @@
 # @barefootjs/erb
 
+## 0.44.1
+
+### Patch Changes
+
+- e94954d: Record how each adapter settles the server-read plan steps; no output change.
+- 83fd96a: Each template adapter's published conformance pins and render divergences now cover the server-value matrix: which shapes of a value the server reads (a signal seed, memo body, component const, module const or child prop) it refuses with BF101, and which it renders wrongly without a diagnostic.
+- 08a79b6: Declare which server-value shape witnesses each template adapter refuses or renders differently from the reference.
+- @barefootjs/shared@0.44.1
+
 ## 0.44.0
 
 ### Minor Changes

@@ -1,5 +1,12 @@
 # @barefootjs/cli
 
+## 0.44.1
+
+### Patch Changes
+
+- @barefootjs/client@0.44.1
+  - @barefootjs/shared@0.44.1
+
 ## 0.44.0
 
 ### Patch Changes
