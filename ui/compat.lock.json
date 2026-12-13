@@ -21007,6 +21007,14 @@
           ]
         }
       },
+      "server-value-extra-module-object-identity": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "module-object-identity-seed"
+          ]
+        }
+      },
       "server-value-extra-provider-context": {
         "blade": {
           "kind": "render",
@@ -27025,6 +27033,10 @@
         "description": "Signal seed reads an earlier prop-dependent memo",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-earlier-memo-signal.ts"
       },
+      "server-value-extra-module-object-identity": {
+        "description": "Signal seed compares two reads of the same module object",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-module-object-identity.ts"
+      },
       "server-value-extra-provider-context": {
         "description": "Memo reads the label supplied by the enclosing provider",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-provider-context.ts"
@@ -29549,6 +29561,19 @@
       "fixtures": [
         "server-value-memo-body-module-math-round",
         "server-value-signal-seed-module-math-round"
+      ],
+      "adapters": [
+        "go-template"
+      ]
+    },
+    "module-object-identity-seed": {
+      "title": "A seed compares two reads of one module object",
+      "kind": "silent",
+      "given": "a seed or memo compares `DATA[0] === DATA[0]` (or `DATA.indexOf(DATA[0])`) over a module object literal const",
+      "expected": "the JavaScript result: one object, so the reads are identical (`same`)",
+      "actual": "the Go constructor renders the seed empty without a diagnostic; the other adapters keep the stash value",
+      "fixtures": [
+        "server-value-extra-module-object-identity"
       ],
       "adapters": [
         "go-template"
