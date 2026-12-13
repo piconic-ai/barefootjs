@@ -145,6 +145,7 @@ export const renderDivergences: RenderDivergences = {
   'server-value-signal-seed-object-values-reduce': { limitation: 'module-record-values-reduction' },
   'server-value-signal-seed-void-nullish': { limitation: 'memo-void-operand' },
   'server-value-extra-earlier-memo-signal': { limitation: 'signal-seed-earlier-memo' },
+  'server-value-extra-module-object-identity': { limitation: 'module-object-identity-seed' },
   'server-value-extra-provider-context': { limitation: 'provider-context-memo' },
   'server-value-child-prop-at-or': { limitation: 'static-seed-fallback-over-unresolved' },
   'server-value-component-const-filter-length': { limitation: 'component-const-callback-array-method' },

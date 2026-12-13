@@ -23104,6 +23104,28 @@
         "text"
       ]
     },
+    "server-value-extra-module-object-identity": {
+      "kinds": [
+        "array-literal",
+        "binary",
+        "call",
+        "conditional",
+        "identifier",
+        "literal",
+        "member",
+        "object-literal"
+      ],
+      "axes": [
+        "binary:===",
+        "literal:boolean",
+        "literal:number",
+        "literal:string",
+        "member:computed"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
     "server-value-extra-provider-context": {
       "kinds": [
         "call",
