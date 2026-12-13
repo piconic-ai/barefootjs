@@ -9,6 +9,8 @@ export const serverValueHoles: readonly string[] = [
   "packages/adapter-tests/fixtures/memo-object-body-reads-typeof-const/memo-object-body-reads-typeof-const.tsx#MemoObjectBodyReadsTypeofConst.memo:m",
   "packages/adapter-tests/fixtures/memo-typeof-block-statements/memo-typeof-block-statements.tsx#MemoTypeofBlockStatements.memo:kind",
   "packages/adapter-tests/fixtures/module-const-array-spread-unresolved/module-const-array-spread-unresolved.tsx#ModuleConstArraySpreadUnresolved.memo:n",
+  "packages/adapter-tests/fixtures/server-value-extra-module-loose-array-equality/server-value-extra-module-loose-array-equality.tsx#C.signal:v",
+  "packages/adapter-tests/fixtures/server-value-extra-module-object-getter-alias/server-value-extra-module-object-getter-alias.tsx#C.signal:v",
   "packages/adapter-tests/fixtures/server-value-extra-module-object-identity/server-value-extra-module-object-identity.tsx#C.signal:v",
   "packages/adapter-tests/fixtures/server-value-extra-provider-context/server-value-extra-provider-context.tsx#Reader.memo:label",
   "packages/adapter-tests/fixtures/server-value-memo-body-date-day/server-value-memo-body-date-day.tsx#C.memo:v",

@@ -21007,6 +21007,22 @@
           ]
         }
       },
+      "server-value-extra-module-loose-array-equality": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "module-object-identity-seed"
+          ]
+        }
+      },
+      "server-value-extra-module-object-getter-alias": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "module-object-identity-seed"
+          ]
+        }
+      },
       "server-value-extra-module-object-identity": {
         "go-template": {
           "kind": "render",
@@ -27033,6 +27049,14 @@
         "description": "Signal seed reads an earlier prop-dependent memo",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-earlier-memo-signal.ts"
       },
+      "server-value-extra-module-loose-array-equality": {
+        "description": "Signal seed uses JavaScript loose equality to compare a module array with a string",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-module-loose-array-equality.ts"
+      },
+      "server-value-extra-module-object-getter-alias": {
+        "description": "Signal seed compares a module record with a getter holding that record",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-module-object-getter-alias.ts"
+      },
       "server-value-extra-module-object-identity": {
         "description": "Signal seed compares two reads of the same module object",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-module-object-identity.ts"
@@ -29567,12 +29591,14 @@
       ]
     },
     "module-object-identity-seed": {
-      "title": "A seed compares two reads of one module object",
+      "title": "A seed observes the identity or coercion of a module object",
       "kind": "silent",
-      "given": "a seed or memo compares `DATA[0] === DATA[0]` (or `DATA.indexOf(DATA[0])`) over a module object literal const",
-      "expected": "the JavaScript result: one object, so the reads are identical (`same`)",
+      "given": "a seed or memo compares `DATA[0] === DATA[0]`, a getter holding `DATA[0]`, or coerces `DATA[0] == '1'` over a module object or array literal const",
+      "expected": "the JavaScript result: one object, so the reads are identical, and the array coerces to its string (`same`)",
       "actual": "renders the seed empty on Go without a diagnostic, where the other adapters keep the stash value",
       "fixtures": [
+        "server-value-extra-module-loose-array-equality",
+        "server-value-extra-module-object-getter-alias",
         "server-value-extra-module-object-identity"
       ],
       "adapters": [
