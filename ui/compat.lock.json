@@ -5257,12 +5257,6 @@
             "module-const-array-method-call"
           ]
         },
-        "erb": {
-          "kind": "render",
-          "limitations": [
-            "module-const-array-method-call"
-          ]
-        },
         "go-template": {
           "kind": "render",
           "limitations": [
@@ -5281,12 +5275,6 @@
             "module-const-array-method-call"
           ]
         },
-        "mojolicious": {
-          "kind": "render",
-          "limitations": [
-            "module-const-array-method-call"
-          ]
-        },
         "pebble": {
           "kind": "render",
           "limitations": [
@@ -5294,62 +5282,6 @@
           ]
         },
         "twig": {
-          "kind": "render",
-          "limitations": [
-            "module-const-array-method-call"
-          ]
-        },
-        "xslate": {
-          "kind": "render",
-          "limitations": [
-            "module-const-array-method-call"
-          ]
-        }
-      },
-      "data-table-selection-demo": {
-        "blade": {
-          "kind": "render",
-          "limitations": [
-            "module-const-array-method-call"
-          ]
-        },
-        "erb": {
-          "kind": "render",
-          "limitations": [
-            "module-const-array-method-call"
-          ]
-        },
-        "jinja": {
-          "kind": "render",
-          "limitations": [
-            "module-const-array-method-call"
-          ]
-        },
-        "minijinja": {
-          "kind": "render",
-          "limitations": [
-            "module-const-array-method-call"
-          ]
-        },
-        "mojolicious": {
-          "kind": "render",
-          "limitations": [
-            "module-const-array-method-call"
-          ]
-        },
-        "pebble": {
-          "kind": "render",
-          "limitations": [
-            "module-const-array-method-call"
-          ]
-        },
-        "twig": {
-          "kind": "render",
-          "limitations": [
-            "module-const-array-method-call"
-          ]
-        },
-        "xslate": {
           "kind": "render",
           "limitations": [
             "module-const-array-method-call"
@@ -21068,55 +21000,7 @@
         }
       },
       "server-value-extra-earlier-memo-signal": {
-        "blade": {
-          "kind": "render",
-          "limitations": [
-            "signal-seed-earlier-memo"
-          ]
-        },
-        "erb": {
-          "kind": "render",
-          "limitations": [
-            "signal-seed-earlier-memo"
-          ]
-        },
         "go-template": {
-          "kind": "render",
-          "limitations": [
-            "signal-seed-earlier-memo"
-          ]
-        },
-        "jinja": {
-          "kind": "render",
-          "limitations": [
-            "signal-seed-earlier-memo"
-          ]
-        },
-        "minijinja": {
-          "kind": "render",
-          "limitations": [
-            "signal-seed-earlier-memo"
-          ]
-        },
-        "mojolicious": {
-          "kind": "render",
-          "limitations": [
-            "signal-seed-earlier-memo"
-          ]
-        },
-        "pebble": {
-          "kind": "render",
-          "limitations": [
-            "signal-seed-earlier-memo"
-          ]
-        },
-        "twig": {
-          "kind": "render",
-          "limitations": [
-            "signal-seed-earlier-memo"
-          ]
-        },
-        "xslate": {
           "kind": "render",
           "limitations": [
             "signal-seed-earlier-memo"
@@ -21419,56 +21303,6 @@
           ]
         }
       },
-      "server-value-memo-body-module-filter-signal": {
-        "blade": {
-          "kind": "render",
-          "limitations": [
-            "module-const-array-method-call"
-          ]
-        },
-        "erb": {
-          "kind": "render",
-          "limitations": [
-            "module-const-array-method-call"
-          ]
-        },
-        "jinja": {
-          "kind": "render",
-          "limitations": [
-            "module-const-array-method-call"
-          ]
-        },
-        "minijinja": {
-          "kind": "render",
-          "limitations": [
-            "module-const-array-method-call"
-          ]
-        },
-        "mojolicious": {
-          "kind": "render",
-          "limitations": [
-            "module-const-array-method-call"
-          ]
-        },
-        "pebble": {
-          "kind": "render",
-          "limitations": [
-            "module-const-array-method-call"
-          ]
-        },
-        "twig": {
-          "kind": "render",
-          "limitations": [
-            "module-const-array-method-call"
-          ]
-        },
-        "xslate": {
-          "kind": "render",
-          "limitations": [
-            "module-const-array-method-call"
-          ]
-        }
-      },
       "server-value-memo-body-module-helper": {
         "go-template": {
           "kind": "render",
@@ -21538,56 +21372,6 @@
           "kind": "render",
           "limitations": [
             "module-number-rounded-seed"
-          ]
-        }
-      },
-      "server-value-memo-body-module-record-prop": {
-        "blade": {
-          "kind": "render",
-          "limitations": [
-            "module-record-prop-lookup"
-          ]
-        },
-        "erb": {
-          "kind": "render",
-          "limitations": [
-            "module-record-prop-lookup"
-          ]
-        },
-        "jinja": {
-          "kind": "render",
-          "limitations": [
-            "module-record-prop-lookup"
-          ]
-        },
-        "minijinja": {
-          "kind": "render",
-          "limitations": [
-            "module-record-prop-lookup"
-          ]
-        },
-        "mojolicious": {
-          "kind": "render",
-          "limitations": [
-            "module-record-prop-lookup"
-          ]
-        },
-        "pebble": {
-          "kind": "render",
-          "limitations": [
-            "module-record-prop-lookup"
-          ]
-        },
-        "twig": {
-          "kind": "render",
-          "limitations": [
-            "module-record-prop-lookup"
-          ]
-        },
-        "xslate": {
-          "kind": "render",
-          "limitations": [
-            "module-record-prop-lookup"
           ]
         }
       },
@@ -22281,55 +22065,7 @@
         }
       },
       "server-value-signal-seed-module-record-prop": {
-        "blade": {
-          "kind": "render",
-          "limitations": [
-            "module-record-prop-lookup"
-          ]
-        },
-        "erb": {
-          "kind": "render",
-          "limitations": [
-            "module-record-prop-lookup"
-          ]
-        },
         "go-template": {
-          "kind": "render",
-          "limitations": [
-            "module-record-prop-lookup"
-          ]
-        },
-        "jinja": {
-          "kind": "render",
-          "limitations": [
-            "module-record-prop-lookup"
-          ]
-        },
-        "minijinja": {
-          "kind": "render",
-          "limitations": [
-            "module-record-prop-lookup"
-          ]
-        },
-        "mojolicious": {
-          "kind": "render",
-          "limitations": [
-            "module-record-prop-lookup"
-          ]
-        },
-        "pebble": {
-          "kind": "render",
-          "limitations": [
-            "module-record-prop-lookup"
-          ]
-        },
-        "twig": {
-          "kind": "render",
-          "limitations": [
-            "module-record-prop-lookup"
-          ]
-        },
-        "xslate": {
           "kind": "render",
           "limitations": [
             "module-record-prop-lookup"
@@ -26437,10 +26173,6 @@
         "description": "Server-render the DataTableFilteringDemo export",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/data-table-filtering-demo.ts"
       },
-      "data-table-selection-demo": {
-        "description": "Server-render the DataTableSelectionDemo export",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/data-table-selection-demo.ts"
-      },
       "date-intersection-nested-narrowing": {
         "description": "Nested Date member declared as Date & Date | null across intersection arms renders via the date…",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/date-intersection-nested-narrowing.ts"
@@ -27321,10 +27053,6 @@
         "description": "Read module-element from memo-body during server rendering",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-memo-body-module-element.ts"
       },
-      "server-value-memo-body-module-filter-signal": {
-        "description": "Read module-filter-signal from memo-body during server rendering",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-memo-body-module-filter-signal.ts"
-      },
       "server-value-memo-body-module-helper": {
         "description": "Read module-helper from memo-body during server rendering",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-memo-body-module-helper.ts"
@@ -27336,10 +27064,6 @@
       "server-value-memo-body-module-math-round": {
         "description": "Read module-math-round from memo-body during server rendering",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-memo-body-module-math-round.ts"
-      },
-      "server-value-memo-body-module-record-prop": {
-        "description": "Read module-record-prop from memo-body during server rendering",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-memo-body-module-record-prop.ts"
       },
       "server-value-memo-body-object-values-reduce": {
         "description": "Read object-values-reduce from memo-body during server rendering",
@@ -29844,15 +29568,7 @@
         "toggle"
       ],
       "adapters": [
-        "blade",
-        "erb",
-        "go-template",
-        "jinja",
-        "minijinja",
-        "mojolicious",
-        "pebble",
-        "twig",
-        "xslate"
+        "go-template"
       ]
     },
     "module-record-values-reduction": {
@@ -30642,15 +30358,7 @@
         "server-value-extra-earlier-memo-signal"
       ],
       "adapters": [
-        "blade",
-        "erb",
-        "go-template",
-        "jinja",
-        "minijinja",
-        "mojolicious",
-        "pebble",
-        "twig",
-        "xslate"
+        "go-template"
       ]
     },
     "signal-seed-local-helper-member-read": {
