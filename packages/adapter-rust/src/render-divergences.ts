@@ -43,7 +43,6 @@ import type { RenderDivergences } from '@barefootjs/jsx'
 // — see `conformance-pins.ts`.
 export const renderDivergences: RenderDivergences = {
   'data-table-filtering-demo': { limitation: 'module-const-array-method-call' },
-  'data-table-selection-demo': { limitation: 'module-const-array-method-call' },
   'server-value-component-const-date-day': { limitation: 'constructed-date-member' },
   'server-value-component-const-date-month': { limitation: 'constructed-date-member' },
   'server-value-component-const-imported-helper': { limitation: 'imported-helper-initial-value' },
@@ -54,9 +53,7 @@ export const renderDivergences: RenderDivergences = {
   'server-value-memo-body-date-month': { limitation: 'constructed-date-member' },
   'server-value-memo-body-imported-helper': { limitation: 'imported-helper-initial-value' },
   'server-value-memo-body-local-array-relational': { limitation: 'block-memo-local-mutation' },
-  'server-value-memo-body-module-filter-signal': { limitation: 'module-const-array-method-call' },
   'server-value-memo-body-module-helper-argument': { limitation: 'module-helper-argument-seed' },
-  'server-value-memo-body-module-record-prop': { limitation: 'module-record-prop-lookup' },
   'server-value-memo-body-object-values-reduce': { limitation: 'module-record-values-reduction' },
   'server-value-memo-body-statement-loop': { limitation: 'block-memo-local-mutation' },
   'server-value-memo-body-statement-reassignment': { limitation: 'block-memo-local-mutation' },
@@ -64,9 +61,7 @@ export const renderDivergences: RenderDivergences = {
   'server-value-signal-seed-date-month': { limitation: 'constructed-date-member' },
   'server-value-signal-seed-imported-helper': { limitation: 'imported-helper-initial-value' },
   'server-value-signal-seed-module-helper-argument': { limitation: 'module-helper-argument-seed' },
-  'server-value-signal-seed-module-record-prop': { limitation: 'module-record-prop-lookup' },
   'server-value-signal-seed-object-values-reduce': { limitation: 'module-record-values-reduction' },
-  'server-value-extra-earlier-memo-signal': { limitation: 'signal-seed-earlier-memo' },
   'server-value-extra-provider-context': { limitation: 'provider-context-memo' },
   'server-value-component-const-filter-length': { limitation: 'component-const-callback-array-method' },
   // Children passed to a component that places them in a region: the host
@@ -247,7 +242,6 @@ export const renderDivergences: RenderDivergences = {
  * `@barefootjs/go-template`'s `dataPointDivergences`.
  */
 export const dataPointDivergences: Readonly<Record<string, { limitation: string }>> = {
-  'toggle:outline-lg': { limitation: 'module-record-prop-lookup' },
   // A caller that passes the key renders it once per expansion of the
   // repeated body rest (`id="x" id="x"`).
   'spread-body-rest-repeated-omitted:gen:id:empty': { limitation: 'closed-rest-repeated' },
