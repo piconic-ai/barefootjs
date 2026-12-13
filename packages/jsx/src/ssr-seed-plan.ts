@@ -320,47 +320,82 @@ function literalStringMember(object: ParsedExpr, key: string): ParsedExpr | unde
   if (typeof char === 'string') return { kind: 'literal', literalType: 'string', value: char }
 }
 
-/** Can a folded operand still carry a literal reference into a comparison? */
-function containsReferenceLiteral(expr: ParsedExpr): boolean {
-  let found = false
-  mapParsedExpr(expr, node => {
-    if (found) return node
-    switch (node.kind) {
-      case 'object-literal':
-      case 'array-literal':
-        found = true
-        return node
-      case 'binary':
-      case 'unary':
-      case 'template-literal':
-        // These produce primitives even when their inputs contain references.
-        return node
-      case 'conditional':
-        found = containsReferenceLiteral(node.consequent) || containsReferenceLiteral(node.alternate)
-        return node
-      default:
-        return null
-    }
-  })
-  return found
-}
-
 const identityComparisonOperators: ReadonlySet<string> = new Set(['===', '!==', '==', '!='])
 const identitySearchMethods: ReadonlySet<string> = new Set(['indexOf', 'lastIndexOf', 'includes'])
 
-function observesLiteralIdentity(expr: ParsedExpr): boolean {
+type ReferenceValue = 'none' | 'unknown' | 'literal'
+
+function mergeReferenceValues(values: readonly ReferenceValue[]): ReferenceValue {
+  if (values.includes('literal')) return 'literal'
+  return values.includes('unknown') ? 'unknown' : 'none'
+}
+
+function observesLiteralIdentity(expr: ParsedExpr, templateVariables: ReadonlySet<string>): boolean {
+  function identifierReferenceValue(name: string, enclosing: ReadonlySet<string>): ReferenceValue {
+    if (enclosing.has(name)) return 'unknown'
+    // Template variables keep their identity through module-data substitution.
+    return name === 'undefined' || templateVariables.has(name) ? 'none' : 'unknown'
+  }
+
+  /** Could the value be a reference, including one constructed from literal data? */
+  function referenceValue(node: ParsedExpr, enclosing: ReadonlySet<string>): ReferenceValue {
+    const valueOf = (value: ParsedExpr) => referenceValue(value, enclosing)
+    switch (node.kind) {
+      case 'object-literal':
+      case 'array-literal':
+        return 'literal'
+      case 'member':
+      case 'index-access':
+        return memberReferenceValue(node.object, valueOf)
+      case 'conditional':
+        return mergeReferenceValues([valueOf(node.consequent), valueOf(node.alternate)])
+      case 'logical':
+        return mergeReferenceValues([valueOf(node.left), valueOf(node.right)])
+      case 'binary':
+      case 'unary':
+      case 'template-literal':
+      case 'literal':
+        return 'none'
+      case 'identifier':
+        return identifierReferenceValue(node.name, enclosing)
+      case 'call':
+        if (node.callee.kind === 'identifier' && node.args.length === 0 && valueOf(node.callee) === 'none') return 'none'
+        return mergeReferenceValues(['unknown', valueOf(node.callee), ...node.args.map(valueOf)])
+      case 'array-method':
+        if (identitySearchMethods.has(node.method)) return 'none'
+        return mergeReferenceValues(['unknown', valueOf(node.object), ...node.args.map(valueOf)])
+      default:
+        return 'unknown'
+    }
+  }
+
   let observes = false
-  mapParsedExpr(expr, node => {
+  mapParsedExpr(expr, (node, enclosing) => {
     if (observes) return node
+    const valueOf = (value: ParsedExpr) => referenceValue(value, enclosing)
     if (node.kind === 'binary' && identityComparisonOperators.has(node.op)) {
-      observes = containsReferenceLiteral(node.left) || containsReferenceLiteral(node.right)
+      const left = valueOf(node.left)
+      const right = valueOf(node.right)
+      // Comparing two existing values (such as callback parameters) does
+      // not introduce a fresh literal reference at either operand.
+      observes = left !== 'none' && right !== 'none' && (left === 'literal' || right === 'literal')
     } else if (node.kind === 'array-method' && node.object.kind === 'array-literal' && identitySearchMethods.has(node.method)) {
       const needle = node.args[0]
-      observes = needle !== undefined && containsReferenceLiteral(needle)
+      observes = needle !== undefined && valueOf(needle) !== 'none' &&
+        node.object.elements.some(element => valueOf(element) !== 'none')
     }
     return observes ? node : null
   })
   return observes
+}
+
+function memberReferenceValue(object: ParsedExpr, valueOf: (value: ParsedExpr) => ReferenceValue): ReferenceValue {
+  // Known reads have already folded. The remaining key may select any value.
+  if (object.kind === 'array-literal') return mergeReferenceValues(object.elements.map(valueOf))
+  if (object.kind === 'object-literal') {
+    return mergeReferenceValues(object.properties.map(prop => prop.kind === 'spread' ? 'literal' : valueOf(prop.value)))
+  }
+  return valueOf(object)
 }
 
 /**
@@ -665,6 +700,7 @@ function widenSeedSteps(metadata: IRMetadata, steps: SsrSeedStep[], baseScope: s
   const data = moduleLiteralData(metadata, inlined)
   const memoByName = new Map(metadata.memos.map(m => [m.name, m]))
   const signals = new Map(metadata.signals.map(s => [s.getter, s]))
+  const templateVariables = new Set([...baseScope, ...signals.keys(), ...memoByName.keys()])
   const available = new Set(baseScope)
   const placed = new Set<SsrSeedStep>()
   const ordered: SsrSeedStep[] = []
@@ -682,7 +718,7 @@ function widenSeedSteps(metadata: IRMetadata, steps: SsrSeedStep[], baseScope: s
     if (substituted === local) return local
     const folded = foldLiteralReads(substituted)
     // Substitution would construct a fresh container at each read.
-    return observesLiteralIdentity(folded) ? undefined : folded
+    return observesLiteralIdentity(folded, templateVariables) ? undefined : folded
   }
 
   function place(step: SsrSeedStep, parsed?: ParsedExpr) {

@@ -617,11 +617,11 @@ export function Example(props: { n: number }) {
 })
 
 describe('module literal seeds', () => {
-  function sample(body: string, param = 'props: { n: number }') {
+  function sample(body: string, param = 'props: { n: number }', data = '{ rows: [4, 5], label: "abc" }') {
     return planFor(`
       'use client'
       import { createMemo, createSignal } from '@barefootjs/client'
-      const DATA = { rows: [4, 5], label: "abc" }
+      const DATA = ${data}
       function C(${param}) {
         ${body}
         return <p>{result()}</p>
@@ -669,6 +669,38 @@ describe('module literal seeds', () => {
   test.each(['1', 'DATA[0].id'])('widens a folded primitive comparison against %s', right => {
     expect(moduleObjectSeed(`DATA[0].id === ${right} ? 'same' : 'different'`))
       .toMatchObject({ kind: 'derived', widened: true, frees: ['props'] })
+  })
+
+  test.each([
+    { data: "{ first: 'one', second: 'two' }", key: "'first' | 'second'" },
+    { data: "['one', 'two']", key: 'number' },
+  ])('widens a dynamically indexed primitive comparison in $data', ({ data, key }) => {
+    const plan = sample("const result = createMemo(() => DATA[props.key] === 'two' ? 'selected' : 'other')",
+      `props: { key: ${key} }`, data)
+    expect(step(plan, 'result')).toMatchObject({ kind: 'derived', widened: true, frees: ['props'] })
+  })
+
+  test('widens a dynamically indexed primitive compared with a reference', () => {
+    const plan = sample('const result = createMemo(() => DATA.labels[props.n] === DATA.record)',
+      'props: { n: number }', "{ labels: ['one', 'two'], record: { id: 1 } }")
+    expect(step(plan, 'result')).toMatchObject({ kind: 'derived', widened: true, frees: ['props'] })
+  })
+
+  test('keeps identity checks between dynamically indexed module records opaque', () => {
+    const plan = sample('const result = createMemo(() => DATA[props.key] === DATA[props.key])',
+      "props: { key: 'first' | 'second' }", '{ first: { id: 1 }, second: { id: 2 } }')
+    expect(step(plan, 'result')).toMatchObject({ kind: 'opaque', cause: 'out-of-scope-free' })
+  })
+
+  test.each(["'a'", 'DATA.record'])('widens a primitive array search for %s', needle => {
+    const plan = sample(`const result = createMemo(() => props.n + DATA.labels.indexOf(${needle}))`,
+      'props: { n: number }', "{ labels: ['a', 'b'], record: { id: 1 } }")
+    expect(step(plan, 'result')).toMatchObject({ kind: 'derived', widened: true, frees: ['props'] })
+  })
+
+  test('keeps a conditional with a reference branch compared with a reference opaque', () => {
+    expect(moduleObjectSeed('(props.enabled ? DATA[0] : 0) === DATA[0]'))
+      .toMatchObject({ kind: 'opaque', cause: 'out-of-scope-free' })
   })
 
   test('respects prop, getter and callback parameter shadowing', () => {
