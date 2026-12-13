@@ -23126,6 +23126,25 @@
         "text"
       ]
     },
+    "server-value-extra-module-record-index-compare": {
+      "kinds": [
+        "binary",
+        "call",
+        "conditional",
+        "identifier",
+        "index-access",
+        "literal",
+        "member",
+        "object-literal"
+      ],
+      "axes": [
+        "binary:===",
+        "literal:string"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
     "server-value-extra-provider-context": {
       "kinds": [
         "call",

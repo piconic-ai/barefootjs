@@ -22189,6 +22189,14 @@
       }
     }
   ],
+  "server-value-extra-module-record-index-compare": [
+    {
+      "name": "gen:key:union:first",
+      "props": {
+        "key": "first"
+      }
+    }
+  ],
   "server-value-memo-body-array-literal-length": [
     {
       "name": "gen:x:absent",
