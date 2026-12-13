@@ -33,6 +33,7 @@ import { collectModuleStringConsts } from './augment-inherited-props.ts'
 import { collectAliasableGetterNames, resolveGetterAliases } from './ir-to-client-js/csr-substitute.ts'
 import { envSignalReaderFor, type EnvSignalReader } from './adapters/env-signal.ts'
 import {
+  CALLBACK_METHODS,
   freeIdentifiers,
   inlineBinding,
   mapParsedExpr,
@@ -320,82 +321,314 @@ function literalStringMember(object: ParsedExpr, key: string): ParsedExpr | unde
   if (typeof char === 'string') return { kind: 'literal', literalType: 'string', value: char }
 }
 
-const identityComparisonOperators: ReadonlySet<string> = new Set(['===', '!==', '==', '!='])
-const identitySearchMethods: ReadonlySet<string> = new Set(['indexOf', 'lastIndexOf', 'includes'])
+type SeedValue = readonly SeedValueOption[]
+type SeedValueOption =
+  | 'primitive'
+  | 'unknown'
+  | { kind: 'array'; elements: SeedValue[]; exact: boolean }
+  | { kind: 'record'; fields: ReadonlyMap<string, SeedValue>; hasSpread: boolean }
 
-type ReferenceValue = 'none' | 'unknown' | 'literal'
+type SeedBinding = { kind: 'getter' | 'parameter'; value: SeedValue }
+type SeedBindings = ReadonlyMap<string, SeedBinding>
+const primitiveSeedValue: SeedValue = ['primitive']
+const unknownSeedValue: SeedValue = ['unknown']
 
-function mergeReferenceValues(values: readonly ReferenceValue[]): ReferenceValue {
-  if (values.includes('literal')) return 'literal'
-  return values.includes('unknown') ? 'unknown' : 'none'
+function literalReference(value: SeedValue): boolean {
+  return value.some(option => typeof option === 'object')
 }
 
-function observesLiteralIdentity(expr: ParsedExpr, templateVariables: ReadonlySet<string>): boolean {
-  function identifierReferenceValue(name: string, enclosing: ReadonlySet<string>): ReferenceValue {
-    if (enclosing.has(name)) return 'unknown'
-    // Template variables keep their identity through module-data substitution.
-    return name === 'undefined' || templateVariables.has(name) ? 'none' : 'unknown'
-  }
-
-  /** Could the value be a reference, including one constructed from literal data? */
-  function referenceValue(node: ParsedExpr, enclosing: ReadonlySet<string>): ReferenceValue {
-    const valueOf = (value: ParsedExpr) => referenceValue(value, enclosing)
-    switch (node.kind) {
-      case 'object-literal':
-      case 'array-literal':
-        return 'literal'
-      case 'member':
-      case 'index-access':
-        return memberReferenceValue(node.object, valueOf)
-      case 'conditional':
-        return mergeReferenceValues([valueOf(node.consequent), valueOf(node.alternate)])
-      case 'logical':
-        return mergeReferenceValues([valueOf(node.left), valueOf(node.right)])
-      case 'binary':
-      case 'unary':
-      case 'template-literal':
-      case 'literal':
-        return 'none'
-      case 'identifier':
-        return identifierReferenceValue(node.name, enclosing)
-      case 'call':
-        if (node.callee.kind === 'identifier' && node.args.length === 0 && valueOf(node.callee) === 'none') return 'none'
-        return mergeReferenceValues(['unknown', valueOf(node.callee), ...node.args.map(valueOf)])
-      case 'array-method':
-        if (identitySearchMethods.has(node.method)) return 'none'
-        return mergeReferenceValues(['unknown', valueOf(node.object), ...node.args.map(valueOf)])
-      default:
-        return 'unknown'
+function selectedSeedValues(value: SeedValue, key: string | undefined): SeedValue {
+  return value.flatMap(option => {
+    if (typeof option === 'string') return unknownSeedValue
+    if (option.kind === 'record') {
+      const missing = option.hasSpread ? unknownSeedValue : primitiveSeedValue
+      return key === undefined
+        ? [...option.fields.values()].flat().concat(missing)
+        : option.fields.get(key) ?? missing
     }
-  }
-
-  let observes = false
-  mapParsedExpr(expr, (node, enclosing) => {
-    if (observes) return node
-    const valueOf = (value: ParsedExpr) => referenceValue(value, enclosing)
-    if (node.kind === 'binary' && identityComparisonOperators.has(node.op)) {
-      const left = valueOf(node.left)
-      const right = valueOf(node.right)
-      // Comparing two existing values (such as callback parameters) does
-      // not introduce a fresh literal reference at either operand.
-      observes = left !== 'none' && right !== 'none' && (left === 'literal' || right === 'literal')
-    } else if (node.kind === 'array-method' && node.object.kind === 'array-literal' && identitySearchMethods.has(node.method)) {
-      const needle = node.args[0]
-      observes = needle !== undefined && valueOf(needle) !== 'none' &&
-        node.object.elements.some(element => valueOf(element) !== 'none')
-    }
-    return observes ? node : null
+    if (key === 'length') return primitiveSeedValue
+    if (key === undefined || !option.exact) return option.elements.flat().concat('primitive')
+    return readArraySeedValue(option.elements, key)
   })
-  return observes
 }
 
-function memberReferenceValue(object: ParsedExpr, valueOf: (value: ParsedExpr) => ReferenceValue): ReferenceValue {
-  // Known reads have already folded. The remaining key may select any value.
-  if (object.kind === 'array-literal') return mergeReferenceValues(object.elements.map(valueOf))
-  if (object.kind === 'object-literal') {
-    return mergeReferenceValues(object.properties.map(prop => prop.kind === 'spread' ? 'literal' : valueOf(prop.value)))
+function readArraySeedValue(elements: SeedValue[], key: string): SeedValue {
+  const index = Number(key)
+  return String(index) === key ? elements[index] ?? primitiveSeedValue : primitiveSeedValue
+}
+
+type SeedMethod = { name: string; receiver: ParsedExpr; args: ParsedExpr[]; depth?: ParsedExpr }
+
+function seedMethod(expr: ParsedExpr): SeedMethod | undefined {
+  if (expr.kind === 'array-method') {
+    return { name: expr.method, receiver: expr.object, args: expr.args,
+      depth: expr.method === 'flat' ? expr.depthExpr : undefined }
   }
-  return valueOf(object)
+  if (expr.kind === 'call' && expr.callee.kind === 'member' &&
+      !expr.callee.computed && CALLBACK_METHODS.has(expr.callee.property) && expr.args[0]?.kind === 'arrow') {
+    return { name: expr.callee.property, receiver: expr.callee.object, args: expr.args }
+  }
+}
+
+const searchSeedMethods: ReadonlySet<string> = new Set(['indexOf', 'lastIndexOf', 'includes'])
+const copySeedMethods: ReadonlySet<string> = new Set(['filter', 'slice', 'concat', 'reverse', 'toReversed', 'sort', 'toSorted'])
+const selectSeedMethods: ReadonlySet<string> = new Set(['at', 'find', 'findLast'])
+const mapSeedMethods: ReadonlySet<string> = new Set(['map', 'flatMap'])
+const reduceSeedMethods: ReadonlySet<string> = new Set(['reduce', 'reduceRight'])
+
+function recordSeedValue(expr: Extract<ParsedExpr, { kind: 'object-literal' }>, values: SeedBindings): SeedValue {
+  const fields = new Map<string, SeedValue>()
+  let hasSpread = false
+  for (const prop of expr.properties) {
+    if (prop.kind === 'prop') fields.set(prop.key, seedValue(prop.value, values))
+    else if (!copySeedFields(fields, seedValue(prop.expr, values))) {
+      hasSpread = true
+      for (const [key, value] of fields) fields.set(key, value.concat(unknownSeedValue))
+    }
+  }
+  return [{ kind: 'record', fields, hasSpread }]
+}
+
+function knownSeedRecord(option: SeedValueOption): option is Extract<SeedValueOption, { kind: 'record' }> {
+  return typeof option === 'object' && option.kind === 'record' && !option.hasSpread && !option.fields.has('__proto__')
+}
+
+function copySeedFields(fields: Map<string, SeedValue>, source: SeedValue): boolean {
+  if (!source.every(knownSeedRecord)) return false
+  const keys = new Set(source.flatMap(record => [...record.fields.keys()]))
+  for (const key of keys) {
+    const before = fields.get(key) ?? primitiveSeedValue
+    fields.set(key, source.flatMap(record => record.fields.get(key) ?? before))
+  }
+  return true
+}
+
+function methodSeedValue(method: SeedMethod, values: SeedBindings): SeedValue {
+  const receiver = seedValue(method.receiver, values)
+  if (selectSeedMethods.has(method.name)) return selectedSeedValues(receiver, undefined)
+  if (copySeedMethods.has(method.name)) {
+    return receiver.map(option => typeof option === 'object' && option.kind === 'array'
+      ? { ...option, exact: false }
+      : option)
+  }
+  if (method.name === 'flat') return flatSeedValue(receiver)
+  const callback = method.args[0]
+  if (callback?.kind !== 'arrow') return unknownSeedValue
+  const body = seedValue(callback.body, callbackSeedBindings(method, callback, values, receiver))
+  if (mapSeedMethods.has(method.name)) {
+    const element = method.name === 'map' ? body : [...body, ...selectedSeedValues(body, undefined)]
+    return literalReference(receiver) || literalReference(element)
+      ? [{ kind: 'array', elements: [element], exact: false }]
+      : unknownSeedValue
+  }
+  if (reduceSeedMethods.has(method.name)) return body.concat(seedValue(method.args[1], values))
+  return unknownSeedValue
+}
+
+function flatSeedValue(value: SeedValue): SeedValue {
+  return value.map(option => {
+    if (typeof option === 'string' || option.kind !== 'array') return option
+    // A dynamic depth can preserve an element or select any of its descendants.
+    return { kind: 'array', elements: [possibleFlattenedElements(option.elements.flat())], exact: false }
+  })
+}
+
+function possibleFlattenedElements(value: SeedValue): SeedValue {
+  return value.flatMap(option => typeof option === 'object' && option.kind === 'array'
+    ? [option, ...possibleFlattenedElements(option.elements.flat())]
+    : [option])
+}
+
+/** Value shape for literal data and its projections. Getter entries are captured in plan order. */
+function seedValue(expr: ParsedExpr | undefined, values: SeedBindings): SeedValue {
+  if (!expr) return unknownSeedValue
+  switch (expr.kind) {
+    case 'array-literal':
+      return [{ kind: 'array', elements: expr.elements.map(element => seedValue(element, values)), exact: true }]
+    case 'object-literal':
+      return recordSeedValue(expr, values)
+    case 'member':
+      return selectedSeedValues(seedValue(expr.object, values), expr.property)
+    case 'index-access':
+      return selectedSeedValues(seedValue(expr.object, values), staticIndexKey(expr.index) ?? undefined)
+    case 'conditional':
+      return [...seedValue(expr.consequent, values), ...seedValue(expr.alternate, values)]
+    case 'logical':
+      return [...seedValue(expr.left, values), ...seedValue(expr.right, values)]
+    case 'literal':
+    case 'binary':
+    case 'unary':
+    case 'template-literal':
+      return primitiveSeedValue
+    case 'identifier':
+      return bindingSeedValue(values, expr.name, 'parameter')
+    case 'call':
+      if (expr.callee.kind === 'identifier' && expr.args.length === 0) {
+        return bindingSeedValue(values, expr.callee.name, 'getter')
+      }
+      return callSeedValue(expr, values)
+    case 'array-method':
+      return callSeedValue(expr, values)
+    default:
+      return unknownSeedValue
+  }
+}
+
+function bindingSeedValue(values: SeedBindings, name: string, kind: SeedBinding['kind']): SeedValue {
+  const binding = values.get(name)
+  return binding?.kind === kind ? binding.value : unknownSeedValue
+}
+
+function callSeedValue(expr: ParsedExpr, values: SeedBindings): SeedValue {
+  const method = seedMethod(expr)
+  return method ? methodSeedValue(method, values) : unknownSeedValue
+}
+
+function provablyPrimitive(expr: ParsedExpr, values: SeedBindings): boolean {
+  switch (expr.kind) {
+    case 'literal':
+    case 'binary':
+    case 'unary':
+    case 'template-literal':
+      return true
+    case 'member':
+    case 'index-access':
+      return seedValue(expr, values).every(option => option === 'primitive')
+    case 'conditional':
+      return provablyPrimitive(expr.consequent, values) && provablyPrimitive(expr.alternate, values)
+    default:
+      return false
+  }
+}
+
+function shadowSeedBindings(values: SeedBindings, names: Iterable<string>): Map<string, SeedBinding> {
+  const visible = new Map(values)
+  for (const name of names) visible.delete(name)
+  return visible
+}
+
+function callbackSeedBindings(method: SeedMethod, callback: Extract<ParsedExpr, { kind: 'arrow' }>,
+  values: SeedBindings, receiver: SeedValue): SeedBindings {
+  const visible = shadowSeedBindings(values, callback.params)
+  // A callback receives an existing item, whereas an index may miss the array.
+  const element = receiver.flatMap(option => typeof option === 'object' && option.kind === 'array'
+    ? option.elements.flat()
+    : unknownSeedValue)
+  let inputs = [element, primitiveSeedValue, receiver]
+  if (method.name === 'sort' || method.name === 'toSorted') inputs = [element, element]
+  if (reduceSeedMethods.has(method.name)) {
+    const initial = method.args[1] ? seedValue(method.args[1], values) : element
+    inputs = [initial, element, primitiveSeedValue, receiver]
+  }
+  callback.params.forEach((name, index) => {
+    if (inputs[index]) visible.set(name, { kind: 'parameter', value: inputs[index] })
+  })
+  return visible
+}
+
+type SeedConsumer = 'seed-or-receiver' | 'strict-primitive' | 'other'
+
+/** A substituted reference can be projected or stored, but cannot be observed as an identity or coerced. */
+function unsafeLiteralConsumer(expr: ParsedExpr, values: SeedBindings, use: SeedConsumer = 'seed-or-receiver'): boolean {
+  if (use === 'other' && literalReference(seedValue(expr, values))) return true
+  // Closed data is constructed as a single value, including any nested literals.
+  if (isLiteralData(expr)) return false
+  switch (expr.kind) {
+    case 'conditional':
+      return unsafeLiteralConsumer(expr.test, values, 'other') ||
+        unsafeLiteralBranch(expr.consequent, values, use) || unsafeLiteralBranch(expr.alternate, values, use)
+    case 'logical':
+      return unsafeLiteralBranch(expr.left, values, use) || unsafeLiteralBranch(expr.right, values, use)
+    case 'member':
+      return unsafeLiteralConsumer(expr.object, values)
+    case 'index-access':
+      return unsafeLiteralConsumer(expr.object, values) || unsafeLiteralConsumer(expr.index, values, 'other')
+    case 'binary':
+      return unsafeBinaryOperands(expr, values)
+    case 'object-literal':
+      return unsafeRecordOperands(expr, values)
+    case 'call':
+    case 'array-method': {
+      const method = seedMethod(expr)
+      if (method) return unsafeMethodOperands(method, values)
+      return unsafeCallOperands(expr, values)
+    }
+    default:
+      return unsafeOtherOperands(expr, values)
+  }
+}
+
+function unsafeRecordOperands(expr: Extract<ParsedExpr, { kind: 'object-literal' }>, values: SeedBindings): boolean {
+  return expr.properties.some(prop => {
+    if (prop.kind === 'prop') return unsafeLiteralConsumer(prop.value, values, 'other')
+    // Spreading a known record reads its own fields. Its new container is
+    // checked at the enclosing consumer, just like a member read's result.
+    const use = seedValue(prop.expr, values).every(knownSeedRecord) ? 'seed-or-receiver' : 'other'
+    return unsafeLiteralConsumer(prop.expr, values, use)
+  })
+}
+
+function unsafeLiteralBranch(expr: ParsedExpr, values: SeedBindings, use: SeedConsumer): boolean {
+  return unsafeLiteralConsumer(expr, values, use === 'seed-or-receiver' ? use : 'other')
+}
+
+function unsafeBinaryOperands(expr: Extract<ParsedExpr, { kind: 'binary' }>, values: SeedBindings): boolean {
+  const strict = expr.op === '===' || expr.op === '!=='
+  const use = (other: ParsedExpr) => strict && provablyPrimitive(other, values) ? 'strict-primitive' : 'other'
+  return unsafeLiteralConsumer(expr.left, values, use(expr.right)) ||
+    unsafeLiteralConsumer(expr.right, values, use(expr.left))
+}
+
+function unsafeCallOperands(expr: ParsedExpr, values: SeedBindings): boolean {
+  if (expr.kind === 'call' && expr.callee.kind === 'member') {
+    return unsafeLiteralConsumer(expr.callee.object, values, 'other') ||
+      expr.args.some(arg => unsafeLiteralConsumer(arg, values, 'other'))
+  }
+  return unsafeOtherOperands(expr, values)
+}
+
+function unsafeMethodOperands(method: SeedMethod, values: SeedBindings): boolean {
+  const receiver = seedValue(method.receiver, values)
+  if (receiver.some(option => typeof option === 'object' && option.kind === 'record')) return true
+  const use = arraySeedMethod(method.name) ? 'seed-or-receiver' : 'other'
+  if (unsafeLiteralConsumer(method.receiver, values, use)) return true
+  if (searchSeedMethods.has(method.name) || method.name === 'join') {
+    // These methods compare or coerce the elements, rather than just projecting them.
+    if (literalReference(selectedSeedValues(receiver, undefined))) return true
+  }
+  if (method.depth && unsafeLiteralConsumer(method.depth, values, 'other')) return true
+  return method.args.some((arg, index) => unsafeMethodArgument(method, arg, index, values, receiver))
+}
+
+function arraySeedMethod(name: string): boolean {
+  return CALLBACK_METHODS.has(name) || copySeedMethods.has(name) || selectSeedMethods.has(name) ||
+    searchSeedMethods.has(name) || name === 'join' || name === 'flat'
+}
+
+function unsafeMethodArgument(method: SeedMethod, arg: ParsedExpr, index: number, values: SeedBindings, receiver: SeedValue): boolean {
+  if (index !== 0 || arg.kind !== 'arrow' || !CALLBACK_METHODS.has(method.name)) {
+    return unsafeLiteralConsumer(arg, values, 'other')
+  }
+  const visible = callbackSeedBindings(method, arg, values, receiver)
+  const use = mapSeedMethods.has(method.name) || reduceSeedMethods.has(method.name) ? 'seed-or-receiver' : 'other'
+  return unsafeLiteralConsumer(arg.body, visible, use) ||
+    (arg.defaults ?? []).some(init => init && unsafeLiteralConsumer(init, visible, 'other'))
+}
+
+function unsafeOtherOperands(expr: ParsedExpr, values: SeedBindings): boolean {
+  let root = true
+  let unsafe = false
+  // Delegate the default case's child enumeration (including callback scope)
+  // to the ParsedExpr walker. The recursive call handles each edge's own use.
+  mapParsedExpr(expr, (child, enclosing) => {
+    if (root) {
+      root = false
+      return null
+    }
+    unsafe ||= unsafeLiteralConsumer(child, enclosing.size ? shadowSeedBindings(values, enclosing) : values, 'other')
+    return child
+  })
+  return unsafe
 }
 
 /**
@@ -700,25 +933,36 @@ function widenSeedSteps(metadata: IRMetadata, steps: SsrSeedStep[], baseScope: s
   const data = moduleLiteralData(metadata, inlined)
   const memoByName = new Map(metadata.memos.map(m => [m.name, m]))
   const signals = new Map(metadata.signals.map(s => [s.getter, s]))
-  const templateVariables = new Set([...baseScope, ...signals.keys(), ...memoByName.keys()])
+  const getterValues = new Map<string, SeedBinding>()
   const available = new Set(baseScope)
   const placed = new Set<SsrSeedStep>()
   const ordered: SsrSeedStep[] = []
   const memoSteps = new Map(steps.filter(s => s.kind !== 'env-reader' && s.origin === 'memo').map(s => [s.name, s]))
 
-  function candidate(step: SsrSeedStep): ParsedExpr | undefined {
-    if (step.kind !== 'opaque' || step.cause !== 'out-of-scope-free') return
+  function seedExpression(step: SsrSeedStep): ParsedExpr | undefined {
+    if (step.kind === 'env-reader' || step.origin === 'prop') return
+    if (step.kind === 'derived') return step.parsed
     const source = step.origin === 'signal' ? signals.get(step.name)?.parsed : memoByName.get(step.name)?.parsed
     if (!source) return
+    const local = resolveThroughLocalConsts(source, locals)
+    const substituted = resolveThroughLocalConsts(local, data)
+    return substituted === local ? local : foldLiteralReads(substituted)
+  }
+
+  function candidate(step: SsrSeedStep): ParsedExpr | undefined {
+    if (step.kind !== 'opaque' || step.cause !== 'out-of-scope-free') return
     const values = step.origin === 'signal' ? seeds().signals : seeds().memos
     // A strict result already decides this step, even when it is lossy in JSON.
     if (values.has(step.name) && !holdsUnresolved(values.get(step.name))) return
-    const local = resolveThroughLocalConsts(source, locals)
-    const substituted = resolveThroughLocalConsts(local, data)
-    if (substituted === local) return local
-    const folded = foldLiteralReads(substituted)
-    // Substitution would construct a fresh container at each read.
-    return observesLiteralIdentity(folded, templateVariables) ? undefined : folded
+    return seedExpression(step)
+  }
+
+  function rememberGetter(step: SsrSeedStep, parsed: ParsedExpr | undefined, values: Map<string, SeedBinding>): void {
+    if (step.kind === 'env-reader' || step.origin === 'prop') return
+    // Stash seeds can hold the original module object too, even if a
+    // strict static value or a veto kept the expression out of the template.
+    const value = seedValue(parsed ?? seedExpression(step), values)
+    if (literalReference(value)) values.set(step.name, { kind: 'getter', value })
   }
 
   function place(step: SsrSeedStep, parsed?: ParsedExpr) {
@@ -727,6 +971,7 @@ function widenSeedSteps(metadata: IRMetadata, steps: SsrSeedStep[], baseScope: s
       const widened = classify(step.name, step.origin, stringifyParsedExpr(parsed), parsed, available)
       if (widened.kind === 'derived') result = { ...widened, widened: true }
     }
+    rememberGetter(step, parsed, getterValues)
     available.add(step.name)
     placed.add(step)
     ordered.push(result)
@@ -734,7 +979,8 @@ function widenSeedSteps(metadata: IRMetadata, steps: SsrSeedStep[], baseScope: s
 
   // Commit a dependency chain only when the whole chain precedes the signal
   // in source and can be seeded. A cycle or forward read keeps the old order.
-  function scheduleMemo(name: string, consumer: SourceLocation | undefined, pending: Map<SsrSeedStep, ParsedExpr | undefined>): boolean {
+  function scheduleMemo(name: string, consumer: SourceLocation | undefined,
+    pending: Map<SsrSeedStep, ParsedExpr | undefined>, values: Map<string, SeedBinding>): boolean {
     if (available.has(name)) return true
     const step = memoSteps.get(name)
     if (!step) return false
@@ -744,7 +990,9 @@ function widenSeedSteps(metadata: IRMetadata, steps: SsrSeedStep[], baseScope: s
     const parsed = candidate(step)
     const frees = parsed ? freeIdentifiers(parsed) : step.kind === 'derived' ? step.frees : []
     if (step.kind === 'opaque' && !staticSeedFor(step, seeds()) && (!parsed || !isSupportedValue(parsed).supported)) return false
-    if (!frees || ![...frees].every(free => scheduleMemo(free, loc, pending))) return false
+    if (!frees || ![...frees].every(free => scheduleMemo(free, loc, pending, values))) return false
+    if (parsed && unsafeLiteralConsumer(parsed, values)) return false
+    rememberGetter(step, parsed, values)
     pending.set(step, parsed)
     return true
   }
@@ -754,12 +1002,18 @@ function widenSeedSteps(metadata: IRMetadata, steps: SsrSeedStep[], baseScope: s
     const parsed = candidate(step)
     if (step.kind === 'opaque' && step.origin === 'signal' && parsed && isSupportedValue(parsed).supported) {
       const pending = new Map<SsrSeedStep, ParsedExpr | undefined>()
+      // Inspect source-earlier memos in tentative plan order. A veto rejects
+      // both the widened seed and the reordering it would have required.
+      const values = new Map(getterValues)
       const frees = freeIdentifiers(parsed)
-      if (frees && [...frees].every(free => scheduleMemo(free, signals.get(step.name)?.loc, pending))) {
+      if (frees && [...frees].every(free => scheduleMemo(free, signals.get(step.name)?.loc, pending, values)) &&
+          !unsafeLiteralConsumer(parsed, values)) {
         for (const [memo, body] of pending) place(memo, body)
+        place(step, parsed)
+        continue
       }
     }
-    place(step, parsed)
+    place(step, parsed && !unsafeLiteralConsumer(parsed, getterValues) ? parsed : undefined)
   }
   steps.splice(0, steps.length, ...ordered)
 }
