@@ -5486,6 +5486,7 @@ function validateContext(ctx: AnalyzerContext): void {
   // downstream inlining never re-embeds their stale initializer text (#2910).
   markMutatedConstants(ctx)
   markWrittenBindings(ctx)
+  markReassignedModuleConsts(ctx)
   // A module const's spread of a literal array const reads as the elements
   // it copies (#3979); after the marks above, which decide what is literal.
   expandModuleArraySpreads(ctx.moduleArraySpreads, ctx.localConstants, node => ctx.getJS(node))
@@ -5904,6 +5905,16 @@ function markMutatedConstants(ctx: AnalyzerContext): void {
 
   for (const constant of ctx.localConstants) {
     if (mutatedNames.has(constant.name)) constant.mutatedAfterDeclaration = true
+  }
+}
+
+/** Module binding reassignments are outside the component's init statements. */
+function markReassignedModuleConsts(ctx: AnalyzerContext): void {
+  const constants = new Map(ctx.localConstants.filter(c => c.isModule && c.declarationKind === 'const').map(c => [c.name, c]))
+  if (!constants.size) return
+  for (const target of collectAssignmentTargets(ctx.sourceFile, new Set(constants.keys()))) {
+    const constant = constants.get(target.text)
+    if (constant) constant.mutatedAfterDeclaration = true
   }
 }
 

@@ -25,7 +25,15 @@ export class ServerValueSettlements extends Map<string, Settlement> {
   }
 
   recordLowering(component: string, step: Extract<Step, { kind: 'derived' }>, text: string, errors: CompilerError[], from: number) {
+    // A new plan candidate may exceed this emitter's vocabulary. Retain its
+    // previous stash seed and hole, including when the emitter returned a
+    // partial expression alongside BF101. Existing derived steps keep BF101.
+    if (step.widened && errors.length > from && errors.slice(from).every(e => e.code === 'BF101')) {
+      errors.length = from
+      text = ''
+    }
     this.record(component, step, text ? 'lowered' : 'dropped', errors, from)
+    return text
   }
 
   recordPassErrors(metadata: IRMetadata, errors: CompilerError[], from: number) {

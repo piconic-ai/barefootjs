@@ -518,7 +518,7 @@ describe('computeSsrSeedPlan', () => {
     expect(constantOf('n')).toBe(true)
     expect(constantOf('k')).toBe(false)
     expect(constantOf('c')).toBe(false)
-    // A module array is no template variable, so its step is not derived at all.
+    // The render walk applies the strict length proof when the memo is read.
     expect(step(plan, 'm').kind).toBe('opaque')
   })
 
@@ -614,4 +614,76 @@ export function Example(props: { n: number }) {
   const plan = JSON.parse(result.files.find(f => f.type === 'ir')!.content).metadata.ssrSeedPlan
   expect(step(plan, 'shown')).toMatchObject({ serverRead: true, loc: { file: 'example.tsx', start: { line: 4 } } })
   expect(step(plan, 'hidden')).toMatchObject({ serverRead: false })
+})
+
+describe('module literal seeds', () => {
+  function sample(body: string, param = 'props: { n: number }') {
+    return planFor(`
+      'use client'
+      import { createMemo, createSignal } from '@barefootjs/client'
+      const DATA = { rows: [4, 5], label: "abc" }
+      function C(${param}) {
+        ${body}
+        return <p>{result()}</p>
+      }
+    `, 'C')
+  }
+
+  test('folds nested module reads without binding the record', () => {
+    const plan = sample('const result = createMemo(() => props.n + DATA.rows.length + DATA.rows[0])')
+    expect(plan.baseScope).not.toContain('DATA')
+    expect(step(plan, 'result')).toMatchObject({ kind: 'derived', frees: ['props'],
+      parsed: { right: { kind: 'literal', value: 4 }, left: { right: { kind: 'literal', value: 2 } } } })
+  })
+
+  test('folds the length and character of a literal string member', () => {
+    const plan = sample('const result = createMemo(() => props.n + DATA.label.length + DATA.label[0])')
+    expect(step(plan, 'result')).toMatchObject({ kind: 'derived',
+      parsed: { right: { kind: 'literal', value: 'a' }, left: { right: { kind: 'literal', value: 3 } } } })
+  })
+
+  test('respects prop, getter and callback parameter shadowing', () => {
+    const prop = sample('const result = createMemo(() => DATA.rows.length)', '{ DATA }: { DATA: { rows: number[] } }')
+    expect(step(prop, 'result')).toMatchObject({ kind: 'derived', frees: ['DATA'] })
+    const signal = sample('const [DATA] = createSignal(props.n); const result = createMemo(() => DATA() + 1)')
+    expect(step(signal, 'result')).toMatchObject({ kind: 'derived', frees: ['DATA'] })
+    const cb = sample('const result = createMemo(() => DATA.rows.map(DATA => DATA + props.n))')
+    expect(step(cb, 'result')).toMatchObject({ kind: 'derived', frees: ['props'],
+      parsed: { args: [{ body: { left: { kind: 'identifier', name: 'DATA' } } }] } })
+  })
+
+  test('excludes reassigned module data', () => {
+    const plan = sample('DATA = { rows: [] }; const result = createMemo(() => DATA.rows.length + props.n)')
+    expect(step(plan, 'result').kind).toBe('opaque')
+  })
+
+  test('excludes a constant reassigned at module scope', () => {
+    const plan = planFor(`
+      'use client'
+      import { createMemo } from '@barefootjs/client'
+      const DATA = [1, 2]
+      DATA = [3]
+      function C(props: { n: number }) {
+        const result = createMemo(() => props.n + DATA.length)
+        return <p>{result()}</p>
+      }
+    `, 'C')
+    expect(step(plan, 'result').kind).toBe('opaque')
+  })
+
+  test('places an earlier memo before its signal consumer only when needed', () => {
+    const plan = sample('const m = createMemo(() => props.n); const [result] = createSignal(m())')
+    expect(plan.steps.map(s => s.name)).toEqual(['m', 'result'])
+    expect(step(plan, 'result')).toMatchObject({ kind: 'derived', frees: ['m'] })
+    const independent = sample('const m = createMemo(() => props.n); const [result] = createSignal(props.n)')
+    expect(independent.steps.map(s => s.name)).toEqual(['result', 'm'])
+  })
+
+  test('orders transitive memo dependencies and leaves a cycle in its old order', () => {
+    const chain = sample('const a = createMemo(() => props.n); const b = createMemo(() => a()); const [result] = createSignal(b())')
+    expect(chain.steps.map(s => s.name)).toEqual(['a', 'b', 'result'])
+    const cycle = sample('const a = createMemo(() => result()); const [result] = createSignal(a())')
+    expect(cycle.steps.map(s => s.name)).toEqual(['result', 'a'])
+    expect(step(cycle, 'result').kind).toBe('opaque')
+  })
 })

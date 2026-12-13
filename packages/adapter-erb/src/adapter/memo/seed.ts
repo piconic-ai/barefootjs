@@ -59,8 +59,8 @@ export function generateDerivedMemoSeed(ctx: ErbMemoContext, ir: ComponentIR, se
     const errorsBefore = ctx.errors.length
     // `'value'` — this RHS is an assignment, not a render (#2696 review).
     const ruby = ctx.convertExpressionToRuby(step.expr, step.parsed, 'value')
-    settlements.recordLowering(ir.metadata.componentName, step, ruby, ctx.errors, errorsBefore)
-    if (ruby === '') continue
+    const accepted = settlements.recordLowering(ir.metadata.componentName, step, ruby, ctx.errors, errorsBefore)
+    if (accepted === '') continue
     lines.push(`<% v[:${step.name}] = ${ruby} %>`)
   }
   return lines.length > 0 ? lines.join('\n') + '\n' : ''

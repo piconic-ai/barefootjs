@@ -89,8 +89,8 @@ export function generateDerivedMemoSeed(ctx: XslateMemoContext, ir: ComponentIR,
     const reads = new Set<string>()
     const kolon = ctx.convertExpressionToKolon(step.expr, step.parsed, 'value', name => reads.add(name))
     const local = ctx.memoKolonName(step.name)
-    settlements.recordLowering(ir.metadata.componentName, step, kolon, ctx.errors, errorsBefore)
-    if (kolon === '') {
+    const accepted = settlements.recordLowering(ir.metadata.componentName, step, kolon, ctx.errors, errorsBefore)
+    if (accepted === '') {
       // Not computed in-template: the value arrives as the stash var
       // `$<name>`. A renamed memo still needs its local bound to it.
       if (local !== step.name) lines.push(`: my $${local} = $${step.name};`)

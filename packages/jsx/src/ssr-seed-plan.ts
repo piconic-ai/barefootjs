@@ -12,7 +12,7 @@
  * default reads an earlier prop first, in parameter order, then the
  * component's signals, then its memos, each group in declaration order
  * (matching `IRMetadata.signals` / `IRMetadata.memos`), then canonical getter
- * aliases.
+ * aliases. A signal reading a source-earlier memo pulls its dependency chain ahead of it.
  * A binding's name only enters
  * the scope set AFTER its own step is decided, so a `derived` step's `frees`
  * can only name `baseScope` entries or EARLIER steps — self- and
@@ -35,13 +35,15 @@ import { envSignalReaderFor, type EnvSignalReader } from './adapters/env-signal.
 import {
   freeIdentifiers,
   inlineBinding,
+  mapParsedExpr,
   isSupportedValue,
   parseExpression,
   stringifyParsedExpr,
   type ParsedExpr,
 } from './expression-parser.ts'
-import { templatePropReadParams } from './props-binding.ts'
-import { encodeUndefinedMembers, evaluateSeeds, UNDEFINED_SENTINEL, type SeedEvaluation } from './ssr-defaults.ts'
+import { readLiteralMember, staticIndexKey } from './static-const-member.ts'
+import { keepsDeclaredValue, templatePropReadParams } from './props-binding.ts'
+import { encodeUndefinedMembers, evaluateSeeds, holdsUnresolved, UNDEFINED_SENTINEL, type SeedEvaluation } from './ssr-defaults.ts'
 import { localCallBodies, type LocalCallBindings } from './local-call-body.ts'
 import { propDefaultResolver, type PropDefaultBindings, type ResolvedPropDefault } from './prop-default-resolution.ts'
 import type { IRMetadata, ParamInfo, SourceLocation } from './types.ts'
@@ -80,6 +82,8 @@ export type SsrSeedStep = { loc?: SourceLocation } & (
   | {
       kind: 'derived'
       name: string
+      /** Newly admitted module-data or dependency-ordered seed. */
+      widened?: true
       origin: 'signal' | 'memo' | 'prop'
       expr: string
       parsed: ParsedExpr
@@ -183,14 +187,22 @@ export function finalizeSeedReads(metadata: IRMetadata, reads: ReadonlyMap<strin
   }
 }
 
-/**
- * Component-scope (non-module) `const` locals, by name, parsed to their
- * `ParsedExpr` value — the substitution table `resolveThroughLocalConsts`
- * inlines through. Module-scope consts are excluded: they're already part
- * of `baseScope` (every adapter compile-time-inlines them to their literal
- * value, so a reference to one is never a template-variable read — see the
- * module doc), and a `let` has no stable value to substitute.
- */
+function moduleLiteralData(metadata: IRMetadata, inlined: ReadonlySet<string>) {
+  const out = new Map<string, ParsedExpr>()
+  const shadowed = componentBindingNames(metadata)
+  if (metadata.restPropsName) shadowed.add(metadata.restPropsName)
+  for (const p of templatePropReadParams(metadata)) shadowed.add(p.name)
+  if (metadata.propsObjectName) shadowed.add(metadata.propsObjectName)
+  for (const c of metadata.localConstants ?? []) {
+    if (c.isModule && c.declarationKind === 'const' && keepsDeclaredValue(c) && !c.shadowedInComponent &&
+        c.parsed && isLiteralData(c.parsed) && !shadowed.has(c.name) && !inlined.has(c.name)) {
+      out.set(c.name, c.parsed)
+    }
+  }
+  return out
+}
+
+/** Local constants and zero-argument helpers visible at the seed declaration. */
 function localConstExprsByName(metadata: IRMetadata): ReadonlyMap<string, ParsedExpr> {
   const out = new Map<string, ParsedExpr>()
   for (const c of metadata.localConstants ?? []) {
@@ -276,6 +288,36 @@ function resolveThroughLocalConsts(
     if (!changed) break
   }
   return current
+}
+
+/** Fold nested literal reads from the receiver outwards. */
+function foldLiteralReads(expr: ParsedExpr): ParsedExpr {
+  return mapParsedExpr(expr, node => {
+    // An inherited method call still needs the receiver for its lowering.
+    if (node.kind === 'call' && node.callee.kind === 'member') {
+      return { ...node, callee: { ...node.callee, object: foldLiteralReads(node.callee.object) },
+        args: node.args.map(foldLiteralReads) }
+    }
+    if (node.kind !== 'member' && node.kind !== 'index-access') return null
+    const object = foldLiteralReads(node.object)
+    const index = node.kind === 'index-access' ? foldLiteralReads(node.index) : undefined
+    const key = node.kind === 'member' ? node.property : index && staticIndexKey(index)
+    if (typeof key === 'string' && isLiteralData(object)) {
+      const stringMember = literalStringMember(object, key)
+      if (stringMember) return stringMember
+      const read = readLiteralMember(object, key)
+      if (read?.kind === 'value') return read.expr
+      if (read?.kind === 'inherited') return { kind: 'unsupported', raw: stringifyParsedExpr(node), reason: 'Inherited literal member' }
+    }
+    return node.kind === 'member' ? { ...node, object } : { ...node, object, index: index ?? node.index }
+  })
+}
+
+function literalStringMember(object: ParsedExpr, key: string): ParsedExpr | undefined {
+  if (object.kind !== 'literal' || typeof object.value !== 'string') return
+  if (key === 'length') return { kind: 'literal', literalType: 'number', value: object.value.length }
+  const char = Object.getOwnPropertyDescriptor(object.value, key)?.value
+  if (typeof char === 'string') return { kind: 'literal', literalType: 'string', value: char }
 }
 
 /**
@@ -419,6 +461,14 @@ function propDefaultScope(
   inlined: ReadonlySet<string>,
 ): ReadonlySet<string> {
   const readable = new Set(templatePropReadParams(metadata).map(p => p.name))
+  const locals = componentBindingNames(metadata)
+  const unshadowed = [...inlined].filter(name => !locals.has(name))
+  const available = new Set([...readable, ...unshadowed])
+  if (metadata.propsObjectName) available.add(metadata.propsObjectName)
+  return available
+}
+
+function componentBindingNames(metadata: IRMetadata): Set<string> {
   const locals = new Set<string>()
   for (const c of metadata.localConstants ?? []) if (!c.isModule) locals.add(c.name)
   for (const f of metadata.localFunctions ?? []) if (!f.isModule) locals.add(f.name)
@@ -427,10 +477,7 @@ function propDefaultScope(
     if (s.setter) locals.add(s.setter)
   }
   for (const m of metadata.memos) locals.add(m.name)
-  const unshadowed = new Set([...inlined].filter(name => !locals.has(name)))
-  const available = new Set([...readable, ...unshadowed])
-  if (metadata.propsObjectName) available.add(metadata.propsObjectName)
-  return available
+  return locals
 }
 
 /**
@@ -562,9 +609,81 @@ export function computeSsrSeedPlan(metadata: IRMetadata): SsrSeedPlan {
     available.add(memo.name)
   }
 
+  widenSeedSteps(metadata, steps, baseScope, localConsts, inlined, staticSeeds)
   appendGetterAliasSteps(metadata, steps, available)
   attachDeclarationLocations(metadata, steps)
   return Object.keys(staticSignalInputs).length ? { baseScope, steps, staticSignalInputs } : { baseScope, steps }
+}
+
+/** Retry scope failures with closed module data and source-earlier memo dependencies. */
+function widenSeedSteps(metadata: IRMetadata, steps: SsrSeedStep[], baseScope: string[],
+  locals: ReadonlyMap<string, ParsedExpr>, inlined: ReadonlySet<string>, seeds: () => SeedEvaluation): void {
+  if (!steps.some(step => step.kind === 'opaque' && step.cause === 'out-of-scope-free')) return
+  const data = moduleLiteralData(metadata, inlined)
+  const memoByName = new Map(metadata.memos.map(m => [m.name, m]))
+  const signals = new Map(metadata.signals.map(s => [s.getter, s]))
+  const available = new Set(baseScope)
+  const placed = new Set<SsrSeedStep>()
+  const ordered: SsrSeedStep[] = []
+  const memoSteps = new Map(steps.filter(s => s.kind !== 'env-reader' && s.origin === 'memo').map(s => [s.name, s]))
+
+  function candidate(step: SsrSeedStep): ParsedExpr | undefined {
+    if (step.kind !== 'opaque' || step.cause !== 'out-of-scope-free') return
+    const source = step.origin === 'signal' ? signals.get(step.name)?.parsed : memoByName.get(step.name)?.parsed
+    if (!source) return
+    const values = step.origin === 'signal' ? seeds().signals : seeds().memos
+    // A strict result already decides this step, even when it is lossy in JSON.
+    if (values.has(step.name) && !holdsUnresolved(values.get(step.name))) return
+    const local = resolveThroughLocalConsts(source, locals)
+    const substituted = resolveThroughLocalConsts(local, data)
+    return substituted === local ? local : foldLiteralReads(substituted)
+  }
+
+  function place(step: SsrSeedStep, parsed?: ParsedExpr) {
+    let result = step
+    if (step.kind === 'opaque' && parsed) {
+      const widened = classify(step.name, step.origin, stringifyParsedExpr(parsed), parsed, available)
+      if (widened.kind === 'derived') result = { ...widened, widened: true }
+    }
+    available.add(step.name)
+    placed.add(step)
+    ordered.push(result)
+  }
+
+  // Commit a dependency chain only when the whole chain precedes the signal
+  // in source and can be seeded. A cycle or forward read keeps the old order.
+  function scheduleMemo(name: string, consumer: SourceLocation | undefined, pending: Map<SsrSeedStep, ParsedExpr | undefined>): boolean {
+    if (available.has(name)) return true
+    const step = memoSteps.get(name)
+    if (!step) return false
+    if (pending.has(step)) return true
+    const loc = memoByName.get(name)?.loc
+    if (!loc || !before(loc, consumer)) return false
+    const parsed = candidate(step)
+    const frees = parsed ? freeIdentifiers(parsed) : step.kind === 'derived' ? step.frees : []
+    if (step.kind === 'opaque' && !staticSeedFor(step, seeds()) && (!parsed || !isSupportedValue(parsed).supported)) return false
+    if (!frees || ![...frees].every(free => scheduleMemo(free, loc, pending))) return false
+    pending.set(step, parsed)
+    return true
+  }
+
+  for (const step of steps) {
+    if (placed.has(step)) continue
+    const parsed = candidate(step)
+    if (step.kind === 'opaque' && step.origin === 'signal' && parsed && isSupportedValue(parsed).supported) {
+      const pending = new Map<SsrSeedStep, ParsedExpr | undefined>()
+      const frees = freeIdentifiers(parsed)
+      if (frees && [...frees].every(free => scheduleMemo(free, signals.get(step.name)?.loc, pending))) {
+        for (const [memo, body] of pending) place(memo, body)
+      }
+    }
+    place(step, parsed)
+  }
+  steps.splice(0, steps.length, ...ordered)
+}
+
+function before(a: SourceLocation, b?: SourceLocation): boolean {
+  return !!b && (a.start.line < b.start.line || (a.start.line === b.start.line && a.start.column < b.start.column))
 }
 
 /** Append getter aliases after the declarations they can reference. */
