@@ -642,6 +642,35 @@ describe('module literal seeds', () => {
       parsed: { right: { kind: 'literal', value: 'a' }, left: { right: { kind: 'literal', value: 3 } } } })
   })
 
+  function moduleObjectSeed(expression: string) {
+    return step(planFor(`
+      'use client'
+      import { createSignal } from '@barefootjs/client'
+      const DATA = [{ id: 1 }]
+      function C(props: { enabled?: boolean }) {
+        const [result] = createSignal(props.enabled === false ? 'disabled' : (${expression}))
+        return <p>{result()}</p>
+      }
+    `, 'C'), 'result')
+  }
+
+  test.each(['===', '!==', '==', '!='])('keeps module object identity checks with %s on the stash path', op => {
+    const result = moduleObjectSeed(`DATA[0] ${op} DATA[0] ? 'same' : 'different'`)
+    expect(result).toMatchObject({ kind: 'opaque', cause: 'out-of-scope-free' })
+    expect(result).not.toHaveProperty('widened')
+  })
+
+  test.each(['indexOf', 'lastIndexOf', 'includes'])('keeps module object searches with %s on the stash path', method => {
+    const result = moduleObjectSeed(`DATA.${method}(DATA[0])`)
+    expect(result).toMatchObject({ kind: 'opaque', cause: 'out-of-scope-free' })
+    expect(result).not.toHaveProperty('widened')
+  })
+
+  test.each(['1', 'DATA[0].id'])('widens a folded primitive comparison against %s', right => {
+    expect(moduleObjectSeed(`DATA[0].id === ${right} ? 'same' : 'different'`))
+      .toMatchObject({ kind: 'derived', widened: true, frees: ['props'] })
+  })
+
   test('respects prop, getter and callback parameter shadowing', () => {
     const prop = sample('const result = createMemo(() => DATA.rows.length)', '{ DATA }: { DATA: { rows: number[] } }')
     expect(step(prop, 'result')).toMatchObject({ kind: 'derived', frees: ['DATA'] })

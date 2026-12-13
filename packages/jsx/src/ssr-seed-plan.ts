@@ -320,6 +320,49 @@ function literalStringMember(object: ParsedExpr, key: string): ParsedExpr | unde
   if (typeof char === 'string') return { kind: 'literal', literalType: 'string', value: char }
 }
 
+/** Can a folded operand still carry a literal reference into a comparison? */
+function containsReferenceLiteral(expr: ParsedExpr): boolean {
+  let found = false
+  mapParsedExpr(expr, node => {
+    if (found) return node
+    switch (node.kind) {
+      case 'object-literal':
+      case 'array-literal':
+        found = true
+        return node
+      case 'binary':
+      case 'unary':
+      case 'template-literal':
+        // These produce primitives even when their inputs contain references.
+        return node
+      case 'conditional':
+        found = containsReferenceLiteral(node.consequent) || containsReferenceLiteral(node.alternate)
+        return node
+      default:
+        return null
+    }
+  })
+  return found
+}
+
+const identityComparisonOperators: ReadonlySet<string> = new Set(['===', '!==', '==', '!='])
+const identitySearchMethods: ReadonlySet<string> = new Set(['indexOf', 'lastIndexOf', 'includes'])
+
+function observesLiteralIdentity(expr: ParsedExpr): boolean {
+  let observes = false
+  mapParsedExpr(expr, node => {
+    if (observes) return node
+    if (node.kind === 'binary' && identityComparisonOperators.has(node.op)) {
+      observes = containsReferenceLiteral(node.left) || containsReferenceLiteral(node.right)
+    } else if (node.kind === 'array-method' && node.object.kind === 'array-literal' && identitySearchMethods.has(node.method)) {
+      const needle = node.args[0]
+      observes = needle !== undefined && containsReferenceLiteral(needle)
+    }
+    return observes ? node : null
+  })
+  return observes
+}
+
 /**
  * Compute the component's SSR seed plan from its metadata. See the module
  * doc for the contract. A memo step reads the expression its callback
@@ -636,7 +679,10 @@ function widenSeedSteps(metadata: IRMetadata, steps: SsrSeedStep[], baseScope: s
     if (values.has(step.name) && !holdsUnresolved(values.get(step.name))) return
     const local = resolveThroughLocalConsts(source, locals)
     const substituted = resolveThroughLocalConsts(local, data)
-    return substituted === local ? local : foldLiteralReads(substituted)
+    if (substituted === local) return local
+    const folded = foldLiteralReads(substituted)
+    // Substitution would construct a fresh container at each read.
+    return observesLiteralIdentity(folded) ? undefined : folded
   }
 
   function place(step: SsrSeedStep, parsed?: ParsedExpr) {
