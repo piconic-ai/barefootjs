@@ -22189,6 +22189,30 @@
       }
     }
   ],
+  "server-value-extra-module-loose-array-equality": [
+    {
+      "name": "gen:enabled:absent",
+      "props": {}
+    },
+    {
+      "name": "gen:enabled:false",
+      "props": {
+        "enabled": false
+      }
+    }
+  ],
+  "server-value-extra-module-object-getter-alias": [
+    {
+      "name": "gen:enabled:absent",
+      "props": {}
+    },
+    {
+      "name": "gen:enabled:false",
+      "props": {
+        "enabled": false
+      }
+    }
+  ],
   "server-value-extra-module-record-index-compare": [
     {
       "name": "gen:key:union:first",
