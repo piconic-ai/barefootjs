@@ -29466,10 +29466,8 @@
       "actual": "renders an empty or incorrect result, or fails the render, since the call reads the const as a template variable the backend does not bind",
       "fixtures": [
         "data-table-filtering-demo",
-        "data-table-selection-demo",
         "module-const-array-method-call",
         "server-value-component-const-module-map-false",
-        "server-value-memo-body-module-filter-signal",
         "server-value-signal-seed-module-map-false"
       ],
       "adapters": [
@@ -29563,9 +29561,7 @@
       "expected": "the member selected by the supplied prop, including non-default variant classes",
       "actual": "renders a missing or default value because the initial read does not resolve the lookup for the caller",
       "fixtures": [
-        "server-value-memo-body-module-record-prop",
-        "server-value-signal-seed-module-record-prop",
-        "toggle"
+        "server-value-signal-seed-module-record-prop"
       ],
       "adapters": [
         "go-template"
