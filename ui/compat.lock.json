@@ -5781,14 +5781,6 @@
           }
         }
       },
-      "combobox-form-demo": {
-        "go-template": {
-          "kind": "render",
-          "limitations": [
-            "block-memo-local-mutation"
-          ]
-        }
-      },
       "component-const-iife-block-body": {
         "blade": {
           "kind": "refusal",
@@ -11870,14 +11862,6 @@
           }
         }
       },
-      "memo-block-branch-local-scope": {
-        "go-template": {
-          "kind": "render",
-          "limitations": [
-            "block-memo-static-value-unseeded"
-          ]
-        }
-      },
       "memo-block-called-function-reads-typeof-const": {
         "blade": {
           "kind": "refusal",
@@ -12352,14 +12336,6 @@
             "state": "escapable",
             "twin": "memo-block-shadowing-local-reads-typeof-const-client"
           }
-        }
-      },
-      "memo-block-var-redeclare": {
-        "go-template": {
-          "kind": "render",
-          "limitations": [
-            "block-memo-static-value-unseeded"
-          ]
         }
       },
       "memo-exponent-operator": {
@@ -13551,14 +13527,6 @@
           }
         }
       },
-      "memo-void-nullish-fallback": {
-        "go-template": {
-          "kind": "render",
-          "limitations": [
-            "memo-void-operand"
-          ]
-        }
-      },
       "module-const-alias-identity": {
         "blade": {
           "kind": "refusal",
@@ -13678,14 +13646,6 @@
           }
         }
       },
-      "module-const-array-member-signal-seed": {
-        "go-template": {
-          "kind": "render",
-          "limitations": [
-            "module-const-array-member-signal-seed"
-          ]
-        }
-      },
       "module-const-array-method-call": {
         "blade": {
           "kind": "render",
@@ -13739,14 +13699,6 @@
           "kind": "render",
           "limitations": [
             "module-const-array-method-call"
-          ]
-        }
-      },
-      "module-const-array-spread-signal-seed": {
-        "go-template": {
-          "kind": "render",
-          "limitations": [
-            "module-const-array-member-signal-seed"
           ]
         }
       },
@@ -17291,14 +17243,6 @@
           "escape": {
             "state": "debt"
           }
-        }
-      },
-      "module-const-object-member-signal-seed": {
-        "go-template": {
-          "kind": "render",
-          "limitations": [
-            "module-const-object-member-signal-seed"
-          ]
         }
       },
       "module-const-object-spread-unresolved-array": {
@@ -21875,14 +21819,6 @@
           ]
         }
       },
-      "select-form-demo": {
-        "go-template": {
-          "kind": "render",
-          "limitations": [
-            "block-memo-local-mutation"
-          ]
-        }
-      },
       "server-component-client-child-jsx-children": {
         "blade": {
           "kind": "render",
@@ -24344,14 +24280,6 @@
           ]
         }
       },
-      "server-value-memo-body-module-helper": {
-        "go-template": {
-          "kind": "render",
-          "limitations": [
-            "memo-helper-result-member"
-          ]
-        }
-      },
       "server-value-memo-body-module-helper-argument": {
         "blade": {
           "kind": "refusal",
@@ -24469,14 +24397,6 @@
             "state": "escapable",
             "twin": "server-value-memo-body-module-helper-argument-client"
           }
-        }
-      },
-      "server-value-memo-body-module-math-round": {
-        "go-template": {
-          "kind": "render",
-          "limitations": [
-            "module-number-rounded-seed"
-          ]
         }
       },
       "server-value-memo-body-object-values-reduce": {
@@ -25458,14 +25378,6 @@
           }
         }
       },
-      "server-value-signal-seed-module-element": {
-        "go-template": {
-          "kind": "render",
-          "limitations": [
-            "module-const-array-member-signal-seed"
-          ]
-        }
-      },
       "server-value-signal-seed-module-helper-argument": {
         "blade": {
           "kind": "refusal",
@@ -25583,30 +25495,6 @@
             "state": "escapable",
             "twin": "server-value-signal-seed-module-helper-argument-client"
           }
-        }
-      },
-      "server-value-signal-seed-module-map-false": {
-        "go-template": {
-          "kind": "render",
-          "limitations": [
-            "module-const-array-method-call"
-          ]
-        }
-      },
-      "server-value-signal-seed-module-math-round": {
-        "go-template": {
-          "kind": "render",
-          "limitations": [
-            "module-number-rounded-seed"
-          ]
-        }
-      },
-      "server-value-signal-seed-module-member": {
-        "go-template": {
-          "kind": "render",
-          "limitations": [
-            "module-const-object-member-signal-seed"
-          ]
         }
       },
       "server-value-signal-seed-module-record-prop": {
@@ -25853,14 +25741,6 @@
             "state": "escapable",
             "twin": "server-value-signal-seed-typeof-out-of-vocabulary-client"
           }
-        }
-      },
-      "server-value-signal-seed-void-nullish": {
-        "go-template": {
-          "kind": "render",
-          "limitations": [
-            "memo-void-operand"
-          ]
         }
       },
       "signal-const-object-child-prop": {
@@ -29721,10 +29601,6 @@
         "description": "Dynamic text children a component prints from state render as the children node",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/children-text-read-into-state.ts"
       },
-      "combobox-form-demo": {
-        "description": "Server-render the ComboboxFormDemo export",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/combobox-form-demo.ts"
-      },
       "component-const-iife-block-body": {
         "description": "a component const initialized by an immediately invoked arrow with a block body renders what the…",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/component-const-iife-block-body.ts"
@@ -30081,10 +29957,6 @@
         "description": "Markup calling a local function named like a typed prop that a template cannot inline refuses…",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/markup-uninlinable-local-function-named-like-prop.ts"
       },
-      "memo-block-branch-local-scope": {
-        "description": "A block memo reads a module const past a branch-local of the same name (#3981)",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-block-branch-local-scope.ts"
-      },
       "memo-block-called-function-reads-typeof-const": {
         "description": "A block memo calling a function over a typeof const member renders the type name (#3981)",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-block-called-function-reads-typeof-const.ts"
@@ -30100,10 +29972,6 @@
       "memo-block-shadowing-local-reads-typeof-const": {
         "description": "A block memo whose shadowing local reads a typeof const member renders the type name (#3981)",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-block-shadowing-local-reads-typeof-const.ts"
-      },
-      "memo-block-var-redeclare": {
-        "description": "A block memo keeps a var value past a bare redeclaration of it (#3981)",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-block-var-redeclare.ts"
       },
       "memo-exponent-operator": {
         "description": "A memo applying ** and ~ to a prop renders the computed numbers (#3981)",
@@ -30149,25 +30017,13 @@
         "description": "A memo calling a local function named like a typed prop that a template cannot inline refuses",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-uninlinable-local-function-named-like-prop.ts"
       },
-      "memo-void-nullish-fallback": {
-        "description": "A memo falling back from void 0 renders the fallback",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-void-nullish-fallback.ts"
-      },
       "module-const-alias-identity": {
         "description": "a const aliasing an object literal const is the same object as it",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/module-const-alias-identity.ts"
       },
-      "module-const-array-member-signal-seed": {
-        "description": "A signal seeded from the length of a module-level literal array const renders the seed",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/module-const-array-member-signal-seed.ts"
-      },
       "module-const-array-method-call": {
         "description": "a method call on a module array const renders its result",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/module-const-array-method-call.ts"
-      },
-      "module-const-array-spread-signal-seed": {
-        "description": "A signal seeded from a module-level array const built with a spread renders the seed (#3979)",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/module-const-array-spread-signal-seed.ts"
       },
       "module-const-array-spread-unresolved": {
         "description": "A memo over a module-level array const spreading a Set renders its length (#3979)",
@@ -30288,10 +30144,6 @@
       "module-const-object-array-child-prop": {
         "description": "a module array-of-objects const passed whole as a child prop reaches the child",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/module-const-object-array-child-prop.ts"
-      },
-      "module-const-object-member-signal-seed": {
-        "description": "a signal seeded from a member of a module-level object literal const renders the seed",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/module-const-object-member-signal-seed.ts"
       },
       "module-const-object-spread-unresolved-array": {
         "description": "a module const spreading an array literal (`{ ...[1] }`) refuses a read of its key (BF101)",
@@ -30573,10 +30425,6 @@
         "description": "A client child passed as children to a component that places them in a region is an independent root",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/scope-id-children-through-region-layout.ts"
       },
-      "select-form-demo": {
-        "description": "Server-render the SelectFormDemo export",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/select-form-demo.ts"
-      },
       "server-component-client-child-jsx-children": {
         "description": "JSX children a no-directive component passes to a client component are rendered, not serialized",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-component-client-child-jsx-children.ts"
@@ -30705,17 +30553,9 @@
         "description": "Read module-element from memo-body during server rendering",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-memo-body-module-element.ts"
       },
-      "server-value-memo-body-module-helper": {
-        "description": "Read module-helper from memo-body during server rendering",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-memo-body-module-helper.ts"
-      },
       "server-value-memo-body-module-helper-argument": {
         "description": "Read module-helper-argument from memo-body during server rendering",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-memo-body-module-helper-argument.ts"
-      },
-      "server-value-memo-body-module-math-round": {
-        "description": "Read module-math-round from memo-body during server rendering",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-memo-body-module-math-round.ts"
       },
       "server-value-memo-body-object-values-reduce": {
         "description": "Read object-values-reduce from memo-body during server rendering",
@@ -30761,25 +30601,9 @@
         "description": "Read length from signal-seed during server rendering",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-signal-seed-length.ts"
       },
-      "server-value-signal-seed-module-element": {
-        "description": "Read module-element from signal-seed during server rendering",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-signal-seed-module-element.ts"
-      },
       "server-value-signal-seed-module-helper-argument": {
         "description": "Read module-helper-argument from signal-seed during server rendering",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-signal-seed-module-helper-argument.ts"
-      },
-      "server-value-signal-seed-module-map-false": {
-        "description": "Read module-map-false from signal-seed during server rendering",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-signal-seed-module-map-false.ts"
-      },
-      "server-value-signal-seed-module-math-round": {
-        "description": "Read module-math-round from signal-seed during server rendering",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-signal-seed-module-math-round.ts"
-      },
-      "server-value-signal-seed-module-member": {
-        "description": "Read module-member from signal-seed during server rendering",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-signal-seed-module-member.ts"
       },
       "server-value-signal-seed-module-record-prop": {
         "description": "Read module-record-prop from signal-seed during server rendering",
@@ -30792,10 +30616,6 @@
       "server-value-signal-seed-typeof-out-of-vocabulary": {
         "description": "Read typeof-out-of-vocabulary from signal-seed during server rendering",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-signal-seed-typeof-out-of-vocabulary.ts"
-      },
-      "server-value-signal-seed-void-nullish": {
-        "description": "Read void-nullish from signal-seed during server rendering",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-signal-seed-void-nullish.ts"
       },
       "signal-const-object-child-prop": {
         "description": "A const object that reads a signal, passed as a child prop, renders its value in the child",
@@ -31732,20 +31552,6 @@
         "pebble",
         "twig",
         "xslate"
-      ]
-    },
-    "block-memo-static-value-unseeded": {
-      "title": "A block memo whose value only the static evaluator computes",
-      "kind": "silent",
-      "given": "a block-bodied memo with more than one statement that no template lowers but whose value the static evaluator computes (`if (true) { const label = 'x' } return label` beside a module `label`), read on the server",
-      "expected": "the read renders the computed value (the module const the branch-local does not shadow)",
-      "actual": "renders the slot empty",
-      "fixtures": [
-        "memo-block-branch-local-scope",
-        "memo-block-var-redeclare"
-      ],
-      "adapters": [
-        "go-template"
       ]
     },
     "body-default-children-read-into-state": {
@@ -33149,29 +32955,14 @@
         "go-template"
       ]
     },
-    "memo-helper-result-member": {
-      "title": "A memo reading a member of a module helper result",
-      "kind": "silent",
-      "given": "a memo body reads a field of the object returned by a module-scope helper",
-      "expected": "the text contains the returned field value (`v`)",
-      "actual": "renders the memo without its field value",
-      "fixtures": [
-        "server-value-memo-body-module-helper"
-      ],
-      "adapters": [
-        "go-template"
-      ]
-    },
     "memo-void-operand": {
       "title": "An initial value reading a `void` expression",
       "kind": "silent",
-      "given": "a component const, signal seed or memo body that reads `void <expr>` and falls back from it (`createMemo(() => (void 0) ?? 'a')`), read on the server",
+      "given": "a component const that reads `void <expr>` and falls back from it (`(void 0) ?? 'a'`), read on the server",
       "expected": "the read renders the fallback (`a`)",
       "actual": "renders the slot empty",
       "fixtures": [
-        "memo-void-nullish-fallback",
-        "server-value-component-const-void-nullish",
-        "server-value-signal-seed-void-nullish"
+        "server-value-component-const-void-nullish"
       ],
       "adapters": [
         "blade",
@@ -33185,21 +32976,6 @@
         "xslate"
       ]
     },
-    "module-const-array-member-signal-seed": {
-      "title": "A signal seeded from a member of a module-scope literal array const",
-      "kind": "silent",
-      "given": "a `createSignal` whose initial value reads a member of a module-scope literal array const (`const ALL = ['y', 'z']; createSignal(ALL.length)`, `ALL[1]`, `ALL.join('-')`), the const written as a literal or built with a spread of one, rendered as text",
-      "expected": "the server HTML renders the seed (`2`)",
-      "actual": "renders the seed type's zero value (`0`, or empty)",
-      "fixtures": [
-        "module-const-array-member-signal-seed",
-        "module-const-array-spread-signal-seed",
-        "server-value-signal-seed-module-element"
-      ],
-      "adapters": [
-        "go-template"
-      ]
-    },
     "module-const-array-method-call": {
       "title": "A method call on a module array-literal const",
       "kind": "silent",
@@ -33209,8 +32985,7 @@
       "fixtures": [
         "data-table-filtering-demo",
         "module-const-array-method-call",
-        "server-value-component-const-module-map-false",
-        "server-value-signal-seed-module-map-false"
+        "server-value-component-const-module-map-false"
       ],
       "adapters": [
         "hono",
@@ -33223,34 +32998,6 @@
         "pebble",
         "twig",
         "xslate"
-      ]
-    },
-    "module-const-object-member-signal-seed": {
-      "title": "A signal seeded from a member of a module-scope object literal const",
-      "kind": "silent",
-      "given": "a `createSignal` whose initial value reads a member of a module-scope object literal const (`const CFG = { n: 2, s: 'v' }; createSignal(CFG.n)`), rendered as text",
-      "expected": "the server HTML renders the seed (`2`, `v`)",
-      "actual": "renders empty",
-      "fixtures": [
-        "module-const-object-member-signal-seed",
-        "server-value-signal-seed-module-member"
-      ],
-      "adapters": [
-        "go-template"
-      ]
-    },
-    "module-number-rounded-seed": {
-      "title": "A seed rounds a product involving a module constant",
-      "kind": "silent",
-      "given": "a memo or signal seed applies Math.round to a product containing a module constant",
-      "expected": "the rounded product",
-      "actual": "omits the rounded result because the seed does not evaluate the calculation over the module binding",
-      "fixtures": [
-        "server-value-memo-body-module-math-round",
-        "server-value-signal-seed-module-math-round"
-      ],
-      "adapters": [
-        "go-template"
       ]
     },
     "module-record-prop-lookup": {
