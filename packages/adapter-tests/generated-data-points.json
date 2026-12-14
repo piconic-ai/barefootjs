@@ -22221,6 +22221,29 @@
       }
     }
   ],
+  "server-value-extra-module-record-truthiness": [
+    {
+      "name": "gen:label:empty",
+      "props": {
+        "key": "first",
+        "label": ""
+      }
+    },
+    {
+      "name": "gen:label:markup",
+      "props": {
+        "key": "first",
+        "label": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:label:multibyte",
+      "props": {
+        "key": "first",
+        "label": "日本語"
+      }
+    }
+  ],
   "server-value-memo-body-array-literal-length": [
     {
       "name": "gen:x:absent",

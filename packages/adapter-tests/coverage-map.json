@@ -23186,6 +23186,24 @@
         "text"
       ]
     },
+    "server-value-extra-module-record-truthiness": {
+      "kinds": [
+        "call",
+        "conditional",
+        "identifier",
+        "index-access",
+        "literal",
+        "member",
+        "object-literal"
+      ],
+      "axes": [
+        "literal:number",
+        "literal:string"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
     "server-value-extra-provider-context": {
       "kinds": [
         "call",

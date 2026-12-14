@@ -148,6 +148,7 @@ export const renderDivergences: RenderDivergences = {
   'server-value-extra-module-object-identity': { limitation: 'module-object-identity-seed' },
   'server-value-extra-module-object-getter-alias': { limitation: 'module-object-identity-seed' },
   'server-value-extra-module-loose-array-equality': { limitation: 'module-object-identity-seed' },
+  'server-value-extra-module-record-truthiness': { limitation: 'module-record-prop-lookup' },
   'server-value-extra-provider-context': { limitation: 'provider-context-memo' },
   'server-value-child-prop-at-or': { limitation: 'static-seed-fallback-over-unresolved' },
   'server-value-component-const-filter-length': { limitation: 'component-const-callback-array-method' },

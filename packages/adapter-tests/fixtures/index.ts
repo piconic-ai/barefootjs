@@ -2029,6 +2029,7 @@ import { fixture as moduleObjectIdentity } from './server-value-extra/server-val
 import { fixture as moduleObjectGetterAlias } from './server-value-extra/server-value-extra-module-object-getter-alias'
 import { fixture as moduleLooseArrayEquality } from './server-value-extra/server-value-extra-module-loose-array-equality'
 import { fixture as moduleRecordIndexCompare } from './server-value-extra/server-value-extra-module-record-index-compare'
+import { fixture as moduleRecordTruthiness } from './server-value-extra/server-value-extra-module-record-truthiness'
 import { fixture as providerContext } from './server-value-extra/server-value-extra-provider-context'
 import { serverValueFixtures } from './server-value'
 
@@ -2044,6 +2045,7 @@ export const jsxFixtures: JSXFixture[] = [
   moduleObjectGetterAlias,
   moduleLooseArrayEquality,
   moduleRecordIndexCompare,
+  moduleRecordTruthiness,
   providerContext,
   ...serverValueFixtures,
   conditionalSiblingRoots,
