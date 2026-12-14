@@ -49,9 +49,8 @@ export function generateContextConsumerSeed(ir: ComponentIR): string {
  * arrive in the stash; an empty lowering emits no assignment.
  */
 export function generateDerivedMemoSeed(ctx: ErbMemoContext, ir: ComponentIR, settlements: ServerValueSettlements): string {
-  // Package G attached this to metadata at compile time; the `??` fallback
-  // only covers hand-built metadata in older tests that predate the attached
-  // plan — same shared function, so there's no divergence from the compiler.
+  // Hand-built IR can compute the metadata-only plan here. Both unread and
+  // refuse keep their stash seeds.
   const plan = ir.metadata.ssrSeedPlan ?? computeSsrSeedPlan(ir.metadata)
   const lines: string[] = []
   for (const step of plan.steps) {

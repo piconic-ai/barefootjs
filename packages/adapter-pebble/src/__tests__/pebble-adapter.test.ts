@@ -40,6 +40,23 @@ describe('PebbleAdapter', () => {
     expect(pebbleAdapter.templatesPerComponent).toBe(true)
   })
 
+  test('seed fallback emits the same template for unread and refused steps', () => {
+    const ir = compileToIR(`
+'use client'
+import { createSignal } from '@barefootjs/client'
+export function Example(props: { label: string }) {
+  const [unread] = createSignal(external())
+  const [read] = createSignal(external())
+  const [label] = createSignal(props.label)
+  return <button onClick={() => unread()}>{read()}{label()}</button>
+}
+`)
+    expect(ir.metadata.ssrSeedPlan?.steps.map(step => step.kind)).toEqual(['unread', 'refuse', 'derived'])
+    const planned = new PebbleAdapter().generate(structuredClone(ir)).template
+    delete ir.metadata.ssrSeedPlan
+    expect(new PebbleAdapter().generate(ir).template).toBe(planned)
+  })
+
   test('renders a static element with a text expression', () => {
     const { template } = compileAndGenerate(`
 export function Greeting({ name }: { name: string }) {

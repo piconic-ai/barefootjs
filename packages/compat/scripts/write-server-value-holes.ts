@@ -1,8 +1,7 @@
 import { resolve } from 'node:path'
 import { runServerValueLedger } from '../src/server-value-ledger'
 
-const { results, shadow } = await runServerValueLedger('', process.env.SERVER_VALUE_ADAPTER)
-console.log(shadow)
+const { results } = await runServerValueLedger('', process.env.SERVER_VALUE_ADAPTER)
 for (const { adapter, holes } of results) {
   const packageName = adapter.pkg.slice('@barefootjs/'.length)
   const path = resolve(import.meta.dir, '../../adapter-' + packageName, 'src/server-value-holes.ts')
