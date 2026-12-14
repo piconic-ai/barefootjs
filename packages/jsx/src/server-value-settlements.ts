@@ -23,6 +23,7 @@ export class ServerValueSettlements extends Map<string, Settlement> {
     const error = from === errors.length ? undefined : errors.slice(from).find(e => e.code === 'BF101' && e.severity === 'error')
     if (error) this.set(key, { outcome: 'refused', error, loc: step.loc })
     else if (this.get(key)?.outcome !== 'refused') this.set(key, { outcome, loc: step.loc })
+    return error
   }
 
   recordDefault(component: string, step: Step) {
@@ -31,15 +32,8 @@ export class ServerValueSettlements extends Map<string, Settlement> {
   }
 
   recordLowering(component: string, step: Extract<Step, { kind: 'derived' }>, text: string, errors: CompilerError[], from: number) {
-    // A new plan candidate may exceed this emitter's vocabulary. Retain its
-    // previous stash seed and hole, including when the emitter returned a
-    // partial expression alongside BF101. Existing derived steps keep BF101.
-    if (step.widened && errors.length > from && errors.slice(from).every(e => e.code === 'BF101')) {
-      errors.length = from
-      text = ''
-    }
-    this.record(component, step, text ? 'lowered' : 'dropped', errors, from)
-    return text
+    const refusal = this.record(component, step, text ? 'lowered' : 'dropped', errors, from)
+    return refusal ? '' : text
   }
 
   recordPassErrors(metadata: IRMetadata, errors: CompilerError[], from: number) {

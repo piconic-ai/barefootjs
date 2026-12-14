@@ -17,6 +17,8 @@ import {
   type NullishAttrContext,
 } from '../nullable-signal-attr.ts'
 import { BindingScope } from '../scope/binding-scope.ts'
+import type { ServerValueSettlements } from '../server-value-settlements.ts'
+import { computeSsrSeedPlan, type SsrSeedStep } from '../ssr-seed-plan.ts'
 import { isServerComponent, isServerOnlyComponent } from '../server-component.ts'
 import { declaredValueMayBeNil, declaredValueType, declaredValueTypes, loopRowType, type DeclaredValueTypes } from './loop-row-type.ts'
 import { collectOperandTyping, EMPTY_OPERAND_TYPING, factsOfType, type OperandTyping, type ScopedOperandTyping } from './operand-typing.ts'
@@ -45,6 +47,34 @@ import { BaseAdapter, type AdapterGenerateOptions, type AdapterOutput } from './
 import { type LoopPlan, type LoopPlanContext, planLoop } from './loop-plan.ts'
 import { collectBooleanTypedProps, collectNullableOptionalProps } from './prop-classes.ts'
 import { templateNameCollisionErrors } from './template-name-collisions.ts'
+
+type DerivedSeedStep = Extract<SsrSeedStep, { kind: 'derived' }>
+
+/** Emit server-read derived seeds in plan order, retaining diagnostics from lowering. */
+export function emitDerivedSeedAssignments<Lowered extends { text: string }>(
+  ir: ComponentIR,
+  settlements: ServerValueSettlements,
+  errors: CompilerError[],
+  lower: (step: DerivedSeedStep, getterNames: ReadonlySet<string>) => Lowered,
+  assign: (name: string, lowered: Lowered) => string,
+  stashAlias?: (name: string) => string,
+): string {
+  const settled = ir.metadata.ssrSeedPlan
+  const plan = settled ?? computeSsrSeedPlan(ir.metadata)
+  const getterNames = new Set(plan.steps.filter(step => step.kind !== 'env-reader').map(step => step.name))
+  const lines: string[] = []
+  for (const step of plan.steps) {
+    if (step.kind === 'static' && stashAlias) lines.push(stashAlias(step.name))
+    if (step.kind !== 'derived' || (settled && !step.serverRead)) continue
+
+    const before = errors.length
+    const lowered = lower(step, getterNames)
+    const accepted = settlements.recordLowering(ir.metadata.componentName, step, lowered.text, errors, before)
+    if (accepted) lines.push(assign(step.name, lowered))
+    else if (stashAlias) lines.push(stashAlias(step.name))
+  }
+  return lines.filter(Boolean).map(line => line + '\n').join('')
+}
 
 /**
  * How an adapter that renames reserved names spells a source identifier as
@@ -386,7 +416,7 @@ export abstract class DslTemplateAdapter extends BaseAdapter {
    */
   protected abstract contextConsumerSeed(ir: ComponentIR): string
   /**
-   * Prop/signal-derived memos with a `null` static SSR default (e.g.
+   * Server-read derived seeds (e.g.
    * `createMemo(() => props.value * 10)`), computed in-template from the
    * already-seeded prop/signal vars, mirroring Go's generated child
    * constructor (#1297).

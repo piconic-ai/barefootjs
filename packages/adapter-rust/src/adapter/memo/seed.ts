@@ -26,13 +26,12 @@
  * ported for this reason.
  */
 
-import type { ServerValueSettlements } from '@barefootjs/jsx'
-
 import {
   type ComponentIR,
   type ContextConsumer,
   contextConsumerSeed,
-  computeSsrSeedPlan,
+  emitDerivedSeedAssignments,
+  type ServerValueSettlements,
   materializeGetterCalls,
 } from '@barefootjs/jsx'
 
@@ -61,64 +60,21 @@ export function generateContextConsumerSeed(ir: ComponentIR): string {
 }
 
 /**
- * Lower the plan's derived expressions in dependency order. Static values
- * arrive in the stash; an empty lowering emits no assignment.
+ * Lower server-read seeds in dependency order, keeping any BF101.
  *
- * `convertExpressionToJinja` can still fail DEEPER than the plan's
- * structural `isSupported` pre-check — e.g. a `.filter(predicate)` whose
- * predicate isn't evaluator-serializable has NO lambda fallback on this
- * adapter (divergence 3, `minijinja-adapter.ts`'s file header: unlike Kolon/Perl,
- * Jinja has no lambda-expression form), so the lowering records a HARD
- * BF101 as a side effect rather than degrading. That's correct for every
- * OTHER `convertExpressionToJinja` call site (which commit to using the
- * lowered text), but wrong here: this is a SPECULATIVE "recompute the memo
- * in-template, else keep the static ssrDefault seed" attempt, so a deeper
- * refusal must degrade silently, not fail the whole component compile.
- * Snapshot the diagnostic list and roll back any errors appended during each
- * step's attempt before moving on.
- *
- * A second, related Jinja-only gap divergence 3 opens up: a predicate
- * referencing a SIBLING getter (`props.items.filter((p) => !tag() || …)`,
- * `tag` a sibling memo) contains a zero-arg CALL node (`tag()`), which the
- * evaluator's pure-expression surface refuses (`toEvalNode`'s `call` arm
- * only allows a builtin callee, e.g. `Math.floor`) — with no lambda
- * fallback to fall back to, the whole predicate would refuse. Kolon/Perl
- * never hit this: their lambda form closes over the sibling's ALREADY-SEEDED
- * lexical directly, without going through the evaluator at all. Go hits the
- * identical gap (it also has no closures at SSR-constructor time) and fixes
- * it the same way its `memo/memo-compute.ts` (`matchFilterArmMemo`) does:
- * `materializeGetterCalls` rewrites a getter call into a bare identifier
- * BEFORE serialization, so the evaluator captures it as a free-var read from
- * `base_env` instead of an unsupported call node — and that free var then
- * resolves against the sibling's own `{% set %}` line, which (being an
- * EARLIER step per the plan's ordering guarantee) is always already bound.
+ * Materialize calls to earlier getters before lowering so callback
+ * serialization can capture their seeded values as free variables.
  * `env-reader` names are excluded from the materializable set — the runtime
  * supplies those via the per-request reader, not a template-var lexical, so
  * a call to one (`searchParams()`) must stay a real call, not a bare var.
-
  */
 export function generateDerivedMemoSeed(ctx: JinjaMemoContext, ir: ComponentIR, settlements: ServerValueSettlements): string {
-  // Hand-built IR can compute the metadata-only plan here. Both unread and
-  // refuse keep their stash seeds.
-  const plan = ir.metadata.ssrSeedPlan ?? computeSsrSeedPlan(ir.metadata)
-  const knownGetterNames = new Set<string>(
-    plan.steps.filter(s => s.kind !== 'env-reader').map(s => s.name),
+  return emitDerivedSeedAssignments(
+    ir, settlements, ctx.errors,
+    (step, getterNames) => {
+      const parsed = materializeGetterCalls(step.parsed, getterNames)
+      return { text: ctx.convertExpressionToJinja('', parsed, 'value') }
+    },
+    (name, { text }) => `{% set ${minijinjaIdent(name)} = ${text} %}`,
   )
-  const lines: string[] = []
-  for (const step of plan.steps) {
-    if (step.kind !== 'derived') continue
-    const errorsBefore = ctx.errors.length
-    const materialized = materializeGetterCalls(step.parsed, knownGetterNames)
-    // `'value'` — this RHS is an assignment, not a render (#2696 review).
-    const jinja = ctx.convertExpressionToJinja('', materialized, 'value')
-    if (ctx.errors.length > errorsBefore) {
-      ctx.errors.length = errorsBefore
-      settlements.record(ir.metadata.componentName, step, 'dropped')
-      continue
-    }
-    settlements.recordLowering(ir.metadata.componentName, step, jinja, ctx.errors, errorsBefore)
-    if (jinja === '') continue
-    lines.push(`{% set ${minijinjaIdent(step.name)} = ${jinja} %}`)
-  }
-  return lines.length > 0 ? lines.join('\n') + '\n' : ''
 }
