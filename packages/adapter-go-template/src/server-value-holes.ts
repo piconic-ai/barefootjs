@@ -68,7 +68,6 @@ export const serverValueHoles: readonly string[] = [
   "packages/adapter-tests/fixtures/optional-chain-signal-seed/optional-chain-signal-seed.tsx#OptionalChainSignalSeed.signal:length",
   "packages/adapter-tests/fixtures/row-portal-ref-remove/row-portal-ref-remove.tsx#RowPortalRefRemove.signal:rows",
   "packages/adapter-tests/fixtures/server-value-extra-earlier-memo-signal/server-value-extra-earlier-memo-signal.tsx#C.signal:v",
-  "packages/adapter-tests/fixtures/server-value-extra-module-object-getter-alias/server-value-extra-module-object-getter-alias.tsx#C.signal:saved",
   "packages/adapter-tests/fixtures/server-value-extra-module-record-index-compare/server-value-extra-module-record-index-compare.tsx#C.memo:v",
   "packages/adapter-tests/fixtures/server-value-extra-module-record-truthiness/server-value-extra-module-record-truthiness.tsx#C.signal:v",
   "packages/adapter-tests/fixtures/server-value-memo-body-at-or/server-value-memo-body-at-or.tsx#C.memo:v",

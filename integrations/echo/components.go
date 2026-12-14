@@ -1982,7 +1982,7 @@ func NewReactivePropsProps(in ReactivePropsInput) ReactivePropsProps {
 		BfUnsendable: in.BfUnsendable,
 		BfCallerProps: bfCallerProps,
 		Count: 0,
-		Doubled: 0 * 2,
+		Doubled: bf.Number("0") * 2,
 		ReactiveChildSlot5: NewReactiveChildProps(ReactiveChildInput{
 			BfMount: "s5",
 			BfSlot: true,
@@ -1992,7 +1992,7 @@ func NewReactivePropsProps(in ReactivePropsInput) ReactivePropsProps {
 		ReactiveChildSlot6: NewReactiveChildProps(ReactiveChildInput{
 			BfMount: "s6",
 			BfSlot: true,
-			Value: bf.Number(0 * 2),
+			Value: bf.Number("0") * 2,
 			Label: "Child B (doubled)",
 		}),
 	}
