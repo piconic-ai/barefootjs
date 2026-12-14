@@ -1337,14 +1337,9 @@ const emptyArrayCallbackResults = new Map<string, () => EvalResult>([
   ['findIndex', () => -1], ['findLastIndex', () => -1],
 ])
 
-function isArrayCallbackMethod(node: ts.CallExpression, method: string, ctx: EvalContext): boolean {
-  return (method === 'map' && node.arguments.length === 1) ||
-    (ctx.strict === true && emptyArrayCallbackResults.has(method))
-}
-
 function evalArrayCallback(node: ts.CallExpression, callee: ts.PropertyAccessExpression, ctx: EvalContext): EvalResult {
   const method = callee.name.text
-  const emptyResult = ctx.strict ? emptyArrayCallbackResults.get(method) : undefined
+  const emptyResult = emptyArrayCallbackResults.get(method)
 
   const receiver = evaluateNode(callee.expression, ctx)
   if (!Array.isArray(receiver)) return UNRESOLVED
@@ -1460,7 +1455,7 @@ function evalNode(node: ts.Expression, ctx: EvalContext): EvalResult {
     if (zeroArg !== NOT_BOUND) return zeroArg
     if (
       ts.isPropertyAccessExpression(node.expression) &&
-      isArrayCallbackMethod(node, node.expression.name.text, ctx)
+      emptyArrayCallbackResults.has(node.expression.name.text)
     ) {
       return evalArrayCallback(node, node.expression, ctx)
     }
