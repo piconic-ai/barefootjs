@@ -87,6 +87,8 @@ export interface TemplatePosition {
   role: TemplatePositionRole
   /** The attribute or prop name, when the position is an attribute / prop value. */
   attrName?: string
+  /** Includes spread bags and template-literal parts passed to a child. */
+  childProp?: true
   host?: TemplatePositionHost
   /**
    * The scope the position is read in, when the walk was given the
@@ -146,19 +148,20 @@ function walkAttrValue(
   visit: (position: TemplatePosition) => void,
 ): void {
   if (clientOnly) return
+  const report = onElement ? visit : (position: TemplatePosition) => visit({ ...position, childProp: true })
   if (value.kind === 'expression') {
     if (value.parsed) {
-      visit(
+      report(
         onElement
           ? { expr: value.parsed, loc, role: 'element-attr', attrName, host: { kind: 'element-attr', value } }
           : { expr: value.parsed, loc, role: 'prop', attrName },
       )
     }
-    if (value.parts) walkTemplateParts(value.parts, loc, attrName, visit)
+    if (value.parts) walkTemplateParts(value.parts, loc, attrName, report)
   } else if (value.kind === 'spread') {
-    if (value.parsed) visit({ expr: value.parsed, loc, role: 'spread', attrName })
+    if (value.parsed) report({ expr: value.parsed, loc, role: 'spread', attrName })
   } else if (value.kind === 'template') {
-    walkTemplateParts(value.parts, loc, attrName, visit)
+    walkTemplateParts(value.parts, loc, attrName, report)
   }
 }
 

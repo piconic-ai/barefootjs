@@ -57,7 +57,7 @@ test.each(cases)('$title', row => {
     ...(row.reason && { reason: row.reason }),
     ...(row.kind === 'static' && { value: row.value, serverRead: true }),
   }
-  expect(ir.metadata.ssrSeedPlan?.steps).toContainEqual(expected)
+  expect(ir.metadata.ssrSeedPlan?.steps.find(step => step.name === 'value')).toMatchObject(expected)
 })
 
 test.each([

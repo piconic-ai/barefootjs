@@ -1,0 +1,105 @@
+import { expect, test } from 'bun:test'
+import { BladeAdapter } from '../../../adapter-blade/src/adapter'
+import { GoTemplateAdapter } from '../../../adapter-go-template/src/adapter'
+import { refuseSettledSeeds } from '../adapters/refuse-settled-seeds'
+import { TestAdapter } from '../adapters/test-adapter'
+import { compileJSX } from '../compiler'
+import type { TemplateAdapter } from '../adapters/interface'
+import type { CompilerError, ComponentIR } from '../types'
+
+const adapters = [
+  ['Blade', () => new BladeAdapter()],
+  ['Go', () => new GoTemplateAdapter()],
+] as const
+
+const render = '<p>{value()}</p>'
+const statementMemo = 'const value = createMemo(() => { let n = 0; n += props.n; return n })'
+
+function compile(adapter: TemplateAdapter, declaration: string, jsx = render) {
+  const source = `'use client'
+import { createMemo, createSignal } from '@barefootjs/client'
+const DATA = [{ id: 1 }]
+function Child(props: { label: number }) { return <p>{props.label}</p> }
+export function Demo(props: { n: number }) {
+  ${declaration}
+  return ${jsx}
+}`
+  return compileJSX(source, 'Demo.tsx', { adapter }).errors.filter(error => error.code === 'BF101')
+}
+
+for (const [name, makeAdapter] of adapters) {
+  test.each([
+    [statementMemo, /requires statements at render time/],
+    ['const [value] = createSignal(readExternal(props.n) + offset)', /'readExternal', 'offset'/],
+    ['const [value] = createSignal(new Date())', /\bnew\b/],
+    ['const [value] = createSignal(typeof props.n)', /typeof/],
+  ] as const)(`${name} reports one BF101 at %s`, (declaration, message) => {
+    const errors = compile(makeAdapter(), declaration)
+    expect(errors).toHaveLength(1)
+    expect(errors[0]).toMatchObject({
+      severity: 'error',
+      loc: { file: 'Demo.tsx', start: { line: 6 } },
+    })
+    expect(errors[0]!.message).toMatch(message)
+    expect(errors[0]!.message).toMatch(/server render would show .* empty where JS shows/)
+    expect(errors[0]!.suggestion?.escape).toEqual([{ kind: 'client-directive' }])
+  })
+
+  test(`${name} keeps one diagnostic when two legacy passes report the same declaration`, () => {
+    const errors = compile(makeAdapter(), 'let id = 0; const item = () => ({ id: ++id }); const [value] = createSignal([item()])', '<p>{value().length}</p>')
+    expect(errors).toHaveLength(1)
+    expect(errors[0]!.message).toContain('`++`')
+  })
+
+  test.each([
+    '<Child label={alias} />',
+    '<Child label={`Value: ${alias}`} />',
+  ])(`${name} offers a backend prop for %s`, jsx => {
+    const errors = compile(makeAdapter(), statementMemo + '; const alias = value()', jsx)
+    expect(errors).toHaveLength(1)
+    expect(errors[0]!.suggestion?.message).toContain('compute the value in the backend')
+    expect(errors[0]!.suggestion?.escape).toBeUndefined()
+  })
+
+  test.each([
+    [statementMemo, '<p>{/* @client */ value()}</p>'],
+    ['const [value] = createSignal()', render],
+    ['const [value] = createSignal(props.n ? DATA[0].id : 2)', '<button onClick={() => value()}>Read</button>'],
+    ['const [value] = createSignal(undefined)', render],
+    ['const value = createMemo(() => {})', render],
+  ] as const)(`${name} accepts %s with %s`, (declaration, jsx) => {
+    expect(compile(makeAdapter(), declaration, jsx)).toEqual([])
+  })
+}
+
+function emptyComponentIR(): ComponentIR {
+  const result = compileJSX('export function Demo() { return <p /> }', 'Demo.tsx', {
+    adapter: new TestAdapter(),
+    outputIR: true,
+  })
+  return JSON.parse(result.files.find(file => file.type === 'ir')!.content)
+}
+
+test('hand-built metadata can omit the settled plan', () => {
+  const ir = emptyComponentIR()
+  delete ir.metadata.ssrSeedPlan
+  const errors: CompilerError[] = []
+  refuseSettledSeeds(ir, { componentName: 'Demo', errors })
+  expect(errors).toEqual([])
+})
+
+test('a missing declaration location falls back to the component and supports legacy owner matching', () => {
+  const ir = emptyComponentIR()
+  ir.metadata.ssrSeedPlan = { baseScope: [], steps: [
+    { kind: 'refuse', name: 'value', origin: 'memo', reason: 'operator' },
+  ] }
+  const errors: CompilerError[] = []
+  const sink = { componentName: 'Demo', errors }
+  refuseSettledSeeds(ir, sink)
+  expect(errors).toMatchObject([{ code: 'BF101', loc: ir.root.loc }])
+  expect(errors[0]!.message).toContain('an operator no template can lower')
+
+  errors[0]!.loc = { ...ir.root.loc, file: 'legacy.tsx' }
+  refuseSettledSeeds(ir, sink)
+  expect(errors).toHaveLength(1)
+})

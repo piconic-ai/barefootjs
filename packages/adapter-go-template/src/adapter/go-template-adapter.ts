@@ -63,6 +63,7 @@ import {
   refuseUninlinableSeedCalls,
   refuseUnloweredArrayElements,
   refuseUnloweredIifeConsts,
+  refuseSettledSeeds,
   refuseUnappliedPropDefaults,
   appliedPropDefaults,
   type ArithmeticCoercion,
@@ -1084,19 +1085,22 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     // `===` / `!==` over an object or array (#3774, #3824 step 8).
     refuseNonPrimitiveStrictEquality(ir, this.state.operandTyping, this.state)
     // An inherited literal-const read in a value the server render computes off the emitter (#3813).
-    const beforeSeedPasses = this.state.errors.length
-    refuseInheritedConstServerReads(authoredIr, this.state)
+    const seedErrors: CompilerError[] = []
+    const seedSink = { errors: seedErrors, componentName: this.state.componentName }
+    refuseInheritedConstServerReads(authoredIr, seedSink)
     // A server-read signal seed, memo body or const applying an operator no template lowers (#3981).
-    refuseUnloweredOperators(authoredIr, this.state)
+    refuseUnloweredOperators(authoredIr, seedSink)
     // A server-read signal seed or memo body calling a function no template can inline (#3721).
-    refuseUninlinableSeedCalls(authoredIr, this.state)
+    refuseUninlinableSeedCalls(authoredIr, seedSink)
     // A server-read signal seed, memo body or const holding an array literal with a spread element (#3954).
-    refuseUnloweredArrayElements(authoredIr, this.state)
+    refuseUnloweredArrayElements(authoredIr, seedSink)
     // A server-read module const initialized by a function literal call no template evaluates (#4022).
-    refuseUnloweredIifeConsts(authoredIr, this.state)
+    refuseUnloweredIifeConsts(authoredIr, seedSink)
     // A server-read prop whose computed destructure default no template can apply (#3725).
-    refuseUnappliedPropDefaults(authoredIr, this.state)
-    this.serverValueSettlements.recordPassErrors(authoredIr.metadata, this.state.errors, beforeSeedPasses)
+    refuseUnappliedPropDefaults(authoredIr, seedSink)
+    refuseSettledSeeds(authoredIr, seedSink)
+    this.serverValueSettlements.recordPassErrors(authoredIr.metadata, seedErrors, 0)
+    this.state.errors.push(...seedErrors)
     // A spread of an arbitrary object onto a child component (#3861).
     refuseObjectSpreadsOntoChildren(this.emitCtx, ir)
     this.state.stringValueNames = collectStringValueNames(ir)
