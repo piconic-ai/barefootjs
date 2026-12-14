@@ -306,31 +306,421 @@
         "ok": true
       },
       "blade": {
-        "ok": true
+        "ok": false,
+        "diagnostics": [
+          {
+            "code": "BF101",
+            "severity": "error",
+            "limitations": [
+              "array-fill",
+              "array-literal-element-spread",
+              "array-self-equality",
+              "body-destructure-without-const-form",
+              "body-rest-props-name-shadowed",
+              "body-rest-taken-key-read",
+              "body-statement-write-read-as-declared",
+              "callback-index-param",
+              "callback-outside-evaluator",
+              "component-scope-helper-call",
+              "computed-const-loop-source",
+              "const-iife-unlowered",
+              "const-literal-inherited-key",
+              "const-object-spread-unresolved",
+              "destructure-default-reads-component-state",
+              "module-scope-helper-call",
+              "nested-callback-in-filter-predicate",
+              "object-array-literal-child-prop",
+              "object-equality-by-contents",
+              "off-subset-callback-body",
+              "opaque-local-accessor-call",
+              "props-nested-destructure",
+              "record-const-index-unknown-keys",
+              "server-read-unlowered-operator",
+              "statement-body",
+              "unbound-name",
+              "uninlinable-local-function-call",
+              "unlowerable-loop-filter-predicate",
+              "unlowered-method-call",
+              "unsupported-shape"
+            ],
+            "escapes": [
+              "client-directive"
+            ]
+          }
+        ]
       },
       "erb": {
-        "ok": true
+        "ok": false,
+        "diagnostics": [
+          {
+            "code": "BF101",
+            "severity": "error",
+            "limitations": [
+              "array-fill",
+              "array-literal-element-spread",
+              "array-self-equality",
+              "body-destructure-without-const-form",
+              "body-rest-props-name-shadowed",
+              "body-rest-taken-key-read",
+              "body-statement-write-read-as-declared",
+              "callback-index-param",
+              "callback-outside-evaluator",
+              "component-scope-helper-call",
+              "computed-const-loop-source",
+              "const-iife-unlowered",
+              "const-literal-inherited-key",
+              "const-object-spread-unresolved",
+              "destructure-default-reads-component-state",
+              "module-scope-helper-call",
+              "nested-callback-in-filter-predicate",
+              "object-array-literal-child-prop",
+              "object-equality-by-contents",
+              "off-subset-callback-body",
+              "opaque-local-accessor-call",
+              "props-nested-destructure",
+              "record-const-index-unknown-keys",
+              "server-read-unlowered-operator",
+              "statement-body",
+              "unbound-name",
+              "uninlinable-local-function-call",
+              "unlowerable-loop-filter-predicate",
+              "unlowered-method-call",
+              "unsupported-shape"
+            ],
+            "escapes": [
+              "client-directive"
+            ]
+          }
+        ]
       },
       "go-template": {
-        "ok": true
+        "ok": false,
+        "diagnostics": [
+          {
+            "code": "BF101",
+            "severity": "error",
+            "limitations": [
+              "array-fill",
+              "array-literal-element-spread",
+              "array-self-equality",
+              "body-destructure-without-const-form",
+              "body-rest-props-name-shadowed",
+              "body-rest-taken-key-read",
+              "body-statement-write-read-as-declared",
+              "brace-in-script-text-with-computed-type",
+              "brace-in-script-text-with-non-ascii-type",
+              "callback-index-param",
+              "callback-outside-evaluator",
+              "caller-rows-computed-key",
+              "client-only-loop-in-static-loop",
+              "computed-const-loop-source",
+              "const-iife-unlowered",
+              "const-literal-inherited-key",
+              "const-object-spread-unresolved",
+              "derived-object-literal-signal",
+              "destructure-default-computed-array",
+              "destructure-default-reads-component-state",
+              "dynamic-text-in-style-script-element",
+              "foreign-rcdata-dynamic-child",
+              "loop-row-child-children-attrs-frozen",
+              "loop-row-child-forwarded-row-prop-no-rebuild",
+              "loop-row-child-scalar-row-nested-component",
+              "loop-row-dynamic-jsx-prop",
+              "loop-row-key-outer-state",
+              "module-scope-helper-call",
+              "nested-callback-in-filter-predicate",
+              "nested-loop-row-child-own-child-no-rebuild",
+              "object-array-literal-child-prop",
+              "object-equality-by-contents",
+              "object-spread-onto-child-component",
+              "off-subset-callback-body",
+              "opaque-local-accessor-call",
+              "open-object-prop-bag-spread",
+              "prop-member-chain-signal-seed",
+              "props-nested-destructure",
+              "server-read-unlowered-operator",
+              "statement-body",
+              "static-literal-loop-absent-row-field",
+              "static-literal-loop-component-row",
+              "template-time-children-read-into-state",
+              "unbound-name",
+              "uninlinable-local-function-call",
+              "unlowerable-loop-filter-predicate",
+              "unlowered-method-call",
+              "unsupported-shape",
+              "untyped-loop-array-no-row-struct"
+            ],
+            "escapes": [
+              "client-directive"
+            ]
+          }
+        ]
       },
       "jinja": {
-        "ok": true
+        "ok": false,
+        "diagnostics": [
+          {
+            "code": "BF101",
+            "severity": "error",
+            "limitations": [
+              "array-fill",
+              "array-literal-element-spread",
+              "array-self-equality",
+              "body-destructure-without-const-form",
+              "body-rest-props-name-shadowed",
+              "body-rest-taken-key-read",
+              "body-statement-write-read-as-declared",
+              "callback-index-param",
+              "callback-outside-evaluator",
+              "component-scope-helper-call",
+              "computed-const-loop-source",
+              "const-iife-unlowered",
+              "const-literal-inherited-key",
+              "const-object-spread-unresolved",
+              "destructure-default-reads-component-state",
+              "module-scope-helper-call",
+              "nested-callback-in-filter-predicate",
+              "object-array-literal-child-prop",
+              "object-equality-by-contents",
+              "off-subset-callback-body",
+              "opaque-local-accessor-call",
+              "props-nested-destructure",
+              "record-const-index-unknown-keys",
+              "server-read-unlowered-operator",
+              "statement-body",
+              "unbound-name",
+              "uninlinable-local-function-call",
+              "unlowerable-loop-filter-predicate",
+              "unlowered-method-call",
+              "unsupported-shape"
+            ],
+            "escapes": [
+              "client-directive"
+            ]
+          }
+        ]
       },
       "minijinja": {
-        "ok": true
+        "ok": false,
+        "diagnostics": [
+          {
+            "code": "BF101",
+            "severity": "error",
+            "limitations": [
+              "array-fill",
+              "array-literal-element-spread",
+              "array-self-equality",
+              "body-destructure-without-const-form",
+              "body-rest-props-name-shadowed",
+              "body-rest-taken-key-read",
+              "body-statement-write-read-as-declared",
+              "callback-index-param",
+              "callback-outside-evaluator",
+              "component-scope-helper-call",
+              "computed-const-loop-source",
+              "const-iife-unlowered",
+              "const-literal-inherited-key",
+              "const-object-spread-unresolved",
+              "destructure-default-reads-component-state",
+              "module-scope-helper-call",
+              "nested-callback-in-filter-predicate",
+              "object-array-literal-child-prop",
+              "object-equality-by-contents",
+              "off-subset-callback-body",
+              "opaque-local-accessor-call",
+              "props-nested-destructure",
+              "record-const-index-unknown-keys",
+              "server-read-unlowered-operator",
+              "statement-body",
+              "unbound-name",
+              "uninlinable-local-function-call",
+              "unlowerable-loop-filter-predicate",
+              "unlowered-method-call",
+              "unsupported-shape"
+            ],
+            "escapes": [
+              "client-directive"
+            ]
+          }
+        ]
       },
       "mojolicious": {
-        "ok": true
+        "ok": false,
+        "diagnostics": [
+          {
+            "code": "BF101",
+            "severity": "error",
+            "limitations": [
+              "array-fill",
+              "array-literal-element-spread",
+              "array-self-equality",
+              "body-destructure-without-const-form",
+              "body-rest-props-name-shadowed",
+              "body-rest-taken-key-read",
+              "body-statement-write-read-as-declared",
+              "boolean-in-static-loop-item",
+              "callback-index-param",
+              "callback-outside-evaluator",
+              "component-scope-helper-call",
+              "computed-const-loop-source",
+              "const-iife-unlowered",
+              "const-literal-inherited-key",
+              "const-object-spread-unresolved",
+              "destructure-default-reads-component-state",
+              "module-scope-helper-call",
+              "nested-callback-in-filter-predicate",
+              "object-array-literal-child-prop",
+              "object-equality-by-contents",
+              "off-subset-callback-body",
+              "opaque-local-accessor-call",
+              "props-nested-destructure",
+              "record-const-index-unknown-keys",
+              "server-read-unlowered-operator",
+              "statement-body",
+              "unbound-name",
+              "uninlinable-local-function-call",
+              "unlowerable-loop-filter-predicate",
+              "unlowered-method-call",
+              "unsupported-shape"
+            ],
+            "escapes": [
+              "client-directive"
+            ]
+          }
+        ]
       },
       "pebble": {
-        "ok": true
+        "ok": false,
+        "diagnostics": [
+          {
+            "code": "BF101",
+            "severity": "error",
+            "limitations": [
+              "array-fill",
+              "array-literal-element-spread",
+              "array-self-equality",
+              "body-destructure-without-const-form",
+              "body-rest-props-name-shadowed",
+              "body-rest-taken-key-read",
+              "body-statement-write-read-as-declared",
+              "callback-index-param",
+              "callback-outside-evaluator",
+              "component-scope-helper-call",
+              "computed-const-loop-source",
+              "const-iife-unlowered",
+              "const-literal-inherited-key",
+              "const-object-spread-unresolved",
+              "destructure-default-reads-component-state",
+              "module-scope-helper-call",
+              "nested-callback-in-filter-predicate",
+              "object-array-literal-child-prop",
+              "object-equality-by-contents",
+              "off-subset-callback-body",
+              "opaque-local-accessor-call",
+              "props-nested-destructure",
+              "record-const-index-unknown-keys",
+              "server-read-unlowered-operator",
+              "statement-body",
+              "unbound-name",
+              "uninlinable-local-function-call",
+              "unlowerable-loop-filter-predicate",
+              "unlowered-method-call",
+              "unsupported-shape"
+            ],
+            "escapes": [
+              "client-directive"
+            ]
+          }
+        ]
       },
       "twig": {
-        "ok": true
+        "ok": false,
+        "diagnostics": [
+          {
+            "code": "BF101",
+            "severity": "error",
+            "limitations": [
+              "array-fill",
+              "array-literal-element-spread",
+              "array-self-equality",
+              "body-destructure-without-const-form",
+              "body-rest-props-name-shadowed",
+              "body-rest-taken-key-read",
+              "body-statement-write-read-as-declared",
+              "callback-index-param",
+              "callback-outside-evaluator",
+              "component-scope-helper-call",
+              "computed-const-loop-source",
+              "const-iife-unlowered",
+              "const-literal-inherited-key",
+              "const-object-spread-unresolved",
+              "destructure-default-reads-component-state",
+              "module-scope-helper-call",
+              "nested-callback-in-filter-predicate",
+              "object-array-literal-child-prop",
+              "object-equality-by-contents",
+              "off-subset-callback-body",
+              "opaque-local-accessor-call",
+              "props-nested-destructure",
+              "record-const-index-unknown-keys",
+              "server-read-unlowered-operator",
+              "statement-body",
+              "unbound-name",
+              "uninlinable-local-function-call",
+              "unlowerable-loop-filter-predicate",
+              "unlowered-method-call",
+              "unsupported-shape"
+            ],
+            "escapes": [
+              "client-directive"
+            ]
+          }
+        ]
       },
       "xslate": {
-        "ok": true
+        "ok": false,
+        "diagnostics": [
+          {
+            "code": "BF101",
+            "severity": "error",
+            "limitations": [
+              "array-fill",
+              "array-literal-element-spread",
+              "array-self-equality",
+              "body-destructure-without-const-form",
+              "body-rest-props-name-shadowed",
+              "body-rest-taken-key-read",
+              "body-statement-write-read-as-declared",
+              "boolean-in-static-loop-item",
+              "callback-index-param",
+              "callback-outside-evaluator",
+              "component-scope-helper-call",
+              "computed-const-loop-source",
+              "const-iife-unlowered",
+              "const-literal-inherited-key",
+              "const-object-spread-unresolved",
+              "destructure-default-reads-component-state",
+              "module-scope-helper-call",
+              "nested-callback-in-filter-predicate",
+              "object-array-literal-child-prop",
+              "object-equality-by-contents",
+              "off-subset-callback-body",
+              "opaque-local-accessor-call",
+              "props-nested-destructure",
+              "record-const-index-unknown-keys",
+              "server-read-unlowered-operator",
+              "statement-body",
+              "unbound-name",
+              "uninlinable-local-function-call",
+              "unlowerable-loop-filter-predicate",
+              "unlowered-method-call",
+              "unsupported-shape"
+            ],
+            "escapes": [
+              "client-directive"
+            ]
+          }
+        ]
       }
     },
     "card": {
@@ -402,31 +792,421 @@
         "ok": true
       },
       "blade": {
-        "ok": true
+        "ok": false,
+        "diagnostics": [
+          {
+            "code": "BF101",
+            "severity": "error",
+            "limitations": [
+              "array-fill",
+              "array-literal-element-spread",
+              "array-self-equality",
+              "body-destructure-without-const-form",
+              "body-rest-props-name-shadowed",
+              "body-rest-taken-key-read",
+              "body-statement-write-read-as-declared",
+              "callback-index-param",
+              "callback-outside-evaluator",
+              "component-scope-helper-call",
+              "computed-const-loop-source",
+              "const-iife-unlowered",
+              "const-literal-inherited-key",
+              "const-object-spread-unresolved",
+              "destructure-default-reads-component-state",
+              "module-scope-helper-call",
+              "nested-callback-in-filter-predicate",
+              "object-array-literal-child-prop",
+              "object-equality-by-contents",
+              "off-subset-callback-body",
+              "opaque-local-accessor-call",
+              "props-nested-destructure",
+              "record-const-index-unknown-keys",
+              "server-read-unlowered-operator",
+              "statement-body",
+              "unbound-name",
+              "uninlinable-local-function-call",
+              "unlowerable-loop-filter-predicate",
+              "unlowered-method-call",
+              "unsupported-shape"
+            ],
+            "escapes": [
+              "client-directive"
+            ]
+          }
+        ]
       },
       "erb": {
-        "ok": true
+        "ok": false,
+        "diagnostics": [
+          {
+            "code": "BF101",
+            "severity": "error",
+            "limitations": [
+              "array-fill",
+              "array-literal-element-spread",
+              "array-self-equality",
+              "body-destructure-without-const-form",
+              "body-rest-props-name-shadowed",
+              "body-rest-taken-key-read",
+              "body-statement-write-read-as-declared",
+              "callback-index-param",
+              "callback-outside-evaluator",
+              "component-scope-helper-call",
+              "computed-const-loop-source",
+              "const-iife-unlowered",
+              "const-literal-inherited-key",
+              "const-object-spread-unresolved",
+              "destructure-default-reads-component-state",
+              "module-scope-helper-call",
+              "nested-callback-in-filter-predicate",
+              "object-array-literal-child-prop",
+              "object-equality-by-contents",
+              "off-subset-callback-body",
+              "opaque-local-accessor-call",
+              "props-nested-destructure",
+              "record-const-index-unknown-keys",
+              "server-read-unlowered-operator",
+              "statement-body",
+              "unbound-name",
+              "uninlinable-local-function-call",
+              "unlowerable-loop-filter-predicate",
+              "unlowered-method-call",
+              "unsupported-shape"
+            ],
+            "escapes": [
+              "client-directive"
+            ]
+          }
+        ]
       },
       "go-template": {
-        "ok": true
+        "ok": false,
+        "diagnostics": [
+          {
+            "code": "BF101",
+            "severity": "error",
+            "limitations": [
+              "array-fill",
+              "array-literal-element-spread",
+              "array-self-equality",
+              "body-destructure-without-const-form",
+              "body-rest-props-name-shadowed",
+              "body-rest-taken-key-read",
+              "body-statement-write-read-as-declared",
+              "brace-in-script-text-with-computed-type",
+              "brace-in-script-text-with-non-ascii-type",
+              "callback-index-param",
+              "callback-outside-evaluator",
+              "caller-rows-computed-key",
+              "client-only-loop-in-static-loop",
+              "computed-const-loop-source",
+              "const-iife-unlowered",
+              "const-literal-inherited-key",
+              "const-object-spread-unresolved",
+              "derived-object-literal-signal",
+              "destructure-default-computed-array",
+              "destructure-default-reads-component-state",
+              "dynamic-text-in-style-script-element",
+              "foreign-rcdata-dynamic-child",
+              "loop-row-child-children-attrs-frozen",
+              "loop-row-child-forwarded-row-prop-no-rebuild",
+              "loop-row-child-scalar-row-nested-component",
+              "loop-row-dynamic-jsx-prop",
+              "loop-row-key-outer-state",
+              "module-scope-helper-call",
+              "nested-callback-in-filter-predicate",
+              "nested-loop-row-child-own-child-no-rebuild",
+              "object-array-literal-child-prop",
+              "object-equality-by-contents",
+              "object-spread-onto-child-component",
+              "off-subset-callback-body",
+              "opaque-local-accessor-call",
+              "open-object-prop-bag-spread",
+              "prop-member-chain-signal-seed",
+              "props-nested-destructure",
+              "server-read-unlowered-operator",
+              "statement-body",
+              "static-literal-loop-absent-row-field",
+              "static-literal-loop-component-row",
+              "template-time-children-read-into-state",
+              "unbound-name",
+              "uninlinable-local-function-call",
+              "unlowerable-loop-filter-predicate",
+              "unlowered-method-call",
+              "unsupported-shape",
+              "untyped-loop-array-no-row-struct"
+            ],
+            "escapes": [
+              "client-directive"
+            ]
+          }
+        ]
       },
       "jinja": {
-        "ok": true
+        "ok": false,
+        "diagnostics": [
+          {
+            "code": "BF101",
+            "severity": "error",
+            "limitations": [
+              "array-fill",
+              "array-literal-element-spread",
+              "array-self-equality",
+              "body-destructure-without-const-form",
+              "body-rest-props-name-shadowed",
+              "body-rest-taken-key-read",
+              "body-statement-write-read-as-declared",
+              "callback-index-param",
+              "callback-outside-evaluator",
+              "component-scope-helper-call",
+              "computed-const-loop-source",
+              "const-iife-unlowered",
+              "const-literal-inherited-key",
+              "const-object-spread-unresolved",
+              "destructure-default-reads-component-state",
+              "module-scope-helper-call",
+              "nested-callback-in-filter-predicate",
+              "object-array-literal-child-prop",
+              "object-equality-by-contents",
+              "off-subset-callback-body",
+              "opaque-local-accessor-call",
+              "props-nested-destructure",
+              "record-const-index-unknown-keys",
+              "server-read-unlowered-operator",
+              "statement-body",
+              "unbound-name",
+              "uninlinable-local-function-call",
+              "unlowerable-loop-filter-predicate",
+              "unlowered-method-call",
+              "unsupported-shape"
+            ],
+            "escapes": [
+              "client-directive"
+            ]
+          }
+        ]
       },
       "minijinja": {
-        "ok": true
+        "ok": false,
+        "diagnostics": [
+          {
+            "code": "BF101",
+            "severity": "error",
+            "limitations": [
+              "array-fill",
+              "array-literal-element-spread",
+              "array-self-equality",
+              "body-destructure-without-const-form",
+              "body-rest-props-name-shadowed",
+              "body-rest-taken-key-read",
+              "body-statement-write-read-as-declared",
+              "callback-index-param",
+              "callback-outside-evaluator",
+              "component-scope-helper-call",
+              "computed-const-loop-source",
+              "const-iife-unlowered",
+              "const-literal-inherited-key",
+              "const-object-spread-unresolved",
+              "destructure-default-reads-component-state",
+              "module-scope-helper-call",
+              "nested-callback-in-filter-predicate",
+              "object-array-literal-child-prop",
+              "object-equality-by-contents",
+              "off-subset-callback-body",
+              "opaque-local-accessor-call",
+              "props-nested-destructure",
+              "record-const-index-unknown-keys",
+              "server-read-unlowered-operator",
+              "statement-body",
+              "unbound-name",
+              "uninlinable-local-function-call",
+              "unlowerable-loop-filter-predicate",
+              "unlowered-method-call",
+              "unsupported-shape"
+            ],
+            "escapes": [
+              "client-directive"
+            ]
+          }
+        ]
       },
       "mojolicious": {
-        "ok": true
+        "ok": false,
+        "diagnostics": [
+          {
+            "code": "BF101",
+            "severity": "error",
+            "limitations": [
+              "array-fill",
+              "array-literal-element-spread",
+              "array-self-equality",
+              "body-destructure-without-const-form",
+              "body-rest-props-name-shadowed",
+              "body-rest-taken-key-read",
+              "body-statement-write-read-as-declared",
+              "boolean-in-static-loop-item",
+              "callback-index-param",
+              "callback-outside-evaluator",
+              "component-scope-helper-call",
+              "computed-const-loop-source",
+              "const-iife-unlowered",
+              "const-literal-inherited-key",
+              "const-object-spread-unresolved",
+              "destructure-default-reads-component-state",
+              "module-scope-helper-call",
+              "nested-callback-in-filter-predicate",
+              "object-array-literal-child-prop",
+              "object-equality-by-contents",
+              "off-subset-callback-body",
+              "opaque-local-accessor-call",
+              "props-nested-destructure",
+              "record-const-index-unknown-keys",
+              "server-read-unlowered-operator",
+              "statement-body",
+              "unbound-name",
+              "uninlinable-local-function-call",
+              "unlowerable-loop-filter-predicate",
+              "unlowered-method-call",
+              "unsupported-shape"
+            ],
+            "escapes": [
+              "client-directive"
+            ]
+          }
+        ]
       },
       "pebble": {
-        "ok": true
+        "ok": false,
+        "diagnostics": [
+          {
+            "code": "BF101",
+            "severity": "error",
+            "limitations": [
+              "array-fill",
+              "array-literal-element-spread",
+              "array-self-equality",
+              "body-destructure-without-const-form",
+              "body-rest-props-name-shadowed",
+              "body-rest-taken-key-read",
+              "body-statement-write-read-as-declared",
+              "callback-index-param",
+              "callback-outside-evaluator",
+              "component-scope-helper-call",
+              "computed-const-loop-source",
+              "const-iife-unlowered",
+              "const-literal-inherited-key",
+              "const-object-spread-unresolved",
+              "destructure-default-reads-component-state",
+              "module-scope-helper-call",
+              "nested-callback-in-filter-predicate",
+              "object-array-literal-child-prop",
+              "object-equality-by-contents",
+              "off-subset-callback-body",
+              "opaque-local-accessor-call",
+              "props-nested-destructure",
+              "record-const-index-unknown-keys",
+              "server-read-unlowered-operator",
+              "statement-body",
+              "unbound-name",
+              "uninlinable-local-function-call",
+              "unlowerable-loop-filter-predicate",
+              "unlowered-method-call",
+              "unsupported-shape"
+            ],
+            "escapes": [
+              "client-directive"
+            ]
+          }
+        ]
       },
       "twig": {
-        "ok": true
+        "ok": false,
+        "diagnostics": [
+          {
+            "code": "BF101",
+            "severity": "error",
+            "limitations": [
+              "array-fill",
+              "array-literal-element-spread",
+              "array-self-equality",
+              "body-destructure-without-const-form",
+              "body-rest-props-name-shadowed",
+              "body-rest-taken-key-read",
+              "body-statement-write-read-as-declared",
+              "callback-index-param",
+              "callback-outside-evaluator",
+              "component-scope-helper-call",
+              "computed-const-loop-source",
+              "const-iife-unlowered",
+              "const-literal-inherited-key",
+              "const-object-spread-unresolved",
+              "destructure-default-reads-component-state",
+              "module-scope-helper-call",
+              "nested-callback-in-filter-predicate",
+              "object-array-literal-child-prop",
+              "object-equality-by-contents",
+              "off-subset-callback-body",
+              "opaque-local-accessor-call",
+              "props-nested-destructure",
+              "record-const-index-unknown-keys",
+              "server-read-unlowered-operator",
+              "statement-body",
+              "unbound-name",
+              "uninlinable-local-function-call",
+              "unlowerable-loop-filter-predicate",
+              "unlowered-method-call",
+              "unsupported-shape"
+            ],
+            "escapes": [
+              "client-directive"
+            ]
+          }
+        ]
       },
       "xslate": {
-        "ok": true
+        "ok": false,
+        "diagnostics": [
+          {
+            "code": "BF101",
+            "severity": "error",
+            "limitations": [
+              "array-fill",
+              "array-literal-element-spread",
+              "array-self-equality",
+              "body-destructure-without-const-form",
+              "body-rest-props-name-shadowed",
+              "body-rest-taken-key-read",
+              "body-statement-write-read-as-declared",
+              "boolean-in-static-loop-item",
+              "callback-index-param",
+              "callback-outside-evaluator",
+              "component-scope-helper-call",
+              "computed-const-loop-source",
+              "const-iife-unlowered",
+              "const-literal-inherited-key",
+              "const-object-spread-unresolved",
+              "destructure-default-reads-component-state",
+              "module-scope-helper-call",
+              "nested-callback-in-filter-predicate",
+              "object-array-literal-child-prop",
+              "object-equality-by-contents",
+              "off-subset-callback-body",
+              "opaque-local-accessor-call",
+              "props-nested-destructure",
+              "record-const-index-unknown-keys",
+              "server-read-unlowered-operator",
+              "statement-body",
+              "unbound-name",
+              "uninlinable-local-function-call",
+              "unlowerable-loop-filter-predicate",
+              "unlowered-method-call",
+              "unsupported-shape"
+            ],
+            "escapes": [
+              "client-directive"
+            ]
+          }
+        ]
       }
     },
     "checkbox": {
@@ -626,31 +1406,421 @@
         "ok": true
       },
       "blade": {
-        "ok": true
+        "ok": false,
+        "diagnostics": [
+          {
+            "code": "BF101",
+            "severity": "error",
+            "limitations": [
+              "array-fill",
+              "array-literal-element-spread",
+              "array-self-equality",
+              "body-destructure-without-const-form",
+              "body-rest-props-name-shadowed",
+              "body-rest-taken-key-read",
+              "body-statement-write-read-as-declared",
+              "callback-index-param",
+              "callback-outside-evaluator",
+              "component-scope-helper-call",
+              "computed-const-loop-source",
+              "const-iife-unlowered",
+              "const-literal-inherited-key",
+              "const-object-spread-unresolved",
+              "destructure-default-reads-component-state",
+              "module-scope-helper-call",
+              "nested-callback-in-filter-predicate",
+              "object-array-literal-child-prop",
+              "object-equality-by-contents",
+              "off-subset-callback-body",
+              "opaque-local-accessor-call",
+              "props-nested-destructure",
+              "record-const-index-unknown-keys",
+              "server-read-unlowered-operator",
+              "statement-body",
+              "unbound-name",
+              "uninlinable-local-function-call",
+              "unlowerable-loop-filter-predicate",
+              "unlowered-method-call",
+              "unsupported-shape"
+            ],
+            "escapes": [
+              "client-directive"
+            ]
+          }
+        ]
       },
       "erb": {
-        "ok": true
+        "ok": false,
+        "diagnostics": [
+          {
+            "code": "BF101",
+            "severity": "error",
+            "limitations": [
+              "array-fill",
+              "array-literal-element-spread",
+              "array-self-equality",
+              "body-destructure-without-const-form",
+              "body-rest-props-name-shadowed",
+              "body-rest-taken-key-read",
+              "body-statement-write-read-as-declared",
+              "callback-index-param",
+              "callback-outside-evaluator",
+              "component-scope-helper-call",
+              "computed-const-loop-source",
+              "const-iife-unlowered",
+              "const-literal-inherited-key",
+              "const-object-spread-unresolved",
+              "destructure-default-reads-component-state",
+              "module-scope-helper-call",
+              "nested-callback-in-filter-predicate",
+              "object-array-literal-child-prop",
+              "object-equality-by-contents",
+              "off-subset-callback-body",
+              "opaque-local-accessor-call",
+              "props-nested-destructure",
+              "record-const-index-unknown-keys",
+              "server-read-unlowered-operator",
+              "statement-body",
+              "unbound-name",
+              "uninlinable-local-function-call",
+              "unlowerable-loop-filter-predicate",
+              "unlowered-method-call",
+              "unsupported-shape"
+            ],
+            "escapes": [
+              "client-directive"
+            ]
+          }
+        ]
       },
       "go-template": {
-        "ok": true
+        "ok": false,
+        "diagnostics": [
+          {
+            "code": "BF101",
+            "severity": "error",
+            "limitations": [
+              "array-fill",
+              "array-literal-element-spread",
+              "array-self-equality",
+              "body-destructure-without-const-form",
+              "body-rest-props-name-shadowed",
+              "body-rest-taken-key-read",
+              "body-statement-write-read-as-declared",
+              "brace-in-script-text-with-computed-type",
+              "brace-in-script-text-with-non-ascii-type",
+              "callback-index-param",
+              "callback-outside-evaluator",
+              "caller-rows-computed-key",
+              "client-only-loop-in-static-loop",
+              "computed-const-loop-source",
+              "const-iife-unlowered",
+              "const-literal-inherited-key",
+              "const-object-spread-unresolved",
+              "derived-object-literal-signal",
+              "destructure-default-computed-array",
+              "destructure-default-reads-component-state",
+              "dynamic-text-in-style-script-element",
+              "foreign-rcdata-dynamic-child",
+              "loop-row-child-children-attrs-frozen",
+              "loop-row-child-forwarded-row-prop-no-rebuild",
+              "loop-row-child-scalar-row-nested-component",
+              "loop-row-dynamic-jsx-prop",
+              "loop-row-key-outer-state",
+              "module-scope-helper-call",
+              "nested-callback-in-filter-predicate",
+              "nested-loop-row-child-own-child-no-rebuild",
+              "object-array-literal-child-prop",
+              "object-equality-by-contents",
+              "object-spread-onto-child-component",
+              "off-subset-callback-body",
+              "opaque-local-accessor-call",
+              "open-object-prop-bag-spread",
+              "prop-member-chain-signal-seed",
+              "props-nested-destructure",
+              "server-read-unlowered-operator",
+              "statement-body",
+              "static-literal-loop-absent-row-field",
+              "static-literal-loop-component-row",
+              "template-time-children-read-into-state",
+              "unbound-name",
+              "uninlinable-local-function-call",
+              "unlowerable-loop-filter-predicate",
+              "unlowered-method-call",
+              "unsupported-shape",
+              "untyped-loop-array-no-row-struct"
+            ],
+            "escapes": [
+              "client-directive"
+            ]
+          }
+        ]
       },
       "jinja": {
-        "ok": true
+        "ok": false,
+        "diagnostics": [
+          {
+            "code": "BF101",
+            "severity": "error",
+            "limitations": [
+              "array-fill",
+              "array-literal-element-spread",
+              "array-self-equality",
+              "body-destructure-without-const-form",
+              "body-rest-props-name-shadowed",
+              "body-rest-taken-key-read",
+              "body-statement-write-read-as-declared",
+              "callback-index-param",
+              "callback-outside-evaluator",
+              "component-scope-helper-call",
+              "computed-const-loop-source",
+              "const-iife-unlowered",
+              "const-literal-inherited-key",
+              "const-object-spread-unresolved",
+              "destructure-default-reads-component-state",
+              "module-scope-helper-call",
+              "nested-callback-in-filter-predicate",
+              "object-array-literal-child-prop",
+              "object-equality-by-contents",
+              "off-subset-callback-body",
+              "opaque-local-accessor-call",
+              "props-nested-destructure",
+              "record-const-index-unknown-keys",
+              "server-read-unlowered-operator",
+              "statement-body",
+              "unbound-name",
+              "uninlinable-local-function-call",
+              "unlowerable-loop-filter-predicate",
+              "unlowered-method-call",
+              "unsupported-shape"
+            ],
+            "escapes": [
+              "client-directive"
+            ]
+          }
+        ]
       },
       "minijinja": {
-        "ok": true
+        "ok": false,
+        "diagnostics": [
+          {
+            "code": "BF101",
+            "severity": "error",
+            "limitations": [
+              "array-fill",
+              "array-literal-element-spread",
+              "array-self-equality",
+              "body-destructure-without-const-form",
+              "body-rest-props-name-shadowed",
+              "body-rest-taken-key-read",
+              "body-statement-write-read-as-declared",
+              "callback-index-param",
+              "callback-outside-evaluator",
+              "component-scope-helper-call",
+              "computed-const-loop-source",
+              "const-iife-unlowered",
+              "const-literal-inherited-key",
+              "const-object-spread-unresolved",
+              "destructure-default-reads-component-state",
+              "module-scope-helper-call",
+              "nested-callback-in-filter-predicate",
+              "object-array-literal-child-prop",
+              "object-equality-by-contents",
+              "off-subset-callback-body",
+              "opaque-local-accessor-call",
+              "props-nested-destructure",
+              "record-const-index-unknown-keys",
+              "server-read-unlowered-operator",
+              "statement-body",
+              "unbound-name",
+              "uninlinable-local-function-call",
+              "unlowerable-loop-filter-predicate",
+              "unlowered-method-call",
+              "unsupported-shape"
+            ],
+            "escapes": [
+              "client-directive"
+            ]
+          }
+        ]
       },
       "mojolicious": {
-        "ok": true
+        "ok": false,
+        "diagnostics": [
+          {
+            "code": "BF101",
+            "severity": "error",
+            "limitations": [
+              "array-fill",
+              "array-literal-element-spread",
+              "array-self-equality",
+              "body-destructure-without-const-form",
+              "body-rest-props-name-shadowed",
+              "body-rest-taken-key-read",
+              "body-statement-write-read-as-declared",
+              "boolean-in-static-loop-item",
+              "callback-index-param",
+              "callback-outside-evaluator",
+              "component-scope-helper-call",
+              "computed-const-loop-source",
+              "const-iife-unlowered",
+              "const-literal-inherited-key",
+              "const-object-spread-unresolved",
+              "destructure-default-reads-component-state",
+              "module-scope-helper-call",
+              "nested-callback-in-filter-predicate",
+              "object-array-literal-child-prop",
+              "object-equality-by-contents",
+              "off-subset-callback-body",
+              "opaque-local-accessor-call",
+              "props-nested-destructure",
+              "record-const-index-unknown-keys",
+              "server-read-unlowered-operator",
+              "statement-body",
+              "unbound-name",
+              "uninlinable-local-function-call",
+              "unlowerable-loop-filter-predicate",
+              "unlowered-method-call",
+              "unsupported-shape"
+            ],
+            "escapes": [
+              "client-directive"
+            ]
+          }
+        ]
       },
       "pebble": {
-        "ok": true
+        "ok": false,
+        "diagnostics": [
+          {
+            "code": "BF101",
+            "severity": "error",
+            "limitations": [
+              "array-fill",
+              "array-literal-element-spread",
+              "array-self-equality",
+              "body-destructure-without-const-form",
+              "body-rest-props-name-shadowed",
+              "body-rest-taken-key-read",
+              "body-statement-write-read-as-declared",
+              "callback-index-param",
+              "callback-outside-evaluator",
+              "component-scope-helper-call",
+              "computed-const-loop-source",
+              "const-iife-unlowered",
+              "const-literal-inherited-key",
+              "const-object-spread-unresolved",
+              "destructure-default-reads-component-state",
+              "module-scope-helper-call",
+              "nested-callback-in-filter-predicate",
+              "object-array-literal-child-prop",
+              "object-equality-by-contents",
+              "off-subset-callback-body",
+              "opaque-local-accessor-call",
+              "props-nested-destructure",
+              "record-const-index-unknown-keys",
+              "server-read-unlowered-operator",
+              "statement-body",
+              "unbound-name",
+              "uninlinable-local-function-call",
+              "unlowerable-loop-filter-predicate",
+              "unlowered-method-call",
+              "unsupported-shape"
+            ],
+            "escapes": [
+              "client-directive"
+            ]
+          }
+        ]
       },
       "twig": {
-        "ok": true
+        "ok": false,
+        "diagnostics": [
+          {
+            "code": "BF101",
+            "severity": "error",
+            "limitations": [
+              "array-fill",
+              "array-literal-element-spread",
+              "array-self-equality",
+              "body-destructure-without-const-form",
+              "body-rest-props-name-shadowed",
+              "body-rest-taken-key-read",
+              "body-statement-write-read-as-declared",
+              "callback-index-param",
+              "callback-outside-evaluator",
+              "component-scope-helper-call",
+              "computed-const-loop-source",
+              "const-iife-unlowered",
+              "const-literal-inherited-key",
+              "const-object-spread-unresolved",
+              "destructure-default-reads-component-state",
+              "module-scope-helper-call",
+              "nested-callback-in-filter-predicate",
+              "object-array-literal-child-prop",
+              "object-equality-by-contents",
+              "off-subset-callback-body",
+              "opaque-local-accessor-call",
+              "props-nested-destructure",
+              "record-const-index-unknown-keys",
+              "server-read-unlowered-operator",
+              "statement-body",
+              "unbound-name",
+              "uninlinable-local-function-call",
+              "unlowerable-loop-filter-predicate",
+              "unlowered-method-call",
+              "unsupported-shape"
+            ],
+            "escapes": [
+              "client-directive"
+            ]
+          }
+        ]
       },
       "xslate": {
-        "ok": true
+        "ok": false,
+        "diagnostics": [
+          {
+            "code": "BF101",
+            "severity": "error",
+            "limitations": [
+              "array-fill",
+              "array-literal-element-spread",
+              "array-self-equality",
+              "body-destructure-without-const-form",
+              "body-rest-props-name-shadowed",
+              "body-rest-taken-key-read",
+              "body-statement-write-read-as-declared",
+              "boolean-in-static-loop-item",
+              "callback-index-param",
+              "callback-outside-evaluator",
+              "component-scope-helper-call",
+              "computed-const-loop-source",
+              "const-iife-unlowered",
+              "const-literal-inherited-key",
+              "const-object-spread-unresolved",
+              "destructure-default-reads-component-state",
+              "module-scope-helper-call",
+              "nested-callback-in-filter-predicate",
+              "object-array-literal-child-prop",
+              "object-equality-by-contents",
+              "off-subset-callback-body",
+              "opaque-local-accessor-call",
+              "props-nested-destructure",
+              "record-const-index-unknown-keys",
+              "server-read-unlowered-operator",
+              "statement-body",
+              "unbound-name",
+              "uninlinable-local-function-call",
+              "unlowerable-loop-filter-predicate",
+              "unlowered-method-call",
+              "unsupported-shape"
+            ],
+            "escapes": [
+              "client-directive"
+            ]
+          }
+        ]
       }
     },
     "dialog": {
@@ -1874,31 +3044,394 @@
         "ok": true
       },
       "blade": {
-        "ok": true
+        "ok": false,
+        "diagnostics": [
+          {
+            "code": "BF101",
+            "severity": "error",
+            "limitations": [
+              "array-fill",
+              "array-literal-element-spread",
+              "array-self-equality",
+              "body-destructure-without-const-form",
+              "body-rest-props-name-shadowed",
+              "body-rest-taken-key-read",
+              "body-statement-write-read-as-declared",
+              "callback-index-param",
+              "callback-outside-evaluator",
+              "component-scope-helper-call",
+              "computed-const-loop-source",
+              "const-iife-unlowered",
+              "const-literal-inherited-key",
+              "const-object-spread-unresolved",
+              "destructure-default-reads-component-state",
+              "module-scope-helper-call",
+              "nested-callback-in-filter-predicate",
+              "object-array-literal-child-prop",
+              "object-equality-by-contents",
+              "off-subset-callback-body",
+              "opaque-local-accessor-call",
+              "props-nested-destructure",
+              "record-const-index-unknown-keys",
+              "server-read-unlowered-operator",
+              "statement-body",
+              "unbound-name",
+              "uninlinable-local-function-call",
+              "unlowerable-loop-filter-predicate",
+              "unlowered-method-call",
+              "unsupported-shape"
+            ]
+          }
+        ]
       },
       "erb": {
-        "ok": true
+        "ok": false,
+        "diagnostics": [
+          {
+            "code": "BF101",
+            "severity": "error",
+            "limitations": [
+              "array-fill",
+              "array-literal-element-spread",
+              "array-self-equality",
+              "body-destructure-without-const-form",
+              "body-rest-props-name-shadowed",
+              "body-rest-taken-key-read",
+              "body-statement-write-read-as-declared",
+              "callback-index-param",
+              "callback-outside-evaluator",
+              "component-scope-helper-call",
+              "computed-const-loop-source",
+              "const-iife-unlowered",
+              "const-literal-inherited-key",
+              "const-object-spread-unresolved",
+              "destructure-default-reads-component-state",
+              "module-scope-helper-call",
+              "nested-callback-in-filter-predicate",
+              "object-array-literal-child-prop",
+              "object-equality-by-contents",
+              "off-subset-callback-body",
+              "opaque-local-accessor-call",
+              "props-nested-destructure",
+              "record-const-index-unknown-keys",
+              "server-read-unlowered-operator",
+              "statement-body",
+              "unbound-name",
+              "uninlinable-local-function-call",
+              "unlowerable-loop-filter-predicate",
+              "unlowered-method-call",
+              "unsupported-shape"
+            ]
+          }
+        ]
       },
       "go-template": {
-        "ok": true
+        "ok": false,
+        "diagnostics": [
+          {
+            "code": "BF101",
+            "severity": "error",
+            "limitations": [
+              "array-fill",
+              "array-literal-element-spread",
+              "array-self-equality",
+              "body-destructure-without-const-form",
+              "body-rest-props-name-shadowed",
+              "body-rest-taken-key-read",
+              "body-statement-write-read-as-declared",
+              "brace-in-script-text-with-computed-type",
+              "brace-in-script-text-with-non-ascii-type",
+              "callback-index-param",
+              "callback-outside-evaluator",
+              "caller-rows-computed-key",
+              "client-only-loop-in-static-loop",
+              "computed-const-loop-source",
+              "const-iife-unlowered",
+              "const-literal-inherited-key",
+              "const-object-spread-unresolved",
+              "derived-object-literal-signal",
+              "destructure-default-computed-array",
+              "destructure-default-reads-component-state",
+              "dynamic-text-in-style-script-element",
+              "foreign-rcdata-dynamic-child",
+              "loop-row-child-children-attrs-frozen",
+              "loop-row-child-forwarded-row-prop-no-rebuild",
+              "loop-row-child-scalar-row-nested-component",
+              "loop-row-dynamic-jsx-prop",
+              "loop-row-key-outer-state",
+              "module-scope-helper-call",
+              "nested-callback-in-filter-predicate",
+              "nested-loop-row-child-own-child-no-rebuild",
+              "object-array-literal-child-prop",
+              "object-equality-by-contents",
+              "object-spread-onto-child-component",
+              "off-subset-callback-body",
+              "opaque-local-accessor-call",
+              "open-object-prop-bag-spread",
+              "prop-member-chain-signal-seed",
+              "props-nested-destructure",
+              "server-read-unlowered-operator",
+              "statement-body",
+              "static-literal-loop-absent-row-field",
+              "static-literal-loop-component-row",
+              "template-time-children-read-into-state",
+              "unbound-name",
+              "uninlinable-local-function-call",
+              "unlowerable-loop-filter-predicate",
+              "unlowered-method-call",
+              "unsupported-shape",
+              "untyped-loop-array-no-row-struct"
+            ]
+          }
+        ]
       },
       "jinja": {
-        "ok": true
+        "ok": false,
+        "diagnostics": [
+          {
+            "code": "BF101",
+            "severity": "error",
+            "limitations": [
+              "array-fill",
+              "array-literal-element-spread",
+              "array-self-equality",
+              "body-destructure-without-const-form",
+              "body-rest-props-name-shadowed",
+              "body-rest-taken-key-read",
+              "body-statement-write-read-as-declared",
+              "callback-index-param",
+              "callback-outside-evaluator",
+              "component-scope-helper-call",
+              "computed-const-loop-source",
+              "const-iife-unlowered",
+              "const-literal-inherited-key",
+              "const-object-spread-unresolved",
+              "destructure-default-reads-component-state",
+              "module-scope-helper-call",
+              "nested-callback-in-filter-predicate",
+              "object-array-literal-child-prop",
+              "object-equality-by-contents",
+              "off-subset-callback-body",
+              "opaque-local-accessor-call",
+              "props-nested-destructure",
+              "record-const-index-unknown-keys",
+              "server-read-unlowered-operator",
+              "statement-body",
+              "unbound-name",
+              "uninlinable-local-function-call",
+              "unlowerable-loop-filter-predicate",
+              "unlowered-method-call",
+              "unsupported-shape"
+            ]
+          }
+        ]
       },
       "minijinja": {
-        "ok": true
+        "ok": false,
+        "diagnostics": [
+          {
+            "code": "BF101",
+            "severity": "error",
+            "limitations": [
+              "array-fill",
+              "array-literal-element-spread",
+              "array-self-equality",
+              "body-destructure-without-const-form",
+              "body-rest-props-name-shadowed",
+              "body-rest-taken-key-read",
+              "body-statement-write-read-as-declared",
+              "callback-index-param",
+              "callback-outside-evaluator",
+              "component-scope-helper-call",
+              "computed-const-loop-source",
+              "const-iife-unlowered",
+              "const-literal-inherited-key",
+              "const-object-spread-unresolved",
+              "destructure-default-reads-component-state",
+              "module-scope-helper-call",
+              "nested-callback-in-filter-predicate",
+              "object-array-literal-child-prop",
+              "object-equality-by-contents",
+              "off-subset-callback-body",
+              "opaque-local-accessor-call",
+              "props-nested-destructure",
+              "record-const-index-unknown-keys",
+              "server-read-unlowered-operator",
+              "statement-body",
+              "unbound-name",
+              "uninlinable-local-function-call",
+              "unlowerable-loop-filter-predicate",
+              "unlowered-method-call",
+              "unsupported-shape"
+            ]
+          }
+        ]
       },
       "mojolicious": {
-        "ok": true
+        "ok": false,
+        "diagnostics": [
+          {
+            "code": "BF101",
+            "severity": "error",
+            "limitations": [
+              "array-fill",
+              "array-literal-element-spread",
+              "array-self-equality",
+              "body-destructure-without-const-form",
+              "body-rest-props-name-shadowed",
+              "body-rest-taken-key-read",
+              "body-statement-write-read-as-declared",
+              "boolean-in-static-loop-item",
+              "callback-index-param",
+              "callback-outside-evaluator",
+              "component-scope-helper-call",
+              "computed-const-loop-source",
+              "const-iife-unlowered",
+              "const-literal-inherited-key",
+              "const-object-spread-unresolved",
+              "destructure-default-reads-component-state",
+              "module-scope-helper-call",
+              "nested-callback-in-filter-predicate",
+              "object-array-literal-child-prop",
+              "object-equality-by-contents",
+              "off-subset-callback-body",
+              "opaque-local-accessor-call",
+              "props-nested-destructure",
+              "record-const-index-unknown-keys",
+              "server-read-unlowered-operator",
+              "statement-body",
+              "unbound-name",
+              "uninlinable-local-function-call",
+              "unlowerable-loop-filter-predicate",
+              "unlowered-method-call",
+              "unsupported-shape"
+            ]
+          }
+        ]
       },
       "pebble": {
-        "ok": true
+        "ok": false,
+        "diagnostics": [
+          {
+            "code": "BF101",
+            "severity": "error",
+            "limitations": [
+              "array-fill",
+              "array-literal-element-spread",
+              "array-self-equality",
+              "body-destructure-without-const-form",
+              "body-rest-props-name-shadowed",
+              "body-rest-taken-key-read",
+              "body-statement-write-read-as-declared",
+              "callback-index-param",
+              "callback-outside-evaluator",
+              "component-scope-helper-call",
+              "computed-const-loop-source",
+              "const-iife-unlowered",
+              "const-literal-inherited-key",
+              "const-object-spread-unresolved",
+              "destructure-default-reads-component-state",
+              "module-scope-helper-call",
+              "nested-callback-in-filter-predicate",
+              "object-array-literal-child-prop",
+              "object-equality-by-contents",
+              "off-subset-callback-body",
+              "opaque-local-accessor-call",
+              "props-nested-destructure",
+              "record-const-index-unknown-keys",
+              "server-read-unlowered-operator",
+              "statement-body",
+              "unbound-name",
+              "uninlinable-local-function-call",
+              "unlowerable-loop-filter-predicate",
+              "unlowered-method-call",
+              "unsupported-shape"
+            ]
+          }
+        ]
       },
       "twig": {
-        "ok": true
+        "ok": false,
+        "diagnostics": [
+          {
+            "code": "BF101",
+            "severity": "error",
+            "limitations": [
+              "array-fill",
+              "array-literal-element-spread",
+              "array-self-equality",
+              "body-destructure-without-const-form",
+              "body-rest-props-name-shadowed",
+              "body-rest-taken-key-read",
+              "body-statement-write-read-as-declared",
+              "callback-index-param",
+              "callback-outside-evaluator",
+              "component-scope-helper-call",
+              "computed-const-loop-source",
+              "const-iife-unlowered",
+              "const-literal-inherited-key",
+              "const-object-spread-unresolved",
+              "destructure-default-reads-component-state",
+              "module-scope-helper-call",
+              "nested-callback-in-filter-predicate",
+              "object-array-literal-child-prop",
+              "object-equality-by-contents",
+              "off-subset-callback-body",
+              "opaque-local-accessor-call",
+              "props-nested-destructure",
+              "record-const-index-unknown-keys",
+              "server-read-unlowered-operator",
+              "statement-body",
+              "unbound-name",
+              "uninlinable-local-function-call",
+              "unlowerable-loop-filter-predicate",
+              "unlowered-method-call",
+              "unsupported-shape"
+            ]
+          }
+        ]
       },
       "xslate": {
-        "ok": true
+        "ok": false,
+        "diagnostics": [
+          {
+            "code": "BF101",
+            "severity": "error",
+            "limitations": [
+              "array-fill",
+              "array-literal-element-spread",
+              "array-self-equality",
+              "body-destructure-without-const-form",
+              "body-rest-props-name-shadowed",
+              "body-rest-taken-key-read",
+              "body-statement-write-read-as-declared",
+              "boolean-in-static-loop-item",
+              "callback-index-param",
+              "callback-outside-evaluator",
+              "component-scope-helper-call",
+              "computed-const-loop-source",
+              "const-iife-unlowered",
+              "const-literal-inherited-key",
+              "const-object-spread-unresolved",
+              "destructure-default-reads-component-state",
+              "module-scope-helper-call",
+              "nested-callback-in-filter-predicate",
+              "object-array-literal-child-prop",
+              "object-equality-by-contents",
+              "off-subset-callback-body",
+              "opaque-local-accessor-call",
+              "props-nested-destructure",
+              "record-const-index-unknown-keys",
+              "server-read-unlowered-operator",
+              "statement-body",
+              "unbound-name",
+              "uninlinable-local-function-call",
+              "unlowerable-loop-filter-predicate",
+              "unlowered-method-call",
+              "unsupported-shape"
+            ]
+          }
+        ]
       }
     },
     "tooltip": {
@@ -2000,9 +3533,15 @@
               "props-nested-destructure",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
+              "statement-body",
+              "unbound-name",
               "uninlinable-local-function-call",
               "unlowerable-loop-filter-predicate",
-              "unlowered-method-call"
+              "unlowered-method-call",
+              "unsupported-shape"
+            ],
+            "escapes": [
+              "client-directive"
             ]
           }
         ]
@@ -2038,15 +3577,81 @@
               "props-nested-destructure",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
+              "statement-body",
+              "unbound-name",
               "uninlinable-local-function-call",
               "unlowerable-loop-filter-predicate",
-              "unlowered-method-call"
+              "unlowered-method-call",
+              "unsupported-shape"
+            ],
+            "escapes": [
+              "client-directive"
             ]
           }
         ]
       },
       "go-template": {
-        "ok": true
+        "ok": false,
+        "diagnostics": [
+          {
+            "code": "BF101",
+            "severity": "error",
+            "limitations": [
+              "array-fill",
+              "array-literal-element-spread",
+              "array-self-equality",
+              "body-destructure-without-const-form",
+              "body-rest-props-name-shadowed",
+              "body-rest-taken-key-read",
+              "body-statement-write-read-as-declared",
+              "brace-in-script-text-with-computed-type",
+              "brace-in-script-text-with-non-ascii-type",
+              "callback-index-param",
+              "callback-outside-evaluator",
+              "caller-rows-computed-key",
+              "client-only-loop-in-static-loop",
+              "computed-const-loop-source",
+              "const-iife-unlowered",
+              "const-literal-inherited-key",
+              "const-object-spread-unresolved",
+              "derived-object-literal-signal",
+              "destructure-default-computed-array",
+              "destructure-default-reads-component-state",
+              "dynamic-text-in-style-script-element",
+              "foreign-rcdata-dynamic-child",
+              "loop-row-child-children-attrs-frozen",
+              "loop-row-child-forwarded-row-prop-no-rebuild",
+              "loop-row-child-scalar-row-nested-component",
+              "loop-row-dynamic-jsx-prop",
+              "loop-row-key-outer-state",
+              "module-scope-helper-call",
+              "nested-callback-in-filter-predicate",
+              "nested-loop-row-child-own-child-no-rebuild",
+              "object-array-literal-child-prop",
+              "object-equality-by-contents",
+              "object-spread-onto-child-component",
+              "off-subset-callback-body",
+              "opaque-local-accessor-call",
+              "open-object-prop-bag-spread",
+              "prop-member-chain-signal-seed",
+              "props-nested-destructure",
+              "server-read-unlowered-operator",
+              "statement-body",
+              "static-literal-loop-absent-row-field",
+              "static-literal-loop-component-row",
+              "template-time-children-read-into-state",
+              "unbound-name",
+              "uninlinable-local-function-call",
+              "unlowerable-loop-filter-predicate",
+              "unlowered-method-call",
+              "unsupported-shape",
+              "untyped-loop-array-no-row-struct"
+            ],
+            "escapes": [
+              "client-directive"
+            ]
+          }
+        ]
       },
       "jinja": {
         "ok": false,
@@ -2079,9 +3684,15 @@
               "props-nested-destructure",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
+              "statement-body",
+              "unbound-name",
               "uninlinable-local-function-call",
               "unlowerable-loop-filter-predicate",
-              "unlowered-method-call"
+              "unlowered-method-call",
+              "unsupported-shape"
+            ],
+            "escapes": [
+              "client-directive"
             ]
           }
         ]
@@ -2117,9 +3728,15 @@
               "props-nested-destructure",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
+              "statement-body",
+              "unbound-name",
               "uninlinable-local-function-call",
               "unlowerable-loop-filter-predicate",
-              "unlowered-method-call"
+              "unlowered-method-call",
+              "unsupported-shape"
+            ],
+            "escapes": [
+              "client-directive"
             ]
           }
         ]
@@ -2156,9 +3773,15 @@
               "props-nested-destructure",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
+              "statement-body",
+              "unbound-name",
               "uninlinable-local-function-call",
               "unlowerable-loop-filter-predicate",
-              "unlowered-method-call"
+              "unlowered-method-call",
+              "unsupported-shape"
+            ],
+            "escapes": [
+              "client-directive"
             ]
           }
         ]
@@ -2194,9 +3817,15 @@
               "props-nested-destructure",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
+              "statement-body",
+              "unbound-name",
               "uninlinable-local-function-call",
               "unlowerable-loop-filter-predicate",
-              "unlowered-method-call"
+              "unlowered-method-call",
+              "unsupported-shape"
+            ],
+            "escapes": [
+              "client-directive"
             ]
           }
         ]
@@ -2232,9 +3861,15 @@
               "props-nested-destructure",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
+              "statement-body",
+              "unbound-name",
               "uninlinable-local-function-call",
               "unlowerable-loop-filter-predicate",
-              "unlowered-method-call"
+              "unlowered-method-call",
+              "unsupported-shape"
+            ],
+            "escapes": [
+              "client-directive"
             ]
           }
         ]
@@ -2271,9 +3906,15 @@
               "props-nested-destructure",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
+              "statement-body",
+              "unbound-name",
               "uninlinable-local-function-call",
               "unlowerable-loop-filter-predicate",
-              "unlowered-method-call"
+              "unlowered-method-call",
+              "unsupported-shape"
+            ],
+            "escapes": [
+              "client-directive"
             ]
           }
         ]
@@ -10849,58 +12490,121 @@
       },
       "memo-typeof-block-statements": {
         "blade": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "memo-block-unlowered-operator"
-          ]
+            "statement-body"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "memo-typeof-block-statements-client"
+          }
         },
         "erb": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "memo-block-unlowered-operator"
-          ]
+            "statement-body"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "memo-typeof-block-statements-client"
+          }
         },
         "go-template": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "memo-block-unlowered-operator"
-          ]
+            "statement-body"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "memo-typeof-block-statements-client"
+          }
         },
         "jinja": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "memo-block-unlowered-operator"
-          ]
+            "statement-body"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "memo-typeof-block-statements-client"
+          }
         },
         "minijinja": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "memo-block-unlowered-operator"
-          ]
+            "statement-body"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "memo-typeof-block-statements-client"
+          }
         },
         "mojolicious": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "memo-block-unlowered-operator"
-          ]
+            "statement-body"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "memo-typeof-block-statements-client"
+          }
         },
         "pebble": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "memo-block-unlowered-operator"
-          ]
+            "statement-body"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "memo-typeof-block-statements-client"
+          }
         },
         "twig": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "memo-block-unlowered-operator"
-          ]
+            "statement-body"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "memo-typeof-block-statements-client"
+          }
         },
         "xslate": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "memo-block-unlowered-operator"
-          ]
+            "statement-body"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "memo-typeof-block-statements-client"
+          }
         }
       },
       "memo-typeof-child-prop": {
@@ -11809,58 +13513,121 @@
       },
       "module-const-array-spread-unresolved": {
         "blade": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "module-const-array-spread-unresolved"
-          ]
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "module-const-array-spread-unresolved-client"
+          }
         },
         "erb": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "module-const-array-spread-unresolved"
-          ]
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "module-const-array-spread-unresolved-client"
+          }
         },
         "go-template": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "module-const-array-spread-unresolved"
-          ]
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "module-const-array-spread-unresolved-client"
+          }
         },
         "jinja": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "module-const-array-spread-unresolved"
-          ]
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "module-const-array-spread-unresolved-client"
+          }
         },
         "minijinja": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "module-const-array-spread-unresolved"
-          ]
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "module-const-array-spread-unresolved-client"
+          }
         },
         "mojolicious": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "module-const-array-spread-unresolved"
-          ]
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "module-const-array-spread-unresolved-client"
+          }
         },
         "pebble": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "module-const-array-spread-unresolved"
-          ]
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "module-const-array-spread-unresolved-client"
+          }
         },
         "twig": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "module-const-array-spread-unresolved"
-          ]
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "module-const-array-spread-unresolved-client"
+          }
         },
         "xslate": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "module-const-array-spread-unresolved"
-          ]
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "module-const-array-spread-unresolved-client"
+          }
         }
       },
       "module-const-arrow-helper": {
@@ -21008,27 +22775,360 @@
         }
       },
       "server-value-extra-module-loose-array-equality": {
-        "go-template": {
-          "kind": "render",
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "module-object-identity-seed"
-          ]
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-extra-module-loose-array-equality-client"
+          }
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-extra-module-loose-array-equality-client"
+          }
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-extra-module-loose-array-equality-client"
+          }
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-extra-module-loose-array-equality-client"
+          }
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-extra-module-loose-array-equality-client"
+          }
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-extra-module-loose-array-equality-client"
+          }
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-extra-module-loose-array-equality-client"
+          }
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-extra-module-loose-array-equality-client"
+          }
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-extra-module-loose-array-equality-client"
+          }
         }
       },
       "server-value-extra-module-object-getter-alias": {
-        "go-template": {
-          "kind": "render",
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "module-object-identity-seed"
-          ]
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-extra-module-object-getter-alias-client"
+          }
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-extra-module-object-getter-alias-client"
+          }
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-extra-module-object-getter-alias-client"
+          }
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-extra-module-object-getter-alias-client"
+          }
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-extra-module-object-getter-alias-client"
+          }
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-extra-module-object-getter-alias-client"
+          }
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-extra-module-object-getter-alias-client"
+          }
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-extra-module-object-getter-alias-client"
+          }
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-extra-module-object-getter-alias-client"
+          }
         }
       },
       "server-value-extra-module-object-identity": {
-        "go-template": {
-          "kind": "render",
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "module-object-identity-seed"
-          ]
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-extra-module-object-identity-client"
+          }
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-extra-module-object-identity-client"
+          }
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-extra-module-object-identity-client"
+          }
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-extra-module-object-identity-client"
+          }
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-extra-module-object-identity-client"
+          }
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-extra-module-object-identity-client"
+          }
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-extra-module-object-identity-client"
+          }
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-extra-module-object-identity-client"
+          }
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-extra-module-object-identity-client"
+          }
         }
       },
       "server-value-extra-module-record-truthiness": {
@@ -21041,58 +23141,121 @@
       },
       "server-value-extra-provider-context": {
         "blade": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "provider-context-memo"
-          ]
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-extra-provider-context-client"
+          }
         },
         "erb": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "provider-context-memo"
-          ]
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-extra-provider-context-client"
+          }
         },
         "go-template": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "provider-context-memo"
-          ]
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-extra-provider-context-client"
+          }
         },
         "jinja": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "provider-context-memo"
-          ]
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-extra-provider-context-client"
+          }
         },
         "minijinja": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "provider-context-memo"
-          ]
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-extra-provider-context-client"
+          }
         },
         "mojolicious": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "provider-context-memo"
-          ]
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-extra-provider-context-client"
+          }
         },
         "pebble": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "provider-context-memo"
-          ]
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-extra-provider-context-client"
+          }
         },
         "twig": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "provider-context-memo"
-          ]
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-extra-provider-context-client"
+          }
         },
         "xslate": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "provider-context-memo"
-          ]
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-extra-provider-context-client"
+          }
         }
       },
       "server-value-memo-body-at-or": {
@@ -21105,226 +23268,478 @@
       },
       "server-value-memo-body-date-day": {
         "blade": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "constructed-date-member"
-          ]
+            "unsupported-shape"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-memo-body-date-day-client"
+          }
         },
         "erb": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "constructed-date-member"
-          ]
+            "unsupported-shape"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-memo-body-date-day-client"
+          }
         },
         "go-template": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "constructed-date-member"
-          ]
+            "unsupported-shape"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-memo-body-date-day-client"
+          }
         },
         "jinja": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "constructed-date-member"
-          ]
+            "unsupported-shape"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-memo-body-date-day-client"
+          }
         },
         "minijinja": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "constructed-date-member"
-          ]
+            "unsupported-shape"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-memo-body-date-day-client"
+          }
         },
         "mojolicious": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "constructed-date-member"
-          ]
+            "unsupported-shape"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-memo-body-date-day-client"
+          }
         },
         "pebble": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "constructed-date-member"
-          ]
+            "unsupported-shape"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-memo-body-date-day-client"
+          }
         },
         "twig": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "constructed-date-member"
-          ]
+            "unsupported-shape"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-memo-body-date-day-client"
+          }
         },
         "xslate": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "constructed-date-member"
-          ]
+            "unsupported-shape"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-memo-body-date-day-client"
+          }
         }
       },
       "server-value-memo-body-date-month": {
         "blade": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "constructed-date-member"
-          ]
+            "unsupported-shape"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-memo-body-date-month-client"
+          }
         },
         "erb": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "constructed-date-member"
-          ]
+            "unsupported-shape"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-memo-body-date-month-client"
+          }
         },
         "go-template": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "constructed-date-member"
-          ]
+            "unsupported-shape"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-memo-body-date-month-client"
+          }
         },
         "jinja": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "constructed-date-member"
-          ]
+            "unsupported-shape"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-memo-body-date-month-client"
+          }
         },
         "minijinja": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "constructed-date-member"
-          ]
+            "unsupported-shape"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-memo-body-date-month-client"
+          }
         },
         "mojolicious": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "constructed-date-member"
-          ]
+            "unsupported-shape"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-memo-body-date-month-client"
+          }
         },
         "pebble": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "constructed-date-member"
-          ]
+            "unsupported-shape"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-memo-body-date-month-client"
+          }
         },
         "twig": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "constructed-date-member"
-          ]
+            "unsupported-shape"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-memo-body-date-month-client"
+          }
         },
         "xslate": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "constructed-date-member"
-          ]
+            "unsupported-shape"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-memo-body-date-month-client"
+          }
         }
       },
       "server-value-memo-body-imported-helper": {
         "blade": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "imported-helper-initial-value"
-          ]
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-memo-body-imported-helper-client"
+          }
         },
         "erb": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "imported-helper-initial-value"
-          ]
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-memo-body-imported-helper-client"
+          }
         },
         "go-template": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "imported-helper-initial-value"
-          ]
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-memo-body-imported-helper-client"
+          }
         },
         "jinja": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "imported-helper-initial-value"
-          ]
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-memo-body-imported-helper-client"
+          }
         },
         "minijinja": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "imported-helper-initial-value"
-          ]
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-memo-body-imported-helper-client"
+          }
         },
         "mojolicious": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "imported-helper-initial-value"
-          ]
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-memo-body-imported-helper-client"
+          }
         },
         "pebble": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "imported-helper-initial-value"
-          ]
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-memo-body-imported-helper-client"
+          }
         },
         "twig": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "imported-helper-initial-value"
-          ]
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-memo-body-imported-helper-client"
+          }
         },
         "xslate": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "imported-helper-initial-value"
-          ]
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-memo-body-imported-helper-client"
+          }
         }
       },
       "server-value-memo-body-local-array-relational": {
         "blade": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "block-memo-local-mutation"
-          ]
+            "statement-body"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-memo-body-local-array-relational-client"
+          }
         },
         "erb": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "block-memo-local-mutation"
-          ]
+            "statement-body"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-memo-body-local-array-relational-client"
+          }
         },
         "go-template": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "block-memo-local-mutation"
-          ]
+            "statement-body"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-memo-body-local-array-relational-client"
+          }
         },
         "jinja": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "block-memo-local-mutation"
-          ]
+            "statement-body"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-memo-body-local-array-relational-client"
+          }
         },
         "minijinja": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "block-memo-local-mutation"
-          ]
+            "statement-body"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-memo-body-local-array-relational-client"
+          }
         },
         "mojolicious": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "block-memo-local-mutation"
-          ]
+            "statement-body"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-memo-body-local-array-relational-client"
+          }
         },
         "pebble": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "block-memo-local-mutation"
-          ]
+            "statement-body"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-memo-body-local-array-relational-client"
+          }
         },
         "twig": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "block-memo-local-mutation"
-          ]
+            "statement-body"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-memo-body-local-array-relational-client"
+          }
         },
         "xslate": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "block-memo-local-mutation"
-          ]
+            "statement-body"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-memo-body-local-array-relational-client"
+          }
         }
       },
       "server-value-memo-body-module-element": {
@@ -21345,58 +23760,121 @@
       },
       "server-value-memo-body-module-helper-argument": {
         "blade": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "module-helper-argument-seed"
-          ]
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-memo-body-module-helper-argument-client"
+          }
         },
         "erb": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "module-helper-argument-seed"
-          ]
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-memo-body-module-helper-argument-client"
+          }
         },
         "go-template": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "module-helper-argument-seed"
-          ]
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-memo-body-module-helper-argument-client"
+          }
         },
         "jinja": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "module-helper-argument-seed"
-          ]
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-memo-body-module-helper-argument-client"
+          }
         },
         "minijinja": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "module-helper-argument-seed"
-          ]
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-memo-body-module-helper-argument-client"
+          }
         },
         "mojolicious": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "module-helper-argument-seed"
-          ]
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-memo-body-module-helper-argument-client"
+          }
         },
         "pebble": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "module-helper-argument-seed"
-          ]
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-memo-body-module-helper-argument-client"
+          }
         },
         "twig": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "module-helper-argument-seed"
-          ]
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-memo-body-module-helper-argument-client"
+          }
         },
         "xslate": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "module-helper-argument-seed"
-          ]
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-memo-body-module-helper-argument-client"
+          }
         }
       },
       "server-value-memo-body-module-math-round": {
@@ -21409,170 +23887,359 @@
       },
       "server-value-memo-body-object-values-reduce": {
         "blade": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "module-record-values-reduction"
-          ]
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-memo-body-object-values-reduce-client"
+          }
         },
         "erb": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "module-record-values-reduction"
-          ]
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-memo-body-object-values-reduce-client"
+          }
         },
         "go-template": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "module-record-values-reduction"
-          ]
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-memo-body-object-values-reduce-client"
+          }
         },
         "jinja": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "module-record-values-reduction"
-          ]
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-memo-body-object-values-reduce-client"
+          }
         },
         "minijinja": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "module-record-values-reduction"
-          ]
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-memo-body-object-values-reduce-client"
+          }
         },
         "mojolicious": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "module-record-values-reduction"
-          ]
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-memo-body-object-values-reduce-client"
+          }
         },
         "pebble": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "module-record-values-reduction"
-          ]
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-memo-body-object-values-reduce-client"
+          }
         },
         "twig": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "module-record-values-reduction"
-          ]
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-memo-body-object-values-reduce-client"
+          }
         },
         "xslate": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "module-record-values-reduction"
-          ]
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-memo-body-object-values-reduce-client"
+          }
         }
       },
       "server-value-memo-body-statement-loop": {
         "blade": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "block-memo-local-mutation"
-          ]
+            "statement-body"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-memo-body-statement-loop-client"
+          }
         },
         "erb": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "block-memo-local-mutation"
-          ]
+            "statement-body"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-memo-body-statement-loop-client"
+          }
         },
         "go-template": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "block-memo-local-mutation"
-          ]
+            "statement-body"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-memo-body-statement-loop-client"
+          }
         },
         "jinja": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "block-memo-local-mutation"
-          ]
+            "statement-body"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-memo-body-statement-loop-client"
+          }
         },
         "minijinja": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "block-memo-local-mutation"
-          ]
+            "statement-body"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-memo-body-statement-loop-client"
+          }
         },
         "mojolicious": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "block-memo-local-mutation"
-          ]
+            "statement-body"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-memo-body-statement-loop-client"
+          }
         },
         "pebble": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "block-memo-local-mutation"
-          ]
+            "statement-body"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-memo-body-statement-loop-client"
+          }
         },
         "twig": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "block-memo-local-mutation"
-          ]
+            "statement-body"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-memo-body-statement-loop-client"
+          }
         },
         "xslate": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "block-memo-local-mutation"
-          ]
+            "statement-body"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-memo-body-statement-loop-client"
+          }
         }
       },
       "server-value-memo-body-statement-reassignment": {
         "blade": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "block-memo-local-mutation"
-          ]
+            "statement-body"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-memo-body-statement-reassignment-client"
+          }
         },
         "erb": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "block-memo-local-mutation"
-          ]
+            "statement-body"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-memo-body-statement-reassignment-client"
+          }
         },
         "go-template": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "block-memo-local-mutation"
-          ]
+            "statement-body"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-memo-body-statement-reassignment-client"
+          }
         },
         "jinja": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "block-memo-local-mutation"
-          ]
+            "statement-body"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-memo-body-statement-reassignment-client"
+          }
         },
         "minijinja": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "block-memo-local-mutation"
-          ]
+            "statement-body"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-memo-body-statement-reassignment-client"
+          }
         },
         "mojolicious": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "block-memo-local-mutation"
-          ]
+            "statement-body"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-memo-body-statement-reassignment-client"
+          }
         },
         "pebble": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "block-memo-local-mutation"
-          ]
+            "statement-body"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-memo-body-statement-reassignment-client"
+          }
         },
         "twig": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "block-memo-local-mutation"
-          ]
+            "statement-body"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-memo-body-statement-reassignment-client"
+          }
         },
         "xslate": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "block-memo-local-mutation"
-          ]
+            "statement-body"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-memo-body-statement-reassignment-client"
+          }
         }
       },
       "server-value-memo-body-typeof-out-of-vocabulary": {
@@ -21814,114 +24481,240 @@
       },
       "server-value-signal-seed-date-day": {
         "blade": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "constructed-date-member"
-          ]
+            "unsupported-shape"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-signal-seed-date-day-client"
+          }
         },
         "erb": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "constructed-date-member"
-          ]
+            "unsupported-shape"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-signal-seed-date-day-client"
+          }
         },
         "go-template": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "constructed-date-member"
-          ]
+            "unsupported-shape"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-signal-seed-date-day-client"
+          }
         },
         "jinja": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "constructed-date-member"
-          ]
+            "unsupported-shape"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-signal-seed-date-day-client"
+          }
         },
         "minijinja": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "constructed-date-member"
-          ]
+            "unsupported-shape"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-signal-seed-date-day-client"
+          }
         },
         "mojolicious": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "constructed-date-member"
-          ]
+            "unsupported-shape"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-signal-seed-date-day-client"
+          }
         },
         "pebble": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "constructed-date-member"
-          ]
+            "unsupported-shape"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-signal-seed-date-day-client"
+          }
         },
         "twig": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "constructed-date-member"
-          ]
+            "unsupported-shape"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-signal-seed-date-day-client"
+          }
         },
         "xslate": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "constructed-date-member"
-          ]
+            "unsupported-shape"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-signal-seed-date-day-client"
+          }
         }
       },
       "server-value-signal-seed-date-month": {
         "blade": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "constructed-date-member"
-          ]
+            "unsupported-shape"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-signal-seed-date-month-client"
+          }
         },
         "erb": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "constructed-date-member"
-          ]
+            "unsupported-shape"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-signal-seed-date-month-client"
+          }
         },
         "go-template": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "constructed-date-member"
-          ]
+            "unsupported-shape"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-signal-seed-date-month-client"
+          }
         },
         "jinja": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "constructed-date-member"
-          ]
+            "unsupported-shape"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-signal-seed-date-month-client"
+          }
         },
         "minijinja": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "constructed-date-member"
-          ]
+            "unsupported-shape"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-signal-seed-date-month-client"
+          }
         },
         "mojolicious": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "constructed-date-member"
-          ]
+            "unsupported-shape"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-signal-seed-date-month-client"
+          }
         },
         "pebble": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "constructed-date-member"
-          ]
+            "unsupported-shape"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-signal-seed-date-month-client"
+          }
         },
         "twig": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "constructed-date-member"
-          ]
+            "unsupported-shape"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-signal-seed-date-month-client"
+          }
         },
         "xslate": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "constructed-date-member"
-          ]
+            "unsupported-shape"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-signal-seed-date-month-client"
+          }
         }
       },
       "server-value-signal-seed-filter-length": {
@@ -21940,58 +24733,121 @@
       },
       "server-value-signal-seed-imported-helper": {
         "blade": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "imported-helper-initial-value"
-          ]
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-signal-seed-imported-helper-client"
+          }
         },
         "erb": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "imported-helper-initial-value"
-          ]
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-signal-seed-imported-helper-client"
+          }
         },
         "go-template": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "imported-helper-initial-value"
-          ]
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-signal-seed-imported-helper-client"
+          }
         },
         "jinja": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "imported-helper-initial-value"
-          ]
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-signal-seed-imported-helper-client"
+          }
         },
         "minijinja": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "imported-helper-initial-value"
-          ]
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-signal-seed-imported-helper-client"
+          }
         },
         "mojolicious": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "imported-helper-initial-value"
-          ]
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-signal-seed-imported-helper-client"
+          }
         },
         "pebble": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "imported-helper-initial-value"
-          ]
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-signal-seed-imported-helper-client"
+          }
         },
         "twig": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "imported-helper-initial-value"
-          ]
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-signal-seed-imported-helper-client"
+          }
         },
         "xslate": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "imported-helper-initial-value"
-          ]
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-signal-seed-imported-helper-client"
+          }
         }
       },
       "server-value-signal-seed-length": {
@@ -22018,58 +24874,121 @@
       },
       "server-value-signal-seed-module-helper-argument": {
         "blade": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "module-helper-argument-seed"
-          ]
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-signal-seed-module-helper-argument-client"
+          }
         },
         "erb": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "module-helper-argument-seed"
-          ]
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-signal-seed-module-helper-argument-client"
+          }
         },
         "go-template": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "module-helper-argument-seed"
-          ]
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-signal-seed-module-helper-argument-client"
+          }
         },
         "jinja": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "module-helper-argument-seed"
-          ]
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-signal-seed-module-helper-argument-client"
+          }
         },
         "minijinja": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "module-helper-argument-seed"
-          ]
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-signal-seed-module-helper-argument-client"
+          }
         },
         "mojolicious": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "module-helper-argument-seed"
-          ]
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-signal-seed-module-helper-argument-client"
+          }
         },
         "pebble": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "module-helper-argument-seed"
-          ]
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-signal-seed-module-helper-argument-client"
+          }
         },
         "twig": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "module-helper-argument-seed"
-          ]
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-signal-seed-module-helper-argument-client"
+          }
         },
         "xslate": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "module-helper-argument-seed"
-          ]
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-signal-seed-module-helper-argument-client"
+          }
         }
       },
       "server-value-signal-seed-module-map-false": {
@@ -22106,58 +25025,121 @@
       },
       "server-value-signal-seed-object-values-reduce": {
         "blade": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "module-record-values-reduction"
-          ]
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-signal-seed-object-values-reduce-client"
+          }
         },
         "erb": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "module-record-values-reduction"
-          ]
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-signal-seed-object-values-reduce-client"
+          }
         },
         "go-template": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "module-record-values-reduction"
-          ]
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-signal-seed-object-values-reduce-client"
+          }
         },
         "jinja": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "module-record-values-reduction"
-          ]
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-signal-seed-object-values-reduce-client"
+          }
         },
         "minijinja": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "module-record-values-reduction"
-          ]
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-signal-seed-object-values-reduce-client"
+          }
         },
         "mojolicious": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "module-record-values-reduction"
-          ]
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-signal-seed-object-values-reduce-client"
+          }
         },
         "pebble": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "module-record-values-reduction"
-          ]
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-signal-seed-object-values-reduce-client"
+          }
         },
         "twig": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "module-record-values-reduction"
-          ]
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-signal-seed-object-values-reduce-client"
+          }
         },
         "xslate": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "module-record-values-reduction"
-          ]
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-signal-seed-object-values-reduce-client"
+          }
         }
       },
       "server-value-signal-seed-typeof-out-of-vocabulary": {
@@ -27589,6 +30571,10 @@
         "description": "The client-directive escape of a block memo returning typeof of a prop",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-typeof-block-return-client.ts"
       },
+      "memo-typeof-block-statements-client": {
+        "description": "Defer the block memo computing a prop type to the client",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-typeof-block-statements-client.ts"
+      },
       "memo-typeof-filter-callback-client": {
         "description": "The client-directive escape of a memo filtering with a typeof predicate",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-typeof-filter-callback-client.ts"
@@ -27608,6 +30594,10 @@
       "memo-uninlinable-local-function-named-like-prop-client": {
         "description": "The /* @client */ escape of a memo calling a local function a template cannot inline",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-uninlinable-local-function-named-like-prop-client.ts"
+      },
+      "module-const-array-spread-unresolved-client": {
+        "description": "Defer the memo reading the length of a module array containing a Set spread",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/module-const-array-spread-unresolved-client.ts"
       },
       "module-const-helper-call-client": {
         "description": "a /* @client */ read of a module const initialized by a module helper call defers to the browser",
@@ -27705,9 +30695,77 @@
         "description": "Read typeof-out-of-vocabulary from component-const on the client only",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-component-const-typeof-out-of-vocabulary-client.ts"
       },
+      "server-value-extra-module-loose-array-equality-client": {
+        "description": "Defer the signal seeded by loose equality between a module array and a string",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-module-loose-array-equality-client.ts"
+      },
+      "server-value-extra-module-object-getter-alias-client": {
+        "description": "Defer the signal seeded by comparing a module object with its getter alias",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-module-object-getter-alias-client.ts"
+      },
+      "server-value-extra-module-object-identity-client": {
+        "description": "Defer the signal seeded by comparing two reads of the same module object",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-module-object-identity-client.ts"
+      },
+      "server-value-extra-provider-context-client": {
+        "description": "Defer the memo that reads the enclosing provider value",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-provider-context-client.ts"
+      },
+      "server-value-memo-body-date-day-client": {
+        "description": "Read date-day from memo-body on the client only",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-memo-body-date-day-client.ts"
+      },
+      "server-value-memo-body-date-month-client": {
+        "description": "Read date-month from memo-body on the client only",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-memo-body-date-month-client.ts"
+      },
+      "server-value-memo-body-imported-helper-client": {
+        "description": "Read imported-helper from memo-body on the client only",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-memo-body-imported-helper-client.ts"
+      },
+      "server-value-memo-body-local-array-relational-client": {
+        "description": "Read local-array-relational from memo-body on the client only",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-memo-body-local-array-relational-client.ts"
+      },
+      "server-value-memo-body-module-helper-argument-client": {
+        "description": "Read module-helper-argument from memo-body on the client only",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-memo-body-module-helper-argument-client.ts"
+      },
+      "server-value-memo-body-object-values-reduce-client": {
+        "description": "Read object-values-reduce from memo-body on the client only",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-memo-body-object-values-reduce-client.ts"
+      },
+      "server-value-memo-body-statement-loop-client": {
+        "description": "Read statement-loop from memo-body on the client only",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-memo-body-statement-loop-client.ts"
+      },
+      "server-value-memo-body-statement-reassignment-client": {
+        "description": "Read statement-reassignment from memo-body on the client only",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-memo-body-statement-reassignment-client.ts"
+      },
       "server-value-memo-body-typeof-out-of-vocabulary-client": {
         "description": "Read typeof-out-of-vocabulary from memo-body on the client only",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-memo-body-typeof-out-of-vocabulary-client.ts"
+      },
+      "server-value-signal-seed-date-day-client": {
+        "description": "Read date-day from signal-seed on the client only",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-signal-seed-date-day-client.ts"
+      },
+      "server-value-signal-seed-date-month-client": {
+        "description": "Read date-month from signal-seed on the client only",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-signal-seed-date-month-client.ts"
+      },
+      "server-value-signal-seed-imported-helper-client": {
+        "description": "Read imported-helper from signal-seed on the client only",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-signal-seed-imported-helper-client.ts"
+      },
+      "server-value-signal-seed-module-helper-argument-client": {
+        "description": "Read module-helper-argument from signal-seed on the client only",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-signal-seed-module-helper-argument-client.ts"
+      },
+      "server-value-signal-seed-object-values-reduce-client": {
+        "description": "Read object-values-reduce from signal-seed on the client only",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-signal-seed-object-values-reduce-client.ts"
       },
       "server-value-signal-seed-typeof-out-of-vocabulary-client": {
         "description": "Read typeof-out-of-vocabulary from signal-seed on the client only",
@@ -28031,10 +31089,7 @@
       "actual": "renders the memo without executing the statement list that supplies its initial value",
       "fixtures": [
         "combobox-form-demo",
-        "select-form-demo",
-        "server-value-memo-body-local-array-relational",
-        "server-value-memo-body-statement-loop",
-        "server-value-memo-body-statement-reassignment"
+        "select-form-demo"
       ],
       "adapters": [
         "hono",
@@ -28743,16 +31798,12 @@
     "constructed-date-member": {
       "title": "A server value reads a newly constructed date",
       "kind": "silent",
-      "given": "a component const, memo or signal initializer calls getDate or getMonth on a date constructed from numeric fields",
+      "given": "a component const initializer calls getDate or getMonth on a date constructed from numeric fields",
       "expected": "the day of the month or zero-based month",
       "actual": "omits the numeric value because the initial render does not evaluate the date construction and accessor",
       "fixtures": [
         "server-value-component-const-date-day",
-        "server-value-component-const-date-month",
-        "server-value-memo-body-date-day",
-        "server-value-memo-body-date-month",
-        "server-value-signal-seed-date-day",
-        "server-value-signal-seed-date-month"
+        "server-value-component-const-date-month"
       ],
       "adapters": [
         "hono",
@@ -29176,13 +32227,11 @@
     "imported-helper-initial-value": {
       "title": "An imported helper supplies an initial value",
       "kind": "silent",
-      "given": "a component const, memo or signal seed calls an imported function",
+      "given": "a component const initializer calls an imported function",
       "expected": "the value returned by the imported function",
       "actual": "omits the initial value because the template has no binding for the imported helper",
       "fixtures": [
-        "server-value-component-const-imported-helper",
-        "server-value-memo-body-imported-helper",
-        "server-value-signal-seed-imported-helper"
+        "server-value-component-const-imported-helper"
       ],
       "adapters": [
         "hono",
@@ -29434,27 +32483,6 @@
         "go-template"
       ]
     },
-    "memo-block-unlowered-operator": {
-      "title": "An operator no template lowers in a multi-statement memo block",
-      "kind": "silent",
-      "given": "a block-bodied memo with more than one statement that applies an operator no template lowers (`typeof`, `**`, `~`, a bitwise or shift operator, `in`, `instanceof`) before or in its `return` (`const t = typeof props.x; return t`, `if (!props.x) return 'none'; return typeof props.x`), read on the server",
-      "expected": "the read renders the computed value (`string` for `typeof` of a string prop)",
-      "actual": "renders the slot empty",
-      "fixtures": [
-        "memo-typeof-block-statements"
-      ],
-      "adapters": [
-        "blade",
-        "erb",
-        "go-template",
-        "jinja",
-        "minijinja",
-        "mojolicious",
-        "pebble",
-        "twig",
-        "xslate"
-      ]
-    },
     "memo-helper-result-member": {
       "title": "A memo reading a member of a module helper result",
       "kind": "silent",
@@ -29531,27 +32559,6 @@
         "xslate"
       ]
     },
-    "module-const-array-spread-unresolved": {
-      "title": "Module array const spreading a value with no compile-time elements",
-      "kind": "silent",
-      "given": "a module-scope array const with a spread of a value other than a literal array const or an inline array literal (`const ALL = [...new Set(['y', 'y']), 'z']`, a call, an import), read by a memo (`createMemo(() => ALL.length)`)",
-      "expected": "the read computes over the spread array (`2`)",
-      "actual": "renders empty, or `0`",
-      "fixtures": [
-        "module-const-array-spread-unresolved"
-      ],
-      "adapters": [
-        "blade",
-        "erb",
-        "go-template",
-        "jinja",
-        "minijinja",
-        "mojolicious",
-        "pebble",
-        "twig",
-        "xslate"
-      ]
-    },
     "module-const-object-member-signal-seed": {
       "title": "A signal seeded from a member of a module-scope object literal const",
       "kind": "silent",
@@ -29566,28 +32573,6 @@
         "go-template"
       ]
     },
-    "module-helper-argument-seed": {
-      "title": "A seed calls a module helper with a prop",
-      "kind": "silent",
-      "given": "a memo or signal seed passes a prop to a module helper",
-      "expected": "the result of applying the helper to the supplied prop",
-      "actual": "omits the computed value because the seed does not evaluate the helper with its argument",
-      "fixtures": [
-        "server-value-memo-body-module-helper-argument",
-        "server-value-signal-seed-module-helper-argument"
-      ],
-      "adapters": [
-        "blade",
-        "erb",
-        "go-template",
-        "jinja",
-        "minijinja",
-        "mojolicious",
-        "pebble",
-        "twig",
-        "xslate"
-      ]
-    },
     "module-number-rounded-seed": {
       "title": "A seed rounds a product involving a module constant",
       "kind": "silent",
@@ -29597,21 +32582,6 @@
       "fixtures": [
         "server-value-memo-body-module-math-round",
         "server-value-signal-seed-module-math-round"
-      ],
-      "adapters": [
-        "go-template"
-      ]
-    },
-    "module-object-identity-seed": {
-      "title": "A seed observes the identity or coercion of a module object",
-      "kind": "silent",
-      "given": "a seed or memo compares `DATA[0] === DATA[0]`, a getter holding `DATA[0]`, or coerces `DATA[0] == '1'` over a module object or array literal const",
-      "expected": "the JavaScript result: one object, so the reads are identical, and the array coerces to its string (`same`)",
-      "actual": "renders the seed empty on Go without a diagnostic, where the other adapters keep the stash value",
-      "fixtures": [
-        "server-value-extra-module-loose-array-equality",
-        "server-value-extra-module-object-getter-alias",
-        "server-value-extra-module-object-identity"
       ],
       "adapters": [
         "go-template"
@@ -29634,13 +32604,11 @@
     "module-record-values-reduction": {
       "title": "A callback reduces the values of a module record",
       "kind": "silent",
-      "given": "an initializer sums the numbers returned by Object.values on a module record",
+      "given": "a component const initializer sums the numbers returned by Object.values on a module record",
       "expected": "the sum of the record values",
       "actual": "omits the sum because the initializer does not lower the enumeration and reduction",
       "fixtures": [
-        "server-value-component-const-object-values-reduce",
-        "server-value-memo-body-object-values-reduce",
-        "server-value-signal-seed-object-values-reduce"
+        "server-value-component-const-object-values-reduce"
       ],
       "adapters": [
         "hono",
@@ -30160,27 +33128,6 @@
         "go-template"
       ]
     },
-    "provider-context-memo": {
-      "title": "A memo reads a provider value",
-      "kind": "silent",
-      "given": "a child memo reads a field from an enclosing context provider",
-      "expected": "the field supplied by the enclosing provider",
-      "actual": "omits the provided field because the memo seed does not resolve the provider binding",
-      "fixtures": [
-        "server-value-extra-provider-context"
-      ],
-      "adapters": [
-        "blade",
-        "erb",
-        "go-template",
-        "jinja",
-        "minijinja",
-        "mojolicious",
-        "pebble",
-        "twig",
-        "xslate"
-      ]
-    },
     "received-markup-in-attribute": {
       "title": "Markup a component receives bound into an attribute",
       "kind": "silent",
@@ -30500,6 +33447,33 @@
         "xslate"
       ]
     },
+    "statement-body": {
+      "title": "Statements in a server-read initializer",
+      "kind": "refusal",
+      "given": "a memo, signal seed or const supplies a server value through a body that needs render-time statements",
+      "expected": "the value computed after executing the body",
+      "actual": "the compiler refuses with BF101",
+      "fixtures": [
+        "memo-typeof-block-statements",
+        "server-value-memo-body-local-array-relational",
+        "server-value-memo-body-statement-loop",
+        "server-value-memo-body-statement-reassignment"
+      ],
+      "adapters": [
+        "blade",
+        "erb",
+        "go-template",
+        "jinja",
+        "minijinja",
+        "mojolicious",
+        "pebble",
+        "twig",
+        "xslate"
+      ],
+      "diagnostics": [
+        "BF101"
+      ]
+    },
     "statement-body-callback": {
       "title": "Statement-carrying .map() / .flatMap() callback body",
       "kind": "refusal",
@@ -30658,6 +33632,40 @@
         "BF101"
       ]
     },
+    "unbound-name": {
+      "title": "Unbound names in a server-read initializer",
+      "kind": "refusal",
+      "given": "a server-read initializer depends on a name with no template binding, such as an imported helper, provider value or unresolved module const",
+      "expected": "the initial value computed using the JavaScript binding",
+      "actual": "the compiler refuses with BF101",
+      "fixtures": [
+        "module-const-array-spread-unresolved",
+        "server-value-extra-module-loose-array-equality",
+        "server-value-extra-module-object-getter-alias",
+        "server-value-extra-module-object-identity",
+        "server-value-extra-provider-context",
+        "server-value-memo-body-imported-helper",
+        "server-value-memo-body-module-helper-argument",
+        "server-value-memo-body-object-values-reduce",
+        "server-value-signal-seed-imported-helper",
+        "server-value-signal-seed-module-helper-argument",
+        "server-value-signal-seed-object-values-reduce"
+      ],
+      "adapters": [
+        "blade",
+        "erb",
+        "go-template",
+        "jinja",
+        "minijinja",
+        "mojolicious",
+        "pebble",
+        "twig",
+        "xslate"
+      ],
+      "diagnostics": [
+        "BF101"
+      ]
+    },
     "uninlinable-local-function-call": {
       "title": "Zero-argument call of a local function a template cannot inline",
       "kind": "refusal",
@@ -30724,6 +33732,33 @@
         "server-value-component-const-method-out-of-vocabulary",
         "unlowered-global-call",
         "unlowered-method-call"
+      ],
+      "adapters": [
+        "blade",
+        "erb",
+        "go-template",
+        "jinja",
+        "minijinja",
+        "mojolicious",
+        "pebble",
+        "twig",
+        "xslate"
+      ],
+      "diagnostics": [
+        "BF101"
+      ]
+    },
+    "unsupported-shape": {
+      "title": "Unsupported expression in a server-read initializer",
+      "kind": "refusal",
+      "given": "a server-read initializer uses an expression with no template lowering, such as constructing a date before reading one of its fields",
+      "expected": "the initial value computed by evaluating the expression",
+      "actual": "the compiler refuses with BF101",
+      "fixtures": [
+        "server-value-memo-body-date-day",
+        "server-value-memo-body-date-month",
+        "server-value-signal-seed-date-day",
+        "server-value-signal-seed-date-month"
       ],
       "adapters": [
         "blade",

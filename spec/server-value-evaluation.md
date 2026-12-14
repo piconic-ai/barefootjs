@@ -101,6 +101,17 @@ static classification. Go still projects server-read widened `derived` seeds ont
 its constructor fallback until S5c, and projects their client-only counterparts
 to `unread`. The recorder uses the shared authored plan.
 
+The conformance pins attribute these diagnostics to the `statement-body`,
+`unbound-name` and `unsupported-shape` refusal entries. All nine template adapters
+refuse the 19 migrated witnesses, including the module-object identity and
+coercion witnesses previously declared divergent on Go. Each witness has a
+client-directive twin. Related silent entries still cover renderable
+component-const witnesses and the form demos.
+
+Calendar, Chart, Date Picker and Toggle Group now refuse with BF101 across the
+nine template adapters. XYFlow already refused on eight and now also refuses on
+Go. Hono continues to compile all five components.
+
 **Refusals without a step.** Some of today's BF101s have no declaration in the plan.
 Examples include a const IIFE, a const inherited from a parent, a prop default applied
 nowhere, and an unsupported operator in an inline child prop
@@ -296,6 +307,7 @@ are tracked in S5a-5b-2.
 | Derived seeds over module literals and earlier memos (S5a-4) | the eight DSL templates consume the substituted expression in dependency order |
 | Settle the seed plan and remove `opaque` and the shadow (S5a-5a) | landed with template output and diagnostics preserved |
 | Emit a BF101 for each `refuse` step across template adapters (S5a-5b-1) | implemented |
+| Pin the new refusals and cover their client-directive escapes (S5a-5b-2) | implemented |
 | Update registry, pins, escape twins and locks (S5a-5b-2) | pending |
 | Remove the five DSL rollbacks; one shared `derived` walker (S5b) | not started |
 | Go constructor rule (S5c) | not started |
