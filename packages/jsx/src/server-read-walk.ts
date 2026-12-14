@@ -225,7 +225,11 @@ function readsOf(
   followLocal?: (binding: ScopeBinding) => void,
 ): Reads {
   // An IR that went through JSON holds no `Set`: such a declaration reads nothing here.
-  if (!expr || !freeIdentifiers(expr)) return { names: fallback instanceof Set ? fallback : [], called: new Set(), expr: undefined }
+  if (!expr || (fallback && !freeIdentifiers(expr))) {
+    return { names: fallback instanceof Set ? fallback : [], called: new Set(), expr: undefined }
+  }
+  // An opaque child has no walkable reads of its own. The surrounding
+  // expression can still evaluate its other children.
   const names = new Set<string>()
   const called = new Set<string>()
   walkEvaluated(expr, at, { ...ctx, entered: new Set() }, (e, eAt) => {

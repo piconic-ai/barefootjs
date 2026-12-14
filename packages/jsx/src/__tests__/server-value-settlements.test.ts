@@ -31,7 +31,7 @@ test('seed emission records lowering and the original retained refusal', () => {
     return ''
   }
   bladeSeed({ convertExpressionToBlade: refuse, errors }, ir, record)
-  expect(errors).toEqual([error])
+  expect(errors).toEqual([{ ...error, loc: ir.metadata.signals[0]!.loc }])
   const entry = record.get(key)
   expect(entry?.outcome === 'refused' && entry.error).toBe(errors[0]!)
   expect(entry?.loc).toEqual(ir.metadata.signals[0]!.loc)
@@ -47,12 +47,12 @@ test('recordLowering drops the partial assignment and retains BF101 for a widene
   const ir: ComponentIR = JSON.parse(result.files.find(f => f.type === 'ir')!.content)
   const step = ir.metadata.ssrSeedPlan?.steps.find(step => step.kind === 'derived')
   if (!step) throw new Error('Expected a derived seed')
-  const errors = [error]
+  const errors = [error, { ...error, message: 'Unsupported sibling expression' }]
   const record = adapter.serverValueSettlements
 
   const assignment = record.recordLowering('Demo', { ...step, widened: true }, 'partial', errors, 0)
 
   expect(assignment).toBe('')
-  expect(errors).toEqual([error])
-  expect(record.get('Demo.signal:value')).toEqual({ outcome: 'refused', error, loc: step.loc })
+  expect(errors).toEqual([{ ...error, loc: step.loc }])
+  expect(record.get('Demo.signal:value')).toEqual({ outcome: 'refused', error: errors[0], loc: step.loc })
 })

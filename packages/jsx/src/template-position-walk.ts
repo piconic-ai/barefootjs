@@ -34,6 +34,7 @@ import type {
   IRLoop,
   IRNode,
   IRProp,
+  IRProvider,
   IRTemplatePart,
   SourceLocation,
 } from './types.ts'
@@ -172,6 +173,17 @@ function walkAttrValue(
   }
 }
 
+function walkProviderValue(node: IRProvider, visit: (position: TemplatePosition) => void): void {
+  const { valueProp, serverValueReads } = node
+  if (!serverValueReads) {
+    walkAttrValue(valueProp.value, valueProp.clientOnly, valueProp.loc, 'value', false, visit)
+  } else if (!valueProp.clientOnly) {
+    for (const expr of serverValueReads) {
+      visit({ expr, loc: valueProp.loc, role: 'prop', attrName: 'value', childProp: true })
+    }
+  }
+}
+
 function walkNode(node: IRNode, visit: (position: TemplatePosition) => void, scope?: BindingScope): void {
   if (node.type === 'expression') {
     if (!node.clientOnly && node.parsed) visit({ expr: node.parsed, loc: node.loc, role: 'text' })
@@ -190,7 +202,7 @@ function walkNode(node: IRNode, visit: (position: TemplatePosition) => void, sco
   } else if (node.type === 'component') {
     for (const prop of node.props) walkComponentProp(prop, node.children.length > 0, visit, scope)
   } else if (node.type === 'provider') {
-    walkAttrValue(node.valueProp.value, node.valueProp.clientOnly, node.valueProp.loc, 'value', false, visit)
+    walkProviderValue(node, visit)
   }
 
   switch (node.type) {

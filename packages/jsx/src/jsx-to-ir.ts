@@ -43,7 +43,7 @@ import {
   AttrValueOf,
 } from './types.ts'
 import { type AnalyzerContext, type MultiReturnJsxInfo, getSourceLocation, collectReactiveGetterNames, tsTypeToTypeInfo } from './analyzer-context.ts'
-import { rewriteArrow, parseExpression, freeIdentifiers, isSupported, parseBlockBody, foldBlockToExpr, predicateTernaryToLogical, tsNodeToParsedExpr, sortComparatorFromArrow, stringifyParsedExpr, cssKebabCase, CALLBACK_METHODS, unboundCallbackParamRead, unboundCallbackParamReason, type ParsedExpr } from './expression-parser.ts'
+import { rewriteArrow, parseExpression, parseProviderObjectLiteral, freeIdentifiers, isSupported, parseBlockBody, foldBlockToExpr, predicateTernaryToLogical, tsNodeToParsedExpr, sortComparatorFromArrow, stringifyParsedExpr, cssKebabCase, CALLBACK_METHODS, unboundCallbackParamRead, unboundCallbackParamReason, type ParsedExpr } from './expression-parser.ts'
 import { fallbackChainParts, nullishChainParts } from './children-nullish.ts'
 import type { IRLoopSort, FunctionInfo, ConstantInfo, ParamInfo, FreeReference, SpreadAttr, SpreadAliasOverrider, JsSourceText } from './types.ts'
 import { resolveStaticConstBinding } from './augment-inherited-props.ts'
@@ -1429,7 +1429,18 @@ function attachParsedAttrValues(
   } else if (node.type === 'component') {
     for (const prop of node.props) attach(prop.value, true)
   } else if (node.type === 'provider') {
-    attach(node.valueProp.value, false)
+    const { value } = node.valueProp
+    attach(value, false)
+    if (value.kind === 'expression') {
+      const members = parseProviderObjectLiteral(value.expr)
+      if (members) {
+        // The provider snapshot evaluates zero-parameter expression-bodied
+        // getters in place. Function and event members become null-like values.
+        node.serverValueReads = members.flatMap(member =>
+          member.kind === 'function' || isEventHandlerName(member.name) ? [] :
+            [parseValue(member.kind === 'getter' ? member.body : member.expr)])
+      }
+    }
   }
 }
 

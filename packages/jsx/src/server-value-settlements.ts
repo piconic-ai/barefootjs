@@ -32,8 +32,19 @@ export class ServerValueSettlements extends Map<string, Settlement> {
   }
 
   recordLowering(component: string, step: Extract<Step, { kind: 'derived' }>, text: string, errors: CompilerError[], from: number) {
-    const refusal = this.record(component, step, text ? 'lowered' : 'dropped', errors, from)
-    return refusal ? '' : text
+    // Expression lowerers can report several failures, each at the template's
+    // fallback location. The seed owns one diagnostic at its declaration.
+    let failed = false
+    const retained = errors.slice(from).flatMap(error => {
+      if (error.code !== 'BF101' || error.severity !== 'error') return [error]
+      const first = !failed
+      failed = true
+      return first && step.serverRead ? [{ ...error, loc: step.loc ?? error.loc }] : []
+    })
+    if (failed) errors.splice(from, errors.length - from, ...retained)
+    const assignment = failed ? '' : text
+    this.record(component, step, assignment ? 'lowered' : 'dropped', errors, from)
+    return assignment
   }
 
   recordPassErrors(metadata: IRMetadata, errors: CompilerError[], from: number) {

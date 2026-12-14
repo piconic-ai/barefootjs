@@ -8,6 +8,7 @@ import { describe, test, expect, expectTypeOf } from 'bun:test'
 import { analyzeComponent } from '../analyzer'
 import { TestAdapter } from '../adapters/test-adapter'
 import { compileJSX, buildMetadata } from '../compiler'
+import { UNDEFINED_SENTINEL } from '../ssr-defaults'
 import { computeSsrSeedPlan, type SsrSeedPlan, type SsrSeedStep } from '../ssr-seed-plan'
 
 function planFor(source: string, componentName?: string): SsrSeedPlan {
@@ -25,6 +26,27 @@ function step(plan: SsrSeedPlan, name: string): SsrSeedStep {
 
 test('the plan exposes exactly the five seed kinds', () => {
   expectTypeOf<SsrSeedStep['kind']>().toEqualTypeOf<'env-reader' | 'derived' | 'static' | 'unread' | 'refuse'>()
+})
+
+test('empty callback-method seeds settle static for both in-scope and unbound callback bodies', () => {
+  const source = `
+    'use client'
+    import { createMemo, createSignal } from '@barefootjs/client'
+    function Example(props: { term: string }) {
+      const [entries] = createSignal<string[]>([])
+      const matches = (entry: string, term: string) => entry.includes(term)
+      const filtered = createMemo(() => entries().filter(entry => matches(entry, props.term)))
+      const first = createMemo(() => entries().find(entry => entry === props.term))
+      return <p>{filtered()}{first()}</p>
+    }
+  `
+  const result = compileJSX(source, 'test.tsx', { adapter: new TestAdapter(), outputIR: true })
+  const ir = JSON.parse(result.files.find(file => file.type === 'ir')!.content)
+  const plan = ir.metadata.ssrSeedPlan as SsrSeedPlan
+  expect(step(plan, 'filtered')).toMatchObject({ kind: 'static', value: [], serverRead: true })
+  expect(step(plan, 'first')).toMatchObject({
+    kind: 'static', value: UNDEFINED_SENTINEL, encoding: 'undefined-members', serverRead: true,
+  })
 })
 
 describe('computeSsrSeedPlan', () => {

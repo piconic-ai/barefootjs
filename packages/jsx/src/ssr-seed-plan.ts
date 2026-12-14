@@ -891,8 +891,11 @@ export function computeSsrSeedPlan(metadata: IRMetadata): SsrSeedPlan {
 
   const staticSignalInputs: NonNullable<SsrSeedPlan['staticSignalInputs']> = Object.create(null)
   function fold(step: SeedCandidate, signal?: IRMetadata['signals'][number]): SeedCandidate {
-    if (step.kind !== 'derived' || !step.frees.every(free => inlined.has(free))) return step
-    const proven = staticSeedFor(step, staticSeeds(), true)
+    if (step.kind !== 'derived') return step
+    const evaluated = staticSeeds()
+    if (!step.frees.every(free => inlined.has(free)) &&
+        !evaluated.emptyArrayCallbacks.has(`${step.origin}:${step.name}`)) return step
+    const proven = staticSeedFor(step, evaluated, true)
     if (!proven) return step
     if (signal && (step.parsed !== signal.parsed || step.frees.length)) {
       staticSignalInputs[step.name] = { parsed: step.parsed, frees: step.frees }

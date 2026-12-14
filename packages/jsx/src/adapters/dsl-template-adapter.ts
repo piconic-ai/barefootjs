@@ -50,7 +50,7 @@ import { templateNameCollisionErrors } from './template-name-collisions.ts'
 
 type DerivedSeedStep = Extract<SsrSeedStep, { kind: 'derived' }>
 
-/** Emit server-read derived seeds in plan order, retaining diagnostics from lowering. */
+/** Emit derived seeds in plan order. Only server reads retain a lowering refusal. */
 export function emitDerivedSeedAssignments<Lowered extends { text: string }>(
   ir: ComponentIR,
   settlements: ServerValueSettlements,
@@ -59,13 +59,12 @@ export function emitDerivedSeedAssignments<Lowered extends { text: string }>(
   assign: (name: string, lowered: Lowered) => string,
   stashAlias?: (name: string) => string,
 ): string {
-  const settled = ir.metadata.ssrSeedPlan
-  const plan = settled ?? computeSsrSeedPlan(ir.metadata)
+  const plan = ir.metadata.ssrSeedPlan ?? computeSsrSeedPlan(ir.metadata)
   const getterNames = new Set(plan.steps.filter(step => step.kind !== 'env-reader').map(step => step.name))
   const lines: string[] = []
   for (const step of plan.steps) {
     if (step.kind === 'static' && stashAlias) lines.push(stashAlias(step.name))
-    if (step.kind !== 'derived' || (settled && !step.serverRead)) continue
+    if (step.kind !== 'derived') continue
 
     const before = errors.length
     const lowered = lower(step, getterNames)

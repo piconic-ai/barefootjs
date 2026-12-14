@@ -965,9 +965,15 @@ export function Example(props: { x: string; a: number; b: number; rows: string[]
     ])
   })
 
-  test('does not lower a memo read only under @client', () => {
+  test('keeps a failed lowering silent under @client', () => {
     const result = compileMemo("props.x.localeCompare('m')", '/* @client */ value()')
     expect(result.errors).toEqual([])
+  })
+
+  test('keeps a successful assignment even when its only read is under @client', () => {
+    const result = compileMemo('Math.max(props.a, props.b)', '/* @client */ value()')
+    expect(result.errors).toEqual([])
+    expect(result.files.some(file => file.content.includes('@php($value = $bf->max($a, $b))'))).toBe(true)
   })
 
   test('emits the Math.max assignment', () => {
@@ -979,5 +985,36 @@ export function Example(props: { x: string; a: number; b: number; rows: string[]
   test('refuses a filter with an unsupported predicate', () => {
     const result = compileMemo("props.rows.filter(row => row.localeCompare('m') > 0)", 'value().length')
     expect(result.errors).toContainEqual(expect.objectContaining({ code: 'BF101' }))
+  })
+})
+
+describe('derived seeds in provider values', () => {
+  function compileProvider(seed: string, member: string) {
+    return compileJSX(
+      `'use client'
+import { createContext, createMemo } from '@barefootjs/client'
+const Ctx = createContext({})
+export function Example(props: { x: string; n: number }) {
+  const count = createMemo(() => ${seed})
+  return <div><Ctx.Provider value={{ ${member}, onChange: () => {} }}><p>Child</p></Ctx.Provider></div>
+}`,
+      'Example.tsx', { adapter: new BladeAdapter() },
+    )
+  }
+
+  test.each(['count: count()', 'get: () => count()'])('assigns a lowerable seed read by %s', member => {
+    const result = compileProvider('Math.max(props.n, 2)', member)
+    expect(result.errors).toEqual([])
+    expect(result.files.some(file => file.content.includes('@php($count = $bf->max($n, 2))'))).toBe(true)
+  })
+
+  test.each(['count: count()', 'get: () => count()'])('refuses an unlowerable seed once at its declaration when read by %s', member => {
+    const result = compileProvider("props.x.localeCompare('m')", member)
+    expect(result.errors.filter(error => error.code === 'BF101')).toEqual([
+      expect.objectContaining({
+        message: expect.stringContaining('localeCompare'),
+        loc: expect.objectContaining({ start: expect.objectContaining({ line: 5, column: 8 }) }),
+      }),
+    ])
   })
 })

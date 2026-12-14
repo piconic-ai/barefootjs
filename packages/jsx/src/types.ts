@@ -1576,6 +1576,8 @@ export interface IRProvider {
   type: 'provider'
   contextName: string   // "MenuContext" (extracted from X.Provider)
   valueProp: IRProp     // The 'value' prop expression
+  /** Data fields and getter bodies evaluated by a template provider snapshot. */
+  serverValueReads?: ParsedExpr[]
   children: IRNode[]
   loc: SourceLocation
 }
