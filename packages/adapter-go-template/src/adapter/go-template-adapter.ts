@@ -980,10 +980,12 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     // same shared computation rather than a second, divergent derivation.
     const plan = ir.metadata.ssrSeedPlan ?? computeSsrSeedPlan(ir.metadata)
     // The Go constructor has its own expression vocabulary until S5c-1.
-    this.state.ssrSeedPlan = { ...plan, steps: plan.steps.map(step =>
-      step.kind === 'derived' && step.widened
-        ? { kind: 'refuse', reason: 'unbound-name', origin: step.origin, name: step.name, loc: step.loc }
-        : step) }
+    this.state.ssrSeedPlan = { ...plan, steps: plan.steps.map(step => {
+      if (step.kind !== 'derived' || !step.widened) return step
+      const { name, origin, loc } = step
+      if (step.serverRead === false) return { kind: 'unread', name, origin, loc }
+      return { kind: 'refuse', reason: 'unbound-name', name, origin, loc }
+    }) }
     this.state.envSignalReadersByLocal = new Map()
     this.state.searchParamsLocals = new Set()
     for (const step of this.state.ssrSeedPlan.steps) {

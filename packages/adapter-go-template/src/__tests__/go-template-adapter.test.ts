@@ -4,7 +4,7 @@
  * Conformance tests (shared across adapters) + Go-template-specific tests.
  */
 
-import { describe, test, expect } from 'bun:test'
+import { describe, test, expect, spyOn } from 'bun:test'
 import { GoTemplateAdapter } from '../adapter/go-template-adapter'
 import { runAdapterConformanceTests, findLimitation } from '@barefootjs/adapter-tests'
 import { renderGoTemplateComponent, renderGoTemplateIslands, GoNotAvailableError } from '@barefootjs/go-template/test-render'
@@ -4937,6 +4937,36 @@ export function QueryEcho() {
 `, adapter)
     const { types } = adapter.generate(ir)
     expect(types).toContain('Q: in.SearchParams.Get("q"),')
+  })
+})
+
+describe('GoTemplateAdapter - widened SSR seed plan steps', () => {
+  test.each([
+    { kind: 'unread', templateValue: '', serverRead: false },
+    { kind: 'refuse', templateValue: 'data-value={value()}', serverRead: true },
+  ])('classifies a widened signal seed as $kind', ({ kind, templateValue, serverRead }) => {
+    const adapter = new GoTemplateAdapter()
+    const generate = spyOn(adapter, 'generate')
+    compileJSX(`
+'use client'
+import { createSignal } from '@barefootjs/client'
+const DATA = [{ id: 1 }]
+export function Seed(props: { enabled: boolean }) {
+  const [value] = createSignal(props.enabled ? DATA[0].id : 2)
+  return <button ${templateValue} onClick={() => console.log(value())}>Read</button>
+}
+`, 'seed.tsx', { adapter })
+    const ir = generate.mock.calls[0]?.[0]
+    const sharedStep = ir?.metadata.ssrSeedPlan?.steps.find(step => step.name === 'value')
+    expect(sharedStep).toMatchObject({ kind: 'derived', widened: true, serverRead })
+
+    expect(adapter['state'].ssrSeedPlan.steps.find(step => step.name === 'value')).toEqual({
+      kind,
+      name: 'value',
+      origin: 'signal',
+      loc: ir?.metadata.signals[0]?.loc,
+      ...(kind === 'refuse' ? { reason: 'unbound-name' } : {}),
+    })
   })
 })
 
