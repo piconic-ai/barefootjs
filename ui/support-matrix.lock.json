@@ -6353,6 +6353,12 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-getter-seed",
+              "limitations": [
+                "go-provider-value-consumer-empty"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-imported-helper",
               "limitations": [
                 "unbound-name"
@@ -10251,6 +10257,18 @@
               "fixture": "server-value-extra-module-object-identity",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-field-seed",
+              "limitations": [
+                "go-provider-value-consumer-empty"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-seed",
+              "limitations": [
+                "go-provider-value-consumer-empty"
               ]
             },
             {
@@ -15781,9 +15799,21 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-field-seed",
+              "limitations": [
+                "go-provider-value-consumer-empty"
+              ]
+            },
+            {
               "fixture": "server-value-extra-provider-getter-refusal",
               "limitations": [
                 "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-seed",
+              "limitations": [
+                "go-provider-value-consumer-empty"
               ]
             },
             {
@@ -28401,9 +28431,21 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-field-seed",
+              "limitations": [
+                "go-provider-value-consumer-empty"
+              ]
+            },
+            {
               "fixture": "server-value-extra-provider-getter-refusal",
               "limitations": [
                 "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-seed",
+              "limitations": [
+                "go-provider-value-consumer-empty"
               ]
             },
             {
@@ -41288,9 +41330,21 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-field-seed",
+              "limitations": [
+                "go-provider-value-consumer-empty"
+              ]
+            },
+            {
               "fixture": "server-value-extra-provider-getter-refusal",
               "limitations": [
                 "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-seed",
+              "limitations": [
+                "go-provider-value-consumer-empty"
               ]
             },
             {
@@ -53517,9 +53571,21 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-field-seed",
+              "limitations": [
+                "go-provider-value-consumer-empty"
+              ]
+            },
+            {
               "fixture": "server-value-extra-provider-getter-refusal",
               "limitations": [
                 "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-seed",
+              "limitations": [
+                "go-provider-value-consumer-empty"
               ]
             },
             {
@@ -61972,9 +62038,21 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-field-seed",
+              "limitations": [
+                "go-provider-value-consumer-empty"
+              ]
+            },
+            {
               "fixture": "server-value-extra-provider-getter-refusal",
               "limitations": [
                 "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-seed",
+              "limitations": [
+                "go-provider-value-consumer-empty"
               ]
             },
             {
@@ -67610,9 +67688,21 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-field-seed",
+              "limitations": [
+                "go-provider-value-consumer-empty"
+              ]
+            },
+            {
               "fixture": "server-value-extra-provider-getter-refusal",
               "limitations": [
                 "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-seed",
+              "limitations": [
+                "go-provider-value-consumer-empty"
               ]
             },
             {
@@ -73421,6 +73511,18 @@
               "fixture": "server-value-extra-earlier-memo-signal",
               "limitations": [
                 "signal-seed-earlier-memo"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-field-seed",
+              "limitations": [
+                "go-provider-value-consumer-empty"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-seed",
+              "limitations": [
+                "go-provider-value-consumer-empty"
               ]
             },
             {
@@ -79690,6 +79792,18 @@
               "fixture": "server-value-extra-module-record-truthiness",
               "limitations": [
                 "module-record-prop-lookup"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-field-seed",
+              "limitations": [
+                "go-provider-value-consumer-empty"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-seed",
+              "limitations": [
+                "go-provider-value-consumer-empty"
               ]
             },
             {

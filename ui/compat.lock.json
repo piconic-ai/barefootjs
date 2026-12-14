@@ -23607,6 +23607,14 @@
           }
         }
       },
+      "server-value-extra-provider-field-seed": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "go-provider-value-consumer-empty"
+          ]
+        }
+      },
       "server-value-extra-provider-getter-refusal": {
         "blade": {
           "kind": "refusal",
@@ -23715,6 +23723,14 @@
           "escape": {
             "state": "debt"
           }
+        }
+      },
+      "server-value-extra-provider-getter-seed": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "go-provider-value-consumer-empty"
+          ]
         }
       },
       "server-value-filter-predicate-memo": {
@@ -30649,9 +30665,17 @@
         "description": "A provider field reads a memo that calls a local function with an argument",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-provider-field-refusal.ts"
       },
+      "server-value-extra-provider-field-seed": {
+        "description": "A descendant reads a prop-derived memo value from a provider field",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-provider-field-seed.ts"
+      },
       "server-value-extra-provider-getter-refusal": {
         "description": "A provider getter reads a memo that calls a local function with an argument",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-provider-getter-refusal.ts"
+      },
+      "server-value-extra-provider-getter-seed": {
+        "description": "A descendant calls a provider getter that reads a prop-derived memo",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-provider-getter-seed.ts"
       },
       "server-value-filter-predicate-memo": {
         "description": "A filter predicate reads a statement-bodied memo",
@@ -32847,6 +32871,20 @@
       "actual": "emits a program that does not build, since the struct generated for the type has a field for each declared property only, and the caller's value for the other key has none",
       "fixtures": [
         "inline-object-prop-index-signature"
+      ],
+      "adapters": [
+        "go-template"
+      ]
+    },
+    "go-provider-value-consumer-empty": {
+      "title": "A context consumer reading a provider value on Go",
+      "kind": "silent",
+      "given": "a component that provides `{ count: count(), onChange: () => {} }` (or a getter `{ get: () => count() }`) and a descendant that reads it through `useContext` and renders `ctx.count` or `ctx.get()`",
+      "expected": "the consumer renders the provider value (`5`)",
+      "actual": "renders an empty element, since the Go constructor does not carry the provider value to the consumer",
+      "fixtures": [
+        "server-value-extra-provider-field-seed",
+        "server-value-extra-provider-getter-seed"
       ],
       "adapters": [
         "go-template"
