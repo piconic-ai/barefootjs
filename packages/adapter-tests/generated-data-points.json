@@ -13075,6 +13075,26 @@
       }
     }
   ],
+  "memo-typeof-block-statements-client": [
+    {
+      "name": "gen:x:empty",
+      "props": {
+        "x": ""
+      }
+    },
+    {
+      "name": "gen:x:markup",
+      "props": {
+        "x": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:x:multibyte",
+      "props": {
+        "x": "日本語"
+      }
+    }
+  ],
   "memo-typeof-filter-callback": [
     {
       "name": "gen:items:empty",
@@ -22201,7 +22221,31 @@
       }
     }
   ],
+  "server-value-extra-module-loose-array-equality-client": [
+    {
+      "name": "gen:enabled:absent",
+      "props": {}
+    },
+    {
+      "name": "gen:enabled:false",
+      "props": {
+        "enabled": false
+      }
+    }
+  ],
   "server-value-extra-module-object-getter-alias": [
+    {
+      "name": "gen:enabled:absent",
+      "props": {}
+    },
+    {
+      "name": "gen:enabled:false",
+      "props": {
+        "enabled": false
+      }
+    }
+  ],
+  "server-value-extra-module-object-getter-alias-client": [
     {
       "name": "gen:enabled:absent",
       "props": {}
@@ -22316,6 +22360,26 @@
       }
     }
   ],
+  "server-value-memo-body-local-array-relational-client": [
+    {
+      "name": "gen:x:empty",
+      "props": {
+        "x": ""
+      }
+    },
+    {
+      "name": "gen:x:markup",
+      "props": {
+        "x": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:x:multibyte",
+      "props": {
+        "x": "日本語"
+      }
+    }
+  ],
   "server-value-memo-body-math-max": [
     {
       "name": "gen:a:zero",
@@ -22400,6 +22464,26 @@
       }
     }
   ],
+  "server-value-memo-body-module-helper-argument-client": [
+    {
+      "name": "gen:n:zero",
+      "props": {
+        "n": 0
+      }
+    },
+    {
+      "name": "gen:n:negative",
+      "props": {
+        "n": -7
+      }
+    },
+    {
+      "name": "gen:n:large",
+      "props": {
+        "n": 1234567890
+      }
+    }
+  ],
   "server-value-memo-body-module-record-prop": [
     {
       "name": "gen:k:absent",
@@ -22437,6 +22521,26 @@
     }
   ],
   "server-value-memo-body-statement-reassignment": [
+    {
+      "name": "gen:x:empty",
+      "props": {
+        "x": ""
+      }
+    },
+    {
+      "name": "gen:x:markup",
+      "props": {
+        "x": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:x:multibyte",
+      "props": {
+        "x": "日本語"
+      }
+    }
+  ],
+  "server-value-memo-body-statement-reassignment-client": [
     {
       "name": "gen:x:empty",
       "props": {
@@ -22669,6 +22773,26 @@
     }
   ],
   "server-value-signal-seed-module-helper-argument": [
+    {
+      "name": "gen:n:zero",
+      "props": {
+        "n": 0
+      }
+    },
+    {
+      "name": "gen:n:negative",
+      "props": {
+        "n": -7
+      }
+    },
+    {
+      "name": "gen:n:large",
+      "props": {
+        "n": 1234567890
+      }
+    }
+  ],
+  "server-value-signal-seed-module-helper-argument-client": [
     {
       "name": "gen:n:zero",
       "props": {

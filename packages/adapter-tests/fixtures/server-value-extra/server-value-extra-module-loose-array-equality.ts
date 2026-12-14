@@ -13,6 +13,7 @@ export function C(props: { enabled?: boolean }) {
 }
 `,
   props: { enabled: true },
+  escapes: [{ kind: 'client-directive', fixture: 'server-value-extra-module-loose-array-equality-client' }],
   expectedHtml: `
     <p bf-s="test" bf="s1"><!--bf:s0-->same<!--/--></p>
   `,

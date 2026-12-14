@@ -4,6 +4,7 @@ import { createFixture } from '../../src/types'
 export const fixture = createFixture({
   id: 'server-value-signal-seed-date-month',
   description: 'Read date-month from signal-seed during server rendering',
+  escapes: [{ kind: 'client-directive', fixture: 'server-value-signal-seed-date-month-client' }],
   source: `
 'use client'
 import { createSignal } from '@barefootjs/client'

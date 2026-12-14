@@ -4,6 +4,7 @@ import { createFixture } from '../../src/types'
 export const fixture = createFixture({
   id: 'server-value-signal-seed-imported-helper',
   description: 'Read imported-helper from signal-seed during server rendering',
+  escapes: [{ kind: 'client-directive', fixture: 'server-value-signal-seed-imported-helper-client' }],
   source: `
 'use client'
 import { createSignal } from '@barefootjs/client'

@@ -4,6 +4,7 @@ import { createFixture } from '../../src/types'
 export const fixture = createFixture({
   id: 'server-value-memo-body-date-month',
   description: 'Read date-month from memo-body during server rendering',
+  escapes: [{ kind: 'client-directive', fixture: 'server-value-memo-body-date-month-client' }],
   source: `
 'use client'
 import { createMemo } from '@barefootjs/client'

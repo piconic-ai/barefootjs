@@ -16,6 +16,7 @@ export function C() {
   return <div><LabelContext.Provider value={{ label: 'provided' }}><Reader /></LabelContext.Provider></div>
 }
 `,
+  escapes: [{ kind: 'client-directive', fixture: 'server-value-extra-provider-context-client' }],
   expectedHtml: `
     <div bf-s="test"><p bf-s="test_s0" bf="s1"><!--bf:s0-->provided<!--/--></p></div>
   `,

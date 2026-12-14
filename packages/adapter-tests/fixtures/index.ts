@@ -1276,6 +1276,7 @@ import { fixture as memoTypeofObjectMember } from './memo-typeof-object-member'
 import { fixture as memoTypeofObjectMemberClient } from './memo-typeof-object-member-client'
 import { fixture as constTypeofUnreadMember } from './const-typeof-unread-member'
 import { fixture as memoTypeofBlockStatements } from './memo-typeof-block-statements'
+import { fixture as memoTypeofBlockStatementsClient } from './memo-typeof-block-statements-client'
 import { fixture as destructureDefaultSpreadConstSignalSeed } from './destructure-default-spread-const-signal-seed'
 import { fixture as destructureDefaultSpreadConstSignalSeedClient } from './destructure-default-spread-const-signal-seed-client'
 import { fixture as destructureDefaultSpreadConstChildProp } from './destructure-default-spread-const-child-prop'
@@ -1818,6 +1819,7 @@ import { fixture as moduleConstArraySpreadLoop } from './module-const-array-spre
 import { fixture as moduleConstArraySpreadChildProp } from './module-const-array-spread-child-prop'
 import { fixture as moduleConstArraySpreadObjectRows } from './module-const-array-spread-object-rows'
 import { fixture as moduleConstArraySpreadUnresolved } from './module-const-array-spread-unresolved'
+import { fixture as moduleConstArraySpreadUnresolvedClient } from './module-const-array-spread-unresolved-client'
 import { fixture as moduleConstArraySpreadWholeSeed } from './module-const-array-spread-whole-seed'
 import { fixture as moduleConstArraySpreadChildArrayProp } from './module-const-array-spread-child-array-prop'
 import { fixture as moduleConstArrayMemberSignalSeed } from './module-const-array-member-signal-seed'
@@ -2026,11 +2028,15 @@ import { fixture as staticNumberMemo } from './server-value-extra/server-value-e
 import { fixture as staticNumberSignal } from './server-value-extra/server-value-extra-static-number-signal'
 import { fixture as earlierMemoSignal } from './server-value-extra/server-value-extra-earlier-memo-signal'
 import { fixture as moduleObjectIdentity } from './server-value-extra/server-value-extra-module-object-identity'
+import { fixture as moduleObjectIdentityClient } from './server-value-extra/server-value-extra-module-object-identity-client'
 import { fixture as moduleObjectGetterAlias } from './server-value-extra/server-value-extra-module-object-getter-alias'
+import { fixture as moduleObjectGetterAliasClient } from './server-value-extra/server-value-extra-module-object-getter-alias-client'
 import { fixture as moduleLooseArrayEquality } from './server-value-extra/server-value-extra-module-loose-array-equality'
+import { fixture as moduleLooseArrayEqualityClient } from './server-value-extra/server-value-extra-module-loose-array-equality-client'
 import { fixture as moduleRecordIndexCompare } from './server-value-extra/server-value-extra-module-record-index-compare'
 import { fixture as moduleRecordTruthiness } from './server-value-extra/server-value-extra-module-record-truthiness'
 import { fixture as providerContext } from './server-value-extra/server-value-extra-provider-context'
+import { fixture as providerContextClient } from './server-value-extra/server-value-extra-provider-context-client'
 import { serverValueFixtures } from './server-value'
 
 export const jsxFixtures: JSXFixture[] = [
@@ -2042,11 +2048,15 @@ export const jsxFixtures: JSXFixture[] = [
   staticNumberSignal,
   earlierMemoSignal,
   moduleObjectIdentity,
+  moduleObjectIdentityClient,
   moduleObjectGetterAlias,
+  moduleObjectGetterAliasClient,
   moduleLooseArrayEquality,
+  moduleLooseArrayEqualityClient,
   moduleRecordIndexCompare,
   moduleRecordTruthiness,
   providerContext,
+  providerContextClient,
   ...serverValueFixtures,
   conditionalSiblingRoots,
   templateLiteralStaticDelimiters,
@@ -3362,6 +3372,7 @@ export const jsxFixtures: JSXFixture[] = [
   moduleConstArraySpreadChildProp,
   moduleConstArraySpreadObjectRows,
   moduleConstArraySpreadUnresolved,
+  moduleConstArraySpreadUnresolvedClient,
   moduleConstArraySpreadWholeSeed,
   moduleConstArraySpreadChildArrayProp,
   moduleConstArrayMemberSignalSeed,
@@ -3673,6 +3684,7 @@ export const jsxFixtures: JSXFixture[] = [
   memoTypeofObjectMemberClient,
   constTypeofUnreadMember,
   memoTypeofBlockStatements,
+  memoTypeofBlockStatementsClient,
   signalSeedSameNamedTransform,
   signalSeedSameNamedTransformKinds,
   memoSameNamedTransform,

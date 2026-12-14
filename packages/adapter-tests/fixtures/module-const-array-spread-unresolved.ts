@@ -4,7 +4,7 @@ import { createFixture } from '../src/types'
  * #3979: a module-level array const spreading a value no compile-time
  * evaluator computes (`[...new Set(['y', 'y']), 'z']`). Phase 1 expands only
  * a spread of a literal array const or an inline array literal, so a memo
- * reading this const has no server value on the template adapters.
+ * reading this const refuses with BF101 on the template adapters.
  */
 export const fixture = createFixture({
   id: 'module-const-array-spread-unresolved',
@@ -18,6 +18,7 @@ export function ModuleConstArraySpreadUnresolved() {
   return <p>{n()}</p>
 }
 `,
+  escapes: [{ kind: 'client-directive', fixture: 'module-const-array-spread-unresolved-client' }],
   expectedHtml: `
     <p bf-s="test" bf="s1"><!--bf:s0-->2<!--/--></p>
   `,
