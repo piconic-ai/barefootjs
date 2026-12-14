@@ -1,0 +1,81 @@
+import { expect, test } from 'bun:test'
+import { TestAdapter } from '../adapters/test-adapter'
+import { compileJSX } from '../compiler'
+import { refuseInheritedConstServerReads } from '../adapters/inherited-const-server-read'
+import { refuseUnappliedPropDefaults } from '../adapters/unapplied-prop-default'
+import { refuseUnloweredIifeConsts } from '../adapters/unlowered-iife-const'
+import type { CompilerError, ComponentIR } from '../types'
+
+function liveIR(body: string, jsx: string, preamble = ''): ComponentIR {
+  const adapter = new TestAdapter()
+  let captured: ComponentIR | undefined
+  const generate = adapter.generate.bind(adapter)
+  adapter.generate = (ir) => {
+    if (ir.metadata.componentName === 'Demo') captured = ir
+    return generate(ir)
+  }
+  const source = `'use client'
+    import { createSignal, createMemo } from '@barefootjs/client'
+    ${preamble}
+    export function Demo(props: { label?: string }) {
+      ${body}
+      return ${jsx}
+    }`
+  const result = compileJSX(source, 'Demo.tsx', { adapter })
+  if (!captured) throw Error(JSON.stringify(result.errors))
+  return captured
+}
+
+const unknownSignal = 'const [value] = createSignal(external())'
+const render = '<p>{value()}</p>'
+const cases = [
+  { title: 'event handler', body: unknownSignal, jsx: '<button onClick={() => value()}>Read</button>', kind: 'unread' },
+  { title: 'client directive', body: unknownSignal, jsx: '<p>{/* @client */ value()}</p>', kind: 'unread' },
+  { title: 'module signal', preamble: '/* @client */ ' + unknownSignal, body: '', kind: 'unread' },
+  { title: 'child prop', body: unknownSignal, jsx: '<Child label={value()} />', preamble: 'function Child(props: { label: string }) { return <p>{props.label}</p> }', kind: 'refuse', reason: 'unbound-name' },
+  { title: 'memo through const', body: 'const value = createMemo(() => external()); const alias = value()', jsx: '<p>{alias}</p>', kind: 'refuse', reason: 'unbound-name', origin: 'memo' },
+  { title: 'static module number', preamble: 'const BASE = 42', body: 'const [value] = createSignal(BASE)', kind: 'static', value: 42 },
+  { title: 'function-valued signal', body: 'const [value] = createSignal(() => 42)', kind: 'refuse', reason: 'unsupported-shape' },
+  { title: 'memo calling a stored callback', body: "const value = createMemo(() => [() => false].map(fn => fn() ? 'yes' : 'no'))", origin: 'memo', kind: 'refuse', reason: 'unsupported-shape' },
+  { title: 'memo storing a callback', body: "const value = createMemo(() => { const fn = () => c.x; return { label: 'ok', fn: () => c.x } }); const label = createMemo(() => value().label)", preamble: 'const c = { x: typeof [] }', jsx: '<p>{label()}</p>', origin: 'memo', kind: 'refuse', reason: 'statement-body' },
+  { title: 'lossy nested value', preamble: 'const BASE = [-0]', body: 'const [value] = createSignal(BASE)', kind: 'refuse', reason: 'unbound-name' },
+  { title: 'statement-bodied memo', body: 'const value = createMemo(() => { let n = 0; n += props.label?.length ?? 0; return n })', kind: 'refuse', reason: 'statement-body', origin: 'memo' },
+  { title: 'date constructor', body: 'const [value] = createSignal(new Date())', kind: 'refuse', reason: 'unsupported-shape' },
+  { title: 'operator', body: 'const [value] = createSignal(typeof props.label)', kind: 'refuse', reason: 'operator' },
+  { title: 'local call', body: "function read(x = 'x') { return x }; const [value] = createSignal(read())", kind: 'refuse', reason: 'uninlinable-call' },
+  { title: 'inherited member in seed', preamble: 'const REC = { x: 1 }', body: 'const [value] = createSignal(REC.toString)', kind: 'refuse', reason: 'inherited-const' },
+  { title: 'array spread', body: 'const [value] = createSignal([...xs, 1])', kind: 'refuse', reason: 'array-element' },
+  { title: 'unbound import or global', body: "const [value] = createSignal(ROWS.find(r => r.on)?.v ?? 'none')", kind: 'refuse', reason: 'unbound-name' },
+]
+
+test.each(cases)('$title', row => {
+  const ir = liveIR(row.body, row.jsx ?? render, row.preamble)
+  const origin = row.origin ?? 'signal'
+  const loc = origin === 'memo' ? ir.metadata.memos[0]!.loc : ir.metadata.signals[0]!.loc
+  expect(loc).toBeDefined()
+  const expected = { name: 'value', origin, kind: row.kind, loc,
+    ...(row.reason && { reason: row.reason }),
+    ...(row.kind === 'static' && { value: row.value, serverRead: true }),
+  }
+  expect(ir.metadata.ssrSeedPlan?.steps).toContainEqual(expected)
+})
+
+test.each([
+  { pass: 'iife', run: refuseUnloweredIifeConsts, body: "const item = (() => { return 'x' })(); const [value] = createSignal(item)", jsx: render, name: 'item' },
+  { pass: 'inherited-const', run: refuseInheritedConstServerReads, preamble: 'const REC = { x: 1 }', body: 'const item = REC.toString', jsx: '<p>{item}</p>', name: 'item' },
+  { pass: 'prop-default', run: refuseUnappliedPropDefaults, body: "const [seed] = createSignal('x'); const { label = seed() } = props", jsx: '<p>{label}</p>', name: 'label' },
+])('$pass outside the plan still reports at its declaration', row => {
+  const ir = liveIR(row.body, row.jsx, row.preamble)
+  const loc = ir.metadata.localConstants?.find(c => c.name === row.name)?.loc
+  expect(loc).toBeDefined()
+  const errors: CompilerError[] = []
+  row.run(ir, { errors, componentName: ir.metadata.componentName })
+  expect(errors).toMatchObject([{ code: 'BF101', loc }])
+  expect(ir.metadata.ssrSeedPlan?.steps.some(s => s.name === row.name)).toBe(false)
+})
+
+test('a derived seed records the server read', () => {
+  const ir = liveIR('const [value] = createSignal(props.label)', render)
+  expect(ir.metadata.ssrSeedPlan?.steps).toMatchObject([{ kind: 'derived', serverRead: true }])
+  expect(ir.metadata).not.toHaveProperty('serverValueShadow')
+})

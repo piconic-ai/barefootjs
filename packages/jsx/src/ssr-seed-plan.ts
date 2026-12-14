@@ -25,8 +25,8 @@
  * set — so a reference to one is never a template-variable read.
  *
  * A static step carries the strict JSON seed shared by every caller. A
- * constant expression can be classified from metadata alone. An opaque
- * expression needs the render walk first, so unread declarations stay opaque.
+ * constant expression can be classified from metadata alone. An unlowerable
+ * seed starts as refuse and the render walk can settle it as unread or static.
  */
 
 import { collectModuleStringConsts } from './augment-inherited-props.ts'
@@ -47,12 +47,27 @@ import { keepsDeclaredValue, templatePropReadParams } from './props-binding.ts'
 import { encodeUndefinedMembers, evaluateSeeds, holdsUnresolved, UNDEFINED_SENTINEL, type SeedEvaluation } from './ssr-defaults.ts'
 import { localCallBodies, type LocalCallBindings } from './local-call-body.ts'
 import { propDefaultResolver, type PropDefaultBindings, type ResolvedPropDefault } from './prop-default-resolution.ts'
-import type { IRMetadata, ParamInfo, SourceLocation } from './types.ts'
-import { isElidedFactoryGetter } from './types.ts'
+import type { LegacySeedRefuseReason } from './ssr-seed-settlement.ts'
+import { isElidedFactoryGetter, type IRMetadata, type ParamInfo, type SourceLocation } from './types.ts'
 
-export type OpaqueSeedCause =
+type SeedRefuseCause =
   | 'unsupported-shape' | 'unanalyzable-free-set' | 'out-of-scope-free'
   | 'empty-init' | 'block-body' | 'elided-getter'
+
+const refusalReasons = {
+  'block-body': 'statement-body',
+  'unanalyzable-free-set': 'unbound-name',
+  'out-of-scope-free': 'unbound-name',
+  'unsupported-shape': 'unsupported-shape',
+  'empty-init': 'unsupported-shape',
+  'elided-getter': 'unsupported-shape',
+} as const satisfies Record<SeedRefuseCause, string>
+
+export type SeedRefuseReason = LegacySeedRefuseReason | typeof refusalReasons[SeedRefuseCause]
+
+type SeedBindingStep = { name: string; origin: 'signal' | 'memo' | 'prop'; loc?: SourceLocation }
+type SeedCandidate = Exclude<SsrSeedStep, { kind: 'unread' | 'refuse' }>
+  | (SeedBindingStep & { kind: 'refuse'; cause: SeedRefuseCause })
 
 /**
  * One binding in dependency order (dependent prop defaults, signals, memos,
@@ -63,7 +78,7 @@ export type OpaqueSeedCause =
  *   registry (`envSignalReaderFor`). The runtime provides the per-request
  *   reader, so there is nothing to seed; the name still enters scope so a
  *   later derived step may reference it. An `envReader` key UNKNOWN to the
- *   registry falls through to the normal derived/opaque rules instead.
+ *   registry falls through to the normal classification rules instead.
  * - `derived`: the binding's value expression is a supported shape whose free
  *   identifiers are all in scope at this point (baseScope + earlier steps) —
  *   an adapter may seed it in-template by lowering `parsed`/`expr`. An
@@ -73,13 +88,12 @@ export type OpaqueSeedCause =
  *   caller passed, so the template applies the default itself, reading the
  *   earlier prop's template variable.
  * - `static`: the strict value, stored in the stash for each render.
- * - `opaque`: not seedable this way (empty init, unsupported shape,
- *   unanalyzable free set, out-of-scope reference, or a block-bodied memo).
- *   The name still enters scope for later steps; adapters keep their static
- *   ssr-defaults seeding for it.
+ * - `unread`: an unlowerable seed with no transitive server read.
+ * - `refuse`: an unlowerable seed with a cause-based or legacy-pass reason.
+ *   Both kinds still enter scope for later steps and keep stash seeding.
  */
 export type SsrSeedStep = { loc?: SourceLocation } & (
-  | { kind: 'env-reader'; name: string; reader: EnvSignalReader }
+  | { kind: 'env-reader'; name: string; reader: Omit<EnvSignalReader, 'methods'> & { methods: readonly string[] } }
   | {
       kind: 'derived'
       name: string
@@ -93,8 +107,7 @@ export type SsrSeedStep = { loc?: SourceLocation } & (
       serverRead: boolean
     }
   | { kind: 'static'; name: string; origin: 'signal' | 'memo' | 'prop'; value: JsonValue; encoding?: 'undefined-members'; serverRead: boolean }
-  | { kind: 'opaque'; cause: OpaqueSeedCause; name: string; origin: 'signal' | 'memo' | 'prop' }
-
+  | (SeedBindingStep & ({ kind: 'unread' } | { kind: 'refuse'; reason: SeedRefuseReason }))
 )
 
 export interface SsrSeedPlan {
@@ -113,14 +126,14 @@ export interface SsrSeedPlan {
  * Classify one value expression against the current scope: `derived` when it
  * parses to a supported shape whose free identifiers are all `available`
  * (an unanalyzable free set — `freeIdentifiers` → null — fails safe to
- * opaque). The scope check runs over the parsed SOURCE tree, so a shadowed
+ * refuse). The scope check runs over the parsed SOURCE tree, so a shadowed
  * name (`items.filter((p) => p.ok) && p`, where the trailing `p` is a
  * different, unbound reference from the callback's own param) is rejected.
  *
  * Uses `isSupportedValue`, not `isSupported`: a signal/memo initializer is an
  * ASSIGNMENT, never a render, so it's checked at VALUE position — this is
  * what admits e.g. `createSignal([{ a: 'p' }].map(t => t.a).join(','))`
- * (an object-literal array-method receiver) as `derived` instead of opaque.
+ * (an object-literal array-method receiver) as `derived` instead of refuse.
  */
 function classify(
   name: string,
@@ -128,13 +141,13 @@ function classify(
   expr: string,
   parsed: ParsedExpr,
   available: ReadonlySet<string>,
-): SsrSeedStep {
-  const opaque = { kind: 'opaque', name, origin } as const
-  if (!isSupportedValue(parsed).supported) return { ...opaque, cause: 'unsupported-shape' }
+): SeedCandidate {
+  const refused = { kind: 'refuse', name, origin } as const
+  if (!isSupportedValue(parsed).supported) return { ...refused, cause: 'unsupported-shape' }
   const frees = freeIdentifiers(parsed)
-  if (frees === null) return { ...opaque, cause: 'unanalyzable-free-set' }
+  if (frees === null) return { ...refused, cause: 'unanalyzable-free-set' }
   for (const free of frees) {
-    if (!available.has(free)) return { ...opaque, cause: 'out-of-scope-free' }
+    if (!available.has(free)) return { ...refused, cause: 'out-of-scope-free' }
   }
   return { kind: 'derived', name, origin, expr, parsed, frees: [...frees], serverRead: false }
 }
@@ -176,14 +189,14 @@ export function finalizeSeedReads(metadata: IRMetadata, reads: ReadonlyMap<strin
   const steps = metadata.ssrSeedPlan?.steps ?? []
   let seeds: SeedEvaluation | undefined
   for (const [index, step] of steps.entries()) {
-    if (step.kind === 'env-reader') continue
+    if (step.kind === 'env-reader' || step.kind === 'unread') continue
     const serverRead = reads.has(`${step.origin}:${step.name}`)
-    if (step.kind !== 'opaque') {
+    if (step.kind !== 'refuse') {
       step.serverRead = serverRead
     } else if (serverRead) {
       seeds ??= evaluateSeeds(metadata, { strict: true })
       const proven = staticSeedFor(step, seeds)
-      if (proven) steps[index] = { ...proven, serverRead, loc: step.loc }
+      if (proven) steps[index] = { ...proven, serverRead, ...(step.loc && { loc: step.loc }) }
     }
   }
 }
@@ -265,7 +278,7 @@ function moduleScopeExprsByName(bindings: LocalCallBindings): ReadonlyMap<string
  * free variable would be shadowed by a nested callback parameter of the
  * same name inside the current form) — that occurrence is left un-inlined,
  * so its name simply stays free and later fails `classify`'s availability
- * check like any other out-of-scope reference (fails safe to `opaque`,
+ * check like any other out-of-scope reference (fails safe to `refuse`,
  * never a wrong substitution).
  */
 function resolveThroughLocalConsts(
@@ -659,25 +672,17 @@ function unsafeOtherOperands(expr: ParsedExpr, values: SeedBindings): boolean {
 }
 
 /**
- * Compute the component's SSR seed plan from its metadata. See the module
- * doc for the contract. A memo step reads the expression its callback
- * returns (`MemoInfo.bodyExpr`): an arrow expression body, or a block or
- * `function` body that is a single `return`. A multi-statement body seeds
- * from the analyzer's fold of its statements (`MemoInfo.parsed`, #2040,
- * #3523), and is `opaque` when the fold failed.
- */
-/**
  * The expression a memo seeds from: the returned expression, as the analyzer
  * read it from the callback node (#3510). A body that must be called as a
  * whole seeds from the analyzer's fold of its statements into one expression
- * when there is one (#3523); `''` (opaque) otherwise.
+ * when there is one (#3523); `''` otherwise.
  */
 function memoSeedExpr(memo: IRMetadata['memos'][number]): string {
   if (!memo.bodyExprIsCall) return memo.bodyExpr?.trim() ?? ''
   return memo.parsed ? stringifyParsedExpr(memo.parsed) : ''
 }
 
-function missingMemoSeedCause(memo: IRMetadata['memos'][number]): OpaqueSeedCause {
+function missingMemoSeedCause(memo: IRMetadata['memos'][number]): SeedRefuseCause {
   if (memo.parsedBlock) return 'block-body'
   return memo.bodyExpr ? 'unsupported-shape' : 'empty-init'
 }
@@ -737,9 +742,9 @@ export function isLiteralData(e: ParsedExpr): boolean {
  * `b` after its own step re-bound it. A default the plan cannot lower adds
  * no step and keeps the static ssr-defaults seed.
  */
-function dependentPropDefaultSteps(metadata: IRMetadata, inlined: ReadonlySet<string>): SsrSeedStep[] {
+function dependentPropDefaultSteps(metadata: IRMetadata, inlined: ReadonlySet<string>) {
   const available = propDefaultScope(metadata, inlined)
-  const steps: SsrSeedStep[] = []
+  const steps: Extract<SsrSeedStep, { kind: 'derived' }>[] = []
   const { order, defaults } = appliedPropDefaults(metadata)
   for (const param of order) {
     const resolved = defaults.get(param.name)
@@ -854,6 +859,7 @@ export function inDefaultReadOrder(
   return ordered
 }
 
+/** Classify seeds from metadata. Render reads and legacy reasons are settled on the live IR. */
 export function computeSsrSeedPlan(metadata: IRMetadata): SsrSeedPlan {
   // A prop is in scope by its bare name only where the component binds it
   // so: a destructured parameter, or a `(props)`-arg component's body
@@ -867,13 +873,13 @@ export function computeSsrSeedPlan(metadata: IRMetadata): SsrSeedPlan {
 
   const available = new Set<string>(baseScope)
   const localConsts = localConstExprsByName(metadata)
-  const steps: SsrSeedStep[] = []
+  const steps: SeedCandidate[] = []
   // The static seeds, evaluated once and only when a constant step needs them.
   let seeds: SeedEvaluation | undefined
   const staticSeeds = (): SeedEvaluation => (seeds ??= evaluateSeeds(metadata, { strict: true }))
 
   const staticSignalInputs: NonNullable<SsrSeedPlan['staticSignalInputs']> = Object.create(null)
-  function fold(step: SsrSeedStep, signal?: IRMetadata['signals'][number]): SsrSeedStep {
+  function fold(step: SeedCandidate, signal?: IRMetadata['signals'][number]): SeedCandidate {
     if (step.kind !== 'derived' || !step.frees.every(free => inlined.has(free))) return step
     const proven = staticSeedFor(step, staticSeeds(), true)
     if (!proven) return step
@@ -889,16 +895,16 @@ export function computeSsrSeedPlan(metadata: IRMetadata): SsrSeedPlan {
     if (signal.envReader) {
       const reader = envSignalReaderFor(signal.envReader)
       if (reader) {
-        steps.push({ kind: 'env-reader', name: signal.getter, reader })
+        steps.push({ kind: 'env-reader', name: signal.getter, reader: { ...reader, methods: [...reader.methods] } })
         available.add(signal.getter)
         continue
       }
     }
     const expr = signal.initialValue.trim()
-    const step: SsrSeedStep =
+    const step: SeedCandidate =
       // An elided async-factory value (#3245): `signal.getter` is a
       // synthesized internal name nothing in the source ever references
-      // (see `isElidedFactoryGetter`'s docstring). Forced `opaque` (never
+      // (see `isElidedFactoryGetter`'s docstring). Forced `refuse` (never
       // `derived`) so an adapter that seeds `derived` steps in-template
       // (Jinja/Erb/Pebble's `generateDerivedMemoSeed`) can't emit a
       // `{% set __bfGet_x = ... %}` for it — the invariant "one step per
@@ -907,7 +913,7 @@ export function computeSsrSeedPlan(metadata: IRMetadata): SsrSeedPlan {
       // the name's presence in `steps`/`available` for other signals'
       // scope checks).
       expr === '' || isElidedFactoryGetter(signal)
-        ? { kind: 'opaque', name: signal.getter, origin: 'signal', cause: expr === '' ? 'empty-init' : 'elided-getter' }
+        ? { kind: 'refuse', name: signal.getter, origin: 'signal', cause: expr === '' ? 'empty-init' : 'elided-getter' }
         : classify(
             signal.getter,
             'signal',
@@ -918,7 +924,7 @@ export function computeSsrSeedPlan(metadata: IRMetadata): SsrSeedPlan {
             // wrap misreads a bare object-literal initializer
             // (`createSignal({ ...base, done: true })`) as a block statement
             // (`parseExpression`'s documented block-vs-expression-statement
-            // rule), silently opaquing an otherwise-derivable signal (#2696
+            // rule), rejecting an otherwise-derivable signal (#2696
             // Step 2 follow-up: this only became observable once `object-
             // literal` could classify `derived` at all). Falling back to a
             // parenthesised re-parse (not the bare string) keeps a signal
@@ -933,9 +939,9 @@ export function computeSsrSeedPlan(metadata: IRMetadata): SsrSeedPlan {
 
   for (const memo of metadata.memos) {
     const expr = memoSeedExpr(memo)
-    const step: SsrSeedStep =
+    const step: SeedCandidate =
       expr === ''
-        ? { kind: 'opaque', name: memo.name, origin: 'memo', cause: missingMemoSeedCause(memo) }
+        ? { kind: 'refuse', name: memo.name, origin: 'memo', cause: missingMemoSeedCause(memo) }
         : classify(
             memo.name,
             'memo',
@@ -950,23 +956,32 @@ export function computeSsrSeedPlan(metadata: IRMetadata): SsrSeedPlan {
   widenSeedSteps(metadata, steps, baseScope, localConsts, inlined, staticSeeds)
   appendGetterAliasSteps(metadata, steps, available)
   attachDeclarationLocations(metadata, steps)
-  return Object.keys(staticSignalInputs).length ? { baseScope, steps, staticSignalInputs } : { baseScope, steps }
+  const plan: SsrSeedPlan = { baseScope, steps: steps.map(seedStep) }
+  if (Object.keys(staticSignalInputs).length) plan.staticSignalInputs = { ...staticSignalInputs }
+  return plan
+}
+
+/** The exact cause is only needed while retrying scope failures. */
+function seedStep(candidate: SeedCandidate): SsrSeedStep {
+  if (candidate.kind !== 'refuse') return candidate
+  const { cause, ...step } = candidate
+  return { ...step, reason: refusalReasons[cause] }
 }
 
 /** Retry scope failures with closed module data and source-earlier memo dependencies. */
-function widenSeedSteps(metadata: IRMetadata, steps: SsrSeedStep[], baseScope: string[],
+function widenSeedSteps(metadata: IRMetadata, steps: SeedCandidate[], baseScope: string[],
   locals: ReadonlyMap<string, ParsedExpr>, inlined: ReadonlySet<string>, seeds: () => SeedEvaluation): void {
-  if (!steps.some(step => step.kind === 'opaque' && step.cause === 'out-of-scope-free')) return
+  if (!steps.some(step => step.kind === 'refuse' && step.cause === 'out-of-scope-free')) return
   const data = moduleLiteralData(metadata, inlined)
   const memoByName = new Map(metadata.memos.map(m => [m.name, m]))
   const signals = new Map(metadata.signals.map(s => [s.getter, s]))
   const getterValues = new Map<string, SeedBinding>()
   const available = new Set(baseScope)
-  const placed = new Set<SsrSeedStep>()
-  const ordered: SsrSeedStep[] = []
+  const placed = new Set<SeedCandidate>()
+  const ordered: SeedCandidate[] = []
   const memoSteps = new Map(steps.filter(s => s.kind !== 'env-reader' && s.origin === 'memo').map(s => [s.name, s]))
 
-  function seedExpression(step: SsrSeedStep): ParsedExpr | undefined {
+  function seedExpression(step: SeedCandidate): ParsedExpr | undefined {
     if (step.kind === 'env-reader' || step.origin === 'prop') return
     if (step.kind === 'derived') return step.parsed
     const source = step.origin === 'signal' ? signals.get(step.name)?.parsed : memoByName.get(step.name)?.parsed
@@ -976,15 +991,15 @@ function widenSeedSteps(metadata: IRMetadata, steps: SsrSeedStep[], baseScope: s
     return substituted === local ? local : foldLiteralReads(substituted)
   }
 
-  function candidate(step: SsrSeedStep): ParsedExpr | undefined {
-    if (step.kind !== 'opaque' || step.cause !== 'out-of-scope-free') return
+  function candidate(step: SeedCandidate): ParsedExpr | undefined {
+    if (step.kind !== 'refuse' || step.cause !== 'out-of-scope-free') return
     const values = step.origin === 'signal' ? seeds().signals : seeds().memos
     // A strict result already decides this step, even when it is lossy in JSON.
     if (values.has(step.name) && !holdsUnresolved(values.get(step.name))) return
     return seedExpression(step)
   }
 
-  function rememberGetter(step: SsrSeedStep, parsed: ParsedExpr | undefined, values: Map<string, SeedBinding>): void {
+  function rememberGetter(step: SeedCandidate, parsed: ParsedExpr | undefined, values: Map<string, SeedBinding>): void {
     if (step.kind === 'env-reader' || step.origin === 'prop') return
     // Stash seeds can hold the original module object too, even if a
     // strict static value or a veto kept the expression out of the template.
@@ -992,9 +1007,9 @@ function widenSeedSteps(metadata: IRMetadata, steps: SsrSeedStep[], baseScope: s
     if (literalReference(value)) values.set(step.name, { kind: 'getter', value })
   }
 
-  function place(step: SsrSeedStep, parsed?: ParsedExpr) {
+  function place(step: SeedCandidate, parsed?: ParsedExpr) {
     let result = step
-    if (step.kind === 'opaque' && parsed) {
+    if (step.kind === 'refuse' && parsed) {
       const widened = classify(step.name, step.origin, stringifyParsedExpr(parsed), parsed, available)
       if (widened.kind === 'derived') result = { ...widened, widened: true }
     }
@@ -1007,7 +1022,7 @@ function widenSeedSteps(metadata: IRMetadata, steps: SsrSeedStep[], baseScope: s
   // Commit a dependency chain only when the whole chain precedes the signal
   // in source and can be seeded. A cycle or forward read keeps the old order.
   function scheduleMemo(name: string, consumer: SourceLocation | undefined,
-    pending: Map<SsrSeedStep, ParsedExpr | undefined>, values: Map<string, SeedBinding>): boolean {
+    pending: Map<SeedCandidate, ParsedExpr | undefined>, values: Map<string, SeedBinding>): boolean {
     if (available.has(name)) return true
     const step = memoSteps.get(name)
     if (!step) return false
@@ -1016,7 +1031,7 @@ function widenSeedSteps(metadata: IRMetadata, steps: SsrSeedStep[], baseScope: s
     if (!loc || !before(loc, consumer)) return false
     const parsed = candidate(step)
     const frees = parsed ? freeIdentifiers(parsed) : step.kind === 'derived' ? step.frees : []
-    if (step.kind === 'opaque' && !staticSeedFor(step, seeds()) && (!parsed || !isSupportedValue(parsed).supported)) return false
+    if (step.kind === 'refuse' && !staticSeedFor(step, seeds()) && (!parsed || !isSupportedValue(parsed).supported)) return false
     if (!frees || ![...frees].every(free => scheduleMemo(free, loc, pending, values))) return false
     if (parsed && unsafeLiteralConsumer(parsed, values)) return false
     rememberGetter(step, parsed, values)
@@ -1027,8 +1042,8 @@ function widenSeedSteps(metadata: IRMetadata, steps: SsrSeedStep[], baseScope: s
   for (const step of steps) {
     if (placed.has(step)) continue
     const parsed = candidate(step)
-    if (step.kind === 'opaque' && step.origin === 'signal' && parsed && isSupportedValue(parsed).supported) {
-      const pending = new Map<SsrSeedStep, ParsedExpr | undefined>()
+    if (step.kind === 'refuse' && step.origin === 'signal' && parsed && isSupportedValue(parsed).supported) {
+      const pending = new Map<SeedCandidate, ParsedExpr | undefined>()
       // Inspect source-earlier memos in tentative plan order. A veto rejects
       // both the widened seed and the reordering it would have required.
       const values = new Map(getterValues)
@@ -1050,7 +1065,7 @@ function before(a: SourceLocation, b?: SourceLocation): boolean {
 }
 
 /** Append getter aliases after the declarations they can reference. */
-function appendGetterAliasSteps(metadata: IRMetadata, steps: SsrSeedStep[], available: Set<string>): void {
+function appendGetterAliasSteps(metadata: IRMetadata, steps: SeedCandidate[], available: Set<string>): void {
   // A getter alias names the live binding, not its pre-recompute default.
   // Seed aliases after every signal/memo so stash adapters do not freeze an
   // unresolved prop-derived memo before its runtime value is available.
@@ -1063,7 +1078,7 @@ function appendGetterAliasSteps(metadata: IRMetadata, steps: SsrSeedStep[], avai
   }
 }
 
-function attachDeclarationLocations(metadata: IRMetadata, steps: SsrSeedStep[]) {
+function attachDeclarationLocations(metadata: IRMetadata, steps: SeedCandidate[]) {
   const locations = new Map<string, SourceLocation | undefined>()
   for (const prop of metadata.propsParams) locations.set('prop:' + prop.name, prop.defaultLoc)
   for (const signal of metadata.signals) locations.set('signal:' + signal.getter, signal.loc)
@@ -1071,5 +1086,8 @@ function attachDeclarationLocations(metadata: IRMetadata, steps: SsrSeedStep[]) 
     locations.set((local.propsDestructure ? 'prop:' : 'memo:') + local.name, local.loc)
   }
   for (const memo of metadata.memos) locations.set('memo:' + memo.name, memo.loc)
-  for (const step of steps) step.loc = locations.get((step.kind === 'env-reader' ? 'signal' : step.origin) + ':' + step.name)
+  for (const step of steps) {
+    const loc = locations.get((step.kind === 'env-reader' ? 'signal' : step.origin) + ':' + step.name)
+    if (loc) step.loc = loc
+  }
 }

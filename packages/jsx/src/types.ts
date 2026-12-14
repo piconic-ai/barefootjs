@@ -5,7 +5,6 @@
  */
 
 import type { ParsedExpr, ParsedStatement } from './expression-parser.ts'
-import type { ShadowStep } from './server-value-shadow.ts'
 import type { SsrSeedPlan } from './ssr-seed-plan.ts'
 import type { ValueUse } from './value-uses.ts'
 import type { RawTextTag } from '@barefootjs/shared'
@@ -3037,16 +3036,11 @@ export interface IRMetadata {
    */
   clientSignalImportSources?: Set<string>
   /**
-   * Backend-neutral SSR seed plan: per-binding static/derived/opaque/env-reader
-   * classification in declaration order, plus the base scope, computed by
-   * `computeSsrSeedPlan` from this metadata. Attached by `buildMetadata` and
-   * serialized into IR JSON like the rest of the metadata; template adapters
-   * consume it instead of re-deriving scope/derivability themselves (their
-   * target-syntax choices — lowering and self-shadow rules — stay adapter-side).
+   * Backend-neutral seed classification in declaration order, with the base
+   * scope. `buildMetadata` attaches the plan, the compiler settles it on the
+   * live render IR, and template adapters use it to choose what to emit.
    */
   ssrSeedPlan?: SsrSeedPlan
-  /** Observational only. Compute on live IR because JSON loses server-read binding sets. No adapter consumes it. */
-  serverValueShadow?: ShadowStep[]
   /**
    * What each IR source text reads (free identifiers and member reads), keyed
    * by the text, recorded in Phase 1 for the client reference graph. A text

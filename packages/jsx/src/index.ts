@@ -41,7 +41,7 @@ export { buildImportAliasMap } from './ir-to-client-js/component-scope.ts'
 // Backend-neutral SSR seed plan (in-template derived signal/memo seeding)
 export { appliedPropDefaults, computeSsrSeedPlan, hasComputedDefault, inDefaultReadOrder, type PropDefaultApplication } from './ssr-seed-plan.ts'
 export type { ResolvedPropDefault } from './prop-default-resolution.ts'
-export type { SsrSeedPlan, SsrSeedStep } from './ssr-seed-plan.ts'
+export type { SeedRefuseReason, SsrSeedPlan, SsrSeedStep } from './ssr-seed-plan.ts'
 
 // Pure IR types
 export type {
@@ -564,4 +564,4 @@ export type {
 } from './html-types.ts'
 
 export { ServerValueSettlements } from './server-value-settlements.ts'
-export { refusalOwner } from './server-value-shadow.ts'
+export { refusalOwner } from './server-value-settlements.ts'
