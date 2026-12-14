@@ -33,11 +33,9 @@ interface PostListProps {
 }
 
 /**
- * The index list. It reads `searchParams()` — a reactive view of the URL
- * query, imported straight from `@barefootjs/client` — so `?sort=` / `?tag=`
- * links re-order / filter the list in place, fine-grained, WITH NO region
- * swap and no re-hydration. The sort/tag bars' active highlight and hrefs are
- * reactive off the same source, so they stay in sync as the query changes.
+ * The sort/filter view renders on the client because template adapters
+ * cannot evaluate its query validation and sorting memos. The view updates
+ * in place as `searchParams()` changes.
  */
 export function PostList(props: PostListProps) {
   const [searchParams] = createSearchParams()
@@ -70,11 +68,6 @@ export function PostList(props: PostListProps) {
   const mount = props.base ?? ''
   const base = mount.endsWith('/') ? mount.slice(0, -1) : mount
   const root = base || '/'
-  // Inlined as ternaries at each call site (rather than a local
-  // `sortClass`/`tagClass` helper closure) so the class expression is a
-  // plain ParsedExpr the "Marked Template" adapters can lower directly —
-  // a bare-name call to a helper closure has no template-position binding
-  // on the non-JS adapters and now refuses to compile (#2994).
 
   return (
     <div className="content">
@@ -85,23 +78,23 @@ export function PostList(props: PostListProps) {
       </p>
       <div className="controls">
         <span className="ctl-label">sort:</span>
-        <a className={params().sort === 'date' ? 'sort on' : 'sort'} href={queryHref(root, { tag: params().tag })}>date</a>
-        <a className={params().sort === 'title' ? 'sort on' : 'sort'} href={queryHref(root, { sort: 'title', tag: params().tag })}>title</a>
-        <a className={params().sort === 'tag' ? 'sort on' : 'sort'} href={queryHref(root, { sort: 'tag', tag: params().tag })}>tag</a>
+        <a className={/* @client */ params().sort === 'date' ? 'sort on' : 'sort'} href={/* @client */ queryHref(root, { tag: params().tag })}>date</a>
+        <a className={/* @client */ params().sort === 'title' ? 'sort on' : 'sort'} href={/* @client */ queryHref(root, { sort: 'title', tag: params().tag })}>title</a>
+        <a className={/* @client */ params().sort === 'tag' ? 'sort on' : 'sort'} href={/* @client */ queryHref(root, { sort: 'tag', tag: params().tag })}>tag</a>
       </div>
       <div className="tags">
         <span className="ctl-label">tag:</span>
-        <a className={params().tag === '' ? 'tag on' : 'tag'} href={queryHref(root, { sort: params().sort !== 'date' ? params().sort : undefined })}>all</a>
+        <a className={/* @client */ params().tag === '' ? 'tag on' : 'tag'} href={/* @client */ queryHref(root, { sort: params().sort !== 'date' ? params().sort : undefined })}>all</a>
         {props.tags.map((t) => (
-          <a key={t} className={params().tag === t ? 'tag on' : 'tag'} href={queryHref(root, { sort: params().sort !== 'date' ? params().sort : undefined, tag: t })}>#{t}</a>
+          <a key={t} className={/* @client */ params().tag === t ? 'tag on' : 'tag'} href={/* @client */ queryHref(root, { sort: params().sort !== 'date' ? params().sort : undefined, tag: t })}>#{t}</a>
         ))}
       </div>
       <div className="status">
-        {visible().length} / {props.items.length} shown · sort: {params().sort}
-        {params().tag ? ` · #${params().tag}` : ''}
+        {/* @client */ visible().length} / {/* @client */ props.items.length} shown · sort: {/* @client */ params().sort}
+        {/* @client */ params().tag ? ` · #${params().tag}` : ''}
       </div>
       <ol className="sortable-list">
-        {visible().map((p) => (
+        {/* @client */ visible().map((p) => (
           <PostListItem
             key={p.slug}
             href={`${base}/posts/${p.slug}`}
