@@ -326,6 +326,7 @@
               "const-iife-unlowered",
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
+              "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -477,6 +478,7 @@
               "const-iife-unlowered",
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
+              "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -521,6 +523,7 @@
               "const-iife-unlowered",
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
+              "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -610,6 +613,7 @@
               "const-iife-unlowered",
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
+              "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -654,6 +658,7 @@
               "const-iife-unlowered",
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
+              "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -812,6 +817,7 @@
               "const-iife-unlowered",
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
+              "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -963,6 +969,7 @@
               "const-iife-unlowered",
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
+              "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -1007,6 +1014,7 @@
               "const-iife-unlowered",
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
+              "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -1096,6 +1104,7 @@
               "const-iife-unlowered",
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
+              "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -1140,6 +1149,7 @@
               "const-iife-unlowered",
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
+              "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -1426,6 +1436,7 @@
               "const-iife-unlowered",
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
+              "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -1577,6 +1588,7 @@
               "const-iife-unlowered",
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
+              "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -1621,6 +1633,7 @@
               "const-iife-unlowered",
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
+              "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -1710,6 +1723,7 @@
               "const-iife-unlowered",
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
+              "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -1754,6 +1768,7 @@
               "const-iife-unlowered",
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
+              "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -3064,6 +3079,7 @@
               "const-iife-unlowered",
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
+              "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -3206,6 +3222,7 @@
               "const-iife-unlowered",
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
+              "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -3247,6 +3264,7 @@
               "const-iife-unlowered",
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
+              "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -3330,6 +3348,7 @@
               "const-iife-unlowered",
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
+              "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -3371,6 +3390,7 @@
               "const-iife-unlowered",
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
+              "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -3523,6 +3543,7 @@
               "const-iife-unlowered",
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
+              "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -3674,6 +3695,7 @@
               "const-iife-unlowered",
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
+              "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -3718,6 +3740,7 @@
               "const-iife-unlowered",
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
+              "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -3807,6 +3830,7 @@
               "const-iife-unlowered",
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
+              "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -3851,6 +3875,7 @@
               "const-iife-unlowered",
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
+              "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -6891,12 +6916,86 @@
           ]
         }
       },
+      "data-table": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "derived-seed-filter-predicate"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "data-table-filtering-demo-client"
+          }
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "derived-seed-filter-predicate"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "data-table-filtering-demo-client"
+          }
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "derived-seed-filter-predicate"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "data-table-filtering-demo-client"
+          }
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "derived-seed-filter-predicate"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "data-table-filtering-demo-client"
+          }
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "derived-seed-filter-predicate"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "data-table-filtering-demo-client"
+          }
+        }
+      },
       "data-table-filtering-demo": {
         "blade": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "module-const-array-method-call"
-          ]
+            "derived-seed-filter-predicate"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "data-table-filtering-demo-client"
+          }
         },
         "go-template": {
           "kind": "render",
@@ -6905,28 +7004,123 @@
           ]
         },
         "jinja": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "module-const-array-method-call"
-          ]
+            "derived-seed-filter-predicate"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "data-table-filtering-demo-client"
+          }
         },
         "minijinja": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "module-const-array-method-call"
-          ]
+            "derived-seed-filter-predicate"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "data-table-filtering-demo-client"
+          }
         },
         "pebble": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "module-const-array-method-call"
-          ]
+            "derived-seed-filter-predicate"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "data-table-filtering-demo-client"
+          }
         },
         "twig": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "module-const-array-method-call"
-          ]
+            "derived-seed-filter-predicate"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "data-table-filtering-demo-client"
+          }
+        }
+      },
+      "data-table-selection-demo": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "derived-seed-filter-predicate"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "data-table-filtering-demo-client"
+          }
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "derived-seed-filter-predicate"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "data-table-filtering-demo-client"
+          }
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "derived-seed-filter-predicate"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "data-table-filtering-demo-client"
+          }
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "derived-seed-filter-predicate"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "data-table-filtering-demo-client"
+          }
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "derived-seed-filter-predicate"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "data-table-filtering-demo-client"
+          }
         }
       },
       "date-intersection-nested-narrowing": {
@@ -29302,9 +29496,17 @@
         "description": "A consumer passed as children to a component that provides the context reads the provided value",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/context-provider-component-children.ts"
       },
+      "data-table": {
+        "description": "site/ui DataTable demo — keyed-loop reorder on sort: column-header clicks resort the memo and the…",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/data-table.ts"
+      },
       "data-table-filtering-demo": {
         "description": "Server-render the DataTableFilteringDemo export",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/data-table-filtering-demo.ts"
+      },
+      "data-table-selection-demo": {
+        "description": "Server-render the DataTableSelectionDemo export",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/data-table-selection-demo.ts"
       },
       "date-intersection-nested-narrowing": {
         "description": "Nested Date member declared as Date & Date | null across intersection arms renders via the date…",
@@ -30541,6 +30743,10 @@
       "const-typeof-prop-client": {
         "description": "The client-directive escape of a const initialized from typeof of a prop",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/const-typeof-prop-client.ts"
+      },
+      "data-table-filtering-demo-client": {
+        "description": "Defer the rows that read a memo with a chained string-method filter predicate",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/data-table-filtering-demo-client.ts"
       },
       "destructure-default-reads-signal-client": {
         "description": "The /* @client */ escape of a destructure default reading a signal through a const",
@@ -32101,6 +32307,28 @@
       ],
       "adapters": [
         "go-template"
+      ],
+      "diagnostics": [
+        "BF101"
+      ]
+    },
+    "derived-seed-filter-predicate": {
+      "title": "A derived seed filters with a chained string-method predicate",
+      "kind": "refusal",
+      "given": "a server-read memo whose array filter predicate chains string method calls on a row field and the current search value",
+      "expected": "the predicate filters the array and the resulting rows and counts render in server HTML",
+      "actual": "the compiler refuses with BF101",
+      "fixtures": [
+        "data-table",
+        "data-table-filtering-demo",
+        "data-table-selection-demo"
+      ],
+      "adapters": [
+        "blade",
+        "jinja",
+        "minijinja",
+        "pebble",
+        "twig"
       ],
       "diagnostics": [
         "BF101"

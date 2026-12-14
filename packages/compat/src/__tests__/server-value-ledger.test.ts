@@ -21,11 +21,11 @@ async function bladeHoles(text: string) {
   return [...results[0]!.holes.keys()]
 }
 
-test('a dropped upstream prop default is a hole through one or two defaults', async () => {
+test('a refused upstream prop default settles through one or two defaults', async () => {
   for (const [tail, rendered] of [['', 'b'], [', c = b + 1', 'c']]) {
     expect(await bladeHoles(`export function C({ n, a = n.localeCompare('x'), b = a + 1${tail} }) {
       return <p>{${rendered}}</p>
-    }`)).toEqual(['example.tsx#C.prop:a'])
+    }`)).toEqual([])
   }
 })
 
@@ -57,7 +57,7 @@ test('closed module record seeds and earlier memo dependencies settle on the tem
   }
 })
 
-test('a newly considered nested filter keeps its stash hole on Xslate', async () => {
+test('a widened nested filter settles as a refusal on Xslate', async () => {
   const filename = 'nested-filter.tsx'
   const text = `'use client'
     import { createMemo } from '@barefootjs/client'
@@ -67,5 +67,5 @@ test('a newly considered nested filter keeps its stash hole on Xslate', async ()
       return <p>{available().length}</p>
     }`
   const { results } = await runServerValueLedger('', 'xslate', [{ filename, text, path: filename }])
-  expect([...results[0]!.holes]).toEqual([[filename + '#C.memo:available', 'derived']])
+  expect([...results[0]!.holes]).toEqual([])
 })
