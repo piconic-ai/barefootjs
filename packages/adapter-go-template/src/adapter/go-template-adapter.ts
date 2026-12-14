@@ -978,7 +978,12 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     // per-request env readers, in declaration order. `ir.metadata.ssrSeedPlan`
     // may be absent for hand-built metadata (tests), hence the fallback to the
     // same shared computation rather than a second, divergent derivation.
-    this.state.ssrSeedPlan = ir.metadata.ssrSeedPlan ?? computeSsrSeedPlan(ir.metadata)
+    const plan = ir.metadata.ssrSeedPlan ?? computeSsrSeedPlan(ir.metadata)
+    // The Go constructor has its own expression vocabulary until S5c-1.
+    this.state.ssrSeedPlan = { ...plan, steps: plan.steps.map(step =>
+      step.kind === 'derived' && step.widened
+        ? { kind: 'opaque', cause: 'out-of-scope-free', origin: step.origin, name: step.name, loc: step.loc }
+        : step) }
     this.state.envSignalReadersByLocal = new Map()
     this.state.searchParamsLocals = new Set()
     for (const step of this.state.ssrSeedPlan.steps) {

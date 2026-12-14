@@ -2025,6 +2025,11 @@ import { fixture as dataTableSelectionDemo } from './data-table-selection-demo'
 import { fixture as staticNumberMemo } from './server-value-extra/server-value-extra-static-number-memo'
 import { fixture as staticNumberSignal } from './server-value-extra/server-value-extra-static-number-signal'
 import { fixture as earlierMemoSignal } from './server-value-extra/server-value-extra-earlier-memo-signal'
+import { fixture as moduleObjectIdentity } from './server-value-extra/server-value-extra-module-object-identity'
+import { fixture as moduleObjectGetterAlias } from './server-value-extra/server-value-extra-module-object-getter-alias'
+import { fixture as moduleLooseArrayEquality } from './server-value-extra/server-value-extra-module-loose-array-equality'
+import { fixture as moduleRecordIndexCompare } from './server-value-extra/server-value-extra-module-record-index-compare'
+import { fixture as moduleRecordTruthiness } from './server-value-extra/server-value-extra-module-record-truthiness'
 import { fixture as providerContext } from './server-value-extra/server-value-extra-provider-context'
 import { serverValueFixtures } from './server-value'
 
@@ -2036,6 +2041,11 @@ export const jsxFixtures: JSXFixture[] = [
   staticNumberMemo,
   staticNumberSignal,
   earlierMemoSignal,
+  moduleObjectIdentity,
+  moduleObjectGetterAlias,
+  moduleLooseArrayEquality,
+  moduleRecordIndexCompare,
+  moduleRecordTruthiness,
   providerContext,
   ...serverValueFixtures,
   conditionalSiblingRoots,

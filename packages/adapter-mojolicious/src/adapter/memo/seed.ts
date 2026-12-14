@@ -59,8 +59,8 @@ export function generateDerivedMemoSeed(ctx: MojoMemoContext, ir: ComponentIR, s
     const errorsBefore = ctx.errors.length
     // `'value'` — this RHS is an assignment, not a render (#2696 review).
     const perl = ctx.convertExpressionToPerl(step.expr, step.parsed, 'value')
-    settlements.recordLowering(ir.metadata.componentName, step, perl, ctx.errors, errorsBefore)
-    if (perl === '') continue
+    const accepted = settlements.recordLowering(ir.metadata.componentName, step, perl, ctx.errors, errorsBefore)
+    if (accepted === '') continue
     lines.push(`% my $${step.name} = ${perl};`)
   }
   return lines.length > 0 ? lines.join('\n') + '\n' : ''

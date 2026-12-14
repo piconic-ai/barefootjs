@@ -518,7 +518,7 @@ describe('computeSsrSeedPlan', () => {
     expect(constantOf('n')).toBe(true)
     expect(constantOf('k')).toBe(false)
     expect(constantOf('c')).toBe(false)
-    // A module array is no template variable, so its step is not derived at all.
+    // The render walk applies the strict length proof when the memo is read.
     expect(step(plan, 'm').kind).toBe('opaque')
   })
 
@@ -614,4 +614,282 @@ export function Example(props: { n: number }) {
   const plan = JSON.parse(result.files.find(f => f.type === 'ir')!.content).metadata.ssrSeedPlan
   expect(step(plan, 'shown')).toMatchObject({ serverRead: true, loc: { file: 'example.tsx', start: { line: 4 } } })
   expect(step(plan, 'hidden')).toMatchObject({ serverRead: false })
+})
+
+describe('module literal seeds', () => {
+  function sample(body: string, param = 'props: { n: number }', data = '{ rows: [4, 5], label: "abc" }') {
+    return planFor(`
+      'use client'
+      import { createMemo, createSignal } from '@barefootjs/client'
+      const DATA = ${data}
+      function C(${param}) {
+        ${body}
+        return <p>{result()}</p>
+      }
+    `, 'C')
+  }
+
+  test('folds nested module reads without binding the record', () => {
+    const plan = sample('const result = createMemo(() => props.n + DATA.rows.length + DATA.rows[0])')
+    expect(plan.baseScope).not.toContain('DATA')
+    expect(step(plan, 'result')).toMatchObject({ kind: 'derived', frees: ['props'],
+      parsed: { right: { kind: 'literal', value: 4 }, left: { right: { kind: 'literal', value: 2 } } } })
+  })
+
+  test('folds the length and character of a literal string member', () => {
+    const plan = sample('const result = createMemo(() => props.n + DATA.label.length + DATA.label[0])')
+    expect(step(plan, 'result')).toMatchObject({ kind: 'derived',
+      parsed: { right: { kind: 'literal', value: 'a' }, left: { right: { kind: 'literal', value: 3 } } } })
+  })
+
+  function moduleObjectSeed(expression: string, declarations = '', data = '[{ id: 1 }]') {
+    return step(sample(`${declarations}
+      const [result] = createSignal(props.enabled === false ? 'disabled' : (${expression}))`,
+    'props: { enabled?: boolean; x?: unknown }', data), 'result')
+  }
+
+  test.each(['===', '!==', '==', '!='])('keeps module object identity checks with %s on the stash path', op => {
+    const result = moduleObjectSeed(`DATA[0] ${op} DATA[0] ? 'same' : 'different'`)
+    expect(result).toMatchObject({ kind: 'opaque', cause: 'out-of-scope-free' })
+    expect(result).not.toHaveProperty('widened')
+  })
+
+  test.each(['indexOf', 'lastIndexOf', 'includes'])('keeps module object searches with %s on the stash path', method => {
+    const result = moduleObjectSeed(`DATA.${method}(DATA[0])`)
+    expect(result).toMatchObject({ kind: 'opaque', cause: 'out-of-scope-free' })
+    expect(result).not.toHaveProperty('widened')
+  })
+
+  test.each(['1', 'DATA[0].id'])('widens a folded primitive comparison against %s', right => {
+    expect(moduleObjectSeed(`DATA[0].id === ${right} ? 'same' : 'different'`))
+      .toMatchObject({ kind: 'derived', widened: true, frees: ['props'] })
+  })
+
+  test.each([
+    { data: "{ first: 'one', second: 'two' }", key: "'first' | 'second'" },
+    { data: "['one', 'two']", key: 'number' },
+  ])('widens a dynamically indexed primitive comparison in $data', ({ data, key }) => {
+    const plan = sample("const result = createMemo(() => DATA[props.key] === 'two' ? 'selected' : 'other')",
+      `props: { key: ${key} }`, data)
+    expect(step(plan, 'result')).toMatchObject({ kind: 'derived', widened: true, frees: ['props'] })
+  })
+
+  test('widens a dynamically indexed primitive compared with a reference', () => {
+    const plan = sample('const result = createMemo(() => DATA.labels[props.n] === DATA.record)',
+      'props: { n: number }', "{ labels: ['one', 'two'], record: { id: 1 } }")
+    expect(step(plan, 'result')).toMatchObject({ kind: 'derived', widened: true, frees: ['props'] })
+  })
+
+  test('keeps identity checks between dynamically indexed module records opaque', () => {
+    const plan = sample('const result = createMemo(() => DATA[props.key] === DATA[props.key])',
+      "props: { key: 'first' | 'second' }", '{ first: { id: 1 }, second: { id: 2 } }')
+    expect(step(plan, 'result')).toMatchObject({ kind: 'opaque', cause: 'out-of-scope-free' })
+  })
+
+  test.each(['indexOf', 'lastIndexOf', 'includes'])('allows %s on an array of primitives', method => {
+    expect(moduleObjectSeed(`DATA.${method}('a')`, '', "['a', 'b']"))
+      .toMatchObject({ kind: 'derived', widened: true, frees: ['props'] })
+  })
+
+  test.each([
+    "DATA[0] === 'x'",
+    "'x' !== DATA[0]",
+    "DATA[0] === (props.enabled ? 'x' : 1)",
+    'DATA[0] === (1 + 2)',
+    'DATA[0] === !props.enabled',
+    'DATA[0]',
+    '(props.enabled ? DATA[0] : { id: 2 }).id',
+    'props.x || DATA[0]',
+    'DATA[0] && props.x',
+    'props.x ?? DATA[0]',
+    'DATA.filter(row => row.id === props.x)[0].id',
+    'DATA.map(row => row.id).join(",")',
+  ])('widens a safe reference consumer in %s', expression => {
+    expect(moduleObjectSeed(expression)).toMatchObject({ kind: 'derived', widened: true, frees: ['props'] })
+  })
+
+  // Mail and analytics map over literal records. The evaluator copies the
+  // record's own fields in order; neither the copy nor a later override
+  // compares or coerces the source record.
+  test.each([
+    'DATA.map(row => ({ ...row }))',
+    'DATA.map(row => ({ ...row, id: Math.round(row.id * 2) }))',
+  ])('widens a map that copies a record in %s', expression => {
+    expect(moduleObjectSeed(expression)).toMatchObject({ kind: 'derived', widened: true, frees: ['props'] })
+  })
+
+  test('keeps array elements spread as records on the stash path', () => {
+    expect(moduleObjectSeed('DATA.map(row => ({ ...row }))', '', '[[1]]'))
+      .toMatchObject({ kind: 'opaque', cause: 'out-of-scope-free' })
+  })
+
+  test.each([
+    'DATA[0] === props.x',
+    'DATA[0] !== props.x',
+    'DATA[0] == 1',
+    'DATA[0] != 1',
+    'DATA[0] + 1',
+    'DATA[0] < 1',
+    'DATA[0] | 1',
+    '`${DATA[0]}`',
+    'String(DATA[0])',
+    'String(...DATA)',
+    'props.x[DATA]',
+    'DATA.indexOf(1)',
+    'DATA.lastIndexOf(1)',
+    'DATA.includes(1)',
+    'DATA[0].toString()',
+    'DATA.filter(row => row)',
+    'DATA.map(row => row).includes(1)',
+    'DATA.map(row => ({ ...row }))[0].nested === props.x',
+    '({ ...props.x, ...DATA[0] }).nested === props.x',
+    '({ ...DATA[0], ...props.x }).nested === props.x',
+    'DATA.concat(DATA[0])',
+    '(props.enabled ? DATA[0] : props.x) + 1',
+    '(props.x ?? DATA[0]) + 1',
+  ])('keeps an unsafe reference consumer in %s on the stash path', expression => {
+    expect(moduleObjectSeed(expression, '', '[{ id: 1, nested: { id: 2 } }]')).toMatchObject({ kind: 'opaque' })
+  })
+
+  test('keeps a reference needle on the stash path even for a primitive array', () => {
+    expect(moduleObjectSeed('DATA.labels.indexOf(DATA.record)', '', "{ labels: ['a', 'b'], record: { id: 1 } }"))
+      .toMatchObject({ kind: 'opaque', cause: 'out-of-scope-free' })
+  })
+
+  test.each([
+    ["DATA[props.key] ? props.label : 'missing'", '{ first: { id: 1 }, second: 0 }'],
+    ["DATA[props.key] ? props.label : 'missing'", '{ first: [1] }'],
+    ['!DATA[props.key]', '{ first: { id: 1 } }'],
+    ["(DATA[props.key] && true) ? props.label : 'missing'", '{ first: { id: 1 } }'],
+    ["(false || DATA[props.key]) ? props.label : 'missing'", '{ first: { id: 1 } }'],
+    ["(DATA[props.key] ?? false) ? props.label : 'missing'", '{ first: { id: 1 } }'],
+    ["(props.flag ? DATA[props.key] : false) ? props.label : 'missing'", '{ first: { id: 1 } }'],
+  ])('widens the non-empty literal reference test in %s over %s', (expression, data) => {
+    const plan = sample(`const [result] = createSignal(${expression})`,
+      'props: { key: string; label: string; flag: boolean }', data)
+    expect(step(plan, 'result')).toMatchObject({ kind: 'derived', widened: true })
+  })
+
+  test.each([
+    ["DATA[props.key] ? props.label : 'missing'", '{ first: { id: 1 }, second: {} }'],
+    ["DATA[props.key] ? props.label : 'missing'", '{ first: [] }'],
+    ['[] ? DATA[props.key].id : props.label', '{ first: { id: 1 } }'],
+    ['!DATA[props.key]', '{ first: {} }'],
+    ["(props.flag ? DATA[props.key] : []) ? props.label : 'missing'", '{ first: { id: 1 } }'],
+    ["(DATA[props.key] || []) ? props.label : 'missing'", '{ first: { id: 1 } }'],
+    ["({ ...props.more, ...DATA[props.key] }) ? props.label : 'missing'", '{ first: { id: 1 } }'],
+    ["({ ...(props.flag ? {} : DATA[props.key]) }) ? props.label : 'missing'", '{ first: { id: 1 } }'],
+    ["DATA.filter(row => row.id === props.key) ? props.label : 'missing'", "[{ id: 'first' }]"],
+  ])('keeps the possibly empty literal reference test in %s over %s opaque', (expression, data) => {
+    const plan = sample(`const [result] = createSignal(${expression})`,
+      'props: { key: string; label: string; flag: boolean; more: Record<string, number> }', data)
+    expect(step(plan, 'result'))
+      .toMatchObject({ kind: 'opaque', cause: 'out-of-scope-free' })
+  })
+
+  test('keeps an array spread of unknown length used as a test opaque', () => {
+    const plan = sample("const [result] = createSignal([...props.items] ? DATA.first.id : 'missing')",
+      'props: { items: number[] }', '{ first: { id: 1 } }')
+    expect(step(plan, 'result')).toMatchObject({ kind: 'opaque' })
+  })
+
+  test.each([
+    'const [saved] = createSignal(DATA[0])',
+    'const saved = createMemo(() => DATA[0])',
+    'const saved = createMemo(() => DATA[props.enabled ? 0 : 1])',
+    'const [first] = createSignal(DATA[0]); const alias = first; const saved = createMemo(() => alias())',
+    'const alias = DATA[0]; const [saved] = createSignal(alias)',
+  ])('keeps comparison with a getter alias on the stash path: %s', declarations => {
+    expect(moduleObjectSeed("DATA[0] === saved() ? 'same' : 'different'", declarations))
+      .toMatchObject({ kind: 'opaque', cause: 'out-of-scope-free' })
+  })
+
+  test('tracks a getter reference when only the getter reads module data', () => {
+    const plan = sample(`
+      const saved = createMemo(() => DATA[props.n])
+      const [result] = createSignal(saved() === props.n)
+    `, 'props: { n: number }', '[{ id: 1 }]')
+    expect(step(plan, 'result')).toMatchObject({ kind: 'opaque', cause: 'out-of-scope-free' })
+    expect(plan.steps.map(s => s.name)).toEqual(['result', 'saved'])
+  })
+
+  test('tracks a signal getter reference across an otherwise primitive module read', () => {
+    const plan = sample(`
+      const [saved] = createSignal(DATA[0])
+      const [result] = createSignal(props.n === DATA[0].id ? saved() === props.n : false)
+    `, 'props: { n: number }', '[{ id: 1 }]')
+    expect(step(plan, 'result')).toMatchObject({ kind: 'opaque', cause: 'out-of-scope-free' })
+  })
+
+  test('a getter seeded from a prop is not a literal reference', () => {
+    const plan = sample(`
+      const [saved] = createSignal(props.n)
+      const [result] = createSignal(saved() === DATA[0].id)
+    `, 'props: { n: number }', '[{ id: 1 }]')
+    expect(step(plan, 'result')).toMatchObject({ kind: 'derived', widened: true, frees: ['saved'] })
+  })
+
+  test('projects a primitive property of a literal-derived getter', () => {
+    const plan = sample(`
+      const saved = createMemo(() => DATA[props.n])
+      const [result] = createSignal(saved().id + 1)
+    `, 'props: { n: number }', '[{ id: 1 }]')
+    expect(step(plan, 'result')).toMatchObject({ kind: 'derived', widened: true, frees: ['saved'] })
+    expect(plan.steps.map(s => s.name)).toEqual(['saved', 'result'])
+  })
+
+  test('keeps loose equality over a module array on the stash path', () => {
+    expect(moduleObjectSeed("DATA[0] == '1' ? 'same' : 'different'", '', '[[1]]'))
+      .toMatchObject({ kind: 'opaque', cause: 'out-of-scope-free' })
+  })
+
+  test('keeps a conditional with a reference branch compared with a reference opaque', () => {
+    expect(moduleObjectSeed('(props.enabled ? DATA[0] : 0) === DATA[0]'))
+      .toMatchObject({ kind: 'opaque', cause: 'out-of-scope-free' })
+  })
+
+  test('respects prop, getter and callback parameter shadowing', () => {
+    const prop = sample('const result = createMemo(() => DATA.rows.length)', '{ DATA }: { DATA: { rows: number[] } }')
+    expect(step(prop, 'result')).toMatchObject({ kind: 'derived', frees: ['DATA'] })
+    const signal = sample('const [DATA] = createSignal(props.n); const result = createMemo(() => DATA() + 1)')
+    expect(step(signal, 'result')).toMatchObject({ kind: 'derived', frees: ['DATA'] })
+    const cb = sample('const result = createMemo(() => DATA.rows.map(DATA => DATA + props.n))')
+    expect(step(cb, 'result')).toMatchObject({ kind: 'derived', frees: ['props'],
+      parsed: { args: [{ body: { left: { kind: 'identifier', name: 'DATA' } } }] } })
+  })
+
+  test('excludes reassigned module data', () => {
+    const plan = sample('DATA = { rows: [] }; const result = createMemo(() => DATA.rows.length + props.n)')
+    expect(step(plan, 'result').kind).toBe('opaque')
+  })
+
+  test('excludes a constant reassigned at module scope', () => {
+    const plan = planFor(`
+      'use client'
+      import { createMemo } from '@barefootjs/client'
+      const DATA = [1, 2]
+      DATA = [3]
+      function C(props: { n: number }) {
+        const result = createMemo(() => props.n + DATA.length)
+        return <p>{result()}</p>
+      }
+    `, 'C')
+    expect(step(plan, 'result').kind).toBe('opaque')
+  })
+
+  test('places an earlier memo before its signal consumer only when needed', () => {
+    const plan = sample('const m = createMemo(() => props.n); const [result] = createSignal(m())')
+    expect(plan.steps.map(s => s.name)).toEqual(['m', 'result'])
+    expect(step(plan, 'result')).toMatchObject({ kind: 'derived', frees: ['m'] })
+    const independent = sample('const m = createMemo(() => props.n); const [result] = createSignal(props.n)')
+    expect(independent.steps.map(s => s.name)).toEqual(['result', 'm'])
+  })
+
+  test('orders transitive memo dependencies and leaves a cycle in its old order', () => {
+    const chain = sample('const a = createMemo(() => props.n); const b = createMemo(() => a()); const [result] = createSignal(b())')
+    expect(chain.steps.map(s => s.name)).toEqual(['a', 'b', 'result'])
+    const cycle = sample('const a = createMemo(() => result()); const [result] = createSignal(a())')
+    expect(cycle.steps.map(s => s.name)).toEqual(['result', 'a'])
+    expect(step(cycle, 'result').kind).toBe('opaque')
+  })
 })

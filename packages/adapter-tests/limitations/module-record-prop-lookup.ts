@@ -8,8 +8,7 @@ export default defineLimitation({
   expected: 'the member selected by the supplied prop, including non-default variant classes',
   actual: 'renders a missing or default value because the initial read does not resolve the lookup for the caller',
   fixtures: [
-    'server-value-memo-body-module-record-prop',
+    'server-value-extra-module-record-truthiness',
     'server-value-signal-seed-module-record-prop',
-    'toggle',
   ],
 })

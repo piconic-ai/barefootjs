@@ -39,3 +39,33 @@ test('a module helper reading a module const leaves a same-named component memo 
       return <p>{value()}</p>
     }`)).toEqual([])
 })
+
+test('closed module record seeds and earlier memo dependencies settle on the template adapters', async () => {
+  const filename = 'module-seeds.tsx'
+  const text = `'use client'
+    import { createMemo, createSignal } from '@barefootjs/client'
+    const labels = { a: 'first', b: 'second' }
+    export function C(props: { key: 'a' | 'b' }) {
+      const label = createMemo(() => labels[props.key])
+      const [copy] = createSignal(label())
+      return <p>{copy()}</p>
+    }`
+  const { results } = await runServerValueLedger('', undefined, [{ filename, text, path: filename }])
+  for (const { adapter, holes } of results) {
+    expect([adapter.id, [...holes.keys()].sort()]).toEqual([adapter.id, adapter.id === 'go-template'
+      ? [filename + '#C.memo:label', filename + '#C.signal:copy'] : []])
+  }
+})
+
+test('a newly considered nested filter keeps its stash hole on Xslate', async () => {
+  const filename = 'nested-filter.tsx'
+  const text = `'use client'
+    import { createMemo } from '@barefootjs/client'
+    const choices = ['a', 'b']
+    export function C(props: { taken: { id: string }[] }) {
+      const available = createMemo(() => choices.filter(id => !props.taken.some(row => row.id === id)))
+      return <p>{available().length}</p>
+    }`
+  const { results } = await runServerValueLedger('', 'xslate', [{ filename, text, path: filename }])
+  expect([...results[0]!.holes]).toEqual([[filename + '#C.memo:available', 'derived']])
+})

@@ -302,7 +302,8 @@ S5a.
 | Shadow classifier and corpus report (S4a) | landed; classifies the remaining opaque steps for the ledger |
 | This note | this PR |
 | Static seed steps, strict vocabulary and the shrink-only ledger (S5a-1 to S5a-3) | landed; the plan carries the value for stash adapters and records server reads on static and derived steps |
-| Widen plan scope and remove `opaque` | pending |
+| Derived seeds over module literals and earlier memos (S5a-4) | the eight DSL templates consume the substituted expression in dependency order |
+| Remove `opaque` (S5a-5) | pending |
 | Remove the five DSL rollbacks; one shared `derived` walker (S5b) | not started |
 | Go constructor rule (S5c) | not started |
 | Fold the six refusal passes into `refuse` reasons (S5d) | not started |
@@ -311,3 +312,28 @@ S5a.
 
 When S5d lands this table is updated; when the last `silent` entry of the class is
 gone, the status line at the top changes to **implemented**.
+
+### Module data in derived seeds
+
+A signal or memo can read a module constant containing literal data. The plan
+substitutes its parsed value into the seed. This adds no template binding. Existing module string constants retain their
+compile-time inlining path. Component bindings take precedence, callback parameters retain lexical scope,
+and recorded writes exclude a constant. Literal member, index and length
+reads fold before emission. An existing strict result keeps its classification,
+including values that the stash cannot represent losslessly.
+The analyzer does not yet record module-level property writes such as
+`O.k = 2` (#4045). Both substitution and strict evaluation can therefore see
+the initializer after such a write. S6a addresses both paths.
+
+A dynamic key outside the literal's own keys (an inherited member name such as
+`toString`) reads `undefined` on the template adapters. The declared prop type
+is the contract. S5a-4 leaves this behavior in place. A refusal for it belongs
+to the S5d/S6 work on key sets.
+
+An available memo declared before a signal can supply its seed. The plan moves
+the required memo chain immediately before the consuming signal and preserves
+the previous order elsewhere. A forward dependency or cycle keeps its previous
+ordering and scope failure. The DSL emitters attempt the newly derived assignment.
+If a new candidate exceeds an emitter's vocabulary, its previous stash seed and
+ledger hole remain. Pre-existing derived assignments retain their diagnostic
+policy. Go continues to use its existing constructor input until S5c-1.

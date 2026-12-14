@@ -142,6 +142,11 @@ export const WITHHELD = [
 export const serverValueWitnesses: ReadonlySet<string> = new Set([
   ...serverValueFixtures.map(fixture => fixture.id),
   'server-value-extra-earlier-memo-signal',
+  'server-value-extra-module-object-identity',
+  'server-value-extra-module-object-getter-alias',
+  'server-value-extra-module-loose-array-equality',
+  'server-value-extra-module-record-index-compare',
+  'server-value-extra-module-record-truthiness',
   'server-value-extra-provider-context',
   'server-value-extra-static-number-memo',
   'server-value-extra-static-number-signal',
