@@ -23439,6 +23439,23 @@
         "text"
       ]
     },
+    "server-value-extra-static-chained-arithmetic": {
+      "kinds": [
+        "binary",
+        "call",
+        "identifier",
+        "literal",
+        "member",
+        "object-literal"
+      ],
+      "axes": [
+        "binary:*",
+        "literal:number"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
     "server-value-extra-static-module-member-child-prop": {
       "kinds": [
         "call",
@@ -23498,6 +23515,37 @@
         "literal:number"
       ],
       "contexts": [
+        "text"
+      ]
+    },
+    "server-value-extra-static-object-child-prop": {
+      "kinds": [
+        "call",
+        "identifier",
+        "literal",
+        "member",
+        "object-literal"
+      ],
+      "axes": [
+        "literal:string"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "server-value-extra-static-object-spread": {
+      "kinds": [
+        "call",
+        "identifier",
+        "literal",
+        "member",
+        "object-literal"
+      ],
+      "axes": [
+        "literal:string"
+      ],
+      "contexts": [
+        "attribute",
         "text"
       ]
     },

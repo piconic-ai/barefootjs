@@ -2029,6 +2029,9 @@ import { fixture as staticNumberMemo } from './server-value-extra/server-value-e
 import { fixture as staticNumberSignal } from './server-value-extra/server-value-extra-static-number-signal'
 import { fixture as staticSignalDependentMemo } from './server-value-extra/server-value-extra-static-signal-dependent-memo'
 import { fixture as staticModuleMemberDependentMemo } from './server-value-extra/server-value-extra-static-module-member-dependent-memo'
+import { fixture as staticChainedArithmetic } from './server-value-extra/server-value-extra-static-chained-arithmetic'
+import { fixture as staticObjectSpread } from './server-value-extra/server-value-extra-static-object-spread'
+import { fixture as staticObjectChildProp } from './server-value-extra/server-value-extra-static-object-child-prop'
 import { fixture as staticModuleMemberChildProp } from './server-value-extra/server-value-extra-static-module-member-child-prop'
 import { fixture as earlierMemoSignal } from './server-value-extra/server-value-extra-earlier-memo-signal'
 import { fixture as moduleObjectIdentity } from './server-value-extra/server-value-extra-module-object-identity'
@@ -2060,6 +2063,9 @@ export const jsxFixtures: JSXFixture[] = [
   staticNumberSignal,
   staticSignalDependentMemo,
   staticModuleMemberDependentMemo,
+  staticChainedArithmetic,
+  staticObjectSpread,
+  staticObjectChildProp,
   staticModuleMemberChildProp,
   earlierMemoSignal,
   moduleObjectIdentity,
