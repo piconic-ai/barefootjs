@@ -326,7 +326,7 @@ type SeedValueOption =
   | 'primitive'
   | 'unknown'
   | { kind: 'array'; elements: SeedValue[]; exact: boolean }
-  | { kind: 'record'; fields: ReadonlyMap<string, SeedValue>; hasSpread: boolean }
+  | { kind: 'record'; fields: ReadonlyMap<string, SeedValue>; hasSpread: boolean; nonEmpty: boolean }
 
 type SeedBinding = { kind: 'getter' | 'parameter'; value: SeedValue }
 type SeedBindings = ReadonlyMap<string, SeedBinding>
@@ -379,18 +379,31 @@ const reduceSeedMethods: ReadonlySet<string> = new Set(['reduce', 'reduceRight']
 function recordSeedValue(expr: Extract<ParsedExpr, { kind: 'object-literal' }>, values: SeedBindings): SeedValue {
   const fields = new Map<string, SeedValue>()
   let hasSpread = false
+  let nonEmpty = false
   for (const prop of expr.properties) {
-    if (prop.kind === 'prop') fields.set(prop.key, seedValue(prop.value, values))
-    else if (!copySeedFields(fields, seedValue(prop.expr, values))) {
+    if (prop.kind === 'prop') {
+      fields.set(prop.key, seedValue(prop.value, values))
+      nonEmpty ||= prop.key !== '__proto__'
+      continue
+    }
+    const source = seedValue(prop.expr, values)
+    if (copySeedFields(fields, source)) {
+      // The union of possible fields can have keys even when one record is empty.
+      nonEmpty ||= source.length > 0 && source.every(nonEmptySeedRecord)
+    } else {
       hasSpread = true
       for (const [key, value] of fields) fields.set(key, value.concat(unknownSeedValue))
     }
   }
-  return [{ kind: 'record', fields, hasSpread }]
+  return [{ kind: 'record', fields, hasSpread, nonEmpty }]
 }
 
 function knownSeedRecord(option: SeedValueOption): option is Extract<SeedValueOption, { kind: 'record' }> {
   return typeof option === 'object' && option.kind === 'record' && !option.hasSpread && !option.fields.has('__proto__')
+}
+
+function nonEmptySeedRecord(option: SeedValueOption): boolean {
+  return knownSeedRecord(option) && option.nonEmpty
 }
 
 function copySeedFields(fields: Map<string, SeedValue>, source: SeedValue): boolean {
@@ -526,19 +539,33 @@ function callbackSeedBindings(method: SeedMethod, callback: Extract<ParsedExpr, 
   return visible
 }
 
-type SeedConsumer = 'seed-or-receiver' | 'strict-primitive' | 'other'
+type SeedConsumer = 'seed-or-receiver' | 'strict-primitive' | 'test' | 'other'
 
-/** A substituted reference can be projected or stored, but cannot be observed as an identity or coerced. */
+function unsafeLiteralValue(expr: ParsedExpr, values: SeedBindings, use: SeedConsumer): boolean {
+  if (use !== 'test' && use !== 'other') return false
+  const value = seedValue(expr, values)
+  if (!literalReference(value)) return false
+  if (use === 'other') return true
+  // Empty collections have different truthiness across template engines.
+  return !value.every(option => {
+    if (typeof option === 'string') return option === 'primitive'
+    return option.kind === 'array' ? option.exact && option.elements.length > 0 : nonEmptySeedRecord(option)
+  })
+}
+
+/** Literal references can be projected, stored or tested when their truthiness is portable. */
 function unsafeLiteralConsumer(expr: ParsedExpr, values: SeedBindings, use: SeedConsumer = 'seed-or-receiver'): boolean {
-  if (use === 'other' && literalReference(seedValue(expr, values))) return true
+  if (unsafeLiteralValue(expr, values, use)) return true
   // Closed data is constructed as a single value, including any nested literals.
   if (isLiteralData(expr)) return false
   switch (expr.kind) {
     case 'conditional':
-      return unsafeLiteralConsumer(expr.test, values, 'other') ||
+      return unsafeLiteralConsumer(expr.test, values, 'test') ||
         unsafeLiteralBranch(expr.consequent, values, use) || unsafeLiteralBranch(expr.alternate, values, use)
     case 'logical':
       return unsafeLiteralBranch(expr.left, values, use) || unsafeLiteralBranch(expr.right, values, use)
+    case 'unary':
+      return unsafeLiteralConsumer(expr.argument, values, expr.op === '!' ? 'test' : 'other')
     case 'member':
       return unsafeLiteralConsumer(expr.object, values)
     case 'index-access':
@@ -569,7 +596,7 @@ function unsafeRecordOperands(expr: Extract<ParsedExpr, { kind: 'object-literal'
 }
 
 function unsafeLiteralBranch(expr: ParsedExpr, values: SeedBindings, use: SeedConsumer): boolean {
-  return unsafeLiteralConsumer(expr, values, use === 'seed-or-receiver' ? use : 'other')
+  return unsafeLiteralConsumer(expr, values, use === 'strict-primitive' ? 'other' : use)
 }
 
 function unsafeBinaryOperands(expr: Extract<ParsedExpr, { kind: 'binary' }>, values: SeedBindings): boolean {

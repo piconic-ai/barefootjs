@@ -731,9 +731,7 @@ describe('module literal seeds', () => {
     'DATA[0] + 1',
     'DATA[0] < 1',
     'DATA[0] | 1',
-    '!DATA[0]',
     '`${DATA[0]}`',
-    "DATA[0] ? 'same' : 'different'",
     'String(DATA[0])',
     'String(...DATA)',
     'props.x[DATA]',
@@ -758,9 +756,41 @@ describe('module literal seeds', () => {
       .toMatchObject({ kind: 'opaque', cause: 'out-of-scope-free' })
   })
 
-  test('keeps an empty module array used as a conditional test on the stash path', () => {
-    expect(moduleObjectSeed("DATA[0] ? 'same' : 'different'", '', '[[]]'))
+  test.each([
+    ["DATA[props.key] ? props.label : 'missing'", '{ first: { id: 1 }, second: 0 }'],
+    ["DATA[props.key] ? props.label : 'missing'", '{ first: [1] }'],
+    ['!DATA[props.key]', '{ first: { id: 1 } }'],
+    ["(DATA[props.key] && true) ? props.label : 'missing'", '{ first: { id: 1 } }'],
+    ["(false || DATA[props.key]) ? props.label : 'missing'", '{ first: { id: 1 } }'],
+    ["(DATA[props.key] ?? false) ? props.label : 'missing'", '{ first: { id: 1 } }'],
+    ["(props.flag ? DATA[props.key] : false) ? props.label : 'missing'", '{ first: { id: 1 } }'],
+  ])('widens the non-empty literal reference test in %s over %s', (expression, data) => {
+    const plan = sample(`const [result] = createSignal(${expression})`,
+      'props: { key: string; label: string; flag: boolean }', data)
+    expect(step(plan, 'result')).toMatchObject({ kind: 'derived', widened: true })
+  })
+
+  test.each([
+    ["DATA[props.key] ? props.label : 'missing'", '{ first: { id: 1 }, second: {} }'],
+    ["DATA[props.key] ? props.label : 'missing'", '{ first: [] }'],
+    ['[] ? DATA[props.key].id : props.label', '{ first: { id: 1 } }'],
+    ['!DATA[props.key]', '{ first: {} }'],
+    ["(props.flag ? DATA[props.key] : []) ? props.label : 'missing'", '{ first: { id: 1 } }'],
+    ["(DATA[props.key] || []) ? props.label : 'missing'", '{ first: { id: 1 } }'],
+    ["({ ...props.more, ...DATA[props.key] }) ? props.label : 'missing'", '{ first: { id: 1 } }'],
+    ["({ ...(props.flag ? {} : DATA[props.key]) }) ? props.label : 'missing'", '{ first: { id: 1 } }'],
+    ["DATA.filter(row => row.id === props.key) ? props.label : 'missing'", "[{ id: 'first' }]"],
+  ])('keeps the possibly empty literal reference test in %s over %s opaque', (expression, data) => {
+    const plan = sample(`const [result] = createSignal(${expression})`,
+      'props: { key: string; label: string; flag: boolean; more: Record<string, number> }', data)
+    expect(step(plan, 'result'))
       .toMatchObject({ kind: 'opaque', cause: 'out-of-scope-free' })
+  })
+
+  test('keeps an array spread of unknown length used as a test opaque', () => {
+    const plan = sample("const [result] = createSignal([...props.items] ? DATA.first.id : 'missing')",
+      'props: { items: number[] }', '{ first: { id: 1 } }')
+    expect(step(plan, 'result')).toMatchObject({ kind: 'opaque' })
   })
 
   test.each([

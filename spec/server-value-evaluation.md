@@ -325,6 +325,11 @@ The analyzer does not yet record module-level property writes such as
 `O.k = 2` (#4045). Both substitution and strict evaluation can therefore see
 the initializer after such a write. S6a addresses both paths.
 
+A dynamic key outside the literal's own keys (an inherited member name such as
+`toString`) reads `undefined` on the template adapters. The declared prop type
+is the contract. S5a-4 leaves this behavior in place. A refusal for it belongs
+to the S5d/S6 work on key sets.
+
 An available memo declared before a signal can supply its seed. The plan moves
 the required memo chain immediately before the consuming signal and preserves
 the previous order elsewhere. A forward dependency or cycle keeps its previous
