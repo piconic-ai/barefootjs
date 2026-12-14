@@ -5290,6 +5290,29 @@
         "text"
       ]
     },
+    "data-table-filtering-demo-client": {
+      "kinds": [
+        "array-literal",
+        "array-method",
+        "arrow",
+        "call",
+        "identifier",
+        "literal",
+        "member",
+        "object-literal"
+      ],
+      "axes": [
+        "array-method:includes",
+        "array-method:toLowerCase",
+        "literal:number",
+        "literal:string"
+      ],
+      "contexts": [
+        "attribute",
+        "loop",
+        "text"
+      ]
+    },
     "data-table-selection-demo": {
       "kinds": [
         "array-literal",

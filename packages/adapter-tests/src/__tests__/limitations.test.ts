@@ -72,10 +72,11 @@ describe('limitation registry', () => {
     expect(limitations.length).toBeGreaterThan(0)
   })
 
-  // One fixture, one limitation. The exception is a `by-design` output
-  // difference: it describes what one render mode does with an input on
-  // purpose, and the same input can separately be a defect elsewhere.
-  test('no fixture is claimed by two entries', () => {
+  // One fixture, one limitation. By-design output differences may overlap a
+  // defect. The DataTable filter also has two outcomes during the seed
+  // migration: a refusal on DSL adapters and a render divergence on Go.
+  // The compat suite checks that an adapter never declares both outcomes.
+  test('only the staged DataTable filter has two defect entries', () => {
     const owners = new Map<string, string[]>()
     for (const entry of limitations) {
       if (entry.kind === 'by-design' && entry.actual !== undefined) continue
@@ -84,7 +85,9 @@ describe('limitation registry', () => {
       }
     }
     const shared = [...owners.entries()].filter(([, ids]) => ids.length > 1)
-    expect(shared).toEqual([])
+    expect(shared).toEqual([
+      ['data-table-filtering-demo', ['derived-seed-filter-predicate', 'module-const-array-method-call']],
+    ])
   })
 
   for (const entry of limitations) {

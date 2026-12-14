@@ -2023,6 +2023,7 @@ import type { JSXFixture } from '../src/types'
 import { fixture as comboboxFormDemo } from './combobox-form-demo'
 import { fixture as selectFormDemo } from './select-form-demo'
 import { fixture as dataTableFilteringDemo } from './data-table-filtering-demo'
+import { fixture as dataTableFilteringDemoClient } from './data-table-filtering-demo-client'
 import { fixture as dataTableSelectionDemo } from './data-table-selection-demo'
 import { fixture as staticNumberMemo } from './server-value-extra/server-value-extra-static-number-memo'
 import { fixture as staticNumberSignal } from './server-value-extra/server-value-extra-static-number-signal'
@@ -2045,6 +2046,7 @@ export const jsxFixtures: JSXFixture[] = [
   comboboxFormDemo,
   selectFormDemo,
   dataTableFilteringDemo,
+  dataTableFilteringDemoClient,
   dataTableSelectionDemo,
   staticNumberMemo,
   staticNumberSignal,

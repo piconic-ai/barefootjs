@@ -40,6 +40,7 @@ export const spec: SharedFixtureSpec = {
   id: 'data-table',
   componentName: 'DataTablePreviewDemo',
   sourceFile: 'data-table-demo',
+  escapes: [{ fixture: 'data-table-filtering-demo-client', kind: 'client-directive' }],
   description:
     'site/ui DataTable demo — keyed-loop reorder on sort: column-header clicks resort the memo and the runtime reorders rows in place',
   interactions: [

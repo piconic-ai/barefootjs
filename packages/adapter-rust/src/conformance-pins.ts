@@ -10,6 +10,9 @@
 import type { ConformancePins } from '@barefootjs/jsx'
 
 export const conformancePins: ConformancePins = {
+  'data-table': [{ code: 'BF101', severity: 'error', limitation: 'derived-seed-filter-predicate' }],
+  'data-table-filtering-demo': [{ code: 'BF101', severity: 'error', limitation: 'derived-seed-filter-predicate' }],
+  'data-table-selection-demo': [{ code: 'BF101', severity: 'error', limitation: 'derived-seed-filter-predicate' }],
   // Server-read seeds refused by the settled plan.
   'memo-typeof-block-statements': [{ code: 'BF101', severity: 'error', limitation: 'statement-body' }],
   'module-const-array-spread-unresolved': [{ code: 'BF101', severity: 'error', limitation: 'unbound-name' }],
