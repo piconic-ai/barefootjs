@@ -2,9 +2,9 @@ import { createFixture } from '../src/types'
 
 /**
  * A block-bodied memo with more than one statement computing `typeof` of a prop
- * (#3981): `const t = typeof props.x; return t`. The block parse leaves the
- * statement out and no single expression stands for the block, so it renders
- * empty where Hono renders `string`, with no diagnostic.
+ * (#3981): `const t = typeof props.x; return t`. Hono renders `string`.
+ * The settled seed plan reports BF101 on the template adapters because
+ * the memo body requires statements at render time.
  */
 export const fixture = createFixture({
   id: 'memo-typeof-block-statements',
@@ -21,6 +21,7 @@ export function MemoTypeofBlockStatements(props: { x: string }) {
 }
 `,
   props: { x: 'q' },
+  escapes: [{ kind: 'client-directive', fixture: 'memo-typeof-block-statements-client' }],
   expectedHtml: `
     <p bf-s="test" bf="s1"><!--bf:s0-->string<!--/--></p>
   `,

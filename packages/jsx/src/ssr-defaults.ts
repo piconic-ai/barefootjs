@@ -1198,6 +1198,8 @@ function evalLogical(node: ts.BinaryExpression, op: ts.LogicalOperator | ts.Synt
 function evalArrow(node: ts.ArrowFunction, { memoComputation, ...ctx }: EvalContext): EvalResult {
   if (node.parameters.length !== 0 || (ctx.strict && !memoComputation)) return UNRESOLVED
   if (!ts.isBlock(node.body)) return evaluateNode(node.body, ctx)
+  // An empty memo block has no render-time statements and returns undefined.
+  if (ctx.strict && node.body.statements.length === 0) return undefined
   const localCtx = { ...ctx, bindings: functionBodyBindings(ctx.bindings, node.body.statements) }
   const result = evalStatementsForReturn(node.body.statements, localCtx)
   return result === NO_RETURN ? UNRESOLVED : result

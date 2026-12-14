@@ -126,30 +126,13 @@ export const renderDivergences: RenderDivergences = {
   'server-value-component-const-module-map-false': { limitation: 'module-const-array-method-call' },
   'server-value-component-const-object-values-reduce': { limitation: 'module-record-values-reduction' },
   'server-value-component-const-void-nullish': { limitation: 'memo-void-operand' },
-  'server-value-memo-body-date-day': { limitation: 'constructed-date-member' },
-  'server-value-memo-body-date-month': { limitation: 'constructed-date-member' },
-  'server-value-memo-body-imported-helper': { limitation: 'imported-helper-initial-value' },
-  'server-value-memo-body-local-array-relational': { limitation: 'block-memo-local-mutation' },
-  'server-value-memo-body-module-helper-argument': { limitation: 'module-helper-argument-seed' },
   'server-value-memo-body-module-math-round': { limitation: 'module-number-rounded-seed' },
-  'server-value-memo-body-object-values-reduce': { limitation: 'module-record-values-reduction' },
-  'server-value-memo-body-statement-loop': { limitation: 'block-memo-local-mutation' },
-  'server-value-memo-body-statement-reassignment': { limitation: 'block-memo-local-mutation' },
-  'server-value-signal-seed-date-day': { limitation: 'constructed-date-member' },
-  'server-value-signal-seed-date-month': { limitation: 'constructed-date-member' },
-  'server-value-signal-seed-imported-helper': { limitation: 'imported-helper-initial-value' },
-  'server-value-signal-seed-module-helper-argument': { limitation: 'module-helper-argument-seed' },
   'server-value-signal-seed-module-map-false': { limitation: 'module-const-array-method-call' },
   'server-value-signal-seed-module-math-round': { limitation: 'module-number-rounded-seed' },
   'server-value-signal-seed-module-record-prop': { limitation: 'module-record-prop-lookup' },
-  'server-value-signal-seed-object-values-reduce': { limitation: 'module-record-values-reduction' },
   'server-value-signal-seed-void-nullish': { limitation: 'memo-void-operand' },
   'server-value-extra-earlier-memo-signal': { limitation: 'signal-seed-earlier-memo' },
-  'server-value-extra-module-object-identity': { limitation: 'module-object-identity-seed' },
-  'server-value-extra-module-object-getter-alias': { limitation: 'module-object-identity-seed' },
-  'server-value-extra-module-loose-array-equality': { limitation: 'module-object-identity-seed' },
   'server-value-extra-module-record-truthiness': { limitation: 'module-record-prop-lookup' },
-  'server-value-extra-provider-context': { limitation: 'provider-context-memo' },
   'server-value-child-prop-at-or': { limitation: 'static-seed-fallback-over-unresolved' },
   'server-value-component-const-filter-length': { limitation: 'component-const-callback-array-method' },
   'server-value-memo-body-at-or': { limitation: 'static-seed-fallback-over-unresolved' },
@@ -172,9 +155,6 @@ export const renderDivergences: RenderDivergences = {
   // computes: the constructor leaves it unseeded, so the slot renders empty.
   'memo-block-branch-local-scope': { limitation: 'block-memo-static-value-unseeded' },
   'memo-block-var-redeclare': { limitation: 'block-memo-static-value-unseeded' },
-  // A block memo computing `typeof` in a local before its `return`: the
-  // memo is left uncomputed, so the slot renders empty.
-  'memo-typeof-block-statements': { limitation: 'memo-block-unlowered-operator' },
   // A memo body falling back from `void 0`: the constructor has no value
   // for the memo, so the slot renders empty.
   'memo-void-nullish-fallback': { limitation: 'memo-void-operand' },
@@ -206,9 +186,6 @@ export const renderDivergences: RenderDivergences = {
   // reads the prop as nil, with or without optional chaining.
   'optional-chain-signal-seed': { limitation: 'signal-seed-local-helper-member-read' },
   'optional-chain-signal-seed-index': { limitation: 'signal-seed-local-helper-member-read' },
-  // A module array const spreading a value no compile-time evaluator
-  // computes (`[...new Set(['y', 'y']), 'z']`): a memo reading it renders empty.
-  'module-const-array-spread-unresolved': { limitation: 'module-const-array-spread-unresolved' },
   // A signal seeded from a member of a module literal array const
   // (`createSignal(ALL.length)`) bakes the seed type's zero value.
   'module-const-array-member-signal-seed': { limitation: 'module-const-array-member-signal-seed' },

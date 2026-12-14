@@ -66,8 +66,9 @@ const refusalReasons = {
 export type SeedRefuseReason = LegacySeedRefuseReason | typeof refusalReasons[SeedRefuseCause]
 
 type SeedBindingStep = { name: string; origin: 'signal' | 'memo' | 'prop'; loc?: SourceLocation }
+type RefusalDetails = { frees?: string[]; shape?: string }
 type SeedCandidate = Exclude<SsrSeedStep, { kind: 'unread' | 'refuse' }>
-  | (SeedBindingStep & { kind: 'refuse'; cause: SeedRefuseCause })
+  | (SeedBindingStep & RefusalDetails & { kind: 'refuse'; cause: SeedRefuseCause })
 
 /**
  * One binding in dependency order (dependent prop defaults, signals, memos,
@@ -90,7 +91,7 @@ type SeedCandidate = Exclude<SsrSeedStep, { kind: 'unread' | 'refuse' }>
  * - `static`: the strict value, stored in the stash for each render.
  * - `unread`: an unlowerable seed with no transitive server read.
  * - `refuse`: an unlowerable seed with a cause-based or legacy-pass reason.
- *   Both kinds still enter scope for later steps and keep stash seeding.
+ *   The binding still enters scope for later steps. Template adapters report BF101.
  */
 export type SsrSeedStep = { loc?: SourceLocation } & (
   | { kind: 'env-reader'; name: string; reader: Omit<EnvSignalReader, 'methods'> & { methods: readonly string[] } }
@@ -107,7 +108,7 @@ export type SsrSeedStep = { loc?: SourceLocation } & (
       serverRead: boolean
     }
   | { kind: 'static'; name: string; origin: 'signal' | 'memo' | 'prop'; value: JsonValue; encoding?: 'undefined-members'; serverRead: boolean }
-  | (SeedBindingStep & ({ kind: 'unread' } | { kind: 'refuse'; reason: SeedRefuseReason }))
+  | (SeedBindingStep & ({ kind: 'unread' } | (RefusalDetails & { kind: 'refuse'; reason: SeedRefuseReason })))
 )
 
 export interface SsrSeedPlan {
@@ -143,13 +144,23 @@ function classify(
   available: ReadonlySet<string>,
 ): SeedCandidate {
   const refused = { kind: 'refuse', name, origin } as const
-  if (!isSupportedValue(parsed).supported) return { ...refused, cause: 'unsupported-shape' }
+  const support = isSupportedValue(parsed)
+  if (!support.supported) {
+    return { ...refused, cause: 'unsupported-shape', shape: refusalShape(parsed, support.reason) }
+  }
   const frees = freeIdentifiers(parsed)
   if (frees === null) return { ...refused, cause: 'unanalyzable-free-set' }
-  for (const free of frees) {
-    if (!available.has(free)) return { ...refused, cause: 'out-of-scope-free' }
-  }
+  const unbound = [...frees].filter(free => !available.has(free))
+  if (unbound.length) return { ...refused, cause: 'out-of-scope-free', frees: unbound }
   return { kind: 'derived', name, origin, expr, parsed, frees: [...frees], serverRead: false }
+}
+
+/** Keep the shape detail separate from the recorder's context-dependent suggestion. */
+function refusalShape(parsed: ParsedExpr, reason?: string): string | undefined {
+  if (reason === 'Unsupported syntax: NewExpression') return 'a new expression'
+  if (reason?.includes('Block body cannot be normalized')) return 'a block-bodied callback'
+  if (reason && !reason.includes('@client')) return reason
+  return parsed.kind === 'unsupported' ? undefined : parsed.kind
 }
 
 export type JsonValue = null | boolean | number | string | JsonValue[] | { [key: string]: JsonValue }
@@ -195,7 +206,7 @@ export function finalizeSeedReads(metadata: IRMetadata, reads: ReadonlyMap<strin
       step.serverRead = serverRead
     } else if (serverRead) {
       seeds ??= evaluateSeeds(metadata, { strict: true })
-      const proven = staticSeedFor(step, seeds)
+      const proven = staticSeedFor(step, seeds, seeds[step.origin === 'signal' ? 'signals' : 'memos'].get(step.name) === undefined)
       if (proven) steps[index] = { ...proven, serverRead, ...(step.loc && { loc: step.loc }) }
     }
   }
@@ -961,10 +972,12 @@ export function computeSsrSeedPlan(metadata: IRMetadata): SsrSeedPlan {
   return plan
 }
 
-/** The exact cause is only needed while retrying scope failures. */
+/** Retain the diagnostic details after retrying scope failures. */
 function seedStep(candidate: SeedCandidate): SsrSeedStep {
   if (candidate.kind !== 'refuse') return candidate
   const { cause, ...step } = candidate
+  if (cause === 'elided-getter') return { ...step, reason: refusalReasons[cause], shape: 'an elided getter' }
+  if (cause === 'empty-init') return { ...step, reason: refusalReasons[cause], shape: 'an empty initializer' }
   return { ...step, reason: refusalReasons[cause] }
 }
 
@@ -1012,6 +1025,7 @@ function widenSeedSteps(metadata: IRMetadata, steps: SeedCandidate[], baseScope:
     if (step.kind === 'refuse' && parsed) {
       const widened = classify(step.name, step.origin, stringifyParsedExpr(parsed), parsed, available)
       if (widened.kind === 'derived') result = { ...widened, widened: true }
+      else if (widened.kind === 'refuse' && widened.cause === 'out-of-scope-free') result = widened
     }
     rememberGetter(step, parsed, getterValues)
     available.add(step.name)

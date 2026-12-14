@@ -26,7 +26,7 @@ import { evaluatedWalkContext, walkEvaluated, type EvaluatedAt, type EvaluatedWa
 import { freeIdentifiers, type ParsedExpr, type ParsedStatement } from './expression-parser.ts'
 import { isEventHandlerName } from './event-handler-name.ts'
 import { localBindings, localCall, type LocalBinding, type LocalBindingResolver, type LocalScope } from './local-call-body.ts'
-import { BindingScope } from './scope/binding-scope.ts'
+import { BindingScope, type ScopeBinding } from './scope/binding-scope.ts'
 import { walkTemplatePositions, type TemplatePosition } from './template-position-walk.ts'
 import type { ComponentIR, SourceLocation } from './types.ts'
 
@@ -98,7 +98,7 @@ export interface ServerReadWalkOptions {
    * when unset. A walk that stops at some declarations still visits them.
    */
   followsThrough?: (read: ServerRead) => boolean
-  /** The positions the walk starts from; every position when unset. */
+  /** The positions the walk starts from; row-local initializers can also be reached through their bindings. */
   startsAt?: (position: TemplatePosition) => boolean
 }
 
@@ -130,14 +130,43 @@ export function walkServerReads(ir: ComponentIR, visit: (read: ServerRead) => vo
     }
   }
 
-  const component = BindingScope.forComponent(ir.metadata.propsObjectName ?? null)
-  walkTemplatePositions(ir.root, (position) => {
-    const { expr, scope, attrName } = position
-    if (attrName !== undefined && isEventHandlerName(attrName)) return
-    if (startsAt && !startsAt(position)) return
-    followReads(readsOf(expr, undefined, { scope: scope ?? component, from: 'component' }, ctx), 'component')
-  }, component)
+  walkPositionReads(ir, ctx, startsAt, reads => followReads(reads, 'component'))
   for (let next = pending.pop(); next; next = pending.pop()) followReads(next.reads, next.from)
+}
+
+function walkPositionReads(
+  ir: ComponentIR,
+  ctx: EvaluatedWalkContext,
+  startsAt: ServerReadWalkOptions['startsAt'],
+  visit: (reads: Reads) => void,
+): void {
+  const component = BindingScope.forComponent(ir.metadata.propsObjectName ?? null)
+  const initializers = new Map<ScopeBinding, { expr: ParsedExpr; at: EvaluatedAt }>()
+  const pending: Array<{ expr: ParsedExpr; at: EvaluatedAt }> = []
+  const followLocal = (binding: ScopeBinding) => {
+    const initializer = initializers.get(binding)
+    if (!initializer) return
+    initializers.delete(binding)
+    pending.push(initializer)
+  }
+
+  walkTemplatePositions(ir.root, (position) => {
+    const { expr, scope = component, attrName, preambleName } = position
+    if (attrName !== undefined && isEventHandlerName(attrName)) return
+    const at = { scope, from: 'component' } as const
+    if (!startsAt) {
+      visit(readsOf(expr, undefined, at, ctx))
+      return
+    }
+    // Initializers precede the row's children. Keep their lexical scope so a
+    // child prop can follow a local even when the prop is in a nested row.
+    const binding = preambleName !== undefined ? scope.lookup(preambleName)?.binding : undefined
+    if (binding) initializers.set(binding, { expr, at })
+    if (startsAt(position)) visit(readsOf(expr, undefined, at, ctx, followLocal))
+  }, component)
+  for (let next = pending.pop(); next; next = pending.pop()) {
+    visit(readsOf(next.expr, undefined, next.at, ctx, followLocal))
+  }
 }
 
 /** Whether reading `binding` reads its declaration: a function only where it is called. */
@@ -188,13 +217,23 @@ function followedDeclaration(binding: LocalBinding): Followed | null {
  * what its body does. A function called by its own name is followed as its
  * declaration instead.
  */
-function readsOf(expr: ParsedExpr | undefined, fallback: ReadonlySet<string> | undefined, at: EvaluatedAt, ctx: EvaluatedWalkContext): Reads {
+function readsOf(
+  expr: ParsedExpr | undefined,
+  fallback: ReadonlySet<string> | undefined,
+  at: EvaluatedAt,
+  ctx: EvaluatedWalkContext,
+  followLocal?: (binding: ScopeBinding) => void,
+): Reads {
   // An IR that went through JSON holds no `Set`: such a declaration reads nothing here.
   if (!expr || !freeIdentifiers(expr)) return { names: fallback instanceof Set ? fallback : [], called: new Set(), expr: undefined }
   const names = new Set<string>()
   const called = new Set<string>()
   walkEvaluated(expr, at, { ...ctx, entered: new Set() }, (e, eAt) => {
-    if (e.kind === 'identifier' && !eAt.scope.isBound(e.name)) names.add(e.name)
+    if (e.kind === 'identifier') {
+      const local = eAt.scope.lookup(e.name)
+      if (local) followLocal?.(local.binding)
+      else names.add(e.name)
+    }
     if (e.kind === 'call' && e.args.length === 0 && e.callee.kind === 'identifier' && !eAt.scope.isBound(e.callee.name)) {
       called.add(e.callee.name)
     }

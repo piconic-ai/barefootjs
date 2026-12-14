@@ -1364,10 +1364,8 @@ function slotReadOf(parsed: ParsedExpr, analyzer: AnalyzerContext, scope: Bindin
 /**
  * Set `slotRead` on every child-position expression and `forwardsSlot` on
  * every component prop whose value is a bare read of one of the component's
- * own props, for the scope-unit pass (`scope-units.ts`). It reaches what
- * `attachParsedExpressions` does not: the JSX a component prop carries
- * (`header={<h1>{children}</h1>}`). It reuses `parsed` where one is attached, parses
- * otherwise, and leaves `parsed` as it is, so no other consumer sees a change.
+ * own props, for the scope-unit pass (`scope-units.ts`). It reuses `parsed`
+ * where one is attached and parses otherwise.
  */
 function attachSlotReads(root: IRNode, analyzer: AnalyzerContext): void {
   const read = (text: string, parsed: ParsedExpr | undefined, scope: BindingScope): string | null => {
@@ -1406,8 +1404,7 @@ function attachSlotReads(root: IRNode, analyzer: AnalyzerContext): void {
  * Attach `parsed` to every expression-valued attribute / prop so adapters can
  * lower from the tree instead of re-parsing the string. Element attrs,
  * component props (e.g. `opts={{ … }}` → Go map), and a provider's `value`
- * prop all carry it; only `expression` values do (a `spread` / `template`
- * value can't be the inline object literal the consumers read).
+ * prop all carry it. Spreads also carry a parse of their bag expression.
  */
 function attachParsedAttrValues(
   node: IRNode,
@@ -1430,7 +1427,7 @@ function attachParsedAttrValues(
   if (node.type === 'element') {
     for (const attr of node.attrs) attach(attr.value, true)
   } else if (node.type === 'component') {
-    for (const prop of node.props) attach(prop.value, false)
+    for (const prop of node.props) attach(prop.value, true)
   } else if (node.type === 'provider') {
     attach(node.valueProp.value, false)
   }
@@ -1466,6 +1463,7 @@ function attachParsedExpressions(node: IRNode, analyzer: AnalyzerContext, scope:
   }
   attachParsedAttrValues(node, parse, parseValue,
     parsed => resolveCallbackMethodFunctionReferences(parsed, analyzer, bound))
+  attachParsedJsxProps(node, analyzer, scope)
   switch (node.type) {
     case 'element':
     case 'component':
@@ -1516,6 +1514,15 @@ function attachParsedExpressions(node: IRNode, analyzer: AnalyzerContext, scope:
       attachParsedExpressions(node.consequent, analyzer, scope)
       if (node.alternate) attachParsedExpressions(node.alternate, analyzer, scope)
       break
+  }
+}
+
+// Parse nested expressions in JSX-valued component props in the enclosing scope.
+function attachParsedJsxProps(node: IRNode, analyzer: AnalyzerContext, scope: BindingScope): void {
+  if (node.type !== 'component') return
+  for (const prop of node.props) {
+    if (prop.value.kind !== 'jsx-children') continue
+    for (const child of prop.value.children) attachParsedExpressions(child, analyzer, scope)
   }
 }
 

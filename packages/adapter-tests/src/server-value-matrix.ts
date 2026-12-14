@@ -55,7 +55,7 @@ const rows = 'const ROWS = [{ id: 1 }, { id: 2 }]'
 
 export const SHAPES: readonly Shape[] = [
   {
-    id: 'statement-loop', positions: memoOnly, props: {},
+    id: 'statement-loop', clientEscape: ['memo-body'], positions: memoOnly, props: {},
     preamble: "const LIST = ['red', 'blue']",
     expression: `{
     const parts: string[] = []
@@ -64,7 +64,7 @@ export const SHAPES: readonly Shape[] = [
   }`,
   },
   {
-    id: 'statement-reassignment', positions: memoOnly, ...requiredX,
+    id: 'statement-reassignment', clientEscape: ['memo-body'], positions: memoOnly, ...requiredX,
     expression: `{
     let c = 'a'
     if (props.x) c += props.x
@@ -72,7 +72,7 @@ export const SHAPES: readonly Shape[] = [
   }`,
   },
   {
-    id: 'local-array-relational', positions: memoOnly, ...requiredX,
+    id: 'local-array-relational', clientEscape: ['memo-body'], positions: memoOnly, ...requiredX,
     expression: `{
     const parts: string[] = []
     if (props.x) parts.push(props.x)
@@ -100,18 +100,18 @@ export const SHAPES: readonly Shape[] = [
     preamble: 'const A = 0.56', expression: 'Math.round(10 * A)',
   },
   {
-    id: 'module-helper-argument', clientEscape: ['component-const'], positions: valuePositions, propType: '{ n: number }', props: { n: 6 },
+    id: 'module-helper-argument', clientEscape: ['memo-body', 'signal-seed', 'component-const'], positions: valuePositions, propType: '{ n: number }', props: { n: 6 },
     preamble: 'const f = (n: number) => n + 1', expression: 'f(props.n)',
   },
   {
-    id: 'imported-helper', positions: valuePositions, props: {},
+    id: 'imported-helper', clientEscape: ['memo-body', 'signal-seed'], positions: valuePositions, props: {},
     preamble: "import { initialValue } from './values'", expression: 'initialValue()',
     components: { './values.tsx': 'export const initialValue = () => 9\nexport function Value() { return <p>{initialValue()}</p> }' },
   },
-  { id: 'date-month', positions: valuePositions, expression: 'new Date(2020, 1, 15).getMonth()', props: {} },
-  { id: 'date-day', positions: valuePositions, expression: 'new Date(2020, 1, 15).getDate()', props: {} },
+  { id: 'date-month', clientEscape: ['memo-body', 'signal-seed'], positions: valuePositions, expression: 'new Date(2020, 1, 15).getMonth()', props: {} },
+  { id: 'date-day', clientEscape: ['memo-body', 'signal-seed'], positions: valuePositions, expression: 'new Date(2020, 1, 15).getDate()', props: {} },
   {
-    id: 'object-values-reduce', positions: valuePositions, props: {},
+    id: 'object-values-reduce', clientEscape: ['memo-body', 'signal-seed'], positions: valuePositions, props: {},
     preamble: 'const COUNTS = { a: 2, b: 5 }', expression: 'Object.values(COUNTS).reduce((s, n) => s + n, 0)',
   },
   { id: 'void-nullish', positions: ['signal-seed', 'component-const'], expression: "(void 0) ?? 'a'", props: {} },
@@ -141,13 +141,23 @@ export const WITHHELD = [
 
 export const serverValueWitnesses: ReadonlySet<string> = new Set([
   ...serverValueFixtures.map(fixture => fixture.id),
+  'server-value-filter-predicate-memo',
+  'server-value-filter-predicate-memo-client',
+  'module-const-array-spread-unresolved',
+  'module-const-array-spread-unresolved-client',
+  'memo-typeof-block-statements',
+  'memo-typeof-block-statements-client',
   'server-value-extra-earlier-memo-signal',
   'server-value-extra-module-object-identity',
+  'server-value-extra-module-object-identity-client',
   'server-value-extra-module-object-getter-alias',
+  'server-value-extra-module-object-getter-alias-client',
   'server-value-extra-module-loose-array-equality',
+  'server-value-extra-module-loose-array-equality-client',
   'server-value-extra-module-record-index-compare',
   'server-value-extra-module-record-truthiness',
   'server-value-extra-provider-context',
+  'server-value-extra-provider-context-client',
   'server-value-extra-static-number-memo',
   'server-value-extra-static-number-signal',
   'combobox-form-demo',

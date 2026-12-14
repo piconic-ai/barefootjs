@@ -9675,6 +9675,7 @@
     },
     "jsx-element-prop-fragment-conditional": {
       "kinds": [
+        "call",
         "identifier",
         "literal",
         "member"
@@ -9683,6 +9684,7 @@
         "literal:boolean"
       ],
       "contexts": [
+        "condition",
         "text"
       ]
     },
@@ -9698,6 +9700,7 @@
     },
     "jsx-element-prop-renamed-destructure": {
       "kinds": [
+        "call",
         "identifier",
         "literal"
       ],
@@ -9705,11 +9708,13 @@
         "literal:boolean"
       ],
       "contexts": [
+        "condition",
         "text"
       ]
     },
     "jsx-element-prop-rest-bag-dynamic": {
       "kinds": [
+        "call",
         "identifier",
         "literal",
         "member"
@@ -9718,6 +9723,7 @@
         "literal:boolean"
       ],
       "contexts": [
+        "condition",
         "text"
       ]
     },
@@ -14353,6 +14359,16 @@
         "text"
       ]
     },
+    "memo-typeof-block-statements-client": {
+      "kinds": [
+        "call",
+        "identifier"
+      ],
+      "axes": [],
+      "contexts": [
+        "text"
+      ]
+    },
     "memo-typeof-child-prop": {
       "kinds": [
         "call",
@@ -14812,6 +14828,22 @@
       ]
     },
     "module-const-array-spread-unresolved": {
+      "kinds": [
+        "array-literal",
+        "call",
+        "identifier",
+        "literal",
+        "member",
+        "unsupported"
+      ],
+      "axes": [
+        "literal:string"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "module-const-array-spread-unresolved-client": {
       "kinds": [
         "array-literal",
         "call",
@@ -23124,6 +23156,26 @@
         "text"
       ]
     },
+    "server-value-extra-module-loose-array-equality-client": {
+      "kinds": [
+        "array-literal",
+        "binary",
+        "call",
+        "conditional",
+        "identifier",
+        "literal",
+        "member"
+      ],
+      "axes": [
+        "binary:==",
+        "literal:number",
+        "literal:string",
+        "member:computed"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
     "server-value-extra-module-object-getter-alias": {
       "kinds": [
         "array-literal",
@@ -23145,7 +23197,50 @@
         "text"
       ]
     },
+    "server-value-extra-module-object-getter-alias-client": {
+      "kinds": [
+        "array-literal",
+        "binary",
+        "call",
+        "conditional",
+        "identifier",
+        "literal",
+        "member",
+        "object-literal"
+      ],
+      "axes": [
+        "binary:===",
+        "literal:number",
+        "literal:string",
+        "member:computed"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
     "server-value-extra-module-object-identity": {
+      "kinds": [
+        "array-literal",
+        "binary",
+        "call",
+        "conditional",
+        "identifier",
+        "literal",
+        "member",
+        "object-literal"
+      ],
+      "axes": [
+        "binary:===",
+        "literal:boolean",
+        "literal:number",
+        "literal:string",
+        "member:computed"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "server-value-extra-module-object-identity-client": {
       "kinds": [
         "array-literal",
         "binary",
@@ -23219,6 +23314,21 @@
         "text"
       ]
     },
+    "server-value-extra-provider-context-client": {
+      "kinds": [
+        "call",
+        "identifier",
+        "literal",
+        "member",
+        "object-literal"
+      ],
+      "axes": [
+        "literal:string"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
     "server-value-extra-static-number-memo": {
       "kinds": [
         "binary",
@@ -23246,6 +23356,43 @@
         "literal:number"
       ],
       "contexts": [
+        "text"
+      ]
+    },
+    "server-value-filter-predicate-memo": {
+      "kinds": [
+        "binary",
+        "call",
+        "identifier",
+        "literal",
+        "member"
+      ],
+      "axes": [
+        "binary:>",
+        "literal:number"
+      ],
+      "contexts": [
+        "attribute",
+        "loop",
+        "text"
+      ]
+    },
+    "server-value-filter-predicate-memo-client": {
+      "kinds": [
+        "arrow",
+        "binary",
+        "call",
+        "identifier",
+        "literal",
+        "member"
+      ],
+      "axes": [
+        "binary:>",
+        "literal:number"
+      ],
+      "contexts": [
+        "attribute",
+        "loop",
         "text"
       ]
     },
@@ -23294,7 +23441,31 @@
         "text"
       ]
     },
+    "server-value-memo-body-date-day-client": {
+      "kinds": [
+        "call",
+        "identifier",
+        "member",
+        "unsupported"
+      ],
+      "axes": [],
+      "contexts": [
+        "text"
+      ]
+    },
     "server-value-memo-body-date-month": {
+      "kinds": [
+        "call",
+        "identifier",
+        "member",
+        "unsupported"
+      ],
+      "axes": [],
+      "contexts": [
+        "text"
+      ]
+    },
+    "server-value-memo-body-date-month-client": {
       "kinds": [
         "call",
         "identifier",
@@ -23332,6 +23503,20 @@
         "text"
       ]
     },
+    "server-value-memo-body-imported-helper-client": {
+      "kinds": [
+        "arrow",
+        "call",
+        "identifier",
+        "literal"
+      ],
+      "axes": [
+        "literal:number"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
     "server-value-memo-body-length": {
       "kinds": [
         "call",
@@ -23344,6 +23529,27 @@
       ]
     },
     "server-value-memo-body-local-array-relational": {
+      "kinds": [
+        "array-literal",
+        "array-method",
+        "binary",
+        "call",
+        "conditional",
+        "identifier",
+        "literal",
+        "member"
+      ],
+      "axes": [
+        "array-method:join",
+        "binary:>",
+        "literal:number",
+        "literal:string"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "server-value-memo-body-local-array-relational-client": {
       "kinds": [
         "array-literal",
         "array-method",
@@ -23431,6 +23637,23 @@
       ]
     },
     "server-value-memo-body-module-helper-argument": {
+      "kinds": [
+        "arrow",
+        "binary",
+        "call",
+        "identifier",
+        "literal",
+        "member"
+      ],
+      "axes": [
+        "binary:+",
+        "literal:number"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "server-value-memo-body-module-helper-argument-client": {
       "kinds": [
         "arrow",
         "binary",
@@ -23553,6 +23776,24 @@
         "text"
       ]
     },
+    "server-value-memo-body-object-values-reduce-client": {
+      "kinds": [
+        "arrow",
+        "binary",
+        "call",
+        "identifier",
+        "literal",
+        "member",
+        "object-literal"
+      ],
+      "axes": [
+        "binary:+",
+        "literal:number"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
     "server-value-memo-body-statement-loop": {
       "kinds": [
         "array-literal",
@@ -23569,7 +23810,36 @@
         "text"
       ]
     },
+    "server-value-memo-body-statement-loop-client": {
+      "kinds": [
+        "array-literal",
+        "array-method",
+        "call",
+        "identifier",
+        "literal"
+      ],
+      "axes": [
+        "array-method:join",
+        "literal:string"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
     "server-value-memo-body-statement-reassignment": {
+      "kinds": [
+        "call",
+        "identifier",
+        "literal"
+      ],
+      "axes": [
+        "literal:string"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "server-value-memo-body-statement-reassignment-client": {
       "kinds": [
         "call",
         "identifier",
@@ -23752,7 +24022,31 @@
         "text"
       ]
     },
+    "server-value-signal-seed-date-day-client": {
+      "kinds": [
+        "call",
+        "identifier",
+        "member",
+        "unsupported"
+      ],
+      "axes": [],
+      "contexts": [
+        "text"
+      ]
+    },
     "server-value-signal-seed-date-month": {
+      "kinds": [
+        "call",
+        "identifier",
+        "member",
+        "unsupported"
+      ],
+      "axes": [],
+      "contexts": [
+        "text"
+      ]
+    },
+    "server-value-signal-seed-date-month-client": {
       "kinds": [
         "call",
         "identifier",
@@ -23777,6 +24071,20 @@
       ]
     },
     "server-value-signal-seed-imported-helper": {
+      "kinds": [
+        "arrow",
+        "call",
+        "identifier",
+        "literal"
+      ],
+      "axes": [
+        "literal:number"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "server-value-signal-seed-imported-helper-client": {
       "kinds": [
         "arrow",
         "call",
@@ -23845,6 +24153,23 @@
       ]
     },
     "server-value-signal-seed-module-helper-argument": {
+      "kinds": [
+        "arrow",
+        "binary",
+        "call",
+        "identifier",
+        "literal",
+        "member"
+      ],
+      "axes": [
+        "binary:+",
+        "literal:number"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "server-value-signal-seed-module-helper-argument-client": {
       "kinds": [
         "arrow",
         "binary",
@@ -23950,6 +24275,24 @@
       ]
     },
     "server-value-signal-seed-object-values-reduce": {
+      "kinds": [
+        "arrow",
+        "binary",
+        "call",
+        "identifier",
+        "literal",
+        "member",
+        "object-literal"
+      ],
+      "axes": [
+        "binary:+",
+        "literal:number"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "server-value-signal-seed-object-values-reduce-client": {
       "kinds": [
         "arrow",
         "binary",

@@ -17,7 +17,7 @@ function liveIR(body: string, jsx: string, preamble = ''): ComponentIR {
   const source = `'use client'
     import { createSignal, createMemo } from '@barefootjs/client'
     ${preamble}
-    export function Demo(props: { label?: string }) {
+    export function Demo(props: { label?: string; n: number; rows: number[] }) {
       ${body}
       return ${jsx}
     }`
@@ -57,7 +57,7 @@ test.each(cases)('$title', row => {
     ...(row.reason && { reason: row.reason }),
     ...(row.kind === 'static' && { value: row.value, serverRead: true }),
   }
-  expect(ir.metadata.ssrSeedPlan?.steps).toContainEqual(expected)
+  expect(ir.metadata.ssrSeedPlan?.steps.find(step => step.name === 'value')).toMatchObject(expected)
 })
 
 test.each([
@@ -78,4 +78,38 @@ test('a derived seed records the server read', () => {
   const ir = liveIR('const [value] = createSignal(props.label)', render)
   expect(ir.metadata.ssrSeedPlan?.steps).toMatchObject([{ kind: 'derived', serverRead: true }])
   expect(ir.metadata).not.toHaveProperty('serverValueShadow')
+})
+
+const filterLoop = '<ul>{props.rows.filter(row => row > cutoff()).map(row => <li key={row}>{row}</li>)}</ul>'
+const statementCutoff = 'const cutoff = createMemo(() => { let value = 1; value += props.n; return value })'
+
+test.each([
+  [statementCutoff, { kind: 'refuse', reason: 'statement-body' }],
+  ['const cutoff = createMemo(() => props.n + 1)', { kind: 'derived', serverRead: true }],
+  ['const cutoff = createMemo(() => 3)', { kind: 'static', value: 3, serverRead: true }],
+])('settles a memo read only in a loop filter: %s', (declaration, expected) => {
+  const ir = liveIR(declaration, filterLoop)
+  expect(ir.metadata.ssrSeedPlan?.steps.find(step => step.name === 'cutoff')).toMatchObject(expected)
+})
+
+test('a filter parameter shadows a memo only inside the predicate', () => {
+  const ir = liveIR(statementCutoff,
+    '<ul>{props.rows.filter(cutoff => cutoff > 0).map(row => <li key={row}>{row}</li>)}</ul>')
+  expect(ir.metadata.ssrSeedPlan?.steps.find(step => step.name === 'cutoff')).toMatchObject({ kind: 'unread' })
+})
+
+test.each(['header', 'children'])('settles a memo used in the JSX-valued %s prop', prop => {
+  const ir = liveIR(statementCutoff, `<Child ${prop}={<span>{cutoff()}</span>} />`,
+    "function Child(props: { header?: unknown; children?: unknown }) { return <div>{props.header}{props.children}</div> }")
+  expect(ir.metadata.ssrSeedPlan?.steps.find(step => step.name === 'cutoff')).toMatchObject({
+    kind: 'refuse', reason: 'statement-body',
+  })
+})
+
+test('settles a memo used only as a child spread bag', () => {
+  const ir = liveIR('const values = createMemo(() => { let n = 1; n += props.n; return { n } })',
+    '<Child {...values()} />', 'function Child(props: { n: number }) { return <p>{props.n}</p> }')
+  expect(ir.metadata.ssrSeedPlan?.steps.find(step => step.name === 'values')).toMatchObject({
+    kind: 'refuse', reason: 'statement-body',
+  })
 })

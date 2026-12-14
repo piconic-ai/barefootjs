@@ -47,20 +47,6 @@ export const renderDivergences: RenderDivergences = {
   'server-value-component-const-module-map-false': { limitation: 'module-const-array-method-call' },
   'server-value-component-const-object-values-reduce': { limitation: 'module-record-values-reduction' },
   'server-value-component-const-void-nullish': { limitation: 'memo-void-operand' },
-  'server-value-memo-body-date-day': { limitation: 'constructed-date-member' },
-  'server-value-memo-body-date-month': { limitation: 'constructed-date-member' },
-  'server-value-memo-body-imported-helper': { limitation: 'imported-helper-initial-value' },
-  'server-value-memo-body-local-array-relational': { limitation: 'block-memo-local-mutation' },
-  'server-value-memo-body-module-helper-argument': { limitation: 'module-helper-argument-seed' },
-  'server-value-memo-body-object-values-reduce': { limitation: 'module-record-values-reduction' },
-  'server-value-memo-body-statement-loop': { limitation: 'block-memo-local-mutation' },
-  'server-value-memo-body-statement-reassignment': { limitation: 'block-memo-local-mutation' },
-  'server-value-signal-seed-date-day': { limitation: 'constructed-date-member' },
-  'server-value-signal-seed-date-month': { limitation: 'constructed-date-member' },
-  'server-value-signal-seed-imported-helper': { limitation: 'imported-helper-initial-value' },
-  'server-value-signal-seed-module-helper-argument': { limitation: 'module-helper-argument-seed' },
-  'server-value-signal-seed-object-values-reduce': { limitation: 'module-record-values-reduction' },
-  'server-value-extra-provider-context': { limitation: 'provider-context-memo' },
   'server-value-component-const-filter-length': { limitation: 'component-const-callback-array-method' },
   // Children passed to a component that places them in a region: the host
   // renders them before it knows the unit, so the child stays a slot of its host.
@@ -72,9 +58,6 @@ export const renderDivergences: RenderDivergences = {
   // Children are rendered before the component they are passed to, so a
   // consumer among them does not see the context that component provides.
   'context-provider-component-children': { limitation: 'context-consumer-in-provider-component-children' },
-  // A block memo computing `typeof` in a local before its `return`: the
-  // memo is left uncomputed, so the slot renders empty.
-  'memo-typeof-block-statements': { limitation: 'memo-block-unlowered-operator' },
   // Forwarding `children={props.children}` from a call without children:
   // the template passes an undefined variable to the child and raises.
   'children-absent-forwarded': { limitation: 'forwarded-absent-children' },
@@ -84,9 +67,6 @@ export const renderDivergences: RenderDivergences = {
   // A children fallback read with a boolean fallback: present children read
   // through a const are dropped, and an absent read prints `false`.
   'children-fallback-value-shapes': { limitation: 'children-fallback-boolean-display' },
-  // A module array const spreading a value no compile-time evaluator
-  // computes (`[...new Set(['y', 'y']), 'z']`): a memo reading it renders empty.
-  'module-const-array-spread-unresolved': { limitation: 'module-const-array-spread-unresolved' },
   // `===` between arrays read through a const: each read of the array
   // default is a separate copy, so one binding read twice is unequal.
   'destructure-default-param-inlined-const-identity': { limitation: 'array-equality-through-inlined-const' },

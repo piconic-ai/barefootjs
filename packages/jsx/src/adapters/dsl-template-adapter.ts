@@ -36,6 +36,7 @@ import { refuseUnloweredOperators } from './unlowered-operator.ts'
 import { refuseUninlinableSeedCalls } from './uninlinable-seed-call.ts'
 import { refuseUnloweredArrayElements } from './unlowered-array-element.ts'
 import { refuseUnloweredIifeConsts } from './unlowered-iife-const.ts'
+import { refuseSettledSeeds } from './refuse-settled-seeds.ts'
 import { refuseUnappliedPropDefaults } from './unapplied-prop-default.ts'
 import { collectImportedLoopChildComponentErrors } from './component-tree.ts'
 import { computedConstContext, type ComputedConstContext } from './computed-const.ts'
@@ -499,19 +500,22 @@ export abstract class DslTemplateAdapter extends BaseAdapter {
     // `===` / `!==` over an object or array (#3774, #3824 step 8).
     refuseNonPrimitiveStrictEquality(ir, this.operandTyping, this.errorSink())
     // An inherited literal-const read in a value the server render computes off the emitter (#3813).
-    const beforeSeedPasses = this.errors.length
-    refuseInheritedConstServerReads(ir, this.errorSink())
+    const seedErrors: CompilerError[] = []
+    const seedSink = { errors: seedErrors, componentName: this.componentName }
+    refuseInheritedConstServerReads(ir, seedSink)
     // A server-read signal seed, memo body or const applying an operator no template lowers (#3981).
-    refuseUnloweredOperators(ir, this.errorSink())
+    refuseUnloweredOperators(ir, seedSink)
     // A server-read signal seed or memo body calling a function no template can inline (#3721).
-    refuseUninlinableSeedCalls(ir, this.errorSink())
+    refuseUninlinableSeedCalls(ir, seedSink)
     // A server-read signal seed, memo body or const holding an array literal with a spread element (#3954).
-    refuseUnloweredArrayElements(ir, this.errorSink())
+    refuseUnloweredArrayElements(ir, seedSink)
     // A server-read module const initialized by a function literal call no template evaluates (#4022).
-    refuseUnloweredIifeConsts(ir, this.errorSink())
+    refuseUnloweredIifeConsts(ir, seedSink)
     // A server-read prop whose computed destructure default no template can apply (#3725).
-    refuseUnappliedPropDefaults(ir, this.errorSink())
-    this.serverValueSettlements.recordPassErrors(ir.metadata, this.errors, beforeSeedPasses)
+    refuseUnappliedPropDefaults(ir, seedSink)
+    refuseSettledSeeds(ir, seedSink)
+    this.serverValueSettlements.recordPassErrors(ir.metadata, seedErrors, 0)
+    this.errors.push(...seedErrors)
   }
 }
 
