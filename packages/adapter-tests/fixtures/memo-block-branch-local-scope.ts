@@ -5,9 +5,8 @@ import { createFixture } from '../src/types'
  * (#3981). The branch's `const label` ends with the branch, so `return label`
  * reads the module `label` (`fallback`), whether the local's initializer is
  * one the static evaluator cannot compute (`JSON.stringify('branch')`) or one
- * it can (`'x'`, which it used to leak, rendering `x`). The DSL adapters
- * seed each memo from the static evaluator; Go renders the slots empty
- * (`block-memo-static-value-unseeded`).
+ * it can (`'x'`, which it used to leak, rendering `x`). The static evaluator
+ * supplies the module value for both memos.
  */
 export const fixture = createFixture({
   id: 'memo-block-branch-local-scope',

@@ -23469,6 +23469,22 @@
         "text"
       ]
     },
+    "server-value-extra-static-signal-dependent-memo": {
+      "kinds": [
+        "binary",
+        "call",
+        "identifier",
+        "literal"
+      ],
+      "axes": [
+        "binary:*",
+        "binary:+",
+        "literal:number"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
     "server-value-filter-predicate-memo": {
       "kinds": [
         "binary",
