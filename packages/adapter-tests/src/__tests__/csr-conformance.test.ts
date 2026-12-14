@@ -12,6 +12,7 @@ import { normalizeHTML, stripConditionalMarkersForCrossAdapter } from '../jsx-ru
 import { renderCsrComponent } from '../csr-render'
 import { CSR_RENDER_DIVERGENCES, CSR_SKIP_FIXTURES } from '../csr-skip-set'
 import { conformancePins as honoConformancePins } from '@barefootjs/hono'
+import { fixture as filterPredicateMemo } from '../../fixtures/server-value-filter-predicate-memo'
 
 describe('CSR Conformance Tests', () => {
   // Fixtures to skip in CSR conformance tests — see `../csr-skip-set.ts`
@@ -60,7 +61,11 @@ describe('CSR Conformance Tests', () => {
       // the SSR-side markers; cross-adapter collapsing happens only
       // here at compare time.
       const normalizedHtml = stripConditionalMarkersForCrossAdapter(normalizeHTML(html))
-      const normalizedExpected = stripConditionalMarkersForCrossAdapter(normalizeHTML(fixture.expectedHtml!))
+      // CSR evaluates the client-only loop immediately. Compare the escape
+      // twin with the original fixture's rendered rows.
+      const expectedHtml = fixture.id === 'server-value-filter-predicate-memo-client'
+        ? filterPredicateMemo.expectedHtml : fixture.expectedHtml
+      const normalizedExpected = stripConditionalMarkersForCrossAdapter(normalizeHTML(expectedHtml!))
       const divergence = CSR_RENDER_DIVERGENCES[fixture.id]
       if (divergence) {
         if (normalizedHtml === normalizedExpected) {

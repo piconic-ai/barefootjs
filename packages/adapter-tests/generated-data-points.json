@@ -22288,6 +22288,96 @@
       }
     }
   ],
+  "server-value-filter-predicate-memo": [
+    {
+      "name": "gen:n:zero",
+      "props": {
+        "n": 0,
+        "rows": [
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    },
+    {
+      "name": "gen:n:negative",
+      "props": {
+        "n": -7,
+        "rows": [
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    },
+    {
+      "name": "gen:n:large",
+      "props": {
+        "n": 1234567890,
+        "rows": [
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    },
+    {
+      "name": "gen:rows:empty",
+      "props": {
+        "n": 2,
+        "rows": []
+      }
+    }
+  ],
+  "server-value-filter-predicate-memo-client": [
+    {
+      "name": "gen:n:zero",
+      "props": {
+        "n": 0,
+        "rows": [
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    },
+    {
+      "name": "gen:n:negative",
+      "props": {
+        "n": -7,
+        "rows": [
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    },
+    {
+      "name": "gen:n:large",
+      "props": {
+        "n": 1234567890,
+        "rows": [
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    },
+    {
+      "name": "gen:rows:empty",
+      "props": {
+        "n": 2,
+        "rows": []
+      }
+    }
+  ],
   "server-value-memo-body-array-literal-length": [
     {
       "name": "gen:x:absent",

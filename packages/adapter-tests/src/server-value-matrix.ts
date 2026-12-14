@@ -141,6 +141,8 @@ export const WITHHELD = [
 
 export const serverValueWitnesses: ReadonlySet<string> = new Set([
   ...serverValueFixtures.map(fixture => fixture.id),
+  'server-value-filter-predicate-memo',
+  'server-value-filter-predicate-memo-client',
   'module-const-array-spread-unresolved',
   'module-const-array-spread-unresolved-client',
   'memo-typeof-block-statements',

@@ -9675,6 +9675,7 @@
     },
     "jsx-element-prop-fragment-conditional": {
       "kinds": [
+        "call",
         "identifier",
         "literal",
         "member"
@@ -9683,6 +9684,7 @@
         "literal:boolean"
       ],
       "contexts": [
+        "condition",
         "text"
       ]
     },
@@ -9698,6 +9700,7 @@
     },
     "jsx-element-prop-renamed-destructure": {
       "kinds": [
+        "call",
         "identifier",
         "literal"
       ],
@@ -9705,11 +9708,13 @@
         "literal:boolean"
       ],
       "contexts": [
+        "condition",
         "text"
       ]
     },
     "jsx-element-prop-rest-bag-dynamic": {
       "kinds": [
+        "call",
         "identifier",
         "literal",
         "member"
@@ -9718,6 +9723,7 @@
         "literal:boolean"
       ],
       "contexts": [
+        "condition",
         "text"
       ]
     },
@@ -23350,6 +23356,43 @@
         "literal:number"
       ],
       "contexts": [
+        "text"
+      ]
+    },
+    "server-value-filter-predicate-memo": {
+      "kinds": [
+        "binary",
+        "call",
+        "identifier",
+        "literal",
+        "member"
+      ],
+      "axes": [
+        "binary:>",
+        "literal:number"
+      ],
+      "contexts": [
+        "attribute",
+        "loop",
+        "text"
+      ]
+    },
+    "server-value-filter-predicate-memo-client": {
+      "kinds": [
+        "arrow",
+        "binary",
+        "call",
+        "identifier",
+        "literal",
+        "member"
+      ],
+      "axes": [
+        "binary:>",
+        "literal:number"
+      ],
+      "contexts": [
+        "attribute",
+        "loop",
         "text"
       ]
     },

@@ -8,6 +8,7 @@ export default defineLimitation({
   diagnostic: 'BF101',
   fixtures: [
     'memo-typeof-block-statements',
+    'server-value-filter-predicate-memo',
     'server-value-memo-body-local-array-relational',
     'server-value-memo-body-statement-loop',
     'server-value-memo-body-statement-reassignment',

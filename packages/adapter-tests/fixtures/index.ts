@@ -2038,6 +2038,8 @@ import { fixture as moduleRecordTruthiness } from './server-value-extra/server-v
 import { fixture as providerContext } from './server-value-extra/server-value-extra-provider-context'
 import { fixture as providerContextClient } from './server-value-extra/server-value-extra-provider-context-client'
 import { serverValueFixtures } from './server-value'
+import { fixture as filterPredicateMemo } from './server-value-filter-predicate-memo'
+import { fixture as filterPredicateMemoClient } from './server-value-filter-predicate-memo-client'
 
 export const jsxFixtures: JSXFixture[] = [
   comboboxFormDemo,
@@ -2058,6 +2060,8 @@ export const jsxFixtures: JSXFixture[] = [
   providerContext,
   providerContextClient,
   ...serverValueFixtures,
+  filterPredicateMemo,
+  filterPredicateMemoClient,
   conditionalSiblingRoots,
   templateLiteralStaticDelimiters,
   templateLiteralAttributeQuotes,
