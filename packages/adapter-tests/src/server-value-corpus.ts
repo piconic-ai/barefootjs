@@ -5,7 +5,7 @@ import { DEMO_COMPONENTS_DIR, UI_COMPONENTS_DIR } from '../fixtures/_helpers'
 const root = resolve(import.meta.dir, '../../..')
 const fixtureRoot = 'packages/adapter-tests/fixtures/'
 const roots = [dirname(UI_COMPONENTS_DIR), DEMO_COMPONENTS_DIR, ...[
-  'site/shared/components', 'site/core/components', 'site/core/landing/components', 'integrations/shared/components',
+  'site/shared/components', 'site/core/components', 'site/core/landing/components', 'integrations/shared',
 ].map(dir => resolve(root, dir))]
 
 export interface CorpusSource {
