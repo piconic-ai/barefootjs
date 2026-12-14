@@ -1677,7 +1677,7 @@ func NewAIChatInteractiveProps(in AIChatInteractiveInput) AIChatInteractiveProps
 		BfUnit: in.BfUnit,
 		BfUnsendable: in.BfUnsendable,
 		BfCallerProps: bfCallerProps,
-		Messages: nil,
+		Messages: []Message{},
 		Input: "",
 		StreamingText: "",
 		IsStreaming: false,
