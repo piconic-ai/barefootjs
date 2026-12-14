@@ -1,5 +1,5 @@
 ---
-"@barefootjs/jsx": patch
+"@barefootjs/jsx": minor
 "@barefootjs/blade": patch
 "@barefootjs/erb": patch
 "@barefootjs/go-template": patch
@@ -11,4 +11,4 @@
 "@barefootjs/xslate": patch
 ---
 
-Classify unlowerable SSR seeds as unread or refused with a reason while preserving template output and compile diagnostics.
+The SSR seed plan no longer has an `opaque` step kind: every step is `env-reader`, `derived`, `static`, `unread` or `refuse` (with a reason), the plan is JSON-serializable (an `env-reader` step's `reader.methods` is now an array), and `IRMetadata.serverValueShadow` is gone. Adapter output and compile diagnostics are unchanged; custom adapters that switch over `SsrSeedStep` must handle the new kinds.
