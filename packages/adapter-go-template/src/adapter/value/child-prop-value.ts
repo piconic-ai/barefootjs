@@ -20,6 +20,7 @@ import { capitalizeFieldName } from '../lib/go-naming.ts'
 import type { ChildComponentShape, PropFallbackVar } from '../lib/types.ts'
 import { routesToRestBag } from '../lib/types.ts'
 import { computeMemoInitialValueOrNull, evalExprGo, evaluatedAsGoType } from '../memo/memo-compute.ts'
+import { constructorSeed, type ConstructorDestination } from './static-constructor-value.ts'
 import { signalConstructorSeed } from '../type/state-fields.ts'
 import { unboxToGoScalar } from './value-lowering.ts'
 
@@ -204,19 +205,21 @@ export function resolveLocalGetterAsGo(
   memos: { name: string; computation: JsSourceText; deps: string[]; parsed?: ParsedExpr; parsedBlock?: ParsedStatement[]; parsedBlockComplete?: boolean }[],
   propsParams: { name: string; sourceName?: string }[],
   propFallbackVars: ReadonlyMap<string, PropFallbackVar>,
+  destination: ConstructorDestination,
   nillableDest = false,
-  goType?: string,
 ): string | null {
   const signal = signals.find(s => s.getter === name)
-  if (signal) return signalConstructorSeed(ctx, signal, propsParams, propFallbackVars, {
-    goType, nillable: nillableDest, bakeType: signal.type,
+  if (signal) return signalConstructorSeed(ctx, signal, propsParams, propFallbackVars, destination, {
+    nillable: nillableDest, bakeType: signal.type,
   })
 
   const memo = memos.find(m => m.name === name)
   if (memo) {
     return (
       ctx.state.hoistedMemoLocals.get(memo.name) ??
-      computeMemoInitialValueOrNull(ctx, memo, signals, propsParams, propFallbackVars, new Set([memo.name]))
+      constructorSeed(ctx, 'memo', memo.name, destination, () =>
+        computeMemoInitialValueOrNull(ctx, memo, signals, propsParams, propFallbackVars, new Set([memo.name]), destination),
+      { record: false })
     )
   }
 

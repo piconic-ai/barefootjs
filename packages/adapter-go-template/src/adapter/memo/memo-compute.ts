@@ -39,6 +39,7 @@ import {
 } from '../value/value-lowering.ts'
 import { embeddedPropMemberChain } from '../value/prop-member-seed.ts'
 import { appliesDefaultOnNil, defaultedBindingGo, evaluatedDefaultBindingGo, isConcreteStringPropField, resolvePropGoType } from '../props/prop-types.ts'
+import { BOXED_CONSTRUCTOR_VALUE, constructorSeed, type ConstructorDestination } from '../value/static-constructor-value.ts'
 import { signalConstructorSeed } from '../type/state-fields.ts'
 import { typeInfoToGo } from '../type/type-codegen.ts'
 import { parsedLiteralToGo } from '../value/parsed-literal-to-go.ts'
@@ -248,6 +249,7 @@ export function computeMemoInitialValue(
   if (nilRead !== null) return nilRead
   const resolved = computeMemoInitialValueOrNull(
     ctx, memo, signals, propsParams, propFallbackVars, new Set([memo.name]),
+    goType === undefined ? BOXED_CONSTRUCTOR_VALUE : { kind: 'field', goType },
   )
   if (resolved !== null) return resolved
   const evaluated = memo.parsed
@@ -461,9 +463,10 @@ function signalSeedValueGo(
   propsParams: SeedPropParam[],
   propFallbackVars: ReadonlyMap<string, PropFallbackVar>,
   signalType: TypeInfo | undefined,
+  destination: ConstructorDestination,
   mode?: 'evaluator' | 'string',
 ): string | null {
-  return signalConstructorSeed(ctx, signal, propsParams, propFallbackVars, {
+  return signalConstructorSeed(ctx, signal, propsParams, propFallbackVars, destination, {
     lower: (typedSignal, onDrop) => {
       // Preserve source keys and absent members when a literal enters the evaluator.
       const parsed = signal.parsed
@@ -650,7 +653,7 @@ function evalEnvValueGo(
   const memo = (ctx.state.currentMemos ?? []).find(m => m.name === name)
   const param = propsParams.find(p => p.name === name)
   if (signal) {
-    goExpr = signalSeedValueGo(ctx, signal, propsParams, propFallbackVars, signal.type, 'evaluator')
+    goExpr = signalSeedValueGo(ctx, signal, propsParams, propFallbackVars, signal.type, BOXED_CONSTRUCTOR_VALUE, 'evaluator')
   } else if (memo) {
     if (resolving.has(memo.name)) return null
     goExpr = memoEnvValueGo(ctx, memo, signals, propsParams, propFallbackVars, new Set([...resolving, memo.name]))
@@ -768,6 +771,7 @@ interface SeedEmitEnv {
   readonly propsParams: SeedPropParam[]
   readonly propFallbackVars: ReadonlyMap<string, PropFallbackVar>
   readonly currentMemoName: string
+  readonly destination: ConstructorDestination
   readonly resolving: ReadonlySet<string>
   /** A prop's constructor value: its hoisted fallback var, else its input field. */
   readonly propRef: (propName: string) => string
@@ -800,6 +804,7 @@ export function memoInitialFromParsedBody(
   propFallbackVars: ReadonlyMap<string, PropFallbackVar>,
   currentMemoName: string,
   resolving: ReadonlySet<string> = new Set(),
+  destination: ConstructorDestination = BOXED_CONSTRUCTOR_VALUE,
 ): string | null {
   // A raw prop read is the prop itself, never a sibling signal's hoisted
   // `props.X ?? N` local: that local is the signal's value, and JS reads an
@@ -808,7 +813,7 @@ export function memoInitialFromParsedBody(
     const param = propsParams.find(p => p.name === propName)
     return `in.${capitalizeFieldName(param?.sourceName ?? propName)}`
   }
-  const env: SeedEmitEnv = { ctx, signals, propsParams, propFallbackVars, currentMemoName, resolving, propRef }
+  const env: SeedEmitEnv = { ctx, signals, propsParams, propFallbackVars, currentMemoName, resolving, propRef, destination }
   for (const arm of PARSED_BODY_ARMS) {
     const result = arm(env, body)
     if (result !== undefined) return result
@@ -1002,7 +1007,7 @@ function filterEnvEntryGo(env: SeedEmitEnv, value: ParsedExpr, currentIndex: num
     )
   }
   const sig = signals.find(s => s.getter === name)
-  if (sig) return signalSeedValueGo(ctx, sig, propsParams, propFallbackVars, undefined)
+  if (sig) return signalSeedValueGo(ctx, sig, propsParams, propFallbackVars, undefined, BOXED_CONSTRUCTOR_VALUE)
   return propsParams.some(p => p.name === name) ? env.propRef(name) : null
 }
 
@@ -1137,7 +1142,7 @@ function stringTernaryArm(env: SeedEmitEnv, body: ParsedExpr): SeedArmResult {
 function ternaryConditionGo(env: SeedEmitEnv, condName: string): string | null {
   const { ctx, signals, propsParams, propFallbackVars, resolving } = env
   const condSignal = signals.find(sg => sg.getter === condName)
-  if (condSignal) return signalSeedValueGo(ctx, condSignal, propsParams, propFallbackVars, undefined)
+  if (condSignal) return signalSeedValueGo(ctx, condSignal, propsParams, propFallbackVars, undefined, { kind: 'field', goType: 'bool' })
   const condMemo = (ctx.state.currentMemos ?? []).find(m => m.name === condName)
   // A condition memo already on the resolution stack (self- or
   // mutually-referencing ternaries) falls back to null — the same
@@ -1174,9 +1179,10 @@ function booleanGetterTernaryArm(env: SeedEmitEnv, body: ParsedExpr): SeedArmRes
   const fName = getterCallName(body.alternate)
   if (!condName || !tName || !fName) return undefined
   if (!isBooleanTypedGetter(ctx, tName, signals) || !isBooleanTypedGetter(ctx, fName, signals)) return undefined
-  const condGo = resolveGetterValueAsGo(ctx, condName, signals, propsParams, propFallbackVars, resolving)
-  const tGo = resolveGetterValueAsGo(ctx, tName, signals, propsParams, propFallbackVars, resolving)
-  const fGo = resolveGetterValueAsGo(ctx, fName, signals, propsParams, propFallbackVars, resolving)
+  const boolean = { kind: 'field', goType: 'bool' } as const
+  const condGo = resolveGetterValueAsGo(ctx, condName, signals, propsParams, propFallbackVars, resolving, boolean)
+  const tGo = resolveGetterValueAsGo(ctx, tName, signals, propsParams, propFallbackVars, resolving, boolean)
+  const fGo = resolveGetterValueAsGo(ctx, fName, signals, propsParams, propFallbackVars, resolving, boolean)
   if (condGo === null || tGo === null || fGo === null) return undefined
   return `func() bool { if ${condGo} { return ${tGo} }; return ${fGo} }()`
 }
@@ -1199,10 +1205,13 @@ function literalArithmeticArm(env: SeedEmitEnv, body: ParsedExpr): SeedArmResult
   // needed).
   const { ctx, signals, propsParams, propFallbackVars, propRef, resolving } = env
   const lengthGo = resolveLengthReadGo(ctx, body.left, signals, propsParams, propFallbackVars, propRef, resolving)
-  if (lengthGo !== null) return `${lengthGo} ${operator} ${operand}`
-  return getterLiteralArithmeticGo(env, body.left, operator, operand)
-    ?? propLiteralArithmeticGo(env, body.left, operator, operand)
-    ?? undefined
+  const expression = lengthGo !== null
+    ? `${lengthGo} ${operator} ${operand}`
+    : getterLiteralArithmeticGo(env, body.left, operator, operand) ?? propLiteralArithmeticGo(env, body.left, operator, operand)
+  // An explicit conversion rounds this operation even when Go can fuse it
+  // with the next one (e.g. a multiply followed by a subtraction on arm64).
+  if (expression !== null && env.destination.kind === 'arithmetic') return `float64(${expression})`
+  return expression ?? undefined
 }
 
 /**
@@ -1215,7 +1224,7 @@ function literalArithmeticArm(env: SeedEmitEnv, body: ParsedExpr): SeedArmResult
 function getterLiteralArithmeticGo(env: SeedEmitEnv, left: ParsedExpr, operator: string, operand: string): string | null {
   const depName = getterCallName(left)
   if (!depName) return null
-  const depInitial = resolveGetterValueAsGo(env.ctx, depName, env.signals, env.propsParams, env.propFallbackVars, env.resolving)
+  const depInitial = resolveGetterValueAsGo(env.ctx, depName, env.signals, env.propsParams, env.propFallbackVars, env.resolving, { kind: 'arithmetic' })
   // `resolveGetterValueAsGo` can return an IIFE (`func() string { ... }()`
   // / `func() interface{} { ... }()`, e.g. a memo that shadows `props.X
   // ?? <lit>`, #2075) rather than a plain atom — none of those return
@@ -1276,7 +1285,7 @@ function lengthReadArm(env: SeedEmitEnv, body: ParsedExpr): SeedArmResult {
 function identityGetterArm(env: SeedEmitEnv, body: ParsedExpr): SeedArmResult {
   const simpleDep = getterCallName(body)
   if (!simpleDep) return undefined
-  return resolveGetterValueAsGo(env.ctx, simpleDep, env.signals, env.propsParams, env.propFallbackVars, env.resolving) ?? undefined
+  return resolveGetterValueAsGo(env.ctx, simpleDep, env.signals, env.propsParams, env.propFallbackVars, env.resolving, env.destination) ?? undefined
 }
 
 /** () => props.X — the prop's input field. */
@@ -1413,7 +1422,7 @@ function resolveStringConcatChainGo(
       // A string-literal seed lowers from its parsed value, whatever the
       // source quote style (`'can\'t'`, a backtick literal) — the raw-text
       // seed lowering is not quote-safe here.
-      const value = signalSeedValueGo(ctx, signal, propsParams, propFallbackVars, signal.type, 'string')
+      const value = signalSeedValueGo(ctx, signal, propsParams, propFallbackVars, signal.type, { kind: 'field', goType: 'string' }, 'string')
       if (value === null) return null
       return signal.parsed?.kind === 'literal' && signal.parsed.literalType === 'string'
         ? value
@@ -1462,6 +1471,7 @@ export function computeMemoInitialValueOrNull(
    * (the shape's usual "unsupported" fallback) instead of recursing.
    */
   resolving: ReadonlySet<string> = new Set(),
+  destination: ConstructorDestination = BOXED_CONSTRUCTOR_VALUE,
 ): string | null {
   const computation = memo.computation
 
@@ -1472,7 +1482,7 @@ export function computeMemoInitialValueOrNull(
 
   // Expression-bodied memo shapes, matched structurally on `parsed`.
   if (memo.parsed) {
-    const fromParsed = memoInitialFromParsedBody(ctx, memo.parsed, signals, propsParams, propFallbackVars, memo.name, resolving)
+    const fromParsed = memoInitialFromParsedBody(ctx, memo.parsed, signals, propsParams, propFallbackVars, memo.name, resolving, destination)
     if (fromParsed !== null) return fromParsed
   }
 
@@ -1528,10 +1538,11 @@ export function resolveGetterValueAsGo(
   propsParams: { name: string; sourceName?: string; type?: TypeInfo; defaultValue?: string }[],
   propFallbackVars: ReadonlyMap<string, PropFallbackVar>,
   resolving: ReadonlySet<string> = new Set(),
+  destination: ConstructorDestination = BOXED_CONSTRUCTOR_VALUE,
 ): string | null {
   const signal = signals.find(s => s.getter === name)
   if (signal) {
-    return signalSeedValueGo(ctx, signal, propsParams, propFallbackVars, signal.type)
+    return signalSeedValueGo(ctx, signal, propsParams, propFallbackVars, signal.type, destination)
   }
   const memo = (ctx.state.currentMemos ?? []).find(m => m.name === name)
   if (memo) {
@@ -1544,9 +1555,10 @@ export function resolveGetterValueAsGo(
       const field = `in.${capitalizeFieldName(fbParam?.sourceName ?? fb.propName)}`
       return `func() interface{} { v := interface{}(${field}); if bf.IsNullish(v) { return ${fb.goFallback} }; return v }()`
     }
-    return computeMemoInitialValueOrNull(
-      ctx, memo, signals, propsParams, propFallbackVars, new Set([...resolving, memo.name]),
-    )
+    return constructorSeed(ctx, 'memo', memo.name, destination, () =>
+      computeMemoInitialValueOrNull(
+        ctx, memo, signals, propsParams, propFallbackVars, new Set([...resolving, memo.name]), destination,
+      ), { record: false })
   }
   const param = propsParams.find(p => p.name === name)
   if (param) {

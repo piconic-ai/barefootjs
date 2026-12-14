@@ -39,7 +39,7 @@ function constructorMemoSeed(
   propFallbackVars: ReadonlyMap<string, PropFallbackVar>,
   goType: string,
 ): string | null {
-  return constructorSeed(ctx, 'memo', memo.name, goType, onDrop =>
+  return constructorSeed(ctx, 'memo', memo.name, { kind: 'field', goType }, onDrop =>
     computeMemoInitialValue(ctx, memo, ir.metadata.signals, ir.metadata.propsParams, propFallbackVars, goType, onDrop))
 }
 
@@ -239,8 +239,8 @@ function sharingSignalSeedGo(
     seedPassthroughPropName(ctx, s.parsed) === param.name,
   )
   if (!signal) return null
-  return signalConstructorSeed(ctx, signal, ir.metadata.propsParams, propFallbackVars, {
-    goType: 'interface{}', nillable: true, record: true,
+  return signalConstructorSeed(ctx, signal, ir.metadata.propsParams, propFallbackVars, { kind: 'field', goType: 'interface{}' }, {
+    nillable: true, record: true,
   })
 }
 
@@ -268,8 +268,8 @@ export function emitSignalFieldInits(
     // untyped object-array signal, else the signal's own type.
     const bakeType = ctx.state.synthStructTypes.get(signal.getter) ?? signal.type
     const goType = signalFieldGoType(ctx, signal, propsParamMap)
-    const initialValue = signalConstructorSeed(ctx, signal, ir.metadata.propsParams, propFallbackVars, {
-      goType, nillable: true, record: true,
+    const initialValue = signalConstructorSeed(ctx, signal, ir.metadata.propsParams, propFallbackVars, { kind: 'field', goType }, {
+      nillable: true, record: true,
     })
     if (initialValue !== null) lines.push(`\t\t${fieldName}: ${initialValue},`)
     const resolvedParsed = resolveSignalParsedThroughSeedPlan(ctx.state, signal)

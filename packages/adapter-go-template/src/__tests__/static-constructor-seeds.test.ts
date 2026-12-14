@@ -109,7 +109,7 @@ test('reads a settled module member in a dependent memo', () => {
   `, 'const CFG = { n: 2 }')
   expect(result.errors).toEqual([])
   expect(result.types).toContain('V: 2,')
-  expect(result.types).toContain('W: 2 * 10,')
+  expect(result.types).toContain('W: bf.Number("2") * 10,')
 })
 
 test('forwards a settled module member to a numeric child prop', () => {
@@ -168,4 +168,52 @@ test('refuses an isolated UTF-16 surrogate in a settled static string', () => {
   expect(result.errors).toContainEqual(expect.objectContaining({ code: 'BF101', severity: 'warning' }))
   expect(result.types).not.toContain('Label:')
   expect(result.settlements.get('C.signal:label')?.outcome).toBe('dropped')
+})
+
+test('bakes a settled object against the synthesized child input struct', () => {
+  const result = compile(`
+  const [v] = createSignal<Row>(CFG.row)
+  return <div><Child value={v()} /></div>
+  `, `
+interface Row { title: string }
+const CFG = { row: { title: 'x' } }
+function Child({ value }: { value: { title: string } }) {
+  return <b>{value.title}</b>
+}`)
+  expect(result.errors).toEqual([])
+  expect(result.types).toContain('ChildValue{Title: "x"}')
+})
+
+test('bakes a settled object as a source-keyed spread map', () => {
+  const result = compile(`
+  const [v] = createSignal<{ title: string }>(CFG.row)
+  return <p {...v()}>{v().title}</p>
+  `, "const CFG = { row: { title: 'x' } }")
+  expect(result.errors).toEqual([])
+  expect(result.types).toMatch(/Spread_\w+: map\[string\]interface\{\}\{"title": "x"\}/)
+})
+
+test('rounds each operation in a chained memo over a settled number', () => {
+  const result = compile(`
+  const [v] = createSignal<number>(CFG.n)
+  const w = createMemo(() => v() * 3)
+  const k = createMemo(() => w() - 2)
+  return <p>{k()}</p>
+  `, 'const CFG = { n: 3002399751580331 }')
+  expect(result.errors).toEqual([])
+  expect(result.types).toContain('W: bf.Number("3002399751580331") * 3,')
+  expect(result.types).toContain('K: (float64(bf.Number("3002399751580331") * 3)) - 2,')
+})
+
+test('passes a settled number directly into an optional child input', () => {
+  const result = compile(`
+  const [v] = createSignal<number>(CFG.n)
+  return <Child value={v()} />
+  `, `
+const CFG = { n: 2 }
+function Child({ value = 1 }: { value?: number }) {
+  return <b>{value}</b>
+}`)
+  expect(result.errors).toEqual([])
+  expect(result.types).toContain('Value: bf.Coerce(ChildInput{}.Value, bf.Some[float64](2)),')
 })

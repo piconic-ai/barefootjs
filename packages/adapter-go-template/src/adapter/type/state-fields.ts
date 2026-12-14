@@ -37,7 +37,7 @@ import { getterCallName, memoSeedRepresentation } from '../memo/memo-seed-shape.
 import { NULLISH_SCALAR_GO_TYPES, bareSeedPropName, buildPropTypeOverrides, propLiteralDefaultGo, resolvePropGoType, seedPassthroughPropName } from '../props/prop-types.ts'
 import { isMathMinMax, propMemberSeedGoType, resolvePropMemberSeed } from '../value/prop-member-seed.ts'
 import { convertInitialValue, seedFallbackVar } from '../value/value-lowering.ts'
-import { constructorSeed, staticSeedStep } from '../value/static-constructor-value.ts'
+import { constructorSeed, staticSeedStep, type ConstructorDestination } from '../value/static-constructor-value.ts'
 import { typeInfoToGo } from './type-codegen.ts'
 
 /** The minimal signal shape these decisions read (the IR's `SignalInfo` is not exported). */
@@ -575,8 +575,7 @@ function fallbackZeroLiteral(goFallback: string): string | null {
 type ConstructorSignal = Omit<StateSignal, 'type'> & { type?: TypeInfo }
 type SeedPropParam = { name: string; sourceName?: string; type?: TypeInfo; defaultValue?: string }
 
-interface SignalSeedDestination {
-  goType?: string
+interface SignalSeedLowering {
   nillable?: boolean
   record?: boolean
   bakeType?: TypeInfo
@@ -593,17 +592,15 @@ export function signalConstructorSeed(
   input: ConstructorSignal,
   propsParams: SeedPropParam[],
   propFallbackVars: ReadonlyMap<string, PropFallbackVar>,
-  destination: SignalSeedDestination = {},
+  destination: ConstructorDestination,
+  lowering: SignalSeedLowering = {},
 ): string | null {
   const signal: StateSignal = { ...input, type: input.type ?? { kind: 'unknown', raw: 'unknown' } }
-  const propsParamMap = new Map(ctx.state.currentPropsParams.map(p => [p.name, p]))
-  const fieldType = signalFieldGoType(ctx, signal, propsParamMap)
-  const goType = destination.goType ?? fieldType
   const roundNumber = signal.parsed?.kind === 'binary' && freeIdentifiers(signal.parsed)?.size === 0
   return constructorSeed(
-    ctx, 'signal', signal.getter, goType,
-    onDrop => lowerSignalSeed(ctx, signal, propsParams, propFallbackVars, destination, onDrop),
-    { record: destination.record ?? false, fieldType, roundNumber },
+    ctx, 'signal', signal.getter, destination,
+    onDrop => lowerSignalSeed(ctx, signal, propsParams, propFallbackVars, lowering, onDrop),
+    { record: lowering.record ?? false, roundNumber },
   )
 }
 
@@ -612,18 +609,18 @@ function lowerSignalSeed(
   signal: StateSignal,
   propsParams: SeedPropParam[],
   propFallbackVars: ReadonlyMap<string, PropFallbackVar>,
-  destination: SignalSeedDestination,
+  lowering: SignalSeedLowering,
   onDrop: () => void,
 ): string | null {
-  if (!destination.literalOnly) {
-    const computed = ctx.computedSignalSeed(signal, propsParams, propFallbackVars, destination.nillable === false)
+  if (!lowering.literalOnly) {
+    const computed = ctx.computedSignalSeed(signal, propsParams, propFallbackVars, lowering.nillable === false)
     if (computed !== null) return computed
   }
-  if (destination.lower) return destination.lower(signal, onDrop)
+  if (lowering.lower) return lowering.lower(signal, onDrop)
   const hoisted = seedFallbackVar(ctx, resolveSignalParsedThroughSeedPlan(ctx.state, signal), propFallbackVars)
   if (hoisted) return hoisted.varName
-  const ownNillableField = destination.nillable === true && (
+  const ownNillableField = lowering.nillable === true && (
     isNillableSeedSignal(ctx, signal) || propMemberSeedGoType(ctx, signal) === 'interface{}')
-  const bakeType = destination.bakeType ?? ctx.state.synthStructTypes.get(signal.getter) ?? signal.type
+  const bakeType = lowering.bakeType ?? ctx.state.synthStructTypes.get(signal.getter) ?? signal.type
   return convertInitialValue(ctx, signal.initialValue, bakeType, propsParams, signal.parsed, ownNillableField, onDrop)
 }

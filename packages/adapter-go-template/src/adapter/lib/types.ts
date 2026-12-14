@@ -6,6 +6,7 @@
  */
 
 import { collectContextConsumers, type IRMetadata } from '@barefootjs/jsx'
+import type { ChildInputDestination } from '../value/static-constructor-value.ts'
 import { capitalizeFieldName } from './go-naming.ts'
 import type {
   BindingScope,
@@ -203,6 +204,8 @@ export interface ChildComponentShape {
    * assignability against.
    */
   paramGoTypes: ReadonlyMap<string, string>
+  /** Types and struct members of the child's generated Input fields. */
+  constructorInputs: ReadonlyMap<string, ChildInputDestination>
   /**
    * Caller-facing names of the params whose Input field is the nillable
    * `interface{}` after the child's own usage-driven flips

@@ -271,8 +271,7 @@ export function buildSpreadInitializer(
     const getterName = callMatch[1]
     const signal = ir.metadata.signals.find(s => s.getter === getterName)
     if (signal && signal.initialValue) {
-      const goMap = signalConstructorSeed(ctx, signal, ir.metadata.propsParams, new Map(), {
-        goType: 'map[string]interface{}',
+      const goMap = signalConstructorSeed(ctx, signal, ir.metadata.propsParams, new Map(), { kind: 'spread-map' }, {
         literalOnly: true,
         lower: ({ parsed }) => parsedObjectLiteralToGoMap(parsed),
       })

@@ -214,9 +214,10 @@ import { derivedFieldReading, passthroughReadField, refuseTemplateTimeDeliveryTo
 import { callWrites, collectNestedInputForwards, nestedDerivedReading, nestedForwardOf, passedKeys, type NestedInputForward } from "./props/nested-input-forwards.ts"
 import { buildPropTypeOverrides, dependentDefaultNormalization, optDefaultedInputRead, resolvePropGoType, collectNillablePropNames, collectNullableSignalSeedPropNames, seedPassthroughPropName } from "./props/prop-types.ts"
 import { collectStringValueNames } from "./props/prop-classes.ts"
-import { childInputFieldValue, childrenInputFieldValue, childrenInputRead, goOptType, isOptInputParam, optElemGoType, optInputRead } from "./props/input-opt.ts"
+import { childInputFieldValue, childrenInputFieldValue, childrenInputRead, inputFieldGoType, isOptInputParam, optInputRead } from "./props/input-opt.ts"
 import { emitMemoFieldInits, emitPropFallbackLocals, emitPropFieldInits, emitSignalFieldInits, hoistSiblingMemoLocals } from "./props/ctor-field-inits.ts"
 import { lowerChildInputFields, lowerLoopRowChildInputFields, lowerStaticChildDataKey, sourceRowChildInputFields, type ChildInputHost } from "./props/child-input-fields.ts"
+import { BOXED_CONSTRUCTOR_VALUE, isSettledSeedMap, staticSeedStep, type ChildInputDestination, type ConstructorDestination } from "./value/static-constructor-value.ts"
 import { resolveLocalGetterAsGo } from "./value/child-prop-value.ts"
 import { emitParsedExpressionAttr, emitSpreadAttr, emitStyleOrPresenceAttr, emitLiteralAttr, emitTemplateAttr, type ElementAttrHost } from "./attr/element-attrs.ts"
 import { renderConditionTest, renderFilterExpr, type ConditionExprHost } from "./expr/condition-expr.ts"
@@ -533,8 +534,8 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
   private readonly childInputHost: ChildInputHost = {
     ctx: this.emitCtx,
     childShape: (childName) => this.childComponentShapes.get(this.resolveChildName(childName)),
-    resolveDynamicPropValue: (expr, signals, memos, propsParams, propFallbackVars, nillableDest, goType) =>
-      this.resolveDynamicPropValue(expr, signals, memos, propsParams, propFallbackVars, nillableDest, goType),
+    resolveDynamicPropValue: (expr, signals, memos, propsParams, propFallbackVars, nillableDest, destination) =>
+      this.resolveDynamicPropValue(expr, signals, memos, propsParams, propFallbackVars, nillableDest, destination),
     extractTextChildren: (children) => this.extractTextChildren(children),
     extractHtmlChildren: (children) => this.extractHtmlChildren(children),
     extractScopedHtmlChildren: (children) => this.extractScopedHtmlChildren(children),
@@ -1024,6 +1025,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     this.state.nullableSeedStructFields = this.fileNullableSeedStructFields
     this.state.nillablePropNames = collectNillablePropNames(this.emitCtx, ir, this.state.propTypeOverrides)
     this.state.nillableSignalGetters = this.collectNillableSignalGetters(ir)
+    this.registerSettledSeedMaps(ir)
     ir = withInlinedMemoBodies(ir, bakesField)
     this.state.currentMemos = ir.metadata.memos
     this.state.nullishAttrCtx = {
@@ -1036,6 +1038,18 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
       namedFields: typeName => this.state.currentTypeDefinitions.find(td => td.name === typeName)?.properties,
     })
     return ir
+  }
+
+  /** Settled source-keyed signal fields use the same member reads as inline maps. */
+  private registerSettledSeedMaps(ir: ComponentIR): void {
+    const props = new Map(ir.metadata.propsParams.map(p => [p.name, p]))
+    for (const signal of ir.metadata.signals) {
+      if (signal.parsed?.kind === 'object-literal') continue
+      const step = staticSeedStep(this.emitCtx, 'signal', signal.getter)
+      if (step?.serverRead && isSettledSeedMap(step, signalFieldGoType(this.emitCtx, signal, props))) {
+        this.state.mapSeededSignalGetters.add(signal.getter)
+      }
+    }
   }
 
   /**
@@ -1677,21 +1691,52 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
   }
 
   /**
-   * `ir`'s nillable params by caller-facing name: the child's own nillable
-   * decision, primed on a separate instance so this compile's state is
-   * untouched (#3323). The instance reads the shapes registered so far, so a
-   * param forwarded into a nillable child field is nillable here too
-   * (`collectNillableForwardedPropNames`).
+   * Resolve Input types in the child's own compile state. The probe can
+   * read registered grandchild shapes when computing forwarded nillability.
    */
-  private probeNillableParamNames(ir: Pick<ComponentIR, 'metadata' | 'root'>): Set<string> {
+  private probeChildState(ir: ComponentIR): GoTemplateAdapter {
     const probe = new GoTemplateAdapter(this.options)
     probe.childComponentShapes = this.childComponentShapes
-    probe.primeCompileState(ir as ComponentIR)
-    return new Set(
-      (ir.metadata.propsParams ?? [])
-        .filter(p => probe.state.nillablePropNames.has(p.name))
-        .map(p => p.sourceName ?? p.name),
-    )
+    probe.crossFileTypeAliases = new Map(this.crossFileTypeAliases)
+    probe.crossFileStructFields = new Map(this.crossFileStructFields)
+    probe.crossFileTypeDefinitions = new Map(this.crossFileTypeDefinitions)
+    probe.fileNullableSeedStructFields = new Set(this.fileNullableSeedStructFields)
+    probe.primeCompileState(ir)
+    return probe
+  }
+
+  private probeNillableParamNames(ir: ComponentIR): Set<string> {
+    const { nillablePropNames } = this.probeChildState(ir).state
+    return new Set(ir.metadata.propsParams
+      .filter(p => nillablePropNames.has(p.name))
+      .map(p => p.sourceName ?? p.name))
+  }
+
+  private constructorInputs(ir: ComponentIR): Map<string, ChildInputDestination> {
+    const { componentName, propsParams } = ir.metadata
+    buildLocalTypeTables(this.typeSynthesisHost, ir, componentName)
+    this.emitSynthPropStructs([], ir, componentName)
+    const overrides = buildPropTypeOverrides(this.emitCtx, ir)
+    this.state.propTypeOverrides = overrides
+    const structs = new Map(this.state.currentTypeDefinitions
+      .filter(type => this.state.localStructFields.has(type.name))
+      .map(type => [type.name, structFieldsFor(this.emitCtx, type.name, type)]))
+    const inputs = new Map<string, ChildInputDestination>()
+    const seen = new Set<string>()
+    for (const param of propsParams) {
+      const name = param.sourceName ?? param.name
+      const goName = capitalizeFieldName(name)
+      if (seen.has(goName)) continue
+      seen.add(goName)
+      const internalType = resolvePropGoType(this.emitCtx, param, overrides)
+      inputs.set(name, {
+        kind: 'child-input',
+        goType: inputFieldGoType(this.emitCtx, param, internalType),
+        structs,
+        aliases: this.state.localTypeAliases,
+      })
+    }
+    return inputs
   }
 
   registerChildComponentShape(ir: Pick<ComponentIR, 'metadata' | 'root'>): void {
@@ -1795,7 +1840,9 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     // field of the child's own child is nillable too, so the answer waits
     // until that grandchild is registered, whichever is registered first.
     let nillableParamNames: ReadonlySet<string> | undefined
-    const probeNillable = (): ReadonlySet<string> => (nillableParamNames ??= this.probeNillableParamNames(ir))
+    const probeNillable = () => (nillableParamNames ??= this.probeNillableParamNames(ir as ComponentIR))
+    let constructorInputs: ReadonlyMap<string, ChildInputDestination> | undefined
+    const probeInputs = () => (constructorInputs ??= this.probeChildState(ir as ComponentIR).constructorInputs(ir as ComponentIR))
     const scalarArrayParamTypes = new Map(
       (ir.metadata.propsParams ?? [])
         .filter(p => !p.isRest && !propTypeOverrides.has(p.name) && isScalarArrayType(p.type))
@@ -1809,6 +1856,9 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
       structTypedObjectParams,
       dataTypedParamNames,
       paramGoTypes,
+      get constructorInputs() {
+        return probeInputs()
+      },
       get nillableParamNames() {
         return probeNillable()
       },
@@ -2377,7 +2427,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
         // A prop that may be absent or `null` carries the JS state
         // (spec/js-undefined-value.md §3, `bf.Opt[T]`).
         const tag = toJsonTag(param.sourceName ?? param.name)
-        lines.push(`\t${fieldName} ${goOptType(optElemGoType(this.emitCtx, param, goType))} \`json:"${tag},omitzero"\``)
+        lines.push(`\t${fieldName} ${inputFieldGoType(this.emitCtx, param, goType)} \`json:"${tag},omitzero"\``)
         shadowLines.push(`\t${fieldName} ${goType}`)
         copies.push({ field: fieldName, value: optDefaultedInputRead(this.emitCtx, param, ir.metadata.propsParams, goType) ?? optInputRead(fieldName, goType) })
         continue
@@ -3382,8 +3432,8 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
       const rows = signalLoopRows(this.emitCtx, signal, ir.metadata.propsParams)
       if (!rows) return null
       const expr = signalConstructorSeed(this.emitCtx, signal, ir.metadata.propsParams, propFallbackVars, {
-        goType: rows.sliceGoType, nillable: true,
-      })
+        kind: 'field', goType: rows.sliceGoType,
+      }, { nillable: true })
       return expr === null ? null : { expr, goType: rows.sliceGoType }
     }
     const memoName = this.extractMemoNameFromLoopArray(nested.loopArray)
@@ -4442,7 +4492,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     propFallbackVars: ReadonlyMap<string, PropFallbackVar>,
     /** The destination child Input field is nillable `interface{}` (#3323). */
     nillableDest = false,
-    goType?: string,
+    destination: ConstructorDestination = BOXED_CONSTRUCTOR_VALUE,
   ): string | null {
     // A unary-not wrapping any shape this function otherwise resolves
     // (`!value()`, `!open()`, `!props.v`, `!label` — #3174) — recurse on the
@@ -4498,7 +4548,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     // Signal/memo getter calls (`count()`, `doubled()`).
     const getterMatch = expr.match(/^([a-zA-Z_][a-zA-Z0-9_]*)\(\)$/)
     if (getterMatch) {
-      const resolved = resolveLocalGetterAsGo(this.emitCtx, getterMatch[1], signals, memos, propsParams, propFallbackVars, nillableDest, goType)
+      const resolved = resolveLocalGetterAsGo(this.emitCtx, getterMatch[1], signals, memos, propsParams, propFallbackVars, destination, nillableDest)
       if (resolved !== null) return resolved
       // Neither a signal nor a memo (some other zero-arg call) — fall
       // through to the passthrough checks below, same as before.
@@ -4539,7 +4589,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     // name, falls through unresolved, and stays omitted exactly as before
     // this fix.
     if (bareIdentifier !== null) {
-      const resolved = resolveLocalGetterAsGo(this.emitCtx, bareIdentifier, signals, memos, propsParams, propFallbackVars, nillableDest, goType)
+      const resolved = resolveLocalGetterAsGo(this.emitCtx, bareIdentifier, signals, memos, propsParams, propFallbackVars, destination, nillableDest)
       if (resolved !== null) return resolved
     }
     // Plain prefix/suffix check rather than an `expr`-interpolated `RegExp`:

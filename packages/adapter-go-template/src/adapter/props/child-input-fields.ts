@@ -49,7 +49,7 @@ import { evaluateChildPropValue, evaluateUntypedChildPropValue, resolveLocalGett
 import { parsedLiteralToGo } from '../value/parsed-literal-to-go.ts'
 import { objectLiteralToGoComposite, unboxToGoScalar } from '../value/value-lowering.ts'
 import { signalConstructorSeed } from '../type/state-fields.ts'
-import { typeInfoToGo } from '../type/type-codegen.ts'
+import { BOXED_CONSTRUCTOR_VALUE, type ConstructorDestination } from '../value/static-constructor-value.ts'
 import { isOptInputParam } from './input-opt.ts'
 import { finalPropWriters, isFinalPropWriter, isPropsObjectSpread, resolvePropsSpreadCall } from './props-spread.ts'
 
@@ -81,7 +81,7 @@ export interface ChildInputHost {
     propsParams: { name: string; sourceName?: string }[],
     propFallbackVars: ReadonlyMap<string, PropFallbackVar>,
     nillableDest?: boolean,
-    goType?: string,
+    destination?: ConstructorDestination,
   ): string | null
   /** The children as plain text, or null when any child is not text. */
   extractTextChildren(children: IRNode[]): string | null
@@ -304,7 +304,10 @@ function lowerExpressionChildProp(
       site.host.ctx,
       parsedValue,
       objectTarget,
-      name => resolveLocalGetterAsGo(site.host.ctx, name, signals, memos, propsParams, site.propFallbackVars),
+      (name, key) => resolveLocalGetterAsGo(
+        site.host.ctx, name, signals, memos, propsParams, site.propFallbackVars,
+        childObjectMemberDestination(site.childShape, prop.name, key),
+      ),
     )
     if (goObj !== null) {
       site.emit(prop.name, goObj)
@@ -484,8 +487,7 @@ function scalarArraySignalSeed(site: ChildCallSite, jsxName: string, parsedValue
   const signal = read === null ? undefined : wholeSignal(host.ctx, read, ir.metadata, new Set())
   if (signal?.parsed?.kind !== 'array-literal') return null
   const { ctx } = host
-  return signalConstructorSeed(ctx, signal, ir.metadata.propsParams, site.propFallbackVars, {
-    goType: typeInfoToGo(ctx, arrayType),
+  return signalConstructorSeed(ctx, signal, ir.metadata.propsParams, site.propFallbackVars, childInputDestination(childShape, jsxName), {
     literalOnly: true,
     lower: ({ parsed }) => parsed ? parsedLiteralToGo(ctx, parsed, arrayType) : null,
   })
@@ -512,6 +514,21 @@ function wholeSignal(
   return wholeSignal(ctx, dep, metadata, resolving)
 }
 
+function childInputDestination(shape: ChildComponentShape | undefined, name: string): ConstructorDestination {
+  return shape?.constructorInputs.get(name) ?? BOXED_CONSTRUCTOR_VALUE
+}
+
+function childObjectMemberDestination(
+  shape: ChildComponentShape | undefined,
+  name: string,
+  key: string,
+): ConstructorDestination {
+  const target = childInputDestination(shape, name)
+  if (target.kind !== 'child-input') return target
+  const field = target.structs.get(target.goType)?.find(field => field.tsName === key)
+  return field ? { ...target, goType: field.goType } : BOXED_CONSTRUCTOR_VALUE
+}
+
 /**
  * Undefined leaves the prop to the evaluator. Null is a recognized signal
  * whose value could not be carried by the destination.
@@ -525,14 +542,14 @@ function resolveChildPropSeed(
   const { host, ir, childShape, propFallbackVars } = site
   const { signals, memos, propsParams } = ir.metadata
   const nillable = childShape?.nillableParamNames.has(name) ?? false
-  const goType = nillable || routesToRestBag(childShape, name) ? 'interface{}' : childShape?.paramGoTypes.get(name)
+  const destination = childInputDestination(childShape, name)
   const keepsNil = nillable || (childShape?.optParamNames.has(name) ?? false)
   const getter = parsed?.kind === 'identifier' ? parsed.name : parsed && getterCallName(parsed)
   const signal = signals.find(signal => signal.getter === getter)
   if (signal) {
-    return resolveLocalGetterAsGo(host.ctx, signal.getter, signals, memos, propsParams, propFallbackVars, keepsNil, goType)
+    return resolveLocalGetterAsGo(host.ctx, signal.getter, signals, memos, propsParams, propFallbackVars, destination, keepsNil)
   }
-  return host.resolveDynamicPropValue(exprText, signals, memos, propsParams, propFallbackVars, keepsNil, goType) ?? undefined
+  return host.resolveDynamicPropValue(exprText, signals, memos, propsParams, propFallbackVars, keepsNil, destination) ?? undefined
 }
 
 /**

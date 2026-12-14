@@ -19,6 +19,7 @@ import type { PropFallbackVar } from '../lib/types.ts'
 import { capitalizeFieldName } from '../lib/go-naming.ts'
 import { escapeGoString } from '../lib/go-emit.ts'
 import { bakeSourceKeyedObjectAsGoMap, numberLiteralRawGo, parsedLiteralToGo } from './parsed-literal-to-go.ts'
+import { BOXED_CONSTRUCTOR_VALUE } from './static-constructor-value.ts'
 import { signalConstructorSeed } from '../type/state-fields.ts'
 import { collapseLiteralUnion, typeInfoToGo, withoutNilMembers } from '../type/type-codegen.ts'
 import { embeddedPropMemberChain, resolvePropMemberSeed } from './prop-member-seed.ts'
@@ -543,7 +544,7 @@ export function objectLiteralToGoComposite(
   ctx: GoEmitContext,
   expr: ParsedExpr,
   target: ObjectLiteralBakeTarget,
-  resolveIdentifier?: (name: string) => string | null,
+  resolveIdentifier?: (name: string, key: string) => string | null,
 ): string | null {
   if (expr.kind !== 'object-literal') return null
   const entries: string[] = []
@@ -554,7 +555,7 @@ export function objectLiteralToGoComposite(
     if (prop.shorthand) return null
     let val = parsedLiteralToGo(ctx, prop.value)
     if (val === null && prop.value.kind === 'identifier' && resolveIdentifier) {
-      val = resolveIdentifier(prop.value.name)
+      val = resolveIdentifier(prop.value.name, prop.key)
     }
     if (val === null) return null
     if (target.kind === 'map') {
@@ -583,7 +584,7 @@ export function objectLiteralToGoComposite(
 export function objectLiteralToGoMap(
   ctx: GoEmitContext,
   expr: ParsedExpr,
-  resolveIdentifier?: (name: string) => string | null,
+  resolveIdentifier?: (name: string, key: string) => string | null,
 ): string | null {
   return objectLiteralToGoComposite(ctx, expr, { kind: 'map' }, resolveIdentifier)
 }
@@ -735,7 +736,7 @@ function resolveMapJoinBaseAsGo(
     const sig = signals.find(s => s.getter === calleeName)
     if (sig) {
       const bakeType = ctx.state.synthStructTypes.get(sig.getter) ?? sig.type ?? { kind: 'array', raw: 'unknown[]' }
-      return signalConstructorSeed(ctx, sig, propsParams, EMPTY_PROP_FALLBACK_VARS, {
+      return signalConstructorSeed(ctx, sig, propsParams, EMPTY_PROP_FALLBACK_VARS, BOXED_CONSTRUCTOR_VALUE, {
         lower: (signal, onDrop) => convertInitialValue(ctx, signal.initialValue, bakeType, propsParams, signal.parsed, false, onDrop),
       })
     }
@@ -809,7 +810,7 @@ function callbackStepToGo(
     let goExpr: string | null = null
     const freeVarParam = propsParams.find(p => p.name === name)
     if (sig) {
-      goExpr = signalConstructorSeed(ctx, sig, propsParams, propFallbackVars, {
+      goExpr = signalConstructorSeed(ctx, sig, propsParams, propFallbackVars, BOXED_CONSTRUCTOR_VALUE, {
         lower: (_signal, onDrop) =>
           getSignalInitialValueAsGo(ctx, sig.initialValue, propsParams, propFallbackVars, sig.type, sig.parsed, onDrop),
       })

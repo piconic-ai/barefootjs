@@ -15,25 +15,49 @@ export function staticSeedStep(
     step.kind === 'static' && step.origin === origin && step.name === name)
 }
 
+export type ConstructorStructField = { tsName: string; goName: string; goType: string }
+
+export type ChildInputDestination = {
+  kind: 'child-input'
+  goType: string
+  structs: ReadonlyMap<string, readonly ConstructorStructField[]>
+  aliases: ReadonlyMap<string, string>
+}
+
+export type ConstructorDestination =
+  | { kind: 'field'; goType: string }
+  | { kind: 'spread-map' }
+  | ChildInputDestination
+  | { kind: 'arithmetic' }
+
+const SOURCE_MAP = 'map[string]interface{}'
+export const BOXED_CONSTRUCTOR_VALUE = { kind: 'field', goType: 'interface{}' } as const
+
+function destinationGoType(destination: ConstructorDestination): string {
+  if (destination.kind === 'spread-map') return SOURCE_MAP
+  if (destination.kind === 'arithmetic') return 'float64'
+  return destination.goType
+}
+
 /**
- * Preserve a working Go lowering, and use the settled value when the
- * constructor would otherwise fall back. The plan owns SSR reachability.
+ * Preserve working Go lowering and use the settled value when lowering
+ * drops the seed. Numeric operands and closed numeric computations need
+ * the settled JS double before participating in further Go arithmetic.
  */
 export function constructorSeed(
   ctx: GoEmitContext,
   origin: 'signal' | 'memo',
   name: string,
-  goType: string,
+  destination: ConstructorDestination,
   lower: (onDrop: () => void) => string | null,
-  { record = true, fieldType = goType, roundNumber = false } = {},
+  { record = true, roundNumber = false } = {},
 ): string | null {
   const before = ctx.state.errors.length
   let dropped = false
   const step = staticSeedStep(ctx, origin, name)
-  const round = roundNumber && typeof step?.value === 'number'
-  // An int destination cannot accept a float64 expression or a fractional constant.
-  const needsIntLiteral = goType === 'int' && fieldType !== goType && step?.serverRead
-  const useSettled = round || needsIntLiteral
+  const goType = destinationGoType(destination)
+  const numeric = typeof step?.value === 'number'
+  const useSettled = numeric && (roundNumber || destination.kind === 'arithmetic' || (goType === 'int' && step.serverRead))
   const legacy = useSettled ? null : lower(() => { dropped = true })
   if (!useSettled && ((!dropped && legacy !== null) || !step?.serverRead)) {
     if (record) ctx.state.recordSeed(origin, name, dropped || legacy === null, before)
@@ -41,18 +65,10 @@ export function constructorSeed(
   }
 
   if (!step) return null
-  const fieldLiteral = staticConstructorValue(ctx, step, fieldType)
-  const literal = goType === fieldType || fieldLiteral === null ? fieldLiteral : staticConstructorValue(ctx, step, goType)
-  if (literal !== null) {
-    if (record) ctx.state.recordSeed(origin, name)
-    // Bind the JS double before another Go arithmetic operation can use it
-    // as an untyped constant.
-    return round && goType !== 'int' && /^-?\d+$/.test(literal) ? `bf.Number("${literal}")` : literal
-  }
-
-  warnUnseedableStaticValue(ctx, step, fieldLiteral === null ? fieldType : goType)
-  if (record) ctx.state.recordSeed(origin, name, true, before)
-  return null
+  const literal = settledConstructorValue(ctx, step, destination, roundNumber)
+  if (literal === null) warnUnseedableStaticValue(ctx, step, goType)
+  if (record) ctx.state.recordSeed(origin, name, literal === null, before)
+  return literal
 }
 
 function warnUnseedableStaticValue(ctx: GoEmitContext, step: StaticStep, goType: string): void {
@@ -72,61 +88,123 @@ function warnUnseedableStaticValue(ctx: GoEmitContext, step: StaticStep, goType:
   })
 }
 
-/** Emit an evaluated seed against the same Go type as its constructor destination. */
-function staticConstructorValue(ctx: GoEmitContext, step: StaticStep, goType: string): string | null {
-  const value = step.encoding === 'undefined-members' ? decodeUndefinedMembers(step.value) : step.value
-  return staticGoLiteral(ctx, value, goType)
+/** Spell a settled JS value for the Go location that receives it. */
+export function settledConstructorValue(
+  ctx: GoEmitContext,
+  step: StaticStep,
+  destination: ConstructorDestination,
+  roundNumber = false,
+): string | null {
+  const value = decodedValue(step)
+  if (destination.kind === 'spread-map' && !isPlainObject(value)) return null
+  if (destination.kind === 'arithmetic' && typeof value !== 'number') return null
+  const child = destination.kind === 'child-input' ? destination : undefined
+  return staticGoLiteral(ctx, value, destinationGoType(destination), child, roundNumber || destination.kind === 'arithmetic')
 }
 
-function staticGoLiteral(ctx: GoEmitContext, value: unknown, goType: string): string | null {
-  if (goType.startsWith('bf.Opt[')) return optionalLiteral(ctx, value, goType.slice(7, -1))
+/** A settled object stored as a source-keyed map uses reflective member reads. */
+export function isSettledSeedMap(step: StaticStep | undefined, goType: string): boolean {
+  return (goType === SOURCE_MAP || goType === 'interface{}' || goType === 'any') &&
+    isPlainObject(step && decodedValue(step))
+}
+
+function decodedValue(step: StaticStep): unknown {
+  return step.encoding === 'undefined-members' ? decodeUndefinedMembers(step.value) : step.value
+}
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+function staticGoLiteral(
+  ctx: GoEmitContext,
+  value: unknown,
+  goType: string,
+  child?: ChildInputDestination,
+  typedNumber = false,
+): string | null {
+  if (goType.startsWith('bf.Opt[')) return optionalLiteral(ctx, value, goType.slice(7, -1), child, typedNumber)
   const boxed = goType === 'interface{}' || goType === 'any'
   if (value === undefined && boxed) return 'bf.Undefined'
   if (value == null) return boxed || goType.startsWith('[]') || goType.startsWith('*') || goType.startsWith('map[') ? 'nil' : null
-  if (typeof value === 'number') return numberLiteral(value, goType, boxed)
+  if (typeof value === 'number') return numberLiteral(value, goType, boxed, typedNumber)
   if (typeof value === 'boolean') return boxed || goType === 'bool' ? String(value) : null
-  if (typeof value === 'string') return stringLiteral(ctx, value, goType, boxed)
-  if (Array.isArray(value)) return sliceLiteral(ctx, value, boxed ? '[]interface{}' : goType)
-  if (typeof value === 'object') return structLiteral(ctx, value, goType)
+  if (typeof value === 'string') return stringLiteral(ctx, value, goType, boxed, child)
+  if (Array.isArray(value)) return sliceLiteral(ctx, value, boxed ? '[]interface{}' : goType, boxed, child)
+  if (isPlainObject(value)) return boxed || goType === SOURCE_MAP
+    ? mapLiteral(ctx, value, child)
+    : structLiteral(ctx, value, goType, child)
   return null
 }
 
-function numberLiteral(value: number, goType: string, boxed: boolean): string | null {
+function numberLiteral(value: number, goType: string, boxed: boolean, typed: boolean): string | null {
   const spelling = numberLiteralSpelling(value, null)
   if (goType === 'int') return spelling.kind === 'native' ? spelling.text : null
   if (!boxed && goType !== 'float64') return null
   if (spelling.kind === 'negative-zero') return 'bf.Number("-0")'
-  return spelling.kind === 'native' ? spelling.text : `bf.Number("${spelling.text}")`
+  return spelling.kind === 'native' && !typed ? spelling.text : `bf.Number("${spelling.text}")`
 }
 
-function stringLiteral(ctx: GoEmitContext, value: string, goType: string, boxed: boolean): string | null {
-  if (!boxed && goType !== 'string' && !ctx.state.localTypeAliases.has(goType)) return null
+function stringLiteral(ctx: GoEmitContext, value: string, goType: string, boxed: boolean, child?: ChildInputDestination): string | null {
+  if (!boxed && goType !== 'string' && !(child?.aliases ?? ctx.state.localTypeAliases).has(goType)) return null
   // Go's UTF-8 strings cannot carry an isolated UTF-16 surrogate.
   return /[\uD800-\uDFFF]/u.test(value) ? null : `"${escapeGoString(value)}"`
 }
 
-function sliceLiteral(ctx: GoEmitContext, value: unknown[], goType: string): string | null {
+function sliceLiteral(
+  ctx: GoEmitContext,
+  value: unknown[],
+  goType: string,
+  boxed: boolean,
+  child?: ChildInputDestination,
+): string | null {
   if (!goType.startsWith('[]')) return null
+  const elementType = goType.slice(2)
+  const needsStructRows = !boxed && (elementType === 'interface{}' || elementType === 'any')
   const items: string[] = []
   for (const item of value) {
-    const literal = staticGoLiteral(ctx, item, goType.slice(2))
+    // Go slice fields with an opaque row type still need a synthesized
+    // struct before the adapter can emit exact-case row field accesses.
+    if (needsStructRows && isPlainObject(item)) return null
+    const literal = staticGoLiteral(ctx, item, elementType, child)
     if (literal === null) return null
     items.push(literal)
   }
   return `${goType}{${items.join(', ')}}`
 }
 
-function structLiteral(ctx: GoEmitContext, value: object, goType: string): string | null {
+function mapLiteral(ctx: GoEmitContext, value: Record<string, unknown>, child?: ChildInputDestination): string | null {
+  const entries: string[] = []
+  for (const [key, member] of Object.entries(value)) {
+    const literal = staticGoLiteral(ctx, member, 'interface{}', child)
+    const goKey = stringLiteral(ctx, key, 'string', false)
+    if (literal === null || goKey === null) return null
+    entries.push(`${goKey}: ${literal}`)
+  }
+  return `${SOURCE_MAP}{${entries.join(', ')}}`
+}
+
+function localStructFields(ctx: GoEmitContext, name: string): readonly ConstructorStructField[] | undefined {
+  const definition = ctx.state.currentTypeDefinitions.find(type => type.name === name)
+  if (!definition || !ctx.state.localStructFields.has(name)) return undefined
+  return structFieldsFor(ctx, name, definition)
+}
+
+function structLiteral(
+  ctx: GoEmitContext,
+  value: Record<string, unknown>,
+  goType: string,
+  child?: ChildInputDestination,
+): string | null {
   const pointer = goType.startsWith('*')
   const name = pointer ? goType.slice(1) : goType
-  const definition = ctx.state.currentTypeDefinitions.find(type => type.name === name)
-  if (!definition || !ctx.state.localStructFields.has(name)) return null
-  const fields = structFieldsFor(ctx, name, definition)
+  const fields = child ? child.structs.get(name) : localStructFields(ctx, name)
+  if (!fields) return null
   const entries: string[] = []
   for (const [key, member] of Object.entries(value)) {
     const field = fields.find(f => f.tsName === key)
     if (!field) return null
-    const literal = staticGoLiteral(ctx, member, field.goType)
+    const literal = staticGoLiteral(ctx, member, field.goType, child)
     if (literal === null) return null
     entries.push(`${field.goName}: ${literal}`)
   }
@@ -136,9 +214,15 @@ function structLiteral(ctx: GoEmitContext, value: object, goType: string): strin
   return `${pointer ? '&' : ''}${name}{${entries.join(', ')}}`
 }
 
-function optionalLiteral(ctx: GoEmitContext, value: unknown, element: string): string | null {
+function optionalLiteral(
+  ctx: GoEmitContext,
+  value: unknown,
+  element: string,
+  child: ChildInputDestination | undefined,
+  typedNumber: boolean,
+): string | null {
   if (value === undefined) return `bf.Undef[${element}]()`
   if (value === null) return `bf.Null[${element}]()`
-  const literal = staticGoLiteral(ctx, value, element)
+  const literal = staticGoLiteral(ctx, value, element, child, typedNumber)
   return literal === null ? null : `bf.Some[${element}](${literal})`
 }

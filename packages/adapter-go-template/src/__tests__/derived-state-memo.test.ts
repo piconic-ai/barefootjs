@@ -400,7 +400,7 @@ export function T() {
   test('a TS-annotated memo body yields the same SSR as the untyped form', () => {
     const typed = generate(mk('(count() as number) * 2'))
     const untyped = generate(mk('count() * 2'))
-    expect(typed.types).toContain('Doubled: 3 * 2,')
+    expect(typed.types).toContain('Doubled: bf.Number("3") * 2,')
     expect(typed.types).toBe(untyped.types)
   })
 })
