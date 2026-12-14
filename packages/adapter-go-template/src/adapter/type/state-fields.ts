@@ -21,7 +21,7 @@
  */
 
 import type { ComponentIR, ParsedExpr, ParsedStatement, TypeInfo, JsSourceText } from '@barefootjs/jsx'
-import { freeIdentifiers, isStringConcatBinary } from '@barefootjs/jsx'
+import { isStringConcatBinary } from '@barefootjs/jsx'
 
 import type { GoEmitContext } from '../emit-context.ts'
 import { resolveSignalParsedThroughSeedPlan } from '../lib/compile-state.ts'
@@ -37,6 +37,7 @@ import { getterCallName, memoSeedRepresentation } from '../memo/memo-seed-shape.
 import { NULLISH_SCALAR_GO_TYPES, bareSeedPropName, buildPropTypeOverrides, propLiteralDefaultGo, resolvePropGoType, seedPassthroughPropName } from '../props/prop-types.ts'
 import { isMathMinMax, propMemberSeedGoType, resolvePropMemberSeed } from '../value/prop-member-seed.ts'
 import { convertInitialValue, seedFallbackVar } from '../value/value-lowering.ts'
+import { closedArithmeticSignalSeed, staticSeedStep } from '../value/static-constructor-value.ts'
 import { typeInfoToGo } from './type-codegen.ts'
 
 /** The minimal signal shape these decisions read (the IR's `SignalInfo` is not exported). */
@@ -321,7 +322,7 @@ export function inferMemoType(
   propsParamMap: Map<string, StatePropParam>,
 ): string {
   if (isListFilterMemo(memo)) return '[]any'
-  if (memo.bodyIsTemplateLiteral) return 'string'
+  if (memo.bodyIsTemplateLiteral) return templateLiteralMemoGoType(ctx, memo)
   // A NaN or boxed-arithmetic seed: the same classification the constructor
   // seed is emitted from (memo-seed-shape.ts), so the two agree.
   if (memoSeedRepresentation(ctx, memo.parsed, signals, [...propsParamMap.values()]) !== null) return 'interface{}'
@@ -335,9 +336,30 @@ export function inferMemoType(
   if (blockReturn?.constType?.kind === 'array') {
     return typeInfoToGo(ctx, blockReturn.constType)
   }
-  const declared = typeInfoToGo(ctx, memo.type)
+  const declared = staticBlockMemoGoType(ctx, memo) ?? typeInfoToGo(ctx, memo.type)
   if (declared === 'float64' && memo.parsed && isIntegerValued(memo.parsed)) return 'int'
   return declared
+}
+
+function templateLiteralMemoGoType(ctx: GoEmitContext, memo: StateMemo): string {
+  const seed = staticSeedStep(ctx, 'memo', memo.name)
+  // A block can return null before it reaches its template-literal return.
+  if (seed?.serverRead && seed.value === null && typeInfoToGo(ctx, memo.type) === 'interface{}') return 'interface{}'
+  return 'string'
+}
+
+function staticBlockMemoGoType(ctx: GoEmitContext, memo: StateMemo): string | null {
+  // The analyzer's untyped block placeholder comes from the opening brace,
+  // not the returned value. A settled scalar can give it a concrete type.
+  if (memo.parsed || !memo.parsedBlock || memo.type.kind !== 'object' || memo.type.raw !== 'object') return null
+  const seed = staticSeedStep(ctx, 'memo', memo.name)
+  if (!seed?.serverRead) return null
+  switch (typeof seed.value) {
+    case 'string': return 'string'
+    case 'number': return 'float64'
+    case 'boolean': return 'bool'
+    default: return null
+  }
 }
 
 /**
@@ -578,10 +600,8 @@ export function signalSeedGo(
   // Go's untyped constant arithmetic can round differently from JS doubles.
   // Bake the proven double for closed arithmetic. Seeds that reference
   // another binding still use the constructor's binding-lowering path.
-  if (signal.parsed?.kind === 'binary' && freeIdentifiers(signal.parsed)?.size === 0) {
-    const seed = ctx.state.ssrSeedPlan.steps.find(s => s.kind === 'static' && s.origin === 'signal' && s.name === signal.getter)
-    if (seed?.kind === 'static' && typeof seed.value === 'number') return `bf.Number(${JSON.stringify(String(seed.value))})`
-  }
+  const arithmetic = closedArithmeticSignalSeed(ctx, signal)
+  if (arithmetic !== null) return arithmetic
   // A computed prop seed (#3519) is evaluated, the same value every reader
   // gets, converted to the destination: a concrete child Input takes the
   // signal's concrete type even when its own field keeps nil.

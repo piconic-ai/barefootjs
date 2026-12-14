@@ -1,0 +1,102 @@
+import { expect, test } from 'bun:test'
+import { compileJSX } from '@barefootjs/jsx'
+import { GoTemplateAdapter } from '../adapter/go-template-adapter'
+
+function compile(body: string, types = '') {
+  const adapter = new GoTemplateAdapter()
+  const result = compileJSX(`
+'use client'
+import { createSignal, createMemo } from '@barefootjs/client'
+${types}
+export function C() {
+  ${body}
+}
+`, 'C.tsx', { adapter })
+  return {
+    types: result.files.find(f => f.path.endsWith('.types'))?.content ?? '',
+    errors: result.errors,
+    settlements: adapter.serverValueSettlements,
+  }
+}
+
+test('seeds a typed signal slice from the evaluated value', () => {
+  const result = compile(`
+  const [rows] = createSignal<Row[]>(INITIAL)
+  return <p>{rows().length}</p>
+  `, `interface Row { label: string; count: number }
+const INITIAL = [{ label: 'a\\nb', count: Math.round(2.6) }]`)
+  expect(result.errors).toEqual([])
+  expect(result.types).toContain('Rows: []Row{Row{Label: "a\\nb", Count: 3}},')
+})
+
+test('seeds a block memo from the evaluated value', () => {
+  const result = compile(`
+  const label = createMemo<string>(() => { if (true) { const fallback = 'no' } return fallback })
+  return <p>{label()}</p>
+  `, "const fallback = 'yes'")
+  expect(result.errors).toEqual([])
+  expect(result.types).toContain('Label: "yes",')
+})
+
+test('seeds a memo that depends on a static signal using the JS double result', () => {
+  const result = compile(`
+  const [v] = createSignal(0.1 + 0.2)
+  const w = createMemo(() => v() * 10)
+  return <p>{v()} {w()}</p>
+  `)
+  expect(result.errors).toEqual([])
+  expect(result.types).toContain('V: bf.Number("0.30000000000000004"),')
+  expect(result.types).toContain('W: bf.Number("0.30000000000000004") * 10,')
+})
+
+test('preserves the existing initializer for a memo the server never reads', () => {
+  const result = compile(`
+  const label = createMemo<string>(() => { if (true) { const fallback = 'no' } return fallback })
+  return <p onClick={() => console.log(label())}>click</p>
+  `, "const fallback = 'yes'")
+  expect(result.errors).toEqual([])
+  expect(result.types).toContain('Label: "",')
+})
+
+test('reports a static value that cannot inhabit the declared Go field', () => {
+  const result = compile(`
+  const label = createMemo<string>(() => (void 0) ?? 2)
+  return <p>{label()}</p>
+  `)
+  expect(result.errors).toContainEqual(expect.objectContaining({
+    code: 'BF101',
+    severity: 'warning',
+    message: "Cannot seed static memo 'label' into Go type 'string' from 2.",
+  }))
+  expect(result.types).not.toContain('Label:')
+  expect(result.settlements.get('C.memo:label')?.outcome).toBe('dropped')
+})
+
+test('uses the settled scalar type for an otherwise untyped block memo', () => {
+  const result = compile(`
+  const label = createMemo(() => {
+    var value = 'ready'
+    if (true) { var value }
+    return value
+  })
+  return <p>{label()}</p>
+  `)
+  expect(result.errors).toEqual([])
+  expect(result.types).toContain('Label string ')
+  expect(result.types).toContain('Label: "ready",')
+})
+
+test('keeps a null seed in a memo with a nullable template-literal return type', () => {
+  const result = compile(`
+  const [count] = createSignal(0)
+  const label = createMemo<string | null>(() => {
+    if (!count()) return null
+    const d = new Date(count())
+    return \`Time: \${d.getTime()}\`
+  })
+  return <p>{label()}</p>
+  `)
+  expect(result.errors).toEqual([])
+  expect(result.types).toContain('Label interface{} ')
+  expect(result.types).toContain('Label: nil,')
+})

@@ -980,7 +980,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     // may be absent for hand-built metadata (tests), hence the fallback to the
     // same shared computation rather than a second, divergent derivation.
     const plan = ir.metadata.ssrSeedPlan ?? computeSsrSeedPlan(ir.metadata)
-    // The Go constructor has its own expression vocabulary until S5c-1.
+    // Widened derived expressions still use the Go constructor's own vocabulary.
     this.state.ssrSeedPlan = { ...plan, steps: plan.steps.map(step => {
       if (step.kind !== 'derived' || !step.widened) return step
       const { name, origin, loc } = step

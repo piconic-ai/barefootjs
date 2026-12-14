@@ -24,6 +24,7 @@ import {
   unboundCallbackParamRead,
 } from '@barefootjs/jsx'
 
+import { closedArithmeticSignalSeed } from '../value/static-constructor-value.ts'
 import type { GoEmitContext } from '../emit-context.ts'
 import type { PropFallbackVar } from '../lib/types.ts'
 import { capitalizeFieldName } from '../lib/go-naming.ts'
@@ -465,6 +466,8 @@ function signalSeedValueGo(
   propFallbackVars: ReadonlyMap<string, PropFallbackVar>,
   signalType: TypeInfo | undefined,
 ): string {
+  const arithmetic = closedArithmeticSignalSeed(ctx, signal)
+  if (arithmetic !== null) return arithmetic
   const computed = ctx.computedSignalSeed(
     { ...signal, type: signal.type ?? { kind: 'unknown', raw: 'unknown' } },
     propsParams,
