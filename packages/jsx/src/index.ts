@@ -119,7 +119,7 @@ export { generateModuleExports, extractFunctionParams, formatParamWithType, find
 
 // Adapters
 export { BaseAdapter } from './adapters/interface.ts'
-export { DslTemplateAdapter } from './adapters/dsl-template-adapter.ts'
+export { DslTemplateAdapter, emitDerivedSeedAssignments } from './adapters/dsl-template-adapter.ts'
 export type {
   LoopPlanSpelling,
   LoopRefusalSpelling,

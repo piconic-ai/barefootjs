@@ -42,7 +42,6 @@ import type { RenderDivergences } from '@barefootjs/jsx'
 // `module-const-arrow-helper` / `module-function-helper-chain` already do
 // — see `conformance-pins.ts`.
 export const renderDivergences: RenderDivergences = {
-  'data-table-filtering-demo': { limitation: 'module-const-array-method-call' },
   'server-value-component-const-date-day': { limitation: 'constructed-date-member' },
   'server-value-component-const-date-month': { limitation: 'constructed-date-member' },
   'server-value-component-const-imported-helper': { limitation: 'imported-helper-initial-value' },

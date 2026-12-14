@@ -24,6 +24,51 @@ function metadataFor(source: string, componentName?: string) {
   return buildMetadata(ctx)
 }
 
+describe('strict evaluation of callbacks on empty arrays', () => {
+  function seed(expression: string) {
+    const metadata = metadataFor(`
+      import { createMemo, createSignal } from '@barefootjs/client'
+      const EMPTY: number[] = []
+      function Example(props: { rows: number[] }) {
+        const [rows] = createSignal<number[]>([])
+        const empty = createMemo(() => EMPTY)
+        const value = createMemo(() => ${expression})
+        return <p>{value()}</p>
+      }
+    `)
+    return evaluateSeeds(metadata, { strict: true }).memos.get('value')
+  }
+
+  test.each([
+    ['filter', []], ['map', []], ['flatMap', []],
+    ['some', false], ['every', true], ['find', undefined], ['findLast', undefined],
+    ['findIndex', -1], ['findLastIndex', -1],
+  ])('%s skips an unbound call in the callback body', (method, expected) => {
+    for (const receiver of ['[]', 'rows()', 'empty()', 'EMPTY']) {
+      expect(seed(`${receiver}.${method}(row => unknown(row, props.rows))`)).toEqual(expected)
+    }
+    for (const receiver of ['[1]', 'props.rows']) {
+      expect(seed(`${receiver}.${method}(row => unknown(row))`)).toBe(UNRESOLVED)
+    }
+  }, 30_000)
+
+  test('skips callback parameter initialization and block bodies', () => {
+    expect(seed('[].map(function ({ v } = unknown()) { throw new Error(v) })')).toEqual([])
+  })
+
+  test('evaluates a supported map callback on a non-empty array', () => {
+    expect(seed('[1].map(row => row + 1)')).toEqual([2])
+  })
+
+  test.each([
+    '[].filter()', '[].map(0)', '[].map(makeCallback())',
+    '[].map(row => row, unknown())', '[].map(row => row, ...[])',
+    '[].forEach(row => row)', '[].reduce((a, b) => a + b)', '[].reduceRight((a, b) => a + b)',
+  ])('leaves %s unresolved', expression => {
+    expect(seed(expression)).toBe(UNRESOLVED)
+  })
+})
+
 describe('evaluateSeeds modes', () => {
   const cases = [
     ['props.x ?? 5', '', 5, UNRESOLVED],

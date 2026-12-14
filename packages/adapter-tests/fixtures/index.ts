@@ -2023,6 +2023,7 @@ import type { JSXFixture } from '../src/types'
 import { fixture as comboboxFormDemo } from './combobox-form-demo'
 import { fixture as selectFormDemo } from './select-form-demo'
 import { fixture as dataTableFilteringDemo } from './data-table-filtering-demo'
+import { fixture as dataTableFilteringDemoClient } from './data-table-filtering-demo-client'
 import { fixture as dataTableSelectionDemo } from './data-table-selection-demo'
 import { fixture as staticNumberMemo } from './server-value-extra/server-value-extra-static-number-memo'
 import { fixture as staticNumberSignal } from './server-value-extra/server-value-extra-static-number-signal'
@@ -2037,6 +2038,11 @@ import { fixture as moduleRecordIndexCompare } from './server-value-extra/server
 import { fixture as moduleRecordTruthiness } from './server-value-extra/server-value-extra-module-record-truthiness'
 import { fixture as providerContext } from './server-value-extra/server-value-extra-provider-context'
 import { fixture as providerContextClient } from './server-value-extra/server-value-extra-provider-context-client'
+import { fixture as providerEmptyFilter } from './server-value-extra/server-value-extra-provider-empty-filter'
+import { fixture as providerFieldRefusal } from './server-value-extra/server-value-extra-provider-field-refusal'
+import { fixture as providerFieldSeed } from './server-value-extra/server-value-extra-provider-field-seed'
+import { fixture as providerGetterRefusal } from './server-value-extra/server-value-extra-provider-getter-refusal'
+import { fixture as providerGetterSeed } from './server-value-extra/server-value-extra-provider-getter-seed'
 import { serverValueFixtures } from './server-value'
 import { fixture as filterPredicateMemo } from './server-value-filter-predicate-memo'
 import { fixture as filterPredicateMemoClient } from './server-value-filter-predicate-memo-client'
@@ -2045,6 +2051,7 @@ export const jsxFixtures: JSXFixture[] = [
   comboboxFormDemo,
   selectFormDemo,
   dataTableFilteringDemo,
+  dataTableFilteringDemoClient,
   dataTableSelectionDemo,
   staticNumberMemo,
   staticNumberSignal,
@@ -2059,6 +2066,11 @@ export const jsxFixtures: JSXFixture[] = [
   moduleRecordTruthiness,
   providerContext,
   providerContextClient,
+  providerEmptyFilter,
+  providerFieldRefusal,
+  providerFieldSeed,
+  providerGetterRefusal,
+  providerGetterSeed,
   ...serverValueFixtures,
   filterPredicateMemo,
   filterPredicateMemoClient,

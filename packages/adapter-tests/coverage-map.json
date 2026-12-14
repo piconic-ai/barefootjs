@@ -5290,6 +5290,29 @@
         "text"
       ]
     },
+    "data-table-filtering-demo-client": {
+      "kinds": [
+        "array-literal",
+        "array-method",
+        "arrow",
+        "call",
+        "identifier",
+        "literal",
+        "member",
+        "object-literal"
+      ],
+      "axes": [
+        "array-method:includes",
+        "array-method:toLowerCase",
+        "literal:number",
+        "literal:string"
+      ],
+      "contexts": [
+        "attribute",
+        "loop",
+        "text"
+      ]
+    },
     "data-table-selection-demo": {
       "kinds": [
         "array-literal",
@@ -23324,6 +23347,93 @@
       ],
       "axes": [
         "literal:string"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "server-value-extra-provider-empty-filter": {
+      "kinds": [
+        "array-literal",
+        "array-method",
+        "arrow",
+        "call",
+        "identifier",
+        "literal",
+        "member",
+        "object-literal",
+        "unsupported"
+      ],
+      "axes": [
+        "array-method:includes",
+        "literal:string"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "server-value-extra-provider-field-refusal": {
+      "kinds": [
+        "arrow",
+        "call",
+        "identifier",
+        "literal",
+        "member",
+        "object-literal",
+        "unsupported"
+      ],
+      "axes": [
+        "literal:string"
+      ],
+      "contexts": []
+    },
+    "server-value-extra-provider-field-seed": {
+      "kinds": [
+        "binary",
+        "call",
+        "identifier",
+        "literal",
+        "member",
+        "object-literal",
+        "unsupported"
+      ],
+      "axes": [
+        "binary:+",
+        "literal:number"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "server-value-extra-provider-getter-refusal": {
+      "kinds": [
+        "arrow",
+        "call",
+        "identifier",
+        "literal",
+        "member",
+        "object-literal",
+        "unsupported"
+      ],
+      "axes": [
+        "literal:string"
+      ],
+      "contexts": []
+    },
+    "server-value-extra-provider-getter-seed": {
+      "kinds": [
+        "arrow",
+        "binary",
+        "call",
+        "identifier",
+        "literal",
+        "member",
+        "object-literal",
+        "unsupported"
+      ],
+      "axes": [
+        "binary:+",
+        "literal:number"
       ],
       "contexts": [
         "text"

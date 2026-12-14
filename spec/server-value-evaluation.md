@@ -49,10 +49,10 @@ A server render of a component reads values: `{count()}`, `class={classes}`,
 `items().map(...)`, `<Child v={expr} />`. For each such read, every template adapter
 must produce what Hono produces, or refuse to compile with BF101 and a reason.
 
-The strict evaluator and settled plan cover the shared seed decision. The remaining
-fallbacks are adapter-specific: the five DSL rollback adapters can discard a lowering,
-and a Go constructor can still default a field to its zero value. The sibling routes
-in section 6 also remain outside the seed plan.
+The strict evaluator and settled plan cover the shared seed decision. DSL adapters
+retain refusals from lowering server-read derived seeds. A Go constructor can still
+default a field to its zero value. The sibling routes in section 6 remain outside the
+seed plan.
 
 ## 2. The decision, made once
 
@@ -149,6 +149,15 @@ also supports a mapping arrow that ignores its parameters. The existing expressi
 single-element mapping remains supported. A prototype member outside this vocabulary is
 unresolved. An inherited-key BF101 therefore remains attributed to its declaration.
 
+When the strict evaluator builds or resolves a plain empty array, it can evaluate
+callback methods without running the callback or inspecting its parameters or body.
+`filter`, `map`, and `flatMap` return fresh empty arrays, `some` returns `false`,
+`every` returns `true`, `find` and `findLast` return `undefined`, and `findIndex`
+and `findLastIndex` return `-1`. The evaluator still requires a proven callable
+argument (an inline function literal) and resolves any additional arguments.
+The rule does not apply to an unresolved or non-empty receiver, `forEach`, or
+`reduce` / `reduceRight`. An `undefined` static seed uses the usual stash encoding.
+
 ## 3. The division of labour
 
 - **The shared layer decides** read-ness (`walkServerReads`), the static value (the
@@ -158,15 +167,10 @@ unresolved. An inherited-key BF101 therefore remains attributed to its declarati
   expressions it has a form for and records BF101 for the rest. Per-adapter loud gaps
   are acceptable: a `refusal` entry in the limitations registry, pinned on the adapters
   that refuse. A silent gap is not.
-- **A refusal while lowering a server-read step is kept.** Today blade, twig, pebble,
-  rust and jinja truncate `ctx.errors` back to where it was before the attempt
-  (`ctx.errors.length = errorsBefore; continue` in each `memo/seed.ts`), so a step the
-  emitter refused is dropped and the template reads an unset name. ERB, mojolicious and
-  xslate already keep the refusal, and that is the rule for all eight DSL adapters. One
-  shared function in the DSL base walks the plan's `derived` steps and calls each adapter's two hooks
-  ("lower this expression", "spell this assignment"). Adapter specifics stay in the
-  hooks. If the eight copies are too different for one change, the shared function lands
-  first with the five rollback adapters and the other three follow.
+- **A refusal while lowering a server-read step is kept.** The DSL base walks the
+  plan in order and calls the adapter's expression and assignment hooks for every
+  derived step. It discards partial assignments when lowering refuses and keeps
+  the BF101 for server-read steps, including widened steps.
 - **Go's constructor.** The Go adapter computes constructor values by shape matching.
   Its one existing idiom, "the bake failed and the template reads the field, so BF101"
   (`refuseUnbakeableDerivedObjectLiteral`, `props/ctor-field-inits.ts`), is generalized
@@ -197,9 +201,8 @@ constructor selected a value for the static declaration before its zero-value fa
   matches the declaration's file, line and column, then the legacy diagnostic owner
   prefix. Settled refusals leave no ledger holes.
 - `unread` and `env-reader`: the ledger requires no outcome.
-- Missing required outcomes are holes. The remaining holes include the five DSL
-  adapter rollbacks, the shared rollback for widened lowering failures (also used
-  by ERB, Mojolicious and Xslate), and Go's static and derived constructor fallbacks.
+- Missing required outcomes are holes. Go's static and derived constructor fallbacks
+  account for the remaining holes.
 
 Known holes are a per-adapter, shrink-only set declared in each adapter's own package,
 not in the shared test. A new adapter starts with none and adds none. The set is empty
@@ -309,7 +312,7 @@ are tracked in S5a-5b-2.
 | Emit a BF101 for each `refuse` step across template adapters (S5a-5b-1) | implemented |
 | Pin the new refusals and cover their client-directive escapes (S5a-5b-2) | implemented |
 | Update registry, pins, escape twins and locks (S5a-5b-2) | pending |
-| Remove the five DSL rollbacks; one shared `derived` walker (S5b) | not started |
+| Remove the five DSL rollbacks; one shared `derived` walker (S5b) | implemented |
 | Go constructor rule (S5c) | not started |
 | Fold the six refusal passes into `refuse` reasons (S5d) | not started |
 | Sibling routes: markup const inlining, the nested-arrow rewriter, reassignment support | not started |

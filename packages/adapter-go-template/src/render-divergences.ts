@@ -233,6 +233,11 @@ export const renderDivergences: RenderDivergences = {
   // A props member typed as a nullable inline object type: the Go field is
   // `interface{}` holding the source-keyed map, so a member read finds nothing.
   'inline-object-prop-nullable-member': { limitation: 'go-nullable-anonymous-object-member' },
+  // A descendant reads a provider's data field or getter through `useContext`:
+  // the Go constructor does not carry the provider value to the consumer, so the
+  // consumer renders empty where the other adapters render the seed.
+  'server-value-extra-provider-field-seed': { limitation: 'go-provider-value-consumer-empty' },
+  'server-value-extra-provider-getter-seed': { limitation: 'go-provider-value-consumer-empty' },
   // An inline object type with an index signature read by an undeclared
   // key: its struct has no field for the key, so the program does not build.
   'inline-object-prop-index-signature': { limitation: 'go-open-inline-object-key-read' },

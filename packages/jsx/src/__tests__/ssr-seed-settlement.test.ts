@@ -113,3 +113,18 @@ test('settles a memo used only as a child spread bag', () => {
     kind: 'refuse', reason: 'statement-body',
   })
 })
+
+test.each([
+  '{ count: count(), onChange: () => { clientOnly() } }',
+  '{ get: () => count(), onChange: () => { clientOnly() } }',
+  '{ count: count(), change() { clientOnly() } }',
+])('settles provider value reads in %s', value => {
+  const ir = liveIR(
+    'const count = createMemo(() => props.n + 1); const clientOnly = createMemo(() => external())',
+    `<Ctx.Provider value={${value}}><p>Child</p></Ctx.Provider>`,
+    "import { createContext } from '@barefootjs/client'; const Ctx = createContext({})",
+  )
+  const { steps } = ir.metadata.ssrSeedPlan!
+  expect(steps.find(step => step.name === 'count')).toMatchObject({ kind: 'derived', serverRead: true })
+  expect(steps.find(step => step.name === 'clientOnly')).toMatchObject({ kind: 'unread' })
+})

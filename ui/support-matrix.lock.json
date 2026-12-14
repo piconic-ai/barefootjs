@@ -148,9 +148,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -1450,9 +1462,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -1856,9 +1880,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -2662,9 +2698,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -3050,9 +3098,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -3812,9 +3872,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -4226,9 +4298,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -4350,9 +4434,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -4574,9 +4670,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -4692,9 +4800,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -4995,9 +5115,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -5310,6 +5442,18 @@
               "fixture": "server-value-component-const-object-values-reduce",
               "limitations": [
                 "module-record-values-reduction"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
               ]
             },
             {
@@ -5722,6 +5866,18 @@
               "fixture": "server-value-component-const-object-values-reduce",
               "limitations": [
                 "module-record-values-reduction"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
               ]
             },
             {
@@ -6185,6 +6341,24 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-seed",
+              "limitations": [
+                "go-provider-value-consumer-empty"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-imported-helper",
               "limitations": [
                 "unbound-name"
@@ -6321,9 +6495,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -6636,6 +6822,18 @@
               "fixture": "server-value-component-const-object-values-reduce",
               "limitations": [
                 "module-record-values-reduction"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
               ]
             },
             {
@@ -6757,9 +6955,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -7072,6 +7282,18 @@
               "fixture": "server-value-component-const-object-values-reduce",
               "limitations": [
                 "module-record-values-reduction"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
               ]
             },
             {
@@ -7493,6 +7715,18 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-imported-helper",
               "limitations": [
                 "unbound-name"
@@ -7611,9 +7845,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -7926,6 +8172,18 @@
               "fixture": "server-value-component-const-object-values-reduce",
               "limitations": [
                 "module-record-values-reduction"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
               ]
             },
             {
@@ -8047,9 +8305,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -8362,6 +8632,18 @@
               "fixture": "server-value-component-const-object-values-reduce",
               "limitations": [
                 "module-record-values-reduction"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
               ]
             },
             {
@@ -8789,6 +9071,18 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-imported-helper",
               "limitations": [
                 "unbound-name"
@@ -8902,9 +9196,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -9954,6 +10260,18 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-field-seed",
+              "limitations": [
+                "go-provider-value-consumer-empty"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-seed",
+              "limitations": [
+                "go-provider-value-consumer-empty"
+              ]
+            },
+            {
               "fixture": "server-value-filter-predicate-memo",
               "limitations": [
                 "statement-body"
@@ -10096,9 +10414,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -10442,9 +10772,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -11116,9 +11458,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -11450,9 +11804,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -12317,9 +12683,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -13022,6 +13400,18 @@
               "fixture": "server-value-extra-provider-context",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
               ]
             },
             {
@@ -14052,6 +14442,18 @@
               "fixture": "server-value-extra-provider-context",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
               ]
             },
             {
@@ -15391,6 +15793,30 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-field-seed",
+              "limitations": [
+                "go-provider-value-consumer-empty"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-seed",
+              "limitations": [
+                "go-provider-value-consumer-empty"
+              ]
+            },
+            {
               "fixture": "server-value-filter-predicate-memo",
               "limitations": [
                 "statement-body"
@@ -15833,9 +16259,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -16538,6 +16976,18 @@
               "fixture": "server-value-extra-provider-context",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
               ]
             },
             {
@@ -16893,9 +17343,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -17598,6 +18060,18 @@
               "fixture": "server-value-extra-provider-context",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
               ]
             },
             {
@@ -18637,6 +19111,18 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
               "fixture": "server-value-filter-predicate-memo",
               "limitations": [
                 "statement-body"
@@ -18983,9 +19469,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -19685,6 +20183,18 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
               "fixture": "server-value-filter-predicate-memo",
               "limitations": [
                 "statement-body"
@@ -20019,9 +20529,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -20724,6 +21246,18 @@
               "fixture": "server-value-extra-provider-context",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
               ]
             },
             {
@@ -21775,6 +22309,18 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
               "fixture": "server-value-filter-predicate-memo",
               "limitations": [
                 "statement-body"
@@ -22050,9 +22596,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -22512,9 +23070,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -22660,9 +23230,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -22950,9 +23532,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -23098,9 +23692,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -23719,9 +24325,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -24586,6 +25204,18 @@
               "fixture": "server-value-extra-provider-context",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
               ]
             },
             {
@@ -25928,6 +26558,18 @@
               "fixture": "server-value-extra-provider-context",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
               ]
             },
             {
@@ -27783,6 +28425,30 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-field-seed",
+              "limitations": [
+                "go-provider-value-consumer-empty"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-seed",
+              "limitations": [
+                "go-provider-value-consumer-empty"
+              ]
+            },
+            {
               "fixture": "server-value-filter-predicate-memo",
               "limitations": [
                 "statement-body"
@@ -28441,9 +29107,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -29302,6 +29980,18 @@
               "fixture": "server-value-extra-provider-context",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
               ]
             },
             {
@@ -29837,9 +30527,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -30698,6 +31400,18 @@
               "fixture": "server-value-extra-provider-context",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
               ]
             },
             {
@@ -32073,6 +32787,18 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
               "fixture": "server-value-filter-predicate-memo",
               "limitations": [
                 "statement-body"
@@ -32611,9 +33337,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -33463,6 +34201,18 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
               "fixture": "server-value-filter-predicate-memo",
               "limitations": [
                 "statement-body"
@@ -33959,9 +34709,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -34826,6 +35588,18 @@
               "fixture": "server-value-extra-provider-context",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
               ]
             },
             {
@@ -36207,6 +36981,18 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
               "fixture": "server-value-filter-predicate-memo",
               "limitations": [
                 "statement-body"
@@ -36587,9 +37373,21 @@
         "blade": {
           "gaps": [
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -36773,9 +37571,21 @@
         "jinja": {
           "gaps": [
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -36825,9 +37635,21 @@
         "minijinja": {
           "gaps": [
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -36923,9 +37745,21 @@
         "pebble": {
           "gaps": [
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -36975,9 +37809,21 @@
         "twig": {
           "gaps": [
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -37314,9 +38160,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -38001,6 +38859,18 @@
               "fixture": "server-value-extra-provider-context",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
               ]
             },
             {
@@ -39031,6 +39901,18 @@
               "fixture": "server-value-extra-provider-context",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
               ]
             },
             {
@@ -40442,6 +41324,30 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-field-seed",
+              "limitations": [
+                "go-provider-value-consumer-empty"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-seed",
+              "limitations": [
+                "go-provider-value-consumer-empty"
+              ]
+            },
+            {
               "fixture": "server-value-filter-predicate-memo",
               "limitations": [
                 "statement-body"
@@ -40902,9 +41808,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -41589,6 +42507,18 @@
               "fixture": "server-value-extra-provider-context",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
               ]
             },
             {
@@ -41956,9 +42886,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -42643,6 +43585,18 @@
               "fixture": "server-value-extra-provider-context",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
               ]
             },
             {
@@ -43694,6 +44648,18 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
               "fixture": "server-value-filter-predicate-memo",
               "limitations": [
                 "statement-body"
@@ -44064,9 +45030,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -44742,6 +45720,18 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
               "fixture": "server-value-filter-predicate-memo",
               "limitations": [
                 "statement-body"
@@ -45082,9 +46072,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -45769,6 +46771,18 @@
               "fixture": "server-value-extra-provider-context",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
               ]
             },
             {
@@ -46814,6 +47828,18 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
               "fixture": "server-value-filter-predicate-memo",
               "limitations": [
                 "statement-body"
@@ -47113,9 +48139,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -47899,9 +48937,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -48107,9 +49157,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -48505,9 +49567,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -48695,9 +49769,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -49345,9 +50431,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -50056,6 +51154,18 @@
               "fixture": "server-value-extra-provider-context",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
               ]
             },
             {
@@ -51056,6 +52166,18 @@
               "fixture": "server-value-extra-provider-context",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
               ]
             },
             {
@@ -52443,6 +53565,30 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-field-seed",
+              "limitations": [
+                "go-provider-value-consumer-empty"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-seed",
+              "limitations": [
+                "go-provider-value-consumer-empty"
+              ]
+            },
+            {
               "fixture": "server-value-filter-predicate-memo",
               "limitations": [
                 "statement-body"
@@ -52879,9 +54025,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -53584,6 +54742,18 @@
               "fixture": "server-value-extra-provider-context",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
               ]
             },
             {
@@ -53933,9 +55103,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -54638,6 +55820,18 @@
               "fixture": "server-value-extra-provider-context",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
               ]
             },
             {
@@ -55677,6 +56871,18 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
               "fixture": "server-value-filter-predicate-memo",
               "limitations": [
                 "statement-body"
@@ -56035,9 +57241,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -56737,6 +57955,18 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
               "fixture": "server-value-filter-predicate-memo",
               "limitations": [
                 "statement-body"
@@ -57065,9 +58295,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -57776,6 +59018,18 @@
               "fixture": "server-value-extra-provider-context",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
               ]
             },
             {
@@ -58815,6 +60069,18 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
               "fixture": "server-value-filter-predicate-memo",
               "limitations": [
                 "statement-body"
@@ -59174,9 +60440,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -59567,6 +60845,18 @@
               "fixture": "server-value-extra-provider-context",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
               ]
             },
             {
@@ -60123,6 +61413,18 @@
               "fixture": "server-value-extra-provider-context",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
               ]
             },
             {
@@ -60730,6 +62032,30 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-field-seed",
+              "limitations": [
+                "go-provider-value-consumer-empty"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-seed",
+              "limitations": [
+                "go-provider-value-consumer-empty"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-module-helper",
               "limitations": [
                 "memo-helper-result-member"
@@ -60938,9 +62264,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -61331,6 +62669,18 @@
               "fixture": "server-value-extra-provider-context",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
               ]
             },
             {
@@ -61500,9 +62850,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -61893,6 +63255,18 @@
               "fixture": "server-value-extra-provider-context",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
               ]
             },
             {
@@ -62458,6 +63832,18 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-object-values-reduce",
               "limitations": [
                 "unbound-name"
@@ -62636,9 +64022,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -63029,6 +64427,18 @@
               "fixture": "server-value-extra-provider-context",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
               ]
             },
             {
@@ -63180,9 +64590,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -63573,6 +64995,18 @@
               "fixture": "server-value-extra-provider-context",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
               ]
             },
             {
@@ -64132,6 +65566,18 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-object-values-reduce",
               "limitations": [
                 "unbound-name"
@@ -64291,9 +65737,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -64507,9 +65965,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -64577,9 +66047,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -64711,9 +66193,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -64775,9 +66269,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -64907,9 +66413,21 @@
         "blade": {
           "gaps": [
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -64991,9 +66509,21 @@
         "jinja": {
           "gaps": [
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -65019,9 +66549,21 @@
         "minijinja": {
           "gaps": [
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -65063,9 +66605,21 @@
         "pebble": {
           "gaps": [
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -65091,9 +66645,21 @@
         "twig": {
           "gaps": [
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -65208,9 +66774,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -65421,6 +66999,18 @@
               "fixture": "server-value-component-const-void-nullish",
               "limitations": [
                 "memo-void-operand"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
               ]
             },
             {
@@ -65737,6 +67327,18 @@
               "fixture": "server-value-component-const-void-nullish",
               "limitations": [
                 "memo-void-operand"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
               ]
             },
             {
@@ -66080,6 +67682,30 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-field-seed",
+              "limitations": [
+                "go-provider-value-consumer-empty"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-seed",
+              "limitations": [
+                "go-provider-value-consumer-empty"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-date-day",
               "limitations": [
                 "unsupported-shape"
@@ -66192,9 +67818,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -66405,6 +68043,18 @@
               "fixture": "server-value-component-const-void-nullish",
               "limitations": [
                 "memo-void-operand"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
               ]
             },
             {
@@ -66514,9 +68164,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -66727,6 +68389,18 @@
               "fixture": "server-value-component-const-void-nullish",
               "limitations": [
                 "memo-void-operand"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
               ]
             },
             {
@@ -67052,6 +68726,18 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-date-day",
               "limitations": [
                 "unsupported-shape"
@@ -67158,9 +68844,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -67371,6 +69069,18 @@
               "fixture": "server-value-component-const-void-nullish",
               "limitations": [
                 "memo-void-operand"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
               ]
             },
             {
@@ -67480,9 +69190,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -67693,6 +69415,18 @@
               "fixture": "server-value-component-const-void-nullish",
               "limitations": [
                 "memo-void-operand"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
               ]
             },
             {
@@ -68009,6 +69743,18 @@
               "fixture": "server-value-component-const-void-nullish",
               "limitations": [
                 "memo-void-operand"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
               ]
             },
             {
@@ -68436,9 +70182,21 @@
         "blade": {
           "gaps": [
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -68490,9 +70248,21 @@
         "jinja": {
           "gaps": [
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -68506,9 +70276,21 @@
         "minijinja": {
           "gaps": [
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -68532,9 +70314,21 @@
         "pebble": {
           "gaps": [
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -68548,9 +70342,21 @@
         "twig": {
           "gaps": [
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -68627,9 +70433,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -68891,9 +70709,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -68979,9 +70809,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -69143,9 +70985,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -69231,9 +71085,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -69574,9 +71440,21 @@
         "blade": {
           "gaps": [
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -69628,9 +71506,21 @@
         "jinja": {
           "gaps": [
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -69644,9 +71534,21 @@
         "minijinja": {
           "gaps": [
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -69670,9 +71572,21 @@
         "pebble": {
           "gaps": [
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -69686,9 +71600,21 @@
         "twig": {
           "gaps": [
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -69904,9 +71830,21 @@
         "blade": {
           "gaps": [
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             }
           ]
@@ -69925,9 +71863,21 @@
         "jinja": {
           "gaps": [
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             }
           ]
@@ -69935,9 +71885,21 @@
         "minijinja": {
           "gaps": [
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             }
           ]
@@ -69946,9 +71908,21 @@
         "pebble": {
           "gaps": [
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             }
           ]
@@ -69956,9 +71930,21 @@
         "twig": {
           "gaps": [
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             }
           ]
@@ -69983,9 +71969,21 @@
         "blade": {
           "gaps": [
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             }
           ]
@@ -70010,9 +72008,21 @@
         "jinja": {
           "gaps": [
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             }
           ]
@@ -70020,9 +72030,21 @@
         "minijinja": {
           "gaps": [
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             }
           ]
@@ -70031,9 +72053,21 @@
         "pebble": {
           "gaps": [
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             }
           ]
@@ -70041,9 +72075,21 @@
         "twig": {
           "gaps": [
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             }
           ]
@@ -70373,9 +72419,21 @@
         "blade": {
           "gaps": [
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -70481,9 +72539,21 @@
         "jinja": {
           "gaps": [
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -70515,9 +72585,21 @@
         "minijinja": {
           "gaps": [
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -70577,9 +72659,21 @@
         "pebble": {
           "gaps": [
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -70611,9 +72705,21 @@
         "twig": {
           "gaps": [
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -70714,9 +72820,21 @@
         "blade": {
           "gaps": [
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -70768,9 +72886,21 @@
         "jinja": {
           "gaps": [
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -70784,9 +72914,21 @@
         "minijinja": {
           "gaps": [
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -70810,9 +72952,21 @@
         "pebble": {
           "gaps": [
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -70826,9 +72980,21 @@
         "twig": {
           "gaps": [
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -70974,9 +73140,21 @@
         "blade": {
           "gaps": [
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -71336,6 +73514,18 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-field-seed",
+              "limitations": [
+                "go-provider-value-consumer-empty"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-seed",
+              "limitations": [
+                "go-provider-value-consumer-empty"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-module-helper-argument",
               "limitations": [
                 "unbound-name"
@@ -71376,9 +73566,21 @@
         "jinja": {
           "gaps": [
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -71482,9 +73684,21 @@
         "minijinja": {
           "gaps": [
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -71694,9 +73908,21 @@
         "pebble": {
           "gaps": [
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -71800,9 +74026,21 @@
         "twig": {
           "gaps": [
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -72034,9 +74272,21 @@
         "blade": {
           "gaps": [
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             }
           ]
@@ -72055,9 +74305,21 @@
         "jinja": {
           "gaps": [
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             }
           ]
@@ -72065,9 +74327,21 @@
         "minijinja": {
           "gaps": [
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             }
           ]
@@ -72076,9 +74350,21 @@
         "pebble": {
           "gaps": [
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             }
           ]
@@ -72086,9 +74372,21 @@
         "twig": {
           "gaps": [
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             }
           ]
@@ -72113,9 +74411,21 @@
         "blade": {
           "gaps": [
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -72155,9 +74465,21 @@
         "jinja": {
           "gaps": [
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -72171,9 +74493,21 @@
         "minijinja": {
           "gaps": [
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -72197,9 +74531,21 @@
         "pebble": {
           "gaps": [
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -72213,9 +74559,21 @@
         "twig": {
           "gaps": [
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -72255,9 +74613,21 @@
         "blade": {
           "gaps": [
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             }
           ]
@@ -72276,9 +74646,21 @@
         "jinja": {
           "gaps": [
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             }
           ]
@@ -72286,9 +74668,21 @@
         "minijinja": {
           "gaps": [
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             }
           ]
@@ -72297,9 +74691,21 @@
         "pebble": {
           "gaps": [
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             }
           ]
@@ -72307,9 +74713,21 @@
         "twig": {
           "gaps": [
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             }
           ]
@@ -72637,9 +75055,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -73267,9 +75697,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -73457,9 +75899,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -73813,9 +76267,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -73991,9 +76457,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -74363,9 +76841,21 @@
         "blade": {
           "gaps": [
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -74525,9 +77015,21 @@
         "jinja": {
           "gaps": [
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -74577,9 +77079,21 @@
         "minijinja": {
           "gaps": [
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -74675,9 +77189,21 @@
         "pebble": {
           "gaps": [
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -74727,9 +77253,21 @@
         "twig": {
           "gaps": [
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -74887,9 +77425,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -75157,9 +77707,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -75233,9 +77795,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -75391,9 +77965,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -75467,9 +78053,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -75635,9 +78233,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -75785,9 +78395,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -75831,9 +78453,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -75923,9 +78557,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -75963,9 +78609,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -76115,9 +78773,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -77125,6 +79795,18 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-field-seed",
+              "limitations": [
+                "go-provider-value-consumer-empty"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-seed",
+              "limitations": [
+                "go-provider-value-consumer-empty"
+              ]
+            },
+            {
               "fixture": "server-value-filter-predicate-memo",
               "limitations": [
                 "statement-body"
@@ -77339,9 +80021,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -77703,9 +80397,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -78437,9 +81143,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -78789,9 +81507,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -79686,9 +82416,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -80265,6 +83007,18 @@
               "fixture": "server-value-extra-provider-context",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
               ]
             },
             {
@@ -81085,6 +83839,18 @@
               "fixture": "server-value-extra-provider-context",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
               ]
             },
             {
@@ -82250,6 +85016,18 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-at-or",
               "limitations": [
                 "static-seed-fallback-over-unresolved"
@@ -82578,9 +85356,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -83157,6 +85947,18 @@
               "fixture": "server-value-extra-provider-context",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
               ]
             },
             {
@@ -83416,9 +86218,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -83995,6 +86809,18 @@
               "fixture": "server-value-extra-provider-context",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
               ]
             },
             {
@@ -84824,6 +87650,18 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-local-array-relational",
               "limitations": [
                 "statement-body"
@@ -85086,9 +87924,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -85656,6 +88506,18 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-local-array-relational",
               "limitations": [
                 "statement-body"
@@ -85894,9 +88756,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -86473,6 +89347,18 @@
               "fixture": "server-value-extra-provider-context",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
               ]
             },
             {
@@ -87302,6 +90188,18 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-local-array-relational",
               "limitations": [
                 "statement-body"
@@ -87472,9 +90370,21 @@
         "blade": {
           "gaps": [
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -87550,9 +90460,21 @@
         "jinja": {
           "gaps": [
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -87578,9 +90500,21 @@
         "minijinja": {
           "gaps": [
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -87628,9 +90562,21 @@
         "pebble": {
           "gaps": [
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -87656,9 +90602,21 @@
         "twig": {
           "gaps": [
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -87755,9 +90713,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -88475,9 +91445,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -88665,9 +91647,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -89033,9 +92027,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -89205,9 +92211,21 @@
               ]
             },
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -89883,9 +92901,21 @@
         "blade": {
           "gaps": [
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -90171,9 +93201,21 @@
         "jinja": {
           "gaps": [
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -90247,9 +93289,21 @@
         "minijinja": {
           "gaps": [
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -90387,9 +93441,21 @@
         "pebble": {
           "gaps": [
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -90457,9 +93523,21 @@
         "twig": {
           "gaps": [
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -90845,9 +93923,21 @@
         "blade": {
           "gaps": [
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -90911,9 +94001,21 @@
         "jinja": {
           "gaps": [
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -90933,9 +94035,21 @@
         "minijinja": {
           "gaps": [
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -90965,9 +94079,21 @@
         "pebble": {
           "gaps": [
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {
@@ -90987,9 +94113,21 @@
         "twig": {
           "gaps": [
             {
+              "fixture": "data-table",
+              "limitations": [
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
-                "module-const-array-method-call"
+                "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "data-table-selection-demo",
+              "limitations": [
+                "derived-seed-filter-predicate"
               ]
             },
             {

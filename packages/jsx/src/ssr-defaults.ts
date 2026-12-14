@@ -195,6 +195,8 @@ interface EvalContext {
   globalMath?: boolean
   /** Only the root arrow of a memo computation is invoked. */
   memoComputation?: boolean
+  /** Records when an expression used the empty-array callback rule. */
+  onEmptyArrayCallback?: () => void
   /** Identifier name → previously-resolved value (signal getters, memos). */
   bindings: Record<string, EvalResult>
   /** Names whose `<name>.X` / `<name>[X]` reads should resolve to `undefined`. */
@@ -345,6 +347,8 @@ export interface SeedEvaluation {
   readonly signals: ReadonlyMap<string, EvalResult>
   /** Each memo's value ({@link UNRESOLVED} when it has none). */
   readonly memos: ReadonlyMap<string, EvalResult>
+  /** Origin-prefixed declarations evaluated with the empty-array callback rule. */
+  readonly emptyArrayCallbacks: ReadonlySet<string>
 }
 
 /**
@@ -395,11 +399,16 @@ function evaluateSeedBindings(metadata: IRMetadata, mode: 'strict' | 'lenient' |
   // Signals and memos read the names their component scope binds (#3721).
   const scope = componentEvalScope(metadata, bindings, strict, vocabulary, resolve)
   const readSeed = seedReader(mode === 'stash' ? metadata.ssrSeedPlan : undefined)
+  const emptyArrayCallbacks = new Set<string>()
+  const evaluate = (key: string, expression: string, memoComputation = false) => readSeed(key, expression, {
+    ...scope, bindings, memoComputation,
+    onEmptyArrayCallback: () => { emptyArrayCallbacks.add(key) },
+  })
   const signals = new Map<string, EvalResult>()
   for (const sig of metadata.signals) {
     if (!sig.getter || sig.isModule || sig.envReader || isElidedFactoryGetter(sig)) continue
     const key = `signal:${sig.getter}`
-    const value = readSeed(key, sig.initialValue, { ...scope, bindings })
+    const value = evaluate(key, sig.initialValue)
     signals.set(sig.getter, value)
     bindings[sig.getter] = value
   }
@@ -407,11 +416,11 @@ function evaluateSeedBindings(metadata: IRMetadata, mode: 'strict' | 'lenient' |
   for (const memo of metadata.memos) {
     if (memo.isModule) continue
     const key = `memo:${memo.name}`
-    const value = readSeed(key, memo.computation, { ...scope, bindings, memoComputation: true })
+    const value = evaluate(key, memo.computation, true)
     memos.set(memo.name, value)
     bindings[memo.name] = value
   }
-  return { signals, memos }
+  return { signals, memos, emptyArrayCallbacks }
 }
 
 /**
@@ -1301,14 +1310,12 @@ function mapParameterNames(arrow: ts.ArrowFunction, ctx: EvalContext): string[] 
   return names
 }
 
-function evalMap(node: ts.CallExpression, receiver: ts.Expression, ctx: EvalContext): EvalResult {
+function evalMap(node: ts.CallExpression, array: unknown[], ctx: EvalContext): EvalResult {
   const arrow = node.arguments[0]
   if (!arrow || !ts.isArrowFunction(arrow) || arrow.modifiers?.length) return UNRESOLVED
   if (!ctx.extended && (arrow.parameters.length !== 1 || ts.isBlock(arrow.body))) return UNRESOLVED
   const names = mapParameterNames(arrow, ctx)
   if (names === UNRESOLVED) return UNRESOLVED
-  const array = evaluateNode(receiver, ctx)
-  if (!Array.isArray(array)) return UNRESOLVED
   const bindings = { ...ctx.bindings }
   for (const name of names) bindings[name] = UNRESOLVED
   const result: unknown[] = []
@@ -1321,6 +1328,31 @@ function evalMap(node: ts.CallExpression, receiver: ts.Expression, ctx: EvalCont
     result.push(value)
   }
   return result
+}
+
+const emptyArrayCallbackResults = new Map<string, () => EvalResult>([
+  ['filter', () => []], ['map', () => []], ['flatMap', () => []],
+  ['some', () => false], ['every', () => true],
+  ['find', () => undefined], ['findLast', () => undefined],
+  ['findIndex', () => -1], ['findLastIndex', () => -1],
+])
+
+function evalArrayCallback(node: ts.CallExpression, callee: ts.PropertyAccessExpression, ctx: EvalContext): EvalResult {
+  const method = callee.name.text
+  const emptyResult = emptyArrayCallbackResults.get(method)
+
+  const receiver = evaluateNode(callee.expression, ctx)
+  if (!Array.isArray(receiver)) return UNRESOLVED
+  if (emptyResult && receiver.length === 0) {
+    // JS still evaluates the arguments and checks that the callback is callable.
+    // Creating a function literal evaluates neither its parameters nor its body.
+    const [callback, ...rest] = node.arguments
+    if (!callback || !isStoredFunction(unwrapJsxTransparent(callback))) return UNRESOLVED
+    if (rest.some(arg => holdsUnresolved(evaluateNode(arg, ctx)))) return UNRESOLVED
+    ctx.onEmptyArrayCallback?.()
+    return emptyResult()
+  }
+  return method === 'map' && node.arguments.length === 1 ? evalMap(node, receiver, ctx) : UNRESOLVED
 }
 
 function evaluateNode(node: ts.Expression, ctx: EvalContext): EvalResult {
@@ -1423,14 +1455,13 @@ function evalNode(node: ts.Expression, ctx: EvalContext): EvalResult {
     if (zeroArg !== NOT_BOUND) return zeroArg
     if (
       ts.isPropertyAccessExpression(node.expression) &&
-      node.expression.name.text === 'map' &&
-      node.arguments.length === 1
+      emptyArrayCallbackResults.has(node.expression.name.text)
     ) {
-      return evalMap(node, node.expression.expression, ctx)
+      return evalArrayCallback(node, node.expression, ctx)
     }
     // `<array>.join(<sep?>)` — evaluate when the receiver resolves to an array
     // and the separator (default `,`) is a string. Covers `stateClasses =
-    // [...].join(' ')` (#checkbox). Other array methods stay unresolved.
+    // [...].join(' ')` (#checkbox).
     if (
       ts.isPropertyAccessExpression(node.expression) &&
       node.expression.name.text === 'join'

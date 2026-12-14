@@ -23,6 +23,7 @@ export class ServerValueSettlements extends Map<string, Settlement> {
     const error = from === errors.length ? undefined : errors.slice(from).find(e => e.code === 'BF101' && e.severity === 'error')
     if (error) this.set(key, { outcome: 'refused', error, loc: step.loc })
     else if (this.get(key)?.outcome !== 'refused') this.set(key, { outcome, loc: step.loc })
+    return error
   }
 
   recordDefault(component: string, step: Step) {
@@ -31,15 +32,19 @@ export class ServerValueSettlements extends Map<string, Settlement> {
   }
 
   recordLowering(component: string, step: Extract<Step, { kind: 'derived' }>, text: string, errors: CompilerError[], from: number) {
-    // A new plan candidate may exceed this emitter's vocabulary. Retain its
-    // previous stash seed and hole, including when the emitter returned a
-    // partial expression alongside BF101. Existing derived steps keep BF101.
-    if (step.widened && errors.length > from && errors.slice(from).every(e => e.code === 'BF101')) {
-      errors.length = from
-      text = ''
-    }
-    this.record(component, step, text ? 'lowered' : 'dropped', errors, from)
-    return text
+    // Expression lowerers can report several failures, each at the template's
+    // fallback location. The seed owns one diagnostic at its declaration.
+    let failed = false
+    const retained = errors.slice(from).flatMap(error => {
+      if (error.code !== 'BF101' || error.severity !== 'error') return [error]
+      const first = !failed
+      failed = true
+      return first && step.serverRead ? [{ ...error, loc: step.loc ?? error.loc }] : []
+    })
+    if (failed) errors.splice(from, errors.length - from, ...retained)
+    const assignment = failed ? '' : text
+    this.record(component, step, assignment ? 'lowered' : 'dropped', errors, from)
+    return assignment
   }
 
   recordPassErrors(metadata: IRMetadata, errors: CompilerError[], from: number) {

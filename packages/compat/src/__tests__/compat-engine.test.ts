@@ -92,6 +92,7 @@ describe('compileForCompat', () => {
           'open-object-prop-bag-spread',
           'prop-member-chain-signal-seed',
           'props-nested-destructure',
+          'provider-unlowerable-seed',
           'server-read-unlowered-operator',
           'statement-body',
           'static-literal-loop-absent-row-field',

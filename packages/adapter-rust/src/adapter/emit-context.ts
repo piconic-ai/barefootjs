@@ -160,15 +160,8 @@ export interface JinjaMemoContext {
   convertExpressionToJinja(expr: string, preParsed?: ParsedExpr, pos?: 'rendered' | 'value'): string
 
   /**
-   * Per-compile diagnostic list `convertExpressionToJinja` appends to on an
-   * unsupported shape (`_recordExprBF101`). `memo/seed.ts`'s
-   * `generateDerivedMemoSeed` is a SPECULATIVE "try this in-template
-   * recomputation, else fall back to the static ssrDefault seed" attempt per
-   * plan step — unlike every other `convertExpressionToJinja` call site, a
-   * failure here must NOT become a hard compile error, so it snapshots this
-   * array's length before calling in and truncates back to it on failure
-   * (discarding whatever `_recordExprBF101` appended) rather than letting
-   * the error escape.
+   * Per-compile diagnostics. A refusal from lowering a server-read derived
+   * seed stays in this list and prevents the assignment from being emitted.
    */
   readonly errors: CompilerError[]
 }

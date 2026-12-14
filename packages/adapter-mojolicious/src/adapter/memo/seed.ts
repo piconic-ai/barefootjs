@@ -9,13 +9,12 @@
  * active context value at SSR time. Mirror of the Go adapter's `memo/*`.
  */
 
-import type { ServerValueSettlements } from '@barefootjs/jsx'
-
 import {
   type ComponentIR,
   type ContextConsumer,
   contextConsumerSeed,
-  computeSsrSeedPlan,
+  emitDerivedSeedAssignments,
+  type ServerValueSettlements,
 } from '@barefootjs/jsx'
 
 import type { MojoMemoContext } from '../emit-context.ts'
@@ -49,18 +48,9 @@ export function generateContextConsumerSeed(ir: ComponentIR): string {
  * arrive in the stash; an empty lowering emits no assignment.
  */
 export function generateDerivedMemoSeed(ctx: MojoMemoContext, ir: ComponentIR, settlements: ServerValueSettlements): string {
-  // Hand-built IR can compute the metadata-only plan here. Both unread and
-  // refuse keep their stash seeds.
-  const plan = ir.metadata.ssrSeedPlan ?? computeSsrSeedPlan(ir.metadata)
-  const lines: string[] = []
-  for (const step of plan.steps) {
-    if (step.kind !== 'derived') continue
-    const errorsBefore = ctx.errors.length
-    // `'value'` — this RHS is an assignment, not a render (#2696 review).
-    const perl = ctx.convertExpressionToPerl(step.expr, step.parsed, 'value')
-    const accepted = settlements.recordLowering(ir.metadata.componentName, step, perl, ctx.errors, errorsBefore)
-    if (accepted === '') continue
-    lines.push(`% my $${step.name} = ${perl};`)
-  }
-  return lines.length > 0 ? lines.join('\n') + '\n' : ''
+  return emitDerivedSeedAssignments(
+    ir, settlements, ctx.errors,
+    step => ({ text: ctx.convertExpressionToPerl(step.expr, step.parsed, 'value') }),
+    (name, { text }) => `% my $${name} = ${text};`,
+  )
 }

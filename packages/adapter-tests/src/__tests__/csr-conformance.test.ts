@@ -14,6 +14,15 @@ import { CSR_RENDER_DIVERGENCES, CSR_SKIP_FIXTURES } from '../csr-skip-set'
 import { conformancePins as honoConformancePins } from '@barefootjs/hono'
 import { fixture as filterPredicateMemo } from '../../fixtures/server-value-filter-predicate-memo'
 
+// CSR renders these escape twins' client-only loops where the server HTML
+// leaves them empty: the rows are what the JS render computes.
+const clientLoopTwinRows: Record<string, string | undefined> = {
+  'server-value-filter-predicate-memo-client': filterPredicateMemo.expectedHtml,
+  'data-table-filtering-demo-client':
+    '<ul bf-s="test" bf="s1"><li data-key="1"><!--bf:s0-->a@example.com<!--/--></li>' +
+    '<li data-key="2"><!--bf:s0-->b@example.com<!--/--></li></ul>',
+}
+
 describe('CSR Conformance Tests', () => {
   // Fixtures to skip in CSR conformance tests — see `../csr-skip-set.ts`
   // for the full set and per-entry rationale (extracted, #2613, so
@@ -61,10 +70,7 @@ describe('CSR Conformance Tests', () => {
       // the SSR-side markers; cross-adapter collapsing happens only
       // here at compare time.
       const normalizedHtml = stripConditionalMarkersForCrossAdapter(normalizeHTML(html))
-      // CSR evaluates the client-only loop immediately. Compare the escape
-      // twin with the original fixture's rendered rows.
-      const expectedHtml = fixture.id === 'server-value-filter-predicate-memo-client'
-        ? filterPredicateMemo.expectedHtml : fixture.expectedHtml
+      const expectedHtml = clientLoopTwinRows[fixture.id] ?? fixture.expectedHtml
       const normalizedExpected = stripConditionalMarkersForCrossAdapter(normalizeHTML(expectedHtml!))
       const divergence = CSR_RENDER_DIVERGENCES[fixture.id]
       if (divergence) {

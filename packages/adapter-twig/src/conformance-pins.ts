@@ -10,6 +10,9 @@
 import type { ConformancePins } from '@barefootjs/jsx'
 
 export const conformancePins: ConformancePins = {
+  'data-table': [{ code: 'BF101', severity: 'error', limitation: 'derived-seed-filter-predicate' }],
+  'data-table-filtering-demo': [{ code: 'BF101', severity: 'error', limitation: 'derived-seed-filter-predicate' }],
+  'data-table-selection-demo': [{ code: 'BF101', severity: 'error', limitation: 'derived-seed-filter-predicate' }],
   // Server-read seeds refused by the settled plan.
   'memo-typeof-block-statements': [{ code: 'BF101', severity: 'error', limitation: 'statement-body' }],
   'module-const-array-spread-unresolved': [{ code: 'BF101', severity: 'error', limitation: 'unbound-name' }],
@@ -17,6 +20,8 @@ export const conformancePins: ConformancePins = {
   'server-value-extra-module-object-getter-alias': [{ code: 'BF101', severity: 'error', limitation: 'unbound-name' }],
   'server-value-extra-module-object-identity': [{ code: 'BF101', severity: 'error', limitation: 'unbound-name' }],
   'server-value-extra-provider-context': [{ code: 'BF101', severity: 'error', limitation: 'unbound-name' }],
+  'server-value-extra-provider-field-refusal': [{ code: 'BF101', severity: 'error', limitation: 'provider-unlowerable-seed', unescapable: true }],
+  'server-value-extra-provider-getter-refusal': [{ code: 'BF101', severity: 'error', limitation: 'provider-unlowerable-seed', unescapable: true }],
   'server-value-memo-body-date-day': [{ code: 'BF101', severity: 'error', limitation: 'unsupported-shape' }],
   'server-value-memo-body-date-month': [{ code: 'BF101', severity: 'error', limitation: 'unsupported-shape' }],
   'server-value-memo-body-imported-helper': [{ code: 'BF101', severity: 'error', limitation: 'unbound-name' }],

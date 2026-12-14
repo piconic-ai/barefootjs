@@ -9,14 +9,14 @@
  * active context value at SSR time. Mirror of the Go / Mojo adapter's `memo/*`.
  */
 
-import type { ServerValueSettlements } from '@barefootjs/jsx'
-
 import {
   type ComponentIR,
   type ContextConsumer,
+  computeSsrSeedPlan,
   contextConsumerSeed,
   collectLoopBoundNames,
-  computeSsrSeedPlan,
+  emitDerivedSeedAssignments,
+  type ServerValueSettlements,
 } from '@barefootjs/jsx'
 
 import type { XslateMemoContext } from '../emit-context.ts'
@@ -70,47 +70,25 @@ export function collectMemoKolonRenames(ir: ComponentIR): Map<string, string> {
 }
 
 export function generateDerivedMemoSeed(ctx: XslateMemoContext, ir: ComponentIR, settlements: ServerValueSettlements): string {
-  // Hand-built IR can compute the metadata-only plan here. Both unread and
-  // refuse keep their stash seeds.
-  const plan = ir.metadata.ssrSeedPlan ?? computeSsrSeedPlan(ir.metadata)
-  const lines: string[] = []
-  for (const step of plan.steps) {
-    if (step.kind === 'static') {
-      const local = ctx.memoKolonName(step.name)
-      if (local !== step.name) lines.push(`: my $${local} = $${step.name};`)
-    }
-    if (step.kind !== 'derived') continue
-    const errorsBefore = ctx.errors.length
-    // `'value'` — this RHS is an assignment, not a render (#2696 review).
-    // `reads` collects each Kolon variable the lowering reads, as the
-    // emitter spells it: the plan's `frees` never name the step itself, but
-    // a free's Kolon spelling can (`props.size` reads `$size`).
-    const reads = new Set<string>()
-    const kolon = ctx.convertExpressionToKolon(step.expr, step.parsed, 'value', name => reads.add(name))
-    const local = ctx.memoKolonName(step.name)
-    const accepted = settlements.recordLowering(ir.metadata.componentName, step, kolon, ctx.errors, errorsBefore)
-    if (accepted === '') {
-      // Not computed in-template: the value arrives as the stash var
-      // `$<name>`. A renamed memo still needs its local bound to it.
-      if (local !== step.name) lines.push(`: my $${local} = $${step.name};`)
-      continue
-    }
-    if (reads.has(step.name)) {
-      // Self-referencing lowering (#2679): capture the RHS into a
-      // throwaway local BEFORE `$<name>` is declared — `$<name>` inside
-      // `kolon` still reads the stash var at this point, nothing is
-      // shadowed yet — then bind the real name off the capture. The
-      // `__bf_seed_` prefix follows the adapter's established internal-
-      // temporary convention (`__bf_item` / `__bf_pair` in the loop
-      // lowering); suffixing with `step.name` keeps two derived steps in
-      // the same template from colliding, since `step.name` is itself
-      // unique per plan (each step declares a distinct local).
-      const tmp = `__bf_seed_${step.name}`
-      lines.push(`: my $${tmp} = ${kolon};`)
-      lines.push(`: my $${local} = $${tmp};`)
-      continue
-    }
-    lines.push(`: my $${local} = ${kolon};`)
-  }
-  return lines.length > 0 ? lines.join('\n') + '\n' : ''
+  return emitDerivedSeedAssignments(
+    ir, settlements, ctx.errors,
+    step => {
+      // Compare the emitted Kolon reads: a different free (e.g. props.size)
+      // can use the variable spelling of the local we are about to declare.
+      const reads = new Set<string>()
+      const text = ctx.convertExpressionToKolon(step.expr, step.parsed, 'value', name => reads.add(name))
+      return { text, reads }
+    },
+    (name, { text, reads }) => {
+      const local = ctx.memoKolonName(name)
+      if (!reads.has(name)) return `: my $${local} = ${text};`
+      // Capture the stash read before the declaration can shadow it (#2679).
+      const tmp = `__bf_seed_${name}`
+      return `: my $${tmp} = ${text};\n: my $${local} = $${tmp};`
+    },
+    name => {
+      const local = ctx.memoKolonName(name)
+      return local === name ? '' : `: my $${local} = $${name};`
+    },
+  )
 }

@@ -326,6 +326,7 @@
               "const-iife-unlowered",
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
+              "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -334,6 +335,7 @@
               "off-subset-callback-body",
               "opaque-local-accessor-call",
               "props-nested-destructure",
+              "provider-unlowerable-seed",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "statement-body",
@@ -378,6 +380,7 @@
               "off-subset-callback-body",
               "opaque-local-accessor-call",
               "props-nested-destructure",
+              "provider-unlowerable-seed",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "statement-body",
@@ -438,6 +441,7 @@
               "open-object-prop-bag-spread",
               "prop-member-chain-signal-seed",
               "props-nested-destructure",
+              "provider-unlowerable-seed",
               "server-read-unlowered-operator",
               "statement-body",
               "static-literal-loop-absent-row-field",
@@ -477,6 +481,7 @@
               "const-iife-unlowered",
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
+              "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -485,6 +490,7 @@
               "off-subset-callback-body",
               "opaque-local-accessor-call",
               "props-nested-destructure",
+              "provider-unlowerable-seed",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "statement-body",
@@ -521,6 +527,7 @@
               "const-iife-unlowered",
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
+              "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -529,6 +536,7 @@
               "off-subset-callback-body",
               "opaque-local-accessor-call",
               "props-nested-destructure",
+              "provider-unlowerable-seed",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "statement-body",
@@ -574,6 +582,7 @@
               "off-subset-callback-body",
               "opaque-local-accessor-call",
               "props-nested-destructure",
+              "provider-unlowerable-seed",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "statement-body",
@@ -610,6 +619,7 @@
               "const-iife-unlowered",
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
+              "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -618,6 +628,7 @@
               "off-subset-callback-body",
               "opaque-local-accessor-call",
               "props-nested-destructure",
+              "provider-unlowerable-seed",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "statement-body",
@@ -654,6 +665,7 @@
               "const-iife-unlowered",
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
+              "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -662,6 +674,7 @@
               "off-subset-callback-body",
               "opaque-local-accessor-call",
               "props-nested-destructure",
+              "provider-unlowerable-seed",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "statement-body",
@@ -707,6 +720,7 @@
               "off-subset-callback-body",
               "opaque-local-accessor-call",
               "props-nested-destructure",
+              "provider-unlowerable-seed",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "statement-body",
@@ -812,6 +826,7 @@
               "const-iife-unlowered",
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
+              "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -820,6 +835,7 @@
               "off-subset-callback-body",
               "opaque-local-accessor-call",
               "props-nested-destructure",
+              "provider-unlowerable-seed",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "statement-body",
@@ -864,6 +880,7 @@
               "off-subset-callback-body",
               "opaque-local-accessor-call",
               "props-nested-destructure",
+              "provider-unlowerable-seed",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "statement-body",
@@ -924,6 +941,7 @@
               "open-object-prop-bag-spread",
               "prop-member-chain-signal-seed",
               "props-nested-destructure",
+              "provider-unlowerable-seed",
               "server-read-unlowered-operator",
               "statement-body",
               "static-literal-loop-absent-row-field",
@@ -963,6 +981,7 @@
               "const-iife-unlowered",
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
+              "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -971,6 +990,7 @@
               "off-subset-callback-body",
               "opaque-local-accessor-call",
               "props-nested-destructure",
+              "provider-unlowerable-seed",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "statement-body",
@@ -1007,6 +1027,7 @@
               "const-iife-unlowered",
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
+              "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -1015,6 +1036,7 @@
               "off-subset-callback-body",
               "opaque-local-accessor-call",
               "props-nested-destructure",
+              "provider-unlowerable-seed",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "statement-body",
@@ -1060,6 +1082,7 @@
               "off-subset-callback-body",
               "opaque-local-accessor-call",
               "props-nested-destructure",
+              "provider-unlowerable-seed",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "statement-body",
@@ -1096,6 +1119,7 @@
               "const-iife-unlowered",
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
+              "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -1104,6 +1128,7 @@
               "off-subset-callback-body",
               "opaque-local-accessor-call",
               "props-nested-destructure",
+              "provider-unlowerable-seed",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "statement-body",
@@ -1140,6 +1165,7 @@
               "const-iife-unlowered",
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
+              "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -1148,6 +1174,7 @@
               "off-subset-callback-body",
               "opaque-local-accessor-call",
               "props-nested-destructure",
+              "provider-unlowerable-seed",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "statement-body",
@@ -1193,6 +1220,7 @@
               "off-subset-callback-body",
               "opaque-local-accessor-call",
               "props-nested-destructure",
+              "provider-unlowerable-seed",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "statement-body",
@@ -1426,6 +1454,7 @@
               "const-iife-unlowered",
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
+              "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -1434,6 +1463,7 @@
               "off-subset-callback-body",
               "opaque-local-accessor-call",
               "props-nested-destructure",
+              "provider-unlowerable-seed",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "statement-body",
@@ -1478,6 +1508,7 @@
               "off-subset-callback-body",
               "opaque-local-accessor-call",
               "props-nested-destructure",
+              "provider-unlowerable-seed",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "statement-body",
@@ -1538,6 +1569,7 @@
               "open-object-prop-bag-spread",
               "prop-member-chain-signal-seed",
               "props-nested-destructure",
+              "provider-unlowerable-seed",
               "server-read-unlowered-operator",
               "statement-body",
               "static-literal-loop-absent-row-field",
@@ -1577,6 +1609,7 @@
               "const-iife-unlowered",
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
+              "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -1585,6 +1618,7 @@
               "off-subset-callback-body",
               "opaque-local-accessor-call",
               "props-nested-destructure",
+              "provider-unlowerable-seed",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "statement-body",
@@ -1621,6 +1655,7 @@
               "const-iife-unlowered",
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
+              "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -1629,6 +1664,7 @@
               "off-subset-callback-body",
               "opaque-local-accessor-call",
               "props-nested-destructure",
+              "provider-unlowerable-seed",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "statement-body",
@@ -1674,6 +1710,7 @@
               "off-subset-callback-body",
               "opaque-local-accessor-call",
               "props-nested-destructure",
+              "provider-unlowerable-seed",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "statement-body",
@@ -1710,6 +1747,7 @@
               "const-iife-unlowered",
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
+              "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -1718,6 +1756,7 @@
               "off-subset-callback-body",
               "opaque-local-accessor-call",
               "props-nested-destructure",
+              "provider-unlowerable-seed",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "statement-body",
@@ -1754,6 +1793,7 @@
               "const-iife-unlowered",
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
+              "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -1762,6 +1802,7 @@
               "off-subset-callback-body",
               "opaque-local-accessor-call",
               "props-nested-destructure",
+              "provider-unlowerable-seed",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "statement-body",
@@ -1807,6 +1848,7 @@
               "off-subset-callback-body",
               "opaque-local-accessor-call",
               "props-nested-destructure",
+              "provider-unlowerable-seed",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "statement-body",
@@ -3064,6 +3106,7 @@
               "const-iife-unlowered",
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
+              "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -3072,6 +3115,7 @@
               "off-subset-callback-body",
               "opaque-local-accessor-call",
               "props-nested-destructure",
+              "provider-unlowerable-seed",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "statement-body",
@@ -3113,6 +3157,7 @@
               "off-subset-callback-body",
               "opaque-local-accessor-call",
               "props-nested-destructure",
+              "provider-unlowerable-seed",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "statement-body",
@@ -3170,6 +3215,7 @@
               "open-object-prop-bag-spread",
               "prop-member-chain-signal-seed",
               "props-nested-destructure",
+              "provider-unlowerable-seed",
               "server-read-unlowered-operator",
               "statement-body",
               "static-literal-loop-absent-row-field",
@@ -3206,6 +3252,7 @@
               "const-iife-unlowered",
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
+              "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -3214,6 +3261,7 @@
               "off-subset-callback-body",
               "opaque-local-accessor-call",
               "props-nested-destructure",
+              "provider-unlowerable-seed",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "statement-body",
@@ -3247,6 +3295,7 @@
               "const-iife-unlowered",
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
+              "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -3255,6 +3304,7 @@
               "off-subset-callback-body",
               "opaque-local-accessor-call",
               "props-nested-destructure",
+              "provider-unlowerable-seed",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "statement-body",
@@ -3297,6 +3347,7 @@
               "off-subset-callback-body",
               "opaque-local-accessor-call",
               "props-nested-destructure",
+              "provider-unlowerable-seed",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "statement-body",
@@ -3330,6 +3381,7 @@
               "const-iife-unlowered",
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
+              "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -3338,6 +3390,7 @@
               "off-subset-callback-body",
               "opaque-local-accessor-call",
               "props-nested-destructure",
+              "provider-unlowerable-seed",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "statement-body",
@@ -3371,6 +3424,7 @@
               "const-iife-unlowered",
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
+              "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -3379,6 +3433,7 @@
               "off-subset-callback-body",
               "opaque-local-accessor-call",
               "props-nested-destructure",
+              "provider-unlowerable-seed",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "statement-body",
@@ -3421,6 +3476,7 @@
               "off-subset-callback-body",
               "opaque-local-accessor-call",
               "props-nested-destructure",
+              "provider-unlowerable-seed",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "statement-body",
@@ -3523,6 +3579,7 @@
               "const-iife-unlowered",
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
+              "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -3531,6 +3588,7 @@
               "off-subset-callback-body",
               "opaque-local-accessor-call",
               "props-nested-destructure",
+              "provider-unlowerable-seed",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "statement-body",
@@ -3575,6 +3633,7 @@
               "off-subset-callback-body",
               "opaque-local-accessor-call",
               "props-nested-destructure",
+              "provider-unlowerable-seed",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "statement-body",
@@ -3635,6 +3694,7 @@
               "open-object-prop-bag-spread",
               "prop-member-chain-signal-seed",
               "props-nested-destructure",
+              "provider-unlowerable-seed",
               "server-read-unlowered-operator",
               "statement-body",
               "static-literal-loop-absent-row-field",
@@ -3674,6 +3734,7 @@
               "const-iife-unlowered",
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
+              "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -3682,6 +3743,7 @@
               "off-subset-callback-body",
               "opaque-local-accessor-call",
               "props-nested-destructure",
+              "provider-unlowerable-seed",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "statement-body",
@@ -3718,6 +3780,7 @@
               "const-iife-unlowered",
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
+              "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -3726,6 +3789,7 @@
               "off-subset-callback-body",
               "opaque-local-accessor-call",
               "props-nested-destructure",
+              "provider-unlowerable-seed",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "statement-body",
@@ -3771,6 +3835,7 @@
               "off-subset-callback-body",
               "opaque-local-accessor-call",
               "props-nested-destructure",
+              "provider-unlowerable-seed",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "statement-body",
@@ -3807,6 +3872,7 @@
               "const-iife-unlowered",
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
+              "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -3815,6 +3881,7 @@
               "off-subset-callback-body",
               "opaque-local-accessor-call",
               "props-nested-destructure",
+              "provider-unlowerable-seed",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "statement-body",
@@ -3851,6 +3918,7 @@
               "const-iife-unlowered",
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
+              "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -3859,6 +3927,7 @@
               "off-subset-callback-body",
               "opaque-local-accessor-call",
               "props-nested-destructure",
+              "provider-unlowerable-seed",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "statement-body",
@@ -3904,6 +3973,7 @@
               "off-subset-callback-body",
               "opaque-local-accessor-call",
               "props-nested-destructure",
+              "provider-unlowerable-seed",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "statement-body",
@@ -6891,12 +6961,86 @@
           ]
         }
       },
+      "data-table": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "derived-seed-filter-predicate"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "data-table-filtering-demo-client"
+          }
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "derived-seed-filter-predicate"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "data-table-filtering-demo-client"
+          }
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "derived-seed-filter-predicate"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "data-table-filtering-demo-client"
+          }
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "derived-seed-filter-predicate"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "data-table-filtering-demo-client"
+          }
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "derived-seed-filter-predicate"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "data-table-filtering-demo-client"
+          }
+        }
+      },
       "data-table-filtering-demo": {
         "blade": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "module-const-array-method-call"
-          ]
+            "derived-seed-filter-predicate"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "data-table-filtering-demo-client"
+          }
         },
         "go-template": {
           "kind": "render",
@@ -6905,28 +7049,123 @@
           ]
         },
         "jinja": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "module-const-array-method-call"
-          ]
+            "derived-seed-filter-predicate"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "data-table-filtering-demo-client"
+          }
         },
         "minijinja": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "module-const-array-method-call"
-          ]
+            "derived-seed-filter-predicate"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "data-table-filtering-demo-client"
+          }
         },
         "pebble": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "module-const-array-method-call"
-          ]
+            "derived-seed-filter-predicate"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "data-table-filtering-demo-client"
+          }
         },
         "twig": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "module-const-array-method-call"
-          ]
+            "derived-seed-filter-predicate"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "data-table-filtering-demo-client"
+          }
+        }
+      },
+      "data-table-selection-demo": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "derived-seed-filter-predicate"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "data-table-filtering-demo-client"
+          }
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "derived-seed-filter-predicate"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "data-table-filtering-demo-client"
+          }
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "derived-seed-filter-predicate"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "data-table-filtering-demo-client"
+          }
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "derived-seed-filter-predicate"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "data-table-filtering-demo-client"
+          }
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "derived-seed-filter-predicate"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "data-table-filtering-demo-client"
+          }
         }
       },
       "date-intersection-nested-narrowing": {
@@ -23258,6 +23497,242 @@
           }
         }
       },
+      "server-value-extra-provider-field-refusal": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "provider-unlowerable-seed"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "provider-unlowerable-seed"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "provider-unlowerable-seed"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "provider-unlowerable-seed"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "provider-unlowerable-seed"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "provider-unlowerable-seed"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "provider-unlowerable-seed"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "provider-unlowerable-seed"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "provider-unlowerable-seed"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        }
+      },
+      "server-value-extra-provider-field-seed": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "go-provider-value-consumer-empty"
+          ]
+        }
+      },
+      "server-value-extra-provider-getter-refusal": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "provider-unlowerable-seed"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "provider-unlowerable-seed"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "provider-unlowerable-seed"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "provider-unlowerable-seed"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "provider-unlowerable-seed"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "provider-unlowerable-seed"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "provider-unlowerable-seed"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "provider-unlowerable-seed"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "provider-unlowerable-seed"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        }
+      },
+      "server-value-extra-provider-getter-seed": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "go-provider-value-consumer-empty"
+          ]
+        }
+      },
       "server-value-filter-predicate-memo": {
         "blade": {
           "kind": "refusal",
@@ -29302,9 +29777,17 @@
         "description": "A consumer passed as children to a component that provides the context reads the provided value",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/context-provider-component-children.ts"
       },
+      "data-table": {
+        "description": "site/ui DataTable demo — keyed-loop reorder on sort: column-header clicks resort the memo and the…",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/data-table.ts"
+      },
       "data-table-filtering-demo": {
         "description": "Server-render the DataTableFilteringDemo export",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/data-table-filtering-demo.ts"
+      },
+      "data-table-selection-demo": {
+        "description": "Server-render the DataTableSelectionDemo export",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/data-table-selection-demo.ts"
       },
       "date-intersection-nested-narrowing": {
         "description": "Nested Date member declared as Date & Date | null across intersection arms renders via the date…",
@@ -30178,6 +30661,22 @@
         "description": "Memo reads the label supplied by the enclosing provider",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-provider-context.ts"
       },
+      "server-value-extra-provider-field-refusal": {
+        "description": "A provider field reads a memo that calls a local function with an argument",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-provider-field-refusal.ts"
+      },
+      "server-value-extra-provider-field-seed": {
+        "description": "A descendant reads a prop-derived memo value from a provider field",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-provider-field-seed.ts"
+      },
+      "server-value-extra-provider-getter-refusal": {
+        "description": "A provider getter reads a memo that calls a local function with an argument",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-provider-getter-refusal.ts"
+      },
+      "server-value-extra-provider-getter-seed": {
+        "description": "A descendant calls a provider getter that reads a prop-derived memo",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-provider-getter-seed.ts"
+      },
       "server-value-filter-predicate-memo": {
         "description": "A filter predicate reads a statement-bodied memo",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-filter-predicate-memo.ts"
@@ -30541,6 +31040,10 @@
       "const-typeof-prop-client": {
         "description": "The client-directive escape of a const initialized from typeof of a prop",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/const-typeof-prop-client.ts"
+      },
+      "data-table-filtering-demo-client": {
+        "description": "Defer the rows that read a memo with a chained string-method filter predicate",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/data-table-filtering-demo-client.ts"
       },
       "destructure-default-reads-signal-client": {
         "description": "The /* @client */ escape of a destructure default reading a signal through a const",
@@ -32106,6 +32609,28 @@
         "BF101"
       ]
     },
+    "derived-seed-filter-predicate": {
+      "title": "A derived seed filters with a chained string-method predicate",
+      "kind": "refusal",
+      "given": "a server-read memo whose array filter predicate chains string method calls on a row field and the current search value",
+      "expected": "the predicate filters the array and the resulting rows and counts render in server HTML",
+      "actual": "the compiler refuses with BF101",
+      "fixtures": [
+        "data-table",
+        "data-table-filtering-demo",
+        "data-table-selection-demo"
+      ],
+      "adapters": [
+        "blade",
+        "jinja",
+        "minijinja",
+        "pebble",
+        "twig"
+      ],
+      "diagnostics": [
+        "BF101"
+      ]
+    },
     "destructure-default-assigns-earlier-binding": {
       "title": "A destructure default that assigns an earlier binding of its pattern",
       "kind": "silent",
@@ -32346,6 +32871,20 @@
       "actual": "emits a program that does not build, since the struct generated for the type has a field for each declared property only, and the caller's value for the other key has none",
       "fixtures": [
         "inline-object-prop-index-signature"
+      ],
+      "adapters": [
+        "go-template"
+      ]
+    },
+    "go-provider-value-consumer-empty": {
+      "title": "A context consumer reading a provider value on Go",
+      "kind": "silent",
+      "given": "a component that provides `{ count: count(), onChange: () => {} }` (or a getter `{ get: () => count() }`) and a descendant that reads it through `useContext` and renders `ctx.count` or `ctx.get()`",
+      "expected": "the consumer renders the provider value (`5`)",
+      "actual": "renders an empty element, since the Go constructor does not carry the provider value to the consumer",
+      "fixtures": [
+        "server-value-extra-provider-field-seed",
+        "server-value-extra-provider-getter-seed"
       ],
       "adapters": [
         "go-template"
@@ -33253,6 +33792,31 @@
       ],
       "adapters": [
         "go-template"
+      ]
+    },
+    "provider-unlowerable-seed": {
+      "title": "A provider field or getter reads a memo that calls a local function",
+      "kind": "refusal",
+      "given": "a provider object with a data field or expression-bodied getter that reads a memo calling a local function with an argument",
+      "expected": "the provider uses the computed memo value while rendering its children",
+      "actual": "the compiler refuses with BF101",
+      "fixtures": [
+        "server-value-extra-provider-field-refusal",
+        "server-value-extra-provider-getter-refusal"
+      ],
+      "adapters": [
+        "blade",
+        "erb",
+        "go-template",
+        "jinja",
+        "minijinja",
+        "mojolicious",
+        "pebble",
+        "twig",
+        "xslate"
+      ],
+      "diagnostics": [
+        "BF101"
       ]
     },
     "received-markup-in-attribute": {
