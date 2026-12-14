@@ -35,7 +35,7 @@ import { componentScopeNames } from './adapters/computed-const.ts'
 import { checkRichTypeMethodCalls, checkRichTypePropSerialization } from './rich-type-refusal.ts'
 import { checkAuthoredFormatDateCalls } from './format-date-refusal.ts'
 import { checkAsyncActionReads } from './async-action-refusal.ts'
-import { attachServerValueShadow } from './server-value-shadow.ts'
+import { settleSsrSeedPlan } from './ssr-seed-settlement.ts'
 import { checkStatementWrites } from './statement-write-refusal.ts'
 import { ErrorCodes, createError } from './errors.ts'
 import { collectComponentNamesFromIR } from './ir-to-client-js/child-components.ts'
@@ -249,7 +249,7 @@ function compileMultipleComponents(
     checkRichTypePropSerialization(componentIR.root, componentIR.metadata, errors, ctx.propsDestructuring?.loc)
     checkAuthoredFormatDateCalls(componentIR.root, componentIR.metadata, errors)
     checkAsyncActionReads(componentIR.root, componentIR.metadata, errors)
-    attachServerValueShadow(componentIR)
+    settleSsrSeedPlan(componentIR)
     checkStatementWrites(componentIR, errors)
     checkServerComponentBoundary(componentIR, adapter, filePath, errors)
 
@@ -884,7 +884,7 @@ export function compileJSX(
   checkRichTypePropSerialization(componentIR.root, componentIR.metadata, errors, ctx.propsDestructuring?.loc)
   checkAuthoredFormatDateCalls(componentIR.root, componentIR.metadata, errors)
   checkAsyncActionReads(componentIR.root, componentIR.metadata, errors)
-  attachServerValueShadow(componentIR)
+  settleSsrSeedPlan(componentIR)
   checkStatementWrites(componentIR, errors)
   checkServerComponentBoundary(componentIR, options.adapter, filePath, errors)
   decideScopeUnits([componentIR], { filePath, adapter: options.adapter, errors })

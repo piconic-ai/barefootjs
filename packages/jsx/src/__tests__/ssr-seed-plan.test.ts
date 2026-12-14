@@ -1,10 +1,10 @@
 // Backend-neutral SSR seed plan (`computeSsrSeedPlan`, attached to
 // `IRMetadata.ssrSeedPlan` by `buildMetadata`). The plan ports the
-// derived/opaque/env-reader scope analysis the template adapters' seed paths
+// derived/refuse/env-reader scope analysis the template adapters' seed paths
 // perform, so these tests pin the decision rules against metadata built by
 // the real pipeline (`analyzeComponent` + `buildMetadata`).
 
-import { describe, test, expect } from 'bun:test'
+import { describe, test, expect, expectTypeOf } from 'bun:test'
 import { analyzeComponent } from '../analyzer'
 import { TestAdapter } from '../adapters/test-adapter'
 import { compileJSX, buildMetadata } from '../compiler'
@@ -22,6 +22,10 @@ function step(plan: SsrSeedPlan, name: string): SsrSeedStep {
   expect(found).toBeDefined()
   return found!
 }
+
+test('the plan exposes exactly the five seed kinds', () => {
+  expectTypeOf<SsrSeedStep['kind']>().toEqualTypeOf<'env-reader' | 'derived' | 'static' | 'unread' | 'refuse'>()
+})
 
 describe('computeSsrSeedPlan', () => {
   test('getter aliases seed after their prop-derived memo, including alias hops', () => {
@@ -100,7 +104,7 @@ describe('computeSsrSeedPlan', () => {
     }
   })
 
-  test('forward reference to a later memo → opaque; the later memo itself is derived', () => {
+  test('forward reference to a later memo → refuse; the later memo itself is derived', () => {
     const plan = planFor(`
       'use client'
       import { createMemo, createSignal } from '@barefootjs/client'
@@ -112,11 +116,11 @@ describe('computeSsrSeedPlan', () => {
       }
     `)
 
-    expect(step(plan, 'early')).toMatchObject({ kind: 'opaque', cause: 'out-of-scope-free' })
+    expect(step(plan, 'early')).toMatchObject({ kind: 'refuse', reason: 'unbound-name' })
     expect(step(plan, 'late').kind).toBe('derived')
   })
 
-  test('self reference → opaque (name enters scope only after its own step)', () => {
+  test('self reference → refuse (name enters scope only after its own step)', () => {
     const plan = planFor(`
       'use client'
       import { createMemo } from '@barefootjs/client'
@@ -126,10 +130,10 @@ describe('computeSsrSeedPlan', () => {
       }
     `)
 
-    expect(step(plan, 'loop').kind).toBe('opaque')
+    expect(step(plan, 'loop').kind).toBe('refuse')
   })
 
-  test('shadowed callback param leaking as an outer free identifier → opaque', () => {
+  test('shadowed callback param leaking as an outer free identifier → refuse', () => {
     const plan = planFor(`
       'use client'
       import { createMemo } from '@barefootjs/client'
@@ -139,7 +143,7 @@ describe('computeSsrSeedPlan', () => {
       }
     `)
 
-    expect(step(plan, 'bad').kind).toBe('opaque')
+    expect(step(plan, 'bad').kind).toBe('refuse')
   })
 
   test('module string const counts as base scope; memo referencing it is derived', () => {
@@ -182,7 +186,7 @@ describe('computeSsrSeedPlan', () => {
     if (label.kind === 'derived') expect(label.frees).toContain('on')
   })
 
-  test('block-bodied memo that does not fold → opaque', () => {
+  test('block-bodied memo that does not fold → refuse', () => {
     const plan = planFor(`
       'use client'
       import { createMemo, createSignal } from '@barefootjs/client'
@@ -198,13 +202,13 @@ describe('computeSsrSeedPlan', () => {
     `)
 
     const label = step(plan, 'label')
-    expect(label).toMatchObject({ kind: 'opaque', origin: 'memo', cause: 'block-body' })
+    expect(label).toMatchObject({ kind: 'refuse', origin: 'memo', reason: 'statement-body' })
   })
 
   test.each([
     ["(label = 'inner') => label"],
     ["(label = 'inner') => { const k = label\n return k }"],
-  ])('memo callback with a parameter → opaque: %s', (callback) => {
+  ])('memo callback with a parameter → refuse: %s', (callback) => {
     const plan = planFor(`
       'use client'
       import { createMemo, createSignal } from '@barefootjs/client'
@@ -214,10 +218,10 @@ describe('computeSsrSeedPlan', () => {
         return <p>{m()}{on() ? 'y' : 'n'}</p>
       }
     `)
-    expect(step(plan, 'm')).toMatchObject({ kind: 'opaque', cause: 'unsupported-shape' })
+    expect(step(plan, 'm')).toMatchObject({ kind: 'refuse', reason: 'unsupported-shape' })
   })
 
-  test('block memo with a /* @client */ directive → opaque', () => {
+  test('block memo with a /* @client */ directive → refuse', () => {
     const plan = planFor(`
       'use client'
       import { createMemo, createSignal } from '@barefootjs/client'
@@ -231,11 +235,11 @@ describe('computeSsrSeedPlan', () => {
         return <p>{label()}</p>
       }
     `)
-    expect(step(plan, 'label').kind).toBe('opaque')
+    expect(step(plan, 'label').kind).toBe('refuse')
   })
 
   test('object-literal body → derived (#2696: value-position object literal, isSupportedValue)', () => {
-    // Was `opaque` before `checkSupport` gained its `pos` parameter — a
+    // Was `refuse` before `checkSupport` gained its `pos` parameter — a
     // memo's WHOLE body is a value position (an assignment, never a
     // render), so an object literal there is exactly the shape
     // `isSupportedValue` now admits (every property value — here `n()` —
@@ -308,7 +312,7 @@ describe('computeSsrSeedPlan', () => {
   test('prop-derived signal init THROUGH a component-scope const (#2685 review): still derived, resolves to the prop free', () => {
     // Pre-fix, `mid` (a component-scope const, not part of `baseScope`)
     // was a free identifier `classify` couldn't find in `available`, so
-    // this step fell to `opaque` — no adapter emits an in-template
+    // this step fell to `refuse` — no adapter emits an in-template
     // recompute for it at all (a DIFFERENT, worse-than-#2669 defect: even
     // with `propName` restored on the manifest side, an absent caller prop
     // would render permanently empty instead of the signal's own
@@ -351,7 +355,7 @@ describe('computeSsrSeedPlan', () => {
     if (shown.kind === 'derived') expect(shown.frees).toEqual(['props'])
   })
 
-  test('a helper whose body a callback param would capture stays opaque (#3562)', () => {
+  test('a helper whose body a callback param would capture stays refuse (#3562)', () => {
     const plan = planFor(`
       'use client'
       import { createSignal } from '@barefootjs/client'
@@ -362,14 +366,14 @@ describe('computeSsrSeedPlan', () => {
         return <p>{n()}</p>
       }
     `)
-    expect(step(plan, 'n').kind).toBe('opaque')
+    expect(step(plan, 'n').kind).toBe('refuse')
   })
 
   test.each([
     ['an async arrow', 'const helper = async () => props.flag'],
     ['a generator function', 'const helper = function* () { return props.flag }'],
     ['a body that mutates state', 'let n = 0\n        const helper = () => (n += 1)'],
-  ])('a helper call to %s stays opaque (#3562 review)', (_label, decl) => {
+  ])('a helper call to %s stays refuse (#3562 review)', (_label, decl) => {
     const plan = planFor(`
       'use client'
       import { createSignal } from '@barefootjs/client'
@@ -379,7 +383,7 @@ describe('computeSsrSeedPlan', () => {
         return <p>{shown()}</p>
       }
     `)
-    expect(step(plan, 'shown').kind).toBe('opaque')
+    expect(step(plan, 'shown').kind).toBe('refuse')
   })
 
   test('a helper that takes params is not inlined at a call site (#3562)', () => {
@@ -392,7 +396,7 @@ describe('computeSsrSeedPlan', () => {
         return <p>{String(wide())}</p>
       }
     `)
-    expect(step(plan, 'wide').kind).toBe('opaque')
+    expect(step(plan, 'wide').kind).toBe('refuse')
   })
 
   test('multi-hop const chain THROUGH TWO component-scope consts (#2685 review): still derived', () => {
@@ -414,12 +418,12 @@ describe('computeSsrSeedPlan', () => {
     }
   })
 
-  test('const chain that bottoms out on an UNAVAILABLE name → opaque (fails safe, not a wrong substitution)', () => {
+  test('const chain that bottoms out on an UNAVAILABLE name → refuse (fails safe, not a wrong substitution)', () => {
     // `mid` inlines to `laterMemo`, a memo declared AFTER `on` in source —
     // per the plan's ordering guarantee, `laterMemo` is not yet in
-    // `available` when `on` is classified, so this must stay `opaque`
+    // `available` when `on` is classified, so this must stay `refuse`
     // exactly like a direct forward-reference would (mirrors the existing
-    // "forward reference … → opaque" case above, one hop of const
+    // "forward reference … → refuse" case above, one hop of const
     // indirection removed).
     const plan = planFor(`
       'use client'
@@ -433,7 +437,7 @@ describe('computeSsrSeedPlan', () => {
     `)
 
     const on = step(plan, 'on')
-    expect(on.kind).toBe('opaque')
+    expect(on.kind).toBe('refuse')
   })
 
   test('a derived step reading only inlined module consts, or nothing, is constant (#3542)', () => {
@@ -469,7 +473,7 @@ describe('computeSsrSeedPlan', () => {
     `, 'test.tsx', 'C')
     const metadata = buildMetadata(ctx)
     // Isolate the constant guard from expression support, which currently
-    // classifies a literal containing an arrow as opaque before this guard.
+    // classifies a literal containing an arrow as refuse before this guard.
     const signals = metadata.signals.map(signal => ({
       ...signal, parsed: { kind: 'object-literal' as const, properties: [] },
     }))
@@ -519,7 +523,7 @@ describe('computeSsrSeedPlan', () => {
     expect(constantOf('k')).toBe(false)
     expect(constantOf('c')).toBe(false)
     // The render walk applies the strict length proof when the memo is read.
-    expect(step(plan, 'm').kind).toBe('opaque')
+    expect(step(plan, 'm').kind).toBe('refuse')
   })
 
   test('a destructure default reading an earlier prop re-binds the prop first, in parameter order (#3531)', () => {
@@ -650,13 +654,13 @@ describe('module literal seeds', () => {
 
   test.each(['===', '!==', '==', '!='])('keeps module object identity checks with %s on the stash path', op => {
     const result = moduleObjectSeed(`DATA[0] ${op} DATA[0] ? 'same' : 'different'`)
-    expect(result).toMatchObject({ kind: 'opaque', cause: 'out-of-scope-free' })
+    expect(result).toMatchObject({ kind: 'refuse', reason: 'unbound-name' })
     expect(result).not.toHaveProperty('widened')
   })
 
   test.each(['indexOf', 'lastIndexOf', 'includes'])('keeps module object searches with %s on the stash path', method => {
     const result = moduleObjectSeed(`DATA.${method}(DATA[0])`)
-    expect(result).toMatchObject({ kind: 'opaque', cause: 'out-of-scope-free' })
+    expect(result).toMatchObject({ kind: 'refuse', reason: 'unbound-name' })
     expect(result).not.toHaveProperty('widened')
   })
 
@@ -680,10 +684,10 @@ describe('module literal seeds', () => {
     expect(step(plan, 'result')).toMatchObject({ kind: 'derived', widened: true, frees: ['props'] })
   })
 
-  test('keeps identity checks between dynamically indexed module records opaque', () => {
+  test('keeps identity checks between dynamically indexed module records refuse', () => {
     const plan = sample('const result = createMemo(() => DATA[props.key] === DATA[props.key])',
       "props: { key: 'first' | 'second' }", '{ first: { id: 1 }, second: { id: 2 } }')
-    expect(step(plan, 'result')).toMatchObject({ kind: 'opaque', cause: 'out-of-scope-free' })
+    expect(step(plan, 'result')).toMatchObject({ kind: 'refuse', reason: 'unbound-name' })
   })
 
   test.each(['indexOf', 'lastIndexOf', 'includes'])('allows %s on an array of primitives', method => {
@@ -720,7 +724,7 @@ describe('module literal seeds', () => {
 
   test('keeps array elements spread as records on the stash path', () => {
     expect(moduleObjectSeed('DATA.map(row => ({ ...row }))', '', '[[1]]'))
-      .toMatchObject({ kind: 'opaque', cause: 'out-of-scope-free' })
+      .toMatchObject({ kind: 'refuse', reason: 'unbound-name' })
   })
 
   test.each([
@@ -748,12 +752,12 @@ describe('module literal seeds', () => {
     '(props.enabled ? DATA[0] : props.x) + 1',
     '(props.x ?? DATA[0]) + 1',
   ])('keeps an unsafe reference consumer in %s on the stash path', expression => {
-    expect(moduleObjectSeed(expression, '', '[{ id: 1, nested: { id: 2 } }]')).toMatchObject({ kind: 'opaque' })
+    expect(moduleObjectSeed(expression, '', '[{ id: 1, nested: { id: 2 } }]')).toMatchObject({ kind: 'refuse' })
   })
 
   test('keeps a reference needle on the stash path even for a primitive array', () => {
     expect(moduleObjectSeed('DATA.labels.indexOf(DATA.record)', '', "{ labels: ['a', 'b'], record: { id: 1 } }"))
-      .toMatchObject({ kind: 'opaque', cause: 'out-of-scope-free' })
+      .toMatchObject({ kind: 'refuse', reason: 'unbound-name' })
   })
 
   test.each([
@@ -780,17 +784,17 @@ describe('module literal seeds', () => {
     ["({ ...props.more, ...DATA[props.key] }) ? props.label : 'missing'", '{ first: { id: 1 } }'],
     ["({ ...(props.flag ? {} : DATA[props.key]) }) ? props.label : 'missing'", '{ first: { id: 1 } }'],
     ["DATA.filter(row => row.id === props.key) ? props.label : 'missing'", "[{ id: 'first' }]"],
-  ])('keeps the possibly empty literal reference test in %s over %s opaque', (expression, data) => {
+  ])('keeps the possibly empty literal reference test in %s over %s refuse', (expression, data) => {
     const plan = sample(`const [result] = createSignal(${expression})`,
       'props: { key: string; label: string; flag: boolean; more: Record<string, number> }', data)
     expect(step(plan, 'result'))
-      .toMatchObject({ kind: 'opaque', cause: 'out-of-scope-free' })
+      .toMatchObject({ kind: 'refuse', reason: 'unbound-name' })
   })
 
-  test('keeps an array spread of unknown length used as a test opaque', () => {
+  test('keeps an array spread of unknown length used as a test refuse', () => {
     const plan = sample("const [result] = createSignal([...props.items] ? DATA.first.id : 'missing')",
       'props: { items: number[] }', '{ first: { id: 1 } }')
-    expect(step(plan, 'result')).toMatchObject({ kind: 'opaque' })
+    expect(step(plan, 'result')).toMatchObject({ kind: 'refuse' })
   })
 
   test.each([
@@ -801,7 +805,7 @@ describe('module literal seeds', () => {
     'const alias = DATA[0]; const [saved] = createSignal(alias)',
   ])('keeps comparison with a getter alias on the stash path: %s', declarations => {
     expect(moduleObjectSeed("DATA[0] === saved() ? 'same' : 'different'", declarations))
-      .toMatchObject({ kind: 'opaque', cause: 'out-of-scope-free' })
+      .toMatchObject({ kind: 'refuse', reason: 'unbound-name' })
   })
 
   test('tracks a getter reference when only the getter reads module data', () => {
@@ -809,7 +813,7 @@ describe('module literal seeds', () => {
       const saved = createMemo(() => DATA[props.n])
       const [result] = createSignal(saved() === props.n)
     `, 'props: { n: number }', '[{ id: 1 }]')
-    expect(step(plan, 'result')).toMatchObject({ kind: 'opaque', cause: 'out-of-scope-free' })
+    expect(step(plan, 'result')).toMatchObject({ kind: 'refuse', reason: 'unbound-name' })
     expect(plan.steps.map(s => s.name)).toEqual(['result', 'saved'])
   })
 
@@ -818,7 +822,7 @@ describe('module literal seeds', () => {
       const [saved] = createSignal(DATA[0])
       const [result] = createSignal(props.n === DATA[0].id ? saved() === props.n : false)
     `, 'props: { n: number }', '[{ id: 1 }]')
-    expect(step(plan, 'result')).toMatchObject({ kind: 'opaque', cause: 'out-of-scope-free' })
+    expect(step(plan, 'result')).toMatchObject({ kind: 'refuse', reason: 'unbound-name' })
   })
 
   test('a getter seeded from a prop is not a literal reference', () => {
@@ -840,12 +844,12 @@ describe('module literal seeds', () => {
 
   test('keeps loose equality over a module array on the stash path', () => {
     expect(moduleObjectSeed("DATA[0] == '1' ? 'same' : 'different'", '', '[[1]]'))
-      .toMatchObject({ kind: 'opaque', cause: 'out-of-scope-free' })
+      .toMatchObject({ kind: 'refuse', reason: 'unbound-name' })
   })
 
-  test('keeps a conditional with a reference branch compared with a reference opaque', () => {
+  test('keeps a conditional with a reference branch compared with a reference refuse', () => {
     expect(moduleObjectSeed('(props.enabled ? DATA[0] : 0) === DATA[0]'))
-      .toMatchObject({ kind: 'opaque', cause: 'out-of-scope-free' })
+      .toMatchObject({ kind: 'refuse', reason: 'unbound-name' })
   })
 
   test('respects prop, getter and callback parameter shadowing', () => {
@@ -860,7 +864,7 @@ describe('module literal seeds', () => {
 
   test('excludes reassigned module data', () => {
     const plan = sample('DATA = { rows: [] }; const result = createMemo(() => DATA.rows.length + props.n)')
-    expect(step(plan, 'result').kind).toBe('opaque')
+    expect(step(plan, 'result').kind).toBe('refuse')
   })
 
   test('excludes a constant reassigned at module scope', () => {
@@ -874,7 +878,7 @@ describe('module literal seeds', () => {
         return <p>{result()}</p>
       }
     `, 'C')
-    expect(step(plan, 'result').kind).toBe('opaque')
+    expect(step(plan, 'result').kind).toBe('refuse')
   })
 
   test('places an earlier memo before its signal consumer only when needed', () => {
@@ -890,6 +894,6 @@ describe('module literal seeds', () => {
     expect(chain.steps.map(s => s.name)).toEqual(['a', 'b', 'result'])
     const cycle = sample('const a = createMemo(() => result()); const [result] = createSignal(a())')
     expect(cycle.steps.map(s => s.name)).toEqual(['result', 'a'])
-    expect(step(cycle, 'result').kind).toBe('opaque')
+    expect(step(cycle, 'result').kind).toBe('refuse')
   })
 })

@@ -7,7 +7,7 @@
  * directly or once `inlineComputedConsts` has put a const's initializer in
  * place of its name (`local.length` for `const local = [...b, 'z']`). A
  * signal's seed and a memo's body are computed apart from any emitter: the
- * SSR seed plan classifies them opaque, the static evaluator has no value for
+ * SSR seed plan cannot lower them, the static evaluator has no value for
  * the element, and Go's constructor leaves a value it cannot compute out (a
  * child prop's field too). The value then renders empty, or `0`, where JS
  * renders the computed array. This is the refusal for those positions.

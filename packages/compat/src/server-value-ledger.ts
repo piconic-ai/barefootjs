@@ -8,15 +8,10 @@ type Expectation = 'static' | 'derived' | 'refuse'
 
 function expectations(ir: ComponentIR) {
   const rows = new Map<string, Expectation>()
-  const { componentName, ssrSeedPlan, serverValueShadow } = ir.metadata
+  const { componentName, ssrSeedPlan } = ir.metadata
   for (const step of ssrSeedPlan?.steps ?? []) {
-    if (step.kind === 'env-reader') continue
-    if (step.kind !== 'opaque' && !step.serverRead) continue
-    const kind = step.kind === 'opaque'
-      ? serverValueShadow?.find(s => s.origin === step.origin && s.name === step.name)?.kind
-      : step.kind
-    if (!kind) throw Error(`Missing shadow for ${componentName}.${step.name}`)
-    if (kind !== 'unread') rows.set(`${componentName}.${step.origin}:${step.name}`, kind)
+    if (step.kind === 'env-reader' || step.kind === 'unread') continue
+    if (step.kind === 'refuse' || step.serverRead) rows.set(`${componentName}.${step.origin}:${step.name}`, step.kind)
   }
   return rows
 }
@@ -52,7 +47,7 @@ function measureAdapter(
   program: ReturnType<typeof harnessProgramFor>,
   shapes: Map<string, ComponentIR[]>,
   rows: [string, Expectation][],
-): boolean {
+): void {
   const instance = ledger.adapter.factory()
   if (instance.registerChildComponentShape) {
     for (const children of shapes.values()) {
@@ -63,7 +58,6 @@ function measureAdapter(
   for (const [key, kind] of rows) {
     if (!settled(kind, key, instance, result)) ledger.holes.set(source.path + '#' + key, kind)
   }
-  return !result.errors.some(e => e.severity === 'error')
 }
 
 export async function runServerValueLedger(prefix = '', adapterId?: string, sources: Iterable<CorpusSource> | AsyncIterable<CorpusSource> = serverValueCorpus(prefix)) {
@@ -73,7 +67,6 @@ export async function runServerValueLedger(prefix = '', adapterId?: string, sour
   if (!results.length) throw Error(`Unknown ledger adapter: ${adapterId}`)
   let siblings: CorpusSource['siblings']
   let shapes = new Map<string, ComponentIR[]>()
-  const shadow = { unread: 0, static: 0, refuse: 0, knownReason: 0, anyClean: 0, allClean: 0 }
   for await (const source of sources) {
     if (source.siblings !== siblings) {
       siblings = source.siblings
@@ -82,16 +75,8 @@ export async function runServerValueLedger(prefix = '', adapterId?: string, sour
     const program = harnessProgramFor(source.text, source.filename)
     const components = shapes.get(source.filename) ?? referenceIR(source.text, source.filename, program)
     const rows = components.flatMap(ir => [...expectations(ir)])
-    const opaque = components.flatMap(ir => ir.metadata.serverValueShadow ?? [])
-    for (const step of opaque) {
-      shadow[step.kind]++
-      if (step.kind === 'refuse' && step.reason !== 'unresolved') shadow.knownReason++
-    }
     if (!rows.length) continue
-    const clean = results.filter(ledger => measureAdapter(ledger, source, program, shapes, rows)).length
-    const refuse = opaque.filter(s => s.kind === 'refuse').length
-    if (clean) shadow.anyClean += refuse
-    if (clean === results.length) shadow.allClean += refuse
+    for (const ledger of results) measureAdapter(ledger, source, program, shapes, rows)
   }
-  return { results, shadow }
+  return { results }
 }

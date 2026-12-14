@@ -1,7 +1,7 @@
 import { serverValueCorpus } from '../src/server-value-corpus'
-import { measureSource, renderReport, type ShadowReport } from '../src/server-value-shadow-report'
+import { measureSource, renderReport, type SeedPlanReport } from '../src/server-value-plan-report'
 
-const report: ShadowReport = { rows: [], failures: [] }
+const report: SeedPlanReport = { rows: [], failures: [] }
 const prefix = process.argv[2] === '--fixture-prefix' ? process.argv[3] : undefined
 
 for await (const source of serverValueCorpus(prefix, prefix !== undefined)) {

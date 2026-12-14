@@ -4,7 +4,7 @@
  * Conformance tests (shared across adapters) + Go-template-specific tests.
  */
 
-import { describe, test, expect } from 'bun:test'
+import { describe, test, expect, spyOn } from 'bun:test'
 import { GoTemplateAdapter } from '../adapter/go-template-adapter'
 import { runAdapterConformanceTests, findLimitation } from '@barefootjs/adapter-tests'
 import { renderGoTemplateComponent, renderGoTemplateIslands, GoNotAvailableError } from '@barefootjs/go-template/test-render'
@@ -4920,10 +4920,8 @@ export function TaggedList(props: { items: { title: string; tags: string[] }[] }
 describe('GoTemplateAdapter - env-derived memo sourced from the SSR seed plan (Package I)', () => {
   // `CompileState.ssrSeedPlan` (and `envSignalReadersByLocal` derived from it)
   // is now the single authority for env-reader recognition. `compileToIR`
-  // already JSON-round-trips the IR (mirrors the adapter conformance
-  // harness), so each `env-reader` step's `reader.methods` — a ReadonlySet —
-  // arrives serialized to `{}`; `primeCompileState` re-resolves a live reader
-  // via `envSignalReaderFor(step.reader.key)` before trusting `.methods`.
+  // JSON-round-trips the IR like the conformance harness. Go looks up the
+  // runtime reader from the serialized descriptor's key.
   // Pins that the env-derived memo constructor still SSR-computes through
   // that re-resolution instead of silently falling back to a zero value.
   test('computes an env-derived memo constructor through the JSON-round-tripped ssrSeedPlan', () => {
@@ -4939,6 +4937,36 @@ export function QueryEcho() {
 `, adapter)
     const { types } = adapter.generate(ir)
     expect(types).toContain('Q: in.SearchParams.Get("q"),')
+  })
+})
+
+describe('GoTemplateAdapter - widened SSR seed plan steps', () => {
+  test.each([
+    { kind: 'unread', templateValue: '', serverRead: false },
+    { kind: 'refuse', templateValue: 'data-value={value()}', serverRead: true },
+  ])('classifies a widened signal seed as $kind', ({ kind, templateValue, serverRead }) => {
+    const adapter = new GoTemplateAdapter()
+    const generate = spyOn(adapter, 'generate')
+    compileJSX(`
+'use client'
+import { createSignal } from '@barefootjs/client'
+const DATA = [{ id: 1 }]
+export function Seed(props: { enabled: boolean }) {
+  const [value] = createSignal(props.enabled ? DATA[0].id : 2)
+  return <button ${templateValue} onClick={() => console.log(value())}>Read</button>
+}
+`, 'seed.tsx', { adapter })
+    const ir = generate.mock.calls[0]?.[0]
+    const sharedStep = ir?.metadata.ssrSeedPlan?.steps.find(step => step.name === 'value')
+    expect(sharedStep).toMatchObject({ kind: 'derived', widened: true, serverRead })
+
+    expect(adapter['state'].ssrSeedPlan.steps.find(step => step.name === 'value')).toEqual({
+      kind,
+      name: 'value',
+      origin: 'signal',
+      loc: ir?.metadata.signals[0]?.loc,
+      ...(kind === 'refuse' ? { reason: 'unbound-name' } : {}),
+    })
   })
 })
 

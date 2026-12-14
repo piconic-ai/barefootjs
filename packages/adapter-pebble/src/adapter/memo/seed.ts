@@ -103,9 +103,8 @@ export function generateContextConsumerSeed(ir: ComponentIR): string {
 
  */
 export function generateDerivedMemoSeed(ctx: PebbleMemoContext, ir: ComponentIR, settlements: ServerValueSettlements): string {
-  // Package G attached this to metadata at compile time; the `??` fallback
-  // only covers hand-built metadata in older tests that predate the attached
-  // plan — same shared function, so there's no divergence from the compiler.
+  // Hand-built IR can compute the metadata-only plan here. Both unread and
+  // refuse keep their stash seeds.
   const plan = ir.metadata.ssrSeedPlan ?? computeSsrSeedPlan(ir.metadata)
   const knownGetterNames = new Set<string>(
     plan.steps.filter(s => s.kind !== 'env-reader').map(s => s.name),
