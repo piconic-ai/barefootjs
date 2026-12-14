@@ -117,30 +117,21 @@ import type { RenderDivergences } from '@barefootjs/jsx'
 // in markup outside a `{{…}}` action, so a `"` no longer closes the
 // surrounding attribute.
 export const renderDivergences: RenderDivergences = {
-  'combobox-form-demo': { limitation: 'block-memo-local-mutation' },
   'data-table-filtering-demo': { limitation: 'module-const-array-method-call' },
-  'select-form-demo': { limitation: 'block-memo-local-mutation' },
   'server-value-component-const-date-day': { limitation: 'constructed-date-member' },
   'server-value-component-const-date-month': { limitation: 'constructed-date-member' },
   'server-value-component-const-imported-helper': { limitation: 'imported-helper-initial-value' },
   'server-value-component-const-module-map-false': { limitation: 'module-const-array-method-call' },
   'server-value-component-const-object-values-reduce': { limitation: 'module-record-values-reduction' },
   'server-value-component-const-void-nullish': { limitation: 'memo-void-operand' },
-  'server-value-memo-body-module-math-round': { limitation: 'module-number-rounded-seed' },
-  'server-value-signal-seed-module-map-false': { limitation: 'module-const-array-method-call' },
-  'server-value-signal-seed-module-math-round': { limitation: 'module-number-rounded-seed' },
   'server-value-signal-seed-module-record-prop': { limitation: 'module-record-prop-lookup' },
-  'server-value-signal-seed-void-nullish': { limitation: 'memo-void-operand' },
   'server-value-extra-earlier-memo-signal': { limitation: 'signal-seed-earlier-memo' },
   'server-value-extra-module-record-truthiness': { limitation: 'module-record-prop-lookup' },
   'server-value-child-prop-at-or': { limitation: 'static-seed-fallback-over-unresolved' },
   'server-value-component-const-filter-length': { limitation: 'component-const-callback-array-method' },
   'server-value-memo-body-at-or': { limitation: 'static-seed-fallback-over-unresolved' },
   'server-value-memo-body-module-element': { limitation: 'memo-array-literal-element-read' },
-  'server-value-memo-body-module-helper': { limitation: 'memo-helper-result-member' },
   'server-value-signal-seed-at-or': { limitation: 'static-seed-fallback-over-unresolved' },
-  'server-value-signal-seed-module-element': { limitation: 'module-const-array-member-signal-seed' },
-  'server-value-signal-seed-module-member': { limitation: 'module-const-object-member-signal-seed' },
   // Children passed to a component that places them in a region: the host
   // renders them before it knows the unit, so the child stays a slot of its host.
   'scope-id-children-through-region-layout': { limitation: 'children-placed-in-callee-unit' },
@@ -151,13 +142,6 @@ export const renderDivergences: RenderDivergences = {
   // Children are rendered before the component they are passed to, so a
   // consumer among them does not see the context that component provides.
   'context-provider-component-children': { limitation: 'context-consumer-in-provider-component-children' },
-  // A block memo no template lowers whose value only the static evaluator
-  // computes: the constructor leaves it unseeded, so the slot renders empty.
-  'memo-block-branch-local-scope': { limitation: 'block-memo-static-value-unseeded' },
-  'memo-block-var-redeclare': { limitation: 'block-memo-static-value-unseeded' },
-  // A memo body falling back from `void 0`: the constructor has no value
-  // for the memo, so the slot renders empty.
-  'memo-void-nullish-fallback': { limitation: 'memo-void-operand' },
   // Markup children read through a `props.children ?? 'missing'` memo: the
   // memo is typed as the fallback's string, so its text slot escapes the markup.
   'children-markup-nullish-memo': { limitation: 'children-element-read-into-state' },
@@ -178,18 +162,11 @@ export const renderDivergences: RenderDivergences = {
   // #3988: a const read in a loop row whose parameter shadows a name the
   // initializer reads renders an empty row (as on main).
   'children-fallback-const-row-shadow': { limitation: 'children-fallback-const-shadowed-read' },
-  // A signal seeded from a member of a module object literal const
-  // (`createSignal(CFG.n)`): the constructor has no value for the seed.
-  'module-const-object-member-signal-seed': { limitation: 'module-const-object-member-signal-seed' },
   // A signal seeded through a local helper reading a member of a destructured
   // prop (`createSignal(read())`, `read = () => word?.length`): the helper
   // reads the prop as nil, with or without optional chaining.
   'optional-chain-signal-seed': { limitation: 'signal-seed-local-helper-member-read' },
   'optional-chain-signal-seed-index': { limitation: 'signal-seed-local-helper-member-read' },
-  // A signal seeded from a member of a module literal array const
-  // (`createSignal(ALL.length)`) bakes the seed type's zero value.
-  'module-const-array-member-signal-seed': { limitation: 'module-const-array-member-signal-seed' },
-  'module-const-array-spread-signal-seed': { limitation: 'module-const-array-member-signal-seed' },
   // `===` between arrays read through a const: each read of the array
   // default is a separate copy, so one binding read twice is unequal.
   'destructure-default-param-inlined-const-identity': { limitation: 'array-equality-through-inlined-const' },
