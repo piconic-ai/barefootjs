@@ -38,14 +38,6 @@ import type { RowsFieldAllocation } from './nested-rows-field.ts'
 export class CompileState {
   constructor(private readonly settlements?: ServerValueSettlements) {}
 
-  observeSeed(origin: 'signal' | 'memo', name: string, emit: (onDrop: () => void) => string): string {
-    const before = this.errors.length
-    let dropped = false
-    const value = emit(() => { dropped = true })
-    this.recordSeed(origin, name, dropped, before)
-    return value
-  }
-
   recordSeed(origin: 'memo' | 'signal' | 'prop', name: string, dropped = false, from = this.errors.length) {
     const step = this.ssrSeedPlan.steps.find(s => s.kind !== 'env-reader' && s.origin === origin && s.name === name)
     if (!step || step.kind === 'env-reader') return

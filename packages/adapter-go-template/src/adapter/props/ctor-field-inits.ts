@@ -27,51 +27,10 @@ import { GO_KEYWORDS, capitalizeFieldName } from '../lib/go-naming.ts'
 import { propsFieldName } from '../lib/props-field-names.ts'
 import type { PropFallbackVar } from '../lib/types.ts'
 import { computeMemoInitialValue, filterArmEarlierSiblingRefs, memoPropFallback } from '../memo/memo-compute.ts'
-import { inferMemoType, sharedFieldFallbackVar, signalFieldGoType, signalSeedGo } from '../type/state-fields.ts'
-import { staticConstructorValue, staticSeedStep } from '../value/static-constructor-value.ts'
+import { inferMemoType, sharedFieldFallbackVar, signalConstructorSeed, signalFieldGoType } from '../type/state-fields.ts'
+import { constructorSeed } from '../value/static-constructor-value.ts'
 import { jsLiteralToGo } from '../value/value-lowering.ts'
 import { defaultedBindingGo, resolvePropGoType, seedPassthroughPropName } from './prop-types.ts'
-
-/**
- * Preserve a working Go lowering, and use the settled value when the
- * constructor would otherwise fall back. The plan owns SSR reachability.
- */
-function constructorSeed(
-  ctx: GoEmitContext,
-  origin: 'signal' | 'memo',
-  name: string,
-  goType: string,
-  lower: (onDrop: () => void) => string,
-): string | null {
-  const before = ctx.state.errors.length
-  let dropped = false
-  const step = staticSeedStep(ctx, origin, name)
-  const legacy = lower(() => { dropped = true })
-  if (!dropped || !step?.serverRead) {
-    ctx.state.recordSeed(origin, name, dropped, before)
-    return legacy
-  }
-
-  const literal = staticConstructorValue(ctx, step, goType)
-  if (literal !== null) {
-    ctx.state.recordSeed(origin, name)
-    return literal
-  }
-
-  // Keep the unsupported shape visible in the ledger for the fail-closed pass.
-  ctx.state.errors.push({
-    code: 'BF101',
-    severity: 'warning',
-    message: `Cannot seed static ${origin} '${name}' into Go type '${goType}' from ${JSON.stringify(step.value)}.`,
-    loc: step.loc ?? {
-      file: `${ctx.state.componentName}.tsx`,
-      start: { line: 1, column: 0 },
-      end: { line: 1, column: 0 },
-    },
-  })
-  ctx.state.recordSeed(origin, name, true, before)
-  return null
-}
 
 function constructorMemoSeed(
   ctx: GoEmitContext,
@@ -280,9 +239,9 @@ function sharingSignalSeedGo(
     seedPassthroughPropName(ctx, s.parsed) === param.name,
   )
   if (!signal) return null
-  const bakeType = ctx.state.synthStructTypes.get(signal.getter) ?? signal.type
-  return ctx.state.observeSeed('signal', signal.getter, onDrop =>
-    signalSeedGo(ctx, signal, ir.metadata.propsParams, propFallbackVars, bakeType, true, onDrop))
+  return signalConstructorSeed(ctx, signal, ir.metadata.propsParams, propFallbackVars, {
+    goType: 'interface{}', nillable: true, record: true,
+  })
 }
 
 /** Signal initial values (skip a name already emitted as a prop field). */
@@ -309,8 +268,9 @@ export function emitSignalFieldInits(
     // untyped object-array signal, else the signal's own type.
     const bakeType = ctx.state.synthStructTypes.get(signal.getter) ?? signal.type
     const goType = signalFieldGoType(ctx, signal, propsParamMap)
-    const initialValue = constructorSeed(ctx, 'signal', signal.getter, goType, onDrop =>
-      signalSeedGo(ctx, signal, ir.metadata.propsParams, propFallbackVars, bakeType, true, onDrop))
+    const initialValue = signalConstructorSeed(ctx, signal, ir.metadata.propsParams, propFallbackVars, {
+      goType, nillable: true, record: true,
+    })
     if (initialValue !== null) lines.push(`\t\t${fieldName}: ${initialValue},`)
     const resolvedParsed = resolveSignalParsedThroughSeedPlan(ctx.state, signal)
     if (resolvedParsed?.kind === 'object-literal' && jsLiteralToGo(ctx, bakeType, resolvedParsed) === null) {

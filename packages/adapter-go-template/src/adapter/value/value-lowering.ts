@@ -19,14 +19,12 @@ import type { PropFallbackVar } from '../lib/types.ts'
 import { capitalizeFieldName } from '../lib/go-naming.ts'
 import { escapeGoString } from '../lib/go-emit.ts'
 import { bakeSourceKeyedObjectAsGoMap, numberLiteralRawGo, parsedLiteralToGo } from './parsed-literal-to-go.ts'
+import { signalConstructorSeed } from '../type/state-fields.ts'
 import { collapseLiteralUnion, typeInfoToGo, withoutNilMembers } from '../type/type-codegen.ts'
 import { embeddedPropMemberChain, resolvePropMemberSeed } from './prop-member-seed.ts'
 import { nonScalarLiteralDefaultGo, seedPassthroughPropName } from '../props/prop-types.ts'
 
-/** A signal with no inferred type, for {@link GoEmitContext.computedSignalSeed}. */
-const UNKNOWN_TYPE: TypeInfo = { kind: 'unknown', raw: 'unknown' }
-
-/** Default for `getSignalInitialValueAsGo`'s optional fallback-var map. */
+/** Fallback locals are unavailable when lowering a standalone value. */
 const EMPTY_PROP_FALLBACK_VARS: ReadonlyMap<string, PropFallbackVar> = new Map()
 
 /**
@@ -609,7 +607,8 @@ export function seedFallbackVar(
 /**
  * Get a signal's initial value as Go code — a literal, or a props reference
  * (`in.<Field>`, or the hoisted fallback var when `props.X ?? N` has one).
- * Unrecognized values default to `0`.
+ * Reports a fallback to the constructor seed resolver. The evaluator can
+ * decline an unresolved operand instead of substituting zero.
  *
  * `signalType`, when passed, drives the same nillable-prop type-assertion
  * `convertInitialValue` applies (#2260) — a caller resolving a getter as the
@@ -630,7 +629,9 @@ export function getSignalInitialValueAsGo(
   propFallbackVars: ReadonlyMap<string, PropFallbackVar> = EMPTY_PROP_FALLBACK_VARS,
   signalType?: TypeInfo,
   parsed?: ParsedExpr,
-): string {
+  onDrop?: () => void,
+  omitUnresolved = false,
+): string | null {
   // A prop-member seed (`initial.items`) reads its Input field path — the
   // same value `convertInitialValue` bakes into the signal's own field.
   const memberSeed = resolvePropMemberSeed(ctx, parsed, propsParams)
@@ -669,7 +670,7 @@ export function getSignalInitialValueAsGo(
     return initialValue.replace(/'/g, '"')
   }
 
-  return '0'
+  return omitUnresolved ? null : droppedInitialValue('0', onDrop)
 }
 
 /**
@@ -734,8 +735,9 @@ function resolveMapJoinBaseAsGo(
     const sig = signals.find(s => s.getter === calleeName)
     if (sig) {
       const bakeType = ctx.state.synthStructTypes.get(sig.getter) ?? sig.type ?? { kind: 'array', raw: 'unknown[]' }
-      return ctx.computedSignalSeed({ ...sig, type: sig.type ?? UNKNOWN_TYPE }, propsParams, EMPTY_PROP_FALLBACK_VARS)
-        ?? convertInitialValue(ctx, sig.initialValue, bakeType, propsParams, sig.parsed)
+      return signalConstructorSeed(ctx, sig, propsParams, EMPTY_PROP_FALLBACK_VARS, {
+        lower: (signal, onDrop) => convertInitialValue(ctx, signal.initialValue, bakeType, propsParams, signal.parsed, false, onDrop),
+      })
     }
   }
 
@@ -807,8 +809,10 @@ function callbackStepToGo(
     let goExpr: string | null = null
     const freeVarParam = propsParams.find(p => p.name === name)
     if (sig) {
-      goExpr = ctx.computedSignalSeed({ ...sig, type: sig.type ?? UNKNOWN_TYPE }, propsParams, propFallbackVars)
-        ?? getSignalInitialValueAsGo(ctx, sig.initialValue, propsParams, propFallbackVars, sig.type, sig.parsed)
+      goExpr = signalConstructorSeed(ctx, sig, propsParams, propFallbackVars, {
+        lower: (_signal, onDrop) =>
+          getSignalInitialValueAsGo(ctx, sig.initialValue, propsParams, propFallbackVars, sig.type, sig.parsed, onDrop),
+      })
     } else if (freeVarParam) {
       const hoisted = propFallbackVars.get(name)
       goExpr = hoisted ? hoisted.varName : `in.${capitalizeFieldName(freeVarParam.sourceName ?? name)}`

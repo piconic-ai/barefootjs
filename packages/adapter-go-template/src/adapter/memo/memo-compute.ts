@@ -24,7 +24,6 @@ import {
   unboundCallbackParamRead,
 } from '@barefootjs/jsx'
 
-import { closedArithmeticSignalSeed } from '../value/static-constructor-value.ts'
 import type { GoEmitContext } from '../emit-context.ts'
 import type { PropFallbackVar } from '../lib/types.ts'
 import { capitalizeFieldName } from '../lib/go-naming.ts'
@@ -40,6 +39,7 @@ import {
 } from '../value/value-lowering.ts'
 import { embeddedPropMemberChain } from '../value/prop-member-seed.ts'
 import { appliesDefaultOnNil, defaultedBindingGo, evaluatedDefaultBindingGo, isConcreteStringPropField, resolvePropGoType } from '../props/prop-types.ts'
+import { signalConstructorSeed } from '../type/state-fields.ts'
 import { typeInfoToGo } from '../type/type-codegen.ts'
 import { parsedLiteralToGo } from '../value/parsed-literal-to-go.ts'
 import { computeTemplateLiteralMemoInitialValue } from './template-interp.ts'
@@ -454,34 +454,34 @@ function foldEvalGo(
   return `bf.FoldEval(${recv}, "${escapeGoString(reducer.json)}", ${JSON.stringify(accName)}, ${JSON.stringify(itemName)}, ${initGo}, "${direction}", ${reducer.env})`
 }
 
-/**
- * A signal's SSR value as a memo lowering reads it: the evaluated computed
- * prop seed (#3519) when there is one, the same value its own field and a
- * forwarded child prop get, else `getSignalInitialValueAsGo`'s.
- */
+/** A memo reads the signal's constructor value in the form its operand accepts. */
 function signalSeedValueGo(
   ctx: GoEmitContext,
-  signal: { getter: string; initialValue: JsSourceText; type?: TypeInfo; parsed?: ParsedExpr },
-  propsParams: { name: string; sourceName?: string; type?: TypeInfo; defaultValue?: string }[],
+  signal: SeedSignal,
+  propsParams: SeedPropParam[],
   propFallbackVars: ReadonlyMap<string, PropFallbackVar>,
   signalType: TypeInfo | undefined,
-): string {
-  const arithmetic = closedArithmeticSignalSeed(ctx, signal)
-  if (arithmetic !== null) return arithmetic
-  const computed = ctx.computedSignalSeed(
-    { ...signal, type: signal.type ?? { kind: 'unknown', raw: 'unknown' } },
-    propsParams,
-    propFallbackVars,
-  )
-  if (computed !== null) return computed
-  // An array or object seed bakes as the signal's own field does, against
-  // the row struct synthesized for an untyped array signal when there is one.
-  const synthType = ctx.state.synthStructTypes.get(signal.getter)
-  if (synthType || isCompositeSeed(signal.parsed)) {
-    const bakeType = synthType ?? signalType ?? signal.type ?? { kind: 'unknown', raw: 'unknown' }
-    return convertInitialValue(ctx, signal.initialValue, bakeType, propsParams, signal.parsed)
-  }
-  return getSignalInitialValueAsGo(ctx, signal.initialValue, propsParams, propFallbackVars, signalType, signal.parsed)
+  mode?: 'evaluator' | 'string',
+): string | null {
+  return signalConstructorSeed(ctx, signal, propsParams, propFallbackVars, {
+    lower: (typedSignal, onDrop) => {
+      // Preserve source keys and absent members when a literal enters the evaluator.
+      const parsed = signal.parsed
+      if (mode === 'string' && parsed?.kind === 'literal' && parsed.literalType === 'string') {
+        return typeof parsed.value === 'string' ? `"${escapeGoString(parsed.value)}"` : null
+      }
+      const literal = mode === 'evaluator' && parsed ? seedLiteralToEvalGo(ctx, parsed) : null
+      if (literal !== null) return literal
+      const synthType = ctx.state.synthStructTypes.get(signal.getter)
+      if (synthType || isCompositeSeed(signal.parsed)) {
+        const bakeType = synthType ?? signalType ?? typedSignal.type
+        return convertInitialValue(ctx, signal.initialValue, bakeType, propsParams, signal.parsed, false, onDrop)
+      }
+      return getSignalInitialValueAsGo(
+        ctx, signal.initialValue, propsParams, propFallbackVars, signalType, parsed, onDrop, mode === 'evaluator',
+      )
+    },
+  })
 }
 
 /**
@@ -650,18 +650,7 @@ function evalEnvValueGo(
   const memo = (ctx.state.currentMemos ?? []).find(m => m.name === name)
   const param = propsParams.find(p => p.name === name)
   if (signal) {
-    // A literal seed goes in as the JS value itself: an object as a
-    // source-keyed map, so a field the literal omits stays absent for
-    // `??` instead of reading as the Go zero value of a struct field.
-    const literal = signal.parsed ? seedLiteralToEvalGo(ctx, signal.parsed) : null
-    if (literal !== null) {
-      goExpr = literal
-    } else {
-      goExpr = signalSeedValueGo(ctx, signal, propsParams, propFallbackVars, signal.type)
-      // `0` is also its answer for a seed it can't resolve; the evaluator
-      // would compute over that stand-in instead of the real value.
-      if (goExpr === '0' && signal.initialValue.trim() !== '0') return null
-    }
+    goExpr = signalSeedValueGo(ctx, signal, propsParams, propFallbackVars, signal.type, 'evaluator')
   } else if (memo) {
     if (resolving.has(memo.name)) return null
     goExpr = memoEnvValueGo(ctx, memo, signals, propsParams, propFallbackVars, new Set([...resolving, memo.name]))
@@ -1424,10 +1413,11 @@ function resolveStringConcatChainGo(
       // A string-literal seed lowers from its parsed value, whatever the
       // source quote style (`'can\'t'`, a backtick literal) — the raw-text
       // seed lowering is not quote-safe here.
-      const seed = signal.parsed
-      if (seed?.kind === 'literal' && seed.literalType === 'string') return JSON.stringify(seed.value)
-      const value = resolveGetterValueAsGo(ctx, getter, signals, propsParams, propFallbackVars, inner)
-      return value === null ? null : `bf.String(${value})`
+      const value = signalSeedValueGo(ctx, signal, propsParams, propFallbackVars, signal.type, 'string')
+      if (value === null) return null
+      return signal.parsed?.kind === 'literal' && signal.parsed.literalType === 'string'
+        ? value
+        : `bf.String(${value})`
     }
     // A memo that is itself such a chain (`label = () => s() + '!'`).
     const memo = ctx.state.currentMemos?.find(m => m.name === getter)

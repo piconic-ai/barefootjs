@@ -100,3 +100,72 @@ test('keeps a null seed in a memo with a nullable template-literal return type',
   expect(result.types).toContain('Label interface{} ')
   expect(result.types).toContain('Label: nil,')
 })
+
+test('reads a settled module member in a dependent memo', () => {
+  const result = compile(`
+  const [v] = createSignal<number>(CFG.n)
+  const w = createMemo(() => v() * 10)
+  return <p>{v()} {w()}</p>
+  `, 'const CFG = { n: 2 }')
+  expect(result.errors).toEqual([])
+  expect(result.types).toContain('V: 2,')
+  expect(result.types).toContain('W: 2 * 10,')
+})
+
+test('forwards a settled module member to a numeric child prop', () => {
+  const result = compile(`
+  const [v] = createSignal<number>(CFG.n)
+  return <div><Child value={v()} /></div>
+  `, `
+const CFG = { n: 2 }
+function Child({ value }: { value: number }) {
+  return <b>{value}</b>
+}`)
+  expect(result.errors).toEqual([])
+  expect(result.types).toMatch(/ChildInput\{[^}]*\bValue:\s+2,/)
+})
+
+test('leaves an incompatible child field unseeded and reports BF101', () => {
+  const result = compile(`
+  const [v] = createSignal<number>(CFG.n)
+  return <div><Child checked={v() as unknown as boolean} /></div>
+  `, `
+const CFG = { n: 2 }
+function Child({ checked }: { checked: boolean }) {
+  return <b>{checked ? 'yes' : 'no'}</b>
+}`)
+  expect(result.errors).toContainEqual(expect.objectContaining({
+    code: 'BF101',
+    severity: 'warning',
+    message: "Cannot seed static signal 'v' into Go type 'bool' from 2.",
+  }))
+  expect(result.types).not.toMatch(/ChildInput\{[^}]*\bChecked:/)
+})
+
+test('preserves the initializer for a signal the server never reads', () => {
+  const result = compile(`
+  const [v] = createSignal<number>(CFG.n)
+  return <p onClick={() => console.log(v())}>click</p>
+  `, 'const CFG = { n: 2 }')
+  expect(result.errors).toEqual([])
+  expect(result.types).toContain('V: 0,')
+})
+
+test('escapes a BOM in a settled static string', () => {
+  const result = compile(`
+  const [label] = createSignal<string>(CFG.label)
+  return <p>{label()}</p>
+  `, "const CFG = { label: 'a\\uFEFFb' }")
+  expect(result.errors).toEqual([])
+  expect(result.types).toContain('Label: "a\\uFEFFb",')
+})
+
+test('refuses an isolated UTF-16 surrogate in a settled static string', () => {
+  const result = compile(`
+  const [label] = createSignal<string>(CFG.label)
+  return <p>{label()}</p>
+  `, "const CFG = { label: '\\uD800' }")
+  expect(result.errors).toContainEqual(expect.objectContaining({ code: 'BF101', severity: 'warning' }))
+  expect(result.types).not.toContain('Label:')
+  expect(result.settlements.get('C.signal:label')?.outcome).toBe('dropped')
+})

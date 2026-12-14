@@ -45,7 +45,7 @@
  * identifier operand. `resolveDynamicPropValue`'s bare-getter arm and
  * `ChildComponentShape.structTypedObjectParams` (`registerChildComponentShape`,
  * `objectBakeTargetFor`) now resolve both shapes against the same
- * `signalSeedGo`/`resolveLocalGetterAsGo` seeding the top-level field uses,
+ * `signalConstructorSeed`/`resolveLocalGetterAsGo` seeding the top-level field uses,
  * so `DisplayInput{ Value: 5 }` / `DisplayInput{ Value: DisplayValue{V: 5} }`
  * bake correctly instead of omitting the field.)
  *

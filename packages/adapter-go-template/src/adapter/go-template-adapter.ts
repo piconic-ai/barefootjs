@@ -202,7 +202,7 @@ import { optFieldElemType, typeInfoToGo, withoutNilMembers } from "./type/type-c
 import { registerSynthStruct, structFieldsFor, typeDefinitionToGo } from "./type/struct-decls.ts"
 import { declaredNilRead, isKnownArray, isKnownNonNumber, loopRowType } from "./type/number-read.ts"
 import { isAnonymousObjectType, planSynthPropStructs, readsThroughBfGet } from "./type/synth-prop-structs.ts"
-import { collectPropFallbackVars, inferMemoType, isNillableSeedSignal, isPrimitiveLiteralArray, signalFieldGoType, signalLoopRows, signalSeedGo } from "./type/state-fields.ts"
+import { collectPropFallbackVars, inferMemoType, isNillableSeedSignal, isPrimitiveLiteralArray, signalConstructorSeed, signalFieldGoType, signalLoopRows } from "./type/state-fields.ts"
 import { CHILDREN_FIELD, propsFieldName, propsFieldNames } from './lib/props-field-names.ts'
 import { propMemberSeedGoType } from "./value/prop-member-seed.ts"
 import { lowerCtorExpr } from "./memo/ctor-lowering.ts"
@@ -533,8 +533,8 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
   private readonly childInputHost: ChildInputHost = {
     ctx: this.emitCtx,
     childShape: (childName) => this.childComponentShapes.get(this.resolveChildName(childName)),
-    resolveDynamicPropValue: (expr, signals, memos, propsParams, propFallbackVars, nillableDest) =>
-      this.resolveDynamicPropValue(expr, signals, memos, propsParams, propFallbackVars, nillableDest),
+    resolveDynamicPropValue: (expr, signals, memos, propsParams, propFallbackVars, nillableDest, goType) =>
+      this.resolveDynamicPropValue(expr, signals, memos, propsParams, propFallbackVars, nillableDest, goType),
     extractTextChildren: (children) => this.extractTextChildren(children),
     extractHtmlChildren: (children) => this.extractHtmlChildren(children),
     extractScopedHtmlChildren: (children) => this.extractScopedHtmlChildren(children),
@@ -2754,7 +2754,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     emitPropFallbackLocals(lines, propFallbackVars)
 
     // After the prop-fallback locals: a loop-row child's prop can resolve to a
-    // signal seeded from one of them (`signalSeedGo`). Before this
+    // signal seeded from one of them (`signalConstructorSeed`). Before this
     // component's own sibling-memo hoisting below, so drop the previous
     // component's hoisted locals here — a memo read by the wrappers must
     // never resolve to a local this function doesn't declare.
@@ -3381,9 +3381,10 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     if (signal) {
       const rows = signalLoopRows(this.emitCtx, signal, ir.metadata.propsParams)
       if (!rows) return null
-      const bakeType = this.state.synthStructTypes.get(signal.getter) ?? signal.type
-      const expr = signalSeedGo(this.emitCtx, signal, ir.metadata.propsParams, propFallbackVars, bakeType, true)
-      return { expr, goType: rows.sliceGoType }
+      const expr = signalConstructorSeed(this.emitCtx, signal, ir.metadata.propsParams, propFallbackVars, {
+        goType: rows.sliceGoType, nillable: true,
+      })
+      return expr === null ? null : { expr, goType: rows.sliceGoType }
     }
     const memoName = this.extractMemoNameFromLoopArray(nested.loopArray)
     const memo = memoName ? ir.metadata.memos.find(m => m.name === memoName) : undefined
@@ -4441,6 +4442,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     propFallbackVars: ReadonlyMap<string, PropFallbackVar>,
     /** The destination child Input field is nillable `interface{}` (#3323). */
     nillableDest = false,
+    goType?: string,
   ): string | null {
     // A unary-not wrapping any shape this function otherwise resolves
     // (`!value()`, `!open()`, `!props.v`, `!label` — #3174) — recurse on the
@@ -4496,7 +4498,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     // Signal/memo getter calls (`count()`, `doubled()`).
     const getterMatch = expr.match(/^([a-zA-Z_][a-zA-Z0-9_]*)\(\)$/)
     if (getterMatch) {
-      const resolved = resolveLocalGetterAsGo(this.emitCtx, getterMatch[1], signals, memos, propsParams, propFallbackVars, nillableDest)
+      const resolved = resolveLocalGetterAsGo(this.emitCtx, getterMatch[1], signals, memos, propsParams, propFallbackVars, nillableDest, goType)
       if (resolved !== null) return resolved
       // Neither a signal nor a memo (some other zero-arg call) — fall
       // through to the passthrough checks below, same as before.
@@ -4537,7 +4539,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     // name, falls through unresolved, and stays omitted exactly as before
     // this fix.
     if (bareIdentifier !== null) {
-      const resolved = resolveLocalGetterAsGo(this.emitCtx, bareIdentifier, signals, memos, propsParams, propFallbackVars, nillableDest)
+      const resolved = resolveLocalGetterAsGo(this.emitCtx, bareIdentifier, signals, memos, propsParams, propFallbackVars, nillableDest, goType)
       if (resolved !== null) return resolved
     }
     // Plain prefix/suffix check rather than an `expr`-interpolated `RegExp`:

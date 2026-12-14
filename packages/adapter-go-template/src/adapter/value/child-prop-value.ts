@@ -20,7 +20,7 @@ import { capitalizeFieldName } from '../lib/go-naming.ts'
 import type { ChildComponentShape, PropFallbackVar } from '../lib/types.ts'
 import { routesToRestBag } from '../lib/types.ts'
 import { computeMemoInitialValueOrNull, evalExprGo, evaluatedAsGoType } from '../memo/memo-compute.ts'
-import { signalSeedGo } from '../type/state-fields.ts'
+import { signalConstructorSeed } from '../type/state-fields.ts'
 import { unboxToGoScalar } from './value-lowering.ts'
 
 /**
@@ -187,7 +187,7 @@ export function evaluateChildPropValue(
  * `<Display value={count} />`) against this component's own constructor-
  * time seeding — the SAME value the CALLED form (`count()`) already bakes
  * in `resolveDynamicPropValue`'s `getterMatch` branch, and the signal's own
- * top-level field (`signalSeedGo`). `null` when `name` doesn't name a
+ * top-level field (`signalConstructorSeed`). `null` when `name` doesn't name a
  * local signal or memo at all (the caller then tries other resolutions —
  * a passthrough prop, or gives up and omits the field).
  *
@@ -205,9 +205,12 @@ export function resolveLocalGetterAsGo(
   propsParams: { name: string; sourceName?: string }[],
   propFallbackVars: ReadonlyMap<string, PropFallbackVar>,
   nillableDest = false,
+  goType?: string,
 ): string | null {
   const signal = signals.find(s => s.getter === name)
-  if (signal) return signalSeedGo(ctx, signal, propsParams, propFallbackVars, signal.type, nillableDest)
+  if (signal) return signalConstructorSeed(ctx, signal, propsParams, propFallbackVars, {
+    goType, nillable: nillableDest, bakeType: signal.type,
+  })
 
   const memo = memos.find(m => m.name === name)
   if (memo) {

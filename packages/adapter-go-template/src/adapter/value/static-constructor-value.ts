@@ -1,4 +1,4 @@
-import { decodeUndefinedMembers, freeIdentifiers, numberLiteralSpelling, type ParsedExpr, type SsrSeedStep } from '@barefootjs/jsx'
+import { decodeUndefinedMembers, numberLiteralSpelling, type SsrSeedStep } from '@barefootjs/jsx'
 
 import type { GoEmitContext } from '../emit-context.ts'
 import { escapeGoString } from '../lib/go-emit.ts'
@@ -15,20 +15,65 @@ export function staticSeedStep(
     step.kind === 'static' && step.origin === origin && step.name === name)
 }
 
-/** A numeric seed that must round to a JS double before another operation reads it. */
-export function closedArithmeticSignalSeed(
+/**
+ * Preserve a working Go lowering, and use the settled value when the
+ * constructor would otherwise fall back. The plan owns SSR reachability.
+ */
+export function constructorSeed(
   ctx: GoEmitContext,
-  signal: { getter: string; parsed?: ParsedExpr },
+  origin: 'signal' | 'memo',
+  name: string,
+  goType: string,
+  lower: (onDrop: () => void) => string | null,
+  { record = true, fieldType = goType, roundNumber = false } = {},
 ): string | null {
-  if (signal.parsed?.kind !== 'binary' || freeIdentifiers(signal.parsed)?.size !== 0) return null
-  const step = staticSeedStep(ctx, 'signal', signal.getter)
-  if (!step || typeof step.value !== 'number') return null
-  const literal = staticConstructorValue(ctx, step, 'float64')
-  return literal === null || literal.startsWith('bf.') ? literal : `bf.Number("${literal}")`
+  const before = ctx.state.errors.length
+  let dropped = false
+  const step = staticSeedStep(ctx, origin, name)
+  const round = roundNumber && typeof step?.value === 'number'
+  // An int destination cannot accept a float64 expression or a fractional constant.
+  const needsIntLiteral = goType === 'int' && fieldType !== goType && step?.serverRead
+  const useSettled = round || needsIntLiteral
+  const legacy = useSettled ? null : lower(() => { dropped = true })
+  if (!useSettled && ((!dropped && legacy !== null) || !step?.serverRead)) {
+    if (record) ctx.state.recordSeed(origin, name, dropped || legacy === null, before)
+    return legacy
+  }
+
+  if (!step) return null
+  const fieldLiteral = staticConstructorValue(ctx, step, fieldType)
+  const literal = goType === fieldType || fieldLiteral === null ? fieldLiteral : staticConstructorValue(ctx, step, goType)
+  if (literal !== null) {
+    if (record) ctx.state.recordSeed(origin, name)
+    // Bind the JS double before another Go arithmetic operation can use it
+    // as an untyped constant.
+    return round && goType !== 'int' && /^-?\d+$/.test(literal) ? `bf.Number("${literal}")` : literal
+  }
+
+  warnUnseedableStaticValue(ctx, step, fieldLiteral === null ? fieldType : goType)
+  if (record) ctx.state.recordSeed(origin, name, true, before)
+  return null
+}
+
+function warnUnseedableStaticValue(ctx: GoEmitContext, step: StaticStep, goType: string): void {
+  const message = `Cannot seed static ${step.origin} '${step.name}' into Go type '${goType}' from ${JSON.stringify(step.value)}.`
+  const loc = step.loc ?? {
+    file: `${ctx.state.componentName}.tsx`,
+    start: { line: 1, column: 0 },
+    end: { line: 1, column: 0 },
+  }
+  if (ctx.state.errors.some(error => error.code === 'BF101' && error.message === message &&
+    error.loc.file === loc.file && error.loc.start.line === loc.start.line && error.loc.start.column === loc.start.column)) return
+  ctx.state.errors.push({
+    code: 'BF101',
+    severity: 'warning',
+    message,
+    loc,
+  })
 }
 
 /** Emit an evaluated seed against the same Go type as its constructor destination. */
-export function staticConstructorValue(ctx: GoEmitContext, step: StaticStep, goType: string): string | null {
+function staticConstructorValue(ctx: GoEmitContext, step: StaticStep, goType: string): string | null {
   const value = step.encoding === 'undefined-members' ? decodeUndefinedMembers(step.value) : step.value
   return staticGoLiteral(ctx, value, goType)
 }

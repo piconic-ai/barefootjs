@@ -48,6 +48,8 @@ import { hasNoInputSlot, objectBakeTargetFor, routesToRestBag } from '../lib/typ
 import { evaluateChildPropValue, evaluateUntypedChildPropValue, resolveLocalGetterAsGo, templatePartsToGoCode, unboxNillablePropRef } from '../value/child-prop-value.ts'
 import { parsedLiteralToGo } from '../value/parsed-literal-to-go.ts'
 import { objectLiteralToGoComposite, unboxToGoScalar } from '../value/value-lowering.ts'
+import { signalConstructorSeed } from '../type/state-fields.ts'
+import { typeInfoToGo } from '../type/type-codegen.ts'
 import { isOptInputParam } from './input-opt.ts'
 import { finalPropWriters, isFinalPropWriter, isPropsObjectSpread, resolvePropsSpreadCall } from './props-spread.ts'
 
@@ -79,6 +81,7 @@ export interface ChildInputHost {
     propsParams: { name: string; sourceName?: string }[],
     propFallbackVars: ReadonlyMap<string, PropFallbackVar>,
     nillableDest?: boolean,
+    goType?: string,
   ): string | null
   /** The children as plain text, or null when any child is not text. */
   extractTextChildren(children: IRNode[]): string | null
@@ -478,8 +481,14 @@ function scalarArraySignalSeed(site: ChildCallSite, jsxName: string, parsedValue
   const arrayType = childShape?.scalarArrayParamTypes.get(jsxName)
   if (!arrayType) return null
   const read = parsedValue.kind === 'identifier' ? parsedValue.name : getterCallName(parsedValue)
-  const seed = read === null ? undefined : wholeSignalSeed(host.ctx, read, ir.metadata, new Set())
-  return seed?.kind === 'array-literal' ? parsedLiteralToGo(host.ctx, seed, arrayType) : null
+  const signal = read === null ? undefined : wholeSignal(host.ctx, read, ir.metadata, new Set())
+  if (signal?.parsed?.kind !== 'array-literal') return null
+  const { ctx } = host
+  return signalConstructorSeed(ctx, signal, ir.metadata.propsParams, site.propFallbackVars, {
+    goType: typeInfoToGo(ctx, arrayType),
+    literalOnly: true,
+    lower: ({ parsed }) => parsed ? parsedLiteralToGo(ctx, parsed, arrayType) : null,
+  })
 }
 
 /**
@@ -487,20 +496,43 @@ function scalarArraySignalSeed(site: ChildCallSite, jsxName: string, parsedValue
  * local alias of its getter (`getterAliases`) or an identity memo chain
  * (`() => items()`). Undefined for any other getter.
  */
-function wholeSignalSeed(
+function wholeSignal(
   ctx: GoEmitContext,
   getter: string,
   metadata: ComponentIR['metadata'],
   resolving: Set<string>,
-): ParsedExpr | undefined {
+): GetterSignal | undefined {
   const name = ctx.state.getterAliases.get(getter) ?? getter
   const signal = metadata.signals.find(s => s.getter === name)
-  if (signal) return signal.parsed
+  if (signal) return signal
   const memo = metadata.memos.find(m => m.name === name)
   const dep = memo?.parsed ? getterCallName(memo.parsed) : null
   if (dep === null || resolving.has(name)) return undefined
   resolving.add(name)
-  return wholeSignalSeed(ctx, dep, metadata, resolving)
+  return wholeSignal(ctx, dep, metadata, resolving)
+}
+
+/**
+ * Undefined leaves the prop to the evaluator. Null is a recognized signal
+ * whose value could not be carried by the destination.
+ */
+function resolveChildPropSeed(
+  site: ChildCallSite,
+  name: string,
+  exprText: string,
+  parsed: ParsedExpr | undefined,
+): string | null | undefined {
+  const { host, ir, childShape, propFallbackVars } = site
+  const { signals, memos, propsParams } = ir.metadata
+  const nillable = childShape?.nillableParamNames.has(name) ?? false
+  const goType = nillable || routesToRestBag(childShape, name) ? 'interface{}' : childShape?.paramGoTypes.get(name)
+  const keepsNil = nillable || (childShape?.optParamNames.has(name) ?? false)
+  const getter = parsed?.kind === 'identifier' ? parsed.name : parsed && getterCallName(parsed)
+  const signal = signals.find(signal => signal.getter === getter)
+  if (signal) {
+    return resolveLocalGetterAsGo(host.ctx, signal.getter, signals, memos, propsParams, propFallbackVars, keepsNil, goType)
+  }
+  return host.resolveDynamicPropValue(exprText, signals, memos, propsParams, propFallbackVars, keepsNil, goType) ?? undefined
 }
 
 /**
@@ -520,22 +552,16 @@ function lowerResolvedChildProp(
     site.emit(prop.name, typedSeed)
     return true
   }
-  const resolvedValue = host.resolveDynamicPropValue(
-    exprText,
-    ir.metadata.signals,
-    ir.metadata.memos,
-    ir.metadata.propsParams,
-    site.propFallbackVars,
-    (childShape?.nillableParamNames.has(prop.name) || childShape?.optParamNames.has(prop.name)) ?? false,
-  )
+  const resolvedValue = resolveChildPropSeed(site, prop.name, exprText, parsedValue)
+  if (resolvedValue === null) return true
   // Any other value inside the evaluator's surface (`u().name!`, a
   // member read off an object signal, #3437) is computed by
   // `bf.EvalExpr` over the seeds it reads and converted to the
   // child's Input field type.
-  const evaluatedValue = resolvedValue === null && parsedValue
+  const evaluatedValue = resolvedValue === undefined && parsedValue
     ? evaluateChildPropValue(host.ctx, parsedValue, prop.name, childShape, ir, site.propFallbackVars)
     : null
-  if (resolvedValue !== null) {
+  if (resolvedValue !== undefined) {
     site.emit(prop.name, childShape?.nillableParamNames.has(prop.name)
       ? resolvedValue
       : unboxNillablePropRef(host.ctx, resolvedValue, ir.metadata.propsParams, childShape?.paramGoTypes.get(prop.name)))

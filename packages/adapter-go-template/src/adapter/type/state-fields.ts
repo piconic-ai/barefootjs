@@ -13,7 +13,7 @@
  *
  * - {@link signalFieldGoType} — the signal field's Go type.
  * - {@link inferMemoType} — the memo field's Go type.
- * - {@link signalSeedGo} — the signal's constructor-time value.
+ * - {@link signalConstructorSeed} — the signal's constructor-time value.
  * - {@link collectPropFallbackVars} — the hoisted `props.X ?? N` locals the
  *   signal seed, the memo seed and the prop field share.
  * - {@link isNillableSeedSignal} — the #3323 nil-preserving seed shape both
@@ -21,7 +21,7 @@
  */
 
 import type { ComponentIR, ParsedExpr, ParsedStatement, TypeInfo, JsSourceText } from '@barefootjs/jsx'
-import { isStringConcatBinary } from '@barefootjs/jsx'
+import { freeIdentifiers, isStringConcatBinary } from '@barefootjs/jsx'
 
 import type { GoEmitContext } from '../emit-context.ts'
 import { resolveSignalParsedThroughSeedPlan } from '../lib/compile-state.ts'
@@ -37,7 +37,7 @@ import { getterCallName, memoSeedRepresentation } from '../memo/memo-seed-shape.
 import { NULLISH_SCALAR_GO_TYPES, bareSeedPropName, buildPropTypeOverrides, propLiteralDefaultGo, resolvePropGoType, seedPassthroughPropName } from '../props/prop-types.ts'
 import { isMathMinMax, propMemberSeedGoType, resolvePropMemberSeed } from '../value/prop-member-seed.ts'
 import { convertInitialValue, seedFallbackVar } from '../value/value-lowering.ts'
-import { closedArithmeticSignalSeed, staticSeedStep } from '../value/static-constructor-value.ts'
+import { constructorSeed, staticSeedStep } from '../value/static-constructor-value.ts'
 import { typeInfoToGo } from './type-codegen.ts'
 
 /** The minimal signal shape these decisions read (the IR's `SignalInfo` is not exported). */
@@ -518,7 +518,7 @@ function fallbackLocalRepresentation(
  * is the Props field the signal shares with a prop
  * ({@link sharedFieldFallbackVar}), which reads the local only when the
  * prop is `propName` itself, or else the signal's own field
- * ({@link signalSeedGo}), which reads it unless the seed is evaluated (a
+ * ({@link signalConstructorSeed}), which reads it unless the seed is evaluated (a
  * seed over a boxed dependent-default prop, #3531). A seed that would not
  * read it leaves the prop to a later seed; other readers (a memo seed, a
  * child prop) use the local only when it exists.
@@ -572,50 +572,58 @@ function fallbackZeroLiteral(goFallback: string): string | null {
   return null
 }
 
+type ConstructorSignal = Omit<StateSignal, 'type'> & { type?: TypeInfo }
+type SeedPropParam = { name: string; sourceName?: string; type?: TypeInfo; defaultValue?: string }
+
+interface SignalSeedDestination {
+  goType?: string
+  nillable?: boolean
+  record?: boolean
+  bakeType?: TypeInfo
+  literalOnly?: boolean
+  lower?: (signal: StateSignal, onDrop: () => void) => string | null
+}
+
 /**
- * The ONE "seed this signal at constructor time" decision — a hoisted
- * `props.X ?? N` fallback var when one applies, else `convertInitialValue`
- * against `bakeType` (default: the signal's own type). Shared by the
- * top-level signal-field loop (this component's OWN field) and
- * `resolveLocalGetterAsGo` (#2925 — a local getter forwarded as a NESTED
- * child's prop): both answer "what Go value does this signal's getter
- * evaluate to at SSR constructor time," and must agree, or a signal passed
- * bare to a child prop could bake a different value than the signal's own
- * field bakes for itself. `bakeType` is a separate parameter (not always
- * `signal.type`) because the two call sites have different DESTINATIONS:
- * the signal's own field may be typed against a synthesized array-of-
- * objects struct (`state.synthStructTypes`), which isn't assignable into an
- * unrelated child's `Input` field — the child-prop caller keeps
- * `signal.type`.
+ * Read the signal's constructor value. The field and its readers share the
+ * same settled value when their legacy lowering cannot reproduce the seed.
  */
-export function signalSeedGo(
+export function signalConstructorSeed(
+  ctx: GoEmitContext,
+  input: ConstructorSignal,
+  propsParams: SeedPropParam[],
+  propFallbackVars: ReadonlyMap<string, PropFallbackVar>,
+  destination: SignalSeedDestination = {},
+): string | null {
+  const signal: StateSignal = { ...input, type: input.type ?? { kind: 'unknown', raw: 'unknown' } }
+  const propsParamMap = new Map(ctx.state.currentPropsParams.map(p => [p.name, p]))
+  const fieldType = signalFieldGoType(ctx, signal, propsParamMap)
+  const goType = destination.goType ?? fieldType
+  const roundNumber = signal.parsed?.kind === 'binary' && freeIdentifiers(signal.parsed)?.size === 0
+  return constructorSeed(
+    ctx, 'signal', signal.getter, goType,
+    onDrop => lowerSignalSeed(ctx, signal, propsParams, propFallbackVars, destination, onDrop),
+    { record: destination.record ?? false, fieldType, roundNumber },
+  )
+}
+
+function lowerSignalSeed(
   ctx: GoEmitContext,
   signal: StateSignal,
-  propsParams: { name: string; sourceName?: string }[],
+  propsParams: SeedPropParam[],
   propFallbackVars: ReadonlyMap<string, PropFallbackVar>,
-  bakeType: TypeInfo = signal.type,
-  nillableDest = false,
-  onDrop?: () => void,
-): string {
-  // Go's untyped constant arithmetic can round differently from JS doubles.
-  // Bake the proven double for closed arithmetic. Seeds that reference
-  // another binding still use the constructor's binding-lowering path.
-  const arithmetic = closedArithmeticSignalSeed(ctx, signal)
-  if (arithmetic !== null) return arithmetic
-  // A computed prop seed (#3519) is evaluated, the same value every reader
-  // gets, converted to the destination: a concrete child Input takes the
-  // signal's concrete type even when its own field keeps nil.
-  const computed = ctx.computedSignalSeed(signal, propsParams, propFallbackVars, !nillableDest)
-  if (computed !== null) return computed
-  // `props.X ?? N` reuses the hoisted fallback var so signal and memo share
-  // one value, only when that var carries this seed's own `N` (#3577).
+  destination: SignalSeedDestination,
+  onDrop: () => void,
+): string | null {
+  if (!destination.literalOnly) {
+    const computed = ctx.computedSignalSeed(signal, propsParams, propFallbackVars, destination.nillable === false)
+    if (computed !== null) return computed
+  }
+  if (destination.lower) return destination.lower(signal, onDrop)
   const hoisted = seedFallbackVar(ctx, resolveSignalParsedThroughSeedPlan(ctx.state, signal), propFallbackVars)
   if (hoisted) return hoisted.varName
-  // A nillable seed (#3323) stays whole only into an `interface{}`
-  // destination: the signal's own field, or a child Input the child itself
-  // made nillable (`ChildComponentShape.nillableParamNames`). A concrete
-  // child Input keeps the asserted form.
-  const ownNillableField = nillableDest && (
+  const ownNillableField = destination.nillable === true && (
     isNillableSeedSignal(ctx, signal) || propMemberSeedGoType(ctx, signal) === 'interface{}')
+  const bakeType = destination.bakeType ?? ctx.state.synthStructTypes.get(signal.getter) ?? signal.type
   return convertInitialValue(ctx, signal.initialValue, bakeType, propsParams, signal.parsed, ownNillableField, onDrop)
 }
