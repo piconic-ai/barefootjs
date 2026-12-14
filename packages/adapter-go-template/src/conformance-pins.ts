@@ -10,6 +10,26 @@
 import type { ConformancePins } from '@barefootjs/jsx'
 
 export const conformancePins: ConformancePins = {
+  // Server-read seeds refused by the settled plan.
+  'memo-typeof-block-statements': [{ code: 'BF101', severity: 'error', limitation: 'statement-body' }],
+  'module-const-array-spread-unresolved': [{ code: 'BF101', severity: 'error', limitation: 'unbound-name' }],
+  'server-value-extra-module-loose-array-equality': [{ code: 'BF101', severity: 'error', limitation: 'unbound-name' }],
+  'server-value-extra-module-object-getter-alias': [{ code: 'BF101', severity: 'error', limitation: 'unbound-name' }],
+  'server-value-extra-module-object-identity': [{ code: 'BF101', severity: 'error', limitation: 'unbound-name' }],
+  'server-value-extra-provider-context': [{ code: 'BF101', severity: 'error', limitation: 'unbound-name' }],
+  'server-value-memo-body-date-day': [{ code: 'BF101', severity: 'error', limitation: 'unsupported-shape' }],
+  'server-value-memo-body-date-month': [{ code: 'BF101', severity: 'error', limitation: 'unsupported-shape' }],
+  'server-value-memo-body-imported-helper': [{ code: 'BF101', severity: 'error', limitation: 'unbound-name' }],
+  'server-value-memo-body-local-array-relational': [{ code: 'BF101', severity: 'error', limitation: 'statement-body' }],
+  'server-value-memo-body-module-helper-argument': [{ code: 'BF101', severity: 'error', limitation: 'unbound-name' }],
+  'server-value-memo-body-object-values-reduce': [{ code: 'BF101', severity: 'error', limitation: 'unbound-name' }],
+  'server-value-memo-body-statement-loop': [{ code: 'BF101', severity: 'error', limitation: 'statement-body' }],
+  'server-value-memo-body-statement-reassignment': [{ code: 'BF101', severity: 'error', limitation: 'statement-body' }],
+  'server-value-signal-seed-date-day': [{ code: 'BF101', severity: 'error', limitation: 'unsupported-shape' }],
+  'server-value-signal-seed-date-month': [{ code: 'BF101', severity: 'error', limitation: 'unsupported-shape' }],
+  'server-value-signal-seed-imported-helper': [{ code: 'BF101', severity: 'error', limitation: 'unbound-name' }],
+  'server-value-signal-seed-module-helper-argument': [{ code: 'BF101', severity: 'error', limitation: 'unbound-name' }],
+  'server-value-signal-seed-object-values-reduce': [{ code: 'BF101', severity: 'error', limitation: 'unbound-name' }],
   'server-value-component-const-module-helper-argument': [{ code: 'BF101', severity: 'error', limitation: 'module-scope-helper-call' }],
   'server-value-child-prop-typeof-out-of-vocabulary': [{ code: 'BF101', severity: 'error', limitation: 'server-read-unlowered-operator', unescapable: true }],
   'server-value-component-const-method-out-of-vocabulary': [{ code: 'BF101', severity: 'error', limitation: 'unlowered-method-call', unescapable: true }],

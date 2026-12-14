@@ -10,8 +10,5 @@ export default defineLimitation({
   fixtures: [
     'combobox-form-demo',
     'select-form-demo',
-    'server-value-memo-body-local-array-relational',
-    'server-value-memo-body-statement-loop',
-    'server-value-memo-body-statement-reassignment',
   ],
 })
