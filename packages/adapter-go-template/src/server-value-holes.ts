@@ -117,6 +117,7 @@ export const serverValueHoles: readonly string[] = [
   "packages/adapter-tests/fixtures/server-value-extra-module-object-getter-alias/server-value-extra-module-object-getter-alias.tsx#C.signal:v",
   "packages/adapter-tests/fixtures/server-value-extra-module-object-identity/server-value-extra-module-object-identity.tsx#C.signal:v",
   "packages/adapter-tests/fixtures/server-value-extra-module-record-index-compare/server-value-extra-module-record-index-compare.tsx#C.memo:v",
+  "packages/adapter-tests/fixtures/server-value-extra-module-record-truthiness/server-value-extra-module-record-truthiness.tsx#C.signal:v",
   "packages/adapter-tests/fixtures/server-value-extra-provider-context/server-value-extra-provider-context.tsx#Reader.memo:label",
   "packages/adapter-tests/fixtures/server-value-memo-body-at-or/server-value-memo-body-at-or.tsx#C.memo:v",
   "packages/adapter-tests/fixtures/server-value-memo-body-date-day/server-value-memo-body-date-day.tsx#C.memo:v",

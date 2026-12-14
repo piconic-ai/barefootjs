@@ -21031,6 +21031,14 @@
           ]
         }
       },
+      "server-value-extra-module-record-truthiness": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "module-record-prop-lookup"
+          ]
+        }
+      },
       "server-value-extra-provider-context": {
         "blade": {
           "kind": "render",
@@ -27061,6 +27069,10 @@
         "description": "Signal seed compares two reads of the same module object",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-module-object-identity.ts"
       },
+      "server-value-extra-module-record-truthiness": {
+        "description": "Signal seed tests a dynamically indexed non-empty module record value",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-module-record-truthiness.ts"
+      },
       "server-value-extra-provider-context": {
         "description": "Memo reads the label supplied by the enclosing provider",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-provider-context.ts"
@@ -29612,6 +29624,7 @@
       "expected": "the member selected by the supplied prop, including non-default variant classes",
       "actual": "renders a missing or default value because the initial read does not resolve the lookup for the caller",
       "fixtures": [
+        "server-value-extra-module-record-truthiness",
         "server-value-signal-seed-module-record-prop"
       ],
       "adapters": [

@@ -14989,6 +14989,12 @@
               ]
             },
             {
+              "fixture": "server-value-extra-module-record-truthiness",
+              "limitations": [
+                "module-record-prop-lookup"
+              ]
+            },
+            {
               "fixture": "server-value-extra-provider-context",
               "limitations": [
                 "provider-context-memo"
@@ -21908,6 +21914,12 @@
               ]
             },
             {
+              "fixture": "server-value-extra-module-record-truthiness",
+              "limitations": [
+                "module-record-prop-lookup"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-local-array-relational",
               "limitations": [
                 "block-memo-local-mutation"
@@ -27024,6 +27036,12 @@
               "fixture": "server-value-extra-module-object-identity",
               "limitations": [
                 "module-object-identity-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-module-record-truthiness",
+              "limitations": [
+                "module-record-prop-lookup"
               ]
             },
             {
@@ -35851,6 +35869,12 @@
               ]
             },
             {
+              "fixture": "server-value-extra-module-record-truthiness",
+              "limitations": [
+                "module-record-prop-lookup"
+              ]
+            },
+            {
               "fixture": "server-value-signal-seed-module-record-prop",
               "limitations": [
                 "module-record-prop-lookup"
@@ -39473,6 +39497,12 @@
               "fixture": "server-value-extra-module-object-identity",
               "limitations": [
                 "module-object-identity-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-module-record-truthiness",
+              "limitations": [
+                "module-record-prop-lookup"
               ]
             },
             {
@@ -51273,6 +51303,12 @@
               ]
             },
             {
+              "fixture": "server-value-extra-module-record-truthiness",
+              "limitations": [
+                "module-record-prop-lookup"
+              ]
+            },
+            {
               "fixture": "server-value-extra-provider-context",
               "limitations": [
                 "provider-context-memo"
@@ -59377,6 +59413,12 @@
               "fixture": "server-value-extra-module-object-identity",
               "limitations": [
                 "module-object-identity-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-module-record-truthiness",
+              "limitations": [
+                "module-record-prop-lookup"
               ]
             },
             {
@@ -75385,6 +75427,12 @@
               ]
             },
             {
+              "fixture": "server-value-extra-module-record-truthiness",
+              "limitations": [
+                "module-record-prop-lookup"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-at-or",
               "limitations": [
                 "static-seed-fallback-over-unresolved"
@@ -80309,6 +80357,12 @@
               "fixture": "server-value-extra-module-object-identity",
               "limitations": [
                 "module-object-identity-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-module-record-truthiness",
+              "limitations": [
+                "module-record-prop-lookup"
               ]
             },
             {
