@@ -2028,6 +2028,8 @@ import { fixture as dataTableSelectionDemo } from './data-table-selection-demo'
 import { fixture as staticNumberMemo } from './server-value-extra/server-value-extra-static-number-memo'
 import { fixture as staticNumberSignal } from './server-value-extra/server-value-extra-static-number-signal'
 import { fixture as staticSignalDependentMemo } from './server-value-extra/server-value-extra-static-signal-dependent-memo'
+import { fixture as staticModuleMemberDependentMemo } from './server-value-extra/server-value-extra-static-module-member-dependent-memo'
+import { fixture as staticModuleMemberChildProp } from './server-value-extra/server-value-extra-static-module-member-child-prop'
 import { fixture as earlierMemoSignal } from './server-value-extra/server-value-extra-earlier-memo-signal'
 import { fixture as moduleObjectIdentity } from './server-value-extra/server-value-extra-module-object-identity'
 import { fixture as moduleObjectIdentityClient } from './server-value-extra/server-value-extra-module-object-identity-client'
@@ -2057,6 +2059,8 @@ export const jsxFixtures: JSXFixture[] = [
   staticNumberMemo,
   staticNumberSignal,
   staticSignalDependentMemo,
+  staticModuleMemberDependentMemo,
+  staticModuleMemberChildProp,
   earlierMemoSignal,
   moduleObjectIdentity,
   moduleObjectIdentityClient,
