@@ -5,10 +5,9 @@ answers one question: when a template adapter renders a component on the server,
 decides the value of each signal seed, memo and const the markup reads, and what happens
 when nobody can?
 
-> **Agreed target, landing in stages.** The seed plan classifies every step.
-> The adapters still use lenient stash seeds for `unread` and `refuse`, and the six
-> existing refusal passes still emit their diagnostics. Section 8 tracks the remaining
-> enforcement work. Section 7 records the historical S4a measurements at `08909d73d`.
+> The seed plan classifies every step. Every template adapter reports BF101 for each
+> settled `refuse` declaration. Section 8 tracks the remaining lowering work.
+> Section 7 records the historical S4a measurements at `08909d73d`.
 
 Terms:
 
@@ -40,9 +39,9 @@ Terms:
 6. **A ledger test holds all of this.** For every fixture and every adapter, every
    server-read step ends as a value, as lowered text, or as BF101. Its known-hole set
    only shrinks.
-7. **The 107 steps the plan cannot classify and adapters compile today become
-   `derived`, not `refuse`.** Section 7 has the measurement; this is the one decision
-   the measurement forced.
+7. **The settled plan decides every step.** Scope widening preserves seeds the plan
+   can lower. Each remaining server-read `refuse` step produces BF101 at its declaration.
+   A template adapter cannot silently fall back to the stash for a refused step.
 
 ## 1. The contract
 
@@ -50,16 +49,10 @@ A server render of a component reads values: `{count()}`, `class={classes}`,
 `items().map(...)`, `<Child v={expr} />`. For each such read, every template adapter
 must produce what Hono produces, or refuse to compile with BF101 and a reason.
 
-Today that holds only where an adapter happens to refuse. Five routes produce a wrong or
-missing value without an error (the findings table of #4159): the static evaluator
-returns a value for an expression it did not evaluate; a seed the adapter cannot lower
-is dropped (the DSL rollbacks); a constructor value falls back to the zero value (Go);
-an unlowerable plan step keeps the lenient stash seed; and a few
-sibling routes (markup const inlining, the nested-arrow rewriter) substitute names that
-are not what the source meant.
-
-The fix is not a second checker beside the emitters. It is making the one place that
-decides, decide completely, and making each adapter's refusal count.
+The strict evaluator and settled plan cover the shared seed decision. The remaining
+fallbacks are adapter-specific: the five DSL rollback adapters can discard a lowering,
+and a Go constructor can still default a field to its zero value. The sibling routes
+in section 6 also remain outside the seed plan.
 
 ## 2. The decision, made once
 
@@ -72,7 +65,7 @@ step has exactly one kind:
 | `static` | The plan carries the strict JSON seed. Previously constant seeds containing JS `undefined` use the stash’s lossless undefined-member encoding, marked on the step. | The adapter seeds the value and lowers nothing. |
 | `derived` | A supported shape whose free names are all in scope. | The adapter lowers the expression. Its emitter may refuse. |
 | `unread` | An unlowerable seed has no transitive server read (`walkServerReads`). | The adapter keeps the stash seed where it already uses one. |
-| `refuse` | An unlowerable seed with a reason and a declaration location when available. | The adapter keeps its existing fallback. S5a-5b will record a BF101 for each refused declaration across the template adapters. |
+| `refuse` | An unlowerable seed with a reason and a declaration location when available. | Each template adapter records one BF101 at the declaration, reusing a legacy BF101 when it already identifies the same declaration. |
 
 From metadata alone, `computeSsrSeedPlan` classifies unlowerable seeds as `refuse`
 using the cause table below. The compiler settles that plan on the live render IR.
@@ -87,18 +80,26 @@ pass reason attributed to its declaration, if any.
 | `out-of-scope-free`, `unanalyzable-free-set` | `unbound-name` |
 | `unsupported-shape`, `empty-init`, `elided-getter` | `unsupported-shape` |
 
-The exact cause stays internal to metadata classification. The widening pass retries
-`out-of-scope-free` specifically. The legacy reasons, in precedence order, are
-`operator`, `uninlinable-call`, `array-element`, `iife`, `inherited-const`, and
-`prop-default`. Adapter fallbacks for hand-built IR use the metadata-only plan and
-therefore lack render-based classification.
+The `statement-body` diagnostic explains that the body needs render-time statements
+such as a loop, a mutation or a call statement. The `unbound-name` diagnostic lists
+the missing names the plan found. The `unsupported-shape` diagnostic identifies
+the shape when available, such as a `new` expression or a block-bodied callback.
+The new diagnostics explain the empty server value and suggest computing the value
+in the backend and passing it as a prop. They also offer `/* @client */` when no
+child prop reads the binding.
 
-S5a-5a preserves the classifications reached by the compiler at the start of
-the change. The S4a inventory proposed outcomes before the strict folds and scope
-widening landed. The form summary memos now settle as `static`, the data-table
-filter and selection memos as `derived`, and the calendar boundary memos as
-`refuse: statement-body`. The ledger keys are source and binding identities, so
-the new refusal reasons do not change the hole files.
+The widening pass retries `out-of-scope-free` specifically. The legacy reasons, in
+precedence order, are `operator`, `uninlinable-call`, `array-element`, `iife`,
+`inherited-const`, and `prop-default`. The recorder keeps the first legacy diagnostic
+when several passes report the same settled refusal. A hand-built IR with no settled plan keeps the metadata-only adapter
+fallback and receives no diagnostic from the recorder.
+
+The form summary memos settle as `static`, the data-table filter and selection
+memos as `derived`, and the calendar boundary memos as `refuse: statement-body`.
+A server-read seed with a proven empty or `undefined` value remains eligible for
+static classification. Go still projects server-read widened `derived` seeds onto
+its constructor fallback until S5c, and projects their client-only counterparts
+to `unread`. The recorder uses the shared authored plan.
 
 **Refusals without a step.** Some of today's BF101s have no declaration in the plan.
 Examples include a const IIFE, a const inherited from a parent, a prop default applied
@@ -127,8 +128,8 @@ value (`holdsUnresolved`), and the plan cannot classify it as
 `static`. Only the strict mode feeds the plan. The lenient mode stays for
 `extractSsrDefaults`, where "the value when the caller passes nothing" is the intended
 meaning (prop defaults and the pre-seed of a `derived` step, which the template
-overwrites), and declarations the render never reads. Until S5a-5b, the stash fallback also covers
-`refuse` steps. The new folds enter the emitted stash through a proven static step.
+overwrites), and declarations the render never reads. The new folds enter the emitted
+stash through a proven static step.
 
 Strict evaluation admits same-type relational comparisons on finite numbers and strings,
 `void` of an evaluated operand, and the finite numeric results of `Math.round`, `floor`,
@@ -180,11 +181,14 @@ constructor selected a value for the static declaration before its zero-value fa
   BF101 attributed to that declaration. The shared adapter base keeps a
   per-compile record (`serverValueSettlements`, keyed by component, origin and name) that
   the seed paths fill, so the test never matches template text;
-- `refuse`: the final errors contain the recorded BF101 object. The seed emitter
-  supplies its identity directly; the six refusal passes match its declaration
-  by location or diagnostic owner. Rolled-back diagnostics count as dropped;
-- The ledger ignores `unread` steps.
-- any required outcome that is missing is a hole.
+- `refuse`: the final errors contain the attributed BF101 object. The shared recorder
+  runs after the six passes, outside the memo lowering rollback region. Ownership
+  matches the declaration's file, line and column, then the legacy diagnostic owner
+  prefix. Settled refusals leave no ledger holes.
+- `unread` and `env-reader`: the ledger requires no outcome.
+- Missing required outcomes are holes. The remaining holes include the five DSL
+  adapter rollbacks, the shared rollback for widened lowering failures (also used
+  by ERB, Mojolicious and Xslate), and Go's static and derived constructor fallbacks.
 
 Known holes are a per-adapter, shrink-only set declared in each adapter's own package,
 not in the shared test. A new adapter starts with none and adds none. The set is empty
@@ -272,36 +276,12 @@ source with one BF101 hides which declaration caused it.
 | a free name is a module-level data const, a module helper, or a component-body const the plan does not put in scope | 62 |
 | a shape the plan does not recognise (`new Date(...)`, `(void 0) ?? 'a'`, ...) | 6 |
 
-**The decision taken.** Turning every `unresolved` step into `refuse` would newly
-reject 107 shapes that compile today, some unknown share of which render correctly. That
-is not a fix; it breaks working components to reach a classification. The design
-therefore treats these steps as `derived` with a **widened plan scope**: block bodies are walked, and module
-data consts and helpers become names the plan binds. An adapter that has no form for
-the widened shape then refuses through its emitter (section 3), which is the same
-outcome as any other `derived` step. Only what stays outside the widened scope after
-that is `refuse`.
-
-**The compatibility requirement.** A compile that succeeds today keeps succeeding, unless
-the value it produces is wrong. Widening the scope does not stop an emitter from
-refusing, so some of the 107 will start to refuse on some adapters. S5a classifies every
-such pair (declaration, adapter) before the PR is ready, and each is one of two things:
-a **previously silent wrong value**, where the new BF101 is the fix and the registry
-entry moves from `silent` to `refusal`; or a **regression**, where a correct render is
-lost and the emitter or the scope is fixed instead. Where the declaration is in an
-adapter-tests fixture, the render comparison decides which; for `ui/` and `site/`
-components, which no suite renders, S5a renders the affected component on the adapter
-once by hand and records the result in the PR body. The fixture runner returns as soon
-as a pinned diagnostic is found and never renders, so the evidence has to be captured
-before the pin goes in: S5a renders the declaration on the pre-S5a revision with the same
-inputs and compares it with the Hono reference (or a hand-verified expectation). That
-comparison is what separates an existing wrong value from a newly rejected correct
-render. Nothing is accepted on the ground that it "probably" rendered right.
-
-What this changes in the plan of work: S5a is larger than first sketched (the plan
-scope widens, not just a relabel), and the refusals S5a introduces are the 16 + 6 + 6 + 1
-steps whose reason a pass already names, plus the `unresolved` steps still outside the
-widened scope. Any refusal S5a introduces that is not in the shadow report is a bug in
-S5a.
+The landed plan uses strict static evaluation and widens the scope for supported
+derived seeds. The shared recorder enforces the remaining `refuse` decisions per
+declaration, including declarations whose file already had another BF101. The
+compile inventory compares attributed diagnostics for each declaration. Render
+compatibility and the corresponding registry entries, pins, escape twins and locks
+are tracked in S5a-5b-2.
 
 ## 8. Status
 
@@ -315,7 +295,8 @@ S5a.
 | Static seed steps, strict vocabulary and the shrink-only ledger (S5a-1 to S5a-3) | landed; the plan carries the value for stash adapters and records server reads on static and derived steps |
 | Derived seeds over module literals and earlier memos (S5a-4) | the eight DSL templates consume the substituted expression in dependency order |
 | Settle the seed plan and remove `opaque` and the shadow (S5a-5a) | landed with template output and diagnostics preserved |
-| Emit a BF101 for each `refuse` step across template adapters (S5a-5b) | planned |
+| Emit a BF101 for each `refuse` step across template adapters (S5a-5b-1) | implemented |
+| Update registry, pins, escape twins and locks (S5a-5b-2) | pending |
 | Remove the five DSL rollbacks; one shared `derived` walker (S5b) | not started |
 | Go constructor rule (S5c) | not started |
 | Fold the six refusal passes into `refuse` reasons (S5d) | not started |
