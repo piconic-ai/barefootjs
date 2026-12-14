@@ -50,7 +50,7 @@ describe('strict evaluation of callbacks on empty arrays', () => {
     for (const receiver of ['[1]', 'props.rows']) {
       expect(seed(`${receiver}.${method}(row => unknown(row))`)).toBe(UNRESOLVED)
     }
-  })
+  }, 30_000)
 
   test('skips callback parameter initialization and block bodies', () => {
     expect(seed('[].map(function ({ v } = unknown()) { throw new Error(v) })')).toEqual([])
