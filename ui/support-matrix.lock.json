@@ -9142,6 +9142,12 @@
               ]
             },
             {
+              "fixture": "server-value-filter-predicate-memo",
+              "limitations": [
+                "statement-body"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-local-array-relational",
               "limitations": [
                 "statement-body"
@@ -9455,6 +9461,12 @@
               "fixture": "server-value-extra-module-object-identity",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "server-value-filter-predicate-memo",
+              "limitations": [
+                "statement-body"
               ]
             },
             {
@@ -9942,6 +9954,12 @@
               ]
             },
             {
+              "fixture": "server-value-filter-predicate-memo",
+              "limitations": [
+                "statement-body"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-local-array-relational",
               "limitations": [
                 "statement-body"
@@ -10312,6 +10330,12 @@
               ]
             },
             {
+              "fixture": "server-value-filter-predicate-memo",
+              "limitations": [
+                "statement-body"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-local-array-relational",
               "limitations": [
                 "statement-body"
@@ -10652,6 +10676,12 @@
               ]
             },
             {
+              "fixture": "server-value-filter-predicate-memo",
+              "limitations": [
+                "statement-body"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-local-array-relational",
               "limitations": [
                 "statement-body"
@@ -10971,6 +11001,12 @@
               "fixture": "server-value-extra-module-object-identity",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "server-value-filter-predicate-memo",
+              "limitations": [
+                "statement-body"
               ]
             },
             {
@@ -11305,6 +11341,12 @@
               "fixture": "server-value-extra-module-object-identity",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "server-value-filter-predicate-memo",
+              "limitations": [
+                "statement-body"
               ]
             },
             {
@@ -11648,6 +11690,12 @@
               ]
             },
             {
+              "fixture": "server-value-filter-predicate-memo",
+              "limitations": [
+                "statement-body"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-local-array-relational",
               "limitations": [
                 "statement-body"
@@ -11979,6 +12027,12 @@
               "fixture": "server-value-extra-module-object-identity",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "server-value-filter-predicate-memo",
+              "limitations": [
+                "statement-body"
               ]
             },
             {
@@ -12968,6 +13022,12 @@
               "fixture": "server-value-extra-provider-context",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "server-value-filter-predicate-memo",
+              "limitations": [
+                "statement-body"
               ]
             },
             {
@@ -13992,6 +14052,12 @@
               "fixture": "server-value-extra-provider-context",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "server-value-filter-predicate-memo",
+              "limitations": [
+                "statement-body"
               ]
             },
             {
@@ -15325,6 +15391,12 @@
               ]
             },
             {
+              "fixture": "server-value-filter-predicate-memo",
+              "limitations": [
+                "statement-body"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-at-or",
               "limitations": [
                 "static-seed-fallback-over-unresolved"
@@ -16469,6 +16541,12 @@
               ]
             },
             {
+              "fixture": "server-value-filter-predicate-memo",
+              "limitations": [
+                "statement-body"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-date-day",
               "limitations": [
                 "unsupported-shape"
@@ -17523,6 +17601,12 @@
               ]
             },
             {
+              "fixture": "server-value-filter-predicate-memo",
+              "limitations": [
+                "statement-body"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-date-day",
               "limitations": [
                 "unsupported-shape"
@@ -18550,6 +18634,12 @@
               "fixture": "server-value-extra-provider-context",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "server-value-filter-predicate-memo",
+              "limitations": [
+                "statement-body"
               ]
             },
             {
@@ -19595,6 +19685,12 @@
               ]
             },
             {
+              "fixture": "server-value-filter-predicate-memo",
+              "limitations": [
+                "statement-body"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-date-day",
               "limitations": [
                 "unsupported-shape"
@@ -20628,6 +20724,12 @@
               "fixture": "server-value-extra-provider-context",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "server-value-filter-predicate-memo",
+              "limitations": [
+                "statement-body"
               ]
             },
             {
@@ -21670,6 +21772,12 @@
               "fixture": "server-value-extra-provider-context",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "server-value-filter-predicate-memo",
+              "limitations": [
+                "statement-body"
               ]
             },
             {
@@ -24481,6 +24589,12 @@
               ]
             },
             {
+              "fixture": "server-value-filter-predicate-memo",
+              "limitations": [
+                "statement-body"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-date-day",
               "limitations": [
                 "unsupported-shape"
@@ -25814,6 +25928,12 @@
               "fixture": "server-value-extra-provider-context",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "server-value-filter-predicate-memo",
+              "limitations": [
+                "statement-body"
               ]
             },
             {
@@ -27663,6 +27783,12 @@
               ]
             },
             {
+              "fixture": "server-value-filter-predicate-memo",
+              "limitations": [
+                "statement-body"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-at-or",
               "limitations": [
                 "static-seed-fallback-over-unresolved"
@@ -29179,6 +29305,12 @@
               ]
             },
             {
+              "fixture": "server-value-filter-predicate-memo",
+              "limitations": [
+                "statement-body"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-date-day",
               "limitations": [
                 "unsupported-shape"
@@ -30569,6 +30701,12 @@
               ]
             },
             {
+              "fixture": "server-value-filter-predicate-memo",
+              "limitations": [
+                "statement-body"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-date-day",
               "limitations": [
                 "unsupported-shape"
@@ -31932,6 +32070,12 @@
               "fixture": "server-value-extra-provider-context",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "server-value-filter-predicate-memo",
+              "limitations": [
+                "statement-body"
               ]
             },
             {
@@ -33319,6 +33463,12 @@
               ]
             },
             {
+              "fixture": "server-value-filter-predicate-memo",
+              "limitations": [
+                "statement-body"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-date-day",
               "limitations": [
                 "unsupported-shape"
@@ -34676,6 +34826,12 @@
               "fixture": "server-value-extra-provider-context",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "server-value-filter-predicate-memo",
+              "limitations": [
+                "statement-body"
               ]
             },
             {
@@ -36048,6 +36204,12 @@
               "fixture": "server-value-extra-provider-context",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "server-value-filter-predicate-memo",
+              "limitations": [
+                "statement-body"
               ]
             },
             {
@@ -37842,6 +38004,12 @@
               ]
             },
             {
+              "fixture": "server-value-filter-predicate-memo",
+              "limitations": [
+                "statement-body"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-imported-helper",
               "limitations": [
                 "unbound-name"
@@ -38863,6 +39031,12 @@
               "fixture": "server-value-extra-provider-context",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "server-value-filter-predicate-memo",
+              "limitations": [
+                "statement-body"
               ]
             },
             {
@@ -40268,6 +40442,12 @@
               ]
             },
             {
+              "fixture": "server-value-filter-predicate-memo",
+              "limitations": [
+                "statement-body"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-at-or",
               "limitations": [
                 "static-seed-fallback-over-unresolved"
@@ -41412,6 +41592,12 @@
               ]
             },
             {
+              "fixture": "server-value-filter-predicate-memo",
+              "limitations": [
+                "statement-body"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-imported-helper",
               "limitations": [
                 "unbound-name"
@@ -42460,6 +42646,12 @@
               ]
             },
             {
+              "fixture": "server-value-filter-predicate-memo",
+              "limitations": [
+                "statement-body"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-imported-helper",
               "limitations": [
                 "unbound-name"
@@ -43499,6 +43691,12 @@
               "fixture": "server-value-extra-provider-context",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "server-value-filter-predicate-memo",
+              "limitations": [
+                "statement-body"
               ]
             },
             {
@@ -44544,6 +44742,12 @@
               ]
             },
             {
+              "fixture": "server-value-filter-predicate-memo",
+              "limitations": [
+                "statement-body"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-imported-helper",
               "limitations": [
                 "unbound-name"
@@ -45565,6 +45769,12 @@
               "fixture": "server-value-extra-provider-context",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "server-value-filter-predicate-memo",
+              "limitations": [
+                "statement-body"
               ]
             },
             {
@@ -46601,6 +46811,12 @@
               "fixture": "server-value-extra-provider-context",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "server-value-filter-predicate-memo",
+              "limitations": [
+                "statement-body"
               ]
             },
             {
@@ -49843,6 +50059,12 @@
               ]
             },
             {
+              "fixture": "server-value-filter-predicate-memo",
+              "limitations": [
+                "statement-body"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-date-day",
               "limitations": [
                 "unsupported-shape"
@@ -50834,6 +51056,12 @@
               "fixture": "server-value-extra-provider-context",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "server-value-filter-predicate-memo",
+              "limitations": [
+                "statement-body"
               ]
             },
             {
@@ -52215,6 +52443,12 @@
               ]
             },
             {
+              "fixture": "server-value-filter-predicate-memo",
+              "limitations": [
+                "statement-body"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-date-day",
               "limitations": [
                 "unsupported-shape"
@@ -53353,6 +53587,12 @@
               ]
             },
             {
+              "fixture": "server-value-filter-predicate-memo",
+              "limitations": [
+                "statement-body"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-date-day",
               "limitations": [
                 "unsupported-shape"
@@ -54401,6 +54641,12 @@
               ]
             },
             {
+              "fixture": "server-value-filter-predicate-memo",
+              "limitations": [
+                "statement-body"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-date-day",
               "limitations": [
                 "unsupported-shape"
@@ -55428,6 +55674,12 @@
               "fixture": "server-value-extra-provider-context",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "server-value-filter-predicate-memo",
+              "limitations": [
+                "statement-body"
               ]
             },
             {
@@ -56485,6 +56737,12 @@
               ]
             },
             {
+              "fixture": "server-value-filter-predicate-memo",
+              "limitations": [
+                "statement-body"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-date-day",
               "limitations": [
                 "unsupported-shape"
@@ -57521,6 +57779,12 @@
               ]
             },
             {
+              "fixture": "server-value-filter-predicate-memo",
+              "limitations": [
+                "statement-body"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-date-day",
               "limitations": [
                 "unsupported-shape"
@@ -58548,6 +58812,12 @@
               "fixture": "server-value-extra-provider-context",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "server-value-filter-predicate-memo",
+              "limitations": [
+                "statement-body"
               ]
             },
             {
@@ -74129,6 +74399,12 @@
               ]
             },
             {
+              "fixture": "server-value-filter-predicate-memo",
+              "limitations": [
+                "statement-body"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-local-array-relational",
               "limitations": [
                 "statement-body"
@@ -74166,6 +74442,12 @@
               "fixture": "module-helper-reads-module-const-values",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-filter-predicate-memo",
+              "limitations": [
+                "statement-body"
               ]
             },
             {
@@ -74227,6 +74509,12 @@
               ]
             },
             {
+              "fixture": "server-value-filter-predicate-memo",
+              "limitations": [
+                "statement-body"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-local-array-relational",
               "limitations": [
                 "statement-body"
@@ -74270,6 +74558,12 @@
               "fixture": "module-helper-reads-module-const-values",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-filter-predicate-memo",
+              "limitations": [
+                "statement-body"
               ]
             },
             {
@@ -74319,6 +74613,12 @@
               ]
             },
             {
+              "fixture": "server-value-filter-predicate-memo",
+              "limitations": [
+                "statement-body"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-local-array-relational",
               "limitations": [
                 "statement-body"
@@ -74356,6 +74656,12 @@
               "fixture": "module-helper-reads-module-const-values",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-filter-predicate-memo",
+              "limitations": [
+                "statement-body"
               ]
             },
             {
@@ -74405,6 +74711,12 @@
               ]
             },
             {
+              "fixture": "server-value-filter-predicate-memo",
+              "limitations": [
+                "statement-body"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-local-array-relational",
               "limitations": [
                 "statement-body"
@@ -74451,6 +74763,12 @@
               ]
             },
             {
+              "fixture": "server-value-filter-predicate-memo",
+              "limitations": [
+                "statement-body"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-local-array-relational",
               "limitations": [
                 "statement-body"
@@ -74488,6 +74806,12 @@
               "fixture": "module-helper-reads-module-const-values",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-filter-predicate-memo",
+              "limitations": [
+                "statement-body"
               ]
             },
             {
@@ -75989,6 +76313,12 @@
               ]
             },
             {
+              "fixture": "server-value-filter-predicate-memo",
+              "limitations": [
+                "statement-body"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-imported-helper",
               "limitations": [
                 "unbound-name"
@@ -76332,6 +76662,12 @@
               "fixture": "server-value-extra-module-object-identity",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "server-value-filter-predicate-memo",
+              "limitations": [
+                "statement-body"
               ]
             },
             {
@@ -76789,6 +77125,12 @@
               ]
             },
             {
+              "fixture": "server-value-filter-predicate-memo",
+              "limitations": [
+                "statement-body"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-at-or",
               "limitations": [
                 "static-seed-fallback-over-unresolved"
@@ -77195,6 +77537,12 @@
               ]
             },
             {
+              "fixture": "server-value-filter-predicate-memo",
+              "limitations": [
+                "statement-body"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-imported-helper",
               "limitations": [
                 "unbound-name"
@@ -77553,6 +77901,12 @@
               ]
             },
             {
+              "fixture": "server-value-filter-predicate-memo",
+              "limitations": [
+                "statement-body"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-imported-helper",
               "limitations": [
                 "unbound-name"
@@ -77908,6 +78262,12 @@
               "fixture": "server-value-extra-module-object-identity",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "server-value-filter-predicate-memo",
+              "limitations": [
+                "statement-body"
               ]
             },
             {
@@ -78275,6 +78635,12 @@
               ]
             },
             {
+              "fixture": "server-value-filter-predicate-memo",
+              "limitations": [
+                "statement-body"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-imported-helper",
               "limitations": [
                 "unbound-name"
@@ -78618,6 +78984,12 @@
               "fixture": "server-value-extra-module-object-identity",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "server-value-filter-predicate-memo",
+              "limitations": [
+                "statement-body"
               ]
             },
             {
@@ -78970,6 +79342,12 @@
               "fixture": "server-value-extra-module-object-identity",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "server-value-filter-predicate-memo",
+              "limitations": [
+                "statement-body"
               ]
             },
             {

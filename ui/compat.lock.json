@@ -23258,6 +23258,125 @@
           }
         }
       },
+      "server-value-filter-predicate-memo": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "statement-body"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-filter-predicate-memo-client"
+          }
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "statement-body"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-filter-predicate-memo-client"
+          }
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "statement-body"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-filter-predicate-memo-client"
+          }
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "statement-body"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-filter-predicate-memo-client"
+          }
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "statement-body"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-filter-predicate-memo-client"
+          }
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "statement-body"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-filter-predicate-memo-client"
+          }
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "statement-body"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-filter-predicate-memo-client"
+          }
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "statement-body"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-filter-predicate-memo-client"
+          }
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "statement-body"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-filter-predicate-memo-client"
+          }
+        }
+      },
       "server-value-memo-body-at-or": {
         "go-template": {
           "kind": "render",
@@ -30059,6 +30178,10 @@
         "description": "Memo reads the label supplied by the enclosing provider",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-provider-context.ts"
       },
+      "server-value-filter-predicate-memo": {
+        "description": "A filter predicate reads a statement-bodied memo",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-filter-predicate-memo.ts"
+      },
       "server-value-memo-body-at-or": {
         "description": "Read at-or from memo-body during server rendering",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-memo-body-at-or.ts"
@@ -30710,6 +30833,10 @@
       "server-value-extra-provider-context-client": {
         "description": "Defer the memo that reads the enclosing provider value",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-provider-context-client.ts"
+      },
+      "server-value-filter-predicate-memo-client": {
+        "description": "Defer the filtered loop that reads the memo to the client",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-filter-predicate-memo-client.ts"
       },
       "server-value-memo-body-date-day-client": {
         "description": "Read date-day from memo-body on the client only",
@@ -33455,6 +33582,7 @@
       "actual": "the compiler refuses with BF101",
       "fixtures": [
         "memo-typeof-block-statements",
+        "server-value-filter-predicate-memo",
         "server-value-memo-body-local-array-relational",
         "server-value-memo-body-statement-loop",
         "server-value-memo-body-statement-reassignment"
