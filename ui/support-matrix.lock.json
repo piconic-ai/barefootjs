@@ -5445,6 +5445,18 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-imported-helper",
               "limitations": [
                 "unbound-name"
@@ -5854,6 +5866,18 @@
               "fixture": "server-value-component-const-object-values-reduce",
               "limitations": [
                 "module-record-values-reduction"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
               ]
             },
             {
@@ -6314,6 +6338,18 @@
               "fixture": "server-value-component-const-object-values-reduce",
               "limitations": [
                 "module-record-values-reduction"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
               ]
             },
             {
@@ -6783,6 +6819,18 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-imported-helper",
               "limitations": [
                 "unbound-name"
@@ -7231,6 +7279,18 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-imported-helper",
               "limitations": [
                 "unbound-name"
@@ -7646,6 +7706,18 @@
               "fixture": "server-value-component-const-object-values-reduce",
               "limitations": [
                 "module-record-values-reduction"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
               ]
             },
             {
@@ -8097,6 +8169,18 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-imported-helper",
               "limitations": [
                 "unbound-name"
@@ -8545,6 +8629,18 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-imported-helper",
               "limitations": [
                 "unbound-name"
@@ -8966,6 +9062,18 @@
               "fixture": "server-value-component-const-object-values-reduce",
               "limitations": [
                 "module-record-values-reduction"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
               ]
             },
             {
@@ -13277,6 +13385,18 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
               "fixture": "server-value-filter-predicate-memo",
               "limitations": [
                 "statement-body"
@@ -14304,6 +14424,18 @@
               "fixture": "server-value-extra-provider-context",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
               ]
             },
             {
@@ -15643,6 +15775,18 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
               "fixture": "server-value-filter-predicate-memo",
               "limitations": [
                 "statement-body"
@@ -16805,6 +16949,18 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
               "fixture": "server-value-filter-predicate-memo",
               "limitations": [
                 "statement-body"
@@ -17877,6 +18033,18 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
               "fixture": "server-value-filter-predicate-memo",
               "limitations": [
                 "statement-body"
@@ -18910,6 +19078,18 @@
               "fixture": "server-value-extra-provider-context",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
               ]
             },
             {
@@ -19973,6 +20153,18 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
               "fixture": "server-value-filter-predicate-memo",
               "limitations": [
                 "statement-body"
@@ -21027,6 +21219,18 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
               "fixture": "server-value-filter-predicate-memo",
               "limitations": [
                 "statement-body"
@@ -22072,6 +22276,18 @@
               "fixture": "server-value-extra-provider-context",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
               ]
             },
             {
@@ -24961,6 +25177,18 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
               "fixture": "server-value-filter-predicate-memo",
               "limitations": [
                 "statement-body"
@@ -26300,6 +26528,18 @@
               "fixture": "server-value-extra-provider-context",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
               ]
             },
             {
@@ -28155,6 +28395,18 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
               "fixture": "server-value-filter-predicate-memo",
               "limitations": [
                 "statement-body"
@@ -29689,6 +29941,18 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
               "fixture": "server-value-filter-predicate-memo",
               "limitations": [
                 "statement-body"
@@ -31097,6 +31361,18 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
               "fixture": "server-value-filter-predicate-memo",
               "limitations": [
                 "statement-body"
@@ -32466,6 +32742,18 @@
               "fixture": "server-value-extra-provider-context",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
               ]
             },
             {
@@ -33871,6 +34159,18 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
               "fixture": "server-value-filter-predicate-memo",
               "limitations": [
                 "statement-body"
@@ -35249,6 +35549,18 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
               "fixture": "server-value-filter-predicate-memo",
               "limitations": [
                 "statement-body"
@@ -36624,6 +36936,18 @@
               "fixture": "server-value-extra-provider-context",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
               ]
             },
             {
@@ -38496,6 +38820,18 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
               "fixture": "server-value-filter-predicate-memo",
               "limitations": [
                 "statement-body"
@@ -39523,6 +39859,18 @@
               "fixture": "server-value-extra-provider-context",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
               ]
             },
             {
@@ -40934,6 +41282,18 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
               "fixture": "server-value-filter-predicate-memo",
               "limitations": [
                 "statement-body"
@@ -42096,6 +42456,18 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
               "fixture": "server-value-filter-predicate-memo",
               "limitations": [
                 "statement-body"
@@ -43162,6 +43534,18 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
               "fixture": "server-value-filter-predicate-memo",
               "limitations": [
                 "statement-body"
@@ -44207,6 +44591,18 @@
               "fixture": "server-value-extra-provider-context",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
               ]
             },
             {
@@ -45270,6 +45666,18 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
               "fixture": "server-value-filter-predicate-memo",
               "limitations": [
                 "statement-body"
@@ -46312,6 +46720,18 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
               "fixture": "server-value-filter-predicate-memo",
               "limitations": [
                 "statement-body"
@@ -47351,6 +47771,18 @@
               "fixture": "server-value-extra-provider-context",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
               ]
             },
             {
@@ -50671,6 +51103,18 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
               "fixture": "server-value-filter-predicate-memo",
               "limitations": [
                 "statement-body"
@@ -51668,6 +52112,18 @@
               "fixture": "server-value-extra-provider-context",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
               ]
             },
             {
@@ -53055,6 +53511,18 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
               "fixture": "server-value-filter-predicate-memo",
               "limitations": [
                 "statement-body"
@@ -54211,6 +54679,18 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
               "fixture": "server-value-filter-predicate-memo",
               "limitations": [
                 "statement-body"
@@ -55277,6 +55757,18 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
               "fixture": "server-value-filter-predicate-memo",
               "limitations": [
                 "statement-body"
@@ -56310,6 +56802,18 @@
               "fixture": "server-value-extra-provider-context",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
               ]
             },
             {
@@ -57382,6 +57886,18 @@
               "fixture": "server-value-extra-provider-context",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
               ]
             },
             {
@@ -58439,6 +58955,18 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
               "fixture": "server-value-filter-predicate-memo",
               "limitations": [
                 "statement-body"
@@ -59475,6 +60003,18 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
               "fixture": "server-value-filter-predicate-memo",
               "limitations": [
                 "statement-body"
@@ -60242,6 +60782,18 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-object-values-reduce",
               "limitations": [
                 "unbound-name"
@@ -60795,6 +61347,18 @@
               "fixture": "server-value-extra-provider-context",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
               ]
             },
             {
@@ -61399,6 +61963,18 @@
               "fixture": "server-value-extra-provider-context",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
               ]
             },
             {
@@ -62018,6 +62594,18 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-object-values-reduce",
               "limitations": [
                 "unbound-name"
@@ -62592,6 +63180,18 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-object-values-reduce",
               "limitations": [
                 "unbound-name"
@@ -63151,6 +63751,18 @@
               "fixture": "server-value-extra-provider-context",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
               ]
             },
             {
@@ -63740,6 +64352,18 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-object-values-reduce",
               "limitations": [
                 "unbound-name"
@@ -64296,6 +64920,18 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-object-values-reduce",
               "limitations": [
                 "unbound-name"
@@ -64849,6 +65485,18 @@
               "fixture": "server-value-extra-provider-context",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
               ]
             },
             {
@@ -66276,6 +66924,18 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-date-day",
               "limitations": [
                 "unsupported-shape"
@@ -66589,6 +67249,18 @@
               "fixture": "server-value-component-const-void-nullish",
               "limitations": [
                 "memo-void-operand"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
               ]
             },
             {
@@ -66932,6 +67604,18 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-date-day",
               "limitations": [
                 "unsupported-shape"
@@ -67272,6 +67956,18 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-date-day",
               "limitations": [
                 "unsupported-shape"
@@ -67606,6 +68302,18 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-date-day",
               "limitations": [
                 "unsupported-shape"
@@ -67925,6 +68633,18 @@
               "fixture": "server-value-component-const-void-nullish",
               "limitations": [
                 "memo-void-operand"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
               ]
             },
             {
@@ -68262,6 +68982,18 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-date-day",
               "limitations": [
                 "unsupported-shape"
@@ -68596,6 +69328,18 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-date-day",
               "limitations": [
                 "unsupported-shape"
@@ -68909,6 +69653,18 @@
               "fixture": "server-value-component-const-void-nullish",
               "limitations": [
                 "memo-void-operand"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
               ]
             },
             {
@@ -82140,6 +82896,18 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-local-array-relational",
               "limitations": [
                 "statement-body"
@@ -82957,6 +83725,18 @@
               "fixture": "server-value-extra-provider-context",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
               ]
             },
             {
@@ -84122,6 +84902,18 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-at-or",
               "limitations": [
                 "static-seed-fallback-over-unresolved"
@@ -85044,6 +85836,18 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-local-array-relational",
               "limitations": [
                 "statement-body"
@@ -85894,6 +86698,18 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-local-array-relational",
               "limitations": [
                 "statement-body"
@@ -86717,6 +87533,18 @@
               "fixture": "server-value-extra-provider-context",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
               ]
             },
             {
@@ -87564,6 +88392,18 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-local-array-relational",
               "limitations": [
                 "statement-body"
@@ -88396,6 +89236,18 @@
               ]
             },
             {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-local-array-relational",
               "limitations": [
                 "statement-body"
@@ -89219,6 +90071,18 @@
               "fixture": "server-value-extra-provider-context",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-field-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-provider-getter-refusal",
+              "limitations": [
+                "provider-unlowerable-seed"
               ]
             },
             {

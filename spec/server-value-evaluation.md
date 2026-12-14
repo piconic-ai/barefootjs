@@ -149,6 +149,15 @@ also supports a mapping arrow that ignores its parameters. The existing expressi
 single-element mapping remains supported. A prototype member outside this vocabulary is
 unresolved. An inherited-key BF101 therefore remains attributed to its declaration.
 
+When the strict evaluator builds or resolves a plain empty array, it can evaluate
+callback methods without running the callback or inspecting its parameters or body.
+`filter`, `map`, and `flatMap` return fresh empty arrays, `some` returns `false`,
+`every` returns `true`, `find` and `findLast` return `undefined`, and `findIndex`
+and `findLastIndex` return `-1`. The evaluator still requires a proven callable
+argument (an inline function literal) and resolves any additional arguments.
+The rule does not apply to an unresolved or non-empty receiver, `forEach`, or
+`reduce` / `reduceRight`. An `undefined` static seed uses the usual stash encoding.
+
 ## 3. The division of labour
 
 - **The shared layer decides** read-ness (`walkServerReads`), the static value (the
@@ -159,9 +168,9 @@ unresolved. An inherited-key BF101 therefore remains attributed to its declarati
   are acceptable: a `refusal` entry in the limitations registry, pinned on the adapters
   that refuse. A silent gap is not.
 - **A refusal while lowering a server-read step is kept.** The DSL base walks the
-  plan in order, skips resolved derived steps with no server read, and calls the
-  adapter's expression and assignment hooks. It records a BF101 and discards any
-  partial assignment if lowering refuses, including for widened steps.
+  plan in order and calls the adapter's expression and assignment hooks for every
+  derived step. It discards partial assignments when lowering refuses and keeps
+  the BF101 for server-read steps, including widened steps.
 - **Go's constructor.** The Go adapter computes constructor values by shape matching.
   Its one existing idiom, "the bake failed and the template reads the field, so BF101"
   (`refuseUnbakeableDerivedObjectLiteral`, `props/ctor-field-inits.ts`), is generalized
