@@ -6,7 +6,7 @@
  * `checkAsyncActionReads` (BF117) — so "every position a template could
  * render" is decided once. Covered: text expressions, conditional and
  * if-statement conditions, element / component / provider attribute values
- * (expression, spread, and structured template parts), loop arrays, and the
+ * (expression, spread, and structured template parts), loop arrays and callbacks, and the
  * children of elements, components, fragments, providers, async boundaries,
  * loops (including child components, nested components, and `flatMap` /
  * preamble JSX segments) and conditional branches, and a loop preamble's
@@ -55,6 +55,7 @@ import type { BindingScope } from './scope/binding-scope.ts'
  *   text parsed on demand here; every adapter lowers them from that raw text,
  *   so nothing attached to the IR can stand in for them.
  * - `loop-array` — a loop's array expression.
+ * - `loop-filter` / `loop-sort` — a loop's extracted predicate / comparator body.
  * - `preamble-init` — the initializer of a loop preamble's value declaration
  *   (`MapCallbackPreamble.declarations`), bound as a per-row local. The read
  *   of that local is a bare name elsewhere in the row, so the initializer is
@@ -68,6 +69,8 @@ export type TemplatePositionRole =
   | 'spread'
   | 'template-part'
   | 'loop-array'
+  | 'loop-filter'
+  | 'loop-sort'
   | 'preamble-init'
 
 /**
@@ -89,11 +92,14 @@ export interface TemplatePosition {
   attrName?: string
   /** Includes spread bags and template-literal parts passed to a child. */
   childProp?: true
+  /** The row-local binding initialized at a `preamble-init` position. */
+  preambleName?: string
   host?: TemplatePositionHost
   /**
    * The scope the position is read in, when the walk was given the
    * component's scope: each loop's children are read in its row
-   * (`BindingScope.enterLoopRow`), its array outside it. The innermost
+   * (`BindingScope.enterLoopRow`), its array outside it, and its extracted
+   * callbacks in their own scopes. The innermost
    * scope wins: an outer wrapper never replaces a row's.
    */
   scope?: BindingScope
@@ -181,7 +187,13 @@ function walkNode(node: IRNode, visit: (position: TemplatePosition) => void, sco
   if (node.type === 'element') {
     for (const attr of node.attrs) walkAttrValue(attr.value, attr.clientOnly, attr.loc, attr.name, true, visit)
   } else if (node.type === 'component') {
-    for (const prop of node.props) walkAttrValue(prop.value, prop.clientOnly, prop.loc, prop.name, false, visit)
+    for (const prop of node.props) {
+      if (prop.value.kind !== 'jsx-children') {
+        walkAttrValue(prop.value, prop.clientOnly, prop.loc, prop.name, false, visit)
+      } else if (!prop.clientOnly && (prop.name !== 'children' || !node.children.length)) {
+        for (const child of prop.value.children) walkNode(child, visit, scope)
+      }
+    }
   } else if (node.type === 'provider') {
     walkAttrValue(node.valueProp.value, node.valueProp.clientOnly, node.valueProp.loc, 'value', false, visit)
   }
@@ -213,7 +225,7 @@ function walkNode(node: IRNode, visit: (position: TemplatePosition) => void, sco
 }
 
 /**
- * A loop's array, then its row's positions, each read in the row's scope:
+ * A loop's array and extracted callbacks, then its row's positions in the row scope:
  * the preamble's declaration initializers first (the row scope binds every
  * preamble name, and an initializer can only read an earlier one), then the
  * row's children.
@@ -221,10 +233,11 @@ function walkNode(node: IRNode, visit: (position: TemplatePosition) => void, sco
 function walkLoop(node: IRLoop, visit: (position: TemplatePosition) => void, scope?: BindingScope): void {
   if (node.clientOnly) return
   if (node.arrayParsed) visit({ expr: node.arrayParsed, loc: node.loc, role: 'loop-array' })
+  walkLoopCallbacks(node, visit, scope)
   const row = scope?.enterLoopRow(node)
   const rowVisit = row ? (position: TemplatePosition) => visit({ scope: row, ...position }) : visit
   for (const declaration of node.preamble?.declarations ?? []) {
-    rowVisit({ expr: declaration.valueParsed, loc: node.loc, role: 'preamble-init' })
+    rowVisit({ expr: declaration.valueParsed, loc: node.loc, role: 'preamble-init', preambleName: declaration.name })
   }
   const children = [
     ...node.children,
@@ -234,4 +247,15 @@ function walkLoop(node: IRLoop, visit: (position: TemplatePosition) => void, sco
     ...(node.preamble?.segments ?? []).flatMap(seg => (seg.kind === 'jsx' ? [seg.ir] : [])),
   ]
   for (const child of children) walkNode(child, rowVisit, row)
+}
+
+function walkLoopCallbacks(node: IRLoop, visit: (position: TemplatePosition) => void, scope?: BindingScope): void {
+  const filter = node.filterPredicate
+  if (filter?.predicate) {
+    visit({ expr: filter.predicate, loc: node.loc, role: 'loop-filter', scope: scope?.enterCallback([filter.param]) })
+  }
+  const comparator = node.sortComparator?.arrow
+  if (comparator) {
+    visit({ expr: comparator.body, loc: node.loc, role: 'loop-sort', scope: scope?.enterCallback(comparator.params) })
+  }
 }

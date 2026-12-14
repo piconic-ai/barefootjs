@@ -20,7 +20,7 @@ function compile(adapter: TemplateAdapter, declaration: string, jsx = render) {
 import { createMemo, createSignal } from '@barefootjs/client'
 const DATA = [{ id: 1 }]
 function Child(props: { label: number }) { return <p>{props.label}</p> }
-export function Demo(props: { n: number }) {
+export function Demo(props: { n: number; rows: number[] }) {
   ${declaration}
   return ${jsx}
 }`
@@ -28,6 +28,29 @@ export function Demo(props: { n: number }) {
 }
 
 for (const [name, makeAdapter] of adapters) {
+  test(`${name} reports one BF101 at a memo read only by a loop filter`, () => {
+    const errors = compile(makeAdapter(),
+      'const cutoff = createMemo(() => { let value = 1; value += props.n; return value })',
+      '<ul>{props.rows.filter(row => row > cutoff()).map(row => <li key={row}>{row}</li>)}</ul>')
+    expect(errors).toMatchObject([{
+      severity: 'error',
+      message: expect.stringContaining("Memo 'cutoff' requires statements"),
+      loc: { file: 'Demo.tsx', start: { line: 6 } },
+      suggestion: { escape: [{ kind: 'client-directive' }] },
+    }])
+  })
+
+  test.each(['alias', '/* @client */ alias'])(`${name} reports a memo read through loop locals for label={%s}`, label => {
+    const errors = compile(makeAdapter(), statementMemo,
+      `<div>{props.rows.map(row => { const label = value() + row; const alias = label; return <Child key={row} label={${label}} /> })}</div>`)
+    const memoErrors = errors.filter(error => error.loc.start.line === 6)
+    expect(memoErrors).toMatchObject([{ message: expect.stringContaining("Memo 'value' requires statements") }])
+    if (label === 'alias') {
+      expect(memoErrors[0]!.suggestion?.message).toContain('compute the value in the backend')
+      expect(memoErrors[0]!.suggestion?.escape).toBeUndefined()
+    }
+  })
+
   test.each([
     [statementMemo, /requires statements at render time/],
     ['const [value] = createSignal(readExternal(props.n) + offset)', /'readExternal', 'offset'/],
