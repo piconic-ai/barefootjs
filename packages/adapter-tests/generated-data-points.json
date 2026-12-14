@@ -22308,26 +22308,6 @@
       }
     }
   ],
-  "server-value-extra-provider-field-seed": [
-    {
-      "name": "gen:n:zero",
-      "props": {
-        "n": 0
-      }
-    },
-    {
-      "name": "gen:n:negative",
-      "props": {
-        "n": -7
-      }
-    },
-    {
-      "name": "gen:n:large",
-      "props": {
-        "n": 1234567890
-      }
-    }
-  ],
   "server-value-extra-provider-getter-refusal": [
     {
       "name": "gen:x:empty",
@@ -22345,26 +22325,6 @@
       "name": "gen:x:multibyte",
       "props": {
         "x": "日本語"
-      }
-    }
-  ],
-  "server-value-extra-provider-getter-seed": [
-    {
-      "name": "gen:n:zero",
-      "props": {
-        "n": 0
-      }
-    },
-    {
-      "name": "gen:n:negative",
-      "props": {
-        "n": -7
-      }
-    },
-    {
-      "name": "gen:n:large",
-      "props": {
-        "n": 1234567890
       }
     }
   ],
