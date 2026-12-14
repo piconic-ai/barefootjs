@@ -33,6 +33,7 @@ import type {
   IRIfStatement,
   IRLoop,
   IRNode,
+  IRProp,
   IRTemplatePart,
   SourceLocation,
 } from './types.ts'
@@ -187,13 +188,7 @@ function walkNode(node: IRNode, visit: (position: TemplatePosition) => void, sco
   if (node.type === 'element') {
     for (const attr of node.attrs) walkAttrValue(attr.value, attr.clientOnly, attr.loc, attr.name, true, visit)
   } else if (node.type === 'component') {
-    for (const prop of node.props) {
-      if (prop.value.kind !== 'jsx-children') {
-        walkAttrValue(prop.value, prop.clientOnly, prop.loc, prop.name, false, visit)
-      } else if (!prop.clientOnly && (prop.name !== 'children' || !node.children.length)) {
-        for (const child of prop.value.children) walkNode(child, visit, scope)
-      }
-    }
+    for (const prop of node.props) walkComponentProp(prop, node.children.length > 0, visit, scope)
   } else if (node.type === 'provider') {
     walkAttrValue(node.valueProp.value, node.valueProp.clientOnly, node.valueProp.loc, 'value', false, visit)
   }
@@ -221,6 +216,20 @@ function walkNode(node: IRNode, visit: (position: TemplatePosition) => void, sco
       walkNode(node.consequent, visit, scope)
       if (node.alternate) walkNode(node.alternate, visit, scope)
       break
+  }
+}
+
+// Visit value props and spreads, and walk SSR JSX props unless nested children override them.
+function walkComponentProp(
+  prop: IRProp,
+  hasChildren: boolean,
+  visit: (position: TemplatePosition) => void,
+  scope?: BindingScope,
+): void {
+  if (prop.value.kind !== 'jsx-children') {
+    walkAttrValue(prop.value, prop.clientOnly, prop.loc, prop.name, false, visit)
+  } else if (!prop.clientOnly && (prop.name !== 'children' || !hasChildren)) {
+    for (const child of prop.value.children) walkNode(child, visit, scope)
   }
 }
 

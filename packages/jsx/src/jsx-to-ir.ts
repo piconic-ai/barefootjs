@@ -1463,12 +1463,7 @@ function attachParsedExpressions(node: IRNode, analyzer: AnalyzerContext, scope:
   }
   attachParsedAttrValues(node, parse, parseValue,
     parsed => resolveCallbackMethodFunctionReferences(parsed, analyzer, bound))
-  if (node.type === 'component') {
-    for (const prop of node.props) {
-      if (prop.value.kind !== 'jsx-children') continue
-      for (const child of prop.value.children) attachParsedExpressions(child, analyzer, scope)
-    }
-  }
+  attachParsedJsxProps(node, analyzer, scope)
   switch (node.type) {
     case 'element':
     case 'component':
@@ -1519,6 +1514,15 @@ function attachParsedExpressions(node: IRNode, analyzer: AnalyzerContext, scope:
       attachParsedExpressions(node.consequent, analyzer, scope)
       if (node.alternate) attachParsedExpressions(node.alternate, analyzer, scope)
       break
+  }
+}
+
+// Parse nested expressions in JSX-valued component props in the enclosing scope.
+function attachParsedJsxProps(node: IRNode, analyzer: AnalyzerContext, scope: BindingScope): void {
+  if (node.type !== 'component') return
+  for (const prop of node.props) {
+    if (prop.value.kind !== 'jsx-children') continue
+    for (const child of prop.value.children) attachParsedExpressions(child, analyzer, scope)
   }
 }
 
