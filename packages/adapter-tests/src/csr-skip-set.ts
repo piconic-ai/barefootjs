@@ -4,6 +4,9 @@
  * the same set without the two silently drifting apart.
  */
 export const CSR_SKIP_FIXTURES: ReadonlySet<string> = new Set([
+  // The CSR template cannot evaluate the memo whose filter callback calls the
+  // local arrow `matches`; the server render proves the empty-array value.
+  'server-value-extra-provider-empty-filter',
   // The CSR template cannot evaluate the component const initialized by f(props.n).
   'server-value-component-const-module-helper-argument',
   // The client-directive escape intentionally elides the outer loop's
