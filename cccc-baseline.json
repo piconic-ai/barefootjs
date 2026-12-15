@@ -62,9 +62,6 @@
     "packages/adapter-go-template/src/adapter/memo/memo-compute.ts": {
       "collectPropsReadByCtorInit/visit": [
         37
-      ],
-      "resolveStringConcatChainGo": [
-        34
       ]
     },
     "packages/adapter-go-template/src/adapter/memo/memo-value.ts": {
@@ -494,7 +491,7 @@
         30
       ],
       "toEvalNode": [
-        111
+        88
       ],
       "usesPerPath/walk": [
         26
