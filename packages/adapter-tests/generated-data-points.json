@@ -22209,6 +22209,186 @@
       }
     }
   ],
+  "server-value-extra-go-rule-memo": [
+    {
+      "name": "gen:word:empty",
+      "props": {
+        "word": "",
+        "key": "b"
+      }
+    },
+    {
+      "name": "gen:word:markup",
+      "props": {
+        "word": "<b>&\"'</b>",
+        "key": "b"
+      }
+    },
+    {
+      "name": "gen:word:multibyte",
+      "props": {
+        "word": "日本語",
+        "key": "b"
+      }
+    },
+    {
+      "name": "gen:key:union:a",
+      "props": {
+        "word": "first-second",
+        "key": "a"
+      }
+    }
+  ],
+  "server-value-extra-go-rule-memo-refusal": [
+    {
+      "name": "gen:word:empty",
+      "props": {
+        "word": "",
+        "key": "b"
+      }
+    },
+    {
+      "name": "gen:word:markup",
+      "props": {
+        "word": "<b>&\"'</b>",
+        "key": "b"
+      }
+    },
+    {
+      "name": "gen:word:multibyte",
+      "props": {
+        "word": "日本語",
+        "key": "b"
+      }
+    },
+    {
+      "name": "gen:key:union:a",
+      "props": {
+        "word": "first-second",
+        "key": "a"
+      }
+    }
+  ],
+  "server-value-extra-go-rule-memo-refusal-client": [
+    {
+      "name": "gen:word:empty",
+      "props": {
+        "word": "",
+        "key": "b"
+      }
+    },
+    {
+      "name": "gen:word:markup",
+      "props": {
+        "word": "<b>&\"'</b>",
+        "key": "b"
+      }
+    },
+    {
+      "name": "gen:word:multibyte",
+      "props": {
+        "word": "日本語",
+        "key": "b"
+      }
+    },
+    {
+      "name": "gen:key:union:a",
+      "props": {
+        "word": "first-second",
+        "key": "a"
+      }
+    }
+  ],
+  "server-value-extra-go-rule-signal": [
+    {
+      "name": "gen:word:empty",
+      "props": {
+        "word": "",
+        "key": "b"
+      }
+    },
+    {
+      "name": "gen:word:markup",
+      "props": {
+        "word": "<b>&\"'</b>",
+        "key": "b"
+      }
+    },
+    {
+      "name": "gen:word:multibyte",
+      "props": {
+        "word": "日本語",
+        "key": "b"
+      }
+    },
+    {
+      "name": "gen:key:union:a",
+      "props": {
+        "word": "first-second",
+        "key": "a"
+      }
+    }
+  ],
+  "server-value-extra-go-rule-signal-refusal": [
+    {
+      "name": "gen:word:empty",
+      "props": {
+        "word": "",
+        "key": "b"
+      }
+    },
+    {
+      "name": "gen:word:markup",
+      "props": {
+        "word": "<b>&\"'</b>",
+        "key": "b"
+      }
+    },
+    {
+      "name": "gen:word:multibyte",
+      "props": {
+        "word": "日本語",
+        "key": "b"
+      }
+    },
+    {
+      "name": "gen:key:union:a",
+      "props": {
+        "word": "first-second",
+        "key": "a"
+      }
+    }
+  ],
+  "server-value-extra-go-rule-signal-refusal-client": [
+    {
+      "name": "gen:word:empty",
+      "props": {
+        "word": "",
+        "key": "b"
+      }
+    },
+    {
+      "name": "gen:word:markup",
+      "props": {
+        "word": "<b>&\"'</b>",
+        "key": "b"
+      }
+    },
+    {
+      "name": "gen:word:multibyte",
+      "props": {
+        "word": "日本語",
+        "key": "b"
+      }
+    },
+    {
+      "name": "gen:key:union:a",
+      "props": {
+        "word": "first-second",
+        "key": "a"
+      }
+    }
+  ],
   "server-value-extra-module-loose-array-equality": [
     {
       "name": "gen:enabled:absent",

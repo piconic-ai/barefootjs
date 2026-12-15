@@ -9,8 +9,5 @@ export default defineLimitation({
     'renders the seed empty without a diagnostic because the plan leaves it nonconstant and the template cannot lower the left operand',
   fixtures: [
     'static-seed-unresolved-left-or',
-    'server-value-child-prop-at-or',
-    'server-value-memo-body-at-or',
-    'server-value-signal-seed-at-or',
   ],
 })

@@ -73,7 +73,7 @@ describe('limitation registry', () => {
   })
 
   // By-design output differences may overlap a defect. The DataTable filter
-  // has a DSL refusal and a Go render divergence. The style spread has a Go
+  // has a DSL refusal and a CSR render divergence. The style spread has a Go
   // refusal and a Pebble render divergence.
   // The compat suite checks that an adapter never declares both outcomes.
   test('only the DataTable filter and style spread have two defect entries', () => {

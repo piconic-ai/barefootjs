@@ -2072,6 +2072,16 @@ import { serverValueFixtures } from './server-value'
 import { fixture as filterPredicateMemo } from './server-value-filter-predicate-memo'
 import { fixture as filterPredicateMemoClient } from './server-value-filter-predicate-memo-client'
 
+import { fixture as goRuleSignal } from './server-value-extra/server-value-extra-go-rule-signal'
+import { fixture as goRuleMemo } from './server-value-extra/server-value-extra-go-rule-memo'
+import { fixture as goRuleChildProp } from './server-value-extra/server-value-extra-go-rule-child-prop'
+import { fixture as goRuleSignalRefusal } from './server-value-extra/server-value-extra-go-rule-signal-refusal'
+import { fixture as goRuleMemoRefusal } from './server-value-extra/server-value-extra-go-rule-memo-refusal'
+import { fixture as goRuleChildPropRefusal } from './server-value-extra/server-value-extra-go-rule-child-prop-refusal'
+import { fixture as goRuleSignalRefusalClient } from './server-value-extra/server-value-extra-go-rule-signal-refusal-client'
+import { fixture as goRuleMemoRefusalClient } from './server-value-extra/server-value-extra-go-rule-memo-refusal-client'
+import { fixture as goRuleChildPropRefusalClient } from './server-value-extra/server-value-extra-go-rule-child-prop-refusal-client'
+
 export const jsxFixtures: JSXFixture[] = [
   comboboxFormDemo,
   selectFormDemo,
@@ -2105,6 +2115,15 @@ export const jsxFixtures: JSXFixture[] = [
   staticMatrixCaseKeysSpread,
   staticMatrixCaseKeysForward,
   staticInlineObjectChildProp,
+  goRuleSignal,
+  goRuleMemo,
+  goRuleChildProp,
+  goRuleSignalRefusal,
+  goRuleMemoRefusal,
+  goRuleChildPropRefusal,
+  goRuleSignalRefusalClient,
+  goRuleMemoRefusalClient,
+  goRuleChildPropRefusalClient,
   earlierMemoSignal,
   moduleObjectIdentity,
   moduleObjectIdentityClient,
