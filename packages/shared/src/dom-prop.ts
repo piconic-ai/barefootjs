@@ -163,7 +163,7 @@ const HTML_CAMEL_ALIASES: Readonly<Record<string, string>> = aliasTable({
  * and the SVG no longer renders. The list mirrors React DOM's `DOMProperty`
  * case-preserving entries.
  */
-const SVG_XML_CAMEL_ATTRS: ReadonlySet<string> = new Set([
+export const SVG_XML_CAMEL_ATTRS: ReadonlySet<string> = new Set([
   'allowReorder', 'attributeName', 'attributeType', 'autoReverse',
   'baseFrequency', 'baseProfile', 'calcMode', 'clipPathUnits',
   'contentScriptType', 'contentStyleType', 'diffuseConstant', 'edgeMode',
