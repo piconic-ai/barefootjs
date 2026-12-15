@@ -278,16 +278,6 @@ function lowerExpressionChildProp(
   // `template` kind has no raw expr string (discarded for the parts).
   const exprText = value.kind === 'template' ? '' : value.expr
   if (!exprText) return false
-  // Inline object literal to a child's object-shaped prop
-  // (`opts={{ align: 'start' }}`, or #2925's `value={{ v: count }}`)
-  // bakes to a Go map or struct literal per the child's registered
-  // shape (`objectBakeTargetFor` — an OPTIONAL object prop's field
-  // is `map[string]interface{}`; a REQUIRED one is a synthesized
-  // struct, #2674). Only an `expression` attr carries `.parsed`.
-  // `resolveIdentifier` resolves a property value that's a bare
-  // local signal/memo getter (`{ v: count }`) against this SAME
-  // component's constructor-time seeding — #2925, the object-
-  // literal-wrapped twin of the bare-getter fix below.
   const parsedValue =
     value.kind === 'expression' ? value.parsed : undefined
   if (parsedValue?.kind === 'conditional' && routesToRestBag(site.childShape, prop.name)) {
@@ -297,23 +287,7 @@ function lowerExpressionChildProp(
       return true
     }
   }
-  const objectTarget = objectBakeTargetFor(site.childShape, prop.name)
-  if (parsedValue && objectTarget) {
-    const { signals, memos, propsParams } = site.ir.metadata
-    const goObj = objectLiteralToGoComposite(
-      site.host.ctx,
-      parsedValue,
-      objectTarget,
-      (name, key) => resolveLocalGetterAsGo(
-        site.host.ctx, name, signals, memos, propsParams, site.propFallbackVars,
-        childObjectMemberDestination(site.childShape, prop.name, key),
-      ),
-    )
-    if (goObj !== null) {
-      site.emit(prop.name, goObj)
-      return true
-    }
-  }
+  if (parsedValue?.kind === 'object-literal' && lowerInlineObjectChildProp(site, prop.name, parsedValue)) return true
   // A number/boolean JSX-EXPRESSION literal (`count={5}`,
   // `active={true}`) — as opposed to a plain quoted string attr
   // (`label="mail"`, which is `case 'literal':` above, an entirely
@@ -349,6 +323,31 @@ function lowerExpressionChildProp(
     return true
   }
   return lowerResolvedChildProp(site, prop, exprText, parsedValue)
+}
+
+/** Bake the inline object against the actual child struct or boxed map. */
+function lowerInlineObjectChildProp(site: ChildCallSite, name: string, value: ParsedExpr): boolean {
+  const target = objectBakeTargetFor(site.childShape, name)
+  if (!target) return false
+  const { ctx } = site.host
+  const before = ctx.state.errors.length
+  const result = objectLiteralToGoComposite(ctx, value, target, (member, key) => {
+    const call = getterCallName(member)
+    const getter = call ?? (member.kind === 'identifier' ? member.name : null)
+    if (getter === null) return null
+    const destination = target.kind === 'map'
+      ? BOXED_CONSTRUCTOR_VALUE
+      : childObjectMemberDestination(site.childShape, name, target.goType, key)
+    if (!destination) return null
+    const { signals, memos, propsParams } = site.ir.metadata
+    return resolveLocalGetterAsGo(
+      ctx, ctx.state.getterAliases.get(getter) ?? getter, signals, memos, propsParams,
+      site.propFallbackVars, destination, { preferSettled: call !== null },
+    )
+  })
+  if (result === null) return ctx.state.errors.length > before
+  site.emit(name, result)
+  return true
 }
 
 /**
@@ -521,12 +520,12 @@ function childInputDestination(shape: ChildComponentShape | undefined, name: str
 function childObjectMemberDestination(
   shape: ChildComponentShape | undefined,
   name: string,
+  structType: string,
   key: string,
-): ConstructorDestination {
-  const target = childInputDestination(shape, name)
-  if (target.kind !== 'child-input') return target
-  const field = target.structs.get(target.goType)?.find(field => field.tsName === key)
-  return field ? { ...target, goType: field.goType } : BOXED_CONSTRUCTOR_VALUE
+): ConstructorDestination | undefined {
+  const target = shape?.constructorInputs.get(name)
+  const field = target?.structs.get(structType)?.find(field => field.tsName === key)
+  return target && field ? { ...target, goType: field.goType } : undefined
 }
 
 /**
@@ -547,7 +546,7 @@ function resolveChildPropSeed(
   const getter = parsed?.kind === 'identifier' ? parsed.name : parsed && getterCallName(parsed)
   const signal = signals.find(signal => signal.getter === getter)
   if (signal) {
-    return resolveLocalGetterAsGo(host.ctx, signal.getter, signals, memos, propsParams, propFallbackVars, destination, keepsNil)
+    return resolveLocalGetterAsGo(host.ctx, signal.getter, signals, memos, propsParams, propFallbackVars, destination, { nillable: keepsNil })
   }
   return host.resolveDynamicPropValue(exprText, signals, memos, propsParams, propFallbackVars, keepsNil, destination) ?? undefined
 }
@@ -588,7 +587,7 @@ function lowerResolvedChildProp(
     site.emit(prop.name, evaluatedValue)
     return true
   }
-  if (!prop.clientOnly && parsedValue && isUnbakedStaticLiteral(parsedValue)) {
+  if (parsedValue && shouldRefuseUnbakedLiteral(site, prop, parsedValue)) {
     refuseUnbakedStaticLiteral(site, prop)
     return true
   }
@@ -610,6 +609,20 @@ function lowerResolvedChildProp(
     },
   })
   return true
+}
+
+function shouldRefuseUnbakedLiteral(site: ChildCallSite, prop: IRProp, value: ParsedExpr): boolean {
+  if (prop.clientOnly) return false
+  if (isUnbakedStaticLiteral(value)) return true
+  if (value.kind !== 'object-literal' || hasNoInputSlot(site.childShape, prop.name)) return false
+  const { signals, memos } = site.ir.metadata
+  return value.properties.some(member => {
+    if (member.kind === 'spread') return false
+    const call = getterCallName(member.value)
+    if (call === null) return false
+    const name = site.host.ctx.state.getterAliases.get(call) ?? call
+    return signals.some(signal => signal.getter === name) || memos.some(memo => memo.name === name)
+  })
 }
 
 /**

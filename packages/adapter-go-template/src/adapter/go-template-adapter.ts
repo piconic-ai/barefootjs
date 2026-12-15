@@ -4499,9 +4499,8 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
       return `!bf.Truthy(${negatedGo})`
     }
 
-    // `getter() === 'lit'` / `!==` as a child-instance prop value
-    // (`open={openItem() === 'item-1'}`): resolves to a Go bool when the
-    // signal's initial value is a string literal.
+    // Keep the literal comparison fast path. The signal operand itself
+    // comes from the same constructor resolver as a direct getter prop.
     const cmpMatch = expr.match(
       /^(\w+)\(\)\s*([!=]==?)\s*(?:'([^']*)'|(-?\d+(?:\.\d+)?))\s*$/,
     )
@@ -4513,13 +4512,12 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
         ? /^(?:'([^'\\]*)'|(-?\d+(?:\.\d+)?))$/.exec(init)
         : null
       if (initMatch) {
-        const initVal = initMatch[1] ?? initMatch[2]
-        const litVal = strLit ?? numLit
-        // Same-kind comparison only (string vs string, number vs number).
         const sameKind = (initMatch[1] !== undefined) === (strLit !== undefined)
         if (sameKind) {
-          const equal = initVal === litVal
-          return String(op.startsWith('!') ? !equal : equal)
+          const seed = resolveLocalGetterAsGo(this.emitCtx, depName, signals, memos, propsParams, propFallbackVars, BOXED_CONSTRUCTOR_VALUE)
+          const literal = JSON.stringify(strLit) ?? numLit
+          const helper = op.startsWith('!') ? 'Ne' : 'Eq'
+          return seed && `bf.${helper}(${seed}, ${literal})`
         }
       }
     }
@@ -4527,7 +4525,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     // Signal/memo getter calls (`count()`, `doubled()`).
     const getterMatch = expr.match(/^([a-zA-Z_][a-zA-Z0-9_]*)\(\)$/)
     if (getterMatch) {
-      const resolved = resolveLocalGetterAsGo(this.emitCtx, getterMatch[1], signals, memos, propsParams, propFallbackVars, destination, nillableDest)
+      const resolved = resolveLocalGetterAsGo(this.emitCtx, getterMatch[1], signals, memos, propsParams, propFallbackVars, destination, { nillable: nillableDest })
       if (resolved !== null) return resolved
       // Neither a signal nor a memo (some other zero-arg call) — fall
       // through to the passthrough checks below, same as before.
@@ -4568,7 +4566,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     // name, falls through unresolved, and stays omitted exactly as before
     // this fix.
     if (bareIdentifier !== null) {
-      const resolved = resolveLocalGetterAsGo(this.emitCtx, bareIdentifier, signals, memos, propsParams, propFallbackVars, destination, nillableDest)
+      const resolved = resolveLocalGetterAsGo(this.emitCtx, bareIdentifier, signals, memos, propsParams, propFallbackVars, destination, { nillable: nillableDest })
       if (resolved !== null) return resolved
     }
     // Plain prefix/suffix check rather than an `expr`-interpolated `RegExp`:

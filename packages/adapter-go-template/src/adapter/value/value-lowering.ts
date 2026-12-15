@@ -528,23 +528,15 @@ export type ObjectLiteralBakeTarget =
  * property value, or (struct target only) a source key the struct doesn't
  * declare.
  *
- * `resolveIdentifier`, when given, is consulted for a property value that's a
- * bare identifier (`{ v: count }`) and `parsedLiteralToGo` alone can't bake
- * (it deliberately defers on identifier/call/member operands) — e.g. a local
- * signal/memo getter's own constructor-time seed (#2925). It returns ALREADY-
- * LOWERED Go source for the SAME destination this composite literal is being
- * built for (exactly what `parsedLiteralToGo` itself would have returned for
- * a literal), not a `ParsedExpr` to re-lower — a signal's seed is frequently
- * `in.Label` / a hoisted fallback-var name / an inlined module const, none of
- * which is itself a literal tree. Returning `null` means "can't resolve this
- * name," which defers the WHOLE object literal, same as any other
- * unresolvable property.
+ * `resolveMember` supplies a constructor-time Go value for a member that
+ * `parsedLiteralToGo` cannot bake, such as a local getter. An unresolved
+ * member defers the whole object.
  */
 export function objectLiteralToGoComposite(
   ctx: GoEmitContext,
   expr: ParsedExpr,
   target: ObjectLiteralBakeTarget,
-  resolveIdentifier?: (name: string, key: string) => string | null,
+  resolveMember?: (value: ParsedExpr, key: string) => string | null,
 ): string | null {
   if (expr.kind !== 'object-literal') return null
   const entries: string[] = []
@@ -553,10 +545,7 @@ export function objectLiteralToGoComposite(
     // field/map-entry — bail, same as any other unsupported shape.
     if (prop.kind === 'spread') return null
     if (prop.shorthand) return null
-    let val = parsedLiteralToGo(ctx, prop.value)
-    if (val === null && prop.value.kind === 'identifier' && resolveIdentifier) {
-      val = resolveIdentifier(prop.value.name, prop.key)
-    }
+    const val = parsedLiteralToGo(ctx, prop.value) ?? resolveMember?.(prop.value, prop.key) ?? null
     if (val === null) return null
     if (target.kind === 'map') {
       entries.push(`${JSON.stringify(prop.key)}: ${val}`)
@@ -578,15 +567,13 @@ export function objectLiteralToGoComposite(
  * through `bf_json` like `JSON.stringify` (only the supplied keys, no zero-filled
  * struct fields). Used for an inline object passed to a child's optional object
  * prop. Returns null for a non-object / shorthand / nested / empty object.
- * Thin wrapper over `objectLiteralToGoComposite` with a `'map'` target, kept
- * for this function's two other (map-only, no identifier resolution) callers.
+ * Thin wrapper over `objectLiteralToGoComposite` for its map-only callers.
  */
 export function objectLiteralToGoMap(
   ctx: GoEmitContext,
   expr: ParsedExpr,
-  resolveIdentifier?: (name: string, key: string) => string | null,
 ): string | null {
-  return objectLiteralToGoComposite(ctx, expr, { kind: 'map' }, resolveIdentifier)
+  return objectLiteralToGoComposite(ctx, expr, { kind: 'map' })
 }
 
 /**

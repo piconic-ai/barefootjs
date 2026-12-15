@@ -143,6 +143,53 @@ function Child({ checked }: { checked: boolean }) {
   expect(result.types).not.toMatch(/ChildInput\{[^}]*\bChecked:/)
 })
 
+test('forwards a settled signal into a typed inline object child prop', () => {
+  const result = compile(`
+  const [label] = createSignal<string>(CFG.label)
+  return <Child value={{ title: label() }} />
+  `, `
+const CFG = { label: 'ready' }
+function Child({ value }: { value: { title: string } }) {
+  return <b>{value.title}</b>
+}`)
+  expect(result.errors).toEqual([])
+  expect(result.types).toMatch(/NewChildProps\(ChildInput\{[^}]*\bValue: bf\.Coerce\(ChildInput\{\}\.Value, ChildValue\{Title: "ready"\}\),/)
+})
+
+test.each(["CFG.label", "'ready'"])('leaves an incompatible inline object child prop unseeded (%s)', seed => {
+  const result = compile(`
+  const [label] = createSignal<string>(${seed})
+  return <Child value={{ title: label() }} />
+  `, `
+const CFG = { label: 'ready' }
+function Child({ value }: { value: { title: boolean } }) {
+  return <b>{value.title ? 'yes' : 'no'}</b>
+}`)
+  expect(result.errors).toEqual([expect.objectContaining({
+    code: 'BF101',
+    severity: 'warning',
+    message: 'Cannot seed static signal \'label\' into Go type \'bool\' from "ready".',
+  })])
+  expect(result.types).not.toMatch(/NewChildProps\(ChildInput\{[^}]*\bValue:/)
+})
+
+test('reports BF101 for an inline object getter with no matching child member', () => {
+  const result = compile(`
+  const [label] = createSignal<string>(CFG.label)
+  return <Child value={{ title: 'fallback', extra: label() }} />
+  `, `
+const CFG = { label: 'ready' }
+function Child({ value }: { value: { title: string } }) {
+  return <b>{value.title}</b>
+}`)
+  expect(result.errors).toEqual([expect.objectContaining({
+    code: 'BF101',
+    severity: 'error',
+    message: "Prop 'value' on <Child> is a literal the Go template adapter can't build as the child's Input field",
+  })])
+  expect(result.types).not.toMatch(/NewChildProps\(ChildInput\{[^}]*\bValue:/)
+})
+
 test('preserves the initializer for a signal the server never reads', () => {
   const result = compile(`
   const [v] = createSignal<number>(CFG.n)

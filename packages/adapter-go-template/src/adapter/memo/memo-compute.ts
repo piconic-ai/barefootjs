@@ -1031,17 +1031,21 @@ const EQUALITY_OPS: ReadonlySet<string> = new Set(['===', '!==', '==', '!='])
 
 /**
  * () => getter() === 'lit' / !== 'lit' — a selection memo. Resolves to a Go
- * bool when the signal's initial value is itself a string literal, read off
- * the seed's parsed tree whatever its quote style (`"a"`, `'it\'s'`).
+ * bool when the signal has a string-literal seed. Compare Go string
+ * constants so the Go compiler can fold the result.
  */
 function selectionArm(env: SeedEmitEnv, body: ParsedExpr): SeedArmResult {
   if (body.kind !== 'binary' || !EQUALITY_OPS.has(body.op)) return undefined
   if (body.right.kind !== 'literal' || body.right.literalType !== 'string') return undefined
   const depName = getterCallName(body.left)
-  const seed = depName ? env.signals.find(sg => sg.getter === depName)?.parsed : undefined
-  if (seed?.kind !== 'literal' || seed.literalType !== 'string') return undefined
-  const equal = String(seed.value) === String(body.right.value)
-  return String(body.op.startsWith('!') ? !equal : equal)
+  const signal = env.signals.find(sg => sg.getter === depName)
+  if (signal?.parsed?.kind !== 'literal' || signal.parsed.literalType !== 'string') return undefined
+  const seed = signalSeedValueGo(
+    env.ctx, signal, env.propsParams, env.propFallbackVars, signal.type, { kind: 'field', goType: 'string' }, 'string',
+  )
+  if (seed === null) return undefined
+  const op = body.op.startsWith('!') ? '!=' : '=='
+  return `${seed} ${op} "${escapeGoString(String(body.right.value))}"`
 }
 
 /**
