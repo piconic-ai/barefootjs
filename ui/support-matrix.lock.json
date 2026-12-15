@@ -20003,6 +20003,12 @@
               ]
             },
             {
+              "fixture": "server-value-extra-static-object-spread-style",
+              "limitations": [
+                "pebble-spread-object-style"
+              ]
+            },
+            {
               "fixture": "server-value-filter-predicate-memo",
               "limitations": [
                 "statement-body"
@@ -33913,6 +33919,12 @@
               ]
             },
             {
+              "fixture": "server-value-extra-static-object-spread-style",
+              "limitations": [
+                "pebble-spread-object-style"
+              ]
+            },
+            {
               "fixture": "server-value-filter-predicate-memo",
               "limitations": [
                 "statement-body"
@@ -45327,6 +45339,12 @@
               "fixture": "server-value-extra-provider-getter-refusal",
               "limitations": [
                 "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-static-object-spread-style",
+              "limitations": [
+                "pebble-spread-object-style"
               ]
             },
             {
@@ -57463,6 +57481,12 @@
               ]
             },
             {
+              "fixture": "server-value-extra-static-object-spread-style",
+              "limitations": [
+                "pebble-spread-object-style"
+              ]
+            },
+            {
               "fixture": "server-value-filter-predicate-memo",
               "limitations": [
                 "statement-body"
@@ -63899,6 +63923,12 @@
               "fixture": "server-value-extra-provider-getter-refusal",
               "limitations": [
                 "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-static-object-spread-style",
+              "limitations": [
+                "pebble-spread-object-style"
               ]
             },
             {
@@ -77329,6 +77359,12 @@
               ]
             },
             {
+              "fixture": "server-value-extra-static-object-spread-style",
+              "limitations": [
+                "pebble-spread-object-style"
+              ]
+            },
+            {
               "fixture": "spread-closed-rest-boolean-case-keys",
               "limitations": [
                 "rest-key-boolean-name-case"
@@ -80600,6 +80636,12 @@
               "fixture": "server-value-extra-module-object-identity",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-static-object-spread-style",
+              "limitations": [
+                "pebble-spread-object-style"
               ]
             },
             {
@@ -87693,6 +87735,12 @@
               "fixture": "server-value-extra-provider-getter-refusal",
               "limitations": [
                 "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-static-object-spread-style",
+              "limitations": [
+                "pebble-spread-object-style"
               ]
             },
             {

@@ -23669,6 +23669,14 @@
           ]
         }
       },
+      "server-value-extra-static-object-spread-style": {
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "pebble-spread-object-style"
+          ]
+        }
+      },
       "server-value-filter-predicate-memo": {
         "blade": {
           "kind": "refusal",
@@ -30525,6 +30533,10 @@
         "description": "A descendant calls a provider getter that reads a prop-derived memo",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-provider-getter-seed.ts"
       },
+      "server-value-extra-static-object-spread-style": {
+        "description": "A settled object signal supplies a style object and scalar attributes to an intrinsic spread",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-static-object-spread-style.ts"
+      },
       "server-value-filter-predicate-memo": {
         "description": "A filter predicate reads a statement-bodied memo",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-filter-predicate-memo.ts"
@@ -33451,6 +33463,19 @@
         "pebble",
         "twig",
         "xslate"
+      ]
+    },
+    "pebble-spread-object-style": {
+      "title": "An object-valued style in an intrinsic spread on Pebble",
+      "kind": "silent",
+      "given": "an intrinsic element that spreads a bag whose `style` member is an object (`<p {...attrs()} />` with `attrs = { id: 'ok', style: { color: 'red' } }`)",
+      "expected": "the CSS declarations (`style=\"color:red\"`)",
+      "actual": "renders `style=\"[object Object]\"`, since the Java runtime stringifies the map instead of converting it to CSS",
+      "fixtures": [
+        "server-value-extra-static-object-spread-style"
+      ],
+      "adapters": [
+        "pebble"
       ]
     },
     "plus-beyond-safe-integer": {
