@@ -145,6 +145,7 @@ export interface StaticChildInstance {
  * (`Capitalize(restPropsName)`), or null when the child has no `...props` rest.
  */
 export interface ChildComponentShape {
+  serverReadParams?: ReadonlySet<string>
   paramNames: Set<string>
   restBagField: string | null
   /**

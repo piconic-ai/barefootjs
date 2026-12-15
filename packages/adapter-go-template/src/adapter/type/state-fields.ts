@@ -35,7 +35,7 @@ import { getterCallName, memoSeedRepresentation } from '../memo/memo-seed-shape.
 import { NULLISH_SCALAR_GO_TYPES, bareSeedPropName, buildPropTypeOverrides, propLiteralDefaultGo, resolvePropGoType, seedPassthroughPropName } from '../props/prop-types.ts'
 import { isMathMinMax, propMemberSeedGoType, resolvePropMemberSeed } from '../value/prop-member-seed.ts'
 import { convertInitialValue, seedFallbackVar } from '../value/value-lowering.ts'
-import { aggregateSeed, constructorSeed, isSourceMapField, seedMember, settledAggregate, staticGoLiteral, staticSeedStep, type ConstructorDestination, type SeedShape } from '../value/static-constructor-value.ts'
+import { aggregateSeed, constructorSeed, finishConstructorSeed, isSourceMapField, seedMember, settledAggregate, staticGoLiteral, staticSeedStep, type ConstructorDestination, type SeedShape } from '../value/static-constructor-value.ts'
 import { typeInfoToGo } from './type-codegen.ts'
 
 /** The minimal signal shape these decisions read (the IR's `SignalInfo` is not exported). */
@@ -321,6 +321,7 @@ function inferMemoType(
   propsParamMap: Map<string, StatePropParam>,
 ): string {
   if (isListFilterMemo(memo)) return '[]any'
+  if (memo.parsed?.kind === 'array-method' && memo.parsed.method === 'slice') return 'interface{}'
   if (memo.bodyIsTemplateLiteral) return templateLiteralMemoGoType(ctx, memo)
   // A NaN or boxed-arithmetic seed: the same classification the constructor
   // seed is emitted from (memo-seed-shape.ts), so the two agree.
@@ -363,8 +364,9 @@ export function getterFieldRepresentation(ctx: GoEmitContext, getter: string): G
     seed(fallbacks, record = false) {
       const before = ctx.state.errors.length
       const value = field.seed(fallbacks)
-      if (record) ctx.state.recordSeed('memo', name, value === null, before)
-      return value
+      const step = ctx.state.seedStep('memo', name)
+      if (!step || (step.kind !== 'static' && step.kind !== 'derived')) return value
+      return finishConstructorSeed(ctx, step, value, before, record, 'getter alias')
     },
   }
 }
@@ -440,13 +442,13 @@ function memoFieldRepresentation(ctx: GoEmitContext, memo: ComponentIR['metadata
     seed: (fallbacks, record = false) => step && aggregate !== undefined
       ? aggregateSeed(ctx, step, goType, aggregate, record)
       : constructorSeed(ctx, 'memo', memo.name, destination, onDrop =>
-        computeMemoInitialValue(ctx, memo, signals, props, fallbacks, goType, onDrop), { record }),
+        computeMemoInitialValue(ctx, memo, signals, props, fallbacks, goType, onDrop), { record, fallbacks, preferStatic: memo.parsedBlock !== undefined }),
     forward: (fallbacks, target) => aggregate !== undefined
       ? forwardAggregate(ctx, step, destination, aggregate, target)
       : ctx.state.hoistedMemoLocals.get(memo.name) ??
         constructorSeed(ctx, 'memo', memo.name, target, () =>
           computeMemoInitialValueOrNull(ctx, memo, signals, props, fallbacks, new Set([memo.name]), target),
-        { record: false }),
+        { record: false, fallbacks, preferStatic: memo.parsedBlock !== undefined }),
   }
 }
 
@@ -704,6 +706,7 @@ interface SignalSeedLowering {
   record?: boolean
   bakeType?: TypeInfo
   literalOnly?: boolean
+  resolving?: ReadonlySet<string>
   lower?: (signal: StateSignal, onDrop: () => void) => string | null
 }
 
@@ -724,7 +727,7 @@ export function signalConstructorSeed(
   return constructorSeed(
     ctx, 'signal', signal.getter, destination,
     onDrop => lowerSignalSeed(ctx, signal, propsParams, propFallbackVars, lowering, onDrop),
-    { record: lowering.record ?? false, roundNumber },
+    { record: lowering.record ?? false, roundNumber, fallbacks: propFallbackVars, resolving: lowering.resolving, evaluate: !lowering.literalOnly },
   )
 }
 

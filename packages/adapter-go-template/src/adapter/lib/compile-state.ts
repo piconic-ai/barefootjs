@@ -38,8 +38,28 @@ import type { RowsFieldAllocation } from './nested-rows-field.ts'
 export class CompileState {
   constructor(private readonly settlements?: ServerValueSettlements) {}
 
+  seedStep(origin: 'memo' | 'signal' | 'prop', name: string) {
+    return this.ssrSeedPlan.steps.find(s => s.kind !== 'env-reader' && s.origin === origin && s.name === name)
+  }
+
+  hasSeedRefusal(origin: 'memo' | 'signal' | 'prop', name: string): boolean {
+    const result = this.settlements?.get(`${this.componentName}.${origin}:${name}`)
+    return result?.outcome === 'refused' && this.errors.includes(result.error)
+  }
+
+  reuseSeedRefusal(origin: 'memo' | 'signal' | 'prop', name: string): boolean {
+    if (this.hasSeedRefusal(origin, name)) return true
+    const loc = this.seedStep(origin, name)?.loc
+    if (!loc) return false
+    const index = this.errors.findIndex(error => error.code === 'BF101' && error.severity === 'error' &&
+      error.loc.file === loc.file && error.loc.start.line === loc.start.line && error.loc.start.column === loc.start.column)
+    if (index < 0) return false
+    this.recordSeed(origin, name, true, index)
+    return true
+  }
+
   recordSeed(origin: 'memo' | 'signal' | 'prop', name: string, dropped = false, from = this.errors.length) {
-    const step = this.ssrSeedPlan.steps.find(s => s.kind !== 'env-reader' && s.origin === origin && s.name === name)
+    const step = this.seedStep(origin, name)
     if (!step || step.kind === 'env-reader') return
     this.settlements?.record(this.componentName, step, dropped ? 'dropped' : step.kind === 'derived' ? 'lowered' : 'seeded', this.errors, from)
   }
@@ -61,24 +81,6 @@ export class CompileState {
    * consts from here instead of the last render's (#3737).
    */
   derivedConstReadsByComponent: Map<string, ReadonlySet<string>> = new Map()
-
-  /**
-   * Root-scope field names (signal getters, memo names, props, derived
-   * consts) the SSR template actually READ while rendering — recorded by
-   * `rootFieldRef`, the single door every such read passes through
-   * (`identifier`/`call`/`member`'s zero-arg-getter and bare-name lowering,
-   * plus the typed-expression emitter). `generateTypes` (#2700) consults
-   * this AFTER `generate()` has rendered the template to decide whether a
-   * signal whose object-literal initializer the constructor-time baker
-   * can't reproduce (`convertInitialValue` returning null) needs a loud
-   * BF101 refusal: a deferred bake that is NEVER read by the template (e.g.
-   * only feeds a spread-attrs bag, which routes through its own
-   * `.Spread_<slot>` field, never this set) silently keeping its Go zero
-   * value is harmless, so refusing it would be a false positive — see
-   * `refuseUnbakeableDerivedObjectLiteral`'s docstring for why the check is
-   * call-site-aware instead of firing at the bake site itself.
-   */
-  templateReadRootFields: Set<string> = new Set()
 
   templateVarCounter: number = 0
 

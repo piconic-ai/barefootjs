@@ -3612,8 +3612,10 @@ export function materializeGetterCalls(expr: ParsedExpr, names: ReadonlySet<stri
  * evaluator would read as nil. The evaluator's support criterion is
  * purely-functional expressibility; this is its compile-time gate. (#2018)
  */
-export function serializeParsedExpr(expr: ParsedExpr): string | null {
-  const node = toEvalNode(expr)
+type EvalMethodSupport = (method: string, arity: number) => boolean
+
+export function serializeParsedExpr(expr: ParsedExpr, supportsMethod?: EvalMethodSupport): string | null {
+  const node = toEvalNode(expr, supportsMethod)
   return node === null ? null : JSON.stringify(node)
 }
 
@@ -3626,7 +3628,7 @@ export function serializeParsedExpr(expr: ParsedExpr): string | null {
  * and skips member property names / object keys, which are not references).
  * Returns a sorted, de-duplicated list for stable emit. (#2018)
  */
-export function freeVarsInBody(body: ParsedExpr, params: ReadonlySet<string>): string[] {
+export function freeVarsInBody(body: ParsedExpr, params: ReadonlySet<string>, supportsMethod?: EvalMethodSupport): string[] {
   const found = new Set<string>()
   // `bound` starts as the outer callback's own `params` and grows when the
   // walk descends into a nested `map`/`filter` callback arrow (#2094) — a
@@ -3691,7 +3693,7 @@ export function freeVarsInBody(body: ParsedExpr, params: ReadonlySet<string>): s
         // reaches this walk as a `call` (above), not an `array-method` — see
         // {@link asCallbackMethodCall}. Every other `array-method` is
         // non-serializable and doesn't occur in a serializable body.
-        if (e.method === 'includes' || e.method === 'join') {
+        if (e.method === 'includes' || e.method === 'join' || supportsMethod?.(e.method, e.args.length)) {
           visit(e.object, bound)
           e.args.forEach((a) => visit(a, bound))
         }
@@ -3954,7 +3956,8 @@ function literalEvalNode(value: string | number | boolean | null): Record<string
   return { kind: 'literal', value }
 }
 
-function toEvalNode(e: ParsedExpr): Record<string, unknown> | null {
+function toEvalNode(e: ParsedExpr, supportsMethod?: EvalMethodSupport): Record<string, unknown> | null {
+  const encode = (node: ParsedExpr) => toEvalNode(node, supportsMethod)
   switch (e.kind) {
     case 'literal':
       return literalEvalNode(e.value)
@@ -3962,31 +3965,31 @@ function toEvalNode(e: ParsedExpr): Record<string, unknown> | null {
       return { kind: 'identifier', name: e.name }
     case 'binary': {
       if (!EVAL_BINARY_OPS.has(e.op)) return null
-      const left = toEvalNode(e.left)
-      const right = toEvalNode(e.right)
+      const left = encode(e.left)
+      const right = encode(e.right)
       return left && right ? { kind: 'binary', op: e.op, left, right } : null
     }
     case 'logical': {
       // `op` is the fixed `&&` | `||` | `??` union — all evaluator-supported.
-      const left = toEvalNode(e.left)
-      const right = toEvalNode(e.right)
+      const left = encode(e.left)
+      const right = encode(e.right)
       return left && right ? { kind: 'logical', op: e.op, left, right } : null
     }
     case 'unary': {
       if (!EVAL_UNARY_OPS.has(e.op)) return null
-      const argument = toEvalNode(e.argument)
+      const argument = encode(e.argument)
       return argument ? { kind: 'unary', op: e.op, argument } : null
     }
     case 'conditional': {
-      const test = toEvalNode(e.test)
-      const consequent = toEvalNode(e.consequent)
-      const alternate = toEvalNode(e.alternate)
+      const test = encode(e.test)
+      const consequent = encode(e.consequent)
+      const alternate = encode(e.alternate)
       return test && consequent && alternate
         ? { kind: 'conditional', test, consequent, alternate }
         : null
     }
     case 'member': {
-      const object = toEvalNode(e.object)
+      const object = encode(e.object)
       if (!object) return null
       // Carry `computed` only when set (absent reads as `false`): the evaluator
       // reads it to reject a computed builtin (`Math['max']`), so preserving it
@@ -3997,8 +4000,8 @@ function toEvalNode(e: ParsedExpr): Record<string, unknown> | null {
       return node
     }
     case 'index-access': {
-      const object = toEvalNode(e.object)
-      const index = toEvalNode(e.index)
+      const object = encode(e.object)
+      const index = encode(e.index)
       return object && index ? { kind: 'index-access', object, index } : null
     }
     case 'call': {
@@ -4014,9 +4017,9 @@ function toEvalNode(e: ParsedExpr): Record<string, unknown> | null {
       // either case here.
       const cb = asCallbackMethodCall(e)
       if (cb && (cb.method === 'map' || cb.method === 'filter')) {
-        const object = toEvalNode(cb.object)
+        const object = encode(cb.object)
         if (!object) return null
-        const body = toEvalNode(cb.arrow.body)
+        const body = encode(cb.arrow.body)
         if (!body) return null
         // `cb.arrow.params` is always plain identifier names (the `ParsedExpr`
         // `arrow` variant only carries destructure-rewritten / plain params —
@@ -4043,11 +4046,11 @@ function toEvalNode(e: ParsedExpr): Record<string, unknown> | null {
       // The evaluator executes only the builtin allowlist; a non-builtin callee
       // would evaluate to nil at runtime, so refuse it here (the purity gate).
       if (evalBuiltinCalleeName(e.callee) === null) return null
-      const callee = toEvalNode(e.callee)
+      const callee = encode(e.callee)
       if (!callee) return null
       const args: Record<string, unknown>[] = []
       for (const a of e.args) {
-        const c = toEvalNode(a)
+        const c = encode(a)
         if (!c) return null
         args.push(c)
       }
@@ -4059,7 +4062,7 @@ function toEvalNode(e: ParsedExpr): Record<string, unknown> | null {
         if (p.type === 'string') {
           parts.push({ type: 'string', value: p.value })
         } else {
-          const expr = toEvalNode(p.expr)
+          const expr = encode(p.expr)
           if (!expr) return null
           parts.push({ type: 'expression', expr })
         }
@@ -4069,7 +4072,7 @@ function toEvalNode(e: ParsedExpr): Record<string, unknown> | null {
     case 'array-literal': {
       const elements: Record<string, unknown>[] = []
       for (const el of e.elements) {
-        const c = toEvalNode(el)
+        const c = encode(el)
         if (!c) return null
         elements.push(c)
       }
@@ -4087,12 +4090,12 @@ function toEvalNode(e: ParsedExpr): Record<string, unknown> | null {
       const properties: Record<string, unknown>[] = []
       for (const p of e.properties) {
         if (p.kind === 'spread') {
-          const spreadExpr = toEvalNode(p.expr)
+          const spreadExpr = encode(p.expr)
           if (!spreadExpr) return null
           properties.push({ kind: 'spread', expr: spreadExpr })
           continue
         }
-        const value = toEvalNode(p.value)
+        const value = encode(p.value)
         if (!value) return null
         properties.push({ kind: 'prop', key: p.key, value })
       }
@@ -4105,8 +4108,8 @@ function toEvalNode(e: ParsedExpr): Record<string, unknown> | null {
       // substring) happens at evaluator runtime, same as the SSR template
       // lowering's `bf_includes` / `$bf->includes`.
       if (e.method === 'includes' && e.args.length === 1) {
-        const object = toEvalNode(e.object)
-        const arg = toEvalNode(e.args[0])
+        const object = encode(e.object)
+        const arg = encode(e.args[0])
         return object && arg ? { kind: 'array-method', method: 'includes', object, args: [arg] } : null
       }
       // `.join(sep?)` (#2094) — 0 or 1 serializable separator arg. Lets a
@@ -4117,16 +4120,13 @@ function toEvalNode(e: ParsedExpr): Record<string, unknown> | null {
       // body — this arm is for a `.join` that itself appears NESTED inside
       // an eval body, e.g. a `.map(p => p.tags.join(','))` projection).
       if (e.method === 'join' && e.args.length <= 1) {
-        const object = toEvalNode(e.object)
+        const object = encode(e.object)
         if (!object) return null
         if (e.args.length === 0) return { kind: 'array-method', method: 'join', object, args: [] }
-        const sep = toEvalNode(e.args[0])
+        const sep = encode(e.args[0])
         return sep ? { kind: 'array-method', method: 'join', object, args: [sep] } : null
       }
-      // Every other `array-method` (`slice`, `flat`, `flatMap` [handled as
-      // its own `call` shape when it has an arrow, so not reached here],
-      // …) is outside the evaluator's surface and refuses.
-      return null
+      return evalMethodNode(e, encode, supportsMethod)
     }
     // Outside the evaluator's pure-expression surface — refuse so the caller
     // falls back to BF101 / `@client`. A nested `arrow` (a callback inside the
@@ -4136,6 +4136,17 @@ function toEvalNode(e: ParsedExpr): Record<string, unknown> | null {
     case 'unsupported':
       return null
   }
+}
+
+function evalMethodNode(
+  expr: Extract<ParsedExpr, { kind: 'array-method' }>,
+  encode: (expr: ParsedExpr) => Record<string, unknown> | null,
+  supportsMethod: EvalMethodSupport | undefined,
+): Record<string, unknown> | null {
+  if (!supportsMethod?.(expr.method, expr.args.length)) return null
+  const object = encode(expr.object)
+  const args = expr.args.map(encode)
+  return object && args.every(arg => arg !== null) ? { kind: 'array-method', method: expr.method, object, args } : null
 }
 
 /**

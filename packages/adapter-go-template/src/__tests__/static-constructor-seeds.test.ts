@@ -39,6 +39,16 @@ test('seeds a block memo from the evaluated value', () => {
   expect(result.types).toContain('Label: "yes",')
 })
 
+test('passes the settled block value into a derived memo', () => {
+  const result = compile(`
+  const label = createMemo<string>(() => { if (true) { const fallback = 'no' } return fallback })
+  const full = createMemo(() => label() + suffix)
+  return <p>{full()}</p>
+  `, "const fallback = 'yes'", "{ suffix }: { suffix: string }")
+  expect(result.errors).toEqual([])
+  expect(result.types).toContain('Full: "yes" + in.Suffix,')
+})
+
 test('seeds a memo that depends on a static signal using the JS double result', () => {
   const result = compile(`
   const [v] = createSignal(0.1 + 0.2)
@@ -66,11 +76,11 @@ test('reports a static value that cannot inhabit the declared Go field', () => {
   `)
   expect(result.errors).toContainEqual(expect.objectContaining({
     code: 'BF101',
-    severity: 'warning',
+    severity: 'error',
     message: "Cannot seed static memo 'label' into Go type 'string' from 2.",
   }))
   expect(result.types).not.toContain('Label:')
-  expect(result.settlements.get('C.memo:label')?.outcome).toBe('dropped')
+  expect(result.settlements.get('C.memo:label')?.outcome).toBe('refused')
 })
 
 test('uses the settled scalar type for an otherwise untyped block memo', () => {
@@ -137,8 +147,8 @@ function Child({ checked }: { checked: boolean }) {
 }`)
   expect(result.errors).toContainEqual(expect.objectContaining({
     code: 'BF101',
-    severity: 'warning',
-    message: "Cannot seed static signal 'v' into Go type 'bool' from 2.",
+    severity: 'error',
+    message: "The Go template adapter cannot compute prop 'checked' on <Child> in the constructor (call).",
   }))
   expect(result.types).not.toMatch(/ChildInput\{[^}]*\bChecked:/)
 })
@@ -166,9 +176,9 @@ test('refuses an isolated UTF-16 surrogate in a settled static string', () => {
   const [label] = createSignal<string>(CFG.label)
   return <p>{label()}</p>
   `, "const CFG = { label: '\\uD800' }")
-  expect(result.errors).toContainEqual(expect.objectContaining({ code: 'BF101', severity: 'warning' }))
+  expect(result.errors).toContainEqual(expect.objectContaining({ code: 'BF101', severity: 'error' }))
   expect(result.types).not.toContain('Label:')
-  expect(result.settlements.get('C.signal:label')?.outcome).toBe('dropped')
+  expect(result.settlements.get('C.signal:label')?.outcome).toBe('refused')
 })
 
 test('bakes a settled object against the synthesized child input struct', () => {

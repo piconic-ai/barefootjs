@@ -20,6 +20,9 @@
  * one prop is resolved by the steps in `value/child-prop-value.ts`.
  */
 
+import { resolveStaticConstBinding } from '@barefootjs/jsx'
+import { refuseConstructorValue } from '../value/static-constructor-value.ts'
+
 import {
   freeIdentifiers,
   isEventHandlerName,
@@ -343,12 +346,30 @@ function lowerExpressionChildProp(
       return true
     }
   }
-  const constVal = parsedValue?.kind === 'member' ? staticConstMemberChildPropValue(site, parsedValue) : null
-  if (constVal !== null) {
-    site.emit(prop.name, constVal)
+  if (parsedValue && emitKnownChildLiteral(site, prop.name, parsedValue)) return true
+  return lowerResolvedChildProp(site, prop, exprText, parsedValue)
+}
+
+/** Emit known nullish values and empty arrays in the child's actual Input type. */
+function emitKnownChildLiteral(site: ChildCallSite, name: string, parsed: ParsedExpr): boolean {
+  const { host } = site
+  const literal = parsed.kind === 'identifier'
+    ? resolveStaticConstBinding(parsed.name, host.ctx.state.localConstants, () => false)?.parsed ?? parsed
+    : parsed
+  if (literal.kind === 'array-literal' && literal.elements.length === 0) {
+    site.emit(name, '[]any{}', true)
     return true
   }
-  return lowerResolvedChildProp(site, prop, exprText, parsedValue)
+  if (parsed.kind !== 'member') return false
+  const member = host.staticConstMember(parsed.object, parsed.property)
+  if (member?.kind === 'identifier' && member.name === 'undefined') {
+    site.emit(name, 'bf.Undefined', true)
+    return true
+  }
+  const value = staticConstMemberChildPropValue(site, parsed)
+  if (value === null) return false
+  site.emit(name, value)
+  return true
 }
 
 /**
@@ -551,7 +572,10 @@ function lowerResolvedChildProp(
     return true
   }
   const resolvedValue = resolveChildPropSeed(site, prop.name, exprText, parsedValue)
-  if (resolvedValue === null) return true
+  if (resolvedValue === null) {
+    const getter = parsedValue && (parsedValue.kind === 'identifier' ? parsedValue.name : getterCallName(parsedValue))
+    return getter !== null && getter !== undefined && host.ctx.state.hasSeedRefusal('signal', getter)
+  }
   // Any other value inside the evaluator's surface (`u().name!`, a
   // member read off an object signal, #3437) is computed by
   // `bf.EvalExpr` over the seeds it reads and converted to the
@@ -879,16 +903,26 @@ export function lowerLoopRowChildInputFields(
   )
   for (const prop of unlowered) {
     if (!isUndeliveredSsrData(host, prop, child.name, ir)) continue
-    host.ctx.state.errors.push({
-      code: 'BF101',
-      severity: 'error',
-      message: `Prop '${prop.name}' on <${child.name}> inside a loop row can't be lowered to an SSR value by the Go template adapter`,
-      loc: prop.loc,
-      suggestion: {
-        message: `Mark the prop /* @client */ so it is applied on the client instead, or compute '${prop.name}' in the parent as its own signal/memo and pass that in.`,
-        escape: [{ kind: 'client-directive' }],
-      },
-    })
+    refuseConstructorValue(host.ctx, prop.loc,
+      `Prop '${prop.name}' on <${child.name}> inside a loop row can't be lowered to an SSR value by the Go template adapter`)
+  }
+  return fields
+}
+
+export function lowerStaticChildInputFields(
+  host: ChildInputHost,
+  child: { name: string; props: readonly IRProp[]; children?: readonly IRNode[] },
+  ir: ComponentIR,
+  propFallbackVars: ReadonlyMap<string, PropFallbackVar>,
+  rowScope: BindingScope,
+): ChildInputField[] {
+  const { fields, unlowered } = lowerChildInputFields(host, child, ir, propFallbackVars, rowScope)
+  const shape = host.childShape(child.name)
+  for (const prop of unlowered) {
+    if (!shape?.serverReadParams?.has(prop.name) || !isUndeliveredSsrData(host, prop, child.name, ir)) continue
+    const expression = prop.value.kind === 'expression' ? prop.value.parsed?.kind : undefined
+    refuseConstructorValue(host.ctx, prop.loc,
+      `The Go template adapter cannot compute prop '${prop.name}' on <${child.name}> in the constructor (${expression ?? prop.value.kind}).`)
   }
   return fields
 }

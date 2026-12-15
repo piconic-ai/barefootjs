@@ -5,6 +5,8 @@
  * literal. Pure free functions over a {@link GoEmitContext}.
  */
 
+import { getterCallName } from '../memo/memo-seed-shape.ts'
+
 import type { ParsedExpr, TypeInfo, JsSourceText } from '@barefootjs/jsx'
 import {
   asCallbackMethodCall,
@@ -554,9 +556,8 @@ export function objectLiteralToGoComposite(
     if (prop.kind === 'spread') return null
     if (prop.shorthand) return null
     let val = parsedLiteralToGo(ctx, prop.value)
-    if (val === null && prop.value.kind === 'identifier' && resolveIdentifier) {
-      val = resolveIdentifier(prop.value.name, prop.key)
-    }
+    const name = prop.value.kind === 'identifier' ? prop.value.name : getterCallName(prop.value)
+    if (val === null && name && resolveIdentifier) val = resolveIdentifier(name, prop.key)
     if (val === null) return null
     if (target.kind === 'map') {
       entries.push(`${JSON.stringify(prop.key)}: ${val}`)

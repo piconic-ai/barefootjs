@@ -5,6 +5,8 @@
  * generators and the nillable-field set so they can't drift.
  */
 
+import { finishConstructorSeed } from '../value/static-constructor-value.ts'
+
 import type { ComponentIR, IRMetadata, ParsedExpr, ResolvedPropDefault } from '@barefootjs/jsx'
 import {
   BindingScope,
@@ -335,12 +337,14 @@ export function dependentDefaultNormalization(
     if (!hasComputedDefault(param) && !isNillableGoType(goType)) continue
     const before = ctx.state.errors.length
     const value = isNillableGoType(goType) ? dependentDefaultGo(ctx, param, goType, propsParams, propTypeOverrides) : null
-    ctx.state.recordSeed('prop', param.name, value === null, before)
+    const step = ctx.state.seedStep('prop', param.name)
+    if (step?.kind === 'derived') finishConstructorSeed(ctx, step, value, before, true, step.parsed.kind)
+    else ctx.state.recordSeed('prop', param.name, value === null, before)
     if (value === null) {
       // A default reading an earlier prop, a const or a function is refused.
       // Any other computed one the evaluator can't build (a callback) is
       // left unapplied, as before.
-      if (readsBinding(ctx, param)) unsupported.push(param.name)
+      if (step?.kind !== 'derived' && readsBinding(ctx, param)) unsupported.push(param.name)
       continue
     }
     if (keepsCallerValue(param)) {

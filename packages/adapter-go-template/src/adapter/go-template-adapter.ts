@@ -1,6 +1,7 @@
 /** BarefootJS adapter: BarefootJS IR → Go `html/template` files. */
 
 import ts from 'typescript'
+import { walkServerReads, isEventHandlerName } from '@barefootjs/jsx'
 
 import type {
   ComponentIR,
@@ -207,6 +208,7 @@ import { collectPropFallbackVars, getterFieldRepresentation, isNillableSeedSigna
 import { CHILDREN_FIELD, propsFieldName, propsFieldNames } from './lib/props-field-names.ts'
 import { propMemberSeedGoType } from "./value/prop-member-seed.ts"
 import { lowerCtorExpr } from "./memo/ctor-lowering.ts"
+import { evalExprGo } from './memo/memo-compute.ts'
 import { getterCallName } from "./memo/memo-seed-shape.ts"
 import { collectPropsReadByCtorInit, isBoxedNumericMemoBody, evaluatedAsGoType, computedPropSeedGo, resolvedConstantSeedGo } from "./memo/memo-compute.ts"
 import { collectNullableSeedStructFields } from "./value/prop-member-seed.ts"
@@ -217,8 +219,8 @@ import { callWrites, collectNestedInputForwards, nestedDerivedReading, nestedFor
 import { buildPropTypeOverrides, dependentDefaultNormalization, optDefaultedInputRead, resolvePropGoType, collectNillablePropNames, collectNullableSignalSeedPropNames, seedPassthroughPropName } from "./props/prop-types.ts"
 import { collectStringValueNames } from "./props/prop-classes.ts"
 import { childInputFieldValue, childrenInputFieldValue, childrenInputRead, inputFieldGoType, isOptInputParam, optInputRead } from "./props/input-opt.ts"
-import { emitMemoFieldInits, emitPropFallbackLocals, emitPropFieldInits, emitSignalFieldInits, hoistSiblingMemoLocals } from "./props/ctor-field-inits.ts"
-import { lowerChildInputFields, lowerLoopRowChildInputFields, lowerStaticChildDataKey, sourceRowChildInputFields, type ChildInputHost } from "./props/child-input-fields.ts"
+import { emitMemoFieldInits, emitPropFallbackLocals, emitPropFieldInits, emitSignalFieldInits, hoistSiblingMemoLocals, settleGetterAliases } from "./props/ctor-field-inits.ts"
+import { lowerChildInputFields, lowerStaticChildInputFields, lowerLoopRowChildInputFields, lowerStaticChildDataKey, sourceRowChildInputFields, type ChildInputHost } from "./props/child-input-fields.ts"
 import { BOXED_CONSTRUCTOR_VALUE, seedMember, seedShapeAt, staticSeedStep, seedMemberGetter, type ChildInputDestination, type ConstructorDestination, type SeedShape } from "./value/static-constructor-value.ts"
 import { resolveLocalGetterAsGo } from "./value/child-prop-value.ts"
 import { emitParsedExpressionAttr, emitSpreadAttr, emitStyleOrPresenceAttr, emitLiteralAttr, emitTemplateAttr, type ElementAttrHost } from "./attr/element-attrs.ts"
@@ -973,13 +975,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     // may be absent for hand-built metadata (tests), hence the fallback to the
     // same shared computation rather than a second, divergent derivation.
     const plan = ir.metadata.ssrSeedPlan ?? computeSsrSeedPlan(ir.metadata)
-    // Widened derived expressions still use the Go constructor's own vocabulary.
-    this.state.ssrSeedPlan = { ...plan, steps: plan.steps.map(step => {
-      if (step.kind !== 'derived' || !step.widened) return step
-      const { name, origin, loc } = step
-      if (step.serverRead === false) return { kind: 'unread', name, origin, loc }
-      return { kind: 'refuse', reason: 'unbound-name', name, origin, loc }
-    }) }
+    this.state.ssrSeedPlan = plan
     this.state.envSignalReadersByLocal = new Map()
     this.state.searchParamsLocals = new Set()
     for (const step of this.state.ssrSeedPlan.steps) {
@@ -1067,7 +1063,6 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     this.serverOnly = isServerOnlyComponent(ir, this)
     this.state.errors = []
     this.state.referencedDerivedConsts = new Set()
-    this.state.templateReadRootFields = new Set()
     this.state.templateVarCounter = 0
     this.state.pendingChildrenDefines = []
     this.state.refusedLoopArrayConsts = new Set()
@@ -1790,6 +1785,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     )
     return {
       paramNames,
+      serverReadParams: childServerReadParams(ir),
       restBagField: restBagFieldName,
       restBagSpreadFields,
       ...objectParamShapes,
@@ -2037,27 +2033,12 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     return desired
   }
 
-  /**
-   * `preserveTemplateReadRootFields` is set ONLY by `generate()`'s own
-   * internal call below — `templateReadRootFields` is an observation log
-   * `renderNode` populated moments ago while rendering THIS SAME
-   * component's template body, and this call needs to read that log back,
-   * not a freshly emptied one. Every other caller (the standalone public
-   * entry point `test-render.ts` calls directly on an already-`generate()`d
-   * adapter for a sibling/child IR, and this file's own unit tests) omits
-   * it and gets the set reset fresh — otherwise a stale log left over from
-   * whichever OTHER component `generate()` rendered last would silently
-   * narrow #2700's BF101 refusal to a false negative (pullfrog review, PR
-   * #2818). `referencedDerivedConsts` is such a log too, but the struct's
-   * fields come from it, so those callers get the one this component's own
-   * `generate()` recorded (`derivedConstReadsByComponent`, #3737).
-   */
-  generateTypes(ir: ComponentIR, preserveTemplateReadRootFields = false): string | null {
+  /** When called by generate(), keep the observations from the current render. */
+  generateTypes(ir: ComponentIR, preserveRenderReads = false): string | null {
     this.ensureCrossFileChildShapes(ir.metadata.imports)
     this.state.usesHtmlTemplate = false
     this.state.usesFmt = false
-    if (!preserveTemplateReadRootFields) {
-      this.state.templateReadRootFields = new Set()
+    if (!preserveRenderReads) {
       this.state.refusedLoopArrayConsts = new Set()
       // The derived consts THIS component's template read, not the ones the
       // last rendered component left behind (#3737).
@@ -2823,6 +2804,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     }
 
     emitMemoFieldInits(this.emitCtx, lines, ir, propFallbackVars, propFieldNames)
+    settleGetterAliases(this.emitCtx, propFallbackVars)
 
     // Computed derived-const fields (`Root: func() string { … }()`), matching
     // `generatePropsStruct`.
@@ -3109,7 +3091,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
         }
       }
       const inputProps = { name: child.name, props: child.props.filter(p => p.name !== 'key'), children: child.children }
-      for (const { goField, goValue, coerce } of lowerChildInputFields(this.childInputHost, inputProps, ir, propFallbackVars).fields) {
+      for (const { goField, goValue, coerce } of lowerStaticChildInputFields(this.childInputHost, inputProps, ir, propFallbackVars, child.rowScope)) {
         lines.push(`\t\t\t${this.childInputField(child.name, goField, goValue, coerce)},`)
       }
       // JSX children → the child slot's `Children` input. Plain text uses
@@ -3218,6 +3200,8 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
       if (goExpr) {
         lines.push(`\t\t${slot.slotId}: ${goExpr},`)
       } else {
+        const getter = slot.parsed && getterCallName(slot.parsed)
+        if (getter && (this.state.hasSeedRefusal('signal', getter) || this.state.hasSeedRefusal('memo', getter))) continue
         this.state.errors.push({
           code: 'BF101',
           severity: 'error',
@@ -3411,7 +3395,14 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     if (!field) return null
     if (field.signal && !signalLoopRows(this.emitCtx, field.signal, ir.metadata.propsParams)) return null
     const expr = field.seed(propFallbackVars)
-    return expr === null ? null : { expr, goType: field.signal ? field.goType : null }
+    if (expr === null) return null
+    if (field.signal) return { expr, goType: field.goType }
+    if (field.goType !== 'interface{}' && field.goType !== '[]any') return { expr, goType: null }
+    const itemType = nested.loopItemType
+    const rowType = this.resolveLoopDatumFields(itemType).length > 0 && itemType
+      ? typeInfoToGo(this.emitCtx, itemType.kind === 'array' ? itemType.elementType ?? itemType : itemType)
+      : null
+    return { expr: rowType ? `bf.Coerce([]${rowType}{}, ${expr})` : `bf.ToSlice(${expr})`, goType: null }
   }
 
   private emitDynamicBodyWrappers(
@@ -4390,7 +4381,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
       // struct-literal lowering can express — fail the whole value, same as
       // any other unsupported member (the consumer keeps its default).
       if (prop.kind === 'spread') return null
-      if (prop.shorthand) return null
+      if (isEventHandlerName(prop.key)) continue
       const goVal = this.lowerProviderMapMemberValue(prop.value, propsParams)
       if (goVal === null) return null
       entries.push(`${JSON.stringify(prop.key)}: ${goVal}`)
@@ -4462,7 +4453,8 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
         )
       }
     }
-    return null
+    const value = node.kind === 'arrow' && node.params.length === 0 ? node.body : node
+    return evalExprGo(this.emitCtx, value, this.state.currentSignals, this.state.currentPropsParams, new Map(), new Set())
   }
 
   private resolveDynamicPropValue(
@@ -5488,7 +5480,6 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
    * in (`CompileState.propKeyFields`), not a local alias of the same name.
    */
   private propKeyFieldRef(key: string): string {
-    this.state.templateReadRootFields.add(key)
     return `${this.rootRefPrefix()}${this.state.propKeyFields.get(key) ?? capitalizeFieldName(key)}`
   }
 
@@ -5501,7 +5492,6 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
    */
   private rootFieldRef(name: string): string {
     const resolved = this.resolveRootFieldAlias(name)
-    this.state.templateReadRootFields.add(resolved)
     const prefix = this.rootRefPrefix()
     // The rest bag's field is `restBagField`'s, not always `Capitalize(name)`.
     const field = this.state.restBagField && resolved === this.state.restPropsName
@@ -5535,7 +5525,6 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
    * against the current row's type instead of root.
    */
   private filterRootFieldRef(name: string): string {
-    this.rootFieldRef(name)
     return `${this.rootRefPrefix(true)}${capitalizeFieldName(this.resolveRootFieldAlias(name))}`
   }
 
@@ -8309,4 +8298,15 @@ function escapeGoTemplateString(s: string): string {
 function readsTemplateVariable(content: string, name: string): boolean {
   const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
   return new RegExp(`${escaped}(?![A-Za-z0-9_])`).test(content)
+}
+
+function childServerReadParams(ir: Pick<ComponentIR, 'metadata' | 'root'>): Set<string> {
+  const reads = new Set<string>()
+  const params = new Map(ir.metadata.propsParams.map(param => [param.name, param.sourceName ?? param.name]))
+  walkServerReads(ir as ComponentIR, () => {}, {
+    visitProp(name) {
+      reads.add(params.get(name) ?? name)
+    },
+  })
+  return reads
 }

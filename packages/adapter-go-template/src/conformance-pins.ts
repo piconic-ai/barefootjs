@@ -10,6 +10,9 @@
 import type { ConformancePins } from '@barefootjs/jsx'
 
 export const conformancePins: ConformancePins = {
+  'server-value-extra-go-rule-child-prop-refusal': [{ code: 'BF101', severity: 'error', limitation: 'go-constructor-child-prop' }],
+  'server-value-extra-go-rule-memo-refusal': [{ code: 'BF101', severity: 'error', limitation: 'go-constructor-nested-method' }],
+  'server-value-extra-go-rule-signal-refusal': [{ code: 'BF101', severity: 'error', limitation: 'go-constructor-nested-method' }],
   // Server-read seeds refused by the settled plan.
   'memo-typeof-block-statements': [{ code: 'BF101', severity: 'error', limitation: 'statement-body' }],
   'module-const-array-spread-unresolved': [{ code: 'BF101', severity: 'error', limitation: 'unbound-name' }],
@@ -92,12 +95,6 @@ export const conformancePins: ConformancePins = {
   'strict-equality-nullable-array-element': [{ code: 'BF101', severity: 'error', limitation: 'array-self-equality' }],
   // The props constructor applies the default before any read, so a
   // `/* @client */` read site doesn't avoid the refusal: no escape twin.
-  'destructure-default-body-renamed-computed-array': [
-    { code: 'BF101', severity: 'error', limitation: 'destructure-default-computed-array', unescapable: true },
-  ],
-  'destructure-default-param-computed-array': [
-    { code: 'BF101', severity: 'error', limitation: 'destructure-default-computed-array', unescapable: true },
-  ],
   'callback-index-param': [{ code: 'BF101', severity: 'error', limitation: 'callback-index-param' }],
   'filter-index-param-loop': [{ code: 'BF021', severity: 'error', limitation: 'callback-index-param' }],
   'sort-opaque-comparator': [{ code: 'BF101', severity: 'error', limitation: 'callback-outside-evaluator' }],

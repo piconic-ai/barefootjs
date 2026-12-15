@@ -18,17 +18,16 @@
  * - {@link emitMemoFieldInits} — each memo field's seed.
  */
 
-import { isElidedFactoryGetter, type ComponentIR, type SourceLocation } from '@barefootjs/jsx'
+import { isElidedFactoryGetter, type ComponentIR } from '@barefootjs/jsx'
 
 import type { GoEmitContext } from '../emit-context.ts'
-import { resolveSignalParsedThroughSeedPlan } from '../lib/compile-state.ts'
+import { finishConstructorSeed } from '../value/static-constructor-value.ts'
 import { applyGoFallback } from '../lib/go-emit.ts'
 import { GO_KEYWORDS, capitalizeFieldName } from '../lib/go-naming.ts'
 import { propsFieldName } from '../lib/props-field-names.ts'
 import type { PropFallbackVar } from '../lib/types.ts'
 import { filterArmEarlierSiblingRefs, memoPropFallback } from '../memo/memo-compute.ts'
 import { getterFieldRepresentation, sharedFieldFallbackVar, signalConstructorSeed } from '../type/state-fields.ts'
-import { jsLiteralToGo } from '../value/value-lowering.ts'
 import { defaultedBindingGo, resolvePropGoType, seedPassthroughPropName } from './prop-types.ts'
 
 /**
@@ -99,9 +98,10 @@ export function hoistSiblingMemoLocals(
     if (!field) continue
     const { goType } = field
     const value = field.seed(propFallbackVars, true)
+    if (value === null) continue
     let localName = `memo${capitalizeFieldName(memo.name)}`
     while (GO_KEYWORDS.has(localName)) localName += '_'
-    lines.push(`\tvar ${localName} ${goType}${value === null ? '' : ` = ${value}`}`)
+    lines.push(`\tvar ${localName} ${goType} = ${value}`)
     ctx.state.hoistedMemoLocals.set(memo.name, localName)
   }
   lines.push('')
@@ -197,7 +197,8 @@ export function emitPropFieldInits(
           `\t\t${fieldName}: func() interface{} { v := interface{}(in.${inputField}); if bf.IsNullish(v) { return ${memoFold.goFallback} }; return v }(),`,
         )
       } else {
-        lines.push(`\t\t${fieldName}: ${sharingSignalSeedGo(ctx, ir, param, fieldName, propFallbackVars, propTypeOverrides) ?? `in.${inputField}`},`)
+        const shared = sharingSignalSeedGo(ctx, ir, param, fieldName, propFallbackVars, propTypeOverrides)
+        lines.push(`\t\t${fieldName}: ${shared ?? `in.${inputField}`},`)
       }
     }
     propFieldNames.add(fieldName)
@@ -221,14 +222,17 @@ function sharingSignalSeedGo(
   propFallbackVars: ReadonlyMap<string, PropFallbackVar>,
   propTypeOverrides: Map<string, string>,
 ): string | null {
-  if (resolvePropGoType(ctx, param, propTypeOverrides) !== 'interface{}') return null
   const signal = ir.metadata.signals.find(s =>
     !s.envReader && capitalizeFieldName(s.getter) === fieldName &&
-    s.parsed?.kind === 'logical' && (s.parsed.op === '??' || s.parsed.op === '||') &&
     seedPassthroughPropName(ctx, s.parsed) === param.name,
   )
   if (!signal) return null
-  return signalConstructorSeed(ctx, signal, ir.metadata.propsParams, propFallbackVars, { kind: 'field', goType: 'interface{}' }, {
+  const goType = resolvePropGoType(ctx, param, propTypeOverrides)
+  if (signal.parsed?.kind !== 'logical' || goType !== 'interface{}') {
+    ctx.state.recordSeed('signal', signal.getter)
+    return null
+  }
+  return signalConstructorSeed(ctx, signal, ir.metadata.propsParams, propFallbackVars, { kind: 'field', goType }, {
     nillable: true, record: true,
   })
 }
@@ -252,21 +256,8 @@ export function emitSignalFieldInits(
     if (isElidedFactoryGetter(signal)) continue
     const fieldName = capitalizeFieldName(signal.getter)
     if (propFieldNames.has(fieldName)) continue
-    // Bake against the synthesised struct type if one was inferred for this
-    // untyped object-array signal, else the signal's own type.
-    const bakeType = ctx.state.synthStructTypes.get(signal.getter) ?? signal.type
     const initialValue = getterFieldRepresentation(ctx, signal.getter)?.seed(propFallbackVars, true) ?? null
     if (initialValue !== null) lines.push(`\t\t${fieldName}: ${initialValue},`)
-    const resolvedParsed = resolveSignalParsedThroughSeedPlan(ctx.state, signal)
-    if (resolvedParsed?.kind === 'object-literal' && jsLiteralToGo(ctx, bakeType, resolvedParsed) === null) {
-      const step = ctx.state.ssrSeedPlan.steps.find(s => s.kind === 'derived' && s.origin === 'signal' && s.name === signal.getter)
-      const frees = step?.kind === 'derived' ? step.frees : ctx.state.ssrSeedPlan.staticSignalInputs?.[signal.getter]?.frees
-      if (frees) {
-        const before = ctx.state.errors.length
-        refuseUnbakeableDerivedObjectLiteral(ctx, signal.getter, signal.loc, frees)
-        if (ctx.state.errors.length > before) ctx.state.recordSeed('signal', signal.getter, true, before)
-      }
-    }
   }
 }
 
@@ -293,66 +284,16 @@ export function emitMemoFieldInits(
     }
     const memoValue = getterFieldRepresentation(ctx, memo.name)?.seed(propFallbackVars, true) ?? null
     if (memoValue !== null) lines.push(`\t\t${fieldName}: ${memoValue},`)
-    // No #2700 refusal check here (unlike `emitSignalFieldInits`): the
-    // analyzer deliberately never sets `MemoInfo.parsed` to an
-    // `object-literal` for an object-returning memo body (`() => ({…})`,
-    // `analyzer.ts`'s own docstring — "isn't lowered from the parsed tree
-    // yet") — a pre-existing, unrelated exclusion this fix doesn't touch.
-    // Detecting the shape without `parsed` would mean re-parsing
-    // `memo.computation` as text, which the repo's own convention (see
-    // CLAUDE.md, "Never parse imports... with regex or string matching")
-    // rules out. #2700's own reproduction and fixture are signal-only;
-    // a memo-side refusal is left for whoever lands the "Roadmap A" memo
-    // object-literal `parsed` support this comment references.
   }
 }
 
-/**
- * #2700: a `derived`-classified signal (`SsrSeedPlan`'s classification —
- * an object literal whose free identifiers ALL resolve in scope, e.g.
- * `createSignal({ ...base, done: true })`) whose value the
- * constructor-time baker (`convertInitialValue`) can't reproduce silently
- * keeps the field's Go zero value — that baker is static-only
- * (identifier/member/call operands defer, `parsed-literal-to-go.ts`'s own
- * docstring). Signal-only: the analyzer deliberately never sets
- * `MemoInfo.parsed` to an `object-literal` for an object-returning memo
- * body (`analyzer.ts`'s own docstring — "isn't lowered from the parsed
- * tree yet"), so there is no structural way to reach this check for a
- * memo without re-parsing `computation` as text, which the repo's own
- * convention rules out.
- *
- * Deferring silently is harmless UNLESS the SSR template actually reads
- * the field: a signal that only feeds a spread-attrs bag never reaches
- * here as a false positive because spread bags bake through their own
- * `.Spread_<slot>` route (`emitSpreadBagInits`), never `rootFieldRef` —
- * so `templateReadRootFields` (populated while `generate()` rendered the
- * template, which always precedes `generateTypes`'s call into this
- * function) is the exact structural proxy for "the zero value would
- * actually surface," not merely "the bake failed."
- *
- * Scoped to a NON-EMPTY free set on purpose, not every deferred bake: a
- * fully-static object literal (`createSignal({ id: 'row-1' })`) hits the
- * same `nil` fallback today but is a separate, untracked silent-divergence
- * shape with no fixture of its own — loud-ifying it here would silently
- * widen this fix beyond #2700's actual reproduction (a literal that
- * references a live prop/signal), so it's left for its own issue instead.
- */
-function refuseUnbakeableDerivedObjectLiteral(
-  ctx: GoEmitContext,
-  name: string,
-  loc: SourceLocation,
-  frees: readonly string[],
-): void {
-  if (frees.length === 0) return
-  if (!ctx.state.templateReadRootFields.has(name)) return
-  ctx.state.errors.push({
-    code: 'BF101',
-    severity: 'error',
-    message: `Signal '${name}' is seeded from an object literal that references live value(s) (${frees.join(', ')}) — the Go template adapter bakes object-typed signal values into Go source at New${ctx.state.componentName}Props time, and that baker is static-only (identifier/member/call operands defer), so the SSR template's read of it would see the Go zero value instead of the derived object.`,
-    loc,
-    suggestion: {
-      message: `Wrap each SSR read of '${name}()' in /* @client */ so it renders on the client instead, or pass the already-derived object in as a prop.`,
-      escape: [{ kind: 'client-directive' }],
-    },
-  })
+/** A bare getter alias uses its target's storage and has no constructor field of its own. */
+export function settleGetterAliases(ctx: GoEmitContext, fallbacks: ReadonlyMap<string, PropFallbackVar>): void {
+  for (const [alias, target] of ctx.state.getterAliases) {
+    const step = ctx.state.seedStep('memo', alias)
+    if (step?.kind !== 'derived' || !step.serverRead) continue
+    const field = getterFieldRepresentation(ctx, target)
+    const value = field?.seed(fallbacks) ?? null
+    finishConstructorSeed(ctx, step, value, ctx.state.errors.length, true, step.parsed.kind)
+  }
 }

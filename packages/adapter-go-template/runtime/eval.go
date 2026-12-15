@@ -185,29 +185,48 @@ func EvalNode(node any, env map[string]any) any {
 		return evalObjectLiteral(n["properties"], env)
 
 	case "array-method":
-		// `.includes(x)` / `.join(sep?)` are the `array-method` shapes the
-		// evaluator executes (the JS reference's `evaluate` "array-method" arm,
-		// eval-reference.ts). A nested `.map`/`.filter` is NOT an
-		// `array-method` node — it reaches the `call` case above (it carries
-		// an `arrow` callback, not a plain `args` list). Every other
-		// array/string method (`slice`, `flat`, …) is refused upstream
-		// (BF101) and never reaches here.
-		method, _ := n["method"].(string)
-		rawArgs, _ := n["args"].([]any)
-		if method == "includes" && len(rawArgs) == 1 {
-			return evalIncludes(EvalNode(n["object"], env), EvalNode(rawArgs[0], env))
-		}
-		if method == "join" && len(rawArgs) <= 1 {
-			sep := ","
-			if len(rawArgs) == 1 {
-				sep = evalToString(EvalNode(rawArgs[0], env))
-			}
-			return evalJoin(EvalNode(n["object"], env), sep)
-		}
-		return nil
+		return evalArrayMethod(n, env)
 	}
 	// arrow-fn / higher-order / unsupported: a callback body containing these
 	// is refused upstream (BF101); never reached here.
+	return nil
+}
+
+func evalArrayMethod(n map[string]any, env map[string]any) any {
+	method, _ := n["method"].(string)
+	recv := EvalNode(n["object"], env)
+	rawArgs, _ := n["args"].([]any)
+	args := make([]any, len(rawArgs))
+	for i, arg := range rawArgs {
+		args[i] = EvalNode(arg, env)
+	}
+	switch method {
+	case "includes":
+		if len(args) == 1 {
+			return evalIncludes(recv, args[0])
+		}
+	case "join":
+		if len(args) == 0 {
+			return evalJoin(recv, ",")
+		}
+		if len(args) == 1 {
+			return evalJoin(recv, evalToString(args[0]))
+		}
+	case "at":
+		if len(args) == 1 {
+			return At(recv, args[0])
+		}
+	case "slice":
+		if len(args) == 1 || len(args) == 2 {
+			return Slice(recv, args[0], args[1:]...)
+		}
+	case "toLowerCase":
+		return Lower(recv)
+	case "toUpperCase":
+		return Upper(recv)
+	case "trim":
+		return Trim(recv)
+	}
 	return nil
 }
 

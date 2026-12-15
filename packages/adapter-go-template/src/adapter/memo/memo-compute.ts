@@ -205,7 +205,7 @@ export function filterArmEarlierSiblingRefs(
  */
 export function computeMemoInitialValue(
   ctx: GoEmitContext,
-  memo: { name: string; computation: JsSourceText; deps: string[]; parsed?: ParsedExpr },
+  memo: { name: string; computation: JsSourceText; deps: string[]; parsed?: ParsedExpr; parsedBlock?: ParsedStatement[] },
   signals: { getter: string; initialValue: JsSourceText; type?: TypeInfo; parsed?: ParsedExpr }[],
   propsParams: { name: string; sourceName?: string; type?: TypeInfo; defaultValue?: string }[],
   propFallbackVars: ReadonlyMap<string, PropFallbackVar> = EMPTY_PROP_FALLBACK_VARS,
@@ -252,8 +252,10 @@ export function computeMemoInitialValue(
     goType === undefined ? BOXED_CONSTRUCTOR_VALUE : { kind: 'field', goType },
   )
   if (resolved !== null) return resolved
-  const evaluated = memo.parsed
-    ? evalExprGo(ctx, memo.parsed, signals, propsParams, propFallbackVars, new Set([memo.name]))
+  const step = ctx.state.seedStep('memo', memo.name)
+  const parsed = memo.parsedBlock && step?.kind === 'static' ? undefined : memo.parsed
+  const evaluated = parsed
+    ? evalExprGo(ctx, parsed, signals, propsParams, propFallbackVars, new Set([memo.name]))
     : null
   const typed = evaluated === null ? null : evaluatedAsGoType(evaluated, goType)
   if (typed !== null) return typed
@@ -356,8 +358,7 @@ function evaluatedAsGoSlice(evaluated: string, goType: string): string | null {
  * recognise (#3436), or a child prop value (#3437), such as `u().name ?? 'x'`
  * or `(u().age ?? 0) + 1` over an object signal. A no-argument `toUpperCase` / `toLowerCase` / `trim` call, which
  * the evaluator does not run, wraps the evaluated receiver in its runtime
- * helper. The result is an `any`, so the caller converts it to the memo
- * field's Go type. Null when the body is outside the evaluator's surface or
+ * helper. The caller converts the evaluated result to the destination's Go type. Null when the body is outside the evaluator's surface or
  * reads a name with no SSR value.
  */
 export function evalExprGo(
@@ -368,19 +369,10 @@ export function evalExprGo(
   propFallbackVars: ReadonlyMap<string, PropFallbackVar>,
   resolving: ReadonlySet<string>,
 ): string | null {
-  if (body.kind === 'array-method' && body.args.length === 0) {
-    const helper = STRING_METHOD_HELPER[body.method]
-    if (!helper) return null
-    const recv = evalExprGo(ctx, body.object, signals, propsParams, propFallbackVars, resolving)
-    return recv === null ? null : `bf.${helper}(${recv})`
-  }
-  // `.at(i)`, which the evaluator does not run either, takes the template's
-  // `bf_at` helper: `nil` out of range, as JS reads `undefined`.
-  if (body.kind === 'array-method' && body.method === 'at' && body.args.length === 1) {
-    const recv = evalExprGo(ctx, body.object, signals, propsParams, propFallbackVars, resolving)
-    const index = recv === null ? null : evalExprGo(ctx, body.args[0], signals, propsParams, propFallbackVars, resolving)
-    return index === null ? null : `bf.At(${recv}, ${index})`
-  }
+  const method = body.kind === 'array-method'
+    ? evalDirectMethodGo(body, expr => evalExprGo(ctx, expr, signals, propsParams, propFallbackVars, resolving))
+    : undefined
+  if (method !== undefined) return method
   // `.reduce(fn, init)` / `.reduceRight(fn, init)`, which the evaluator does
   // not run as a nested call, folds through the runtime's `FoldEval` (the
   // template's `bf_reduce_eval`) over the evaluated receiver.
@@ -390,6 +382,31 @@ export function evalExprGo(
   }
   const evaluable = evaluatorBodyGo(ctx, body, new Set(), signals, propsParams, propFallbackVars, resolving)
   return evaluable === null ? null : `bf.EvalExpr("${escapeGoString(evaluable.json)}", ${evaluable.env})`
+}
+
+function evalDirectMethodGo(
+  body: Extract<ParsedExpr, { kind: 'array-method' }>,
+  evaluate: (expr: ParsedExpr) => string | null,
+): string | null | undefined {
+  const helper = directMethodHelper(body.method, body.args.length)
+  if (helper === undefined) return
+  const recv = evaluate(body.object)
+  const args = body.args.map(evaluate)
+  if (recv === null || args.some(arg => arg === null)) return null
+  return `bf.${helper}(${[recv, ...args].join(', ')})`
+}
+
+function directMethodHelper(method: string, arity: number): string | undefined {
+  if (arity === 0) return STRING_METHOD_HELPER[method]
+  if (arity !== 1) return
+  if (method === 'at') return 'At'
+  if (method === 'split') return 'Split'
+}
+
+function supportsGoEvalMethod(method: string, arity: number): boolean {
+  if (Object.hasOwn(STRING_METHOD_HELPER, method)) return arity === 0
+  if (method === 'at') return arity === 1
+  return method === 'slice' && (arity === 1 || arity === 2)
 }
 
 /**
@@ -414,10 +431,10 @@ function evaluatorBodyGo(
   // The evaluator reads every nil as `null`: a typed operand reads its own
   // nil first (the nil-reading rewrite, #3824 step 4).
   const materialized = materializeGetterCalls(rewriteNilReadingsDeep(body, ctx.operandTyping()), knownGetterNames)
-  const json = serializeParsedExpr(materialized)
+  const json = serializeParsedExpr(materialized, supportsGoEvalMethod)
   if (json === null) return null
   const entries: string[] = []
-  for (const name of freeVarsInBody(materialized, params)) {
+  for (const name of freeVarsInBody(materialized, params, supportsGoEvalMethod)) {
     if (name === 'undefined') continue
     const goExpr = evalEnvValueGo(ctx, name, signals, propsParams, propFallbackVars, resolving)
     if (goExpr === null) return null
@@ -465,8 +482,10 @@ function signalSeedValueGo(
   signalType: TypeInfo | undefined,
   destination: ConstructorDestination,
   mode?: 'evaluator' | 'string',
+  resolving?: ReadonlySet<string>,
 ): string | null {
   return signalConstructorSeed(ctx, signal, propsParams, propFallbackVars, destination, {
+    resolving,
     lower: (typedSignal, onDrop) => {
       // Preserve source keys and absent members when a literal enters the evaluator.
       const parsed = signal.parsed
@@ -648,6 +667,7 @@ function evalEnvValueGo(
   propFallbackVars: ReadonlyMap<string, PropFallbackVar>,
   resolving: ReadonlySet<string>,
 ): string | null {
+  if (resolving.has(name)) return null
   const field = getterFieldRepresentation(ctx, name)
   if (field?.aggregate !== undefined) return field.forward(propFallbackVars, BOXED_CONSTRUCTOR_VALUE, true)
   let goExpr: string | null = null
@@ -655,9 +675,10 @@ function evalEnvValueGo(
   const memo = (ctx.state.currentMemos ?? []).find(m => m.name === name)
   const param = propsParams.find(p => p.name === name)
   if (signal) {
-    goExpr = signalSeedValueGo(ctx, signal, propsParams, propFallbackVars, signal.type, BOXED_CONSTRUCTOR_VALUE, 'evaluator')
+    if (ctx.state.seedStep('signal', name)?.kind === 'refuse') return null
+    goExpr = signalSeedValueGo(ctx, signal, propsParams, propFallbackVars, signal.type, BOXED_CONSTRUCTOR_VALUE, 'evaluator', resolving)
   } else if (memo) {
-    if (resolving.has(memo.name)) return null
+    if (ctx.state.seedStep('memo', name)?.kind === 'refuse') return null
     goExpr = memoEnvValueGo(ctx, memo, signals, propsParams, propFallbackVars, new Set([...resolving, memo.name]))
   } else if (param) {
     // The binding itself, with its destructure default. A hoisted
@@ -682,7 +703,7 @@ function evalEnvValueGo(
     // exactly the keys the caller passed (#3851).
     goExpr = `in.${ctx.state.restBagField ?? capitalizeFieldName(name)}`
   }
-  return goExpr
+  return goExpr ?? ctx.resolveModuleStringConst(name)
 }
 
 /**
@@ -737,8 +758,12 @@ function memoEnvValueGo(
   // An env entry is untyped, so a memo over a boxed dependent-default prop
   // is evaluated rather than built from its typed shapes (#3531).
   const boxed = memo.parsed !== undefined && readsBoxedDependentDefaultProp(ctx, memo.parsed)
-  return (boxed ? null : computeMemoInitialValueOrNull(ctx, memo, signals, propsParams, propFallbackVars, resolving)) ??
-    (memo.parsed ? evalExprGo(ctx, memo.parsed, signals, propsParams, propFallbackVars, resolving) : null)
+  const step = ctx.state.seedStep('memo', memo.name)
+  const parsed = step?.kind === 'derived' ? step.parsed : memo.parsed
+  return constructorSeed(ctx, 'memo', memo.name, BOXED_CONSTRUCTOR_VALUE, () =>
+    (boxed ? null : computeMemoInitialValueOrNull(ctx, memo, signals, propsParams, propFallbackVars, resolving)) ??
+    (parsed ? evalExprGo(ctx, parsed, signals, propsParams, propFallbackVars, resolving) : null),
+  { record: false, evaluate: false, preferStatic: memo.parsedBlock !== undefined })
 }
 
 /**
@@ -1433,6 +1458,11 @@ function resolveStringConcatChainGo(
     // A memo that is itself such a chain (`label = () => s() + '!'`).
     const memo = ctx.state.currentMemos?.find(m => m.name === getter)
     if (memo?.parsed) {
+      const settled = ctx.state.seedStep('memo', memo.name)
+      if (memo.parsedBlock && settled?.kind === 'static' && settled.serverRead) {
+        return constructorSeed(ctx, 'memo', memo.name, { kind: 'field', goType: 'string' }, () => null,
+          { record: false, preferStatic: true })
+      }
       const chain = resolveStringConcatChainGo(ctx, memo.parsed, signals, propsParams, propFallbackVars, propRef, inner)
       return chain === null ? null : `(${chain})`
     }
@@ -1560,7 +1590,7 @@ export function resolveGetterValueAsGo(
     return constructorSeed(ctx, 'memo', memo.name, destination, () =>
       computeMemoInitialValueOrNull(
         ctx, memo, signals, propsParams, propFallbackVars, new Set([...resolving, memo.name]), destination,
-      ), { record: false })
+      ), { record: false, preferStatic: memo.parsedBlock !== undefined, fallbacks: propFallbackVars })
   }
   const param = propsParams.find(p => p.name === name)
   if (param) {

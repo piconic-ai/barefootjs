@@ -51,21 +51,21 @@ export function T(props: { b?: string; a?: string }) {
     expect(b).toBeGreaterThan(a)
   })
 
-  test('a default reading a const that the constructor cannot build is refused', () => {
-    const { errors } = compile(`
+  test('evaluates a destructure default with a nested string method', () => {
+    const { errors, types } = compile(`
 export function T(props: { b?: string }) {
   const L = 'x'
   const { b = (L + '!').toUpperCase() + L } = props
   return <p>{b}</p>
 }
 `)
-    expect(errors).toEqual([
-      "BF101 The default of prop 'b' reads an earlier prop, a const or a function in a shape the Go template adapter can't apply in the props constructor",
-    ])
+    expect(errors).toEqual([])
+    expect(types).toContain('toUpperCase')
+    expect(types).toContain('bf.EvalExpr(')
   })
 
   test('a default naming a function is left to the client, not refused', () => {
-    const { errors } = compile(`
+    const { errors, types } = compile(`
 'use client'
 const noop = () => {}
 export function T({ onDone = noop }: { onDone?: () => void }) {
