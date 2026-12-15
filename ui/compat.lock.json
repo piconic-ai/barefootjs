@@ -12581,14 +12581,6 @@
           }
         }
       },
-      "memo-over-array-const-index": {
-        "go-template": {
-          "kind": "render",
-          "limitations": [
-            "memo-array-literal-element-read"
-          ]
-        }
-      },
       "memo-typeof-block-return": {
         "blade": {
           "kind": "refusal",
@@ -23674,6 +23666,14 @@
           ]
         }
       },
+      "server-value-extra-static-inline-object-child-prop": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "go-inline-object-settled-getter-omitted"
+          ]
+        }
+      },
       "server-value-extra-static-object-spread": {
         "go-template": {
           "kind": "refusal",
@@ -24309,14 +24309,6 @@
             "state": "escapable",
             "twin": "server-value-memo-body-local-array-relational-client"
           }
-        }
-      },
-      "server-value-memo-body-module-element": {
-        "go-template": {
-          "kind": "render",
-          "limitations": [
-            "memo-array-literal-element-read"
-          ]
         }
       },
       "server-value-memo-body-module-helper-argument": {
@@ -30020,10 +30012,6 @@
         "description": "A memo reading a const member that applies typeof renders the type name (#3981)",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-object-body-reads-typeof-const.ts"
       },
-      "memo-over-array-const-index": {
-        "description": "A memo over an element of an array const, and over the length of a nested one (#3953)",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-over-array-const-index.ts"
-      },
       "memo-typeof-block-return": {
         "description": "A block memo returning typeof of a prop renders the type name (#3981)",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-typeof-block-return.ts"
@@ -30564,6 +30552,10 @@
         "description": "A descendant calls a provider getter that reads a prop-derived memo",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-provider-getter-seed.ts"
       },
+      "server-value-extra-static-inline-object-child-prop": {
+        "description": "A signal seeded from a module member reaches a child through an inline object prop",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-static-inline-object-child-prop.ts"
+      },
       "server-value-extra-static-object-spread": {
         "description": "A settled object signal supplies an intrinsic spread",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-static-object-spread.ts"
@@ -30595,10 +30587,6 @@
       "server-value-memo-body-local-array-relational": {
         "description": "Read local-array-relational from memo-body during server rendering",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-memo-body-local-array-relational.ts"
-      },
-      "server-value-memo-body-module-element": {
-        "description": "Read module-element from memo-body during server rendering",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-memo-body-module-element.ts"
       },
       "server-value-memo-body-module-helper-argument": {
         "description": "Read module-helper-argument from memo-body during server rendering",
@@ -32690,6 +32678,19 @@
         "go-template"
       ]
     },
+    "go-inline-object-settled-getter-omitted": {
+      "title": "An inline object child prop contains a settled signal getter",
+      "kind": "silent",
+      "given": "an inline object passed to a child contains a getter of a settled signal",
+      "expected": "the child renders the getter value from its input object",
+      "actual": "omits the getter value from the child Input, so the child renders empty",
+      "fixtures": [
+        "server-value-extra-static-inline-object-child-prop"
+      ],
+      "adapters": [
+        "go-template"
+      ]
+    },
     "go-nested-inherited-date-member": {
       "title": "A Date member inherited or intersected on a nested named type",
       "kind": "silent",
@@ -32986,20 +32987,6 @@
         "pebble",
         "twig",
         "xslate"
-      ]
-    },
-    "memo-array-literal-element-read": {
-      "title": "A memo reading an element of an array literal by a literal index",
-      "kind": "silent",
-      "given": "a `createMemo` whose body reads an element of an array literal, written in place or held by a component- or module-scope const (`local[1]`, `grid[0].length`)",
-      "expected": "the memo holds the element (or its length) in the server HTML",
-      "actual": "renders the memo empty, or `0` where the field is numeric",
-      "fixtures": [
-        "memo-over-array-const-index",
-        "server-value-memo-body-module-element"
-      ],
-      "adapters": [
-        "go-template"
       ]
     },
     "memo-void-operand": {

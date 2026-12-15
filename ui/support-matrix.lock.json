@@ -1158,12 +1158,6 @@
               ]
             },
             {
-              "fixture": "memo-over-array-const-index",
-              "limitations": [
-                "memo-array-literal-element-read"
-              ]
-            },
-            {
               "fixture": "module-const-array-method-call",
               "limitations": [
                 "module-const-array-method-call"
@@ -1275,12 +1269,6 @@
               "fixture": "server-value-memo-body-local-array-relational",
               "limitations": [
                 "statement-body"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-module-element",
-              "limitations": [
-                "memo-array-literal-element-read"
               ]
             },
             {
@@ -15043,12 +15031,6 @@
               ]
             },
             {
-              "fixture": "memo-over-array-const-index",
-              "limitations": [
-                "memo-array-literal-element-read"
-              ]
-            },
-            {
               "fixture": "memo-typeof-block-return",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -15667,6 +15649,12 @@
               ]
             },
             {
+              "fixture": "server-value-extra-static-inline-object-child-prop",
+              "limitations": [
+                "go-inline-object-settled-getter-omitted"
+              ]
+            },
+            {
               "fixture": "server-value-extra-static-object-spread",
               "limitations": [
                 "settled-intrinsic-spread"
@@ -15712,12 +15700,6 @@
               "fixture": "server-value-memo-body-local-array-relational",
               "limitations": [
                 "statement-body"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-module-element",
-              "limitations": [
-                "memo-array-literal-element-read"
               ]
             },
             {
@@ -27447,12 +27429,6 @@
               ]
             },
             {
-              "fixture": "memo-over-array-const-index",
-              "limitations": [
-                "memo-array-literal-element-read"
-              ]
-            },
-            {
               "fixture": "memo-typeof-block-return",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -28209,6 +28185,12 @@
               ]
             },
             {
+              "fixture": "server-value-extra-static-inline-object-child-prop",
+              "limitations": [
+                "go-inline-object-settled-getter-omitted"
+              ]
+            },
+            {
               "fixture": "server-value-extra-static-object-spread",
               "limitations": [
                 "settled-intrinsic-spread"
@@ -28254,12 +28236,6 @@
               "fixture": "server-value-memo-body-local-array-relational",
               "limitations": [
                 "statement-body"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-module-element",
-              "limitations": [
-                "memo-array-literal-element-read"
               ]
             },
             {
@@ -40388,12 +40364,6 @@
               ]
             },
             {
-              "fixture": "memo-over-array-const-index",
-              "limitations": [
-                "memo-array-literal-element-read"
-              ]
-            },
-            {
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -41024,6 +40994,12 @@
               ]
             },
             {
+              "fixture": "server-value-extra-static-inline-object-child-prop",
+              "limitations": [
+                "go-inline-object-settled-getter-omitted"
+              ]
+            },
+            {
               "fixture": "server-value-extra-static-object-spread",
               "limitations": [
                 "settled-intrinsic-spread"
@@ -41057,12 +41033,6 @@
               "fixture": "server-value-memo-body-local-array-relational",
               "limitations": [
                 "statement-body"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-module-element",
-              "limitations": [
-                "memo-array-literal-element-read"
               ]
             },
             {
@@ -52635,12 +52605,6 @@
               ]
             },
             {
-              "fixture": "memo-over-array-const-index",
-              "limitations": [
-                "memo-array-literal-element-read"
-              ]
-            },
-            {
               "fixture": "memo-typeof-child-prop",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -53175,6 +53139,12 @@
               ]
             },
             {
+              "fixture": "server-value-extra-static-inline-object-child-prop",
+              "limitations": [
+                "go-inline-object-settled-getter-omitted"
+              ]
+            },
+            {
               "fixture": "server-value-extra-static-object-spread",
               "limitations": [
                 "settled-intrinsic-spread"
@@ -53208,12 +53178,6 @@
               "fixture": "server-value-memo-body-local-array-relational",
               "limitations": [
                 "statement-body"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-module-element",
-              "limitations": [
-                "memo-array-literal-element-read"
               ]
             },
             {
@@ -61603,6 +61567,12 @@
               "fixture": "server-value-extra-provider-getter-seed",
               "limitations": [
                 "go-provider-value-consumer-empty"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-static-inline-object-child-prop",
+              "limitations": [
+                "go-inline-object-settled-getter-omitted"
               ]
             },
             {
@@ -78991,12 +78961,6 @@
               ]
             },
             {
-              "fixture": "memo-over-array-const-index",
-              "limitations": [
-                "memo-array-literal-element-read"
-              ]
-            },
-            {
               "fixture": "module-const-arrow-helper",
               "limitations": [
                 "module-scope-helper-call"
@@ -83798,12 +83762,6 @@
               ]
             },
             {
-              "fixture": "memo-over-array-const-index",
-              "limitations": [
-                "memo-array-literal-element-read"
-              ]
-            },
-            {
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -84344,6 +84302,12 @@
               ]
             },
             {
+              "fixture": "server-value-extra-static-inline-object-child-prop",
+              "limitations": [
+                "go-inline-object-settled-getter-omitted"
+              ]
+            },
+            {
               "fixture": "server-value-extra-static-object-spread",
               "limitations": [
                 "settled-intrinsic-spread"
@@ -84365,12 +84329,6 @@
               "fixture": "server-value-memo-body-local-array-relational",
               "limitations": [
                 "statement-body"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-module-element",
-              "limitations": [
-                "memo-array-literal-element-read"
               ]
             },
             {
@@ -92381,12 +92339,6 @@
               ]
             },
             {
-              "fixture": "memo-over-array-const-index",
-              "limitations": [
-                "memo-array-literal-element-read"
-              ]
-            },
-            {
               "fixture": "module-const-iife-nested-call",
               "limitations": [
                 "const-iife-unlowered"
@@ -92426,12 +92378,6 @@
               "fixture": "server-value-extra-module-object-identity",
               "limitations": [
                 "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-module-element",
-              "limitations": [
-                "memo-array-literal-element-read"
               ]
             },
             {
