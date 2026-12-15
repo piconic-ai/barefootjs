@@ -636,6 +636,16 @@ function settledValueType(value: unknown): OperandType {
   return type === 'function' || type === 'symbol' || type === 'bigint' || type === 'undefined' ? 'unknown' : type
 }
 
+function distinctCandidates<T, U = unknown>(
+  sources: readonly T[],
+  collect: (source: T, add: (candidate: U) => void) => void,
+): readonly U[] {
+  const candidates = new Set<U>()
+  const add = (candidate: U) => { candidates.add(candidate) }
+  for (const source of sources) collect(source, add)
+  return [...candidates]
+}
+
 /** Walk the same member/index reads regardless of what supplied the receiver.
  *  Undefined means the read is not settled; an undefined value is a candidate. */
 function settledRead(expr: ParsedExpr, scope: BindingScope, settled: ReadonlyMap<string, unknown>): readonly unknown[] | undefined {
@@ -651,7 +661,9 @@ function settledRead(expr: ParsedExpr, scope: BindingScope, settled: ReadonlyMap
   if (expr.kind !== 'member' && expr.kind !== 'index-access') return undefined
   const values = settledRead(expr.object, scope, settled)
   if (!values) return undefined
-  if (expr.kind === 'member') return values.map(value => readSettledMember(value, expr.property))
+  if (expr.kind === 'member') {
+    return distinctCandidates(values, (value, add) => add(readSettledMember(value, expr.property)))
+  }
   return readSettledIndices(values, expr.index, scope, settled)
 }
 
@@ -662,13 +674,24 @@ function readSettledIndices(
   settled: ReadonlyMap<string, unknown>,
 ): readonly unknown[] | undefined {
   const key = staticIndexKey(index)
-  if (key !== null) return values.map(value => readSettledMember(value, key))
+  if (key !== null) {
+    return distinctCandidates(values, (value, add) => add(readSettledMember(value, key)))
+  }
   const keys = settledRead(index, scope, settled)
   if (keys && keys.every(key => key === null || typeof key !== 'object')) {
-    return values.flatMap(value => keys.map(key => readSettledMember(value, String(key))))
+    const propertyKeys = distinctCandidates<unknown, string>(keys, (key, add) => add(String(key)))
+    return distinctCandidates(values, (value, add) => {
+      for (const propertyKey of propertyKeys) add(readSettledMember(value, propertyKey))
+    })
   }
   // A dynamic key on a settled array can read an element, length, or a missing key.
-  if (values.every(Array.isArray)) return values.flatMap(items => [...items, items.length, undefined])
+  if (values.every(Array.isArray)) {
+    return distinctCandidates(values, (items, add) => {
+      for (const item of items) add(item)
+      add(items.length)
+      add(undefined)
+    })
+  }
   return undefined
 }
 
@@ -679,7 +702,9 @@ function settledRowRead(
   if (!row) return undefined
   const arrays = settledRead(row.array, row.outside, settled)
   if (!arrays?.every(Array.isArray)) return undefined
-  return arrays.flatMap((items: readonly unknown[]) => items.map(item => readSettledPath(item, row.segments)))
+  return distinctCandidates(arrays, (items: readonly unknown[], add) => {
+    items.forEach(item => add(readSettledPath(item, row.segments)))
+  })
 }
 
 function readSettledPath(value: unknown, segments: readonly RowPathSegment[]): unknown {
