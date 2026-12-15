@@ -2049,6 +2049,8 @@ import { fixture as staticMatrixEmptyEdges } from './server-value-extra/server-v
 import { fixture as staticMatrixBooleansInRows } from './server-value-extra/server-value-extra-static-object-matrix-booleans-in-rows'
 import { fixture as staticMatrixNullRows } from './server-value-extra/server-value-extra-static-object-matrix-null-rows'
 import { fixture as staticMatrixCaseKeys } from './server-value-extra/server-value-extra-static-object-matrix-case-keys'
+import { fixture as staticMatrixCaseKeysSpread } from './server-value-extra/server-value-extra-static-object-matrix-case-keys-spread'
+import { fixture as staticMatrixCaseKeysForward } from './server-value-extra/server-value-extra-static-object-matrix-case-keys-forward'
 import { fixture as staticInlineObjectChildProp } from './server-value-extra/server-value-extra-static-inline-object-child-prop'
 import { fixture as earlierMemoSignal } from './server-value-extra/server-value-extra-earlier-memo-signal'
 import { fixture as moduleObjectIdentity } from './server-value-extra/server-value-extra-module-object-identity'
@@ -2100,6 +2102,8 @@ export const jsxFixtures: JSXFixture[] = [
   staticMatrixBooleansInRows,
   staticMatrixNullRows,
   staticMatrixCaseKeys,
+  staticMatrixCaseKeysSpread,
+  staticMatrixCaseKeysForward,
   staticInlineObjectChildProp,
   earlierMemoSignal,
   moduleObjectIdentity,

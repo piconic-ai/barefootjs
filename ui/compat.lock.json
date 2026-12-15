@@ -425,6 +425,7 @@
               "destructure-default-reads-component-state",
               "dynamic-text-in-style-script-element",
               "foreign-rcdata-dynamic-child",
+              "go-struct-field-name-collision",
               "loop-row-child-children-attrs-frozen",
               "loop-row-child-forwarded-row-prop-no-rebuild",
               "loop-row-child-scalar-row-nested-component",
@@ -926,6 +927,7 @@
               "destructure-default-reads-component-state",
               "dynamic-text-in-style-script-element",
               "foreign-rcdata-dynamic-child",
+              "go-struct-field-name-collision",
               "loop-row-child-children-attrs-frozen",
               "loop-row-child-forwarded-row-prop-no-rebuild",
               "loop-row-child-scalar-row-nested-component",
@@ -1555,6 +1557,7 @@
               "destructure-default-reads-component-state",
               "dynamic-text-in-style-script-element",
               "foreign-rcdata-dynamic-child",
+              "go-struct-field-name-collision",
               "loop-row-child-children-attrs-frozen",
               "loop-row-child-forwarded-row-prop-no-rebuild",
               "loop-row-child-scalar-row-nested-component",
@@ -3202,6 +3205,7 @@
               "destructure-default-reads-component-state",
               "dynamic-text-in-style-script-element",
               "foreign-rcdata-dynamic-child",
+              "go-struct-field-name-collision",
               "loop-row-child-children-attrs-frozen",
               "loop-row-child-forwarded-row-prop-no-rebuild",
               "loop-row-child-scalar-row-nested-component",
@@ -3682,6 +3686,7 @@
               "destructure-default-reads-component-state",
               "dynamic-text-in-style-script-element",
               "foreign-rcdata-dynamic-child",
+              "go-struct-field-name-collision",
               "loop-row-child-children-attrs-frozen",
               "loop-row-child-forwarded-row-prop-no-rebuild",
               "loop-row-child-scalar-row-nested-component",
@@ -23674,6 +23679,20 @@
           ]
         }
       },
+      "server-value-extra-static-object-matrix-case-keys-forward": {
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "go-struct-field-name-collision"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        }
+      },
       "server-value-extra-static-object-spread": {
         "go-template": {
           "kind": "refusal",
@@ -30556,6 +30575,10 @@
         "description": "A signal seeded from a module member reaches a child through an inline object prop",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-static-inline-object-child-prop.ts"
       },
+      "server-value-extra-static-object-matrix-case-keys-forward": {
+        "description": "Forwarding a settled object to a child keeps differently cased properties distinct",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-static-object-matrix-case-keys-forward.ts"
+      },
       "server-value-extra-static-object-spread": {
         "description": "A settled object signal supplies an intrinsic spread",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-static-object-spread.ts"
@@ -32742,6 +32765,22 @@
       ],
       "adapters": [
         "go-template"
+      ]
+    },
+    "go-struct-field-name-collision": {
+      "title": "Distinct object keys that share a Go struct field name are refused",
+      "kind": "refusal",
+      "given": "a settled object passed to a required child prop declared as an object type with both Label and label keys",
+      "expected": "the child preserves the original keys and reads the missing lowercase label as undefined",
+      "actual": "the compiler refuses with BF101",
+      "fixtures": [
+        "server-value-extra-static-object-matrix-case-keys-forward"
+      ],
+      "adapters": [
+        "go-template"
+      ],
+      "diagnostics": [
+        "BF101"
       ]
     },
     "imported-helper-initial-value": {

@@ -76,6 +76,7 @@ describe('compileForCompat', () => {
           'destructure-default-reads-component-state',
           'dynamic-text-in-style-script-element',
           'foreign-rcdata-dynamic-child',
+          'go-struct-field-name-collision',
           'loop-row-child-children-attrs-frozen',
           'loop-row-child-forwarded-row-prop-no-rebuild',
           'loop-row-child-scalar-row-nested-component',

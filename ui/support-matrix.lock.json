@@ -15655,6 +15655,12 @@
               ]
             },
             {
+              "fixture": "server-value-extra-static-object-matrix-case-keys-forward",
+              "limitations": [
+                "go-struct-field-name-collision"
+              ]
+            },
+            {
               "fixture": "server-value-extra-static-object-spread",
               "limitations": [
                 "settled-intrinsic-spread"
@@ -28188,6 +28194,12 @@
               "fixture": "server-value-extra-static-inline-object-child-prop",
               "limitations": [
                 "go-inline-object-settled-getter-omitted"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-static-object-matrix-case-keys-forward",
+              "limitations": [
+                "go-struct-field-name-collision"
               ]
             },
             {
@@ -41000,6 +41012,12 @@
               ]
             },
             {
+              "fixture": "server-value-extra-static-object-matrix-case-keys-forward",
+              "limitations": [
+                "go-struct-field-name-collision"
+              ]
+            },
+            {
               "fixture": "server-value-extra-static-object-spread",
               "limitations": [
                 "settled-intrinsic-spread"
@@ -48417,6 +48435,12 @@
               ]
             },
             {
+              "fixture": "server-value-extra-static-object-matrix-case-keys-forward",
+              "limitations": [
+                "go-struct-field-name-collision"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-at-or",
               "limitations": [
                 "static-seed-fallback-over-unresolved"
@@ -53142,6 +53166,12 @@
               "fixture": "server-value-extra-static-inline-object-child-prop",
               "limitations": [
                 "go-inline-object-settled-getter-omitted"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-static-object-matrix-case-keys-forward",
+              "limitations": [
+                "go-struct-field-name-collision"
               ]
             },
             {
@@ -61573,6 +61603,12 @@
               "fixture": "server-value-extra-static-inline-object-child-prop",
               "limitations": [
                 "go-inline-object-settled-getter-omitted"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-static-object-matrix-case-keys-forward",
+              "limitations": [
+                "go-struct-field-name-collision"
               ]
             },
             {
@@ -84308,6 +84344,12 @@
               ]
             },
             {
+              "fixture": "server-value-extra-static-object-matrix-case-keys-forward",
+              "limitations": [
+                "go-struct-field-name-collision"
+              ]
+            },
+            {
               "fixture": "server-value-extra-static-object-spread",
               "limitations": [
                 "settled-intrinsic-spread"
@@ -90592,6 +90634,12 @@
               "fixture": "server-value-component-const-void-nullish",
               "limitations": [
                 "memo-void-operand"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-static-object-matrix-case-keys-forward",
+              "limitations": [
+                "go-struct-field-name-collision"
               ]
             },
             {

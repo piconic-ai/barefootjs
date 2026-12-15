@@ -23662,6 +23662,43 @@
         "text"
       ]
     },
+    "server-value-extra-static-object-matrix-case-keys-forward": {
+      "kinds": [
+        "call",
+        "identifier",
+        "literal",
+        "logical",
+        "member",
+        "object-literal"
+      ],
+      "axes": [
+        "literal:string",
+        "logical:??"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "server-value-extra-static-object-matrix-case-keys-spread": {
+      "kinds": [
+        "array-literal",
+        "arrow",
+        "call",
+        "identifier",
+        "literal",
+        "logical",
+        "member",
+        "object-literal"
+      ],
+      "axes": [
+        "literal:number",
+        "literal:string",
+        "logical:??"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
     "server-value-extra-static-object-matrix-empty-edges": {
       "kinds": [
         "array-literal",
