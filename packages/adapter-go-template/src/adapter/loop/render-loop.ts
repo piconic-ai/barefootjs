@@ -46,7 +46,7 @@ import { isFieldlessRowType } from '../lib/loop-row-path.ts'
 import { isRowsFieldLoop, type RowsFieldSite } from '../lib/nested-rows-field.ts'
 import { hasNoInputSlot, restBagOverrideFields, routesToRestBag, type ChildComponentShape } from '../lib/types.ts'
 import { loopRowType } from '../type/number-read.ts'
-import { isNillableSeedSignal } from '../type/state-fields.ts'
+import { isNillableSeedSignal, loopGetterField } from '../type/state-fields.ts'
 import { spreadCarriedCallerKey } from '../props/props-spread.ts'
 import { derivedFieldReading } from '../props/derived-field-delivery.ts'
 
@@ -96,6 +96,10 @@ export interface LoopRenderHost {
   loopBindingStack(): Array<Map<string, string>>
   /** A destructure row frame's binding accessors. */
   destructureAccessors(): WeakMap<ScopeFrame, Map<string, string>>
+  /** Whether a receiver is reached through a getter field with source-keyed members. */
+  isSourceKeyedMapChain(node: ParsedExpr): boolean
+  /** Existing scope frames whose rows carry source-keyed maps. */
+  readonly sourceMapRowFrames: WeakSet<ScopeFrame>
   /** `accessor` (of the row binding `name`) as its JS value (`bf_js`) when it may read a `bf.Opt[T]` row field. */
   optBindingRead(name: string, accessor: string): string
   /** Whether `expr` reads a generated struct's `bf.Opt[T]` field (a row's `r.tags`, or a destructured binding of one). */
@@ -177,8 +181,7 @@ function readsJsValuedProp(host: LoopRenderHost, array: ParsedExpr | undefined):
   // A signal seeded whole from such a prop holds the same value
   // (`isNillableSeedSignal`).
   if (array?.kind === 'call' && array.callee.kind === 'identifier' && array.args.length === 0 && !host.scope().isBound(array.callee.name)) {
-    const getter = array.callee.name
-    const signal = state.currentSignals.find(s => s.getter === getter)
+    const signal = loopGetterField(host.ctx, array)?.signal
     return signal !== undefined && isNillableSeedSignal(host.ctx, signal)
   }
   let name: string | null = null
@@ -425,7 +428,10 @@ function renderLoopRow(
   const scopeLoop: LoopBindingSource =
     loop.iterationShape === 'keys' ? { ...loop, param: '', index: loop.param } : { ...loop, rowType }
   const prevScope = host.scope()
+  const rowsLoop = isRowsFieldLoop(loop, prevScope)
+  const sourceMapRows = !rowsLoop && loop.arrayParsed !== undefined && host.isSourceKeyedMapChain(loop.arrayParsed)
   host.setScope(prevScope.enterLoopRow(scopeLoop))
+  if (sourceMapRows) registerSourceMapRow(host, loop)
   // Track Go template loop variables. The range *index* variable needs
   // `$name` notation and goes on `loopVarRefCount` (the range *value*
   // variable's dot-context resolution now comes from `scope` above).
@@ -454,7 +460,6 @@ function renderLoopRow(
   // A child-component loop with no rows field (`isRowsFieldLoop`) ranges over
   // its own array, so its row component is the row root of an element-row
   // loop: it renders through its slot instance and takes the row's key there.
-  const rowsLoop = isRowsFieldLoop(loop, prevScope)
   host.loopWrapperStack().push(rowsLoop)
   const outerRangedRowRoot = host.rangedRowRoot()
   host.setRangedRowRoot(loop.childComponent && !rowsLoop ? loop.children[0] : null)
@@ -507,6 +512,12 @@ function renderLoopRow(
   return { rowType, preambleAssignments, children, itemMarker, rowPath }
 }
 
+function registerSourceMapRow(host: LoopRenderHost, loop: IRLoop): void {
+  const name = loop.paramBindings?.[0]?.name ?? loop.param
+  const row = host.scope().lookup(name)
+  if (row?.depth === 0) host.sourceMapRowFrames.add(row.frame)
+}
+
 /**
  * Bind the loop row's range variables: a destructure param's accessors on the
  * synthetic range var, a `.keys()` param, or the plain range index. Returns
@@ -523,7 +534,10 @@ function bindLoopRowVars(
 ): boolean {
   if (supportableDestructure) {
     // Bindings resolve against the synthetic `$__bf_item` range var.
-    const built = buildDestructureBindingMap(loop, rangeValue)
+    const firstBinding = loop.paramBindings?.[0]
+    const sourceMap = firstBinding !== undefined &&
+      host.isSourceKeyedMapChain({ kind: 'identifier', name: firstBinding.name })
+    const built = buildDestructureBindingMap(loop, rangeValue, sourceMap)
     // A binding to a `bf.Opt[T]` row field reads its JS value (`bf_js`).
     for (const b of loop.paramBindings ?? []) {
       const accessor = built.bindings.get(b.name)
@@ -905,6 +919,7 @@ function renderPredicateCondition(host: LoopRenderHost, pred: ParsedExpr, param:
 function buildDestructureBindingMap(
   loop: IRLoop,
   rangeVar: string,
+  sourceMap: boolean,
 ): {
   bindings: Map<string, string>
   restExcludes: Map<string, { parent: string; excludeKeys: string[] }>
@@ -913,7 +928,7 @@ function buildDestructureBindingMap(
   const restExcludes = new Map<string, { parent: string; excludeKeys: string[] }>()
   const base = `$${rangeVar}`
   for (const b of loop.paramBindings ?? []) {
-    const parent = buildSegmentAccessor(base, b.segments ?? [])
+    const parent = sourceMap ? sourceMapSegmentAccessor(base, b.segments ?? []) : buildSegmentAccessor(base, b.segments ?? [])
     if (!b.rest) {
       bindings.set(b.name, parent)
     } else if (b.rest.kind === 'array') {
@@ -924,6 +939,13 @@ function buildDestructureBindingMap(
     }
   }
   return { bindings, restExcludes }
+}
+
+function sourceMapSegmentAccessor(base: string, segments: readonly LoopBindingPathSegment[]): string {
+  return segments.reduce((read, segment) => {
+    const key = segment.kind === 'field' ? JSON.stringify(segment.key) : segment.index
+    return `(bf_get ${read} ${key})`
+  }, base)
 }
 
 /**

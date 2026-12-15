@@ -245,9 +245,6 @@ export class CompileState {
    */
   objectTypedPropNames: Set<string> = new Set()
 
-  /** Signal and memo getters whose fields hold maps keyed by JS property names. */
-  sourceKeyedMapGetters: Set<string> = new Set()
-
   /**
    * Local binding names the request-scoped `searchParams()` env signal is
    * imported under (handles `import { searchParams as sp }`).

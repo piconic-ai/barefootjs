@@ -48,7 +48,7 @@ import { hasNoInputSlot, objectBakeTargetFor, routesToRestBag } from '../lib/typ
 import { evaluateChildPropValue, evaluateUntypedChildPropValue, resolveLocalGetterAsGo, templatePartsToGoCode, unboxNillablePropRef } from '../value/child-prop-value.ts'
 import { parsedLiteralToGo } from '../value/parsed-literal-to-go.ts'
 import { objectLiteralToGoComposite, unboxToGoScalar } from '../value/value-lowering.ts'
-import { signalConstructorSeed } from '../type/state-fields.ts'
+import { getterFieldRepresentation, signalConstructorSeed } from '../type/state-fields.ts'
 import { BOXED_CONSTRUCTOR_VALUE, type ConstructorDestination } from '../value/static-constructor-value.ts'
 import { isOptInputParam } from './input-opt.ts'
 import { finalPropWriters, isFinalPropWriter, isPropsObjectSpread, resolvePropsSpreadCall } from './props-spread.ts'
@@ -299,13 +299,13 @@ function lowerExpressionChildProp(
   }
   const objectTarget = objectBakeTargetFor(site.childShape, prop.name)
   if (parsedValue && objectTarget) {
-    const { signals, memos, propsParams } = site.ir.metadata
+    const { signals, memos } = site.ir.metadata
     const goObj = objectLiteralToGoComposite(
       site.host.ctx,
       parsedValue,
       objectTarget,
       (name, key) => resolveLocalGetterAsGo(
-        site.host.ctx, name, signals, memos, propsParams, site.propFallbackVars,
+        site.host.ctx, name, signals, memos, site.propFallbackVars,
         childObjectMemberDestination(site.childShape, prop.name, key),
       ),
     )
@@ -484,34 +484,13 @@ function scalarArraySignalSeed(site: ChildCallSite, jsxName: string, parsedValue
   const arrayType = childShape?.scalarArrayParamTypes.get(jsxName)
   if (!arrayType) return null
   const read = parsedValue.kind === 'identifier' ? parsedValue.name : getterCallName(parsedValue)
-  const signal = read === null ? undefined : wholeSignal(host.ctx, read, ir.metadata, new Set())
+  const signal = read === null ? undefined : getterFieldRepresentation(host.ctx, read)?.signal
   if (signal?.parsed?.kind !== 'array-literal') return null
   const { ctx } = host
   return signalConstructorSeed(ctx, signal, ir.metadata.propsParams, site.propFallbackVars, childInputDestination(childShape, jsxName), {
     literalOnly: true,
     lower: ({ parsed }) => parsed ? parsedLiteralToGo(ctx, parsed, arrayType) : null,
   })
-}
-
-/**
- * The seed of the signal `getter` reads whole: the signal's own, through a
- * local alias of its getter (`getterAliases`) or an identity memo chain
- * (`() => items()`). Undefined for any other getter.
- */
-function wholeSignal(
-  ctx: GoEmitContext,
-  getter: string,
-  metadata: ComponentIR['metadata'],
-  resolving: Set<string>,
-): GetterSignal | undefined {
-  const name = ctx.state.getterAliases.get(getter) ?? getter
-  const signal = metadata.signals.find(s => s.getter === name)
-  if (signal) return signal
-  const memo = metadata.memos.find(m => m.name === name)
-  const dep = memo?.parsed ? getterCallName(memo.parsed) : null
-  if (dep === null || resolving.has(name)) return undefined
-  resolving.add(name)
-  return wholeSignal(ctx, dep, metadata, resolving)
 }
 
 function childInputDestination(shape: ChildComponentShape | undefined, name: string): ConstructorDestination {
@@ -547,7 +526,7 @@ function resolveChildPropSeed(
   const getter = parsed?.kind === 'identifier' ? parsed.name : parsed && getterCallName(parsed)
   const signal = signals.find(signal => signal.getter === getter)
   if (signal) {
-    return resolveLocalGetterAsGo(host.ctx, signal.getter, signals, memos, propsParams, propFallbackVars, destination, keepsNil)
+    return resolveLocalGetterAsGo(host.ctx, signal.getter, signals, memos, propFallbackVars, destination, keepsNil)
   }
   return host.resolveDynamicPropValue(exprText, signals, memos, propsParams, propFallbackVars, keepsNil, destination) ?? undefined
 }

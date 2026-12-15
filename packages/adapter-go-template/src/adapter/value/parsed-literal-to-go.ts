@@ -266,11 +266,11 @@ function objectLiteralToGoStruct(
     if (prop.kind === 'spread') return null
     const goField = structFields.get(prop.key)
     const property = structProperty(ctx, goType, prop.key)
-    const optElem = property ? optFieldElemType(ctx, property) : null
-    // `key: undefined` holds `undefined`: a `bf.Opt[T]` field takes the
-    // present `undefined`, any other field keeps its Go zero value (#3610).
+    const fieldType = property && propertyInfoToGo(ctx, property, goType)
+    const optElem = fieldType && fieldType.startsWith('bf.Opt[') ? fieldType.slice(7, -1) : null
     if (!prop.shorthand && isUndefinedIdentifier(prop.value)) {
-      if (optElem !== null && goField) entries.push(`${goField}: bf.Undef[${optElem}]()`)
+      const seed = explicitUndefinedFieldSeed(fieldType, optElem)
+      if (seed !== null && goField) entries.push(`${goField}: ${seed}`)
       continue
     }
     // A shorthand `{ a }` carries an identifier value → lowers to null below
@@ -278,10 +278,15 @@ function objectLiteralToGoStruct(
     if (!goField) return null
     const go = structFieldValueGo(ctx, prop.value, property, goType)
     if (go === null) return null
-    // An optional field is a `bf.Opt[T]`.
     entries.push(`${goField}: ${optElem === null ? go : go === 'nil' ? `bf.Null[${optElem}]()` : `bf.Some[${optElem}](${go})`}`)
   }
   return `${goType}{${entries.join(', ')}}`
+}
+
+/** Preserve explicit undefined wherever a field can carry it (#3610). */
+function explicitUndefinedFieldSeed(fieldType: string | undefined, optElem: string | null): string | null {
+  if (optElem !== null) return `bf.Undef[${optElem}]()`
+  return fieldType === 'interface{}' ? 'bf.Undefined' : null
 }
 
 /** One property value of {@link objectLiteralToGoStruct}, against the struct field's declared `property`; null to defer. */

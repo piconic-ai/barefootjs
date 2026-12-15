@@ -276,7 +276,8 @@ function renderFieldMemberRead(
   // template syntax, let alone a reachable field (PR #2089 review). For
   // identifier keys (snake_case included) the two functions agree, so
   // nothing previously reachable changes shape.
-  if (object.kind === 'identifier' && host.isCurrentLoopRecord(object.name) && !keyRead) {
+  const sourceMap = host.isSourceKeyedMapChain(object)
+  if (object.kind === 'identifier' && host.isCurrentLoopRecord(object.name) && !keyRead && !sourceMap) {
     return host.optFieldRead(object, property, `.${goFieldNameForKey(property)}`)
   }
 
@@ -319,7 +320,7 @@ function renderFieldMemberRead(
   // `keyRead` above), and so does a member of what an index read yields
   // (`rows[1].n`, `readsThroughIndex`): `bf_get .Rows "1".N` would read `.N`
   // off the key, and does not parse.
-  if (optional || keyRead || readsThroughIndex(object) || host.isMapRootedPropChain(object) || host.isSourceKeyedMapChain(object)) {
+  if (optional || keyRead || readsThroughIndex(object) || host.isMapRootedPropChain(object) || sourceMap) {
     return host.renderOptionalMember(obj, property)
   }
   return host.optFieldRead(object, property, `${obj}.${goFieldNameForKey(property)}`)

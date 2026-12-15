@@ -819,7 +819,8 @@ function renderConditionMember(
   // A literal key reads by JS ToPropertyKey, not a field (#3497, #3795): it
   // takes the `bf_get` arm below, the row itself rendering as `.`.
   const keyRead = isLiteralKeyRead(expr.computed)
-  if (expr.object.kind === 'identifier' && host.isCurrentLoopRecord(expr.object.name) && !keyRead) {
+  const sourceMap = host.isSourceKeyedMapChain(expr.object)
+  if (expr.object.kind === 'identifier' && host.isCurrentLoopRecord(expr.object.name) && !keyRead && !sourceMap) {
     return plain(host.optFieldRead(expr.object, expr.property, `.${capitalizeFieldName(expr.property)}`))
   }
 
@@ -846,7 +847,7 @@ function renderConditionMember(
   // A member of a source-keyed state map (#3353) uses the same
   // getter, as `member()` does in value position, and so does a member of
   // what an index read yields (`rows[1].n`, `readsThroughIndex`).
-  if (expr.optional || keyRead || readsThroughIndex(expr.object) || host.isSourceKeyedMapChain(expr.object)) {
+  if (expr.optional || keyRead || readsThroughIndex(expr.object) || sourceMap) {
     return {
       preamble: obj.preamble,
       expr: host.renderOptionalMember(obj.expr, expr.property),

@@ -7,7 +7,7 @@
  * module-internal.
  */
 
-import { BindingScope, isElidedFactoryGetter } from '@barefootjs/jsx'
+import { BindingScope } from '@barefootjs/jsx'
 import type {
   ComponentIR,
   IRNode,
@@ -127,28 +127,6 @@ export function findNestedComponents(node: IRNode): NestedComponentInfo[] {
   const result: NestedComponentInfo[] = []
   collectNestedComponents(node, result, BindingScope.EMPTY)
   return result
-}
-
-type ComponentSignal = ComponentIR['metadata']['signals'][number]
-
-/**
- * The component signal a nested-component loop ranges over directly
- * (`rows().map(o => <Chip …>…</Chip>)`), or null: the array is a bare call
- * of one of the component's signal getters, or of a local alias of one
- * (`getterAliases`: `const r = rows`). No enclosing loop binding can shadow
- * the name: a loop inside another loop's row is no nested-component site
- * (`isRowsFieldLoop`). An env reader or an elided async-factory value has
- * no seeded Props field, so it is no row source either.
- */
-export function loopArraySignal(
-  nested: NestedComponentInfo,
-  signals: readonly ComponentSignal[],
-  getterAliases: ReadonlyMap<string, string>,
-): ComponentSignal | null {
-  const array = nested.loopArrayParsed
-  if (array?.kind !== 'call' || array.args.length > 0 || array.callee.kind !== 'identifier') return null
-  const getter = getterAliases.get(array.callee.name) ?? array.callee.name
-  return signals.find(s => s.getter === getter && !s.envReader && !isElidedFactoryGetter(s)) ?? null
 }
 
 /** The rows-field site of `loop`, whose body is the single component `child` (`isRowsFieldLoop`). */

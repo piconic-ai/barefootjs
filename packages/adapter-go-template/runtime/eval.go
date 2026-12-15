@@ -124,7 +124,13 @@ func EvalNode(node any, env map[string]any) any {
 
 	case "member":
 		prop, _ := n["property"].(string)
-		return evalReadProperty(EvalNode(n["object"], env), prop)
+		obj := EvalNode(n["object"], env)
+		if n["computed"] == true {
+			if _, isIndex := fieldAsIndex(prop); isIndex {
+				return evalReadIndex(obj, prop)
+			}
+		}
+		return evalReadProperty(obj, prop)
 
 	case "index-access":
 		return evalReadIndex(EvalNode(n["object"], env), EvalNode(n["index"], env))

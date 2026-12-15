@@ -26,22 +26,10 @@ import { applyGoFallback } from '../lib/go-emit.ts'
 import { GO_KEYWORDS, capitalizeFieldName } from '../lib/go-naming.ts'
 import { propsFieldName } from '../lib/props-field-names.ts'
 import type { PropFallbackVar } from '../lib/types.ts'
-import { computeMemoInitialValue, filterArmEarlierSiblingRefs, memoPropFallback } from '../memo/memo-compute.ts'
-import { inferMemoType, sharedFieldFallbackVar, signalConstructorSeed, signalFieldGoType } from '../type/state-fields.ts'
-import { constructorSeed } from '../value/static-constructor-value.ts'
+import { filterArmEarlierSiblingRefs, memoPropFallback } from '../memo/memo-compute.ts'
+import { getterFieldRepresentation, sharedFieldFallbackVar, signalConstructorSeed } from '../type/state-fields.ts'
 import { jsLiteralToGo } from '../value/value-lowering.ts'
 import { defaultedBindingGo, resolvePropGoType, seedPassthroughPropName } from './prop-types.ts'
-
-function constructorMemoSeed(
-  ctx: GoEmitContext,
-  ir: ComponentIR,
-  memo: ComponentIR['metadata']['memos'][number],
-  propFallbackVars: ReadonlyMap<string, PropFallbackVar>,
-  goType: string,
-): string | null {
-  return constructorSeed(ctx, 'memo', memo.name, { kind: 'field', goType }, onDrop =>
-    computeMemoInitialValue(ctx, memo, ir.metadata.signals, ir.metadata.propsParams, propFallbackVars, goType, onDrop))
-}
 
 /**
  * Signal-time prop fallbacks: `createSignal(props.X ?? N)` hoists `N` as a
@@ -98,7 +86,6 @@ export function hoistSiblingMemoLocals(
   ir: ComponentIR,
   propFallbackVars: ReadonlyMap<string, PropFallbackVar>,
 ): void {
-  const memoPropsParamMap = new Map(ir.metadata.propsParams.map(p => [p.name, p]))
   const hoistNames = new Set<string>()
   for (const memo of ir.metadata.memos) {
     for (const name of filterArmEarlierSiblingRefs(ctx, memo, ir.metadata.signals, ir.metadata.propsParams)) {
@@ -108,8 +95,10 @@ export function hoistSiblingMemoLocals(
   if (hoistNames.size === 0) return
   for (const memo of ir.metadata.memos) {
     if (!hoistNames.has(memo.name)) continue
-    const goType = inferMemoType(ctx, memo, ir.metadata.signals, memoPropsParamMap)
-    const value = constructorMemoSeed(ctx, ir, memo, propFallbackVars, goType)
+    const field = getterFieldRepresentation(ctx, memo.name)
+    if (!field) continue
+    const { goType } = field
+    const value = field.seed(propFallbackVars, true)
     let localName = `memo${capitalizeFieldName(memo.name)}`
     while (GO_KEYWORDS.has(localName)) localName += '_'
     lines.push(`\tvar ${localName} ${goType}${value === null ? '' : ` = ${value}`}`)
@@ -252,7 +241,6 @@ export function emitSignalFieldInits(
   propFallbackVars: ReadonlyMap<string, PropFallbackVar>,
   propFieldNames: ReadonlySet<string>,
 ): void {
-  const propsParamMap = new Map(ir.metadata.propsParams.map(p => [p.name, p]))
   for (const signal of ir.metadata.signals) {
     // Env signals are the request-scoped `SearchParams` reader field, not a
     // stored value — no baked initial value to emit here (#2057).
@@ -267,10 +255,7 @@ export function emitSignalFieldInits(
     // Bake against the synthesised struct type if one was inferred for this
     // untyped object-array signal, else the signal's own type.
     const bakeType = ctx.state.synthStructTypes.get(signal.getter) ?? signal.type
-    const goType = signalFieldGoType(ctx, signal, propsParamMap)
-    const initialValue = signalConstructorSeed(ctx, signal, ir.metadata.propsParams, propFallbackVars, { kind: 'field', goType }, {
-      nillable: true, record: true,
-    })
+    const initialValue = getterFieldRepresentation(ctx, signal.getter)?.seed(propFallbackVars, true) ?? null
     if (initialValue !== null) lines.push(`\t\t${fieldName}: ${initialValue},`)
     const resolvedParsed = resolveSignalParsedThroughSeedPlan(ctx.state, signal)
     if (resolvedParsed?.kind === 'object-literal' && jsLiteralToGo(ctx, bakeType, resolvedParsed) === null) {
@@ -298,7 +283,6 @@ export function emitMemoFieldInits(
   propFallbackVars: ReadonlyMap<string, PropFallbackVar>,
   propFieldNames: ReadonlySet<string>,
 ): void {
-  const memoPropsParamMap = new Map(ir.metadata.propsParams.map(p => [p.name, p]))
   for (const memo of ir.metadata.memos) {
     const fieldName = capitalizeFieldName(memo.name)
     if (propFieldNames.has(fieldName)) continue
@@ -307,10 +291,7 @@ export function emitMemoFieldInits(
       lines.push(`\t\t${fieldName}: ${hoistedLocal},`)
       continue
     }
-    // Pass the inferred Go type so an unresolved computation zeroes to that
-    // type (`false` for a boolean memo), not the int `0`.
-    const goType = inferMemoType(ctx, memo, ir.metadata.signals, memoPropsParamMap)
-    const memoValue = constructorMemoSeed(ctx, ir, memo, propFallbackVars, goType)
+    const memoValue = getterFieldRepresentation(ctx, memo.name)?.seed(propFallbackVars, true) ?? null
     if (memoValue !== null) lines.push(`\t\t${fieldName}: ${memoValue},`)
     // No #2700 refusal check here (unlike `emitSignalFieldInits`): the
     // analyzer deliberately never sets `MemoInfo.parsed` to an

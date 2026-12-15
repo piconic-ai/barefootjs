@@ -34,7 +34,6 @@ import {
 } from '@barefootjs/jsx'
 
 import type { GoEmitContext } from '../emit-context.ts'
-import { loopArraySignal } from '../analysis/component-tree.ts'
 import { findModuleScopeConst, findValuedLocalConst } from '../lib/compile-state.ts'
 import { capitalizeFieldName, goFieldNameForKey, isSynthStructFieldKey } from '../lib/go-naming.ts'
 import type { NestedComponentInfo } from '../lib/types.ts'
@@ -42,7 +41,7 @@ import { resolveBlockBodyMemoModuleConst } from '../memo/memo-value.ts'
 import { registerSynthStruct, structFieldsFor } from './struct-decls.ts'
 import { planSynthPropStructs } from './synth-prop-structs.ts'
 import { typeInfoToGo } from './type-codegen.ts'
-import { signalLoopRows } from './state-fields.ts'
+import { loopGetterField, signalLoopRows } from './state-fields.ts'
 
 /**
  * What the type synthesis needs from the adapter beyond the shared
@@ -637,7 +636,7 @@ export function resolveNestedLoopItemTypes(
     // A signal-array loop (`rows()`): the row type the constructor's rows
     // are built with (`signalLoopRows`), even over a type the IR carries,
     // and none when it builds no rows.
-    const signal = loopArraySignal(nested, ir.metadata.signals, host.ctx.state.getterAliases)
+    const signal = loopGetterField(host.ctx, nested.loopArrayParsed)?.signal
     if (signal) {
       nested.loopItemType = signalLoopRows(host.ctx, signal, ir.metadata.propsParams)?.itemType ?? null
       continue

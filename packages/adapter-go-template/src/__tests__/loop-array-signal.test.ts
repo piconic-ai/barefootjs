@@ -1,5 +1,5 @@
 /**
- * `loopArraySignal`: which component signal a nested-component loop ranges
+ * `loopGetterField`: which component signal a nested-component loop ranges
  * over, the decision the constructor's forwarded-children rows, the wrapper's
  * datum fields and its scalar `BfLoopItem` all read
  * (`signal-loop-row-child-children*` fixtures).
@@ -10,7 +10,10 @@ import { compileFixtureJSX } from '@barefootjs/adapter-tests/harness-program'
 import { compileJSX } from '@barefootjs/jsx'
 import type { ComponentIR } from '@barefootjs/jsx'
 import { GoTemplateAdapter } from '../adapter/go-template-adapter'
-import { findNestedComponents, loopArraySignal } from '../adapter/analysis/component-tree'
+import { findNestedComponents } from '../adapter/analysis/component-tree'
+import type { GoEmitContext } from '../adapter/emit-context'
+import { CompileState } from '../adapter/lib/compile-state'
+import { loopGetterField } from '../adapter/type/state-fields'
 
 const CHIP = `
 function Chip({ children }: { children?: any }) {
@@ -28,10 +31,16 @@ function compileIR(body: string): ComponentIR {
 }
 
 function sourceSignals(ir: ComponentIR, aliases: ReadonlyMap<string, string> = new Map()): Array<string | null> {
-  return findNestedComponents(ir.root).map(n => loopArraySignal(n, ir.metadata.signals, aliases)?.getter ?? null)
+  const state = new CompileState()
+  state.currentSignals = ir.metadata.signals
+  state.currentMemos = ir.metadata.memos
+  state.currentPropsParams = ir.metadata.propsParams
+  state.getterAliases = new Map(aliases)
+  const ctx = { state } as GoEmitContext
+  return findNestedComponents(ir.root).map(n => loopGetterField(ctx, n.loopArrayParsed)?.signal?.getter ?? null)
 }
 
-describe('loopArraySignal', () => {
+describe('loopGetterField', () => {
   test("a bare getter call is the loop's signal", () => {
     const ir = compileIR(`export function C() {
   const [rows] = createSignal([{ id: 'a' }])
@@ -68,10 +77,20 @@ describe('loopArraySignal', () => {
     expect(sourceSignals(ir)).toEqual(['rows'])
   })
 
-  test('a memo, or a getter called with arguments, is not a signal source', () => {
+  test('a chained identity memo is a signal source', () => {
     const ir = compileIR(`export function C() {
   const [rows] = createSignal([{ id: 'a' }])
-  const shown = createMemo(() => rows())
+  const first = createMemo(() => rows())
+  const shown = createMemo(() => first())
+  return <div>{shown().map((o) => <Chip key={o.id}><b>{o.id}</b></Chip>)}</div>
+}`)
+    expect(sourceSignals(ir)).toEqual(['rows'])
+  })
+
+  test('a computed memo is its own source', () => {
+    const ir = compileIR(`export function C() {
+  const [rows] = createSignal([{ id: 'a' }])
+  const shown = createMemo(() => rows().filter(o => o.id === 'a'))
   return <div>{shown().map((o) => <Chip key={o.id}><b>{o.id}</b></Chip>)}</div>
 }`)
     expect(sourceSignals(ir)).toEqual([null])
