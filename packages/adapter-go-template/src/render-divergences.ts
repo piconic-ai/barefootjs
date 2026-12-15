@@ -125,12 +125,13 @@ export const renderDivergences: RenderDivergences = {
   'server-value-component-const-object-values-reduce': { limitation: 'module-record-values-reduction' },
   'server-value-component-const-void-nullish': { limitation: 'memo-void-operand' },
   'server-value-signal-seed-module-record-prop': { limitation: 'module-record-prop-lookup' },
+  // Inline object child input is deferred to S5c-2.
+  'server-value-extra-static-inline-object-child-prop': { limitation: 'go-inline-object-settled-getter-omitted' },
   'server-value-extra-earlier-memo-signal': { limitation: 'signal-seed-earlier-memo' },
   'server-value-extra-module-record-truthiness': { limitation: 'module-record-prop-lookup' },
   'server-value-child-prop-at-or': { limitation: 'static-seed-fallback-over-unresolved' },
   'server-value-component-const-filter-length': { limitation: 'component-const-callback-array-method' },
   'server-value-memo-body-at-or': { limitation: 'static-seed-fallback-over-unresolved' },
-  'server-value-memo-body-module-element': { limitation: 'memo-array-literal-element-read' },
   'server-value-signal-seed-at-or': { limitation: 'static-seed-fallback-over-unresolved' },
   // Children passed to a component that places them in a region: the host
   // renders them before it knows the unit, so the child stays a slot of its host.
@@ -224,9 +225,6 @@ export const renderDivergences: RenderDivergences = {
   // An open inline intersection member on a named type: the hydration
   // payload carries the member's keys capitalised.
   'intersection-member-index-signature-named-owner': { limitation: 'go-declined-intersection-nested-payload-keys' },
-  // A memo reading an element of an array literal by a literal index: the
-  // runtime evaluator does not read an array element by a computed key.
-  'memo-over-array-const-index': { limitation: 'memo-array-literal-element-read' },
   // A binding a body statement mutates (`items.push('z')`) handed to a
   // child as a prop: the template runs no body statement and does not pass
   // on a binding whose declared value a statement changes, so the child

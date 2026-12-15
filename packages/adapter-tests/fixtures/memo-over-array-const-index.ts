@@ -3,8 +3,7 @@ import { createFixture } from '../src/types'
 /**
  * A memo reading an element of an array literal by a literal index
  * (`['y', 'z'][1]`, `[[1, 2], [3]][0].length`), here through array consts
- * (#3953). The Go constructor evaluates the memo with the runtime evaluator,
- * which does not read an element of an array by a computed literal key.
+ * (#3953). The Go constructor evaluates both memos with the runtime evaluator.
  */
 export const fixture = createFixture({
   id: 'memo-over-array-const-index',
