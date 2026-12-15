@@ -23579,6 +23579,23 @@
         "text"
       ]
     },
+    "server-value-extra-static-object-spread-style": {
+      "kinds": [
+        "call",
+        "identifier",
+        "literal",
+        "member",
+        "object-literal"
+      ],
+      "axes": [
+        "literal:boolean",
+        "literal:number",
+        "literal:string"
+      ],
+      "contexts": [
+        "attribute"
+      ]
+    },
     "server-value-extra-static-signal-dependent-memo": {
       "kinds": [
         "binary",
