@@ -1733,7 +1733,12 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     this.childRepropsReady.delete(name)
     this.repropsProbeIrs.set(name, ir)
     for (const key of collectNullableSeedStructFields(ir.metadata, ir.root)) this.fileNullableSeedStructFields.add(key)
-    // Both sets on `ChildComponentShape` are looked up by a PARENT against the
+    this.childComponentShapes.set(name, this.buildChildComponentShape(ir, name))
+    this.recordChildComponentDependencies(ir, name)
+  }
+
+  private buildChildComponentShape(ir: Pick<ComponentIR, 'metadata' | 'root'>, name: string): ChildComponentShape {
+    // Prop names on `ChildComponentShape` are looked up by a PARENT against the
     // name it wrote at the JSX call site, so they are keyed by
     // `sourceName ?? name` — identity for an un-aliased param, the original
     // property name for an aliased destructure (`{ n: count }` → `n`). Keying
@@ -1753,52 +1758,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     // `collectRestBagSpreadFields`'s docstring). Empty for the #2805 shape
     // (`rest.header`, a member read with no element spread at all).
     const restBagSpreadFields = restPropsName ? collectRestBagSpreadFields(ir.root, restPropsName) : []
-    // Optional object/named-interface params lower to `map[string]interface{}`
-    // (see `resolvePropGoType`); track them so a parent baking an inline object
-    // literal targets a Go map literal.
-    const mapTypedParamNames = new Set(
-      (ir.metadata.propsParams ?? [])
-        .filter(
-          p =>
-            p.optional &&
-            (isAnonymousObjectType(p.type, ir.metadata) ||
-              (p.type.kind === 'interface' && !!p.type.raw)),
-        )
-        .map(p => p.sourceName ?? p.name),
-    )
-    // A REQUIRED anonymous-object param (`value: { v: () => number }`) is NOT
-    // in the `optional` set above — `resolvePropGoType` only flips an
-    // OPTIONAL object-typed param to a map, so a required one lowers through
-    // `typeInfoToGo`'s `'object'` case to whatever `emitSynthPropStructs`
-    // (run at THIS child's own `generateTypes` time — after shape
-    // registration, per this file's docstring above) synthesizes for it: a
-    // named struct, or the `map[string]interface{}` fallback on a name
-    // collision. `planSynthPropStructs` is the SAME naming decision
-    // `emitSynthPropStructs` makes, run here so a parent registering this
-    // child's shape (before either side has compiled) can bake an inline
-    // object literal against the right Go shape instead of silently
-    // omitting the field (#2925).
-    const synthPlan = planSynthPropStructs(
-      { typeDefinitions: ir.metadata.typeDefinitions ?? [], propsParams: ir.metadata.propsParams ?? [] },
-      name,
-    )
-    const synthByType = new Map(synthPlan.map(e => [e.typeInfo, e]))
-    const structTypedObjectParams = new Map<string, { goType: string; fields: ReadonlyMap<string, string> }>()
-    for (const p of ir.metadata.propsParams ?? []) {
-      if (p.optional || !isAnonymousObjectType(p.type, ir.metadata)) continue
-      const key = p.sourceName ?? p.name
-      const entry = synthByType.get(p.type)
-      if (entry) {
-        const layout = structFieldLayout(entry.properties.map(prop => prop.name))
-        if (layout.collisions.length > 0) continue // Diagnosed when the child emits its types.
-        const fields = new Map(layout.fields.map(f => [f.tsName, f.goName]))
-        structTypedObjectParams.set(key, { goType: entry.name, fields })
-      } else {
-        // Synthesis declined this exact type (name collision) — `typeInfoToGo`
-        // falls back to the map convention, so the child's field IS a map.
-        mapTypedParamNames.add(key)
-      }
-    }
+    const objectParamShapes = this.childObjectParamShapes(ir.metadata, name)
     // Params whose declared type can't hold a function — what lets the
     // loop-row refusal tell an imported binding passed to it is data
     // (`isUndeliveredSsrData`).
@@ -1828,12 +1788,11 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
         .filter(p => !p.isRest && !propTypeOverrides.has(p.name) && isScalarArrayType(p.type))
         .map(p => [p.sourceName ?? p.name, p.type]),
     )
-    this.childComponentShapes.set(name, {
+    return {
       paramNames,
       restBagField: restBagFieldName,
       restBagSpreadFields,
-      mapTypedParamNames,
-      structTypedObjectParams,
+      ...objectParamShapes,
       dataTypedParamNames,
       paramGoTypes,
       get constructorInputs() {
@@ -1844,7 +1803,59 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
       },
       optParamNames: new Set((ir.metadata.propsParams ?? []).filter(isOptInputParam).map(p => p.sourceName ?? p.name)),
       scalarArrayParamTypes,
-    })
+    }
+  }
+
+  private childObjectParamShapes(
+    metadata: ComponentIR['metadata'],
+    name: string,
+  ): Pick<ChildComponentShape, 'mapTypedParamNames' | 'structTypedObjectParams'> {
+    const propsParams = metadata.propsParams ?? []
+    // Optional object/named-interface params lower to `map[string]interface{}`
+    // (see `resolvePropGoType`); track them so a parent baking an inline object
+    // literal targets a Go map literal.
+    const mapTypedParamNames = new Set(
+      propsParams
+        .filter(p => p.optional && (isAnonymousObjectType(p.type, metadata) ||
+          (p.type.kind === 'interface' && !!p.type.raw)))
+        .map(p => p.sourceName ?? p.name),
+    )
+    // A REQUIRED anonymous-object param (`value: { v: () => number }`) is NOT
+    // in the `optional` set above — `resolvePropGoType` only flips an
+    // OPTIONAL object-typed param to a map, so a required one lowers through
+    // `typeInfoToGo`'s `'object'` case to whatever `emitSynthPropStructs`
+    // (run at THIS child's own `generateTypes` time — after shape
+    // registration, per this file's docstring above) synthesizes for it: a
+    // named struct, or the `map[string]interface{}` fallback on a name
+    // collision. `planSynthPropStructs` is the SAME naming decision
+    // `emitSynthPropStructs` makes, run here so a parent registering this
+    // child's shape (before either side has compiled) can bake an inline
+    // object literal against the right Go shape instead of silently
+    // omitting the field (#2925).
+    const synthPlan = planSynthPropStructs(
+      { typeDefinitions: metadata.typeDefinitions ?? [], propsParams },
+      name,
+    )
+    const synthByType = new Map(synthPlan.map(e => [e.typeInfo, e]))
+    const structTypedObjectParams = new Map<string, { goType: string; fields: ReadonlyMap<string, string> }>()
+    for (const p of propsParams) {
+      if (p.optional || !isAnonymousObjectType(p.type, metadata)) continue
+      const key = p.sourceName ?? p.name
+      const entry = synthByType.get(p.type)
+      if (!entry) {
+        // Synthesis declined this type name, so its Go field is a map.
+        mapTypedParamNames.add(key)
+        continue
+      }
+      const layout = structFieldLayout(entry.properties.map(prop => prop.name))
+      if (layout.collisions.length > 0) continue // Diagnosed when the child emits its types.
+      const fields = new Map(layout.fields.map(f => [f.tsName, f.goName]))
+      structTypedObjectParams.set(key, { goType: entry.name, fields })
+    }
+    return { mapTypedParamNames, structTypedObjectParams }
+  }
+
+  private recordChildComponentDependencies(ir: Pick<ComponentIR, 'metadata' | 'root'>, name: string): void {
     // NOT `paramNames`: `recordDerivedFieldDeps` forwards this set to
     // `collectPropsReadByCtorInit`, which in destructured mode matches BARE
     // IDENTIFIERS in the memo/signal body — those are the LOCAL bindings

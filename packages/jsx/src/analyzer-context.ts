@@ -489,7 +489,7 @@ function propertyNameText(
 }
 
 export function typeNodeToTypeInfo(
-  typeNode: ts.TypeNode | undefined,
+  annotation: ts.TypeNode | undefined,
   sourceFile: ts.SourceFile,
   // When set, `raw` is derived from this extractor instead of
   // `node.getText(sourceFile)`. Synthetic nodes (from `checker.typeToTypeNode`,
@@ -499,13 +499,21 @@ export function typeNodeToTypeInfo(
   // a `raw`-only shape (those consumers only run on real source).
   rawOf?: (node: ts.TypeNode) => string
 ): TypeInfo | null {
-  if (!typeNode) return null
-  // `(T)` is `T`: the parentheses only group, so lower the inner node,
-  // `raw` included. Every position reaches this one door — a member type,
-  // an array element (`(A | B)[]`), a union arm, a generic argument
-  // (`Array<(T)>`) — so no consumer has to know parentheses exist (#3973).
-  if (ts.isParenthesizedTypeNode(typeNode)) return typeNodeToTypeInfo(typeNode.type, sourceFile, rawOf)
+  if (!annotation) return null
+  // `(T)` is `T`: lower the inner node and use its span for diagnostics (#3973).
+  const typeNode = unwrapParenthesizedType(annotation)
+  const info = lowerTypeNode(typeNode, sourceFile, rawOf)
+  if (!rawOf && (info.kind === 'object' || info.inheritance === 'intersection')) {
+    info.loc = getSourceLocation(typeNode, sourceFile, sourceFile.fileName)
+  }
+  return info
+}
 
+function lowerTypeNode(
+  typeNode: ts.TypeNode,
+  sourceFile: ts.SourceFile,
+  rawOf?: (node: ts.TypeNode) => string,
+): TypeInfo {
   const synthetic = rawOf !== undefined
   const raw = rawOf ? rawOf(typeNode) : typeNode.getText(sourceFile)
   const recurse = (n: ts.TypeNode): TypeInfo =>
@@ -559,29 +567,12 @@ export function typeNodeToTypeInfo(
       // getText(); emit a property-less object in that mode.
       ...(synthetic ? {} : {
         properties: membersToProperties(typeNode.members, sourceFile),
-        loc: getSourceLocation(typeNode, sourceFile, sourceFile.fileName),
         ...openMembersField(typeNode.members),
       }),
     }
   }
 
-  // Type reference (named type)
-  if (ts.isTypeReferenceNode(typeNode)) {
-    // Normalise the generic array forms `Array<T>` / `ReadonlyArray<T>` to the
-    // same `kind: 'array'` shape as `T[]`, so every consumer sees one array
-    // representation regardless of how the source spelled it.
-    const refName = ts.isIdentifier(typeNode.typeName) ? typeNode.typeName.text : ''
-    if (
-      (refName === 'Array' || refName === 'ReadonlyArray') &&
-      typeNode.typeArguments?.length === 1
-    ) {
-      return { kind: 'array', raw, elementType: recurse(typeNode.typeArguments[0]) }
-    }
-    return {
-      kind: 'interface',
-      raw,
-    }
-  }
+  if (ts.isTypeReferenceNode(typeNode)) return typeReferenceInfo(typeNode, raw, recurse)
 
   // Function type
   if (ts.isFunctionTypeNode(typeNode)) {
@@ -604,6 +595,19 @@ export function typeNodeToTypeInfo(
   }
 
   return opaqueTypeInfo(typeNode, raw, sourceFile, synthetic)
+}
+
+function typeReferenceInfo(
+  node: ts.TypeReferenceNode,
+  raw: string,
+  lower: (node: ts.TypeNode) => TypeInfo,
+): TypeInfo {
+  // Give the generic array forms the same shape as `T[]`.
+  const name = ts.isIdentifier(node.typeName) ? node.typeName.text : ''
+  if ((name === 'Array' || name === 'ReadonlyArray') && node.typeArguments?.length === 1) {
+    return { kind: 'array', raw, elementType: lower(node.typeArguments[0]) }
+  }
+  return { kind: 'interface', raw }
 }
 
 /**
@@ -656,7 +660,7 @@ function literalTypeInfo(lit: ts.LiteralTypeNode['literal'], raw: string): TypeI
 function opaqueTypeInfo(typeNode: ts.TypeNode, raw: string, sourceFile: ts.SourceFile, synthetic: boolean): TypeInfo {
   const inherits = synthetic ? [] : intersectionConstituents(typeNode, sourceFile)
   return inherits.length > 0
-    ? { kind: 'unknown', raw, inherits, inheritance: 'intersection', loc: getSourceLocation(typeNode, sourceFile, sourceFile.fileName) }
+    ? { kind: 'unknown', raw, inherits, inheritance: 'intersection' }
     : { kind: 'unknown', raw }
 }
 

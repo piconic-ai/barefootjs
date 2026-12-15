@@ -80,6 +80,12 @@ function rowsShareKeys(rows: ParsedExpr[]): boolean {
   return rows.every(row => keySet(row) === first)
 }
 
+type SynthesizedRowStruct = {
+  name: string
+  fields: Array<{ tsName: string; goName: string; goType: string }>
+  properties: PropertyInfo[]
+}
+
 /**
  * The recursive core of `synthesizeStructFromSignal`: given a list of
  * object-literal elements known to share ONE shape, and the Go struct
@@ -98,7 +104,7 @@ export function synthesizeStructsFromElements(
   elements: ParsedExpr[],
   name: string,
   loc: SourceLocation,
-): Array<{ name: string; fields: Array<{ tsName: string; goName: string; goType: string }>; properties: PropertyInfo[] }> | null {
+): SynthesizedRowStruct[] | null {
   // Don't shadow an existing (user-defined or already-synthesised) type.
   if (ctx.state.localTypeNames.has(name)) return null
 
@@ -108,47 +114,16 @@ export function synthesizeStructsFromElements(
   const layout = checkedStructFieldNames(ctx, name, order, loc)
   if (!layout) return null
 
-  const nestedStructs: Array<{ name: string; fields: Array<{ tsName: string; goName: string; goType: string }>; properties: PropertyInfo[] }> = []
-  const fields: Array<{ tsName: string; goName: string; goType: string }> = []
+  const nestedStructs: SynthesizedRowStruct[] = []
+  const fields: SynthesizedRowStruct['fields'] = []
   const properties: PropertyInfo[] = []
 
-  for (const { tsName: key, goName } of layout) {
-    const shape = shapes.get(key)!
-    if (shape.kind === 'scalar') {
-      fields.push({ tsName: key, goName, goType: shape.goType })
-      properties.push({ name: key, type: scalarGoTypeToTypeInfo(shape.goType), optional: false, readonly: false })
-      continue
-    }
-    if (shape.kind === 'object') {
-      // A nested object (`meta: { x: 1 }`) is a struct of its own, shaped
-      // from every row's object for this key.
-      const nestedName = `${name}${goName}`
-      const nested = synthesizeStructsFromElements(ctx, nestedElements.get(key)!, nestedName, loc)
-      if (!nested) return null
-      nestedStructs.push(...nested)
-      fields.push({ tsName: key, goName, goType: nestedName })
-      properties.push({ name: key, type: { kind: 'interface', raw: nestedName }, optional: false, readonly: false })
-      continue
-    }
-    // Every row's array for this key was empty — no row's data to infer
-    // an element type from (distinct from a MISSING key, already ruled
-    // out above); matches the top-level empty-array rule this function
-    // already applies to the signal's own outer array.
-    if (shape.element === null) return null
-    if (shape.element !== 'object') {
-      // A scalar array (`tags: ['a', 'b']`) types its field the way a
-      // declared `string[]` property does, so its literal bakes as that slice.
-      const type = scalarArrayTypeInfo(shape.element)
-      fields.push({ tsName: key, goName, goType: typeInfoToGo(ctx, type) })
-      properties.push({ name: key, type, optional: false, readonly: false })
-      continue
-    }
-    const nestedName = `${name}${goName}Item`
-    const nested = synthesizeStructsFromElements(ctx, nestedElements.get(key)!, nestedName, loc)
-    if (!nested) return null
-    nestedStructs.push(...nested)
-    fields.push({ tsName: key, goName, goType: `[]${nestedName}` })
-    properties.push({ name: key, type: synthSliceTypeInfo(nestedName), optional: false, readonly: false })
+  for (const { tsName, goName } of layout) {
+    const field = inferRowField(ctx, shapes.get(tsName)!, nestedElements.get(tsName), `${name}${goName}`, loc)
+    if (!field) return null
+    if (field.structs) nestedStructs.push(...field.structs)
+    fields.push({ tsName, goName, goType: field.goType })
+    properties.push({ name: tsName, type: field.type, optional: false, readonly: false })
   }
 
   // Two nested structs given one name (`x: [{…}]` beside `xItem: {…}`) have no layout.
@@ -156,6 +131,35 @@ export function synthesizeStructsFromElements(
   if (new Set(structs.map(s => s.name)).size !== structs.length) return null
 
   return structs
+}
+
+function inferRowField(
+  ctx: GoEmitContext,
+  shape: PropShape,
+  elements: ParsedExpr[] | undefined,
+  name: string,
+  loc: SourceLocation,
+): { goType: string; type: TypeInfo; structs?: SynthesizedRowStruct[] } | null {
+  if (shape.kind === 'scalar') {
+    return { goType: shape.goType, type: scalarGoTypeToTypeInfo(shape.goType) }
+  }
+  if (shape.kind === 'array') {
+    if (shape.element === null) return null // Every row's array for this key was empty.
+    if (shape.element !== 'object') {
+      const type = scalarArrayTypeInfo(shape.element)
+      return { goType: typeInfoToGo(ctx, type), type }
+    }
+  }
+
+  const isArray = shape.kind === 'array'
+  const nestedName = isArray ? `${name}Item` : name
+  const structs = synthesizeStructsFromElements(ctx, elements!, nestedName, loc)
+  if (!structs) return null
+  return {
+    goType: isArray ? `[]${nestedName}` : nestedName,
+    type: isArray ? synthSliceTypeInfo(nestedName) : { kind: 'interface', raw: nestedName },
+    structs,
+  }
 }
 
 /**

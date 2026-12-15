@@ -183,6 +183,7 @@ describe('Destructured props keep their declared types (#2150)', () => {
     expect(typeOf(ctx, 'meta')).toEqual({
       kind: 'object',
       raw: '{ id: string }',
+      loc: { file: 'Component.tsx', start: { line: 2, column: 45 }, end: { line: 2, column: 59 } },
       properties: [{ name: 'id', type: { kind: 'primitive', raw: 'string', primitive: 'string' }, optional: false, readonly: false }],
     })
   })
