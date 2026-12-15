@@ -2,17 +2,18 @@ import { expect, test } from 'bun:test'
 import { compileJSX } from '@barefootjs/jsx'
 import { GoTemplateAdapter } from '../adapter/go-template-adapter'
 
-function compile(body: string, types = '') {
+function compile(body: string, types = '', params = '') {
   const adapter = new GoTemplateAdapter()
   const result = compileJSX(`
 'use client'
 import { createSignal, createMemo } from '@barefootjs/client'
 ${types}
-export function C() {
+export function C(${params}) {
   ${body}
 }
 `, 'C.tsx', { adapter })
   return {
+    template: result.files.find(f => f.path.endsWith('.tmpl'))?.content ?? '',
     types: result.files.find(f => f.path.endsWith('.types'))?.content ?? '',
     errors: result.errors,
     settlements: adapter.serverValueSettlements,
@@ -191,6 +192,49 @@ test('bakes a settled object as a source-keyed spread map', () => {
   `, "const CFG = { row: { title: 'x' } }")
   expect(result.errors).toEqual([])
   expect(result.types).toMatch(/Spread_\w+: map\[string\]interface\{\}\{"title": "x"\}/)
+})
+
+test.each([
+  ['module member', 'const value = createMemo(() => CFG.row)'],
+  ['signal identity', `const [v] = createSignal(CFG.row)
+  const value = createMemo(() => v())`],
+])('reads source keys from a settled object memo (%s)', (_label, declarations) => {
+  const result = compile(`
+  ${declarations}
+  return <p>{value().title}{value().title === 'x' ? 'yes' : 'no'}</p>
+  `, "const CFG = { row: { title: 'x' } }")
+  expect(result.errors).toEqual([])
+  expect(result.types).toContain('Value: map[string]interface{}{"title": "x"},')
+  expect(result.template).toContain('bf_text (bf_get .Value "title")')
+  expect(result.template).toContain('if bf_eq (bf_string (bf_get .Value "title")) "x"')
+})
+
+test.each([
+  ['prop-derived', 'props.title', 'props: { title: string }', 'in.Title'],
+  ['static', "'x'", '', '"x"'],
+])('keeps dot paths for a computed Go-cased memo map (%s)', (_label, title, params, goTitle) => {
+  const result = compile(`
+  const value = createMemo(() => { return { title: ${title} } })
+  const identity = createMemo(() => value())
+  return <p>{value().title}{identity().title}</p>
+  `, '', params)
+  expect(result.errors).toEqual([])
+  expect(result.types).toContain(`"Title": ${goTitle},`)
+  expect(result.template).toContain('bf_text .Value.Title')
+  expect(result.template).toContain('bf_text .Identity.Title')
+})
+
+test('leaves a settled spread with an array member unseeded and reports BF101', () => {
+  const result = compile(`
+  const [attrs] = createSignal(CFG.attrs)
+  return <p {...attrs()} />
+  `, "const CFG = { attrs: { 'data-values': [1, 2] } }")
+  expect(result.errors).toContainEqual(expect.objectContaining({
+    code: 'BF101',
+    severity: 'warning',
+    message: `Cannot seed static signal 'attrs' into Go type 'map[string]interface{}' from {"data-values":[1,2]}.`,
+  }))
+  expect(result.types).not.toMatch(/Spread_\w+: /)
 })
 
 test('rounds each operation in a chained memo over a settled number', () => {

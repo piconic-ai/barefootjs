@@ -98,8 +98,8 @@ export interface ConditionExprHost {
   isCurrentLoopRecord(name: string): boolean
   /** `len` for a known array, `bf_length` otherwise. */
   conditionLengthFn(expr: Extract<ParsedExpr, { kind: 'member' }>): 'len' | 'bf_length'
-  /** Whether `node` reads a member chain of a source-keyed signal seed map. */
-  isMapSeededSignalChain(node: ParsedExpr): boolean
+  /** Whether `node` reads a member chain of a source-keyed state map. */
+  isSourceKeyedMapChain(node: ParsedExpr): boolean
   /** Whether `path` names a registered template primitive. */
   isTemplatePrimitive(path: string): boolean
   /**
@@ -843,10 +843,10 @@ function renderConditionMember(
   // dot access after the direct `props.meta` read has resolved to
   // `.Meta` (#3275). `bf_get` also preserves optional-chain behavior
   // when the object itself is absent.
-  // A member of a source-keyed signal seed map (#3353) uses the same
+  // A member of a source-keyed state map (#3353) uses the same
   // getter, as `member()` does in value position, and so does a member of
   // what an index read yields (`rows[1].n`, `readsThroughIndex`).
-  if (expr.optional || keyRead || readsThroughIndex(expr.object) || host.isMapSeededSignalChain(expr.object)) {
+  if (expr.optional || keyRead || readsThroughIndex(expr.object) || host.isSourceKeyedMapChain(expr.object)) {
     return {
       preamble: obj.preamble,
       expr: host.renderOptionalMember(obj.expr, expr.property),

@@ -245,14 +245,8 @@ export class CompileState {
    */
   objectTypedPropNames: Set<string> = new Set()
 
-  /**
-   * Getters of signals seeded with an object literal into an `interface{}` /
-   * `map[string]interface{}` field (#3353). The seed bakes as a map keyed by
-   * the source property names, so a member read on the getter's value goes
-   * through `bf_get` like an `objectTypedPropNames` chain. See `member()`'s
-   * `isMapSeededSignalChain` branch.
-   */
-  mapSeededSignalGetters: Set<string> = new Set()
+  /** Signal and memo getters whose fields hold maps keyed by JS property names. */
+  sourceKeyedMapGetters: Set<string> = new Set()
 
   /**
    * Local binding names the request-scoped `searchParams()` env signal is

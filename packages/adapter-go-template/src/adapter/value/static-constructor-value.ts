@@ -96,7 +96,7 @@ export function settledConstructorValue(
   roundNumber = false,
 ): string | null {
   const value = decodedValue(step)
-  if (destination.kind === 'spread-map' && !isPlainObject(value)) return null
+  if (destination.kind === 'spread-map' && !isScalarSpreadBag(value)) return null
   if (destination.kind === 'arithmetic' && typeof value !== 'number') return null
   const child = destination.kind === 'child-input' ? destination : undefined
   return staticGoLiteral(ctx, value, destinationGoType(destination), child, roundNumber || destination.kind === 'arithmetic')
@@ -104,8 +104,11 @@ export function settledConstructorValue(
 
 /** A settled object stored as a source-keyed map uses reflective member reads. */
 export function isSettledSeedMap(step: StaticStep | undefined, goType: string): boolean {
-  return (goType === SOURCE_MAP || goType === 'interface{}' || goType === 'any') &&
-    isPlainObject(step && decodedValue(step))
+  return step?.serverRead === true && isSourceMapField(goType) && isPlainObject(decodedValue(step))
+}
+
+export function isSourceMapField(goType: string): boolean {
+  return goType === SOURCE_MAP || goType === 'interface{}' || goType === 'any'
 }
 
 function decodedValue(step: StaticStep): unknown {
@@ -114,6 +117,12 @@ function decodedValue(step: StaticStep): unknown {
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+function isScalarSpreadBag(value: unknown): boolean {
+  return isPlainObject(value) && Object.values(value).every(member =>
+    member == null || typeof member === 'string' || typeof member === 'number' || typeof member === 'boolean',
+  )
 }
 
 function staticGoLiteral(
@@ -131,7 +140,7 @@ function staticGoLiteral(
   if (typeof value === 'boolean') return boxed || goType === 'bool' ? String(value) : null
   if (typeof value === 'string') return stringLiteral(ctx, value, goType, boxed, child)
   if (Array.isArray(value)) return sliceLiteral(ctx, value, boxed ? '[]interface{}' : goType, boxed, child)
-  if (isPlainObject(value)) return boxed || goType === SOURCE_MAP
+  if (isPlainObject(value)) return isSourceMapField(goType)
     ? mapLiteral(ctx, value, child)
     : structLiteral(ctx, value, goType, child)
   return null

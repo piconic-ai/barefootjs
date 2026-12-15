@@ -202,10 +202,11 @@ import { optFieldElemType, typeInfoToGo, withoutNilMembers } from "./type/type-c
 import { registerSynthStruct, structFieldsFor, typeDefinitionToGo } from "./type/struct-decls.ts"
 import { declaredNilRead, isKnownArray, isKnownNonNumber, loopRowType } from "./type/number-read.ts"
 import { isAnonymousObjectType, planSynthPropStructs, readsThroughBfGet } from "./type/synth-prop-structs.ts"
-import { collectPropFallbackVars, inferMemoType, isNillableSeedSignal, isPrimitiveLiteralArray, signalConstructorSeed, signalFieldGoType, signalLoopRows } from "./type/state-fields.ts"
+import { collectPropFallbackVars, inferMemoType, inlineSeedMapGetters, isNillableSeedSignal, isPrimitiveLiteralArray, registerSettledSeedMaps, signalConstructorSeed, signalFieldGoType, signalLoopRows } from "./type/state-fields.ts"
 import { CHILDREN_FIELD, propsFieldName, propsFieldNames } from './lib/props-field-names.ts'
 import { propMemberSeedGoType } from "./value/prop-member-seed.ts"
 import { lowerCtorExpr } from "./memo/ctor-lowering.ts"
+import { getterCallName } from "./memo/memo-seed-shape.ts"
 import { computeMemoInitialValue, collectPropsReadByCtorInit, isBoxedNumericMemoBody, evaluatedAsGoType, computedPropSeedGo, resolvedConstantSeedGo } from "./memo/memo-compute.ts"
 import { collectNullableSeedStructFields } from "./value/prop-member-seed.ts"
 import { collectSpreadSlots, buildSpreadInitializer, collectRestBagSpreadFields } from "./spread/spread-codegen.ts"
@@ -217,7 +218,7 @@ import { collectStringValueNames } from "./props/prop-classes.ts"
 import { childInputFieldValue, childrenInputFieldValue, childrenInputRead, inputFieldGoType, isOptInputParam, optInputRead } from "./props/input-opt.ts"
 import { emitMemoFieldInits, emitPropFallbackLocals, emitPropFieldInits, emitSignalFieldInits, hoistSiblingMemoLocals } from "./props/ctor-field-inits.ts"
 import { lowerChildInputFields, lowerLoopRowChildInputFields, lowerStaticChildDataKey, sourceRowChildInputFields, type ChildInputHost } from "./props/child-input-fields.ts"
-import { BOXED_CONSTRUCTOR_VALUE, isSettledSeedMap, staticSeedStep, type ChildInputDestination, type ConstructorDestination } from "./value/static-constructor-value.ts"
+import { BOXED_CONSTRUCTOR_VALUE, staticSeedStep, type ChildInputDestination, type ConstructorDestination } from "./value/static-constructor-value.ts"
 import { resolveLocalGetterAsGo } from "./value/child-prop-value.ts"
 import { emitParsedExpressionAttr, emitSpreadAttr, emitStyleOrPresenceAttr, emitLiteralAttr, emitTemplateAttr, type ElementAttrHost } from "./attr/element-attrs.ts"
 import { renderConditionTest, renderFilterExpr, type ConditionExprHost } from "./expr/condition-expr.ts"
@@ -906,17 +907,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
         .filter(p => readsThroughBfGet(p.type, ir.metadata))
         .map(p => p.name),
     )
-    // Object-literal signal seeds in an `interface{}` / map field bake as a
-    // source-keyed map (#3353); `member()` reads them through `bf_get`.
-    this.state.mapSeededSignalGetters = new Set(
-      (ir.metadata.signals ?? [])
-        .filter(s => {
-          if (s.parsed?.kind !== 'object-literal') return false
-          const goType = typeInfoToGo(this.emitCtx, s.type)
-          return goType === 'interface{}' || goType === 'map[string]interface{}'
-        })
-        .map(s => s.getter),
-    )
+    this.state.sourceKeyedMapGetters = inlineSeedMapGetters(this.emitCtx, ir.metadata.signals ?? [])
     this.state.moduleStringConsts = this.collectModuleStringConsts(ir.metadata.localConstants)
     this.state.localConstants = ir.metadata.localConstants ?? []
     const bakesField = this.derivedConstFieldBaker(ir)
@@ -1025,7 +1016,6 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     this.state.nullableSeedStructFields = this.fileNullableSeedStructFields
     this.state.nillablePropNames = collectNillablePropNames(this.emitCtx, ir, this.state.propTypeOverrides)
     this.state.nillableSignalGetters = this.collectNillableSignalGetters(ir)
-    this.registerSettledSeedMaps(ir)
     ir = withInlinedMemoBodies(ir, bakesField)
     this.state.currentMemos = ir.metadata.memos
     this.state.nullishAttrCtx = {
@@ -1037,19 +1027,8 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     this.state.operandTyping = collectOperandTyping(ir.metadata, {
       namedFields: typeName => this.state.currentTypeDefinitions.find(td => td.name === typeName)?.properties,
     })
+    registerSettledSeedMaps(this.emitCtx, ir, this.state.sourceKeyedMapGetters)
     return ir
-  }
-
-  /** Settled source-keyed signal fields use the same member reads as inline maps. */
-  private registerSettledSeedMaps(ir: ComponentIR): void {
-    const props = new Map(ir.metadata.propsParams.map(p => [p.name, p]))
-    for (const signal of ir.metadata.signals) {
-      if (signal.parsed?.kind === 'object-literal') continue
-      const step = staticSeedStep(this.emitCtx, 'signal', signal.getter)
-      if (step?.serverRead && isSettledSeedMap(step, signalFieldGoType(this.emitCtx, signal, props))) {
-        this.state.mapSeededSignalGetters.add(signal.getter)
-      }
-    }
   }
 
   /**
@@ -1911,6 +1890,23 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
   }
 
   /**
+   * True when `node` is a member or index chain rooted in a call of a
+   * `sourceKeyedMapGetters` getter (`data().meta`, #3353). The getter's
+   * field holds a map keyed by the source property names, so each hop reads
+   * through `bf_get` like `isMapRootedPropChain`. A bracket hop
+   * (`data()['meta']`, `data()[k]`) also reads through `bf_get` and yields a
+   * value of the same map, so the chain continues through it.
+   */
+  private isSourceKeyedMapChain(node: ParsedExpr): boolean {
+    if (node.kind === 'call') {
+      const getter = getterCallName(node)
+      return getter !== null && this.state.sourceKeyedMapGetters.has(this.resolveRootFieldAlias(getter))
+    }
+    if (node.kind === 'member' || node.kind === 'index-access') return this.isSourceKeyedMapChain(node.object)
+    return false
+  }
+
+  /**
    * True when `node` is a non-computed member chain rooted in an
    * inline-object-typed prop (`props.cfg` where `cfg: { id: number }`, an
    * `objectTypedPropNames` entry — #2299). Such a prop is a
@@ -1920,23 +1916,6 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
    * render empty. Recurses: once map-rooted, every further hop reads off an
    * `interface{}` value with no static struct, so it stays map-rooted.
    */
-  /**
-   * True when `node` is a non-computed member chain rooted in a call of a
-   * `mapSeededSignalGetters` getter (`data().meta`, #3353). The getter's
-   * field holds a map keyed by the source property names, so each hop reads
-   * through `bf_get` like `isMapRootedPropChain`. A bracket hop
-   * (`data()['meta']`, `data()[k]`) also reads through `bf_get` and yields a
-   * value of the same map, so the chain continues through it.
-   */
-  private isMapSeededSignalChain(node: ParsedExpr): boolean {
-    if (node.kind === 'call') {
-      return node.callee.kind === 'identifier' && node.args.length === 0 &&
-        this.state.mapSeededSignalGetters.has(node.callee.name)
-    }
-    if (node.kind === 'member' || node.kind === 'index-access') return this.isMapSeededSignalChain(node.object)
-    return false
-  }
-
   private isMapRootedPropChain(node: ParsedExpr): boolean {
     if (node.kind !== 'member' || node.computed) return false
     const obj = node.object
@@ -8154,7 +8133,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     isOuterLoopParam: (name) => this.isOuterLoopParam(name),
     isCurrentLoopRecord: (name) => this.isCurrentLoopRecord(name),
     conditionLengthFn: (expr) => this.conditionLengthFn(expr),
-    isMapSeededSignalChain: (node) => this.isMapSeededSignalChain(node),
+    isSourceKeyedMapChain: (node) => this.isSourceKeyedMapChain(node),
     isTemplatePrimitive: (path) => Boolean(this.templatePrimitives[path]),
   }
 
@@ -8174,7 +8153,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     rootFieldRef: (name) => this.rootFieldRef(name),
     isMapRootedContextChain: (node) => this.isMapRootedContextChain(node),
     isMapRootedPropChain: (node) => this.isMapRootedPropChain(node),
-    isMapSeededSignalChain: (node) => this.isMapSeededSignalChain(node),
+    isSourceKeyedMapChain: (node) => this.isSourceKeyedMapChain(node),
     resolveStaticConstMember: (objectName, key) => this.resolveStaticConstMember(objectName, key),
     staticConstMember: (object, key) => this.staticConstMember(object, key),
     isCurrentLoopRecord: (name) => this.isCurrentLoopRecord(name),

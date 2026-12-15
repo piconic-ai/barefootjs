@@ -50,7 +50,11 @@ const cases: Array<{
   } },
   { label: 'nested object', value: { row: { title: 'x' } }, expected: {
     boxed: 'map[string]interface{}{"row": map[string]interface{}{"title": "x"}}',
-    spread: 'map[string]interface{}{"row": map[string]interface{}{"title": "x"}}', child: null, arithmetic: null,
+    spread: null, child: null, arithmetic: null,
+  } },
+  { label: 'nested array', value: { 'data-values': [1, 2] }, expected: {
+    boxed: 'map[string]interface{}{"data-values": []interface{}{1, 2}}',
+    spread: null, child: null, arithmetic: null,
   } },
   { label: 'array of objects', value: [{ title: 'x' }], expected: {
     boxed: '[]interface{}{map[string]interface{}{"title": "x"}}', spread: null, child: null, arithmetic: null,

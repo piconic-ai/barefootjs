@@ -31,13 +31,13 @@ import type { PropFallbackVar } from '../lib/types.ts'
 import { propsFieldName } from '../lib/props-field-names.ts'
 import { findNestedComponents } from '../analysis/component-tree.ts'
 import { isBooleanMemo, isListFilterMemo, isStringTernaryMemo } from '../memo/memo-type.ts'
-import { resolveBlockBodyMemoModuleConst } from '../memo/memo-value.ts'
+import { computeObjectMemoInitialValue, resolveBlockBodyMemoModuleConst } from '../memo/memo-value.ts'
 import { isIntegerValued } from '../memo/memo-compute.ts'
 import { getterCallName, memoSeedRepresentation } from '../memo/memo-seed-shape.ts'
 import { NULLISH_SCALAR_GO_TYPES, bareSeedPropName, buildPropTypeOverrides, propLiteralDefaultGo, resolvePropGoType, seedPassthroughPropName } from '../props/prop-types.ts'
 import { isMathMinMax, propMemberSeedGoType, resolvePropMemberSeed } from '../value/prop-member-seed.ts'
 import { convertInitialValue, seedFallbackVar } from '../value/value-lowering.ts'
-import { constructorSeed, staticSeedStep, type ConstructorDestination } from '../value/static-constructor-value.ts'
+import { constructorSeed, isSettledSeedMap, isSourceMapField, staticSeedStep, type ConstructorDestination } from '../value/static-constructor-value.ts'
 import { typeInfoToGo } from './type-codegen.ts'
 
 /** The minimal signal shape these decisions read (the IR's `SignalInfo` is not exported). */
@@ -339,6 +339,51 @@ export function inferMemoType(
   const declared = staticBlockMemoGoType(ctx, memo) ?? typeInfoToGo(ctx, memo.type)
   if (declared === 'float64' && memo.parsed && isIntegerValued(memo.parsed)) return 'int'
   return declared
+}
+
+/** Preserve the reflective read path for inline object seeds (#3353). */
+export function inlineSeedMapGetters(ctx: GoEmitContext, signals: readonly StateSignal[]): Set<string> {
+  return new Set(signals
+    .filter(signal => signal.parsed?.kind === 'object-literal' && isSourceMapField(typeInfoToGo(ctx, signal.type)))
+    .map(signal => signal.getter))
+}
+
+/** Extend the inline seed registry with settled fields and identity memos. */
+export function registerSettledSeedMaps(ctx: GoEmitContext, ir: ComponentIR, getters: Set<string>): void {
+  const { propsParams, signals, memos } = ir.metadata
+  const props = new Map(propsParams.map(p => [p.name, p]))
+  for (const signal of signals) {
+    if (signal.parsed?.kind === 'object-literal') continue
+    const step = staticSeedStep(ctx, 'signal', signal.getter)
+    if (step?.serverRead && isSettledSeedMap(step, signalFieldGoType(ctx, signal, props))) {
+      getters.add(signal.getter)
+    }
+  }
+
+  const memoNames = new Set(memos.map(memo => memo.name))
+  const identities = new Map<string, string[]>()
+  for (const memo of memos) {
+    const dep = memo.parsed && getterCallName(memo.parsed)
+    if (dep) {
+      const aliases = identities.get(dep) ?? []
+      aliases.push(memo.name)
+      identities.set(dep, aliases)
+      // A memo identity inherits the constructor's representation, including
+      // a computed map with Go-cased keys.
+      if (memoNames.has(dep)) continue
+    }
+    const step = staticSeedStep(ctx, 'memo', memo.name)
+    if (!step?.serverRead) continue
+    const goType = inferMemoType(ctx, memo, signals, props)
+    if (isSettledSeedMap(step, goType) && computeObjectMemoInitialValue(ctx, memo) === null) {
+      getters.add(memo.name)
+    }
+  }
+  // Set iteration visits new entries too, so identity chains are independent
+  // of declaration order.
+  for (const name of getters) {
+    for (const identity of identities.get(name) ?? []) getters.add(identity)
+  }
 }
 
 function templateLiteralMemoGoType(ctx: GoEmitContext, memo: StateMemo): string {
