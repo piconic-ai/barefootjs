@@ -25,9 +25,9 @@ import { refuseConstructorValue } from '../value/static-constructor-value.ts'
 
 import {
   freeIdentifiers,
-  isEventHandlerName,
   isFunctionShapedExpression,
   isFullyStaticLiteral,
+  seedServerReads,
   templatePropValue,
   type BindingScope,
   type ComponentIR,
@@ -46,7 +46,7 @@ import { SCALAR_ROW_GO_TYPES } from '../lib/constants.ts'
 import { goLiteral } from '../lib/go-emit.ts'
 import { capitalizeFieldName } from '../lib/go-naming.ts'
 import { rowItemPath, rowReadGoAccessor, rowReadGoValue, type LoopRowBinding, type LoopRowShape } from '../lib/loop-row-path.ts'
-import type { ChildComponentShape, NestedComponentInfo, PropFallbackVar } from '../lib/types.ts'
+import type { ChildComponentShape, NestedComponentInfo, ObjectBakeTarget, PropFallbackVar } from '../lib/types.ts'
 import { hasNoInputSlot, objectBakeTargetFor, routesToRestBag } from '../lib/types.ts'
 import { evaluateChildPropValue, evaluateUntypedChildPropValue, resolveLocalGetterAsGo, templatePartsToGoCode, unboxNillablePropRef } from '../value/child-prop-value.ts'
 import { parsedLiteralToGo } from '../value/parsed-literal-to-go.ts'
@@ -261,38 +261,12 @@ function lowerExpressionChildProp(
   prop: IRProp,
   value: Extract<IRProp['value'], { kind: 'expression' | 'spread' | 'template' }>,
 ): boolean {
-  // Prefer parsed template parts when present (carried on both
-  // `expression` and `template`): handles the shadcn variant lookup
-  // (`record-index-lookup-via-child-prop`) that
-  // `resolveDynamicPropValue` can't represent.
-  const parts =
-    value.kind === 'template' || value.kind === 'expression'
-      ? value.parts
-      : undefined
-  if (parts) {
-    const goExpr = templatePartsToGoCode(site.host.ctx, parts, site.ir.metadata.propsParams)
-    if (goExpr !== null) {
-      site.emit(prop.name, goExpr)
-      return true
-    }
-    // Parts opted out (unsupported kind) → bare-expression path below.
-  }
+  if (emitTemplateChildProp(site, prop.name, value)) return true
 
   // `template` kind has no raw expr string (discarded for the parts).
   const exprText = value.kind === 'template' ? '' : value.expr
   if (!exprText) return false
-  // Inline object literal to a child's object-shaped prop
-  // (`opts={{ align: 'start' }}`, or #2925's `value={{ v: count }}`)
-  // bakes to a Go map or struct literal per the child's registered
-  // shape (`objectBakeTargetFor` — an OPTIONAL object prop's field
-  // is `map[string]interface{}`; a REQUIRED one is a synthesized
-  // struct, #2674). Only an `expression` attr carries `.parsed`.
-  // `resolveIdentifier` resolves a property value that's a bare
-  // local signal/memo getter (`{ v: count }`) against this SAME
-  // component's constructor-time seeding — #2925, the object-
-  // literal-wrapped twin of the bare-getter fix below.
-  const parsedValue =
-    value.kind === 'expression' ? value.parsed : undefined
+  const parsedValue = value.kind === 'expression' ? value.parsed : undefined
   if (parsedValue?.kind === 'conditional' && routesToRestBag(site.childShape, prop.name)) {
     const ternary = restBagTernaryValue(site, parsedValue)
     if (ternary !== null) {
@@ -300,23 +274,7 @@ function lowerExpressionChildProp(
       return true
     }
   }
-  const objectTarget = objectBakeTargetFor(site.childShape, prop.name)
-  if (parsedValue && objectTarget) {
-    const { signals, memos } = site.ir.metadata
-    const goObj = objectLiteralToGoComposite(
-      site.host.ctx,
-      parsedValue,
-      objectTarget,
-      (name, key) => resolveLocalGetterAsGo(
-        site.host.ctx, name, signals, memos, site.propFallbackVars,
-        childObjectMemberDestination(site.childShape, prop.name, key),
-      ),
-    )
-    if (goObj !== null) {
-      site.emit(prop.name, goObj)
-      return true
-    }
-  }
+  if (parsedValue && emitObjectChildProp(site, prop.name, parsedValue)) return true
   // A number/boolean JSX-EXPRESSION literal (`count={5}`,
   // `active={true}`) — as opposed to a plain quoted string attr
   // (`label="mail"`, which is `case 'literal':` above, an entirely
@@ -348,6 +306,48 @@ function lowerExpressionChildProp(
   }
   if (parsedValue && emitKnownChildLiteral(site, prop.name, parsedValue)) return true
   return lowerResolvedChildProp(site, prop, exprText, parsedValue)
+}
+
+/** Prefer parsed template parts, including static lookups, before the bare expression. */
+function emitTemplateChildProp(
+  site: ChildCallSite,
+  name: string,
+  value: Extract<IRProp['value'], { kind: 'expression' | 'spread' | 'template' }>,
+): boolean {
+  const parts = value.kind === 'spread' ? undefined : value.parts
+  if (!parts) return false
+  const goValue = templatePartsToGoCode(site.host.ctx, parts, site.ir.metadata.propsParams)
+  if (goValue === null) return false
+  site.emit(name, goValue)
+  return true
+}
+
+/** Bake an inline object or an immutable local object's initializer into the child's Input. */
+function emitObjectChildProp(site: ChildCallSite, name: string, value: ParsedExpr): boolean {
+  const { ctx } = site.host
+  const bound = value.kind === 'identifier'
+    ? resolveStaticConstBinding(value.name, ctx.state.localConstants, key => ctx.state.computedConsts?.isShadowed(key) ?? false)
+    : null
+  const initializer = bound && !bound.isModule ? bound.parsed : value
+  if (initializer?.kind !== 'object-literal') return false
+
+  const target = objectBakeTargetFor(site.childShape, name) ?? (bound && namedObjectChildTarget(site.childShape, name))
+  if (!target) return false
+  const { signals, memos } = site.ir.metadata
+  const goValue = objectLiteralToGoComposite(ctx, initializer, target, (getter, key) =>
+    resolveLocalGetterAsGo(ctx, getter, signals, memos, site.propFallbackVars, childObjectMemberDestination(site.childShape, name, key)),
+  )
+  if (goValue === null) return false
+  site.emit(name, goValue)
+  return true
+}
+
+function namedObjectChildTarget(shape: ChildComponentShape | undefined, name: string): ObjectBakeTarget | undefined {
+  const input = shape?.constructorInputs.get(name)
+  if (!input) return
+  const fields = input.structs.get(input.goType)
+  if (!fields) return
+  return { kind: 'struct', goType: input.goType, fields: new Map(fields.map(field => [field.tsName, field.goName])) }
 }
 
 /** Emit known nullish values and empty arrays in the child's actual Input type. */
@@ -919,12 +919,33 @@ export function lowerStaticChildInputFields(
   const { fields, unlowered } = lowerChildInputFields(host, child, ir, propFallbackVars, rowScope)
   const shape = host.childShape(child.name)
   for (const prop of unlowered) {
-    if (!shape?.serverReadParams?.has(prop.name) || !isUndeliveredSsrData(host, prop, child.name, ir)) continue
-    const expression = prop.value.kind === 'expression' ? prop.value.parsed?.kind : undefined
-    refuseConstructorValue(host.ctx, prop.loc,
-      `The Go template adapter cannot compute prop '${prop.name}' on <${child.name}> in the constructor (${expression ?? prop.value.kind}).`)
+    if (!shape?.serverReadKeys.has(prop.name) || !isUndeliveredSsrData(host, prop, child.name, ir)) continue
+    refuseUnloweredStaticChildProp(host.ctx, ir, child.name, prop)
   }
   return fields
+}
+
+function refuseUnloweredStaticChildProp(ctx: GoEmitContext, ir: ComponentIR, childName: string, prop: IRProp): void {
+  // A refused seed owns the diagnostic for every caller prop that reads it.
+  if (childPropReadsRefusedSeed(ctx, ir, prop)) return
+  const expression = prop.value.kind === 'expression' ? prop.value.parsed?.kind : undefined
+  refuseConstructorValue(ctx, prop.loc,
+    `The Go template adapter cannot compute prop '${prop.name}' on <${childName}> in the constructor (${expression ?? prop.value.kind}).`)
+}
+
+function childPropReadsRefusedSeed({ state }: GoEmitContext, ir: ComponentIR, prop: IRProp): boolean {
+  const refused = state.ssrSeedPlan.steps.flatMap(step => {
+    if (step.kind === 'env-reader') return []
+    // A plan computed from hand-built metadata has not run the seed refusal pass.
+    const settledRefusal = ir.metadata.ssrSeedPlan !== undefined && step.kind === 'refuse'
+    return settledRefusal || state.hasSeedRefusal(step.origin, step.name) ? [`${step.origin}:${step.name}`] : []
+  })
+  if (refused.length === 0) return false
+
+  const { file, start } = prop.loc
+  const reads = seedServerReads(ir, position => position.childProp === true &&
+    position.loc.file === file && position.loc.start.line === start.line && position.loc.start.column === start.column)
+  return refused.some(key => reads.has(key))
 }
 
 /**
@@ -939,8 +960,7 @@ export function lowerStaticChildInputFields(
  *   forwarded children define), never by the constructor;
  * - `ref`: a compile-time binding to the child's root element, applied on
  *   the client (`child-component-ref-prop`);
- * - an event handler (`isEventHandlerName`) or any other function-valued
- *   prop (a setter, a callback): behavior, which SSR never invokes;
+ * - a function-valued prop (a setter, a callback): behavior, which SSR never invokes;
  * - a hyphenated name with no rest bag to route into: no Go field can hold
  *   it (`emitChildField` drops it even when its value lowers);
  * - an imported binding (`isImportedBindingValue`) passed to a param that
@@ -953,11 +973,10 @@ export function lowerStaticChildInputFields(
 function isUndeliveredSsrData(host: ChildInputHost, prop: IRProp, childName: string, ir: ComponentIR): boolean {
   if (prop.clientOnly) return false
   if (prop.name === 'children' || prop.name === 'ref') return false
-  if (isEventHandlerName(prop.name)) return false
   const shape = host.childShape(childName)
   if (hasNoInputSlot(shape, prop.name)) return false
   if (prop.name.includes('-') && !routesToRestBag(shape, prop.name)) return false
-  if (isFunctionValuedProp(host.ctx, prop, ir)) return false
+  if (shape?.functionParamNames.has(prop.name) || isFunctionValuedProp(host.ctx, prop, ir)) return false
   if (isImportedBindingValue(host.ctx, prop, ir)) return shape?.dataTypedParamNames.has(prop.name) ?? false
   return true
 }

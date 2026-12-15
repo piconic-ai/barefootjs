@@ -218,7 +218,7 @@ import {
   parseExpression,
   stringifyParsedExpr,
   exprToString,
-  parseProviderObjectLiteral,
+  providerObjectMembers,
   planStyleObject,
   type ExpressionAttr,
   isSupported,
@@ -577,7 +577,7 @@ export class PebbleAdapter extends DslTemplateAdapter implements IRNodeEmitter<P
     // render. Both helpers return '' (empty), so the inline `{{ … }}`
     // expression form discards their output cleanly — no extra whitespace,
     // no line-statement needed inside the element body.
-    const value = this.providerValuePebble(node.valueProp)
+    const value = this.providerValuePebble(node.valueProp, node.callbackKeys)
     const children = this.renderChildren(node.children)
     const name = node.contextName
     return (
@@ -588,7 +588,7 @@ export class PebbleAdapter extends DslTemplateAdapter implements IRNodeEmitter<P
   }
 
   /** Lower a `<Ctx.Provider value>` value prop to a Pebble expression. */
-  private providerValuePebble(valueProp: IRProvider['valueProp']): string {
+  private providerValuePebble(valueProp: IRProvider['valueProp'], callbackKeys?: readonly string[]): string {
     const v = valueProp.value
     if (v.kind === 'literal') {
       if (typeof v.value === 'string') {
@@ -598,7 +598,7 @@ export class PebbleAdapter extends DslTemplateAdapter implements IRNodeEmitter<P
       return String(v.value)
     }
     if (v.kind === 'expression') {
-      const dict = this.providerObjectLiteralPebble(v.expr)
+      const dict = this.providerObjectLiteralPebble(v, callbackKeys)
       if (dict !== null) return dict
       return this.convertExpressionToPebble(v.expr)
     }
@@ -615,7 +615,7 @@ export class PebbleAdapter extends DslTemplateAdapter implements IRNodeEmitter<P
    *
    * - zero-param expression-body arrows are getters — lower the body (the
    *   value is fixed for the render, so the call-time indirection drops out)
-   * - `on[A-Z]`-named members and function-shaped values are client-only
+   * - Callback members are client-only
    *   behavior SSR never invokes — lower to `null`
    * - anything else lowers through the normal expression pipeline (so an
    *   unsupported getter body still refuses loudly with BF101)
@@ -625,14 +625,17 @@ export class PebbleAdapter extends DslTemplateAdapter implements IRNodeEmitter<P
    * plain object literal (spread / computed key) — the caller falls back to
    * the whole-expression path, which refuses those shapes with BF101.
    */
-  private providerObjectLiteralPebble(expr: string): string | null {
-    const members = parseProviderObjectLiteral(expr.trim())
+  private providerObjectLiteralPebble(value: ExpressionAttr, callbackKeys?: readonly string[]): string | null {
+    const members = providerObjectMembers(value, callbackKeys)
     if (members === null) return null
     const entries = members.map(m => {
       const key = pebbleHashKey(m.name)
-      if (m.kind === 'function' || /^on[A-Z]/.test(m.name)) return `${key}: null`
+      if (m.kind === 'function') return `${key}: null`
       const src = m.kind === 'getter' ? m.body : m.expr
-      return `${key}: ${this.convertExpressionToPebble(src)}`
+      const object = m.parsedValue?.kind === 'object-literal'
+        ? objectLiteralExprToPebbleDict(this.spreadCtx, m.parsedValue)
+        : null
+      return `${key}: ${object ?? this.convertExpressionToPebble(src)}`
     })
     return `{${entries.join(', ')}}`
   }

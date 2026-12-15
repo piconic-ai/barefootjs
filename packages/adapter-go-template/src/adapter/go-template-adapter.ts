@@ -1,7 +1,8 @@
 /** BarefootJS adapter: BarefootJS IR → Go `html/template` files. */
 
 import ts from 'typescript'
-import { walkServerReads, isEventHandlerName } from '@barefootjs/jsx'
+import { isEventHandlerName } from '@barefootjs/jsx'
+import { childServerReadKeys } from './props/child-server-reads.ts'
 
 import type {
   ComponentIR,
@@ -1785,7 +1786,8 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     )
     return {
       paramNames,
-      serverReadParams: childServerReadParams(ir),
+      serverReadKeys: childServerReadKeys(ir),
+      functionParamNames: new Set(ir.metadata.propsParams.filter(p => p.type.kind === 'function').map(p => p.sourceName ?? p.name)),
       restBagField: restBagFieldName,
       restBagSpreadFields,
       ...objectParamShapes,
@@ -1951,15 +1953,19 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     if (typeof c.defaultValue === 'number') return String(c.defaultValue)
     if (typeof c.defaultValue === 'boolean') return String(c.defaultValue)
     if (typeof c.defaultValue === 'string') return `"${escapeGoString(c.defaultValue)}"`
-    // Object-shaped default: a real (nil-safe) empty map — see
-    // `contextConsumerGoType`. The `createContext` argument's actual nested
-    // shape (`{ config: {} }`) is never baked key-for-key here: a consumer
-    // only ever reads this DEFAULT when no enclosing Provider ran, and
-    // `bf_get` (getFieldValue) already returns nil safely for any missing/
-    // absent key off an empty map, so `ctx.config.label ?? 'none'` resolves
-    // to `'none'` regardless of how deep the default's own nesting goes.
-    if (c.defaultKind === 'object') return 'map[string]interface{}{}'
+    if (c.defaultObject) return this.contextObjectValueToGoMap(c.defaultObject, c.callbackKeys) ?? 'map[string]interface{}{}'
     return '""'
+  }
+
+  private contextInputWithDefault(field: string, c: ContextConsumer): string {
+    const input = `in.${field}`
+    const fallback = this.contextConsumerGoDefault(c)
+    if (c.defaultKind === 'object') {
+      if (!c.defaultObject || fallback === 'map[string]interface{}{}') return input
+      return `func() map[string]interface{} { if ${input} != nil { return ${input} }; return ${fallback} }()`
+    }
+    if (!c.defaultValue) return input
+    return applyGoFallback(input, fallback)
   }
 
   /** Context-consumer fields not colliding with an already-emitted prop/signal/memo field (the struct must carry them; template reads `{{.Field}}`). */
@@ -2708,58 +2714,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
       n => !n.bodyChildren || n.bodyChildren.length === 0,
     )
 
-    // Static nested WITHOUT body children.
-    for (const nested of staticWithoutBody) {
-      const varName = this.nestedRowsVar(nested)
-      // #2822 follow-up: the constructor/type names below are cross-file
-      // (the child's own `New<Name>Props`/`<Name>Props`/`<Name>Input`) and
-      // must resolve to the child's declared name; `varName` (this local)
-      // and `in.<nestedRowsField>` (this parent's own Input field, read
-      // below) stay alias-keyed — see `importAliases`.
-      const declaredName = this.resolveChildName(nested.name)
-      // #2208: a static loop whose ARRAY SOURCE is itself fully-static
-      // (`const items = [{ label: 'Alpha' }, ...]`) has no caller input to
-      // wait for — every item's props/data-key are already known at
-      // compile time. Bake them directly instead of ranging over
-      // `in.<Name>s` (which stays empty forever for this shape, since the
-      // loop-source gate above only lets this fixture through BECAUSE it's
-      // baked here).
-      const baked = nested.loopMarkerId
-        ? this.getBakedStaticChildLoop(
-            nested.loopMarkerId,
-            nested,
-            nested.loopArrayParsed,
-            nested.loopParam,
-            nested.loopKey,
-          )
-        : null
-      if (baked) {
-        lines.push(`\t${varName} := make([]${declaredName}Props, ${baked.items.length})`)
-        baked.items.forEach((item, i) => {
-          const fields = this.bakedChildInputFields(ir, nested, item)
-            .map(f => this.childInputField(nested.name, f.goField, f.goValue, f.coerce)).join(', ')
-          lines.push(`\t${varName}[${i}] = New${declaredName}Props(${declaredName}Input{${fields}})`)
-          lines.push(`\t${varName}[${i}].BfMount = "${nested.slotId}"`)
-          if (item.dataKey !== null) {
-            lines.push(`\t${varName}[${i}].BfDataKey = bf.RowKey(${JSON.stringify(item.dataKey)})`)
-          }
-        })
-        lines.push('')
-        continue
-      }
-      // Rows built from the array prop itself (`propArrayLoopRowSource`),
-      // emitted below once the prop-fallback locals their props may read
-      // are declared (`emitPropArrayChildRows`).
-      if (this.propArrayLoopRowSource(ir, nested)) continue
-      const rowsField = this.nestedRowsField(nested)
-      lines.push(`\t${varName} := make([]${declaredName}Props, len(in.${rowsField}))`)
-      lines.push(`\tfor i, item := range in.${rowsField} {`)
-      lines.push(`\t\t${varName}[i] = New${declaredName}Props(item)`)
-      lines.push(`\t\t${varName}[i].BfMount = "${nested.slotId}"`)
-      this.emitCallerRowDataKey(lines, nested, varName)
-      lines.push('\t}')
-      lines.push('')
-    }
+    this.emitStaticNestedRows(lines, ir, staticWithoutBody)
 
     const propFallbackVars = collectPropFallbackVars(this.emitCtx, ir)
     emitPropFallbackLocals(lines, propFallbackVars)
@@ -2824,20 +2779,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     ])
     for (const c of this.nonCollidingContextConsumers(takenInit)) {
       const field = this.contextFieldName(c)
-      const def = this.contextConsumerGoDefault(c)
-      // A `map[string]interface{}` field's Go zero value (nil) is already a
-      // safely-readable "no value" (`bf_get` / `getFieldValue` treats a nil
-      // map exactly like an empty one, per `reflect.Value.MapIndex`'s
-      // documented nil-map behavior) — no `applyGoFallback` wrapper needed,
-      // same as the other zero-value sentinels below.
-      const defaulted =
-        c.defaultValue === null ||
-        def === '""' ||
-        def === '0' ||
-        def === 'false' ||
-        def === 'map[string]interface{}{}'
-          ? `in.${field}`
-          : applyGoFallback(`in.${field}`, def)
+      const defaulted = this.contextInputWithDefault(field, c)
       lines.push(`\t\t${field}: ${defaulted},`)
     }
 
@@ -2853,6 +2795,61 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
 
     lines.push('\t}')
     lines.push('}')
+  }
+
+  /** Emit row constructors for loops that have no forwarded row children. */
+  private emitStaticNestedRows(lines: string[], ir: ComponentIR, rows: NestedComponentInfo[]): void {
+    for (const nested of rows) {
+      const varName = this.nestedRowsVar(nested)
+      // #2822 follow-up: the constructor/type names below are cross-file
+      // (the child's own `New<Name>Props`/`<Name>Props`/`<Name>Input`) and
+      // must resolve to the child's declared name; `varName` (this local)
+      // and `in.<nestedRowsField>` (this parent's own Input field, read
+      // below) stay alias-keyed — see `importAliases`.
+      const declaredName = this.resolveChildName(nested.name)
+      // #2208: a static loop whose ARRAY SOURCE is itself fully-static
+      // (`const items = [{ label: 'Alpha' }, ...]`) has no caller input to
+      // wait for — every item's props/data-key are already known at
+      // compile time. Bake them directly instead of ranging over
+      // `in.<Name>s` (which stays empty forever for this shape, since the
+      // loop-source gate above only lets this fixture through BECAUSE it's
+      // baked here).
+      const baked = nested.loopMarkerId
+        ? this.getBakedStaticChildLoop(
+            nested.loopMarkerId,
+            nested,
+            nested.loopArrayParsed,
+            nested.loopParam,
+            nested.loopKey,
+          )
+        : null
+      if (baked) {
+        lines.push(`\t${varName} := make([]${declaredName}Props, ${baked.items.length})`)
+        baked.items.forEach((item, i) => {
+          const fields = this.bakedChildInputFields(ir, nested, item)
+            .map(f => this.childInputField(nested.name, f.goField, f.goValue, f.coerce)).join(', ')
+          lines.push(`\t${varName}[${i}] = New${declaredName}Props(${declaredName}Input{${fields}})`)
+          lines.push(`\t${varName}[${i}].BfMount = "${nested.slotId}"`)
+          if (item.dataKey !== null) {
+            lines.push(`\t${varName}[${i}].BfDataKey = bf.RowKey(${JSON.stringify(item.dataKey)})`)
+          }
+        })
+        lines.push('')
+        continue
+      }
+      // Rows built from the array prop itself (`propArrayLoopRowSource`),
+      // emitted below once the prop-fallback locals their props may read
+      // are declared (`emitPropArrayChildRows`).
+      if (this.propArrayLoopRowSource(ir, nested)) continue
+      const rowsField = this.nestedRowsField(nested)
+      lines.push(`\t${varName} := make([]${declaredName}Props, len(in.${rowsField}))`)
+      lines.push(`\tfor i, item := range in.${rowsField} {`)
+      lines.push(`\t\t${varName}[i] = New${declaredName}Props(item)`)
+      lines.push(`\t\t${varName}[i].BfMount = "${nested.slotId}"`)
+      this.emitCallerRowDataKey(lines, nested, varName)
+      lines.push('\t}')
+      lines.push('')
+    }
   }
 
   /**
@@ -4322,7 +4319,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
    * string/number/boolean literal value is lowered to a Go literal. An
    * OBJECT-LITERAL value (#2087's chart shape — `value={{ config: props.config
    * ?? {} }}`) lowers to a `map[string]interface{}` Go expression via
-   * `providerObjectValueToGoMap` when every member is a supported shape; any
+   * `contextObjectValueToGoMap` when every member is a supported shape; any
    * other shape (including a partially-supported object literal) is skipped —
    * the descendant consumer keeps its `createContext` default, unchanged from
    * before this method understood objects at all.
@@ -4346,7 +4343,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
       return next
     }
     if (v.kind === 'expression' && v.parsed) {
-      const goMap = this.providerObjectValueToGoMap(v.parsed, propsParams)
+      const goMap = this.contextObjectValueToGoMap(v.parsed, new Set(p.callbackKeys), propsParams)
       if (goMap !== null) {
         const next = new Map(current)
         next.set(p.contextName, goMap)
@@ -4370,23 +4367,20 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
    * whole value and returns `null`, exactly like the pre-#2087 refusal (the
    * consumer then keeps its `createContext` default).
    */
-  private providerObjectValueToGoMap(
+  private contextObjectValueToGoMap(
     parsed: ParsedExpr,
-    propsParams: ReadonlyArray<{ name: string }>,
+    callbackKeys: ReadonlySet<string> = new Set(),
+    propsParams: ReadonlyArray<{ name: string }> = [],
   ): string | null {
     if (parsed.kind !== 'object-literal') return null
     const entries: string[] = []
     for (const prop of parsed.properties) {
-      // A spread (`{ ...t }`, #2696 Step 2) isn't a per-key member this Go
-      // struct-literal lowering can express — fail the whole value, same as
-      // any other unsupported member (the consumer keeps its default).
       if (prop.kind === 'spread') return null
-      if (isEventHandlerName(prop.key)) continue
+      if (callbackKeys.has(prop.key) || isContextCallbackValue(prop.key, prop.value)) continue
       const goVal = this.lowerProviderMapMemberValue(prop.value, propsParams)
       if (goVal === null) return null
       entries.push(`${JSON.stringify(prop.key)}: ${goVal}`)
     }
-    if (entries.length === 0) return null
     return `map[string]interface{}{${entries.join(', ')}}`
   }
 
@@ -4414,7 +4408,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
    *     semantics.
    * Anything else (a getter/callback member, an unresolvable expression)
    * returns `null`, failing the WHOLE containing object (see
-   * `providerObjectValueToGoMap`).
+   * `contextObjectValueToGoMap`).
    */
   private lowerProviderMapMemberValue(
     node: ParsedExpr,
@@ -8130,7 +8124,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     isOuterLoopParam: (name) => this.isOuterLoopParam(name),
     isCurrentLoopRecord: (name) => this.isCurrentLoopRecord(name),
     conditionLengthFn: (expr) => this.conditionLengthFn(expr),
-    seedMemberGetter: (node) => seedMemberGetter(this.seedShapeOf(node)),
+    seedMemberGetter: (node) => this.isMapRootedContextChain(node) ? 'bf_get' : seedMemberGetter(this.seedShapeOf(node)),
     isTemplatePrimitive: (path) => Boolean(this.templatePrimitives[path]),
   }
 
@@ -8300,13 +8294,8 @@ function readsTemplateVariable(content: string, name: string): boolean {
   return new RegExp(`${escaped}(?![A-Za-z0-9_])`).test(content)
 }
 
-function childServerReadParams(ir: Pick<ComponentIR, 'metadata' | 'root'>): Set<string> {
-  const reads = new Set<string>()
-  const params = new Map(ir.metadata.propsParams.map(param => [param.name, param.sourceName ?? param.name]))
-  walkServerReads(ir as ComponentIR, () => {}, {
-    visitProp(name) {
-      reads.add(params.get(name) ?? name)
-    },
-  })
-  return reads
+function isContextCallbackValue(key: string, value: ParsedExpr): boolean {
+  if (value.kind === 'unsupported') return value.callable === true
+  // Zero-argument context getters are evaluated in the provider snapshot.
+  return value.kind === 'arrow' && (value.params.length > 0 || isEventHandlerName(key))
 }

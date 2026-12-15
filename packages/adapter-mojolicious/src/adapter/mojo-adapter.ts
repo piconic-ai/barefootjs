@@ -45,7 +45,7 @@ import {
   type ExpressionAttr,
   isSupported,
   isSupportedValue,
-  parseProviderObjectLiteral,
+  providerObjectMembers,
   emitParsedExpr,
   emitParsedValue,
   emitIRNode,
@@ -545,7 +545,7 @@ export class MojoAdapter extends DslTemplateAdapter implements IRNodeEmitter<Moj
     // `useContext` consumers read it via `bf->use_context`), then pop. The
     // push/pop bracket the children in the same render so the value scopes
     // exactly to the subtree — mirroring the client `provideContext`.
-    const value = this.providerValuePerl(node.valueProp)
+    const value = this.providerValuePerl(node.valueProp, node.callbackKeys)
     const children = this.renderChildren(node.children)
     const name = node.contextName
     return (
@@ -556,7 +556,7 @@ export class MojoAdapter extends DslTemplateAdapter implements IRNodeEmitter<Moj
   }
 
   /** Lower a `<Ctx.Provider value>` value prop to a Perl expression. */
-  private providerValuePerl(valueProp: IRProvider['valueProp']): string {
+  private providerValuePerl(valueProp: IRProvider['valueProp'], callbackKeys?: readonly string[]): string {
     const v = valueProp.value
     if (v.kind === 'literal') {
       return typeof v.value === 'string'
@@ -564,7 +564,7 @@ export class MojoAdapter extends DslTemplateAdapter implements IRNodeEmitter<Moj
         : String(v.value)
     }
     if (v.kind === 'expression') {
-      const hashref = this.providerObjectLiteralPerl(v.expr)
+      const hashref = this.providerObjectLiteralPerl(v, callbackKeys)
       if (hashref !== null) return hashref
       return this.convertExpressionToPerl(v.expr)
     }
@@ -582,7 +582,7 @@ export class MojoAdapter extends DslTemplateAdapter implements IRNodeEmitter<Moj
    *
    * - zero-param expression-body arrows are getters — lower the body (the
    *   value is fixed for the render, so the call-time indirection drops out)
-   * - `on[A-Z]`-named members and function-shaped values are client-only
+   * - Callback members are client-only
    *   behavior SSR never invokes — lower to `undef`
    * - anything else lowers through the normal expression pipeline (so an
    *   unsupported getter body still refuses loudly with BF101)
@@ -592,22 +592,25 @@ export class MojoAdapter extends DslTemplateAdapter implements IRNodeEmitter<Moj
    * plain object literal (spread / computed key) — the caller falls back to
    * the whole-expression path, which refuses those shapes with BF101.
    */
-  private providerObjectLiteralPerl(expr: string): string | null {
-    const members = parseProviderObjectLiteral(expr.trim())
+  private providerObjectLiteralPerl(value: ExpressionAttr, callbackKeys?: readonly string[]): string | null {
+    const members = providerObjectMembers(value, callbackKeys)
     if (members === null) return null
     const entries = members.map(m => {
       // String-literal JS keys can carry `'` / `\` — escape for the
       // single-quoted Perl key string.
       const key = perlStringLiteral(m.name)
-      if (m.kind === 'function' || /^on[A-Z]/.test(m.name)) return `${key} => undef`
+      if (m.kind === 'function') return `${key} => undef`
       const src = m.kind === 'getter' ? m.body : m.expr
+      const object = m.parsedValue?.kind === 'object-literal'
+        ? objectLiteralExprToPerlHashref(this.spreadCtx, m.parsedValue)
+        : null
       // (#1971) A member whose value is a bare identifier that doesn't resolve
       // to a prop/signal/memo is a client-only function reference (a local
       // handler const like `scrollPrev`, or a signal setter like
       // `setCanScrollPrev`) — no SSR value, and emitting `$scrollPrev` would
       // trip Perl strict mode on an undeclared var. Lower to undef.
-      if (this.isClientOnlyContextIdentifier(src)) return `${key} => undef`
-      return `${key} => ${this.convertExpressionToPerl(src)}`
+      if ((!m.parsedValue || m.parsedValue.kind === 'identifier') && this.isClientOnlyContextIdentifier(src)) return `${key} => undef`
+      return `${key} => ${object ?? this.convertExpressionToPerl(src)}`
     })
     return `{ ${entries.join(', ')} }`
   }
