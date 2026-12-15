@@ -153,3 +153,54 @@ export function C() {
   expect(template).toContain('data-key="{{bf_text $__bf_item0.ID}}"')
   expect(template).toContain('{{bf_text $__bf_item0.ID}}{{bfTextEnd}}')
 })
+
+test('settled destructure steps use the same safe index reads as row members', () => {
+  const result = compileJSX(`
+'use client'
+import { createSignal } from '@barefootjs/client'
+const CFG = { entry: { rows: [{ arr: [] }, { arr: [3] }] } }
+export function C() {
+  const [entry] = createSignal(CFG.entry)
+  return <div>
+    <ul>{entry().rows.map(({ arr: [n] }, i) => <li key={i}>{n}</li>)}</ul>
+    <ol>{entry().rows.map(({ arr: [, second] }, i) => <li key={i}>{second}</li>)}</ol>
+    <ul>{entry().rows.map((r, i) => <li key={i}>{r.arr[0]}</li>)}</ul>
+  </div>
+}
+`, 'test.tsx', { adapter: new GoTemplateAdapter() })
+  expect(result.errors).toEqual([])
+  const template = result.files.find(file => file.type === 'markedTemplate')?.content ?? ''
+
+  expect(template).toContain('bf_text (bf_get (bf_get $__bf_item0 "arr") "0")')
+  expect(template).toContain('bf_text (bf_get (bf_get $__bf_item0 "arr") "1")')
+  expect(template).toContain('bf_text (bf_get (bf_get . "arr") "0")')
+})
+
+test('settled booleans are empty text through direct, row, destructured and nested reads', () => {
+  const result = compileJSX(`
+'use client'
+import { createSignal } from '@barefootjs/client'
+const CFG = { rows: [
+  { ok: true, flags: [false], nested: [{ ok: false }] },
+  { ok: false, flags: [true], nested: [{ ok: true }] }
+] }
+export function C() {
+  const [rows] = createSignal(CFG.rows)
+  return <div>
+    <p>{rows()[0].ok}</p>
+    <ul>{rows().map((r, i) => <li key={i}>
+      {r.ok}:{r.ok ? 'y' : 'n'}:{String(r.ok)}:{r.flags[0]}:{r.flags[i]}
+      <ul>{r.nested.map((r, j) => <li key={j}>{r.ok}</li>)}</ul>
+    </li>)}</ul>
+    <ol>{rows().map(({ ok }, i) => <li key={i}>{ok}</li>)}</ol>
+  </div>
+}
+`, 'test.tsx', { adapter: new GoTemplateAdapter() })
+  expect(result.errors).toEqual([])
+  const template = result.files.find(file => file.type === 'markedTemplate')?.content ?? ''
+
+  expect(template.match(/\{\{bfTextStart "s\d+"\}\}\{\{bfTextEnd\}\}/g)).toHaveLength(5)
+  expect(template).toContain('bf_to_string (bf_get . "ok")')
+  expect(template).toContain('bf_truthy (bf_get . "ok")')
+  expect(template).toContain('bf_display (bf_text (bf_get (bf_get . "flags") $i))')
+})

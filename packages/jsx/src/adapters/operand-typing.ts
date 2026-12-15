@@ -21,6 +21,7 @@ import {
   loopValueTypeAt,
   type LoopValueType,
   type NamedTypeFields,
+  type RowPathSegment,
   type ScopeBinding,
 } from '../scope/binding-scope.ts'
 
@@ -292,8 +293,8 @@ export interface ScopedOperandTyping {
   readonly scope: BindingScope
   /** A bare-name read: an identifier, or a zero-argument getter call. */
   name(name: string): OperandFacts
-  /** Whether a settled getter member is a boolean JSX text child. */
-  settledBooleanMember?(expr: ParsedExpr): boolean
+  /** Possible types of a settled data read in JSX text position. */
+  settledReadTypes?(expr: ParsedExpr): ReadonlySet<OperandType> | undefined
   /** The literal `props.<key>` read. */
   prop(key: string): OperandFacts
   /** The member chain `root.<path…>` (`row.id`); `name(root)` for an empty path. */
@@ -613,22 +614,83 @@ function scopedTyping(
       const hit = scope.lookup(root)
       return hit ? bindingFacts(hit.binding, path, namedFields) : UNKNOWN_FACTS
     },
-    settledBooleanMember: expr => (expr.kind === 'member' || expr.kind === 'index-access') &&
-      settled !== undefined && typeof settledGetterRead(expr, scope, settled) === 'boolean',
+    settledReadTypes: expr => settled?.size ? settledTextReadTypes(expr, scope, settled) : undefined,
     enterCallback: params => scopedTyping(scope.enterCallback([...params]), names, props, namedFields, settled),
   }
   return typing
 }
 
-function settledGetterRead(expr: ParsedExpr, scope: BindingScope, settled: ReadonlyMap<string, unknown>): unknown {
+function settledTextReadTypes(
+  expr: ParsedExpr,
+  scope: BindingScope,
+  settled: ReadonlyMap<string, unknown>,
+): ReadonlySet<OperandType> | undefined {
+  if (expr.kind !== 'identifier' && expr.kind !== 'member' && expr.kind !== 'index-access') return undefined
+  const values = settledRead(expr, scope, settled)
+  return values && new Set(values.map(settledValueType))
+}
+
+function settledValueType(value: unknown): OperandType {
+  if (value === null || value === undefined) return 'nil'
+  const type = typeof value
+  return type === 'function' || type === 'symbol' || type === 'bigint' || type === 'undefined' ? 'unknown' : type
+}
+
+/** Walk the same member/index reads regardless of what supplied the receiver.
+ *  Undefined means the read is not settled; an undefined value is a candidate. */
+function settledRead(expr: ParsedExpr, scope: BindingScope, settled: ReadonlyMap<string, unknown>): readonly unknown[] | undefined {
+  if (expr.kind === 'identifier') {
+    const binding = scope.lookup(expr.name)?.binding
+    if (!binding && expr.name === 'undefined') return [undefined]
+    return settledRowRead(binding?.rowRead, settled)
+  }
   if (expr.kind === 'call' && expr.callee.kind === 'identifier' && expr.args.length === 0) {
-    return scope.isBound(expr.callee.name) ? undefined : settled.get(expr.callee.name)
+    const name = expr.callee.name
+    return !scope.isBound(name) && settled.has(name) ? [settled.get(name)] : undefined
   }
   if (expr.kind !== 'member' && expr.kind !== 'index-access') return undefined
-  const key = expr.kind === 'member' ? expr.property : staticIndexKey(expr.index)
-  if (key === null) return undefined
-  const receiver = settledGetterRead(expr.object, scope, settled)
-  if (typeof receiver !== 'object' || receiver === null || !Object.hasOwn(receiver, key)) return undefined
+  const values = settledRead(expr.object, scope, settled)
+  if (!values) return undefined
+  if (expr.kind === 'member') return values.map(value => readSettledMember(value, expr.property))
+  return readSettledIndices(values, expr.index, scope, settled)
+}
+
+function readSettledIndices(
+  values: readonly unknown[],
+  index: ParsedExpr,
+  scope: BindingScope,
+  settled: ReadonlyMap<string, unknown>,
+): readonly unknown[] | undefined {
+  const key = staticIndexKey(index)
+  if (key !== null) return values.map(value => readSettledMember(value, key))
+  const keys = settledRead(index, scope, settled)
+  if (keys && keys.every(key => key === null || typeof key !== 'object')) {
+    return values.flatMap(value => keys.map(key => readSettledMember(value, String(key))))
+  }
+  // A dynamic key on a settled array can read an element, length, or a missing key.
+  if (values.every(Array.isArray)) return values.flatMap(items => [...items, items.length, undefined])
+  return undefined
+}
+
+function settledRowRead(
+  row: ScopeBinding['rowRead'],
+  settled: ReadonlyMap<string, unknown>,
+): readonly unknown[] | undefined {
+  if (!row) return undefined
+  const arrays = settledRead(row.array, row.outside, settled)
+  if (!arrays?.every(Array.isArray)) return undefined
+  return arrays.flatMap((items: readonly unknown[]) => items.map(item => readSettledPath(item, row.segments)))
+}
+
+function readSettledPath(value: unknown, segments: readonly RowPathSegment[]): unknown {
+  return segments.reduce(
+    (receiver, segment) => readSettledMember(receiver, segment.kind === 'field' ? segment.key : String(segment.index)),
+    value,
+  )
+}
+
+function readSettledMember(receiver: unknown, key: string): unknown {
+  if (receiver == null || !Object.hasOwn(Object(receiver), key)) return undefined
   return (receiver as Record<string, unknown>)[key]
 }
 

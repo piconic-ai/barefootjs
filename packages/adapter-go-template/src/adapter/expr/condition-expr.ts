@@ -26,7 +26,7 @@ import {
 } from '@barefootjs/jsx'
 
 import type { GoEmitContext } from '../emit-context.ts'
-import { goBinaryHelperCall, goNumberLiteral, goStrictEqConst, GO_REMEDIATION_OPTIONS, isLiteralKeyRead, readsThroughIndex, lowerJsLogicalTest, lowerJsLogicalValue, lowerJsNullishValue, lowerAbsentAsNil, lowerJsToNumber, lowerJsTruthyTest, lowerUndefinedOperand, wrapIfMultiToken, type NullishSpelling } from '../lib/go-emit.ts'
+import { goBinaryHelperCall, goNumberLiteral, goStrictEqConst, GO_REMEDIATION_OPTIONS, isLiteralKeyRead, readsThroughIndex, lowerJsLogicalTest, lowerJsLogicalValue, lowerJsNullishValue, lowerAbsentAsNil, lowerJsToNumber, lowerJsTruthyTest, lowerUndefinedOperand, renderGoGet, wrapIfMultiToken, type NullishSpelling } from '../lib/go-emit.ts'
 import { isPropsObjectName } from '../lib/compile-state.ts'
 import { capitalizeFieldName } from '../lib/go-naming.ts'
 import type { HigherOrderShape } from '../lib/types.ts'
@@ -480,7 +480,7 @@ function renderFilterIndexAccess(
   if (obj === null) return null
   const idx = renderFilterExprNode(host, expr.index, param, localVarMap, datumField, fieldlessParam)
   if (idx === null) return null
-  return `(bf_get ${wrapIfMultiToken(obj)} ${wrapIfMultiToken(idx)})`
+  return `(${renderGoGet(obj, idx)})`
 }
 
 /** The `logical` arm of {@link renderFilterExprNode}: a VALUE position (a comparison operand), so the operand JS yields. */
@@ -613,7 +613,7 @@ export function renderConditionExpr(host: ConditionExprHost, original: ParsedExp
       const idx = renderConditionExpr(host, expr.index)
       return {
         preamble: obj.preamble + idx.preamble,
-        expr: `bf_get ${wrapIfMultiToken(obj.expr)} ${wrapIfMultiToken(idx.expr)}`,
+        expr: renderGoGet(obj.expr, idx.expr),
       }
     }
 

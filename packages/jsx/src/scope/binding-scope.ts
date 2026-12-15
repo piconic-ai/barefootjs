@@ -1,3 +1,5 @@
+import type { ParsedExpr } from '../expression-parser.ts'
+
 /**
  * `BindingScope`: the one shared, immutable, stack-shaped model of "names
  * bound by a loop callback" (#2482 Stage 0). Six independent ad-hoc
@@ -69,6 +71,12 @@ export interface ScopeBinding {
    * (`row.id`, a destructured `id`) at the read.
    */
   readonly row?: { readonly itemType: LoopValueType; readonly segments: readonly RowPathSegment[] }
+  /** A fixed read from an array source, evaluated in the scope outside its loop. */
+  readonly rowRead?: {
+    readonly array: ParsedExpr
+    readonly outside: BindingScope
+    readonly segments: readonly RowPathSegment[]
+  }
 }
 
 export interface ScopeFrame {
@@ -79,11 +87,14 @@ export interface ScopeFrame {
 /**
  * Structural pick satisfied by BOTH `IRLoop` (`packages/jsx/src/types.ts`)
  * and the client-JS `LoopCore` family (`packages/jsx/src/ir-to-client-js/types.ts`)
- * without importing either — this module stays dependency-free and cannot
+ * without importing either — this module has no runtime dependencies and cannot
  * form an import cycle with `types.ts` / `ir-to-client-js`.
  */
 export interface LoopBindingSource {
   readonly param: string
+  readonly arrayParsed?: ParsedExpr
+  readonly iterationShape?: 'entries' | 'keys'
+  readonly objectIteration?: 'entries' | 'keys' | 'values'
   readonly itemType?: LoopValueType | null
   /**
    * The item type a binding's `row` carries, when the caller knows more than
@@ -290,11 +301,15 @@ export class BindingScope {
   enterLoopRow(loop: LoopBindingSource): BindingScope {
     const bindings = new Map<string, ScopeBinding>()
     const rowType = loop.rowType ?? loop.itemType
+    const array = loop.iterationShape === 'keys' || loop.objectIteration ? undefined : loop.arrayParsed
+    const rowRead = (segments: readonly RowPathSegment[]): Pick<ScopeBinding, 'rowRead'> =>
+      array ? { rowRead: { array, outside: this, segments } } : {}
     if (loop.paramBindings && loop.paramBindings.length > 0) {
       for (const b of loop.paramBindings) {
         bindings.set(b.name, {
           source: 'destructure',
           ...(rowType && b.segments && b.rest === undefined ? { row: { itemType: rowType, segments: b.segments } } : {}),
+          ...(b.segments && b.rest === undefined ? rowRead(b.segments) : {}),
         })
       }
     } else {
@@ -302,6 +317,7 @@ export class BindingScope {
         source: 'item',
         ...(loop.itemType ? { stringValue: isStringLoopValue(loop.itemType) } : {}),
         ...(rowType ? { row: { itemType: rowType, segments: [] } } : {}),
+        ...rowRead([]),
       })
     }
     if (loop.index != null) bindings.set(loop.index, { source: 'index' })

@@ -168,6 +168,7 @@ import {
   GO_NATIVE_SAFE,
   goNumberLiteral,
   goAttrNameToken,
+  renderGoGet,
 } from "./lib/go-emit.ts"
 import { emitRawTextLiteral, goRawTextContext, literalRawText, needsRawTextLiteralAction } from './lib/raw-text-literal.ts'
 import type {
@@ -5793,7 +5794,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
   /** Shared by value and condition emitters: optional hops need nil-safe,
    * case-tolerant lookup for both generated structs and JSON-decoded maps. */
   private renderOptionalMember(object: string, property: string): string {
-    return `bf_get ${wrapIfMultiToken(object)} ${JSON.stringify(property)}`
+    return renderGoGet(object, JSON.stringify(property))
   }
 
   indexAccess(object: ParsedExpr, index: ParsedExpr, emit: (e: ParsedExpr) => string, _plan: PrimitivePlan | null): string {
@@ -5816,7 +5817,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     // arithmetic index lowers correctly. A multi-token operand
     // (`bf_add $i 1`) must be parenthesised or Go parses it as extra
     // `bf_get` arguments.
-    return `bf_get ${wrapIfMultiToken(this.emitOperand(object, emit))} ${wrapIfMultiToken(this.emitOperand(index, emit))}`
+    return renderGoGet(this.emitOperand(object, emit), this.emitOperand(index, emit))
   }
 
   /**

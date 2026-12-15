@@ -55,6 +55,11 @@ export function wrapIfMultiToken(rendered: string): string {
   return rendered
 }
 
+/** Case-tolerant JS property/index access, including missing elements. */
+export function renderGoGet(object: string, key: string): string {
+  return `bf_get ${wrapIfMultiToken(object)} ${wrapIfMultiToken(key)}`
+}
+
 /**
  * The (op, proof) pairs the Go adapter spells with a native template form
  * (`spec/js-primitive-semantics.md`; the plan's `NativeSafeTable`). Step 0 of

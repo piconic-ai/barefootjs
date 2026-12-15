@@ -40,7 +40,7 @@ import { renderFilterExpr, type ConditionExprHost } from '../expr/condition-expr
 import { lowerTemplateLiteralValue, lowerValueOperand } from '../expr/url-builder.ts'
 import { propsObjectKeyRead } from '../lib/compile-state.ts'
 import { SCALAR_ROW_ITEM_FIELD } from '../lib/constants.ts'
-import { emitBfSort, emitSortEval, wrapIfMultiToken } from '../lib/go-emit.ts'
+import { emitBfSort, emitSortEval, renderGoGet, wrapIfMultiToken } from '../lib/go-emit.ts'
 import { capitalizeFieldName, goFieldNameForKey } from '../lib/go-naming.ts'
 import { isFieldlessRowType } from '../lib/loop-row-path.ts'
 import { isRowsFieldLoop, type RowsFieldSite } from '../lib/nested-rows-field.ts'
@@ -958,17 +958,18 @@ function buildDestructureBindingMap(
  * identifier regardless of whether the SOURCE key was one (`cells` → `Cells`,
  * `data-priority` → `DataPriority`) — Go dot-syntax only requires the EMITTED
  * name to be a legal identifier, not the original JS key. An `index` step
- * has no dot-notation form, so it wraps in Go's `index` builtin
- * (`(index <acc> N)`); the wrap also parenthesises the whole accessor so a
- * following step or an outer composition (`len (...)`) can't swallow it as
- * extra call arguments.
+ * has no dot-notation form. A settled row uses the same missing-element-safe
+ * accessor as a direct index read; other rows keep the native `index` form.
  */
 function buildSegmentAccessor(base: string, segments: readonly LoopBindingPathSegment[], shape?: SeedShape): string {
   let acc = base
+  const settled = shape !== undefined
+  let throughIndex = false
   for (const seg of segments) {
     const key = seg.kind === 'field' ? seg.key : String(seg.index)
-    acc = usesReflectiveMemberRead(shape)
-      ? `(bf_get ${acc} ${JSON.stringify(key)})`
+    throughIndex ||= settled && seg.kind === 'index'
+    acc = throughIndex || usesReflectiveMemberRead(shape)
+      ? `(${renderGoGet(acc, JSON.stringify(key))})`
       : seg.kind === 'field' ? `${acc}.${goFieldNameForKey(seg.key)}` : `(index ${acc} ${seg.index})`
     shape = seedMember(shape, key)
   }
