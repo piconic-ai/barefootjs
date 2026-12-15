@@ -1,3 +1,4 @@
+import type { ChildReadFacts } from '@barefootjs/jsx'
 /**
  * Internal type definitions for the Go html/template adapter: the adapter's
  * intermediate bookkeeping shapes (nested-component info, static child
@@ -145,7 +146,7 @@ export interface StaticChildInstance {
  * (`Capitalize(restPropsName)`), or null when the child has no `...props` rest.
  */
 export interface ChildComponentShape {
-  serverReadKeys: ReadonlySet<string>
+  readFacts: ChildReadFacts
   functionParamNames: ReadonlySet<string>
   paramNames: Set<string>
   restBagField: string | null
@@ -188,14 +189,6 @@ export interface ChildComponentShape {
    */
   structTypedObjectParams: ReadonlyMap<string, { goType: string; fields: ReadonlyMap<string, string> }>
   /**
-   * Caller-facing param names whose declared type can't hold a function:
-   * a primitive, an array, or a union of only those (`isCertainlyDataType`).
-   * Anything else — an object, a named/aliased type (an aliased function
-   * type resolves to `kind: 'interface'` with no member walk), `unknown` —
-   * is left out: absence means "can't tell", never "a function".
-   */
-  dataTypedParamNames: ReadonlySet<string>
-  /**
    * Each caller-facing param name's `<Child>Input` field Go type as the
    * parent can resolve it: exact for a scalar param (the child's own
    * usage-driven nillable flip, `resolvePropGoType`, can still widen an
@@ -229,18 +222,6 @@ export interface ChildComponentShape {
    * untyped `[]interface{}` Go would refuse to assign.
    */
   scalarArrayParamTypes: ReadonlyMap<string, TypeInfo>
-}
-
-/**
- * Whether a declared prop type certainly can't hold a function: a primitive,
- * an array, or a union made only of those. Conservative — any other kind
- * answers false, since the analyzer's `TypeInfo` is syntactic (no checker)
- * and a named type may alias a function type.
- */
-export function isCertainlyDataType(type: TypeInfo): boolean {
-  if (type.kind === 'primitive' || type.kind === 'array') return true
-  if (type.kind === 'union') return (type.unionTypes ?? []).length > 0 && type.unionTypes!.every(isCertainlyDataType)
-  return false
 }
 
 /** An array whose element is one scalar family: `string[]`, `number[]`, `boolean[]`. */

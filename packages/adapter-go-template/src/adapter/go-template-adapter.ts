@@ -1,8 +1,7 @@
 /** BarefootJS adapter: BarefootJS IR → Go `html/template` files. */
 
 import ts from 'typescript'
-import { isEventHandlerName } from '@barefootjs/jsx'
-import { childServerReadKeys } from './props/child-server-reads.ts'
+import { childReadFacts, isEventHandlerName } from '@barefootjs/jsx'
 
 import type {
   ComponentIR,
@@ -184,7 +183,7 @@ import type {
   CtorLowerEnv,
   GoTemplateAdapterOptions,
 } from "./lib/types.ts"
-import { routesToRestBag, restBagOverrideFields, isCertainlyDataType, isScalarArrayType, hasNoInputSlot, restBagBinding, restBagField } from "./lib/types.ts"
+import { routesToRestBag, restBagOverrideFields, isScalarArrayType, hasNoInputSlot, restBagBinding, restBagField } from "./lib/types.ts"
 import { GO_TEMPLATE_PRIMITIVES, SCALAR_ROW_GO_TYPES, SCALAR_ROW_ITEM_FIELD, WRAPPER_ROW_ROOT_VAR } from "./lib/constants.ts"
 import { CompileState, findModuleScopeConst, findValuedLocalConst, propsObjectKeyRead, resolveSignalParsedThroughSeedPlan } from "./lib/compile-state.ts"
 import { hasChildComponents, hasClientInteractivity, findNestedComponents } from "./analysis/component-tree.ts"
@@ -1755,14 +1754,6 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     // (`rest.header`, a member read with no element spread at all).
     const restBagSpreadFields = restPropsName ? collectRestBagSpreadFields(ir.root, restPropsName) : []
     const objectParamShapes = this.childObjectParamShapes(ir.metadata, name)
-    // Params whose declared type can't hold a function — what lets the
-    // loop-row refusal tell an imported binding passed to it is data
-    // (`isUndeliveredSsrData`).
-    const dataTypedParamNames = new Set(
-      (ir.metadata.propsParams ?? [])
-        .filter(p => !p.isRest && isCertainlyDataType(p.type))
-        .map(p => p.sourceName ?? p.name),
-    )
     const propTypeOverrides = buildPropTypeOverrides(this.emitCtx, ir as ComponentIR)
     const paramGoTypes = new Map(
       (ir.metadata.propsParams ?? [])
@@ -1786,12 +1777,11 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     )
     return {
       paramNames,
-      serverReadKeys: childServerReadKeys(ir),
+      readFacts: childReadFacts(ir),
       functionParamNames: new Set(ir.metadata.propsParams.filter(p => p.type.kind === 'function').map(p => p.sourceName ?? p.name)),
       restBagField: restBagFieldName,
       restBagSpreadFields,
       ...objectParamShapes,
-      dataTypedParamNames,
       paramGoTypes,
       get constructorInputs() {
         return probeInputs()
