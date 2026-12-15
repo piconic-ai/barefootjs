@@ -2656,7 +2656,7 @@ func NewIslandThemeLabelProps(in IslandThemeLabelInput) IslandThemeLabelProps {
 		BfUnit: in.BfUnit,
 		BfUnsendable: in.BfUnsendable,
 		BfCallerProps: bfCallerProps,
-		Ctx: in.Ctx,
+		Ctx: func() map[string]interface{} { if in.Ctx != nil { return in.Ctx }; return map[string]interface{}{"theme": bf.EvalExpr("{\"kind\":\"literal\",\"value\":\"unset\"}", map[string]any{})} }(),
 	}
 }
 
