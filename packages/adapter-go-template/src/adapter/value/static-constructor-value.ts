@@ -1,6 +1,4 @@
-import { decodeUndefinedMembers, hasUnsafeStyleValue, numberLiteralSpelling, type SsrSeedStep } from '@barefootjs/jsx'
-import { BOOLEAN_ATTRS, foldAttrName, SVG_XML_CAMEL_ATTRS, toSpreadAttrName } from '@barefootjs/shared'
-import { Buffer } from 'node:buffer'
+import { decodeUndefinedMembers, numberLiteralSpelling, type SsrSeedStep } from '@barefootjs/jsx'
 
 import type { GoEmitContext } from '../emit-context.ts'
 import { escapeGoString } from '../lib/go-emit.ts'
@@ -28,7 +26,6 @@ export type ChildInputDestination = {
 
 export type ConstructorDestination =
   | { kind: 'field'; goType: string }
-  | { kind: 'spread-map' }
   | ChildInputDestination
   | { kind: 'arithmetic' }
 
@@ -36,7 +33,6 @@ const SOURCE_MAP = 'map[string]interface{}'
 export const BOXED_CONSTRUCTOR_VALUE = { kind: 'field', goType: 'interface{}' } as const
 
 function destinationGoType(destination: ConstructorDestination): string {
-  if (destination.kind === 'spread-map') return SOURCE_MAP
   if (destination.kind === 'arithmetic') return 'float64'
   return destination.goType
 }
@@ -98,7 +94,6 @@ export function settledConstructorValue(
   roundNumber = false,
 ): string | null {
   const value = decodedValue(step)
-  if (destination.kind === 'spread-map' && (!isPlainObject(value) || !Object.entries(value).every(canCarrySpreadMember))) return null
   if (destination.kind === 'arithmetic' && typeof value !== 'number') return null
   const child = destination.kind === 'child-input' ? destination : undefined
   return staticGoLiteral(ctx, value, destinationGoType(destination), child, roundNumber || destination.kind === 'arithmetic')
@@ -119,65 +114,6 @@ function decodedValue(step: StaticStep): unknown {
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
-const GO_INVALID_ATTR_NAME = /[\s"'<>/=]/
-// Hono applies separate name checks to JSX attributes and CSS declarations.
-const HONO_INVALID_ATTR_NAME = /[\s"'<>/=`\\\x00-\x1f\x7f-\x9f]/
-const HONO_INVALID_STYLE_NAME = /[\s"'():;\\/\[\]{}\x00-\x1f\x7f-\x9f]/
-// Hono's styleObjectForEach appends px to numeric values outside this pattern.
-const HONO_UNITLESS_STYLE = /^(?:a|border-im|column(?:-c|s)|flex(?:$|-[^b])|grid-(?!.*gap)(?:ar|[^a])|font-w|li|or|sca|st|ta|wido|z)|ty$/
-const HONO_EXTRA_BOOLEAN_ATTRS = new Set([
-  'allowfullscreen', 'async', 'default', 'defer', 'download', 'inert', 'ismap',
-  'itemscope', 'nomodule', 'playsinline', 'reversed', 'shadowrootclonable',
-  'shadowrootdelegatesfocus', 'shadowrootserializable',
-])
-
-function goSpreadAttrName(key: string): string {
-  if (key === 'className' || key === 'htmlFor') return toSpreadAttrName(key)
-  if (SVG_XML_CAMEL_ATTRS.has(key)) return key
-  return key.replace(/[A-Z]/g, letter => `-${letter.toLowerCase()}`)
-}
-
-/** Mirrors SpreadAttrs in runtime/bf.go where its output agrees with Hono's JSX spread. */
-function canCarrySpreadMember([key, value]: [string, unknown]): boolean {
-  if (key === 'children') return isEmptySpreadChild(value)
-  if (value === null) return true
-
-  const goName = goSpreadAttrName(key)
-  const honoName = toSpreadAttrName(key)
-  const honoBoolean = BOOLEAN_ATTRS.has(honoName) || HONO_EXTRA_BOOLEAN_ATTRS.has(honoName)
-  const goSkips = value === false || !goName || GO_INVALID_ATTR_NAME.test(goName) || /^on[^a-z]/.test(key)
-  const honoSkips = (value === false && honoBoolean) || !honoName ||
-    HONO_INVALID_ATTR_NAME.test(honoName) || key === 'ref' || value === undefined
-  if (goSkips || honoSkips) return goSkips && honoSkips
-  if (foldAttrName(goName) !== foldAttrName(honoName)) return false
-  if (value === true) return honoBoolean
-  if (key === 'style' && isPlainObject(value)) return canCarrySpreadStyle(value)
-  if (key === 'style' && value === '') return false
-  return typeof value === 'string' || typeof value === 'number'
-}
-
-function isEmptySpreadChild(value: unknown): boolean {
-  if (Array.isArray(value)) return value.every(isEmptySpreadChild)
-  if (isPlainObject(value)) return !value.isEscaped
-  return value == null || value === '' || typeof value === 'boolean'
-}
-
-/** StyleToCss skips nil, sorts source keys, and stringifies every other map member. */
-function canCarrySpreadStyle(style: Record<string, unknown>): boolean {
-  const entries = Object.entries(style).filter(([, value]) => value !== null)
-  if (entries.length === 0) return false
-  const goOrder = entries.map(([key]) => key).sort((a, b) => Buffer.compare(Buffer.from(a), Buffer.from(b)))
-  return entries.every(([key, value], index) => key === goOrder[index] && canCarryStyleDeclaration(key, value))
-}
-
-function canCarryStyleDeclaration(key: string, value: unknown): boolean {
-  const name = goSpreadAttrName(key)
-  const honoName = key.startsWith('-') ? key : key.replace(/[A-Z]/g, letter => `-${letter.toLowerCase()}`)
-  if (!name || name !== honoName || HONO_INVALID_STYLE_NAME.test(name)) return false
-  if (typeof value === 'string') return !hasUnsafeStyleValue(value)
-  return typeof value === 'number' && HONO_UNITLESS_STYLE.test(name)
 }
 
 function staticGoLiteral(

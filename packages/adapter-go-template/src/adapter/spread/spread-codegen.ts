@@ -31,7 +31,6 @@ import type { GoEmitContext } from '../emit-context.ts'
 import { restBagBinding, restBagField, type SpreadSlotInfo } from '../lib/types.ts'
 import { capitalizeFieldName } from '../lib/go-naming.ts'
 import { resolvePropGoType } from '../props/prop-types.ts'
-import { signalConstructorSeed } from '../type/state-fields.ts'
 
 /** A raw top-level intrinsic-element spread attr, before bag-source classification. */
 interface RawSpreadAttr {
@@ -270,11 +269,10 @@ export function buildSpreadInitializer(
   if (callMatch) {
     const getterName = callMatch[1]
     const signal = ir.metadata.signals.find(s => s.getter === getterName)
+    // Keep the direct literal lowering. Settled values have no spread seed;
+    // an unsupported initializer falls through to the caller's BF101.
     if (signal && signal.initialValue) {
-      const goMap = signalConstructorSeed(ctx, signal, ir.metadata.propsParams, new Map(), { kind: 'spread-map' }, {
-        literalOnly: true,
-        lower: ({ parsed }) => parsedObjectLiteralToGoMap(parsed),
-      })
+      const goMap = parsedObjectLiteralToGoMap(signal.parsed)
       if (goMap) return goMap
     }
     return null

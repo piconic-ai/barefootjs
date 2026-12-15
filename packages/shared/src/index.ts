@@ -51,7 +51,6 @@ export {
   jsxAttrKey,
   SPREAD_KEYS_RENAMED_EVERYWHERE,
   SPREAD_KEY_ATTR_NAMES,
-  SVG_XML_CAMEL_ATTRS,
   isBooleanAttr,
   isEventProp,
   BOOLEAN_ATTRS,

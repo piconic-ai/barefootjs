@@ -3220,7 +3220,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
         this.state.errors.push({
           code: 'BF101',
           severity: 'error',
-          message: `JSX spread '{...${slot.expr}}' on an intrinsic element has no Go template lowering. Supported shapes: signal-getter calls (attrs()), destructured-prop identifiers ({ extras }: P with {...extras}), SolidJS-style props identifier ((props: P) with {...props}), rest-prop identifiers ({...rest}: P with {...rest})`,
+          message: `JSX spread '{...${slot.expr}}' on an intrinsic element has no Go template lowering. Supported shapes: signal-getter calls with a direct object literal of scalar values, destructured-prop identifiers ({ extras }: P with {...extras}), SolidJS-style props identifier ((props: P) with {...props}), rest-prop identifiers ({...rest}: P with {...rest})`,
           loc: this.makeLoc(),
           suggestion: {
             message: 'Pre-compute the spread bag as a discrete prop, or expand the spread into per-attribute props at the call site.',

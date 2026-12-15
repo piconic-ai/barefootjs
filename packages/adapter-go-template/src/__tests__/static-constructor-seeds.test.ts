@@ -185,13 +185,15 @@ function Child({ value }: { value: { title: string } }) {
   expect(result.types).toContain('ChildValue{Title: "x"}')
 })
 
-test('bakes a settled object as a source-keyed spread map', () => {
+test('seeds a settled object for a member read', () => {
   const result = compile(`
-  const [v] = createSignal<{ title: string }>(CFG.row)
-  return <p {...v()}>{v().title}</p>
-  `, "const CFG = { row: { title: 'x' } }")
+  const [attrs] = createSignal(CFG.attrs)
+  return <p id={attrs().id}>{attrs().id}</p>
+  `, "const CFG = { attrs: { id: 'ready' } }")
   expect(result.errors).toEqual([])
-  expect(result.types).toMatch(/Spread_\w+: map\[string\]interface\{\}\{"title": "x"\}/)
+  expect(result.types).toContain('Attrs: map[string]interface{}{"id": "ready"},')
+  expect(result.template).toContain('bf_get .Attrs "id"')
+  expect(result.settlements.get('C.signal:attrs')?.outcome).toBe('seeded')
 })
 
 test.each([
@@ -224,16 +226,24 @@ test.each([
   expect(result.template).toContain('bf_text .Identity.Title')
 })
 
-test('leaves a settled spread with an array member unseeded and reports BF101', () => {
+test.each([
+  ['empty', '{}'],
+  ['scalar attributes', "{ id: 'ready', hidden: true, 'data-count': 2 }"],
+  ['mixed members', `{
+    id: 'ready', hidden: true, 'data-values': [1, 2], class: 'base', className: 'active',
+    viewBox: '0 0 1 1', strokeWidth: 2, style: { marginTop: 2, margin: 1 },
+  }`],
+  ['array member', "{ 'data-values': [1, 2] }"],
+])('leaves a settled spread with %s unseeded and reports one BF101', (_label, bag) => {
   const result = compile(`
   const [attrs] = createSignal(CFG.attrs)
-  return <p {...attrs()} />
-  `, "const CFG = { attrs: { 'data-values': [1, 2] } }")
-  expect(result.errors).toContainEqual(expect.objectContaining({
+  return <svg><path {...attrs()} /></svg>
+  `, `const CFG = { attrs: ${bag} }`)
+  expect(result.errors).toEqual([expect.objectContaining({
     code: 'BF101',
-    severity: 'warning',
-    message: `Cannot seed static signal 'attrs' into Go type 'map[string]interface{}' from {"data-values":[1,2]}.`,
-  }))
+    severity: 'error',
+    message: expect.stringContaining("JSX spread '{...attrs()}' on an intrinsic element"),
+  })])
   expect(result.types).not.toMatch(/Spread_\w+: /)
 })
 
