@@ -23611,6 +23611,48 @@
         "text"
       ]
     },
+    "server-value-extra-static-object-matrix-booleans-in-rows": {
+      "kinds": [
+        "array-literal",
+        "call",
+        "identifier",
+        "index-access",
+        "literal",
+        "member",
+        "object-literal"
+      ],
+      "axes": [
+        "literal:boolean",
+        "literal:string",
+        "member:computed"
+      ],
+      "contexts": [
+        "attribute",
+        "condition",
+        "loop",
+        "text"
+      ]
+    },
+    "server-value-extra-static-object-matrix-empty-edges": {
+      "kinds": [
+        "array-literal",
+        "call",
+        "identifier",
+        "index-access",
+        "literal",
+        "member",
+        "object-literal"
+      ],
+      "axes": [
+        "literal:number",
+        "member:computed"
+      ],
+      "contexts": [
+        "attribute",
+        "loop",
+        "text"
+      ]
+    },
     "server-value-extra-static-object-matrix-inferred-array": {
       "kinds": [
         "array-literal",
@@ -23702,6 +23744,29 @@
       "contexts": [
         "attribute",
         "condition",
+        "loop",
+        "text"
+      ]
+    },
+    "server-value-extra-static-object-matrix-null-rows": {
+      "kinds": [
+        "array-literal",
+        "call",
+        "identifier",
+        "literal",
+        "logical",
+        "member",
+        "object-literal"
+      ],
+      "axes": [
+        "literal:null",
+        "literal:number",
+        "literal:string",
+        "logical:??",
+        "member:optional"
+      ],
+      "contexts": [
+        "attribute",
         "loop",
         "text"
       ]

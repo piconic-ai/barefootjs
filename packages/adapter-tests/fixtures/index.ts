@@ -2045,6 +2045,9 @@ import { fixture as staticMatrixNestedObjects } from './server-value-extra/serve
 import { fixture as staticMatrixObjectWithArrayOfObjects } from './server-value-extra/server-value-extra-static-object-matrix-object-with-array-of-objects'
 import { fixture as staticMatrixArrayOfArrays } from './server-value-extra/server-value-extra-static-object-matrix-array-of-arrays'
 import { fixture as staticMatrixInferredArray } from './server-value-extra/server-value-extra-static-object-matrix-inferred-array'
+import { fixture as staticMatrixEmptyEdges } from './server-value-extra/server-value-extra-static-object-matrix-empty-edges'
+import { fixture as staticMatrixBooleansInRows } from './server-value-extra/server-value-extra-static-object-matrix-booleans-in-rows'
+import { fixture as staticMatrixNullRows } from './server-value-extra/server-value-extra-static-object-matrix-null-rows'
 import { fixture as staticInlineObjectChildProp } from './server-value-extra/server-value-extra-static-inline-object-child-prop'
 import { fixture as earlierMemoSignal } from './server-value-extra/server-value-extra-earlier-memo-signal'
 import { fixture as moduleObjectIdentity } from './server-value-extra/server-value-extra-module-object-identity'
@@ -2092,6 +2095,9 @@ export const jsxFixtures: JSXFixture[] = [
   staticMatrixObjectWithArrayOfObjects,
   staticMatrixArrayOfArrays,
   staticMatrixInferredArray,
+  staticMatrixEmptyEdges,
+  staticMatrixBooleansInRows,
+  staticMatrixNullRows,
   staticInlineObjectChildProp,
   earlierMemoSignal,
   moduleObjectIdentity,
