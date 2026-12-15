@@ -23587,6 +23587,54 @@
         "text"
       ]
     },
+    "server-value-extra-static-object-matrix-array-of-arrays": {
+      "kinds": [
+        "array-literal",
+        "binary",
+        "call",
+        "identifier",
+        "literal",
+        "member",
+        "object-literal"
+      ],
+      "axes": [
+        "binary:+",
+        "binary:===",
+        "literal:null",
+        "literal:number",
+        "member:computed"
+      ],
+      "contexts": [
+        "attribute",
+        "condition",
+        "loop",
+        "text"
+      ]
+    },
+    "server-value-extra-static-object-matrix-inferred-array": {
+      "kinds": [
+        "array-literal",
+        "binary",
+        "call",
+        "identifier",
+        "literal",
+        "member",
+        "object-literal"
+      ],
+      "axes": [
+        "binary:+",
+        "binary:===",
+        "literal:null",
+        "literal:number",
+        "member:computed"
+      ],
+      "contexts": [
+        "attribute",
+        "condition",
+        "loop",
+        "text"
+      ]
+    },
     "server-value-extra-static-object-matrix-inline": {
       "kinds": [
         "array-literal",
@@ -23625,6 +23673,86 @@
         "binary:===",
         "literal:null",
         "literal:number"
+      ],
+      "contexts": [
+        "attribute",
+        "condition",
+        "loop",
+        "text"
+      ]
+    },
+    "server-value-extra-static-object-matrix-nested-objects": {
+      "kinds": [
+        "array-literal",
+        "binary",
+        "call",
+        "identifier",
+        "literal",
+        "member",
+        "object-literal"
+      ],
+      "axes": [
+        "binary:+",
+        "binary:===",
+        "literal:null",
+        "literal:number",
+        "literal:string",
+        "member:computed"
+      ],
+      "contexts": [
+        "attribute",
+        "condition",
+        "loop",
+        "text"
+      ]
+    },
+    "server-value-extra-static-object-matrix-nullish-members": {
+      "kinds": [
+        "array-literal",
+        "binary",
+        "call",
+        "identifier",
+        "literal",
+        "logical",
+        "member",
+        "object-literal",
+        "unary"
+      ],
+      "axes": [
+        "binary:+",
+        "binary:===",
+        "literal:boolean",
+        "literal:null",
+        "literal:number",
+        "literal:string",
+        "logical:&&",
+        "member:computed",
+        "unary:!"
+      ],
+      "contexts": [
+        "attribute",
+        "condition",
+        "loop",
+        "text"
+      ]
+    },
+    "server-value-extra-static-object-matrix-object-with-array-of-objects": {
+      "kinds": [
+        "array-literal",
+        "binary",
+        "call",
+        "identifier",
+        "literal",
+        "member",
+        "object-literal"
+      ],
+      "axes": [
+        "binary:+",
+        "binary:===",
+        "literal:null",
+        "literal:number",
+        "literal:string",
+        "member:computed"
       ],
       "contexts": [
         "attribute",

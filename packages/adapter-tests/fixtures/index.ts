@@ -2040,6 +2040,11 @@ import { fixture as staticMatrixNamed } from './server-value-extra/server-value-
 import { fixture as staticMatrixInline } from './server-value-extra/server-value-extra-static-object-matrix-inline'
 import { fixture as staticMatrixUntyped } from './server-value-extra/server-value-extra-static-object-matrix-untyped'
 import { fixture as staticMatrixArray } from './server-value-extra/server-value-extra-static-object-matrix-array'
+import { fixture as staticMatrixNullishMembers } from './server-value-extra/server-value-extra-static-object-matrix-nullish-members'
+import { fixture as staticMatrixNestedObjects } from './server-value-extra/server-value-extra-static-object-matrix-nested-objects'
+import { fixture as staticMatrixObjectWithArrayOfObjects } from './server-value-extra/server-value-extra-static-object-matrix-object-with-array-of-objects'
+import { fixture as staticMatrixArrayOfArrays } from './server-value-extra/server-value-extra-static-object-matrix-array-of-arrays'
+import { fixture as staticMatrixInferredArray } from './server-value-extra/server-value-extra-static-object-matrix-inferred-array'
 import { fixture as staticInlineObjectChildProp } from './server-value-extra/server-value-extra-static-inline-object-child-prop'
 import { fixture as earlierMemoSignal } from './server-value-extra/server-value-extra-earlier-memo-signal'
 import { fixture as moduleObjectIdentity } from './server-value-extra/server-value-extra-module-object-identity'
@@ -2082,6 +2087,11 @@ export const jsxFixtures: JSXFixture[] = [
   staticMatrixInline,
   staticMatrixUntyped,
   staticMatrixArray,
+  staticMatrixNullishMembers,
+  staticMatrixNestedObjects,
+  staticMatrixObjectWithArrayOfObjects,
+  staticMatrixArrayOfArrays,
+  staticMatrixInferredArray,
   staticInlineObjectChildProp,
   earlierMemoSignal,
   moduleObjectIdentity,
