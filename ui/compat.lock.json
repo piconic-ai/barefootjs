@@ -22921,6 +22921,96 @@
           ]
         }
       },
+      "server-value-extra-go-rule-call-site-computed-rest": {
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "go-constructor-child-prop"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-extra-go-rule-call-site-computed-rest-client"
+          }
+        }
+      },
+      "server-value-extra-go-rule-call-site-conditional": {
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "go-constructor-child-prop"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-extra-go-rule-call-site-conditional-client"
+          }
+        }
+      },
+      "server-value-extra-go-rule-call-site-default-chain-runs": {
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "go-constructor-child-prop"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-extra-go-rule-call-site-default-chain-runs-client"
+          }
+        }
+      },
+      "server-value-extra-go-rule-call-site-default-runs-marker-first": {
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "go-constructor-child-prop"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-extra-go-rule-call-site-default-runs-marker-first-client"
+          }
+        }
+      },
+      "server-value-extra-go-rule-call-site-default-runs-value-first": {
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "go-constructor-child-prop"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-extra-go-rule-call-site-default-runs-value-first-client"
+          }
+        }
+      },
+      "server-value-extra-go-rule-call-site-spread": {
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "go-constructor-child-prop"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-extra-go-rule-call-site-spread-client"
+          }
+        }
+      },
       "server-value-extra-go-rule-child-prop-refusal": {
         "go-template": {
           "kind": "refusal",
@@ -30551,6 +30641,30 @@
         "description": "Read void-nullish from component-const during server rendering",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-component-const-void-nullish.ts"
       },
+      "server-value-extra-go-rule-call-site-computed-rest": {
+        "description": "A computed rest read can read a supplied rest entry",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-go-rule-call-site-computed-rest.ts"
+      },
+      "server-value-extra-go-rule-call-site-conditional": {
+        "description": "A conditional child reads its input in an active branch",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-go-rule-call-site-conditional.ts"
+      },
+      "server-value-extra-go-rule-call-site-default-chain-runs": {
+        "description": "Omitted intermediate keys read the whole default chain",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-go-rule-call-site-default-chain-runs.ts"
+      },
+      "server-value-extra-go-rule-call-site-default-runs-marker-first": {
+        "description": "An omitted label reads its default marker-first",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-go-rule-call-site-default-runs-marker-first.ts"
+      },
+      "server-value-extra-go-rule-call-site-default-runs-value-first": {
+        "description": "An omitted label reads its default value-first",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-go-rule-call-site-default-runs-value-first.ts"
+      },
+      "server-value-extra-go-rule-call-site-spread": {
+        "description": "An open spread makes supplied keys uncertain",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-go-rule-call-site-spread.ts"
+      },
       "server-value-extra-go-rule-child-prop-refusal": {
         "description": "A server-read child-prop constructor value",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-go-rule-child-prop-refusal.ts"
@@ -31250,6 +31364,30 @@
       "server-value-component-const-typeof-out-of-vocabulary-client": {
         "description": "Read typeof-out-of-vocabulary from component-const on the client only",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-component-const-typeof-out-of-vocabulary-client.ts"
+      },
+      "server-value-extra-go-rule-call-site-computed-rest-client": {
+        "description": "Client escape for A computed rest read can read a supplied rest entry",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-go-rule-call-site-computed-rest-client.ts"
+      },
+      "server-value-extra-go-rule-call-site-conditional-client": {
+        "description": "Client escape for A conditional child reads its input in an active branch",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-go-rule-call-site-conditional-client.ts"
+      },
+      "server-value-extra-go-rule-call-site-default-chain-runs-client": {
+        "description": "Client escape for Omitted intermediate keys read the whole default chain",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-go-rule-call-site-default-chain-runs-client.ts"
+      },
+      "server-value-extra-go-rule-call-site-default-runs-marker-first-client": {
+        "description": "Client escape for An omitted label reads its default marker-first",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-go-rule-call-site-default-runs-marker-first-client.ts"
+      },
+      "server-value-extra-go-rule-call-site-default-runs-value-first-client": {
+        "description": "Client escape for An omitted label reads its default value-first",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-go-rule-call-site-default-runs-value-first-client.ts"
+      },
+      "server-value-extra-go-rule-call-site-spread-client": {
+        "description": "Client escape for An open spread makes supplied keys uncertain",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-go-rule-call-site-spread-client.ts"
       },
       "server-value-extra-go-rule-child-prop-refusal-client": {
         "description": "A client-only child-prop constructor value",
@@ -32724,6 +32862,12 @@
         "destructure-default-spread-inline-child-prop",
         "module-const-inherited-key-child-prop",
         "server-value-child-prop-typeof-out-of-vocabulary",
+        "server-value-extra-go-rule-call-site-computed-rest",
+        "server-value-extra-go-rule-call-site-conditional",
+        "server-value-extra-go-rule-call-site-default-chain-runs",
+        "server-value-extra-go-rule-call-site-default-runs-marker-first",
+        "server-value-extra-go-rule-call-site-default-runs-value-first",
+        "server-value-extra-go-rule-call-site-spread",
         "server-value-extra-go-rule-child-prop-refusal",
         "server-value-extra-go-rule-child-read-bracket",
         "server-value-extra-go-rule-child-read-default",

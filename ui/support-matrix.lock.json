@@ -4120,6 +4120,42 @@
               ]
             },
             {
+              "fixture": "server-value-extra-go-rule-call-site-computed-rest",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-call-site-conditional",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-call-site-default-chain-runs",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-call-site-default-runs-marker-first",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-call-site-default-runs-value-first",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-call-site-spread",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
               "fixture": "server-value-extra-go-rule-child-prop-refusal",
               "limitations": [
                 "go-constructor-child-prop"
@@ -27945,6 +27981,42 @@
               ]
             },
             {
+              "fixture": "server-value-extra-go-rule-call-site-computed-rest",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-call-site-conditional",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-call-site-default-chain-runs",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-call-site-default-runs-marker-first",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-call-site-default-runs-value-first",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-call-site-spread",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
               "fixture": "server-value-extra-go-rule-child-prop-refusal",
               "limitations": [
                 "go-constructor-child-prop"
@@ -37063,6 +37135,12 @@
               ]
             },
             {
+              "fixture": "server-value-extra-go-rule-call-site-computed-rest",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
               "fixture": "unlowered-global-call",
               "limitations": [
                 "unlowered-method-call"
@@ -40679,6 +40757,42 @@
               "fixture": "server-value-component-const-void-nullish",
               "limitations": [
                 "memo-void-operand"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-call-site-computed-rest",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-call-site-conditional",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-call-site-default-chain-runs",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-call-site-default-runs-marker-first",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-call-site-default-runs-value-first",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-call-site-spread",
+              "limitations": [
+                "go-constructor-child-prop"
               ]
             },
             {
@@ -48123,6 +48237,30 @@
               ]
             },
             {
+              "fixture": "server-value-extra-go-rule-call-site-default-chain-runs",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-call-site-default-runs-marker-first",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-call-site-default-runs-value-first",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-call-site-spread",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
               "fixture": "server-value-extra-go-rule-child-read-default",
               "limitations": [
                 "go-constructor-child-prop"
@@ -52722,6 +52860,42 @@
               "fixture": "server-value-component-const-object-values-reduce",
               "limitations": [
                 "module-record-values-reduction"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-call-site-computed-rest",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-call-site-conditional",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-call-site-default-chain-runs",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-call-site-default-runs-marker-first",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-call-site-default-runs-value-first",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-call-site-spread",
+              "limitations": [
+                "go-constructor-child-prop"
               ]
             },
             {
@@ -70654,6 +70828,42 @@
         "go-template": {
           "gaps": [
             {
+              "fixture": "server-value-extra-go-rule-call-site-computed-rest",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-call-site-conditional",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-call-site-default-chain-runs",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-call-site-default-runs-marker-first",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-call-site-default-runs-value-first",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-call-site-spread",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
               "fixture": "server-value-extra-go-rule-child-prop-refusal",
               "limitations": [
                 "go-constructor-child-prop"
@@ -77227,6 +77437,12 @@
               ]
             },
             {
+              "fixture": "server-value-extra-go-rule-call-site-conditional",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
               "fixture": "server-value-extra-go-rule-child-read-loop",
               "limitations": [
                 "go-constructor-child-prop"
@@ -83654,6 +83870,42 @@
               ]
             },
             {
+              "fixture": "server-value-extra-go-rule-call-site-computed-rest",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-call-site-conditional",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-call-site-default-chain-runs",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-call-site-default-runs-marker-first",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-call-site-default-runs-value-first",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-call-site-spread",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
               "fixture": "server-value-extra-go-rule-child-prop-refusal",
               "limitations": [
                 "go-constructor-child-prop"
@@ -89971,6 +90223,30 @@
               ]
             },
             {
+              "fixture": "server-value-extra-go-rule-call-site-default-chain-runs",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-call-site-default-runs-marker-first",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-call-site-default-runs-value-first",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-call-site-spread",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
               "fixture": "server-value-extra-go-rule-child-read-default",
               "limitations": [
                 "go-constructor-child-prop"
@@ -91706,6 +91982,42 @@
               "fixture": "module-helper-reads-module-const-values",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-call-site-computed-rest",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-call-site-conditional",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-call-site-default-chain-runs",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-call-site-default-runs-marker-first",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-call-site-default-runs-value-first",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-call-site-spread",
+              "limitations": [
+                "go-constructor-child-prop"
               ]
             },
             {
