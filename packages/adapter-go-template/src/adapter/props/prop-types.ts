@@ -320,7 +320,7 @@ export function dependentDefaultNormalization(
   const rawLocals = new Map<string, string>()
   const unsupported: string[] = []
   for (const param of defaultApplicationOrder(ctx, propsParams)) {
-    if (param.isRest || !param.parsed || !appliesDefaultOnNil(param)) continue
+    if (!needsDefaultNormalization(param)) continue
     // A binding sharing its Input field with another one (a renamed body
     // destructure beside a raw `props.b` read) can't change `in`: the other
     // reads the caller's value. Its own reads take
@@ -332,21 +332,8 @@ export function dependentDefaultNormalization(
     }
     const field = capitalizeFieldName(param.sourceName ?? param.name)
     const goType = resolvePropGoType(ctx, param, propTypeOverrides)
-    // A literal default on a field that stays concrete (a string-union prop,
-    // a required one) keeps `defaultedBindingGo`'s zero-value test.
-    if (!hasComputedDefault(param) && !isNillableGoType(goType)) continue
-    const before = ctx.state.errors.length
-    const value = isNillableGoType(goType) ? dependentDefaultGo(ctx, param, goType, propsParams, propTypeOverrides) : null
-    const step = ctx.state.seedStep('prop', param.name)
-    if (step?.kind === 'derived') finishConstructorSeed(ctx, step, value, before, true, step.parsed.kind)
-    else ctx.state.recordSeed('prop', param.name, value === null, before)
-    if (value === null) {
-      // A default reading an earlier prop, a const or a function is refused.
-      // Any other computed one the evaluator can't build (a callback) is
-      // left unapplied, as before.
-      if (step?.kind !== 'derived' && readsBinding(ctx, param)) unsupported.push(param.name)
-      continue
-    }
+    const value = normalizeDependentDefault(ctx, param, goType, propsParams, propTypeOverrides, unsupported)
+    if (value === null) continue
     if (keepsCallerValue(param)) {
       const raw = `bfCaller${field}`
       rawLocals.set(field, raw)
@@ -358,6 +345,36 @@ export function dependentDefaultNormalization(
   }
   if (lines.length > 0) lines.push('')
   return { lines, rawLocals, unsupported }
+}
+
+function needsDefaultNormalization(param: IRMetadata['propsParams'][number]): boolean {
+  return !param.isRest && param.parsed !== undefined && appliesDefaultOnNil(param)
+}
+
+function normalizeDependentDefault(
+  ctx: GoEmitContext,
+  param: IRMetadata['propsParams'][number],
+  goType: string,
+  propsParams: IRMetadata['propsParams'],
+  propTypeOverrides: Map<string, string>,
+  unsupported: string[],
+): string | null {
+  // A literal default on a field that stays concrete (a string-union prop,
+  // a required one) keeps `defaultedBindingGo`'s zero-value test.
+  const nillable = isNillableGoType(goType)
+  if (!hasComputedDefault(param) && !nillable) return null
+  const before = ctx.state.errors.length
+  const value = nillable ? dependentDefaultGo(ctx, param, goType, propsParams, propTypeOverrides) : null
+  const step = ctx.state.seedStep('prop', param.name)
+  if (step?.kind === 'derived') {
+    finishConstructorSeed(ctx, step, value, before, true, step.parsed.kind)
+    return value
+  }
+  ctx.state.recordSeed('prop', param.name, value === null, before)
+  // Refuse missing defaults that read an earlier prop, a const or a function.
+  // Other computed defaults the evaluator can't build stay unapplied.
+  if (value === null && readsBinding(ctx, param)) unsupported.push(param.name)
+  return value
 }
 
 /** Whether another binding reads `param`'s caller-facing Input field (`{ b: local = a }` beside `props.b`). */

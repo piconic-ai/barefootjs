@@ -1436,37 +1436,8 @@ function resolveStringConcatChainGo(
     return JSON.stringify(expr.value)
   }
 
-  // A string-typed signal or memo read (`s() + '!'`, #3367): its constructor
-  // value, through `bf.String` so the leaf is a Go `string` whatever field
-  // type carries it. Only a plain `string` type — a nullable union would
-  // print `""` where JS concatenates `"undefined"`.
-  const getter = getterCallName(expr)
-  if (getter && !resolving.has(getter)) {
-    const inner = new Set([...resolving, getter])
-    const signal = signals.find(sig => sig.getter === getter)
-    if (signal) {
-      if (!isPlainStringSignal(signal, propsParams)) return null
-      // A string-literal seed lowers from its parsed value, whatever the
-      // source quote style (`'can\'t'`, a backtick literal) — the raw-text
-      // seed lowering is not quote-safe here.
-      const value = signalSeedValueGo(ctx, signal, propsParams, propFallbackVars, signal.type, { kind: 'field', goType: 'string' }, 'string')
-      if (value === null) return null
-      return signal.parsed?.kind === 'literal' && signal.parsed.literalType === 'string'
-        ? value
-        : `bf.String(${value})`
-    }
-    // A memo that is itself such a chain (`label = () => s() + '!'`).
-    const memo = ctx.state.currentMemos?.find(m => m.name === getter)
-    if (memo?.parsed) {
-      const settled = ctx.state.seedStep('memo', memo.name)
-      if (memo.parsedBlock && settled?.kind === 'static' && settled.serverRead) {
-        return constructorSeed(ctx, 'memo', memo.name, { kind: 'field', goType: 'string' }, () => null,
-          { record: false, preferStatic: true })
-      }
-      const chain = resolveStringConcatChainGo(ctx, memo.parsed, signals, propsParams, propFallbackVars, propRef, inner)
-      return chain === null ? null : `(${chain})`
-    }
-  }
+  const getterValue = resolveStringConcatGetterGo(ctx, expr, signals, propsParams, propFallbackVars, propRef, resolving)
+  if (getterValue !== undefined) return getterValue
 
   const propName = propsMemberName(expr) ?? (expr.kind === 'identifier' ? expr.name : null)
   if (propName && propsParams.some(p => p.name === propName)) return concatPropLeafGo(ctx, propName, propRef)
@@ -1477,6 +1448,53 @@ function resolveStringConcatChainGo(
   }
 
   return null
+}
+
+// Undefined lets the caller try other leaf shapes. Null means the getter
+// matched but its constructor value could not be lowered.
+function resolveStringConcatGetterGo(
+  ctx: GoEmitContext,
+  expr: ParsedExpr,
+  signals: { getter: string; initialValue: JsSourceText; type?: TypeInfo; parsed?: ParsedExpr }[],
+  propsParams: { name: string; sourceName?: string; type?: TypeInfo; defaultValue?: string }[],
+  propFallbackVars: ReadonlyMap<string, PropFallbackVar>,
+  propRef: (propName: string) => string,
+  resolving: ReadonlySet<string>,
+): string | null | undefined {
+  const getter = getterCallName(expr)
+  if (!getter || resolving.has(getter)) return
+  const signal = signals.find(sig => sig.getter === getter)
+  if (signal) {
+    // Only a plain string can use bf.String here: JS concatenates a missing
+    // value as "undefined", while bf.String(nil) produces "".
+    if (!isPlainStringSignal(signal, propsParams)) return null
+    // Lower string literals from their parsed values to preserve quoting.
+    const value = signalSeedValueGo(ctx, signal, propsParams, propFallbackVars, signal.type, { kind: 'field', goType: 'string' }, 'string')
+    if (value === null) return null
+    return signal.parsed?.kind === 'literal' && signal.parsed.literalType === 'string'
+      ? value
+      : `bf.String(${value})`
+  }
+
+  const memo = ctx.state.currentMemos?.find(m => m.name === getter)
+  if (!memo?.parsed) return
+  const parsed = memo.parsed
+  return resolveStringConcatMemoGo(ctx, memo, () =>
+    resolveStringConcatChainGo(ctx, parsed, signals, propsParams, propFallbackVars, propRef, new Set([...resolving, getter])))
+}
+
+function resolveStringConcatMemoGo(
+  ctx: GoEmitContext,
+  memo: MemoInfo,
+  resolveChain: () => string | null,
+): string | null {
+  const settled = ctx.state.seedStep('memo', memo.name)
+  if (memo.parsedBlock && settled?.kind === 'static' && settled.serverRead) {
+    return constructorSeed(ctx, 'memo', memo.name, { kind: 'field', goType: 'string' }, () => null,
+      { record: false, preferStatic: true })
+  }
+  const chain = resolveChain()
+  return chain === null ? null : `(${chain})`
 }
 
 /**
