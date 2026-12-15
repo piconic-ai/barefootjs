@@ -4,8 +4,8 @@ import { createFixture } from '../src/types'
  * A child prop reading a const spreading a defaulted body-destructured prop
  * (#3954): `<Kid n={local.length} />`. Go's constructor left the field it
  * cannot compute out, so the child rendered `0` where Hono renders `2`; every
- * template adapter refuses it (BF101). A component renders on the server
- * whatever directive its prop carries, so there is no `/* @client *\/` escape.
+ * template adapter refuses it (BF101). The twin defers the child call to
+ * the client.
  */
 export const fixture = createFixture({
   id: 'destructure-default-spread-const-child-prop',
@@ -23,6 +23,7 @@ export function DestructureDefaultSpreadConstChildProp(props: { b?: string[] }) 
 }
 `,
   props: {},
+  escapes: [{ kind: 'client-directive', fixture: 'destructure-default-spread-const-child-prop-client' }],
   expectedHtml: `
     <div bf-s="test"><i bf-s="test_s0" bf="s1"><!--bf:s0-->2<!--/--></i></div>
   `,

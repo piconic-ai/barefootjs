@@ -21861,6 +21861,30 @@
       }
     }
   ],
+  "server-value-child-prop-typeof-out-of-vocabulary-client": [
+    {
+      "name": "gen:x:absent",
+      "props": {}
+    },
+    {
+      "name": "gen:x:empty",
+      "props": {
+        "x": ""
+      }
+    },
+    {
+      "name": "gen:x:markup",
+      "props": {
+        "x": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:x:multibyte",
+      "props": {
+        "x": "日本語"
+      }
+    }
+  ],
   "server-value-child-prop-upper": [
     {
       "name": "gen:x:empty",

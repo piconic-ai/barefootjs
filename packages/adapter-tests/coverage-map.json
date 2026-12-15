@@ -1295,6 +1295,22 @@
         "text"
       ]
     },
+    "body-statement-write-child-prop-client": {
+      "kinds": [
+        "array-literal",
+        "identifier",
+        "literal",
+        "member"
+      ],
+      "axes": [
+        "literal:null",
+        "literal:string"
+      ],
+      "contexts": [
+        "condition",
+        "text"
+      ]
+    },
     "body-statement-write-computed-method-name": {
       "kinds": [
         "array-literal",
@@ -2144,6 +2160,22 @@
       ],
       "axes": [],
       "contexts": [
+        "text"
+      ]
+    },
+    "child-prop-typeof-client": {
+      "kinds": [
+        "call",
+        "identifier",
+        "literal",
+        "member",
+        "unsupported"
+      ],
+      "axes": [
+        "literal:null"
+      ],
+      "contexts": [
+        "condition",
         "text"
       ]
     },
@@ -7252,6 +7284,25 @@
         "text"
       ]
     },
+    "destructure-default-spread-const-child-prop-client": {
+      "kinds": [
+        "array-literal",
+        "identifier",
+        "literal",
+        "logical",
+        "member",
+        "unsupported"
+      ],
+      "axes": [
+        "literal:null",
+        "literal:string",
+        "logical:??"
+      ],
+      "contexts": [
+        "condition",
+        "text"
+      ]
+    },
     "destructure-default-spread-const-length": {
       "kinds": [
         "array-literal",
@@ -7372,6 +7423,25 @@
         "logical:??"
       ],
       "contexts": [
+        "text"
+      ]
+    },
+    "destructure-default-spread-inline-child-prop-client": {
+      "kinds": [
+        "array-literal",
+        "identifier",
+        "literal",
+        "logical",
+        "member",
+        "unsupported"
+      ],
+      "axes": [
+        "literal:null",
+        "literal:string",
+        "logical:??"
+      ],
+      "contexts": [
+        "condition",
         "text"
       ]
     },
@@ -15427,6 +15497,26 @@
         "text"
       ]
     },
+    "module-const-inherited-key-child-prop-client": {
+      "kinds": [
+        "call",
+        "conditional",
+        "identifier",
+        "literal",
+        "member",
+        "object-literal",
+        "template-literal"
+      ],
+      "axes": [
+        "literal:boolean",
+        "literal:null",
+        "literal:string"
+      ],
+      "contexts": [
+        "condition",
+        "text"
+      ]
+    },
     "module-const-inherited-key-client": {
       "kinds": [
         "array-literal",
@@ -22778,6 +22868,21 @@
         "text"
       ]
     },
+    "server-value-child-prop-typeof-out-of-vocabulary-client": {
+      "kinds": [
+        "identifier",
+        "literal",
+        "member",
+        "unsupported"
+      ],
+      "axes": [
+        "literal:null"
+      ],
+      "contexts": [
+        "condition",
+        "text"
+      ]
+    },
     "server-value-child-prop-upper": {
       "kinds": [
         "array-method",
@@ -23204,6 +23309,277 @@
       "axes": [
         "array-method:split",
         "literal:null",
+        "literal:string",
+        "member:computed"
+      ],
+      "contexts": [
+        "condition",
+        "text"
+      ]
+    },
+    "server-value-extra-go-rule-child-read-bracket": {
+      "kinds": [
+        "array-method",
+        "identifier",
+        "literal",
+        "member"
+      ],
+      "axes": [
+        "array-method:split",
+        "literal:string",
+        "member:computed"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "server-value-extra-go-rule-child-read-bracket-client": {
+      "kinds": [
+        "array-method",
+        "identifier",
+        "literal",
+        "member"
+      ],
+      "axes": [
+        "array-method:split",
+        "literal:null",
+        "literal:string",
+        "member:computed"
+      ],
+      "contexts": [
+        "condition",
+        "text"
+      ]
+    },
+    "server-value-extra-go-rule-child-read-default": {
+      "kinds": [
+        "array-method",
+        "identifier",
+        "literal",
+        "logical",
+        "member"
+      ],
+      "axes": [
+        "array-method:split",
+        "literal:string",
+        "logical:??",
+        "member:computed"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "server-value-extra-go-rule-child-read-default-client": {
+      "kinds": [
+        "array-method",
+        "identifier",
+        "literal",
+        "logical",
+        "member"
+      ],
+      "axes": [
+        "array-method:split",
+        "literal:null",
+        "literal:string",
+        "logical:??",
+        "member:computed"
+      ],
+      "contexts": [
+        "condition",
+        "text"
+      ]
+    },
+    "server-value-extra-go-rule-child-read-loop": {
+      "kinds": [
+        "array-literal",
+        "array-method",
+        "identifier",
+        "literal",
+        "member"
+      ],
+      "axes": [
+        "array-method:split",
+        "literal:null",
+        "literal:string",
+        "member:computed"
+      ],
+      "contexts": [
+        "attribute",
+        "condition",
+        "loop",
+        "text"
+      ]
+    },
+    "server-value-extra-go-rule-child-read-loop-client": {
+      "kinds": [
+        "array-literal",
+        "array-method",
+        "identifier",
+        "literal",
+        "member"
+      ],
+      "axes": [
+        "array-method:split",
+        "literal:null",
+        "literal:string",
+        "member:computed"
+      ],
+      "contexts": [
+        "attribute",
+        "condition",
+        "loop",
+        "text"
+      ]
+    },
+    "server-value-extra-go-rule-child-read-pass-through": {
+      "kinds": [
+        "array-method",
+        "identifier",
+        "literal",
+        "member"
+      ],
+      "axes": [
+        "array-method:split",
+        "literal:string",
+        "member:computed"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "server-value-extra-go-rule-child-read-pass-through-client": {
+      "kinds": [
+        "array-method",
+        "identifier",
+        "literal",
+        "member"
+      ],
+      "axes": [
+        "array-method:split",
+        "literal:null",
+        "literal:string",
+        "member:computed"
+      ],
+      "contexts": [
+        "condition",
+        "text"
+      ]
+    },
+    "server-value-extra-go-rule-child-read-props-object": {
+      "kinds": [
+        "array-method",
+        "identifier",
+        "literal",
+        "member"
+      ],
+      "axes": [
+        "array-method:split",
+        "literal:string",
+        "member:computed"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "server-value-extra-go-rule-child-read-props-object-client": {
+      "kinds": [
+        "array-method",
+        "identifier",
+        "literal",
+        "member"
+      ],
+      "axes": [
+        "array-method:split",
+        "literal:null",
+        "literal:string",
+        "member:computed"
+      ],
+      "contexts": [
+        "condition",
+        "text"
+      ]
+    },
+    "server-value-extra-go-rule-child-read-rename": {
+      "kinds": [
+        "array-method",
+        "identifier",
+        "literal",
+        "member"
+      ],
+      "axes": [
+        "array-method:split",
+        "literal:string",
+        "member:computed"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "server-value-extra-go-rule-child-read-rename-client": {
+      "kinds": [
+        "array-method",
+        "identifier",
+        "literal",
+        "member"
+      ],
+      "axes": [
+        "array-method:split",
+        "literal:null",
+        "literal:string",
+        "member:computed"
+      ],
+      "contexts": [
+        "condition",
+        "text"
+      ]
+    },
+    "server-value-extra-go-rule-child-read-rest": {
+      "kinds": [
+        "array-method",
+        "identifier",
+        "literal",
+        "member"
+      ],
+      "axes": [
+        "array-method:split",
+        "literal:string",
+        "member:computed"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "server-value-extra-go-rule-child-read-rest-client": {
+      "kinds": [
+        "array-method",
+        "identifier",
+        "literal",
+        "member"
+      ],
+      "axes": [
+        "array-method:split",
+        "literal:null",
+        "literal:string",
+        "member:computed"
+      ],
+      "contexts": [
+        "condition",
+        "text"
+      ]
+    },
+    "server-value-extra-go-rule-event-like-key": {
+      "kinds": [
+        "array-literal",
+        "call",
+        "identifier",
+        "literal",
+        "member",
+        "object-literal",
+        "unsupported"
+      ],
+      "axes": [
+        "literal:boolean",
+        "literal:number",
         "literal:string",
         "member:computed"
       ],

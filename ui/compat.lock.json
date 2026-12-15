@@ -4782,10 +4782,17 @@
           ]
         },
         "go-template": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "init-statement-mutation-unrun-on-server"
-          ]
+            "go-constructor-child-prop"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "body-statement-write-child-prop-client"
+          }
         },
         "hono": {
           "kind": "render",
@@ -5419,7 +5426,8 @@
             "server-read-unlowered-operator"
           ],
           "escape": {
-            "state": "debt"
+            "state": "escapable",
+            "twin": "child-prop-typeof-client"
           }
         },
         "erb": {
@@ -5431,7 +5439,8 @@
             "server-read-unlowered-operator"
           ],
           "escape": {
-            "state": "debt"
+            "state": "escapable",
+            "twin": "child-prop-typeof-client"
           }
         },
         "go-template": {
@@ -5440,10 +5449,11 @@
             "BF101"
           ],
           "limitations": [
-            "server-read-unlowered-operator"
+            "go-constructor-child-prop"
           ],
           "escape": {
-            "state": "debt"
+            "state": "escapable",
+            "twin": "child-prop-typeof-client"
           }
         },
         "jinja": {
@@ -5455,7 +5465,8 @@
             "server-read-unlowered-operator"
           ],
           "escape": {
-            "state": "debt"
+            "state": "escapable",
+            "twin": "child-prop-typeof-client"
           }
         },
         "minijinja": {
@@ -5467,7 +5478,8 @@
             "server-read-unlowered-operator"
           ],
           "escape": {
-            "state": "debt"
+            "state": "escapable",
+            "twin": "child-prop-typeof-client"
           }
         },
         "mojolicious": {
@@ -5479,7 +5491,8 @@
             "server-read-unlowered-operator"
           ],
           "escape": {
-            "state": "debt"
+            "state": "escapable",
+            "twin": "child-prop-typeof-client"
           }
         },
         "pebble": {
@@ -5491,7 +5504,8 @@
             "server-read-unlowered-operator"
           ],
           "escape": {
-            "state": "debt"
+            "state": "escapable",
+            "twin": "child-prop-typeof-client"
           }
         },
         "twig": {
@@ -5503,7 +5517,8 @@
             "server-read-unlowered-operator"
           ],
           "escape": {
-            "state": "debt"
+            "state": "escapable",
+            "twin": "child-prop-typeof-client"
           }
         },
         "xslate": {
@@ -5515,7 +5530,8 @@
             "server-read-unlowered-operator"
           ],
           "escape": {
-            "state": "debt"
+            "state": "escapable",
+            "twin": "child-prop-typeof-client"
           }
         }
       },
@@ -8149,7 +8165,8 @@
             "array-literal-element-spread"
           ],
           "escape": {
-            "state": "debt"
+            "state": "escapable",
+            "twin": "destructure-default-spread-const-child-prop-client"
           }
         },
         "erb": {
@@ -8161,7 +8178,8 @@
             "array-literal-element-spread"
           ],
           "escape": {
-            "state": "debt"
+            "state": "escapable",
+            "twin": "destructure-default-spread-const-child-prop-client"
           }
         },
         "go-template": {
@@ -8170,10 +8188,11 @@
             "BF101"
           ],
           "limitations": [
-            "array-literal-element-spread"
+            "go-constructor-child-prop"
           ],
           "escape": {
-            "state": "debt"
+            "state": "escapable",
+            "twin": "destructure-default-spread-const-child-prop-client"
           }
         },
         "jinja": {
@@ -8185,7 +8204,8 @@
             "array-literal-element-spread"
           ],
           "escape": {
-            "state": "debt"
+            "state": "escapable",
+            "twin": "destructure-default-spread-const-child-prop-client"
           }
         },
         "minijinja": {
@@ -8197,7 +8217,8 @@
             "array-literal-element-spread"
           ],
           "escape": {
-            "state": "debt"
+            "state": "escapable",
+            "twin": "destructure-default-spread-const-child-prop-client"
           }
         },
         "mojolicious": {
@@ -8209,7 +8230,8 @@
             "array-literal-element-spread"
           ],
           "escape": {
-            "state": "debt"
+            "state": "escapable",
+            "twin": "destructure-default-spread-const-child-prop-client"
           }
         },
         "pebble": {
@@ -8221,7 +8243,8 @@
             "array-literal-element-spread"
           ],
           "escape": {
-            "state": "debt"
+            "state": "escapable",
+            "twin": "destructure-default-spread-const-child-prop-client"
           }
         },
         "twig": {
@@ -8233,7 +8256,8 @@
             "array-literal-element-spread"
           ],
           "escape": {
-            "state": "debt"
+            "state": "escapable",
+            "twin": "destructure-default-spread-const-child-prop-client"
           }
         },
         "xslate": {
@@ -8245,7 +8269,8 @@
             "array-literal-element-spread"
           ],
           "escape": {
-            "state": "debt"
+            "state": "escapable",
+            "twin": "destructure-default-spread-const-child-prop-client"
           }
         }
       },
@@ -8616,7 +8641,8 @@
             "array-literal-element-spread"
           ],
           "escape": {
-            "state": "debt"
+            "state": "escapable",
+            "twin": "destructure-default-spread-inline-child-prop-client"
           }
         },
         "erb": {
@@ -8628,7 +8654,8 @@
             "array-literal-element-spread"
           ],
           "escape": {
-            "state": "debt"
+            "state": "escapable",
+            "twin": "destructure-default-spread-inline-child-prop-client"
           }
         },
         "go-template": {
@@ -8637,10 +8664,11 @@
             "BF101"
           ],
           "limitations": [
-            "array-literal-element-spread"
+            "go-constructor-child-prop"
           ],
           "escape": {
-            "state": "debt"
+            "state": "escapable",
+            "twin": "destructure-default-spread-inline-child-prop-client"
           }
         },
         "jinja": {
@@ -8652,7 +8680,8 @@
             "array-literal-element-spread"
           ],
           "escape": {
-            "state": "debt"
+            "state": "escapable",
+            "twin": "destructure-default-spread-inline-child-prop-client"
           }
         },
         "minijinja": {
@@ -8664,7 +8693,8 @@
             "array-literal-element-spread"
           ],
           "escape": {
-            "state": "debt"
+            "state": "escapable",
+            "twin": "destructure-default-spread-inline-child-prop-client"
           }
         },
         "mojolicious": {
@@ -8676,7 +8706,8 @@
             "array-literal-element-spread"
           ],
           "escape": {
-            "state": "debt"
+            "state": "escapable",
+            "twin": "destructure-default-spread-inline-child-prop-client"
           }
         },
         "pebble": {
@@ -8688,7 +8719,8 @@
             "array-literal-element-spread"
           ],
           "escape": {
-            "state": "debt"
+            "state": "escapable",
+            "twin": "destructure-default-spread-inline-child-prop-client"
           }
         },
         "twig": {
@@ -8700,7 +8732,8 @@
             "array-literal-element-spread"
           ],
           "escape": {
-            "state": "debt"
+            "state": "escapable",
+            "twin": "destructure-default-spread-inline-child-prop-client"
           }
         },
         "xslate": {
@@ -8712,7 +8745,8 @@
             "array-literal-element-spread"
           ],
           "escape": {
-            "state": "debt"
+            "state": "escapable",
+            "twin": "destructure-default-spread-inline-child-prop-client"
           }
         }
       },
@@ -15202,7 +15236,8 @@
             "const-literal-inherited-key"
           ],
           "escape": {
-            "state": "debt"
+            "state": "escapable",
+            "twin": "module-const-inherited-key-child-prop-client"
           }
         },
         "erb": {
@@ -15214,7 +15249,8 @@
             "const-literal-inherited-key"
           ],
           "escape": {
-            "state": "debt"
+            "state": "escapable",
+            "twin": "module-const-inherited-key-child-prop-client"
           }
         },
         "go-template": {
@@ -15223,10 +15259,11 @@
             "BF101"
           ],
           "limitations": [
-            "const-literal-inherited-key"
+            "go-constructor-child-prop"
           ],
           "escape": {
-            "state": "debt"
+            "state": "escapable",
+            "twin": "module-const-inherited-key-child-prop-client"
           }
         },
         "jinja": {
@@ -15238,7 +15275,8 @@
             "const-literal-inherited-key"
           ],
           "escape": {
-            "state": "debt"
+            "state": "escapable",
+            "twin": "module-const-inherited-key-child-prop-client"
           }
         },
         "minijinja": {
@@ -15250,7 +15288,8 @@
             "const-literal-inherited-key"
           ],
           "escape": {
-            "state": "debt"
+            "state": "escapable",
+            "twin": "module-const-inherited-key-child-prop-client"
           }
         },
         "mojolicious": {
@@ -15262,7 +15301,8 @@
             "const-literal-inherited-key"
           ],
           "escape": {
-            "state": "debt"
+            "state": "escapable",
+            "twin": "module-const-inherited-key-child-prop-client"
           }
         },
         "pebble": {
@@ -15274,7 +15314,8 @@
             "const-literal-inherited-key"
           ],
           "escape": {
-            "state": "debt"
+            "state": "escapable",
+            "twin": "module-const-inherited-key-child-prop-client"
           }
         },
         "twig": {
@@ -15286,7 +15327,8 @@
             "const-literal-inherited-key"
           ],
           "escape": {
-            "state": "debt"
+            "state": "escapable",
+            "twin": "module-const-inherited-key-child-prop-client"
           }
         },
         "xslate": {
@@ -15298,7 +15340,8 @@
             "const-literal-inherited-key"
           ],
           "escape": {
-            "state": "debt"
+            "state": "escapable",
+            "twin": "module-const-inherited-key-child-prop-client"
           }
         }
       },
@@ -21919,7 +21962,8 @@
             "server-read-unlowered-operator"
           ],
           "escape": {
-            "state": "debt"
+            "state": "escapable",
+            "twin": "server-value-child-prop-typeof-out-of-vocabulary-client"
           }
         },
         "erb": {
@@ -21931,7 +21975,8 @@
             "server-read-unlowered-operator"
           ],
           "escape": {
-            "state": "debt"
+            "state": "escapable",
+            "twin": "server-value-child-prop-typeof-out-of-vocabulary-client"
           }
         },
         "go-template": {
@@ -21940,10 +21985,11 @@
             "BF101"
           ],
           "limitations": [
-            "server-read-unlowered-operator"
+            "go-constructor-child-prop"
           ],
           "escape": {
-            "state": "debt"
+            "state": "escapable",
+            "twin": "server-value-child-prop-typeof-out-of-vocabulary-client"
           }
         },
         "jinja": {
@@ -21955,7 +22001,8 @@
             "server-read-unlowered-operator"
           ],
           "escape": {
-            "state": "debt"
+            "state": "escapable",
+            "twin": "server-value-child-prop-typeof-out-of-vocabulary-client"
           }
         },
         "minijinja": {
@@ -21967,7 +22014,8 @@
             "server-read-unlowered-operator"
           ],
           "escape": {
-            "state": "debt"
+            "state": "escapable",
+            "twin": "server-value-child-prop-typeof-out-of-vocabulary-client"
           }
         },
         "mojolicious": {
@@ -21979,7 +22027,8 @@
             "server-read-unlowered-operator"
           ],
           "escape": {
-            "state": "debt"
+            "state": "escapable",
+            "twin": "server-value-child-prop-typeof-out-of-vocabulary-client"
           }
         },
         "pebble": {
@@ -21991,7 +22040,8 @@
             "server-read-unlowered-operator"
           ],
           "escape": {
-            "state": "debt"
+            "state": "escapable",
+            "twin": "server-value-child-prop-typeof-out-of-vocabulary-client"
           }
         },
         "twig": {
@@ -22003,7 +22053,8 @@
             "server-read-unlowered-operator"
           ],
           "escape": {
-            "state": "debt"
+            "state": "escapable",
+            "twin": "server-value-child-prop-typeof-out-of-vocabulary-client"
           }
         },
         "xslate": {
@@ -22015,7 +22066,8 @@
             "server-read-unlowered-operator"
           ],
           "escape": {
-            "state": "debt"
+            "state": "escapable",
+            "twin": "server-value-child-prop-typeof-out-of-vocabulary-client"
           }
         }
       },
@@ -22881,6 +22933,111 @@
           "escape": {
             "state": "escapable",
             "twin": "server-value-extra-go-rule-child-prop-refusal-client"
+          }
+        }
+      },
+      "server-value-extra-go-rule-child-read-bracket": {
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "go-constructor-child-prop"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-extra-go-rule-child-read-bracket-client"
+          }
+        }
+      },
+      "server-value-extra-go-rule-child-read-default": {
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "go-constructor-child-prop"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-extra-go-rule-child-read-default-client"
+          }
+        }
+      },
+      "server-value-extra-go-rule-child-read-loop": {
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "go-constructor-child-prop"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-extra-go-rule-child-read-loop-client"
+          }
+        }
+      },
+      "server-value-extra-go-rule-child-read-pass-through": {
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "go-constructor-child-prop"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-extra-go-rule-child-read-pass-through-client"
+          }
+        }
+      },
+      "server-value-extra-go-rule-child-read-props-object": {
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "go-constructor-child-prop"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-extra-go-rule-child-read-props-object-client"
+          }
+        }
+      },
+      "server-value-extra-go-rule-child-read-rename": {
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "go-constructor-child-prop"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-extra-go-rule-child-read-rename-client"
+          }
+        }
+      },
+      "server-value-extra-go-rule-child-read-rest": {
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "go-constructor-child-prop"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-extra-go-rule-child-read-rest-client"
           }
         }
       },
@@ -25708,12 +25865,6 @@
           ]
         },
         "erb": {
-          "kind": "render",
-          "limitations": [
-            "signal-const-object-child-prop"
-          ]
-        },
-        "go-template": {
           "kind": "render",
           "limitations": [
             "signal-const-object-child-prop"
@@ -30404,6 +30555,34 @@
         "description": "A server-read child-prop constructor value",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-go-rule-child-prop-refusal.ts"
       },
+      "server-value-extra-go-rule-child-read-bracket": {
+        "description": "A child reads an input through a bracket access",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-go-rule-child-read-bracket.ts"
+      },
+      "server-value-extra-go-rule-child-read-default": {
+        "description": "A child reads an input through a destructure default dependency",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-go-rule-child-read-default.ts"
+      },
+      "server-value-extra-go-rule-child-read-loop": {
+        "description": "A child reads an input through a conditional inside a loop",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-go-rule-child-read-loop.ts"
+      },
+      "server-value-extra-go-rule-child-read-pass-through": {
+        "description": "A child reads an input through a child forwarding the prop to a grandchild",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-go-rule-child-read-pass-through.ts"
+      },
+      "server-value-extra-go-rule-child-read-props-object": {
+        "description": "A child reads an input through a props object",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-go-rule-child-read-props-object.ts"
+      },
+      "server-value-extra-go-rule-child-read-rename": {
+        "description": "A child reads an input through a renamed destructure",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-go-rule-child-read-rename.ts"
+      },
+      "server-value-extra-go-rule-child-read-rest": {
+        "description": "A child reads an input through a rest member",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-go-rule-child-read-rest.ts"
+      },
       "server-value-extra-go-rule-memo-refusal": {
         "description": "A server-read memo constructor value",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-go-rule-memo-refusal.ts"
@@ -30736,9 +30915,17 @@
         "description": "A method call outside the catalogue, outside a callback, refuses (BF101) instead of rendering a…",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/unlowered-method-call.ts"
       },
+      "body-statement-write-child-prop-client": {
+        "description": "Defer the child call in body-statement-write-child-prop to the client",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/body-statement-write-child-prop-client.ts"
+      },
       "callback-index-param-client": {
         "description": "A `.map()` callback reading its index, deferred to the client via /* @client */",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/callback-index-param-client.ts"
+      },
+      "child-prop-typeof-client": {
+        "description": "Defer the child call in child-prop-typeof to the client",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/child-prop-typeof-client.ts"
       },
       "component-const-iife-block-body-client": {
         "description": "The client-directive escape of component-const-iife-block-body",
@@ -30784,6 +30971,10 @@
         "description": "A destructure default reading an earlier binding kept as a local, deferred to the client via /*…",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/destructure-default-shared-array-renamed-client.ts"
       },
+      "destructure-default-spread-const-child-prop-client": {
+        "description": "Defer the child call in destructure-default-spread-const-child-prop to the client",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/destructure-default-spread-const-child-prop-client.ts"
+      },
       "destructure-default-spread-const-length-client": {
         "description": "The client-directive escape of a read of an array const spreading a defaulted prop",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/destructure-default-spread-const-length-client.ts"
@@ -30795,6 +30986,10 @@
       "destructure-default-spread-const-signal-seed-client": {
         "description": "The client-directive escape of a signal seeded from a const spreading a defaulted prop",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/destructure-default-spread-const-signal-seed-client.ts"
+      },
+      "destructure-default-spread-inline-child-prop-client": {
+        "description": "Defer the child call in destructure-default-spread-inline-child-prop to the client",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/destructure-default-spread-inline-child-prop-client.ts"
       },
       "destructure-default-spread-memo-body-client": {
         "description": "The client-directive escape of a memo spreading a defaulted prop in its body",
@@ -30988,6 +31183,10 @@
         "description": "a /* @client */ read of a module const key only its prototype has defers to the browser",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/module-const-inherited-key-client.ts"
       },
+      "module-const-inherited-key-child-prop-client": {
+        "description": "Defer the child call in module-const-inherited-key-child-prop to the client",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/module-const-inherited-key-child-prop-client.ts"
+      },
       "module-const-inherited-key-function-client": {
         "description": "local functions and methods reading an inherited const key, called only from /* @client */, defer…",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/module-const-inherited-key-function-client.ts"
@@ -31040,6 +31239,10 @@
         "description": "A filter param renamed away from loop filters by the item next to a prop named __bf_loop",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/reserved-name-filter-param-renamed.ts"
       },
+      "server-value-child-prop-typeof-out-of-vocabulary-client": {
+        "description": "Read typeof-out-of-vocabulary from child-prop on the client only",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-child-prop-typeof-out-of-vocabulary-client.ts"
+      },
       "server-value-component-const-module-helper-argument-client": {
         "description": "Read module-helper-argument from component-const on the client only",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-component-const-module-helper-argument-client.ts"
@@ -31051,6 +31254,34 @@
       "server-value-extra-go-rule-child-prop-refusal-client": {
         "description": "A client-only child-prop constructor value",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-go-rule-child-prop-refusal-client.ts"
+      },
+      "server-value-extra-go-rule-child-read-bracket-client": {
+        "description": "A client-only call with a bracket access",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-go-rule-child-read-bracket-client.ts"
+      },
+      "server-value-extra-go-rule-child-read-default-client": {
+        "description": "A client-only call with a destructure default dependency",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-go-rule-child-read-default-client.ts"
+      },
+      "server-value-extra-go-rule-child-read-loop-client": {
+        "description": "A client-only call with a conditional inside a loop",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-go-rule-child-read-loop-client.ts"
+      },
+      "server-value-extra-go-rule-child-read-pass-through-client": {
+        "description": "A client-only call with a child forwarding the prop to a grandchild",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-go-rule-child-read-pass-through-client.ts"
+      },
+      "server-value-extra-go-rule-child-read-props-object-client": {
+        "description": "A client-only call with a props object",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-go-rule-child-read-props-object-client.ts"
+      },
+      "server-value-extra-go-rule-child-read-rename-client": {
+        "description": "A client-only call with a renamed destructure",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-go-rule-child-read-rename-client.ts"
+      },
+      "server-value-extra-go-rule-child-read-rest-client": {
+        "description": "A client-only call with a rest member",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-go-rule-child-read-rest-client.ts"
       },
       "server-value-extra-go-rule-memo-refusal-client": {
         "description": "A client-only memo constructor value",
@@ -32481,13 +32712,26 @@
       ]
     },
     "go-constructor-child-prop": {
-      "title": "A child prop reads a part of a string split",
+      "title": "A child reads a caller input that cannot be constructed on the server",
       "kind": "refusal",
-      "given": "a child reads an inline prop formed by indexing the result of a string split",
-      "expected": "the selected part of the caller-supplied string",
+      "given": "a child renders a caller-supplied prop that uses an unsupported operation or depends on a component-body mutation",
+      "expected": "the child renders the value of the caller expression, including any preceding mutation",
       "actual": "the compiler refuses with BF101",
       "fixtures": [
-        "server-value-extra-go-rule-child-prop-refusal"
+        "body-statement-write-child-prop",
+        "child-prop-typeof",
+        "destructure-default-spread-const-child-prop",
+        "destructure-default-spread-inline-child-prop",
+        "module-const-inherited-key-child-prop",
+        "server-value-child-prop-typeof-out-of-vocabulary",
+        "server-value-extra-go-rule-child-prop-refusal",
+        "server-value-extra-go-rule-child-read-bracket",
+        "server-value-extra-go-rule-child-read-default",
+        "server-value-extra-go-rule-child-read-loop",
+        "server-value-extra-go-rule-child-read-pass-through",
+        "server-value-extra-go-rule-child-read-props-object",
+        "server-value-extra-go-rule-child-read-rename",
+        "server-value-extra-go-rule-child-read-rest"
       ],
       "adapters": [
         "go-template"
@@ -32642,7 +32886,6 @@
         "hono",
         "blade",
         "erb",
-        "go-template",
         "jinja",
         "minijinja",
         "mojolicious",
@@ -33684,7 +33927,6 @@
       "adapters": [
         "blade",
         "erb",
-        "go-template",
         "jinja",
         "minijinja",
         "mojolicious",

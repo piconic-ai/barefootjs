@@ -9,7 +9,7 @@ interface Position {
   importLine?: string
   moduleConst?: (expression: string) => string
   localConst?: (expression: string) => string
-  clientMarkup?: string
+  clientMarkup?: string | ((expression: string) => string)
   markup: (expression: string, read?: ReadBinding) => string
 }
 
@@ -30,7 +30,10 @@ export const POSITIONS: readonly Position[] = [
   },
   { id: 'component-const', localConst: e => `const v = ${e}`, markup: (_, read = identity) => `<p>{${read('v')}}</p>`, clientMarkup: '<p>{/* @client */ v}</p>' },
   { id: 'module-const', moduleConst: e => `const V = ${e}`, markup: () => '<p>{V}</p>' },
-  { id: 'child-prop', importLine: "import { Child } from './child'", markup: e => `<Child v={${e}} />` },
+  {
+    id: 'child-prop', importLine: "import { Child } from './child'", markup: e => `<Child v={${e}} />`,
+    clientMarkup: e => `<div>{/* @client */ props.x ? <Child v={${e}} /> : null}</div>`,
+  },
 ]
 
 interface Shape {

@@ -5,8 +5,7 @@ import { createFixture } from '../src/types'
  * prototype has (`R.toString`, a function in JS). A template holds the
  * literal without a prototype, so a template adapter refuses the read
  * (BF101) instead of handing the child the missing-key answer or no value.
- * A component is rendered on the server whatever directive wraps it or its
- * prop, so this refusal has no `/* @client *\/` twin.
+ * The twin defers the child call to the client.
  */
 export const fixture = createFixture({
   id: 'module-const-inherited-key-child-prop',
@@ -25,6 +24,7 @@ export function ModuleConstInheritedKeyChildProp() {
   )
 }
 `,
+  escapes: [{ kind: 'client-directive', fixture: 'module-const-inherited-key-child-prop-client' }],
   expectedHtml: `
     <p bf-s="test"><b bf-s="test_s0" bf="s1"><!--bf:s0-->y<!--/--></b></p>
   `,

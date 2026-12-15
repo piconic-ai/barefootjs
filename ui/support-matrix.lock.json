@@ -890,7 +890,7 @@
             {
               "fixture": "body-statement-write-child-prop",
               "limitations": [
-                "init-statement-mutation-unrun-on-server"
+                "go-constructor-child-prop"
               ]
             },
             {
@@ -980,7 +980,7 @@
             {
               "fixture": "destructure-default-spread-const-child-prop",
               "limitations": [
-                "array-literal-element-spread"
+                "go-constructor-child-prop"
               ]
             },
             {
@@ -1004,7 +1004,7 @@
             {
               "fixture": "destructure-default-spread-inline-child-prop",
               "limitations": [
-                "array-literal-element-spread"
+                "go-constructor-child-prop"
               ]
             },
             {
@@ -1233,6 +1233,12 @@
               "fixture": "server-value-component-const-module-map-false",
               "limitations": [
                 "module-const-array-method-call"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-child-read-loop",
+              "limitations": [
+                "go-constructor-child-prop"
               ]
             },
             {
@@ -4115,6 +4121,48 @@
             },
             {
               "fixture": "server-value-extra-go-rule-child-prop-refusal",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-child-read-bracket",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-child-read-default",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-child-read-loop",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-child-read-pass-through",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-child-read-props-object",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-child-read-rename",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-child-read-rest",
               "limitations": [
                 "go-constructor-child-prop"
               ]
@@ -14529,7 +14577,7 @@
             {
               "fixture": "child-prop-typeof",
               "limitations": [
-                "server-read-unlowered-operator"
+                "go-constructor-child-prop"
               ]
             },
             {
@@ -15646,12 +15694,6 @@
               "fixture": "server-value-signal-seed-typeof-out-of-vocabulary",
               "limitations": [
                 "server-read-unlowered-operator"
-              ]
-            },
-            {
-              "fixture": "signal-const-object-child-prop",
-              "limitations": [
-                "signal-const-object-child-prop"
               ]
             },
             {
@@ -22576,7 +22618,7 @@
             {
               "fixture": "module-const-inherited-key-child-prop",
               "limitations": [
-                "const-literal-inherited-key"
+                "go-constructor-child-prop"
               ]
             },
             {
@@ -26603,7 +26645,7 @@
             {
               "fixture": "body-statement-write-child-prop",
               "limitations": [
-                "init-statement-mutation-unrun-on-server"
+                "go-constructor-child-prop"
               ]
             },
             {
@@ -26633,7 +26675,7 @@
             {
               "fixture": "child-prop-typeof",
               "limitations": [
-                "server-read-unlowered-operator"
+                "go-constructor-child-prop"
               ]
             },
             {
@@ -26849,7 +26891,7 @@
             {
               "fixture": "destructure-default-spread-const-child-prop",
               "limitations": [
-                "array-literal-element-spread"
+                "go-constructor-child-prop"
               ]
             },
             {
@@ -26873,7 +26915,7 @@
             {
               "fixture": "destructure-default-spread-inline-child-prop",
               "limitations": [
-                "array-literal-element-spread"
+                "go-constructor-child-prop"
               ]
             },
             {
@@ -27365,7 +27407,7 @@
             {
               "fixture": "module-const-inherited-key-child-prop",
               "limitations": [
-                "const-literal-inherited-key"
+                "go-constructor-child-prop"
               ]
             },
             {
@@ -27833,7 +27875,7 @@
             {
               "fixture": "server-value-child-prop-typeof-out-of-vocabulary",
               "limitations": [
-                "server-read-unlowered-operator"
+                "go-constructor-child-prop"
               ]
             },
             {
@@ -27904,6 +27946,48 @@
             },
             {
               "fixture": "server-value-extra-go-rule-child-prop-refusal",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-child-read-bracket",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-child-read-default",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-child-read-loop",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-child-read-pass-through",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-child-read-props-object",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-child-read-rename",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-child-read-rest",
               "limitations": [
                 "go-constructor-child-prop"
               ]
@@ -28086,12 +28170,6 @@
               "fixture": "server-value-signal-seed-typeof-out-of-vocabulary",
               "limitations": [
                 "server-read-unlowered-operator"
-              ]
-            },
-            {
-              "fixture": "signal-const-object-child-prop",
-              "limitations": [
-                "signal-const-object-child-prop"
               ]
             },
             {
@@ -39598,7 +39676,7 @@
             {
               "fixture": "body-statement-write-child-prop",
               "limitations": [
-                "init-statement-mutation-unrun-on-server"
+                "go-constructor-child-prop"
               ]
             },
             {
@@ -39808,7 +39886,7 @@
             {
               "fixture": "destructure-default-spread-const-child-prop",
               "limitations": [
-                "array-literal-element-spread"
+                "go-constructor-child-prop"
               ]
             },
             {
@@ -39832,7 +39910,7 @@
             {
               "fixture": "destructure-default-spread-inline-child-prop",
               "limitations": [
-                "array-literal-element-spread"
+                "go-constructor-child-prop"
               ]
             },
             {
@@ -40150,7 +40228,7 @@
             {
               "fixture": "module-const-inherited-key-child-prop",
               "limitations": [
-                "const-literal-inherited-key"
+                "go-constructor-child-prop"
               ]
             },
             {
@@ -40610,6 +40688,48 @@
               ]
             },
             {
+              "fixture": "server-value-extra-go-rule-child-read-bracket",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-child-read-default",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-child-read-loop",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-child-read-pass-through",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-child-read-props-object",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-child-read-rename",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-child-read-rest",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
               "fixture": "server-value-extra-go-rule-memo-refusal",
               "limitations": [
                 "go-constructor-nested-method"
@@ -40739,12 +40859,6 @@
               "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
-              ]
-            },
-            {
-              "fixture": "signal-const-object-child-prop",
-              "limitations": [
-                "signal-const-object-child-prop"
               ]
             },
             {
@@ -47903,7 +48017,7 @@
             {
               "fixture": "destructure-default-spread-const-child-prop",
               "limitations": [
-                "array-literal-element-spread"
+                "go-constructor-child-prop"
               ]
             },
             {
@@ -47927,7 +48041,7 @@
             {
               "fixture": "destructure-default-spread-inline-child-prop",
               "limitations": [
-                "array-literal-element-spread"
+                "go-constructor-child-prop"
               ]
             },
             {
@@ -48006,6 +48120,12 @@
               "fixture": "server-value-component-const-void-nullish",
               "limitations": [
                 "memo-void-operand"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-child-read-default",
+              "limitations": [
+                "go-constructor-child-prop"
               ]
             },
             {
@@ -51587,7 +51707,7 @@
             {
               "fixture": "body-statement-write-child-prop",
               "limitations": [
-                "init-statement-mutation-unrun-on-server"
+                "go-constructor-child-prop"
               ]
             },
             {
@@ -51617,7 +51737,7 @@
             {
               "fixture": "child-prop-typeof",
               "limitations": [
-                "server-read-unlowered-operator"
+                "go-constructor-child-prop"
               ]
             },
             {
@@ -51815,7 +51935,7 @@
             {
               "fixture": "destructure-default-spread-const-child-prop",
               "limitations": [
-                "array-literal-element-spread"
+                "go-constructor-child-prop"
               ]
             },
             {
@@ -51839,7 +51959,7 @@
             {
               "fixture": "destructure-default-spread-inline-child-prop",
               "limitations": [
-                "array-literal-element-spread"
+                "go-constructor-child-prop"
               ]
             },
             {
@@ -52235,7 +52355,7 @@
             {
               "fixture": "module-const-inherited-key-child-prop",
               "limitations": [
-                "const-literal-inherited-key"
+                "go-constructor-child-prop"
               ]
             },
             {
@@ -52553,7 +52673,7 @@
             {
               "fixture": "server-value-child-prop-typeof-out-of-vocabulary",
               "limitations": [
-                "server-read-unlowered-operator"
+                "go-constructor-child-prop"
               ]
             },
             {
@@ -52606,6 +52726,48 @@
             },
             {
               "fixture": "server-value-extra-go-rule-child-prop-refusal",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-child-read-bracket",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-child-read-default",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-child-read-loop",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-child-read-pass-through",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-child-read-props-object",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-child-read-rename",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-child-read-rest",
               "limitations": [
                 "go-constructor-child-prop"
               ]
@@ -52752,12 +52914,6 @@
               "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
-              ]
-            },
-            {
-              "fixture": "signal-const-object-child-prop",
-              "limitations": [
-                "signal-const-object-child-prop"
               ]
             },
             {
@@ -60786,7 +60942,7 @@
             {
               "fixture": "module-const-inherited-key-child-prop",
               "limitations": [
-                "const-literal-inherited-key"
+                "go-constructor-child-prop"
               ]
             },
             {
@@ -61093,12 +61249,6 @@
               "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
-              ]
-            },
-            {
-              "fixture": "signal-const-object-child-prop",
-              "limitations": [
-                "signal-const-object-child-prop"
               ]
             },
             {
@@ -64901,7 +65051,7 @@
             {
               "fixture": "module-const-inherited-key-child-prop",
               "limitations": [
-                "const-literal-inherited-key"
+                "go-constructor-child-prop"
               ]
             },
             {
@@ -66400,7 +66550,7 @@
             {
               "fixture": "child-prop-typeof",
               "limitations": [
-                "server-read-unlowered-operator"
+                "go-constructor-child-prop"
               ]
             },
             {
@@ -66418,7 +66568,7 @@
             {
               "fixture": "destructure-default-spread-const-child-prop",
               "limitations": [
-                "array-literal-element-spread"
+                "go-constructor-child-prop"
               ]
             },
             {
@@ -66442,7 +66592,7 @@
             {
               "fixture": "destructure-default-spread-inline-child-prop",
               "limitations": [
-                "array-literal-element-spread"
+                "go-constructor-child-prop"
               ]
             },
             {
@@ -66598,7 +66748,7 @@
             {
               "fixture": "server-value-child-prop-typeof-out-of-vocabulary",
               "limitations": [
-                "server-read-unlowered-operator"
+                "go-constructor-child-prop"
               ]
             },
             {
@@ -70505,6 +70655,48 @@
           "gaps": [
             {
               "fixture": "server-value-extra-go-rule-child-prop-refusal",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-child-read-bracket",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-child-read-default",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-child-read-loop",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-child-read-pass-through",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-child-read-props-object",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-child-read-rename",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-child-read-rest",
               "limitations": [
                 "go-constructor-child-prop"
               ]
@@ -77035,6 +77227,12 @@
               ]
             },
             {
+              "fixture": "server-value-extra-go-rule-child-read-loop",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
               "fixture": "strict-equality-distinct-reference",
               "limitations": [
                 "object-equality-by-contents"
@@ -78460,12 +78658,6 @@
               "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
-              ]
-            },
-            {
-              "fixture": "signal-const-object-child-prop",
-              "limitations": [
-                "signal-const-object-child-prop"
               ]
             },
             {
@@ -82594,7 +82786,7 @@
             {
               "fixture": "body-statement-write-child-prop",
               "limitations": [
-                "init-statement-mutation-unrun-on-server"
+                "go-constructor-child-prop"
               ]
             },
             {
@@ -82774,7 +82966,7 @@
             {
               "fixture": "destructure-default-spread-const-child-prop",
               "limitations": [
-                "array-literal-element-spread"
+                "go-constructor-child-prop"
               ]
             },
             {
@@ -82798,7 +82990,7 @@
             {
               "fixture": "destructure-default-spread-inline-child-prop",
               "limitations": [
-                "array-literal-element-spread"
+                "go-constructor-child-prop"
               ]
             },
             {
@@ -83074,7 +83266,7 @@
             {
               "fixture": "module-const-inherited-key-child-prop",
               "limitations": [
-                "const-literal-inherited-key"
+                "go-constructor-child-prop"
               ]
             },
             {
@@ -83463,6 +83655,48 @@
             },
             {
               "fixture": "server-value-extra-go-rule-child-prop-refusal",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-child-read-bracket",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-child-read-default",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-child-read-loop",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-child-read-pass-through",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-child-read-props-object",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-child-read-rename",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-child-read-rest",
               "limitations": [
                 "go-constructor-child-prop"
               ]
@@ -89637,7 +89871,7 @@
             {
               "fixture": "destructure-default-spread-const-child-prop",
               "limitations": [
-                "array-literal-element-spread"
+                "go-constructor-child-prop"
               ]
             },
             {
@@ -89661,7 +89895,7 @@
             {
               "fixture": "destructure-default-spread-inline-child-prop",
               "limitations": [
-                "array-literal-element-spread"
+                "go-constructor-child-prop"
               ]
             },
             {
@@ -89734,6 +89968,12 @@
               "fixture": "server-value-component-const-void-nullish",
               "limitations": [
                 "memo-void-operand"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-child-read-default",
+              "limitations": [
+                "go-constructor-child-prop"
               ]
             },
             {
@@ -91470,6 +91710,48 @@
             },
             {
               "fixture": "server-value-extra-go-rule-child-prop-refusal",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-child-read-bracket",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-child-read-default",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-child-read-loop",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-child-read-pass-through",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-child-read-props-object",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-child-read-rename",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-child-read-rest",
               "limitations": [
                 "go-constructor-child-prop"
               ]

@@ -58,7 +58,7 @@ export function generateFiles(existing: ReadonlyMap<string, string>): Map<string
       const clientMarkup = (shape.clientEscape === true || shape.clientEscape?.includes(position.id)) && position.clientMarkup
       const twin = clientMarkup ? id + '-client' : undefined
       emitFixture(id, position.markup(shape.expression, shape.read))
-      if (clientMarkup && twin) emitFixture(twin, clientMarkup)
+      if (clientMarkup && twin) emitFixture(twin, typeof clientMarkup === 'function' ? clientMarkup(shape.expression) : clientMarkup)
 
       function emitFixture(fixtureId: string, markup: string) {
         const doc = (fixtureId !== id) ? `/** Client-directive escape of ${id}. The server leaves the read's slot empty. */\n` : ''

@@ -1254,6 +1254,7 @@ import { fixture as constTypeofProp } from './const-typeof-prop'
 import { fixture as constTypeofPropClient } from './const-typeof-prop-client'
 import { fixture as memoTypeofChildProp } from './memo-typeof-child-prop'
 import { fixture as childPropTypeof } from './child-prop-typeof'
+import { fixture as childPropTypeofClient } from './child-prop-typeof-client'
 import { fixture as memoVoidNullishFallback } from './memo-void-nullish-fallback'
 import { fixture as memoBlockBranchLocalScope } from './memo-block-branch-local-scope'
 import { fixture as memoBlockVarRedeclare } from './memo-block-var-redeclare'
@@ -1280,12 +1281,14 @@ import { fixture as memoTypeofBlockStatementsClient } from './memo-typeof-block-
 import { fixture as destructureDefaultSpreadConstSignalSeed } from './destructure-default-spread-const-signal-seed'
 import { fixture as destructureDefaultSpreadConstSignalSeedClient } from './destructure-default-spread-const-signal-seed-client'
 import { fixture as destructureDefaultSpreadConstChildProp } from './destructure-default-spread-const-child-prop'
+import { fixture as destructureDefaultSpreadConstChildPropClient } from './destructure-default-spread-const-child-prop-client'
 import { fixture as destructureDefaultSpreadMethodMemo } from './destructure-default-spread-method-memo'
 import { fixture as destructureDefaultSpreadMethodMemoClient } from './destructure-default-spread-method-memo-client'
 import { fixture as destructureDefaultSpreadStoredMethod } from './destructure-default-spread-stored-method'
 import { fixture as destructureDefaultSpreadMethodText } from './destructure-default-spread-method-text'
 import { fixture as destructureDefaultSpreadMethodTextClient } from './destructure-default-spread-method-text-client'
 import { fixture as destructureDefaultSpreadInlineChildProp } from './destructure-default-spread-inline-child-prop'
+import { fixture as destructureDefaultSpreadInlineChildPropClient } from './destructure-default-spread-inline-child-prop-client'
 import { fixture as memoLengthPropSeededSignalShapes } from './memo-length-prop-seeded-signal-shapes'
 import { fixture as emptyArrayCondition } from './empty-array-condition'
 import { fixture as emptyArrayConditionShapes } from './empty-array-condition-shapes'
@@ -1649,6 +1652,7 @@ import { fixture as bodyStatementWriteDirectRead } from './body-statement-write-
 import { fixture as bodyStatementWriteDirectReadClient } from './body-statement-write-direct-read-client'
 import { fixture as bodyStatementWriteRewrite } from './body-statement-write-rewrite'
 import { fixture as bodyStatementWriteChildProp } from './body-statement-write-child-prop'
+import { fixture as bodyStatementWriteChildPropClient } from './body-statement-write-child-prop-client'
 import { fixture as bodyStatementWriteSiblingGetterSpread } from './body-statement-write-sibling-getter-spread'
 import { fixture as bodyStatementWriteThroughHolder } from './body-statement-write-through-holder'
 import { fixture as bodyStatementWriteCopiedClosureHolder } from './body-statement-write-copied-closure-holder'
@@ -1804,6 +1808,7 @@ import { fixture as moduleConstInheritedKeyFunctionClient } from './module-const
 import { fixture as moduleConstInheritedKeyRowShadow } from './module-const-inherited-key-row-shadow'
 import { fixture as moduleConstInheritedKeyValueClient } from './module-const-inherited-key-value-client'
 import { fixture as moduleConstInheritedKeyChildProp } from './module-const-inherited-key-child-prop'
+import { fixture as moduleConstInheritedKeyChildPropClient } from './module-const-inherited-key-child-prop-client'
 import { fixture as moduleConstInheritedKeyMemoMethod } from './module-const-inherited-key-memo-method'
 import { fixture as moduleConstInheritedKeyMemoConst } from './module-const-inherited-key-memo-const'
 import { fixture as moduleConstInheritedKeyMemoBlock } from './module-const-inherited-key-memo-block'
@@ -2081,6 +2086,21 @@ import { fixture as goRuleChildPropRefusal } from './server-value-extra/server-v
 import { fixture as goRuleSignalRefusalClient } from './server-value-extra/server-value-extra-go-rule-signal-refusal-client'
 import { fixture as goRuleMemoRefusalClient } from './server-value-extra/server-value-extra-go-rule-memo-refusal-client'
 import { fixture as goRuleChildPropRefusalClient } from './server-value-extra/server-value-extra-go-rule-child-prop-refusal-client'
+import { fixture as goRuleChildReadPropsObject } from './server-value-extra/server-value-extra-go-rule-child-read-props-object'
+import { fixture as goRuleChildReadPropsObjectClient } from './server-value-extra/server-value-extra-go-rule-child-read-props-object-client'
+import { fixture as goRuleChildReadBracket } from './server-value-extra/server-value-extra-go-rule-child-read-bracket'
+import { fixture as goRuleChildReadBracketClient } from './server-value-extra/server-value-extra-go-rule-child-read-bracket-client'
+import { fixture as goRuleChildReadRest } from './server-value-extra/server-value-extra-go-rule-child-read-rest'
+import { fixture as goRuleChildReadRestClient } from './server-value-extra/server-value-extra-go-rule-child-read-rest-client'
+import { fixture as goRuleChildReadDefault } from './server-value-extra/server-value-extra-go-rule-child-read-default'
+import { fixture as goRuleChildReadDefaultClient } from './server-value-extra/server-value-extra-go-rule-child-read-default-client'
+import { fixture as goRuleChildReadPassThrough } from './server-value-extra/server-value-extra-go-rule-child-read-pass-through'
+import { fixture as goRuleChildReadPassThroughClient } from './server-value-extra/server-value-extra-go-rule-child-read-pass-through-client'
+import { fixture as goRuleChildReadRename } from './server-value-extra/server-value-extra-go-rule-child-read-rename'
+import { fixture as goRuleChildReadRenameClient } from './server-value-extra/server-value-extra-go-rule-child-read-rename-client'
+import { fixture as goRuleChildReadLoop } from './server-value-extra/server-value-extra-go-rule-child-read-loop'
+import { fixture as goRuleChildReadLoopClient } from './server-value-extra/server-value-extra-go-rule-child-read-loop-client'
+import { fixture as goRuleEventLikeKey } from './server-value-extra/server-value-extra-go-rule-event-like-key'
 
 export const jsxFixtures: JSXFixture[] = [
   comboboxFormDemo,
@@ -2124,6 +2144,21 @@ export const jsxFixtures: JSXFixture[] = [
   goRuleSignalRefusalClient,
   goRuleMemoRefusalClient,
   goRuleChildPropRefusalClient,
+  goRuleChildReadPropsObject,
+  goRuleChildReadPropsObjectClient,
+  goRuleChildReadBracket,
+  goRuleChildReadBracketClient,
+  goRuleChildReadRest,
+  goRuleChildReadRestClient,
+  goRuleChildReadDefault,
+  goRuleChildReadDefaultClient,
+  goRuleChildReadPassThrough,
+  goRuleChildReadPassThroughClient,
+  goRuleChildReadRename,
+  goRuleChildReadRenameClient,
+  goRuleChildReadLoop,
+  goRuleChildReadLoopClient,
+  goRuleEventLikeKey,
   earlierMemoSignal,
   moduleObjectIdentity,
   moduleObjectIdentityClient,
@@ -3083,12 +3118,14 @@ export const jsxFixtures: JSXFixture[] = [
   destructureDefaultSpreadConstSignalSeed,
   destructureDefaultSpreadConstSignalSeedClient,
   destructureDefaultSpreadConstChildProp,
+  destructureDefaultSpreadConstChildPropClient,
   destructureDefaultSpreadMethodMemo,
   destructureDefaultSpreadMethodMemoClient,
   destructureDefaultSpreadStoredMethod,
   destructureDefaultSpreadMethodText,
   destructureDefaultSpreadMethodTextClient,
   destructureDefaultSpreadInlineChildProp,
+  destructureDefaultSpreadInlineChildPropClient,
   memoLengthPropSeededSignalShapes,
   emptyArrayCondition,
   emptyArrayConditionShapes,
@@ -3309,6 +3346,7 @@ export const jsxFixtures: JSXFixture[] = [
   bodyStatementWriteDirectReadClient,
   bodyStatementWriteRewrite,
   bodyStatementWriteChildProp,
+  bodyStatementWriteChildPropClient,
   bodyStatementWriteSiblingGetterSpread,
   bodyStatementWriteThroughHolder,
   bodyStatementWriteCopiedClosureHolder,
@@ -3442,6 +3480,7 @@ export const jsxFixtures: JSXFixture[] = [
   moduleConstInheritedKeyRowShadow,
   moduleConstInheritedKeyValueClient,
   moduleConstInheritedKeyChildProp,
+  moduleConstInheritedKeyChildPropClient,
   moduleConstInheritedKeyMemoMethod,
   moduleConstInheritedKeyMemoConst,
   moduleConstInheritedKeyMemoBlock,
@@ -3747,6 +3786,7 @@ export const jsxFixtures: JSXFixture[] = [
   constTypeofPropClient,
   memoTypeofChildProp,
   childPropTypeof,
+  childPropTypeofClient,
   memoVoidNullishFallback,
   memoBlockBranchLocalScope,
   memoBlockVarRedeclare,

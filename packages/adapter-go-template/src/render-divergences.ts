@@ -211,11 +211,6 @@ export const renderDivergences: RenderDivergences = {
   // An open inline intersection member on a named type: the hydration
   // payload carries the member's keys capitalised.
   'intersection-member-index-signature-named-owner': { limitation: 'go-declined-intersection-nested-payload-keys' },
-  // A binding a body statement mutates (`items.push('z')`) handed to a
-  // child as a prop: the template runs no body statement and does not pass
-  // on a binding whose declared value a statement changes, so the child
-  // renders an empty array (`0`).
-  'body-statement-write-child-prop': { limitation: 'init-statement-mutation-unrun-on-server' },
   // A method call on a module array-literal const reads the const as an
   // unbound template variable.
   'module-const-array-method-call': { limitation: 'module-const-array-method-call' },
@@ -223,9 +218,6 @@ export const renderDivergences: RenderDivergences = {
   // Markup reading, without calling it, a local function named like a typed
   // prop the body never binds: the template reads the prop of that name.
   'markup-local-function-read-named-like-prop': { limitation: 'local-function-read-named-like-prop' },
-  // A const object whose members read a signal, passed bare as a child
-  // component prop, reaches the child without its value.
-  'signal-const-object-child-prop': { limitation: 'signal-const-object-child-prop' },
   // A `.map()` callback destructuring `length` off a string or array row
   // reads the row's field, which a string or list does not have.
   'destructure-length-in-map': { limitation: 'destructured-length-on-string-or-array-row' },

@@ -74,9 +74,10 @@ describe('limitation registry', () => {
 
   // By-design output differences may overlap a defect. The DataTable filter
   // has a DSL refusal and a CSR render divergence. The style spread has a Go
-  // refusal and a Pebble render divergence.
+  // refusal and a Pebble render divergence. Go's child constructor refusals
+  // can coexist with a more specific refusal or render divergence elsewhere.
   // The compat suite checks that an adapter never declares both outcomes.
-  test('only the DataTable filter and style spread have two defect entries', () => {
+  test('defect overlaps match the exact pairs declared across adapters', () => {
     const owners = new Map<string, string[]>()
     for (const entry of limitations) {
       if (entry.kind === 'by-design' && entry.actual !== undefined) continue
@@ -86,7 +87,13 @@ describe('limitation registry', () => {
     }
     const shared = [...owners.entries()].filter(([, ids]) => ids.length > 1)
     expect(shared).toEqual([
+      ['destructure-default-spread-inline-child-prop', ['array-literal-element-spread', 'go-constructor-child-prop']],
+      ['destructure-default-spread-const-child-prop', ['array-literal-element-spread', 'go-constructor-child-prop']],
+      ['module-const-inherited-key-child-prop', ['const-literal-inherited-key', 'go-constructor-child-prop']],
       ['data-table-filtering-demo', ['derived-seed-filter-predicate', 'module-const-array-method-call']],
+      ['body-statement-write-child-prop', ['go-constructor-child-prop', 'init-statement-mutation-unrun-on-server']],
+      ['child-prop-typeof', ['go-constructor-child-prop', 'server-read-unlowered-operator']],
+      ['server-value-child-prop-typeof-out-of-vocabulary', ['go-constructor-child-prop', 'server-read-unlowered-operator']],
       ['server-value-extra-static-object-spread-style', ['pebble-spread-object-style', 'settled-intrinsic-spread']],
     ])
   })

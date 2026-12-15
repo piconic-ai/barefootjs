@@ -35,7 +35,7 @@ export const conformancePins: ConformancePins = {
   'server-value-signal-seed-object-values-reduce': [{ code: 'BF101', severity: 'error', limitation: 'unbound-name' }],
   'server-value-component-const-module-helper-argument': [{ code: 'BF101', severity: 'error', limitation: 'module-scope-helper-call' }],
   'server-value-child-prop-module-helper': [{ code: 'BF101', severity: 'error', limitation: 'module-scope-helper-call', unescapable: true }],
-  'server-value-child-prop-typeof-out-of-vocabulary': [{ code: 'BF101', severity: 'error', limitation: 'server-read-unlowered-operator', unescapable: true }],
+  'server-value-child-prop-typeof-out-of-vocabulary': [{ code: 'BF101', severity: 'error', limitation: 'server-read-unlowered-operator' }],
   'server-value-component-const-method-out-of-vocabulary': [{ code: 'BF101', severity: 'error', limitation: 'unlowered-method-call', unescapable: true }],
   'server-value-component-const-module-helper': [{ code: 'BF101', severity: 'error', limitation: 'module-scope-helper-call', unescapable: true }],
   'server-value-component-const-typeof-out-of-vocabulary': [{ code: 'BF101', severity: 'error', limitation: 'server-read-unlowered-operator' }],
@@ -95,11 +95,10 @@ export const conformancePins: ConformancePins = {
   'destructure-default-spread-method-memo': [{ code: 'BF101', severity: 'error', limitation: 'array-literal-element-spread' }],
   'destructure-default-spread-method-text': [{ code: 'BF101', severity: 'error', limitation: 'array-literal-element-spread' }],
   'destructure-default-spread-inline-child-prop': [
-    { code: 'BF101', severity: 'error', limitation: 'array-literal-element-spread', unescapable: true },
+    { code: 'BF101', severity: 'error', limitation: 'array-literal-element-spread' },
   ],
-  // A component renders on the server whatever directive its prop carries: no escape.
   'destructure-default-spread-const-child-prop': [
-    { code: 'BF101', severity: 'error', limitation: 'array-literal-element-spread', unescapable: true },
+    { code: 'BF101', severity: 'error', limitation: 'array-literal-element-spread' },
   ],
   // #3981: an operator no template lowers (`typeof`, `**`, `~`) in a value the
   // server render computes off the emitter: refused at the declaration it reads.
@@ -119,7 +118,7 @@ export const conformancePins: ConformancePins = {
   'const-typeof-prop': [{ code: 'BF101', severity: 'error', limitation: 'server-read-unlowered-operator' }],
   // A component renders on the server whatever directive its prop carries: no escape.
   'memo-typeof-child-prop': [{ code: 'BF101', severity: 'error', limitation: 'server-read-unlowered-operator', unescapable: true }],
-  'child-prop-typeof': [{ code: 'BF101', severity: 'error', limitation: 'server-read-unlowered-operator', unescapable: true }],
+  'child-prop-typeof': [{ code: 'BF101', severity: 'error', limitation: 'server-read-unlowered-operator' }],
   'static-array-from-props': [
     {
       code: 'BF101',
@@ -370,7 +369,7 @@ export const conformancePins: ConformancePins = {
   'module-const-inherited-key-memo-const': [{ code: 'BF101', severity: 'error', limitation: 'const-literal-inherited-key' }],
   'module-const-inherited-key-memo-block': [{ code: 'BF101', severity: 'error', limitation: 'const-literal-inherited-key' }],
   'module-const-inherited-key-memo-method': [{ code: 'BF101', severity: 'error', limitation: 'const-literal-inherited-key' }],
-  'module-const-inherited-key-child-prop': [{ code: 'BF101', severity: 'error', limitation: 'const-literal-inherited-key', unescapable: true }],
+  'module-const-inherited-key-child-prop': [{ code: 'BF101', severity: 'error', limitation: 'const-literal-inherited-key' }],
   // A component-body destructure with no const form, and a read of a taken
   // key through a props-object body rest, are refused in the shared
   // analyzer, ahead of any adapter (#3854).
