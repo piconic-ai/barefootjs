@@ -162,7 +162,7 @@ func FuncMap() template.FuncMap {
 		// arguments winning — the `objectLiteral` emitter folds each
 		// maximal run of plain properties (a `bf_map` call) and each spread
 		// (its own value) through this, in source order.
-		"bf_merge":         Merge,
+		"bf_merge":         mergeObjectLiteral,
 		"bf_filter_truthy": FilterTruthy,
 
 		// Higher-order Array Methods

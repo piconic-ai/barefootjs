@@ -303,7 +303,7 @@ function mapValue(ctx: GoEmitContext, value: Record<string, unknown>, child?: Ch
 function localStructFields(ctx: GoEmitContext, name: string): readonly ConstructorStructField[] | undefined {
   const definition = ctx.state.currentTypeDefinitions.find(type => type.name === name)
   if (!definition || !ctx.state.localStructFields.has(name)) return undefined
-  return structFieldsFor(ctx, name, definition)
+  return structFieldsFor(ctx, name, definition) ?? undefined
 }
 
 function structValue(

@@ -1,6 +1,8 @@
 import { expect, test } from 'bun:test'
 import { compileJSX } from '@barefootjs/jsx'
 import { fixture as array } from '../../../adapter-tests/fixtures/server-value-extra/server-value-extra-static-object-matrix-array'
+import { fixture as forward } from '../../../adapter-tests/fixtures/server-value-extra/server-value-extra-static-object-matrix-case-keys-forward'
+import { fixture as spread } from '../../../adapter-tests/fixtures/server-value-extra/server-value-extra-static-object-matrix-case-keys-spread'
 import { fixture as inline } from '../../../adapter-tests/fixtures/server-value-extra/server-value-extra-static-object-matrix-inline'
 import { fixture as named } from '../../../adapter-tests/fixtures/server-value-extra/server-value-extra-static-object-matrix-named'
 import { fixture as untyped } from '../../../adapter-tests/fixtures/server-value-extra/server-value-extra-static-object-matrix-untyped'
@@ -236,3 +238,69 @@ export function C() {
   expect(template).toContain('bf_get_exact . "id"')
   expect(template).toContain('bf_get_exact $__bf_item0 "id"')
 })
+
+test('settled object spread passes its source map to the filter evaluator', () => {
+  const result = compileJSX(spread.source, 'test.tsx', { adapter: new GoTemplateAdapter() })
+  expect(result.errors).toEqual([])
+  const types = result.files.find(file => file.type === 'types')?.content ?? ''
+
+  expect(types).toContain('Row: bf.SourceMap{"Label": "upper"}')
+  expect(types).toContain('Count: func() int { switch v := bf.EvalExpr(')
+  expect(types).toContain('Value: bf.String(bf.EvalExpr(')
+  expect(types).toContain(String.raw`\"kind\":\"spread\"`)
+})
+
+const collidingStructs = [
+  { name: 'ChildValue', source: forward.source, line: 4 },
+  {
+    name: 'Row',
+    source: `type Row = { Label: string; label?: string }
+export function C({ rows }: { rows: Row[] }) {
+  return <ul>{rows.map(row => <li key={row.Label}>{row.label}</li>)}</ul>
+}`,
+    line: 1,
+  },
+  {
+    name: 'CRowsItem',
+    source: `'use client'
+import { createSignal } from '@barefootjs/client'
+export function C() {
+  const [rows] = createSignal<{ Label: string; label?: string }[]>([{ Label: 'upper' }])
+  return <ul>{rows().map(row => <li key={row.Label}>{row.label}</li>)}</ul>
+}`,
+    line: 4,
+  },
+  {
+    name: 'Row',
+    source: `'use client'
+import { createMemo } from '@barefootjs/client'
+type Row = { Label: string; label?: string }
+export function C() {
+  const row = createMemo<Row>(() => ({ Label: 'upper' }))
+  return <p>{row().label ?? 'missing'}</p>
+}`,
+    line: 3,
+  },
+  {
+    name: 'CRowsItem',
+    source: `'use client'
+import { createSignal } from '@barefootjs/client'
+export function C() {
+  const [rows] = createSignal([{ Label: 'upper', label: 'lower' }])
+  return <ul>{rows().map(row => <li key={row.Label}>{row.label}</li>)}</ul>
+}`,
+    line: 4,
+  },
+]
+
+for (const { name, source, line } of collidingStructs) {
+  test(`refuses colliding properties in ${name} at the declaration`, () => {
+    const result = compileJSX(source, 'test.tsx', { adapter: new GoTemplateAdapter() })
+    const errors = result.errors.filter(error => error.code === 'BF101' && error.severity === 'error')
+    expect(errors).toHaveLength(1)
+    expect(errors[0].message).toContain("'Label' and 'label'")
+    expect(errors[0].message).toContain('keys differing only in case')
+    expect(errors[0].loc.start.line).toBe(line)
+    expect(result.files.map(file => file.content).join('\n')).not.toContain(`type ${name} struct`)
+  })
+}

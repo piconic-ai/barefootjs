@@ -82,6 +82,8 @@ export interface TypeInfo {
 
   // For objects/interfaces
   properties?: PropertyInfo[]
+  /** Declaration of an inline object type or intersection. */
+  loc?: SourceLocation
 
   /**
    * Set only on an INLINE intersection type (`A & B`, parenthesized or

@@ -21,6 +21,7 @@ export const conformancePins: ConformancePins = {
   'server-value-extra-provider-getter-refusal': [{ code: 'BF101', severity: 'error', limitation: 'provider-unlowerable-seed', unescapable: true }],
   'server-value-extra-static-object-spread': [{ code: 'BF101', severity: 'error', limitation: 'settled-intrinsic-spread', unescapable: true }],
   'server-value-extra-static-object-spread-style': [{ code: 'BF101', severity: 'error', limitation: 'settled-intrinsic-spread', unescapable: true }],
+  'server-value-extra-static-object-matrix-case-keys-forward': [{ code: 'BF101', severity: 'error', limitation: 'go-struct-field-name-collision', unescapable: true }],
   'server-value-memo-body-date-day': [{ code: 'BF101', severity: 'error', limitation: 'unsupported-shape' }],
   'server-value-memo-body-date-month': [{ code: 'BF101', severity: 'error', limitation: 'unsupported-shape' }],
   'server-value-memo-body-imported-helper': [{ code: 'BF101', severity: 'error', limitation: 'unbound-name' }],

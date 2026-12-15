@@ -35,10 +35,10 @@ import {
 
 import type { GoEmitContext } from '../emit-context.ts'
 import { findModuleScopeConst, findValuedLocalConst } from '../lib/compile-state.ts'
-import { capitalizeFieldName, goFieldNameForKey, isSynthStructFieldKey } from '../lib/go-naming.ts'
+import { capitalizeFieldName, isSynthStructFieldKey } from '../lib/go-naming.ts'
 import type { NestedComponentInfo } from '../lib/types.ts'
 import { resolveBlockBodyMemoModuleConst } from '../memo/memo-value.ts'
-import { registerSynthStruct, structFieldsFor } from './struct-decls.ts'
+import { checkedStructFieldNames, registerSynthStruct, structFieldsFor } from './struct-decls.ts'
 import { planSynthPropStructs } from './synth-prop-structs.ts'
 import { typeInfoToGo } from './type-codegen.ts'
 import { loopGetterField, signalLoopRows } from './state-fields.ts'
@@ -97,6 +97,7 @@ export function synthesizeStructsFromElements(
   ctx: GoEmitContext,
   elements: ParsedExpr[],
   name: string,
+  loc: SourceLocation,
 ): Array<{ name: string; fields: Array<{ tsName: string; goName: string; goType: string }>; properties: PropertyInfo[] }> | null {
   // Don't shadow an existing (user-defined or already-synthesised) type.
   if (ctx.state.localTypeNames.has(name)) return null
@@ -104,16 +105,15 @@ export function synthesizeStructsFromElements(
   const rowShapes = collectRowShapes(elements)
   if (!rowShapes) return null
   const { order, shapes, nestedElements } = rowShapes
+  const layout = checkedStructFieldNames(ctx, name, order, loc)
+  if (!layout) return null
 
   const nestedStructs: Array<{ name: string; fields: Array<{ tsName: string; goName: string; goType: string }>; properties: PropertyInfo[] }> = []
   const fields: Array<{ tsName: string; goName: string; goType: string }> = []
   const properties: PropertyInfo[] = []
 
-  for (const key of order) {
+  for (const { tsName: key, goName } of layout) {
     const shape = shapes.get(key)!
-    // One name mapping for every key, identifier or not (`'a.b'` → `AB`):
-    // the one the destructure and member emitters read the field by.
-    const goName = goFieldNameForKey(key)
     if (shape.kind === 'scalar') {
       fields.push({ tsName: key, goName, goType: shape.goType })
       properties.push({ name: key, type: scalarGoTypeToTypeInfo(shape.goType), optional: false, readonly: false })
@@ -123,7 +123,7 @@ export function synthesizeStructsFromElements(
       // A nested object (`meta: { x: 1 }`) is a struct of its own, shaped
       // from every row's object for this key.
       const nestedName = `${name}${goName}`
-      const nested = synthesizeStructsFromElements(ctx, nestedElements.get(key)!, nestedName)
+      const nested = synthesizeStructsFromElements(ctx, nestedElements.get(key)!, nestedName, loc)
       if (!nested) return null
       nestedStructs.push(...nested)
       fields.push({ tsName: key, goName, goType: nestedName })
@@ -144,17 +144,15 @@ export function synthesizeStructsFromElements(
       continue
     }
     const nestedName = `${name}${goName}Item`
-    const nested = synthesizeStructsFromElements(ctx, nestedElements.get(key)!, nestedName)
+    const nested = synthesizeStructsFromElements(ctx, nestedElements.get(key)!, nestedName, loc)
     if (!nested) return null
     nestedStructs.push(...nested)
     fields.push({ tsName: key, goName, goType: `[]${nestedName}` })
     properties.push({ name: key, type: synthSliceTypeInfo(nestedName), optional: false, readonly: false })
   }
 
-  // Two keys spelled as one Go field (`a` and `A`), or two nested structs
-  // given one name (`x: [{…}]` beside `xItem: {…}`), have no struct.
+  // Two nested structs given one name (`x: [{…}]` beside `xItem: {…}`) have no layout.
   const structs = [...nestedStructs, { name, fields, properties }]
-  if (new Set(fields.map(f => f.goName)).size !== fields.length) return null
   if (new Set(structs.map(s => s.name)).size !== structs.length) return null
 
   return structs
@@ -389,7 +387,7 @@ function registerCrossFileTypes(host: TypeSynthesisHost, typeDefinitions: readon
       host.crossFileTypeAliases().set(td.name, 'string')
     } else {
       const fields = structFieldsFor(host.ctx, td.name, td)
-      if (fields.length > 0) {
+      if (fields?.length) {
         host.crossFileStructFields().set(td.name, new Map(fields.map(f => [f.tsName, f.goName])))
         host.crossFileTypeDefinitions().set(td.name, td)
       }
@@ -484,7 +482,7 @@ function seedLocalTypeTables(host: TypeSynthesisHost, typeDefinitions: readonly 
       // Source-key → Go-field-name map for the baker, from the same field
       // derivation the struct emitter uses.
       const fields = structFieldsFor(host.ctx, td.name, td)
-      if (fields.length > 0) {
+      if (fields?.length) {
         host.ctx.state.localStructFields.set(td.name, new Map(fields.map(f => [f.tsName, f.goName])))
       }
     }
@@ -728,6 +726,8 @@ function resolveUntypedConstLoopItemType(
   componentName: string,
 ): void {
   const elementType = synthesizeModuleConstArrayItemType(host, lines, directConst, componentName)
+  // The struct layout has already diagnosed a field collision at this declaration.
+  if (!elementType && host.ctx.state.errors.some(error => error.loc === directConst.loc && error.code === 'BF101')) return
   const parsed = directConst.parsed
   if (
     !elementType &&
@@ -798,7 +798,7 @@ function synthesizeModuleConstArrayItemType(
   const node = constant.parsed
   if (!node || node.kind !== 'array-literal' || node.elements.length === 0) return null
   const name = `${componentName}${capitalizeFieldName(constant.name)}Item`
-  const synth = synthesizeStructsFromElements(host.ctx, node.elements, name)
+  const synth = synthesizeStructsFromElements(host.ctx, node.elements, name, constant.loc)
   if (!synth) return null
   for (const s of synth) {
     registerSynthStruct(

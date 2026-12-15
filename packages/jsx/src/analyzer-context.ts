@@ -557,7 +557,11 @@ export function typeNodeToTypeInfo(
       raw,
       // Synthetic members have no source positions for membersToProperties'
       // getText(); emit a property-less object in that mode.
-      ...(synthetic ? {} : { properties: membersToProperties(typeNode.members, sourceFile), ...openMembersField(typeNode.members) }),
+      ...(synthetic ? {} : {
+        properties: membersToProperties(typeNode.members, sourceFile),
+        loc: getSourceLocation(typeNode, sourceFile, sourceFile.fileName),
+        ...openMembersField(typeNode.members),
+      }),
     }
   }
 
@@ -651,7 +655,9 @@ function literalTypeInfo(lit: ts.LiteralTypeNode['literal'], raw: string): TypeI
  */
 function opaqueTypeInfo(typeNode: ts.TypeNode, raw: string, sourceFile: ts.SourceFile, synthetic: boolean): TypeInfo {
   const inherits = synthetic ? [] : intersectionConstituents(typeNode, sourceFile)
-  return inherits.length > 0 ? { kind: 'unknown', raw, inherits, inheritance: 'intersection' } : { kind: 'unknown', raw }
+  return inherits.length > 0
+    ? { kind: 'unknown', raw, inherits, inheritance: 'intersection', loc: getSourceLocation(typeNode, sourceFile, sourceFile.fileName) }
+    : { kind: 'unknown', raw }
 }
 
 /** Strip any number of enclosing parentheses: `((Base))` -> `Base`. */

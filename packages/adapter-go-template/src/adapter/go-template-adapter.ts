@@ -133,7 +133,7 @@ import {
   capitalizeFieldName,
   goFieldNameForKey,
   slotIdToFieldSuffix,
-  structFieldNamePairs,
+  structFieldLayout,
   toJsonTag,
 } from "./lib/go-naming.ts"
 import { isFieldlessRowType, loopKeyToGoRowExpr, rowItemPath, type LoopRowBinding, type LoopRowShape, type LoweredLoopKey } from './lib/loop-row-path.ts'
@@ -1203,15 +1203,8 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     const params = ir.metadata.propsParams ?? []
     const reported = new Set<string>()
     const check = (names: string[], structName: string): void => {
-      const owners = new Map<string, string>()
-      for (const name of names) {
-        const field = capitalizeFieldName(name)
-        const other = owners.get(field)
-        if (other === undefined) {
-          owners.set(field, name)
-          continue
-        }
-        if (other === name) continue
+      const { collisions } = structFieldLayout(names, capitalizeFieldName)
+      for (const { first: other, second: name, goName: field } of collisions) {
         const pair = [other, name].sort().join('\u0000')
         if (reported.has(pair)) continue
         reported.add(pair)
@@ -1702,7 +1695,10 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     this.state.propTypeOverrides = overrides
     const structs = new Map(this.state.currentTypeDefinitions
       .filter(type => this.state.localStructFields.has(type.name))
-      .map(type => [type.name, structFieldsFor(this.emitCtx, type.name, type)]))
+      .flatMap(type => {
+        const fields = structFieldsFor(this.emitCtx, type.name, type)
+        return fields ? [[type.name, fields] as const] : []
+      }))
     const inputs = new Map<string, ChildInputDestination>()
     const seen = new Set<string>()
     for (const param of propsParams) {
@@ -1793,7 +1789,9 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
       const key = p.sourceName ?? p.name
       const entry = synthByType.get(p.type)
       if (entry) {
-        const fields = new Map(structFieldNamePairs(entry.properties).map(f => [f.tsName, f.goName]))
+        const layout = structFieldLayout(entry.properties.map(prop => prop.name))
+        if (layout.collisions.length > 0) continue // Diagnosed when the child emits its types.
+        const fields = new Map(layout.fields.map(f => [f.tsName, f.goName]))
         structTypedObjectParams.set(key, { goType: entry.name, fields })
       } else {
         // Synthesis declined this exact type (name collision) — `typeInfoToGo`
@@ -2290,7 +2288,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
    * The signal's own top-level struct is always the LAST entry.
    */
   private synthesizeStructFromSignal(
-    signal: { getter: string; type: TypeInfo; initialValue: JsSourceText; parsed?: ParsedExpr },
+    signal: { getter: string; type: TypeInfo; initialValue: JsSourceText; parsed?: ParsedExpr; loc: SourceLocation },
     componentName: string,
     propsParams: readonly { name: string }[],
   ): Array<{ name: string; fields: Array<{ tsName: string; goName: string; goType: string }>; properties: PropertyInfo[] }> | null {
@@ -2299,7 +2297,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     const rows = untypedSignalSeedRows(this.emitCtx, signal, propsParams)
     if (!rows) return null
     const name = `${componentName}${capitalizeFieldName(signal.getter)}Item`
-    return synthesizeStructsFromElements(this.emitCtx, rows, name)
+    return synthesizeStructsFromElements(this.emitCtx, rows, name, signal.loc)
   }
 
   /**
@@ -2567,10 +2565,10 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
       if (td.name === typeName) {
         // Every field the datum struct has, quoted source keys included
         // (`'data-priority'` → `DataPriority`): the wrapper copies each one
-        // by the same `structFieldNamePairs` name, and a destructured row
+        // by the same `structFieldLayout` name, and a destructured row
         // binding (#3313) may read any of them.
         const fields = structFieldsFor(this.emitCtx, td.name, td)
-        if (fields.length > 0) return fields
+        if (fields?.length) return fields
         break
       }
     }
@@ -3521,12 +3519,13 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     // `this.state.localTypeNames` at this point already holds exactly
     // `planSynthPropStructs`'s own collision seed (`localTypeDefinitionNames`,
     // populated by `buildLocalTypeTables` just before this method runs and
-    // untouched since) — entries below never collide against it or each
-    // other, so registering them is unconditional.
+    // untouched since). The type names are unique, but each struct's
+    // field layout still needs to be checked before it can be registered.
     for (const entry of planSynthPropStructs(ir.metadata, componentName)) {
-      this.state.localTypeNames.add(entry.name)
+      const loc = entry.typeInfo.loc ?? this.makeLoc()
+      const fields = structFieldsFor(this.emitCtx, entry.name, { properties: entry.properties, loc })
+      if (!fields) continue
       this.state.synthObjectStructNames.set(entry.typeInfo, entry.name)
-      const fields = structFieldsFor(this.emitCtx, entry.name, entry)
       registerSynthStruct(
         this.emitCtx,
         lines,
