@@ -36,7 +36,6 @@ export const renderDivergences: RenderDivergences = {
   'server-value-component-const-filter-length': { limitation: 'component-const-callback-array-method' },
   // An object-valued `style` in an intrinsic spread: the Java runtime stringifies
   // the map, so the attribute reads `[object Object]` where Hono renders the CSS.
-  'server-value-extra-static-object-spread-style': { limitation: 'pebble-spread-object-style' },
   // Children passed to a component that places them in a region: the host
   // renders them before it knows the unit, so the child stays a slot of its host.
   'scope-id-children-through-region-layout': { limitation: 'children-placed-in-callee-unit' },
