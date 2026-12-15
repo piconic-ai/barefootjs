@@ -688,7 +688,7 @@ function evalEnvValueGo(
 /**
  * A seed literal as the evaluator's JS value: a scalar as its Go literal,
  * `null` / `undefined` as `nil`, an object as a source-keyed
- * `map[string]any` and an array as a `[]any`. Null for anything else (a
+ * `bf.SourceMap` and an array as a `[]any`. Null for anything else (a
  * spread, a shorthand or other identifier, a call).
  */
 function seedLiteralToEvalGo(ctx: GoEmitContext, expr: ParsedExpr): string | null {
@@ -701,7 +701,7 @@ function seedLiteralToEvalGo(ctx: GoEmitContext, expr: ParsedExpr): string | nul
       if (value === null) return null
       entries.push(`${JSON.stringify(prop.key)}: ${value}`)
     }
-    return `map[string]any{${entries.join(', ')}}`
+    return `bf.SourceMap{${entries.join(', ')}}`
   }
   if (expr.kind === 'array-literal') {
     const elements: string[] = []

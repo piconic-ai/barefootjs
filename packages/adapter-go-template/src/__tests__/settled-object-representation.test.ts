@@ -6,9 +6,9 @@ import { fixture as named } from '../../../adapter-tests/fixtures/server-value-e
 import { fixture as untyped } from '../../../adapter-tests/fixtures/server-value-extra/server-value-extra-static-object-matrix-untyped'
 import { GoTemplateAdapter } from '../adapter'
 
-const mapSeed = 'map[string]interface{}{"n": 3, "items": []interface{}{map[string]interface{}{"n": 7}, map[string]interface{}{"n": 8}}}'
-const mapReads = ['bf_get .Entry "n"', 'bf_get .First "n"', 'bf_get .Second "n"']
-const mapLoop = [':= bf_get .Second "items"}}', 'bf_get . "n"']
+const mapSeed = 'bf.SourceMap{"n": 3, "items": []interface{}{bf.SourceMap{"n": 7}, bf.SourceMap{"n": 8}}}'
+const mapReads = ['bf_get_exact .Entry "n"', 'bf_get_exact .First "n"', 'bf_get_exact .Second "n"']
+const mapLoop = [':= bf_get_exact .Second "items"}}', 'bf_get_exact . "n"']
 const objectChild = 'Value: bf.Coerce(ChildInput{}.Value, ChildValue{N: 3, Items: []ChildValueItemsItem{ChildValueItemsItem{N: 7}, ChildValueItemsItem{N: 8}}}),'
 
 const cases = [
@@ -24,7 +24,7 @@ const cases = [
   {
     fixture: inline,
     sourceField: 'Entry',
-    goType: 'map[string]interface{}',
+    goType: 'bf.SourceMap',
     seed: mapSeed,
     reads: mapReads,
     range: mapLoop,
@@ -97,13 +97,13 @@ export function C() {
 
   for (const field of ['Rows', 'First', 'Second']) {
     expect(types).toContain(`\t${field} interface{} \`json:"-"\``)
-    expect(types).toContain(`${field}: []interface{}{map[string]interface{}{"n": 3}, map[string]interface{}{"n": 4}}`)
+    expect(types).toContain(`${field}: []interface{}{bf.SourceMap{"n": 3}, bf.SourceMap{"n": 4}}`)
     expect(template).toContain(`:= .${field}}}`)
   }
-  expect(template).toContain('bf_eq (bf_get (bf_get .Second "0") "n") 3')
+  expect(template).toContain('bf_eq (bf_get_exact (bf_get .Second "0") "n") 3')
   expect(template).toContain('bf_length .Second')
-  expect(template.match(/data-key="{{bf_text \(bf_get \. "n"\)}}"/g)).toHaveLength(3)
-  expect(template.match(/}}\{\{bf_text \(bf_get \. "n"\)}}/g)).toHaveLength(3)
+  expect(template.match(/data-key="{{bf_text \(bf_get_exact \. "n"\)}}"/g)).toHaveLength(3)
+  expect(template.match(/}}\{\{bf_text \(bf_get_exact \. "n"\)}}/g)).toHaveLength(3)
 })
 
 test('settled nested struct members keep the representation of their own Go storage', () => {
@@ -171,9 +171,9 @@ export function C() {
   expect(result.errors).toEqual([])
   const template = result.files.find(file => file.type === 'markedTemplate')?.content ?? ''
 
-  expect(template).toContain('bf_text (bf_get (bf_get $__bf_item0 "arr") "0")')
-  expect(template).toContain('bf_text (bf_get (bf_get $__bf_item0 "arr") "1")')
-  expect(template).toContain('bf_text (bf_get (bf_get . "arr") "0")')
+  expect(template).toContain('bf_text (bf_get (bf_get_exact $__bf_item0 "arr") "0")')
+  expect(template).toContain('bf_text (bf_get (bf_get_exact $__bf_item0 "arr") "1")')
+  expect(template).toContain('bf_text (bf_get (bf_get_exact . "arr") "0")')
 })
 
 test('settled booleans are empty text through direct, row, destructured and nested reads', () => {
@@ -200,7 +200,39 @@ export function C() {
   const template = result.files.find(file => file.type === 'markedTemplate')?.content ?? ''
 
   expect(template.match(/\{\{bfTextStart "s\d+"\}\}\{\{bfTextEnd\}\}/g)).toHaveLength(5)
-  expect(template).toContain('bf_to_string (bf_get . "ok")')
-  expect(template).toContain('bf_truthy (bf_get . "ok")')
-  expect(template).toContain('bf_display (bf_text (bf_get (bf_get . "flags") $i))')
+  expect(template).toContain('bf_to_string (bf_get_exact . "ok")')
+  expect(template).toContain('bf_truthy (bf_get_exact . "ok")')
+  expect(template).toContain('bf_display (bf_text (bf_get (bf_get_exact . "flags") $i))')
+})
+
+test('settled source keys stay exact in value, condition and destructured row reads', () => {
+  const result = compileJSX(`
+'use client'
+import { createMemo, createSignal } from '@barefootjs/client'
+const CFG = { row: { Label: 'present', nested: { ID: 'upper' }, rows: [{ ID: 'upper' }] } }
+export function C() {
+  const [row] = createSignal<{ Label: string; label?: string; nested: { ID: string; id?: string }; rows: { ID: string; id?: string }[] }>(CFG.row)
+  const [key] = createSignal('label')
+  const same = createMemo(() => row())
+  const rows = createMemo(() => same().rows)
+  return <div>
+    <p>{row().label ?? 'missing'}:{same().nested?.id ?? 'missing'}:{same().label?.length ?? 0}</p>
+    {row().label && <i>unexpected</i>}
+    {row()[key()] && <i>unexpected index</i>}
+    <p>{row()[key()]}</p>
+    <ul>{rows().map(r => <li key={r.id ?? 'missing'}>{r.id ?? 'missing'}</li>)}</ul>
+    <ol>{rows().map(({ id }) => <li key={id ?? 'missing'}>{id ?? 'missing'}</li>)}</ol>
+  </div>
+}
+`, 'test.tsx', { adapter: new GoTemplateAdapter() })
+  expect(result.errors).toEqual([])
+  const template = result.files.find(file => file.type === 'markedTemplate')?.content ?? ''
+
+  expect(template).toContain('bf_keep_nonnil (bf_get_exact .Row "label")')
+  expect(template).toContain('bf_get_exact (bf_get_exact .Same "nested") "id"')
+  expect(template).toContain('bf_length (bf_get_exact .Same "label")')
+  expect(template).toContain('if (bf_truthy (bf_get_exact .Row "label"))')
+  expect(template.match(/bf_get_exact \.Row \.Key/g)).toHaveLength(2)
+  expect(template).toContain('bf_get_exact . "id"')
+  expect(template).toContain('bf_get_exact $__bf_item0 "id"')
 })

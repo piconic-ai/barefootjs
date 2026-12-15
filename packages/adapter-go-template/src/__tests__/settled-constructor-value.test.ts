@@ -44,19 +44,19 @@ const cases: Array<{
     boxed: '[]interface{}{2, "x"}', child: null, arithmetic: null,
   } },
   { label: 'object', value: { title: 'x' }, expected: {
-    boxed: 'map[string]interface{}{"title": "x"}',
+    boxed: 'bf.SourceMap{"title": "x"}',
     child: 'ChildValue{Title: "x"}', arithmetic: null,
   } },
   { label: 'nested object', value: { row: { title: 'x' } }, expected: {
-    boxed: 'map[string]interface{}{"row": map[string]interface{}{"title": "x"}}',
+    boxed: 'bf.SourceMap{"row": bf.SourceMap{"title": "x"}}',
     child: null, arithmetic: null,
   } },
   { label: 'nested array', value: { 'data-values': [1, 2] }, expected: {
-    boxed: 'map[string]interface{}{"data-values": []interface{}{1, 2}}',
+    boxed: 'bf.SourceMap{"data-values": []interface{}{1, 2}}',
     child: null, arithmetic: null,
   } },
   { label: 'array of objects', value: [{ title: 'x' }], expected: {
-    boxed: '[]interface{}{map[string]interface{}{"title": "x"}}', child: null, arithmetic: null,
+    boxed: '[]interface{}{bf.SourceMap{"title": "x"}}', child: null, arithmetic: null,
   } },
 ]
 
@@ -89,7 +89,7 @@ test('preserves a present undefined member in a boxed map', () => {
     value: { 'data-value': { $undef: true } }, encoding: 'undefined-members',
   }
   expect(settledConstructorValue(ctx, step, destination.boxed))
-    .toBe('map[string]interface{}{"data-value": bf.Undefined}')
+    .toBe('bf.SourceMap{"data-value": bf.Undefined}')
   expect(settledConstructorValue(ctx, { ...step, value: { $undef: true } }, { kind: 'field', goType: 'bf.Opt[string]' }))
     .toBe('bf.Undef[string]()')
 })

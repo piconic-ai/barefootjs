@@ -3,6 +3,7 @@ package bf
 import (
 	"encoding/json"
 	"errors"
+	"maps"
 	"math"
 	"math/big"
 	"reflect"
@@ -195,9 +196,12 @@ func EvalNode(node any, env map[string]any) any {
 		for _, p := range props {
 			pm, _ := p.(map[string]any)
 			if kind, _ := pm["kind"].(string); kind == "spread" {
-				spread, _ := EvalNode(pm["expr"], env).(map[string]any)
-				for k, v := range spread {
-					out[k] = v
+				spread := EvalNode(pm["expr"], env)
+				switch m := spread.(type) {
+				case map[string]any:
+					maps.Copy(out, m)
+				case SourceMap:
+					maps.Copy(out, m)
 				}
 				continue
 			}

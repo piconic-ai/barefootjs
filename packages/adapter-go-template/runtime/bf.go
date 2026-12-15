@@ -315,7 +315,8 @@ func FuncMap() template.FuncMap {
 		// project/sort helpers already use for a dynamic field-name lookup;
 		// safe on a nil map/interface (returns nil) so a missing Provider or
 		// an absent key falls through to `??`'s fallback.
-		"bf_get": indexValue,
+		"bf_get":       indexValue,
+		"bf_get_exact": exactMapRead,
 	}
 }
 
@@ -3221,6 +3222,9 @@ func isTruthy(v any) bool {
 // data (map items) participates instead of being silently skipped.
 // nil-safe: missing fields and nil items project to nil.
 func fieldValue(item any, field string) any {
+	if _, ok := item.(SourceMap); ok {
+		return getFieldValue(item, field)
+	}
 	return getFieldValue(item, capitalize(field))
 }
 
@@ -3518,6 +3522,12 @@ func getFieldValue(item any, field any) any {
 // the exact key.
 type mapKeyRetry int
 
+// SourceMap carries a settled JS object's source keys through boxed values
+// and callback evaluation.
+type SourceMap map[string]any
+
+var sourceMapType = reflect.TypeFor[SourceMap]()
+
 const (
 	// retryGoField also tries the Go field spelling of a JS key
 	// (`a` → `A`): a row without a named Go struct is a map keyed by Go
@@ -3622,6 +3632,9 @@ func readValue(item any, field any, retry mapKeyRetry) any {
 	fieldStr := propertyKey(field)
 
 	if v.Kind() == reflect.Map {
+		if v.Type() == sourceMapType {
+			return exactMapValue(v, fieldStr)
+		}
 		return mapValue(v, fieldStr, retry)
 	}
 
@@ -3657,32 +3670,43 @@ func readValue(item any, field any, retry mapKeyRetry) any {
 	return jsValue(fieldVal.Interface())
 }
 
-// mapValue reads the key fieldStr from the map v; a map not keyed by a
-// string reads Undefined, as does a key it does not hold. After the exact key it tries the capitalised key and,
-// with retryAllCases, the decapitalised and all-lowercase key, so
-// JSON-decoded user data (`map[string]any{"price": 30}`) and
-// PascalCase-emitted test data both resolve under a single key name
-// (#1487).
-func mapValue(v reflect.Value, fieldStr string, retry mapKeyRetry) any {
-	keyType := v.Type().Key()
-	if keyType.Kind() != reflect.String {
+// exactMapRead reads a source key. A missing key or receiver is Undefined,
+// a typed nil, so an explicitly stored null stays distinguishable.
+func exactMapRead(item any, key any) any {
+	v := reflect.Indirect(reflect.ValueOf(item))
+	if v.Kind() != reflect.Map {
 		return Undefined
 	}
-	// Convert the lookup string to the map's actual key type so maps
-	// keyed by a named string type (`type Key string`) don't panic with
-	// `value of type string is not assignable to type X`.
-	lookup := func(s string) (any, bool) {
-		k := reflect.ValueOf(s).Convert(keyType)
-		if mv := v.MapIndex(k); mv.IsValid() {
-			return mv.Interface(), true
-		}
+	return exactMapValue(v, propertyKey(key))
+}
+
+func exactMapValue(v reflect.Value, key string) any {
+	if value, ok := lookupMapKey(v, key); ok {
+		return value
+	}
+	return Undefined
+}
+
+func lookupMapKey(v reflect.Value, key string) (any, bool) {
+	keyType := v.Type().Key()
+	if keyType.Kind() != reflect.String {
 		return nil, false
 	}
-	if r, ok := lookup(fieldStr); ok {
+	// Convert to the map's actual key type to support named string keys.
+	if value := v.MapIndex(reflect.ValueOf(key).Convert(keyType)); value.IsValid() {
+		return value.Interface(), true
+	}
+	return nil, false
+}
+
+// mapValue tries the exact key and its Go field spelling. With retryAllCases
+// it also tries decapitalized and lowercase keys for legacy projections.
+func mapValue(v reflect.Value, fieldStr string, retry mapKeyRetry) any {
+	if r, ok := lookupMapKey(v, fieldStr); ok {
 		return r
 	}
 	if cap := capitalize(fieldStr); cap != fieldStr {
-		if r, ok := lookup(cap); ok {
+		if r, ok := lookupMapKey(v, cap); ok {
 			return r
 		}
 	}
@@ -3690,7 +3714,7 @@ func mapValue(v reflect.Value, fieldStr string, retry mapKeyRetry) any {
 		return Undefined
 	}
 	if low := decapitalize(fieldStr); low != fieldStr {
-		if r, ok := lookup(low); ok {
+		if r, ok := lookupMapKey(v, low); ok {
 			return r
 		}
 	}
@@ -3699,7 +3723,7 @@ func mapValue(v reflect.Value, fieldStr string, retry mapKeyRetry) any {
 	// the first char (`iD`), so the JS-keyed map ("id") still misses.
 	// Try the fully-lowered key last to resolve it.
 	if lower := strings.ToLower(fieldStr); lower != fieldStr && lower != decapitalize(fieldStr) {
-		if r, ok := lookup(lower); ok {
+		if r, ok := lookupMapKey(v, lower); ok {
 			return r
 		}
 	}

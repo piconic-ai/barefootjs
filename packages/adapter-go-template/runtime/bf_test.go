@@ -4021,3 +4021,55 @@ func TestRawTextLiteral_ScriptTypeOutsideASCII(t *testing.T) {
 		}
 	}
 }
+
+func TestExactMapRead(t *testing.T) {
+	get, ok := FuncMap()["bf_get_exact"].(func(any, any) any)
+	if !ok {
+		t.Fatal("bf_get_exact is not registered")
+	}
+
+	type key string
+	both := map[key]any{"Label": "upper", "label": "", "ID": 42, "id": 0, "null": "converted", "nil": nil}
+	tests := []struct {
+		name string
+		item any
+		key  any
+		want any
+	}{
+		{"upper", both, "Label", "upper"},
+		{"empty lower", both, "label", ""},
+		{"initialism", both, "ID", 42},
+		{"zero lower", both, "id", 0},
+		{"property key", both, nil, "converted"},
+		{"explicit null", both, "nil", nil},
+		{"only upper", map[string]any{"Label": "upper"}, "label", Undefined},
+		{"only lower", map[string]any{"label": "lower"}, "Label", Undefined},
+		{"nil map", map[string]any(nil), "label", Undefined},
+		{"nil different key type", map[int]string(nil), "1", Undefined},
+		{"nil pointer", (*map[string]any)(nil), "label", Undefined},
+		{"nil intermediate", get(map[string]any{}, "nested"), "label", Undefined},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := get(tt.item, tt.key); got != tt.want {
+				t.Errorf("bf_get_exact(%v, %v) = %#v, want %#v", tt.item, tt.key, got, tt.want)
+			}
+		})
+	}
+}
+
+func TestSourceMapReadsInEvaluator(t *testing.T) {
+	env := map[string]any{"row": SourceMap{"Label": "upper", "ID": "U", "id": "u"}}
+	const member = `{"kind":"member","object":{"kind":"identifier","name":"row"},"property":"label"}`
+	const index = `{"kind":"index-access","object":{"kind":"identifier","name":"row"},"index":{"kind":"literal","value":"id"}}`
+	if got := EvalExpr(member, env); !IsUndefined(got) {
+		t.Errorf("missing member = %#v, want undefined", got)
+	}
+	if got := EvalExpr(index, env); got != "u" {
+		t.Errorf("index = %#v, want u", got)
+	}
+	env["row"] = struct{ Label string }{Label: "upper"}
+	if got := EvalExpr(member, env); got != "upper" {
+		t.Errorf("struct member = %#v, want upper", got)
+	}
+}

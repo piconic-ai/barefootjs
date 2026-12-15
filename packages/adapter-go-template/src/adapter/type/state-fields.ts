@@ -413,9 +413,9 @@ function signalFieldRepresentation(ctx: GoEmitContext, signal: NonNullable<Gette
   const emptyArray = aggregate?.shape.kind === 'array' && aggregate.shape.element === undefined
   return {
     name: signal.getter,
-    goType,
+    goType: aggregate?.goType ?? goType,
     signal,
-    shape: aggregate?.shape ?? (legacyMap ? { kind: 'reflective' } : undefined),
+    shape: aggregate?.shape ?? (legacyMap ? { kind: 'map' } : undefined),
     aggregate,
     seed: (fallbacks, record = false) => step && aggregate !== undefined && !emptyArray
       ? aggregateSeed(ctx, step, goType, aggregate, record)
@@ -434,7 +434,7 @@ function memoFieldRepresentation(ctx: GoEmitContext, memo: ComponentIR['metadata
   const aggregate = settledAggregate(ctx, step, destination)
   return {
     name: memo.name,
-    goType,
+    goType: aggregate?.goType ?? goType,
     shape: aggregate?.shape,
     aggregate,
     seed: (fallbacks, record = false) => step && aggregate !== undefined

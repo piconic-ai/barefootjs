@@ -1,7 +1,7 @@
 import { decodeUndefinedMembers, numberLiteralSpelling, staticIndexKey, type ParsedExpr, type SsrSeedStep } from '@barefootjs/jsx'
 
 import type { GoEmitContext } from '../emit-context.ts'
-import { escapeGoString } from '../lib/go-emit.ts'
+import { escapeGoString, type GoGetter } from '../lib/go-emit.ts'
 import { structFieldsFor } from '../type/struct-decls.ts'
 
 type StaticStep = Extract<SsrSeedStep, { kind: 'static' }>
@@ -30,6 +30,7 @@ export type ConstructorDestination =
   | { kind: 'arithmetic' }
 
 const SOURCE_MAP = 'map[string]interface{}'
+const SOURCE_MAP_TYPE = 'bf.SourceMap'
 export const BOXED_CONSTRUCTOR_VALUE = { kind: 'field', goType: 'interface{}' } as const
 
 function destinationGoType(destination: ConstructorDestination): string {
@@ -104,7 +105,8 @@ export type SeedShape =
   | { kind: 'scalar' }
   | { kind: 'nullish' }
   | { kind: 'array'; element: SeedShape | undefined }
-  | { kind: 'object'; access: 'reflective' | 'field'; members: ReadonlyMap<string, SeedShape> }
+  | { kind: 'object'; access: 'map' | 'field'; members: ReadonlyMap<string, SeedShape> }
+  | { kind: 'map' }
   | { kind: 'reflective' }
 
 type SeedValue = { literal: string; shape: SeedShape }
@@ -115,21 +117,26 @@ export function settledAggregate(
   ctx: GoEmitContext,
   step: StaticStep | undefined,
   destination: ConstructorDestination,
-): (SeedValue & { value: unknown }) | null | undefined {
+): (SeedValue & { value: unknown; goType: string }) | null | undefined {
   if (!step?.serverRead || step.value === null || typeof step.value !== 'object') return undefined
   const value = decodedValue(step)
   if (!Array.isArray(value) && !isPlainObject(value)) return undefined
-  const stored = staticGoValue(ctx, value, destinationGoType(destination), destination.kind === 'child-input' ? destination : undefined)
-  return stored && { ...stored, value }
+  const goType = destinationGoType(destination)
+  const stored = staticGoValue(ctx, value, goType, destination.kind === 'child-input' ? destination : undefined)
+  // Retain the source-keyed type when the concrete field enters an evaluator.
+  const storageType = destination.kind === 'field' && goType === SOURCE_MAP && stored?.shape.kind === 'object' && stored.shape.access === 'map'
+    ? SOURCE_MAP_TYPE : goType
+  return stored && { ...stored, value, goType: storageType }
 }
 
 export function seedMember(shape: SeedShape | undefined, key: string | null): SeedShape | undefined {
   if (shape?.kind === 'array') return key === null || /^(0|[1-9][0-9]*)$/.test(key) ? shape.element : undefined
   if (shape?.kind === 'object') {
     const member = key === null ? undefined : shape.members.get(key)
-    return member ?? (shape.access === 'reflective' || key === null ? { kind: 'reflective' } : undefined)
+    return member ?? (shape.access === 'map' || key === null ? { kind: 'reflective' } : undefined)
   }
-  return shape?.kind === 'reflective' ? shape : undefined
+  if (shape?.kind === 'map' || shape?.kind === 'reflective') return { kind: 'reflective' }
+  return undefined
 }
 
 /** Walk member and index reads from a resolver's lexically bound roots. */
@@ -139,8 +146,10 @@ export function seedShapeAt(expr: ParsedExpr, root: (node: ParsedExpr) => SeedSh
   return root(expr)
 }
 
-export function usesReflectiveMemberRead(shape: SeedShape | undefined): boolean {
-  return shape?.kind === 'reflective' || (shape?.kind === 'object' && shape.access === 'reflective')
+/** The template accessor required by a seed receiver, if it cannot use a field. */
+export function seedMemberGetter(shape: SeedShape | undefined): GoGetter | undefined {
+  if (shape?.kind === 'map' || (shape?.kind === 'object' && shape.access === 'map')) return 'bf_get_exact'
+  if (shape?.kind === 'reflective') return 'bf_get'
 }
 
 export function aggregateSeed(
@@ -157,7 +166,7 @@ export function aggregateSeed(
 }
 
 export function isSourceMapField(goType: string): boolean {
-  return goType === SOURCE_MAP || goType === 'interface{}' || goType === 'any'
+  return goType === SOURCE_MAP || goType === SOURCE_MAP_TYPE || goType === 'interface{}' || goType === 'any'
 }
 
 function decodedValue(step: StaticStep): unknown {
@@ -288,7 +297,7 @@ function mapValue(ctx: GoEmitContext, value: Record<string, unknown>, child?: Ch
     entries.push(`${goKey}: ${next.literal}`)
     members.set(key, next.shape)
   }
-  return { literal: `${SOURCE_MAP}{${entries.join(', ')}}`, shape: { kind: 'object', access: 'reflective', members } }
+  return { literal: `${SOURCE_MAP_TYPE}{${entries.join(', ')}}`, shape: { kind: 'object', access: 'map', members } }
 }
 
 function localStructFields(ctx: GoEmitContext, name: string): readonly ConstructorStructField[] | undefined {

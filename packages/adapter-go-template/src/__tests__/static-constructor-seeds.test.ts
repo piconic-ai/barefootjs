@@ -191,8 +191,8 @@ test('seeds a settled object for a member read', () => {
   return <p id={attrs().id}>{attrs().id}</p>
   `, "const CFG = { attrs: { id: 'ready' } }")
   expect(result.errors).toEqual([])
-  expect(result.types).toContain('Attrs: map[string]interface{}{"id": "ready"},')
-  expect(result.template).toContain('bf_get .Attrs "id"')
+  expect(result.types).toContain('Attrs: bf.SourceMap{"id": "ready"},')
+  expect(result.template).toContain('bf_get_exact .Attrs "id"')
   expect(result.settlements.get('C.signal:attrs')?.outcome).toBe('seeded')
 })
 
@@ -206,14 +206,14 @@ test.each([
   return <p>{value().title}{value().title === 'x' ? 'yes' : 'no'}</p>
   `, "const CFG = { row: { title: 'x' } }")
   expect(result.errors).toEqual([])
-  expect(result.types).toContain('Value: map[string]interface{}{"title": "x"},')
-  expect(result.template).toContain('bf_text (bf_get .Value "title")')
-  expect(result.template).toContain('if bf_eq (bf_string (bf_get .Value "title")) "x"')
+  expect(result.types).toContain('Value: bf.SourceMap{"title": "x"},')
+  expect(result.template).toContain('bf_text (bf_get_exact .Value "title")')
+  expect(result.template).toContain('if bf_eq (bf_string (bf_get_exact .Value "title")) "x"')
 })
 
 test.each([
   ['prop-derived', 'props.title', 'props: { title: string }', '"Title": in.Title,', ['.Value.Title', '.Identity.Title']],
-  ['static', "'x'", '', '{"title": "x"}', ['(bf_get .Value "title")', '(bf_get .Identity "title")']],
+  ['static', "'x'", '', '{"title": "x"}', ['(bf_get_exact .Value "title")', '(bf_get_exact .Identity "title")']],
 ])('reads members using the computed memo map representation (%s)', (_label, title, params, seed, reads) => {
   const result = compile(`
   const value = createMemo(() => { return { title: ${title} } })

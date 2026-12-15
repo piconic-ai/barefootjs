@@ -557,7 +557,7 @@ export function T() {
   return <span>{obj()[\`\${y()}-\${z()}\`]}</span>
 }
 `)
-    expect(template).toContain('bf_get .Obj (bf_concat_str (bf_concat_str .Y "-") .Z)')
+    expect(template).toContain('bf_get_exact .Obj (bf_concat_str (bf_concat_str .Y "-") .Z)')
   })
 })
 
@@ -8293,8 +8293,8 @@ export function NestedNames() {
     // back to the map convention rather than being silently mistyped as
     // the unrelated user type.
     expect(types).toMatch(/User map\[string\]interface\{\}/)
-    expect(types).toContain('map[string]interface{}{"name": "Ada"}')
-    expect(template).toContain('bf_get $__bf_item0.User "name"')
+    expect(types).toContain('bf.SourceMap{"name": "Ada"}')
+    expect(template).toContain('bf_get_exact $__bf_item0.User "name"')
   })
 
   test('real go-run render: bf-p carries camelCase keys for an inline array-element prop (case i)', async () => {

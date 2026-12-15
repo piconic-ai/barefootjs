@@ -55,9 +55,11 @@ export function wrapIfMultiToken(rendered: string): string {
   return rendered
 }
 
-/** Case-tolerant JS property/index access, including missing elements. */
-export function renderGoGet(object: string, key: string): string {
-  return `bf_get ${wrapIfMultiToken(object)} ${wrapIfMultiToken(key)}`
+export type GoGetter = 'bf_get' | 'bf_get_exact'
+
+/** Nil-safe JS property/index access. */
+export function renderGoGet(object: string, key: string, getter: GoGetter = 'bf_get'): string {
+  return `${getter} ${wrapIfMultiToken(object)} ${wrapIfMultiToken(key)}`
 }
 
 /**

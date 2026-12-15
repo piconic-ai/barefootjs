@@ -219,7 +219,7 @@ import { collectStringValueNames } from "./props/prop-classes.ts"
 import { childInputFieldValue, childrenInputFieldValue, childrenInputRead, inputFieldGoType, isOptInputParam, optInputRead } from "./props/input-opt.ts"
 import { emitMemoFieldInits, emitPropFallbackLocals, emitPropFieldInits, emitSignalFieldInits, hoistSiblingMemoLocals } from "./props/ctor-field-inits.ts"
 import { lowerChildInputFields, lowerLoopRowChildInputFields, lowerStaticChildDataKey, sourceRowChildInputFields, type ChildInputHost } from "./props/child-input-fields.ts"
-import { BOXED_CONSTRUCTOR_VALUE, seedMember, seedShapeAt, staticSeedStep, usesReflectiveMemberRead, type ChildInputDestination, type ConstructorDestination, type SeedShape } from "./value/static-constructor-value.ts"
+import { BOXED_CONSTRUCTOR_VALUE, seedMember, seedShapeAt, staticSeedStep, seedMemberGetter, type ChildInputDestination, type ConstructorDestination, type SeedShape } from "./value/static-constructor-value.ts"
 import { resolveLocalGetterAsGo } from "./value/child-prop-value.ts"
 import { emitParsedExpressionAttr, emitSpreadAttr, emitStyleOrPresenceAttr, emitLiteralAttr, emitTemplateAttr, type ElementAttrHost } from "./attr/element-attrs.ts"
 import { renderConditionTest, renderFilterExpr, type ConditionExprHost } from "./expr/condition-expr.ts"
@@ -5791,12 +5791,6 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     return renderMember(this.memberAndMethodsHost, object, property, computed, optional, emit)
   }
 
-  /** Shared by value and condition emitters: optional hops need nil-safe,
-   * case-tolerant lookup for both generated structs and JSON-decoded maps. */
-  private renderOptionalMember(object: string, property: string): string {
-    return renderGoGet(object, JSON.stringify(property))
-  }
-
   indexAccess(object: ParsedExpr, index: ParsedExpr, emit: (e: ParsedExpr) => string, _plan: PrimitivePlan | null): string {
     // A literal key of a literal const (`QS[-1]`) is a compile-time read (#3813).
     const key = staticIndexKey(index)
@@ -5817,7 +5811,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     // arithmetic index lowers correctly. A multi-token operand
     // (`bf_add $i 1`) must be parenthesised or Go parses it as extra
     // `bf_get` arguments.
-    return renderGoGet(this.emitOperand(object, emit), this.emitOperand(index, emit))
+    return renderGoGet(this.emitOperand(object, emit), this.emitOperand(index, emit), seedMemberGetter(this.seedShapeOf(object)))
   }
 
   /**
@@ -8125,7 +8119,6 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     filterRootFieldRef: (name) => this.filterRootFieldRef(name),
     rootFieldRef: (name) => this.rootFieldRef(name),
     propKeyFieldRef: (key) => this.propKeyFieldRef(key),
-    renderOptionalMember: (object, property) => this.renderOptionalMember(object, property),
     higherOrderShapeOf: (node) => this.higherOrderShapeOf(node),
     renderFilterLengthExpr: (filterExpr, renderArray) => this.renderFilterLengthExpr(filterExpr, renderArray),
     emitPlus: (leftExpr, rightExpr, leftRendered, rightRendered, callbackParams) =>
@@ -8138,7 +8131,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     isOuterLoopParam: (name) => this.isOuterLoopParam(name),
     isCurrentLoopRecord: (name) => this.isCurrentLoopRecord(name),
     conditionLengthFn: (expr) => this.conditionLengthFn(expr),
-    usesReflectiveMemberRead: (node) => usesReflectiveMemberRead(this.seedShapeOf(node)),
+    seedMemberGetter: (node) => seedMemberGetter(this.seedShapeOf(node)),
     isTemplatePrimitive: (path) => Boolean(this.templatePrimitives[path]),
   }
 
@@ -8158,11 +8151,10 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     rootFieldRef: (name) => this.rootFieldRef(name),
     isMapRootedContextChain: (node) => this.isMapRootedContextChain(node),
     isMapRootedPropChain: (node) => this.isMapRootedPropChain(node),
-    usesReflectiveMemberRead: (node) => usesReflectiveMemberRead(this.seedShapeOf(node)),
+    seedMemberGetter: (node) => seedMemberGetter(this.seedShapeOf(node)),
     resolveStaticConstMember: (objectName, key) => this.resolveStaticConstMember(objectName, key),
     staticConstMember: (object, key) => this.staticConstMember(object, key),
     isCurrentLoopRecord: (name) => this.isCurrentLoopRecord(name),
-    renderOptionalMember: (object, property) => this.renderOptionalMember(object, property),
     emitOperand: (n, emit) => this.emitOperand(n, emit),
   }
 

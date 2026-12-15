@@ -47,7 +47,7 @@ import { isRowsFieldLoop, type RowsFieldSite } from '../lib/nested-rows-field.ts
 import { hasNoInputSlot, restBagOverrideFields, routesToRestBag, type ChildComponentShape } from '../lib/types.ts'
 import { loopRowType } from '../type/number-read.ts'
 import { isNillableSeedSignal, loopGetterField } from '../type/state-fields.ts'
-import { seedMember, usesReflectiveMemberRead, type SeedShape } from '../value/static-constructor-value.ts'
+import { seedMember, seedMemberGetter, type SeedShape } from '../value/static-constructor-value.ts'
 import { spreadCarriedCallerKey } from '../props/props-spread.ts'
 import { derivedFieldReading } from '../props/derived-field-delivery.ts'
 
@@ -968,8 +968,9 @@ function buildSegmentAccessor(base: string, segments: readonly LoopBindingPathSe
   for (const seg of segments) {
     const key = seg.kind === 'field' ? seg.key : String(seg.index)
     throughIndex ||= settled && seg.kind === 'index'
-    acc = throughIndex || usesReflectiveMemberRead(shape)
-      ? `(${renderGoGet(acc, JSON.stringify(key))})`
+    const getter = seedMemberGetter(shape)
+    acc = throughIndex || getter
+      ? `(${renderGoGet(acc, JSON.stringify(key), getter)})`
       : seg.kind === 'field' ? `${acc}.${goFieldNameForKey(seg.key)}` : `(index ${acc} ${seg.index})`
     shape = seedMember(shape, key)
   }
