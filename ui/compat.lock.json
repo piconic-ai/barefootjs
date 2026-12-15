@@ -443,6 +443,7 @@
               "props-nested-destructure",
               "provider-unlowerable-seed",
               "server-read-unlowered-operator",
+              "settled-intrinsic-spread",
               "statement-body",
               "static-literal-loop-absent-row-field",
               "static-literal-loop-component-row",
@@ -943,6 +944,7 @@
               "props-nested-destructure",
               "provider-unlowerable-seed",
               "server-read-unlowered-operator",
+              "settled-intrinsic-spread",
               "statement-body",
               "static-literal-loop-absent-row-field",
               "static-literal-loop-component-row",
@@ -1571,6 +1573,7 @@
               "props-nested-destructure",
               "provider-unlowerable-seed",
               "server-read-unlowered-operator",
+              "settled-intrinsic-spread",
               "statement-body",
               "static-literal-loop-absent-row-field",
               "static-literal-loop-component-row",
@@ -3217,6 +3220,7 @@
               "props-nested-destructure",
               "provider-unlowerable-seed",
               "server-read-unlowered-operator",
+              "settled-intrinsic-spread",
               "statement-body",
               "static-literal-loop-absent-row-field",
               "static-literal-loop-component-row",
@@ -3696,6 +3700,7 @@
               "props-nested-destructure",
               "provider-unlowerable-seed",
               "server-read-unlowered-operator",
+              "settled-intrinsic-spread",
               "statement-body",
               "static-literal-loop-absent-row-field",
               "static-literal-loop-component-row",
@@ -23669,12 +23674,18 @@
           ]
         }
       },
-      "server-value-extra-static-object-spread-style": {
-        "pebble": {
-          "kind": "render",
+      "server-value-extra-static-object-spread": {
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "pebble-spread-object-style"
-          ]
+            "settled-intrinsic-spread"
+          ],
+          "escape": {
+            "state": "debt"
+          }
         }
       },
       "server-value-filter-predicate-memo": {
@@ -30533,9 +30544,9 @@
         "description": "A descendant calls a provider getter that reads a prop-derived memo",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-provider-getter-seed.ts"
       },
-      "server-value-extra-static-object-spread-style": {
-        "description": "A settled object signal supplies a style object and scalar attributes to an intrinsic spread",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-static-object-spread-style.ts"
+      "server-value-extra-static-object-spread": {
+        "description": "A settled object signal supplies an intrinsic spread",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-static-object-spread.ts"
       },
       "server-value-filter-predicate-memo": {
         "description": "A filter predicate reads a statement-bodied memo",
@@ -33465,19 +33476,6 @@
         "xslate"
       ]
     },
-    "pebble-spread-object-style": {
-      "title": "An object-valued style in an intrinsic spread on Pebble",
-      "kind": "silent",
-      "given": "an intrinsic element that spreads a bag whose `style` member is an object (`<p {...attrs()} />` with `attrs = { id: 'ok', style: { color: 'red' } }`)",
-      "expected": "the CSS declarations (`style=\"color:red\"`)",
-      "actual": "renders `style=\"[object Object]\"`, since the Java runtime stringifies the map instead of converting it to CSS",
-      "fixtures": [
-        "server-value-extra-static-object-spread-style"
-      ],
-      "adapters": [
-        "pebble"
-      ]
-    },
     "plus-beyond-safe-integer": {
       "title": "A `+` over two numbers whose sum passes 2^53",
       "kind": "silent",
@@ -33792,6 +33790,22 @@
         "pebble",
         "twig",
         "xslate"
+      ],
+      "diagnostics": [
+        "BF101"
+      ]
+    },
+    "settled-intrinsic-spread": {
+      "title": "A settled object signal spread onto an intrinsic element is refused on Go",
+      "kind": "refusal",
+      "given": "an intrinsic element that spreads a signal initialized from a settled object value (`<p {...attrs()} />`)",
+      "expected": "the element renders the attributes from the settled object",
+      "actual": "the compiler refuses with BF101",
+      "fixtures": [
+        "server-value-extra-static-object-spread"
+      ],
+      "adapters": [
+        "go-template"
       ],
       "diagnostics": [
         "BF101"

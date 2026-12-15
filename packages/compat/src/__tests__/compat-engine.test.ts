@@ -94,6 +94,7 @@ describe('compileForCompat', () => {
           'props-nested-destructure',
           'provider-unlowerable-seed',
           'server-read-unlowered-operator',
+        'settled-intrinsic-spread',
           'statement-body',
           'static-literal-loop-absent-row-field',
           'static-literal-loop-component-row',
