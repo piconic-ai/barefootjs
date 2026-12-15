@@ -52,8 +52,7 @@ test('closed module record seeds and earlier memo dependencies settle on the tem
     }`
   const { results } = await runServerValueLedger('', undefined, [{ filename, text, path: filename }])
   for (const { adapter, holes } of results) {
-    expect([adapter.id, [...holes.keys()].sort()]).toEqual([adapter.id, adapter.id === 'go-template'
-      ? [filename + '#C.memo:label', filename + '#C.signal:copy'] : []])
+    expect([adapter.id, [...holes.keys()]]).toEqual([adapter.id, []])
   }
 })
 

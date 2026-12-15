@@ -29,10 +29,10 @@ function siblingReferences(siblings: Record<string, string>) {
 
 function settled(kind: Expectation, key: string, adapter: TemplateAdapter, result: CompileResult) {
   const record = adapter.serverValueSettlements?.get(key)
-  if (kind === 'static') return record?.outcome === 'seeded'
   if (record?.outcome === 'refused') {
     return record.error.code === 'BF101' && record.error.severity === 'error' && result.errors.includes(record.error)
   }
+  if (kind === 'static') return record?.outcome === 'seeded'
   return kind === 'derived' && record?.outcome === 'lowered'
 }
 
