@@ -2031,10 +2031,12 @@ import { fixture as staticSignalDependentMemo } from './server-value-extra/serve
 import { fixture as staticModuleMemberDependentMemo } from './server-value-extra/server-value-extra-static-module-member-dependent-memo'
 import { fixture as staticChainedArithmetic } from './server-value-extra/server-value-extra-static-chained-arithmetic'
 import { fixture as staticObjectSpread } from './server-value-extra/server-value-extra-static-object-spread'
+import { fixture as staticObjectSpreadStyle } from './server-value-extra/server-value-extra-static-object-spread-style'
 import { fixture as staticObjectMemoMember } from './server-value-extra/server-value-extra-static-object-memo-member'
 import { fixture as staticObjectIdentityMemo } from './server-value-extra/server-value-extra-static-object-identity-memo'
 import { fixture as staticObjectChildProp } from './server-value-extra/server-value-extra-static-object-child-prop'
 import { fixture as staticModuleMemberChildProp } from './server-value-extra/server-value-extra-static-module-member-child-prop'
+import { fixture as staticInlineObjectChildProp } from './server-value-extra/server-value-extra-static-inline-object-child-prop'
 import { fixture as earlierMemoSignal } from './server-value-extra/server-value-extra-earlier-memo-signal'
 import { fixture as moduleObjectIdentity } from './server-value-extra/server-value-extra-module-object-identity'
 import { fixture as moduleObjectIdentityClient } from './server-value-extra/server-value-extra-module-object-identity-client'
@@ -2067,10 +2069,12 @@ export const jsxFixtures: JSXFixture[] = [
   staticModuleMemberDependentMemo,
   staticChainedArithmetic,
   staticObjectSpread,
+  staticObjectSpreadStyle,
   staticObjectMemoMember,
   staticObjectIdentityMemo,
   staticObjectChildProp,
   staticModuleMemberChildProp,
+  staticInlineObjectChildProp,
   earlierMemoSignal,
   moduleObjectIdentity,
   moduleObjectIdentityClient,
