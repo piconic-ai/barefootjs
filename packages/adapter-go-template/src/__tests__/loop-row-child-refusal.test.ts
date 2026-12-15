@@ -115,18 +115,18 @@ describe('GoTemplateAdapter - loop-row child BF101 covers only undelivered SSR d
     expect(bf101[0].message).toContain("Prop 'on' on <Mark> inside a loop row")
   })
 
-  // `only`/`once` start with `on` but are not event handlers (`on[A-Z]`):
-  // an unlowerable value must refuse like any other data prop, not be
-  // skipped as a handler.
   const withOnce = (markProps: string) =>
     rowSource(markProps)
       .replace('function Mark({ on,', 'function Mark({ once, on,')
       .replace('on?: boolean;', 'on?: boolean; once?: boolean;')
+      .replace('>{children}</em>', ' data-once={once}>{children}</em>')
 
-  test('an unlowerable prop named like `once` refuses like any data prop', () => {
-    const { bf101 } = compile(withOnce(`on={highlight()} once={${UNLOWERABLE}}`))
+  test('an unlowerable data prop named `once` refuses when the child reads it', () => {
+    const props = `on={highlight()} once={${UNLOWERABLE}}`
+    const { bf101 } = compile(withOnce(props))
     expect(bf101).toHaveLength(1)
     expect(bf101[0].message).toContain("Prop 'once' on <Mark> inside a loop row")
+    expect(compile(withOnce(props).replace(' data-once={once}', '')).bf101).toEqual([])
   })
 
   // `/* @client */` on a row-reading prop: delivered per row like any other
@@ -163,13 +163,9 @@ describe('GoTemplateAdapter - loop-row child BF101 covers only undelivered SSR d
   })
 })
 
-// A prop whose value is an imported binding can't be lowered (the value lives
-// in a module this compile doesn't read), and nothing at this stage says
-// whether it is a function or data: the IR records no type for an import and
-// the adapter has no type checker. It is refused only when the receiving
-// param's own declared type can't hold a function (a primitive, an array, or
-// a union of those); otherwise it is left out silently, as at a non-loop call
-// site.
+// The imported names have no runtime values available to this compile.
+// A possible template read of one needs a refusal, including a rest-bag
+// spread that can expose any unconsumed key.
 describe('GoTemplateAdapter - loop-row child BF101 and imported bindings', () => {
   const importSource = (imports: string, markProps: string, chipProps = '') => `
 'use client'
@@ -186,7 +182,7 @@ function Mark({ update, fmt, cb, items, label, children }: {
   label?: string
   children?: any
 }) {
-  return <em data-label={label}>{children}</em>
+  return <em data-label={label} data-items={items?.length}>{children}</em>
 }
 type Opt = { id: string; label: string }
 const opts: Opt[] = [{ id: 'a', label: 'A' }, { id: 'b', label: 'B' }]
@@ -217,14 +213,14 @@ export function Row() {
     })
   }
 
-  test('a named import on the loop-body component itself is not refused', () => {
+  test('a bare import of unknown value is refused when the loop child spreads it onto its root', () => {
     const { bf101 } = compile(importSource("import { formatTone } from './format'", '', 'data-fmt={formatTone}'))
-    expect(bf101).toEqual([])
+    expect(bf101.map(e => e.message)).toEqual([
+      "Prop 'data-fmt' on <Chip> inside a loop row can't be lowered to an SSR value by the Go template adapter",
+    ])
   })
 
-  // The param's declared type settles it: a `string[]` or `string`
-  // param can't hold a function, so the imported value is data the child
-  // should have received.
+  // Both data inputs are read by the child.
   for (const [label, imports, props, name] of [
     ['a named import into an array param', "import { ITEMS } from './format'", 'items={ITEMS}', 'items'],
     ['a namespace member into a primitive param', "import * as utils from './format'", 'label={utils.LABEL}', 'label'],

@@ -2101,6 +2101,22 @@ import { fixture as goRuleChildReadRenameClient } from './server-value-extra/ser
 import { fixture as goRuleChildReadLoop } from './server-value-extra/server-value-extra-go-rule-child-read-loop'
 import { fixture as goRuleChildReadLoopClient } from './server-value-extra/server-value-extra-go-rule-child-read-loop-client'
 import { fixture as goRuleEventLikeKey } from './server-value-extra/server-value-extra-go-rule-event-like-key'
+import { fixture as callSiteDefaultBypassValueFirst } from './server-value-extra/server-value-extra-go-rule-call-site-default-bypass-value-first'
+import { fixture as callSiteDefaultBypassLabelFirst } from './server-value-extra/server-value-extra-go-rule-call-site-default-bypass-label-first'
+import { fixture as callSiteDefaultRunsValueFirst } from './server-value-extra/server-value-extra-go-rule-call-site-default-runs-value-first'
+import { fixture as callSiteDefaultRunsValueFirstClient } from './server-value-extra/server-value-extra-go-rule-call-site-default-runs-value-first-client'
+import { fixture as callSiteDefaultRunsMarkerFirst } from './server-value-extra/server-value-extra-go-rule-call-site-default-runs-marker-first'
+import { fixture as callSiteDefaultRunsMarkerFirstClient } from './server-value-extra/server-value-extra-go-rule-call-site-default-runs-marker-first-client'
+import { fixture as callSiteDefaultChainBroken } from './server-value-extra/server-value-extra-go-rule-call-site-default-chain-broken'
+import { fixture as callSiteDefaultChainRuns } from './server-value-extra/server-value-extra-go-rule-call-site-default-chain-runs'
+import { fixture as callSiteDefaultChainRunsClient } from './server-value-extra/server-value-extra-go-rule-call-site-default-chain-runs-client'
+import { fixture as callSiteSpread } from './server-value-extra/server-value-extra-go-rule-call-site-spread'
+import { fixture as callSiteSpreadClient } from './server-value-extra/server-value-extra-go-rule-call-site-spread-client'
+import { fixture as callSiteComputedRest } from './server-value-extra/server-value-extra-go-rule-call-site-computed-rest'
+import { fixture as callSiteComputedRestClient } from './server-value-extra/server-value-extra-go-rule-call-site-computed-rest-client'
+import { fixture as callSiteLoop } from './server-value-extra/server-value-extra-go-rule-call-site-loop'
+import { fixture as callSiteConditional } from './server-value-extra/server-value-extra-go-rule-call-site-conditional'
+import { fixture as callSiteConditionalClient } from './server-value-extra/server-value-extra-go-rule-call-site-conditional-client'
 
 export const jsxFixtures: JSXFixture[] = [
   comboboxFormDemo,
@@ -2159,6 +2175,22 @@ export const jsxFixtures: JSXFixture[] = [
   goRuleChildReadLoop,
   goRuleChildReadLoopClient,
   goRuleEventLikeKey,
+  callSiteDefaultBypassValueFirst,
+  callSiteDefaultBypassLabelFirst,
+  callSiteDefaultRunsValueFirst,
+  callSiteDefaultRunsValueFirstClient,
+  callSiteDefaultRunsMarkerFirst,
+  callSiteDefaultRunsMarkerFirstClient,
+  callSiteDefaultChainBroken,
+  callSiteDefaultChainRuns,
+  callSiteDefaultChainRunsClient,
+  callSiteSpread,
+  callSiteSpreadClient,
+  callSiteComputedRest,
+  callSiteComputedRestClient,
+  callSiteLoop,
+  callSiteConditional,
+  callSiteConditionalClient,
   earlierMemoSignal,
   moduleObjectIdentity,
   moduleObjectIdentityClient,

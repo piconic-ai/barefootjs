@@ -280,3 +280,52 @@ function Child({ value = 1 }: { value?: number }) {
   expect(result.errors).toEqual([])
   expect(result.types).toContain('Value: bf.Coerce(ChildInput{}.Value, bf.Some[float64](2)),')
 })
+
+test.each([
+  ['value={props.word.split(\'-\')[0]} label="override"', 0],
+  ['label="override" value={props.word.split(\'-\')[0]}', 0],
+  ['value={props.word.split(\'-\')[0]}', 1],
+] as const)('only follows the default used by <Child %s />', (attrs, count) => {
+  const result = compile(
+    `return <Child ${attrs} />`,
+    'function Child({ value, label = value }: { value: string; label?: string }) { return <p>{label}</p> }',
+    'props: { word: string }',
+  )
+  const errors = result.errors.filter(error => error.code === 'BF101')
+  expect(errors).toHaveLength(count)
+  if (count) expect(errors[0]?.message).toContain("prop 'value'")
+})
+
+test.each(['onSelect', 'selected'])('reports an unsupported signal seed passed as %s at its declaration', name => {
+  const result = compile(
+    `const [seed] = createSignal(props.word.split('-')[0])
+  return <Child ${name}={seed()} callback={() => console.log(seed())} />`,
+    `function Child({ ${name} }: { ${name}: string; callback: () => void }) { return <p>{${name}}</p> }`,
+    'props: { word: string }',
+  )
+  const errors = result.errors.filter(error => error.code === 'BF101')
+  expect(errors).toHaveLength(1)
+  expect(errors[0]?.message).toContain("'seed'")
+  expect(errors[0]?.loc.start.line).toBe(6)
+})
+
+test('refuses an unlowered prop that a computed rest lookup can read', () => {
+  const result = compile(
+    `return <Child pick="value" value={props.word.split('-')[0]} />`,
+    'function Child({ pick, ...rest }: { pick: string; [key: string]: string }) { return <p>{rest[pick]}</p> }',
+    'props: { word: string }',
+  )
+  const errors = result.errors.filter(error => error.code === 'BF101')
+  expect(errors).toHaveLength(1)
+  expect(errors[0]?.message).toContain("prop 'value'")
+})
+
+test('keeps a callback that captures an unsupported seed client-only', () => {
+  const result = compile(
+    `const [seed] = createSignal(props.word.split('-')[0])
+  return <Child onSelect={() => console.log(seed())} />`,
+    'function Child({ onSelect }: { onSelect: () => void }) { return <button onClick={onSelect}>Pick</button> }',
+    'props: { word: string }',
+  )
+  expect(result.errors).toEqual([])
+})

@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { compileFixtureJSX } from '../../../adapter-tests/src/harness-program'
+import { compileFixtureJSX, registerFixtureSiblingShapes } from '../../../adapter-tests/src/harness-program'
 import { GoTemplateAdapter } from '../adapter'
 
 const compile = (body: string, declarations = '') => {
@@ -118,4 +118,75 @@ test('refuses an unsupported event-like prop read as ordinary child data', () =>
     loc: { start: { line: 5, column: 16 } },
     message: expect.stringContaining("prop 'onDuty'"),
   })
+})
+
+// Go-only: the other template adapters do not consistently support Object.keys on child props.
+test('refuses an unsupported caller value at the JSX prop when the child enumerates props', () => {
+  const adapter = new GoTemplateAdapter()
+  // Register the child's read shape and compile the caller separately.
+  registerFixtureSiblingShapes(adapter, {
+    'Child.tsx': 'export function Child(props: { value: string }) { return <p>{Object.keys(props).join(",")}</p> }',
+  })
+  const { errors } = compileFixtureJSX(`import { Child } from './Child'
+export function Parent(props: { word: string }) {
+  return <Child value={props.word.split('-')[0]} />
+}
+`, 'parent.tsx', { adapter, siblingTemplatesRegistered: true })
+  expect(errors).toHaveLength(1)
+  expect(errors[0]).toMatchObject({
+    code: 'BF101',
+    severity: 'error',
+    loc: { file: 'parent.tsx', start: { line: 3, column: 16 } },
+    message: expect.stringContaining("prop 'value' on <Child>"),
+  })
+})
+
+// Go-only: the other template adapters and CSR do not deliver an event-named child input as data (known cross-adapter gap)
+test('passes event-named string, number, and object data to the Go child constructor and keeps its callback client-only', () => {
+  const result = compile(
+    `const [seed] = createSignal('on')
+  return <div><Child onSelect={seed()} onDuty={2} onMeta={{ label: "live" }} onPick={() => console.log("pick")} /></div>`,
+    `function Child({ onSelect, onDuty, onMeta, onPick }: { onSelect: string; onDuty: number; onMeta: { label: string }; onPick: () => void }) {
+  return <button onClick={onPick}>{onSelect}|{onDuty}|{onMeta.label}</button>
+}`,
+  )
+  expect(result.errors).toEqual([])
+  const types = result.files.find(file => file.type === 'types')?.content
+  const clientJs = result.files.find(file => file.type === 'clientJs')?.content
+  const childInput = types?.match(/NewChildProps\(ChildInput\{([\s\S]*?)\n\t\t\}\)/)?.[1]
+  expect(childInput).toContain('OnSelect: "on",')
+  expect(childInput).toContain('OnDuty: 2,')
+  expect(childInput).toContain('OnMeta: bf.Coerce(ChildInput{}.OnMeta, ChildOnMeta{Label: "live"}),')
+  expect(childInput).not.toContain('OnPick:')
+  expect(clientJs).toContain('onPick: () => console.log("pick")')
+})
+
+// Go-only: the other template adapters and CSR do not deliver an event-named child input as data (known cross-adapter gap)
+test('reports BF101 at the unsupported seed declaration for onSelect data and accepts an onSelect callback capturing that seed', () => {
+  const seed = "const [seed] = createSignal(props.word.split('-')[0])"
+  const data = compile(
+    `${seed}
+  return <Child onSelect={seed()} />`,
+    'function Child({ onSelect }: { onSelect: string }) { return <p>{onSelect}</p> }',
+  )
+  expect(data.errors).toHaveLength(1)
+  expect(data.errors[0]).toMatchObject({
+    code: 'BF101',
+    severity: 'error',
+    loc: { file: 'parent.tsx', start: { line: 5, column: 8 } },
+    message: expect.stringContaining("'seed'"),
+  })
+
+  const callback = compile(
+    `${seed}
+  return <Child onSelect={() => console.log(seed())} />`,
+    'function Child({ onSelect }: { onSelect: () => void }) { return <button onClick={onSelect}>Pick</button> }',
+  )
+  expect(callback.errors).toEqual([])
+  const types = callback.files.find(file => file.type === 'types')?.content
+  const clientJs = callback.files.find(file => file.type === 'clientJs')?.content
+  const childInput = types?.match(/NewChildProps\(ChildInput\{([\s\S]*?)\n\t\t\}\)/)?.[1]
+  expect(childInput).toBeDefined()
+  expect(childInput).not.toContain('OnSelect:')
+  expect(clientJs).toContain('onSelect: () => console.log(seed())')
 })
