@@ -13,6 +13,8 @@
 
 import type { IRMetadata, SourceLocation, TypeInfo } from '../types.ts'
 import type { ParsedExpr } from '../expression-parser.ts'
+import { decodeUndefinedMembers } from '../ssr-defaults.ts'
+import { staticIndexKey } from '../static-const-member.ts'
 import {
   BindingScope,
   PROPS_OBJECT_IDENTIFIER,
@@ -290,6 +292,8 @@ export interface ScopedOperandTyping {
   readonly scope: BindingScope
   /** A bare-name read: an identifier, or a zero-argument getter call. */
   name(name: string): OperandFacts
+  /** Whether a settled getter member is a boolean JSX text child. */
+  settledBooleanMember?(expr: ParsedExpr): boolean
   /** The literal `props.<key>` read. */
   prop(key: string): OperandFacts
   /** The member chain `root.<path…>` (`row.id`); `name(root)` for an empty path. */
@@ -308,7 +312,7 @@ export interface OperandTypingOptions {
 
 type TypingMetadata = Pick<
   IRMetadata,
-  'signals' | 'memos' | 'propsParams' | 'localConstants' | 'propsObjectName' | 'typeDefinitions'
+  'signals' | 'memos' | 'propsParams' | 'localConstants' | 'propsObjectName' | 'typeDefinitions' | 'ssrSeedPlan'
 >
 
 /** The names and `props.<key>` reads typed so far, which an initializer can read. */
@@ -521,8 +525,14 @@ export function collectOperandTyping(metadata: TypingMetadata, options: OperandT
   for (const stored of storedValuesInSourceOrder(metadata)) names.set(stored.name, stored.facts(typed))
   const namedFields: NamedTypeFields =
     options.namedFields ?? (typeName => metadata.typeDefinitions?.find(td => td.name === typeName)?.properties)
+  const settled = new Map<string, unknown>()
+  for (const step of metadata.ssrSeedPlan?.steps ?? []) {
+    if (step.kind === 'static' && step.serverRead && step.origin !== 'prop') {
+      settled.set(step.name, step.encoding ? decodeUndefinedMembers(step.value) : step.value)
+    }
+  }
   return {
-    at: scope => scopedTyping(scope, names, props, namedFields),
+    at: scope => scopedTyping(scope, names, props, namedFields, settled),
   }
 }
 
@@ -582,6 +592,7 @@ function scopedTyping(
   names: ReadonlyMap<string, OperandFacts>,
   props: ReadonlyMap<string, OperandFacts>,
   namedFields: NamedTypeFields,
+  settled?: ReadonlyMap<string, unknown>,
 ): ScopedOperandTyping {
   const typing: ScopedOperandTyping = {
     scope,
@@ -602,9 +613,23 @@ function scopedTyping(
       const hit = scope.lookup(root)
       return hit ? bindingFacts(hit.binding, path, namedFields) : UNKNOWN_FACTS
     },
-    enterCallback: params => scopedTyping(scope.enterCallback([...params]), names, props, namedFields),
+    settledBooleanMember: expr => (expr.kind === 'member' || expr.kind === 'index-access') &&
+      settled !== undefined && typeof settledGetterRead(expr, scope, settled) === 'boolean',
+    enterCallback: params => scopedTyping(scope.enterCallback([...params]), names, props, namedFields, settled),
   }
   return typing
+}
+
+function settledGetterRead(expr: ParsedExpr, scope: BindingScope, settled: ReadonlyMap<string, unknown>): unknown {
+  if (expr.kind === 'call' && expr.callee.kind === 'identifier' && expr.args.length === 0) {
+    return scope.isBound(expr.callee.name) ? undefined : settled.get(expr.callee.name)
+  }
+  if (expr.kind !== 'member' && expr.kind !== 'index-access') return undefined
+  const key = expr.kind === 'member' ? expr.property : staticIndexKey(expr.index)
+  if (key === null) return undefined
+  const receiver = settledGetterRead(expr.object, scope, settled)
+  if (typeof receiver !== 'object' || receiver === null || !Object.hasOwn(receiver, key)) return undefined
+  return (receiver as Record<string, unknown>)[key]
 }
 
 /** What a read of a loop / callback binding (and a field path below it) proves. */

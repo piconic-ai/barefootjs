@@ -212,18 +212,17 @@ test.each([
 })
 
 test.each([
-  ['prop-derived', 'props.title', 'props: { title: string }', 'in.Title'],
-  ['static', "'x'", '', '"x"'],
-])('keeps dot paths for a computed Go-cased memo map (%s)', (_label, title, params, goTitle) => {
+  ['prop-derived', 'props.title', 'props: { title: string }', '"Title": in.Title,', ['.Value.Title', '.Identity.Title']],
+  ['static', "'x'", '', '{"title": "x"}', ['(bf_get .Value "title")', '(bf_get .Identity "title")']],
+])('reads members using the computed memo map representation (%s)', (_label, title, params, seed, reads) => {
   const result = compile(`
   const value = createMemo(() => { return { title: ${title} } })
   const identity = createMemo(() => value())
   return <p>{value().title}{identity().title}</p>
   `, '', params)
   expect(result.errors).toEqual([])
-  expect(result.types).toContain(`"Title": ${goTitle},`)
-  expect(result.template).toContain('bf_text .Value.Title')
-  expect(result.template).toContain('bf_text .Identity.Title')
+  expect(result.types).toContain(seed)
+  for (const read of reads) expect(result.template).toContain(`bf_text ${read}`)
 })
 
 test.each([

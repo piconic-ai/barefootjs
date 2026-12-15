@@ -218,7 +218,7 @@ import { collectStringValueNames } from "./props/prop-classes.ts"
 import { childInputFieldValue, childrenInputFieldValue, childrenInputRead, inputFieldGoType, isOptInputParam, optInputRead } from "./props/input-opt.ts"
 import { emitMemoFieldInits, emitPropFallbackLocals, emitPropFieldInits, emitSignalFieldInits, hoistSiblingMemoLocals } from "./props/ctor-field-inits.ts"
 import { lowerChildInputFields, lowerLoopRowChildInputFields, lowerStaticChildDataKey, sourceRowChildInputFields, type ChildInputHost } from "./props/child-input-fields.ts"
-import { BOXED_CONSTRUCTOR_VALUE, staticSeedStep, type ChildInputDestination, type ConstructorDestination } from "./value/static-constructor-value.ts"
+import { BOXED_CONSTRUCTOR_VALUE, seedMember, seedShapeAt, staticSeedStep, usesReflectiveMemberRead, type ChildInputDestination, type ConstructorDestination, type SeedShape } from "./value/static-constructor-value.ts"
 import { resolveLocalGetterAsGo } from "./value/child-prop-value.ts"
 import { emitParsedExpressionAttr, emitSpreadAttr, emitStyleOrPresenceAttr, emitLiteralAttr, emitTemplateAttr, type ElementAttrHost } from "./attr/element-attrs.ts"
 import { renderConditionTest, renderFilterExpr, type ConditionExprHost } from "./expr/condition-expr.ts"
@@ -646,7 +646,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
    * only carries the Go-specific accessor for a `destructure` binding (#3392).
    */
   private destructureAccessors = new WeakMap<ScopeFrame, Map<string, string>>()
-  private readonly sourceMapRowFrames = new WeakSet<ScopeFrame>()
+  private readonly seedRowBindings = new WeakMap<ScopeFrame, ReadonlyMap<string, SeedShape>>()
   /**
    * Stack of object-rest exclude-key maps, parallel to `loopBindingStack`
    * (same push/pop points, innermost last). Only object-rest bindings appear
@@ -1076,6 +1076,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     // such a call into an unsupported node.
     const authoredIr = ir
     ir = this.primeCompileState(ir)
+    this.prepareStateTypes(ir, [])
     // `===` / `!==` over an object or array (#3774, #3824 step 8).
     refuseNonPrimitiveStrictEquality(ir, this.state.operandTyping, this.state)
     // An inherited literal-const read in a value the server render computes off the emitter (#3813).
@@ -1890,27 +1891,20 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     return false
   }
 
-  /**
-   * True when `node` is a member or index chain rooted in a call of a
-   * getter with a source-keyed map field (`data().meta`, #3353). The getter's
-   * field holds a map keyed by the source property names, so each hop reads
-   * through `bf_get` like `isMapRootedPropChain`. A bracket hop
-   * (`data()['meta']`, `data()[k]`) also reads through `bf_get` and yields a
-   * value of the same map, so the chain continues through it.
-   */
-  private isSourceKeyedMapChain(node: ParsedExpr): boolean {
+  /** The stored shape reached by an expression, resolved in its lexical scope. */
+  private seedShapeOf(node: ParsedExpr): SeedShape | undefined {
+    return seedShapeAt(node, root => this.seedRootShape(root))
+  }
+
+  private seedRootShape(node: ParsedExpr): SeedShape | undefined {
     if (node.kind === 'identifier') {
       const hit = this.scope.lookup(node.name)
-      return hit !== null && this.sourceMapRowFrames.has(hit.frame) &&
-        (hit.binding.source === 'item' || hit.binding.source === 'destructure')
+      return hit ? this.seedRowBindings.get(hit.frame)?.get(node.name) : undefined
     }
-    if (node.kind === 'call') {
-      const getter = getterCallName(node)
-      return getter !== null && !this.scope.isBound(getter) &&
-        getterFieldRepresentation(this.emitCtx, getter)?.members === 'source-keyed-map'
-    }
-    if (node.kind === 'member' || node.kind === 'index-access') return this.isSourceKeyedMapChain(node.object)
-    return false
+    const getter = getterCallName(node)
+    return getter !== null && !this.scope.isBound(getter)
+      ? getterFieldRepresentation(this.emitCtx, getter)?.shape
+      : undefined
   }
 
   /**
@@ -2068,17 +2062,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
 
     const componentName = ir.metadata.componentName
 
-    buildLocalTypeTables(this.typeSynthesisHost, ir, componentName)
-
-    // #2674 Plan A: synthesize named structs for anonymous object types
-    // BEFORE emitting named-type structs — a nested anonymous property
-    // inside a named type (`Row.user`) needs its synthesized name registered
-    // before `emitLocalTypeStructs` computes `Row`'s own struct fields.
-    this.emitSynthPropStructs(lines, ir, componentName)
-
-    this.emitLocalTypeStructs(lines, ir, componentName)
-
-    this.emitSynthStructs(lines, ir, componentName)
+    this.prepareStateTypes(ir, lines)
 
     const nestedComponents = findNestedComponents(ir.root)
 
@@ -3551,6 +3535,15 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
         `// ${entry.name} is a synthesised type for an anonymous object type (#2674).`,
       )
     }
+  }
+
+  /** Register the same field storage before rendering and before emitting types. */
+  private prepareStateTypes(ir: ComponentIR, lines: string[]): void {
+    const { componentName } = ir.metadata
+    buildLocalTypeTables(this.typeSynthesisHost, ir, componentName)
+    this.emitSynthPropStructs(lines, ir, componentName)
+    this.emitLocalTypeStructs(lines, ir, componentName)
+    this.emitSynthStructs(lines, ir, componentName)
   }
 
   private emitLocalTypeStructs(lines: string[], ir: ComponentIR, componentName: string): void {
@@ -5393,7 +5386,9 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
    * value itself, so `g.length` reads `bf_length .`.
    */
   private isCurrentLoopRecord(name: string): boolean {
-    return this.isCurrentLoopItem(name) && !this.scalarWrapperRowCallSite && !this.isScalarRowItem(name)
+    if (!this.isCurrentLoopItem(name) || this.scalarWrapperRowCallSite) return false
+    const shape = this.seedShapeOf({ kind: 'identifier', name })
+    return shape ? shape.kind === 'object' && shape.access === 'field' : !this.isScalarRowItem(name)
   }
 
   /** `name` is a loop row's own item (any depth) whose value is a scalar (`isFieldlessRowType`). */
@@ -5413,6 +5408,8 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
    */
   private conditionLengthFn(expr: Extract<ParsedExpr, { kind: 'member' }>): 'len' | 'bf_length' {
     if (expr.optional) return 'bf_length'
+    const shape = this.seedShapeOf(expr.object)
+    if (shape) return shape.kind === 'array' ? 'len' : 'bf_length'
     return isKnownArray(this.emitCtx, expr.object, this.scope) ? 'len' : 'bf_length'
   }
 
@@ -6166,7 +6163,9 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
   private renderHigherOrderPredicate(expr: HigherOrderShape): string {
     const rowType = loopRowType(this.emitCtx, { arrayParsed: expr.object }, this.scope)
     // A refused predicate already reported BF101; `false` keeps the block valid.
-    return this.withPredicateRow(expr.param, rowType, () => renderFilterExpr(this.conditionExprHost, expr.predicate, expr.param) ?? 'false')
+    const shape = seedMember(this.seedShapeOf(expr.object), null)
+    return this.withPredicateRow(expr.param, rowType, () =>
+      renderFilterExpr(this.conditionExprHost, expr.predicate, expr.param, new Map(), undefined, false, shape) ?? 'false')
   }
 
   /**
@@ -8138,7 +8137,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     isOuterLoopParam: (name) => this.isOuterLoopParam(name),
     isCurrentLoopRecord: (name) => this.isCurrentLoopRecord(name),
     conditionLengthFn: (expr) => this.conditionLengthFn(expr),
-    isSourceKeyedMapChain: (node) => this.isSourceKeyedMapChain(node),
+    usesReflectiveMemberRead: (node) => usesReflectiveMemberRead(this.seedShapeOf(node)),
     isTemplatePrimitive: (path) => Boolean(this.templatePrimitives[path]),
   }
 
@@ -8158,7 +8157,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     rootFieldRef: (name) => this.rootFieldRef(name),
     isMapRootedContextChain: (node) => this.isMapRootedContextChain(node),
     isMapRootedPropChain: (node) => this.isMapRootedPropChain(node),
-    isSourceKeyedMapChain: (node) => this.isSourceKeyedMapChain(node),
+    usesReflectiveMemberRead: (node) => usesReflectiveMemberRead(this.seedShapeOf(node)),
     resolveStaticConstMember: (objectName, key) => this.resolveStaticConstMember(objectName, key),
     staticConstMember: (object, key) => this.staticConstMember(object, key),
     isCurrentLoopRecord: (name) => this.isCurrentLoopRecord(name),
@@ -8189,8 +8188,8 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     loopVarRefCount: () => this.loopVarRefCount,
     loopBindingStack: () => this.loopBindingStack,
     destructureAccessors: () => this.destructureAccessors,
-    isSourceKeyedMapChain: node => this.isSourceKeyedMapChain(node),
-    sourceMapRowFrames: this.sourceMapRowFrames,
+    seedShapeOf: node => this.seedShapeOf(node),
+    seedRowBindings: this.seedRowBindings,
     optBindingRead: (name, accessor) => this.optBindingRead(name, accessor),
     readsOptField: (expr) => this.readsOptField(expr, this.scope),
     loopRestExcludeStack: () => this.loopRestExcludeStack,

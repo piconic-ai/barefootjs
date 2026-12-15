@@ -30,6 +30,7 @@ import { goBinaryHelperCall, goNumberLiteral, goStrictEqConst, GO_REMEDIATION_OP
 import { isPropsObjectName } from '../lib/compile-state.ts'
 import { capitalizeFieldName } from '../lib/go-naming.ts'
 import type { HigherOrderShape } from '../lib/types.ts'
+import { seedShapeAt, usesReflectiveMemberRead, type SeedShape } from '../value/static-constructor-value.ts'
 import { restBagMemberRead } from './member-and-methods.ts'
 import { lowerTemplateLiteralValue, lowerTernary } from './url-builder.ts'
 
@@ -98,8 +99,8 @@ export interface ConditionExprHost {
   isCurrentLoopRecord(name: string): boolean
   /** `len` for a known array, `bf_length` otherwise. */
   conditionLengthFn(expr: Extract<ParsedExpr, { kind: 'member' }>): 'len' | 'bf_length'
-  /** Whether `node` reads a member chain of a source-keyed state map. */
-  isSourceKeyedMapChain(node: ParsedExpr): boolean
+  /** Whether the receiver needs a source-keyed lookup. */
+  usesReflectiveMemberRead(node: ParsedExpr): boolean
   /** Whether `path` names a registered template primitive. */
   isTemplatePrimitive(path: string): boolean
   /**
@@ -175,9 +176,21 @@ export function renderFilterExpr(
   localVarMap: Map<string, string> = new Map(),
   datumField?: string,
   fieldlessParam = false,
+  seedRow?: SeedShape,
 ): string | null {
   // Every caller tests the predicate's result (`{{if}}`), so it is a test.
-  return renderFilterTest(host, expr, param, localVarMap, datumField, fieldlessParam)
+  const scopedHost = seedRow ? predicateSeedHost(host, param, seedRow) : host
+  return renderFilterTest(scopedHost, expr, param, localVarMap, datumField, fieldlessParam || seedRow?.kind === 'array')
+}
+
+function predicateSeedHost(host: ConditionExprHost, param: string, row: SeedShape): ConditionExprHost {
+  return {
+    ...host,
+    usesReflectiveMemberRead: expr => {
+      const shape = seedShapeAt(expr, node => node.kind === 'identifier' && node.name === param ? row : undefined)
+      return shape ? usesReflectiveMemberRead(shape) : host.usesReflectiveMemberRead(expr)
+    },
+  }
 }
 
 /**
@@ -360,7 +373,8 @@ function renderFilterMember(
   paramHasFields: boolean,
 ): string | null {
   // t.done -> .Done (or .Todo.Done under a wrapper struct, #2228)
-  if (paramHasFields && expr.object.kind === 'identifier' && expr.object.name === param) {
+  const reflective = host.usesReflectiveMemberRead(expr.object)
+  if (paramHasFields && expr.object.kind === 'identifier' && expr.object.name === param && !reflective) {
     if ((expr.optional || expr.computed) && expr.property !== 'length') {
       return `(${host.renderOptionalMember(paramDot, expr.property)})`
     }
@@ -407,7 +421,7 @@ function renderFilterMember(
     const read = `bf_length ${wrapIfMultiToken(obj)}`
     return expr.optional ? `(bf_ternary (bf_is_nullish ${wrapIfMultiToken(obj)}) (bf_undefined) (${read}))` : `(${read})`
   }
-  if ((expr.optional || expr.computed) && expr.property !== 'length') {
+  if (expr.optional || expr.computed || reflective || readsThroughIndex(expr.object)) {
     return `(${host.renderOptionalMember(obj, expr.property)})`
   }
   return host.optFieldRead(expr.object, expr.property, `${obj}.${capitalizeFieldName(expr.property)}`, [param])
@@ -819,8 +833,8 @@ function renderConditionMember(
   // A literal key reads by JS ToPropertyKey, not a field (#3497, #3795): it
   // takes the `bf_get` arm below, the row itself rendering as `.`.
   const keyRead = isLiteralKeyRead(expr.computed)
-  const sourceMap = host.isSourceKeyedMapChain(expr.object)
-  if (expr.object.kind === 'identifier' && host.isCurrentLoopRecord(expr.object.name) && !keyRead && !sourceMap) {
+  const reflective = host.usesReflectiveMemberRead(expr.object)
+  if (expr.object.kind === 'identifier' && host.isCurrentLoopRecord(expr.object.name) && !keyRead && !reflective) {
     return plain(host.optFieldRead(expr.object, expr.property, `.${capitalizeFieldName(expr.property)}`))
   }
 
@@ -847,7 +861,7 @@ function renderConditionMember(
   // A member of a source-keyed state map (#3353) uses the same
   // getter, as `member()` does in value position, and so does a member of
   // what an index read yields (`rows[1].n`, `readsThroughIndex`).
-  if (expr.optional || keyRead || readsThroughIndex(expr.object) || sourceMap) {
+  if (expr.optional || keyRead || readsThroughIndex(expr.object) || reflective) {
     return {
       preamble: obj.preamble,
       expr: host.renderOptionalMember(obj.expr, expr.property),

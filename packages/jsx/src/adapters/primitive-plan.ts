@@ -743,7 +743,8 @@ export type TextDisplay = 'empty' | 'display' | 'plain'
 
 export function planTextDisplay(expr: ParsedExpr, typing: ScopedOperandTyping): TextDisplay {
   const { types } = operandFacts(expr, typing)
-  if (types.has('unknown') || !types.has('boolean')) return 'plain'
+  if (types.has('unknown')) return typing.settledBooleanMember?.(expr) ? 'empty' : 'plain'
+  if (!types.has('boolean')) return 'plain'
   return [...types].every(t => t === 'boolean' || t === 'nil') ? 'empty' : 'display'
 }
 

@@ -8266,14 +8266,13 @@ export function NestedNames() {
     expect(types).not.toMatch(/User map\[string\]interface\{\}/)
   })
 
-  test('a synthesized-name collision gracefully falls back to the pre-#2674 map convention, not a regression', () => {
+  test('a synthesized-name collision falls back to a source-keyed map', () => {
     // `synthesizeStructFromSignal`'s existing collision precedent
     // (#1680, `keeps nil when the synthesised name collides with a user
     // type`), mirrored for `emitSynthPropStructs`: when the deterministic
     // name (`Row><Prop>`) is already taken by a real user type, synthesis
-    // is declined for that ONE type and it keeps the historical map
-    // fallback — SSR stays correct (`bakeInlineObjectAsGoMap` still bakes
-    // it), only the hydration-payload casing fix doesn't apply to it.
+    // is declined for that type. Its value and member reads use the
+    // source-keyed map representation.
     const adapter = new GoTemplateAdapter()
     const ir = compileToIR(`
 "use client"
@@ -8286,7 +8285,7 @@ export function NestedNames() {
   return <ul>{rows().map(({ id, user: { name } }) => <li key={id}>{name}</li>)}</ul>
 }
 `)
-    const types = adapter.generateTypes(ir)!
+    const { types, template } = adapter.generate(ir)
     // The user's own `RowUser` struct is emitted, untouched...
     expect(types).toContain('type RowUser struct {')
     expect(types).toContain('Handle string `json:"handle"`')
@@ -8294,7 +8293,8 @@ export function NestedNames() {
     // back to the map convention rather than being silently mistyped as
     // the unrelated user type.
     expect(types).toMatch(/User map\[string\]interface\{\}/)
-    expect(types).toContain('map[string]interface{}{"Name": "Ada"}')
+    expect(types).toContain('map[string]interface{}{"name": "Ada"}')
+    expect(template).toContain('bf_get $__bf_item0.User "name"')
   })
 
   test('real go-run render: bf-p carries camelCase keys for an inline array-element prop (case i)', async () => {

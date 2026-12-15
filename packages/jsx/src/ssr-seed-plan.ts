@@ -195,6 +195,12 @@ function staticSeedFor(step: { name: string; origin: 'signal' | 'memo' | 'prop' 
   return isJsonSeed(encoded) ? { ...binding, value: encoded, encoding: 'undefined-members' } : undefined
 }
 
+/** A getter or a projection of the value it returns. */
+function readsGetterValue(expr: ParsedExpr): boolean {
+  if (expr.kind === 'member' || expr.kind === 'index-access') return readsGetterValue(expr.object)
+  return expr.kind === 'call' && expr.callee.kind === 'identifier' && expr.args.length === 0
+}
+
 /** Finish the plan when the render IR supplies its transitive server reads. */
 export function finalizeSeedReads(metadata: IRMetadata, reads: ReadonlyMap<string, unknown>): void {
   const steps = metadata.ssrSeedPlan?.steps ?? []
@@ -202,13 +208,19 @@ export function finalizeSeedReads(metadata: IRMetadata, reads: ReadonlyMap<strin
   for (const [index, step] of steps.entries()) {
     if (step.kind === 'env-reader' || step.kind === 'unread') continue
     const serverRead = reads.has(`${step.origin}:${step.name}`)
-    if (step.kind !== 'refuse') {
-      step.serverRead = serverRead
-    } else if (serverRead) {
-      seeds ??= evaluateSeeds(metadata, { strict: true })
-      const proven = staticSeedFor(step, seeds, seeds[step.origin === 'signal' ? 'signals' : 'memos'].get(step.name) === undefined)
-      if (proven) steps[index] = { ...proven, serverRead, ...(step.loc && { loc: step.loc }) }
-    }
+    if (step.kind !== 'refuse') step.serverRead = serverRead
+    if (!serverRead) continue
+    const getterProjection = step.kind === 'derived' && step.origin === 'memo' && readsGetterValue(step.parsed)
+    if (step.kind !== 'refuse' && !getterProjection) continue
+
+    seeds ??= evaluateSeeds(metadata, { strict: true })
+    const proven = staticSeedFor(step, seeds, true)
+    if (!proven) continue
+    // A projected aggregate needs a concrete seed for adapters that choose
+    // member access from its stored shape. Scalar derivations keep their plan.
+    if (getterProjection && (proven.value === null || typeof proven.value !== 'object' ||
+        seeds.memos.get(step.name) === undefined)) continue
+    steps[index] = { ...proven, serverRead, ...(step.loc && { loc: step.loc }) }
   }
 }
 

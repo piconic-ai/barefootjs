@@ -47,6 +47,7 @@ import { isRowsFieldLoop, type RowsFieldSite } from '../lib/nested-rows-field.ts
 import { hasNoInputSlot, restBagOverrideFields, routesToRestBag, type ChildComponentShape } from '../lib/types.ts'
 import { loopRowType } from '../type/number-read.ts'
 import { isNillableSeedSignal, loopGetterField } from '../type/state-fields.ts'
+import { seedMember, usesReflectiveMemberRead, type SeedShape } from '../value/static-constructor-value.ts'
 import { spreadCarriedCallerKey } from '../props/props-spread.ts'
 import { derivedFieldReading } from '../props/derived-field-delivery.ts'
 
@@ -96,10 +97,9 @@ export interface LoopRenderHost {
   loopBindingStack(): Array<Map<string, string>>
   /** A destructure row frame's binding accessors. */
   destructureAccessors(): WeakMap<ScopeFrame, Map<string, string>>
-  /** Whether a receiver is reached through a getter field with source-keyed members. */
-  isSourceKeyedMapChain(node: ParsedExpr): boolean
-  /** Existing scope frames whose rows carry source-keyed maps. */
-  readonly sourceMapRowFrames: WeakSet<ScopeFrame>
+  /** The representation of a settled loop source or row read. */
+  seedShapeOf(node: ParsedExpr): SeedShape | undefined
+  readonly seedRowBindings: WeakMap<ScopeFrame, ReadonlyMap<string, SeedShape>>
   /** `accessor` (of the row binding `name`) as its JS value (`bf_js`) when it may read a `bf.Opt[T]` row field. */
   optBindingRead(name: string, accessor: string): string
   /** Whether `expr` reads a generated struct's `bf.Opt[T]` field (a row's `r.tags`, or a destructured binding of one). */
@@ -429,9 +429,9 @@ function renderLoopRow(
     loop.iterationShape === 'keys' ? { ...loop, param: '', index: loop.param } : { ...loop, rowType }
   const prevScope = host.scope()
   const rowsLoop = isRowsFieldLoop(loop, prevScope)
-  const sourceMapRows = !rowsLoop && loop.arrayParsed !== undefined && host.isSourceKeyedMapChain(loop.arrayParsed)
+  const seedRow = !rowsLoop && loop.arrayParsed ? seedMember(host.seedShapeOf(loop.arrayParsed), null) : undefined
   host.setScope(prevScope.enterLoopRow(scopeLoop))
-  if (sourceMapRows) registerSourceMapRow(host, loop)
+  if (seedRow) registerSeedRow(host, loop, seedRow)
   // Track Go template loop variables. The range *index* variable needs
   // `$name` notation and goes on `loopVarRefCount` (the range *value*
   // variable's dot-context resolution now comes from `scope` above).
@@ -451,7 +451,7 @@ function renderLoopRow(
   }
   const outerDestructureRangeVar = host.innermostDestructureRangeVar()
   host.setInnermostDestructureRangeVar(supportableDestructure ? rangeValue : null)
-  const pushedBindingMap = bindLoopRowVars(host, loop, supportableDestructure, param, rangeIndex, rangeValue, addedLoopVars)
+  const pushedBindingMap = bindLoopRowVars(host, loop, supportableDestructure, param, rangeIndex, rangeValue, addedLoopVars, seedRow)
   // Tell the loop-body component renderer whether this is a scalar-item loop,
   // so its `bf_tmpl` companion is fed `.BfLoopItem` instead of `.`. Pushed
   // around the body render only; mirrors the wrapper/constructor
@@ -512,10 +512,19 @@ function renderLoopRow(
   return { rowType, preambleAssignments, children, itemMarker, rowPath }
 }
 
-function registerSourceMapRow(host: LoopRenderHost, loop: IRLoop): void {
-  const name = loop.paramBindings?.[0]?.name ?? loop.param
-  const row = host.scope().lookup(name)
-  if (row?.depth === 0) host.sourceMapRowFrames.add(row.frame)
+function registerSeedRow(host: LoopRenderHost, loop: IRLoop, shape: SeedShape): void {
+  const hit = host.scope().lookup(loop.paramBindings?.[0]?.name ?? loop.param)
+  if (hit?.depth !== 0 || loop.iterationShape === 'keys') return
+  const bindings = new Map<string, SeedShape>()
+  if (!loop.paramBindings?.length) bindings.set(loop.param, shape)
+  for (const binding of loop.paramBindings ?? []) {
+    const member = (binding.segments ?? []).reduce<SeedShape | undefined>(
+      (current, segment) => seedMember(current, segment.kind === 'field' ? segment.key : String(segment.index)),
+      shape,
+    )
+    if (member) bindings.set(binding.name, member)
+  }
+  host.seedRowBindings.set(hit.frame, bindings)
 }
 
 /**
@@ -531,13 +540,11 @@ function bindLoopRowVars(
   rangeIndex: string,
   rangeValue: string,
   addedLoopVars: string[],
+  seedRow: SeedShape | undefined,
 ): boolean {
   if (supportableDestructure) {
     // Bindings resolve against the synthetic `$__bf_item` range var.
-    const firstBinding = loop.paramBindings?.[0]
-    const sourceMap = firstBinding !== undefined &&
-      host.isSourceKeyedMapChain({ kind: 'identifier', name: firstBinding.name })
-    const built = buildDestructureBindingMap(loop, rangeValue, sourceMap)
+    const built = buildDestructureBindingMap(loop, rangeValue, seedRow)
     // A binding to a `bf.Opt[T]` row field reads its JS value (`bf_js`).
     for (const b of loop.paramBindings ?? []) {
       const accessor = built.bindings.get(b.name)
@@ -653,12 +660,14 @@ function filterCondition(
     host.setFilterCaptureAliases(new Map([...prevAliases, ...captureAliases]))
     try {
       const predicate = filterPredicate.predicate
+      const shape = !datumField && loop.arrayParsed ? seedMember(host.seedShapeOf(loop.arrayParsed), null) : undefined
       filterCond = host.withPredicateRow(filterPredicate.param, rowType, () => renderPredicateCondition(
         host,
         predicate,
         filterPredicate.param,
         datumField,
         isFieldlessLoopRow(host, loop, rowType),
+        shape,
       ))
     } finally {
       host.setFilterCaptureAliases(prevAliases)
@@ -892,8 +901,8 @@ function wrapperDatumField(host: LoopRenderHost, loop: {
  * `html/template` can't resolve on the wrapper Props struct. `undefined` for
  * a non-wrapper (plain-element-body) loop, where `.` already IS the datum.
  */
-function renderPredicateCondition(host: LoopRenderHost, pred: ParsedExpr, param: string, datumField?: string | null, fieldlessParam = false): string {
-  return renderFilterExpr(host.conditionExprHost, pred, param, new Map(), datumField ?? undefined, fieldlessParam) ?? 'false'
+function renderPredicateCondition(host: LoopRenderHost, pred: ParsedExpr, param: string, datumField?: string | null, fieldlessParam = false, shape?: SeedShape): string {
+  return renderFilterExpr(host.conditionExprHost, pred, param, new Map(), datumField ?? undefined, fieldlessParam, shape) ?? 'false'
 }
 
 /**
@@ -919,7 +928,7 @@ function renderPredicateCondition(host: LoopRenderHost, pred: ParsedExpr, param:
 function buildDestructureBindingMap(
   loop: IRLoop,
   rangeVar: string,
-  sourceMap: boolean,
+  seedRow: SeedShape | undefined,
 ): {
   bindings: Map<string, string>
   restExcludes: Map<string, { parent: string; excludeKeys: string[] }>
@@ -928,7 +937,7 @@ function buildDestructureBindingMap(
   const restExcludes = new Map<string, { parent: string; excludeKeys: string[] }>()
   const base = `$${rangeVar}`
   for (const b of loop.paramBindings ?? []) {
-    const parent = sourceMap ? sourceMapSegmentAccessor(base, b.segments ?? []) : buildSegmentAccessor(base, b.segments ?? [])
+    const parent = buildSegmentAccessor(base, b.segments ?? [], seedRow)
     if (!b.rest) {
       bindings.set(b.name, parent)
     } else if (b.rest.kind === 'array') {
@@ -939,13 +948,6 @@ function buildDestructureBindingMap(
     }
   }
   return { bindings, restExcludes }
-}
-
-function sourceMapSegmentAccessor(base: string, segments: readonly LoopBindingPathSegment[]): string {
-  return segments.reduce((read, segment) => {
-    const key = segment.kind === 'field' ? JSON.stringify(segment.key) : segment.index
-    return `(bf_get ${read} ${key})`
-  }, base)
 }
 
 /**
@@ -961,10 +963,14 @@ function sourceMapSegmentAccessor(base: string, segments: readonly LoopBindingPa
  * following step or an outer composition (`len (...)`) can't swallow it as
  * extra call arguments.
  */
-function buildSegmentAccessor(base: string, segments: readonly LoopBindingPathSegment[]): string {
+function buildSegmentAccessor(base: string, segments: readonly LoopBindingPathSegment[], shape?: SeedShape): string {
   let acc = base
   for (const seg of segments) {
-    acc = seg.kind === 'field' ? `${acc}.${goFieldNameForKey(seg.key)}` : `(index ${acc} ${seg.index})`
+    const key = seg.kind === 'field' ? seg.key : String(seg.index)
+    acc = usesReflectiveMemberRead(shape)
+      ? `(bf_get ${acc} ${JSON.stringify(key)})`
+      : seg.kind === 'field' ? `${acc}.${goFieldNameForKey(seg.key)}` : `(index ${acc} ${seg.index})`
+    shape = seedMember(shape, key)
   }
   return acc
 }

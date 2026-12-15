@@ -40,7 +40,7 @@ import {
 import { embeddedPropMemberChain } from '../value/prop-member-seed.ts'
 import { appliesDefaultOnNil, defaultedBindingGo, evaluatedDefaultBindingGo, isConcreteStringPropField, resolvePropGoType } from '../props/prop-types.ts'
 import { BOXED_CONSTRUCTOR_VALUE, constructorSeed, type ConstructorDestination } from '../value/static-constructor-value.ts'
-import { signalConstructorSeed } from '../type/state-fields.ts'
+import { getterFieldRepresentation, signalConstructorSeed } from '../type/state-fields.ts'
 import { typeInfoToGo } from '../type/type-codegen.ts'
 import { parsedLiteralToGo } from '../value/parsed-literal-to-go.ts'
 import { computeTemplateLiteralMemoInitialValue } from './template-interp.ts'
@@ -648,6 +648,8 @@ function evalEnvValueGo(
   propFallbackVars: ReadonlyMap<string, PropFallbackVar>,
   resolving: ReadonlySet<string>,
 ): string | null {
+  const field = getterFieldRepresentation(ctx, name)
+  if (field?.aggregate !== undefined) return field.forward(propFallbackVars, BOXED_CONSTRUCTOR_VALUE, true)
   let goExpr: string | null = null
   const signal = signals.find(s => s.getter === name)
   const memo = (ctx.state.currentMemos ?? []).find(m => m.name === name)

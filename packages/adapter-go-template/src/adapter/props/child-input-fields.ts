@@ -48,7 +48,7 @@ import { hasNoInputSlot, objectBakeTargetFor, routesToRestBag } from '../lib/typ
 import { evaluateChildPropValue, evaluateUntypedChildPropValue, resolveLocalGetterAsGo, templatePartsToGoCode, unboxNillablePropRef } from '../value/child-prop-value.ts'
 import { parsedLiteralToGo } from '../value/parsed-literal-to-go.ts'
 import { objectLiteralToGoComposite, unboxToGoScalar } from '../value/value-lowering.ts'
-import { getterFieldRepresentation, signalConstructorSeed } from '../type/state-fields.ts'
+import { forwardSettledMember, getterFieldRepresentation, signalConstructorSeed } from '../type/state-fields.ts'
 import { BOXED_CONSTRUCTOR_VALUE, type ConstructorDestination } from '../value/static-constructor-value.ts'
 import { isOptInputParam } from './input-opt.ts'
 import { finalPropWriters, isFinalPropWriter, isPropsObjectSpread, resolvePropsSpreadCall } from './props-spread.ts'
@@ -523,6 +523,8 @@ function resolveChildPropSeed(
   const nillable = childShape?.nillableParamNames.has(name) ?? false
   const destination = childInputDestination(childShape, name)
   const keepsNil = nillable || (childShape?.optParamNames.has(name) ?? false)
+  const memberSeed = parsed && forwardSettledMember(host.ctx, parsed, destination)
+  if (memberSeed !== undefined && memberSeed !== null) return memberSeed
   const getter = parsed?.kind === 'identifier' ? parsed.name : parsed && getterCallName(parsed)
   const signal = signals.find(signal => signal.getter === getter)
   if (signal) {
