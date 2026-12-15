@@ -39,9 +39,8 @@ function destinationGoType(destination: ConstructorDestination): string {
 
 /**
  * Preserve working Go lowering and use the settled value when lowering
- * drops the seed. Callers can require the settled value when the destination
- * needs its own representation. Numeric operands and closed numeric
- * computations need the settled JS double for Go arithmetic.
+ * drops the seed. Numeric operands and closed numeric computations need
+ * the settled JS double before participating in further Go arithmetic.
  */
 export function constructorSeed(
   ctx: GoEmitContext,
@@ -49,15 +48,14 @@ export function constructorSeed(
   name: string,
   destination: ConstructorDestination,
   lower: (onDrop: () => void) => string | null,
-  { record = true, roundNumber = false, preferSettled = false } = {},
+  { record = true, roundNumber = false } = {},
 ): string | null {
   const before = ctx.state.errors.length
   let dropped = false
   const step = staticSeedStep(ctx, origin, name)
   const goType = destinationGoType(destination)
   const numeric = typeof step?.value === 'number'
-  const useSettled = (preferSettled && step?.serverRead) ||
-    (numeric && (roundNumber || destination.kind === 'arithmetic' || (goType === 'int' && step.serverRead)))
+  const useSettled = numeric && (roundNumber || destination.kind === 'arithmetic' || (goType === 'int' && step.serverRead))
   const legacy = useSettled ? null : lower(() => { dropped = true })
   if (!useSettled && ((!dropped && legacy !== null) || !step?.serverRead)) {
     if (record) ctx.state.recordSeed(origin, name, dropped || legacy === null, before)

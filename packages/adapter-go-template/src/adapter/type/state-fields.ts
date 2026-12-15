@@ -625,7 +625,6 @@ interface SignalSeedLowering {
   record?: boolean
   bakeType?: TypeInfo
   literalOnly?: boolean
-  preferSettled?: boolean
   lower?: (signal: StateSignal, onDrop: () => void) => string | null
 }
 
@@ -646,7 +645,7 @@ export function signalConstructorSeed(
   return constructorSeed(
     ctx, 'signal', signal.getter, destination,
     onDrop => lowerSignalSeed(ctx, signal, propsParams, propFallbackVars, lowering, onDrop),
-    { record: lowering.record ?? false, roundNumber, preferSettled: lowering.preferSettled },
+    { record: lowering.record ?? false, roundNumber },
   )
 }
 

@@ -31,8 +31,6 @@ import type { GoEmitContext } from '../emit-context.ts'
 import { restBagBinding, restBagField, type SpreadSlotInfo } from '../lib/types.ts'
 import { capitalizeFieldName } from '../lib/go-naming.ts'
 import { resolvePropGoType } from '../props/prop-types.ts'
-import { getterCallName } from '../memo/memo-seed-shape.ts'
-import { signalConstructorSeed } from '../type/state-fields.ts'
 
 /** A raw top-level intrinsic-element spread attr, before bag-source classification. */
 interface RawSpreadAttr {
@@ -265,16 +263,17 @@ export function buildSpreadInitializer(
   const conditionalTree = parsed ?? parseExpression(trimmed)
   const conditional = buildConditionalSpreadInitializer(ctx, conditionalTree, ir)
   if (conditional !== undefined) return conditional
-  const getter = getterCallName(conditionalTree)
-  if (getter) {
-    const signal = ir.metadata.signals.find(s => s.getter === getter)
-    // A generic settled map does not implement intrinsic spread semantics.
-    // Leave unsupported bags to the caller's BF101.
+  // Signal-getter call `attrs()` — translate the signal's object literal to a
+  // Go map literal.
+  const callMatch = /^([a-zA-Z_][a-zA-Z0-9_]*)\s*\(\s*\)$/.exec(trimmed)
+  if (callMatch) {
+    const getterName = callMatch[1]
+    const signal = ir.metadata.signals.find(s => s.getter === getterName)
+    // Keep the direct literal lowering. Settled values have no spread seed;
+    // an unsupported initializer falls through to the caller's BF101.
     if (signal && signal.initialValue) {
       const goMap = parsedObjectLiteralToGoMap(signal.parsed)
-      if (goMap) return signalConstructorSeed(ctx, signal, ir.metadata.propsParams, new Map(), {
-        kind: 'field', goType: 'map[string]any',
-      }, { literalOnly: true, lower: () => goMap })
+      if (goMap) return goMap
     }
     return null
   }

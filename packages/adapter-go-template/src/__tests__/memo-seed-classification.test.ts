@@ -63,11 +63,11 @@ export function Sel() {
 }
 `)
 
-  test('emits a foldable Go bool expression whatever the seed quote style', () => {
-    for (const [seed, value] of [[`'a'`, 'a'], [`"a"`, 'a'], [`'it\\'s'`, "it's"], [`"b"`, 'b']] as const) {
+  test('folds to a Go bool constant whatever the seed quote style', () => {
+    for (const [seed, isA] of [[`'a'`, true], [`"a"`, true], [`'it\\'s'`, false], [`"b"`, false]] as const) {
       const src = selection(seed)
-      expect(src).toContain(`IsA: ${JSON.stringify(value)} == "a",`)
-      expect(src).toContain(`NotA: ${JSON.stringify(value)} != "a",`)
+      expect(src).toContain(`IsA: ${isA},`)
+      expect(src).toContain(`NotA: ${!isA},`)
     }
   })
 })

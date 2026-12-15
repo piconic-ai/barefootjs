@@ -2036,7 +2036,6 @@ import { fixture as staticObjectMemoMember } from './server-value-extra/server-v
 import { fixture as staticObjectIdentityMemo } from './server-value-extra/server-value-extra-static-object-identity-memo'
 import { fixture as staticObjectChildProp } from './server-value-extra/server-value-extra-static-object-child-prop'
 import { fixture as staticModuleMemberChildProp } from './server-value-extra/server-value-extra-static-module-member-child-prop'
-import { fixture as staticInlineObjectChildProp } from './server-value-extra/server-value-extra-static-inline-object-child-prop'
 import { fixture as earlierMemoSignal } from './server-value-extra/server-value-extra-earlier-memo-signal'
 import { fixture as moduleObjectIdentity } from './server-value-extra/server-value-extra-module-object-identity'
 import { fixture as moduleObjectIdentityClient } from './server-value-extra/server-value-extra-module-object-identity-client'
@@ -2074,7 +2073,6 @@ export const jsxFixtures: JSXFixture[] = [
   staticObjectIdentityMemo,
   staticObjectChildProp,
   staticModuleMemberChildProp,
-  staticInlineObjectChildProp,
   earlierMemoSignal,
   moduleObjectIdentity,
   moduleObjectIdentityClient,

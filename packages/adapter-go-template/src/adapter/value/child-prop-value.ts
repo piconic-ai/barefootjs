@@ -184,10 +184,19 @@ export function evaluateChildPropValue(
 }
 
 /**
- * Resolve a local signal or memo used as a bare getter or a zero-argument
- * call. Return null when the name is unknown or the destination cannot carry
- * its constructor value. Memos can read the same hoisted prop fallbacks as
- * direct signal reads.
+ * Resolve a BARE getter name (a local signal or memo, e.g. `count` in
+ * `<Display value={count} />`) against this component's own constructor-
+ * time seeding — the SAME value the CALLED form (`count()`) already bakes
+ * in `resolveDynamicPropValue`'s `getterMatch` branch, and the signal's own
+ * top-level field (`signalConstructorSeed`). `null` when `name` doesn't name a
+ * local signal or memo at all (the caller then tries other resolutions —
+ * a passthrough prop, or gives up and omits the field).
+ *
+ * A memo forwards through `computeMemoInitialValueOrNull` with the REAL
+ * `propFallbackVars` (not `undefined`, unlike this function's one caller
+ * used to pass) so a memo over a `props.X ?? N`-seeded signal sees the
+ * hoisted var too — a strict improvement, not a behavior change for any
+ * memo that doesn't reference such a signal.
  */
 export function resolveLocalGetterAsGo(
   ctx: GoEmitContext,
@@ -197,11 +206,11 @@ export function resolveLocalGetterAsGo(
   propsParams: { name: string; sourceName?: string }[],
   propFallbackVars: ReadonlyMap<string, PropFallbackVar>,
   destination: ConstructorDestination,
-  { nillable = false, preferSettled = false } = {},
+  nillableDest = false,
 ): string | null {
   const signal = signals.find(s => s.getter === name)
   if (signal) return signalConstructorSeed(ctx, signal, propsParams, propFallbackVars, destination, {
-    nillable, preferSettled, bakeType: signal.type,
+    nillable: nillableDest, bakeType: signal.type,
   })
 
   const memo = memos.find(m => m.name === name)
@@ -210,7 +219,7 @@ export function resolveLocalGetterAsGo(
       ctx.state.hoistedMemoLocals.get(memo.name) ??
       constructorSeed(ctx, 'memo', memo.name, destination, () =>
         computeMemoInitialValueOrNull(ctx, memo, signals, propsParams, propFallbackVars, new Set([memo.name]), destination),
-        { record: false, preferSettled })
+      { record: false })
     )
   }
 
