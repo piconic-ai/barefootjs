@@ -942,21 +942,9 @@
               ]
             },
             {
-              "fixture": "data-table-filtering-demo",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            },
-            {
               "fixture": "destructure-default-body-mutated-memo",
               "limitations": [
                 "body-statement-write-read-as-declared"
-              ]
-            },
-            {
-              "fixture": "destructure-default-param-array-signal-seed",
-              "limitations": [
-                "array-default-element-signal-seed"
               ]
             },
             {
@@ -4066,33 +4054,9 @@
               ]
             },
             {
-              "fixture": "data-table-filtering-demo",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            },
-            {
-              "fixture": "destructure-default-body-renamed-computed-array",
-              "limitations": [
-                "destructure-default-computed-array"
-              ]
-            },
-            {
               "fixture": "destructure-default-local-const-signal-seed",
               "limitations": [
                 "body-destructure-computed-default-signal-seed"
-              ]
-            },
-            {
-              "fixture": "destructure-default-param-computed-array",
-              "limitations": [
-                "destructure-default-computed-array"
-              ]
-            },
-            {
-              "fixture": "destructure-default-param-method-call",
-              "limitations": [
-                "destructure-default-literal-method-call"
               ]
             },
             {
@@ -4150,15 +4114,21 @@
               ]
             },
             {
-              "fixture": "server-value-child-prop-at-or",
+              "fixture": "server-value-extra-go-rule-child-prop-refusal",
               "limitations": [
-                "static-seed-fallback-over-unresolved"
+                "go-constructor-child-prop"
               ]
             },
             {
-              "fixture": "server-value-memo-body-at-or",
+              "fixture": "server-value-extra-go-rule-memo-refusal",
               "limitations": [
-                "static-seed-fallback-over-unresolved"
+                "go-constructor-nested-method"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-signal-refusal",
+              "limitations": [
+                "go-constructor-nested-method"
               ]
             },
             {
@@ -4174,12 +4144,6 @@
               ]
             },
             {
-              "fixture": "server-value-signal-seed-at-or",
-              "limitations": [
-                "static-seed-fallback-over-unresolved"
-              ]
-            },
-            {
               "fixture": "signal-seed-arrow-parameter-default",
               "limitations": [
                 "arrow-parameter-default-ignored"
@@ -4189,12 +4153,6 @@
               "fixture": "sort-opaque-comparator",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "static-seed-unresolved-left-or",
-              "limitations": [
-                "static-seed-fallback-over-unresolved"
               ]
             },
             {
@@ -5939,12 +5897,6 @@
               ]
             },
             {
-              "fixture": "data-table-filtering-demo",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            },
-            {
               "fixture": "destructure-default-body-mutated-memo",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -6209,18 +6161,6 @@
               ]
             },
             {
-              "fixture": "optional-chain-signal-seed",
-              "limitations": [
-                "signal-seed-local-helper-member-read"
-              ]
-            },
-            {
-              "fixture": "optional-chain-signal-seed-index",
-              "limitations": [
-                "signal-seed-local-helper-member-read"
-              ]
-            },
-            {
               "fixture": "preamble-cells",
               "limitations": [
                 "statement-body-callback"
@@ -6278,12 +6218,6 @@
               "fixture": "server-value-extra-provider-getter-refusal",
               "limitations": [
                 "provider-unlowerable-seed"
-              ]
-            },
-            {
-              "fixture": "server-value-extra-provider-getter-seed",
-              "limitations": [
-                "go-provider-value-consumer-empty"
               ]
             },
             {
@@ -9834,12 +9768,6 @@
               ]
             },
             {
-              "fixture": "data-table-filtering-demo",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            },
-            {
               "fixture": "destructure-default-body-mutated-memo",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -10140,12 +10068,6 @@
               ]
             },
             {
-              "fixture": "server-value-extra-earlier-memo-signal",
-              "limitations": [
-                "signal-seed-earlier-memo"
-              ]
-            },
-            {
               "fixture": "server-value-extra-module-loose-array-equality",
               "limitations": [
                 "unbound-name"
@@ -10161,18 +10083,6 @@
               "fixture": "server-value-extra-module-object-identity",
               "limitations": [
                 "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-extra-provider-field-seed",
-              "limitations": [
-                "go-provider-value-consumer-empty"
-              ]
-            },
-            {
-              "fixture": "server-value-extra-provider-getter-seed",
-              "limitations": [
-                "go-provider-value-consumer-empty"
               ]
             },
             {
@@ -14623,12 +14533,6 @@
               ]
             },
             {
-              "fixture": "children-body-default-nullish-seed",
-              "limitations": [
-                "body-default-children-read-into-state"
-              ]
-            },
-            {
               "fixture": "children-dynamic-read-into-state",
               "limitations": [
                 "template-time-children-read-into-state"
@@ -14743,12 +14647,6 @@
               ]
             },
             {
-              "fixture": "data-table-filtering-demo",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            },
-            {
               "fixture": "date-intersection-nested-narrowing",
               "limitations": [
                 "go-nested-inherited-date-member"
@@ -14776,12 +14674,6 @@
               "fixture": "destructure-default-local-const-signal-seed",
               "limitations": [
                 "body-destructure-computed-default-signal-seed"
-              ]
-            },
-            {
-              "fixture": "destructure-default-param-array-signal-seed",
-              "limitations": [
-                "array-default-element-signal-seed"
               ]
             },
             {
@@ -15427,18 +15319,6 @@
               ]
             },
             {
-              "fixture": "optional-chain-signal-seed",
-              "limitations": [
-                "signal-seed-local-helper-member-read"
-              ]
-            },
-            {
-              "fixture": "optional-chain-signal-seed-index",
-              "limitations": [
-                "signal-seed-local-helper-member-read"
-              ]
-            },
-            {
               "fixture": "optional-object-prop-member-signal-seed",
               "limitations": [
                 "prop-member-chain-signal-seed"
@@ -15589,9 +15469,15 @@
               ]
             },
             {
-              "fixture": "server-value-extra-earlier-memo-signal",
+              "fixture": "server-value-extra-go-rule-memo-refusal",
               "limitations": [
-                "signal-seed-earlier-memo"
+                "go-constructor-nested-method"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-signal-refusal",
+              "limitations": [
+                "go-constructor-nested-method"
               ]
             },
             {
@@ -15613,12 +15499,6 @@
               ]
             },
             {
-              "fixture": "server-value-extra-module-record-truthiness",
-              "limitations": [
-                "module-record-prop-lookup"
-              ]
-            },
-            {
               "fixture": "server-value-extra-provider-context",
               "limitations": [
                 "unbound-name"
@@ -15631,27 +15511,9 @@
               ]
             },
             {
-              "fixture": "server-value-extra-provider-field-seed",
-              "limitations": [
-                "go-provider-value-consumer-empty"
-              ]
-            },
-            {
               "fixture": "server-value-extra-provider-getter-refusal",
               "limitations": [
                 "provider-unlowerable-seed"
-              ]
-            },
-            {
-              "fixture": "server-value-extra-provider-getter-seed",
-              "limitations": [
-                "go-provider-value-consumer-empty"
-              ]
-            },
-            {
-              "fixture": "server-value-extra-static-inline-object-child-prop",
-              "limitations": [
-                "go-inline-object-settled-getter-omitted"
               ]
             },
             {
@@ -15676,12 +15538,6 @@
               "fixture": "server-value-filter-predicate-memo",
               "limitations": [
                 "statement-body"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-at-or",
-              "limitations": [
-                "static-seed-fallback-over-unresolved"
               ]
             },
             {
@@ -15745,12 +15601,6 @@
               ]
             },
             {
-              "fixture": "server-value-signal-seed-at-or",
-              "limitations": [
-                "static-seed-fallback-over-unresolved"
-              ]
-            },
-            {
               "fixture": "server-value-signal-seed-date-day",
               "limitations": [
                 "unsupported-shape"
@@ -15784,12 +15634,6 @@
               "fixture": "server-value-signal-seed-module-helper-argument",
               "limitations": [
                 "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-module-record-prop",
-              "limitations": [
-                "module-record-prop-lookup"
               ]
             },
             {
@@ -15916,12 +15760,6 @@
               "fixture": "static-loop-row-child-signal-prop",
               "limitations": [
                 "static-literal-loop-component-row"
-              ]
-            },
-            {
-              "fixture": "static-seed-unresolved-left-or",
-              "limitations": [
-                "static-seed-fallback-over-unresolved"
               ]
             },
             {
@@ -22706,12 +22544,6 @@
               ]
             },
             {
-              "fixture": "data-table-filtering-demo",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            },
-            {
               "fixture": "filter-predicate-shape-loop",
               "limitations": [
                 "unlowerable-loop-filter-predicate"
@@ -22841,12 +22673,6 @@
               "fixture": "server-value-extra-module-object-identity",
               "limitations": [
                 "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-extra-module-record-truthiness",
-              "limitations": [
-                "module-record-prop-lookup"
               ]
             },
             {
@@ -26811,12 +26637,6 @@
               ]
             },
             {
-              "fixture": "children-body-default-nullish-seed",
-              "limitations": [
-                "body-default-children-read-into-state"
-              ]
-            },
-            {
               "fixture": "children-dynamic-read-into-state",
               "limitations": [
                 "template-time-children-read-into-state"
@@ -26955,12 +26775,6 @@
               ]
             },
             {
-              "fixture": "data-table-filtering-demo",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            },
-            {
               "fixture": "date-intersection-nested-narrowing",
               "limitations": [
                 "go-nested-inherited-date-member"
@@ -26985,12 +26799,6 @@
               ]
             },
             {
-              "fixture": "destructure-default-body-renamed-computed-array",
-              "limitations": [
-                "destructure-default-computed-array"
-              ]
-            },
-            {
               "fixture": "destructure-default-earlier-assignment",
               "limitations": [
                 "destructure-default-assigns-earlier-binding"
@@ -27003,18 +26811,6 @@
               ]
             },
             {
-              "fixture": "destructure-default-param-array-signal-seed",
-              "limitations": [
-                "array-default-element-signal-seed"
-              ]
-            },
-            {
-              "fixture": "destructure-default-param-computed-array",
-              "limitations": [
-                "destructure-default-computed-array"
-              ]
-            },
-            {
               "fixture": "destructure-default-param-inlined-const-identity",
               "limitations": [
                 "array-equality-through-inlined-const"
@@ -27024,12 +26820,6 @@
               "fixture": "destructure-default-param-inlined-const-identity-reads",
               "limitations": [
                 "array-self-equality"
-              ]
-            },
-            {
-              "fixture": "destructure-default-param-method-call",
-              "limitations": [
-                "destructure-default-literal-method-call"
               ]
             },
             {
@@ -27885,18 +27675,6 @@
               ]
             },
             {
-              "fixture": "optional-chain-signal-seed",
-              "limitations": [
-                "signal-seed-local-helper-member-read"
-              ]
-            },
-            {
-              "fixture": "optional-chain-signal-seed-index",
-              "limitations": [
-                "signal-seed-local-helper-member-read"
-              ]
-            },
-            {
               "fixture": "optional-object-prop-member-signal-seed",
               "limitations": [
                 "prop-member-chain-signal-seed"
@@ -28053,12 +27831,6 @@
               ]
             },
             {
-              "fixture": "server-value-child-prop-at-or",
-              "limitations": [
-                "static-seed-fallback-over-unresolved"
-              ]
-            },
-            {
               "fixture": "server-value-child-prop-typeof-out-of-vocabulary",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -28131,9 +27903,21 @@
               ]
             },
             {
-              "fixture": "server-value-extra-earlier-memo-signal",
+              "fixture": "server-value-extra-go-rule-child-prop-refusal",
               "limitations": [
-                "signal-seed-earlier-memo"
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-memo-refusal",
+              "limitations": [
+                "go-constructor-nested-method"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-signal-refusal",
+              "limitations": [
+                "go-constructor-nested-method"
               ]
             },
             {
@@ -28155,12 +27939,6 @@
               ]
             },
             {
-              "fixture": "server-value-extra-module-record-truthiness",
-              "limitations": [
-                "module-record-prop-lookup"
-              ]
-            },
-            {
               "fixture": "server-value-extra-provider-context",
               "limitations": [
                 "unbound-name"
@@ -28173,27 +27951,9 @@
               ]
             },
             {
-              "fixture": "server-value-extra-provider-field-seed",
-              "limitations": [
-                "go-provider-value-consumer-empty"
-              ]
-            },
-            {
               "fixture": "server-value-extra-provider-getter-refusal",
               "limitations": [
                 "provider-unlowerable-seed"
-              ]
-            },
-            {
-              "fixture": "server-value-extra-provider-getter-seed",
-              "limitations": [
-                "go-provider-value-consumer-empty"
-              ]
-            },
-            {
-              "fixture": "server-value-extra-static-inline-object-child-prop",
-              "limitations": [
-                "go-inline-object-settled-getter-omitted"
               ]
             },
             {
@@ -28218,12 +27978,6 @@
               "fixture": "server-value-filter-predicate-memo",
               "limitations": [
                 "statement-body"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-at-or",
-              "limitations": [
-                "static-seed-fallback-over-unresolved"
               ]
             },
             {
@@ -28287,12 +28041,6 @@
               ]
             },
             {
-              "fixture": "server-value-signal-seed-at-or",
-              "limitations": [
-                "static-seed-fallback-over-unresolved"
-              ]
-            },
-            {
               "fixture": "server-value-signal-seed-date-day",
               "limitations": [
                 "unsupported-shape"
@@ -28326,12 +28074,6 @@
               "fixture": "server-value-signal-seed-module-helper-argument",
               "limitations": [
                 "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-module-record-prop",
-              "limitations": [
-                "module-record-prop-lookup"
               ]
             },
             {
@@ -28554,12 +28296,6 @@
               "fixture": "static-loop-row-child-signal-prop",
               "limitations": [
                 "static-literal-loop-component-row"
-              ]
-            },
-            {
-              "fixture": "static-seed-unresolved-left-or",
-              "limitations": [
-                "static-seed-fallback-over-unresolved"
               ]
             },
             {
@@ -37207,12 +36943,6 @@
         "go-template": {
           "gaps": [
             {
-              "fixture": "data-table-filtering-demo",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            },
-            {
               "fixture": "index-read-capitalised-key-only",
               "limitations": [
                 "index-read-capitalised-key-only"
@@ -37249,27 +36979,9 @@
               ]
             },
             {
-              "fixture": "optional-chain-signal-seed-index",
-              "limitations": [
-                "signal-seed-local-helper-member-read"
-              ]
-            },
-            {
               "fixture": "record-const-index-inherited-key",
               "limitations": [
                 "record-const-index-unknown-keys"
-              ]
-            },
-            {
-              "fixture": "server-value-extra-module-record-truthiness",
-              "limitations": [
-                "module-record-prop-lookup"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-module-record-prop",
-              "limitations": [
-                "module-record-prop-lookup"
               ]
             },
             {
@@ -39926,12 +39638,6 @@
               ]
             },
             {
-              "fixture": "children-body-default-nullish-seed",
-              "limitations": [
-                "body-default-children-read-into-state"
-              ]
-            },
-            {
               "fixture": "children-dynamic-read-into-state",
               "limitations": [
                 "template-time-children-read-into-state"
@@ -40046,21 +39752,9 @@
               ]
             },
             {
-              "fixture": "data-table-filtering-demo",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            },
-            {
               "fixture": "destructure-default-body-mutated-memo",
               "limitations": [
                 "body-statement-write-read-as-declared"
-              ]
-            },
-            {
-              "fixture": "destructure-default-body-renamed-computed-array",
-              "limitations": [
-                "destructure-default-computed-array"
               ]
             },
             {
@@ -40076,18 +39770,6 @@
               ]
             },
             {
-              "fixture": "destructure-default-param-array-signal-seed",
-              "limitations": [
-                "array-default-element-signal-seed"
-              ]
-            },
-            {
-              "fixture": "destructure-default-param-computed-array",
-              "limitations": [
-                "destructure-default-computed-array"
-              ]
-            },
-            {
               "fixture": "destructure-default-param-inlined-const-identity",
               "limitations": [
                 "array-equality-through-inlined-const"
@@ -40097,12 +39779,6 @@
               "fixture": "destructure-default-param-inlined-const-identity-reads",
               "limitations": [
                 "array-self-equality"
-              ]
-            },
-            {
-              "fixture": "destructure-default-param-method-call",
-              "limitations": [
-                "destructure-default-literal-method-call"
               ]
             },
             {
@@ -40766,18 +40442,6 @@
               ]
             },
             {
-              "fixture": "optional-chain-signal-seed",
-              "limitations": [
-                "signal-seed-local-helper-member-read"
-              ]
-            },
-            {
-              "fixture": "optional-chain-signal-seed-index",
-              "limitations": [
-                "signal-seed-local-helper-member-read"
-              ]
-            },
-            {
               "fixture": "optional-object-prop-member-signal-seed",
               "limitations": [
                 "prop-member-chain-signal-seed"
@@ -40898,12 +40562,6 @@
               ]
             },
             {
-              "fixture": "server-value-child-prop-at-or",
-              "limitations": [
-                "static-seed-fallback-over-unresolved"
-              ]
-            },
-            {
               "fixture": "server-value-component-const-imported-helper",
               "limitations": [
                 "imported-helper-initial-value"
@@ -40946,9 +40604,21 @@
               ]
             },
             {
-              "fixture": "server-value-extra-earlier-memo-signal",
+              "fixture": "server-value-extra-go-rule-child-prop-refusal",
               "limitations": [
-                "signal-seed-earlier-memo"
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-memo-refusal",
+              "limitations": [
+                "go-constructor-nested-method"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-signal-refusal",
+              "limitations": [
+                "go-constructor-nested-method"
               ]
             },
             {
@@ -40970,12 +40640,6 @@
               ]
             },
             {
-              "fixture": "server-value-extra-module-record-truthiness",
-              "limitations": [
-                "module-record-prop-lookup"
-              ]
-            },
-            {
               "fixture": "server-value-extra-provider-context",
               "limitations": [
                 "unbound-name"
@@ -40988,27 +40652,9 @@
               ]
             },
             {
-              "fixture": "server-value-extra-provider-field-seed",
-              "limitations": [
-                "go-provider-value-consumer-empty"
-              ]
-            },
-            {
               "fixture": "server-value-extra-provider-getter-refusal",
               "limitations": [
                 "provider-unlowerable-seed"
-              ]
-            },
-            {
-              "fixture": "server-value-extra-provider-getter-seed",
-              "limitations": [
-                "go-provider-value-consumer-empty"
-              ]
-            },
-            {
-              "fixture": "server-value-extra-static-inline-object-child-prop",
-              "limitations": [
-                "go-inline-object-settled-getter-omitted"
               ]
             },
             {
@@ -41033,12 +40679,6 @@
               "fixture": "server-value-filter-predicate-memo",
               "limitations": [
                 "statement-body"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-at-or",
-              "limitations": [
-                "static-seed-fallback-over-unresolved"
               ]
             },
             {
@@ -41084,12 +40724,6 @@
               ]
             },
             {
-              "fixture": "server-value-signal-seed-at-or",
-              "limitations": [
-                "static-seed-fallback-over-unresolved"
-              ]
-            },
-            {
               "fixture": "server-value-signal-seed-imported-helper",
               "limitations": [
                 "unbound-name"
@@ -41099,12 +40733,6 @@
               "fixture": "server-value-signal-seed-module-helper-argument",
               "limitations": [
                 "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-module-record-prop",
-              "limitations": [
-                "module-record-prop-lookup"
               ]
             },
             {
@@ -41237,12 +40865,6 @@
               "fixture": "static-loop-row-child-signal-prop",
               "limitations": [
                 "static-literal-loop-component-row"
-              ]
-            },
-            {
-              "fixture": "static-seed-unresolved-left-or",
-              "limitations": [
-                "static-seed-fallback-over-unresolved"
               ]
             },
             {
@@ -48165,12 +47787,6 @@
         "go-template": {
           "gaps": [
             {
-              "fixture": "children-body-default-nullish-seed",
-              "limitations": [
-                "body-default-children-read-into-state"
-              ]
-            },
-            {
               "fixture": "children-dynamic-read-into-state",
               "limitations": [
                 "template-time-children-read-into-state"
@@ -48237,21 +47853,9 @@
               ]
             },
             {
-              "fixture": "data-table-filtering-demo",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            },
-            {
               "fixture": "destructure-default-body-mutated-memo",
               "limitations": [
                 "body-statement-write-read-as-declared"
-              ]
-            },
-            {
-              "fixture": "destructure-default-body-renamed-computed-array",
-              "limitations": [
-                "destructure-default-computed-array"
               ]
             },
             {
@@ -48267,21 +47871,9 @@
               ]
             },
             {
-              "fixture": "destructure-default-param-computed-array",
-              "limitations": [
-                "destructure-default-computed-array"
-              ]
-            },
-            {
               "fixture": "destructure-default-param-inlined-const-identity",
               "limitations": [
                 "array-equality-through-inlined-const"
-              ]
-            },
-            {
-              "fixture": "destructure-default-param-method-call",
-              "limitations": [
-                "destructure-default-literal-method-call"
               ]
             },
             {
@@ -48405,27 +47997,9 @@
               ]
             },
             {
-              "fixture": "optional-chain-signal-seed",
-              "limitations": [
-                "signal-seed-local-helper-member-read"
-              ]
-            },
-            {
-              "fixture": "optional-chain-signal-seed-index",
-              "limitations": [
-                "signal-seed-local-helper-member-read"
-              ]
-            },
-            {
               "fixture": "optional-object-prop-member-signal-seed",
               "limitations": [
                 "prop-member-chain-signal-seed"
-              ]
-            },
-            {
-              "fixture": "server-value-child-prop-at-or",
-              "limitations": [
-                "static-seed-fallback-over-unresolved"
               ]
             },
             {
@@ -48438,24 +48012,6 @@
               "fixture": "server-value-extra-static-object-matrix-case-keys-forward",
               "limitations": [
                 "go-struct-field-name-collision"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-at-or",
-              "limitations": [
-                "static-seed-fallback-over-unresolved"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-at-or",
-              "limitations": [
-                "static-seed-fallback-over-unresolved"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-module-record-prop",
-              "limitations": [
-                "module-record-prop-lookup"
               ]
             },
             {
@@ -48510,12 +48066,6 @@
               "fixture": "static-array-from-props",
               "limitations": [
                 "computed-const-loop-source"
-              ]
-            },
-            {
-              "fixture": "static-seed-unresolved-left-or",
-              "limitations": [
-                "static-seed-fallback-over-unresolved"
               ]
             },
             {
@@ -52071,12 +51621,6 @@
               ]
             },
             {
-              "fixture": "children-body-default-nullish-seed",
-              "limitations": [
-                "body-default-children-read-into-state"
-              ]
-            },
-            {
               "fixture": "children-dynamic-read-into-state",
               "limitations": [
                 "template-time-children-read-into-state"
@@ -52197,12 +51741,6 @@
               ]
             },
             {
-              "fixture": "data-table-filtering-demo",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            },
-            {
               "fixture": "date-intersection-nested-narrowing",
               "limitations": [
                 "go-nested-inherited-date-member"
@@ -52227,12 +51765,6 @@
               ]
             },
             {
-              "fixture": "destructure-default-body-renamed-computed-array",
-              "limitations": [
-                "destructure-default-computed-array"
-              ]
-            },
-            {
               "fixture": "destructure-default-earlier-assignment",
               "limitations": [
                 "destructure-default-assigns-earlier-binding"
@@ -52245,18 +51777,6 @@
               ]
             },
             {
-              "fixture": "destructure-default-param-array-signal-seed",
-              "limitations": [
-                "array-default-element-signal-seed"
-              ]
-            },
-            {
-              "fixture": "destructure-default-param-computed-array",
-              "limitations": [
-                "destructure-default-computed-array"
-              ]
-            },
-            {
               "fixture": "destructure-default-param-inlined-const-identity",
               "limitations": [
                 "array-equality-through-inlined-const"
@@ -52266,12 +51786,6 @@
               "fixture": "destructure-default-param-inlined-const-identity-reads",
               "limitations": [
                 "array-self-equality"
-              ]
-            },
-            {
-              "fixture": "destructure-default-param-method-call",
-              "limitations": [
-                "destructure-default-literal-method-call"
               ]
             },
             {
@@ -52983,12 +52497,6 @@
               ]
             },
             {
-              "fixture": "optional-chain-signal-seed",
-              "limitations": [
-                "signal-seed-local-helper-member-read"
-              ]
-            },
-            {
               "fixture": "optional-object-prop-member-signal-seed",
               "limitations": [
                 "prop-member-chain-signal-seed"
@@ -53040,12 +52548,6 @@
               "fixture": "server-component-client-child-jsx-children",
               "limitations": [
                 "jsx-children-dropped-from-client-payload"
-              ]
-            },
-            {
-              "fixture": "server-value-child-prop-at-or",
-              "limitations": [
-                "static-seed-fallback-over-unresolved"
               ]
             },
             {
@@ -53103,9 +52605,21 @@
               ]
             },
             {
-              "fixture": "server-value-extra-earlier-memo-signal",
+              "fixture": "server-value-extra-go-rule-child-prop-refusal",
               "limitations": [
-                "signal-seed-earlier-memo"
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-memo-refusal",
+              "limitations": [
+                "go-constructor-nested-method"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-signal-refusal",
+              "limitations": [
+                "go-constructor-nested-method"
               ]
             },
             {
@@ -53127,12 +52641,6 @@
               ]
             },
             {
-              "fixture": "server-value-extra-module-record-truthiness",
-              "limitations": [
-                "module-record-prop-lookup"
-              ]
-            },
-            {
               "fixture": "server-value-extra-provider-context",
               "limitations": [
                 "unbound-name"
@@ -53145,27 +52653,9 @@
               ]
             },
             {
-              "fixture": "server-value-extra-provider-field-seed",
-              "limitations": [
-                "go-provider-value-consumer-empty"
-              ]
-            },
-            {
               "fixture": "server-value-extra-provider-getter-refusal",
               "limitations": [
                 "provider-unlowerable-seed"
-              ]
-            },
-            {
-              "fixture": "server-value-extra-provider-getter-seed",
-              "limitations": [
-                "go-provider-value-consumer-empty"
-              ]
-            },
-            {
-              "fixture": "server-value-extra-static-inline-object-child-prop",
-              "limitations": [
-                "go-inline-object-settled-getter-omitted"
               ]
             },
             {
@@ -53256,12 +52746,6 @@
               "fixture": "server-value-signal-seed-module-helper-argument",
               "limitations": [
                 "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-module-record-prop",
-              "limitations": [
-                "module-record-prop-lookup"
               ]
             },
             {
@@ -61150,12 +60634,6 @@
               ]
             },
             {
-              "fixture": "data-table-filtering-demo",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            },
-            {
               "fixture": "destructure-default-spread-method-memo",
               "limitations": [
                 "array-literal-element-spread"
@@ -61564,12 +61042,6 @@
               ]
             },
             {
-              "fixture": "server-value-extra-module-record-truthiness",
-              "limitations": [
-                "module-record-prop-lookup"
-              ]
-            },
-            {
               "fixture": "server-value-extra-provider-context",
               "limitations": [
                 "unbound-name"
@@ -61582,27 +61054,9 @@
               ]
             },
             {
-              "fixture": "server-value-extra-provider-field-seed",
-              "limitations": [
-                "go-provider-value-consumer-empty"
-              ]
-            },
-            {
               "fixture": "server-value-extra-provider-getter-refusal",
               "limitations": [
                 "provider-unlowerable-seed"
-              ]
-            },
-            {
-              "fixture": "server-value-extra-provider-getter-seed",
-              "limitations": [
-                "go-provider-value-consumer-empty"
-              ]
-            },
-            {
-              "fixture": "server-value-extra-static-inline-object-child-prop",
-              "limitations": [
-                "go-inline-object-settled-getter-omitted"
               ]
             },
             {
@@ -61633,12 +61087,6 @@
               "fixture": "server-value-module-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-module-record-prop",
-              "limitations": [
-                "module-record-prop-lookup"
               ]
             },
             {
@@ -65427,12 +64875,6 @@
               ]
             },
             {
-              "fixture": "data-table-filtering-demo",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            },
-            {
               "fixture": "filter-predicate-shape-loop",
               "limitations": [
                 "unlowerable-loop-filter-predicate"
@@ -66012,12 +65454,6 @@
         },
         "go-template": {
           "gaps": [
-            {
-              "fixture": "data-table-filtering-demo",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            },
             {
               "fixture": "filter-nested-callback-predicate",
               "limitations": [
@@ -66980,12 +66416,6 @@
               ]
             },
             {
-              "fixture": "data-table-filtering-demo",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            },
-            {
               "fixture": "destructure-default-spread-const-child-prop",
               "limitations": [
                 "array-literal-element-spread"
@@ -67202,21 +66632,9 @@
               ]
             },
             {
-              "fixture": "server-value-extra-provider-field-seed",
-              "limitations": [
-                "go-provider-value-consumer-empty"
-              ]
-            },
-            {
               "fixture": "server-value-extra-provider-getter-refusal",
               "limitations": [
                 "provider-unlowerable-seed"
-              ]
-            },
-            {
-              "fixture": "server-value-extra-provider-getter-seed",
-              "limitations": [
-                "go-provider-value-consumer-empty"
               ]
             },
             {
@@ -69409,30 +68827,6 @@
         "go-template": {
           "gaps": [
             {
-              "fixture": "server-value-child-prop-at-or",
-              "limitations": [
-                "static-seed-fallback-over-unresolved"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-at-or",
-              "limitations": [
-                "static-seed-fallback-over-unresolved"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-at-or",
-              "limitations": [
-                "static-seed-fallback-over-unresolved"
-              ]
-            },
-            {
-              "fixture": "static-seed-unresolved-left-or",
-              "limitations": [
-                "static-seed-fallback-over-unresolved"
-              ]
-            },
-            {
               "fixture": "strict-equality-distinct-reference",
               "limitations": [
                 "object-equality-by-contents"
@@ -69727,12 +69121,6 @@
         },
         "go-template": {
           "gaps": [
-            {
-              "fixture": "data-table-filtering-demo",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            },
             {
               "fixture": "module-const-array-method-call",
               "limitations": [
@@ -70102,12 +69490,6 @@
               "fixture": "computed-const-read-unlowerable",
               "limitations": [
                 "unlowered-method-call"
-              ]
-            },
-            {
-              "fixture": "data-table-filtering-demo",
-              "limitations": [
-                "module-const-array-method-call"
               ]
             },
             {
@@ -70962,24 +70344,6 @@
         "go-template": {
           "gaps": [
             {
-              "fixture": "data-table-filtering-demo",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            },
-            {
-              "fixture": "destructure-default-body-renamed-computed-array",
-              "limitations": [
-                "destructure-default-computed-array"
-              ]
-            },
-            {
-              "fixture": "destructure-default-param-computed-array",
-              "limitations": [
-                "destructure-default-computed-array"
-              ]
-            },
-            {
               "fixture": "tag-cloud",
               "limitations": [
                 "statement-body-callback"
@@ -71140,9 +70504,21 @@
         "go-template": {
           "gaps": [
             {
-              "fixture": "destructure-default-param-method-call",
+              "fixture": "server-value-extra-go-rule-child-prop-refusal",
               "limitations": [
-                "destructure-default-literal-method-call"
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-memo-refusal",
+              "limitations": [
+                "go-constructor-nested-method"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-signal-refusal",
+              "limitations": [
+                "go-constructor-nested-method"
               ]
             }
           ]
@@ -71334,16 +70710,7 @@
           ]
         },
         "erb": {},
-        "go-template": {
-          "gaps": [
-            {
-              "fixture": "data-table-filtering-demo",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            }
-          ]
-        },
+        "go-template": {},
         "jinja": {
           "gaps": [
             {
@@ -71473,16 +70840,7 @@
           ]
         },
         "erb": {},
-        "go-template": {
-          "gaps": [
-            {
-              "fixture": "data-table-filtering-demo",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            }
-          ]
-        },
+        "go-template": {},
         "jinja": {
           "gaps": [
             {
@@ -71971,12 +71329,6 @@
         "go-template": {
           "gaps": [
             {
-              "fixture": "data-table-filtering-demo",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            },
-            {
               "fixture": "destructure-default-body-mutated-memo",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -72323,12 +71675,6 @@
         },
         "go-template": {
           "gaps": [
-            {
-              "fixture": "data-table-filtering-demo",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            },
             {
               "fixture": "keyed-row-branch-call",
               "limitations": [
@@ -72818,12 +72164,6 @@
         "go-template": {
           "gaps": [
             {
-              "fixture": "data-table-filtering-demo",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            },
-            {
               "fixture": "destructure-default-local-const-signal-seed",
               "limitations": [
                 "body-destructure-computed-default-signal-seed"
@@ -72959,24 +72299,6 @@
               "fixture": "server-value-component-const-object-values-reduce",
               "limitations": [
                 "module-record-values-reduction"
-              ]
-            },
-            {
-              "fixture": "server-value-extra-earlier-memo-signal",
-              "limitations": [
-                "signal-seed-earlier-memo"
-              ]
-            },
-            {
-              "fixture": "server-value-extra-provider-field-seed",
-              "limitations": [
-                "go-provider-value-consumer-empty"
-              ]
-            },
-            {
-              "fixture": "server-value-extra-provider-getter-seed",
-              "limitations": [
-                "go-provider-value-consumer-empty"
               ]
             },
             {
@@ -73746,16 +73068,7 @@
           ]
         },
         "erb": {},
-        "go-template": {
-          "gaps": [
-            {
-              "fixture": "data-table-filtering-demo",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            }
-          ]
-        },
+        "go-template": {},
         "jinja": {
           "gaps": [
             {
@@ -73902,12 +73215,6 @@
         },
         "go-template": {
           "gaps": [
-            {
-              "fixture": "data-table-filtering-demo",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            },
             {
               "fixture": "keyed-row-branch-call",
               "limitations": [
@@ -74087,16 +73394,7 @@
           ]
         },
         "erb": {},
-        "go-template": {
-          "gaps": [
-            {
-              "fixture": "data-table-filtering-demo",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            }
-          ]
-        },
+        "go-template": {},
         "jinja": {
           "gaps": [
             {
@@ -74910,12 +74208,6 @@
               "fixture": "const-literal-identity-positions",
               "limitations": [
                 "array-self-equality"
-              ]
-            },
-            {
-              "fixture": "data-table-filtering-demo",
-              "limitations": [
-                "module-const-array-method-call"
               ]
             },
             {
@@ -76387,12 +75679,6 @@
         "go-template": {
           "gaps": [
             {
-              "fixture": "data-table-filtering-demo",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            },
-            {
               "fixture": "filter-index-param-loop",
               "limitations": [
                 "callback-index-param"
@@ -76992,12 +76278,6 @@
               "fixture": "children-fallback-value-shapes",
               "limitations": [
                 "children-fallback-boolean-display"
-              ]
-            },
-            {
-              "fixture": "data-table-filtering-demo",
-              "limitations": [
-                "module-const-array-method-call"
               ]
             },
             {
@@ -77730,12 +77010,6 @@
         },
         "go-template": {
           "gaps": [
-            {
-              "fixture": "data-table-filtering-demo",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            },
             {
               "fixture": "keyed-row-branch-call",
               "limitations": [
@@ -78901,18 +78175,6 @@
               ]
             },
             {
-              "fixture": "data-table-filtering-demo",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            },
-            {
-              "fixture": "destructure-default-body-renamed-computed-array",
-              "limitations": [
-                "destructure-default-computed-array"
-              ]
-            },
-            {
               "fixture": "destructure-default-earlier-assignment",
               "limitations": [
                 "destructure-default-assigns-earlier-binding"
@@ -78922,12 +78184,6 @@
               "fixture": "destructure-default-local-const-signal-seed",
               "limitations": [
                 "body-destructure-computed-default-signal-seed"
-              ]
-            },
-            {
-              "fixture": "destructure-default-param-computed-array",
-              "limitations": [
-                "destructure-default-computed-array"
               ]
             },
             {
@@ -79111,12 +78367,6 @@
               ]
             },
             {
-              "fixture": "server-value-child-prop-at-or",
-              "limitations": [
-                "static-seed-fallback-over-unresolved"
-              ]
-            },
-            {
               "fixture": "server-value-component-const-imported-helper",
               "limitations": [
                 "imported-helper-initial-value"
@@ -79141,12 +78391,6 @@
               ]
             },
             {
-              "fixture": "server-value-extra-earlier-memo-signal",
-              "limitations": [
-                "signal-seed-earlier-memo"
-              ]
-            },
-            {
               "fixture": "server-value-extra-module-loose-array-equality",
               "limitations": [
                 "unbound-name"
@@ -79165,24 +78409,6 @@
               ]
             },
             {
-              "fixture": "server-value-extra-module-record-truthiness",
-              "limitations": [
-                "module-record-prop-lookup"
-              ]
-            },
-            {
-              "fixture": "server-value-extra-provider-field-seed",
-              "limitations": [
-                "go-provider-value-consumer-empty"
-              ]
-            },
-            {
-              "fixture": "server-value-extra-provider-getter-seed",
-              "limitations": [
-                "go-provider-value-consumer-empty"
-              ]
-            },
-            {
               "fixture": "server-value-extra-static-object-spread-style",
               "limitations": [
                 "settled-intrinsic-spread"
@@ -79192,12 +78418,6 @@
               "fixture": "server-value-filter-predicate-memo",
               "limitations": [
                 "statement-body"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-at-or",
-              "limitations": [
-                "static-seed-fallback-over-unresolved"
               ]
             },
             {
@@ -79222,12 +78442,6 @@
               "fixture": "server-value-memo-body-object-values-reduce",
               "limitations": [
                 "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-at-or",
-              "limitations": [
-                "static-seed-fallback-over-unresolved"
               ]
             },
             {
@@ -79300,12 +78514,6 @@
               "fixture": "static-loop-row-child-signal-prop",
               "limitations": [
                 "static-literal-loop-component-row"
-              ]
-            },
-            {
-              "fixture": "static-seed-unresolved-left-or",
-              "limitations": [
-                "static-seed-fallback-over-unresolved"
               ]
             },
             {
@@ -83426,12 +82634,6 @@
               ]
             },
             {
-              "fixture": "children-body-default-nullish-seed",
-              "limitations": [
-                "body-default-children-read-into-state"
-              ]
-            },
-            {
               "fixture": "children-dynamic-read-into-state",
               "limitations": [
                 "template-time-children-read-into-state"
@@ -83522,12 +82724,6 @@
               ]
             },
             {
-              "fixture": "data-table-filtering-demo",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            },
-            {
               "fixture": "destructure-default-body-mutated-memo",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -83540,12 +82736,6 @@
               ]
             },
             {
-              "fixture": "destructure-default-param-array-signal-seed",
-              "limitations": [
-                "array-default-element-signal-seed"
-              ]
-            },
-            {
               "fixture": "destructure-default-param-inlined-const-identity",
               "limitations": [
                 "array-equality-through-inlined-const"
@@ -83555,12 +82745,6 @@
               "fixture": "destructure-default-param-inlined-const-identity-reads",
               "limitations": [
                 "array-self-equality"
-              ]
-            },
-            {
-              "fixture": "destructure-default-param-method-call",
-              "limitations": [
-                "destructure-default-literal-method-call"
               ]
             },
             {
@@ -84170,18 +83354,6 @@
               ]
             },
             {
-              "fixture": "optional-chain-signal-seed",
-              "limitations": [
-                "signal-seed-local-helper-member-read"
-              ]
-            },
-            {
-              "fixture": "optional-chain-signal-seed-index",
-              "limitations": [
-                "signal-seed-local-helper-member-read"
-              ]
-            },
-            {
               "fixture": "optional-object-prop-member-signal-seed",
               "limitations": [
                 "prop-member-chain-signal-seed"
@@ -84272,12 +83444,6 @@
               ]
             },
             {
-              "fixture": "server-value-child-prop-at-or",
-              "limitations": [
-                "static-seed-fallback-over-unresolved"
-              ]
-            },
-            {
               "fixture": "server-value-component-const-method-out-of-vocabulary",
               "limitations": [
                 "unlowered-method-call"
@@ -84293,6 +83459,24 @@
               "fixture": "server-value-component-const-void-nullish",
               "limitations": [
                 "memo-void-operand"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-child-prop-refusal",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-memo-refusal",
+              "limitations": [
+                "go-constructor-nested-method"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-signal-refusal",
+              "limitations": [
+                "go-constructor-nested-method"
               ]
             },
             {
@@ -84314,12 +83498,6 @@
               ]
             },
             {
-              "fixture": "server-value-extra-module-record-truthiness",
-              "limitations": [
-                "module-record-prop-lookup"
-              ]
-            },
-            {
               "fixture": "server-value-extra-provider-context",
               "limitations": [
                 "unbound-name"
@@ -84338,12 +83516,6 @@
               ]
             },
             {
-              "fixture": "server-value-extra-static-inline-object-child-prop",
-              "limitations": [
-                "go-inline-object-settled-getter-omitted"
-              ]
-            },
-            {
               "fixture": "server-value-extra-static-object-matrix-case-keys-forward",
               "limitations": [
                 "go-struct-field-name-collision"
@@ -84359,12 +83531,6 @@
               "fixture": "server-value-extra-static-object-spread-style",
               "limitations": [
                 "settled-intrinsic-spread"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-at-or",
-              "limitations": [
-                "static-seed-fallback-over-unresolved"
               ]
             },
             {
@@ -84389,18 +83555,6 @@
               "fixture": "server-value-module-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-at-or",
-              "limitations": [
-                "static-seed-fallback-over-unresolved"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-module-record-prop",
-              "limitations": [
-                "module-record-prop-lookup"
               ]
             },
             {
@@ -84485,12 +83639,6 @@
               "fixture": "static-loop-row-child-signal-prop",
               "limitations": [
                 "static-literal-loop-component-row"
-              ]
-            },
-            {
-              "fixture": "static-seed-unresolved-left-or",
-              "limitations": [
-                "static-seed-fallback-over-unresolved"
               ]
             },
             {
@@ -89742,12 +88890,6 @@
         "go-template": {
           "gaps": [
             {
-              "fixture": "data-table-filtering-demo",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            },
-            {
               "fixture": "destructure-default-shared-array",
               "limitations": [
                 "unlowered-method-call"
@@ -90385,12 +89527,6 @@
         "go-template": {
           "gaps": [
             {
-              "fixture": "children-body-default-nullish-seed",
-              "limitations": [
-                "body-default-children-read-into-state"
-              ]
-            },
-            {
               "fixture": "children-dynamic-read-into-state",
               "limitations": [
                 "template-time-children-read-into-state"
@@ -90451,21 +89587,9 @@
               ]
             },
             {
-              "fixture": "data-table-filtering-demo",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            },
-            {
               "fixture": "destructure-default-body-mutated-memo",
               "limitations": [
                 "body-statement-write-read-as-declared"
-              ]
-            },
-            {
-              "fixture": "destructure-default-body-renamed-computed-array",
-              "limitations": [
-                "destructure-default-computed-array"
               ]
             },
             {
@@ -90481,21 +89605,9 @@
               ]
             },
             {
-              "fixture": "destructure-default-param-computed-array",
-              "limitations": [
-                "destructure-default-computed-array"
-              ]
-            },
-            {
               "fixture": "destructure-default-param-inlined-const-identity",
               "limitations": [
                 "array-equality-through-inlined-const"
-              ]
-            },
-            {
-              "fixture": "destructure-default-param-method-call",
-              "limitations": [
-                "destructure-default-literal-method-call"
               ]
             },
             {
@@ -90613,18 +89725,6 @@
               ]
             },
             {
-              "fixture": "optional-chain-signal-seed",
-              "limitations": [
-                "signal-seed-local-helper-member-read"
-              ]
-            },
-            {
-              "fixture": "optional-chain-signal-seed-index",
-              "limitations": [
-                "signal-seed-local-helper-member-read"
-              ]
-            },
-            {
               "fixture": "optional-object-prop-member-signal-seed",
               "limitations": [
                 "prop-member-chain-signal-seed"
@@ -90640,12 +89740,6 @@
               "fixture": "server-value-extra-static-object-matrix-case-keys-forward",
               "limitations": [
                 "go-struct-field-name-collision"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-module-record-prop",
-              "limitations": [
-                "module-record-prop-lookup"
               ]
             },
             {
@@ -91922,30 +91016,6 @@
               "limitations": [
                 "const-iife-unlowered"
               ]
-            },
-            {
-              "fixture": "server-value-child-prop-at-or",
-              "limitations": [
-                "static-seed-fallback-over-unresolved"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-at-or",
-              "limitations": [
-                "static-seed-fallback-over-unresolved"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-at-or",
-              "limitations": [
-                "static-seed-fallback-over-unresolved"
-              ]
-            },
-            {
-              "fixture": "static-seed-unresolved-left-or",
-              "limitations": [
-                "static-seed-fallback-over-unresolved"
-              ]
             }
           ]
         },
@@ -92333,18 +91403,6 @@
               ]
             },
             {
-              "fixture": "data-table-filtering-demo",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            },
-            {
-              "fixture": "destructure-default-param-array-signal-seed",
-              "limitations": [
-                "array-default-element-signal-seed"
-              ]
-            },
-            {
               "fixture": "destructure-default-param-inlined-const-identity",
               "limitations": [
                 "array-equality-through-inlined-const"
@@ -92408,6 +91466,12 @@
               "fixture": "module-helper-reads-module-const-values",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-child-prop-refusal",
+              "limitations": [
+                "go-constructor-child-prop"
               ]
             },
             {
@@ -92931,12 +91995,6 @@
         "go-template": {
           "gaps": [
             {
-              "fixture": "optional-chain-signal-seed",
-              "limitations": [
-                "signal-seed-local-helper-member-read"
-              ]
-            },
-            {
               "fixture": "optional-object-prop-member-signal-seed",
               "limitations": [
                 "prop-member-chain-signal-seed"
@@ -93204,12 +92262,6 @@
         },
         "go-template": {
           "gaps": [
-            {
-              "fixture": "data-table-filtering-demo",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            },
             {
               "fixture": "filter-nested-callback-predicate",
               "limitations": [

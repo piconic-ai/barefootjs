@@ -421,10 +421,11 @@
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
               "derived-object-literal-signal",
-              "destructure-default-computed-array",
               "destructure-default-reads-component-state",
               "dynamic-text-in-style-script-element",
               "foreign-rcdata-dynamic-child",
+              "go-constructor-child-prop",
+              "go-constructor-nested-method",
               "go-struct-field-name-collision",
               "loop-row-child-children-attrs-frozen",
               "loop-row-child-forwarded-row-prop-no-rebuild",
@@ -923,10 +924,11 @@
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
               "derived-object-literal-signal",
-              "destructure-default-computed-array",
               "destructure-default-reads-component-state",
               "dynamic-text-in-style-script-element",
               "foreign-rcdata-dynamic-child",
+              "go-constructor-child-prop",
+              "go-constructor-nested-method",
               "go-struct-field-name-collision",
               "loop-row-child-children-attrs-frozen",
               "loop-row-child-forwarded-row-prop-no-rebuild",
@@ -1553,10 +1555,11 @@
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
               "derived-object-literal-signal",
-              "destructure-default-computed-array",
               "destructure-default-reads-component-state",
               "dynamic-text-in-style-script-element",
               "foreign-rcdata-dynamic-child",
+              "go-constructor-child-prop",
+              "go-constructor-nested-method",
               "go-struct-field-name-collision",
               "loop-row-child-children-attrs-frozen",
               "loop-row-child-forwarded-row-prop-no-rebuild",
@@ -3201,10 +3204,11 @@
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
               "derived-object-literal-signal",
-              "destructure-default-computed-array",
               "destructure-default-reads-component-state",
               "dynamic-text-in-style-script-element",
               "foreign-rcdata-dynamic-child",
+              "go-constructor-child-prop",
+              "go-constructor-nested-method",
               "go-struct-field-name-collision",
               "loop-row-child-children-attrs-frozen",
               "loop-row-child-forwarded-row-prop-no-rebuild",
@@ -3235,6 +3239,9 @@
               "unlowered-method-call",
               "unsupported-shape",
               "untyped-loop-array-no-row-struct"
+            ],
+            "escapes": [
+              "client-directive"
             ]
           }
         ]
@@ -3682,10 +3689,11 @@
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
               "derived-object-literal-signal",
-              "destructure-default-computed-array",
               "destructure-default-reads-component-state",
               "dynamic-text-in-style-script-element",
               "foreign-rcdata-dynamic-child",
+              "go-constructor-child-prop",
+              "go-constructor-nested-method",
               "go-struct-field-name-collision",
               "loop-row-child-children-attrs-frozen",
               "loop-row-child-forwarded-row-prop-no-rebuild",
@@ -5569,14 +5577,6 @@
           ]
         }
       },
-      "children-body-default-nullish-seed": {
-        "go-template": {
-          "kind": "render",
-          "limitations": [
-            "body-default-children-read-into-state"
-          ]
-        }
-      },
       "children-dynamic-read-into-state": {
         "go-template": {
           "kind": "refusal",
@@ -7044,12 +7044,6 @@
             "twin": "data-table-filtering-demo-client"
           }
         },
-        "go-template": {
-          "kind": "render",
-          "limitations": [
-            "module-const-array-method-call"
-          ]
-        },
         "jinja": {
           "kind": "refusal",
           "codes": [
@@ -7454,20 +7448,6 @@
           ]
         }
       },
-      "destructure-default-body-renamed-computed-array": {
-        "go-template": {
-          "kind": "refusal",
-          "codes": [
-            "BF101"
-          ],
-          "limitations": [
-            "destructure-default-computed-array"
-          ],
-          "escape": {
-            "state": "debt"
-          }
-        }
-      },
       "destructure-default-earlier-assignment": {
         "blade": {
           "kind": "render",
@@ -7530,28 +7510,6 @@
           "limitations": [
             "body-destructure-computed-default-signal-seed"
           ]
-        }
-      },
-      "destructure-default-param-array-signal-seed": {
-        "go-template": {
-          "kind": "render",
-          "limitations": [
-            "array-default-element-signal-seed"
-          ]
-        }
-      },
-      "destructure-default-param-computed-array": {
-        "go-template": {
-          "kind": "refusal",
-          "codes": [
-            "BF101"
-          ],
-          "limitations": [
-            "destructure-default-computed-array"
-          ],
-          "escape": {
-            "state": "debt"
-          }
         }
       },
       "destructure-default-param-inlined-const-identity": {
@@ -7703,14 +7661,6 @@
             "state": "escapable",
             "twin": "strict-equality-reference-rewrite"
           }
-        }
-      },
-      "destructure-default-param-method-call": {
-        "go-template": {
-          "kind": "render",
-          "limitations": [
-            "destructure-default-literal-method-call"
-          ]
         }
       },
       "destructure-default-param-shared-module-const": {
@@ -20336,22 +20286,6 @@
           ]
         }
       },
-      "optional-chain-signal-seed": {
-        "go-template": {
-          "kind": "render",
-          "limitations": [
-            "signal-seed-local-helper-member-read"
-          ]
-        }
-      },
-      "optional-chain-signal-seed-index": {
-        "go-template": {
-          "kind": "render",
-          "limitations": [
-            "signal-seed-local-helper-member-read"
-          ]
-        }
-      },
       "optional-object-prop-member-signal-seed": {
         "go-template": {
           "kind": "refusal",
@@ -21877,14 +21811,6 @@
           ]
         }
       },
-      "server-value-child-prop-at-or": {
-        "go-template": {
-          "kind": "render",
-          "limitations": [
-            "static-seed-fallback-over-unresolved"
-          ]
-        }
-      },
       "server-value-child-prop-module-helper": {
         "blade": {
           "kind": "refusal",
@@ -22943,12 +22869,49 @@
           ]
         }
       },
-      "server-value-extra-earlier-memo-signal": {
+      "server-value-extra-go-rule-child-prop-refusal": {
         "go-template": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "signal-seed-earlier-memo"
-          ]
+            "go-constructor-child-prop"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-extra-go-rule-child-prop-refusal-client"
+          }
+        }
+      },
+      "server-value-extra-go-rule-memo-refusal": {
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "go-constructor-nested-method"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-extra-go-rule-memo-refusal-client"
+          }
+        }
+      },
+      "server-value-extra-go-rule-signal-refusal": {
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "go-constructor-nested-method"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-extra-go-rule-signal-refusal-client"
+          }
         }
       },
       "server-value-extra-module-loose-array-equality": {
@@ -23308,14 +23271,6 @@
           }
         }
       },
-      "server-value-extra-module-record-truthiness": {
-        "go-template": {
-          "kind": "render",
-          "limitations": [
-            "module-record-prop-lookup"
-          ]
-        }
-      },
       "server-value-extra-provider-context": {
         "blade": {
           "kind": "refusal",
@@ -23545,14 +23500,6 @@
           }
         }
       },
-      "server-value-extra-provider-field-seed": {
-        "go-template": {
-          "kind": "render",
-          "limitations": [
-            "go-provider-value-consumer-empty"
-          ]
-        }
-      },
       "server-value-extra-provider-getter-refusal": {
         "blade": {
           "kind": "refusal",
@@ -23661,22 +23608,6 @@
           "escape": {
             "state": "debt"
           }
-        }
-      },
-      "server-value-extra-provider-getter-seed": {
-        "go-template": {
-          "kind": "render",
-          "limitations": [
-            "go-provider-value-consumer-empty"
-          ]
-        }
-      },
-      "server-value-extra-static-inline-object-child-prop": {
-        "go-template": {
-          "kind": "render",
-          "limitations": [
-            "go-inline-object-settled-getter-omitted"
-          ]
         }
       },
       "server-value-extra-static-object-matrix-case-keys-forward": {
@@ -23844,14 +23775,6 @@
             "state": "escapable",
             "twin": "server-value-filter-predicate-memo-client"
           }
-        }
-      },
-      "server-value-memo-body-at-or": {
-        "go-template": {
-          "kind": "render",
-          "limitations": [
-            "static-seed-fallback-over-unresolved"
-          ]
         }
       },
       "server-value-memo-body-date-day": {
@@ -25035,14 +24958,6 @@
           }
         }
       },
-      "server-value-signal-seed-at-or": {
-        "go-template": {
-          "kind": "render",
-          "limitations": [
-            "static-seed-fallback-over-unresolved"
-          ]
-        }
-      },
       "server-value-signal-seed-date-day": {
         "blade": {
           "kind": "refusal",
@@ -25545,14 +25460,6 @@
             "state": "escapable",
             "twin": "server-value-signal-seed-module-helper-argument-client"
           }
-        }
-      },
-      "server-value-signal-seed-module-record-prop": {
-        "go-template": {
-          "kind": "render",
-          "limitations": [
-            "module-record-prop-lookup"
-          ]
         }
       },
       "server-value-signal-seed-object-values-reduce": {
@@ -28307,12 +28214,6 @@
             "static-seed-fallback-over-unresolved"
           ]
         },
-        "go-template": {
-          "kind": "render",
-          "limitations": [
-            "static-seed-fallback-over-unresolved"
-          ]
-        },
         "jinja": {
           "kind": "render",
           "limitations": [
@@ -29603,10 +29504,6 @@
         "description": "Children forwarded from a call without children read as undefined",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/children-absent-forwarded.ts"
       },
-      "children-body-default-nullish-seed": {
-        "description": "A defaulted body-destructured children binding seeding a signal through ?? renders the default or…",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/children-body-default-nullish-seed.ts"
-      },
       "children-dynamic-read-into-state": {
         "description": "Dynamic JSX children a component seeds a signal from reach that signal",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/children-dynamic-read-into-state.ts"
@@ -29731,10 +29628,6 @@
         "description": "A body destructure binding mutated after its declaration, read through a memo, renders the mutated…",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/destructure-default-body-mutated-memo.ts"
       },
-      "destructure-default-body-renamed-computed-array": {
-        "description": "A renamed body destructure default computing an array from an earlier binding takes the computed…",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/destructure-default-body-renamed-computed-array.ts"
-      },
       "destructure-default-earlier-assignment": {
         "description": "A destructure default reading an earlier binding kept as a local reads that local…",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/destructure-default-earlier-assignment.ts"
@@ -29743,14 +29636,6 @@
         "description": "A default reading a component-local const seeds a signal with its value",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/destructure-default-local-const-signal-seed.ts"
       },
-      "destructure-default-param-array-signal-seed": {
-        "description": "A signal seeded from an element of a parameter prop with an array default seeds the default element",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/destructure-default-param-array-signal-seed.ts"
-      },
-      "destructure-default-param-computed-array": {
-        "description": "A parameter destructure default computing an array from an earlier binding takes the computed array",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/destructure-default-param-computed-array.ts"
-      },
       "destructure-default-param-inlined-const-identity": {
         "description": "An inlined const reading an allocating parameter default twice sees one value",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/destructure-default-param-inlined-const-identity.ts"
@@ -29758,10 +29643,6 @@
       "destructure-default-param-inlined-const-identity-reads": {
         "description": "A const read, a direct read and a memo read of a parameter prop with an array default see one array",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/destructure-default-param-inlined-const-identity-reads.ts"
-      },
-      "destructure-default-param-method-call": {
-        "description": "A parameter default calling a method on a literal applies the call result when the prop is omitted",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/destructure-default-param-method-call.ts"
       },
       "destructure-default-param-shared-module-const": {
         "description": "Parameter defaults naming one module array const and a direct read of it see one array",
@@ -30335,14 +30216,6 @@
         "description": "An open rest bag spread onto a child component leaves out the destructured keys",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/open-rest-spread-child-omits-keys.ts"
       },
-      "optional-chain-signal-seed": {
-        "description": "Optional member read in a local helper seeds a signal",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/optional-chain-signal-seed.ts"
-      },
-      "optional-chain-signal-seed-index": {
-        "description": "Optional variable index read in a local helper seeds a signal",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/optional-chain-signal-seed-index.ts"
-      },
       "optional-object-prop-member-signal-seed": {
         "description": "a signal seeded from a member of an optional object prop renders its seed (or the fallback) at SSR",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/optional-object-prop-member-signal-seed.ts"
@@ -30475,10 +30348,6 @@
         "description": "JSX children a no-directive component passes to a client component are rendered, not serialized",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-component-client-child-jsx-children.ts"
       },
-      "server-value-child-prop-at-or": {
-        "description": "Read at-or from child-prop during server rendering",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-child-prop-at-or.ts"
-      },
       "server-value-child-prop-module-helper": {
         "description": "Read module-helper from child-prop during server rendering",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-child-prop-module-helper.ts"
@@ -30531,9 +30400,17 @@
         "description": "Read void-nullish from component-const during server rendering",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-component-const-void-nullish.ts"
       },
-      "server-value-extra-earlier-memo-signal": {
-        "description": "Signal seed reads an earlier prop-dependent memo",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-earlier-memo-signal.ts"
+      "server-value-extra-go-rule-child-prop-refusal": {
+        "description": "A server-read child-prop constructor value",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-go-rule-child-prop-refusal.ts"
+      },
+      "server-value-extra-go-rule-memo-refusal": {
+        "description": "A server-read memo constructor value",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-go-rule-memo-refusal.ts"
+      },
+      "server-value-extra-go-rule-signal-refusal": {
+        "description": "A server-read signal constructor value",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-go-rule-signal-refusal.ts"
       },
       "server-value-extra-module-loose-array-equality": {
         "description": "Signal seed uses JavaScript loose equality to compare a module array with a string",
@@ -30547,10 +30424,6 @@
         "description": "Signal seed compares two reads of the same module object",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-module-object-identity.ts"
       },
-      "server-value-extra-module-record-truthiness": {
-        "description": "Signal seed tests a dynamically indexed non-empty module record value",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-module-record-truthiness.ts"
-      },
       "server-value-extra-provider-context": {
         "description": "Memo reads the label supplied by the enclosing provider",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-provider-context.ts"
@@ -30559,21 +30432,9 @@
         "description": "A provider field reads a memo that calls a local function with an argument",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-provider-field-refusal.ts"
       },
-      "server-value-extra-provider-field-seed": {
-        "description": "A descendant reads a prop-derived memo value from a provider field",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-provider-field-seed.ts"
-      },
       "server-value-extra-provider-getter-refusal": {
         "description": "A provider getter reads a memo that calls a local function with an argument",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-provider-getter-refusal.ts"
-      },
-      "server-value-extra-provider-getter-seed": {
-        "description": "A descendant calls a provider getter that reads a prop-derived memo",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-provider-getter-seed.ts"
-      },
-      "server-value-extra-static-inline-object-child-prop": {
-        "description": "A signal seeded from a module member reaches a child through an inline object prop",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-static-inline-object-child-prop.ts"
       },
       "server-value-extra-static-object-matrix-case-keys-forward": {
         "description": "Forwarding a settled object to a child keeps differently cased properties distinct",
@@ -30590,10 +30451,6 @@
       "server-value-filter-predicate-memo": {
         "description": "A filter predicate reads a statement-bodied memo",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-filter-predicate-memo.ts"
-      },
-      "server-value-memo-body-at-or": {
-        "description": "Read at-or from memo-body during server rendering",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-memo-body-at-or.ts"
       },
       "server-value-memo-body-date-day": {
         "description": "Read date-day from memo-body during server rendering",
@@ -30635,10 +30492,6 @@
         "description": "Read module-helper from module-const during server rendering",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-module-const-module-helper.ts"
       },
-      "server-value-signal-seed-at-or": {
-        "description": "Read at-or from signal-seed during server rendering",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-signal-seed-at-or.ts"
-      },
       "server-value-signal-seed-date-day": {
         "description": "Read date-day from signal-seed during server rendering",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-signal-seed-date-day.ts"
@@ -30662,10 +30515,6 @@
       "server-value-signal-seed-module-helper-argument": {
         "description": "Read module-helper-argument from signal-seed during server rendering",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-signal-seed-module-helper-argument.ts"
-      },
-      "server-value-signal-seed-module-record-prop": {
-        "description": "Read module-record-prop from signal-seed during server rendering",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-signal-seed-module-record-prop.ts"
       },
       "server-value-signal-seed-object-values-reduce": {
         "description": "Read object-values-reduce from signal-seed during server rendering",
@@ -31199,6 +31048,18 @@
         "description": "Read typeof-out-of-vocabulary from component-const on the client only",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-component-const-typeof-out-of-vocabulary-client.ts"
       },
+      "server-value-extra-go-rule-child-prop-refusal-client": {
+        "description": "A client-only child-prop constructor value",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-go-rule-child-prop-refusal-client.ts"
+      },
+      "server-value-extra-go-rule-memo-refusal-client": {
+        "description": "A client-only memo constructor value",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-go-rule-memo-refusal-client.ts"
+      },
+      "server-value-extra-go-rule-signal-refusal-client": {
+        "description": "A client-only signal constructor value",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-go-rule-signal-refusal-client.ts"
+      },
       "server-value-extra-module-loose-array-equality-client": {
         "description": "Defer the signal seeded by loose equality between a module array and a string",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-module-loose-array-equality-client.ts"
@@ -31379,19 +31240,6 @@
         "BF021"
       ],
       "reason": "The zero-argument form resolves against the runtime environment ambient locale (ICU/CLDR data, `LC_*`), which is not knowable at build time and differs across every backend language and between the server and the browser. Any lowering would be a silent SSR/CSR divergence; a Hono carve-out was tried and rejected because hydration re-evaluates the expression against a JSON-de-riched receiver. The literal-locale and named-timezone forms are lowered instead."
-    },
-    "array-default-element-signal-seed": {
-      "title": "A signal seeded from an element of a parameter prop with an array default",
-      "kind": "silent",
-      "given": "a signal seeded from an indexed element of a parameter-destructured prop whose default is an array literal (`{ b = ['y', 'z'] }`, `createSignal(b[0])`), rendered with the prop omitted",
-      "expected": "the signal starts at the default element (`y`)",
-      "actual": "renders the signal empty: the seed reads the omitted prop without its default",
-      "fixtures": [
-        "destructure-default-param-array-signal-seed"
-      ],
-      "adapters": [
-        "go-template"
-      ]
     },
     "array-equality-through-inlined-const": {
       "title": "Strict equality between arrays read through a component-scope const",
@@ -31610,19 +31458,6 @@
         "pebble",
         "twig",
         "xslate"
-      ]
-    },
-    "body-default-children-read-into-state": {
-      "title": "A defaulted body destructure of children read into state",
-      "kind": "silent",
-      "given": "a component that destructures its children from the props object in the body with a default and seeds a signal from the binding (`const { children = 'dflt' } = props`, `createSignal(children ?? 'missing')`), rendering the signal",
-      "expected": "the signal holds the default when the call passes no children and the children otherwise (`dflt`, `t` for `<Note>t</Note>`)",
-      "actual": "renders nothing in either case",
-      "fixtures": [
-        "children-body-default-nullish-seed"
-      ],
-      "adapters": [
-        "go-template"
       ]
     },
     "body-destructure-computed-default-signal-seed": {
@@ -32517,36 +32352,6 @@
         "xslate"
       ]
     },
-    "destructure-default-computed-array": {
-      "title": "A destructure default computing an array from an earlier prop",
-      "kind": "refusal",
-      "given": "a props destructure default that computes an array from an earlier binding of the same pattern (`{ a, b = a.slice(1) }`, `{ a, b = a.filter((x) => …) }`), in the parameter or a renamed body destructure",
-      "expected": "the omitted prop takes the computed array",
-      "actual": "the compiler refuses with BF101",
-      "fixtures": [
-        "destructure-default-body-renamed-computed-array",
-        "destructure-default-param-computed-array"
-      ],
-      "adapters": [
-        "go-template"
-      ],
-      "diagnostics": [
-        "BF101"
-      ]
-    },
-    "destructure-default-literal-method-call": {
-      "title": "A destructure default calling a method on a literal receiver",
-      "kind": "silent",
-      "given": "a parameter-destructured prop whose default calls a method on a literal (`{ parts = 'a-b'.split('-') }`), rendered with the prop omitted",
-      "expected": "the omitted prop takes the call result (`parts.length` renders `2`)",
-      "actual": "drops the default: the omitted prop reads as empty (`parts.length` renders `0`)",
-      "fixtures": [
-        "destructure-default-param-method-call"
-      ],
-      "adapters": [
-        "go-template"
-      ]
-    },
     "destructure-default-reads-component-state": {
       "title": "A destructure default reading a component value no template computes",
       "kind": "refusal",
@@ -32675,6 +32480,39 @@
         "BF029"
       ]
     },
+    "go-constructor-child-prop": {
+      "title": "A child prop reads a part of a string split",
+      "kind": "refusal",
+      "given": "a child reads an inline prop formed by indexing the result of a string split",
+      "expected": "the selected part of the caller-supplied string",
+      "actual": "the compiler refuses with BF101",
+      "fixtures": [
+        "server-value-extra-go-rule-child-prop-refusal"
+      ],
+      "adapters": [
+        "go-template"
+      ],
+      "diagnostics": [
+        "BF101"
+      ]
+    },
+    "go-constructor-nested-method": {
+      "title": "A nested string split in a signal or memo constructor value",
+      "kind": "refusal",
+      "given": "a server-read signal seed or memo takes the length of a string split",
+      "expected": "the number of parts in the caller-supplied string",
+      "actual": "the compiler refuses with BF101",
+      "fixtures": [
+        "server-value-extra-go-rule-memo-refusal",
+        "server-value-extra-go-rule-signal-refusal"
+      ],
+      "adapters": [
+        "go-template"
+      ],
+      "diagnostics": [
+        "BF101"
+      ]
+    },
     "go-declined-intersection-destructured-member": {
       "title": "A destructured prop typed as an inline intersection with an open constituent",
       "kind": "silent",
@@ -32696,19 +32534,6 @@
       "actual": "renders the payload with the member's keys capitalised (`\"Label\"`), the convention a map baked for an untyped nested field uses",
       "fixtures": [
         "intersection-member-index-signature-named-owner"
-      ],
-      "adapters": [
-        "go-template"
-      ]
-    },
-    "go-inline-object-settled-getter-omitted": {
-      "title": "An inline object child prop contains a settled signal getter",
-      "kind": "silent",
-      "given": "an inline object passed to a child contains a getter of a settled signal",
-      "expected": "the child renders the getter value from its input object",
-      "actual": "omits the getter value from the child Input, so the child renders empty",
-      "fixtures": [
-        "server-value-extra-static-inline-object-child-prop"
       ],
       "adapters": [
         "go-template"
@@ -32748,20 +32573,6 @@
       "actual": "emits a program that does not build, since the struct generated for the type has a field for each declared property only, and the caller's value for the other key has none",
       "fixtures": [
         "inline-object-prop-index-signature"
-      ],
-      "adapters": [
-        "go-template"
-      ]
-    },
-    "go-provider-value-consumer-empty": {
-      "title": "A context consumer reading a provider value on Go",
-      "kind": "silent",
-      "given": "a component that provides `{ count: count(), onChange: () => {} }` (or a getter `{ get: () => count() }`) and a descendant that reads it through `useContext` and renders `ctx.count` or `ctx.get()`",
-      "expected": "the consumer renders the provider value (`5`)",
-      "actual": "renders an empty element, since the Go constructor does not carry the provider value to the consumer",
-      "fixtures": [
-        "server-value-extra-provider-field-seed",
-        "server-value-extra-provider-getter-seed"
       ],
       "adapters": [
         "go-template"
@@ -33071,20 +32882,6 @@
         "pebble",
         "twig",
         "xslate"
-      ]
-    },
-    "module-record-prop-lookup": {
-      "title": "A server value selects a module record member by prop",
-      "kind": "silent",
-      "given": "a seed or memo indexes a module record using a key derived from caller props",
-      "expected": "the member selected by the supplied prop, including non-default variant classes",
-      "actual": "renders a missing or default value because the initial read does not resolve the lookup for the caller",
-      "fixtures": [
-        "server-value-extra-module-record-truthiness",
-        "server-value-signal-seed-module-record-prop"
-      ],
-      "adapters": [
-        "go-template"
       ]
     },
     "module-record-values-reduction": {
@@ -33896,33 +33693,6 @@
         "xslate"
       ]
     },
-    "signal-seed-earlier-memo": {
-      "title": "A signal initializer calls an earlier memo",
-      "kind": "silent",
-      "given": "a signal seed calls an earlier memo that depends on a prop",
-      "expected": "the signal starts with the memo value for the current props",
-      "actual": "omits the computed value because the signal initializer does not resolve the earlier memo",
-      "fixtures": [
-        "server-value-extra-earlier-memo-signal"
-      ],
-      "adapters": [
-        "go-template"
-      ]
-    },
-    "signal-seed-local-helper-member-read": {
-      "title": "A signal seeded through a local helper that reads a member of a destructured prop",
-      "kind": "silent",
-      "given": "a `createSignal` whose initial value calls a local arrow helper whose body reads a member of a parameter-destructured prop (`const read = () => word.length; createSignal(read())`), rendered as text with the prop present",
-      "expected": "the server HTML renders the seed read from the prop (`3`, `b`)",
-      "actual": "renders the seed as absent: the helper reads the prop as nil",
-      "fixtures": [
-        "optional-chain-signal-seed",
-        "optional-chain-signal-seed-index"
-      ],
-      "adapters": [
-        "go-template"
-      ]
-    },
     "spread-bag-boolean-value": {
       "title": "A boolean spread bag value for a key outside the boolean attribute set",
       "kind": "silent",
@@ -34083,14 +33853,10 @@
       "expected": "the JavaScript result (`'b'`) in both the title attribute and the text",
       "actual": "renders the seed empty without a diagnostic because the plan leaves it nonconstant and the template cannot lower the left operand",
       "fixtures": [
-        "server-value-child-prop-at-or",
-        "server-value-memo-body-at-or",
-        "server-value-signal-seed-at-or",
         "static-seed-unresolved-left-or"
       ],
       "adapters": [
         "blade",
-        "go-template",
         "jinja",
         "pebble",
         "twig"
