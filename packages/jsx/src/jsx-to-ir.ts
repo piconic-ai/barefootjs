@@ -43,7 +43,7 @@ import {
   AttrValueOf,
 } from './types.ts'
 import { type AnalyzerContext, type MultiReturnJsxInfo, getSourceLocation, collectReactiveGetterNames, tsTypeToTypeInfo } from './analyzer-context.ts'
-import { rewriteArrow, parseExpression, parseProviderObjectLiteral, freeIdentifiers, isSupported, parseBlockBody, foldBlockToExpr, predicateTernaryToLogical, tsNodeToParsedExpr, sortComparatorFromArrow, stringifyParsedExpr, cssKebabCase, CALLBACK_METHODS, unboundCallbackParamRead, unboundCallbackParamReason, type ParsedExpr } from './expression-parser.ts'
+import { rewriteArrow, parseExpression, freeIdentifiers, isSupported, parseBlockBody, foldBlockToExpr, predicateTernaryToLogical, tsNodeToParsedExpr, sortComparatorFromArrow, stringifyParsedExpr, cssKebabCase, CALLBACK_METHODS, unboundCallbackParamRead, unboundCallbackParamReason, type ParsedExpr } from './expression-parser.ts'
 import { fallbackChainParts, nullishChainParts } from './children-nullish.ts'
 import type { IRLoopSort, FunctionInfo, ConstantInfo, ParamInfo, FreeReference, SpreadAttr, SpreadAliasOverrider, JsSourceText } from './types.ts'
 import { resolveStaticConstBinding } from './augment-inherited-props.ts'
@@ -79,6 +79,7 @@ import { toHTMLAttrName, toSpreadAttrName, spreadKeysRenamedTo, spreadKeysInOthe
 import { BindingScope, propsObjectIdentifier } from './scope/binding-scope.ts'
 import { readsCallerValue } from './caller-value-reach.ts'
 import { identifierPattern, identifierCallPattern } from './identifier-pattern.ts'
+import { contextCallbackKeys, providerObjectMembers } from './augment-inherited-props.ts'
 import { isEventHandlerName } from './event-handler-name.ts'
 import { seedActionAccessorReads } from './action-accessor.ts'
 
@@ -1432,12 +1433,12 @@ function attachParsedAttrValues(
     const { value } = node.valueProp
     attach(value, false)
     if (value.kind === 'expression') {
-      const members = parseProviderObjectLiteral(value.expr)
+      const members = providerObjectMembers(value, node.callbackKeys)
       if (members) {
         // The provider snapshot evaluates zero-parameter expression-bodied
-        // getters in place. Function and event members become null-like values.
+        // getters in place. Callback members have no server value.
         node.serverValueReads = members.flatMap(member =>
-          member.kind === 'function' || isEventHandlerName(member.name) ? [] :
+          member.kind === 'function' ? [] :
             [parseValue(member.kind === 'getter' ? member.body : member.expr)])
       }
     }
@@ -2350,6 +2351,12 @@ function stubFragment(
   }
 }
 
+function providerCallbackKeys(value: IRProp, contextName: string, ctx: TransformContext): string[] | undefined {
+  if (value.value.kind !== 'expression') return undefined
+  const callbacks = contextCallbackKeys(contextName, ctx.analyzer, ctx.scope)
+  return callbacks.size ? [...callbacks] : undefined
+}
+
 function transformProviderElement(
   node: ts.JsxElement,
   ctx: TransformContext,
@@ -2369,6 +2376,7 @@ function transformProviderElement(
   return {
     type: 'provider',
     contextName,
+    callbackKeys: providerCallbackKeys(valueProp, contextName, ctx),
     valueProp,
     children,
     loc: getSourceLocation(node, ctx.sourceFile, ctx.filePath),
@@ -2392,6 +2400,7 @@ function transformSelfClosingProviderElement(
   return {
     type: 'provider',
     contextName,
+    callbackKeys: providerCallbackKeys(valueProp, contextName, ctx),
     valueProp,
     children: [],
     loc: getSourceLocation(node, ctx.sourceFile, ctx.filePath),

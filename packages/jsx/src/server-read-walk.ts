@@ -71,6 +71,7 @@ interface Reads {
   called: ReadonlySet<string>
   /** The expression read, when it has an analyzable tree. */
   expr: ParsedExpr | undefined
+  accesses?: ReadonlyMap<string, ReadonlySet<string | undefined>>
 }
 
 /** A declaration the walk follows, with the expression its value comes from. */
@@ -94,6 +95,11 @@ export interface ServerReadWalkOptions {
    */
   visitProp?: (name: string, expr: ParsedExpr | undefined) => void
   /**
+   * Sees each prop binding and its directly accessed member, or undefined for
+   * a whole binding or dynamic access. Also follows a read prop's default.
+   */
+  visitPropAccess?: (name: string, key: string | undefined) => void
+  /**
    * Whether the walk goes on into the names `read` reads; every declaration
    * when unset. A walk that stops at some declarations still visits them.
    */
@@ -104,17 +110,23 @@ export interface ServerReadWalkOptions {
 
 /** Visit each declaration the server render of `ir` reads, once. */
 export function walkServerReads(ir: ComponentIR, visit: (read: ServerRead) => void, options: ServerReadWalkOptions = {}): void {
-  const { visitProp, startsAt, followsThrough } = options
+  const { visitProp, visitPropAccess, followsThrough } = options
   const ctx = evaluatedWalkContext(ir.metadata, { component: BindingScope.EMPTY, module: BindingScope.EMPTY }, false)
   const { resolve } = ctx
   const seen = new Set<LocalBinding>()
   const pending: Array<{ reads: Reads; from: LocalScope }> = []
 
+  const defaults = new Map(visitPropAccess
+    ? ir.metadata.propsParams.flatMap(p => p.parsed ? [[p.name, p.parsed] as const] : [])
+    : [])
+  const readExpression = (expr: ParsedExpr | undefined, fallback: ReadonlySet<string> | undefined, at: EvaluatedAt) =>
+    readsOf(expr, fallback, at, ctx, undefined, !!visitPropAccess)
+
   const follow = (name: string, binding: LocalBinding): void => {
     const followed = followedDeclaration(binding)
     if (!followed || seen.has(binding)) return
     seen.add(binding)
-    const reads = readsOf(followed.expr, followed.fallback, { scope: BindingScope.EMPTY, from: binding.scope }, ctx)
+    const reads = readExpression(followed.expr, followed.fallback, { scope: BindingScope.EMPTY, from: binding.scope })
     const refusedCalls = [...reads.called].filter(fn => localCall(resolve(fn, binding.scope))?.kind === 'refuse')
     // An IR that went through JSON holds no `Set`: the free names stand in.
     const untreedNames = reads.expr ? undefined : new Set(followed.evaluated instanceof Set ? followed.evaluated : reads.names)
@@ -122,22 +134,31 @@ export function walkServerReads(ir: ComponentIR, visit: (read: ServerRead) => vo
     visit(read)
     if (!followsThrough || followsThrough(read)) pending.push({ reads, from: binding.scope })
   }
+  const reportProp = (name: string, reads: Reads) => {
+    visitProp?.(name, reads.expr)
+    if (!visitPropAccess) return
+    for (const key of reads.accesses?.get(name) ?? [undefined]) visitPropAccess(name, key)
+    const defaultExpr = defaults.get(name)
+    if (!defaultExpr) return
+    defaults.delete(name)
+    pending.push({ reads: readExpression(defaultExpr, undefined, { scope: BindingScope.EMPTY, from: 'component' }), from: 'component' })
+  }
   const followReads = (reads: Reads, from: LocalScope): void => {
     for (const name of reads.names) {
       const binding = resolve(name, from)
-      if (binding?.kind === 'opaque') visitProp?.(name, reads.expr)
+      if (binding?.kind === 'opaque') reportProp(name, reads)
       else if (binding && isRead(binding, reads.called.has(name))) follow(name, binding)
     }
   }
 
-  walkPositionReads(ir, ctx, startsAt, reads => followReads(reads, 'component'))
+  walkPositionReads(ir, ctx, options, reads => followReads(reads, 'component'))
   for (let next = pending.pop(); next; next = pending.pop()) followReads(next.reads, next.from)
 }
 
 function walkPositionReads(
   ir: ComponentIR,
   ctx: EvaluatedWalkContext,
-  startsAt: ServerReadWalkOptions['startsAt'],
+  { startsAt, visitPropAccess }: ServerReadWalkOptions,
   visit: (reads: Reads) => void,
 ): void {
   const component = BindingScope.forComponent(ir.metadata.propsObjectName ?? null)
@@ -152,20 +173,20 @@ function walkPositionReads(
 
   walkTemplatePositions(ir.root, (position) => {
     const { expr, scope = component, attrName, preambleName } = position
-    if (attrName !== undefined && isEventHandlerName(attrName)) return
+    if (attrName !== undefined && isEventHandlerName(attrName) && !(visitPropAccess && position.childProp)) return
     const at = { scope, from: 'component' } as const
     if (!startsAt) {
-      visit(readsOf(expr, undefined, at, ctx))
+      visit(readsOf(expr, undefined, at, ctx, undefined, !!visitPropAccess))
       return
     }
     // Initializers precede the row's children. Keep their lexical scope so a
     // child prop can follow a local even when the prop is in a nested row.
     const binding = preambleName !== undefined ? scope.lookup(preambleName)?.binding : undefined
     if (binding) initializers.set(binding, { expr, at })
-    if (startsAt(position)) visit(readsOf(expr, undefined, at, ctx, followLocal))
+    if (startsAt(position)) visit(readsOf(expr, undefined, at, ctx, followLocal, !!visitPropAccess))
   }, component)
   for (let next = pending.pop(); next; next = pending.pop()) {
-    visit(readsOf(next.expr, undefined, next.at, ctx, followLocal))
+    visit(readsOf(next.expr, undefined, next.at, ctx, followLocal, !!visitPropAccess))
   }
 }
 
@@ -223,6 +244,7 @@ function readsOf(
   at: EvaluatedAt,
   ctx: EvaluatedWalkContext,
   followLocal?: (binding: ScopeBinding) => void,
+  trackAccesses?: boolean,
 ): Reads {
   // An IR that went through JSON holds no `Set`: such a declaration reads nothing here.
   if (!expr || (fallback && !freeIdentifiers(expr))) {
@@ -232,15 +254,31 @@ function readsOf(
   // expression can still evaluate its other children.
   const names = new Set<string>()
   const called = new Set<string>()
-  walkEvaluated(expr, at, { ...ctx, entered: new Set() }, (e, eAt) => {
+  const accesses = trackAccesses ? new Map<string, Set<string | undefined>>() : undefined
+  walkEvaluated(expr, at, { ...ctx, entered: new Set() }, (e, eAt, _use, parent) => {
     if (e.kind === 'identifier') {
       const local = eAt.scope.lookup(e.name)
       if (local) followLocal?.(local.binding)
-      else names.add(e.name)
+      else {
+        names.add(e.name)
+        if (accesses && ctx.resolve(e.name, eAt.from)?.kind === 'opaque') addAccess(accesses, e.name, e, parent)
+      }
     }
     if (e.kind === 'call' && e.args.length === 0 && e.callee.kind === 'identifier' && !eAt.scope.isBound(e.callee.name)) {
       called.add(e.callee.name)
     }
   })
-  return { names, called, expr }
+  return { names, called, expr, accesses }
+}
+
+function addAccess(
+  accesses: Map<string, Set<string | undefined>>,
+  name: string,
+  expr: ParsedExpr,
+  parent: ParsedExpr | undefined,
+): void {
+  const key = parent?.kind === 'member' && parent.object === expr ? parent.property : undefined
+  const keys = accesses.get(name) ?? new Set<string | undefined>()
+  keys.add(key)
+  accesses.set(name, keys)
 }

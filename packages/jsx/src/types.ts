@@ -1580,6 +1580,8 @@ export interface IRProvider {
   valueProp: IRProp     // The 'value' prop expression
   /** Data fields and getter bodies evaluated by a template provider snapshot. */
   serverValueReads?: ParsedExpr[]
+  /** Provider members declared as callbacks by the createContext type. */
+  callbackKeys?: readonly string[]
   children: IRNode[]
   loc: SourceLocation
 }

@@ -70,18 +70,18 @@ export interface EvaluatedAt {
 /** How the expression being visited is used: its value, the function a call calls, or an argument handed to a call. */
 export type EvaluatedUse = 'value' | 'callee' | 'argument'
 
-export type EvaluatedVisitor = (expr: ParsedExpr, at: EvaluatedAt, use: EvaluatedUse) => void
+export type EvaluatedVisitor = (expr: ParsedExpr, at: EvaluatedAt, use: EvaluatedUse, parent?: ParsedExpr) => void
 
 /** Visit each node of `expr` its evaluation runs, entering the functions it calls. */
-export function walkEvaluated(expr: ParsedExpr, at: EvaluatedAt, ctx: EvaluatedWalkContext, visit: EvaluatedVisitor, use: EvaluatedUse = 'value'): void {
+export function walkEvaluated(expr: ParsedExpr, at: EvaluatedAt, ctx: EvaluatedWalkContext, visit: EvaluatedVisitor, use: EvaluatedUse = 'value', parent?: ParsedExpr): void {
   if (expr.kind === 'arrow') {
     // A stored function evaluates nothing until it is called.
     if (use !== 'value') walkEvaluated(expr.body, { ...at, scope: at.scope.enterCallback(expr.params) }, ctx, visit, 'value')
     return
   }
-  visit(expr, at, use)
+  visit(expr, at, use, parent)
   if (use === 'callee') enterCalledFunction(expr, at, ctx, visit)
-  for (const child of parsedExprChildren(expr)) walkEvaluated(child.expr, at, ctx, visit, childUse(expr, child.expr))
+  for (const child of parsedExprChildren(expr)) walkEvaluated(child.expr, at, ctx, visit, childUse(expr, child.expr), expr)
 }
 
 function childUse(parent: ParsedExpr, child: ParsedExpr): EvaluatedUse {
