@@ -782,7 +782,7 @@ describe('a parenthesized type lowers like the type it wraps (#3973)', () => {
     return result.errors.filter((e) => e.code === ErrorCodes.UNSUPPORTED_JSX_PATTERN).map((e) => e.message)
   }
 
-  function memberType(member: string): unknown {
+  function memberType(member: string) {
     const meta = metadata(`${AB}\nexport function Foo(props: { data: ${member} }) { return <p>{props.data.label}</p> }`)
     return meta.propsType?.properties?.find((p) => p.name === 'data')?.type
   }
@@ -793,7 +793,6 @@ describe('a parenthesized type lowers like the type it wraps (#3973)', () => {
     ['(AB)[]', 'AB[]'],
     ['Array<(AB)>', 'Array<AB>'],
     ['(AB) | null', 'AB | null'],
-    ['({ at: Date })', '{ at: Date }'],
     ["('x' | 'y') | 'z'", "'x' | 'y' | 'z'"],
     ["'x' | ('y' | ('z'))", "'x' | 'y' | 'z'"],
     ['(AB | null) | undefined', 'AB | null | undefined'],
@@ -803,6 +802,17 @@ describe('a parenthesized type lowers like the type it wraps (#3973)', () => {
     // `raw` of the outer node keeps its own spelling; compare the structure below it.
     const strip = (info: unknown): unknown => JSON.parse(JSON.stringify(info, (k, v) => (k === 'raw' ? undefined : v)))
     expect(strip(memberType(parenthesized))).toEqual(strip(memberType(bare)))
+  })
+
+  test('a parenthesized object has the same TypeInfo and span as its inner type', () => {
+    // Align the opening brace in both sources so the locations can be compared.
+    const bare = memberType('   { at: Date }')
+    expect(bare).toMatchObject({
+      kind: 'object',
+      raw: '{ at: Date }',
+      loc: { file: 'T.tsx', start: { line: 2, column: 38 }, end: { line: 2, column: 50 } },
+    })
+    expect(memberType('( ({ at: Date }))')).toEqual(bare)
   })
 
   test('the wrapped node names the type, not the parentheses', () => {

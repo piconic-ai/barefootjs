@@ -133,7 +133,7 @@ import {
   capitalizeFieldName,
   goFieldNameForKey,
   slotIdToFieldSuffix,
-  structFieldNamePairs,
+  structFieldLayout,
   toJsonTag,
 } from "./lib/go-naming.ts"
 import { isFieldlessRowType, loopKeyToGoRowExpr, rowItemPath, type LoopRowBinding, type LoopRowShape, type LoweredLoopKey } from './lib/loop-row-path.ts'
@@ -168,6 +168,7 @@ import {
   GO_NATIVE_SAFE,
   goNumberLiteral,
   goAttrNameToken,
+  renderGoGet,
 } from "./lib/go-emit.ts"
 import { emitRawTextLiteral, goRawTextContext, literalRawText, needsRawTextLiteralAction } from './lib/raw-text-literal.ts'
 import type {
@@ -184,7 +185,7 @@ import type {
 import { routesToRestBag, restBagOverrideFields, isCertainlyDataType, isScalarArrayType, hasNoInputSlot, restBagBinding, restBagField } from "./lib/types.ts"
 import { GO_TEMPLATE_PRIMITIVES, SCALAR_ROW_GO_TYPES, SCALAR_ROW_ITEM_FIELD, WRAPPER_ROW_ROOT_VAR } from "./lib/constants.ts"
 import { CompileState, findModuleScopeConst, findValuedLocalConst, propsObjectKeyRead, resolveSignalParsedThroughSeedPlan } from "./lib/compile-state.ts"
-import { hasChildComponents, hasClientInteractivity, findNestedComponents, loopArraySignal } from "./analysis/component-tree.ts"
+import { hasChildComponents, hasClientInteractivity, findNestedComponents } from "./analysis/component-tree.ts"
 import { findDynamicRawTextChild, findForeignRcdataBlocker, isRawTextTag } from "./analysis/raw-text-element.ts"
 import { analyzeBakeableStaticChildLoop, bakedScalarAttr, scalarToGoLiteral, type BakedStaticChildItem, type BakedStaticChildLoop } from "./analysis/static-child-loop-bake.ts"
 import { analyzeBakeableStaticElementLoop, classifyBakedCondition } from "./analysis/static-element-loop-bake.ts"
@@ -202,11 +203,12 @@ import { optFieldElemType, typeInfoToGo, withoutNilMembers } from "./type/type-c
 import { registerSynthStruct, structFieldsFor, typeDefinitionToGo } from "./type/struct-decls.ts"
 import { declaredNilRead, isKnownArray, isKnownNonNumber, loopRowType } from "./type/number-read.ts"
 import { isAnonymousObjectType, planSynthPropStructs, readsThroughBfGet } from "./type/synth-prop-structs.ts"
-import { collectPropFallbackVars, inferMemoType, isNillableSeedSignal, isPrimitiveLiteralArray, signalFieldGoType, signalLoopRows, signalSeedGo } from "./type/state-fields.ts"
+import { collectPropFallbackVars, getterFieldRepresentation, isNillableSeedSignal, isPrimitiveLiteralArray, loopGetterField, signalFieldGoType, signalLoopRows } from "./type/state-fields.ts"
 import { CHILDREN_FIELD, propsFieldName, propsFieldNames } from './lib/props-field-names.ts'
 import { propMemberSeedGoType } from "./value/prop-member-seed.ts"
 import { lowerCtorExpr } from "./memo/ctor-lowering.ts"
-import { computeMemoInitialValue, collectPropsReadByCtorInit, isBoxedNumericMemoBody, evaluatedAsGoType, computedPropSeedGo, resolvedConstantSeedGo } from "./memo/memo-compute.ts"
+import { getterCallName } from "./memo/memo-seed-shape.ts"
+import { collectPropsReadByCtorInit, isBoxedNumericMemoBody, evaluatedAsGoType, computedPropSeedGo, resolvedConstantSeedGo } from "./memo/memo-compute.ts"
 import { collectNullableSeedStructFields } from "./value/prop-member-seed.ts"
 import { collectSpreadSlots, buildSpreadInitializer, collectRestBagSpreadFields } from "./spread/spread-codegen.ts"
 import { isPropsObjectSpread, refuseObjectSpreadsOntoChildren, survivingPropWriters } from "./props/props-spread.ts"
@@ -214,9 +216,10 @@ import { derivedFieldReading, passthroughReadField, refuseTemplateTimeDeliveryTo
 import { callWrites, collectNestedInputForwards, nestedDerivedReading, nestedForwardOf, passedKeys, type NestedInputForward } from "./props/nested-input-forwards.ts"
 import { buildPropTypeOverrides, dependentDefaultNormalization, optDefaultedInputRead, resolvePropGoType, collectNillablePropNames, collectNullableSignalSeedPropNames, seedPassthroughPropName } from "./props/prop-types.ts"
 import { collectStringValueNames } from "./props/prop-classes.ts"
-import { childInputFieldValue, childrenInputFieldValue, childrenInputRead, goOptType, isOptInputParam, optElemGoType, optInputRead } from "./props/input-opt.ts"
+import { childInputFieldValue, childrenInputFieldValue, childrenInputRead, inputFieldGoType, isOptInputParam, optInputRead } from "./props/input-opt.ts"
 import { emitMemoFieldInits, emitPropFallbackLocals, emitPropFieldInits, emitSignalFieldInits, hoistSiblingMemoLocals } from "./props/ctor-field-inits.ts"
 import { lowerChildInputFields, lowerLoopRowChildInputFields, lowerStaticChildDataKey, sourceRowChildInputFields, type ChildInputHost } from "./props/child-input-fields.ts"
+import { BOXED_CONSTRUCTOR_VALUE, seedMember, seedShapeAt, staticSeedStep, seedMemberGetter, type ChildInputDestination, type ConstructorDestination, type SeedShape } from "./value/static-constructor-value.ts"
 import { resolveLocalGetterAsGo } from "./value/child-prop-value.ts"
 import { emitParsedExpressionAttr, emitSpreadAttr, emitStyleOrPresenceAttr, emitLiteralAttr, emitTemplateAttr, type ElementAttrHost } from "./attr/element-attrs.ts"
 import { renderConditionTest, renderFilterExpr, type ConditionExprHost } from "./expr/condition-expr.ts"
@@ -533,8 +536,8 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
   private readonly childInputHost: ChildInputHost = {
     ctx: this.emitCtx,
     childShape: (childName) => this.childComponentShapes.get(this.resolveChildName(childName)),
-    resolveDynamicPropValue: (expr, signals, memos, propsParams, propFallbackVars, nillableDest) =>
-      this.resolveDynamicPropValue(expr, signals, memos, propsParams, propFallbackVars, nillableDest),
+    resolveDynamicPropValue: (expr, signals, memos, propsParams, propFallbackVars, nillableDest, destination) =>
+      this.resolveDynamicPropValue(expr, signals, memos, propsParams, propFallbackVars, nillableDest, destination),
     extractTextChildren: (children) => this.extractTextChildren(children),
     extractHtmlChildren: (children) => this.extractHtmlChildren(children),
     extractScopedHtmlChildren: (children) => this.extractScopedHtmlChildren(children),
@@ -644,6 +647,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
    * only carries the Go-specific accessor for a `destructure` binding (#3392).
    */
   private destructureAccessors = new WeakMap<ScopeFrame, Map<string, string>>()
+  private readonly seedRowBindings = new WeakMap<ScopeFrame, ReadonlyMap<string, SeedShape>>()
   /**
    * Stack of object-rest exclude-key maps, parallel to `loopBindingStack`
    * (same push/pop points, innermost last). Only object-rest bindings appear
@@ -905,17 +909,6 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
         .filter(p => readsThroughBfGet(p.type, ir.metadata))
         .map(p => p.name),
     )
-    // Object-literal signal seeds in an `interface{}` / map field bake as a
-    // source-keyed map (#3353); `member()` reads them through `bf_get`.
-    this.state.mapSeededSignalGetters = new Set(
-      (ir.metadata.signals ?? [])
-        .filter(s => {
-          if (s.parsed?.kind !== 'object-literal') return false
-          const goType = typeInfoToGo(this.emitCtx, s.type)
-          return goType === 'interface{}' || goType === 'map[string]interface{}'
-        })
-        .map(s => s.getter),
-    )
     this.state.moduleStringConsts = this.collectModuleStringConsts(ir.metadata.localConstants)
     this.state.localConstants = ir.metadata.localConstants ?? []
     const bakesField = this.derivedConstFieldBaker(ir)
@@ -980,7 +973,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     // may be absent for hand-built metadata (tests), hence the fallback to the
     // same shared computation rather than a second, divergent derivation.
     const plan = ir.metadata.ssrSeedPlan ?? computeSsrSeedPlan(ir.metadata)
-    // The Go constructor has its own expression vocabulary until S5c-1.
+    // Widened derived expressions still use the Go constructor's own vocabulary.
     this.state.ssrSeedPlan = { ...plan, steps: plan.steps.map(step => {
       if (step.kind !== 'derived' || !step.widened) return step
       const { name, origin, loc } = step
@@ -1007,6 +1000,8 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     // harness) resolving structs against another component's sets, and
     // `generate()` itself computing nillability against the PREVIOUS
     // compile's type tables.
+    this.state.synthStructTypes = new Map()
+    this.state.synthObjectStructNames = new Map()
     buildLocalTypeTables(this.typeSynthesisHost, ir, ir.metadata.componentName)
     // Template-time readers (`absentGoZero`, `resolvePropMemberSeed`
     // via memo/getter lowering) run before `generateTypes`, so they need
@@ -1082,6 +1077,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     // such a call into an unsupported node.
     const authoredIr = ir
     ir = this.primeCompileState(ir)
+    this.prepareStateTypes(ir, [])
     // `===` / `!==` over an object or array (#3774, #3824 step 8).
     refuseNonPrimitiveStrictEquality(ir, this.state.operandTyping, this.state)
     // An inherited literal-const read in a value the server render computes off the emitter (#3813).
@@ -1207,15 +1203,8 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     const params = ir.metadata.propsParams ?? []
     const reported = new Set<string>()
     const check = (names: string[], structName: string): void => {
-      const owners = new Map<string, string>()
-      for (const name of names) {
-        const field = capitalizeFieldName(name)
-        const other = owners.get(field)
-        if (other === undefined) {
-          owners.set(field, name)
-          continue
-        }
-        if (other === name) continue
+      const { collisions } = structFieldLayout(names, capitalizeFieldName)
+      for (const { first: other, second: name, goName: field } of collisions) {
         const pair = [other, name].sort().join('\u0000')
         if (reported.has(pair)) continue
         reported.add(pair)
@@ -1677,21 +1666,55 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
   }
 
   /**
-   * `ir`'s nillable params by caller-facing name: the child's own nillable
-   * decision, primed on a separate instance so this compile's state is
-   * untouched (#3323). The instance reads the shapes registered so far, so a
-   * param forwarded into a nillable child field is nillable here too
-   * (`collectNillableForwardedPropNames`).
+   * Resolve Input types in the child's own compile state. The probe can
+   * read registered grandchild shapes when computing forwarded nillability.
    */
-  private probeNillableParamNames(ir: Pick<ComponentIR, 'metadata' | 'root'>): Set<string> {
+  private probeChildState(ir: ComponentIR): GoTemplateAdapter {
     const probe = new GoTemplateAdapter(this.options)
     probe.childComponentShapes = this.childComponentShapes
-    probe.primeCompileState(ir as ComponentIR)
-    return new Set(
-      (ir.metadata.propsParams ?? [])
-        .filter(p => probe.state.nillablePropNames.has(p.name))
-        .map(p => p.sourceName ?? p.name),
-    )
+    probe.crossFileTypeAliases = new Map(this.crossFileTypeAliases)
+    probe.crossFileStructFields = new Map(this.crossFileStructFields)
+    probe.crossFileTypeDefinitions = new Map(this.crossFileTypeDefinitions)
+    probe.fileNullableSeedStructFields = new Set(this.fileNullableSeedStructFields)
+    probe.primeCompileState(ir)
+    return probe
+  }
+
+  private probeNillableParamNames(ir: ComponentIR): Set<string> {
+    const { nillablePropNames } = this.probeChildState(ir).state
+    return new Set(ir.metadata.propsParams
+      .filter(p => nillablePropNames.has(p.name))
+      .map(p => p.sourceName ?? p.name))
+  }
+
+  private constructorInputs(ir: ComponentIR): Map<string, ChildInputDestination> {
+    const { componentName, propsParams } = ir.metadata
+    buildLocalTypeTables(this.typeSynthesisHost, ir, componentName)
+    this.emitSynthPropStructs([], ir, componentName)
+    const overrides = buildPropTypeOverrides(this.emitCtx, ir)
+    this.state.propTypeOverrides = overrides
+    const structs = new Map(this.state.currentTypeDefinitions
+      .filter(type => this.state.localStructFields.has(type.name))
+      .flatMap(type => {
+        const fields = structFieldsFor(this.emitCtx, type.name, type)
+        return fields ? [[type.name, fields] as const] : []
+      }))
+    const inputs = new Map<string, ChildInputDestination>()
+    const seen = new Set<string>()
+    for (const param of propsParams) {
+      const name = param.sourceName ?? param.name
+      const goName = capitalizeFieldName(name)
+      if (seen.has(goName)) continue
+      seen.add(goName)
+      const internalType = resolvePropGoType(this.emitCtx, param, overrides)
+      inputs.set(name, {
+        kind: 'child-input',
+        goType: inputFieldGoType(this.emitCtx, param, internalType),
+        structs,
+        aliases: this.state.localTypeAliases,
+      })
+    }
+    return inputs
   }
 
   registerChildComponentShape(ir: Pick<ComponentIR, 'metadata' | 'root'>): void {
@@ -1710,7 +1733,12 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     this.childRepropsReady.delete(name)
     this.repropsProbeIrs.set(name, ir)
     for (const key of collectNullableSeedStructFields(ir.metadata, ir.root)) this.fileNullableSeedStructFields.add(key)
-    // Both sets on `ChildComponentShape` are looked up by a PARENT against the
+    this.childComponentShapes.set(name, this.buildChildComponentShape(ir, name))
+    this.recordChildComponentDependencies(ir, name)
+  }
+
+  private buildChildComponentShape(ir: Pick<ComponentIR, 'metadata' | 'root'>, name: string): ChildComponentShape {
+    // Prop names on `ChildComponentShape` are looked up by a PARENT against the
     // name it wrote at the JSX call site, so they are keyed by
     // `sourceName ?? name` — identity for an un-aliased param, the original
     // property name for an aliased destructure (`{ n: count }` → `n`). Keying
@@ -1730,50 +1758,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     // `collectRestBagSpreadFields`'s docstring). Empty for the #2805 shape
     // (`rest.header`, a member read with no element spread at all).
     const restBagSpreadFields = restPropsName ? collectRestBagSpreadFields(ir.root, restPropsName) : []
-    // Optional object/named-interface params lower to `map[string]interface{}`
-    // (see `resolvePropGoType`); track them so a parent baking an inline object
-    // literal targets a Go map literal.
-    const mapTypedParamNames = new Set(
-      (ir.metadata.propsParams ?? [])
-        .filter(
-          p =>
-            p.optional &&
-            (isAnonymousObjectType(p.type, ir.metadata) ||
-              (p.type.kind === 'interface' && !!p.type.raw)),
-        )
-        .map(p => p.sourceName ?? p.name),
-    )
-    // A REQUIRED anonymous-object param (`value: { v: () => number }`) is NOT
-    // in the `optional` set above — `resolvePropGoType` only flips an
-    // OPTIONAL object-typed param to a map, so a required one lowers through
-    // `typeInfoToGo`'s `'object'` case to whatever `emitSynthPropStructs`
-    // (run at THIS child's own `generateTypes` time — after shape
-    // registration, per this file's docstring above) synthesizes for it: a
-    // named struct, or the `map[string]interface{}` fallback on a name
-    // collision. `planSynthPropStructs` is the SAME naming decision
-    // `emitSynthPropStructs` makes, run here so a parent registering this
-    // child's shape (before either side has compiled) can bake an inline
-    // object literal against the right Go shape instead of silently
-    // omitting the field (#2925).
-    const synthPlan = planSynthPropStructs(
-      { typeDefinitions: ir.metadata.typeDefinitions ?? [], propsParams: ir.metadata.propsParams ?? [] },
-      name,
-    )
-    const synthByType = new Map(synthPlan.map(e => [e.typeInfo, e]))
-    const structTypedObjectParams = new Map<string, { goType: string; fields: ReadonlyMap<string, string> }>()
-    for (const p of ir.metadata.propsParams ?? []) {
-      if (p.optional || !isAnonymousObjectType(p.type, ir.metadata)) continue
-      const key = p.sourceName ?? p.name
-      const entry = synthByType.get(p.type)
-      if (entry) {
-        const fields = new Map(structFieldNamePairs(entry.properties).map(f => [f.tsName, f.goName]))
-        structTypedObjectParams.set(key, { goType: entry.name, fields })
-      } else {
-        // Synthesis declined this exact type (name collision) — `typeInfoToGo`
-        // falls back to the map convention, so the child's field IS a map.
-        mapTypedParamNames.add(key)
-      }
-    }
+    const objectParamShapes = this.childObjectParamShapes(ir.metadata, name)
     // Params whose declared type can't hold a function — what lets the
     // loop-row refusal tell an imported binding passed to it is data
     // (`isUndeliveredSsrData`).
@@ -1795,26 +1780,82 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     // field of the child's own child is nillable too, so the answer waits
     // until that grandchild is registered, whichever is registered first.
     let nillableParamNames: ReadonlySet<string> | undefined
-    const probeNillable = (): ReadonlySet<string> => (nillableParamNames ??= this.probeNillableParamNames(ir))
+    const probeNillable = () => (nillableParamNames ??= this.probeNillableParamNames(ir as ComponentIR))
+    let constructorInputs: ReadonlyMap<string, ChildInputDestination> | undefined
+    const probeInputs = () => (constructorInputs ??= this.probeChildState(ir as ComponentIR).constructorInputs(ir as ComponentIR))
     const scalarArrayParamTypes = new Map(
       (ir.metadata.propsParams ?? [])
         .filter(p => !p.isRest && !propTypeOverrides.has(p.name) && isScalarArrayType(p.type))
         .map(p => [p.sourceName ?? p.name, p.type]),
     )
-    this.childComponentShapes.set(name, {
+    return {
       paramNames,
       restBagField: restBagFieldName,
       restBagSpreadFields,
-      mapTypedParamNames,
-      structTypedObjectParams,
+      ...objectParamShapes,
       dataTypedParamNames,
       paramGoTypes,
+      get constructorInputs() {
+        return probeInputs()
+      },
       get nillableParamNames() {
         return probeNillable()
       },
       optParamNames: new Set((ir.metadata.propsParams ?? []).filter(isOptInputParam).map(p => p.sourceName ?? p.name)),
       scalarArrayParamTypes,
-    })
+    }
+  }
+
+  private childObjectParamShapes(
+    metadata: ComponentIR['metadata'],
+    name: string,
+  ): Pick<ChildComponentShape, 'mapTypedParamNames' | 'structTypedObjectParams'> {
+    const propsParams = metadata.propsParams ?? []
+    // Optional object/named-interface params lower to `map[string]interface{}`
+    // (see `resolvePropGoType`); track them so a parent baking an inline object
+    // literal targets a Go map literal.
+    const mapTypedParamNames = new Set(
+      propsParams
+        .filter(p => p.optional && (isAnonymousObjectType(p.type, metadata) ||
+          (p.type.kind === 'interface' && !!p.type.raw)))
+        .map(p => p.sourceName ?? p.name),
+    )
+    // A REQUIRED anonymous-object param (`value: { v: () => number }`) is NOT
+    // in the `optional` set above — `resolvePropGoType` only flips an
+    // OPTIONAL object-typed param to a map, so a required one lowers through
+    // `typeInfoToGo`'s `'object'` case to whatever `emitSynthPropStructs`
+    // (run at THIS child's own `generateTypes` time — after shape
+    // registration, per this file's docstring above) synthesizes for it: a
+    // named struct, or the `map[string]interface{}` fallback on a name
+    // collision. `planSynthPropStructs` is the SAME naming decision
+    // `emitSynthPropStructs` makes, run here so a parent registering this
+    // child's shape (before either side has compiled) can bake an inline
+    // object literal against the right Go shape instead of silently
+    // omitting the field (#2925).
+    const synthPlan = planSynthPropStructs(
+      { typeDefinitions: metadata.typeDefinitions ?? [], propsParams },
+      name,
+    )
+    const synthByType = new Map(synthPlan.map(e => [e.typeInfo, e]))
+    const structTypedObjectParams = new Map<string, { goType: string; fields: ReadonlyMap<string, string> }>()
+    for (const p of propsParams) {
+      if (p.optional || !isAnonymousObjectType(p.type, metadata)) continue
+      const key = p.sourceName ?? p.name
+      const entry = synthByType.get(p.type)
+      if (!entry) {
+        // Synthesis declined this type name, so its Go field is a map.
+        mapTypedParamNames.add(key)
+        continue
+      }
+      const layout = structFieldLayout(entry.properties.map(prop => prop.name))
+      if (layout.collisions.length > 0) continue // Diagnosed when the child emits its types.
+      const fields = new Map(layout.fields.map(f => [f.tsName, f.goName]))
+      structTypedObjectParams.set(key, { goType: entry.name, fields })
+    }
+    return { mapTypedParamNames, structTypedObjectParams }
+  }
+
+  private recordChildComponentDependencies(ir: Pick<ComponentIR, 'metadata' | 'root'>, name: string): void {
     // NOT `paramNames`: `recordDerivedFieldDeps` forwards this set to
     // `collectPropsReadByCtorInit`, which in destructured mode matches BARE
     // IDENTIFIERS in the memo/signal body — those are the LOCAL bindings
@@ -1860,6 +1901,22 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     return false
   }
 
+  /** The stored shape reached by an expression, resolved in its lexical scope. */
+  private seedShapeOf(node: ParsedExpr): SeedShape | undefined {
+    return seedShapeAt(node, root => this.seedRootShape(root))
+  }
+
+  private seedRootShape(node: ParsedExpr): SeedShape | undefined {
+    if (node.kind === 'identifier') {
+      const hit = this.scope.lookup(node.name)
+      return hit ? this.seedRowBindings.get(hit.frame)?.get(node.name) : undefined
+    }
+    const getter = getterCallName(node)
+    return getter !== null && !this.scope.isBound(getter)
+      ? getterFieldRepresentation(this.emitCtx, getter)?.shape
+      : undefined
+  }
+
   /**
    * True when `node` is a non-computed member chain rooted in an
    * inline-object-typed prop (`props.cfg` where `cfg: { id: number }`, an
@@ -1870,23 +1927,6 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
    * render empty. Recurses: once map-rooted, every further hop reads off an
    * `interface{}` value with no static struct, so it stays map-rooted.
    */
-  /**
-   * True when `node` is a non-computed member chain rooted in a call of a
-   * `mapSeededSignalGetters` getter (`data().meta`, #3353). The getter's
-   * field holds a map keyed by the source property names, so each hop reads
-   * through `bf_get` like `isMapRootedPropChain`. A bracket hop
-   * (`data()['meta']`, `data()[k]`) also reads through `bf_get` and yields a
-   * value of the same map, so the chain continues through it.
-   */
-  private isMapSeededSignalChain(node: ParsedExpr): boolean {
-    if (node.kind === 'call') {
-      return node.callee.kind === 'identifier' && node.args.length === 0 &&
-        this.state.mapSeededSignalGetters.has(node.callee.name)
-    }
-    if (node.kind === 'member' || node.kind === 'index-access') return this.isMapSeededSignalChain(node.object)
-    return false
-  }
-
   private isMapRootedPropChain(node: ParsedExpr): boolean {
     if (node.kind !== 'member' || node.computed) return false
     const obj = node.object
@@ -2032,17 +2072,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
 
     const componentName = ir.metadata.componentName
 
-    buildLocalTypeTables(this.typeSynthesisHost, ir, componentName)
-
-    // #2674 Plan A: synthesize named structs for anonymous object types
-    // BEFORE emitting named-type structs — a nested anonymous property
-    // inside a named type (`Row.user`) needs its synthesized name registered
-    // before `emitLocalTypeStructs` computes `Row`'s own struct fields.
-    this.emitSynthPropStructs(lines, ir, componentName)
-
-    this.emitLocalTypeStructs(lines, ir, componentName)
-
-    this.emitSynthStructs(lines, ir, componentName)
+    this.prepareStateTypes(ir, lines)
 
     const nestedComponents = findNestedComponents(ir.root)
 
@@ -2269,7 +2299,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
    * The signal's own top-level struct is always the LAST entry.
    */
   private synthesizeStructFromSignal(
-    signal: { getter: string; type: TypeInfo; initialValue: JsSourceText; parsed?: ParsedExpr },
+    signal: { getter: string; type: TypeInfo; initialValue: JsSourceText; parsed?: ParsedExpr; loc: SourceLocation },
     componentName: string,
     propsParams: readonly { name: string }[],
   ): Array<{ name: string; fields: Array<{ tsName: string; goName: string; goType: string }>; properties: PropertyInfo[] }> | null {
@@ -2278,7 +2308,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     const rows = untypedSignalSeedRows(this.emitCtx, signal, propsParams)
     if (!rows) return null
     const name = `${componentName}${capitalizeFieldName(signal.getter)}Item`
-    return synthesizeStructsFromElements(this.emitCtx, rows, name)
+    return synthesizeStructsFromElements(this.emitCtx, rows, name, signal.loc)
   }
 
   /**
@@ -2377,7 +2407,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
         // A prop that may be absent or `null` carries the JS state
         // (spec/js-undefined-value.md §3, `bf.Opt[T]`).
         const tag = toJsonTag(param.sourceName ?? param.name)
-        lines.push(`\t${fieldName} ${goOptType(optElemGoType(this.emitCtx, param, goType))} \`json:"${tag},omitzero"\``)
+        lines.push(`\t${fieldName} ${inputFieldGoType(this.emitCtx, param, goType)} \`json:"${tag},omitzero"\``)
         shadowLines.push(`\t${fieldName} ${goType}`)
         copies.push({ field: fieldName, value: optDefaultedInputRead(this.emitCtx, param, ir.metadata.propsParams, goType) ?? optInputRead(fieldName, goType) })
         continue
@@ -2546,10 +2576,10 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
       if (td.name === typeName) {
         // Every field the datum struct has, quoted source keys included
         // (`'data-priority'` → `DataPriority`): the wrapper copies each one
-        // by the same `structFieldNamePairs` name, and a destructured row
+        // by the same `structFieldLayout` name, and a destructured row
         // binding (#3313) may read any of them.
         const fields = structFieldsFor(this.emitCtx, td.name, td)
-        if (fields.length > 0) return fields
+        if (fields?.length) return fields
         break
       }
     }
@@ -2631,7 +2661,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
    */
   private wrapperRowScalarItemGoType(ir: ComponentIR, nested: NestedComponentInfo): string | null {
     if (!nested.bodyChildren?.length) return null
-    const signal = loopArraySignal(nested, ir.metadata.signals, this.state.getterAliases)
+    const signal = loopGetterField(this.emitCtx, nested.loopArrayParsed)?.signal
     if (signal) return signalLoopRows(this.emitCtx, signal, ir.metadata.propsParams)?.scalar ? 'interface{}' : null
     const literal = this.scalarLiteralLoopGoType(nested.loopArrayParsed, nested.loopItemType)
     if (literal) return literal
@@ -2754,7 +2784,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     emitPropFallbackLocals(lines, propFallbackVars)
 
     // After the prop-fallback locals: a loop-row child's prop can resolve to a
-    // signal seeded from one of them (`signalSeedGo`). Before this
+    // signal seeded from one of them (`signalConstructorSeed`). Before this
     // component's own sibling-memo hoisting below, so drop the previous
     // component's hoisted locals here — a memo read by the wrappers must
     // never resolve to a local this function doesn't declare.
@@ -3191,7 +3221,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
         this.state.errors.push({
           code: 'BF101',
           severity: 'error',
-          message: `JSX spread '{...${slot.expr}}' on an intrinsic element has no Go template lowering. Supported shapes: signal-getter calls (attrs()), destructured-prop identifiers ({ extras }: P with {...extras}), SolidJS-style props identifier ((props: P) with {...props}), rest-prop identifiers ({...rest}: P with {...rest})`,
+          message: `JSX spread '{...${slot.expr}}' on an intrinsic element has no Go template lowering. Supported shapes: signal-getter calls with a direct object literal of scalar values, destructured-prop identifiers ({ extras }: P with {...extras}), SolidJS-style props identifier ((props: P) with {...props}), rest-prop identifiers ({...rest}: P with {...rest})`,
           loc: this.makeLoc(),
           suggestion: {
             message: 'Pre-compute the spread bag as a discrete prop, or expand the spread into per-attribute props at the call site.',
@@ -3377,21 +3407,11 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     nested: NestedComponentInfo,
     propFallbackVars: Map<string, PropFallbackVar>,
   ): { expr: string; goType: string | null } | null {
-    const signal = loopArraySignal(nested, ir.metadata.signals, this.state.getterAliases)
-    if (signal) {
-      const rows = signalLoopRows(this.emitCtx, signal, ir.metadata.propsParams)
-      if (!rows) return null
-      const bakeType = this.state.synthStructTypes.get(signal.getter) ?? signal.type
-      const expr = signalSeedGo(this.emitCtx, signal, ir.metadata.propsParams, propFallbackVars, bakeType, true)
-      return { expr, goType: rows.sliceGoType }
-    }
-    const memoName = this.extractMemoNameFromLoopArray(nested.loopArray)
-    const memo = memoName ? ir.metadata.memos.find(m => m.name === memoName) : undefined
-    if (!memo) return null
-    const propsParamMap = new Map(ir.metadata.propsParams.map(p => [p.name, p]))
-    const goType = inferMemoType(this.emitCtx, memo, ir.metadata.signals, propsParamMap)
-    const expr = computeMemoInitialValue(this.emitCtx, memo, ir.metadata.signals, ir.metadata.propsParams, propFallbackVars, goType)
-    return { expr, goType: null }
+    const field = loopGetterField(this.emitCtx, nested.loopArrayParsed)
+    if (!field) return null
+    if (field.signal && !signalLoopRows(this.emitCtx, field.signal, ir.metadata.propsParams)) return null
+    const expr = field.seed(propFallbackVars)
+    return expr === null ? null : { expr, goType: field.signal ? field.goType : null }
   }
 
   private emitDynamicBodyWrappers(
@@ -3510,12 +3530,13 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     // `this.state.localTypeNames` at this point already holds exactly
     // `planSynthPropStructs`'s own collision seed (`localTypeDefinitionNames`,
     // populated by `buildLocalTypeTables` just before this method runs and
-    // untouched since) — entries below never collide against it or each
-    // other, so registering them is unconditional.
+    // untouched since). The type names are unique, but each struct's
+    // field layout still needs to be checked before it can be registered.
     for (const entry of planSynthPropStructs(ir.metadata, componentName)) {
-      this.state.localTypeNames.add(entry.name)
+      const loc = entry.typeInfo.loc ?? this.makeLoc()
+      const fields = structFieldsFor(this.emitCtx, entry.name, { properties: entry.properties, loc })
+      if (!fields) continue
       this.state.synthObjectStructNames.set(entry.typeInfo, entry.name)
-      const fields = structFieldsFor(this.emitCtx, entry.name, entry)
       registerSynthStruct(
         this.emitCtx,
         lines,
@@ -3525,6 +3546,15 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
         `// ${entry.name} is a synthesised type for an anonymous object type (#2674).`,
       )
     }
+  }
+
+  /** Register the same field storage before rendering and before emitting types. */
+  private prepareStateTypes(ir: ComponentIR, lines: string[]): void {
+    const { componentName } = ir.metadata
+    buildLocalTypeTables(this.typeSynthesisHost, ir, componentName)
+    this.emitSynthPropStructs(lines, ir, componentName)
+    this.emitLocalTypeStructs(lines, ir, componentName)
+    this.emitSynthStructs(lines, ir, componentName)
   }
 
   private emitLocalTypeStructs(lines: string[], ir: ComponentIR, componentName: string): void {
@@ -3988,8 +4018,6 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
       propFieldNames.add(fieldName)
     }
 
-    const propsParamMap = new Map(ir.metadata.propsParams.map(p => [p.name, p]))
-
     for (const signal of ir.metadata.signals) {
       // Env signals are bound as the `SearchParams bf.SearchParams` reader field
       // (see generateInputStruct), not as a generic value field (#2057).
@@ -4012,7 +4040,9 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
       const jsonTag = '-'
       // The field type decision lives with the seed decision in
       // `type/state-fields.ts`, so the two can never disagree (#3425).
-      const goType = signalFieldGoType(this.emitCtx, signal, propsParamMap)
+      const field = getterFieldRepresentation(this.emitCtx, signal.getter)
+      if (!field) continue
+      const { goType } = field
       lines.push(`\t${fieldName} ${goType} \`json:"${jsonTag}"\``)
     }
 
@@ -4027,7 +4057,9 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
       // reads the memo body itself performs — never read as `_p.<memoName>`
       // (#2672). Same rationale as the signal fields above.
       const jsonTag = '-'
-      const goType = inferMemoType(this.emitCtx, memo, ir.metadata.signals, propsParamMap)
+      const field = getterFieldRepresentation(this.emitCtx, memo.name)
+      if (!field) continue
+      const { goType } = field
       lines.push(`\t${fieldName} ${goType} \`json:"${jsonTag}"\``)
     }
   }
@@ -4441,6 +4473,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     propFallbackVars: ReadonlyMap<string, PropFallbackVar>,
     /** The destination child Input field is nillable `interface{}` (#3323). */
     nillableDest = false,
+    destination: ConstructorDestination = BOXED_CONSTRUCTOR_VALUE,
   ): string | null {
     // A unary-not wrapping any shape this function otherwise resolves
     // (`!value()`, `!open()`, `!props.v`, `!label` — #3174) — recurse on the
@@ -4496,7 +4529,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     // Signal/memo getter calls (`count()`, `doubled()`).
     const getterMatch = expr.match(/^([a-zA-Z_][a-zA-Z0-9_]*)\(\)$/)
     if (getterMatch) {
-      const resolved = resolveLocalGetterAsGo(this.emitCtx, getterMatch[1], signals, memos, propsParams, propFallbackVars, nillableDest)
+      const resolved = resolveLocalGetterAsGo(this.emitCtx, getterMatch[1], signals, memos, propFallbackVars, destination, nillableDest)
       if (resolved !== null) return resolved
       // Neither a signal nor a memo (some other zero-arg call) — fall
       // through to the passthrough checks below, same as before.
@@ -4537,7 +4570,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     // name, falls through unresolved, and stays omitted exactly as before
     // this fix.
     if (bareIdentifier !== null) {
-      const resolved = resolveLocalGetterAsGo(this.emitCtx, bareIdentifier, signals, memos, propsParams, propFallbackVars, nillableDest)
+      const resolved = resolveLocalGetterAsGo(this.emitCtx, bareIdentifier, signals, memos, propFallbackVars, destination, nillableDest)
       if (resolved !== null) return resolved
     }
     // Plain prefix/suffix check rather than an `expr`-interpolated `RegExp`:
@@ -5364,7 +5397,9 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
    * value itself, so `g.length` reads `bf_length .`.
    */
   private isCurrentLoopRecord(name: string): boolean {
-    return this.isCurrentLoopItem(name) && !this.scalarWrapperRowCallSite && !this.isScalarRowItem(name)
+    if (!this.isCurrentLoopItem(name) || this.scalarWrapperRowCallSite) return false
+    const shape = this.seedShapeOf({ kind: 'identifier', name })
+    return shape ? shape.kind === 'object' && shape.access === 'field' : !this.isScalarRowItem(name)
   }
 
   /** `name` is a loop row's own item (any depth) whose value is a scalar (`isFieldlessRowType`). */
@@ -5384,6 +5419,8 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
    */
   private conditionLengthFn(expr: Extract<ParsedExpr, { kind: 'member' }>): 'len' | 'bf_length' {
     if (expr.optional) return 'bf_length'
+    const shape = this.seedShapeOf(expr.object)
+    if (shape) return shape.kind === 'array' ? 'len' : 'bf_length'
     return isKnownArray(this.emitCtx, expr.object, this.scope) ? 'len' : 'bf_length'
   }
 
@@ -5764,12 +5801,6 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     return renderMember(this.memberAndMethodsHost, object, property, computed, optional, emit)
   }
 
-  /** Shared by value and condition emitters: optional hops need nil-safe,
-   * case-tolerant lookup for both generated structs and JSON-decoded maps. */
-  private renderOptionalMember(object: string, property: string): string {
-    return `bf_get ${wrapIfMultiToken(object)} ${JSON.stringify(property)}`
-  }
-
   indexAccess(object: ParsedExpr, index: ParsedExpr, emit: (e: ParsedExpr) => string, _plan: PrimitivePlan | null): string {
     // A literal key of a literal const (`QS[-1]`) is a compile-time read (#3813).
     const key = staticIndexKey(index)
@@ -5790,7 +5821,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     // arithmetic index lowers correctly. A multi-token operand
     // (`bf_add $i 1`) must be parenthesised or Go parses it as extra
     // `bf_get` arguments.
-    return `bf_get ${wrapIfMultiToken(this.emitOperand(object, emit))} ${wrapIfMultiToken(this.emitOperand(index, emit))}`
+    return renderGoGet(this.emitOperand(object, emit), this.emitOperand(index, emit), seedMemberGetter(this.seedShapeOf(object)))
   }
 
   /**
@@ -5827,13 +5858,13 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
    */
   private optFieldRead(object: ParsedExpr, property: string, read: string, params?: readonly string[]): string {
     const scope = params ? this.predicateScope(params) : this.scope
-    // An optional object prop's field is a map (`resolvePropGoType`), whose
-    // keys are the JS ones: `.A` would look up `"A"`.
+    const parent = this.readTypeOf(object, scope)
+    // Read source-keyed props and boxed optional fields through the JS-value getter.
     const suffix = `.${capitalizeFieldName(property)}`
-    if (this.readsMapProp(object, scope) && read.endsWith(suffix)) {
+    if (read.endsWith(suffix) && (this.readsMapProp(object, scope) || this.isBoxedStructField(parent, property))) {
       return `(bf_get ${wrapIfMultiToken(read.slice(0, -suffix.length))} ${JSON.stringify(property)})`
     }
-    return this.isOptStructField(this.readTypeOf(object, scope), property) ? `(bf_js ${read})` : read
+    return this.isOptStructField(parent, property) ? `(bf_js ${read})` : read
   }
 
   /** Whether `expr` reads an optional object prop whole (`opts`, `props.opts`), whose field is a map. */
@@ -5866,6 +5897,12 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     return this.isOptStructField(loopValueTypeAt(row.itemType, row.segments.slice(0, -1), namedFields), last.key)
   }
 
+  private isBoxedStructField(parent: LoopValueType | null, key: string): boolean {
+    if (!parent) return false
+    const owner = withoutNilMembers(parent as TypeInfo)
+    return this.state.nullableSeedStructFields.has(`${owner.raw}.${key}`)
+  }
+
   /** Whether `key` of a value of type `parent` is a generated struct's `bf.Opt[T]` field (`optFieldElemType`). */
   private isOptStructField(parent: LoopValueType | null, key: string): boolean {
     if (!parent) return false
@@ -5875,7 +5912,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     const owner = withoutNilMembers(parent as TypeInfo)
     // A named type's field a nullable signal seeds from is `interface{}`
     // instead (`propertyInfoToGo`, #3323).
-    if (owner.raw && this.state.nullableSeedStructFields.has(`${owner.raw}.${key}`)) return false
+    if (this.isBoxedStructField(owner, key)) return false
     const field = this.typeFields(owner)?.find(f => f.name === key)
     return !!field && optFieldElemType(this.emitCtx, field as PropertyInfo) !== null
   }
@@ -5912,7 +5949,8 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     if (expr.kind === 'call' && expr.callee.kind === 'identifier' && expr.args.length === 0) {
       const getter = expr.callee.name
       if (scope.isBound(getter)) return null
-      return this.state.currentSignals.find(sig => sig.getter === getter)?.type ?? null
+      return this.state.currentSignals.find(sig => sig.getter === getter)?.type ??
+        getterFieldRepresentation(this.emitCtx, getter)?.signal?.type ?? null
     }
     if (expr.kind !== 'member' || expr.computed) return null
     const key = propsObjectKeyRead(this.state.propsObjectName, expr)
@@ -6130,7 +6168,9 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
   private renderHigherOrderPredicate(expr: HigherOrderShape): string {
     const rowType = loopRowType(this.emitCtx, { arrayParsed: expr.object }, this.scope)
     // A refused predicate already reported BF101; `false` keeps the block valid.
-    return this.withPredicateRow(expr.param, rowType, () => renderFilterExpr(this.conditionExprHost, expr.predicate, expr.param) ?? 'false')
+    const shape = seedMember(this.seedShapeOf(expr.object), null)
+    return this.withPredicateRow(expr.param, rowType, () =>
+      renderFilterExpr(this.conditionExprHost, expr.predicate, expr.param, new Map(), undefined, false, shape) ?? 'false')
   }
 
   /**
@@ -8089,7 +8129,6 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     filterRootFieldRef: (name) => this.filterRootFieldRef(name),
     rootFieldRef: (name) => this.rootFieldRef(name),
     propKeyFieldRef: (key) => this.propKeyFieldRef(key),
-    renderOptionalMember: (object, property) => this.renderOptionalMember(object, property),
     higherOrderShapeOf: (node) => this.higherOrderShapeOf(node),
     renderFilterLengthExpr: (filterExpr, renderArray) => this.renderFilterLengthExpr(filterExpr, renderArray),
     emitPlus: (leftExpr, rightExpr, leftRendered, rightRendered, callbackParams) =>
@@ -8102,7 +8141,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     isOuterLoopParam: (name) => this.isOuterLoopParam(name),
     isCurrentLoopRecord: (name) => this.isCurrentLoopRecord(name),
     conditionLengthFn: (expr) => this.conditionLengthFn(expr),
-    isMapSeededSignalChain: (node) => this.isMapSeededSignalChain(node),
+    seedMemberGetter: (node) => seedMemberGetter(this.seedShapeOf(node)),
     isTemplatePrimitive: (path) => Boolean(this.templatePrimitives[path]),
   }
 
@@ -8122,11 +8161,10 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     rootFieldRef: (name) => this.rootFieldRef(name),
     isMapRootedContextChain: (node) => this.isMapRootedContextChain(node),
     isMapRootedPropChain: (node) => this.isMapRootedPropChain(node),
-    isMapSeededSignalChain: (node) => this.isMapSeededSignalChain(node),
+    seedMemberGetter: (node) => seedMemberGetter(this.seedShapeOf(node)),
     resolveStaticConstMember: (objectName, key) => this.resolveStaticConstMember(objectName, key),
     staticConstMember: (object, key) => this.staticConstMember(object, key),
     isCurrentLoopRecord: (name) => this.isCurrentLoopRecord(name),
-    renderOptionalMember: (object, property) => this.renderOptionalMember(object, property),
     emitOperand: (n, emit) => this.emitOperand(n, emit),
   }
 
@@ -8153,6 +8191,8 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     loopVarRefCount: () => this.loopVarRefCount,
     loopBindingStack: () => this.loopBindingStack,
     destructureAccessors: () => this.destructureAccessors,
+    seedShapeOf: node => this.seedShapeOf(node),
+    seedRowBindings: this.seedRowBindings,
     optBindingRead: (name, accessor) => this.optBindingRead(name, accessor),
     readsOptField: (expr) => this.readsOptField(expr, this.scope),
     loopRestExcludeStack: () => this.loopRestExcludeStack,

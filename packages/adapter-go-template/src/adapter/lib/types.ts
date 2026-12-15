@@ -6,6 +6,7 @@
  */
 
 import { collectContextConsumers, type IRMetadata } from '@barefootjs/jsx'
+import type { ChildInputDestination } from '../value/static-constructor-value.ts'
 import { capitalizeFieldName } from './go-naming.ts'
 import type {
   BindingScope,
@@ -181,7 +182,7 @@ export interface ChildComponentShape {
    * target the named struct (`DisplayValue{V: 5}`), not a map — the two are
    * NOT Go-interchangeable (#2925). `goType` is the struct's synthesized Go
    * name; `fields` maps each source property key to its Go field name
-   * (`planSynthPropStructs`/`structFieldNamePairs`'s shared naming decision).
+   * (`planSynthPropStructs`/`structFieldLayout`'s shared naming decision).
    */
   structTypedObjectParams: ReadonlyMap<string, { goType: string; fields: ReadonlyMap<string, string> }>
   /**
@@ -203,6 +204,8 @@ export interface ChildComponentShape {
    * assignability against.
    */
   paramGoTypes: ReadonlyMap<string, string>
+  /** Types and struct members of the child's generated Input fields. */
+  constructorInputs: ReadonlyMap<string, ChildInputDestination>
   /**
    * Caller-facing names of the params whose Input field is the nillable
    * `interface{}` after the child's own usage-driven flips

@@ -13,14 +13,15 @@
  *   (or read off this component's own rest bag), typed for its destination.
  */
 
-import { inlineComputedConsts, type ComponentIR, type IRTemplatePart, type JsSourceText, type ParsedExpr, type ParsedStatement, type TypeInfo } from '@barefootjs/jsx'
+import { inlineComputedConsts, type ComponentIR, type IRTemplatePart, type ParsedExpr } from '@barefootjs/jsx'
 
 import type { GoEmitContext } from '../emit-context.ts'
 import { capitalizeFieldName } from '../lib/go-naming.ts'
 import type { ChildComponentShape, PropFallbackVar } from '../lib/types.ts'
 import { routesToRestBag } from '../lib/types.ts'
-import { computeMemoInitialValueOrNull, evalExprGo, evaluatedAsGoType } from '../memo/memo-compute.ts'
-import { signalSeedGo } from '../type/state-fields.ts'
+import { evalExprGo, evaluatedAsGoType } from '../memo/memo-compute.ts'
+import { type ConstructorDestination } from './static-constructor-value.ts'
+import { getterFieldRepresentation } from '../type/state-fields.ts'
 import { unboxToGoScalar } from './value-lowering.ts'
 
 /**
@@ -182,40 +183,16 @@ export function evaluateChildPropValue(
   return goType === undefined ? null : evaluatedAsGoType(evaluated, goType)
 }
 
-/**
- * Resolve a BARE getter name (a local signal or memo, e.g. `count` in
- * `<Display value={count} />`) against this component's own constructor-
- * time seeding — the SAME value the CALLED form (`count()`) already bakes
- * in `resolveDynamicPropValue`'s `getterMatch` branch, and the signal's own
- * top-level field (`signalSeedGo`). `null` when `name` doesn't name a
- * local signal or memo at all (the caller then tries other resolutions —
- * a passthrough prop, or gives up and omits the field).
- *
- * A memo forwards through `computeMemoInitialValueOrNull` with the REAL
- * `propFallbackVars` (not `undefined`, unlike this function's one caller
- * used to pass) so a memo over a `props.X ?? N`-seeded signal sees the
- * hoisted var too — a strict improvement, not a behavior change for any
- * memo that doesn't reference such a signal.
- */
+/** Forward a local getter through the representation of the field holding its value. */
 export function resolveLocalGetterAsGo(
   ctx: GoEmitContext,
   name: string,
-  signals: { getter: string; setter: string | null; initialValue: JsSourceText; type: TypeInfo; parsed?: ParsedExpr }[],
-  memos: { name: string; computation: JsSourceText; deps: string[]; parsed?: ParsedExpr; parsedBlock?: ParsedStatement[]; parsedBlockComplete?: boolean }[],
-  propsParams: { name: string; sourceName?: string }[],
+  signals: { getter: string }[],
+  memos: { name: string }[],
   propFallbackVars: ReadonlyMap<string, PropFallbackVar>,
+  destination: ConstructorDestination,
   nillableDest = false,
 ): string | null {
-  const signal = signals.find(s => s.getter === name)
-  if (signal) return signalSeedGo(ctx, signal, propsParams, propFallbackVars, signal.type, nillableDest)
-
-  const memo = memos.find(m => m.name === name)
-  if (memo) {
-    return (
-      ctx.state.hoistedMemoLocals.get(memo.name) ??
-      computeMemoInitialValueOrNull(ctx, memo, signals, propsParams, propFallbackVars, new Set([memo.name]))
-    )
-  }
-
-  return null
+  if (!signals.some(signal => signal.getter === name) && !memos.some(memo => memo.name === name)) return null
+  return getterFieldRepresentation(ctx, name)?.forward(propFallbackVars, destination, nillableDest) ?? null
 }

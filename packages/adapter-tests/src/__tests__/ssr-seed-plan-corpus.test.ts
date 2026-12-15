@@ -41,6 +41,9 @@ test('the live seed plan settles and round-trips across the corpus', async () =>
         expect(step.name, source.path).toBe(prior.name)
         if (prior.kind === 'refuse') {
           expect(['static', 'unread', 'refuse'], source.path).toContain(step.kind)
+        } else if (prior.kind === 'derived' && step.kind === 'static' && step.serverRead && prior.origin === 'memo') {
+          // A server-read getter projection of an aggregate settles to its proven value.
+          expect(typeof step.value, source.path).toBe('object')
         } else {
           expect(step.kind, source.path).toBe(prior.kind)
         }

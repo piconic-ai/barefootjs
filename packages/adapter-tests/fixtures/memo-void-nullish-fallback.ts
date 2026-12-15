@@ -2,8 +2,7 @@ import { createFixture } from '../src/types'
 
 /**
  * A memo whose body falls back from `void 0` (#3981): `createMemo(() =>
- * (void 0) ?? 'a')`. The DSL adapters render the fallback as Hono does; Go
- * renders the slot empty.
+ * (void 0) ?? 'a')`. The settled seed is the string fallback.
  */
 export const fixture = createFixture({
   id: 'memo-void-nullish-fallback',

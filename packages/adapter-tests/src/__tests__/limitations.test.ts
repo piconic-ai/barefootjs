@@ -14,7 +14,7 @@
  *   - no slot references an issue or PR (`#1234`, a github.com URL) —
  *     those pointers rot; git history holds the story;
  *   - `fixtures` is non-empty, each id exists in the corpus, is not an
- *     escape twin, and is claimed by exactly one entry.
+ *     escape twin, and has a single owner except for the pinned overlaps.
  *
  * The other half — every pin cites an existing id, every listed fixture
  * is actually pinned under that id somewhere — needs every adapter
@@ -72,11 +72,11 @@ describe('limitation registry', () => {
     expect(limitations.length).toBeGreaterThan(0)
   })
 
-  // One fixture, one limitation. By-design output differences may overlap a
-  // defect. The DataTable filter also has two outcomes during the seed
-  // migration: a refusal on DSL adapters and a render divergence on Go.
+  // By-design output differences may overlap a defect. The DataTable filter
+  // has a DSL refusal and a Go render divergence. The style spread has a Go
+  // refusal and a Pebble render divergence.
   // The compat suite checks that an adapter never declares both outcomes.
-  test('only the staged DataTable filter has two defect entries', () => {
+  test('only the DataTable filter and style spread have two defect entries', () => {
     const owners = new Map<string, string[]>()
     for (const entry of limitations) {
       if (entry.kind === 'by-design' && entry.actual !== undefined) continue
@@ -87,6 +87,7 @@ describe('limitation registry', () => {
     const shared = [...owners.entries()].filter(([, ids]) => ids.length > 1)
     expect(shared).toEqual([
       ['data-table-filtering-demo', ['derived-seed-filter-predicate', 'module-const-array-method-call']],
+      ['server-value-extra-static-object-spread-style', ['pebble-spread-object-style', 'settled-intrinsic-spread']],
     ])
   })
 

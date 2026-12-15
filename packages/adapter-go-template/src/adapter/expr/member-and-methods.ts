@@ -33,7 +33,9 @@ import {
   GO_REMEDIATION_OPTIONS,
   isLiteralKeyRead,
   readsThroughIndex,
+  renderGoGet,
   wrapIfMultiToken,
+  type GoGetter,
 } from '../lib/go-emit.ts'
 import { isPropsObjectName } from '../lib/compile-state.ts'
 import { goFieldNameForKey } from '../lib/go-naming.ts'
@@ -75,16 +77,14 @@ export interface MemberAndMethodsHost {
   isMapRootedContextChain(node: ParsedExpr): boolean
   /** Whether `node` is a member chain rooted in an inline-object-typed prop. */
   isMapRootedPropChain(node: ParsedExpr): boolean
-  /** Whether `node` reads a member chain of a source-keyed signal seed map. */
-  isMapSeededSignalChain(node: ParsedExpr): boolean
+  /** The accessor required by the receiver's settled storage. */
+  seedMemberGetter(node: ParsedExpr): GoGetter | undefined
   /** A static `Const.key` / `Const["key"]` / `Const[0]` lookup on a module literal const, or null. */
   resolveStaticConstMember(objectName: string, key: string): string | null
   /** The compile-time value of a literal const member read (`undefined` for a key the literal lacks), as a typed `ParsedExpr`, or null. */
   staticConstMember(object: ParsedExpr, key: string): ParsedExpr | null
   /** Whether `name` is the innermost loop item and a record (has fields). */
   isCurrentLoopRecord(name: string): boolean
-  /** The nil-safe `bf_get` read of `property` on `object`. */
-  renderOptionalMember(object: string, property: string): string
   /** `read` (of `object.property`) as its JS value (`bf_js`) when it may be a `bf.Opt[T]` field, `read` otherwise. */
   optFieldRead(object: ParsedExpr, property: string, read: string): string
   /** An operand in an argument position (a template literal folds to `bf_concat_str`). */
@@ -276,11 +276,13 @@ function renderFieldMemberRead(
   // template syntax, let alone a reachable field (PR #2089 review). For
   // identifier keys (snake_case included) the two functions agree, so
   // nothing previously reachable changes shape.
-  if (object.kind === 'identifier' && host.isCurrentLoopRecord(object.name) && !keyRead) {
+  const getter = host.seedMemberGetter(object)
+  if (object.kind === 'identifier' && host.isCurrentLoopRecord(object.name) && !keyRead && !getter) {
     return host.optFieldRead(object, property, `.${goFieldNameForKey(property)}`)
   }
 
   const obj = emit(object)
+  if (getter === 'bf_get_exact') return renderGoGet(obj, JSON.stringify(property), getter)
   // JS `.length`: array element count OR, for a string, UTF-16 code-unit
   // count (#2255) — NOT Go's native `len`, which is byte count for a
   // string. `Length`/`bf_length` (bf.go) dispatches on the runtime value's
@@ -319,8 +321,8 @@ function renderFieldMemberRead(
   // `keyRead` above), and so does a member of what an index read yields
   // (`rows[1].n`, `readsThroughIndex`): `bf_get .Rows "1".N` would read `.N`
   // off the key, and does not parse.
-  if (optional || keyRead || readsThroughIndex(object) || host.isMapRootedPropChain(object) || host.isMapSeededSignalChain(object)) {
-    return host.renderOptionalMember(obj, property)
+  if (optional || keyRead || readsThroughIndex(object) || host.isMapRootedPropChain(object) || getter) {
+    return renderGoGet(obj, JSON.stringify(property), getter)
   }
   return host.optFieldRead(object, property, `${obj}.${goFieldNameForKey(property)}`)
 }

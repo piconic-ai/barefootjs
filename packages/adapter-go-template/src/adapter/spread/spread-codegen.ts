@@ -269,6 +269,8 @@ export function buildSpreadInitializer(
   if (callMatch) {
     const getterName = callMatch[1]
     const signal = ir.metadata.signals.find(s => s.getter === getterName)
+    // Keep the direct literal lowering. Settled values have no spread seed;
+    // an unsupported initializer falls through to the caller's BF101.
     if (signal && signal.initialValue) {
       const goMap = parsedObjectLiteralToGoMap(signal.parsed)
       if (goMap) return goMap

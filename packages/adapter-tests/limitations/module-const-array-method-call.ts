@@ -11,6 +11,5 @@ export default defineLimitation({
     'module-const-array-method-call',
     'data-table-filtering-demo',
     'server-value-component-const-module-map-false',
-    'server-value-signal-seed-module-map-false',
   ],
 })

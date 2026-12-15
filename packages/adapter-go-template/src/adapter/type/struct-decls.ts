@@ -10,7 +10,7 @@
 import type { PropertyInfo, SourceLocation, TypeDefinition } from '@barefootjs/jsx'
 
 import type { GoEmitContext } from '../emit-context.ts'
-import { structFieldNamePairs, toJsonTag } from '../lib/go-naming.ts'
+import { structFieldLayout, toJsonTag } from '../lib/go-naming.ts'
 import { propertyInfoToGo } from './type-codegen.ts'
 
 /**
@@ -36,38 +36,43 @@ export function typeDefinitionToGo(ctx: GoEmitContext, td: TypeDefinition): stri
   }
 
   const fields = structFieldsFor(ctx, td.name, td)
-  if (fields.length === 0) return null
+  if (!fields?.length) return null
 
   const goFields = fields.map(f => structFieldDeclaration(f))
   return `// ${td.name} represents a ${td.name.toLowerCase()}.\ntype ${td.name} struct {\n${goFields.join('\n')}\n}`
 }
 
-/**
- * Single source of truth for a generated struct's Go fields, derived from the
- * analyzer's structured properties (no definition-string parsing). Both the
- * struct emitter and the object-literal baker consume it, so a baked literal
- * can't name a field the struct lacks. A non-Go-identifier source key
- * (`"data-priority"`, a numeric key) still gets a field via
- * `goFieldNameForKey`'s segment-splitting PascalCase (#2087 Phase B —
- * `rest-destructure-object-spread-in-map`'s `'data-priority'` residual key
- * needs a real field to bake into, or the whole literal defers to nil); a
- * dedup guard drops a later key that sanitizes to a Go name already taken
- * (rare, but two fields can't share one Go identifier).
- *
- * Accepts anything carrying a `PropertyInfo[]` — a `TypeDefinition` (a
- * user-named type) OR a bare `TypeInfo` of `kind: 'object'` (an anonymous
- * type `emitSynthPropStructs` is synthesizing a struct for, #2674) — so
- * both the named-type struct emitter and the anonymous-type synthesis
- * pre-pass share one field-derivation path.
- */
-export function structFieldsFor(ctx: GoEmitContext, owner: string, td: { properties?: PropertyInfo[] }): Array<{ tsName: string; goName: string; goType: string; nullableSeed: boolean }> {
+/** Resolve the fields of a source object, or refuse a layout that aliases keys. */
+export function checkedStructFieldNames(
+  ctx: GoEmitContext,
+  owner: string,
+  keys: readonly string[],
+  loc: SourceLocation,
+): ReturnType<typeof structFieldLayout>['fields'] | null {
+  const { fields, collisions } = structFieldLayout(keys)
+  for (const { first, second, goName } of collisions) {
+    const message = `Properties '${first}' and '${second}' of '${owner}' both map to the Go struct field '${goName}'. The Go template adapter cannot represent keys differing only in case or keys that otherwise produce the same Go field name.`
+    // Type preparation runs both before and after rendering.
+    if (ctx.state.errors.some(error => error.message === message)) continue
+    ctx.state.errors.push({ code: 'BF101', severity: 'error', message, loc })
+  }
+  return collisions.length === 0 ? fields : null
+}
+
+/** Shared by struct emission and literal baking so both use the same fields. */
+export function structFieldsFor(
+  ctx: GoEmitContext,
+  owner: string,
+  td: { properties?: PropertyInfo[]; loc: SourceLocation },
+): Array<{ tsName: string; goName: string; goType: string; nullableSeed: boolean }> | null {
   const propertyByName = new Map((td.properties ?? []).map(p => [p.name, p]))
-  return structFieldNamePairs(td.properties ?? []).map(({ tsName, goName }) => ({
+  const fields = checkedStructFieldNames(ctx, owner, [...propertyByName.keys()], td.loc)
+  return fields?.map(({ tsName, goName }) => ({
     tsName,
     goName,
     goType: propertyInfoToGo(ctx, propertyByName.get(tsName)!, owner),
     nullableSeed: ctx.state.nullableSeedStructFields.has(`${owner}.${tsName}`),
-  }))
+  })) ?? null
 }
 
 export function structFieldDeclaration(field: { tsName: string; goName: string; goType: string; nullableSeed?: boolean }): string {

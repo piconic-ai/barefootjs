@@ -462,3 +462,29 @@ func TestLengthOf_ObjectOwnProperty(t *testing.T) {
 		t.Fatalf("string length = %v, want 2", got)
 	}
 }
+
+func TestEvalObjectSpreadPreservesSourceKeys(t *testing.T) {
+	source := SourceMap{"Label": "upper", "ID": "original"}
+	env := map[string]any{"row": source}
+	object := map[string]any{
+		"kind": "object-literal",
+		"properties": []any{
+			map[string]any{"kind": "spread", "expr": nid("row")},
+			map[string]any{"kind": "prop", "key": "ID", "value": nlit("override", "string")},
+			map[string]any{"kind": "prop", "key": "i", "value": nid("i")},
+		},
+	}
+
+	if got := FilterEval([]int{0, 1}, mustJSON(t, nmem(object, "label")), "i", env); len(got) != 0 {
+		t.Errorf("filter kept %v for an absent lowercase key", got)
+	}
+	if got := EvalNode(nmem(object, "Label"), env); got != "upper" {
+		t.Errorf("uppercase key = %v, want upper", got)
+	}
+	if got := EvalNode(nmem(object, "ID"), env); got != "override" {
+		t.Errorf("later property = %v, want override", got)
+	}
+	if source["ID"] != "original" {
+		t.Errorf("spread changed source ID to %v", source["ID"])
+	}
+}

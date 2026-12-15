@@ -936,12 +936,6 @@
               ]
             },
             {
-              "fixture": "combobox-form-demo",
-              "limitations": [
-                "block-memo-local-mutation"
-              ]
-            },
-            {
               "fixture": "const-literal-identity-positions",
               "limitations": [
                 "array-self-equality"
@@ -1164,27 +1158,9 @@
               ]
             },
             {
-              "fixture": "memo-over-array-const-index",
-              "limitations": [
-                "memo-array-literal-element-read"
-              ]
-            },
-            {
-              "fixture": "module-const-array-member-signal-seed",
-              "limitations": [
-                "module-const-array-member-signal-seed"
-              ]
-            },
-            {
               "fixture": "module-const-array-method-call",
               "limitations": [
                 "module-const-array-method-call"
-              ]
-            },
-            {
-              "fixture": "module-const-array-spread-signal-seed",
-              "limitations": [
-                "module-const-array-member-signal-seed"
               ]
             },
             {
@@ -1266,12 +1242,6 @@
               ]
             },
             {
-              "fixture": "select-form-demo",
-              "limitations": [
-                "block-memo-local-mutation"
-              ]
-            },
-            {
               "fixture": "server-value-component-const-module-map-false",
               "limitations": [
                 "module-const-array-method-call"
@@ -1302,27 +1272,9 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-module-element",
-              "limitations": [
-                "memo-array-literal-element-read"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-statement-loop",
               "limitations": [
                 "statement-body"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-module-element",
-              "limitations": [
-                "module-const-array-member-signal-seed"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-module-map-false",
-              "limitations": [
-                "module-const-array-method-call"
               ]
             },
             {
@@ -4108,12 +4060,6 @@
               ]
             },
             {
-              "fixture": "combobox-form-demo",
-              "limitations": [
-                "block-memo-local-mutation"
-              ]
-            },
-            {
               "fixture": "computed-const-read-unlowerable",
               "limitations": [
                 "unlowered-method-call"
@@ -4201,12 +4147,6 @@
               "fixture": "module-const-arrow-helper",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "select-form-demo",
-              "limitations": [
-                "block-memo-local-mutation"
               ]
             },
             {
@@ -5981,12 +5921,6 @@
               ]
             },
             {
-              "fixture": "combobox-form-demo",
-              "limitations": [
-                "block-memo-local-mutation"
-              ]
-            },
-            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -6299,12 +6233,6 @@
               ]
             },
             {
-              "fixture": "select-form-demo",
-              "limitations": [
-                "block-memo-local-mutation"
-              ]
-            },
-            {
               "fixture": "server-value-component-const-filter-length",
               "limitations": [
                 "component-const-callback-array-method"
@@ -6365,12 +6293,6 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-module-helper",
-              "limitations": [
-                "memo-helper-result-member"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-module-helper-argument",
               "limitations": [
                 "unbound-name"
@@ -6404,12 +6326,6 @@
               "fixture": "server-value-signal-seed-module-helper-argument",
               "limitations": [
                 "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-module-map-false",
-              "limitations": [
-                "module-const-array-method-call"
               ]
             },
             {
@@ -9906,12 +9822,6 @@
               ]
             },
             {
-              "fixture": "combobox-form-demo",
-              "limitations": [
-                "block-memo-local-mutation"
-              ]
-            },
-            {
               "fixture": "component-const-prop-object-identity",
               "limitations": [
                 "array-self-equality"
@@ -10218,12 +10128,6 @@
               ]
             },
             {
-              "fixture": "select-form-demo",
-              "limitations": [
-                "block-memo-local-mutation"
-              ]
-            },
-            {
               "fixture": "server-value-component-const-module-helper-argument",
               "limitations": [
                 "module-scope-helper-call"
@@ -10290,12 +10194,6 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-module-math-round",
-              "limitations": [
-                "module-number-rounded-seed"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-object-values-reduce",
               "limitations": [
                 "unbound-name"
@@ -10305,18 +10203,6 @@
               "fixture": "server-value-signal-seed-module-helper-argument",
               "limitations": [
                 "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-module-map-false",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-module-math-round",
-              "limitations": [
-                "module-number-rounded-seed"
               ]
             },
             {
@@ -14797,12 +14683,6 @@
               ]
             },
             {
-              "fixture": "combobox-form-demo",
-              "limitations": [
-                "block-memo-local-mutation"
-              ]
-            },
-            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -15115,12 +14995,6 @@
               ]
             },
             {
-              "fixture": "memo-block-branch-local-scope",
-              "limitations": [
-                "block-memo-static-value-unseeded"
-              ]
-            },
-            {
               "fixture": "memo-block-called-function-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -15145,12 +15019,6 @@
               ]
             },
             {
-              "fixture": "memo-block-var-redeclare",
-              "limitations": [
-                "block-memo-static-value-unseeded"
-              ]
-            },
-            {
               "fixture": "memo-exponent-operator",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -15160,12 +15028,6 @@
               "fixture": "memo-object-body-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
-              ]
-            },
-            {
-              "fixture": "memo-over-array-const-index",
-              "limitations": [
-                "memo-array-literal-element-read"
               ]
             },
             {
@@ -15217,27 +15079,9 @@
               ]
             },
             {
-              "fixture": "memo-void-nullish-fallback",
-              "limitations": [
-                "memo-void-operand"
-              ]
-            },
-            {
               "fixture": "module-const-alias-identity",
               "limitations": [
                 "array-self-equality"
-              ]
-            },
-            {
-              "fixture": "module-const-array-member-signal-seed",
-              "limitations": [
-                "module-const-array-member-signal-seed"
-              ]
-            },
-            {
-              "fixture": "module-const-array-spread-signal-seed",
-              "limitations": [
-                "module-const-array-member-signal-seed"
               ]
             },
             {
@@ -15400,12 +15244,6 @@
               "fixture": "module-const-member-alias-identity",
               "limitations": [
                 "array-self-equality"
-              ]
-            },
-            {
-              "fixture": "module-const-object-member-signal-seed",
-              "limitations": [
-                "module-const-object-member-signal-seed"
               ]
             },
             {
@@ -15691,12 +15529,6 @@
               ]
             },
             {
-              "fixture": "select-form-demo",
-              "limitations": [
-                "block-memo-local-mutation"
-              ]
-            },
-            {
               "fixture": "server-component-client-child-jsx-children",
               "limitations": [
                 "jsx-children-dropped-from-client-payload"
@@ -15817,6 +15649,30 @@
               ]
             },
             {
+              "fixture": "server-value-extra-static-inline-object-child-prop",
+              "limitations": [
+                "go-inline-object-settled-getter-omitted"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-static-object-matrix-case-keys-forward",
+              "limitations": [
+                "go-struct-field-name-collision"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-static-object-spread",
+              "limitations": [
+                "settled-intrinsic-spread"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-static-object-spread-style",
+              "limitations": [
+                "settled-intrinsic-spread"
+              ]
+            },
+            {
               "fixture": "server-value-filter-predicate-memo",
               "limitations": [
                 "statement-body"
@@ -15853,27 +15709,9 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-module-element",
-              "limitations": [
-                "memo-array-literal-element-read"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-module-helper",
-              "limitations": [
-                "memo-helper-result-member"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-module-helper-argument",
               "limitations": [
                 "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-module-math-round",
-              "limitations": [
-                "module-number-rounded-seed"
               ]
             },
             {
@@ -15943,33 +15781,9 @@
               ]
             },
             {
-              "fixture": "server-value-signal-seed-module-element",
-              "limitations": [
-                "module-const-array-member-signal-seed"
-              ]
-            },
-            {
               "fixture": "server-value-signal-seed-module-helper-argument",
               "limitations": [
                 "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-module-map-false",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-module-math-round",
-              "limitations": [
-                "module-number-rounded-seed"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-module-member",
-              "limitations": [
-                "module-const-object-member-signal-seed"
               ]
             },
             {
@@ -15988,12 +15802,6 @@
               "fixture": "server-value-signal-seed-typeof-out-of-vocabulary",
               "limitations": [
                 "server-read-unlowered-operator"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-void-nullish",
-              "limitations": [
-                "memo-void-operand"
               ]
             },
             {
@@ -20195,6 +20003,12 @@
               ]
             },
             {
+              "fixture": "server-value-extra-static-object-spread-style",
+              "limitations": [
+                "pebble-spread-object-style"
+              ]
+            },
+            {
               "fixture": "server-value-filter-predicate-memo",
               "limitations": [
                 "statement-body"
@@ -22892,12 +22706,6 @@
               ]
             },
             {
-              "fixture": "combobox-form-demo",
-              "limitations": [
-                "block-memo-local-mutation"
-              ]
-            },
-            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
                 "module-const-array-method-call"
@@ -22925,12 +22733,6 @@
               "fixture": "loop-row-child-children-attrs",
               "limitations": [
                 "loop-row-child-children-attrs-frozen"
-              ]
-            },
-            {
-              "fixture": "memo-block-branch-local-scope",
-              "limitations": [
-                "block-memo-static-value-unseeded"
               ]
             },
             {
@@ -23021,12 +22823,6 @@
               "fixture": "received-markup-in-attribute",
               "limitations": [
                 "received-markup-in-attribute"
-              ]
-            },
-            {
-              "fixture": "select-form-demo",
-              "limitations": [
-                "block-memo-local-mutation"
               ]
             },
             {
@@ -27087,12 +26883,6 @@
               ]
             },
             {
-              "fixture": "combobox-form-demo",
-              "limitations": [
-                "block-memo-local-mutation"
-              ]
-            },
-            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -27609,12 +27399,6 @@
               ]
             },
             {
-              "fixture": "memo-block-branch-local-scope",
-              "limitations": [
-                "block-memo-static-value-unseeded"
-              ]
-            },
-            {
               "fixture": "memo-block-called-function-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -27639,12 +27423,6 @@
               ]
             },
             {
-              "fixture": "memo-block-var-redeclare",
-              "limitations": [
-                "block-memo-static-value-unseeded"
-              ]
-            },
-            {
               "fixture": "memo-exponent-operator",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -27654,12 +27432,6 @@
               "fixture": "memo-object-body-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
-              ]
-            },
-            {
-              "fixture": "memo-over-array-const-index",
-              "limitations": [
-                "memo-array-literal-element-read"
               ]
             },
             {
@@ -27711,33 +27483,15 @@
               ]
             },
             {
-              "fixture": "memo-void-nullish-fallback",
-              "limitations": [
-                "memo-void-operand"
-              ]
-            },
-            {
               "fixture": "module-const-alias-identity",
               "limitations": [
                 "array-self-equality"
               ]
             },
             {
-              "fixture": "module-const-array-member-signal-seed",
-              "limitations": [
-                "module-const-array-member-signal-seed"
-              ]
-            },
-            {
               "fixture": "module-const-array-method-call",
               "limitations": [
                 "module-const-array-method-call"
-              ]
-            },
-            {
-              "fixture": "module-const-array-spread-signal-seed",
-              "limitations": [
-                "module-const-array-member-signal-seed"
               ]
             },
             {
@@ -27918,12 +27672,6 @@
               "fixture": "module-const-object-array-child-prop",
               "limitations": [
                 "object-array-literal-child-prop"
-              ]
-            },
-            {
-              "fixture": "module-const-object-member-signal-seed",
-              "limitations": [
-                "module-const-object-member-signal-seed"
               ]
             },
             {
@@ -28299,12 +28047,6 @@
               ]
             },
             {
-              "fixture": "select-form-demo",
-              "limitations": [
-                "block-memo-local-mutation"
-              ]
-            },
-            {
               "fixture": "server-component-client-child-jsx-children",
               "limitations": [
                 "jsx-children-dropped-from-client-payload"
@@ -28449,6 +28191,30 @@
               ]
             },
             {
+              "fixture": "server-value-extra-static-inline-object-child-prop",
+              "limitations": [
+                "go-inline-object-settled-getter-omitted"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-static-object-matrix-case-keys-forward",
+              "limitations": [
+                "go-struct-field-name-collision"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-static-object-spread",
+              "limitations": [
+                "settled-intrinsic-spread"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-static-object-spread-style",
+              "limitations": [
+                "settled-intrinsic-spread"
+              ]
+            },
+            {
               "fixture": "server-value-filter-predicate-memo",
               "limitations": [
                 "statement-body"
@@ -28485,27 +28251,9 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-module-element",
-              "limitations": [
-                "memo-array-literal-element-read"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-module-helper",
-              "limitations": [
-                "memo-helper-result-member"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-module-helper-argument",
               "limitations": [
                 "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-module-math-round",
-              "limitations": [
-                "module-number-rounded-seed"
               ]
             },
             {
@@ -28575,33 +28323,9 @@
               ]
             },
             {
-              "fixture": "server-value-signal-seed-module-element",
-              "limitations": [
-                "module-const-array-member-signal-seed"
-              ]
-            },
-            {
               "fixture": "server-value-signal-seed-module-helper-argument",
               "limitations": [
                 "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-module-map-false",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-module-math-round",
-              "limitations": [
-                "module-number-rounded-seed"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-module-member",
-              "limitations": [
-                "module-const-object-member-signal-seed"
               ]
             },
             {
@@ -28620,12 +28344,6 @@
               "fixture": "server-value-signal-seed-typeof-out-of-vocabulary",
               "limitations": [
                 "server-read-unlowered-operator"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-void-nullish",
-              "limitations": [
-                "memo-void-operand"
               ]
             },
             {
@@ -34213,6 +33931,12 @@
               ]
             },
             {
+              "fixture": "server-value-extra-static-object-spread-style",
+              "limitations": [
+                "pebble-spread-object-style"
+              ]
+            },
+            {
               "fixture": "server-value-filter-predicate-memo",
               "limitations": [
                 "statement-body"
@@ -37483,12 +37207,6 @@
         "go-template": {
           "gaps": [
             {
-              "fixture": "combobox-form-demo",
-              "limitations": [
-                "block-memo-local-mutation"
-              ]
-            },
-            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
                 "module-const-array-method-call"
@@ -37540,12 +37258,6 @@
               "fixture": "record-const-index-inherited-key",
               "limitations": [
                 "record-const-index-unknown-keys"
-              ]
-            },
-            {
-              "fixture": "select-form-demo",
-              "limitations": [
-                "block-memo-local-mutation"
               ]
             },
             {
@@ -40286,12 +39998,6 @@
               ]
             },
             {
-              "fixture": "combobox-form-demo",
-              "limitations": [
-                "block-memo-local-mutation"
-              ]
-            },
-            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -40646,12 +40352,6 @@
               ]
             },
             {
-              "fixture": "memo-block-branch-local-scope",
-              "limitations": [
-                "block-memo-static-value-unseeded"
-              ]
-            },
-            {
               "fixture": "memo-block-called-function-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -40670,21 +40370,9 @@
               ]
             },
             {
-              "fixture": "memo-block-var-redeclare",
-              "limitations": [
-                "block-memo-static-value-unseeded"
-              ]
-            },
-            {
               "fixture": "memo-exponent-operator",
               "limitations": [
                 "server-read-unlowered-operator"
-              ]
-            },
-            {
-              "fixture": "memo-over-array-const-index",
-              "limitations": [
-                "memo-array-literal-element-read"
               ]
             },
             {
@@ -40700,33 +40388,15 @@
               ]
             },
             {
-              "fixture": "memo-void-nullish-fallback",
-              "limitations": [
-                "memo-void-operand"
-              ]
-            },
-            {
               "fixture": "module-const-alias-identity",
               "limitations": [
                 "array-self-equality"
               ]
             },
             {
-              "fixture": "module-const-array-member-signal-seed",
-              "limitations": [
-                "module-const-array-member-signal-seed"
-              ]
-            },
-            {
               "fixture": "module-const-array-method-call",
               "limitations": [
                 "module-const-array-method-call"
-              ]
-            },
-            {
-              "fixture": "module-const-array-spread-signal-seed",
-              "limitations": [
-                "module-const-array-member-signal-seed"
               ]
             },
             {
@@ -40901,12 +40571,6 @@
               "fixture": "module-const-object-array-child-prop",
               "limitations": [
                 "object-array-literal-child-prop"
-              ]
-            },
-            {
-              "fixture": "module-const-object-member-signal-seed",
-              "limitations": [
-                "module-const-object-member-signal-seed"
               ]
             },
             {
@@ -41228,12 +40892,6 @@
               ]
             },
             {
-              "fixture": "select-form-demo",
-              "limitations": [
-                "block-memo-local-mutation"
-              ]
-            },
-            {
               "fixture": "server-component-client-child-jsx-children",
               "limitations": [
                 "jsx-children-dropped-from-client-payload"
@@ -41348,6 +41006,30 @@
               ]
             },
             {
+              "fixture": "server-value-extra-static-inline-object-child-prop",
+              "limitations": [
+                "go-inline-object-settled-getter-omitted"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-static-object-matrix-case-keys-forward",
+              "limitations": [
+                "go-struct-field-name-collision"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-static-object-spread",
+              "limitations": [
+                "settled-intrinsic-spread"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-static-object-spread-style",
+              "limitations": [
+                "settled-intrinsic-spread"
+              ]
+            },
+            {
               "fixture": "server-value-filter-predicate-memo",
               "limitations": [
                 "statement-body"
@@ -41372,27 +41054,9 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-module-element",
-              "limitations": [
-                "memo-array-literal-element-read"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-module-helper",
-              "limitations": [
-                "memo-helper-result-member"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-module-helper-argument",
               "limitations": [
                 "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-module-math-round",
-              "limitations": [
-                "module-number-rounded-seed"
               ]
             },
             {
@@ -41432,33 +41096,9 @@
               ]
             },
             {
-              "fixture": "server-value-signal-seed-module-element",
-              "limitations": [
-                "module-const-array-member-signal-seed"
-              ]
-            },
-            {
               "fixture": "server-value-signal-seed-module-helper-argument",
               "limitations": [
                 "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-module-map-false",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-module-math-round",
-              "limitations": [
-                "module-number-rounded-seed"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-module-member",
-              "limitations": [
-                "module-const-object-member-signal-seed"
               ]
             },
             {
@@ -41471,12 +41111,6 @@
               "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-void-nullish",
-              "limitations": [
-                "memo-void-operand"
               ]
             },
             {
@@ -45732,6 +45366,12 @@
               ]
             },
             {
+              "fixture": "server-value-extra-static-object-spread-style",
+              "limitations": [
+                "pebble-spread-object-style"
+              ]
+            },
+            {
               "fixture": "server-value-filter-predicate-memo",
               "limitations": [
                 "statement-body"
@@ -48591,12 +48231,6 @@
               ]
             },
             {
-              "fixture": "combobox-form-demo",
-              "limitations": [
-                "block-memo-local-mutation"
-              ]
-            },
-            {
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
@@ -48753,18 +48387,6 @@
               ]
             },
             {
-              "fixture": "memo-block-var-redeclare",
-              "limitations": [
-                "block-memo-static-value-unseeded"
-              ]
-            },
-            {
-              "fixture": "memo-void-nullish-fallback",
-              "limitations": [
-                "memo-void-operand"
-              ]
-            },
-            {
               "fixture": "object-prop-member-boolean-text-child",
               "limitations": [
                 "object-prop-member-boolean-text-child"
@@ -48801,12 +48423,6 @@
               ]
             },
             {
-              "fixture": "select-form-demo",
-              "limitations": [
-                "block-memo-local-mutation"
-              ]
-            },
-            {
               "fixture": "server-value-child-prop-at-or",
               "limitations": [
                 "static-seed-fallback-over-unresolved"
@@ -48816,6 +48432,12 @@
               "fixture": "server-value-component-const-void-nullish",
               "limitations": [
                 "memo-void-operand"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-static-object-matrix-case-keys-forward",
+              "limitations": [
+                "go-struct-field-name-collision"
               ]
             },
             {
@@ -48834,12 +48456,6 @@
               "fixture": "server-value-signal-seed-module-record-prop",
               "limitations": [
                 "module-record-prop-lookup"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-void-nullish",
-              "limitations": [
-                "memo-void-operand"
               ]
             },
             {
@@ -52521,12 +52137,6 @@
               ]
             },
             {
-              "fixture": "combobox-form-demo",
-              "limitations": [
-                "block-memo-local-mutation"
-              ]
-            },
-            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -52983,12 +52593,6 @@
               ]
             },
             {
-              "fixture": "memo-block-branch-local-scope",
-              "limitations": [
-                "block-memo-static-value-unseeded"
-              ]
-            },
-            {
               "fixture": "memo-block-called-function-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -53025,12 +52629,6 @@
               ]
             },
             {
-              "fixture": "memo-over-array-const-index",
-              "limitations": [
-                "memo-array-literal-element-read"
-              ]
-            },
-            {
               "fixture": "memo-typeof-child-prop",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -53046,18 +52644,6 @@
               "fixture": "memo-typeof-object-member",
               "limitations": [
                 "server-read-unlowered-operator"
-              ]
-            },
-            {
-              "fixture": "module-const-array-member-signal-seed",
-              "limitations": [
-                "module-const-array-member-signal-seed"
-              ]
-            },
-            {
-              "fixture": "module-const-array-spread-signal-seed",
-              "limitations": [
-                "module-const-array-member-signal-seed"
               ]
             },
             {
@@ -53220,12 +52806,6 @@
               "fixture": "module-const-object-array-child-prop",
               "limitations": [
                 "object-array-literal-child-prop"
-              ]
-            },
-            {
-              "fixture": "module-const-object-member-signal-seed",
-              "limitations": [
-                "module-const-object-member-signal-seed"
               ]
             },
             {
@@ -53457,12 +53037,6 @@
               ]
             },
             {
-              "fixture": "select-form-demo",
-              "limitations": [
-                "block-memo-local-mutation"
-              ]
-            },
-            {
               "fixture": "server-component-client-child-jsx-children",
               "limitations": [
                 "jsx-children-dropped-from-client-payload"
@@ -53589,6 +53163,30 @@
               ]
             },
             {
+              "fixture": "server-value-extra-static-inline-object-child-prop",
+              "limitations": [
+                "go-inline-object-settled-getter-omitted"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-static-object-matrix-case-keys-forward",
+              "limitations": [
+                "go-struct-field-name-collision"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-static-object-spread",
+              "limitations": [
+                "settled-intrinsic-spread"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-static-object-spread-style",
+              "limitations": [
+                "settled-intrinsic-spread"
+              ]
+            },
+            {
               "fixture": "server-value-filter-predicate-memo",
               "limitations": [
                 "statement-body"
@@ -53613,27 +53211,9 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-module-element",
-              "limitations": [
-                "memo-array-literal-element-read"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-module-helper",
-              "limitations": [
-                "memo-helper-result-member"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-module-helper-argument",
               "limitations": [
                 "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-module-math-round",
-              "limitations": [
-                "module-number-rounded-seed"
               ]
             },
             {
@@ -53673,33 +53253,9 @@
               ]
             },
             {
-              "fixture": "server-value-signal-seed-module-element",
-              "limitations": [
-                "module-const-array-member-signal-seed"
-              ]
-            },
-            {
               "fixture": "server-value-signal-seed-module-helper-argument",
               "limitations": [
                 "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-module-map-false",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-module-math-round",
-              "limitations": [
-                "module-number-rounded-seed"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-module-member",
-              "limitations": [
-                "module-const-object-member-signal-seed"
               ]
             },
             {
@@ -57964,6 +57520,12 @@
               "fixture": "server-value-extra-provider-getter-refusal",
               "limitations": [
                 "provider-unlowerable-seed"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-static-object-spread-style",
+              "limitations": [
+                "pebble-spread-object-style"
               ]
             },
             {
@@ -61564,12 +61126,6 @@
               ]
             },
             {
-              "fixture": "combobox-form-demo",
-              "limitations": [
-                "block-memo-local-mutation"
-              ]
-            },
-            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -61846,12 +61402,6 @@
               ]
             },
             {
-              "fixture": "module-const-object-member-signal-seed",
-              "limitations": [
-                "module-const-object-member-signal-seed"
-              ]
-            },
-            {
               "fixture": "module-const-object-spread-unresolved-array",
               "limitations": [
                 "const-object-spread-unresolved"
@@ -61984,12 +61534,6 @@
               ]
             },
             {
-              "fixture": "select-form-demo",
-              "limitations": [
-                "block-memo-local-mutation"
-              ]
-            },
-            {
               "fixture": "server-value-component-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
@@ -62056,9 +61600,27 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-module-helper",
+              "fixture": "server-value-extra-static-inline-object-child-prop",
               "limitations": [
-                "memo-helper-result-member"
+                "go-inline-object-settled-getter-omitted"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-static-object-matrix-case-keys-forward",
+              "limitations": [
+                "go-struct-field-name-collision"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-static-object-spread",
+              "limitations": [
+                "settled-intrinsic-spread"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-static-object-spread-style",
+              "limitations": [
+                "settled-intrinsic-spread"
               ]
             },
             {
@@ -62071,18 +61633,6 @@
               "fixture": "server-value-module-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-module-map-false",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-module-member",
-              "limitations": [
-                "module-const-object-member-signal-seed"
               ]
             },
             {
@@ -64442,6 +63992,12 @@
               ]
             },
             {
+              "fixture": "server-value-extra-static-object-spread-style",
+              "limitations": [
+                "pebble-spread-object-style"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-object-values-reduce",
               "limitations": [
                 "unbound-name"
@@ -65871,12 +65427,6 @@
               ]
             },
             {
-              "fixture": "combobox-form-demo",
-              "limitations": [
-                "block-memo-local-mutation"
-              ]
-            },
-            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
                 "module-const-array-method-call"
@@ -65916,12 +65466,6 @@
               "fixture": "received-markup-in-attribute",
               "limitations": [
                 "received-markup-in-attribute"
-              ]
-            },
-            {
-              "fixture": "select-form-demo",
-              "limitations": [
-                "block-memo-local-mutation"
               ]
             },
             {
@@ -66469,12 +66013,6 @@
         "go-template": {
           "gaps": [
             {
-              "fixture": "combobox-form-demo",
-              "limitations": [
-                "block-memo-local-mutation"
-              ]
-            },
-            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
                 "module-const-array-method-call"
@@ -66496,12 +66034,6 @@
               "fixture": "preamble-cells",
               "limitations": [
                 "statement-body-callback"
-              ]
-            },
-            {
-              "fixture": "select-form-demo",
-              "limitations": [
-                "block-memo-local-mutation"
               ]
             }
           ]
@@ -67436,12 +66968,6 @@
               ]
             },
             {
-              "fixture": "combobox-form-demo",
-              "limitations": [
-                "block-memo-local-mutation"
-              ]
-            },
-            {
               "fixture": "component-const-iife-reads-written-prop",
               "limitations": [
                 "const-iife-unlowered"
@@ -67598,12 +67124,6 @@
               ]
             },
             {
-              "fixture": "memo-void-nullish-fallback",
-              "limitations": [
-                "memo-void-operand"
-              ]
-            },
-            {
               "fixture": "module-const-array-spread-unresolved",
               "limitations": [
                 "unbound-name"
@@ -67643,12 +67163,6 @@
               "fixture": "ref-mount-attr",
               "limitations": [
                 "ref-effect-attr-state-ssr"
-              ]
-            },
-            {
-              "fixture": "select-form-demo",
-              "limitations": [
-                "block-memo-local-mutation"
               ]
             },
             {
@@ -67739,12 +67253,6 @@
               "fixture": "server-value-signal-seed-typeof-out-of-vocabulary",
               "limitations": [
                 "server-read-unlowered-operator"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-void-nullish",
-              "limitations": [
-                "memo-void-operand"
               ]
             },
             {
@@ -70220,12 +69728,6 @@
         "go-template": {
           "gaps": [
             {
-              "fixture": "combobox-form-demo",
-              "limitations": [
-                "block-memo-local-mutation"
-              ]
-            },
-            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
                 "module-const-array-method-call"
@@ -70235,12 +69737,6 @@
               "fixture": "module-const-array-method-call",
               "limitations": [
                 "module-const-array-method-call"
-              ]
-            },
-            {
-              "fixture": "select-form-demo",
-              "limitations": [
-                "block-memo-local-mutation"
               ]
             }
           ]
@@ -70603,12 +70099,6 @@
               ]
             },
             {
-              "fixture": "combobox-form-demo",
-              "limitations": [
-                "block-memo-local-mutation"
-              ]
-            },
-            {
               "fixture": "computed-const-read-unlowerable",
               "limitations": [
                 "unlowered-method-call"
@@ -70660,12 +70150,6 @@
               "fixture": "module-const-array-method-call",
               "limitations": [
                 "module-const-array-method-call"
-              ]
-            },
-            {
-              "fixture": "select-form-demo",
-              "limitations": [
-                "block-memo-local-mutation"
               ]
             },
             {
@@ -71992,12 +71476,6 @@
         "go-template": {
           "gaps": [
             {
-              "fixture": "combobox-form-demo",
-              "limitations": [
-                "block-memo-local-mutation"
-              ]
-            },
-            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
                 "module-const-array-method-call"
@@ -72493,12 +71971,6 @@
         "go-template": {
           "gaps": [
             {
-              "fixture": "combobox-form-demo",
-              "limitations": [
-                "block-memo-local-mutation"
-              ]
-            },
-            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
                 "module-const-array-method-call"
@@ -72508,12 +71980,6 @@
               "fixture": "destructure-default-body-mutated-memo",
               "limitations": [
                 "body-statement-write-read-as-declared"
-              ]
-            },
-            {
-              "fixture": "select-form-demo",
-              "limitations": [
-                "block-memo-local-mutation"
               ]
             },
             {
@@ -72867,18 +72333,6 @@
               "fixture": "keyed-row-branch-call",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-module-math-round",
-              "limitations": [
-                "module-number-rounded-seed"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-module-math-round",
-              "limitations": [
-                "module-number-rounded-seed"
               ]
             }
           ]
@@ -75447,12 +74901,6 @@
               ]
             },
             {
-              "fixture": "combobox-form-demo",
-              "limitations": [
-                "block-memo-local-mutation"
-              ]
-            },
-            {
               "fixture": "component-const-prop-object-identity",
               "limitations": [
                 "array-self-equality"
@@ -75597,12 +75045,6 @@
               ]
             },
             {
-              "fixture": "select-form-demo",
-              "limitations": [
-                "block-memo-local-mutation"
-              ]
-            },
-            {
               "fixture": "server-value-extra-module-object-getter-alias",
               "limitations": [
                 "unbound-name"
@@ -75612,12 +75054,6 @@
               "fixture": "server-value-extra-module-object-identity",
               "limitations": [
                 "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-module-map-false",
-              "limitations": [
-                "module-const-array-method-call"
               ]
             },
             {
@@ -76951,12 +76387,6 @@
         "go-template": {
           "gaps": [
             {
-              "fixture": "combobox-form-demo",
-              "limitations": [
-                "block-memo-local-mutation"
-              ]
-            },
-            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
                 "module-const-array-method-call"
@@ -76990,12 +76420,6 @@
               "fixture": "module-helper-reads-module-const-values",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "select-form-demo",
-              "limitations": [
-                "block-memo-local-mutation"
               ]
             },
             {
@@ -77571,12 +76995,6 @@
               ]
             },
             {
-              "fixture": "combobox-form-demo",
-              "limitations": [
-                "block-memo-local-mutation"
-              ]
-            },
-            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
                 "module-const-array-method-call"
@@ -77589,21 +77007,9 @@
               ]
             },
             {
-              "fixture": "memo-block-branch-local-scope",
-              "limitations": [
-                "block-memo-static-value-unseeded"
-              ]
-            },
-            {
               "fixture": "memo-block-shadowing-local-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
-              ]
-            },
-            {
-              "fixture": "memo-block-var-redeclare",
-              "limitations": [
-                "block-memo-static-value-unseeded"
               ]
             },
             {
@@ -77649,12 +77055,6 @@
               ]
             },
             {
-              "fixture": "select-form-demo",
-              "limitations": [
-                "block-memo-local-mutation"
-              ]
-            },
-            {
               "fixture": "server-component-client-child-jsx-children",
               "limitations": [
                 "jsx-children-dropped-from-client-payload"
@@ -77673,9 +77073,9 @@
               ]
             },
             {
-              "fixture": "server-value-signal-seed-module-map-false",
+              "fixture": "server-value-extra-static-object-spread-style",
               "limitations": [
-                "module-const-array-method-call"
+                "settled-intrinsic-spread"
               ]
             },
             {
@@ -78031,6 +77431,12 @@
               ]
             },
             {
+              "fixture": "server-value-extra-static-object-spread-style",
+              "limitations": [
+                "pebble-spread-object-style"
+              ]
+            },
+            {
               "fixture": "spread-closed-rest-boolean-case-keys",
               "limitations": [
                 "rest-key-boolean-name-case"
@@ -78324,12 +77730,6 @@
         },
         "go-template": {
           "gaps": [
-            {
-              "fixture": "combobox-form-demo",
-              "limitations": [
-                "block-memo-local-mutation"
-              ]
-            },
             {
               "fixture": "data-table-filtering-demo",
               "limitations": [
@@ -79471,12 +78871,6 @@
               ]
             },
             {
-              "fixture": "combobox-form-demo",
-              "limitations": [
-                "block-memo-local-mutation"
-              ]
-            },
-            {
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
@@ -79603,12 +78997,6 @@
               ]
             },
             {
-              "fixture": "memo-over-array-const-index",
-              "limitations": [
-                "memo-array-literal-element-read"
-              ]
-            },
-            {
               "fixture": "module-const-arrow-helper",
               "limitations": [
                 "module-scope-helper-call"
@@ -79630,12 +79018,6 @@
               "fixture": "module-const-inherited-key",
               "limitations": [
                 "const-literal-inherited-key"
-              ]
-            },
-            {
-              "fixture": "module-const-object-member-signal-seed",
-              "limitations": [
-                "module-const-object-member-signal-seed"
               ]
             },
             {
@@ -79729,12 +79111,6 @@
               ]
             },
             {
-              "fixture": "select-form-demo",
-              "limitations": [
-                "block-memo-local-mutation"
-              ]
-            },
-            {
               "fixture": "server-value-child-prop-at-or",
               "limitations": [
                 "static-seed-fallback-over-unresolved"
@@ -79807,6 +79183,12 @@
               ]
             },
             {
+              "fixture": "server-value-extra-static-object-spread-style",
+              "limitations": [
+                "settled-intrinsic-spread"
+              ]
+            },
+            {
               "fixture": "server-value-filter-predicate-memo",
               "limitations": [
                 "statement-body"
@@ -79837,12 +79219,6 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-module-math-round",
-              "limitations": [
-                "module-number-rounded-seed"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-object-values-reduce",
               "limitations": [
                 "unbound-name"
@@ -79864,24 +79240,6 @@
               "fixture": "server-value-signal-seed-module-helper-argument",
               "limitations": [
                 "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-module-map-false",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-module-math-round",
-              "limitations": [
-                "module-number-rounded-seed"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-module-member",
-              "limitations": [
-                "module-const-object-member-signal-seed"
               ]
             },
             {
@@ -81350,6 +80708,12 @@
               "fixture": "server-value-extra-module-object-identity",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-static-object-spread-style",
+              "limitations": [
+                "pebble-spread-object-style"
               ]
             },
             {
@@ -84128,12 +83492,6 @@
               ]
             },
             {
-              "fixture": "combobox-form-demo",
-              "limitations": [
-                "block-memo-local-mutation"
-              ]
-            },
-            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -84428,12 +83786,6 @@
               ]
             },
             {
-              "fixture": "memo-block-branch-local-scope",
-              "limitations": [
-                "block-memo-static-value-unseeded"
-              ]
-            },
-            {
               "fixture": "memo-block-local-chain-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -84443,18 +83795,6 @@
               "fixture": "memo-block-shadowing-local-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
-              ]
-            },
-            {
-              "fixture": "memo-block-var-redeclare",
-              "limitations": [
-                "block-memo-static-value-unseeded"
-              ]
-            },
-            {
-              "fixture": "memo-over-array-const-index",
-              "limitations": [
-                "memo-array-literal-element-read"
               ]
             },
             {
@@ -84470,33 +83810,15 @@
               ]
             },
             {
-              "fixture": "memo-void-nullish-fallback",
-              "limitations": [
-                "memo-void-operand"
-              ]
-            },
-            {
               "fixture": "module-const-alias-identity",
               "limitations": [
                 "array-self-equality"
               ]
             },
             {
-              "fixture": "module-const-array-member-signal-seed",
-              "limitations": [
-                "module-const-array-member-signal-seed"
-              ]
-            },
-            {
               "fixture": "module-const-array-method-call",
               "limitations": [
                 "module-const-array-method-call"
-              ]
-            },
-            {
-              "fixture": "module-const-array-spread-signal-seed",
-              "limitations": [
-                "module-const-array-member-signal-seed"
               ]
             },
             {
@@ -84665,12 +83987,6 @@
               "fixture": "module-const-object-array-child-prop",
               "limitations": [
                 "object-array-literal-child-prop"
-              ]
-            },
-            {
-              "fixture": "module-const-object-member-signal-seed",
-              "limitations": [
-                "module-const-object-member-signal-seed"
               ]
             },
             {
@@ -84956,12 +84272,6 @@
               ]
             },
             {
-              "fixture": "select-form-demo",
-              "limitations": [
-                "block-memo-local-mutation"
-              ]
-            },
-            {
               "fixture": "server-value-child-prop-at-or",
               "limitations": [
                 "static-seed-fallback-over-unresolved"
@@ -85028,6 +84338,30 @@
               ]
             },
             {
+              "fixture": "server-value-extra-static-inline-object-child-prop",
+              "limitations": [
+                "go-inline-object-settled-getter-omitted"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-static-object-matrix-case-keys-forward",
+              "limitations": [
+                "go-struct-field-name-collision"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-static-object-spread",
+              "limitations": [
+                "settled-intrinsic-spread"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-static-object-spread-style",
+              "limitations": [
+                "settled-intrinsic-spread"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-at-or",
               "limitations": [
                 "static-seed-fallback-over-unresolved"
@@ -85037,18 +84371,6 @@
               "fixture": "server-value-memo-body-local-array-relational",
               "limitations": [
                 "statement-body"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-module-element",
-              "limitations": [
-                "memo-array-literal-element-read"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-module-helper",
-              "limitations": [
-                "memo-helper-result-member"
               ]
             },
             {
@@ -85076,27 +84398,9 @@
               ]
             },
             {
-              "fixture": "server-value-signal-seed-module-element",
-              "limitations": [
-                "module-const-array-member-signal-seed"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-module-map-false",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-signal-seed-module-record-prop",
               "limitations": [
                 "module-record-prop-lookup"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-void-nullish",
-              "limitations": [
-                "memo-void-operand"
               ]
             },
             {
@@ -88518,6 +87822,12 @@
               ]
             },
             {
+              "fixture": "server-value-extra-static-object-spread-style",
+              "limitations": [
+                "pebble-spread-object-style"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-local-array-relational",
               "limitations": [
                 "statement-body"
@@ -91141,12 +90451,6 @@
               ]
             },
             {
-              "fixture": "combobox-form-demo",
-              "limitations": [
-                "block-memo-local-mutation"
-              ]
-            },
-            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
                 "module-const-array-method-call"
@@ -91291,18 +90595,6 @@
               ]
             },
             {
-              "fixture": "memo-block-var-redeclare",
-              "limitations": [
-                "block-memo-static-value-unseeded"
-              ]
-            },
-            {
-              "fixture": "memo-void-nullish-fallback",
-              "limitations": [
-                "memo-void-operand"
-              ]
-            },
-            {
               "fixture": "object-prop-member-boolean-text-child",
               "limitations": [
                 "object-prop-member-boolean-text-child"
@@ -91339,27 +90631,21 @@
               ]
             },
             {
-              "fixture": "select-form-demo",
-              "limitations": [
-                "block-memo-local-mutation"
-              ]
-            },
-            {
               "fixture": "server-value-component-const-void-nullish",
               "limitations": [
                 "memo-void-operand"
               ]
             },
             {
-              "fixture": "server-value-signal-seed-module-record-prop",
+              "fixture": "server-value-extra-static-object-matrix-case-keys-forward",
               "limitations": [
-                "module-record-prop-lookup"
+                "go-struct-field-name-collision"
               ]
             },
             {
-              "fixture": "server-value-signal-seed-void-nullish",
+              "fixture": "server-value-signal-seed-module-record-prop",
               "limitations": [
-                "memo-void-operand"
+                "module-record-prop-lookup"
               ]
             },
             {
@@ -92632,21 +91918,9 @@
               ]
             },
             {
-              "fixture": "combobox-form-demo",
-              "limitations": [
-                "block-memo-local-mutation"
-              ]
-            },
-            {
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
-              ]
-            },
-            {
-              "fixture": "select-form-demo",
-              "limitations": [
-                "block-memo-local-mutation"
               ]
             },
             {
@@ -93059,12 +92333,6 @@
               ]
             },
             {
-              "fixture": "combobox-form-demo",
-              "limitations": [
-                "block-memo-local-mutation"
-              ]
-            },
-            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
                 "module-const-array-method-call"
@@ -93119,12 +92387,6 @@
               ]
             },
             {
-              "fixture": "memo-over-array-const-index",
-              "limitations": [
-                "memo-array-literal-element-read"
-              ]
-            },
-            {
               "fixture": "module-const-iife-nested-call",
               "limitations": [
                 "const-iife-unlowered"
@@ -93149,12 +92411,6 @@
               ]
             },
             {
-              "fixture": "select-form-demo",
-              "limitations": [
-                "block-memo-local-mutation"
-              ]
-            },
-            {
               "fixture": "server-value-extra-module-loose-array-equality",
               "limitations": [
                 "unbound-name"
@@ -93170,24 +92426,6 @@
               "fixture": "server-value-extra-module-object-identity",
               "limitations": [
                 "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-module-element",
-              "limitations": [
-                "memo-array-literal-element-read"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-module-element",
-              "limitations": [
-                "module-const-array-member-signal-seed"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-module-map-false",
-              "limitations": [
-                "module-const-array-method-call"
               ]
             },
             {
@@ -93967,12 +93205,6 @@
         "go-template": {
           "gaps": [
             {
-              "fixture": "combobox-form-demo",
-              "limitations": [
-                "block-memo-local-mutation"
-              ]
-            },
-            {
               "fixture": "data-table-filtering-demo",
               "limitations": [
                 "module-const-array-method-call"
@@ -93988,12 +93220,6 @@
               "fixture": "preamble-cells",
               "limitations": [
                 "statement-body-callback"
-              ]
-            },
-            {
-              "fixture": "select-form-demo",
-              "limitations": [
-                "block-memo-local-mutation"
               ]
             }
           ]
@@ -94228,22 +93454,7 @@
         "hono": {},
         "blade": {},
         "erb": {},
-        "go-template": {
-          "gaps": [
-            {
-              "fixture": "combobox-form-demo",
-              "limitations": [
-                "block-memo-local-mutation"
-              ]
-            },
-            {
-              "fixture": "select-form-demo",
-              "limitations": [
-                "block-memo-local-mutation"
-              ]
-            }
-          ]
-        },
+        "go-template": {},
         "jinja": {},
         "minijinja": {},
         "mojolicious": {},

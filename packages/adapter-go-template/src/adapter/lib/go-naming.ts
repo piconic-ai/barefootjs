@@ -116,27 +116,28 @@ export function isSynthStructFieldKey(key: string): boolean {
   return [...key].every(ch => SYNTH_KEY_PUNCTUATION.includes(ch) || /^[A-Za-z0-9]$/.test(ch))
 }
 
-/**
- * Source-key → Go-field-name pairs for a struct's properties, deduped
- * first-wins on the Go name (two source keys that sanitize to the same Go
- * identifier can't both get a field). The name-only half of
- * `structFieldsFor` (`type/struct-decls.ts`) — factored out so a caller
- * that only needs the name mapping (not `structFieldsFor`'s Go
- * type-per-field, which needs a `GoEmitContext`) can share the exact same
- * dedup rule instead of re-deriving it (`registerChildComponentShape`, #2925).
- */
-export function structFieldNamePairs(
-  properties: readonly { name: string }[],
-): Array<{ tsName: string; goName: string }> {
-  const pairs: Array<{ tsName: string; goName: string }> = []
-  const seenGoNames = new Set<string>()
-  for (const prop of properties) {
-    const goName = goFieldNameForKey(prop.name)
-    if (seenGoNames.has(goName)) continue
-    seenGoNames.add(goName)
-    pairs.push({ tsName: prop.name, goName })
+/** Derive field names and record distinct source keys that map to the same name. */
+export function structFieldLayout(
+  keys: readonly string[],
+  nameField = goFieldNameForKey,
+): {
+  fields: Array<{ tsName: string; goName: string }>
+  collisions: Array<{ first: string; second: string; goName: string }>
+} {
+  const fields: Array<{ tsName: string; goName: string }> = []
+  const collisions: Array<{ first: string; second: string; goName: string }> = []
+  const owners = new Map<string, string>()
+  for (const key of new Set(keys)) {
+    const goName = nameField(key)
+    const first = owners.get(goName)
+    if (first !== undefined) {
+      collisions.push({ first, second: key, goName })
+      continue
+    }
+    owners.set(goName, key)
+    fields.push({ tsName: key, goName })
   }
-  return pairs
+  return { fields, collisions }
 }
 
 /**

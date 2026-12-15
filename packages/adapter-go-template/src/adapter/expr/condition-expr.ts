@@ -26,10 +26,11 @@ import {
 } from '@barefootjs/jsx'
 
 import type { GoEmitContext } from '../emit-context.ts'
-import { goBinaryHelperCall, goNumberLiteral, goStrictEqConst, GO_REMEDIATION_OPTIONS, isLiteralKeyRead, readsThroughIndex, lowerJsLogicalTest, lowerJsLogicalValue, lowerJsNullishValue, lowerAbsentAsNil, lowerJsToNumber, lowerJsTruthyTest, lowerUndefinedOperand, wrapIfMultiToken, type NullishSpelling } from '../lib/go-emit.ts'
+import { goBinaryHelperCall, goNumberLiteral, goStrictEqConst, GO_REMEDIATION_OPTIONS, isLiteralKeyRead, readsThroughIndex, lowerJsLogicalTest, lowerJsLogicalValue, lowerJsNullishValue, lowerAbsentAsNil, lowerJsToNumber, lowerJsTruthyTest, lowerUndefinedOperand, renderGoGet, wrapIfMultiToken, type GoGetter, type NullishSpelling } from '../lib/go-emit.ts'
 import { isPropsObjectName } from '../lib/compile-state.ts'
 import { capitalizeFieldName } from '../lib/go-naming.ts'
 import type { HigherOrderShape } from '../lib/types.ts'
+import { seedShapeAt, seedMemberGetter, type SeedShape } from '../value/static-constructor-value.ts'
 import { restBagMemberRead } from './member-and-methods.ts'
 import { lowerTemplateLiteralValue, lowerTernary } from './url-builder.ts'
 
@@ -73,8 +74,6 @@ export interface ConditionExprHost {
   rootFieldRef(name: string): string
   /** The root field a `props.key` read names. */
   propKeyFieldRef(key: string): string
-  /** The nil-safe `bf_get` read of `property` on `object`. */
-  renderOptionalMember(object: string, property: string): string
   /** The higher-order callback shape of a predicate method call, or null. */
   higherOrderShapeOf(node: ParsedExpr): HigherOrderShape | null
   /** `len (bf_filter …)` for `.filter(cb).length`, or null. */
@@ -98,8 +97,8 @@ export interface ConditionExprHost {
   isCurrentLoopRecord(name: string): boolean
   /** `len` for a known array, `bf_length` otherwise. */
   conditionLengthFn(expr: Extract<ParsedExpr, { kind: 'member' }>): 'len' | 'bf_length'
-  /** Whether `node` reads a member chain of a source-keyed signal seed map. */
-  isMapSeededSignalChain(node: ParsedExpr): boolean
+  /** The accessor required by the receiver's settled storage. */
+  seedMemberGetter(node: ParsedExpr): GoGetter | undefined
   /** Whether `path` names a registered template primitive. */
   isTemplatePrimitive(path: string): boolean
   /**
@@ -175,9 +174,21 @@ export function renderFilterExpr(
   localVarMap: Map<string, string> = new Map(),
   datumField?: string,
   fieldlessParam = false,
+  seedRow?: SeedShape,
 ): string | null {
   // Every caller tests the predicate's result (`{{if}}`), so it is a test.
-  return renderFilterTest(host, expr, param, localVarMap, datumField, fieldlessParam)
+  const scopedHost = seedRow ? predicateSeedHost(host, param, seedRow) : host
+  return renderFilterTest(scopedHost, expr, param, localVarMap, datumField, fieldlessParam || seedRow?.kind === 'array')
+}
+
+function predicateSeedHost(host: ConditionExprHost, param: string, row: SeedShape): ConditionExprHost {
+  return {
+    ...host,
+    seedMemberGetter: expr => {
+      const shape = seedShapeAt(expr, node => node.kind === 'identifier' && node.name === param ? row : undefined)
+      return shape ? seedMemberGetter(shape) : host.seedMemberGetter(expr)
+    },
+  }
 }
 
 /**
@@ -360,9 +371,10 @@ function renderFilterMember(
   paramHasFields: boolean,
 ): string | null {
   // t.done -> .Done (or .Todo.Done under a wrapper struct, #2228)
-  if (paramHasFields && expr.object.kind === 'identifier' && expr.object.name === param) {
+  const getter = host.seedMemberGetter(expr.object)
+  if (paramHasFields && expr.object.kind === 'identifier' && expr.object.name === param && !getter) {
     if ((expr.optional || expr.computed) && expr.property !== 'length') {
-      return `(${host.renderOptionalMember(paramDot, expr.property)})`
+      return `(${renderGoGet(paramDot, JSON.stringify(expr.property))})`
     }
     return host.optFieldRead(expr.object, expr.property, `${paramPrefix}.${capitalizeFieldName(expr.property)}`, [param])
   }
@@ -403,12 +415,12 @@ function renderFilterMember(
   // JS `.length` on a field (`i.name.length`, `i.tags.length`, #3447):
   // `bf_length` counts a string's UTF-16 code units or a slice's
   // elements. A `.Length` field read is not defined on either.
-  if (expr.property === 'length' && !expr.computed) {
+  if (expr.property === 'length' && !expr.computed && getter !== 'bf_get_exact') {
     const read = `bf_length ${wrapIfMultiToken(obj)}`
     return expr.optional ? `(bf_ternary (bf_is_nullish ${wrapIfMultiToken(obj)}) (bf_undefined) (${read}))` : `(${read})`
   }
-  if ((expr.optional || expr.computed) && expr.property !== 'length') {
-    return `(${host.renderOptionalMember(obj, expr.property)})`
+  if (expr.optional || expr.computed || getter || readsThroughIndex(expr.object)) {
+    return `(${renderGoGet(obj, JSON.stringify(expr.property), getter)})`
   }
   return host.optFieldRead(expr.object, expr.property, `${obj}.${capitalizeFieldName(expr.property)}`, [param])
 }
@@ -466,7 +478,7 @@ function renderFilterIndexAccess(
   if (obj === null) return null
   const idx = renderFilterExprNode(host, expr.index, param, localVarMap, datumField, fieldlessParam)
   if (idx === null) return null
-  return `(bf_get ${wrapIfMultiToken(obj)} ${wrapIfMultiToken(idx)})`
+  return `(${renderGoGet(obj, idx, host.seedMemberGetter(expr.object))})`
 }
 
 /** The `logical` arm of {@link renderFilterExprNode}: a VALUE position (a comparison operand), so the operand JS yields. */
@@ -599,7 +611,7 @@ export function renderConditionExpr(host: ConditionExprHost, original: ParsedExp
       const idx = renderConditionExpr(host, expr.index)
       return {
         preamble: obj.preamble + idx.preamble,
-        expr: `bf_get ${wrapIfMultiToken(obj.expr)} ${wrapIfMultiToken(idx.expr)}`,
+        expr: renderGoGet(obj.expr, idx.expr, host.seedMemberGetter(expr.object)),
       }
     }
 
@@ -819,12 +831,13 @@ function renderConditionMember(
   // A literal key reads by JS ToPropertyKey, not a field (#3497, #3795): it
   // takes the `bf_get` arm below, the row itself rendering as `.`.
   const keyRead = isLiteralKeyRead(expr.computed)
-  if (expr.object.kind === 'identifier' && host.isCurrentLoopRecord(expr.object.name) && !keyRead) {
+  const getter = host.seedMemberGetter(expr.object)
+  if (expr.object.kind === 'identifier' && host.isCurrentLoopRecord(expr.object.name) && !keyRead && !getter) {
     return plain(host.optFieldRead(expr.object, expr.property, `.${capitalizeFieldName(expr.property)}`))
   }
 
   const obj = renderConditionExpr(host, expr.object)
-  if (expr.property === 'length') {
+  if (expr.property === 'length' && getter !== 'bf_get_exact') {
     // `len` is a prefix builtin like `index`/`and`/`or` above: a
     // multi-token operand (`or .X bf_arr`, from a `??` object here —
     // e.g. `(todos()?.length ?? 0)`'s inner `todos()?.length`, or
@@ -843,13 +856,12 @@ function renderConditionMember(
   // dot access after the direct `props.meta` read has resolved to
   // `.Meta` (#3275). `bf_get` also preserves optional-chain behavior
   // when the object itself is absent.
-  // A member of a source-keyed signal seed map (#3353) uses the same
-  // getter, as `member()` does in value position, and so does a member of
-  // what an index read yields (`rows[1].n`, `readsThroughIndex`).
-  if (expr.optional || keyRead || readsThroughIndex(expr.object) || host.isMapSeededSignalChain(expr.object)) {
+  // Settled seeds choose the accessor from their storage shape. A member of
+  // what an index read yields (`rows[1].n`) also needs a nil-safe accessor.
+  if (expr.optional || keyRead || readsThroughIndex(expr.object) || getter) {
     return {
       preamble: obj.preamble,
-      expr: host.renderOptionalMember(obj.expr, expr.property),
+      expr: renderGoGet(obj.expr, JSON.stringify(expr.property), getter),
     }
   }
   // Same wrapping rule as the `.length` arm above: a multi-token

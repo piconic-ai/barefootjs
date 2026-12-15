@@ -24,10 +24,11 @@ export function escapeGoStaticText(s: string): string {
  * Escape a value for embedding in a Go double-quoted string — a Go-template
  * action (`{{"..."}}`) or Go source. Both lexers reject a raw newline inside
  * the quotes, so line breaks and the other control characters are spelled as
- * escapes; `strconv.Unquote` reads them back to the same characters.
+ * escapes; `strconv.Unquote` reads them back to the same characters. Go
+ * source also rejects a raw BOM anywhere inside the string.
  */
 export function escapeGoString(s: string): string {
-  return s.replace(/[\\"\x00-\x1f\x7f]/g, ch => GO_STRING_ESCAPES[ch] ?? `\\x${ch.charCodeAt(0).toString(16).padStart(2, '0')}`)
+  return s.replace(/[\\"\x00-\x1f\x7f\uFEFF]/g, ch => GO_STRING_ESCAPES[ch] ?? `\\x${ch.charCodeAt(0).toString(16).padStart(2, '0')}`)
 }
 
 const GO_STRING_ESCAPES: Readonly<Record<string, string>> = {
@@ -36,6 +37,7 @@ const GO_STRING_ESCAPES: Readonly<Record<string, string>> = {
   '\n': '\\n',
   '\r': '\\r',
   '\t': '\\t',
+  '\uFEFF': '\\uFEFF',
 }
 
 /**
@@ -51,6 +53,13 @@ export function wrapIfMultiToken(rendered: string): string {
   if (rendered.startsWith('"') && rendered.endsWith('"')) return rendered
   if (/\s/.test(rendered)) return `(${rendered})`
   return rendered
+}
+
+export type GoGetter = 'bf_get' | 'bf_get_exact'
+
+/** Nil-safe JS property/index access. */
+export function renderGoGet(object: string, key: string, getter: GoGetter = 'bf_get'): string {
+  return `${getter} ${wrapIfMultiToken(object)} ${wrapIfMultiToken(key)}`
 }
 
 /**

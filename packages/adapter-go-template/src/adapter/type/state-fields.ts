@@ -11,9 +11,7 @@
  * {@link GoEmitContext}, and the struct generator and the constructor
  * generator both call them; a representation change is made once.
  *
- * - {@link signalFieldGoType} — the signal field's Go type.
- * - {@link inferMemoType} — the memo field's Go type.
- * - {@link signalSeedGo} — the signal's constructor-time value.
+ * - {@link getterFieldRepresentation} — a getter's Go type, seed and member reads.
  * - {@link collectPropFallbackVars} — the hoisted `props.X ?? N` locals the
  *   signal seed, the memo seed and the prop field share.
  * - {@link isNillableSeedSignal} — the #3323 nil-preserving seed shape both
@@ -21,7 +19,7 @@
  */
 
 import type { ComponentIR, ParsedExpr, ParsedStatement, TypeInfo, JsSourceText } from '@barefootjs/jsx'
-import { freeIdentifiers, isStringConcatBinary } from '@barefootjs/jsx'
+import { freeIdentifiers, isElidedFactoryGetter, isStringConcatBinary, staticIndexKey } from '@barefootjs/jsx'
 
 import type { GoEmitContext } from '../emit-context.ts'
 import { resolveSignalParsedThroughSeedPlan } from '../lib/compile-state.ts'
@@ -32,11 +30,12 @@ import { propsFieldName } from '../lib/props-field-names.ts'
 import { findNestedComponents } from '../analysis/component-tree.ts'
 import { isBooleanMemo, isListFilterMemo, isStringTernaryMemo } from '../memo/memo-type.ts'
 import { resolveBlockBodyMemoModuleConst } from '../memo/memo-value.ts'
-import { isIntegerValued } from '../memo/memo-compute.ts'
+import { computeMemoInitialValue, computeMemoInitialValueOrNull, isIntegerValued } from '../memo/memo-compute.ts'
 import { getterCallName, memoSeedRepresentation } from '../memo/memo-seed-shape.ts'
 import { NULLISH_SCALAR_GO_TYPES, bareSeedPropName, buildPropTypeOverrides, propLiteralDefaultGo, resolvePropGoType, seedPassthroughPropName } from '../props/prop-types.ts'
 import { isMathMinMax, propMemberSeedGoType, resolvePropMemberSeed } from '../value/prop-member-seed.ts'
 import { convertInitialValue, seedFallbackVar } from '../value/value-lowering.ts'
+import { aggregateSeed, constructorSeed, isSourceMapField, seedMember, settledAggregate, staticGoLiteral, staticSeedStep, type ConstructorDestination, type SeedShape } from '../value/static-constructor-value.ts'
 import { typeInfoToGo } from './type-codegen.ts'
 
 /** The minimal signal shape these decisions read (the IR's `SignalInfo` is not exported). */
@@ -213,7 +212,8 @@ export function signalLoopRows(
   propsParams: readonly StatePropParam[],
 ): { sliceGoType: string; itemType: TypeInfo; scalar: boolean } | null {
   const propsParamMap = new Map(propsParams.map(p => [p.name, p]))
-  const sliceGoType = signalFieldGoType(ctx, signal, propsParamMap)
+  const sliceGoType = getterFieldRepresentation(ctx, signal.getter)?.goType
+  if (!sliceGoType) return null
   const memberSeed = resolvePropMemberSeed(ctx, signal.parsed, ctx.state.currentPropsParams)
   const candidates = [
     ctx.state.synthStructTypes.get(signal.getter)?.elementType,
@@ -314,14 +314,14 @@ function isNumericArithmeticMemo(
  *    whatever its inputs (`items().length`, `isIntegerValued`) keeps the
  *    `int` its Go value (`bf.Length`) has.
  */
-export function inferMemoType(
+function inferMemoType(
   ctx: GoEmitContext,
   memo: StateMemo,
   signals: StateSignal[],
   propsParamMap: Map<string, StatePropParam>,
 ): string {
   if (isListFilterMemo(memo)) return '[]any'
-  if (memo.bodyIsTemplateLiteral) return 'string'
+  if (memo.bodyIsTemplateLiteral) return templateLiteralMemoGoType(ctx, memo)
   // A NaN or boxed-arithmetic seed: the same classification the constructor
   // seed is emitted from (memo-seed-shape.ts), so the two agree.
   if (memoSeedRepresentation(ctx, memo.parsed, signals, [...propsParamMap.values()]) !== null) return 'interface{}'
@@ -329,41 +329,187 @@ export function inferMemoType(
   const declaredIsUnknown = typeInfoToGo(ctx, memo.type) === 'interface{}'
   if (declaredIsUnknown && isStringTernaryMemo(ctx, memo.parsed)) return 'string'
   if (declaredIsUnknown && isBooleanMemo(ctx, memo, signals, propsParamMap)) return 'bool'
-  const sliceDependency = identityMemoSliceGoType(ctx, memo, signals, propsParamMap, new Set([memo.name]))
-  if (sliceDependency !== null) return sliceDependency
   const blockReturn = resolveBlockBodyMemoModuleConst(ctx, memo, signals)
   if (blockReturn?.constType?.kind === 'array') {
     return typeInfoToGo(ctx, blockReturn.constType)
   }
-  const declared = typeInfoToGo(ctx, memo.type)
+  const declared = staticBlockMemoGoType(ctx, memo) ?? typeInfoToGo(ctx, memo.type)
   if (declared === 'float64' && memo.parsed && isIntegerValued(memo.parsed)) return 'int'
   return declared
 }
 
-/**
- * The Go slice type an identity memo (`() => rows()`, or `() => other()` over
- * such a memo) holds: its dependency's own field type, so the memo field takes
- * the dependency's seed (a synthesized row struct slice) as it is. Null for
- * any other memo, or a dependency that isn't a slice.
- */
-function identityMemoSliceGoType(
-  ctx: GoEmitContext,
-  memo: StateMemo,
-  signals: StateSignal[],
-  propsParamMap: Map<string, StatePropParam>,
-  resolving: Set<string>,
-): string | null {
-  const dep = memo.parsed ? getterCallName(memo.parsed) : null
-  if (dep === null) return null
-  const signal = signals.find(s => s.getter === dep)
-  if (signal) {
-    const goType = signalFieldGoType(ctx, signal, propsParamMap)
-    return goType.startsWith('[]') ? goType : null
+type GetterField = {
+  name: string
+  goType: string
+  shape: SeedShape | undefined
+  /** Undefined for legacy lowering and null when the settled value cannot be stored. */
+  aggregate: ReturnType<typeof settledAggregate>
+  signal?: ComponentIR['metadata']['signals'][number]
+  seed: (fallbacks: ReadonlyMap<string, PropFallbackVar>, record?: boolean) => string | null
+  forward: (
+    fallbacks: ReadonlyMap<string, PropFallbackVar>,
+    destination: ConstructorDestination,
+    keepsNil: boolean,
+  ) => string | null
+}
+
+/** Resolve the stored field once, following identity memos to the value they share. */
+export function getterFieldRepresentation(ctx: GoEmitContext, getter: string): GetterField | null {
+  const name = ctx.state.getterAliases.get(getter) ?? getter
+  const field = resolveGetterField(ctx, name)
+  if (!field || field.name === name) return field
+  return {
+    ...field,
+    seed(fallbacks, record = false) {
+      const before = ctx.state.errors.length
+      const value = field.seed(fallbacks)
+      if (record) ctx.state.recordSeed('memo', name, value === null, before)
+      return value
+    },
   }
-  const depMemo = ctx.state.currentMemos.find(m => m.name === dep)
-  if (!depMemo || resolving.has(dep)) return null
-  resolving.add(dep)
-  return identityMemoSliceGoType(ctx, depMemo, signals, propsParamMap, resolving)
+}
+
+function resolveGetterField(ctx: GoEmitContext, getter: string): GetterField | null {
+  const seen = new Set<string>()
+  let name = getter
+  while (!seen.has(name)) {
+    seen.add(name)
+    const signal = ctx.state.currentSignals.find(signal => signal.getter === name)
+    if (signal) {
+      return signal.envReader || isElidedFactoryGetter(signal) ? null : signalFieldRepresentation(ctx, signal)
+    }
+    const memo = ctx.state.currentMemos.find(memo => memo.name === name)
+    if (!memo) return null
+    const dep = memo.parsed && getterCallName(memo.parsed)
+    if (!dep) return memoFieldRepresentation(ctx, memo)
+    const source = ctx.state.getterAliases.get(dep) ?? dep
+    if (!isStateGetter(ctx, source)) return memoFieldRepresentation(ctx, memo)
+    name = source
+  }
+  return null
+}
+
+export function loopGetterField(ctx: GoEmitContext, array: ParsedExpr | undefined): GetterField | null {
+  const getter = array && getterCallName(array)
+  return getter ? getterFieldRepresentation(ctx, getter) : null
+}
+
+function isStateGetter(ctx: GoEmitContext, name: string): boolean {
+  return ctx.state.currentSignals.some(signal => signal.getter === name && !signal.envReader) ||
+    ctx.state.currentMemos.some(memo => memo.name === name)
+}
+
+function stateProps(ctx: GoEmitContext): Map<string, StatePropParam> {
+  return new Map(ctx.state.currentPropsParams.map(prop => [prop.name, prop]))
+}
+
+function signalFieldRepresentation(ctx: GoEmitContext, signal: NonNullable<GetterField['signal']>): GetterField {
+  const props = ctx.state.currentPropsParams
+  const goType = signalFieldGoType(ctx, signal, stateProps(ctx))
+  const step = staticSeedStep(ctx, 'signal', signal.getter)
+  const destination = { kind: 'field', goType } as const
+  const aggregate = settledAggregate(ctx, step, destination)
+  const legacyMap = isSourceMapField(goType) && signal.parsed?.kind === 'object-literal'
+  const emptyArray = aggregate?.shape.kind === 'array' && aggregate.shape.element === undefined
+  return {
+    name: signal.getter,
+    goType: aggregate?.goType ?? goType,
+    signal,
+    shape: aggregate?.shape ?? (legacyMap ? { kind: 'map' } : undefined),
+    aggregate,
+    seed: (fallbacks, record = false) => step && aggregate !== undefined && !emptyArray
+      ? aggregateSeed(ctx, step, goType, aggregate, record)
+      : signalConstructorSeed(ctx, signal, props, fallbacks, destination, { nillable: true, record }),
+    forward: (fallbacks, target, keepsNil) => aggregate !== undefined
+      ? forwardAggregate(ctx, step, destination, aggregate, target)
+      : signalConstructorSeed(ctx, signal, props, fallbacks, target, { nillable: keepsNil, bakeType: signal.type }),
+  }
+}
+
+function memoFieldRepresentation(ctx: GoEmitContext, memo: ComponentIR['metadata']['memos'][number]): GetterField {
+  const { currentSignals: signals, currentPropsParams: props } = ctx.state
+  const goType = inferMemoType(ctx, memo, signals, stateProps(ctx))
+  const step = staticSeedStep(ctx, 'memo', memo.name)
+  const destination = { kind: 'field', goType } as const
+  const aggregate = settledAggregate(ctx, step, destination)
+  return {
+    name: memo.name,
+    goType: aggregate?.goType ?? goType,
+    shape: aggregate?.shape,
+    aggregate,
+    seed: (fallbacks, record = false) => step && aggregate !== undefined
+      ? aggregateSeed(ctx, step, goType, aggregate, record)
+      : constructorSeed(ctx, 'memo', memo.name, destination, onDrop =>
+        computeMemoInitialValue(ctx, memo, signals, props, fallbacks, goType, onDrop), { record }),
+    forward: (fallbacks, target) => aggregate !== undefined
+      ? forwardAggregate(ctx, step, destination, aggregate, target)
+      : ctx.state.hoistedMemoLocals.get(memo.name) ??
+        constructorSeed(ctx, 'memo', memo.name, target, () =>
+          computeMemoInitialValueOrNull(ctx, memo, signals, props, fallbacks, new Set([memo.name]), target),
+        { record: false }),
+  }
+}
+
+/** Re-encode a represented aggregate for the child's distinct Input storage. */
+function forwardAggregate(
+  ctx: GoEmitContext,
+  step: ReturnType<typeof staticSeedStep>,
+  source: Extract<ConstructorDestination, { kind: 'field' }>,
+  value: Exclude<ReturnType<typeof settledAggregate>, undefined>,
+  target: ConstructorDestination,
+): string | null {
+  if (!value) return null
+  if (target.kind === 'field' && target.goType === source.goType) return value.literal
+  return settledAggregate(ctx, step, target)?.literal ?? null
+}
+
+/** The constructor value of a literal-key read through a represented getter. */
+export function forwardSettledMember(
+  ctx: GoEmitContext,
+  expr: ParsedExpr,
+  destination: ConstructorDestination,
+): string | null | undefined {
+  if (expr.kind !== 'member' && expr.kind !== 'index-access') return undefined
+  const projected = projectSettledValue(ctx, expr)
+  if (!projected || destination.kind === 'arithmetic') return undefined
+  return staticGoLiteral(ctx, projected.value, destination.goType, destination.kind === 'child-input' ? destination : undefined)
+}
+
+function projectSettledValue(
+  ctx: GoEmitContext,
+  expr: ParsedExpr,
+): { value: unknown; shape: SeedShape } | undefined {
+  const getter = getterCallName(expr)
+  if (getter !== null) return getterFieldRepresentation(ctx, getter)?.aggregate ?? undefined
+  if (expr.kind !== 'member' && expr.kind !== 'index-access') return undefined
+  const key = expr.kind === 'member' ? expr.property : staticIndexKey(expr.index)
+  if (key === null) return undefined
+  const parent = projectSettledValue(ctx, expr.object)
+  if (!parent || typeof parent.value !== 'object' || parent.value === null || !Object.hasOwn(parent.value, key)) return undefined
+  const shape = seedMember(parent.shape, key)
+  const value = (parent.value as Record<string, unknown>)[key]
+  return shape ? { value, shape } : undefined
+}
+
+function templateLiteralMemoGoType(ctx: GoEmitContext, memo: StateMemo): string {
+  const seed = staticSeedStep(ctx, 'memo', memo.name)
+  // A block can return null before it reaches its template-literal return.
+  if (seed?.serverRead && seed.value === null && typeInfoToGo(ctx, memo.type) === 'interface{}') return 'interface{}'
+  return 'string'
+}
+
+function staticBlockMemoGoType(ctx: GoEmitContext, memo: StateMemo): string | null {
+  // The analyzer's untyped block placeholder comes from the opening brace,
+  // not the returned value. A settled scalar can give it a concrete type.
+  if (memo.parsed || !memo.parsedBlock || memo.type.kind !== 'object' || memo.type.raw !== 'object') return null
+  const seed = staticSeedStep(ctx, 'memo', memo.name)
+  if (!seed?.serverRead) return null
+  switch (typeof seed.value) {
+    case 'string': return 'string'
+    case 'number': return 'float64'
+    case 'boolean': return 'bool'
+    default: return null
+  }
 }
 
 /**
@@ -496,7 +642,7 @@ function fallbackLocalRepresentation(
  * is the Props field the signal shares with a prop
  * ({@link sharedFieldFallbackVar}), which reads the local only when the
  * prop is `propName` itself, or else the signal's own field
- * ({@link signalSeedGo}), which reads it unless the seed is evaluated (a
+ * ({@link signalConstructorSeed}), which reads it unless the seed is evaluated (a
  * seed over a boxed dependent-default prop, #3531). A seed that would not
  * read it leaves the prop to a later seed; other readers (a memo seed, a
  * child prop) use the local only when it exists.
@@ -550,52 +696,55 @@ function fallbackZeroLiteral(goFallback: string): string | null {
   return null
 }
 
+type ConstructorSignal = Omit<StateSignal, 'type'> & { type?: TypeInfo }
+type SeedPropParam = { name: string; sourceName?: string; type?: TypeInfo; defaultValue?: string }
+
+interface SignalSeedLowering {
+  nillable?: boolean
+  record?: boolean
+  bakeType?: TypeInfo
+  literalOnly?: boolean
+  lower?: (signal: StateSignal, onDrop: () => void) => string | null
+}
+
 /**
- * The ONE "seed this signal at constructor time" decision — a hoisted
- * `props.X ?? N` fallback var when one applies, else `convertInitialValue`
- * against `bakeType` (default: the signal's own type). Shared by the
- * top-level signal-field loop (this component's OWN field) and
- * `resolveLocalGetterAsGo` (#2925 — a local getter forwarded as a NESTED
- * child's prop): both answer "what Go value does this signal's getter
- * evaluate to at SSR constructor time," and must agree, or a signal passed
- * bare to a child prop could bake a different value than the signal's own
- * field bakes for itself. `bakeType` is a separate parameter (not always
- * `signal.type`) because the two call sites have different DESTINATIONS:
- * the signal's own field may be typed against a synthesized array-of-
- * objects struct (`state.synthStructTypes`), which isn't assignable into an
- * unrelated child's `Input` field — the child-prop caller keeps
- * `signal.type`.
+ * Read the signal's constructor value. The field and its readers share the
+ * same settled value when their legacy lowering cannot reproduce the seed.
  */
-export function signalSeedGo(
+export function signalConstructorSeed(
+  ctx: GoEmitContext,
+  input: ConstructorSignal,
+  propsParams: SeedPropParam[],
+  propFallbackVars: ReadonlyMap<string, PropFallbackVar>,
+  destination: ConstructorDestination,
+  lowering: SignalSeedLowering = {},
+): string | null {
+  const signal: StateSignal = { ...input, type: input.type ?? { kind: 'unknown', raw: 'unknown' } }
+  const roundNumber = signal.parsed?.kind === 'binary' && freeIdentifiers(signal.parsed)?.size === 0
+  return constructorSeed(
+    ctx, 'signal', signal.getter, destination,
+    onDrop => lowerSignalSeed(ctx, signal, propsParams, propFallbackVars, lowering, onDrop),
+    { record: lowering.record ?? false, roundNumber },
+  )
+}
+
+function lowerSignalSeed(
   ctx: GoEmitContext,
   signal: StateSignal,
-  propsParams: { name: string; sourceName?: string }[],
+  propsParams: SeedPropParam[],
   propFallbackVars: ReadonlyMap<string, PropFallbackVar>,
-  bakeType: TypeInfo = signal.type,
-  nillableDest = false,
-  onDrop?: () => void,
-): string {
-  // Go's untyped constant arithmetic can round differently from JS doubles.
-  // Bake the proven double for closed arithmetic. Seeds that reference
-  // another binding still use the constructor's binding-lowering path.
-  if (signal.parsed?.kind === 'binary' && freeIdentifiers(signal.parsed)?.size === 0) {
-    const seed = ctx.state.ssrSeedPlan.steps.find(s => s.kind === 'static' && s.origin === 'signal' && s.name === signal.getter)
-    if (seed?.kind === 'static' && typeof seed.value === 'number') return `bf.Number(${JSON.stringify(String(seed.value))})`
+  lowering: SignalSeedLowering,
+  onDrop: () => void,
+): string | null {
+  if (!lowering.literalOnly) {
+    const computed = ctx.computedSignalSeed(signal, propsParams, propFallbackVars, lowering.nillable === false)
+    if (computed !== null) return computed
   }
-  // A computed prop seed (#3519) is evaluated, the same value every reader
-  // gets, converted to the destination: a concrete child Input takes the
-  // signal's concrete type even when its own field keeps nil.
-  const computed = ctx.computedSignalSeed(signal, propsParams, propFallbackVars, !nillableDest)
-  if (computed !== null) return computed
-  // `props.X ?? N` reuses the hoisted fallback var so signal and memo share
-  // one value, only when that var carries this seed's own `N` (#3577).
+  if (lowering.lower) return lowering.lower(signal, onDrop)
   const hoisted = seedFallbackVar(ctx, resolveSignalParsedThroughSeedPlan(ctx.state, signal), propFallbackVars)
   if (hoisted) return hoisted.varName
-  // A nillable seed (#3323) stays whole only into an `interface{}`
-  // destination: the signal's own field, or a child Input the child itself
-  // made nillable (`ChildComponentShape.nillableParamNames`). A concrete
-  // child Input keeps the asserted form.
-  const ownNillableField = nillableDest && (
+  const ownNillableField = lowering.nillable === true && (
     isNillableSeedSignal(ctx, signal) || propMemberSeedGoType(ctx, signal) === 'interface{}')
+  const bakeType = lowering.bakeType ?? ctx.state.synthStructTypes.get(signal.getter) ?? signal.type
   return convertInitialValue(ctx, signal.initialValue, bakeType, propsParams, signal.parsed, ownNillableField, onDrop)
 }

@@ -30,6 +30,7 @@ import {
   type ScopedOperandTyping,
   type TypeInfo,
 } from '../index'
+import type { JsonValue } from '../ssr-seed-plan'
 
 const prim = (primitive: 'string' | 'number' | 'boolean' | 'null' | 'undefined'): TypeInfo => ({ kind: 'primitive', raw: primitive, primitive })
 const union = (...unionTypes: TypeInfo[]): TypeInfo => ({ kind: 'union', raw: unionTypes.map(t => t.raw).join(' | '), unionTypes })
@@ -73,6 +74,42 @@ function show(facts: OperandFacts): string {
 }
 
 const factsOf = (src: string, at: ScopedOperandTyping = typing) => show(operandFacts(parseExpression(src), at))
+
+describe('settled text read types', () => {
+  const scope = BindingScope.EMPTY.enterLoopRow({ param: 'r', arrayParsed: parseExpression('rows()') })
+
+  function typingForRows(rows: JsonValue[]): ScopedOperandTyping {
+    return collectOperandTyping({
+      ...meta({}),
+      ssrSeedPlan: {
+        baseScope: [],
+        steps: [{ kind: 'static', name: 'rows', origin: 'signal', value: rows, serverRead: true }],
+      },
+    }).at(scope)
+  }
+
+  test('chained computed keys preserve the types of distinct values and missing keys', () => {
+    const at = typingForRows([
+      { k: 1, a: { '1': { '1': 'text' } } },
+      { k: '1', a: { '1': { '1': 42 } } },
+      { k: 'missing', a: {} },
+    ])
+
+    expect(at.settledReadTypes?.(parseExpression('r.a[r.k][r.k]'))).toEqual(new Set(['string', 'number', 'nil']))
+  })
+
+  test('six chained computed keys stay bounded with 24 identical rows', () => {
+    const makeRow = () => ({ k: 'x', a: { x: { x: { x: { x: { x: { x: 'text' } } } } } } })
+    const read = parseExpression('r.a' + '[r.k]'.repeat(6))
+    const expected = new Set(['string'])
+    expect(typingForRows([makeRow(), makeRow()]).settledReadTypes?.(read)).toEqual(expected)
+
+    const at = typingForRows(Array.from({ length: 24 }, makeRow))
+    const start = performance.now()
+    expect(at.settledReadTypes?.(read)).toEqual(expected)
+    expect(performance.now() - start).toBeLessThan(1_000)
+  })
+})
 
 describe('collectOperandTyping', () => {
   test('a required prop is its declared type; an optional one without a default may be undefined', () => {

@@ -4,8 +4,7 @@ import { createFixture } from '../src/types'
  * A block memo that redeclares a `var` without an initializer (#3981). The
  * bare `var value` assigns nothing, so `value` keeps `'ready'`. The guard
  * reads the hoisted `var flag` (`undefined`), not the module `flag`, so it
- * is taken. The DSL adapters seed the memo from the static evaluator; Go
- * renders the slot empty (`block-memo-static-value-unseeded`).
+ * is taken. The static evaluator preserves the assigned value.
  */
 export const fixture = createFixture({
   id: 'memo-block-var-redeclare',

@@ -13,12 +13,15 @@
 
 import type { IRMetadata, SourceLocation, TypeInfo } from '../types.ts'
 import type { ParsedExpr } from '../expression-parser.ts'
+import { decodeUndefinedMembers } from '../ssr-defaults.ts'
+import { staticIndexKey } from '../static-const-member.ts'
 import {
   BindingScope,
   PROPS_OBJECT_IDENTIFIER,
   loopValueTypeAt,
   type LoopValueType,
   type NamedTypeFields,
+  type RowPathSegment,
   type ScopeBinding,
 } from '../scope/binding-scope.ts'
 
@@ -290,6 +293,8 @@ export interface ScopedOperandTyping {
   readonly scope: BindingScope
   /** A bare-name read: an identifier, or a zero-argument getter call. */
   name(name: string): OperandFacts
+  /** Possible types of a settled data read in JSX text position. */
+  settledReadTypes?(expr: ParsedExpr): ReadonlySet<OperandType> | undefined
   /** The literal `props.<key>` read. */
   prop(key: string): OperandFacts
   /** The member chain `root.<path…>` (`row.id`); `name(root)` for an empty path. */
@@ -308,7 +313,7 @@ export interface OperandTypingOptions {
 
 type TypingMetadata = Pick<
   IRMetadata,
-  'signals' | 'memos' | 'propsParams' | 'localConstants' | 'propsObjectName' | 'typeDefinitions'
+  'signals' | 'memos' | 'propsParams' | 'localConstants' | 'propsObjectName' | 'typeDefinitions' | 'ssrSeedPlan'
 >
 
 /** The names and `props.<key>` reads typed so far, which an initializer can read. */
@@ -521,8 +526,14 @@ export function collectOperandTyping(metadata: TypingMetadata, options: OperandT
   for (const stored of storedValuesInSourceOrder(metadata)) names.set(stored.name, stored.facts(typed))
   const namedFields: NamedTypeFields =
     options.namedFields ?? (typeName => metadata.typeDefinitions?.find(td => td.name === typeName)?.properties)
+  const settled = new Map<string, unknown>()
+  for (const step of metadata.ssrSeedPlan?.steps ?? []) {
+    if (step.kind === 'static' && step.serverRead && step.origin !== 'prop') {
+      settled.set(step.name, step.encoding ? decodeUndefinedMembers(step.value) : step.value)
+    }
+  }
   return {
-    at: scope => scopedTyping(scope, names, props, namedFields),
+    at: scope => scopedTyping(scope, names, props, namedFields, settled),
   }
 }
 
@@ -582,6 +593,7 @@ function scopedTyping(
   names: ReadonlyMap<string, OperandFacts>,
   props: ReadonlyMap<string, OperandFacts>,
   namedFields: NamedTypeFields,
+  settled?: ReadonlyMap<string, unknown>,
 ): ScopedOperandTyping {
   const typing: ScopedOperandTyping = {
     scope,
@@ -602,9 +614,109 @@ function scopedTyping(
       const hit = scope.lookup(root)
       return hit ? bindingFacts(hit.binding, path, namedFields) : UNKNOWN_FACTS
     },
-    enterCallback: params => scopedTyping(scope.enterCallback([...params]), names, props, namedFields),
+    settledReadTypes: expr => settled?.size ? settledTextReadTypes(expr, scope, settled) : undefined,
+    enterCallback: params => scopedTyping(scope.enterCallback([...params]), names, props, namedFields, settled),
   }
   return typing
+}
+
+function settledTextReadTypes(
+  expr: ParsedExpr,
+  scope: BindingScope,
+  settled: ReadonlyMap<string, unknown>,
+): ReadonlySet<OperandType> | undefined {
+  if (expr.kind !== 'identifier' && expr.kind !== 'member' && expr.kind !== 'index-access') return undefined
+  const values = settledRead(expr, scope, settled)
+  return values && new Set(values.map(settledValueType))
+}
+
+function settledValueType(value: unknown): OperandType {
+  if (value === null || value === undefined) return 'nil'
+  const type = typeof value
+  return type === 'function' || type === 'symbol' || type === 'bigint' || type === 'undefined' ? 'unknown' : type
+}
+
+function distinctCandidates<T, U = unknown>(
+  sources: readonly T[],
+  collect: (source: T, add: (candidate: U) => void) => void,
+): readonly U[] {
+  const candidates = new Set<U>()
+  const add = (candidate: U) => { candidates.add(candidate) }
+  for (const source of sources) collect(source, add)
+  return [...candidates]
+}
+
+/** Walk the same member/index reads regardless of what supplied the receiver.
+ *  Undefined means the read is not settled; an undefined value is a candidate. */
+function settledRead(expr: ParsedExpr, scope: BindingScope, settled: ReadonlyMap<string, unknown>): readonly unknown[] | undefined {
+  if (expr.kind === 'identifier') {
+    const binding = scope.lookup(expr.name)?.binding
+    if (!binding && expr.name === 'undefined') return [undefined]
+    return settledRowRead(binding?.rowRead, settled)
+  }
+  if (expr.kind === 'call' && expr.callee.kind === 'identifier' && expr.args.length === 0) {
+    const name = expr.callee.name
+    return !scope.isBound(name) && settled.has(name) ? [settled.get(name)] : undefined
+  }
+  if (expr.kind !== 'member' && expr.kind !== 'index-access') return undefined
+  const values = settledRead(expr.object, scope, settled)
+  if (!values) return undefined
+  if (expr.kind === 'member') {
+    return distinctCandidates(values, (value, add) => add(readSettledMember(value, expr.property)))
+  }
+  return readSettledIndices(values, expr.index, scope, settled)
+}
+
+function readSettledIndices(
+  values: readonly unknown[],
+  index: ParsedExpr,
+  scope: BindingScope,
+  settled: ReadonlyMap<string, unknown>,
+): readonly unknown[] | undefined {
+  const key = staticIndexKey(index)
+  if (key !== null) {
+    return distinctCandidates(values, (value, add) => add(readSettledMember(value, key)))
+  }
+  const keys = settledRead(index, scope, settled)
+  if (keys && keys.every(key => key === null || typeof key !== 'object')) {
+    const propertyKeys = distinctCandidates<unknown, string>(keys, (key, add) => add(String(key)))
+    return distinctCandidates(values, (value, add) => {
+      for (const propertyKey of propertyKeys) add(readSettledMember(value, propertyKey))
+    })
+  }
+  // A dynamic key on a settled array can read an element, length, or a missing key.
+  if (values.every(Array.isArray)) {
+    return distinctCandidates(values, (items, add) => {
+      for (const item of items) add(item)
+      add(items.length)
+      add(undefined)
+    })
+  }
+  return undefined
+}
+
+function settledRowRead(
+  row: ScopeBinding['rowRead'],
+  settled: ReadonlyMap<string, unknown>,
+): readonly unknown[] | undefined {
+  if (!row) return undefined
+  const arrays = settledRead(row.array, row.outside, settled)
+  if (!arrays?.every(Array.isArray)) return undefined
+  return distinctCandidates(arrays, (items: readonly unknown[], add) => {
+    items.forEach(item => add(readSettledPath(item, row.segments)))
+  })
+}
+
+function readSettledPath(value: unknown, segments: readonly RowPathSegment[]): unknown {
+  return segments.reduce(
+    (receiver, segment) => readSettledMember(receiver, segment.kind === 'field' ? segment.key : String(segment.index)),
+    value,
+  )
+}
+
+function readSettledMember(receiver: unknown, key: string): unknown {
+  if (receiver == null || !Object.hasOwn(Object(receiver), key)) return undefined
+  return (receiver as Record<string, unknown>)[key]
 }
 
 /** What a read of a loop / callback binding (and a field path below it) proves. */

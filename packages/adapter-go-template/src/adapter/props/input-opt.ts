@@ -70,6 +70,11 @@ export function goOptType(elem: string): string {
   return `bf.Opt[${isAnyGoType(elem) ? 'any' : elem}]`
 }
 
+/** The declared Input field type, including its optional wrapper. */
+export function inputFieldGoType(ctx: GoEmitContext, param: PropParam, internalType: string): string {
+  return isOptInputParam(param) ? goOptType(optElemGoType(ctx, param, internalType)) : internalType
+}
+
 /**
  * The constructor's read of an Opt Input field `input.<field>` as a value of
  * `internalType`: the JS value (`V()`) into an `interface{}` field, the held

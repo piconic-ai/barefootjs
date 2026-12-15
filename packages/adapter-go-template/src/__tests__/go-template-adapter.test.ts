@@ -557,7 +557,7 @@ export function T() {
   return <span>{obj()[\`\${y()}-\${z()}\`]}</span>
 }
 `)
-    expect(template).toContain('bf_get .Obj (bf_concat_str (bf_concat_str .Y "-") .Z)')
+    expect(template).toContain('bf_get_exact .Obj (bf_concat_str (bf_concat_str .Y "-") .Z)')
   })
 })
 
@@ -1311,10 +1311,21 @@ export function List() {
       expect(types).toMatch(/Items: \[\]\w+\{\w+\{ID: "a", N: 1, Ok: true\}, \w+\{ID: "b", N: 2, Ok: false\}\}/)
     })
 
-    test('keeps nil for an untyped object array with inconsistent shapes (#1680)', () => {
+    function expectUnseedableItems(adapter: GoTemplateAdapter, ir: ComponentIR): void {
+      const types = adapter.generate(ir).types
+      expect(types).toMatch(/\tItems /)
+      expect(types).not.toContain('Items:')
+      expect(ir.errors).toContainEqual(expect.objectContaining({
+        code: 'BF101',
+        severity: 'warning',
+        message: expect.stringContaining("Cannot seed static signal 'items'"),
+      }))
+    }
+
+    test('reports an untyped object array with inconsistent shapes (#1680)', () => {
       // Elements must share one shape to synthesise a struct. A key missing
       // from some elements (or a type that disagrees across elements) can't map
-      // to a single struct, so we bail to nil rather than guess.
+      // to a single struct. The constructor reports the unseedable value.
       const adapter = new GoTemplateAdapter()
       const ir = compileToIR(`
 "use client"
@@ -1325,12 +1336,12 @@ export function List() {
   return <ul>{items().map((t) => <li key={t.id}>{t.id}</li>)}</ul>
 }
 `)
-      expect(adapter.generate(ir).types!).toContain('Items: nil,')
+      expectUnseedableItems(adapter, ir)
     })
 
-    test('keeps nil for an untyped object array with a null value (#1680)', () => {
+    test('reports an untyped object array with a null value (#1680)', () => {
       // A `null` value has no scalar Go type to infer, so the shape can't
-      // be synthesised — bail to nil.
+      // be synthesised.
       const adapter = new GoTemplateAdapter()
       const ir = compileToIR(`
 "use client"
@@ -1341,7 +1352,7 @@ export function List() {
   return <ul>{items().map((t) => <li key={t.id}>{t.id}</li>)}</ul>
 }
 `)
-      expect(adapter.generate(ir).types!).toContain('Items: nil,')
+      expectUnseedableItems(adapter, ir)
     })
 
     test('types a nested object field as a struct of its own and bakes it (#3795)', () => {
@@ -1388,7 +1399,7 @@ export function List() {
       ['a non-ASCII key', `{ 'é.b': 1 }`],
       ['an empty key', `{ '': 1 }`],
       ['a nested array beside a nested object of one struct name', `{ x: [{ n: 1 }], xItem: { n: 1 } }`],
-    ])('keeps nil for rows with %s (#3795)', (_label, row) => {
+    ])('reports rows with %s (#3795)', (_label, row) => {
       const adapter = new GoTemplateAdapter()
       const ir = compileToIR(`
 "use client"
@@ -1399,7 +1410,7 @@ export function List() {
   return <ul>{items().map(() => <li>x</li>)}</ul>
 }
 `)
-      expect(adapter.generate(ir).types!).toContain('Items: nil,')
+      expectUnseedableItems(adapter, ir)
     })
 
     test('types a nested scalar-array field and bakes it', () => {
@@ -1467,7 +1478,7 @@ export function Depth3() {
       expect(types).not.toContain('Items: nil,')
     })
 
-    test('keeps nil when a nested struct name collides with a user type (#2800)', () => {
+    test('reports an unseedable array when a nested struct name collides with a user type (#2800)', () => {
       const adapter = new GoTemplateAdapter()
       const ir = compileToIR(`
 "use client"
@@ -1479,10 +1490,10 @@ export function List() {
   return <ul>{items().map((row) => <li key={row.id}>{row.id}</li>)}</ul>
 }
 `)
-      expect(adapter.generate(ir).types!).toContain('Items: nil,')
+      expectUnseedableItems(adapter, ir)
     })
 
-    test('keeps nil when a key is a nested array in some rows and scalar in others (#2800)', () => {
+    test('reports an unseedable array when a key is a nested array in some rows and scalar in others (#2800)', () => {
       const adapter = new GoTemplateAdapter()
       const ir = compileToIR(`
 "use client"
@@ -1496,7 +1507,7 @@ export function List() {
   return <ul>{items().map((row) => <li key={row.id}>{row.id}</li>)}</ul>
 }
 `)
-      expect(adapter.generate(ir).types!).toContain('Items: nil,')
+      expectUnseedableItems(adapter, ir)
     })
 
     test('types number keys float64 whatever their literals and keeps negatives (#1680)', () => {
@@ -1520,7 +1531,7 @@ export function List() {
       expect(types).toContain('{X: bf.Number("2.5"), Y: -3}')
     })
 
-    test('keeps nil when the synthesised name collides with a user type (#1680)', () => {
+    test('reports an unseedable array when the synthesised name collides with a user type (#1680)', () => {
       // The struct name is `<Component><Signal>Item`. If the user already
       // declares that exact type, synthesis bails rather than shadowing it.
       const adapter = new GoTemplateAdapter()
@@ -1534,7 +1545,7 @@ export function List() {
   return <ul>{items().map((t) => <li key={t.id}>{t.id}</li>)}</ul>
 }
 `)
-      expect(adapter.generate(ir).types!).toContain('Items: nil,')
+      expectUnseedableItems(adapter, ir)
     })
 
     test('synthesises a distinct struct per untyped object-array signal (#1680)', () => {
@@ -1666,10 +1677,7 @@ export function Rows() {
       expect(out.template).toContain('.Foo_bar')
     })
 
-    test('collapses whitespace-padded empty array literal to nil (#1675 review)', () => {
-      // The empty-literal fast-path must match `[ ]` too, not only the exact
-      // `[]`, so a padded empty initial value still defaults to nil rather than
-      // baking an empty slice literal.
+    test('seeds a whitespace-padded empty array as a typed empty slice (#1675 review)', () => {
       const adapter = new GoTemplateAdapter()
       const ir = compileToIR(`
 "use client"
@@ -1681,8 +1689,8 @@ export function Empty() {
 }
 `)
       const types = adapter.generate(ir).types!
-      expect(types).toContain('Items: nil,')
-      expect(types).not.toContain('Items: []string{}')
+      expect(types).toContain('Items: []string{},')
+      expect(types).not.toContain('Items: nil,')
     })
 
     test('bakes generic Array<T> / ReadonlyArray<T> initial values like T[] (#1675 review)', () => {
@@ -2572,13 +2580,11 @@ export function Host() {
       expect(result.types).not.toContain('Label: nil,')
     })
 
-    test('a union with no nullish member is not unwrapped by declaration order', () => {
-      // `string | number` has no `undefined`/`null` half: picking either
-      // branch would mistype whichever literal doesn't match it, so the
-      // helper bails and the seed stays on the pre-existing `nil` fallback.
-      const result = compileAndGenerate(host('createSignal<string | number>(3)'))
+    test.each(['string | number', 'number | string'])('preserves the static number in a %s field', type => {
+      const result = compileAndGenerate(host(`createSignal<${type}>(3)`))
       expect(result.types).toContain('Label interface{}')
-      expect(result.types).toContain('Label: nil,')
+      expect(result.types).toContain('Label: 3,')
+      expect(result.types).not.toContain('Label: nil,')
     })
   })
 
@@ -8260,14 +8266,13 @@ export function NestedNames() {
     expect(types).not.toMatch(/User map\[string\]interface\{\}/)
   })
 
-  test('a synthesized-name collision gracefully falls back to the pre-#2674 map convention, not a regression', () => {
+  test('a synthesized-name collision falls back to a source-keyed map', () => {
     // `synthesizeStructFromSignal`'s existing collision precedent
     // (#1680, `keeps nil when the synthesised name collides with a user
     // type`), mirrored for `emitSynthPropStructs`: when the deterministic
     // name (`Row><Prop>`) is already taken by a real user type, synthesis
-    // is declined for that ONE type and it keeps the historical map
-    // fallback — SSR stays correct (`bakeInlineObjectAsGoMap` still bakes
-    // it), only the hydration-payload casing fix doesn't apply to it.
+    // is declined for that type. Its value and member reads use the
+    // source-keyed map representation.
     const adapter = new GoTemplateAdapter()
     const ir = compileToIR(`
 "use client"
@@ -8280,7 +8285,7 @@ export function NestedNames() {
   return <ul>{rows().map(({ id, user: { name } }) => <li key={id}>{name}</li>)}</ul>
 }
 `)
-    const types = adapter.generateTypes(ir)!
+    const { types, template } = adapter.generate(ir)
     // The user's own `RowUser` struct is emitted, untouched...
     expect(types).toContain('type RowUser struct {')
     expect(types).toContain('Handle string `json:"handle"`')
@@ -8288,7 +8293,8 @@ export function NestedNames() {
     // back to the map convention rather than being silently mistyped as
     // the unrelated user type.
     expect(types).toMatch(/User map\[string\]interface\{\}/)
-    expect(types).toContain('map[string]interface{}{"Name": "Ada"}')
+    expect(types).toContain('bf.SourceMap{"name": "Ada"}')
+    expect(template).toContain('bf_get_exact $__bf_item0.User "name"')
   })
 
   test('real go-run render: bf-p carries camelCase keys for an inline array-element prop (case i)', async () => {

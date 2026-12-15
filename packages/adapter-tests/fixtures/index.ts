@@ -2027,6 +2027,31 @@ import { fixture as dataTableFilteringDemoClient } from './data-table-filtering-
 import { fixture as dataTableSelectionDemo } from './data-table-selection-demo'
 import { fixture as staticNumberMemo } from './server-value-extra/server-value-extra-static-number-memo'
 import { fixture as staticNumberSignal } from './server-value-extra/server-value-extra-static-number-signal'
+import { fixture as staticSignalDependentMemo } from './server-value-extra/server-value-extra-static-signal-dependent-memo'
+import { fixture as staticModuleMemberDependentMemo } from './server-value-extra/server-value-extra-static-module-member-dependent-memo'
+import { fixture as staticChainedArithmetic } from './server-value-extra/server-value-extra-static-chained-arithmetic'
+import { fixture as staticObjectSpread } from './server-value-extra/server-value-extra-static-object-spread'
+import { fixture as staticObjectSpreadStyle } from './server-value-extra/server-value-extra-static-object-spread-style'
+import { fixture as staticObjectMemoMember } from './server-value-extra/server-value-extra-static-object-memo-member'
+import { fixture as staticObjectIdentityMemo } from './server-value-extra/server-value-extra-static-object-identity-memo'
+import { fixture as staticObjectChildProp } from './server-value-extra/server-value-extra-static-object-child-prop'
+import { fixture as staticModuleMemberChildProp } from './server-value-extra/server-value-extra-static-module-member-child-prop'
+import { fixture as staticMatrixNamed } from './server-value-extra/server-value-extra-static-object-matrix-named'
+import { fixture as staticMatrixInline } from './server-value-extra/server-value-extra-static-object-matrix-inline'
+import { fixture as staticMatrixUntyped } from './server-value-extra/server-value-extra-static-object-matrix-untyped'
+import { fixture as staticMatrixArray } from './server-value-extra/server-value-extra-static-object-matrix-array'
+import { fixture as staticMatrixNullishMembers } from './server-value-extra/server-value-extra-static-object-matrix-nullish-members'
+import { fixture as staticMatrixNestedObjects } from './server-value-extra/server-value-extra-static-object-matrix-nested-objects'
+import { fixture as staticMatrixObjectWithArrayOfObjects } from './server-value-extra/server-value-extra-static-object-matrix-object-with-array-of-objects'
+import { fixture as staticMatrixArrayOfArrays } from './server-value-extra/server-value-extra-static-object-matrix-array-of-arrays'
+import { fixture as staticMatrixInferredArray } from './server-value-extra/server-value-extra-static-object-matrix-inferred-array'
+import { fixture as staticMatrixEmptyEdges } from './server-value-extra/server-value-extra-static-object-matrix-empty-edges'
+import { fixture as staticMatrixBooleansInRows } from './server-value-extra/server-value-extra-static-object-matrix-booleans-in-rows'
+import { fixture as staticMatrixNullRows } from './server-value-extra/server-value-extra-static-object-matrix-null-rows'
+import { fixture as staticMatrixCaseKeys } from './server-value-extra/server-value-extra-static-object-matrix-case-keys'
+import { fixture as staticMatrixCaseKeysSpread } from './server-value-extra/server-value-extra-static-object-matrix-case-keys-spread'
+import { fixture as staticMatrixCaseKeysForward } from './server-value-extra/server-value-extra-static-object-matrix-case-keys-forward'
+import { fixture as staticInlineObjectChildProp } from './server-value-extra/server-value-extra-static-inline-object-child-prop'
 import { fixture as earlierMemoSignal } from './server-value-extra/server-value-extra-earlier-memo-signal'
 import { fixture as moduleObjectIdentity } from './server-value-extra/server-value-extra-module-object-identity'
 import { fixture as moduleObjectIdentityClient } from './server-value-extra/server-value-extra-module-object-identity-client'
@@ -2055,6 +2080,31 @@ export const jsxFixtures: JSXFixture[] = [
   dataTableSelectionDemo,
   staticNumberMemo,
   staticNumberSignal,
+  staticSignalDependentMemo,
+  staticModuleMemberDependentMemo,
+  staticChainedArithmetic,
+  staticObjectSpread,
+  staticObjectSpreadStyle,
+  staticObjectMemoMember,
+  staticObjectIdentityMemo,
+  staticObjectChildProp,
+  staticModuleMemberChildProp,
+  staticMatrixNamed,
+  staticMatrixInline,
+  staticMatrixUntyped,
+  staticMatrixArray,
+  staticMatrixNullishMembers,
+  staticMatrixNestedObjects,
+  staticMatrixObjectWithArrayOfObjects,
+  staticMatrixArrayOfArrays,
+  staticMatrixInferredArray,
+  staticMatrixEmptyEdges,
+  staticMatrixBooleansInRows,
+  staticMatrixNullRows,
+  staticMatrixCaseKeys,
+  staticMatrixCaseKeysSpread,
+  staticMatrixCaseKeysForward,
+  staticInlineObjectChildProp,
   earlierMemoSignal,
   moduleObjectIdentity,
   moduleObjectIdentityClient,

@@ -74,6 +74,11 @@ remaining seeds as `unread` when unreachable. A read seed with a proven static v
 becomes `static` as before. A seed that remains `refuse` takes the first legacy
 pass reason attributed to its declaration, if any.
 
+One `derived` step also settles as `static`: a server-read memo that is a getter or a
+projection of the value a getter returns (`createMemo(() => entry())`, `() => rows()[0].n`)
+and whose strict value is an object or an array. Adapters that choose a member read from the
+stored shape (Go) need the concrete aggregate; a scalar derivation keeps its `derived` step.
+
 | Internal cause | Default reason |
 |---|---|
 | `block-body` | `statement-body` |
