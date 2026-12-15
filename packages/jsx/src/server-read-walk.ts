@@ -17,16 +17,17 @@
  * template inlines the call (`localCall`): its returned expression is then
  * followed like any other. A call a template cannot inline ends the walk
  * there and is reported on the declaration that makes it
- * (`ServerRead.refusedCalls`). A function passed on uncalled, an event
- * handler prop and a module-scope signal or memo (which never renders on the
- * server) read nothing here.
+ * (`ServerRead.refusedCalls`). A function-valued child input, a DOM event
+ * handler and a module-scope signal or memo read nothing here.
  */
 
 import { evaluatedWalkContext, walkEvaluated, type EvaluatedAt, type EvaluatedWalkContext } from './evaluated-expr-walk.ts'
 import { freeIdentifiers, type ParsedExpr, type ParsedStatement } from './expression-parser.ts'
 import { isEventHandlerName } from './event-handler-name.ts'
-import { localBindings, localCall, type LocalBinding, type LocalBindingResolver, type LocalScope } from './local-call-body.ts'
+import { localCall, type LocalBinding, type LocalScope } from './local-call-body.ts'
 import { BindingScope, type ScopeBinding } from './scope/binding-scope.ts'
+import { staticIndexKey } from './static-const-member.ts'
+import { childInputIsFunction } from './child-input-value.ts'
 import { walkTemplatePositions, type TemplatePosition } from './template-position-walk.ts'
 import type { ComponentIR, SourceLocation } from './types.ts'
 
@@ -96,7 +97,7 @@ export interface ServerReadWalkOptions {
   visitProp?: (name: string, expr: ParsedExpr | undefined) => void
   /**
    * Sees each prop binding and its directly accessed member, or undefined for
-   * a whole binding or dynamic access. Also follows a read prop's default.
+   * a whole binding or dynamic access.
    */
   visitPropAccess?: (name: string, key: string | undefined) => void
   /**
@@ -106,19 +107,18 @@ export interface ServerReadWalkOptions {
   followsThrough?: (read: ServerRead) => boolean
   /** The positions the walk starts from; row-local initializers can also be reached through their bindings. */
   startsAt?: (position: TemplatePosition) => boolean
+  /** Start from a parameter default in place of the component's template. */
+  propDefault?: { expr?: ParsedExpr; names?: ReadonlySet<string> }
 }
 
 /** Visit each declaration the server render of `ir` reads, once. */
-export function walkServerReads(ir: ComponentIR, visit: (read: ServerRead) => void, options: ServerReadWalkOptions = {}): void {
+export function walkServerReads(ir: Pick<ComponentIR, 'metadata' | 'root'>, visit: (read: ServerRead) => void, options: ServerReadWalkOptions = {}): void {
   const { visitProp, visitPropAccess, followsThrough } = options
   const ctx = evaluatedWalkContext(ir.metadata, { component: BindingScope.EMPTY, module: BindingScope.EMPTY }, false)
   const { resolve } = ctx
   const seen = new Set<LocalBinding>()
   const pending: Array<{ reads: Reads; from: LocalScope }> = []
 
-  const defaults = new Map(visitPropAccess
-    ? ir.metadata.propsParams.flatMap(p => p.parsed ? [[p.name, p.parsed] as const] : [])
-    : [])
   const readExpression = (expr: ParsedExpr | undefined, fallback: ReadonlySet<string> | undefined, at: EvaluatedAt) =>
     readsOf(expr, fallback, at, ctx, undefined, !!visitPropAccess)
 
@@ -138,10 +138,6 @@ export function walkServerReads(ir: ComponentIR, visit: (read: ServerRead) => vo
     visitProp?.(name, reads.expr)
     if (!visitPropAccess) return
     for (const key of reads.accesses?.get(name) ?? [undefined]) visitPropAccess(name, key)
-    const defaultExpr = defaults.get(name)
-    if (!defaultExpr) return
-    defaults.delete(name)
-    pending.push({ reads: readExpression(defaultExpr, undefined, { scope: BindingScope.EMPTY, from: 'component' }), from: 'component' })
   }
   const followReads = (reads: Reads, from: LocalScope): void => {
     for (const name of reads.names) {
@@ -151,12 +147,17 @@ export function walkServerReads(ir: ComponentIR, visit: (read: ServerRead) => vo
     }
   }
 
-  walkPositionReads(ir, ctx, options, reads => followReads(reads, 'component'))
+  if (options.propDefault) {
+    const { expr, names } = options.propDefault
+    followReads(readExpression(expr, names, { scope: BindingScope.EMPTY, from: 'component' }), 'component')
+  } else {
+    walkPositionReads(ir, ctx, options, reads => followReads(reads, 'component'))
+  }
   for (let next = pending.pop(); next; next = pending.pop()) followReads(next.reads, next.from)
 }
 
 function walkPositionReads(
-  ir: ComponentIR,
+  ir: Pick<ComponentIR, 'metadata' | 'root'>,
   ctx: EvaluatedWalkContext,
   { startsAt, visitPropAccess }: ServerReadWalkOptions,
   visit: (reads: Reads) => void,
@@ -172,9 +173,9 @@ function walkPositionReads(
   }
 
   walkTemplatePositions(ir.root, (position) => {
-    const { expr, scope = component, attrName, preambleName } = position
-    if (attrName !== undefined && isEventHandlerName(attrName) && !(visitPropAccess && position.childProp)) return
+    const { expr, scope = component, preambleName } = position
     const at = { scope, from: 'component' } as const
+    if (!readsPosition(position, at, ctx, ir.metadata)) return
     if (!startsAt) {
       visit(readsOf(expr, undefined, at, ctx, undefined, !!visitPropAccess))
       return
@@ -188,6 +189,11 @@ function walkPositionReads(
   for (let next = pending.pop(); next; next = pending.pop()) {
     visit(readsOf(next.expr, undefined, next.at, ctx, followLocal, !!visitPropAccess))
   }
+}
+
+function readsPosition(position: TemplatePosition, at: EvaluatedAt, ctx: EvaluatedWalkContext, metadata: ComponentIR['metadata']): boolean {
+  if (position.childProp) return !childInputIsFunction(position.expr, metadata, ctx, at)
+  return position.attrName === undefined || !isEventHandlerName(position.attrName)
 }
 
 /** Whether reading `binding` reads its declaration: a function only where it is called. */
@@ -277,8 +283,14 @@ function addAccess(
   expr: ParsedExpr,
   parent: ParsedExpr | undefined,
 ): void {
-  const key = parent?.kind === 'member' && parent.object === expr ? parent.property : undefined
+  const key = accessedKey(expr, parent)
   const keys = accesses.get(name) ?? new Set<string | undefined>()
   keys.add(key)
   accesses.set(name, keys)
+}
+
+function accessedKey(expr: ParsedExpr, parent: ParsedExpr | undefined): string | undefined {
+  if (parent?.kind === 'member' && parent.object === expr) return parent.property
+  if (parent?.kind === 'index-access' && parent.object === expr) return staticIndexKey(parent.index) ?? undefined
+  return undefined
 }

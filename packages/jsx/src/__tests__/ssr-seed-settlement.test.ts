@@ -33,6 +33,8 @@ const cases = [
   { title: 'client directive', body: unknownSignal, jsx: '<p>{/* @client */ value()}</p>', kind: 'unread' },
   { title: 'module signal', preamble: '/* @client */ ' + unknownSignal, body: '', kind: 'unread' },
   { title: 'child prop', body: unknownSignal, jsx: '<Child label={value()} />', preamble: 'function Child(props: { label: string }) { return <p>{props.label}</p> }', kind: 'refuse', reason: 'unbound-name' },
+  { title: 'event-like child prop holding data', body: unknownSignal, jsx: '<Child onSelect={value()} />', preamble: 'function Child({ onSelect }: { onSelect: string }) { return <p>{onSelect}</p> }', kind: 'refuse', reason: 'unbound-name' },
+  { title: 'callback-valued child prop', body: unknownSignal + '; const handler = createMemo(() => () => value())', jsx: '<Child callback={handler()} />', preamble: 'function Child({ callback }: { callback: () => void }) { return <button onClick={callback}>Read</button> }', kind: 'unread' },
   { title: 'memo through const', body: 'const value = createMemo(() => external()); const alias = value()', jsx: '<p>{alias}</p>', kind: 'refuse', reason: 'unbound-name', origin: 'memo' },
   { title: 'static module number', preamble: 'const BASE = 42', body: 'const [value] = createSignal(BASE)', kind: 'static', value: 42 },
   { title: 'function-valued signal', body: 'const [value] = createSignal(() => 42)', kind: 'refuse', reason: 'unsupported-shape' },

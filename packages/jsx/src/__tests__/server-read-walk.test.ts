@@ -9,6 +9,7 @@ import { describe, test, expect } from 'bun:test'
 import { analyzeComponent } from '../analyzer'
 import { buildMetadata } from '../compiler'
 import { jsxToIR } from '../jsx-to-ir'
+import { childReadFacts, childCallReadKeys } from '../child-server-reads'
 import { walkServerReads } from '../server-read-walk'
 import type { ComponentIR } from '../types'
 
@@ -134,5 +135,35 @@ describe('walkServerReads', () => {
       const visible = createMemo(() => { const out = []; for (const i of items()) out.push(i); return out })
       return <p>{visible().length}</p>`)
     expect(readsOf(JSON.parse(JSON.stringify(ir)))).toContain('memo visible@component')
+  })
+})
+
+describe('child input reads', () => {
+  test('tracks caller-facing default edges and stops the chain at a supplied key', () => {
+    const facts = childReadFacts(irFor('return <p>{c}</p>',
+      '{ a: input, b = input, c = b }: { a: string; b?: string; c?: string }'))
+    expect(facts.template.keys).toEqual(new Set(['c']))
+    expect(facts.defaults.get('c')?.keys).toEqual(new Set(['b']))
+    expect(facts.defaults.get('b')?.keys).toEqual(new Set(['a']))
+    expect(childCallReadKeys(facts, new Set(['a', 'b']))).toEqual(new Set(['b']))
+    expect(childCallReadKeys(facts, new Set(['a']))).toEqual(new Set(['a']))
+    expect(childCallReadKeys(facts, new Set(['c', 'a']), true)).toEqual(new Set(['c', 'a']))
+  })
+
+  test('a dynamic rest read excludes explicitly destructured keys', () => {
+    const facts = childReadFacts(irFor('return <p>{rest[pick]}</p>',
+      '{ pick, skip, ...rest }: { pick: string; skip: string; [key: string]: string }'))
+    expect(childCallReadKeys(facts, new Set(['pick', 'skip', 'value']))).toEqual(new Set(['pick', 'value']))
+    const body = childReadFacts(irFor('const { pick, skip, ...rest } = props; return <p>{rest[pick]}</p>',
+      'props: { pick: string; skip: string; [key: string]: string }'))
+    expect(childCallReadKeys(body, new Set(['pick', 'skip', 'value']))).toEqual(new Set(['pick', 'value']))
+  })
+
+  test('enumeration and spread read the whole bag, while a literal index reads one key', () => {
+    const props = 'props: { first: string; second: string }'
+    const supplied = new Set(['first', 'second', 'extra'])
+    expect(childCallReadKeys(childReadFacts(irFor('return <p>{Object.keys(props).join(",")}</p>', props)), supplied)).toEqual(supplied)
+    expect(childCallReadKeys(childReadFacts(irFor('return <p {...props} />', props)), supplied)).toEqual(supplied)
+    expect(childCallReadKeys(childReadFacts(irFor('return <p>{props["first"]}</p>', props)), supplied)).toEqual(new Set(['first']))
   })
 })
