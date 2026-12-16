@@ -60,6 +60,7 @@ import {
   arithmeticOperandCoercion,
   refuseNonPrimitiveStrictEquality,
   refuseSettledSeeds,
+  refuseUnboundModuleReads,
   appliedPropDefaults,
   type ArithmeticCoercion,
   collectNullishAttrContext,
@@ -1064,6 +1065,8 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
 
   /** Generate template output for a component. */
   generate(ir: ComponentIR, options?: AdapterGenerateOptions): AdapterOutput {
+    const refusal = refuseUnboundModuleReads(ir, this.extension)
+    if (refusal) return refusal
     this.ensureCrossFileChildShapes(ir.metadata.imports)
     this.state.componentName = ir.metadata.componentName
     this.serverOnly = isServerOnlyComponent(ir, this)

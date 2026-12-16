@@ -10,6 +10,13 @@
 import type { ConformancePins } from '@barefootjs/jsx'
 
 export const conformancePins: ConformancePins = {
+  // The template cannot read values changed by a module initialization statement.
+  'module-let-reassigned-const-read-attribute': [{ code: 'BF101', severity: 'error', limitation: 'module-let-reassigned-const-read' }],
+  'module-let-reassigned-const-read-chain': [{ code: 'BF101', severity: 'error', limitation: 'module-let-reassigned-const-read' }],
+  'module-let-reassigned-const-read-condition': [{ code: 'BF101', severity: 'error', limitation: 'module-let-reassigned-const-read' }],
+  'module-let-reassigned-const-read-object': [{ code: 'BF101', severity: 'error', limitation: 'module-let-reassigned-const-read' }],
+  'module-let-reassigned-const-read-text': [{ code: 'BF101', severity: 'error', limitation: 'module-let-reassigned-const-read' }],
+
   'body-statement-write-child-prop': [{ code: 'BF101', severity: 'error', limitation: 'go-constructor-child-prop' }],
   'child-prop-typeof': [{ code: 'BF101', severity: 'error', limitation: 'go-constructor-child-prop' }],
   'destructure-default-spread-const-child-prop': [{ code: 'BF101', severity: 'error', limitation: 'go-constructor-child-prop' }],

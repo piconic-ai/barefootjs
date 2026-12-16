@@ -298,7 +298,16 @@ describe('e2e quarantine citations', () => {
   // drops out (a pin or render divergence on the fixture) is written down
   // here by name, `limitation id → fixture id → adapter ids`, so a shorter
   // list than expected goes red instead of publishing silently.
-  const FIXTURE_ROW_EXCLUSIONS: Readonly<Record<string, Readonly<Record<string, readonly string[]>>>> = {}
+  const moduleWriteRefusals = ['blade', 'erb', 'go-template', 'jinja', 'minijinja', 'mojolicious', 'pebble', 'twig', 'xslate']
+  const FIXTURE_ROW_EXCLUSIONS: Readonly<Record<string, Readonly<Record<string, readonly string[]>>>> = {
+    'csr-module-initialization-write': {
+      'module-let-reassigned-const-read-attribute': moduleWriteRefusals,
+      'module-let-reassigned-const-read-chain': moduleWriteRefusals,
+      'module-let-reassigned-const-read-condition': moduleWriteRefusals,
+      'module-let-reassigned-const-read-object': moduleWriteRefusals,
+      'module-let-reassigned-const-read-text': moduleWriteRefusals,
+    },
+  }
   const fixtureRows = new Map(
     e2eCitations.flatMap(c => (c.fixture === undefined ? [] : [[`${c.limitation}::${c.fixture}`, c] as const])),
   )

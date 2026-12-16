@@ -1869,6 +1869,20 @@ import { fixture as moduleConstIifeReadNameWrittenInSwitch } from './module-cons
 import { fixture as moduleConstIifeReadNameWrittenInSwitchClient } from './module-const-iife-read-name-written-in-switch-client'
 import { fixture as componentConstIifeReturnsFunction } from './component-const-iife-returns-function'
 import { fixture as componentConstIifeReturnsFunctionClient } from './component-const-iife-returns-function-client'
+import { fixture as moduleLetNeverWrittenConstRead } from './module-let-never-written-const-read'
+import { fixture as moduleLetReassignedConstReadText } from './module-let-reassigned-const-read-text'
+import { fixture as moduleLetReassignedConstReadTextClient } from './module-let-reassigned-const-read-text-client'
+import { fixture as moduleLetReassignedConstReadAttribute } from './module-let-reassigned-const-read-attribute'
+import { fixture as moduleLetReassignedConstReadAttributeClient } from './module-let-reassigned-const-read-attribute-client'
+import { fixture as moduleLetReassignedConstReadCondition } from './module-let-reassigned-const-read-condition'
+import { fixture as moduleLetReassignedConstReadConditionClient } from './module-let-reassigned-const-read-condition-client'
+import { fixture as moduleLetReassignedConstReadChain } from './module-let-reassigned-const-read-chain'
+import { fixture as moduleLetReassignedConstReadChainClient } from './module-let-reassigned-const-read-chain-client'
+import { fixture as moduleLetReassignedConstReadObject } from './module-let-reassigned-const-read-object'
+import { fixture as moduleLetReassignedConstReadObjectClient } from './module-let-reassigned-const-read-object-client'
+import { fixture as moduleLetReassignedConstReadControl } from './module-let-reassigned-const-read-control'
+import { fixture as moduleLetReassignedConstReadComponentLet } from './module-let-reassigned-const-read-component-let'
+import { fixture as moduleLetReassignedConstReadHandler } from './module-let-reassigned-const-read-handler'
 import { fixture as moduleConstIifeWriteBody } from './module-const-iife-write-body'
 import { fixture as moduleConstIifeWriteBodyClient } from './module-const-iife-write-body-client'
 import { fixture as moduleConstIifeNestedCall } from './module-const-iife-nested-call'
@@ -3601,6 +3615,20 @@ export const jsxFixtures: JSXFixture[] = [
   moduleConstIifeReadNameWrittenInSwitchClient,
   componentConstIifeReturnsFunction,
   componentConstIifeReturnsFunctionClient,
+  moduleLetNeverWrittenConstRead,
+  moduleLetReassignedConstReadText,
+  moduleLetReassignedConstReadTextClient,
+  moduleLetReassignedConstReadAttribute,
+  moduleLetReassignedConstReadAttributeClient,
+  moduleLetReassignedConstReadCondition,
+  moduleLetReassignedConstReadConditionClient,
+  moduleLetReassignedConstReadChain,
+  moduleLetReassignedConstReadChainClient,
+  moduleLetReassignedConstReadObject,
+  moduleLetReassignedConstReadObjectClient,
+  moduleLetReassignedConstReadControl,
+  moduleLetReassignedConstReadComponentLet,
+  moduleLetReassignedConstReadHandler,
   moduleConstIifeWriteBody,
   moduleConstIifeWriteBodyClient,
   moduleConstIifeNestedCall,

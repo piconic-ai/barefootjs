@@ -428,6 +428,12 @@ export const CSR_SKIP_FIXTURES: ReadonlySet<string> = new Set([
  * and that the entry lists the fixture.
  */
 export const CSR_RENDER_DIVERGENCES: Readonly<Record<string, { limitation: string }>> = {
+  // The CSR template has no value for a module binding written during initialization.
+  'module-let-reassigned-const-read-attribute': { limitation: 'csr-module-initialization-write' },
+  'module-let-reassigned-const-read-chain': { limitation: 'csr-module-initialization-write' },
+  'module-let-reassigned-const-read-condition': { limitation: 'csr-module-initialization-write' },
+  'module-let-reassigned-const-read-object': { limitation: 'csr-module-initialization-write' },
+  'module-let-reassigned-const-read-text': { limitation: 'csr-module-initialization-write' },
   'combobox-form-demo': { limitation: 'block-memo-local-mutation' },
   'data-table-filtering-demo': { limitation: 'module-const-array-method-call' },
   'select-form-demo': { limitation: 'block-memo-local-mutation' },
