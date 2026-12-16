@@ -4,6 +4,7 @@ import { createFixture } from '../../src/types'
 export const fixture = createFixture({
   id: 'server-value-child-prop-typeof-out-of-vocabulary',
   description: 'Read typeof-out-of-vocabulary from child-prop during server rendering',
+  escapes: [{ kind: 'client-directive', fixture: 'server-value-child-prop-typeof-out-of-vocabulary-client' }],
   source: `
 'use client'
 import { Child } from './child'

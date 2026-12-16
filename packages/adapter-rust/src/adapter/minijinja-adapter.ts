@@ -142,7 +142,7 @@ import {
   parseExpression,
   stringifyParsedExpr,
   exprToString,
-  parseProviderObjectLiteral,
+  providerObjectMembers,
   planStyleObject,
   type ExpressionAttr,
   isSupported,
@@ -526,7 +526,7 @@ export class MinijinjaAdapter extends DslTemplateAdapter implements IRNodeEmitte
     // render. Both helpers return '' (empty), so the inline `{{ … }}`
     // expression form discards their output cleanly — no extra whitespace,
     // no line-statement needed inside the element body.
-    const value = this.providerValueJinja(node.valueProp)
+    const value = this.providerValueJinja(node.valueProp, node.callbackKeys)
     const children = this.renderChildren(node.children)
     const name = node.contextName
     return (
@@ -537,7 +537,7 @@ export class MinijinjaAdapter extends DslTemplateAdapter implements IRNodeEmitte
   }
 
   /** Lower a `<Ctx.Provider value>` value prop to a Jinja expression. */
-  private providerValueJinja(valueProp: IRProvider['valueProp']): string {
+  private providerValueJinja(valueProp: IRProvider['valueProp'], callbackKeys?: readonly string[]): string {
     const v = valueProp.value
     if (v.kind === 'literal') {
       if (typeof v.value === 'string') {
@@ -547,7 +547,7 @@ export class MinijinjaAdapter extends DslTemplateAdapter implements IRNodeEmitte
       return String(v.value)
     }
     if (v.kind === 'expression') {
-      const dict = this.providerObjectLiteralJinja(v.expr)
+      const dict = this.providerObjectLiteralJinja(v, callbackKeys)
       if (dict !== null) return dict
       return this.convertExpressionToJinja(v.expr)
     }
@@ -564,7 +564,7 @@ export class MinijinjaAdapter extends DslTemplateAdapter implements IRNodeEmitte
    *
    * - zero-param expression-body arrows are getters — lower the body (the
    *   value is fixed for the render, so the call-time indirection drops out)
-   * - `on[A-Z]`-named members and function-shaped values are client-only
+   * - Callback members are client-only
    *   behavior SSR never invokes — lower to `none`
    * - anything else lowers through the normal expression pipeline (so an
    *   unsupported getter body still refuses loudly with BF101)
@@ -574,14 +574,17 @@ export class MinijinjaAdapter extends DslTemplateAdapter implements IRNodeEmitte
    * plain object literal (spread / computed key) — the caller falls back to
    * the whole-expression path, which refuses those shapes with BF101.
    */
-  private providerObjectLiteralJinja(expr: string): string | null {
-    const members = parseProviderObjectLiteral(expr.trim())
+  private providerObjectLiteralJinja(value: ExpressionAttr, callbackKeys?: readonly string[]): string | null {
+    const members = providerObjectMembers(value, callbackKeys)
     if (members === null) return null
     const entries = members.map(m => {
       const key = minijinjaHashKey(m.name)
-      if (m.kind === 'function' || /^on[A-Z]/.test(m.name)) return `${key}: none`
+      if (m.kind === 'function') return `${key}: none`
       const src = m.kind === 'getter' ? m.body : m.expr
-      return `${key}: ${this.convertExpressionToJinja(src)}`
+      const object = m.parsedValue?.kind === 'object-literal'
+        ? objectLiteralExprToJinjaDict(this.spreadCtx, m.parsedValue)
+        : null
+      return `${key}: ${object ?? this.convertExpressionToJinja(src)}`
     })
     return `{${entries.join(', ')}}`
   }

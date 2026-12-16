@@ -1,7 +1,9 @@
-import { decodeUndefinedMembers, numberLiteralSpelling, staticIndexKey, type ParsedExpr, type SsrSeedStep } from '@barefootjs/jsx'
+import { decodeUndefinedMembers, numberLiteralSpelling, staticIndexKey, type ParsedExpr, type SourceLocation, type SsrSeedStep } from '@barefootjs/jsx'
 
 import type { GoEmitContext } from '../emit-context.ts'
 import { escapeGoString, type GoGetter } from '../lib/go-emit.ts'
+import type { PropFallbackVar } from '../lib/types.ts'
+import { evalExprGo, evaluatedAsGoType } from '../memo/memo-compute.ts'
 import { structFieldsFor } from '../type/struct-decls.ts'
 
 type StaticStep = Extract<SsrSeedStep, { kind: 'static' }>
@@ -38,53 +40,126 @@ function destinationGoType(destination: ConstructorDestination): string {
   return destination.goType
 }
 
-/**
- * Preserve working Go lowering and use the settled value when lowering
- * drops the seed. Numeric operands and closed numeric computations need
- * the settled JS double before participating in further Go arithmetic.
- */
+type SeedOrigin = 'signal' | 'memo' | 'prop'
+
+interface ConstructorOptions {
+  record?: boolean
+  roundNumber?: boolean
+  preferStatic?: boolean
+  fallbacks?: ReadonlyMap<string, PropFallbackVar>
+  resolving?: ReadonlySet<string>
+  evaluate?: boolean
+}
+
+/** Resolve one seed using Go lowering, then the settled plan's value or expression. */
 export function constructorSeed(
   ctx: GoEmitContext,
-  origin: 'signal' | 'memo',
+  origin: SeedOrigin,
   name: string,
   destination: ConstructorDestination,
   lower: (onDrop: () => void) => string | null,
-  { record = true, roundNumber = false } = {},
+  { record = true, roundNumber = false, preferStatic = false, fallbacks, resolving = new Set(), evaluate = true }: ConstructorOptions = {},
 ): string | null {
-  const before = ctx.state.errors.length
-  let dropped = false
-  const step = staticSeedStep(ctx, origin, name)
+  if (resolving.has(name)) return null
+  const state = ctx.state
+  const step = state.seedStep(origin, name)
   const goType = destinationGoType(destination)
-  const numeric = typeof step?.value === 'number'
-  const useSettled = numeric && (roundNumber || destination.kind === 'arithmetic' || (goType === 'int' && step.serverRead))
-  const legacy = useSettled ? null : lower(() => { dropped = true })
-  if (!useSettled && ((!dropped && legacy !== null) || !step?.serverRead)) {
-    if (record) ctx.state.recordSeed(origin, name, dropped || legacy === null, before)
-    return legacy
+  const before = state.errors.length
+  const useSettled = step?.kind === 'static' && (
+    (preferStatic && step.serverRead) || numericSettlementNeeded(step, destination, goType, roundNumber))
+  const { legacy, value, unread } = lowerLegacySeed(lower, useSettled, destination)
+  if (step?.kind === 'static' && (useSettled || step.serverRead)) {
+    return finishConstructorSeed(ctx, step, value ?? settledConstructorValue(ctx, step, destination, roundNumber), before, record, goType)
   }
-
-  if (!step) return null
-  const literal = settledConstructorValue(ctx, step, destination, roundNumber)
-  if (literal === null) warnUnseedableStaticValue(ctx, step, goType)
-  if (record) ctx.state.recordSeed(origin, name, literal === null, before)
-  return literal
+  if (step?.kind === 'unread' || (step?.kind === 'derived' && !step.serverRead)) {
+    state.errors.length = before
+    return unread
+  }
+  if (step?.kind !== 'derived') return legacy
+  const evaluated = value ?? (evaluate ? evaluateSeed(ctx, step.parsed, goType, fallbacks, new Set([...resolving, name])) : null)
+  return finishConstructorSeed(ctx, step, evaluated, before, record, step.parsed.kind)
 }
 
-function warnUnseedableStaticValue(ctx: GoEmitContext, step: StaticStep, goType: string): void {
-  const message = `Cannot seed static ${step.origin} '${step.name}' into Go type '${goType}' from ${JSON.stringify(step.value)}.`
-  const loc = step.loc ?? {
-    file: `${ctx.state.componentName}.tsx`,
-    start: { line: 1, column: 0 },
-    end: { line: 1, column: 0 },
+function lowerLegacySeed(
+  lower: (onDrop: () => void) => string | null,
+  useSettled: boolean,
+  destination: ConstructorDestination,
+) {
+  let dropped = false
+  const legacy = useSettled ? null : lower(() => { dropped = true })
+  const value = dropped ? null : legacy
+  // A dropped fallback can initialize the getter's own field, but is not
+  // a value to forward into another component's Input type.
+  const unread = destination.kind === 'child-input' ? value : legacy
+  return { legacy, value, unread }
+}
+
+function numericSettlementNeeded(step: StaticStep, destination: ConstructorDestination, goType: string, roundNumber: boolean): boolean {
+  return typeof step.value === 'number' &&
+    (roundNumber || destination.kind === 'arithmetic' || (goType === 'int' && step.serverRead))
+}
+
+function evaluateSeed(
+  ctx: GoEmitContext,
+  parsed: ParsedExpr,
+  goType: string,
+  fallbacks: ReadonlyMap<string, PropFallbackVar> | undefined,
+  resolving: ReadonlySet<string>,
+): string | null {
+  const { currentSignals, currentPropsParams } = ctx.state
+  const value = evalExprGo(ctx, parsed, currentSignals, currentPropsParams, fallbacks ?? new Map(), resolving)
+  return value === null ? null : evaluatedAsGoType(value, goType)
+}
+
+export function finishConstructorSeed(
+  ctx: GoEmitContext,
+  step: StaticStep | Extract<SsrSeedStep, { kind: 'derived' }>,
+  value: string | null,
+  before: number,
+  record: boolean,
+  shape: string,
+): string | null {
+  if (!record) return value
+  const state = ctx.state
+  if (step.serverRead && value === null && !state.reuseSeedRefusal(step.origin, step.name)) {
+    refuseConstructorValue(ctx, step.loc, constructorRefusalMessage(ctx, step, shape), before)
   }
-  if (ctx.state.errors.some(error => error.code === 'BF101' && error.message === message &&
-    error.loc.file === loc.file && error.loc.start.line === loc.start.line && error.loc.start.column === loc.start.column)) return
-  ctx.state.errors.push({
+  state.recordSeed(step.origin, step.name, value === null, before)
+  return value
+}
+
+export function refuseConstructorValue(ctx: GoEmitContext, declaration: SourceLocation | undefined, message: string, from = ctx.state.errors.length): void {
+  const state = ctx.state
+  const loc = declaration ?? { file: `${state.componentName}.tsx`, start: { line: 1, column: 0 }, end: { line: 1, column: 0 } }
+  const diagnostics = state.errors.splice(from)
+  const failed = (error: (typeof diagnostics)[number]) => error.code === 'BF101' && error.severity === 'error'
+  const prior = diagnostics.find(failed)
+  state.errors.push(...diagnostics.filter(error => !failed(error)))
+  state.errors.push({
     code: 'BF101',
-    severity: 'warning',
-    message,
+    severity: 'error',
+    message: prior?.message ?? message,
     loc,
+    suggestion: prior?.suggestion ?? {
+      message: 'Mark the server reads with /* @client */, or compute the value in the backend and pass it as a prop.',
+      escape: [{ kind: 'client-directive' }],
+    },
   })
+}
+
+function constructorRefusalMessage(
+  ctx: GoEmitContext,
+  step: StaticStep | Extract<SsrSeedStep, { kind: 'derived' }>,
+  shape: string,
+): string {
+  if (step.kind === 'static') return `Cannot seed static ${step.origin} '${step.name}' into Go type '${shape}' from ${JSON.stringify(step.value)}.`
+  return objectSignalRefusal(ctx, step) ??
+    `The Go template adapter cannot compute ${step.origin} '${step.name}' in the constructor (${shape}).`
+}
+
+function objectSignalRefusal(ctx: GoEmitContext, step: StaticStep | Extract<SsrSeedStep, { kind: 'derived' }>): string | undefined {
+  if (step.origin !== 'signal' || step.kind !== 'derived' || step.parsed.kind !== 'object-literal' || !step.frees.length) return
+  return `Signal '${step.name}' is seeded from an object literal that references live value(s) (${step.frees.join(', ')}) — the Go template adapter bakes object-typed signal values into Go source at New${ctx.state.componentName}Props time, and that baker is static-only (identifier/member/call operands defer), so the SSR template's read of it would see the Go zero value instead of the derived object.`
 }
 
 /** Spell a settled JS value for the Go location that receives it. */
@@ -159,10 +234,7 @@ export function aggregateSeed(
   value: SeedValue | null,
   record: boolean,
 ): string | null {
-  const before = ctx.state.errors.length
-  if (value === null) warnUnseedableStaticValue(ctx, step, goType)
-  if (record) ctx.state.recordSeed(step.origin, step.name, value === null, before)
-  return value?.literal ?? null
+  return finishConstructorSeed(ctx, step, value?.literal ?? null, ctx.state.errors.length, record, goType)
 }
 
 export function isSourceMapField(goType: string): boolean {

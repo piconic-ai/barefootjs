@@ -8,8 +8,8 @@ import { serverValueFixtures } from '../../fixtures/server-value'
 
 test('the matrix covers every included position and shape', () => {
   const fixtures = new Map(serverValueFixtures.map(f => [f.id, f]))
-  expect(serverValueFixtures).toHaveLength(104)
-  expect(fixtures.size).toBe(104)
+  expect(serverValueFixtures).toHaveLength(105)
+  expect(fixtures.size).toBe(105)
   for (const fixture of fixtures.values()) {
     for (const escape of fixture.escapes ?? []) expect(fixtures.has(escape.fixture)).toBe(true)
   }

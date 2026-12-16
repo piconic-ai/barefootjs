@@ -117,22 +117,13 @@ import type { RenderDivergences } from '@barefootjs/jsx'
 // in markup outside a `{{…}}` action, so a `"` no longer closes the
 // surrounding attribute.
 export const renderDivergences: RenderDivergences = {
-  'data-table-filtering-demo': { limitation: 'module-const-array-method-call' },
   'server-value-component-const-date-day': { limitation: 'constructed-date-member' },
   'server-value-component-const-date-month': { limitation: 'constructed-date-member' },
   'server-value-component-const-imported-helper': { limitation: 'imported-helper-initial-value' },
   'server-value-component-const-module-map-false': { limitation: 'module-const-array-method-call' },
   'server-value-component-const-object-values-reduce': { limitation: 'module-record-values-reduction' },
   'server-value-component-const-void-nullish': { limitation: 'memo-void-operand' },
-  'server-value-signal-seed-module-record-prop': { limitation: 'module-record-prop-lookup' },
-  // Inline object child input is deferred to S5c-2.
-  'server-value-extra-static-inline-object-child-prop': { limitation: 'go-inline-object-settled-getter-omitted' },
-  'server-value-extra-earlier-memo-signal': { limitation: 'signal-seed-earlier-memo' },
-  'server-value-extra-module-record-truthiness': { limitation: 'module-record-prop-lookup' },
-  'server-value-child-prop-at-or': { limitation: 'static-seed-fallback-over-unresolved' },
   'server-value-component-const-filter-length': { limitation: 'component-const-callback-array-method' },
-  'server-value-memo-body-at-or': { limitation: 'static-seed-fallback-over-unresolved' },
-  'server-value-signal-seed-at-or': { limitation: 'static-seed-fallback-over-unresolved' },
   // Children passed to a component that places them in a region: the host
   // renders them before it knows the unit, so the child stays a slot of its host.
   'scope-id-children-through-region-layout': { limitation: 'children-placed-in-callee-unit' },
@@ -150,7 +141,6 @@ export const renderDivergences: RenderDivergences = {
   // markup children render escaped.
   'children-param-default-nullish-seed': { limitation: 'children-element-read-into-state' },
   // A defaulted body destructure of children read into state seeds nil.
-  'children-body-default-nullish-seed': { limitation: 'body-default-children-read-into-state' },
   // Children delivered at template execute time and forwarded into a nested
   // component's prop: the forwarding component's constructor built the
   // nested Props before they arrived, so the nested component reads the prop
@@ -166,8 +156,6 @@ export const renderDivergences: RenderDivergences = {
   // A signal seeded through a local helper reading a member of a destructured
   // prop (`createSignal(read())`, `read = () => word?.length`): the helper
   // reads the prop as nil, with or without optional chaining.
-  'optional-chain-signal-seed': { limitation: 'signal-seed-local-helper-member-read' },
-  'optional-chain-signal-seed-index': { limitation: 'signal-seed-local-helper-member-read' },
   // `===` between arrays read through a const: each read of the array
   // default is a separate copy, so one binding read twice is unequal.
   'destructure-default-param-inlined-const-identity': { limitation: 'array-equality-through-inlined-const' },
@@ -214,8 +202,6 @@ export const renderDivergences: RenderDivergences = {
   // A descendant reads a provider's data field or getter through `useContext`:
   // the Go constructor does not carry the provider value to the consumer, so the
   // consumer renders empty where the other adapters render the seed.
-  'server-value-extra-provider-field-seed': { limitation: 'go-provider-value-consumer-empty' },
-  'server-value-extra-provider-getter-seed': { limitation: 'go-provider-value-consumer-empty' },
   // An inline object type with an index signature read by an undeclared
   // key: its struct has no field for the key, so the program does not build.
   'inline-object-prop-index-signature': { limitation: 'go-open-inline-object-key-read' },
@@ -225,22 +211,13 @@ export const renderDivergences: RenderDivergences = {
   // An open inline intersection member on a named type: the hydration
   // payload carries the member's keys capitalised.
   'intersection-member-index-signature-named-owner': { limitation: 'go-declined-intersection-nested-payload-keys' },
-  // A binding a body statement mutates (`items.push('z')`) handed to a
-  // child as a prop: the template runs no body statement and does not pass
-  // on a binding whose declared value a statement changes, so the child
-  // renders an empty array (`0`).
-  'body-statement-write-child-prop': { limitation: 'init-statement-mutation-unrun-on-server' },
   // A method call on a module array-literal const reads the const as an
   // unbound template variable.
   'module-const-array-method-call': { limitation: 'module-const-array-method-call' },
   // The unresolved string .at() call leaves the signal's title and text empty.
-  'static-seed-unresolved-left-or': { limitation: 'static-seed-fallback-over-unresolved' },
   // Markup reading, without calling it, a local function named like a typed
   // prop the body never binds: the template reads the prop of that name.
   'markup-local-function-read-named-like-prop': { limitation: 'local-function-read-named-like-prop' },
-  // A const object whose members read a signal, passed bare as a child
-  // component prop, reaches the child without its value.
-  'signal-const-object-child-prop': { limitation: 'signal-const-object-child-prop' },
   // A `.map()` callback destructuring `length` off a string or array row
   // reads the row's field, which a string or list does not have.
   'destructure-length-in-map': { limitation: 'destructured-length-on-string-or-array-row' },
@@ -395,10 +372,8 @@ export const renderDivergences: RenderDivergences = {
   // A signal seeded from an element of a prop with an array default
   // (`createSignal(b[0])` over `{ b = ['y', 'z'] }`) starts empty when the
   // prop is omitted.
-  'destructure-default-param-array-signal-seed': { limitation: 'array-default-element-signal-seed' },
   // A default calling a method on a literal (`parts = 'a-b'.split('-')`):
   // the SSR defaults carry `null`, so an omitted prop renders empty.
-  'destructure-default-param-method-call': { limitation: 'destructure-default-literal-method-call' },
   // A default assigning an earlier binding (`b = (a = 2)`) never runs.
   'destructure-default-earlier-assignment': { limitation: 'destructure-default-assigns-earlier-binding' },
   // A `null` / `undefined` `style` object property renders `color:` with

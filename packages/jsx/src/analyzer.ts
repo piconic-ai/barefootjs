@@ -26,6 +26,7 @@ import {
   typeNodeToTypeInfo,
   tsTypeToTypeInfo,
   membersToProperties,
+  callSignaturesField,
   openMembersField,
   constituentTypeInfo,
   intersectionConstituents,
@@ -2857,6 +2858,8 @@ function collectInterfaceDefinition(
     properties: membersToProperties(node.members, ctx.sourceFile),
     ...inheritsField(interfaceBaseTypes(node, ctx.sourceFile), 'extends'),
     ...definitionOpenMembers(node, node.members),
+    ...callSignaturesField(node.members),
+    ...(node.typeParameters?.length ? { generic: true } : {}),
     loc: getSourceLocation(node, ctx.sourceFile, ctx.filePath),
   })
 }
@@ -2909,6 +2912,8 @@ function collectTypeAliasDefinition(
     name: node.name.text,
     definition: node.getText(ctx.sourceFile),
     properties,
+    ...(literalMembers ? callSignaturesField(literalMembers) : { aliasType: typeNodeToTypeInfo(node.type, ctx.sourceFile) ?? undefined }),
+    ...(node.typeParameters?.length ? { generic: true } : {}),
     ...inheritsField(aliasInheritedTypes(node.type, ctx.sourceFile), 'intersection'),
     ...(stringLiteralUnion ? { stringLiteralUnion } : {}),
     ...definitionOpenMembers(node, literalMembers),

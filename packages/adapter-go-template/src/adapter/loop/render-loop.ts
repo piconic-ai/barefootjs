@@ -14,7 +14,6 @@
  */
 
 import {
-  isEventHandlerName,
   isLowerableLoopDestructure,
   missingFilterPredicateRefusal,
   sortComparatorFromArrow,
@@ -1083,6 +1082,16 @@ export function rangedRowKeyArgs(host: LoopRenderHost, comp: IRComponent): strin
   return go === null ? null : `"BfDataKey" (bf_string ${wrapIfMultiToken(go)})`
 }
 
+/** Row-dependent data is delivered per row. Static props use the constructor. */
+function rowPropValue(host: LoopRenderHost, prop: IRProp, shape: ChildComponentShape | undefined) {
+  if (prop.name === 'key' || prop.name === 'children' || prop.name.includes('-') || hasNoInputSlot(shape, prop.name)) return null
+  const expr = prop.value
+  if (expr.kind !== 'expression' || shape?.functionParamNames.has(prop.name)) return null
+  if (expr.parsed?.kind === 'arrow' || (expr.parsed?.kind === 'unsupported' && expr.parsed.callable)) return null
+  const free = prop.freeIdentifiers
+  return free && [...free].some(name => host.isLoopShadowedName(name)) ? { expr, free } : null
+}
+
 /**
  * One prop of {@link loopRowChildPropOverrides}: its `"Field" value` argument
  * and whether it needs the rebuilder, or null when the prop is not overridden
@@ -1097,31 +1106,17 @@ function lowerLoopRowChildProp(
   rowItemOnly: boolean,
   bagEntries: Array<{ bagField: string; key: string; go: string }>,
 ): { arg: string; rebuild: boolean } | null {
-  // `key`/`children` aren't Props-struct fields; event handlers have no
-  // Go field (`isEventHandlerName`); a hyphenated name can't be a Go
+  // `key`/`children` aren't Props-struct fields; callbacks have no
+  // SSR value; a hyphenated name can't be a Go
   // field (same guard as `emitChildField`). A `/* @client *\/` prop is
   // delivered like any other when it lowers — the reference renders it
   // at SSR — and, being the escape, is skipped silently when it doesn't
   // (every refusal below checks `escaped`).
   const escaped = !!prop.clientOnly
-  if (prop.name === 'key' || prop.name === 'children') return null
-  if (isEventHandlerName(prop.name)) return null
-  if (prop.name.includes('-')) return null
-  // A prop the child neither declares nor collects has no field to patch.
-  if (hasNoInputSlot(childShape, prop.name)) return null
-  // A prop that routes into the child's rest bag (`routesToRestBag`,
-  // `emitChildField`'s same routing rule) has no named Go field to
-  // override via `bf_with_props` — routed into `bagEntries` below instead
-  // (#3062), the loop-row delivery `queueDynamicPropDefine`'s static
-  // sibling route (#2805, `bf_with_bag`) didn't reach yet.
+  const value = rowPropValue(host, prop, childShape)
+  if (!value) return null
+  const { expr, free } = value
   const isRestBag = routesToRestBag(childShape, prop.name)
-  // `literal` / `boolean-shorthand` / `boolean-attr` carry no runtime
-  // expression to re-evaluate per row; `spread` / `jsx-children` are
-  // handled elsewhere (`emitSpreadBagInits`, `queueLoopBodyChildrenDefine`).
-  if (prop.value.kind !== 'expression') return null
-  const free = prop.freeIdentifiers
-  if (!free || ![...free].some(name => host.isLoopShadowedName(name))) return null
-  let rebuild = false
   // `rowItemOnly` (a wrapper-slice row's forwarded-children define): the
   // define runs as its own template with the row wrapper as its data, so
   // only the innermost row's fields (`.Field`, or a name destructured
@@ -1141,13 +1136,9 @@ function lowerLoopRowChildProp(
   // derive OTHER fields from. A rest-bag entry is an opaque
   // `map[string]any` value nothing derives from, so it never needs a
   // rebuild and skips this check entirely.
-  if (!isRestBag) {
-    const staleRebuild = derivedFieldRebuild(host, comp, prop, declaredName, escaped)
-    if (staleRebuild === null) return null
-    // Claimed below, once the prop's value has actually lowered.
-    rebuild = staleRebuild
-  }
-  const lowered = lowerOverrideValue(host, comp, prop, prop.value, escaped)
+  const rebuild = isRestBag ? false : derivedFieldRebuild(host, comp, prop, declaredName, escaped)
+  if (rebuild === null) return null
+  const lowered = lowerOverrideValue(host, comp, prop, expr, escaped)
   if (lowered === null) return null
   // A later `{...props}` spread carries the key when the caller passed it,
   // `null` / `undefined` included: the row's value applies only otherwise.
@@ -1178,17 +1169,9 @@ function lowerLoopRowChildProp(
   // caller-facing. Falls back to the capitalized attribute for a
   // cross-file child this run's pre-pass never registered.
   const fieldName = host.childPropFieldName(declaredName, prop.name) ?? capitalizeFieldName(prop.name)
-  if (rebuild) {
-    // The rebuilder is emitted into THIS component's type block, not the
-    // child's — only here do we know it is actually needed. First parent
-    // to claim a child owns the registration, so two parents overriding
-    // the same child don't both emit an `init()` for it. Keyed by the
-    // child's DECLARED name (#2822) — `emitRepropsRegistration` below
-    // builds Go type references (`<Name>Props`/`<Name>Input`) from this
-    // same key, and only the declared name has real types to match.
-    if (!host.repropsOwner().has(declaredName)) {
-      host.repropsOwner().set(declaredName, host.ctx.state.componentName)
-    }
+  if (rebuild && !host.repropsOwner().has(declaredName)) {
+    // The first parent that needs to rebuild owns the Go registration.
+    host.repropsOwner().set(declaredName, host.ctx.state.componentName)
   }
   return { arg: `${JSON.stringify(fieldName)} ${wrapIfMultiToken(go)}`, rebuild }
 }

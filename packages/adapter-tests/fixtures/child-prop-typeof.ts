@@ -5,8 +5,7 @@ import { createFixture } from '../src/types'
  * `<Kid v={typeof props.x} />`. The DSL adapters refused it already; Go's
  * constructor left the field it cannot compute out, so the child rendered
  * `undefined` where Hono renders `string`. Every template adapter refuses it
- * (BF101). A component renders on the server whatever directive its prop
- * carries, so there is no `/* @client *\/` escape.
+ * (BF101). The twin defers the child call to the client.
  */
 export const fixture = createFixture({
   id: 'child-prop-typeof',
@@ -22,6 +21,7 @@ export function ChildPropTypeof(props: { x: string }) {
 }
 `,
   props: { x: 'q' },
+  escapes: [{ kind: 'client-directive', fixture: 'child-prop-typeof-client' }],
   expectedHtml: `
     <div bf-s="test"><i bf-s="test_s0" bf="s1"><!--bf:s0-->string<!--/--></i></div>
   `,

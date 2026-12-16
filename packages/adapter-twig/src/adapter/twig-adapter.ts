@@ -166,7 +166,7 @@ import {
   parseExpression,
   stringifyParsedExpr,
   exprToString,
-  parseProviderObjectLiteral,
+  providerObjectMembers,
   planStyleObject,
   type ExpressionAttr,
   isSupported,
@@ -503,7 +503,7 @@ export class TwigAdapter extends DslTemplateAdapter implements IRNodeEmitter<Twi
     // render. Both helpers return '' (empty), so the inline `{{ … }}`
     // expression form discards their output cleanly — no extra whitespace,
     // no line-statement needed inside the element body.
-    const value = this.providerValueTwig(node.valueProp)
+    const value = this.providerValueTwig(node.valueProp, node.callbackKeys)
     const children = this.renderChildren(node.children)
     const name = node.contextName
     return (
@@ -514,7 +514,7 @@ export class TwigAdapter extends DslTemplateAdapter implements IRNodeEmitter<Twi
   }
 
   /** Lower a `<Ctx.Provider value>` value prop to a Twig expression. */
-  private providerValueTwig(valueProp: IRProvider['valueProp']): string {
+  private providerValueTwig(valueProp: IRProvider['valueProp'], callbackKeys?: readonly string[]): string {
     const v = valueProp.value
     if (v.kind === 'literal') {
       if (typeof v.value === 'string') {
@@ -524,7 +524,7 @@ export class TwigAdapter extends DslTemplateAdapter implements IRNodeEmitter<Twi
       return String(v.value)
     }
     if (v.kind === 'expression') {
-      const dict = this.providerObjectLiteralTwig(v.expr)
+      const dict = this.providerObjectLiteralTwig(v, callbackKeys)
       if (dict !== null) return dict
       return this.convertExpressionToTwig(v.expr)
     }
@@ -541,7 +541,7 @@ export class TwigAdapter extends DslTemplateAdapter implements IRNodeEmitter<Twi
    *
    * - zero-param expression-body arrows are getters — lower the body (the
    *   value is fixed for the render, so the call-time indirection drops out)
-   * - `on[A-Z]`-named members and function-shaped values are client-only
+   * - Callback members are client-only
    *   behavior SSR never invokes — lower to `null`
    * - anything else lowers through the normal expression pipeline (so an
    *   unsupported getter body still refuses loudly with BF101)
@@ -551,14 +551,17 @@ export class TwigAdapter extends DslTemplateAdapter implements IRNodeEmitter<Twi
    * plain object literal (spread / computed key) — the caller falls back to
    * the whole-expression path, which refuses those shapes with BF101.
    */
-  private providerObjectLiteralTwig(expr: string): string | null {
-    const members = parseProviderObjectLiteral(expr.trim())
+  private providerObjectLiteralTwig(value: ExpressionAttr, callbackKeys?: readonly string[]): string | null {
+    const members = providerObjectMembers(value, callbackKeys)
     if (members === null) return null
     const entries = members.map(m => {
       const key = twigHashKey(m.name)
-      if (m.kind === 'function' || /^on[A-Z]/.test(m.name)) return `${key}: null`
+      if (m.kind === 'function') return `${key}: null`
       const src = m.kind === 'getter' ? m.body : m.expr
-      return `${key}: ${this.convertExpressionToTwig(src)}`
+      const object = m.parsedValue?.kind === 'object-literal'
+        ? objectLiteralExprToTwigDict(this.spreadCtx, m.parsedValue)
+        : null
+      return `${key}: ${object ?? this.convertExpressionToTwig(src)}`
     })
     return `{${entries.join(', ')}}`
   }

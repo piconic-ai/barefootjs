@@ -80,6 +80,9 @@ export interface TypeInfo {
    *  `raw`. */
   literalValue?: string
 
+  /** A call signature on an object type literal makes the value callable. */
+  hasCallSignatures?: true
+
   // For objects/interfaces
   properties?: PropertyInfo[]
   /** Declaration of an inline object type or intersection. */
@@ -1580,6 +1583,8 @@ export interface IRProvider {
   valueProp: IRProp     // The 'value' prop expression
   /** Data fields and getter bodies evaluated by a template provider snapshot. */
   serverValueReads?: ParsedExpr[]
+  /** Provider members declared as callbacks by the createContext type. */
+  callbackKeys?: readonly string[]
   children: IRNode[]
   loc: SourceLocation
 }
@@ -2912,6 +2917,10 @@ export interface TypeDefinition {
   kind: 'interface' | 'type'
   name: string
   definition: string // Original TypeScript definition
+  /** Declared type of an alias without its own object members. */
+  aliasType?: TypeInfo
+  hasCallSignatures?: true
+  generic?: true
   /**
    * Structured fields for object/interface shapes, so adapters can consume the
    * field set (names + types) without re-parsing `definition`. Absent for

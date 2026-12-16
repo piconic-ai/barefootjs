@@ -14,9 +14,8 @@ import { createFixture } from '../src/types'
  * event handler), where it is right.
  *
  * `expectedHtml` is hand-authored to the JS value (`SKIP_AUTO_UPDATE`), and
- * every adapter is pinned in its `renderDivergences`.
- * Running the body's statements on the server graduates the fixture: delete
- * the pins and the limitation entry.
+ * adapters that render a different value declare it in `renderDivergences`.
+ * Go refuses this read. The twin defers the child call to the client.
  */
 export const fixture = createFixture({
   id: 'body-statement-write-child-prop',
@@ -32,6 +31,7 @@ export function BodyStatementWriteChildProp() {
   return <div><BodyStatementWriteChild items={items} /></div>
 }
 `,
+  escapes: [{ kind: 'client-directive', fixture: 'body-statement-write-child-prop-client' }],
   expectedHtml: `
     <div bf-s="test"><i bf-s="test_s0" bf="s1"><!--bf:s0-->2<!--/--></i></div>
   `,

@@ -55,7 +55,7 @@ export function refuseSettledSeeds(ir: ComponentIR, sink: UnappliedPropDefaultSi
   if (!refused.length) return
 
   const reported = retainLegacyRefusals(steps, sink.errors)
-  const childReads = seedServerReads(ir, position => position.childProp === true)
+  const childReads = seedServerReads(ir, position => position.childProp === true, sink.readsChildInput)
   for (const step of refused) {
     if (reported.has(step)) continue
     const owner = step.origin === 'memo' ? 'Memo' : 'Signal'

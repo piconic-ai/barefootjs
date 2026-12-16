@@ -520,7 +520,7 @@ export { BOOLEAN_ATTRS, isBooleanAttr } from './html-constants.ts'
 export { USE_CLIENT_DIRECTIVE, CLIENT_EXPRESSION_DIRECTIVE } from './directives.ts'
 
 // Shared props-object-pattern helpers for the Go / Mojo template adapters
-export { augmentInheritedPropAccesses, parseRecordIndexAccess, evalStringArrayJoin, collectModuleStringConsts, lookupStaticRecordLiteral, resolveStaticConstBinding, lookupLiteralConst, collectContextConsumers, contextConsumerSeed, type LiteralConst } from './augment-inherited-props.ts'
+export { augmentInheritedPropAccesses, parseRecordIndexAccess, evalStringArrayJoin, collectModuleStringConsts, lookupStaticRecordLiteral, resolveStaticConstBinding, lookupLiteralConst, collectContextConsumers, contextConsumerSeed, providerObjectMembers, type LiteralConst } from './augment-inherited-props.ts'
 export type { RecordIndexAccess, RecordIndexEntry, ContextConsumer } from './augment-inherited-props.ts'
 export { lookupStaticConstMember, readStaticConstMember, spellStaticConstMember, staticIndexKey, type StaticConstMemberRead, type StaticConstMemberSink } from './static-const-member.ts'
 
@@ -565,4 +565,9 @@ export type {
 } from './html-types.ts'
 
 export { ServerValueSettlements } from './server-value-settlements.ts'
-export { refusalOwner } from './server-value-settlements.ts'
+export { isServerReadSeedStep, refusalOwner } from './server-value-settlements.ts'
+
+export { walkServerReads, type ServerReadWalkOptions } from './server-read-walk.ts'
+export { childReadFacts, childCallReadKeys, type ChildReadFacts } from './child-server-reads.ts'
+export { childInputIsFunction, classifyEventNamedChildInput } from './child-input-value.ts'
+export { seedServerReads, settleSsrSeedPlan } from './ssr-seed-settlement.ts'

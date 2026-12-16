@@ -266,7 +266,7 @@ import {
   type AttrValueEmitter,
   parseExpression,
   stringifyParsedExpr,
-  parseProviderObjectLiteral,
+  providerObjectMembers,
   planStyleObject,
   type ExpressionAttr,
   isSupported,
@@ -607,7 +607,7 @@ export class BladeAdapter extends DslTemplateAdapter implements IRNodeEmitter<Bl
     // render. Both helpers return '' (empty), so the inline `{{ … }}`
     // expression form discards their output cleanly — no extra whitespace,
     // no line-statement needed inside the element body.
-    const value = this.providerValueBlade(node.valueProp)
+    const value = this.providerValueBlade(node.valueProp, node.callbackKeys)
     const children = this.renderChildren(node.children)
     const name = node.contextName
     return (
@@ -618,7 +618,7 @@ export class BladeAdapter extends DslTemplateAdapter implements IRNodeEmitter<Bl
   }
 
   /** Lower a `<Ctx.Provider value>` value prop to a Blade expression. */
-  private providerValueBlade(valueProp: IRProvider['valueProp']): string {
+  private providerValueBlade(valueProp: IRProvider['valueProp'], callbackKeys?: readonly string[]): string {
     const v = valueProp.value
     if (v.kind === 'literal') {
       if (typeof v.value === 'string') {
@@ -628,7 +628,7 @@ export class BladeAdapter extends DslTemplateAdapter implements IRNodeEmitter<Bl
       return String(v.value)
     }
     if (v.kind === 'expression') {
-      const dict = this.providerObjectLiteralBlade(v.expr)
+      const dict = this.providerObjectLiteralBlade(v, callbackKeys)
       if (dict !== null) return dict
       return this.convertExpressionToBlade(v.expr)
     }
@@ -645,7 +645,7 @@ export class BladeAdapter extends DslTemplateAdapter implements IRNodeEmitter<Bl
    *
    * - zero-param expression-body arrows are getters — lower the body (the
    *   value is fixed for the render, so the call-time indirection drops out)
-   * - `on[A-Z]`-named members and function-shaped values are client-only
+   * - Callback members are client-only
    *   behavior SSR never invokes — lower to `null`
    * - anything else lowers through the normal expression pipeline (so an
    *   unsupported getter body still refuses loudly with BF101)
@@ -655,14 +655,17 @@ export class BladeAdapter extends DslTemplateAdapter implements IRNodeEmitter<Bl
    * plain object literal (spread / computed key) — the caller falls back to
    * the whole-expression path, which refuses those shapes with BF101.
    */
-  private providerObjectLiteralBlade(expr: string): string | null {
-    const members = parseProviderObjectLiteral(expr.trim())
+  private providerObjectLiteralBlade(value: ExpressionAttr, callbackKeys?: readonly string[]): string | null {
+    const members = providerObjectMembers(value, callbackKeys)
     if (members === null) return null
     const entries = members.map(m => {
       const key = bladeHashKey(m.name)
-      if (m.kind === 'function' || /^on[A-Z]/.test(m.name)) return `${key} => null`
+      if (m.kind === 'function') return `${key} => null`
       const src = m.kind === 'getter' ? m.body : m.expr
-      return `${key} => ${this.convertExpressionToBlade(src)}`
+      const object = m.parsedValue?.kind === 'object-literal'
+        ? objectLiteralExprToBladeDict(this.spreadCtx, m.parsedValue)
+        : null
+      return `${key} => ${object ?? this.convertExpressionToBlade(src)}`
     })
     return `[${entries.join(', ')}]`
   }

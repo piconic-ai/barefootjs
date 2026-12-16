@@ -16,7 +16,7 @@ function generate(src: string) {
   const irFile = result.files.find(f => f.type === 'ir')
   if (!irFile) throw new Error('no IR')
   const ir = JSON.parse(irFile.content) as ComponentIR
-  return adapter.generate(ir)
+  return { ...adapter.generate(ir), errors: result.errors }
 }
 
 describe('Capability A: object-returning searchParams memo → computed map field', () => {
@@ -70,9 +70,8 @@ export function P() {
   })
 
   // A ternary whose condition is string-valued (`sp.get('tag') ? … : …`) is
-  // truthy in JS but `if "<string>"` does not compile in Go. The lowerer must
-  // fall back to nil rather than emit invalid code (#1941 review).
-  test('string-valued ternary condition falls back to nil, never invalid Go', () => {
+  // truthy in JS but `if "<string>"` does not compile in Go (#1941 review).
+  test('refuses a string-valued ternary condition in an object-returning memo', () => {
     const src = `
 'use client'
 import { createMemo, createSearchParams } from '@barefootjs/client'
@@ -85,16 +84,16 @@ export function P() {
   return <div>{params().label}</div>
 }
 `
-    const { types } = generate(src)
-    expect(types).toContain('Params: nil')
+    const { types, errors } = generate(src)
+    expect(errors).toContainEqual(expect.objectContaining({ code: 'BF101', severity: 'error' }))
+    expect(types).not.toContain('Params: nil')
     // Must NOT emit a string as a Go bool condition.
     expect(types).not.toContain('if in.SearchParams.Get')
   })
 
   // A block with control flow (an early `return` inside an `if`, plus the final
-  // return) must fall back to nil — not silently lower the final return as if it
-  // were unconditional, which would change SSR semantics (#1941 review).
-  test('block-body memo with control flow falls back to nil', () => {
+  // return) requires executing the return branches in order (#1941 review).
+  test('refuses an object-returning block-body memo with unsupported control flow', () => {
     const src = `
 'use client'
 import { createMemo, createSearchParams } from '@barefootjs/client'
@@ -108,8 +107,9 @@ export function P() {
   return <div>{params().sort}</div>
 }
 `
-    const { types } = generate(src)
-    expect(types).toContain('Params: nil')
+    const { types, errors } = generate(src)
+    expect(errors).toContainEqual(expect.objectContaining({ code: 'BF101', severity: 'error' }))
+    expect(types).not.toContain('Params: nil')
     expect(types).not.toContain('Params: map[string]interface{}{')
   })
 })

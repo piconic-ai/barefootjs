@@ -19,20 +19,21 @@
  * and a loop row named like a component value read none.
  */
 
-import { walkServerReads, type ServerRead } from '../server-read-walk.ts'
+import { walkServerReads, type ServerRead, type ServerReadWalkOptions } from '../server-read-walk.ts'
 import type { CompilerError, ComponentIR, SourceLocation } from '../types.ts'
 
 /** Where {@link refuseUninlinableSeedCalls} records its errors. */
 export interface UninlinableSeedCallSink {
   readonly errors: CompilerError[]
   readonly componentName: string
+  readonly readsChildInput?: ServerReadWalkOptions['readsChildInput']
 }
 
 /** Record BF101 for each declaration the server render reads that calls an uninlinable local function. */
 export function refuseUninlinableSeedCalls(ir: ComponentIR, sink: UninlinableSeedCallSink): void {
   walkServerReads(ir, (read) => {
     for (const fn of read.refusedCalls) record(read.kind, read.name, fn, read.loc, sink)
-  })
+  }, { readsChildInput: sink.readsChildInput })
 }
 
 const SUBJECT: Record<ServerRead['kind'], (name: string) => string> = {

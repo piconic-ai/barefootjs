@@ -10,6 +10,31 @@
 import type { ConformancePins } from '@barefootjs/jsx'
 
 export const conformancePins: ConformancePins = {
+  'body-statement-write-child-prop': [{ code: 'BF101', severity: 'error', limitation: 'go-constructor-child-prop' }],
+  'child-prop-typeof': [{ code: 'BF101', severity: 'error', limitation: 'go-constructor-child-prop' }],
+  'destructure-default-spread-const-child-prop': [{ code: 'BF101', severity: 'error', limitation: 'go-constructor-child-prop' }],
+  'destructure-default-spread-inline-child-prop': [{ code: 'BF101', severity: 'error', limitation: 'go-constructor-child-prop' }],
+  'module-const-inherited-key-child-prop': [{ code: 'BF101', severity: 'error', limitation: 'go-constructor-child-prop' }],
+  'server-value-child-prop-typeof-out-of-vocabulary': [{ code: 'BF101', severity: 'error', limitation: 'go-constructor-child-prop' }],
+  'server-value-extra-go-rule-call-site-computed-rest': [{ code: 'BF101', severity: 'error', limitation: 'go-constructor-child-prop' }],
+  'server-value-extra-go-rule-call-site-conditional': [{ code: 'BF101', severity: 'error', limitation: 'go-constructor-child-prop' }],
+  'server-value-extra-go-rule-call-site-default-chain-runs': [{ code: 'BF101', severity: 'error', limitation: 'go-constructor-child-prop' }],
+  'server-value-extra-go-rule-call-site-default-runs-marker-first': [{ code: 'BF101', severity: 'error', limitation: 'go-constructor-child-prop' }],
+  'server-value-extra-go-rule-call-site-default-runs-value-first': [{ code: 'BF101', severity: 'error', limitation: 'go-constructor-child-prop' }],
+  'server-value-extra-go-rule-call-site-explicit-undefined': [{ code: 'BF101', severity: 'error', limitation: 'go-constructor-child-prop' }],
+  'server-value-extra-go-rule-call-site-forwarded-optional': [{ code: 'BF101', severity: 'error', limitation: 'go-constructor-child-prop' }],
+  'server-value-extra-go-rule-call-site-maybe-member': [{ code: 'BF101', severity: 'error', limitation: 'go-constructor-child-prop' }],
+  'server-value-extra-go-rule-call-site-spread': [{ code: 'BF101', severity: 'error', limitation: 'go-constructor-child-prop' }],
+  'server-value-extra-go-rule-child-prop-refusal': [{ code: 'BF101', severity: 'error', limitation: 'go-constructor-child-prop' }],
+  'server-value-extra-go-rule-child-read-bracket': [{ code: 'BF101', severity: 'error', limitation: 'go-constructor-child-prop' }],
+  'server-value-extra-go-rule-child-read-default': [{ code: 'BF101', severity: 'error', limitation: 'go-constructor-child-prop' }],
+  'server-value-extra-go-rule-child-read-loop': [{ code: 'BF101', severity: 'error', limitation: 'go-constructor-child-prop' }],
+  'server-value-extra-go-rule-child-read-pass-through': [{ code: 'BF101', severity: 'error', limitation: 'go-constructor-child-prop' }],
+  'server-value-extra-go-rule-child-read-props-object': [{ code: 'BF101', severity: 'error', limitation: 'go-constructor-child-prop' }],
+  'server-value-extra-go-rule-child-read-rename': [{ code: 'BF101', severity: 'error', limitation: 'go-constructor-child-prop' }],
+  'server-value-extra-go-rule-child-read-rest': [{ code: 'BF101', severity: 'error', limitation: 'go-constructor-child-prop' }],
+  'server-value-extra-go-rule-memo-refusal': [{ code: 'BF101', severity: 'error', limitation: 'go-constructor-nested-method' }],
+  'server-value-extra-go-rule-signal-refusal': [{ code: 'BF101', severity: 'error', limitation: 'go-constructor-nested-method' }],
   // Server-read seeds refused by the settled plan.
   'memo-typeof-block-statements': [{ code: 'BF101', severity: 'error', limitation: 'statement-body' }],
   'module-const-array-spread-unresolved': [{ code: 'BF101', severity: 'error', limitation: 'unbound-name' }],
@@ -37,7 +62,6 @@ export const conformancePins: ConformancePins = {
   'server-value-signal-seed-module-helper-argument': [{ code: 'BF101', severity: 'error', limitation: 'unbound-name' }],
   'server-value-signal-seed-object-values-reduce': [{ code: 'BF101', severity: 'error', limitation: 'unbound-name' }],
   'server-value-component-const-module-helper-argument': [{ code: 'BF101', severity: 'error', limitation: 'module-scope-helper-call' }],
-  'server-value-child-prop-typeof-out-of-vocabulary': [{ code: 'BF101', severity: 'error', limitation: 'server-read-unlowered-operator', unescapable: true }],
   'server-value-component-const-method-out-of-vocabulary': [{ code: 'BF101', severity: 'error', limitation: 'unlowered-method-call', unescapable: true }],
   'server-value-component-const-module-helper': [{ code: 'BF101', severity: 'error', limitation: 'module-scope-helper-call', unescapable: true }],
   'server-value-component-const-typeof-out-of-vocabulary': [{ code: 'BF101', severity: 'error', limitation: 'server-read-unlowered-operator' }],
@@ -92,12 +116,6 @@ export const conformancePins: ConformancePins = {
   'strict-equality-nullable-array-element': [{ code: 'BF101', severity: 'error', limitation: 'array-self-equality' }],
   // The props constructor applies the default before any read, so a
   // `/* @client */` read site doesn't avoid the refusal: no escape twin.
-  'destructure-default-body-renamed-computed-array': [
-    { code: 'BF101', severity: 'error', limitation: 'destructure-default-computed-array', unescapable: true },
-  ],
-  'destructure-default-param-computed-array': [
-    { code: 'BF101', severity: 'error', limitation: 'destructure-default-computed-array', unescapable: true },
-  ],
   'callback-index-param': [{ code: 'BF101', severity: 'error', limitation: 'callback-index-param' }],
   'filter-index-param-loop': [{ code: 'BF021', severity: 'error', limitation: 'callback-index-param' }],
   'sort-opaque-comparator': [{ code: 'BF101', severity: 'error', limitation: 'callback-outside-evaluator' }],
@@ -130,13 +148,6 @@ export const conformancePins: ConformancePins = {
   'destructure-default-spread-const-signal-seed': [{ code: 'BF101', severity: 'error', limitation: 'array-literal-element-spread' }],
   'destructure-default-spread-method-memo': [{ code: 'BF101', severity: 'error', limitation: 'array-literal-element-spread' }],
   'destructure-default-spread-method-text': [{ code: 'BF101', severity: 'error', limitation: 'array-literal-element-spread' }],
-  'destructure-default-spread-inline-child-prop': [
-    { code: 'BF101', severity: 'error', limitation: 'array-literal-element-spread', unescapable: true },
-  ],
-  // A component renders on the server whatever directive its prop carries: no escape.
-  'destructure-default-spread-const-child-prop': [
-    { code: 'BF101', severity: 'error', limitation: 'array-literal-element-spread', unescapable: true },
-  ],
   // #3981: an operator no template lowers (`typeof`, `**`, `~`) in a value the
   // server render computes off the emitter: refused at the declaration it reads.
   'memo-typeof-prop': [{ code: 'BF101', severity: 'error', limitation: 'server-read-unlowered-operator' }],
@@ -155,7 +166,6 @@ export const conformancePins: ConformancePins = {
   'const-typeof-prop': [{ code: 'BF101', severity: 'error', limitation: 'server-read-unlowered-operator' }],
   // A component renders on the server whatever directive its prop carries: no escape.
   'memo-typeof-child-prop': [{ code: 'BF101', severity: 'error', limitation: 'server-read-unlowered-operator', unescapable: true }],
-  'child-prop-typeof': [{ code: 'BF101', severity: 'error', limitation: 'server-read-unlowered-operator', unescapable: true }],
   'static-array-from-props': [
     {
       code: 'BF101',
@@ -525,7 +535,6 @@ export const conformancePins: ConformancePins = {
   'module-const-inherited-key-memo-const': [{ code: 'BF101', severity: 'error', limitation: 'const-literal-inherited-key' }],
   'module-const-inherited-key-memo-block': [{ code: 'BF101', severity: 'error', limitation: 'const-literal-inherited-key' }],
   'module-const-inherited-key-memo-method': [{ code: 'BF101', severity: 'error', limitation: 'const-literal-inherited-key' }],
-  'module-const-inherited-key-child-prop': [{ code: 'BF101', severity: 'error', limitation: 'const-literal-inherited-key', unescapable: true }],
   // A component-body destructure with no const form, and a read of a taken
   // key through a props-object body rest, are refused in the shared
   // analyzer, ahead of any adapter (#3854).

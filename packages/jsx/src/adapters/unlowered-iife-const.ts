@@ -38,10 +38,10 @@ export function refuseUnloweredIifeConsts(ir: ComponentIR, sink: UninlinableSeed
   const readByProp = new Set<string>()
   walkServerReads(ir, (read) => {
     if (isRefused(read, refused)) readByProp.add(declarationKey(read.scope, read.name))
-  }, { startsAt: position => position.role === 'prop' })
+  }, { startsAt: position => position.role === 'prop', readsChildInput: sink.readsChildInput })
   walkServerReads(ir, (read) => {
     if (isRefused(read, refused)) record(read, !readByProp.has(declarationKey(read.scope, read.name)), sink)
-  })
+  }, { readsChildInput: sink.readsChildInput })
 }
 
 function declarationKey(scope: ServerRead['scope'], name: string): string {

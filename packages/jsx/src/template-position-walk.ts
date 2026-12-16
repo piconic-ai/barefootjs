@@ -30,6 +30,7 @@ import type {
   AttrValue,
   ExpressionAttr,
   IRConditional,
+  IRComponent,
   IRIfStatement,
   IRLoop,
   IRNode,
@@ -94,6 +95,8 @@ export interface TemplatePosition {
   attrName?: string
   /** Includes spread bags and template-literal parts passed to a child. */
   childProp?: true
+  /** The JSX call that receives this position, when it is a component input. */
+  childCall?: IRComponent
   /** The row-local binding initialized at a `preamble-init` position. */
   preambleName?: string
   host?: TemplatePositionHost
@@ -200,7 +203,8 @@ function walkNode(node: IRNode, visit: (position: TemplatePosition) => void, sco
   if (node.type === 'element') {
     for (const attr of node.attrs) walkAttrValue(attr.value, attr.clientOnly, attr.loc, attr.name, true, visit)
   } else if (node.type === 'component') {
-    for (const prop of node.props) walkComponentProp(prop, node.children.length > 0, visit, scope)
+    const reportInput = (position: TemplatePosition) => visit({ ...position, childCall: node })
+    for (const prop of node.props) walkComponentProp(prop, node.children.length > 0, reportInput, visit, scope)
   } else if (node.type === 'provider') {
     walkProviderValue(node, visit)
   }
@@ -235,11 +239,12 @@ function walkNode(node: IRNode, visit: (position: TemplatePosition) => void, sco
 function walkComponentProp(
   prop: IRProp,
   hasChildren: boolean,
+  reportInput: (position: TemplatePosition) => void,
   visit: (position: TemplatePosition) => void,
   scope?: BindingScope,
 ): void {
   if (prop.value.kind !== 'jsx-children') {
-    walkAttrValue(prop.value, prop.clientOnly, prop.loc, prop.name, false, visit)
+    walkAttrValue(prop.value, prop.clientOnly, prop.loc, prop.name, false, reportInput)
   } else if (!prop.clientOnly && (prop.name !== 'children' || !hasChildren)) {
     for (const child of prop.value.children) walkNode(child, visit, scope)
   }

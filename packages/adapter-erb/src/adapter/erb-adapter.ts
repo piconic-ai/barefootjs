@@ -70,7 +70,7 @@ import {
   type ExpressionAttr,
   isSupported,
   isSupportedValue,
-  parseProviderObjectLiteral,
+  providerObjectMembers,
   emitParsedExpr,
   emitIRNode,
   emitAttrValue,
@@ -496,7 +496,7 @@ export class ErbAdapter extends DslTemplateAdapter implements IRNodeEmitter<ErbR
     // push/pop bracket the children in the same render so the value scopes
     // exactly to the subtree — mirroring the client `provideContext`.
     // Both calls are actions (no output) — trimmed non-outputting tags.
-    const value = this.providerValueRuby(node.valueProp)
+    const value = this.providerValueRuby(node.valueProp, node.callbackKeys)
     const children = this.renderChildren(node.children)
     const name = node.contextName
     return (
@@ -507,13 +507,13 @@ export class ErbAdapter extends DslTemplateAdapter implements IRNodeEmitter<ErbR
   }
 
   /** Lower a `<Ctx.Provider value>` value prop to a Ruby expression. */
-  private providerValueRuby(valueProp: IRProvider['valueProp']): string {
+  private providerValueRuby(valueProp: IRProvider['valueProp'], callbackKeys?: readonly string[]): string {
     const v = valueProp.value
     if (v.kind === 'literal') {
       return typeof v.value === 'string' ? rubyStringLiteral(v.value) : String(v.value)
     }
     if (v.kind === 'expression') {
-      const hashRuby = this.providerObjectLiteralRuby(v.expr)
+      const hashRuby = this.providerObjectLiteralRuby(v, callbackKeys)
       if (hashRuby !== null) return hashRuby
       return this.convertExpressionToRuby(v.expr)
     }
@@ -531,7 +531,7 @@ export class ErbAdapter extends DslTemplateAdapter implements IRNodeEmitter<ErbR
    *
    * - zero-param expression-body arrows are getters — lower the body (the
    *   value is fixed for the render, so the call-time indirection drops out)
-   * - `on[A-Z]`-named members and function-shaped values are client-only
+   * - Callback members are client-only
    *   behavior SSR never invokes — lower to `nil`
    * - anything else lowers through the normal expression pipeline (so an
    *   unsupported getter body still refuses loudly with BF101)
@@ -542,20 +542,23 @@ export class ErbAdapter extends DslTemplateAdapter implements IRNodeEmitter<ErbR
    * caller falls back to the whole-expression path, which refuses those
    * shapes with BF101.
    */
-  private providerObjectLiteralRuby(expr: string): string | null {
-    const members = parseProviderObjectLiteral(expr.trim())
+  private providerObjectLiteralRuby(value: ExpressionAttr, callbackKeys?: readonly string[]): string | null {
+    const members = providerObjectMembers(value, callbackKeys)
     if (members === null) return null
     const entries = members.map(m => {
       const key = rubySymbolKey(m.name)
-      if (m.kind === 'function' || /^on[A-Z]/.test(m.name)) return `${key} nil`
+      if (m.kind === 'function') return `${key} nil`
       const src = m.kind === 'getter' ? m.body : m.expr
+      const object = m.parsedValue?.kind === 'object-literal'
+        ? objectLiteralExprToRubyHash(this.spreadCtx, m.parsedValue)
+        : null
       // A member whose value is a bare identifier that doesn't resolve to
       // a prop/signal/memo is a client-only function reference (a local
       // handler const like `scrollPrev`, or a signal setter like
       // `setCanScrollPrev`) — no SSR value, and emitting `v[:scrollPrev]`
       // would read an un-seeded vars-Hash key. Lower to nil.
-      if (this.isClientOnlyContextIdentifier(src)) return `${key} nil`
-      return `${key} ${this.convertExpressionToRuby(src)}`
+      if ((!m.parsedValue || m.parsedValue.kind === 'identifier') && this.isClientOnlyContextIdentifier(src)) return `${key} nil`
+      return `${key} ${object ?? this.convertExpressionToRuby(src)}`
     })
     return `{ ${entries.join(', ')} }`
   }

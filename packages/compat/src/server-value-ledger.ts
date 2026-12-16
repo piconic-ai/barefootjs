@@ -1,4 +1,4 @@
-import { compileJSX, type ComponentIR, type CompileResult, type TemplateAdapter } from '@barefootjs/jsx'
+import { compileJSX, isServerReadSeedStep, type ComponentIR, type CompileResult, type TemplateAdapter } from '@barefootjs/jsx'
 import { HonoAdapter } from '@barefootjs/hono/adapter'
 import { harnessProgramFor } from '../../adapter-tests/src/harness-program'
 import { matchesSource, serverValueCorpus, type CorpusSource } from '../../adapter-tests/src/server-value-corpus'
@@ -10,8 +10,7 @@ function expectations(ir: ComponentIR) {
   const rows = new Map<string, Expectation>()
   const { componentName, ssrSeedPlan } = ir.metadata
   for (const step of ssrSeedPlan?.steps ?? []) {
-    if (step.kind === 'env-reader' || step.kind === 'unread') continue
-    if (step.kind === 'refuse' || step.serverRead) rows.set(`${componentName}.${step.origin}:${step.name}`, step.kind)
+    if (isServerReadSeedStep(step)) rows.set(`${componentName}.${step.origin}:${step.name}`, step.kind)
   }
   return rows
 }
@@ -29,10 +28,11 @@ function siblingReferences(siblings: Record<string, string>) {
 
 function settled(kind: Expectation, key: string, adapter: TemplateAdapter, result: CompileResult) {
   const record = adapter.serverValueSettlements?.get(key)
-  if (kind === 'static') return record?.outcome === 'seeded'
+  if (record?.outcome === 'unread') return true
   if (record?.outcome === 'refused') {
     return record.error.code === 'BF101' && record.error.severity === 'error' && result.errors.includes(record.error)
   }
+  if (kind === 'static') return record?.outcome === 'seeded'
   return kind === 'derived' && record?.outcome === 'lowered'
 }
 

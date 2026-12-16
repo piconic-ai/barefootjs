@@ -12,8 +12,13 @@
 
 import ts from 'typescript'
 
-import type { ComponentIR, IRMetadata, IRNode, IRElement, IRTemplatePart, TypeInfo } from './types.ts'
+import type { ComponentIR, IRMetadata, IRNode, IRElement, IRTemplatePart, ExpressionAttr, TypeInfo } from './types.ts'
+import { isEventHandlerName } from './event-handler-name.ts'
 import { isBooleanAttr } from './html-constants.ts'
+import { typeNodeToTypeInfo } from './analyzer-context.ts'
+import { parseProviderObjectLiteral, tsNodeToParsedExpr, type ParsedExpr, type ProviderObjectMember } from './expression-parser.ts'
+import { derefNamedType } from './rich-type-evidence.ts'
+import type { BindingScope } from './scope/binding-scope.ts'
 
 /**
  * A `const x = useContext(SomeContext)` consumer in a component body. SSR
@@ -35,7 +40,7 @@ export interface ContextConsumer {
   /**
    * Set to `'object'` when the `createContext(<default>)` argument is an
    * OBJECT LITERAL (`createContext<{ config: X }>({ config: {} })`) — a shape
-   * `defaultValue` alone can't distinguish from "no default at all" (both
+   * `defaultValue` alone can't distinguish from an absent default (both
    * collapse to `null`). Adapters with a live SSR context stack (twig, jinja,
    * erb, minijinja, xslate, mojolicious) never read this: their consumer seed
    * (`bf.use_context(name, default)`) only matters when NO enclosing Provider
@@ -51,6 +56,8 @@ export interface ContextConsumer {
    * from "no default" (#2087).
    */
   defaultKind?: 'object'
+  defaultObject?: Extract<ParsedExpr, { kind: 'object-literal' }>
+  callbackKeys?: ReadonlySet<string>
 }
 
 /**
@@ -61,17 +68,10 @@ export interface ContextConsumer {
  */
 export function collectContextConsumers(metadata: IRMetadata): ContextConsumer[] {
   const constants = metadata.localConstants ?? []
-  // Map each createContext const name → its default-arg literal value.
-  const contextDefaults = new Map<string, string | number | boolean | null>()
-  // Map each createContext const name → 'object' when its default is an
-  // object-literal (a shape `contextDefaults` alone can't distinguish from
-  // "no default" — both parse to `null`). Only Go consults this (see
-  // `ContextConsumer.defaultKind`'s docstring).
-  const contextDefaultKinds = new Map<string, 'object'>()
+  const contextDefaults = new Map<string, Omit<ContextConsumer, 'localName' | 'contextName'>>()
   for (const c of constants) {
     if (c.systemConstructKind !== 'createContext' || c.value === undefined) continue
-    contextDefaults.set(c.name, parseCreateContextDefault(c.value))
-    if (isObjectLiteralCreateContextDefault(c.value)) contextDefaultKinds.set(c.name, 'object')
+    contextDefaults.set(c.name, contextDefault(c.typedValue ?? c.value, metadata))
   }
   if (contextDefaults.size === 0) return []
 
@@ -79,13 +79,9 @@ export function collectContextConsumers(metadata: IRMetadata): ContextConsumer[]
   for (const c of constants) {
     if (c.value === undefined) continue
     const ctxName = parseUseContextArg(c.value)
-    if (ctxName === null || !contextDefaults.has(ctxName)) continue
-    consumers.push({
-      localName: c.name,
-      contextName: ctxName,
-      defaultValue: contextDefaults.get(ctxName) ?? null,
-      defaultKind: contextDefaultKinds.get(ctxName),
-    })
+    if (ctxName === null) continue
+    const defaults = contextDefaults.get(ctxName)
+    if (defaults) consumers.push({ localName: c.name, contextName: ctxName, ...defaults })
   }
   return consumers
 }
@@ -112,12 +108,22 @@ function parseUseContextArg(source: string): string | null {
   return ts.isIdentifier(arg) ? arg.text : null
 }
 
-/** Parse `createContext(<literal>)` → the default value, else `null`. */
-function parseCreateContextDefault(source: string): string | number | boolean | null {
-  const expr = parseSingleExpression(source)
-  if (!expr || !ts.isCallExpression(expr)) return null
-  if (expr.arguments.length === 0) return null
-  const arg = expr.arguments[0]
+function contextDefault(source: string, metadata: IRMetadata): Omit<ContextConsumer, 'localName' | 'contextName'> {
+  const call = parseSingleExpression(source)
+  if (!call || !ts.isCallExpression(call)) return { defaultValue: null }
+  const arg = call.arguments[0]
+  if (!arg || !ts.isObjectLiteralExpression(arg)) return { defaultValue: literalContextDefault(arg) }
+  const parsed = tsNodeToParsedExpr(arg)
+  return {
+    defaultValue: null,
+    defaultKind: 'object',
+    defaultObject: parsed.kind === 'object-literal' ? parsed : undefined,
+    callbackKeys: declaredContextCallbackKeys(call, metadata),
+  }
+}
+
+function literalContextDefault(arg: ts.Expression | undefined): string | number | boolean | null {
+  if (!arg) return null
   if (ts.isStringLiteral(arg) || ts.isNoSubstitutionTemplateLiteral(arg)) return arg.text
   if (ts.isNumericLiteral(arg)) return Number(arg.text)
   if (arg.kind === ts.SyntaxKind.TrueKeyword) return true
@@ -125,16 +131,54 @@ function parseCreateContextDefault(source: string): string | number | boolean | 
   return null
 }
 
-/** True when `createContext(<arg>)`'s argument is an object-literal (`{ config: {} }`). */
-function isObjectLiteralCreateContextDefault(source: string): boolean {
-  const expr = parseSingleExpression(source)
-  if (!expr || !ts.isCallExpression(expr)) return false
-  if (expr.arguments.length === 0) return false
-  return ts.isObjectLiteralExpression(expr.arguments[0])
+type ContextTypeMetadata = Parameters<typeof derefNamedType>[1]
+
+function declaredContextCallbackKeys(call: ts.CallExpression, metadata: ContextTypeMetadata): ReadonlySet<string> {
+  const type = typeNodeToTypeInfo(call.typeArguments?.[0], call.getSourceFile())
+  const properties = type ? derefNamedType(type, metadata).properties : undefined
+  return new Set(properties?.filter(p => isContextCallbackType(p.name, p.type)).map(p => p.name))
+}
+
+function isContextCallbackType(name: string, type: TypeInfo): boolean {
+  if (type.kind !== 'function') return false
+  // Contexts also expose typed, zero-argument getters as render data.
+  return isEventHandlerName(name) || (type.params?.length ?? 0) > 0 || type.returnType?.raw === 'void'
+}
+
+export function contextCallbackKeys(
+  name: string,
+  metadata: ContextTypeMetadata & Pick<IRMetadata, 'localConstants'>,
+  scope: BindingScope,
+): ReadonlySet<string> {
+  const context = resolveStaticConstBinding(name, metadata.localConstants, candidate => scope.isBound(candidate))
+  if (context?.systemConstructKind !== 'createContext') return new Set()
+  const source = context.typedValue ?? context.value
+  const call = source && parseSingleExpression(source)
+  return call && ts.isCallExpression(call) ? declaredContextCallbackKeys(call, metadata) : new Set()
+}
+
+type ProviderMember = ProviderObjectMember & { parsedValue?: ParsedExpr }
+
+/** Provider data and getters, with callback members classified before lowering. */
+export function providerObjectMembers(value: ExpressionAttr, callbackKeys: readonly string[] = []): ProviderMember[] | null {
+  const members = parseProviderObjectLiteral(value.expr)
+  if (!members) return null
+  const parsedMembers = new Map(value.parsed?.kind === 'object-literal'
+    ? value.parsed.properties.flatMap(prop => prop.kind === 'prop' ? [[prop.key, prop.value] as const] : [])
+    : [])
+  return members.map(member => {
+    const { name } = member
+    if (callbackKeys.includes(name) || (member.kind === 'getter' && isEventHandlerName(name))) {
+      return { name, kind: 'function' }
+    }
+    const parsed = parsedMembers.get(name)
+    const parsedValue = member.kind === 'getter' && parsed?.kind === 'arrow' ? parsed.body : parsed
+    return parsedValue ? { ...member, parsedValue } : member
+  })
 }
 
 function parseSingleExpression(source: string): ts.Expression | null {
-  const sf = ts.createSourceFile('__ctx.ts', `(${source})`, ts.ScriptTarget.Latest, false)
+  const sf = ts.createSourceFile('__ctx.ts', `(${source})`, ts.ScriptTarget.Latest, true)
   const stmt = sf.statements[0]
   if (!stmt || !ts.isExpressionStatement(stmt)) return null
   let e: ts.Expression = stmt.expression

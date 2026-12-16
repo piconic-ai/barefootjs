@@ -317,16 +317,7 @@ function renderFilterIdentifier(
   // A local variable mapped to a signal.
   const signal = localVarMap.get(expr.name)
   if (signal) {
-    // Root-scope read (#2700's BF101 gate needs it in
-    // `templateReadRootFields`) — `$.` is hardcoded rather than
-    // routed through `rootFieldRef`'s `this.inLoop`-conditional
-    // prefix because a filter predicate must always escape back to
-    // root regardless of loop nesting; call it only for its
-    // registration side effect and keep the prefix here (pullfrog
-    // review, PR #2818). The field name itself DOES go through
-    // `resolveRootFieldAlias` (#2857) so a getter-alias local
-    // (`const items__alias = items`) still emits the field the
-    // signal itself seeds instead of a phantom `.Items__alias`.
+    // The filter's range rebinds dot, so the captured getter reads from the root.
     return host.filterRootFieldRef(signal)
   }
   // An enclosing row's binding (#3396). The predicate always sits inside

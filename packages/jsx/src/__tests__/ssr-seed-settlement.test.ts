@@ -17,7 +17,7 @@ function liveIR(body: string, jsx: string, preamble = ''): ComponentIR {
   const source = `'use client'
     import { createSignal, createMemo } from '@barefootjs/client'
     ${preamble}
-    export function Demo(props: { label?: string; n: number; rows: number[] }) {
+    export function Demo(props: { label?: string; n: number; rows: number[]; onSelect?: () => void }) {
       ${body}
       return ${jsx}
     }`
@@ -33,6 +33,9 @@ const cases = [
   { title: 'client directive', body: unknownSignal, jsx: '<p>{/* @client */ value()}</p>', kind: 'unread' },
   { title: 'module signal', preamble: '/* @client */ ' + unknownSignal, body: '', kind: 'unread' },
   { title: 'child prop', body: unknownSignal, jsx: '<Child label={value()} />', preamble: 'function Child(props: { label: string }) { return <p>{props.label}</p> }', kind: 'refuse', reason: 'unbound-name' },
+  { title: 'event-named child prop with an opaque getter', body: unknownSignal, jsx: '<Child onSelect={value()} />', preamble: 'function Child({ onSelect }: { onSelect: unknown }) { return <p>Pick</p> }', kind: 'unread' },
+  { title: 'event-named handler falling back to an arrow capturing a seed', body: unknownSignal, jsx: '<Child onSelect={props.onSelect ?? (() => value())} />', preamble: 'function Child({ onSelect }: { onSelect: () => void }) { return <button onClick={onSelect}>Pick</button> }', kind: 'unread' },
+  { title: 'callback-valued child prop', body: unknownSignal + '; const handler = createMemo(() => () => value())', jsx: '<Child callback={handler()} />', preamble: 'function Child({ callback }: { callback: () => void }) { return <button onClick={callback}>Read</button> }', kind: 'unread' },
   { title: 'memo through const', body: 'const value = createMemo(() => external()); const alias = value()', jsx: '<p>{alias}</p>', kind: 'refuse', reason: 'unbound-name', origin: 'memo' },
   { title: 'static module number', preamble: 'const BASE = 42', body: 'const [value] = createSignal(BASE)', kind: 'static', value: 42 },
   { title: 'function-valued signal', body: 'const [value] = createSignal(() => 42)', kind: 'refuse', reason: 'unsupported-shape' },
@@ -72,6 +75,12 @@ test.each([
   row.run(ir, { errors, componentName: ir.metadata.componentName })
   expect(errors).toMatchObject([{ code: 'BF101', loc }])
   expect(ir.metadata.ssrSeedPlan?.steps.some(s => s.name === row.name)).toBe(false)
+})
+
+test('event-named getter data leaves the diagnostic at the input', () => {
+  const ir = liveIR('const [value] = createSignal(props.label!.split("-")[0])',
+    '<Child onSelect={value()} />', 'function Child({ onSelect }: { onSelect: string }) { return <p>{onSelect}</p> }')
+  expect(ir.metadata.ssrSeedPlan?.steps).toMatchObject([{ name: 'value', kind: 'derived', serverRead: false }])
 })
 
 test('a derived seed records the server read', () => {

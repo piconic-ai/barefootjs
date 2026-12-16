@@ -56,7 +56,7 @@ import {
   planTextDisplay,
   planTestOfSource,
   stringifyParsedExpr,
-  parseProviderObjectLiteral,
+  providerObjectMembers,
   planStyleObject,
   type ExpressionAttr,
   isSupported,
@@ -512,7 +512,7 @@ export class XslateAdapter extends DslTemplateAdapter implements IRNodeEmitter<X
     // render. Both helpers return '' (empty), so the inline `<: … :>`
     // expression form discards their output cleanly — no extra whitespace,
     // no line-statement needed inside the element body.
-    const value = this.providerValueKolon(node.valueProp)
+    const value = this.providerValueKolon(node.valueProp, node.callbackKeys)
     const children = this.renderChildren(node.children)
     const name = node.contextName
     return (
@@ -523,7 +523,7 @@ export class XslateAdapter extends DslTemplateAdapter implements IRNodeEmitter<X
   }
 
   /** Lower a `<Ctx.Provider value>` value prop to a Kolon expression. */
-  private providerValueKolon(valueProp: IRProvider['valueProp']): string {
+  private providerValueKolon(valueProp: IRProvider['valueProp'], callbackKeys?: readonly string[]): string {
     const v = valueProp.value
     if (v.kind === 'literal') {
       return typeof v.value === 'string'
@@ -531,7 +531,7 @@ export class XslateAdapter extends DslTemplateAdapter implements IRNodeEmitter<X
         : String(v.value)
     }
     if (v.kind === 'expression') {
-      const hashref = this.providerObjectLiteralKolon(v.expr)
+      const hashref = this.providerObjectLiteralKolon(v, callbackKeys)
       if (hashref !== null) return hashref
       return this.convertExpressionToKolon(v.expr)
     }
@@ -548,7 +548,7 @@ export class XslateAdapter extends DslTemplateAdapter implements IRNodeEmitter<X
    *
    * - zero-param expression-body arrows are getters — lower the body (the
    *   value is fixed for the render, so the call-time indirection drops out)
-   * - `on[A-Z]`-named members and function-shaped values are client-only
+   * - Callback members are client-only
    *   behavior SSR never invokes — lower to `nil`
    * - anything else lowers through the normal expression pipeline (so an
    *   unsupported getter body still refuses loudly with BF101)
@@ -558,16 +558,19 @@ export class XslateAdapter extends DslTemplateAdapter implements IRNodeEmitter<X
    * plain object literal (spread / computed key) — the caller falls back to
    * the whole-expression path, which refuses those shapes with BF101.
    */
-  private providerObjectLiteralKolon(expr: string): string | null {
-    const members = parseProviderObjectLiteral(expr.trim())
+  private providerObjectLiteralKolon(value: ExpressionAttr, callbackKeys?: readonly string[]): string | null {
+    const members = providerObjectMembers(value, callbackKeys)
     if (members === null) return null
     const entries = members.map(m => {
       // String-literal JS keys can carry `'` / `\` — escape for the
       // single-quoted Kolon key string.
       const key = kolonStringLiteral(m.name)
-      if (m.kind === 'function' || /^on[A-Z]/.test(m.name)) return `${key} => nil`
+      if (m.kind === 'function') return `${key} => nil`
       const src = m.kind === 'getter' ? m.body : m.expr
-      return `${key} => ${this.convertExpressionToKolon(src)}`
+      const object = m.parsedValue?.kind === 'object-literal'
+        ? objectLiteralExprToKolonHashref(this.spreadCtx, m.parsedValue)
+        : null
+      return `${key} => ${object ?? this.convertExpressionToKolon(src)}`
     })
     return `{ ${entries.join(', ')} }`
   }

@@ -1311,14 +1311,19 @@ export function List() {
       expect(types).toMatch(/Items: \[\]\w+\{\w+\{ID: "a", N: 1, Ok: true\}, \w+\{ID: "b", N: 2, Ok: false\}\}/)
     })
 
-    function expectUnseedableItems(adapter: GoTemplateAdapter, ir: ComponentIR): void {
+    function expectUnseedableItems(
+      adapter: GoTemplateAdapter,
+      ir: ComponentIR,
+      reason = "Cannot seed static signal 'items'",
+    ): void {
       const types = adapter.generate(ir).types
       expect(types).toMatch(/\tItems /)
       expect(types).not.toContain('Items:')
       expect(ir.errors).toContainEqual(expect.objectContaining({
         code: 'BF101',
-        severity: 'warning',
-        message: expect.stringContaining("Cannot seed static signal 'items'"),
+        severity: 'error',
+        message: expect.stringContaining(reason),
+        loc: ir.metadata.signals.find(signal => signal.getter === 'items')?.loc,
       }))
     }
 
@@ -1390,16 +1395,16 @@ export function List() {
     })
 
     test.each([
-      ['two keys spelled as one Go field', `{ a: 1, A: 2 }`],
-      ['two non-identifier keys spelled as one Go field', `{ 'a.b': 1, 'a-b': 2 }`],
-      ['a key the JSON tag cannot carry', `{ 'a"b': 1 }`],
-      ['a non-identifier key the JSON tag would lower', `{ 'A.b': 1 }`],
-      ['the key that hides a field', `{ '-': 1 }`],
-      ['a JS identifier that is no Go identifier', `{ $id: 1 }`],
-      ['a non-ASCII key', `{ 'é.b': 1 }`],
-      ['an empty key', `{ '': 1 }`],
-      ['a nested array beside a nested object of one struct name', `{ x: [{ n: 1 }], xItem: { n: 1 } }`],
-    ])('reports rows with %s (#3795)', (_label, row) => {
+      { label: 'two keys spelled as one Go field', row: `{ a: 1, A: 2 }`, reason: "both map to the Go struct field 'A'" },
+      { label: 'two non-identifier keys spelled as one Go field', row: `{ 'a.b': 1, 'a-b': 2 }`, reason: "both map to the Go struct field 'AB'" },
+      { label: 'a key the JSON tag cannot carry', row: `{ 'a"b': 1 }` },
+      { label: 'a non-identifier key the JSON tag would lower', row: `{ 'A.b': 1 }` },
+      { label: 'the key that hides a field', row: `{ '-': 1 }` },
+      { label: 'a JS identifier that is no Go identifier', row: `{ $id: 1 }` },
+      { label: 'a non-ASCII key', row: `{ 'é.b': 1 }` },
+      { label: 'an empty key', row: `{ '': 1 }` },
+      { label: 'a nested array beside a nested object of one struct name', row: `{ x: [{ n: 1 }], xItem: { n: 1 } }` },
+    ])('reports rows with $label (#3795)', ({ row, reason }) => {
       const adapter = new GoTemplateAdapter()
       const ir = compileToIR(`
 "use client"
@@ -1410,7 +1415,7 @@ export function List() {
   return <ul>{items().map(() => <li>x</li>)}</ul>
 }
 `)
-      expectUnseedableItems(adapter, ir)
+      expectUnseedableItems(adapter, ir, reason)
     })
 
     test('types a nested scalar-array field and bakes it', () => {
@@ -2038,14 +2043,7 @@ export function Widget({ base }: { base: Item }) {
       expect(result.types).toContain('Merged: nil,')
     })
 
-    // A signal that ONLY feeds a JSX spread (`{...merged()}`) never reaches
-    // `rootFieldRef` — spread bags bake through their own `.Spread_<slot>`
-    // route (`emitSpreadBagInits`) — so it must not trip the #2700 check even
-    // though the constructor still can't bake the literal. (This shape DOES
-    // still refuse, but with the PRE-EXISTING, unrelated "JSX spread has no
-    // Go template lowering" BF101 for `{...merged()}` on an intrinsic
-    // element — not a second, redundant #2700-shaped one.)
-    test('a signal only spread into attrs does not double-refuse under #2700', () => {
+    test('a signal only spread into attrs has one refusal at its declaration', () => {
       const adapter = new GoTemplateAdapter()
       compileAndGenerate(`
 "use client"
@@ -2058,15 +2056,10 @@ export function Widget({ base }: { base: Item }) {
 `, adapter)
       const bf101 = adapter.errors.filter(e => e.code === 'BF101')
       expect(bf101.length).toBe(1)
-      expect(bf101[0].message).not.toContain("Signal 'merged' is seeded")
+      expect(bf101[0].message).toContain("Signal 'merged' is seeded")
+      expect(bf101[0].loc.start.line).toBe(5)
     })
 
-    // A signal read ONLY from inside a `.filter()` predicate (never a plain
-    // `{merged()}` text read) must still register in `templateReadRootFields`
-    // and trip #2700's refusal — `renderFilterExprNode`'s zero-arg-call arm
-    // used to build the `$.Merged` field reference by hand instead of
-    // through `rootFieldRef`, so this exact shape was a false negative
-    // (pullfrog review, PR #2818).
     test('a signal reachable only through a .filter() predicate still refuses with BF101 (#2700, #2818 pullfrog review)', () => {
       const adapter = new GoTemplateAdapter()
       compileAndGenerate(`
@@ -4948,12 +4941,12 @@ export function QueryEcho() {
 
 describe('GoTemplateAdapter - widened SSR seed plan steps', () => {
   test.each([
-    { kind: 'unread', templateValue: '', serverRead: false },
-    { kind: 'refuse', templateValue: 'data-value={value()}', serverRead: true },
-  ])('classifies a widened signal seed as $kind', ({ kind, templateValue, serverRead }) => {
+    { templateValue: '', serverRead: false },
+    { templateValue: 'data-value={value()}', serverRead: true },
+  ])('consumes the authored widened plan with serverRead=$serverRead', ({ templateValue, serverRead }) => {
     const adapter = new GoTemplateAdapter()
     const generate = spyOn(adapter, 'generate')
-    compileJSX(`
+    const result = compileJSX(`
 'use client'
 import { createSignal } from '@barefootjs/client'
 const DATA = [{ id: 1 }]
@@ -4966,13 +4959,9 @@ export function Seed(props: { enabled: boolean }) {
     const sharedStep = ir?.metadata.ssrSeedPlan?.steps.find(step => step.name === 'value')
     expect(sharedStep).toMatchObject({ kind: 'derived', widened: true, serverRead })
 
-    expect(adapter['state'].ssrSeedPlan.steps.find(step => step.name === 'value')).toEqual({
-      kind,
-      name: 'value',
-      origin: 'signal',
-      loc: ir?.metadata.signals[0]?.loc,
-      ...(kind === 'refuse' ? { reason: 'unbound-name' } : {}),
-    })
+    expect(adapter['state'].ssrSeedPlan.steps.find(step => step.name === 'value')).toEqual(sharedStep)
+    expect(result.errors).toEqual([])
+    if (serverRead) expect(adapter.serverValueSettlements.get('Seed.signal:value')?.outcome).toBe('lowered')
   })
 })
 
@@ -5009,7 +4998,7 @@ export function C(props: { items: { title: string }[] }) {
     expect(types).toContain('map[string]any{"a": memoA}')
   })
 
-  test('mutual ternary memos (bare-getter condition) compile without throwing and fall back to zero values', () => {
+  test('mutual ternary memos compile without throwing and report the uncomputable server read', () => {
     const adapter = new GoTemplateAdapter()
     const ir = compileToIR(`
 'use client'
@@ -5023,7 +5012,8 @@ export function C() {
     let types = ''
     expect(() => { types = adapter.generate(ir).types }).not.toThrow()
     expect(types).toContain('A: "",')
-    expect(types).toContain('B: "",')
+    expect(types).not.toContain('B: "",')
+    expect(adapter.errors).toContainEqual(expect.objectContaining({ code: 'BF101', loc: ir.metadata.memos[1].loc }))
   })
 
   test('self-referencing filter-arm memo compiles without throwing', () => {

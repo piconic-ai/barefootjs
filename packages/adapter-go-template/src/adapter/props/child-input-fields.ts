@@ -20,11 +20,19 @@
  * one prop is resolved by the steps in `value/child-prop-value.ts`.
  */
 
+import { resolveStaticConstBinding } from '@barefootjs/jsx'
+import { refuseConstructorValue } from '../value/static-constructor-value.ts'
+
 import {
   freeIdentifiers,
+  childCallReadKeys,
+  childInputIsFunction,
+  classifyEventNamedChildInput,
   isEventHandlerName,
-  isFunctionShapedExpression,
+  type IRComponent,
+  type ServerReadWalkOptions,
   isFullyStaticLiteral,
+  seedServerReads,
   templatePropValue,
   type BindingScope,
   type ComponentIR,
@@ -38,12 +46,11 @@ import {
 
 import type { GoEmitContext } from '../emit-context.ts'
 import { getterCallName } from '../memo/memo-seed-shape.ts'
-import { findModuleScopeConst, findValuedLocalConst } from '../lib/compile-state.ts'
 import { SCALAR_ROW_GO_TYPES } from '../lib/constants.ts'
 import { goLiteral } from '../lib/go-emit.ts'
 import { capitalizeFieldName } from '../lib/go-naming.ts'
 import { rowItemPath, rowReadGoAccessor, rowReadGoValue, type LoopRowBinding, type LoopRowShape } from '../lib/loop-row-path.ts'
-import type { ChildComponentShape, NestedComponentInfo, PropFallbackVar } from '../lib/types.ts'
+import type { ChildComponentShape, NestedComponentInfo, ObjectBakeTarget, PropFallbackVar } from '../lib/types.ts'
 import { hasNoInputSlot, objectBakeTargetFor, routesToRestBag } from '../lib/types.ts'
 import { evaluateChildPropValue, evaluateUntypedChildPropValue, resolveLocalGetterAsGo, templatePartsToGoCode, unboxNillablePropRef } from '../value/child-prop-value.ts'
 import { parsedLiteralToGo } from '../value/parsed-literal-to-go.ts'
@@ -125,9 +132,8 @@ interface ChildCallSite {
  *
  * Returns the `Field: value` pairs in emission order (the rest-bag map, when
  * any prop routes into it, last) plus `unlowered`: the props that produced
- * no field and no diagnostic of their own. What an unlowered prop means is
- * the caller's decision — the non-loop site leaves it to the child's own
- * default, the loop-row sites refuse it.
+ * no field and no diagnostic of their own. Callers check those against the
+ * child template's possible inputs at this call site.
  *
  * `rowScope` (loop-row sites only) is the row scope enclosing the call; a
  * prop reading a name bound there is skipped (see the loop below).
@@ -138,6 +144,7 @@ export function lowerChildInputFields(
   ir: ComponentIR,
   propFallbackVars: ReadonlyMap<string, PropFallbackVar>,
   rowScope?: BindingScope,
+  deferredEventData?: IRProp[],
 ): { fields: ChildInputField[]; unlowered: IRProp[] } {
   const fields: ChildInputField[] = []
   const unlowered: IRProp[] = []
@@ -157,6 +164,7 @@ export function lowerChildInputFields(
   const site: ChildCallSite = { host, child, ir, propFallbackVars, childShape, emit }
   call.paramFields.forEach(field => emit(field.name, field.goValue, field.coerce))
   for (const prop of call.props) {
+    if (handleEventNamedInput(site, prop, rowScope, deferredEventData)) continue
     // A prop reading the row (`tone={o.tone}`) can't be evaluated here: the
     // constructor runs once, outside the row. It is delivered per row at
     // template time instead (`loopRowChildPropOverrides`), under the same
@@ -170,6 +178,23 @@ export function lowerChildInputFields(
     fields.push({ goField: childShape.restBagField, goValue: `map[string]any{${restBagEntries.join(', ')}}` })
   }
   return { fields, unlowered }
+}
+
+/** Event-named inputs are delivered once by the client as handlers. */
+function handleEventNamedInput(
+  site: ChildCallSite, prop: IRProp, scope?: BindingScope, deferredEventData?: IRProp[],
+): boolean {
+  const kind = classifyEventNamedChildInput(prop.name, prop.value, site.ir.metadata, scope)
+  if (kind === 'data' && !prop.clientOnly) {
+    if (deferredEventData) deferredEventData.push(prop)
+    else refuseEventNamedInput(site.host, site.child.name, prop)
+  }
+  return kind !== undefined
+}
+
+function refuseEventNamedInput(host: ChildInputHost, name: string, prop: IRProp): void {
+  refuseConstructorValue(host.ctx, prop.loc,
+    `Prop '${prop.name}' on <${name}> is an event-named child input delivered once as a handler. Rename the prop or use /* @client */.`)
 }
 
 /** One field of the literal for `jsxName`, or its rest-bag entry. */
@@ -258,38 +283,12 @@ function lowerExpressionChildProp(
   prop: IRProp,
   value: Extract<IRProp['value'], { kind: 'expression' | 'spread' | 'template' }>,
 ): boolean {
-  // Prefer parsed template parts when present (carried on both
-  // `expression` and `template`): handles the shadcn variant lookup
-  // (`record-index-lookup-via-child-prop`) that
-  // `resolveDynamicPropValue` can't represent.
-  const parts =
-    value.kind === 'template' || value.kind === 'expression'
-      ? value.parts
-      : undefined
-  if (parts) {
-    const goExpr = templatePartsToGoCode(site.host.ctx, parts, site.ir.metadata.propsParams)
-    if (goExpr !== null) {
-      site.emit(prop.name, goExpr)
-      return true
-    }
-    // Parts opted out (unsupported kind) → bare-expression path below.
-  }
+  if (emitTemplateChildProp(site, prop.name, value)) return true
 
   // `template` kind has no raw expr string (discarded for the parts).
   const exprText = value.kind === 'template' ? '' : value.expr
   if (!exprText) return false
-  // Inline object literal to a child's object-shaped prop
-  // (`opts={{ align: 'start' }}`, or #2925's `value={{ v: count }}`)
-  // bakes to a Go map or struct literal per the child's registered
-  // shape (`objectBakeTargetFor` — an OPTIONAL object prop's field
-  // is `map[string]interface{}`; a REQUIRED one is a synthesized
-  // struct, #2674). Only an `expression` attr carries `.parsed`.
-  // `resolveIdentifier` resolves a property value that's a bare
-  // local signal/memo getter (`{ v: count }`) against this SAME
-  // component's constructor-time seeding — #2925, the object-
-  // literal-wrapped twin of the bare-getter fix below.
-  const parsedValue =
-    value.kind === 'expression' ? value.parsed : undefined
+  const parsedValue = value.kind === 'expression' ? value.parsed : undefined
   if (parsedValue?.kind === 'conditional' && routesToRestBag(site.childShape, prop.name)) {
     const ternary = restBagTernaryValue(site, parsedValue)
     if (ternary !== null) {
@@ -297,23 +296,7 @@ function lowerExpressionChildProp(
       return true
     }
   }
-  const objectTarget = objectBakeTargetFor(site.childShape, prop.name)
-  if (parsedValue && objectTarget) {
-    const { signals, memos } = site.ir.metadata
-    const goObj = objectLiteralToGoComposite(
-      site.host.ctx,
-      parsedValue,
-      objectTarget,
-      (name, key) => resolveLocalGetterAsGo(
-        site.host.ctx, name, signals, memos, site.propFallbackVars,
-        childObjectMemberDestination(site.childShape, prop.name, key),
-      ),
-    )
-    if (goObj !== null) {
-      site.emit(prop.name, goObj)
-      return true
-    }
-  }
+  if (parsedValue && emitObjectChildProp(site, prop.name, parsedValue)) return true
   // A number/boolean JSX-EXPRESSION literal (`count={5}`,
   // `active={true}`) — as opposed to a plain quoted string attr
   // (`label="mail"`, which is `case 'literal':` above, an entirely
@@ -343,12 +326,72 @@ function lowerExpressionChildProp(
       return true
     }
   }
-  const constVal = parsedValue?.kind === 'member' ? staticConstMemberChildPropValue(site, parsedValue) : null
-  if (constVal !== null) {
-    site.emit(prop.name, constVal)
+  if (parsedValue && emitKnownChildLiteral(site, prop.name, parsedValue)) return true
+  return lowerResolvedChildProp(site, prop, exprText, parsedValue)
+}
+
+/** Prefer parsed template parts, including static lookups, before the bare expression. */
+function emitTemplateChildProp(
+  site: ChildCallSite,
+  name: string,
+  value: Extract<IRProp['value'], { kind: 'expression' | 'spread' | 'template' }>,
+): boolean {
+  const parts = value.kind === 'spread' ? undefined : value.parts
+  if (!parts) return false
+  const goValue = templatePartsToGoCode(site.host.ctx, parts, site.ir.metadata.propsParams)
+  if (goValue === null) return false
+  site.emit(name, goValue)
+  return true
+}
+
+/** Bake an inline object or an immutable local object's initializer into the child's Input. */
+function emitObjectChildProp(site: ChildCallSite, name: string, value: ParsedExpr): boolean {
+  const { ctx } = site.host
+  const bound = value.kind === 'identifier'
+    ? resolveStaticConstBinding(value.name, ctx.state.localConstants, key => ctx.state.computedConsts?.isShadowed(key) ?? false)
+    : null
+  const initializer = bound && !bound.isModule ? bound.parsed : value
+  if (initializer?.kind !== 'object-literal') return false
+
+  const target = objectBakeTargetFor(site.childShape, name) ?? (bound && namedObjectChildTarget(site.childShape, name))
+  if (!target) return false
+  const { signals, memos } = site.ir.metadata
+  const goValue = objectLiteralToGoComposite(ctx, initializer, target, (getter, key) =>
+    resolveLocalGetterAsGo(ctx, getter, signals, memos, site.propFallbackVars, childObjectMemberDestination(site.childShape, name, key)),
+  )
+  if (goValue === null) return false
+  site.emit(name, goValue)
+  return true
+}
+
+function namedObjectChildTarget(shape: ChildComponentShape | undefined, name: string): ObjectBakeTarget | undefined {
+  const input = shape?.constructorInputs.get(name)
+  if (!input) return
+  const fields = input.structs.get(input.goType)
+  if (!fields) return
+  return { kind: 'struct', goType: input.goType, fields: new Map(fields.map(field => [field.tsName, field.goName])) }
+}
+
+/** Emit known nullish values and empty arrays in the child's actual Input type. */
+function emitKnownChildLiteral(site: ChildCallSite, name: string, parsed: ParsedExpr): boolean {
+  const { host } = site
+  const literal = parsed.kind === 'identifier'
+    ? resolveStaticConstBinding(parsed.name, host.ctx.state.localConstants, () => false)?.parsed ?? parsed
+    : parsed
+  if (literal.kind === 'array-literal' && literal.elements.length === 0) {
+    site.emit(name, '[]any{}', true)
     return true
   }
-  return lowerResolvedChildProp(site, prop, exprText, parsedValue)
+  if (parsed.kind !== 'member') return false
+  const member = host.staticConstMember(parsed.object, parsed.property)
+  if (member?.kind === 'identifier' && member.name === 'undefined') {
+    site.emit(name, 'bf.Undefined', true)
+    return true
+  }
+  const value = staticConstMemberChildPropValue(site, parsed)
+  if (value === null) return false
+  site.emit(name, value)
+  return true
 }
 
 /**
@@ -551,7 +594,10 @@ function lowerResolvedChildProp(
     return true
   }
   const resolvedValue = resolveChildPropSeed(site, prop.name, exprText, parsedValue)
-  if (resolvedValue === null) return true
+  if (resolvedValue === null) {
+    const getter = parsedValue && (parsedValue.kind === 'identifier' ? parsedValue.name : getterCallName(parsedValue))
+    return getter !== null && getter !== undefined && host.ctx.state.hasSeedRefusal('signal', getter)
+  }
   // Any other value inside the evaluator's surface (`u().name!`, a
   // member read off an object signal, #3437) is computed by
   // `bf.EvalExpr` over the seeds it reads and converted to the
@@ -877,105 +923,97 @@ export function lowerLoopRowChildInputFields(
     propFallbackVars,
     rowScope,
   )
+  return checkChildInputFields(host, child, ir, { fields, unlowered }, rowScope, true)
+}
+
+export function lowerStaticChildInputFields(
+  host: ChildInputHost,
+  child: { name: string; props: readonly IRProp[]; children?: readonly IRNode[] },
+  ir: ComponentIR,
+  propFallbackVars: ReadonlyMap<string, PropFallbackVar>,
+  rowScope: BindingScope,
+): ChildInputField[] {
+  return checkChildInputFields(host, child, ir, lowerChildInputFields(host, child, ir, propFallbackVars, rowScope), rowScope)
+}
+
+function checkChildInputFields(
+  host: ChildInputHost,
+  child: { name: string; props: readonly IRProp[] },
+  ir: ComponentIR,
+  { fields, unlowered }: ReturnType<typeof lowerChildInputFields>,
+  rowScope: BindingScope,
+  loopRow = false,
+): ChildInputField[] {
+  if (!unlowered.length) return fields
+  // Static calls into separately compiled packages can lack a registered
+  // Input shape. Only loop construction has an existing delivery check for
+  // those opaque children.
+  const needsInput = callReadsInput(host.childShape(child.name), child.props, loopRow)
   for (const prop of unlowered) {
-    if (!isUndeliveredSsrData(host, prop, child.name, ir)) continue
-    host.ctx.state.errors.push({
-      code: 'BF101',
-      severity: 'error',
-      message: `Prop '${prop.name}' on <${child.name}> inside a loop row can't be lowered to an SSR value by the Go template adapter`,
-      loc: prop.loc,
-      suggestion: {
-        message: `Mark the prop /* @client */ so it is applied on the client instead, or compute '${prop.name}' in the parent as its own signal/memo and pass that in.`,
-        escape: [{ kind: 'client-directive' }],
-      },
-    })
+    if (!needsInput(prop.name) || !isUndeliveredSsrData(host, prop, child.name, ir, rowScope)) continue
+    refuseUnloweredChildProp(host.ctx, ir, child.name, prop, loopRow)
   }
   return fields
 }
 
-/**
- * Whether an unlowered loop-row child prop is SSR data the child should
- * have received — the only props the loop-row refusal covers. Everything
- * else is left out of the constructor silently, exactly as a non-loop
- * call site leaves every unlowered prop (`emitStaticChildInstances`):
- *
- * - a `/* @client *\/` prop: the documented escape — applied on the
- *   client when SSR can't lower it (it is lowered like any prop when it can);
- * - `children`: the reserved slot, delivered by `bf_with_children` (the
- *   forwarded children define), never by the constructor;
- * - `ref`: a compile-time binding to the child's root element, applied on
- *   the client (`child-component-ref-prop`);
- * - an event handler (`isEventHandlerName`) or any other function-valued
- *   prop (a setter, a callback): behavior, which SSR never invokes;
- * - a hyphenated name with no rest bag to route into: no Go field can hold
- *   it (`emitChildField` drops it even when its value lowers);
- * - an imported binding (`isImportedBindingValue`) passed to a param that
- *   could hold a function: its value lives in another module, the IR
- *   records no type for an import, and the adapter has no type checker,
- *   so nothing here says whether it is a function or data. Refused only
- *   when the child's declared type for the param can't hold a function
- *   (`dataTypedParamNames`).
- */
-function isUndeliveredSsrData(host: ChildInputHost, prop: IRProp, childName: string, ir: ComponentIR): boolean {
-  if (prop.clientOnly) return false
-  if (prop.name === 'children' || prop.name === 'ref') return false
-  if (isEventHandlerName(prop.name)) return false
+function callReadsInput(
+  shape: ChildComponentShape | undefined,
+  props: readonly IRProp[],
+  unregisteredReads = true,
+): (name: string) => boolean {
+  if (!shape) return () => unregisteredReads
+  const reads = childCallReadKeys(shape.readFacts, props)
+  return name => reads.has(name)
+}
+
+/** Apply the constructor's call-site read decision to the seed walk. */
+export function childInputReadFilter(
+  childShape: ChildInputHost['childShape'],
+): NonNullable<ServerReadWalkOptions['readsChildInput']> {
+  const calls = new WeakMap<IRComponent, (name: string) => boolean>()
+  return ({ childCall, attrName, role }) => {
+    if (!childCall || attrName === undefined || role === 'spread') return true
+    let reads = calls.get(childCall)
+    if (!reads) {
+      reads = callReadsInput(childShape(childCall.name), childCall.props)
+      calls.set(childCall, reads)
+    }
+    return reads(attrName)
+  }
+}
+
+function refuseUnloweredChildProp(ctx: GoEmitContext, ir: ComponentIR, childName: string, prop: IRProp, loopRow: boolean): void {
+  // A refused seed owns the diagnostic for every caller prop that reads it.
+  if (childPropReadsRefusedSeed(ctx, ir, prop)) return
+  const expression = prop.value.kind === 'expression' ? prop.value.parsed?.kind : undefined
+  refuseConstructorValue(ctx, prop.loc,
+    loopRow
+      ? `Prop '${prop.name}' on <${childName}> inside a loop row can't be lowered to an SSR value by the Go template adapter`
+      : `The Go template adapter cannot compute prop '${prop.name}' on <${childName}> in the constructor (${expression ?? prop.value.kind}).`)
+}
+
+function childPropReadsRefusedSeed({ state }: GoEmitContext, ir: ComponentIR, prop: IRProp): boolean {
+  const refused = state.ssrSeedPlan.steps.flatMap(step => {
+    if (step.kind === 'env-reader') return []
+    // A plan computed from hand-built metadata has not run the seed refusal pass.
+    const settledRefusal = ir.metadata.ssrSeedPlan !== undefined && step.kind === 'refuse'
+    return settledRefusal || state.hasSeedRefusal(step.origin, step.name) ? [`${step.origin}:${step.name}`] : []
+  })
+  if (refused.length === 0) return false
+
+  const { file, start } = prop.loc
+  const reads = seedServerReads(ir, position => position.childProp === true &&
+    position.loc.file === file && position.loc.start.line === start.line && position.loc.start.column === start.column)
+  return refused.some(key => reads.has(key))
+}
+
+/** Whether the constructor owes this prop to a child reading it at SSR. */
+function isUndeliveredSsrData(host: ChildInputHost, prop: IRProp, childName: string, ir: ComponentIR, scope: BindingScope): boolean {
+  if (prop.clientOnly || prop.name === 'children' || prop.name === 'ref' || prop.name === 'key') return false
   const shape = host.childShape(childName)
   if (hasNoInputSlot(shape, prop.name)) return false
   if (prop.name.includes('-') && !routesToRestBag(shape, prop.name)) return false
-  if (isFunctionValuedProp(host.ctx, prop, ir)) return false
-  if (isImportedBindingValue(host.ctx, prop, ir)) return shape?.dataTypedParamNames.has(prop.name) ?? false
-  return true
-}
-
-/**
- * Whether a prop's value is an imported binding — a value-imported name
- * (named, aliased, or default) or a member read off one (`utils.formatTone`
- * off a namespace import), per `ir.metadata.imports`. A component-local
- * binding of the same name shadows the import and is not one.
- */
-function isImportedBindingValue(ctx: GoEmitContext, prop: IRProp, ir: ComponentIR): boolean {
-  if (prop.value.kind !== 'expression') return false
-  let root = prop.value.parsed
-  while (root?.kind === 'member') root = root.object
-  if (root?.kind !== 'identifier') return false
-  const name = root.name
-  const { signals, memos, localFunctions, propsParams } = ir.metadata
-  if (
-    signals.some(s => s.getter === name || s.setter === name) ||
-    memos.some(m => m.name === name) ||
-    localFunctions.some(f => f.name === name) ||
-    propsParams.some(p => p.name === name) ||
-    findValuedLocalConst(ctx.state, name)
-  ) {
-    return false
-  }
-  return ir.metadata.imports.some(imp =>
-    !imp.isTypeOnly && imp.specifiers.some(spec => !spec.isTypeOnly && (spec.alias ?? spec.name) === name),
-  )
-}
-
-/**
- * Whether a prop's value is a function — an inline arrow / function
- * expression, or a name this component binds to one (a signal setter, a
- * local function declaration, a const initialized with a function).
- */
-function isFunctionValuedProp(ctx: GoEmitContext, prop: IRProp, ir: ComponentIR): boolean {
-  if (prop.value.kind !== 'expression') return false
-  const parsed = prop.value.parsed
-  if (parsed?.kind === 'arrow') return true
-  if (parsed?.kind === 'identifier') {
-    const name = parsed.name
-    const { signals, localFunctions } = ir.metadata
-    if (signals.some(s => s.setter === name)) return true
-    if (localFunctions.some(f => f.name === name)) return true
-    // The shared const lookups, not a new linear scan
-    // (`binding-scope-ratchet.test.ts`'s shrink-only ledger).
-    const constant = findValuedLocalConst(ctx.state, name) ?? findModuleScopeConst(ctx.state, name)
-    if (!constant?.value) return false
-    return constant.parsed?.kind === 'arrow' || isFunctionShapedExpression(constant.value)
-  }
-  return isFunctionShapedExpression(prop.value.expr)
+  return !childInputIsFunction(prop.value.kind === 'expression' ? prop.value.parsed : undefined, ir.metadata, scope)
 }
 
 /**
@@ -1009,20 +1047,25 @@ export function sourceRowChildInputFields(
   // The whole call goes to the lowering, which skips each prop reading the
   // row (`rowScope`): a `{...props}` spread's per-key plan must still see a
   // later row-reading prop of the same key as that key's writer (#3713).
+  const eventData: IRProp[] = []
   const { fields, unlowered } = lowerChildInputFields(
     host,
     { name: nested.name, props: nested.rowProps.filter(prop => prop.name !== 'key') },
     ir,
     propFallbackVars,
     nested.rowScope,
+    eventData,
   )
+  const needsInput = callReadsInput(host.childShape(nested.name), nested.rowProps)
   const declined =
-    state.errors.length > errorCount || unlowered.some(p => isUndeliveredSsrData(host, p, nested.name, ir))
+    state.errors.length > errorCount || unlowered.some(p => needsInput(p.name) && isUndeliveredSsrData(host, p, nested.name, ir, nested.rowScope))
   if (declined || !emit) {
     state.errors.length = errorCount
     state.usesFmt = usesFmt
     state.usesHtmlTemplate = usesHtmlTemplate
   }
+  // A diagnostic at an event input does not change how the loop sources its rows.
+  if (emit && !declined) for (const prop of eventData) refuseEventNamedInput(host, nested.name, prop)
   return declined ? null : [...rowFields, ...fields]
 }
 
@@ -1031,42 +1074,49 @@ export function sourceRowChildInputFields(
  * reading the row, lowered to its row accessor. Null when an SSR prop reading
  * the row can't be read off it that way.
  */
+type SourceRowField = { goField: string; goValue: string; readsRow: true; coerce?: true }
+
 function sourceRowReadFields(
   host: ChildInputHost,
   ir: ComponentIR,
   nested: NestedComponentInfo,
   shape: LoopRowShape,
-): Array<{ goField: string; goValue: string; readsRow: true }> | null {
+): SourceRowField[] | null {
   const row: LoopRowBinding = { param: nested.loopParam, paramBindings: nested.loopParamBindings }
   const childShape = host.childShape(nested.name)
-  const rowFields: Array<{ goField: string; goValue: string; readsRow: true; coerce?: true }> = []
+  const needsInput = callReadsInput(childShape, nested.rowProps)
+  const rowFields: SourceRowField[] = []
   for (const prop of nested.rowProps) {
-    if (prop.name === 'key' || hasNoInputSlot(childShape, prop.name)) continue
-    const ssrData = isUndeliveredSsrData(host, prop, nested.name, ir)
+    if (prop.name === 'key' || isEventHandlerName(prop.name) || hasNoInputSlot(childShape, prop.name)) continue
     if (!propReadsRow(prop, nested.rowScope)) continue
     const parsed = prop.value.kind === 'expression' ? prop.value.parsed : undefined
-    const accessor = parsed ? rowReadGoAccessor(parsed, row, shape) : null
-    if (accessor === null || prop.name.includes('-') || routesToRestBag(childShape, prop.name)) {
-      if (ssrData) return null
-      continue
-    }
-    // The row's Go value must be assignable to the child's Input field as
-    // is: a struct row (`value={item}`) or an object field
-    // (`meta={item.meta}`) is the PARENT's generated struct, never the
-    // child's (`ListItemsItem` vs `BadgeValue`), and a scalar read can
-    // still differ (`int` row field, `float64` `.toFixed()` prop). Anything
-    // else keeps the caller-supplied rows.
-    const assigns = rowReadAssignsToChildField(parsed!, row, shape, childShape, prop.name)
-    if (assigns === false) return null
-    // A `bf.Opt[T]` row field reaches the child through `bf.Coerce`,
-    // whichever way the child declares its field, as its JS value: an
-    // explicit `tone={r.tone}` passes the key even when the row omits the
-    // field (`undefined`), where the Opt itself would carry its absence as a
-    // `{...props}` spread does.
-    const read = rowReadGoValue(accessor, shape)
-    rowFields.push({ goField: capitalizeFieldName(prop.name), goValue: assigns === 'opt' ? `bf.JSValue(${read})` : read, readsRow: true, ...(assigns === 'opt' ? { coerce: true as const } : {}) })
+    if (childInputIsFunction(parsed, ir.metadata, nested.rowScope)) continue
+    const field = sourceRowField(prop, row, shape, childShape)
+    if (field) rowFields.push(field)
+    else if (needsInput(prop.name) && isUndeliveredSsrData(host, prop, nested.name, ir, nested.rowScope)) return null
   }
   return rowFields
+}
+
+function sourceRowField(
+  prop: IRProp,
+  row: LoopRowBinding,
+  shape: LoopRowShape,
+  childShape: ChildComponentShape | undefined,
+): SourceRowField | null {
+  const parsed = prop.value.kind === 'expression' ? prop.value.parsed : undefined
+  if (!parsed || prop.name.includes('-') || routesToRestBag(childShape, prop.name)) return null
+  const accessor = rowReadGoAccessor(parsed, row, shape)
+  if (accessor === null) return null
+  // The row accessor must produce a value assignable to the child's Input
+  // field: a parent struct or an int cannot stand in for the child's own
+  // named struct or float64 field. Preserve the JS value of optional fields.
+  const assigns = rowReadAssignsToChildField(parsed, row, shape, childShape, prop.name)
+  if (assigns === false) return null
+  const read = rowReadGoValue(accessor, shape)
+  return assigns === 'opt'
+    ? { goField: capitalizeFieldName(prop.name), goValue: `bf.JSValue(${read})`, readsRow: true, coerce: true }
+    : { goField: capitalizeFieldName(prop.name), goValue: read, readsRow: true }
 }
 
 /**

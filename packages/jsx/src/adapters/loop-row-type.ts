@@ -18,6 +18,7 @@ import {
   unionOfLoopValueTypes,
   type BindingScope,
   type LoopValueType,
+  type ScopeBinding,
   type NamedTypeFields,
 } from '../scope/binding-scope.ts'
 
@@ -48,11 +49,14 @@ export interface DeclaredValueTypes {
   /** The identifier the component reads its props object as (`props`); null for a destructured signature. */
   readonly propsObjectName: string | null
   readonly namedFields: NamedTypeFields
+  /** Require a caller declaration instead of inferring a type for a row literal. */
+  readonly declaredReads?: 'props' | 'row-source'
+  readonly propAliases?: ReadonlyMap<string, string>
 }
 
 /** {@link DeclaredValueTypes} of a component. */
-export function declaredValueTypes(ir: ComponentIR): DeclaredValueTypes {
-  const { propsParams, signals, memos, typeDefinitions, propsObjectName, localConstants } = ir.metadata
+export function declaredValueTypes({ metadata }: Pick<ComponentIR, 'metadata'>): DeclaredValueTypes {
+  const { propsParams, signals, memos, typeDefinitions, propsObjectName, localConstants } = metadata
   return {
     propsParams,
     signals,
@@ -98,34 +102,62 @@ export function declaredValueMayBeNil(types: DeclaredValueTypes, expr: ParsedExp
 
 function valueType(types: DeclaredValueTypes, expr: ParsedExpr, scope: BindingScope): LoopValueType | null {
   switch (expr.kind) {
-    case 'identifier': {
-      const hit = scope.lookup(expr.name)
-      if (!hit) return propType(types, expr.name) ?? constType(types, expr.name)
-      const row = hit.binding.row
-      return row ? loopValueTypeAt(row.itemType, row.segments, types.namedFields) : null
-    }
-    case 'member': {
-      if (expr.computed) return null
-      if (expr.object.kind === 'identifier' && expr.object.name === types.propsObjectName && !scope.isBound(expr.object.name)) {
-        return propType(types, expr.property)
-      }
-      const object = valueType(types, expr.object, scope)
-      return object && loopValueTypeAt(object, [{ kind: 'field', key: expr.property, isIdent: true }], types.namedFields)
-    }
-    case 'index-access': {
-      const object = valueType(types, expr.object, scope)
-      return arrayElementType(object) ?? null
-    }
+    case 'identifier':
+      return identifierType(types, expr.name, scope)
+    case 'unsupported':
+      return types.declaredReads && expr.wrappedValue ? valueType(types, expr.wrappedValue, scope) : null
+    case 'member':
+      return memberType(types, expr, scope)
+    case 'index-access':
+      return arrayElementType(valueType(types, expr.object, scope)) ?? null
     case 'call':
       return callType(types, expr, scope)
     case 'array-method':
-      if (expr.method === 'concat') {
-        return concatType(valueType(types, expr.object, scope), expr.args.map(arg => valueType(types, arg, scope)))
-      }
-      return SAME_ELEMENT_METHODS.has(expr.method) ? valueType(types, expr.object, scope) : null
+      return arrayMethodType(types, expr, scope)
     default:
       return null
   }
+}
+
+function memberType(
+  types: DeclaredValueTypes, expr: Extract<ParsedExpr, { kind: 'member' }>, scope: BindingScope,
+): LoopValueType | null {
+  if (expr.computed && !types.declaredReads) return null
+  if (expr.object.kind === 'identifier' && expr.object.name === types.propsObjectName && !scope.isBound(expr.object.name)) {
+    return propType(types, expr.property)
+  }
+  const object = valueType(types, expr.object, scope)
+  return object && loopValueTypeAt(object, [{ kind: 'field', key: expr.property, isIdent: true }], types.namedFields)
+}
+
+function arrayMethodType(
+  types: DeclaredValueTypes, expr: Extract<ParsedExpr, { kind: 'array-method' }>, scope: BindingScope,
+): LoopValueType | null {
+  if (expr.method === 'concat') {
+    return concatType(valueType(types, expr.object, scope), expr.args.map(arg => valueType(types, arg, scope)))
+  }
+  return SAME_ELEMENT_METHODS.has(expr.method) ? valueType(types, expr.object, scope) : null
+}
+
+function identifierType(types: DeclaredValueTypes, name: string, scope: BindingScope): LoopValueType | null {
+  const hit = scope.lookup(name)
+  if (hit) return scopedBindingType(types, hit.binding)
+  if (!types.declaredReads) return propType(types, name) ?? constType(types, name)
+  const prop = types.propsObjectName === null ? name : types.propAliases?.get(name)
+  const type = prop === undefined ? null : propType(types, prop)
+  return type ?? (types.declaredReads === 'row-source' ? constType(types, name) : null)
+}
+
+function scopedBindingType(types: DeclaredValueTypes, binding: ScopeBinding): LoopValueType | null {
+  if (!types.declaredReads) {
+    const row = binding.row
+    return row ? loopValueTypeAt(row.itemType, row.segments, types.namedFields) : null
+  }
+  const read = binding.rowRead
+  if (!read) return null
+  const array = valueType({ ...types, declaredReads: 'row-source' }, read.array, read.outside)
+  const item = arrayElementType(array)
+  return item ? loopValueTypeAt(item, read.segments, types.namedFields) : null
 }
 
 /**

@@ -16,6 +16,9 @@
  * The adapter's type generation calls them through a {@link TypeSynthesisHost}.
  */
 
+import { asCallbackMethodCall } from '@barefootjs/jsx'
+import { getterCallName } from '../memo/memo-seed-shape.ts'
+
 import { readFileSync } from 'node:fs'
 
 import {
@@ -703,18 +706,30 @@ function resolveMemoLoopItemType(
   nested: NestedComponentInfo,
   memoName: string,
 ): void {
-  const memo = ir.metadata.memos.find(m => m.name === memoName)
-  if (memo) {
-    const blockReturn = resolveBlockBodyMemoModuleConst(host.ctx,
-      memo, ir.metadata.signals,
-    )
-    if (blockReturn) {
-      const constant = findModuleScopeConst(host.ctx.state, blockReturn.constName)
-      if (constant?.type?.elementType) {
-        nested.loopItemType = constant.type.elementType
-      }
-    }
-  }
+  const elementType = memoLoopItemType(host, ir, memoName, new Set())
+  if (elementType) nested.loopItemType = elementType
+}
+
+function memoLoopItemType(
+  host: TypeSynthesisHost,
+  ir: ComponentIR,
+  name: string,
+  seen: Set<string>,
+): TypeInfo | undefined {
+  if (seen.has(name)) return
+  seen.add(name)
+  const memo = ir.metadata.memos.find(m => m.name === name)
+  if (!memo) return
+  if (memo.type.kind === 'array' && memo.type.elementType && memo.type.elementType.kind !== 'unknown') return memo.type.elementType
+  const block = resolveBlockBodyMemoModuleConst(host.ctx, memo, ir.metadata.signals)
+  if (block) return findModuleScopeConst(host.ctx.state, block.constName)?.type?.elementType
+  if (!memo.parsed) return
+  const body = memo.parsed
+  const callback = asCallbackMethodCall(body)
+  const source = body.kind === 'array-method' && body.method === 'slice' ? body.object : callback?.method === 'filter' ? callback.object : undefined
+  if (source?.kind === 'identifier') return findModuleScopeConst(host.ctx.state, source.name)?.type?.elementType
+  const getter = source && getterCallName(source)
+  return getter ? memoLoopItemType(host, ir, getter, seen) : undefined
 }
 
 /**

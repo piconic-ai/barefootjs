@@ -96,26 +96,7 @@ func EvalNode(node any, env map[string]any) any {
 		return evalUnary(op, EvalNode(n["argument"], env))
 
 	case "logical":
-		op, _ := n["op"].(string)
-		left := EvalNode(n["left"], env)
-		switch op {
-		case "&&":
-			if !evalTruthy(left) {
-				return left
-			}
-			return EvalNode(n["right"], env)
-		case "||":
-			if evalTruthy(left) {
-				return left
-			}
-			return EvalNode(n["right"], env)
-		case "??":
-			if isNullish(left) {
-				return EvalNode(n["right"], env)
-			}
-			return left
-		}
-		return nil
+		return evalLogicalNode(n, env)
 
 	case "conditional":
 		if evalTruthy(EvalNode(n["test"], env)) {
@@ -124,54 +105,16 @@ func EvalNode(node any, env map[string]any) any {
 		return EvalNode(n["alternate"], env)
 
 	case "member":
-		prop, _ := n["property"].(string)
-		obj := EvalNode(n["object"], env)
-		if n["computed"] == true {
-			if _, isIndex := fieldAsIndex(prop); isIndex {
-				return evalReadIndex(obj, prop)
-			}
-		}
-		return evalReadProperty(obj, prop)
+		return evalMemberNode(n, env)
 
 	case "index-access":
 		return evalReadIndex(EvalNode(n["object"], env), EvalNode(n["index"], env))
 
 	case "call":
-		// A nested `.map(cb)` / `.filter(cb)` callback call (#2094): syntactically
-		// a `call` whose callee is `<recv>.map`/`<recv>.filter` and whose first
-		// argument is an `arrow` — the SAME shape `asCallbackMethodCall`
-		// recognizes at compile time, and the shape the `eval-vectors.json`
-		// golden corpus itself carries (it stores the genuine `ParsedExpr`, not
-		// a bespoke wrapper). Checked BEFORE the builtin-callee gate below,
-		// since `<recv>.map` would otherwise resolve to a non-builtin member
-		// callee and refuse.
-		if method, objNode, arrowNode, ok := evalArrayCallbackCall(n); ok {
-			return evalArrayCallback(method, objNode, arrowNode, env)
-		}
-		name := evalBuiltinName(n["callee"])
-		if name == "" {
-			return nil
-		}
-		rawArgs, _ := n["args"].([]any)
-		args := make([]any, len(rawArgs))
-		for i, a := range rawArgs {
-			args[i] = EvalNode(a, env)
-		}
-		return evalCallBuiltin(name, args)
+		return evalCallNode(n, env)
 
 	case "template-literal":
-		parts, _ := n["parts"].([]any)
-		var sb strings.Builder
-		for _, p := range parts {
-			pm, _ := p.(map[string]any)
-			if t, _ := pm["type"].(string); t == "string" {
-				s, _ := pm["value"].(string)
-				sb.WriteString(s)
-			} else {
-				sb.WriteString(evalToString(EvalNode(pm["expr"], env)))
-			}
-		}
-		return sb.String()
+		return evalTemplateLiteralNode(n, env)
 
 	case "array-literal":
 		elems, _ := n["elements"].([]any)
@@ -185,29 +128,121 @@ func EvalNode(node any, env map[string]any) any {
 		return evalObjectLiteral(n["properties"], env)
 
 	case "array-method":
-		// `.includes(x)` / `.join(sep?)` are the `array-method` shapes the
-		// evaluator executes (the JS reference's `evaluate` "array-method" arm,
-		// eval-reference.ts). A nested `.map`/`.filter` is NOT an
-		// `array-method` node — it reaches the `call` case above (it carries
-		// an `arrow` callback, not a plain `args` list). Every other
-		// array/string method (`slice`, `flat`, …) is refused upstream
-		// (BF101) and never reaches here.
-		method, _ := n["method"].(string)
-		rawArgs, _ := n["args"].([]any)
-		if method == "includes" && len(rawArgs) == 1 {
-			return evalIncludes(EvalNode(n["object"], env), EvalNode(rawArgs[0], env))
-		}
-		if method == "join" && len(rawArgs) <= 1 {
-			sep := ","
-			if len(rawArgs) == 1 {
-				sep = evalToString(EvalNode(rawArgs[0], env))
-			}
-			return evalJoin(EvalNode(n["object"], env), sep)
-		}
-		return nil
+		return evalArrayMethod(n, env)
 	}
 	// arrow-fn / higher-order / unsupported: a callback body containing these
 	// is refused upstream (BF101); never reached here.
+	return nil
+}
+
+func evalLogicalNode(n map[string]any, env map[string]any) any {
+	op, _ := n["op"].(string)
+	left := EvalNode(n["left"], env)
+	switch op {
+	case "&&":
+		if !evalTruthy(left) {
+			return left
+		}
+		return EvalNode(n["right"], env)
+	case "||":
+		if evalTruthy(left) {
+			return left
+		}
+		return EvalNode(n["right"], env)
+	case "??":
+		if isNullish(left) {
+			return EvalNode(n["right"], env)
+		}
+		return left
+	}
+	return nil
+}
+
+func evalMemberNode(n map[string]any, env map[string]any) any {
+	prop, _ := n["property"].(string)
+	obj := EvalNode(n["object"], env)
+	if n["computed"] == true {
+		if _, isIndex := fieldAsIndex(prop); isIndex {
+			return evalReadIndex(obj, prop)
+		}
+	}
+	return evalReadProperty(obj, prop)
+}
+
+func evalCallNode(n map[string]any, env map[string]any) any {
+	// A nested `.map(cb)` / `.filter(cb)` callback call (#2094): syntactically
+	// a `call` whose callee is `<recv>.map`/`<recv>.filter` and whose first
+	// argument is an `arrow` — the SAME shape `asCallbackMethodCall`
+	// recognizes at compile time, and the shape the `eval-vectors.json`
+	// golden corpus itself carries (it stores the genuine `ParsedExpr`, not
+	// a bespoke wrapper). Checked BEFORE the builtin-callee gate below,
+	// since `<recv>.map` would otherwise resolve to a non-builtin member
+	// callee and refuse.
+	if method, objNode, arrowNode, ok := evalArrayCallbackCall(n); ok {
+		return evalArrayCallback(method, objNode, arrowNode, env)
+	}
+	name := evalBuiltinName(n["callee"])
+	if name == "" {
+		return nil
+	}
+	rawArgs, _ := n["args"].([]any)
+	args := make([]any, len(rawArgs))
+	for i, a := range rawArgs {
+		args[i] = EvalNode(a, env)
+	}
+	return evalCallBuiltin(name, args)
+}
+
+func evalTemplateLiteralNode(n map[string]any, env map[string]any) any {
+	parts, _ := n["parts"].([]any)
+	var sb strings.Builder
+	for _, p := range parts {
+		pm, _ := p.(map[string]any)
+		if t, _ := pm["type"].(string); t == "string" {
+			s, _ := pm["value"].(string)
+			sb.WriteString(s)
+		} else {
+			sb.WriteString(evalToString(EvalNode(pm["expr"], env)))
+		}
+	}
+	return sb.String()
+}
+
+func evalArrayMethod(n map[string]any, env map[string]any) any {
+	method, _ := n["method"].(string)
+	recv := EvalNode(n["object"], env)
+	rawArgs, _ := n["args"].([]any)
+	args := make([]any, len(rawArgs))
+	for i, arg := range rawArgs {
+		args[i] = EvalNode(arg, env)
+	}
+	switch method {
+	case "includes":
+		if len(args) == 1 {
+			return evalIncludes(recv, args[0])
+		}
+	case "join":
+		if len(args) == 0 {
+			return evalJoin(recv, ",")
+		}
+		if len(args) == 1 {
+			return evalJoin(recv, evalToString(args[0]))
+		}
+	case "at":
+		if len(args) == 1 {
+			return At(recv, args[0])
+		}
+	case "slice":
+		if len(args) == 1 || len(args) == 2 {
+			return Slice(recv, args[0], args[1:]...)
+		}
+	case "toLowerCase":
+		return Lower(recv)
+	case "toUpperCase":
+		return Upper(recv)
+	case "trim":
+		return Trim(recv)
+	}
 	return nil
 }
 

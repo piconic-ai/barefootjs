@@ -112,6 +112,7 @@ function collectStaticChildInstancesRecursive(
     }
   } else if (node.type === 'conditional') {
     const cond = node as IRConditional
+    if (cond.clientOnly) return
     collectStaticChildInstancesRecursive(host, cond.whenTrue, result, inLoop, providerCtx, propsParams, scope)
     if (cond.whenFalse) {
       collectStaticChildInstancesRecursive(host, cond.whenFalse, result, inLoop, providerCtx, propsParams, scope)
