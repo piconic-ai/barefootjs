@@ -16463,6 +16463,21 @@
         "text"
       ]
     },
+    "module-const-pure-readers": {
+      "kinds": [
+        "call",
+        "identifier",
+        "literal",
+        "member",
+        "object-literal"
+      ],
+      "axes": [
+        "literal:number"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
     "module-const-reads-global-named-like-prop": {
       "kinds": [
         "call",
@@ -17054,8 +17069,9 @@
         "text"
       ]
     },
-    "module-let-reassigned-const-read-attribute": {
+    "module-let-pushed-array-loop": {
       "kinds": [
+        "array-literal",
         "identifier",
         "literal"
       ],
@@ -17063,10 +17079,41 @@
         "literal:number"
       ],
       "contexts": [
-        "attribute"
+        "attribute",
+        "loop",
+        "text"
       ]
     },
-    "module-let-reassigned-const-read-attribute-client": {
+    "module-let-reassigned-array-loop": {
+      "kinds": [
+        "array-literal",
+        "identifier",
+        "literal"
+      ],
+      "axes": [
+        "literal:number"
+      ],
+      "contexts": [
+        "attribute",
+        "loop",
+        "text"
+      ]
+    },
+    "module-let-reassigned-const-read-alias": {
+      "kinds": [
+        "identifier",
+        "literal",
+        "member",
+        "object-literal"
+      ],
+      "axes": [
+        "literal:number"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "module-let-reassigned-const-read-attribute": {
       "kinds": [
         "identifier",
         "literal"
@@ -17090,7 +17137,7 @@
         "text"
       ]
     },
-    "module-let-reassigned-const-read-chain-client": {
+    "module-let-reassigned-const-read-child": {
       "kinds": [
         "identifier",
         "literal"
@@ -17128,24 +17175,55 @@
         "condition"
       ]
     },
-    "module-let-reassigned-const-read-condition-client": {
-      "kinds": [
-        "binary",
-        "identifier",
-        "literal"
-      ],
-      "axes": [
-        "binary:>",
-        "literal:number"
-      ],
-      "contexts": [
-        "condition"
-      ]
-    },
     "module-let-reassigned-const-read-control": {
       "kinds": [
         "identifier",
         "literal"
+      ],
+      "axes": [
+        "literal:number"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "module-let-reassigned-const-read-delete": {
+      "kinds": [
+        "identifier",
+        "literal",
+        "logical",
+        "member",
+        "object-literal",
+        "unsupported"
+      ],
+      "axes": [
+        "literal:string",
+        "logical:??"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "module-let-reassigned-const-read-destructured-alias": {
+      "kinds": [
+        "identifier",
+        "literal",
+        "member",
+        "object-literal"
+      ],
+      "axes": [
+        "literal:number"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "module-let-reassigned-const-read-escape": {
+      "kinds": [
+        "identifier",
+        "literal",
+        "member",
+        "object-literal"
       ],
       "axes": [
         "literal:number"
@@ -17182,33 +17260,7 @@
         "text"
       ]
     },
-    "module-let-reassigned-const-read-object-client": {
-      "kinds": [
-        "identifier",
-        "literal",
-        "member",
-        "object-literal"
-      ],
-      "axes": [
-        "literal:number"
-      ],
-      "contexts": [
-        "text"
-      ]
-    },
     "module-let-reassigned-const-read-text": {
-      "kinds": [
-        "identifier",
-        "literal"
-      ],
-      "axes": [
-        "literal:number"
-      ],
-      "contexts": [
-        "text"
-      ]
-    },
-    "module-let-reassigned-const-read-text-client": {
       "kinds": [
         "identifier",
         "literal"
@@ -17233,6 +17285,38 @@
         "literal:string"
       ],
       "contexts": [
+        "text"
+      ]
+    },
+    "module-let-unwritten-array-loop": {
+      "kinds": [
+        "array-literal",
+        "identifier",
+        "literal"
+      ],
+      "axes": [
+        "literal:number"
+      ],
+      "contexts": [
+        "attribute",
+        "loop",
+        "text"
+      ]
+    },
+    "module-let-unwritten-nested-array-loop": {
+      "kinds": [
+        "array-literal",
+        "identifier",
+        "literal",
+        "member"
+      ],
+      "axes": [
+        "literal:number",
+        "member:computed"
+      ],
+      "contexts": [
+        "attribute",
+        "loop",
         "text"
       ]
     },

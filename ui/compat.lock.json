@@ -19886,7 +19886,7 @@
           }
         }
       },
-      "module-let-reassigned-const-read-attribute": {
+      "module-let-pushed-array-loop": {
         "blade": {
           "kind": "refusal",
           "codes": [
@@ -19896,8 +19896,7 @@
             "module-let-reassigned-const-read"
           ],
           "escape": {
-            "state": "escapable",
-            "twin": "module-let-reassigned-const-read-attribute-client"
+            "state": "debt"
           }
         },
         "erb": {
@@ -19909,8 +19908,7 @@
             "module-let-reassigned-const-read"
           ],
           "escape": {
-            "state": "escapable",
-            "twin": "module-let-reassigned-const-read-attribute-client"
+            "state": "debt"
           }
         },
         "go-template": {
@@ -19922,8 +19920,7 @@
             "module-let-reassigned-const-read"
           ],
           "escape": {
-            "state": "escapable",
-            "twin": "module-let-reassigned-const-read-attribute-client"
+            "state": "debt"
           }
         },
         "jinja": {
@@ -19935,8 +19932,7 @@
             "module-let-reassigned-const-read"
           ],
           "escape": {
-            "state": "escapable",
-            "twin": "module-let-reassigned-const-read-attribute-client"
+            "state": "debt"
           }
         },
         "minijinja": {
@@ -19948,8 +19944,7 @@
             "module-let-reassigned-const-read"
           ],
           "escape": {
-            "state": "escapable",
-            "twin": "module-let-reassigned-const-read-attribute-client"
+            "state": "debt"
           }
         },
         "mojolicious": {
@@ -19961,8 +19956,7 @@
             "module-let-reassigned-const-read"
           ],
           "escape": {
-            "state": "escapable",
-            "twin": "module-let-reassigned-const-read-attribute-client"
+            "state": "debt"
           }
         },
         "pebble": {
@@ -19974,8 +19968,7 @@
             "module-let-reassigned-const-read"
           ],
           "escape": {
-            "state": "escapable",
-            "twin": "module-let-reassigned-const-read-attribute-client"
+            "state": "debt"
           }
         },
         "twig": {
@@ -19987,8 +19980,7 @@
             "module-let-reassigned-const-read"
           ],
           "escape": {
-            "state": "escapable",
-            "twin": "module-let-reassigned-const-read-attribute-client"
+            "state": "debt"
           }
         },
         "xslate": {
@@ -20000,8 +19992,337 @@
             "module-let-reassigned-const-read"
           ],
           "escape": {
-            "state": "escapable",
-            "twin": "module-let-reassigned-const-read-attribute-client"
+            "state": "debt"
+          }
+        }
+      },
+      "module-let-reassigned-array-loop": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        }
+      },
+      "module-let-reassigned-const-read-alias": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        }
+      },
+      "module-let-reassigned-const-read-attribute": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
           }
         }
       },
@@ -20015,8 +20336,7 @@
             "module-let-reassigned-const-read"
           ],
           "escape": {
-            "state": "escapable",
-            "twin": "module-let-reassigned-const-read-chain-client"
+            "state": "debt"
           }
         },
         "erb": {
@@ -20028,8 +20348,7 @@
             "module-let-reassigned-const-read"
           ],
           "escape": {
-            "state": "escapable",
-            "twin": "module-let-reassigned-const-read-chain-client"
+            "state": "debt"
           }
         },
         "go-template": {
@@ -20041,8 +20360,7 @@
             "module-let-reassigned-const-read"
           ],
           "escape": {
-            "state": "escapable",
-            "twin": "module-let-reassigned-const-read-chain-client"
+            "state": "debt"
           }
         },
         "jinja": {
@@ -20054,8 +20372,7 @@
             "module-let-reassigned-const-read"
           ],
           "escape": {
-            "state": "escapable",
-            "twin": "module-let-reassigned-const-read-chain-client"
+            "state": "debt"
           }
         },
         "minijinja": {
@@ -20067,8 +20384,7 @@
             "module-let-reassigned-const-read"
           ],
           "escape": {
-            "state": "escapable",
-            "twin": "module-let-reassigned-const-read-chain-client"
+            "state": "debt"
           }
         },
         "mojolicious": {
@@ -20080,8 +20396,7 @@
             "module-let-reassigned-const-read"
           ],
           "escape": {
-            "state": "escapable",
-            "twin": "module-let-reassigned-const-read-chain-client"
+            "state": "debt"
           }
         },
         "pebble": {
@@ -20093,8 +20408,7 @@
             "module-let-reassigned-const-read"
           ],
           "escape": {
-            "state": "escapable",
-            "twin": "module-let-reassigned-const-read-chain-client"
+            "state": "debt"
           }
         },
         "twig": {
@@ -20106,8 +20420,7 @@
             "module-let-reassigned-const-read"
           ],
           "escape": {
-            "state": "escapable",
-            "twin": "module-let-reassigned-const-read-chain-client"
+            "state": "debt"
           }
         },
         "xslate": {
@@ -20119,8 +20432,117 @@
             "module-let-reassigned-const-read"
           ],
           "escape": {
-            "state": "escapable",
-            "twin": "module-let-reassigned-const-read-chain-client"
+            "state": "debt"
+          }
+        }
+      },
+      "module-let-reassigned-const-read-child": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
           }
         }
       },
@@ -20134,8 +20556,7 @@
             "module-let-reassigned-const-read"
           ],
           "escape": {
-            "state": "escapable",
-            "twin": "module-let-reassigned-const-read-condition-client"
+            "state": "debt"
           }
         },
         "erb": {
@@ -20147,8 +20568,7 @@
             "module-let-reassigned-const-read"
           ],
           "escape": {
-            "state": "escapable",
-            "twin": "module-let-reassigned-const-read-condition-client"
+            "state": "debt"
           }
         },
         "go-template": {
@@ -20160,8 +20580,7 @@
             "module-let-reassigned-const-read"
           ],
           "escape": {
-            "state": "escapable",
-            "twin": "module-let-reassigned-const-read-condition-client"
+            "state": "debt"
           }
         },
         "jinja": {
@@ -20173,8 +20592,7 @@
             "module-let-reassigned-const-read"
           ],
           "escape": {
-            "state": "escapable",
-            "twin": "module-let-reassigned-const-read-condition-client"
+            "state": "debt"
           }
         },
         "minijinja": {
@@ -20186,8 +20604,7 @@
             "module-let-reassigned-const-read"
           ],
           "escape": {
-            "state": "escapable",
-            "twin": "module-let-reassigned-const-read-condition-client"
+            "state": "debt"
           }
         },
         "mojolicious": {
@@ -20199,8 +20616,7 @@
             "module-let-reassigned-const-read"
           ],
           "escape": {
-            "state": "escapable",
-            "twin": "module-let-reassigned-const-read-condition-client"
+            "state": "debt"
           }
         },
         "pebble": {
@@ -20212,8 +20628,7 @@
             "module-let-reassigned-const-read"
           ],
           "escape": {
-            "state": "escapable",
-            "twin": "module-let-reassigned-const-read-condition-client"
+            "state": "debt"
           }
         },
         "twig": {
@@ -20225,8 +20640,7 @@
             "module-let-reassigned-const-read"
           ],
           "escape": {
-            "state": "escapable",
-            "twin": "module-let-reassigned-const-read-condition-client"
+            "state": "debt"
           }
         },
         "xslate": {
@@ -20238,8 +20652,337 @@
             "module-let-reassigned-const-read"
           ],
           "escape": {
-            "state": "escapable",
-            "twin": "module-let-reassigned-const-read-condition-client"
+            "state": "debt"
+          }
+        }
+      },
+      "module-let-reassigned-const-read-delete": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        }
+      },
+      "module-let-reassigned-const-read-destructured-alias": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        }
+      },
+      "module-let-reassigned-const-read-escape": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
           }
         }
       },
@@ -20253,8 +20996,7 @@
             "module-let-reassigned-const-read"
           ],
           "escape": {
-            "state": "escapable",
-            "twin": "module-let-reassigned-const-read-object-client"
+            "state": "debt"
           }
         },
         "erb": {
@@ -20266,8 +21008,7 @@
             "module-let-reassigned-const-read"
           ],
           "escape": {
-            "state": "escapable",
-            "twin": "module-let-reassigned-const-read-object-client"
+            "state": "debt"
           }
         },
         "go-template": {
@@ -20279,8 +21020,7 @@
             "module-let-reassigned-const-read"
           ],
           "escape": {
-            "state": "escapable",
-            "twin": "module-let-reassigned-const-read-object-client"
+            "state": "debt"
           }
         },
         "jinja": {
@@ -20292,8 +21032,7 @@
             "module-let-reassigned-const-read"
           ],
           "escape": {
-            "state": "escapable",
-            "twin": "module-let-reassigned-const-read-object-client"
+            "state": "debt"
           }
         },
         "minijinja": {
@@ -20305,8 +21044,7 @@
             "module-let-reassigned-const-read"
           ],
           "escape": {
-            "state": "escapable",
-            "twin": "module-let-reassigned-const-read-object-client"
+            "state": "debt"
           }
         },
         "mojolicious": {
@@ -20318,8 +21056,7 @@
             "module-let-reassigned-const-read"
           ],
           "escape": {
-            "state": "escapable",
-            "twin": "module-let-reassigned-const-read-object-client"
+            "state": "debt"
           }
         },
         "pebble": {
@@ -20331,8 +21068,7 @@
             "module-let-reassigned-const-read"
           ],
           "escape": {
-            "state": "escapable",
-            "twin": "module-let-reassigned-const-read-object-client"
+            "state": "debt"
           }
         },
         "twig": {
@@ -20344,8 +21080,7 @@
             "module-let-reassigned-const-read"
           ],
           "escape": {
-            "state": "escapable",
-            "twin": "module-let-reassigned-const-read-object-client"
+            "state": "debt"
           }
         },
         "xslate": {
@@ -20357,8 +21092,7 @@
             "module-let-reassigned-const-read"
           ],
           "escape": {
-            "state": "escapable",
-            "twin": "module-let-reassigned-const-read-object-client"
+            "state": "debt"
           }
         }
       },
@@ -20372,8 +21106,7 @@
             "module-let-reassigned-const-read"
           ],
           "escape": {
-            "state": "escapable",
-            "twin": "module-let-reassigned-const-read-text-client"
+            "state": "debt"
           }
         },
         "erb": {
@@ -20385,8 +21118,7 @@
             "module-let-reassigned-const-read"
           ],
           "escape": {
-            "state": "escapable",
-            "twin": "module-let-reassigned-const-read-text-client"
+            "state": "debt"
           }
         },
         "go-template": {
@@ -20398,8 +21130,7 @@
             "module-let-reassigned-const-read"
           ],
           "escape": {
-            "state": "escapable",
-            "twin": "module-let-reassigned-const-read-text-client"
+            "state": "debt"
           }
         },
         "jinja": {
@@ -20411,8 +21142,7 @@
             "module-let-reassigned-const-read"
           ],
           "escape": {
-            "state": "escapable",
-            "twin": "module-let-reassigned-const-read-text-client"
+            "state": "debt"
           }
         },
         "minijinja": {
@@ -20424,8 +21154,7 @@
             "module-let-reassigned-const-read"
           ],
           "escape": {
-            "state": "escapable",
-            "twin": "module-let-reassigned-const-read-text-client"
+            "state": "debt"
           }
         },
         "mojolicious": {
@@ -20437,8 +21166,7 @@
             "module-let-reassigned-const-read"
           ],
           "escape": {
-            "state": "escapable",
-            "twin": "module-let-reassigned-const-read-text-client"
+            "state": "debt"
           }
         },
         "pebble": {
@@ -20450,8 +21178,7 @@
             "module-let-reassigned-const-read"
           ],
           "escape": {
-            "state": "escapable",
-            "twin": "module-let-reassigned-const-read-text-client"
+            "state": "debt"
           }
         },
         "twig": {
@@ -20463,8 +21190,7 @@
             "module-let-reassigned-const-read"
           ],
           "escape": {
-            "state": "escapable",
-            "twin": "module-let-reassigned-const-read-text-client"
+            "state": "debt"
           }
         },
         "xslate": {
@@ -20476,8 +21202,7 @@
             "module-let-reassigned-const-read"
           ],
           "escape": {
-            "state": "escapable",
-            "twin": "module-let-reassigned-const-read-text-client"
+            "state": "debt"
           }
         }
       },
@@ -31086,6 +31811,18 @@
         "description": "a zero-param module helper reading module object, array and number consts renders on a client mount…",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/module-helper-reads-module-const-values.ts"
       },
+      "module-let-pushed-array-loop": {
+        "description": "pushing to a module array let invalidates its initializer as a loop source",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/module-let-pushed-array-loop.ts"
+      },
+      "module-let-reassigned-array-loop": {
+        "description": "reassigning a module array let invalidates its initializer as a loop source",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/module-let-reassigned-array-loop.ts"
+      },
+      "module-let-reassigned-const-read-alias": {
+        "description": "a write through a module alias invalidates the original object",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/module-let-reassigned-const-read-alias.ts"
+      },
       "module-let-reassigned-const-read-attribute": {
         "description": "a const snapshots a reassigned module let for an attribute read",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/module-let-reassigned-const-read-attribute.ts"
@@ -31094,9 +31831,25 @@
         "description": "a chain of consts snapshots a reassigned module let",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/module-let-reassigned-const-read-chain.ts"
       },
+      "module-let-reassigned-const-read-child": {
+        "description": "a server child input reads a const declared after a module let changes",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/module-let-reassigned-const-read-child.ts"
+      },
       "module-let-reassigned-const-read-condition": {
         "description": "a const snapshots a reassigned module let for a condition",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/module-let-reassigned-const-read-condition.ts"
+      },
+      "module-let-reassigned-const-read-delete": {
+        "description": "a module initializer deletes a property before markup reads it",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/module-let-reassigned-const-read-delete.ts"
+      },
+      "module-let-reassigned-const-read-destructured-alias": {
+        "description": "a module destructure aliases a nested object modified during initialization",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/module-let-reassigned-const-read-destructured-alias.ts"
+      },
+      "module-let-reassigned-const-read-escape": {
+        "description": "a module object passed to an opaque call can be changed before render",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/module-let-reassigned-const-read-escape.ts"
       },
       "module-let-reassigned-const-read-object": {
         "description": "a module const member is read after a module initialization statement changes it",
@@ -32037,26 +32790,6 @@
       "module-const-object-spread-unresolved-computed-client": {
         "description": "a /* @client */ computed read of a const with an unresolved spread defers to the browser",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/module-const-object-spread-unresolved-computed-client.ts"
-      },
-      "module-let-reassigned-const-read-attribute-client": {
-        "description": "the client-directive escape for the attribute read",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/module-let-reassigned-const-read-attribute-client.ts"
-      },
-      "module-let-reassigned-const-read-chain-client": {
-        "description": "the client-directive escape for the chain read",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/module-let-reassigned-const-read-chain-client.ts"
-      },
-      "module-let-reassigned-const-read-condition-client": {
-        "description": "the client-directive escape for the condition read",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/module-let-reassigned-const-read-condition-client.ts"
-      },
-      "module-let-reassigned-const-read-object-client": {
-        "description": "the client-directive escape for the object read",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/module-let-reassigned-const-read-object-client.ts"
-      },
-      "module-let-reassigned-const-read-text-client": {
-        "description": "the client-directive escape for the text read",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/module-let-reassigned-const-read-text-client.ts"
       },
       "nested-loop-child-component-rest-own-child-client": {
         "description": "/* @client */ twin of nested-loop-child-component-rest-own-child — the inner loop renders in the…",
@@ -33289,13 +34022,20 @@
     "csr-module-initialization-write": {
       "title": "CSR markup reads a module value changed during module initialization",
       "kind": "silent",
-      "given": "client-rendered markup reads a reassigned module let through one or more consts, or a member of a module const changed by an initialization statement",
-      "expected": "the text, attribute or condition uses the value JavaScript observes after the write",
-      "actual": "renders empty text, omits the attribute, or selects the false branch",
+      "given": "client-rendered markup reads a reassigned module let through one or more consts, or an object member or array changed by module initialization",
+      "expected": "the text, attribute, condition, child input or loop uses the value JavaScript observes after the write",
+      "actual": "renders a stale or missing value",
       "fixtures": [
+        "module-let-pushed-array-loop",
+        "module-let-reassigned-array-loop",
+        "module-let-reassigned-const-read-alias",
         "module-let-reassigned-const-read-attribute",
         "module-let-reassigned-const-read-chain",
+        "module-let-reassigned-const-read-child",
         "module-let-reassigned-const-read-condition",
+        "module-let-reassigned-const-read-delete",
+        "module-let-reassigned-const-read-destructured-alias",
+        "module-let-reassigned-const-read-escape",
         "module-let-reassigned-const-read-object",
         "module-let-reassigned-const-read-text"
       ],
@@ -34043,13 +34783,20 @@
     "module-let-reassigned-const-read": {
       "title": "Markup reads a module value changed during module initialization",
       "kind": "refusal",
-      "given": "markup reads a reassigned module let through one or more consts, or a member of a module const changed by an initialization statement",
-      "expected": "the text, attribute or condition uses the value JavaScript observes after the write",
+      "given": "markup reads a reassigned module let through one or more consts, or an object member or array changed by module initialization",
+      "expected": "the text, attribute, condition, child input or loop uses the value JavaScript observes after the write",
       "actual": "the compiler refuses with BF101",
       "fixtures": [
+        "module-let-pushed-array-loop",
+        "module-let-reassigned-array-loop",
+        "module-let-reassigned-const-read-alias",
         "module-let-reassigned-const-read-attribute",
         "module-let-reassigned-const-read-chain",
+        "module-let-reassigned-const-read-child",
         "module-let-reassigned-const-read-condition",
+        "module-let-reassigned-const-read-delete",
+        "module-let-reassigned-const-read-destructured-alias",
+        "module-let-reassigned-const-read-escape",
         "module-let-reassigned-const-read-object",
         "module-let-reassigned-const-read-text"
       ],
