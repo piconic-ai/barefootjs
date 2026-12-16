@@ -59,13 +59,7 @@ import {
   collectNullableSignalGetters,
   arithmeticOperandCoercion,
   refuseNonPrimitiveStrictEquality,
-  refuseInheritedConstServerReads,
-  refuseUnloweredOperators,
-  refuseUninlinableSeedCalls,
-  refuseUnloweredArrayElements,
-  refuseUnloweredIifeConsts,
   refuseSettledSeeds,
-  refuseUnappliedPropDefaults,
   appliedPropDefaults,
   type ArithmeticCoercion,
   collectNullishAttrContext,
@@ -1061,7 +1055,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     const aliases = buildImportAliasMap(ir.metadata.imports ?? [])
     const readsChildInput = childInputReadFilter(name => this.childComponentShapes.get(aliases.get(name) ?? name))
     const sharedPlan = ir.metadata.ssrSeedPlan
-    if (!sharedPlan?.steps.length) return { ir, readsChildInput }
+    if (!sharedPlan) return { ir, readsChildInput }
     const ssrSeedPlan = { ...sharedPlan, steps: sharedPlan.steps.map(step => ({ ...step })) }
     const authored = { ...ir, metadata: { ...ir.metadata, ssrSeedPlan } }
     settleSsrSeedPlan(authored, readsChildInput)
@@ -1088,23 +1082,10 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     this.prepareStateTypes(ir, [])
     // `===` / `!==` over an object or array (#3774, #3824 step 8).
     refuseNonPrimitiveStrictEquality(ir, this.state.operandTyping, this.state)
-    // An inherited literal-const read in a value the server render computes off the emitter (#3813).
-    const seedErrors: CompilerError[] = []
-    const seedSink = { errors: seedErrors, componentName: this.state.componentName, readsChildInput }
-    refuseInheritedConstServerReads(authoredIr, seedSink)
-    // A server-read signal seed, memo body or const applying an operator no template lowers (#3981).
-    refuseUnloweredOperators(authoredIr, seedSink)
-    // A server-read signal seed or memo body calling a function no template can inline (#3721).
-    refuseUninlinableSeedCalls(authoredIr, seedSink)
-    // A server-read signal seed, memo body or const holding an array literal with a spread element (#3954).
-    refuseUnloweredArrayElements(authoredIr, seedSink)
-    // A server-read module const initialized by a function literal call no template evaluates (#4022).
-    refuseUnloweredIifeConsts(authoredIr, seedSink)
-    // A server-read prop whose computed destructure default no template can apply (#3725).
-    refuseUnappliedPropDefaults(authoredIr, seedSink)
-    refuseSettledSeeds(authoredIr, seedSink)
-    this.serverValueSettlements.recordPassErrors(authoredIr.metadata, seedErrors, 0)
-    this.state.errors.push(...seedErrors)
+    refuseSettledSeeds(authoredIr, {
+      errors: this.state.errors, componentName: this.state.componentName, readsChildInput,
+      settlements: this.serverValueSettlements,
+    })
     // A spread of an arbitrary object onto a child component (#3861).
     refuseObjectSpreadsOntoChildren(this.emitCtx, ir)
     this.state.stringValueNames = collectStringValueNames(ir)
