@@ -23264,6 +23264,27 @@
         "text"
       ]
     },
+    "server-value-extra-go-rule-call-site-bare-attribute": {
+      "kinds": [
+        "array-method",
+        "binary",
+        "identifier",
+        "literal",
+        "logical",
+        "member"
+      ],
+      "axes": [
+        "array-method:split",
+        "binary:===",
+        "literal:string",
+        "logical:??",
+        "member:computed"
+      ],
+      "contexts": [
+        "condition",
+        "text"
+      ]
+    },
     "server-value-extra-go-rule-call-site-computed-rest": {
       "kinds": [
         "array-method",
@@ -23504,6 +23525,152 @@
         "text"
       ]
     },
+    "server-value-extra-go-rule-call-site-event-callback": {
+      "kinds": [
+        "arrow",
+        "call",
+        "identifier",
+        "literal",
+        "logical",
+        "member"
+      ],
+      "axes": [
+        "literal:string",
+        "logical:??"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "server-value-extra-go-rule-call-site-event-named-bound": {
+      "kinds": [
+        "arrow",
+        "call",
+        "identifier",
+        "literal",
+        "member"
+      ],
+      "axes": [
+        "literal:null",
+        "literal:string"
+      ],
+      "contexts": []
+    },
+    "server-value-extra-go-rule-call-site-event-named-conditional": {
+      "kinds": [
+        "arrow",
+        "call",
+        "conditional",
+        "identifier",
+        "literal",
+        "member"
+      ],
+      "axes": [
+        "literal:string"
+      ],
+      "contexts": []
+    },
+    "server-value-extra-go-rule-call-site-event-named-fallback": {
+      "kinds": [
+        "identifier",
+        "logical",
+        "member",
+        "unsupported"
+      ],
+      "axes": [
+        "logical:??"
+      ],
+      "contexts": []
+    },
+    "server-value-extra-go-rule-call-site-event-named-getter-function": {
+      "kinds": [
+        "arrow",
+        "call",
+        "identifier",
+        "literal",
+        "member"
+      ],
+      "axes": [
+        "literal:string"
+      ],
+      "contexts": []
+    },
+    "server-value-extra-go-rule-call-site-explicit-undefined": {
+      "kinds": [
+        "array-method",
+        "identifier",
+        "literal",
+        "logical",
+        "member"
+      ],
+      "axes": [
+        "array-method:split",
+        "literal:string",
+        "logical:??",
+        "member:computed"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "server-value-extra-go-rule-call-site-explicit-undefined-client": {
+      "kinds": [
+        "array-method",
+        "identifier",
+        "literal",
+        "logical",
+        "member"
+      ],
+      "axes": [
+        "array-method:split",
+        "literal:null",
+        "literal:string",
+        "logical:??",
+        "member:computed"
+      ],
+      "contexts": [
+        "condition",
+        "text"
+      ]
+    },
+    "server-value-extra-go-rule-call-site-forwarded-optional": {
+      "kinds": [
+        "array-method",
+        "identifier",
+        "literal",
+        "logical",
+        "member"
+      ],
+      "axes": [
+        "array-method:split",
+        "literal:string",
+        "logical:??",
+        "member:computed"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "server-value-extra-go-rule-call-site-forwarded-optional-client": {
+      "kinds": [
+        "array-method",
+        "identifier",
+        "literal",
+        "logical",
+        "member"
+      ],
+      "axes": [
+        "array-method:split",
+        "literal:null",
+        "literal:string",
+        "logical:??",
+        "member:computed"
+      ],
+      "contexts": [
+        "condition",
+        "text"
+      ]
+    },
     "server-value-extra-go-rule-call-site-loop": {
       "kinds": [
         "array-method",
@@ -23524,7 +23691,82 @@
         "text"
       ]
     },
+    "server-value-extra-go-rule-call-site-maybe-member": {
+      "kinds": [
+        "array-method",
+        "identifier",
+        "literal",
+        "logical",
+        "member"
+      ],
+      "axes": [
+        "array-method:split",
+        "literal:string",
+        "logical:??",
+        "member:computed"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "server-value-extra-go-rule-call-site-maybe-member-client": {
+      "kinds": [
+        "array-method",
+        "identifier",
+        "literal",
+        "logical",
+        "member"
+      ],
+      "axes": [
+        "array-method:split",
+        "literal:null",
+        "literal:string",
+        "logical:??",
+        "member:computed"
+      ],
+      "contexts": [
+        "condition",
+        "text"
+      ]
+    },
+    "server-value-extra-go-rule-call-site-seed-default-bypassed": {
+      "kinds": [
+        "array-method",
+        "call",
+        "identifier",
+        "literal",
+        "logical",
+        "member"
+      ],
+      "axes": [
+        "array-method:split",
+        "literal:string",
+        "logical:??",
+        "member:computed"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
     "server-value-extra-go-rule-call-site-spread": {
+      "kinds": [
+        "array-method",
+        "identifier",
+        "literal",
+        "logical",
+        "member"
+      ],
+      "axes": [
+        "array-method:split",
+        "literal:string",
+        "logical:??",
+        "member:computed"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "server-value-extra-go-rule-call-site-spread-before-override": {
       "kinds": [
         "array-method",
         "identifier",

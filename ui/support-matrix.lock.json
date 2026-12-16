@@ -4150,6 +4150,24 @@
               ]
             },
             {
+              "fixture": "server-value-extra-go-rule-call-site-explicit-undefined",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-call-site-forwarded-optional",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-call-site-maybe-member",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
               "fixture": "server-value-extra-go-rule-call-site-spread",
               "limitations": [
                 "go-constructor-child-prop"
@@ -28011,6 +28029,24 @@
               ]
             },
             {
+              "fixture": "server-value-extra-go-rule-call-site-explicit-undefined",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-call-site-forwarded-optional",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-call-site-maybe-member",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
               "fixture": "server-value-extra-go-rule-call-site-spread",
               "limitations": [
                 "go-constructor-child-prop"
@@ -40790,6 +40826,24 @@
               ]
             },
             {
+              "fixture": "server-value-extra-go-rule-call-site-explicit-undefined",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-call-site-forwarded-optional",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-call-site-maybe-member",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
               "fixture": "server-value-extra-go-rule-call-site-spread",
               "limitations": [
                 "go-constructor-child-prop"
@@ -48255,6 +48309,24 @@
               ]
             },
             {
+              "fixture": "server-value-extra-go-rule-call-site-explicit-undefined",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-call-site-forwarded-optional",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-call-site-maybe-member",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
               "fixture": "server-value-extra-go-rule-call-site-spread",
               "limitations": [
                 "go-constructor-child-prop"
@@ -52888,6 +52960,24 @@
             },
             {
               "fixture": "server-value-extra-go-rule-call-site-default-runs-value-first",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-call-site-explicit-undefined",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-call-site-forwarded-optional",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-call-site-maybe-member",
               "limitations": [
                 "go-constructor-child-prop"
               ]
@@ -70858,6 +70948,24 @@
               ]
             },
             {
+              "fixture": "server-value-extra-go-rule-call-site-explicit-undefined",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-call-site-forwarded-optional",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-call-site-maybe-member",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
               "fixture": "server-value-extra-go-rule-call-site-spread",
               "limitations": [
                 "go-constructor-child-prop"
@@ -83900,6 +84008,24 @@
               ]
             },
             {
+              "fixture": "server-value-extra-go-rule-call-site-explicit-undefined",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-call-site-forwarded-optional",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-call-site-maybe-member",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
               "fixture": "server-value-extra-go-rule-call-site-spread",
               "limitations": [
                 "go-constructor-child-prop"
@@ -90241,6 +90367,24 @@
               ]
             },
             {
+              "fixture": "server-value-extra-go-rule-call-site-explicit-undefined",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-call-site-forwarded-optional",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-call-site-maybe-member",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
               "fixture": "server-value-extra-go-rule-call-site-spread",
               "limitations": [
                 "go-constructor-child-prop"
@@ -92010,6 +92154,24 @@
             },
             {
               "fixture": "server-value-extra-go-rule-call-site-default-runs-value-first",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-call-site-explicit-undefined",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-call-site-forwarded-optional",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "server-value-extra-go-rule-call-site-maybe-member",
               "limitations": [
                 "go-constructor-child-prop"
               ]

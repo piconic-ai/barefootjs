@@ -22996,6 +22996,51 @@
           }
         }
       },
+      "server-value-extra-go-rule-call-site-explicit-undefined": {
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "go-constructor-child-prop"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-extra-go-rule-call-site-explicit-undefined-client"
+          }
+        }
+      },
+      "server-value-extra-go-rule-call-site-forwarded-optional": {
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "go-constructor-child-prop"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-extra-go-rule-call-site-forwarded-optional-client"
+          }
+        }
+      },
+      "server-value-extra-go-rule-call-site-maybe-member": {
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "go-constructor-child-prop"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-extra-go-rule-call-site-maybe-member-client"
+          }
+        }
+      },
       "server-value-extra-go-rule-call-site-spread": {
         "go-template": {
           "kind": "refusal",
@@ -30661,6 +30706,18 @@
         "description": "An omitted label reads its default value-first",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-go-rule-call-site-default-runs-value-first.ts"
       },
+      "server-value-extra-go-rule-call-site-explicit-undefined": {
+        "description": "An explicit undefined lets the child default run",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-go-rule-call-site-explicit-undefined.ts"
+      },
+      "server-value-extra-go-rule-call-site-forwarded-optional": {
+        "description": "An omitted forwarded prop lets the child default run",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-go-rule-call-site-forwarded-optional.ts"
+      },
+      "server-value-extra-go-rule-call-site-maybe-member": {
+        "description": "An optional member lets the child default run",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-go-rule-call-site-maybe-member.ts"
+      },
       "server-value-extra-go-rule-call-site-spread": {
         "description": "An open spread makes supplied keys uncertain",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-go-rule-call-site-spread.ts"
@@ -31384,6 +31441,18 @@
       "server-value-extra-go-rule-call-site-default-runs-value-first-client": {
         "description": "Client escape for An omitted label reads its default value-first",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-go-rule-call-site-default-runs-value-first-client.ts"
+      },
+      "server-value-extra-go-rule-call-site-explicit-undefined-client": {
+        "description": "Client escape for An explicit undefined lets the child default run",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-go-rule-call-site-explicit-undefined-client.ts"
+      },
+      "server-value-extra-go-rule-call-site-forwarded-optional-client": {
+        "description": "Client escape for An omitted forwarded prop lets the child default run",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-go-rule-call-site-forwarded-optional-client.ts"
+      },
+      "server-value-extra-go-rule-call-site-maybe-member-client": {
+        "description": "Client escape for An optional member lets the child default run",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-extra/server-value-extra-go-rule-call-site-maybe-member-client.ts"
       },
       "server-value-extra-go-rule-call-site-spread-client": {
         "description": "Client escape for An open spread makes supplied keys uncertain",
@@ -32867,6 +32936,9 @@
         "server-value-extra-go-rule-call-site-default-chain-runs",
         "server-value-extra-go-rule-call-site-default-runs-marker-first",
         "server-value-extra-go-rule-call-site-default-runs-value-first",
+        "server-value-extra-go-rule-call-site-explicit-undefined",
+        "server-value-extra-go-rule-call-site-forwarded-optional",
+        "server-value-extra-go-rule-call-site-maybe-member",
         "server-value-extra-go-rule-call-site-spread",
         "server-value-extra-go-rule-child-prop-refusal",
         "server-value-extra-go-rule-child-read-bracket",
