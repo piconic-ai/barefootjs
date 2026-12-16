@@ -10,6 +10,7 @@ import ts from 'typescript'
 import { extractEvaluatedFreeIdentifiers, extractFreeIdentifiersFromNode } from './free-identifiers.ts'
 import { foldRenderReassignmentsInSource } from './fold-render-reassignments.ts'
 import { CLIENT_DIRECTIVE_INTERIOR_RE, USE_CLIENT_DIRECTIVE, isUseClientDirectiveText } from './directives.ts'
+import { tsxSourceText } from './types.ts'
 import type { ImportSpecifier, TypeInfo, ParamInfo, PropDefaultPart, PropDefaultRead, ReactiveFactoryInfo, DeclinedReactiveFactory, RequiredFactoryImport, FactoryRenameSite, SourceLocation, CompilerError, SignalFactoryCall, MemoInfo, SignalInfo, ConstantInfo } from './types.ts'
 import { CALLBACK_METHODS, parseExpression, parseBlockBodyTolerant, foldBlockToExpr, tsNodeToParsedExpr, stringifyParsedExpr, type ParsedExpr } from './expression-parser.ts'
 import type { CallbackBodyAcceptor } from './adapters/interface.ts'
@@ -45,7 +46,7 @@ import { signalSecondBinding } from './signal-initializer.ts'
 import { observesWholePropsObject } from './props-object-whole-read.ts'
 import { separateSignalPropBindings, programWithSeparatedSource } from './signal-prop-name-collision.ts'
 import { isAssignmentTargetIdentifier } from './assignment-target.ts'
-import { addSourceReplacement } from './strip-types.ts'
+import { addSourceReplacement, reconstructWithoutTypes } from './strip-types.ts'
 import { walkWithScope } from './scope/lexical-scope-walk.ts'
 import { isFunctionScope, isInvokedInPlace, runsInPlace } from './in-place-function.ts'
 import { classifyValueUses } from './value-uses.ts'
@@ -2537,16 +2538,18 @@ interface StatementWrites {
   deep: Set<string>
 }
 
-function collectStatementWrites(statement: ts.Node): StatementWrites {
+function collectStatementWrites(statement: ts.Node, recordWrite?: (id: ts.Identifier) => void): StatementWrites {
   const writes: StatementWrites = { assigned: new Set(), mutated: new Map(), deep: new Set() }
   walkWithScope(statement, (ident, _parent, shadowed) => {
     if (shadowed || isNonReferenceIdentifierPosition(ident) || !runsInPlace(ident, statement)) return
     if (isAssignmentTargetIdentifier(ident)) {
       writes.assigned.add(ident.text)
+      recordWrite?.(ident)
       return
     }
     const write = inPlaceWriteRootedAt(ident)
     if (!write) return
+    recordWrite?.(ident)
     const known = writes.mutated.get(ident.text)
     if (write.member === null || known === null) writes.mutated.set(ident.text, null)
     else writes.mutated.set(ident.text, (known ?? new Set<string>()).add(write.member))
@@ -5491,7 +5494,7 @@ function validateContext(ctx: AnalyzerContext): void {
   // downstream inlining never re-embeds their stale initializer text (#2910).
   markMutatedConstants(ctx)
   markWrittenBindings(ctx)
-  markReassignedModuleConsts(ctx)
+  markMutatedModuleConstants(ctx)
   // A module const's spread of a literal array const reads as the elements
   // it copies (#3979); after the marks above, which decide what is literal.
   expandModuleArraySpreads(ctx.moduleArraySpreads, ctx.localConstants, node => ctx.getJS(node))
@@ -5913,13 +5916,32 @@ function markMutatedConstants(ctx: AnalyzerContext): void {
   }
 }
 
-/** Module binding reassignments are outside the component's init statements. */
-function markReassignedModuleConsts(ctx: AnalyzerContext): void {
-  const constants = new Map(ctx.localConstants.filter(c => c.isModule && c.declarationKind === 'const').map(c => [c.name, c]))
-  if (!constants.size) return
-  for (const target of collectAssignmentTargets(ctx.sourceFile, new Set(constants.keys()))) {
-    const constant = constants.get(target.text)
-    if (constant) constant.mutatedAfterDeclaration = true
+/** Module initialization is outside the component's init statements. */
+function markMutatedModuleConstants(ctx: AnalyzerContext): void {
+  const constants = ctx.localConstants.filter(c => c.isModule)
+  if (constants.length === 0) return
+  const names = new Set(constants.map(c => c.name))
+  const statements = new Set<ts.Node>()
+  const writes = collectStatementWrites(ctx.sourceFile, id => {
+    if (!names.has(id.text)) return
+    const statement = ts.findAncestor(id, node => node.parent === ctx.sourceFile)
+    // Variable declarations already carry their initializers in the IR.
+    if (statement && !ts.isVariableStatement(statement) && !ts.isExportAssignment(statement)) statements.add(statement)
+  })
+  const reassigned = new Set(collectAssignmentTargets(ctx.sourceFile, names).map(id => id.text))
+  if (statements.size) {
+    ctx.moduleWriteStatements = [...statements].map(node => ({
+      loc: getSourceLocation(node, ctx.sourceFile, ctx.filePath),
+      tsx: tsxSourceText(node.getText(ctx.sourceFile)),
+      untypedTsx: tsxSourceText(reconstructWithoutTypes(node, ctx.sourceFile, ctx.typeExcludeRanges)),
+    }))
+  }
+  for (const c of constants) {
+    const assigned = reassigned.has(c.name)
+    if (c.declarationKind === 'let' && assigned) c.moduleReassigned = true
+    if (writes.mutated.has(c.name) || writes.assigned.has(c.name) || (c.declarationKind === 'const' && assigned)) {
+      c.mutatedAfterDeclaration = true
+    }
   }
 }
 
@@ -5954,6 +5976,7 @@ function markWrittenBindings(ctx: AnalyzerContext): void {
   for (const c of ctx.localConstants) {
     const when = written.get(c.name)
     if (when) c.reassigned = true
+    else if (!c.isModule && c.declarationKind === 'let') c.reassigned = false
     // A const whose initializer writes (`const label = ++start`) must run
     // once, where it is declared: inlining its value anywhere else would
     // repeat the write, or carry it into the template's module scope.

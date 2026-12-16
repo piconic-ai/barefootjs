@@ -1116,6 +1116,12 @@ export function tsxSourceText(raw: string): TsxSourceText {
   return raw as TsxSourceText
 }
 
+export interface ModuleWriteStatement {
+  loc: SourceLocation
+  tsx: TsxSourceText
+  untypedTsx: TsxSourceText
+}
+
 /**
  * One segment of a `.map()` callback preamble. Mixed content is structured,
  * never a sentinel-bearing string: `js` segments carry JSX-free JS source text
@@ -2895,11 +2901,14 @@ export interface ConstantInfo {
    * Set when the component writes the binding anywhere in its body, event
    * handlers and other callbacks included — the same fact
    * `ParamInfo.reassigned` records for a destructured prop, from the same
-   * pass (`markWrittenBindings`, analyzer.ts). A written binding fails
+   * pass (`markWrittenBindings`, analyzer.ts). Explicitly false for a
+   * component-local let with no assignments left after source folding. A written binding fails
    * `keepsDeclaredValue` (props-binding.ts), the one rule for whether a
    * binding may be read as the prop it was destructured from.
    */
   reassigned?: boolean
+  /** Whether a module let is reassigned anywhere in its source file, including deferred callbacks. */
+  moduleReassigned?: boolean
   /** The kind of system construct, if the initializer is createContext() or new WeakMap(). */
   systemConstructKind?: 'createContext' | 'weakMap'
   /** Value with destructured prop refs rewritten to _p.propName, for template inlining. */
@@ -3025,6 +3034,8 @@ export interface IRMetadata {
    * Emitted verbatim inside init() after signal/memo declarations (#930).
    */
   initStatements: InitStatementInfo[]
+  /** Module initialization writes kept in source order by JSX-runtime SSR. */
+  moduleWriteStatements?: ModuleWriteStatement[]
   imports: ImportInfo[]
   /** Imports filtered for template use (client-side packages stripped).
    *  Computed by the compiler — adapters should use this instead of `imports`. */

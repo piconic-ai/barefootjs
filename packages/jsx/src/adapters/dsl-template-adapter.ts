@@ -33,6 +33,7 @@ import type {
   PreambleValueDeclaration,
 } from '../types.ts'
 import { refuseNonPrimitiveStrictEquality, type NonPrimitiveEqualitySink } from './non-primitive-equality.ts'
+import { refuseUnboundModuleReads } from './unbound-module-read.ts'
 import { refuseSettledSeeds } from './refuse-settled-seeds.ts'
 import { collectImportedLoopChildComponentErrors } from './component-tree.ts'
 import { computedConstContext, type ComputedConstContext } from './computed-const.ts'
@@ -428,6 +429,8 @@ export abstract class DslTemplateAdapter extends BaseAdapter {
   }
 
   generate(ir: ComponentIR, options?: AdapterGenerateOptions): AdapterOutput {
+    const refusal = refuseUnboundModuleReads(ir, this.extension)
+    if (refusal) return refusal
     this.resetCompileState(ir)
     this.collectCompileErrors(ir, options)
 

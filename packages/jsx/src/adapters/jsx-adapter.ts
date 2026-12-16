@@ -462,10 +462,10 @@ export abstract class JsxAdapter extends BaseAdapter {
   protected generateModuleScopeDeclarations(ir: ComponentIR): string {
     const { preserveTypes } = this.jsxConfig
     const moduleScope = this.moduleScopeDeclarations(ir)
-    const entries: Array<{ line: number, text: string }> = []
+    const entries = moduleWriteEntries(ir, preserveTypes)
 
     for (const t of ir.metadata.typeDefinitions) {
-      entries.push({ line: t.loc.start.line, text: t.definition })
+      entries.push({ ...t.loc.start, text: t.definition })
     }
 
     for (const c of ir.metadata.localConstants) {
@@ -480,7 +480,7 @@ export abstract class JsxAdapter extends BaseAdapter {
           preserveTypes && (c.typeAnnotation ?? c.type)
             ? `: ${c.typeAnnotation ?? c.type?.raw}`
             : ''
-        entries.push({ line: c.loc.start.line, text: `${exportKw}${keyword} ${c.name}${typeAnnotation}` })
+        entries.push({ ...c.loc.start, text: `${exportKw}${keyword} ${c.name}${typeAnnotation}` })
         continue
       }
       if (c.systemConstructKind === 'weakMap') continue
@@ -494,7 +494,7 @@ export abstract class JsxAdapter extends BaseAdapter {
         preserveTypes && keyword === 'let' && c.typeAnnotation
           ? `: ${c.typeAnnotation}`
           : ''
-      entries.push({ line: c.loc.start.line, text: `${exportKw}${keyword} ${c.name}${letTypeAnnotation} = ${value}` })
+      entries.push({ ...c.loc.start, text: `${exportKw}${keyword} ${c.name}${letTypeAnnotation} = ${value}` })
     }
 
     for (const f of ir.metadata.localFunctions) {
@@ -509,12 +509,12 @@ export abstract class JsxAdapter extends BaseAdapter {
       const asyncKw = f.isAsync ? 'async ' : ''
       const exportKw = f.isExported ? 'export ' : ''
       entries.push({
-        line: f.loc.start.line,
+        ...f.loc.start,
         text: `${exportKw}${asyncKw}function ${f.name}(${params})${returnAnnotation} ${body}`,
       })
     }
 
-    entries.sort((a, b) => a.line - b.line)
+    entries.sort((a, b) => a.line - b.line || a.column - b.column)
     return entries.map(e => e.text).join('\n')
   }
 
@@ -592,4 +592,14 @@ export abstract class JsxAdapter extends BaseAdapter {
   renderCondMarker(condId: string): string {
     return `${BF_COND}="${condId}"`
   }
+}
+
+/** Wrap each statement so it cannot continue the preceding declaration via ASI. */
+function moduleWriteEntries(ir: ComponentIR, preserveTypes: boolean): Array<{ line: number; column: number; text: string }> {
+  return (ir.metadata.moduleWriteStatements ?? []).map(statement => ({
+    ...statement.loc.start,
+    text: `{
+${preserveTypes ? statement.tsx : statement.untypedTsx}
+}`,
+  }))
 }

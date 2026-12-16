@@ -1,6 +1,7 @@
 import { describe, test, expect } from 'bun:test'
 import { analyzeComponent, buildMetadata, compileJSX, collectModuleStringConsts, lookupLiteralConst, type ComponentIR } from '../index'
 import { TestAdapter } from '../adapters/test-adapter'
+import { refuseUnboundModuleReads } from '../adapters/unbound-module-read'
 import { moduleScopeView } from '../module-scope'
 import { combineParentChildClientJs } from '../combine-client-js'
 
@@ -304,6 +305,37 @@ export function C({ base }: { base: string }) {
     // the one `box` object the replica holds, so its write is what `g` sees.
     expect(declarationsOf(clientJs, 'box')).toEqual(['const box = { n: 1 }', 'const box = __bf_module_C.box'])
     expect(declarationsOf(clientJs, 'g')).toContain('const g = __bf_module_C.g')
+  })
+})
+
+describe('module let reads in server templates', () => {
+  test('renders the initial value in CSR before a handler increments the module let', () => {
+    const { clientJs } = compile(`
+      'use client'
+      let n = 1
+      const B = n
+      export function C() { return <button onClick={() => { n++ }}>{B}</button> }
+    `)
+    expect(renderClientTemplate(clientJs)).toContain('>1</button>')
+  })
+
+  test.each([
+    ['reassigned at module scope', 'n = 2', ''],
+    ['incremented in a handler', '', 'onClick={() => { n++ }}'],
+  ])('refuses a module let %s', (_case, statement, handler) => {
+    const result = compileJSX(`
+      'use client'
+      let n = 1
+      ${statement}
+      const B = n
+      export function C() { return <button ${handler}>{B}</button> }
+    `.trimStart(), 'T.tsx', { adapter: new TestAdapter(), outputIR: true })
+    const ir = JSON.parse(result.files.find(f => f.type === 'ir')!.content) as ComponentIR
+    expect(refuseUnboundModuleReads(ir, '.test')).not.toBeNull()
+    expect(ir.errors).toContainEqual(expect.objectContaining({
+      code: 'BF101',
+      message: expect.stringContaining("Module value 'n' has no binding in template scope"),
+    }))
   })
 })
 
@@ -802,3 +834,20 @@ export function C() {
   })
 })
 
+
+describe('module writes in JSX-runtime server templates', () => {
+  test('keeps each write in source order, once per module', () => {
+    const result = compileJSX(
+      `
+      let n = 1; n++; n++; const B = n
+      export function First() { return <p>{B}</p> }
+      export function Second() { return <p>{B}</p> }
+      `,
+      'T.tsx',
+      { adapter: new TestAdapter() },
+    )
+    const template = result.files.find(f => f.type === 'markedTemplate')?.content ?? ''
+    const declarations = template.slice(template.indexOf('let n ='), template.indexOf('const B ='))
+    expect(declarations.match(/\bn\+\+/g)).toHaveLength(2)
+  })
+})

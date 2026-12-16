@@ -24,6 +24,7 @@ import type {
   ReactiveFactoryInfo,
   DeclinedReactiveFactory,
   SourceFacts,
+  ModuleWriteStatement,
 } from './types.ts'
 import { type ExcludeRange, collectAllTypeRanges, reconstructWithoutTypes } from './strip-types.ts'
 import type { CallbackBodyAcceptor } from './adapters/interface.ts'
@@ -128,6 +129,7 @@ export interface AnalyzerContext {
   onMounts: OnMountInfo[]
   /** Bare imperative statements at the top of the component body (#930). */
   initStatements: InitStatementInfo[]
+  moduleWriteStatements?: ModuleWriteStatement[]
   imports: ImportInfo[]
   namedExports: NamedExportInfo[]
   localFunctions: FunctionInfo[]

@@ -23,6 +23,7 @@ import { evaluateStaticLiteral } from '../static-literal.ts'
 import { PROPS_OBJECT_IDENTIFIER } from '../scope/binding-scope.ts'
 import { readLiteralMember } from '../static-const-member.ts'
 import { localCallBodies, uninlinableLocalCalls, type LocalCallBody } from '../local-call-body.ts'
+import { hasStableRenderValue } from '../stable-render-binding.ts'
 import { templatePropReadParams } from '../props-binding.ts'
 
 export interface ComputedConstContext {
@@ -338,6 +339,7 @@ function resolveInitializer(
 ): ParsedExpr | null {
   const free = freeIdentifiers(init)
   if (!free || depth >= MAX_DEPTH) return null
+  if (scope === 'module' && [...free].some(name => unboundModuleValue(name, ctx))) return null
   let result = init
   for (const name of free) {
     if (!captured(name) && !(scope === 'module' && ctx.componentNames.has(name))) continue
@@ -407,6 +409,11 @@ function componentConst(name: string, ctx: ComputedConstContext): ConstantInfo |
   return ctx.constants?.find(c => c.name === name && !c.isModule)
 }
 
+function unboundModuleValue(name: string, ctx: ComputedConstContext): boolean {
+  const constant = moduleConst(name, ctx)
+  return constant !== undefined && !hasStableRenderValue(constant)
+}
+
 /** The module-scope const `name`. */
 function moduleConst(name: string, ctx: ComputedConstContext): ConstantInfo | undefined {
   return ctx.constants?.find(c => c.name === name && c.isModule)
@@ -450,12 +457,12 @@ function inlinableInitializer(name: string, ctx: ComputedConstContext): ParsedEx
 /**
  * A `const` holding a value computed by an expression, as opposed to a
  * function, JSX, a static object or array the adapters resolve through their
- * own lookups, or a runtime construct. A `let` no statement reassigns after
- * its declaration holds one value too: its render-time reassignments were
- * folded into the initializer (`fold-render-reassignments.ts`, #3501).
+ * own lookups, or a runtime construct. A component let can qualify after
+ * source folding removes its render-time assignments
+ * (`fold-render-reassignments.ts`, #3501).
  */
 function isPlainComputedConst(constant: ConstantInfo, init: ParsedExpr): boolean {
-  if (constant.mutatedAfterDeclaration) return false
+  if (!hasStableRenderValue(constant)) return false
   if (constant.isJsx || constant.isJsxFunction || constant.containsArrow || constant.isFunctionValue) return false
   if (constant.systemConstructKind) return false
   if (init.kind === 'call' && init.callee.kind === 'identifier' && init.callee.name === 'useContext') return false

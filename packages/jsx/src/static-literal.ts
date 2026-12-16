@@ -16,6 +16,7 @@
  */
 
 import { freeIdentifiers, mapParsedExpr, type ParsedExpr } from './expression-parser.ts'
+import { resolveStaticConstBinding } from './augment-inherited-props.ts'
 import type { ConstantInfo } from './types.ts'
 
 /**
@@ -197,9 +198,8 @@ export function resolveStaticLoopSource(
   if (!arrayParsed) return null
   let target = arrayParsed
   if (arrayParsed.kind === 'identifier') {
-    if (opts?.isNameShadowed?.(arrayParsed.name)) return null
-    const local = localConstants?.find(c => c.name === arrayParsed.name)
-    if (!local?.parsed || local.mutatedAfterDeclaration) return null
+    const local = resolveStaticConstBinding(arrayParsed.name, localConstants, opts?.isNameShadowed ?? (() => false))
+    if (!local?.parsed) return null
     target = local.parsed
   }
   const resolved = evaluateStaticLiteral(target)
