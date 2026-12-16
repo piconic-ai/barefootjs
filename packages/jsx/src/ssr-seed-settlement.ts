@@ -1,79 +1,180 @@
-import { refuseInheritedConstServerReads } from './adapters/inherited-const-server-read.ts'
-import { reachablePropDefaults, refuseUnappliedPropDefaults } from './adapters/unapplied-prop-default.ts'
-import { refuseUninlinableSeedCalls } from './adapters/uninlinable-seed-call.ts'
-import { refuseUnloweredArrayElements } from './adapters/unlowered-array-element.ts'
-import { refuseUnloweredIifeConsts } from './adapters/unlowered-iife-const.ts'
-import { refuseUnloweredOperators } from './adapters/unlowered-operator.ts'
-import { walkServerReads, type ServerReadWalkOptions } from './server-read-walk.ts'
-import { refusalOwner } from './server-value-settlements.ts'
-import { appliedPropDefaults, finalizeSeedReads, type SsrSeedStep } from './ssr-seed-plan.ts'
+import { recordSeedRefusal, seedReadKey, seedSubject, type SeedRefusalCheck } from './adapters/seed-refusal-check.ts'
+import { checkLiteralConstReads } from './adapters/inherited-const-server-read.ts'
+import { checkBlockedDefaults } from './adapters/unapplied-prop-default.ts'
+import { checkArrayElements } from './adapters/unlowered-array-element.ts'
+import { checkConstIifes } from './adapters/unlowered-iife-const.ts'
+import { checkUnsupportedOperators } from './adapters/unlowered-operator.ts'
+import { freeIdentifiers } from './expression-parser.ts'
+import { isEventHandlerName } from './event-handler-name.ts'
+import { BindingScope } from './scope/binding-scope.ts'
+import { walkTemplatePositions, type TemplatePosition } from './template-position-walk.ts'
+import { walkServerReads, type ServerRead, type ServerReadWalkOptions } from './server-read-walk.ts'
+import { appliedPropDefaults, finalizeSeedReads, type CheckedSeedRefusal, type CheckedSeedRefuseReason, type PropDefaultApplication, type SsrSeedStep } from './ssr-seed-plan.ts'
 import type { CompilerError, ComponentIR, SourceLocation } from './types.ts'
 
-const refusalPasses = [
-  ['operator', refuseUnloweredOperators],
-  ['uninlinable-call', refuseUninlinableSeedCalls],
-  ['array-element', refuseUnloweredArrayElements],
-  ['iife', refuseUnloweredIifeConsts],
-  ['inherited-const', refuseInheritedConstServerReads],
-  ['prop-default', refuseUnappliedPropDefaults],
-] as const
+/** A const or called function can own this diagnostic without a seed step. */
+function recordUninlinableCalls(read: ServerRead, sink: SeedRefusalCheck): void {
+  const { name, kind } = read
+  for (const fn of read.refusedCalls) {
+    const message =
+      `${seedSubject[kind](name)} '${fn}()', a call of a function a template cannot compute: only a function that takes no parameters and ` +
+      `whose body is a single 'return <expr>' is read on the server, as the expression it returns. The server render ` +
+      `would show '${name}' empty where JS shows the call's result.`
+    const advice = `Make '${fn}' a single 'return <expr>' with no parameters`
+    recordSeedRefusal(sink, read, message, advice,
+      `${advice}, or defer the reads of '${name}' to the client with /* @client */.`, true)
+  }
+}
 
-export type LegacySeedRefuseReason = typeof refusalPasses[number][0]
-type RefusedStep = Extract<SsrSeedStep, { kind: 'refuse' }>
+const refusalChecks = [
+  ['inherited-const', checkLiteralConstReads],
+  ['operator', checkUnsupportedOperators],
+  ['uninlinable-call', (_ir, sink) => {
+    for (const read of sink.reads) recordUninlinableCalls(read, sink)
+  }],
+  ['array-element', checkArrayElements],
+  ['iife', checkConstIifes],
+  ['prop-default', checkBlockedDefaults],
+] satisfies [CheckedSeedRefuseReason, (ir: ComponentIR, sink: SeedRefusalCheck) => void][]
+
+function collectReads(
+  ir: ComponentIR,
+  startsAt?: ServerReadWalkOptions['startsAt'],
+  readsChildInput?: ServerReadWalkOptions['readsChildInput'],
+) {
+  const declarations: ServerRead[] = []
+  const props = new Set<string>()
+  walkServerReads(ir, read => declarations.push(read), { visitProp: name => props.add(name), startsAt, readsChildInput })
+  return { declarations, props }
+}
+
+/** Computed defaults reachable from the props read by the template. */
+function reachablePropDefaults(
+  roots: Iterable<string>,
+  defaults: PropDefaultApplication['defaults'],
+): ReadonlySet<string> {
+  const read = new Set<string>()
+  const pending: string[] = []
+  const visitProp = (name: string): void => {
+    if (read.has(name) || !defaults.has(name)) return
+    read.add(name)
+    pending.push(name)
+  }
+  for (const name of roots) visitProp(name)
+  for (let name = pending.pop(); name !== undefined; name = pending.pop()) {
+    for (const free of freeIdentifiers(defaults.get(name)!.expr) ?? []) visitProp(free)
+  }
+  return read
+}
+
+/** Computed prop defaults the server reads, including their dependencies. */
+export function propsReadFrom(ir: ComponentIR, defaults: PropDefaultApplication['defaults']): ReadonlySet<string> {
+  return reachablePropDefaults(collectReads(ir).props, defaults)
+}
+
+function readLocations(reads: ReturnType<typeof collectReads>, defaults: PropDefaultApplication['defaults']) {
+  const locations = new Map<string, SourceLocation | undefined>()
+  for (const read of reads.declarations) {
+    if (read.scope !== 'component' || read.kind === 'function') continue
+    const origin = read.kind === 'const' ? 'memo' : read.kind
+    locations.set(`${origin}:${read.name}`, read.loc)
+  }
+  for (const name of reachablePropDefaults(reads.props, defaults)) locations.set(`prop:${name}`, undefined)
+  return locations
+}
 
 export function seedServerReads(
   ir: ComponentIR,
   startsAt?: ServerReadWalkOptions['startsAt'],
   readsChildInput?: ServerReadWalkOptions['readsChildInput'],
 ) {
-  const locations = new Map<string, SourceLocation | undefined>()
-  const props = new Set<string>()
-  walkServerReads(ir, read => {
-    if (read.scope !== 'component') return
-    if (read.kind === 'const') locations.set(`memo:${read.name}`, read.loc)
-    if (read.kind === 'signal' || read.kind === 'memo') locations.set(`${read.kind}:${read.name}`, read.loc)
-  }, { visitProp: name => props.add(name), startsAt, readsChildInput })
-  if (props.size) {
-    const { defaults } = appliedPropDefaults(ir.metadata)
-    for (const name of reachablePropDefaults(props, defaults)) locations.set(`prop:${name}`, undefined)
-  }
-  return locations
+  const reads = collectReads(ir, startsAt, readsChildInput)
+  return readLocations(reads, reads.props.size ? appliedPropDefaults(ir.metadata).defaults : new Map())
 }
 
-function collectReasons(ir: ComponentIR, readSteps: RefusedStep[], readsChildInput: ServerReadWalkOptions['readsChildInput']) {
-  const reasons = new Map<RefusedStep, LegacySeedRefuseReason>()
-  for (const [pass, run] of refusalPasses) {
-    const errors: CompilerError[] = []
-    run(ir, { errors, componentName: ir.metadata.componentName, readsChildInput })
-    for (const error of errors) {
-      const owner = refusalOwner(readSteps, error)
-      if (owner && !reasons.has(owner)) reasons.set(owner, pass)
+function refusalPositions(ir: ComponentIR, readsChildInput?: ServerReadWalkOptions['readsChildInput']) {
+  const positions: Array<TemplatePosition & { scope: BindingScope }> = []
+  const component = BindingScope.forComponent(ir.metadata.propsObjectName ?? null)
+  walkTemplatePositions(ir.root, position => {
+    if (position.childCall && readsChildInput && !readsChildInput(position)) return
+    if (position.attrName !== undefined && isEventHandlerName(position.attrName)) return
+    positions.push({ ...position, scope: position.scope ?? component })
+  }, component)
+  return positions
+}
+
+function refusalCheck(
+  ir: ComponentIR,
+  readsChildInput: ServerReadWalkOptions['readsChildInput'],
+  reads: ReturnType<typeof collectReads>,
+  defaults: PropDefaultApplication['defaults'],
+): SeedRefusalCheck {
+  const child = collectReads(ir, position => position.role === 'prop', readsChildInput)
+  const declarationKeys = new Set(child.declarations.map(seedReadKey))
+  return {
+    componentName: ir.metadata.componentName, errors: [], owners: new Map(),
+    reads: reads.declarations, defaults,
+    positions: refusalPositions(ir, readsChildInput),
+    readByChild: read => declarationKeys.has(seedReadKey(read)),
+    props: reachablePropDefaults(reads.props, defaults),
+    childProps: reachablePropDefaults(child.props, defaults),
+  }
+}
+
+export function collectSeedRefusals(
+  ir: ComponentIR,
+  readsChildInput?: ServerReadWalkOptions['readsChildInput'],
+  reads = collectReads(ir, undefined, readsChildInput),
+  defaults = appliedPropDefaults(ir.metadata).defaults,
+): CheckedSeedRefusal[] {
+  const sink = refusalCheck(ir, readsChildInput, reads, defaults)
+  const { errors } = sink
+  const steps = ir.metadata.ssrSeedPlan?.steps ?? []
+  const refusals: CheckedSeedRefusal[] = []
+  const reported = new Set<number>()
+  for (const [reason, check] of refusalChecks) {
+    const from = errors.length
+    check(ir, sink)
+    for (const error of errors.slice(from)) {
+      const step = owningSeed(steps, error, sink.owners.get(error))
+      if (steps[step]?.kind === 'refuse') {
+        if (reported.has(step)) continue
+        reported.add(step)
+      }
+      refusals.push({ reason, error, ...(step >= 0 && { step }) })
     }
   }
-  return reasons
+  return refusals
+}
+
+function owningSeed(steps: readonly SsrSeedStep[], error: CompilerError, owner?: Pick<ServerRead, 'kind' | 'name'>): number {
+  const atLocation = steps.findIndex(step => step.kind !== 'env-reader' && sameLocation(step.loc, error.loc))
+  if (atLocation >= 0 || !owner) return atLocation
+  return steps.findIndex(step => step.kind !== 'env-reader' && step.origin === owner.kind && step.name === owner.name)
+}
+
+function sameLocation(loc: SourceLocation | undefined, { file, start }: SourceLocation): boolean {
+  return loc?.file === file && loc.start.line === start.line && loc.start.column === start.column
 }
 
 export function settleSsrSeedPlan(ir: ComponentIR, readsChildInput?: ServerReadWalkOptions['readsChildInput']): void {
-  const steps = ir.metadata.ssrSeedPlan?.steps
-  if (!steps?.length) return
-  const reads = seedServerReads(ir, undefined, readsChildInput)
-  finalizeSeedReads(ir.metadata, reads)
+  const plan = ir.metadata.ssrSeedPlan
+  if (!plan) return
+  const reads = collectReads(ir, undefined, readsChildInput)
+  const { defaults } = appliedPropDefaults(ir.metadata)
+  const locations = readLocations(reads, defaults)
+  finalizeSeedReads(ir.metadata, locations)
 
-  const readSteps = new Map<RefusedStep, RefusedStep>()
-  for (const [index, step] of steps.entries()) {
+  for (const [index, step] of plan.steps.entries()) {
     if (step.kind !== 'refuse') continue
     const { name, origin, loc } = step
-    const key = `${origin}:${name}`
-    if (reads.has(key)) {
-      // Attribute legacy diagnostics using the walk's location, as before.
-      readSteps.set(step, { ...step, loc: reads.get(key) })
-    } else {
-      steps[index] = { kind: 'unread', name, origin, ...(loc && { loc }) }
+    if (!locations.has(`${origin}:${name}`)) {
+      plan.steps[index] = { kind: 'unread', name, origin, ...(loc && { loc }) }
     }
   }
-  if (!readSteps.size) return
-  const reasons = collectReasons(ir, [...readSteps.values()], readsChildInput)
-  for (const [step, read] of readSteps) {
-    step.reason = reasons.get(read) ?? step.reason
+  plan.refusals = collectSeedRefusals(ir, readsChildInput, reads, defaults)
+  for (const refusal of plan.refusals) {
+    const step = refusal.step === undefined ? undefined : plan.steps[refusal.step]
+    if (step?.kind === 'refuse') step.reason = refusal.reason
   }
 }

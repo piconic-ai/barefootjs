@@ -26,7 +26,7 @@
  * declared after the destructure, which JS has not initialized when the
  * default runs) leaves the default with nothing a template can compute: it
  * is `blocked`, and the adapters refuse it where the server render reads the
- * prop (`refuseUnappliedPropDefaults`).
+ * prop (`checkBlockedDefaults`).
  */
 
 import { freeIdentifiers, mapParsedExpr, type ParsedExpr } from './expression-parser.ts'
