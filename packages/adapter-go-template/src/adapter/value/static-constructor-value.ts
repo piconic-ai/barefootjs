@@ -65,21 +65,33 @@ export function constructorSeed(
   const step = state.seedStep(origin, name)
   const goType = destinationGoType(destination)
   const before = state.errors.length
-  let dropped = false
   const useSettled = step?.kind === 'static' && (
     (preferStatic && step.serverRead) || numericSettlementNeeded(step, destination, goType, roundNumber))
-  const legacy = useSettled ? null : lower(() => { dropped = true })
-  const value = !dropped && legacy !== null ? legacy : null
+  const { legacy, value, unread } = lowerLegacySeed(lower, useSettled, destination)
   if (step?.kind === 'static' && (useSettled || step.serverRead)) {
     return finishConstructorSeed(ctx, step, value ?? settledConstructorValue(ctx, step, destination, roundNumber), before, record, goType)
   }
   if (step?.kind === 'unread' || (step?.kind === 'derived' && !step.serverRead)) {
     state.errors.length = before
-    return legacy
+    return unread
   }
   if (step?.kind !== 'derived') return legacy
   const evaluated = value ?? (evaluate ? evaluateSeed(ctx, step.parsed, goType, fallbacks, new Set([...resolving, name])) : null)
   return finishConstructorSeed(ctx, step, evaluated, before, record, step.parsed.kind)
+}
+
+function lowerLegacySeed(
+  lower: (onDrop: () => void) => string | null,
+  useSettled: boolean,
+  destination: ConstructorDestination,
+) {
+  let dropped = false
+  const legacy = useSettled ? null : lower(() => { dropped = true })
+  const value = dropped ? null : legacy
+  // A dropped fallback can initialize the getter's own field, but is not
+  // a value to forward into another component's Input type.
+  const unread = destination.kind === 'child-input' ? value : legacy
+  return { legacy, value, unread }
 }
 
 function numericSettlementNeeded(step: StaticStep, destination: ConstructorDestination, goType: string, roundNumber: boolean): boolean {

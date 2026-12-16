@@ -93,6 +93,7 @@ import {
   prepareLoweringMatchers,
   envSignalReaderFor,
   computeSsrSeedPlan,
+  settleSsrSeedPlan,
   rewriteNilReadings,
   rewriteNilReadingsDeep,
   isNilReadingFallback,
@@ -220,7 +221,7 @@ import { buildPropTypeOverrides, dependentDefaultNormalization, optDefaultedInpu
 import { collectStringValueNames } from "./props/prop-classes.ts"
 import { childInputFieldValue, childrenInputFieldValue, childrenInputRead, inputFieldGoType, isOptInputParam, optInputRead } from "./props/input-opt.ts"
 import { emitMemoFieldInits, emitPropFallbackLocals, emitPropFieldInits, emitSignalFieldInits, hoistSiblingMemoLocals, settleGetterAliases } from "./props/ctor-field-inits.ts"
-import { lowerChildInputFields, lowerStaticChildInputFields, lowerLoopRowChildInputFields, lowerStaticChildDataKey, sourceRowChildInputFields, type ChildInputHost } from "./props/child-input-fields.ts"
+import { childInputReadFilter, lowerChildInputFields, lowerStaticChildInputFields, lowerLoopRowChildInputFields, lowerStaticChildDataKey, sourceRowChildInputFields, type ChildInputHost } from "./props/child-input-fields.ts"
 import { BOXED_CONSTRUCTOR_VALUE, seedMember, seedShapeAt, staticSeedStep, seedMemberGetter, type ChildInputDestination, type ConstructorDestination, type SeedShape } from "./value/static-constructor-value.ts"
 import { resolveLocalGetterAsGo } from "./value/child-prop-value.ts"
 import { emitParsedExpressionAttr, emitSpreadAttr, emitStyleOrPresenceAttr, emitLiteralAttr, emitTemplateAttr, type ElementAttrHost } from "./attr/element-attrs.ts"
@@ -1055,7 +1056,18 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     )
   }
 
-  /** A nullable signal seeded whole from a prop flipped to `interface{}` for it (#3323). */
+  /** Refine the shared seed plan once Go can see the registered child shapes. */
+  private settleChildSeeds(ir: ComponentIR) {
+    const aliases = buildImportAliasMap(ir.metadata.imports ?? [])
+    const readsChildInput = childInputReadFilter(name => this.childComponentShapes.get(aliases.get(name) ?? name))
+    const sharedPlan = ir.metadata.ssrSeedPlan
+    if (!sharedPlan?.steps.length) return { ir, readsChildInput }
+    const ssrSeedPlan = { ...sharedPlan, steps: sharedPlan.steps.map(step => ({ ...step })) }
+    const authored = { ...ir, metadata: { ...ir.metadata, ssrSeedPlan } }
+    settleSsrSeedPlan(authored, readsChildInput)
+    return { ir: authored, readsChildInput }
+  }
+
   /** Generate template output for a component. */
   generate(ir: ComponentIR, options?: AdapterGenerateOptions): AdapterOutput {
     this.ensureCrossFileChildShapes(ir.metadata.imports)
@@ -1070,14 +1082,15 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     this.scope = BindingScope.EMPTY
     // Read before `primeCompileState` inlines the memo bodies, which turns
     // such a call into an unsupported node.
-    const authoredIr = ir
-    ir = this.primeCompileState(ir)
+    const originalSeedPlan = ir.metadata.ssrSeedPlan
+    const { ir: authoredIr, readsChildInput } = this.settleChildSeeds(ir)
+    ir = this.primeCompileState(authoredIr)
     this.prepareStateTypes(ir, [])
     // `===` / `!==` over an object or array (#3774, #3824 step 8).
     refuseNonPrimitiveStrictEquality(ir, this.state.operandTyping, this.state)
     // An inherited literal-const read in a value the server render computes off the emitter (#3813).
     const seedErrors: CompilerError[] = []
-    const seedSink = { errors: seedErrors, componentName: this.state.componentName }
+    const seedSink = { errors: seedErrors, componentName: this.state.componentName, readsChildInput }
     refuseInheritedConstServerReads(authoredIr, seedSink)
     // A server-read signal seed, memo body or const applying an operator no template lowers (#3981).
     refuseUnloweredOperators(authoredIr, seedSink)
@@ -1162,6 +1175,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     }
     this.state.derivedConstReadsByComponent.set(this.state.componentName, this.state.referencedDerivedConsts)
     const types = this.generateTypes(ir, true)
+    this.serverValueSettlements.recordUnreadRefinements(authoredIr.metadata.componentName, originalSeedPlan, authoredIr.metadata.ssrSeedPlan)
 
     if (this.state.errors.length > 0) {
       ir.errors.push(...this.state.errors)
@@ -2044,7 +2058,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     }
     // Prime identically to `generate()` so the standalone `generateTypes` entry
     // can't drift the structs (e.g. a `{...props}` bag field in one entry only).
-    ir = this.primeCompileState(ir)
+    ir = this.primeCompileState(preserveRenderReads ? ir : this.settleChildSeeds(ir).ir)
     const lines: string[] = []
 
     const componentName = ir.metadata.componentName

@@ -26,7 +26,11 @@ import { refuseConstructorValue } from '../value/static-constructor-value.ts'
 import {
   freeIdentifiers,
   childCallReadKeys,
-  childPropIsFunction,
+  childInputIsFunction,
+  classifyEventNamedChildInput,
+  isEventHandlerName,
+  type IRComponent,
+  type ServerReadWalkOptions,
   isFullyStaticLiteral,
   seedServerReads,
   templatePropValue,
@@ -159,6 +163,7 @@ export function lowerChildInputFields(
   const site: ChildCallSite = { host, child, ir, propFallbackVars, childShape, emit }
   call.paramFields.forEach(field => emit(field.name, field.goValue, field.coerce))
   for (const prop of call.props) {
+    if (handleEventNamedInput(site, prop, rowScope)) continue
     // A prop reading the row (`tone={o.tone}`) can't be evaluated here: the
     // constructor runs once, outside the row. It is delivered per row at
     // template time instead (`loopRowChildPropOverrides`), under the same
@@ -172,6 +177,17 @@ export function lowerChildInputFields(
     fields.push({ goField: childShape.restBagField, goValue: `map[string]any{${restBagEntries.join(', ')}}` })
   }
   return { fields, unlowered }
+}
+
+/** Event-named inputs are delivered once by the client as handlers. */
+function handleEventNamedInput(site: ChildCallSite, prop: IRProp, scope?: BindingScope): boolean {
+  const kind = classifyEventNamedChildInput(prop.name, prop.value, site.ir.metadata, scope)
+  if (kind === undefined) return false
+  if (kind === 'data' && !prop.clientOnly) {
+    refuseConstructorValue(site.host.ctx, prop.loc,
+      `Prop '${prop.name}' on <${site.child.name}> is an event-named child input delivered once as a handler. Rename the prop or use /* @client */.`)
+  }
+  return true
 }
 
 /** One field of the literal for `jsxName`, or its rest-bag entry. */
@@ -939,10 +955,24 @@ function callReadsInput(
   unregisteredReads = true,
 ): (name: string) => boolean {
   if (!shape) return () => unregisteredReads
-  const supplied = new Set(props.filter(prop => prop.value.kind !== 'spread').map(prop => prop.name))
-  const spread = props.some(prop => prop.value.kind === 'spread')
-  const reads = childCallReadKeys(shape.readFacts, supplied, spread)
+  const reads = childCallReadKeys(shape.readFacts, props)
   return name => reads.has(name)
+}
+
+/** Apply the constructor's call-site read decision to the seed walk. */
+export function childInputReadFilter(
+  childShape: ChildInputHost['childShape'],
+): NonNullable<ServerReadWalkOptions['readsChildInput']> {
+  const calls = new WeakMap<IRComponent, (name: string) => boolean>()
+  return ({ childCall, attrName, role }) => {
+    if (!childCall || attrName === undefined || role === 'spread') return true
+    let reads = calls.get(childCall)
+    if (!reads) {
+      reads = callReadsInput(childShape(childCall.name), childCall.props)
+      calls.set(childCall, reads)
+    }
+    return reads(attrName)
+  }
 }
 
 function refuseUnloweredChildProp(ctx: GoEmitContext, ir: ComponentIR, childName: string, prop: IRProp, loopRow: boolean): void {
@@ -976,7 +1006,7 @@ function isUndeliveredSsrData(host: ChildInputHost, prop: IRProp, childName: str
   const shape = host.childShape(childName)
   if (hasNoInputSlot(shape, prop.name)) return false
   if (prop.name.includes('-') && !routesToRestBag(shape, prop.name)) return false
-  return !childPropIsFunction(prop, ir.metadata, scope)
+  return !childInputIsFunction(prop.value.kind === 'expression' ? prop.value.parsed : undefined, ir.metadata, scope)
 }
 
 /**
@@ -1046,9 +1076,10 @@ function sourceRowReadFields(
   const needsInput = callReadsInput(childShape, nested.rowProps)
   const rowFields: SourceRowField[] = []
   for (const prop of nested.rowProps) {
-    if (prop.name === 'key' || hasNoInputSlot(childShape, prop.name)) continue
+    if (prop.name === 'key' || isEventHandlerName(prop.name) || hasNoInputSlot(childShape, prop.name)) continue
     if (!propReadsRow(prop, nested.rowScope)) continue
-    if (childPropIsFunction(prop, ir.metadata, nested.rowScope)) continue
+    const parsed = prop.value.kind === 'expression' ? prop.value.parsed : undefined
+    if (childInputIsFunction(parsed, ir.metadata, nested.rowScope)) continue
     const field = sourceRowField(prop, row, shape, childShape)
     if (field) rowFields.push(field)
     else if (needsInput(prop.name) && isUndeliveredSsrData(host, prop, nested.name, ir, nested.rowScope)) return null
