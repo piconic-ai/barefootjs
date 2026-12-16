@@ -41,7 +41,7 @@ interface SettledSeedSink extends SeedRefusalSink {
 export function refuseSettledSeeds(ir: ComponentIR, sink: SettledSeedSink): void {
   const plan = ir.metadata.ssrSeedPlan
   const steps = plan?.steps ?? []
-  const checked = plan?.refusals ?? collectSeedRefusals(ir, sink.readsChildInput)
+  const checked = plan?.refusals ?? collectSeedRefusals(ir, sink.readsChildInput).refusals
   const reported = new Set<number>()
   for (const { step: index, error } of checked) {
     const step = index === undefined ? undefined : steps[index]

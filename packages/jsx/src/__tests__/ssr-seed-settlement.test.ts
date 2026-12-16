@@ -62,6 +62,25 @@ test.each(cases)('$title', row => {
 })
 
 test.each([
+  { expression: '[R.toString, typeof props.n]', reason: 'operator', diagnostic: 'inherited-const' },
+  { expression: '[R.toString, [...props.rows]]', reason: 'array-element', diagnostic: 'inherited-const' },
+  { expression: '[R.toString, read()]', reason: 'uninlinable-call', diagnostic: 'inherited-const' },
+  { expression: '[typeof props.n, [...props.rows]]', reason: 'operator', diagnostic: 'operator' },
+  { expression: '[read(), bad()]', setup: 'const bad = () => [...props.rows];', reason: 'uninlinable-call', diagnostic: 'uninlinable-call' },
+  { expression: '[read(), bad()]', setup: 'const bad = () => [typeof props.n];', reason: 'operator', diagnostic: 'operator' },
+])('settles overlapping refusals for $expression as $reason', ({ expression, setup = '', reason, diagnostic }) => {
+  const ir = liveIR(
+    `function read(x = 1) { return x }; ${setup} const value = createMemo(() => ${expression})`,
+    render,
+    'const R = { k: 1 }',
+  )
+  const plan = ir.metadata.ssrSeedPlan!
+  const index = plan.steps.findIndex(step => step.name === 'value')
+  expect(plan.steps[index]).toMatchObject({ origin: 'memo', kind: 'refuse', reason })
+  expect(plan.refusals?.filter(refusal => refusal.step === index).map(refusal => refusal.reason)).toEqual([diagnostic])
+})
+
+test.each([
   { pass: 'iife', body: "const item = (() => { return 'x' })(); const [value] = createSignal(item)", jsx: render, name: 'item' },
   { pass: 'inherited-const', preamble: 'const REC = { x: 1 }', body: 'const item = REC.toString', jsx: '<p>{item}</p>', name: 'item' },
   { pass: 'prop-default', body: "const [seed] = createSignal('x'); const { label = seed() } = props", jsx: '<p>{label}</p>', name: 'label' },

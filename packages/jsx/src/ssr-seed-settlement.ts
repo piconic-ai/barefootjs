@@ -37,6 +37,16 @@ const refusalChecks = [
   ['prop-default', checkBlockedDefaults],
 ] satisfies [CheckedSeedRefuseReason, (ir: ComponentIR, sink: SeedRefusalCheck) => void][]
 
+// This precedence is part of the plan's serialized output.
+const refusalReasonPrecedence = [
+  'operator',
+  'uninlinable-call',
+  'array-element',
+  'iife',
+  'inherited-const',
+  'prop-default',
+] as const satisfies readonly CheckedSeedRefuseReason[]
+
 function collectReads(
   ir: ComponentIR,
   startsAt?: ServerReadWalkOptions['startsAt'],
@@ -126,25 +136,29 @@ export function collectSeedRefusals(
   readsChildInput?: ServerReadWalkOptions['readsChildInput'],
   reads = collectReads(ir, undefined, readsChildInput),
   defaults = appliedPropDefaults(ir.metadata).defaults,
-): CheckedSeedRefusal[] {
+) {
   const sink = refusalCheck(ir, readsChildInput, reads, defaults)
   const { errors } = sink
   const steps = ir.metadata.ssrSeedPlan?.steps ?? []
   const refusals: CheckedSeedRefusal[] = []
-  const reported = new Set<number>()
+  const reasons = new Map<number, Set<CheckedSeedRefuseReason>>()
   for (const [reason, check] of refusalChecks) {
     const from = errors.length
     check(ir, sink)
     for (const error of errors.slice(from)) {
       const step = owningSeed(steps, error, sink.owners.get(error))
       if (steps[step]?.kind === 'refuse') {
-        if (reported.has(step)) continue
-        reported.add(step)
+        const previous = reasons.get(step)
+        if (previous) {
+          previous.add(reason)
+          continue
+        }
+        reasons.set(step, new Set([reason]))
       }
       refusals.push({ reason, error, ...(step >= 0 && { step }) })
     }
   }
-  return refusals
+  return { refusals, reasons }
 }
 
 function owningSeed(steps: readonly SsrSeedStep[], error: CompilerError, owner?: Pick<ServerRead, 'kind' | 'name'>): number {
@@ -172,9 +186,12 @@ export function settleSsrSeedPlan(ir: ComponentIR, readsChildInput?: ServerReadW
       plan.steps[index] = { kind: 'unread', name, origin, ...(loc && { loc }) }
     }
   }
-  plan.refusals = collectSeedRefusals(ir, readsChildInput, reads, defaults)
-  for (const refusal of plan.refusals) {
-    const step = refusal.step === undefined ? undefined : plan.steps[refusal.step]
-    if (step?.kind === 'refuse') step.reason = refusal.reason
+  const { refusals, reasons } = collectSeedRefusals(ir, readsChildInput, reads, defaults)
+  plan.refusals = refusals
+  for (const [index, checked] of reasons) {
+    const step = plan.steps[index]
+    if (step?.kind === 'refuse') {
+      step.reason = refusalReasonPrecedence.find(reason => checked.has(reason)) ?? step.reason
+    }
   }
 }
