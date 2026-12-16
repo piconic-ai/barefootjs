@@ -45,14 +45,15 @@ import fs from 'node:fs'
 import { signalSecondBinding } from './signal-initializer.ts'
 import { observesWholePropsObject } from './props-object-whole-read.ts'
 import { separateSignalPropBindings, programWithSeparatedSource } from './signal-prop-name-collision.ts'
-import { isAssignmentTargetIdentifier, isTransparentWrapper } from './assignment-target.ts'
+import { isAssignmentTarget, isAssignmentTargetIdentifier, isTransparentWrapper } from './assignment-target.ts'
 import { addSourceReplacement, reconstructWithoutTypes } from './strip-types.ts'
 import { walkWithScope } from './scope/lexical-scope-walk.ts'
-import { isFunctionScope, isInvokedInPlace, runsInPlace } from './in-place-function.ts'
+import { isArrayIterationCallee, isFunctionScope, isInvokedInPlace, runsInPlace } from './in-place-function.ts'
 import { classifyValueUses } from './value-uses.ts'
 import { callsFunctionLiteralInPlace, repeatableAppliedArrowValue } from './applied-arrow.ts'
 import { expandModuleArraySpreads, recordModuleArraySpread } from './module-array-spread.ts'
 import { markIdentityBoundConstants, recordIdentityCandidate } from './const-identity.ts'
+import { staticConstValue, staticIndexKey } from './static-const-member.ts'
 
 // =============================================================================
 // TypeScript Program Creation
@@ -2542,6 +2543,11 @@ type ScopeOf = (name: string) => ts.Node | undefined
 type InPlaceWrite = { member: string | null; deep: boolean; escape?: true }
 type StatementWrite = 'assignment' | InPlaceWrite
 
+interface SharedValueUse {
+  literalOf: (root: ts.Identifier, value: ts.Expression, scopeOf: ScopeOf) => ParsedExpr | null
+  observeAlias: (root: ts.Identifier, value: ts.Expression, scopeOf: ScopeOf) => void
+}
+
 function collectStatementWrites(statement: ts.Node): StatementWrites {
   const writes: StatementWrites = { assigned: new Set(), mutated: new Map(), deep: new Set() }
   walkStatementWrites(statement, (id, write) => {
@@ -2560,23 +2566,23 @@ function collectStatementWrites(statement: ts.Node): StatementWrites {
 function walkStatementWrites(
   statement: ts.Node,
   visit: (id: ts.Identifier, write: StatementWrite, eager: boolean, scopeOf: ScopeOf) => void,
-  observeAlias?: (id: ts.Identifier, value: ts.Expression, scopeOf: ScopeOf) => void,
+  shared?: SharedValueUse,
 ): void {
   walkWithScope(statement, (id, _parent, shadowed, _isShadowed, scopeOf) => {
     if (isNonReferenceIdentifierPosition(id)) return
-    if (!observeAlias && (shadowed || !runsInPlace(id, statement))) return
-    const write = writeAt(id, observeAlias ? scopeOf : undefined, observeAlias)
-    if (write) visit(id, write, !observeAlias || runsInPlace(id, statement), scopeOf)
+    if (!shared && (shadowed || !runsInPlace(id, statement))) return
+    const write = writeAt(id, scopeOf, shared)
+    if (write) visit(id, write, !shared || runsInPlace(id, statement), scopeOf)
   })
 }
 
 function writeAt(
   id: ts.Identifier,
-  scopeOf: ScopeOf | undefined,
-  observeAlias: ((id: ts.Identifier, value: ts.Expression, scopeOf: ScopeOf) => void) | undefined,
+  scopeOf: ScopeOf,
+  shared: SharedValueUse | undefined,
 ): StatementWrite | null {
   if (isAssignmentTargetIdentifier(id)) return 'assignment'
-  return inPlaceWriteRootedAt(id, scopeOf, observeAlias)
+  return inPlaceWriteRootedAt(id, scopeOf, shared)
 }
 
 /**
@@ -2644,8 +2650,8 @@ export function rootIdentifierOf(expr: ts.Expression): string | null {
  */
 function inPlaceWriteRootedAt(
   root: ts.Identifier,
-  scopeOf?: ScopeOf,
-  observeAlias?: (id: ts.Identifier, value: ts.Expression, scopeOf: ScopeOf) => void,
+  scopeOf: ScopeOf,
+  shared?: SharedValueUse,
 ): InPlaceWrite | null {
   let chain: ts.Expression = root
   let member: string | null = null
@@ -2665,7 +2671,7 @@ function inPlaceWriteRootedAt(
     depth++
     chain = parent
   }
-  return writeThroughValue(root, chain, member, depth, scopeOf, observeAlias)
+  return writeThroughValue(root, chain, member, depth, scopeOf, shared)
 }
 
 function isMemberAccessOf(node: ts.Node, receiver: ts.Expression): node is ts.PropertyAccessExpression | ts.ElementAccessExpression {
@@ -2687,62 +2693,129 @@ function writeThroughValue(
   value: ts.Expression,
   member: string | null,
   depth: number,
-  scopeOf?: ScopeOf,
-  observeAlias?: (id: ts.Identifier, value: ts.Expression, scopeOf: ScopeOf) => void,
+  scopeOf: ScopeOf,
+  shared?: SharedValueUse,
 ): InPlaceWrite | null {
   // A slot assignment or delete changes the object one access up.
-  if (depth > 0 && isMemberWriteTarget(value)) return { member, deep: depth > 1 }
-  if (scopeOf) observeAlias?.(root, value, scopeOf)
-  const callWrite = callWriteOf(value, scopeOf)
-  if (!callWrite) return null
-  return { member, deep: depth > 0, escape: callWrite === 'escape' ? true : undefined }
+  if (depth > 0 && isMemberWrite(value)) {
+    return { member, deep: depth > 1 }
+  }
+  const call = argumentCall(value)
+  if (call && isMutatingCallTarget(call, value, scopeOf)) return { member, deep: depth > 0 }
+  if (!shared) return null
+  // A resolved scalar cannot carry a reference to the object it came from.
+  const literal = shared.literalOf(root, value, scopeOf)
+  if (isStaticScalar(literal, scopeOf)) return null
+  const escapes = sharedValueEscapes(root, value, literal, scopeOf, shared.observeAlias)
+  return escapes ? { member, deep: depth > 0, escape: true } : null
 }
 
 const READ_ONLY_CALLS = new Set([
-  'Object.keys', 'Object.values', 'Object.entries', 'Object.freeze',
-  'JSON.stringify', 'Array.isArray', 'structuredClone',
+  'Object.keys', 'Object.freeze', 'JSON.stringify', 'Array.isArray', 'structuredClone',
 ])
+const MEMBER_COPY_CALLS = new Set(['Object.values', 'Object.entries'])
 const MUTATING_CALLS = new Set([
   'Object.assign', 'Object.defineProperty', 'Object.setPrototypeOf', 'Reflect.set',
 ])
 
-function globalCalleeName(expr: ts.Expression, scopeOf?: ScopeOf): string | undefined {
+function globalCalleeName(expr: ts.Expression, scopeOf: ScopeOf): string | undefined {
   const callee = unwrapJsxTransparent(expr)
-  if (ts.isIdentifier(callee) && !scopeOf?.(callee.text)) return callee.text
+  if (ts.isIdentifier(callee) && !scopeOf(callee.text)) return callee.text
   if (!ts.isPropertyAccessExpression(callee) && !ts.isElementAccessExpression(callee)) return
   const namespace = unwrapJsxTransparent(callee.expression)
-  if (!ts.isIdentifier(namespace) || scopeOf?.(namespace.text)) return
+  if (!ts.isIdentifier(namespace) || scopeOf(namespace.text)) return
   const member = memberAccessKey(callee)
   if (member !== null) return `${namespace.text}.${member}`
 }
 
-function callWriteOf(value: ts.Expression, scopeOf?: ScopeOf): 'target' | 'escape' | undefined {
+function argumentCall(value: ts.Expression): ts.CallExpression | ts.NewExpression | undefined {
   const argument = ts.isSpreadElement(value.parent) ? value.parent : value
   const call = argument.parent
-  if ((!ts.isCallExpression(call) && !ts.isNewExpression(call)) || call.expression === argument) return
-  const args = call.arguments
-  if (!args?.includes(argument)) return
+  if ((ts.isCallExpression(call) || ts.isNewExpression(call)) && call.arguments?.includes(argument)) return call
+}
+
+function isMutatingCallTarget(call: ts.CallExpression | ts.NewExpression, value: ts.Expression, scopeOf: ScopeOf): boolean {
   const name = globalCalleeName(call.expression, scopeOf)
-  if (name && MUTATING_CALLS.has(name)) return args[0] === argument ? 'target' : undefined
-  if (!scopeOf) return
-  // A replacer/transfer option can run code or change state.
-  if (name && READ_ONLY_CALLS.has(name) && args.length === 1) return
-  return 'escape'
+  const first = call.arguments?.[0]
+  return !!name && MUTATING_CALLS.has(name) && (first === value || first === value.parent)
 }
 
-function isAssignmentOperator(kind: ts.SyntaxKind): boolean {
-  return kind >= ts.SyntaxKind.FirstAssignment && kind <= ts.SyntaxKind.LastAssignment
+function isStaticScalar(value: ParsedExpr | null, scopeOf: ScopeOf): boolean {
+  if (!value) return false
+  if (value.kind === 'literal') return true
+  if (value.kind === 'identifier') return value.name === 'undefined' && !scopeOf('undefined')
+  return staticIndexKey(value) !== null && value.kind === 'unary'
 }
 
-/** `target` is the left of an assignment, an update operand, or a deleted member. */
-function isMemberWriteTarget(target: ts.Expression): boolean {
-  const parent = target.parent
-  if (ts.isDeleteExpression(parent)) return true
-  if (ts.isBinaryExpression(parent)) return parent.left === target && isAssignmentOperator(parent.operatorToken.kind)
-  if (ts.isPrefixUnaryExpression(parent) || ts.isPostfixUnaryExpression(parent)) {
-    return parent.operator === ts.SyntaxKind.PlusPlusToken || parent.operator === ts.SyntaxKind.MinusMinusToken
+function allScalarMembers(value: ParsedExpr | null, scopeOf: ScopeOf): boolean {
+  if (value?.kind === 'array-literal') return value.elements.every(item => isStaticScalar(item, scopeOf))
+  return value?.kind === 'object-literal' && value.properties.every(property =>
+    property.kind === 'prop' && property.key !== '__proto__' && isStaticScalar(property.value, scopeOf),
+  )
+}
+
+/** Follow containers that can carry the original object, or one of its members, to a write or an escape. */
+function sharedValueEscapes(
+  root: ts.Identifier,
+  value: ts.Expression,
+  literal: ParsedExpr | null,
+  scopeOf: ScopeOf,
+  observeAlias: SharedValueUse['observeAlias'],
+): boolean {
+  const scalarMembers = allScalarMembers(literal, scopeOf)
+  for (let current: ts.Expression | undefined = value; current; current = nextSharedValue(current, scopeOf)) {
+    const original = current === value
+    if (!original && isCopiedValueWrite(current, scopeOf)) return true
+    if (original && scalarMembers && copiesOnlyMembers(current, scopeOf)) return false
+    observeAlias(root, current, scopeOf)
+    if (isUnknownCallArgument(current, scopeOf)) return true
   }
   return false
+}
+
+function isCopiedValueWrite(value: ts.Expression, scopeOf: ScopeOf): boolean {
+  if (isMemberWrite(value)) return true
+  const call = argumentCall(value)
+  return !!call && isMutatingCallTarget(call, value, scopeOf)
+}
+
+function isMemberWrite(value: ts.Expression): boolean {
+  const parent = value.parent
+  if (isMemberAccessOf(parent, value) && isMutatingMethodCallee(parent, memberAccessKey(parent))) return true
+  const target = unwrapJsxTransparent(value)
+  return (ts.isPropertyAccessExpression(target) || ts.isElementAccessExpression(target)) &&
+    (ts.isDeleteExpression(parent) || isAssignmentTarget(value))
+}
+
+function copiesOnlyMembers(value: ts.Expression, scopeOf: ScopeOf): boolean {
+  const parent = value.parent
+  if (ts.isVariableDeclaration(parent) && parent.initializer === value && !ts.isIdentifier(parent.name)) return true
+  if (ts.isSpreadAssignment(parent) || ts.isSpreadElement(parent) && ts.isArrayLiteralExpression(parent.parent)) return true
+  const call = argumentCall(value)
+  const name = call && globalCalleeName(call.expression, scopeOf)
+  return !!name && (MEMBER_COPY_CALLS.has(name) || name === 'Object.assign')
+}
+
+function isUnknownCallArgument(value: ts.Expression, scopeOf: ScopeOf): boolean {
+  const call = argumentCall(value)
+  if (!call) return false
+  const name = globalCalleeName(call.expression, scopeOf)
+  if (!name) return true
+  if (MUTATING_CALLS.has(name) || MEMBER_COPY_CALLS.has(name)) return false
+  // A replacer/transfer option can run code or change state.
+  return !READ_ONLY_CALLS.has(name) || call.arguments?.length !== 1
+}
+
+function nextSharedValue(value: ts.Expression, scopeOf: ScopeOf): ts.Expression | undefined {
+  const parent = value.parent
+  if (isTransparentWrapper(parent) || isMemberAccessOf(parent, value)) return parent
+  if (ts.isArrayLiteralExpression(parent)) return parent
+  if (ts.isSpreadElement(parent) && ts.isArrayLiteralExpression(parent.parent)) return parent.parent
+  if (ts.isSpreadAssignment(parent) || ts.isPropertyAssignment(parent) && parent.initializer === value ||
+      ts.isShorthandPropertyAssignment(parent) && parent.name === value) return parent.parent
+  const call = argumentCall(value)
+  const name = call && globalCalleeName(call.expression, scopeOf)
+  if (name && (MEMBER_COPY_CALLS.has(name) || name === 'Object.assign' || name === 'Object.freeze')) return call
 }
 
 // =============================================================================
@@ -5997,11 +6070,26 @@ interface WriteBinding {
   moduleDestructure?: ts.VariableDeclaration
 }
 
-function aliasNames(value: ts.Expression): string[] {
+function aliasDeclaration(value: ts.Expression): ts.VariableDeclaration | undefined {
   const parent = value.parent
-  if (ts.isVariableDeclaration(parent) && parent.initializer === value) {
+  if (ts.isVariableDeclaration(parent) && parent.initializer === value) return parent
+}
+
+function iterationCallback(value: ts.Expression): ts.ArrowFunction | ts.FunctionExpression | undefined {
+  const access = value.parent
+  if (!isMemberAccessOf(access, value) || !isArrayIterationCallee(access)) return
+  const call = access.parent
+  if (!ts.isCallExpression(call) || call.expression !== access || !call.arguments[0]) return
+  const callback = unwrapJsxTransparent(call.arguments[0])
+  if (ts.isArrowFunction(callback) || ts.isFunctionExpression(callback)) return callback
+}
+
+function aliasNames(value: ts.Expression): string[] {
+  const declaration = aliasDeclaration(value)
+  const parent = value.parent
+  if (declaration) {
     const names: string[] = []
-    addBindingNames(parent.name, names)
+    addBindingNames(declaration.name, names)
     return names
   }
   if (ts.isBinaryExpression(parent) && parent.operatorToken.kind === ts.SyntaxKind.EqualsToken &&
@@ -6020,8 +6108,9 @@ function isTopLevelDestructure(node: ts.Node, sourceFile: ts.SourceFile): node i
  * A possibly shared initializer is retained as an edge even across later
  * assignments, so conditional aliasing conservatively invalidates the source.
  */
-function collectAliasedBindingWrites(sourceFile: ts.SourceFile) {
+function collectAliasedBindingWrites(ctx: AnalyzerContext) {
   const scopes = new Map<ts.Node, Map<string, WriteBinding>>()
+  const { sourceFile } = ctx
   const bindingAt = (scope: ts.Node, name: string): WriteBinding => {
     let bindings = scopes.get(scope)
     if (!bindings) scopes.set(scope, bindings = new Map())
@@ -6029,29 +6118,57 @@ function collectAliasedBindingWrites(sourceFile: ts.SourceFile) {
     if (!binding) bindings.set(name, binding = { sources: new Set(), sites: new Set() })
     return binding
   }
+  const moduleConstants = ctx.localConstants.filter(constant => constant.isModule)
+  const shared: SharedValueUse = {
+    literalOf: (root, value, scopeOf) => {
+      const scope = scopeOf(root.text)
+      const constants = scope === sourceFile ? moduleConstants : scope === ctx.componentNode?.body ? ctx.localConstants : null
+      if (!constants) return null
+      return staticConstValue(tsNodeToParsedExpr(value), constants, () => false)
+    },
+    observeAlias: (root, value, scopeOf) => {
+      const sourceScope = scopeOf(root.text)
+      if (!sourceScope) return
+      const source = bindingAt(sourceScope, root.text)
+      linkWriteAliases(value, scopeOf, sourceFile, source, bindingAt)
+    },
+  }
   walkStatementWrites(sourceFile, (id, write, eager, scopeOf) => {
     const scope = scopeOf(id.text)
     if (!scope) return
     const binding = bindingAt(scope, id.text)
     binding.sites.add({ id, write, eager, binding })
-  }, (id, value, scopeOf) => {
-    const sourceScope = scopeOf(id.text)
-    if (!sourceScope) return
-    for (const alias of aliasNames(value)) {
-      const aliasScope = scopeOf(alias)
-      if (!aliasScope) continue
-      const binding = bindingAt(aliasScope, alias)
-      binding.sources.add(bindingAt(sourceScope, id.text))
-      const declaration = value.parent
-      if (aliasScope === sourceFile && isTopLevelDestructure(declaration, sourceFile)) {
-        binding.moduleDestructure = declaration
-      }
-    }
-  })
+  }, shared)
   for (const bindings of scopes.values()) {
     for (const binding of bindings.values()) propagateAliasWrites(binding)
   }
   return scopes
+}
+
+function linkWriteAliases(
+  value: ts.Expression,
+  scopeOf: ScopeOf,
+  sourceFile: ts.SourceFile,
+  source: WriteBinding,
+  bindingAt: (scope: ts.Node, name: string) => WriteBinding,
+): void {
+  const callback = iterationCallback(value)
+  const parameter = callback?.parameters[0]
+  if (callback && parameter) {
+    const names: string[] = []
+    addBindingNames(parameter.name, names)
+    for (const name of names) bindingAt(callback, name).sources.add(source)
+  }
+  const declaration = aliasDeclaration(value)
+  for (const alias of aliasNames(value)) {
+    const aliasScope = scopeOf(alias)
+    if (!aliasScope) continue
+    const binding = bindingAt(aliasScope, alias)
+    binding.sources.add(source)
+    if (declaration && aliasScope === sourceFile && isTopLevelDestructure(declaration, sourceFile)) {
+      binding.moduleDestructure = declaration
+    }
+  }
 }
 
 function propagateAliasWrites(binding: WriteBinding): void {
@@ -6086,7 +6203,7 @@ function changesBindingValue(constant: ConstantInfo, binding: WriteBinding, site
 function markMutatedModuleConstants(ctx: AnalyzerContext): void {
   const constants = ctx.localConstants.filter(c => c.isModule || isAggregateLet(c))
   if (constants.length === 0) return
-  const scopes = collectAliasedBindingWrites(ctx.sourceFile)
+  const scopes = collectAliasedBindingWrites(ctx)
   const statements = new Set<ts.Node>()
   const eagerSites = new Set<BindingWriteSite>()
   for (const constant of constants) {
