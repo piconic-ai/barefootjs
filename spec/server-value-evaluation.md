@@ -65,14 +65,14 @@ step has exactly one kind:
 | `static` | The plan carries the strict JSON seed. Previously constant seeds containing JS `undefined` use the stash’s lossless undefined-member encoding, marked on the step. | The adapter seeds the value and lowers nothing. |
 | `derived` | A supported shape whose free names are all in scope. | The adapter lowers the expression. Its emitter may refuse. |
 | `unread` | An unlowerable seed has no transitive server read (`walkServerReads`). | The adapter keeps the stash seed where it already uses one. |
-| `refuse` | An unlowerable seed with a reason and a declaration location when available. | Each template adapter records one BF101 at the declaration, reusing a legacy BF101 when it already identifies the same declaration. |
+| `refuse` | An unlowerable seed with a reason and a declaration location when available. | Each template adapter records one BF101 at the declaration using the plan’s reason and diagnostic details. |
 
 From metadata alone, `computeSsrSeedPlan` classifies unlowerable seeds as `refuse`
 using the cause table below. The compiler settles that plan on the live render IR.
 The walk records server reads on `static` and `derived` steps and classifies the
 remaining seeds as `unread` when unreachable. A read seed with a proven static value
-becomes `static` as before. A seed that remains `refuse` takes the first legacy
-pass reason attributed to its declaration, if any.
+becomes `static` as before. A seed that remains `refuse` takes the first checked reason attributed to its
+declaration, if any, together with the original diagnostic and remedy.
 
 One `derived` step also settles as `static`: a server-read memo that is a getter or a
 projection of the value a getter returns (`createMemo(() => entry())`, `() => rows()[0].n`)
@@ -93,11 +93,11 @@ The new diagnostics explain the empty server value and suggest computing the val
 in the backend and passing it as a prop. They also offer `/* @client */` when no
 child prop reads the binding.
 
-The widening pass retries `out-of-scope-free` specifically. The legacy reasons, in
-precedence order, are `operator`, `uninlinable-call`, `array-element`, `iife`,
-`inherited-const`, and `prop-default`. The recorder keeps the first legacy diagnostic
-when several passes report the same settled refusal. A hand-built IR with no settled plan keeps the metadata-only adapter
-fallback and receives no diagnostic from the recorder.
+The widening pass retries `out-of-scope-free` specifically. Settlement also checks
+inherited members, operators, uninlinable calls, array elements, const IIFEs and
+blocked prop defaults. It records the first matching diagnostic for each refused
+step. The reporter uses that record directly, so the adapter and ledger share
+the same diagnostic object.
 
 The form summary memos settle as `static`, the data-table filter and selection
 memos as `derived`, and the calendar boundary memos as `refuse: statement-body`.
@@ -117,14 +117,12 @@ Calendar, Chart, Date Picker and Toggle Group now refuse with BF101 across the
 nine template adapters. XYFlow already refused on eight and now also refuses on
 Go. Hono continues to compile all five components.
 
-**Refusals without a step.** Some of today's BF101s have no declaration in the plan.
-Examples include a const IIFE, a const inherited from a parent, a prop default applied
-nowhere, and an unsupported operator in an inline child prop
-(`<Child v={a.localeCompare(b)} />`). The legacy passes still emit these diagnostics.
-When they are consolidated, the unit of refusal is a source expression. A site refusal
-carries the same record as a step refusal, with no step attached. Each pass is retired
-only when tests pin its site refusals, including the inline child-prop operator, on the
-unchanged message.
+**Refusals outside the seed steps.** Some diagnostics belong to an expression
+read by the template or to an ordinary declaration. A const IIFE, a blocked prop
+default and an inline child prop (for example, `<Child v={typeof x} />`) do not have
+seed steps. A literal container const also needs a check of the member paths the
+template actually reads. The same settlement walk records these diagnostics at
+their source locations. The shared reporter emits them alongside seed refusals.
 
 ### The strict evaluator's invariant
 
@@ -202,9 +200,9 @@ constructor selected a value for the static declaration before its zero-value fa
   per-compile record (`serverValueSettlements`, keyed by component, origin and name) that
   the seed paths fill, so the test never matches template text;
 - `refuse`: the final errors contain the attributed BF101 object. The shared recorder
-  runs after the six passes, outside the memo lowering rollback region. Ownership
-  matches the declaration's file, line and column, then the legacy diagnostic owner
-  prefix. Settled refusals leave no ledger holes.
+  reads the plan's diagnostic records outside the memo lowering rollback region.
+  The ledger gets the owning step directly from the plan. Settled refusals leave no
+  ledger holes.
 - `unread` and `env-reader`: the ledger requires no outcome.
 - Missing required outcomes are holes. Go's static and derived constructor fallbacks
   account for the remaining holes.
@@ -319,11 +317,11 @@ are tracked in S5a-5b-2.
 | Update registry, pins, escape twins and locks (S5a-5b-2) | pending |
 | Remove the five DSL rollbacks; one shared `derived` walker (S5b) | implemented |
 | Go constructor rule (S5c) | not started |
-| Fold the six refusal passes into `refuse` reasons (S5d) | not started |
+| Fold declaration refusals into the settled plan (S5d-1) | implemented with diagnostics preserved for expressions and declarations outside the seed steps |
 | Sibling routes: markup const inlining, the nested-arrow rewriter, reassignment support | not started |
 | Graduate the `silent` registry entries of this class | not started |
 
-When S5d lands this table is updated; when the last `silent` entry of the class is
+When the last `silent` entry of the class is
 gone, the status line at the top changes to **implemented**.
 
 ### Module data in derived seeds

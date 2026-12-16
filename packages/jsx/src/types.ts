@@ -2150,7 +2150,7 @@ export interface SignalInfo {
    * The parse of `initialValue` when `parsed` leaves it out and it is, at its
    * root, an operator no template lowers (`createSignal(typeof props.x)`, an
    * `unsupported` node with an `operator`). Read only by the server-read
-   * refusal of such operators (`refuseUnloweredOperators`).
+   * refusal of such operators (`checkUnsupportedOperators`).
    */
   unparsedValue?: ParsedExpr
   /**
@@ -2378,7 +2378,7 @@ export interface MemoInfo {
    * an operator no template lowers at the root of an expression body or of a
    * block body's single `return` (`() => { return typeof props.x }`). Read
    * only by the server-read refusal of such operators
-   * (`refuseUnloweredOperators`); never lowered.
+   * (`checkUnsupportedOperators`); never lowered.
    */
   unparsedValue?: ParsedExpr
   /**

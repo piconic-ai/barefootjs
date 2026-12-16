@@ -2,13 +2,6 @@ import type { SsrSeedPlan, SsrSeedStep } from './ssr-seed-plan.ts'
 import type { CompilerError, IRMetadata, SourceLocation } from './types.ts'
 
 type Step = Exclude<SsrSeedStep, { kind: 'env-reader' }>
-/** Match a diagnostic to its declaration, with the legacy signal/memo owner fallback. */
-export function refusalOwner<T extends Pick<Step, 'name' | 'origin' | 'loc'>>(steps: T[], error: CompilerError): T | undefined {
-  const { file, start } = error.loc
-  return steps.find(({ loc }) => loc?.file === file && loc.start.line === start.line && loc.start.column === start.column) ??
-    steps.find(step => error.message.startsWith(`${step.origin === 'memo' ? 'Memo' : 'Signal'} '${step.name}' `))
-}
-
 type Outcome = 'seeded' | 'lowered' | 'unread' | 'dropped'
 type ServerReadStep = Extract<Step, { kind: 'refuse' }>
   | (Extract<Step, { kind: 'static' | 'derived' }> & { serverRead: true })
@@ -69,13 +62,5 @@ export class ServerValueSettlements extends Map<string, Settlement> {
     const assignment = failed ? '' : text
     this.record(component, step, assignment ? 'lowered' : 'dropped', errors, from)
     return assignment
-  }
-
-  recordPassErrors(metadata: IRMetadata, errors: CompilerError[], from: number) {
-    const steps = metadata.ssrSeedPlan?.steps.filter((s): s is Step => s.kind !== 'env-reader') ?? []
-    for (const error of errors.slice(from)) {
-      const step = refusalOwner(steps, error)
-      if (step) this.record(metadata.componentName, step, 'dropped', [error], 0)
-    }
   }
 }

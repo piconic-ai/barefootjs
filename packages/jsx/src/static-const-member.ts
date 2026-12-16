@@ -13,7 +13,7 @@
  * but its prototype has (`REC['toString']`, `QS['map']`) reads a function
  * in JS, which no template can render; that read is `inherited`, and
  * `spellStaticConstMember` refuses it with BF101 where the adapter spells
- * it; `refuseInheritedConstServerReads` does for a value the server render
+ * it; `checkLiteralConstReads` does for a value the server render
  * computes without an emitter.
  */
 

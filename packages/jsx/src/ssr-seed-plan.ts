@@ -47,8 +47,7 @@ import { keepsDeclaredValue, templatePropReadParams } from './props-binding.ts'
 import { encodeUndefinedMembers, evaluateSeeds, holdsUnresolved, UNDEFINED_SENTINEL, type SeedEvaluation } from './ssr-defaults.ts'
 import { localCallBodies, type LocalCallBindings } from './local-call-body.ts'
 import { propDefaultResolver, type PropDefaultBindings, type ResolvedPropDefault } from './prop-default-resolution.ts'
-import type { LegacySeedRefuseReason } from './ssr-seed-settlement.ts'
-import { isElidedFactoryGetter, type IRMetadata, type ParamInfo, type SourceLocation } from './types.ts'
+import { isElidedFactoryGetter, type CompilerError, type IRMetadata, type ParamInfo, type SourceLocation } from './types.ts'
 
 type SeedRefuseCause =
   | 'unsupported-shape' | 'unanalyzable-free-set' | 'out-of-scope-free'
@@ -63,7 +62,15 @@ const refusalReasons = {
   'elided-getter': 'unsupported-shape',
 } as const satisfies Record<SeedRefuseCause, string>
 
-export type SeedRefuseReason = LegacySeedRefuseReason | typeof refusalReasons[SeedRefuseCause]
+export type CheckedSeedRefuseReason = 'operator' | 'uninlinable-call' | 'array-element' | 'iife' | 'inherited-const' | 'prop-default'
+export type SeedRefuseReason = CheckedSeedRefuseReason | typeof refusalReasons[SeedRefuseCause]
+
+export interface CheckedSeedRefusal {
+  reason: CheckedSeedRefuseReason
+  error: CompilerError
+  /** Index of the declaration in the plan, when the diagnostic has a seed step. */
+  step?: number
+}
 
 type SeedBindingStep = { name: string; origin: 'signal' | 'memo' | 'prop'; loc?: SourceLocation }
 type RefusalDetails = { frees?: string[]; shape?: string }
@@ -90,7 +97,7 @@ type SeedCandidate = Exclude<SsrSeedStep, { kind: 'unread' | 'refuse' }>
  *   earlier prop's template variable.
  * - `static`: the strict value, stored in the stash for each render.
  * - `unread`: an unlowerable seed with no transitive server read.
- * - `refuse`: an unlowerable seed with a cause-based or legacy-pass reason.
+ * - `refuse`: an unlowerable seed with a cause-based or checked reason.
  *   The binding still enters scope for later steps. Template adapters report BF101.
  */
 export type SsrSeedStep = { loc?: SourceLocation } & (
@@ -119,6 +126,8 @@ export interface SsrSeedPlan {
    */
   baseScope: string[]
   steps: SsrSeedStep[]
+  /** Ordered diagnostics whose wording comes from an authored expression or declaration. */
+  refusals?: CheckedSeedRefusal[]
   /** Constructor inputs whose binding substitution would be lost by folding the step. */
   staticSignalInputs?: Record<string, { parsed: ParsedExpr; frees: string[] }>
 }
@@ -882,7 +891,7 @@ export function inDefaultReadOrder(
   return ordered
 }
 
-/** Classify seeds from metadata. Render reads and legacy reasons are settled on the live IR. */
+/** Classify seeds from metadata. Render reads and diagnostics are settled on the live IR. */
 export function computeSsrSeedPlan(metadata: IRMetadata): SsrSeedPlan {
   // A prop is in scope by its bare name only where the component binds it
   // so: a destructured parameter, or a `(props)`-arg component's body

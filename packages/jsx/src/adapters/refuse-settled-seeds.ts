@@ -1,13 +1,13 @@
-import { refusalOwner } from '../server-value-settlements.ts'
+import type { SeedRefusalSink } from './seed-refusal-check.ts'
+import type { ServerValueSettlements } from '../server-value-settlements.ts'
 import type { SsrSeedStep } from '../ssr-seed-plan.ts'
-import { seedServerReads } from '../ssr-seed-settlement.ts'
+import { collectSeedRefusals, seedServerReads } from '../ssr-seed-settlement.ts'
 import type { CompilerError, ComponentIR } from '../types.ts'
-import type { UnappliedPropDefaultSink } from './unapplied-prop-default.ts'
 
 type BindingStep = Exclude<SsrSeedStep, { kind: 'env-reader' }>
 type RefusedStep = Extract<BindingStep, { kind: 'refuse' }>
 
-const legacyReasons = {
+const checkedReasonDetails = {
   operator: 'an operator no template can lower',
   'uninlinable-call': 'a call no template can inline',
   'array-element': 'an array element no template can lower',
@@ -29,35 +29,29 @@ function refusalDetail(step: RefusedStep): string {
     case 'unsupported-shape':
       return 'uses an expression shape no template can compute' + (step.shape ? ` (${step.shape}).` : '.')
     default:
-      return `uses ${legacyReasons[step.reason]}.`
+      return `uses ${checkedReasonDetails[step.reason]}.`
   }
 }
 
-/** Keep the first legacy BF101 when several passes report one refused step. */
-function retainLegacyRefusals(steps: BindingStep[], errors: CompilerError[]): Set<RefusedStep> {
-  const reported = new Set<RefusedStep>()
-  const retained = errors.filter(error => {
-    if (error.code !== 'BF101' || error.severity !== 'error') return true
-    const owner = refusalOwner(steps, error)
-    if (owner?.kind !== 'refuse') return true
-    if (reported.has(owner)) return false
-    reported.add(owner)
-    return true
-  })
-  if (retained.length !== errors.length) errors.splice(0, errors.length, ...retained)
-  return reported
+interface SettledSeedSink extends SeedRefusalSink {
+  readonly settlements?: ServerValueSettlements
 }
 
-/** Report each settled refusal whose declaration has no retained BF101. */
-export function refuseSettledSeeds(ir: ComponentIR, sink: UnappliedPropDefaultSink): void {
-  const steps = ir.metadata.ssrSeedPlan?.steps.filter(step => step.kind !== 'env-reader') ?? []
-  const refused = steps.filter(step => step.kind === 'refuse')
-  if (!refused.length) return
-
-  const reported = retainLegacyRefusals(steps, sink.errors)
+/** Report the plan's checked diagnostics and any remaining cause-based refusals. */
+export function refuseSettledSeeds(ir: ComponentIR, sink: SettledSeedSink): void {
+  const plan = ir.metadata.ssrSeedPlan
+  const steps = plan?.steps ?? []
+  const checked = plan?.refusals ?? collectSeedRefusals(ir, sink.readsChildInput).refusals
+  const reported = new Set<number>()
+  for (const { step: index, error } of checked) {
+    const step = index === undefined ? undefined : steps[index]
+    if (index !== undefined) reported.add(index)
+    report(sink, error, step)
+  }
+  const pending = steps.filter((step, index): step is RefusedStep => step.kind === 'refuse' && !reported.has(index))
+  if (!pending.length) return
   const childReads = seedServerReads(ir, position => position.childProp === true, sink.readsChildInput)
-  for (const step of refused) {
-    if (reported.has(step)) continue
+  for (const step of pending) {
     const owner = step.origin === 'memo' ? 'Memo' : 'Signal'
     const backend = 'To render this value on the server, compute the value in the backend and pass it as a prop.'
     const error: CompilerError = {
@@ -73,6 +67,13 @@ export function refuseSettledSeeds(ir: ComponentIR, sink: UnappliedPropDefaultSi
             escape: [{ kind: 'client-directive' }],
           },
     }
-    sink.errors.push(error)
+    report(sink, error, step)
+  }
+}
+
+function report(sink: SettledSeedSink, error: CompilerError, step?: SsrSeedStep): void {
+  sink.errors.push(error)
+  if (step && step.kind !== 'env-reader') {
+    sink.settlements?.record(sink.componentName, step, 'dropped', [error], 0)
   }
 }
