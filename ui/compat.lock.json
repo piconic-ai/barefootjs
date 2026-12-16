@@ -20876,6 +20876,116 @@
           }
         }
       },
+      "module-let-reassigned-const-read-destructuring-write": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        }
+      },
       "module-let-reassigned-const-read-escape": {
         "blade": {
           "kind": "refusal",
@@ -21097,6 +21207,116 @@
         }
       },
       "module-let-reassigned-const-read-text": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        }
+      },
+      "module-let-reassigned-const-read-values-alias": {
         "blade": {
           "kind": "refusal",
           "codes": [
@@ -31847,6 +32067,10 @@
         "description": "a module destructure aliases a nested object modified during initialization",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/module-let-reassigned-const-read-destructured-alias.ts"
       },
+      "module-let-reassigned-const-read-destructuring-write": {
+        "description": "a module destructuring assignment writes a member of a literal object",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/module-let-reassigned-const-read-destructuring-write.ts"
+      },
       "module-let-reassigned-const-read-escape": {
         "description": "a module object passed to an opaque call can be changed before render",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/module-let-reassigned-const-read-escape.ts"
@@ -31858,6 +32082,10 @@
       "module-let-reassigned-const-read-text": {
         "description": "a const snapshots a reassigned module let for a text read",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/module-let-reassigned-const-read-text.ts"
+      },
+      "module-let-reassigned-const-read-values-alias": {
+        "description": "Object.values returns references to nested objects modified during module initialization",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/module-let-reassigned-const-read-values-alias.ts"
       },
       "namespace-import-primitive": {
         "description": "A reactive primitive called through a namespace import refuses with BF013",
@@ -34035,9 +34263,11 @@
         "module-let-reassigned-const-read-condition",
         "module-let-reassigned-const-read-delete",
         "module-let-reassigned-const-read-destructured-alias",
+        "module-let-reassigned-const-read-destructuring-write",
         "module-let-reassigned-const-read-escape",
         "module-let-reassigned-const-read-object",
-        "module-let-reassigned-const-read-text"
+        "module-let-reassigned-const-read-text",
+        "module-let-reassigned-const-read-values-alias"
       ],
       "adapters": [
         "hono"
@@ -34796,9 +35026,11 @@
         "module-let-reassigned-const-read-condition",
         "module-let-reassigned-const-read-delete",
         "module-let-reassigned-const-read-destructured-alias",
+        "module-let-reassigned-const-read-destructuring-write",
         "module-let-reassigned-const-read-escape",
         "module-let-reassigned-const-read-object",
-        "module-let-reassigned-const-read-text"
+        "module-let-reassigned-const-read-text",
+        "module-let-reassigned-const-read-values-alias"
       ],
       "adapters": [
         "blade",

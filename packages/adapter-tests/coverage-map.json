@@ -16513,6 +16513,21 @@
         "text"
       ]
     },
+    "module-const-scalar-member-argument": {
+      "kinds": [
+        "call",
+        "identifier",
+        "literal",
+        "member",
+        "object-literal"
+      ],
+      "axes": [
+        "literal:number"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
     "module-const-shadow-sibling-component": {
       "kinds": [
         "binary",
@@ -17218,6 +17233,20 @@
         "text"
       ]
     },
+    "module-let-reassigned-const-read-destructuring-write": {
+      "kinds": [
+        "identifier",
+        "literal",
+        "member",
+        "object-literal"
+      ],
+      "axes": [
+        "literal:number"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
     "module-let-reassigned-const-read-escape": {
       "kinds": [
         "identifier",
@@ -17264,6 +17293,20 @@
       "kinds": [
         "identifier",
         "literal"
+      ],
+      "axes": [
+        "literal:number"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "module-let-reassigned-const-read-values-alias": {
+      "kinds": [
+        "identifier",
+        "literal",
+        "member",
+        "object-literal"
       ],
       "axes": [
         "literal:number"
