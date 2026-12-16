@@ -1,5 +1,5 @@
 // Which declarations the server render reads hold an array literal with an
-// element no template lowers (`refuseUnloweredArrayElements`, #3954), against
+// element no template lowers (`array-element seed refusals`, #3954), against
 // IR built by the real pipeline. The rendered contract is pinned by the
 // conformance fixtures `destructure-default-spread-*`.
 
@@ -9,7 +9,7 @@ import { buildMetadata } from '../compiler'
 import { parseExpression, stringifyParsedExpr } from '../expression-parser'
 import { jsxToIR } from '../jsx-to-ir'
 import { computedConstContext, inlineComputedConsts } from '../adapters/computed-const'
-import { refuseUnloweredArrayElements } from '../adapters/unlowered-array-element'
+import { seedRefusalErrors } from './seed-refusal-assertions'
 import type { CompilerError, ComponentIR } from '../types'
 
 function irFor(body: string): ComponentIR {
@@ -31,8 +31,7 @@ function refused(body: string): string[] {
 }
 
 function errorsOf(body: string): CompilerError[] {
-  const errors: CompilerError[] = []
-  refuseUnloweredArrayElements(irFor(body), { errors, componentName: 'C' })
+  const errors = seedRefusalErrors(irFor(body), 'array-element')
   expect(errors.every(e => e.code === 'BF101')).toBe(true)
   return errors
 }
@@ -42,7 +41,7 @@ function escapes(body: string): string[][] {
   return errorsOf(body).map(e => (e.suggestion?.escape ?? []).map(x => x.kind))
 }
 
-describe('refuseUnloweredArrayElements', () => {
+describe('array-element seed refusals', () => {
   test.each([
     ["[...b, 'z']", '[...b, "z"].length'],
     ["[[...b], 'z']", '[[...b], "z"].length'],
@@ -85,7 +84,6 @@ describe('refuseUnloweredArrayElements', () => {
   })
 
   test('a module-scope declaration is out of scope', () => {
-    const errors: CompilerError[] = []
     const ctx = analyzeComponent(`
       'use client'
       import { createMemo } from '@barefootjs/client'
@@ -96,7 +94,7 @@ describe('refuseUnloweredArrayElements', () => {
         return <p>{n()}</p>
       }
     `, 'C.tsx', 'C')
-    refuseUnloweredArrayElements({ version: '0.1', metadata: buildMetadata(ctx), root: jsxToIR(ctx)!, errors: [] }, { errors, componentName: 'C' })
+    const errors = seedRefusalErrors({ version: '0.1', metadata: buildMetadata(ctx), root: jsxToIR(ctx)!, errors: [] }, 'array-element')
     expect(errors).toEqual([])
   })
 

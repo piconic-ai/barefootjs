@@ -1,5 +1,5 @@
 // Which values the server render reads apply an operator no template lowers
-// (`refuseUnloweredOperators`, #3981), against IR built by the real
+// (`operator seed refusals`, #3981), against IR built by the real
 // pipeline. The rendered contract is pinned by the conformance fixtures of
 // the `server-read-unlowered-operator` limitation.
 
@@ -7,7 +7,7 @@ import { describe, test, expect } from 'bun:test'
 import { analyzeComponent } from '../analyzer'
 import { buildMetadata } from '../compiler'
 import { jsxToIR } from '../jsx-to-ir'
-import { refuseUnloweredOperators } from '../adapters/unlowered-operator'
+import { seedRefusalErrors } from './seed-refusal-assertions'
 import { parseExpression, unloweredOperator } from '../expression-parser'
 import type { CompilerError, ComponentIR } from '../types'
 
@@ -25,8 +25,7 @@ function irFor(body: string, moduleScope = ''): ComponentIR {
 }
 
 function errorsOf(body: string, moduleScope = ''): CompilerError[] {
-  const errors: CompilerError[] = []
-  refuseUnloweredOperators(irFor(body, moduleScope), { errors, componentName: 'C' })
+  const errors = seedRefusalErrors(irFor(body, moduleScope), 'operator')
   expect(errors.every(e => e.code === 'BF101')).toBe(true)
   return errors
 }
@@ -65,7 +64,7 @@ describe('unloweredOperator', () => {
   })
 })
 
-describe('refuseUnloweredOperators', () => {
+describe('operator seed refusals', () => {
   test('reading a sibling of a stored callback does not read its captured const', () => {
     expect(errorsOf(`
       const c = { x: typeof [] }

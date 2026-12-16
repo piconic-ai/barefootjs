@@ -1,71 +1,35 @@
 /**
- * BF101 for a value the server render reads that applies an operator no
- * template lowers (#3981): `typeof x`, `a ** b`, a bitwise or shift
- * operator, `~x`, `k in o`, `o instanceof C` (`unloweredOperator`).
- *
- * Written in markup, such an operator is refused by the emitter that spells
- * it (the support check refuses the same operators). A signal's seed, a
- * memo's body, a const's initializer and a called function's returned
- * expression are computed apart from any emitter: the SSR seed plan
- * classifies them opaque, the static evaluator has no value for the
- * operator, and Go's constructor leaves the value out. The value then
- * renders empty, or `0`, where JS renders the computed one. This is the
- * refusal for those declarations, and for a child prop's value, which Go's
- * constructor drops the same way.
- *
- * Only a declaration the server render reads is refused, however it is
- * reached (`walkServerReads`), and within its expression only what its
- * evaluation runs (`walkEvaluated`): an operator in a callback handed to a
- * call is refused, one in a function stored and never called is not. A
- * `/* @client *\/` read and an event handler read none. A memo whose value
- * has no `parsed` tree is read from its `unparsedValue` (an object-literal
- * body, a single `return`); a const object literal only through the members
- * a template position reads, since a template inlines the member it reads.
+ * An inline child prop has no seed step. For a literal const inlined from a
+ * template position, the BF101 depends on the member paths that are read.
+ * A seed or memo computes the whole value of the const it reads.
  */
-
 import { evaluatedWalkContext, walkEvaluated, type EvaluatedAt, type EvaluatedWalkContext } from '../evaluated-expr-walk.ts'
 import { unloweredOperator, type ParsedExpr } from '../expression-parser.ts'
-import { isEventHandlerName } from '../event-handler-name.ts'
 import { BindingScope } from '../scope/binding-scope.ts'
-import { walkServerReads, type ServerRead } from '../server-read-walk.ts'
-import { walkTemplatePositions } from '../template-position-walk.ts'
+import type { ServerRead } from '../server-read-walk.ts'
 import { evaluateSeeds, UNRESOLVED } from '../ssr-defaults.ts'
 import type { ComponentIR, SourceLocation } from '../types.ts'
-import { childPropReads } from './unlowered-array-element.ts'
-import type { UninlinableSeedCallSink } from './uninlinable-seed-call.ts'
+import { recordSeedRefusal, seedSubject, type SeedRefusalCheck } from './seed-refusal-check.ts'
 
-/** Record BF101 for each declaration the server render reads that applies an operator no template lowers. */
-export function refuseUnloweredOperators(ir: ComponentIR, sink: UninlinableSeedCallSink): void {
-  const readByProp = childPropReads(ir, sink.readsChildInput)
+export function checkUnsupportedOperators(ir: ComponentIR, check: SeedRefusalCheck): void {
   const ctx = evaluatedWalkContext(ir.metadata, { component: BindingScope.EMPTY, module: BindingScope.EMPTY })
-  const component = BindingScope.forComponent(ir.metadata.propsObjectName ?? null)
   const sources: ReadSource[] = []
-  walkTemplatePositions(ir.root, position => {
-    const { expr, scope, attrName, loc, role } = position
-    if (position.childCall && sink.readsChildInput && !sink.readsChildInput(position)) return
-    if (attrName !== undefined && isEventHandlerName(attrName)) return
-    const at: EvaluatedAt = { scope: scope ?? component, from: 'component' }
+  for (const { expr, scope, attrName, loc, role } of check.positions) {
+    const at: EvaluatedAt = { scope, from: 'component' }
     sources.push({ expr, at, whole: false })
-    // A child prop's value is computed apart from any emitter too (Go's
-    // constructor drops it); markup positions are refused by their emitters.
-    if (role !== 'prop') return
+    if (role !== 'prop') continue
     const node = firstUnloweredOperator(expr, at, ctx)
-    if (node !== null) recordChildProp(attrName, operatorText(node), loc, sink)
-  }, component)
-  const reads: ServerRead[] = []
-  walkServerReads(ir, read => reads.push(read), { readsChildInput: sink.readsChildInput })
+    if (node !== null) recordChildProp(attrName, operatorText(node), loc, check)
+  }
+  checkReadOperators(ir, check, sources, ctx)
+}
+
+function checkReadOperators(ir: ComponentIR, check: SeedRefusalCheck, sources: ReadSource[], ctx: EvaluatedWalkContext): void {
+  const { reads } = check
   const unparsed = unparsedValues(ir)
   const valueOf = (read: ServerRead): ParsedExpr | undefined =>
     read.expr ?? (read.kind === 'signal' || read.kind === 'memo' ? unparsed.get(read.name) : undefined)
-  // A signal seed or a memo body is computed apart from any emitter, from
-  // the whole of each const it reads: a const it reads counts as read whole.
-  for (const read of reads) {
-    const value = valueOf(read)
-    if (value) sources.push({ expr: value, at: { scope: BindingScope.EMPTY, from: read.scope }, whole: read.kind === 'signal' || read.kind === 'memo' })
-  }
-  const literalConsts = literalConstNames(reads)
-  const constPaths = readPathsByName(sources, literalConsts, ctx)
-  for (const name of untreedConstReads(ir, reads, literalConsts, valueOf)) constPaths.set(name, [...(constPaths.get(name) ?? []), []])
+  const constPaths = operatorReadPaths(ir, reads, sources, ctx, valueOf)
   for (const read of reads) {
     // A module-scope declaration is out of scope, as for the array-element refusal.
     if (read.scope === 'module') continue
@@ -77,8 +41,28 @@ export function refuseUnloweredOperators(ir: ComponentIR, sink: UninlinableSeedC
     // signal or memo is computed whole, or not at all.
     const reached = read.kind === 'const' && isLiteralContainer(value) ? nodesAtPaths(value, constPaths.get(read.name) ?? []) : [value]
     const node = firstOf(reached, e => firstUnloweredOperator(e, at, ctx))
-    if (node !== null) record(read, operatorText(node), !readByProp(read), sink)
+    if (node !== null) record(read, operatorText(node), !check.readByChild(read), check)
   }
+}
+
+function operatorReadPaths(
+  ir: ComponentIR,
+  reads: readonly ServerRead[],
+  positions: ReadSource[],
+  ctx: EvaluatedWalkContext,
+  valueOf: (read: ServerRead) => ParsedExpr | undefined,
+): Map<string, ReadPath[]> {
+  const sources = [...positions]
+  // A signal seed or a memo body is computed apart from any emitter, from
+  // the whole of each const it reads: a const it reads counts as read whole.
+  for (const read of reads) {
+    const value = valueOf(read)
+    if (value) sources.push({ expr: value, at: { scope: BindingScope.EMPTY, from: read.scope }, whole: read.kind === 'signal' || read.kind === 'memo' })
+  }
+  const literalConsts = literalConstNames(reads)
+  const constPaths = readPathsByName(sources, literalConsts, ctx)
+  for (const name of untreedConstReads(ir, reads, literalConsts, valueOf)) constPaths.set(name, [...(constPaths.get(name) ?? []), []])
+  return constPaths
 }
 
 /**
@@ -252,44 +236,24 @@ function firstUnloweredOperator(expr: ParsedExpr, at: EvaluatedAt, ctx: Evaluate
   return found
 }
 
-const SUBJECT: Record<ServerRead['kind'], (name: string) => string> = {
-  signal: name => `Signal '${name}' is seeded from`,
-  memo: name => `Memo '${name}' computes`,
-  const: name => `'${name}' is initialized from`,
-  function: name => `Function '${name}' returns`,
-}
-
 function operatorText(node: ParsedExpr): string {
   return `\`${unloweredOperator(node)}\``
 }
 
 const FIX = 'Pre-compute the value in the backend and pass it as a prop'
 
-function record(read: ServerRead, operator: string, deferrable: boolean, sink: UninlinableSeedCallSink): void {
+function record(read: ServerRead, operator: string, deferrable: boolean, sink: SeedRefusalCheck): void {
   const { name } = read
   const message =
-    `${SUBJECT[read.kind](name)} an expression applying ${operator}, which no template lowers. ` +
+    `${seedSubject[read.kind](name)} an expression applying ${operator}, which no template lowers. ` +
     `The server render would show '${name}' empty where JS shows the computed value.`
-  push(message, read.loc, deferrable ? name : null, sink)
+  const escape = deferrable ? `${FIX}, or defer the reads of '${name}' to the client with /* @client */.` : undefined
+  recordSeedRefusal(sink, read, message, FIX + '.', escape)
 }
 
-function recordChildProp(prop: string | undefined, operator: string, loc: SourceLocation, sink: UninlinableSeedCallSink): void {
+function recordChildProp(prop: string | undefined, operator: string, loc: SourceLocation, sink: SeedRefusalCheck): void {
   const message =
     `Child prop${prop === undefined ? '' : ` '${prop}'`} is passed an expression applying ${operator}, which no template lowers. ` +
     'The child would render it empty where JS renders the computed value.'
-  push(message, loc, null, sink)
-}
-
-/** Record one BF101; `deferred` names the declaration whose reads `/* @client *\/` defers, `null` where it defers nothing. */
-function push(message: string, loc: SourceLocation, deferred: string | null, sink: UninlinableSeedCallSink): void {
-  if (sink.errors.some(e => e.code === 'BF101' && e.message === message && e.loc.start.line === loc.start.line && e.loc.start.column === loc.start.column)) return
-  sink.errors.push({
-    code: 'BF101',
-    severity: 'error',
-    message,
-    loc,
-    suggestion: deferred
-      ? { message: `${FIX}, or defer the reads of '${deferred}' to the client with /* @client */.`, escape: [{ kind: 'client-directive' }] }
-      : { message: `${FIX}.` },
-  })
+  recordSeedRefusal(sink, loc, message, FIX + '.')
 }

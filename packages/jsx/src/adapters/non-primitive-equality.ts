@@ -30,7 +30,7 @@ import { appliedPropDefaults } from '../ssr-seed-plan.ts'
 import { walkTemplatePositions } from '../template-position-walk.ts'
 import type { ComponentIR, CompilerError, SourceLocation } from '../types.ts'
 import type { OperandTyping, ScopedOperandTyping } from './operand-typing.ts'
-import { propsReadFrom } from './unapplied-prop-default.ts'
+import { propsReadFrom } from '../ssr-seed-settlement.ts'
 import { isNullishTest, mayHoldObject } from './primitive-plan.ts'
 
 /** Where a template adapter records the refusal. */

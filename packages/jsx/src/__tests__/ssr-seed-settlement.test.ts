@@ -1,10 +1,8 @@
 import { expect, test } from 'bun:test'
 import { TestAdapter } from '../adapters/test-adapter'
 import { compileJSX } from '../compiler'
-import { refuseInheritedConstServerReads } from '../adapters/inherited-const-server-read'
-import { refuseUnappliedPropDefaults } from '../adapters/unapplied-prop-default'
-import { refuseUnloweredIifeConsts } from '../adapters/unlowered-iife-const'
-import type { CompilerError, ComponentIR } from '../types'
+import { seedRefusalErrors } from './seed-refusal-assertions'
+import type { ComponentIR } from '../types'
 
 function liveIR(body: string, jsx: string, preamble = ''): ComponentIR {
   const adapter = new TestAdapter()
@@ -64,15 +62,14 @@ test.each(cases)('$title', row => {
 })
 
 test.each([
-  { pass: 'iife', run: refuseUnloweredIifeConsts, body: "const item = (() => { return 'x' })(); const [value] = createSignal(item)", jsx: render, name: 'item' },
-  { pass: 'inherited-const', run: refuseInheritedConstServerReads, preamble: 'const REC = { x: 1 }', body: 'const item = REC.toString', jsx: '<p>{item}</p>', name: 'item' },
-  { pass: 'prop-default', run: refuseUnappliedPropDefaults, body: "const [seed] = createSignal('x'); const { label = seed() } = props", jsx: '<p>{label}</p>', name: 'label' },
-])('$pass outside the plan still reports at its declaration', row => {
+  { pass: 'iife', body: "const item = (() => { return 'x' })(); const [value] = createSignal(item)", jsx: render, name: 'item' },
+  { pass: 'inherited-const', preamble: 'const REC = { x: 1 }', body: 'const item = REC.toString', jsx: '<p>{item}</p>', name: 'item' },
+  { pass: 'prop-default', body: "const [seed] = createSignal('x'); const { label = seed() } = props", jsx: '<p>{label}</p>', name: 'label' },
+] as const)('$pass outside the plan still reports at its declaration', row => {
   const ir = liveIR(row.body, row.jsx, row.preamble)
   const loc = ir.metadata.localConstants?.find(c => c.name === row.name)?.loc
   expect(loc).toBeDefined()
-  const errors: CompilerError[] = []
-  row.run(ir, { errors, componentName: ir.metadata.componentName })
+  const errors = seedRefusalErrors(ir, row.pass)
   expect(errors).toMatchObject([{ code: 'BF101', loc }])
   expect(ir.metadata.ssrSeedPlan?.steps.some(s => s.name === row.name)).toBe(false)
 })

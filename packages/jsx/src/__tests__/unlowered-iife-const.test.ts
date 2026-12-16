@@ -1,7 +1,7 @@
 // A module const initialized by calling a function literal in place (#4022):
 // which ones the analyzer records as the body they return
 // (`repeatableAppliedArrowValue`), and which ones the server render reads
-// and `refuseUnloweredIifeConsts` refuses, against IR built by the real
+// and `iife seed refusals` refuses, against IR built by the real
 // pipeline. The rendered contract is pinned by the conformance fixtures
 // `module-const-iife-*` and `component-const-iife`.
 
@@ -9,7 +9,7 @@ import { describe, test, expect } from 'bun:test'
 import { analyzeComponent } from '../analyzer'
 import { buildMetadata } from '../compiler'
 import { jsxToIR } from '../jsx-to-ir'
-import { refuseUnloweredIifeConsts } from '../adapters/unlowered-iife-const'
+import { seedRefusalErrors } from './seed-refusal-assertions'
 import type { CompilerError, ComponentIR, ConstantInfo } from '../types'
 
 function irFor(moduleDecls: string, body: string): ComponentIR {
@@ -41,8 +41,7 @@ function constantOfComponent(params: string, body: string): ConstantInfo {
 }
 
 function errorsOf(moduleDecls: string, body: string): CompilerError[] {
-  const errors: CompilerError[] = []
-  refuseUnloweredIifeConsts(irFor(moduleDecls, body), { errors, componentName: 'C' })
+  const errors = seedRefusalErrors(irFor(moduleDecls, body), 'iife')
   expect(errors.every(e => e.code === 'BF101')).toBe(true)
   return errors
 }
@@ -207,7 +206,7 @@ describe('a const initialized by an applied zero-param arrow', () => {
   })
 })
 
-describe('refuseUnloweredIifeConsts', () => {
+describe('iife seed refusals', () => {
   const block = `const B = (() => { return { k: 'v' } })()`
 
   test('a module const the server render reads, in text, an attribute and a child prop', () => {

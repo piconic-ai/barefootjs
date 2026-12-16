@@ -1,7 +1,7 @@
 // What a computed destructure default stands for once the declarations it
 // reads are resolved (`appliedPropDefaults`), the SSR seed plan's prop steps
 // built from it, and the refusal of a default no template can apply
-// (`refuseUnappliedPropDefaults`), against IR built by the real pipeline.
+// (`prop-default seed refusals`), against IR built by the real pipeline.
 // The rendered output is pinned by the conformance fixtures
 // `destructure-default-local-const*`, `destructure-default-param-module-scope`
 // and `destructure-default-reads-signal`.
@@ -12,8 +12,8 @@ import { buildMetadata } from '../compiler'
 import { stringifyParsedExpr } from '../expression-parser'
 import { jsxToIR } from '../jsx-to-ir'
 import { appliedPropDefaults, computeSsrSeedPlan } from '../ssr-seed-plan'
-import { refuseUnappliedPropDefaults } from '../adapters/unapplied-prop-default'
-import type { CompilerError, ComponentIR } from '../types'
+import { seedRefusalErrors } from './seed-refusal-assertions'
+import type { ComponentIR } from '../types'
 
 function irFor(body: string, signature = 'props: { a?: string; b?: string; c?: string }', preamble = ''): ComponentIR {
   const ctx = analyzeComponent(`
@@ -44,8 +44,7 @@ function propSteps(ir: ComponentIR): string[] {
 }
 
 function refusals(ir: ComponentIR): string[] {
-  const errors: CompilerError[] = []
-  refuseUnappliedPropDefaults(ir, { errors, componentName: 'C' })
+  const errors = seedRefusalErrors(ir, 'prop-default')
   return errors.map(e => `${e.code} ${/^The default of prop '(\w+)' reads ([^,]+(?:, '[^']+')*), which/.exec(e.message)?.slice(1).join(' <- ')}`)
 }
 
@@ -133,7 +132,7 @@ describe('appliedPropDefaults', () => {
   })
 })
 
-describe('refuseUnappliedPropDefaults', () => {
+describe('prop-default seed refusals', () => {
   const BLOCKED = `
       const [s] = createSignal('q')
       const L = s() + '!'
@@ -166,8 +165,7 @@ describe('refuseUnappliedPropDefaults', () => {
 
   test('claims the /* @client */ escape unless a child prop reads the prop', () => {
     const claims = (body: string) => {
-      const errors: CompilerError[] = []
-      refuseUnappliedPropDefaults(irFor(body), { errors, componentName: 'C' })
+      const errors = seedRefusalErrors(irFor(body), 'prop-default')
       return errors.map(e => e.suggestion?.escape?.map(x => x.kind) ?? [])
     }
     expect(claims(`${BLOCKED}

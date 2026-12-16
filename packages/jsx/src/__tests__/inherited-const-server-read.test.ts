@@ -1,5 +1,5 @@
 // Which inherited literal-const reads (`R.toString`) the server render of a
-// component performs (`refuseInheritedConstServerReads`), against IR built by
+// component performs (`inherited-const seed refusals`), against IR built by
 // the real pipeline. The rendered contract is pinned by the conformance
 // fixtures `module-const-inherited-key*`.
 
@@ -7,7 +7,7 @@ import { describe, test, expect } from 'bun:test'
 import { analyzeComponent } from '../analyzer'
 import { buildMetadata } from '../compiler'
 import { jsxToIR } from '../jsx-to-ir'
-import { refuseInheritedConstServerReads } from '../adapters/inherited-const-server-read'
+import { seedRefusalErrors } from './seed-refusal-assertions'
 import type { CompilerError, ComponentIR } from '../types'
 
 const R = `const R = { k: 'v' }`
@@ -32,13 +32,12 @@ function refused(body: string, preamble = ''): string[] {
 }
 
 function errorsOf(ir: ComponentIR): CompilerError[] {
-  const errors: CompilerError[] = []
-  refuseInheritedConstServerReads(ir, { errors, componentName: 'C' })
+  const errors = seedRefusalErrors(ir, 'inherited-const')
   expect(errors.every(e => e.code === 'BF101')).toBe(true)
   return errors
 }
 
-describe('refuseInheritedConstServerReads', () => {
+describe('inherited-const seed refusals', () => {
   test('a read in each kind of server-rendered position', () => {
     expect(refused(`${R}; return <p>{${READ}}</p>`)).toEqual(['`R.toString`'])
     expect(refused(`${R}; return <p data-a={R['valueOf'] ? 'y' : 'n'}>t</p>`)).toEqual(['`R.valueOf`'])

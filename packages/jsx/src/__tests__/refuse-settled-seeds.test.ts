@@ -4,6 +4,8 @@ import { GoTemplateAdapter } from '../../../adapter-go-template/src/adapter'
 import { refuseSettledSeeds } from '../adapters/refuse-settled-seeds'
 import { TestAdapter } from '../adapters/test-adapter'
 import { compileJSX } from '../compiler'
+import { ServerValueSettlements } from '../server-value-settlements'
+import { settleSsrSeedPlan } from '../ssr-seed-settlement'
 import type { TemplateAdapter } from '../adapters/interface'
 import type { CompilerError, ComponentIR } from '../types'
 
@@ -68,7 +70,7 @@ for (const [name, makeAdapter] of adapters) {
     expect(errors[0]!.suggestion?.escape).toEqual([{ kind: 'client-directive' }])
   })
 
-  test(`${name} keeps one diagnostic when two legacy passes report the same declaration`, () => {
+  test(`${name} keeps one diagnostic when two checks refuse the same declaration`, () => {
     const errors = compile(makeAdapter(), 'let id = 0; const item = () => ({ id: ++id }); const [value] = createSignal([item()])', '<p>{value().length}</p>')
     expect(errors).toHaveLength(1)
     expect(errors[0]!.message).toContain('`++`')
@@ -95,8 +97,8 @@ for (const [name, makeAdapter] of adapters) {
   })
 }
 
-function emptyComponentIR(): ComponentIR {
-  const result = compileJSX('export function Demo() { return <p /> }', 'Demo.tsx', {
+function componentIR(source = 'export function Demo() { return <p /> }'): ComponentIR {
+  const result = compileJSX(source, 'Demo.tsx', {
     adapter: new TestAdapter(),
     outputIR: true,
   })
@@ -104,15 +106,15 @@ function emptyComponentIR(): ComponentIR {
 }
 
 test('hand-built metadata can omit the settled plan', () => {
-  const ir = emptyComponentIR()
+  const ir = componentIR()
   delete ir.metadata.ssrSeedPlan
   const errors: CompilerError[] = []
   refuseSettledSeeds(ir, { componentName: 'Demo', errors })
   expect(errors).toEqual([])
 })
 
-test('a missing declaration location falls back to the component and supports legacy owner matching', () => {
-  const ir = emptyComponentIR()
+test('a missing declaration location falls back to the component', () => {
+  const ir = componentIR()
   ir.metadata.ssrSeedPlan = { baseScope: [], steps: [
     { kind: 'refuse', name: 'value', origin: 'memo', reason: 'operator' },
   ] }
@@ -121,8 +123,26 @@ test('a missing declaration location falls back to the component and supports le
   refuseSettledSeeds(ir, sink)
   expect(errors).toMatchObject([{ code: 'BF101', loc: ir.root.loc }])
   expect(errors[0]!.message).toContain('an operator no template can lower')
+})
 
-  errors[0]!.loc = { ...ir.root.loc, file: 'legacy.tsx' }
-  refuseSettledSeeds(ir, sink)
-  expect(errors).toHaveLength(1)
+test('a checked diagnostic belongs to its plan step even when the step has no location', () => {
+  const ir = componentIR(`'use client'
+import { createMemo } from '@barefootjs/client'
+export function Demo(props: { n: number }) {
+  const value = createMemo(() => typeof props.n)
+  return <p>{value()}</p>
+}`)
+  delete ir.metadata.ssrSeedPlan!.steps[0]!.loc
+  settleSsrSeedPlan(ir)
+
+  const errors: CompilerError[] = []
+  const settlements = new ServerValueSettlements()
+  refuseSettledSeeds(ir, { componentName: 'Demo', errors, settlements })
+  expect(errors).toMatchObject([{
+    code: 'BF101',
+    loc: { file: 'Demo.tsx', start: { line: 4 } },
+    message: "Memo 'value' computes an expression applying `typeof`, which no template lowers. " +
+      "The server render would show 'value' empty where JS shows the computed value.",
+  }])
+  expect(settlements.get('Demo.memo:value')).toMatchObject({ outcome: 'refused', error: errors[0] })
 })
