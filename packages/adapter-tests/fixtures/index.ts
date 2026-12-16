@@ -1879,6 +1879,9 @@ import { fixture as moduleLetReassignedConstReadControl } from './module-let-rea
 import { fixture as moduleLetReassignedConstReadComponentLet } from './module-let-reassigned-const-read-component-let'
 import { fixture as moduleLetReassignedConstReadHandler } from './module-let-reassigned-const-read-handler'
 import { fixture as moduleLetReassignedConstReadDelete } from './module-let-reassigned-const-read-delete'
+import { fixture as moduleConstScalarMemberArgument } from './module-const-scalar-member-argument'
+import { fixture as moduleLetReassignedConstReadDestructuringWrite } from './module-let-reassigned-const-read-destructuring-write'
+import { fixture as moduleLetReassignedConstReadValuesAlias } from './module-let-reassigned-const-read-values-alias'
 import { fixture as moduleLetReassignedConstReadAlias } from './module-let-reassigned-const-read-alias'
 import { fixture as moduleLetReassignedConstReadEscape } from './module-let-reassigned-const-read-escape'
 import { fixture as moduleLetReassignedConstReadChild } from './module-let-reassigned-const-read-child'
@@ -3630,6 +3633,9 @@ export const jsxFixtures: JSXFixture[] = [
   moduleLetReassignedConstReadComponentLet,
   moduleLetReassignedConstReadHandler,
   moduleLetReassignedConstReadDelete,
+  moduleConstScalarMemberArgument,
+  moduleLetReassignedConstReadDestructuringWrite,
+  moduleLetReassignedConstReadValuesAlias,
   moduleLetReassignedConstReadAlias,
   moduleLetReassignedConstReadEscape,
   moduleLetReassignedConstReadChild,

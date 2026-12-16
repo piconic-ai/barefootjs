@@ -16,8 +16,10 @@ export default defineLimitation({
     'module-let-reassigned-const-read-condition',
     'module-let-reassigned-const-read-delete',
     'module-let-reassigned-const-read-destructured-alias',
+    'module-let-reassigned-const-read-destructuring-write',
     'module-let-reassigned-const-read-escape',
     'module-let-reassigned-const-read-object',
     'module-let-reassigned-const-read-text',
+    'module-let-reassigned-const-read-values-alias',
   ],
 })

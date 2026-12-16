@@ -310,9 +310,11 @@ describe('e2e quarantine citations', () => {
       'module-let-reassigned-const-read-condition': moduleWriteRefusals,
       'module-let-reassigned-const-read-delete': moduleWriteRefusals,
       'module-let-reassigned-const-read-destructured-alias': moduleWriteRefusals,
+      'module-let-reassigned-const-read-destructuring-write': moduleWriteRefusals,
       'module-let-reassigned-const-read-escape': moduleWriteRefusals,
       'module-let-reassigned-const-read-object': moduleWriteRefusals,
       'module-let-reassigned-const-read-text': moduleWriteRefusals,
+      'module-let-reassigned-const-read-values-alias': moduleWriteRefusals,
     },
   }
   const fixtureRows = new Map(

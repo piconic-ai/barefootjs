@@ -18,6 +18,8 @@ export const conformancePins: ConformancePins = {
   'module-let-reassigned-const-read-text': [{ code: 'BF101', severity: 'error', unescapable: true, limitation: 'module-let-reassigned-const-read' }],
   'module-let-reassigned-const-read-delete': [{ code: 'BF101', severity: 'error', unescapable: true, limitation: 'module-let-reassigned-const-read' }],
   'module-let-reassigned-const-read-destructured-alias': [{ code: 'BF101', severity: 'error', unescapable: true, limitation: 'module-let-reassigned-const-read' }],
+  'module-let-reassigned-const-read-destructuring-write': [{ code: 'BF101', severity: 'error', unescapable: true, limitation: 'module-let-reassigned-const-read' }],
+  'module-let-reassigned-const-read-values-alias': [{ code: 'BF101', severity: 'error', unescapable: true, limitation: 'module-let-reassigned-const-read' }],
   'module-let-reassigned-const-read-alias': [{ code: 'BF101', severity: 'error', unescapable: true, limitation: 'module-let-reassigned-const-read' }],
   'module-let-reassigned-const-read-escape': [{ code: 'BF101', severity: 'error', unescapable: true, limitation: 'module-let-reassigned-const-read' }],
   'module-let-reassigned-const-read-child': [{ code: 'BF101', severity: 'error', unescapable: true, limitation: 'module-let-reassigned-const-read' }],
