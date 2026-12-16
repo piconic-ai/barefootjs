@@ -1,16 +1,18 @@
 import { expect, test } from 'bun:test'
+import { normalizeHTML } from '../../../adapter-tests/src/html-normalize'
 import { compileFixtureJSX, registerFixtureSiblingShapes } from '../../../adapter-tests/src/harness-program'
 import { GoTemplateAdapter } from '../adapter'
+import { renderGoTemplateComponent } from '../test-render'
 
-const compile = (body: string, declarations = '') => {
+const compile = (body: string, declarations = '', adapter = new GoTemplateAdapter()) => {
   const source = `'use client'
 import { createMemo, createSignal } from '@barefootjs/client'
 ${declarations}
-export function Parent(props: { word: string; key: 'a' | 'b' }) {
+export function Parent(props: { word: string; key: 'a' | 'b'; label?: string; onPick?: () => void }) {
   ${body}
 }
 `
-  return compileFixtureJSX(source, 'parent.tsx', { adapter: new GoTemplateAdapter() })
+  return compileFixtureJSX(source, 'parent.tsx', { adapter })
 }
 
 const child = 'function Child({ value }: { value: string }) { return <p>{value}</p> }'
@@ -109,15 +111,55 @@ export function Parent() {
   expect(types).not.toContain('"reset":')
 })
 
-test('refuses an unsupported event-like prop read as ordinary child data', () => {
-  const declarations = 'function Child(props: { onDuty: string }) { return <p>{props.onDuty}</p> }'
-  const { errors } = compile("return <Child onDuty={props.word.split('-')[0]} />", declarations)
-  expect(errors).toHaveLength(1)
-  expect(errors[0]).toMatchObject({
+const eventChild = 'function Child({ onPick }: { onPick?: () => unknown }) { return <button onClick={onPick}>Pick</button> }'
+
+test.each([
+  ['nullish fallback', '', 'props.onPick ?? (() => {})'],
+  ['logical fallback', '', 'props.onPick || (() => {})'],
+  ['conditional', '', 'props.word ? props.onPick : (() => {})'],
+  ['bound function', 'const pick = () => {}', 'pick.bind(null)'],
+  ['function getter', 'const [pick] = createSignal(() => props.onPick)', 'pick()'],
+  ['memo relaying a function getter', "const [pick] = createSignal(() => props.word ?? ''); const relay = createMemo(() => pick())", 'relay()'],
+  ['function-valued initializer', 'const [pick] = createSignal(makePick())', 'pick()'],
+  ['arbitrary call', '', 'makePick()'],
+  ['custom split getter', 'const custom = { split: () => [() => {}] }; const [pick] = createSignal(custom.split()[0])', 'pick()'],
+  ['opaque index', 'const callbacks = [() => {}]', 'callbacks[1n]'],
+  ['opaque member', '', "props.word.split('-')[0]"],
+])('delivers an event-named %s on the client', (_shape, setup, expression) => {
+  const result = compile(`${setup}
+  return <Child onPick={${expression}} />`, `const makePick = () => () => {}
+${eventChild}`)
+  expect(result.errors).toEqual([])
+  const types = result.files.find(file => file.type === 'types')?.content
+  const childInput = types?.match(/NewChildProps\(ChildInput\{([\s\S]*?)\n\t\t\}\)/)?.[1]
+  expect(childInput).toBeDefined()
+  expect(childInput).not.toContain('OnPick:')
+})
+
+test.each([
+  '"data"', '2', 'true', '1n', '`word: ${props.word}`', '{ label: "data" }', '{ [props.word]: "data" }', '[1]',
+  'props.word.length + 1', 'props.word === "word"', '!props.word', 'true ? 1 : 2', 'false || "data"',
+])('refuses provably data event-named input %s at the JSX prop', expression => {
+  const { errors } = compile(`return <Child onDuty={${expression}} />`,
+    'function Child(props: { onDuty: unknown }) { return <p>Pick</p> }')
+  expect(errors).toMatchObject([{
     code: 'BF101',
     loc: { start: { line: 5, column: 16 } },
-    message: expect.stringContaining("prop 'onDuty'"),
-  })
+    message: expect.stringContaining('delivered once as a handler'),
+  }])
+})
+
+test.each([
+  'const value = createMemo(() => "data")',
+  'const [seed] = createSignal("data"); const value = createMemo(() => seed())',
+])('refuses a memo getter with a settled data value at the JSX prop (%s)', setup => {
+  const { errors } = compile(`${setup}
+  return <Child onPick={value()} />`, eventChild)
+  expect(errors).toMatchObject([{
+    code: 'BF101',
+    loc: { start: { line: 6, column: 16 } },
+    message: expect.stringContaining('delivered once as a handler'),
+  }])
 })
 
 // Go-only: the other template adapters do not consistently support Object.keys on child props.
@@ -142,7 +184,7 @@ export function Parent(props: { word: string }) {
 })
 
 // Go-only: the other template adapters and CSR do not deliver an event-named child input as data (known cross-adapter gap)
-test('passes event-named string, number, and object data to the Go child constructor and keeps its callback client-only', () => {
+test('refuses event-named string, number, and object data and accepts its neighboring callback', () => {
   const result = compile(
     `const [seed] = createSignal('on')
   return <div><Child onSelect={seed()} onDuty={2} onMeta={{ label: "live" }} onPick={() => console.log("pick")} /></div>`,
@@ -150,19 +192,15 @@ test('passes event-named string, number, and object data to the Go child constru
   return <button onClick={onPick}>{onSelect}|{onDuty}|{onMeta.label}</button>
 }`,
   )
-  expect(result.errors).toEqual([])
-  const types = result.files.find(file => file.type === 'types')?.content
-  const clientJs = result.files.find(file => file.type === 'clientJs')?.content
-  const childInput = types?.match(/NewChildProps\(ChildInput\{([\s\S]*?)\n\t\t\}\)/)?.[1]
-  expect(childInput).toContain('OnSelect: "on",')
-  expect(childInput).toContain('OnDuty: 2,')
-  expect(childInput).toContain('OnMeta: bf.Coerce(ChildInput{}.OnMeta, ChildOnMeta{Label: "live"}),')
-  expect(childInput).not.toContain('OnPick:')
-  expect(clientJs).toContain('onPick: () => console.log("pick")')
+  expect(result.errors.map(({ code, loc, message }) => [code, loc.start.column, message])).toEqual([
+    ['BF101', 21, expect.stringContaining('delivered once as a handler')],
+    ['BF101', 39, expect.stringContaining('delivered once as a handler')],
+    ['BF101', 50, expect.stringContaining('delivered once as a handler')],
+  ])
 })
 
 // Go-only: the other template adapters and CSR do not deliver an event-named child input as data (known cross-adapter gap)
-test('reports BF101 at the unsupported seed declaration for onSelect data and accepts an onSelect callback capturing that seed', () => {
+test('reports BF101 at the JSX prop for onSelect data and accepts an onSelect callback capturing that seed', () => {
   const seed = "const [seed] = createSignal(props.word.split('-')[0])"
   const data = compile(
     `${seed}
@@ -173,9 +211,16 @@ test('reports BF101 at the unsupported seed declaration for onSelect data and ac
   expect(data.errors[0]).toMatchObject({
     code: 'BF101',
     severity: 'error',
-    loc: { file: 'parent.tsx', start: { line: 5, column: 8 } },
-    message: expect.stringContaining("'seed'"),
+    loc: { file: 'parent.tsx', start: { line: 6, column: 16 } },
+    message: expect.stringContaining('delivered once as a handler'),
   })
+
+  const escaped = compile(
+    `${seed}
+  return <div>{/* @client */ props.word ? <Child onSelect={seed()} /> : null}</div>`,
+    'function Child({ onSelect }: { onSelect: string }) { return <p>{onSelect}</p> }',
+  )
+  expect(escaped.errors).toEqual([])
 
   const callback = compile(
     `${seed}
@@ -189,4 +234,62 @@ test('reports BF101 at the unsupported seed declaration for onSelect data and ac
   expect(childInput).toBeDefined()
   expect(childInput).not.toContain('OnSelect:')
   expect(clientJs).toContain('onSelect: () => console.log(seed())')
+})
+
+const defaultChild = 'function Child({ value, label = value }: { value: string; label?: string | boolean | null }) { return <p>{label}</p> }'
+
+test.each([
+  ['label={props.label}', true],
+  ['label={undefined}', true],
+  ['label="override" {...props}', true],
+  ['{...props} label="override"', false],
+  ['label={null}', false],
+  ['label', false],
+] as const)('checks the default dependency at %s -> %s', (attrs, refused) => {
+  const { errors } = compile(`return <Child value={props.word.split('-')[0]} ${attrs} />`, defaultChild)
+  expect(errors.map(({ code, message, loc }) => [code, message, loc.start.column])).toEqual(
+    refused ? [['BF101', expect.stringContaining("prop 'value'"), 16]] : [],
+  )
+})
+
+test('settles an unsupported seed read only by a bypassed child default as unread', () => {
+  const adapter = new GoTemplateAdapter()
+  const { errors } = compile(`const [seed] = createSignal(props.word.split('-')[0])
+  return <Child value={seed()} label="override" />`, defaultChild, adapter)
+  expect(errors).toEqual([])
+  expect(adapter.serverValueSettlements.get('Parent.signal:seed')?.outcome).toBe('unread')
+})
+
+test('retains a seed that is also read outside a bypassed child default', () => {
+  const adapter = new GoTemplateAdapter()
+  const { errors } = compile(`const [seed] = createSignal(props.word)
+  return <div><Child value={seed()} label="override" /><p>{seed()}</p></div>`, defaultChild, adapter)
+  expect(errors).toEqual([])
+  expect(adapter.serverValueSettlements.get('Parent.signal:seed')?.outcome).toBe('lowered')
+})
+
+test('keeps a function-valued props member client-only', () => {
+  const { errors } = compile('return <Child onPick={props.onPick} />',
+    'function Child({ onPick }: { onPick?: () => void }) { return <button onClick={onPick}>Pick</button> }')
+  expect(errors).toEqual([])
+})
+
+
+// Go-only: the other DSL adapters run the child's default for an explicit null.
+test('renders the explicit null instead of the bypassed child default', async () => {
+  const html = await renderGoTemplateComponent({
+    adapter: new GoTemplateAdapter(),
+    props: { word: 'first-second' },
+    source: `
+'use client'
+function Child({ value, label = value }: { value: string; label?: string | null }) { return <p>{label ?? "empty"}</p> }
+
+export function Parent(props: { word: string }) {
+  return <div><Child value={props.word.split('-')[0]} label={null} /></div>
+}
+`,
+  })
+  expect(normalizeHTML(html)).toBe(normalizeHTML(`
+    <div bf-s="test"><p bf-s="test_s0" bf="s1"><!--bf:s0-->empty<!--/--></p></div>
+  `))
 })

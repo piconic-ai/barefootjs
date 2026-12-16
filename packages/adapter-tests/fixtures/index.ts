@@ -2101,6 +2101,20 @@ import { fixture as goRuleChildReadRenameClient } from './server-value-extra/ser
 import { fixture as goRuleChildReadLoop } from './server-value-extra/server-value-extra-go-rule-child-read-loop'
 import { fixture as goRuleChildReadLoopClient } from './server-value-extra/server-value-extra-go-rule-child-read-loop-client'
 import { fixture as goRuleEventLikeKey } from './server-value-extra/server-value-extra-go-rule-event-like-key'
+import { fixture as callSiteForwardedOptional } from './server-value-extra/server-value-extra-go-rule-call-site-forwarded-optional'
+import { fixture as callSiteForwardedOptionalClient } from './server-value-extra/server-value-extra-go-rule-call-site-forwarded-optional-client'
+import { fixture as callSiteExplicitUndefined } from './server-value-extra/server-value-extra-go-rule-call-site-explicit-undefined'
+import { fixture as callSiteExplicitUndefinedClient } from './server-value-extra/server-value-extra-go-rule-call-site-explicit-undefined-client'
+import { fixture as callSiteMaybeMember } from './server-value-extra/server-value-extra-go-rule-call-site-maybe-member'
+import { fixture as callSiteMaybeMemberClient } from './server-value-extra/server-value-extra-go-rule-call-site-maybe-member-client'
+import { fixture as callSiteSpreadBeforeOverride } from './server-value-extra/server-value-extra-go-rule-call-site-spread-before-override'
+import { fixture as callSiteBareAttribute } from './server-value-extra/server-value-extra-go-rule-call-site-bare-attribute'
+import { fixture as callSiteSeedDefaultBypassed } from './server-value-extra/server-value-extra-go-rule-call-site-seed-default-bypassed'
+import { fixture as callSiteEventCallback } from './server-value-extra/server-value-extra-go-rule-call-site-event-callback'
+import { fixture as callSiteEventNamedFallback } from './server-value-extra/server-value-extra-go-rule-call-site-event-named-fallback'
+import { fixture as callSiteEventNamedConditional } from './server-value-extra/server-value-extra-go-rule-call-site-event-named-conditional'
+import { fixture as callSiteEventNamedBound } from './server-value-extra/server-value-extra-go-rule-call-site-event-named-bound'
+import { fixture as callSiteEventNamedGetterFunction } from './server-value-extra/server-value-extra-go-rule-call-site-event-named-getter-function'
 import { fixture as callSiteDefaultBypassValueFirst } from './server-value-extra/server-value-extra-go-rule-call-site-default-bypass-value-first'
 import { fixture as callSiteDefaultBypassLabelFirst } from './server-value-extra/server-value-extra-go-rule-call-site-default-bypass-label-first'
 import { fixture as callSiteDefaultRunsValueFirst } from './server-value-extra/server-value-extra-go-rule-call-site-default-runs-value-first'
@@ -2175,6 +2189,20 @@ export const jsxFixtures: JSXFixture[] = [
   goRuleChildReadLoop,
   goRuleChildReadLoopClient,
   goRuleEventLikeKey,
+  callSiteForwardedOptional,
+  callSiteForwardedOptionalClient,
+  callSiteExplicitUndefined,
+  callSiteExplicitUndefinedClient,
+  callSiteMaybeMember,
+  callSiteMaybeMemberClient,
+  callSiteSpreadBeforeOverride,
+  callSiteBareAttribute,
+  callSiteSeedDefaultBypassed,
+  callSiteEventCallback,
+  callSiteEventNamedFallback,
+  callSiteEventNamedConditional,
+  callSiteEventNamedBound,
+  callSiteEventNamedGetterFunction,
   callSiteDefaultBypassValueFirst,
   callSiteDefaultBypassLabelFirst,
   callSiteDefaultRunsValueFirst,

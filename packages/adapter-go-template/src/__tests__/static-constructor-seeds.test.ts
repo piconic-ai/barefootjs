@@ -296,7 +296,10 @@ test.each([
   if (count) expect(errors[0]?.message).toContain("prop 'value'")
 })
 
-test.each(['onSelect', 'selected'])('reports an unsupported signal seed passed as %s at its declaration', name => {
+test.each([
+  ['onSelect', "Prop 'onSelect' on <Child> is an event-named child input", 7, 16],
+  ['selected', "'seed'", 6, 8],
+] as const)('reports one BF101 for an unsupported signal seed passed as %s', (name, message, line, column) => {
   const result = compile(
     `const [seed] = createSignal(props.word.split('-')[0])
   return <Child ${name}={seed()} callback={() => console.log(seed())} />`,
@@ -305,8 +308,8 @@ test.each(['onSelect', 'selected'])('reports an unsupported signal seed passed a
   )
   const errors = result.errors.filter(error => error.code === 'BF101')
   expect(errors).toHaveLength(1)
-  expect(errors[0]?.message).toContain("'seed'")
-  expect(errors[0]?.loc.start.line).toBe(6)
+  expect(errors[0]?.message).toContain(message)
+  expect(errors[0]?.loc.start).toEqual({ line, column })
 })
 
 test('refuses an unlowered prop that a computed rest lookup can read', () => {
