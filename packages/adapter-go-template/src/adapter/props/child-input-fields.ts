@@ -144,6 +144,7 @@ export function lowerChildInputFields(
   ir: ComponentIR,
   propFallbackVars: ReadonlyMap<string, PropFallbackVar>,
   rowScope?: BindingScope,
+  deferredEventData?: IRProp[],
 ): { fields: ChildInputField[]; unlowered: IRProp[] } {
   const fields: ChildInputField[] = []
   const unlowered: IRProp[] = []
@@ -163,7 +164,7 @@ export function lowerChildInputFields(
   const site: ChildCallSite = { host, child, ir, propFallbackVars, childShape, emit }
   call.paramFields.forEach(field => emit(field.name, field.goValue, field.coerce))
   for (const prop of call.props) {
-    if (handleEventNamedInput(site, prop, rowScope)) continue
+    if (handleEventNamedInput(site, prop, rowScope, deferredEventData)) continue
     // A prop reading the row (`tone={o.tone}`) can't be evaluated here: the
     // constructor runs once, outside the row. It is delivered per row at
     // template time instead (`loopRowChildPropOverrides`), under the same
@@ -180,14 +181,20 @@ export function lowerChildInputFields(
 }
 
 /** Event-named inputs are delivered once by the client as handlers. */
-function handleEventNamedInput(site: ChildCallSite, prop: IRProp, scope?: BindingScope): boolean {
+function handleEventNamedInput(
+  site: ChildCallSite, prop: IRProp, scope?: BindingScope, deferredEventData?: IRProp[],
+): boolean {
   const kind = classifyEventNamedChildInput(prop.name, prop.value, site.ir.metadata, scope)
-  if (kind === undefined) return false
   if (kind === 'data' && !prop.clientOnly) {
-    refuseConstructorValue(site.host.ctx, prop.loc,
-      `Prop '${prop.name}' on <${site.child.name}> is an event-named child input delivered once as a handler. Rename the prop or use /* @client */.`)
+    if (deferredEventData) deferredEventData.push(prop)
+    else refuseEventNamedInput(site.host, site.child.name, prop)
   }
-  return true
+  return kind !== undefined
+}
+
+function refuseEventNamedInput(host: ChildInputHost, name: string, prop: IRProp): void {
+  refuseConstructorValue(host.ctx, prop.loc,
+    `Prop '${prop.name}' on <${name}> is an event-named child input delivered once as a handler. Rename the prop or use /* @client */.`)
 }
 
 /** One field of the literal for `jsxName`, or its rest-bag entry. */
@@ -1040,12 +1047,14 @@ export function sourceRowChildInputFields(
   // The whole call goes to the lowering, which skips each prop reading the
   // row (`rowScope`): a `{...props}` spread's per-key plan must still see a
   // later row-reading prop of the same key as that key's writer (#3713).
+  const eventData: IRProp[] = []
   const { fields, unlowered } = lowerChildInputFields(
     host,
     { name: nested.name, props: nested.rowProps.filter(prop => prop.name !== 'key') },
     ir,
     propFallbackVars,
     nested.rowScope,
+    eventData,
   )
   const needsInput = callReadsInput(host.childShape(nested.name), nested.rowProps)
   const declined =
@@ -1055,6 +1064,8 @@ export function sourceRowChildInputFields(
     state.usesFmt = usesFmt
     state.usesHtmlTemplate = usesHtmlTemplate
   }
+  // A diagnostic at an event input does not change how the loop sources its rows.
+  if (emit && !declined) for (const prop of eventData) refuseEventNamedInput(host, nested.name, prop)
   return declined ? null : [...rowFields, ...fields]
 }
 

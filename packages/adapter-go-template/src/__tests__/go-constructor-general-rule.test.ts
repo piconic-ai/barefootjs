@@ -4,11 +4,13 @@ import { compileFixtureJSX, registerFixtureSiblingShapes } from '../../../adapte
 import { GoTemplateAdapter } from '../adapter'
 import { renderGoTemplateComponent } from '../test-render'
 
-const compile = (body: string, declarations = '', adapter = new GoTemplateAdapter()) => {
+const parentProps = "props: { word: string; key: 'a' | 'b'; label?: string; onPick?: () => void }"
+
+const compile = (body: string, declarations = '', adapter = new GoTemplateAdapter(), signature = parentProps) => {
   const source = `'use client'
 import { createMemo, createSignal } from '@barefootjs/client'
 ${declarations}
-export function Parent(props: { word: string; key: 'a' | 'b'; label?: string; onPick?: () => void }) {
+export function Parent(${signature}) {
   ${body}
 }
 `
@@ -124,7 +126,6 @@ test.each([
   ['arbitrary call', '', 'makePick()'],
   ['custom split getter', 'const custom = { split: () => [() => {}] }; const [pick] = createSignal(custom.split()[0])', 'pick()'],
   ['opaque index', 'const callbacks = [() => {}]', 'callbacks[1n]'],
-  ['opaque member', '', "props.word.split('-')[0]"],
 ])('delivers an event-named %s on the client', (_shape, setup, expression) => {
   const result = compile(`${setup}
   return <Child onPick={${expression}} />`, `const makePick = () => () => {}
@@ -147,6 +148,72 @@ test.each([
     loc: { start: { line: 5, column: 16 } },
     message: expect.stringContaining('delivered once as a handler'),
   }])
+})
+
+// Go-only: the other template adapters and CSR do not deliver an event-named child input as data (known cross-adapter gap).
+const typedEventChild = 'function Child({ onSelect }: { onSelect: string }) { return <p>{onSelect}</p> }'
+
+test.each([
+  ['props.word', 'props: { word: string }'],
+  ['word', '{ word }: { word: string }'],
+  ['props.count', 'props: { count: number }'],
+  ['props.flag', 'props: { flag: boolean }'],
+  ['props.mode', "props: { mode: 'a' | 'b' }"],
+  ['props.items', 'props: { items: string[] }'],
+  ['props.item', 'props: { item: Item }'],
+  ["props.word.split('-')[0]", 'props: { word: string }'],
+  ["props.word + 'x'", 'props: { word: string }'],
+  ["props.word ?? 'x'", 'props: { word: string }'],
+  ['((props.word as string)!)', 'props: { word: string }'],
+] as const)('reports one BF101 at the event-named data prop for %s', (expression, signature) => {
+  const { errors } = compile(`return <Child onSelect={${expression}} />`, `interface Item { label: string }
+${typedEventChild}`, new GoTemplateAdapter(), signature)
+  expect(errors).toMatchObject([{
+    code: 'BF101',
+    loc: { file: 'parent.tsx', start: { line: 6, column: 16 } },
+    message: expect.stringContaining("Prop 'onSelect' on <Child> is an event-named child input"),
+  }])
+})
+
+test('accepts the client escape for the event-named typed prop', () => {
+  const { errors } = compile(
+    'return <div>{/* @client */ props.word ? <Child onSelect={props.word} /> : null}</div>',
+    typedEventChild,
+  )
+  expect(errors).toEqual([])
+})
+
+test.each([
+  ['props.onPick', 'props: { onPick: () => void }'],
+  ['props.onPick', 'props: { onPick?: () => void }'],
+  ['props.pick', 'props: { pick: string | (() => void) }'],
+  ['props.pick', 'props: { pick: any }'],
+  ['pick', '{ pick }'],
+  ['null', 'props: { onPick?: (() => void) | null }'],
+  ['props.items.find(() => true)', 'props: { items: (() => void)[] }'],
+  ['props.onPick ?? props.word', 'props: { word: string; onPick?: () => void }'],
+] as const)('delivers %s from %s only on the client', (expression, signature) => {
+  const { errors, files } = compile(`return <Child onPick={${expression}} />`, eventChild, new GoTemplateAdapter(), signature)
+  expect(errors).toEqual([])
+  const childInput = files.find(file => file.type === 'types')?.content
+    .match(/NewChildProps\(ChildInput\{([\s\S]*?)\n\t\t\}\)/)?.[1]
+  expect(childInput).toBeDefined()
+  expect(childInput).not.toContain('OnPick:')
+  expect(files.find(file => file.type === 'clientJs')?.content).toContain('onPick:')
+})
+
+test.each([
+  ['{ label: string }[]', true],
+  ['any[]', false],
+] as const)('uses the loop row declaration %s to classify an event input', (rows, data) => {
+  const { errors, files } = compile(
+    'return <div>{props.rows.map(item => <Child key={item.label} onSelect={item.label} />)}</div>',
+    typedEventChild, new GoTemplateAdapter(), `props: { rows: ${rows} }`,
+  )
+  expect(errors.map(({ code, loc, message }) => [code, loc.start.column, message])).toEqual(
+    data ? [['BF101', 62, expect.stringContaining("Prop 'onSelect' on <Child>")]] : [],
+  )
+  if (!data) expect(files.find(file => file.type === 'clientJs')?.content).toContain('onSelect:')
 })
 
 test.each([

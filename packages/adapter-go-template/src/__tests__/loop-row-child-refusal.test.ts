@@ -146,14 +146,18 @@ describe('GoTemplateAdapter - loop-row child BF101 covers only undelivered SSR d
     expect(escaped.errors).toEqual([])
   })
 
-  test('an event-like data prop read from the row is re-applied per row', () => {
+  test('a declared row value under an event name is refused at the child prop', () => {
     const source = rowSource('onDuty={o.flag}')
       .replace('function Mark({ on,', 'function Mark({ onDuty,')
       .replace('on?: boolean;', 'onDuty?: boolean;')
       .replace("data-hl={on ?", "data-hl={onDuty ?")
-    const { template, bf101 } = compile(source)
-    expect(bf101).toEqual([])
-    expect(template).toContain('(bf_with_props .MarkSlot1 "OnDuty" .Flag)')
+    const { errors } = compile(source)
+    expect(errors).toMatchObject([{
+      code: 'BF101',
+      severity: 'error',
+      loc: { file: 'test.tsx', start: { line: 27, column: 16 } },
+      message: expect.stringContaining("Prop 'onDuty' on <Mark> is an event-named child input"),
+    }])
   })
 
   test('a prop named like `once` reading the row is re-applied per row', () => {
