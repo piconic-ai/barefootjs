@@ -3,7 +3,6 @@ import { createFixture } from '../src/types'
 export const fixture = createFixture({
   id: 'module-let-reassigned-const-read-condition',
   description: 'a const snapshots a reassigned module let for a condition',
-  escapes: [{ kind: 'client-directive', fixture: 'module-let-reassigned-const-read-condition-client' }],
   source: `
 'use client'
 let n = 1

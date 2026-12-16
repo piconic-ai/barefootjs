@@ -301,9 +301,16 @@ describe('e2e quarantine citations', () => {
   const moduleWriteRefusals = ['blade', 'erb', 'go-template', 'jinja', 'minijinja', 'mojolicious', 'pebble', 'twig', 'xslate']
   const FIXTURE_ROW_EXCLUSIONS: Readonly<Record<string, Readonly<Record<string, readonly string[]>>>> = {
     'csr-module-initialization-write': {
+      'module-let-pushed-array-loop': moduleWriteRefusals,
+      'module-let-reassigned-array-loop': moduleWriteRefusals,
+      'module-let-reassigned-const-read-alias': moduleWriteRefusals,
       'module-let-reassigned-const-read-attribute': moduleWriteRefusals,
       'module-let-reassigned-const-read-chain': moduleWriteRefusals,
+      'module-let-reassigned-const-read-child': moduleWriteRefusals,
       'module-let-reassigned-const-read-condition': moduleWriteRefusals,
+      'module-let-reassigned-const-read-delete': moduleWriteRefusals,
+      'module-let-reassigned-const-read-destructured-alias': moduleWriteRefusals,
+      'module-let-reassigned-const-read-escape': moduleWriteRefusals,
       'module-let-reassigned-const-read-object': moduleWriteRefusals,
       'module-let-reassigned-const-read-text': moduleWriteRefusals,
     },

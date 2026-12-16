@@ -165,6 +165,7 @@ export function runAdapterConformanceTests(
     name: opts.name,
     factory: opts.factory,
     skipFixtures: opts.skipMarkerConformance,
+    expectedDiagnostics: opts.expectedDiagnostics,
   })
 
   runClaimPlanConformance({

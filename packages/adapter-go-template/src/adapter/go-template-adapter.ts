@@ -1065,9 +1065,10 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
 
   /** Generate template output for a component. */
   generate(ir: ComponentIR, options?: AdapterGenerateOptions): AdapterOutput {
-    const refusal = refuseUnboundModuleReads(ir, this.extension)
-    if (refusal) return refusal
     this.ensureCrossFileChildShapes(ir.metadata.imports)
+    const { ir: authoredIr, readsChildInput } = this.settleChildSeeds(ir)
+    const refusal = refuseUnboundModuleReads(authoredIr, this.extension, readsChildInput)
+    if (refusal) return refusal
     this.state.componentName = ir.metadata.componentName
     this.serverOnly = isServerOnlyComponent(ir, this)
     this.state.errors = []
@@ -1080,7 +1081,6 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     // Read before `primeCompileState` inlines the memo bodies, which turns
     // such a call into an unsupported node.
     const originalSeedPlan = ir.metadata.ssrSeedPlan
-    const { ir: authoredIr, readsChildInput } = this.settleChildSeeds(ir)
     ir = this.primeCompileState(authoredIr)
     this.prepareStateTypes(ir, [])
     // `===` / `!==` over an object or array (#3774, #3824 step 8).
