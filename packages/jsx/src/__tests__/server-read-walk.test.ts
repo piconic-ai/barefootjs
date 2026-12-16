@@ -9,7 +9,8 @@ import { describe, test, expect } from 'bun:test'
 import { analyzeComponent } from '../analyzer'
 import { buildMetadata } from '../compiler'
 import { jsxToIR } from '../jsx-to-ir'
-import { childReadFacts, childCallReadKeys } from '../child-server-reads'
+import { childReadFacts, childCallReadKeys, isKnownDefinedExpression } from '../child-server-reads'
+import { parseExpression } from '../expression-parser'
 import { walkServerReads } from '../server-read-walk'
 import type { ComponentIR } from '../types'
 
@@ -138,6 +139,25 @@ describe('walkServerReads', () => {
   })
 })
 
+function callProps(attrs: string) {
+  const { root } = irFor(`return <Child ${attrs} />`)
+  if (root.type !== 'component') throw new Error('Expected a child call')
+  return root.props
+}
+
+test.each([
+  ['"a"', true], ['1', true], ['false', true], ['null', true],
+  ['`label ${x}`', true], ['({ a: x })', true], ['[x]', true],
+  ['() => x', true], ['(function () { x(); x(); })', true],
+  ['!x', true], ['typeof x', true], ['x + y', true], ['x === y', true],
+  ['true ? null : 1', true], ['true ? undefined : 1', false],
+  ['false || "fallback"', true], ['x || y', false], ['x ?? y', false], ['x && y', false],
+  ['undefined', false], ['x', false], ['x.y', false], ['x()', false], ['x[y]', false],
+  ['void x', false],
+] as const)('known-defined expression %s -> %s', (source, defined) => {
+  expect(isKnownDefinedExpression(parseExpression(source))).toBe(defined)
+})
+
 describe('child input reads', () => {
   test('tracks caller-facing default edges and stops the chain at a supplied key', () => {
     const facts = childReadFacts(irFor('return <p>{c}</p>',
@@ -145,25 +165,39 @@ describe('child input reads', () => {
     expect(facts.template.keys).toEqual(new Set(['c']))
     expect(facts.defaults.get('c')?.keys).toEqual(new Set(['b']))
     expect(facts.defaults.get('b')?.keys).toEqual(new Set(['a']))
-    expect(childCallReadKeys(facts, new Set(['a', 'b']))).toEqual(new Set(['b']))
-    expect(childCallReadKeys(facts, new Set(['a']))).toEqual(new Set(['a']))
-    expect(childCallReadKeys(facts, new Set(['c', 'a']), true)).toEqual(new Set(['c', 'a']))
+    expect(childCallReadKeys(facts, callProps('a="a" b="b"'))).toEqual(new Set(['b']))
+    expect(childCallReadKeys(facts, callProps('a="a"'))).toEqual(new Set(['a']))
+    expect(childCallReadKeys(facts, callProps('a="a" c="c" {...extra}'))).toEqual(new Set(['c', 'a']))
   })
 
   test('a dynamic rest read excludes explicitly destructured keys', () => {
     const facts = childReadFacts(irFor('return <p>{rest[pick]}</p>',
       '{ pick, skip, ...rest }: { pick: string; skip: string; [key: string]: string }'))
-    expect(childCallReadKeys(facts, new Set(['pick', 'skip', 'value']))).toEqual(new Set(['pick', 'value']))
+    expect(childCallReadKeys(facts, callProps('pick skip value'))).toEqual(new Set(['pick', 'value']))
     const body = childReadFacts(irFor('const { pick, skip, ...rest } = props; return <p>{rest[pick]}</p>',
       'props: { pick: string; skip: string; [key: string]: string }'))
-    expect(childCallReadKeys(body, new Set(['pick', 'skip', 'value']))).toEqual(new Set(['pick', 'value']))
+    expect(childCallReadKeys(body, callProps('pick skip value'))).toEqual(new Set(['pick', 'value']))
   })
 
   test('enumeration and spread read the whole bag, while a literal index reads one key', () => {
     const props = 'props: { first: string; second: string }'
-    const supplied = new Set(['first', 'second', 'extra'])
-    expect(childCallReadKeys(childReadFacts(irFor('return <p>{Object.keys(props).join(",")}</p>', props)), supplied)).toEqual(supplied)
-    expect(childCallReadKeys(childReadFacts(irFor('return <p {...props} />', props)), supplied)).toEqual(supplied)
+    const supplied = callProps('first second extra')
+    expect(childCallReadKeys(childReadFacts(irFor('return <p>{Object.keys(props).join(",")}</p>', props)), supplied)).toEqual(new Set(['first', 'second', 'extra']))
+    expect(childCallReadKeys(childReadFacts(irFor('return <p {...props} />', props)), supplied)).toEqual(new Set(['first', 'second', 'extra']))
     expect(childCallReadKeys(childReadFacts(irFor('return <p>{props["first"]}</p>', props)), supplied)).toEqual(new Set(['first']))
   })
+})
+
+test.each([
+  ['label={props.label}', true], ['label={undefined}', true], ['label={null}', false],
+  ['label={obj.label}', true], ['label="override"', false], ['label', false],
+  ['{...extra} label="override"', false], ['label="override" {...extra}', true],
+  ['label="override" {...{ other: 1 }}', false],
+  ['label="override" {...{ label: undefined }}', true],
+  ['{...{ ...extra, label: "override" }}', false],
+  ['{...{ label: "override", ...extra }}', true],
+] as const)('follows a default dependency with %s -> %s', (attrs, readsValue) => {
+  const facts = childReadFacts(irFor('return <p>{label}</p>',
+    '{ value, label = value }: { value: string; label?: string }'))
+  expect(childCallReadKeys(facts, callProps(`value="first" ${attrs}`)).has('value')).toBe(readsValue)
 })

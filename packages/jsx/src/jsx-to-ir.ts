@@ -1422,7 +1422,7 @@ function attachParsedAttrValues(
     }
     if (value.kind === 'expression' || (spreads && value.kind === 'spread')) {
       const trimmed = value.expr.trim()
-      if (trimmed) value.parsed = value.kind === 'spread' ? parse(trimmed) : parseValue(trimmed)
+      if (trimmed) value.parsed = parseValue(trimmed)
     }
   }
   if (node.type === 'element') {

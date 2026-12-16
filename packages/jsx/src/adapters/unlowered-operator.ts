@@ -36,11 +36,13 @@ import type { UninlinableSeedCallSink } from './uninlinable-seed-call.ts'
 
 /** Record BF101 for each declaration the server render reads that applies an operator no template lowers. */
 export function refuseUnloweredOperators(ir: ComponentIR, sink: UninlinableSeedCallSink): void {
-  const readByProp = childPropReads(ir)
+  const readByProp = childPropReads(ir, sink.readsChildInput)
   const ctx = evaluatedWalkContext(ir.metadata, { component: BindingScope.EMPTY, module: BindingScope.EMPTY })
   const component = BindingScope.forComponent(ir.metadata.propsObjectName ?? null)
   const sources: ReadSource[] = []
-  walkTemplatePositions(ir.root, ({ expr, scope, attrName, loc, role }) => {
+  walkTemplatePositions(ir.root, position => {
+    const { expr, scope, attrName, loc, role } = position
+    if (position.childCall && sink.readsChildInput && !sink.readsChildInput(position)) return
     if (attrName !== undefined && isEventHandlerName(attrName)) return
     const at: EvaluatedAt = { scope: scope ?? component, from: 'component' }
     sources.push({ expr, at, whole: false })
@@ -51,7 +53,7 @@ export function refuseUnloweredOperators(ir: ComponentIR, sink: UninlinableSeedC
     if (node !== null) recordChildProp(attrName, operatorText(node), loc, sink)
   }, component)
   const reads: ServerRead[] = []
-  walkServerReads(ir, read => reads.push(read))
+  walkServerReads(ir, read => reads.push(read), { readsChildInput: sink.readsChildInput })
   const unparsed = unparsedValues(ir)
   const valueOf = (read: ServerRead): ParsedExpr | undefined =>
     read.expr ?? (read.kind === 'signal' || read.kind === 'memo' ? unparsed.get(read.name) : undefined)

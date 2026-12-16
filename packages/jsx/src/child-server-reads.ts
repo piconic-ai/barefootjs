@@ -1,5 +1,6 @@
 import { walkServerReads, type ServerReadWalkOptions } from './server-read-walk.ts'
-import type { ComponentIR } from './types.ts'
+import type { ParsedExpr } from './expression-parser.ts'
+import type { ComponentIR, IRProp } from './types.ts'
 
 interface InputReads {
   keys: ReadonlySet<string>
@@ -61,12 +62,68 @@ function inputReads(
   return { keys, whole, rest }
 }
 
-/**
- * Resolve which supplied inputs can be read. An open spread makes the
- * presence of a key uncertain, so a default may run even if the JSX
- * also writes that key explicitly.
- */
-export function childCallReadKeys(facts: ChildReadFacts, supplied: ReadonlySet<string>, spread = false): ReadonlySet<string> {
+/** Whether evaluating the expression produces a value other than undefined. */
+export function isKnownDefinedExpression(expr: ParsedExpr | undefined): boolean {
+  switch (expr?.kind) {
+    case 'literal':
+    case 'template-literal':
+    case 'object-literal':
+    case 'array-literal':
+    case 'arrow':
+    case 'regex':
+      return true
+    case 'unsupported':
+      return expr.callable === true || expr.operator === 'typeof'
+    case 'unary':
+      return ['!', '+', '-', '~'].includes(expr.op)
+    case 'binary':
+      return ['+', '-', '*', '/', '%', '**', '<<', '>>', '>>>', '&', '|', '^',
+        '<', '<=', '>', '>=', '==', '!=', '===', '!==', 'in', 'instanceof'].includes(expr.op)
+    case 'logical':
+      return isKnownDefinedExpression(expr.left) && isKnownDefinedExpression(expr.right)
+    case 'conditional':
+      return isKnownDefinedExpression(expr.consequent) && isKnownDefinedExpression(expr.alternate)
+    default:
+      return false
+  }
+}
+
+/** Resolve which supplied inputs can be read, including the defaults that can run. */
+export function childCallReadKeys(facts: ChildReadFacts, props: readonly IRProp[]): ReadonlySet<string> {
+  const supplied = new Set<string>()
+  const defined = new Set<string>()
+  const write = (name: string, knownDefined: boolean) => {
+    supplied.add(name)
+    if (knownDefined) defined.add(name)
+    else defined.delete(name)
+  }
+  for (const { name, value, clientOnly } of props) {
+    if (value.kind === 'spread') {
+      applySpread(value.parsed, write, () => defined.clear())
+    } else {
+      write(name, !clientOnly && (value.kind !== 'expression' ||
+        (!value.presenceOrUndefined && (value.parts !== undefined || isKnownDefinedExpression(value.parsed)))))
+    }
+  }
+  return followDefaultReads(facts, supplied, defined)
+}
+
+function applySpread(
+  expr: ParsedExpr | undefined,
+  write: (name: string, knownDefined: boolean) => void,
+  unknown: () => void,
+): void {
+  if (expr?.kind !== 'object-literal') {
+    unknown()
+    return
+  }
+  for (const property of expr.properties) {
+    if (property.kind === 'spread') applySpread(property.expr, write, unknown)
+    else write(property.key, isKnownDefinedExpression(property.value))
+  }
+}
+
+function followDefaultReads(facts: ChildReadFacts, supplied: ReadonlySet<string>, defined: ReadonlySet<string>): ReadonlySet<string> {
   const read = new Set<string>()
   const seen = new Set<string>()
   const pending = [facts.template]
@@ -76,7 +133,7 @@ export function childCallReadKeys(facts: ChildReadFacts, supplied: ReadonlySet<s
       seen.add(key)
       if (supplied.has(key)) read.add(key)
       const fallback = facts.defaults.get(key)
-      if (fallback && (spread || !supplied.has(key))) pending.push(fallback)
+      if (fallback && !defined.has(key)) pending.push(fallback)
     }
   }
   return read

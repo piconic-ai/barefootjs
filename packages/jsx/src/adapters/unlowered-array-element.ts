@@ -25,19 +25,21 @@ import { evaluatedWalkContext, walkEvaluated, type EvaluatedAt, type EvaluatedWa
 import type { ParsedExpr } from '../expression-parser.ts'
 import { isEventHandlerName } from '../event-handler-name.ts'
 import { BindingScope } from '../scope/binding-scope.ts'
-import { walkServerReads, type ServerRead } from '../server-read-walk.ts'
+import { walkServerReads, type ServerRead, type ServerReadWalkOptions } from '../server-read-walk.ts'
 import { walkTemplatePositions } from '../template-position-walk.ts'
 import type { ComponentIR, SourceLocation } from '../types.ts'
 import type { UninlinableSeedCallSink } from './uninlinable-seed-call.ts'
 
 /** Record BF101 for each position and declaration the server render reads that holds an array literal with an unlowered element. */
 export function refuseUnloweredArrayElements(ir: ComponentIR, sink: UninlinableSeedCallSink): void {
-  const readByProp = childPropReads(ir)
+  const readByProp = childPropReads(ir, sink.readsChildInput)
   const ctx = evaluatedWalkContext(ir.metadata, { component: BindingScope.EMPTY, module: BindingScope.EMPTY })
   // A position reaches the literal through a function it calls (`{api.add()}`),
   // which no emitter spells, or as a child prop Go's constructor drops.
   const component = BindingScope.forComponent(ir.metadata.propsObjectName ?? null)
-  walkTemplatePositions(ir.root, ({ expr, scope, attrName, loc, role }) => {
+  walkTemplatePositions(ir.root, position => {
+    const { expr, scope, attrName, loc, role } = position
+    if (position.childCall && sink.readsChildInput && !sink.readsChildInput(position)) return
     if (attrName !== undefined && isEventHandlerName(attrName)) return
     if (holdsUnloweredArrayElement(expr, { scope: scope ?? component, from: 'component' }, ctx)) {
       recordPosition(loc, role !== 'prop', sink)
@@ -50,7 +52,7 @@ export function refuseUnloweredArrayElements(ir: ComponentIR, sink: UninlinableS
     if (holdsUnloweredArrayElement(read.expr, { scope: BindingScope.EMPTY, from: read.scope }, ctx)) {
       record(read, !readByProp(read), sink)
     }
-  })
+  }, { readsChildInput: sink.readsChildInput })
 }
 
 /**
@@ -58,9 +60,9 @@ export function refuseUnloweredArrayElements(ir: ComponentIR, sink: UninlinableS
  * whatever directive its prop carries, so such a declaration has no
  * `/* @client *\/` escape.
  */
-export function childPropReads(ir: ComponentIR): (read: ServerRead) => boolean {
+export function childPropReads(ir: ComponentIR, readsChildInput?: ServerReadWalkOptions['readsChildInput']): (read: ServerRead) => boolean {
   const readByProp = new Set<string>()
-  walkServerReads(ir, read => readByProp.add(readKey(read)), { startsAt: position => position.role === 'prop' })
+  walkServerReads(ir, read => readByProp.add(readKey(read)), { startsAt: position => position.role === 'prop', readsChildInput })
   return read => readByProp.has(readKey(read))
 }
 

@@ -565,9 +565,9 @@ export type {
 } from './html-types.ts'
 
 export { ServerValueSettlements } from './server-value-settlements.ts'
-export { refusalOwner } from './server-value-settlements.ts'
+export { isServerReadSeedStep, refusalOwner } from './server-value-settlements.ts'
 
-export { walkServerReads } from './server-read-walk.ts'
+export { walkServerReads, type ServerReadWalkOptions } from './server-read-walk.ts'
 export { childReadFacts, childCallReadKeys, type ChildReadFacts } from './child-server-reads.ts'
-export { childPropIsFunction } from './child-input-value.ts'
-export { seedServerReads } from './ssr-seed-settlement.ts'
+export { childInputIsFunction, classifyEventNamedChildInput } from './child-input-value.ts'
+export { seedServerReads, settleSsrSeedPlan } from './ssr-seed-settlement.ts'

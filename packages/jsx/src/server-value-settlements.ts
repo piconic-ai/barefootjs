@@ -1,4 +1,4 @@
-import type { SsrSeedStep } from './ssr-seed-plan.ts'
+import type { SsrSeedPlan, SsrSeedStep } from './ssr-seed-plan.ts'
 import type { CompilerError, IRMetadata, SourceLocation } from './types.ts'
 
 type Step = Exclude<SsrSeedStep, { kind: 'env-reader' }>
@@ -9,7 +9,20 @@ export function refusalOwner<T extends Pick<Step, 'name' | 'origin' | 'loc'>>(st
     steps.find(step => error.message.startsWith(`${step.origin === 'memo' ? 'Memo' : 'Signal'} '${step.name}' `))
 }
 
-type Outcome = 'seeded' | 'lowered' | 'dropped'
+type Outcome = 'seeded' | 'lowered' | 'unread' | 'dropped'
+type ServerReadStep = Extract<Step, { kind: 'refuse' }>
+  | (Extract<Step, { kind: 'static' | 'derived' }> & { serverRead: true })
+
+/** Whether a settled plan requires the server to compute or refuse this step. */
+export function isServerReadSeedStep(step: SsrSeedStep | undefined): step is ServerReadStep {
+  switch (step?.kind) {
+    case 'refuse': return true
+    case 'static':
+    case 'derived': return step.serverRead
+    default: return false
+  }
+}
+
 export type Settlement = { loc?: SourceLocation } & (
   | { outcome: Outcome }
   | { outcome: 'refused'; error: CompilerError }
@@ -24,6 +37,17 @@ export class ServerValueSettlements extends Map<string, Settlement> {
     if (error) this.set(key, { outcome: 'refused', error, loc: step.loc })
     else if (this.get(key)?.outcome !== 'refused') this.set(key, { outcome, loc: step.loc })
     return error
+  }
+
+  /** Capture reads eliminated by an adapter refining the shared plan with child shapes. */
+  recordUnreadRefinements(component: string, original?: SsrSeedPlan, refined?: SsrSeedPlan) {
+    if (!original || !refined || original === refined) return
+    // Settlement updates steps in place without changing declaration order.
+    for (const [index, step] of refined.steps.entries()) {
+      if (step.kind !== 'env-reader' && isServerReadSeedStep(original.steps[index]) && !isServerReadSeedStep(step)) {
+        this.record(component, step, 'unread')
+      }
+    }
   }
 
   recordDefault(component: string, step: Step) {

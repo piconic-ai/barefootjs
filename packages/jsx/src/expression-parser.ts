@@ -170,7 +170,7 @@ export type ParsedExpr =
   // other unsupported syntax structurally (`unloweredOperator`).
   // `callable` marks an arrow function or function expression the template cannot lower: it is a function,
   // whatever the refusal reason says.
-  | { kind: 'unsupported'; raw: string; reason: string; operator?: 'typeof'; callable?: true }
+  | { kind: 'unsupported'; raw: string; reason: string; operator?: 'typeof'; callable?: true; dataLiteral?: true }
 
 /**
  * Runtime registry of every `ParsedExpr` kind — the denominator for
@@ -1025,7 +1025,7 @@ function convertNode(node: ts.Node, outerRaw: string, nested = false): ParsedExp
     for (const prop of node.properties) {
       if (ts.isPropertyAssignment(prop)) {
         const k = objectLiteralKeyName(prop.name)
-        if (k === null) return { kind: 'unsupported', raw, reason: `Unsupported syntax: ${ts.SyntaxKind[node.kind]}` }
+        if (k === null) return unsupportedSyntax(node, raw)
         properties.push({ kind: 'prop', key: k.key, keyKind: k.keyKind, shorthand: false, value: convertNode(prop.initializer, raw, true) })
       } else if (ts.isShorthandPropertyAssignment(prop)) {
         const key = prop.name.text
@@ -1034,7 +1034,7 @@ function convertNode(node: ts.Node, outerRaw: string, nested = false): ParsedExp
         properties.push({ kind: 'spread', expr: convertNode(prop.expression, raw, true) })
       } else {
         // Computed key, method, getter/setter — not a plain map.
-        return { kind: 'unsupported', raw, reason: `Unsupported syntax: ${ts.SyntaxKind[node.kind]}` }
+        return unsupportedSyntax(node, raw)
       }
     }
     return { kind: 'object-literal', properties }
@@ -1249,7 +1249,10 @@ function convertNode(node: ts.Node, outerRaw: string, nested = false): ParsedExp
 }
 
 function unsupportedIndex(index: Extract<ParsedExpr, { kind: 'unsupported' | 'object-literal' }>, raw: string): ParsedExpr {
-  if (index.kind === 'unsupported') return { ...index, raw }
+  if (index.kind === 'unsupported') {
+    const { dataLiteral: _dataLiteral, ...unsupported } = index
+    return { ...unsupported, raw }
+  }
   return { kind: 'unsupported', raw, reason: 'Unsupported object-literal index' }
 }
 
@@ -1329,7 +1332,8 @@ function unsupportedSyntax(node: ts.Node, raw: string): ParsedExpr {
   if (ts.isTypeOfExpression(node)) {
     return { kind: 'unsupported', raw, reason: 'Unsupported unary operator: typeof', operator: 'typeof' }
   }
-  return { kind: 'unsupported', raw, reason: `Unsupported syntax: ${ts.SyntaxKind[node.kind]}` }
+  const dataLiteral = ts.isBigIntLiteral(node) || ts.isObjectLiteralExpression(node)
+  return { kind: 'unsupported', raw, reason: `Unsupported syntax: ${ts.SyntaxKind[node.kind]}`, ...(dataLiteral && { dataLiteral: true }) }
 }
 
 /**

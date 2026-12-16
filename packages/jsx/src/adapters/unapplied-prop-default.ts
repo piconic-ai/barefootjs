@@ -24,15 +24,16 @@ import type { CompilerError, ComponentIR } from '../types.ts'
 export interface UnappliedPropDefaultSink {
   readonly errors: CompilerError[]
   readonly componentName: string
+  readonly readsChildInput?: ServerReadWalkOptions['readsChildInput']
 }
 
 /** Record BF101 for each prop the server render reads whose computed default no template can apply. */
 export function refuseUnappliedPropDefaults(ir: ComponentIR, sink: UnappliedPropDefaultSink): void {
   const { defaults } = appliedPropDefaults(ir.metadata)
   if (![...defaults.values()].some(d => d.blocked.length > 0)) return
-  const read = propsReadFrom(ir, defaults)
+  const read = propsReadFrom(ir, defaults, undefined, sink.readsChildInput)
   // A component renders on the server whatever directive its prop carries.
-  const readByChild = propsReadFrom(ir, defaults, position => position.role === 'prop')
+  const readByChild = propsReadFrom(ir, defaults, position => position.role === 'prop', sink.readsChildInput)
   for (const param of ir.metadata.propsParams) {
     const blocked = read.has(param.name) ? defaults.get(param.name)!.blocked : []
     if (blocked.length === 0) continue
@@ -67,9 +68,10 @@ export function propsReadFrom(
   ir: ComponentIR,
   defaults: PropDefaultApplication['defaults'],
   startsAt?: ServerReadWalkOptions['startsAt'],
+  readsChildInput?: ServerReadWalkOptions['readsChildInput'],
 ): ReadonlySet<string> {
   const roots = new Set<string>()
-  walkServerReads(ir, () => {}, { visitProp: name => roots.add(name), startsAt })
+  walkServerReads(ir, () => {}, { visitProp: name => roots.add(name), startsAt, readsChildInput })
   return reachablePropDefaults(roots, defaults)
 }
 

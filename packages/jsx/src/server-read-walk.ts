@@ -27,7 +27,7 @@ import { isEventHandlerName } from './event-handler-name.ts'
 import { localCall, type LocalBinding, type LocalScope } from './local-call-body.ts'
 import { BindingScope, type ScopeBinding } from './scope/binding-scope.ts'
 import { staticIndexKey } from './static-const-member.ts'
-import { childInputIsFunction } from './child-input-value.ts'
+import { childInputIsFunction, classifyEventNamedChildInput } from './child-input-value.ts'
 import { walkTemplatePositions, type TemplatePosition } from './template-position-walk.ts'
 import type { ComponentIR, SourceLocation } from './types.ts'
 
@@ -107,6 +107,8 @@ export interface ServerReadWalkOptions {
   followsThrough?: (read: ServerRead) => boolean
   /** The positions the walk starts from; row-local initializers can also be reached through their bindings. */
   startsAt?: (position: TemplatePosition) => boolean
+  /** Adapter knowledge of the child inputs read at a specific JSX call. */
+  readsChildInput?: (position: TemplatePosition) => boolean
   /** Start from a parameter default in place of the component's template. */
   propDefault?: { expr?: ParsedExpr; names?: ReadonlySet<string> }
 }
@@ -159,7 +161,7 @@ export function walkServerReads(ir: Pick<ComponentIR, 'metadata' | 'root'>, visi
 function walkPositionReads(
   ir: Pick<ComponentIR, 'metadata' | 'root'>,
   ctx: EvaluatedWalkContext,
-  { startsAt, visitPropAccess }: ServerReadWalkOptions,
+  { startsAt, visitPropAccess, readsChildInput }: ServerReadWalkOptions,
   visit: (reads: Reads) => void,
 ): void {
   const component = BindingScope.forComponent(ir.metadata.propsObjectName ?? null)
@@ -176,6 +178,7 @@ function walkPositionReads(
     const { expr, scope = component, preambleName } = position
     const at = { scope, from: 'component' } as const
     if (!readsPosition(position, at, ctx, ir.metadata)) return
+    if (position.childCall && readsChildInput && !readsChildInput(position)) return
     if (!startsAt) {
       visit(readsOf(expr, undefined, at, ctx, undefined, !!visitPropAccess))
       return
@@ -192,8 +195,11 @@ function walkPositionReads(
 }
 
 function readsPosition(position: TemplatePosition, at: EvaluatedAt, ctx: EvaluatedWalkContext, metadata: ComponentIR['metadata']): boolean {
-  if (position.childProp) return !childInputIsFunction(position.expr, metadata, ctx, at)
-  return position.attrName === undefined || !isEventHandlerName(position.attrName)
+  if (!position.childProp) return position.attrName === undefined || !isEventHandlerName(position.attrName)
+  // Handlers run on the client. A backend that refuses data under an event name
+  // owns that diagnostic at the child input, so its seed is also outside this walk.
+  if (classifyEventNamedChildInput(position.attrName, position.expr, metadata, at.scope) !== undefined) return false
+  return !childInputIsFunction(position.expr, metadata, at.scope, ctx)
 }
 
 /** Whether reading `binding` reads its declaration: a function only where it is called. */

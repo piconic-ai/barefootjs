@@ -51,8 +51,8 @@ export interface DeclaredValueTypes {
 }
 
 /** {@link DeclaredValueTypes} of a component. */
-export function declaredValueTypes(ir: ComponentIR): DeclaredValueTypes {
-  const { propsParams, signals, memos, typeDefinitions, propsObjectName, localConstants } = ir.metadata
+export function declaredValueTypes({ metadata }: Pick<ComponentIR, 'metadata'>): DeclaredValueTypes {
+  const { propsParams, signals, memos, typeDefinitions, propsObjectName, localConstants } = metadata
   return {
     propsParams,
     signals,
