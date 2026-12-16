@@ -23,7 +23,8 @@ function isAssignmentOperator(kind: ts.SyntaxKind): boolean {
 }
 
 /** Wrappers that keep their operand an assignment target: `(x) = 1`, `x! = 1`, `(x as T) = 1`. */
-function isTransparentWrapper(n: ts.Node): boolean {
+export function isTransparentWrapper(n: ts.Node): n is
+  ts.ParenthesizedExpression | ts.NonNullExpression | ts.AsExpression | ts.TypeAssertion | ts.SatisfiesExpression {
   return (
     ts.isParenthesizedExpression(n) ||
     ts.isNonNullExpression(n) ||

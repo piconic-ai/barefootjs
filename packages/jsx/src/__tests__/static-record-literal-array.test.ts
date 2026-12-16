@@ -206,9 +206,15 @@ export function C() {
 }`)).toBeNull()
   })
 
-  test('a let is not resolved', () => {
+  test('an array let resolves only while its initializer remains stable', () => {
     expect(element(`export function C() {
   let QS = ['a']
+  return <p>{QS[0]}</p>
+}`)).toEqual(str('a'))
+    expect(element(`export function C() {
+  let QS = ['a']
+  const alias = QS
+  alias[0] = 'changed'
   return <p>{QS[0]}</p>
 }`)).toBeNull()
   })
@@ -254,13 +260,20 @@ describe('lookupStaticConstMember: an object literal with a spread of a literal 
     expect(read('B', 'nope', [R, Q, B])).toEqual(UNDEFINED)
   })
 
-  test('a spread of a source that is not a literal const object stays unanswered', () => {
+  test('a spread of an unwritten module let resolves like a const spread', () => {
+    const L = moduleConst('L', `{ k: 'v' }`, { declarationKind: 'let' })
+    const source = moduleConst('B', `{ ...L }`)
+    expect(read('B', 'k', [L, source])).toEqual(str('v'))
+    expect(read('B', 'missing', [L, source])).toEqual(UNDEFINED)
+  })
+
+  test('a spread whose source lacks a stable literal object stays unanswered', () => {
     const call = moduleConst('B', `{ ...mk() }`)
     const member = moduleConst('B', `{ ...R.sub }`)
     const array = moduleConst('B', `{ ...[1, 2] }`)
     const absent = moduleConst('B', `{ ...MISSING }`)
     const letSource = moduleConst('B', `{ ...L }`)
-    const L = moduleConst('L', `{ k: 'v' }`, { declarationKind: 'let' })
+    const L = moduleConst('L', `{ k: 'v' }`, { declarationKind: 'let', moduleReassigned: true })
     const mutated = moduleConst('M', `{ k: 'v' }`, { mutatedAfterDeclaration: true })
     const ofMutated = moduleConst('B', `{ ...M }`)
     expect(read('B', 'k', [R, call])).toBeNull()
@@ -286,7 +299,7 @@ describe('readStaticConstMember: a spread the literal cannot expand (#3944)', ()
   const read = (key: string, constants: ConstantInfo[]) => readStaticConstMember(ident('B'), key, constants, notShadowed)
 
   test('a key no entry lists after the spread is unresolvable, for each kind of source', () => {
-    const L = moduleConst('L', `{ k: 'v' }`, { declarationKind: 'let' })
+    const L = moduleConst('L', `{ k: 'v' }`, { declarationKind: 'let', moduleReassigned: true })
     const sources = [`{ ...mk() }`, `{ ...[1] }`, `{ ...L }`, `{ ...MISSING }`, `{ ...R.nope }`, `{ ...props.x }`]
     for (const source of sources) {
       const B = moduleConst('B', source)

@@ -1,6 +1,7 @@
 import { describe, test, expect } from 'bun:test'
 import { parseExpression, stringifyParsedExpr } from '../expression-parser'
 import { evaluateStaticLiteral, foldStaticBindings, isFullyStaticLiteral, resolveStaticLoopSource } from '../static-literal'
+import { analyzeComponent, buildMetadata } from '../index'
 import type { ConstantInfo } from '../types'
 
 // #2208: a local const whose initializer is fully known at compile time (no
@@ -202,5 +203,38 @@ describe('foldStaticBindings (#3798)', () => {
   test('no bindings returns the expression itself', () => {
     const expr = parseExpression('props.a')
     expect(foldStaticBindings(expr, new Map())).toBe(expr)
+  })
+})
+
+describe('static loop sources backed by an array let', () => {
+  function items(moduleCode: string, componentCode = '') {
+    const metadata = buildMetadata(analyzeComponent(`
+      ${moduleCode}
+      export function C() {
+        ${componentCode}
+        return <div>{rows.map(row => <span key={row}>{row}</span>)}</div>
+      }
+    `, 'C.tsx'))
+    return resolveStaticLoopSource(parseExpression('rows'), metadata.localConstants)
+  }
+
+  test('folds unwritten module and component arrays, including nested arrays', () => {
+    expect(items('let rows = [1, 2]')).toEqual([1, 2])
+    expect(items('', 'let rows = [1, 2]')).toEqual([1, 2])
+    expect(items('let rows = [[1], [2]]')).toEqual([[1], [2]])
+  })
+
+  test.each([
+    'rows.push(3)', "rows['push'](3)", 'rows = [3]', 'rows[0] = 3', 'delete rows[0]',
+    'const alias = rows; alias.push(3)', 'declare function update(x: unknown): void; update(rows)',
+  ])('rejects a module array let after %s', write => {
+    expect(items(`let rows = [1, 2]; ${write}`)).toBeNull()
+  })
+
+  test.each([
+    'rows.push(3)', 'rows = [3]', 'delete rows[0]', 'const alias = rows; alias.push(3)',
+    'const handler = () => rows.push(3)', 'const length = rows.push(3)',
+  ])('rejects a component array let after %s', write => {
+    expect(items('', `let rows = [1, 2]; ${write}`)).toBeNull()
   })
 })

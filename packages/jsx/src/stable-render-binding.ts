@@ -4,9 +4,13 @@ import type { ConstantInfo } from './types.ts'
 export function hasStableRenderValue(binding: ConstantInfo): boolean {
   if (binding.mutatedAfterDeclaration) return false
   if (binding.declarationKind === 'const') return true
-  // A module let written by a handler can span renders, so refuse it even
-  // when no write occurs during render. Component lets need an explicit write check.
-  if (!binding.parsed || (binding.isModule ? binding.moduleReassigned : binding.reassigned === undefined)) return false
-  // Literal aggregate lookups require a const declaration.
-  return binding.parsed.kind !== 'object-literal' && binding.parsed.kind !== 'array-literal'
+  if (!binding.parsed) return false
+  // A module let written by a handler can span renders. A component let
+  // needs an explicit assignment check, and an aggregate also needs proof
+  // that no one writes through it, including in a deferred callback.
+  if (binding.isModule) return !binding.moduleReassigned
+  if (binding.parsed.kind === 'object-literal' || binding.parsed.kind === 'array-literal') {
+    return binding.reassigned === false
+  }
+  return binding.reassigned !== undefined
 }

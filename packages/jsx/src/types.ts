@@ -1117,6 +1117,8 @@ export function tsxSourceText(raw: string): TsxSourceText {
 }
 
 export interface ModuleWriteStatement {
+  /** A binding declaration required by a write. Its scope is the module. */
+  moduleDeclaration?: true
   loc: SourceLocation
   tsx: TsxSourceText
   untypedTsx: TsxSourceText
@@ -2902,13 +2904,16 @@ export interface ConstantInfo {
    * handlers and other callbacks included — the same fact
    * `ParamInfo.reassigned` records for a destructured prop, from the same
    * pass (`markWrittenBindings`, analyzer.ts). Explicitly false for a
-   * component-local let with no assignments left after source folding. A written binding fails
+   * component-local let with no assignments left after source folding (and
+   * no writes through the value of an aggregate let). A written binding fails
    * `keepsDeclaredValue` (props-binding.ts), the one rule for whether a
    * binding may be read as the prop it was destructured from.
    */
   reassigned?: boolean
-  /** Whether a module let is reassigned anywhere in its source file, including deferred callbacks. */
+  /** Whether a module let is reassigned or its literal aggregate is written anywhere, including deferred callbacks. */
   moduleReassigned?: boolean
+  /** Preserve declaration-level refusals for bindings assigned by module control-flow statements. */
+  moduleReassignedInControlFlow?: true
   /** The kind of system construct, if the initializer is createContext() or new WeakMap(). */
   systemConstructKind?: 'createContext' | 'weakMap'
   /** Value with destructured prop refs rewritten to _p.propName, for template inlining. */

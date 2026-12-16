@@ -594,12 +594,15 @@ export abstract class JsxAdapter extends BaseAdapter {
   }
 }
 
-/** Wrap each statement so it cannot continue the preceding declaration via ASI. */
+/** Separate writes from preceding declarations and keep alias declarations at module scope. */
 function moduleWriteEntries(ir: ComponentIR, preserveTypes: boolean): Array<{ line: number; column: number; text: string }> {
-  return (ir.metadata.moduleWriteStatements ?? []).map(statement => ({
-    ...statement.loc.start,
-    text: `{
-${preserveTypes ? statement.tsx : statement.untypedTsx}
+  return (ir.metadata.moduleWriteStatements ?? []).map(statement => {
+    const text = preserveTypes ? statement.tsx : statement.untypedTsx
+    return {
+      ...statement.loc.start,
+      text: statement.moduleDeclaration ? text : `{
+${text}
 }`,
-  }))
+    }
+  })
 }

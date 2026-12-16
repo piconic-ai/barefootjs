@@ -313,12 +313,12 @@ describe('module writes before a template read', () => {
     expect(lookupLiteralConst(name, metadata.localConstants, isShadowed)).toEqual({ kind: 'number', text: '1', value: 1 })
   })
 
-  test('does not inline a member of a never-written module let object literal', () => {
+  test('inlines a member of a never-written module let object literal', () => {
     const inline = inliner(`
       let CFG = { n: 1 }
       export function C() { return <p>{CFG.n}</p> }
     `)
-    expect(inline('CFG.n')).toBe('CFG.n')
+    expect(inline('CFG.n')).toBe('1')
   })
 
   test('leaves a chain of const aliases to a reassigned module let for generic lowering', () => {
