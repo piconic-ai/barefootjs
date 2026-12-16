@@ -473,6 +473,10 @@ export function openMembersField(members: ts.NodeArray<ts.TypeElement>): { openM
   return members.every(ts.isPropertySignature) ? {} : { openMembers: true }
 }
 
+export function callSignaturesField(members: ts.NodeArray<ts.TypeElement>): { hasCallSignatures?: true } {
+  return members.some(ts.isCallSignatureDeclaration) ? { hasCallSignatures: true } : {}
+}
+
 /**
  * The source-level name of an object/interface member. String- and numeric-
  * literal keys are returned unquoted (`{ "id": ... }` → `id`), so consumers see
@@ -568,6 +572,7 @@ function lowerTypeNode(
       ...(synthetic ? {} : {
         properties: membersToProperties(typeNode.members, sourceFile),
         ...openMembersField(typeNode.members),
+        ...callSignaturesField(typeNode.members),
       }),
     }
   }
@@ -604,10 +609,19 @@ function typeReferenceInfo(
 ): TypeInfo {
   // Give the generic array forms the same shape as `T[]`.
   const name = ts.isIdentifier(node.typeName) ? node.typeName.text : ''
+  if (name && referencesTypeParameter(node, name)) return { kind: 'unknown', raw }
   if ((name === 'Array' || name === 'ReadonlyArray') && node.typeArguments?.length === 1) {
     return { kind: 'array', raw, elementType: lower(node.typeArguments[0]) }
   }
   return { kind: 'interface', raw }
+}
+
+function referencesTypeParameter(node: ts.TypeReferenceNode, name: string): boolean {
+  const declaration = ts.findAncestor(node, ancestor => {
+    if (!ts.isFunctionLike(ancestor) && !ts.isInterfaceDeclaration(ancestor) && !ts.isTypeAliasDeclaration(ancestor)) return false
+    return ancestor.typeParameters?.some(parameter => parameter.name.text === name) ?? false
+  })
+  return declaration !== undefined
 }
 
 /**

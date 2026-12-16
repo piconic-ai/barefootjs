@@ -169,8 +169,9 @@ export type ParsedExpr =
   // `unary` form of its own (`typeof x`), so a check can tell it apart from
   // other unsupported syntax structurally (`unloweredOperator`).
   // `callable` marks an arrow function or function expression the template cannot lower: it is a function,
-  // whatever the refusal reason says.
-  | { kind: 'unsupported'; raw: string; reason: string; operator?: 'typeof'; callable?: true; dataLiteral?: true }
+  // whatever the refusal reason says. A type-only wrapper carries its operand
+  // for value classification while leaving template lowering unsupported.
+  | { kind: 'unsupported'; raw: string; reason: string; operator?: 'typeof'; callable?: true; dataLiteral?: true; wrappedValue?: ParsedExpr }
 
 /**
  * Runtime registry of every `ParsedExpr` kind — the denominator for
@@ -1331,6 +1332,9 @@ function unrepresentableOperandReason(node: ts.BinaryExpression): string | null 
 function unsupportedSyntax(node: ts.Node, raw: string): ParsedExpr {
   if (ts.isTypeOfExpression(node)) {
     return { kind: 'unsupported', raw, reason: 'Unsupported unary operator: typeof', operator: 'typeof' }
+  }
+  if (ts.isAsExpression(node) || ts.isNonNullExpression(node)) {
+    return { kind: 'unsupported', raw, reason: `Unsupported syntax: ${ts.SyntaxKind[node.kind]}`, wrappedValue: convertNode(node.expression, raw, true) }
   }
   const dataLiteral = ts.isBigIntLiteral(node) || ts.isObjectLiteralExpression(node)
   return { kind: 'unsupported', raw, reason: `Unsupported syntax: ${ts.SyntaxKind[node.kind]}`, ...(dataLiteral && { dataLiteral: true }) }

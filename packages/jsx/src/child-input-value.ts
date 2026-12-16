@@ -3,10 +3,10 @@ import { evaluatedWalkContext, throughAliases, type EvaluatedAt, type EvaluatedW
 import { isEventHandlerName } from './event-handler-name.ts'
 import type { ParsedExpr } from './expression-parser.ts'
 import { localCall } from './local-call-body.ts'
-import { BindingScope } from './scope/binding-scope.ts'
+import { BindingScope, type LoopValueType } from './scope/binding-scope.ts'
 import { staticConstValue, staticIndexKey } from './static-const-member.ts'
 import { decodeUndefinedMembers } from './ssr-defaults.ts'
-import type { AttrValue, IRMetadata } from './types.ts'
+import type { AttrValue, IRMetadata, TypeDefinition } from './types.ts'
 
 /** Function values are determined in the caller's lexical scope. */
 function functionValue(
@@ -96,7 +96,7 @@ export function classifyEventNamedChildInput(
   scope = BindingScope.EMPTY,
 ): 'handler' | 'data' | undefined {
   if (name === undefined || !isEventHandlerName(name)) return undefined
-  return isProvablyData(input, call => dataGetter(call, metadata, scope)) ? 'data' : 'handler'
+  return isProvablyData(input, dataEvidence(metadata, scope)) ? 'data' : 'handler'
 }
 
 const DATA_BINARY_OPERATORS = new Set([
@@ -105,14 +105,85 @@ const DATA_BINARY_OPERATORS = new Set([
 ])
 
 type GetterCall = Extract<ParsedExpr, { kind: 'call' }>
+type DataType = 'value' | 'primitive-receiver' | 'string-receiver' | 'seed'
 
-function isProvablyData(
-  expr: ParsedExpr | AttrValue | undefined,
-  getterIsData: (call: GetterCall) => boolean,
+interface DataEvidence {
+  declared: (expr: ParsedExpr, requirement?: DataType) => boolean
+  getter: (call: GetterCall) => boolean
+}
+
+function dataEvidence(metadata: IRMetadata, scope: BindingScope, seen?: ReadonlySet<string>): DataEvidence {
+  const types = {
+    ...declaredValueTypes({ metadata }),
+    declaredReads: 'props' as const,
+    signals: [],
+    memos: [],
+    constants: metadata.localConstants
+      .filter(constant => constant.typeAnnotation)
+      .map(constant => ({ name: constant.name, type: constant.type })),
+    propAliases: new Map(metadata.localConstants.flatMap(constant =>
+      constant.propsDestructure ? [[constant.name, constant.propsDestructure.sourceKey] as const] : [])),
+  }
+  return {
+    declared: (expr, requirement = 'value') =>
+      isDeclaredDataType(declaredValueType(types, expr, scope), metadata.typeDefinitions, requirement),
+    getter: call => dataGetter(call, metadata, scope, seen),
+  }
+}
+
+/** Check every declared alternative without treating a missing type as an empty object. */
+function isDeclaredDataType(
+  type: LoopValueType | null,
+  definitions: readonly TypeDefinition[],
+  requirement: DataType,
+  seen: ReadonlySet<string> = new Set(),
 ): boolean {
+  if (requirement === 'seed') {
+    return type?.kind === 'array' ||
+      (type?.kind === 'primitive' && type.primitive !== undefined && type.primitive !== 'undefined')
+  }
+  if (type?.kind === 'union') {
+    return !!type.unionTypes?.length && type.unionTypes.every(member => isDeclaredDataType(member, definitions, requirement, seen))
+  }
+  if (type?.kind === 'interface') return namedDataType(type.raw, definitions, requirement, seen)
+  if (type?.kind === 'primitive') return primitiveDataType(type.primitive, requirement)
+  if (requirement !== 'value') return false
+  return type?.kind === 'array' || (type?.kind === 'object' && type.properties !== undefined && !type.hasCallSignatures)
+}
+
+function primitiveDataType(primitive: string | undefined, requirement: DataType): boolean {
+  if (requirement === 'string-receiver') return primitive === 'string'
+  if (requirement === 'value') return primitive !== undefined
+  return primitive === 'string' || primitive === 'number' || primitive === 'boolean'
+}
+
+function namedDataType(
+  name: string | undefined,
+  definitions: readonly TypeDefinition[],
+  requirement: DataType,
+  seen: ReadonlySet<string>,
+): boolean {
+  if (!name || name === 'Function' || seen.has(name)) return false
+  const matches = definitions.filter(definition => definition.name === name)
+  const next = new Set(seen).add(name)
+  const accepts = (type: LoopValueType) => isDeclaredDataType(type, definitions, requirement, next)
+  return matches.length > 0 && matches.every(definition => acceptsDefinition(definition, requirement, accepts))
+}
+
+function acceptsDefinition(
+  definition: TypeDefinition,
+  requirement: DataType,
+  accepts: (type: LoopValueType) => boolean,
+): boolean {
+  if (definition.generic || definition.hasCallSignatures) return false
+  if (definition.aliasType) return accepts(definition.aliasType)
+  return requirement === 'value' && definition.properties !== undefined && (definition.inherits?.every(accepts) ?? true)
+}
+
+function isProvablyData(expr: ParsedExpr | AttrValue | undefined, evidence: DataEvidence): boolean {
   switch (expr?.kind) {
     case 'expression':
-      return !!expr.parts || isProvablyData(expr.parsed, getterIsData)
+      return !!expr.parts || isProvablyData(expr.parsed, evidence)
     case 'literal':
       return expr.value !== null
     case 'template':
@@ -123,20 +194,49 @@ function isProvablyData(
     case 'boolean-shorthand':
       return true
     case 'unsupported':
-      return expr.dataLiteral === true
+      return expr.dataLiteral === true || isProvablyData(expr.wrappedValue, evidence)
     case 'unary':
       return ['!', '+', '-', '~'].includes(expr.op)
     case 'binary':
       return DATA_BINARY_OPERATORS.has(expr.op)
     case 'logical':
-      return isProvablyData(expr.left, getterIsData) && isProvablyData(expr.right, getterIsData)
+      return isProvablyData(expr.left, evidence) && isProvablyData(expr.right, evidence)
     case 'conditional':
-      return isProvablyData(expr.consequent, getterIsData) && isProvablyData(expr.alternate, getterIsData)
+      return isProvablyData(expr.consequent, evidence) && isProvablyData(expr.alternate, evidence)
+    default:
+      return !!expr && isDataRead(expr, evidence)
+  }
+}
+
+function isDataRead(expr: ParsedExpr | AttrValue, evidence: DataEvidence): boolean {
+  switch (expr.kind) {
+    case 'identifier':
+      return evidence.declared(expr)
+    case 'member':
+      return evidence.declared(expr) || isStringSplitIndex(expr, evidence)
+    case 'index-access':
+      return isStringSplitIndex(expr, evidence)
     case 'call':
-      return getterIsData(expr)
+      return evidence.getter(expr) ||
+        (expr.callee.kind === 'member' && evidence.declared(expr.callee.object, 'primitive-receiver'))
+    case 'array-method':
+      return evidence.declared(expr.object, 'primitive-receiver')
     default:
       return false
   }
+}
+
+function isStringSplitIndex(
+  expr: Extract<ParsedExpr, { kind: 'member' | 'index-access' }>,
+  evidence: DataEvidence,
+): boolean {
+  const { object } = expr
+  if (object.kind !== 'array-method' || object.method !== 'split') return false
+  const key = expr.kind === 'index-access' ? staticIndexKey(expr.index) : expr.property
+  const index = Number(key)
+  if (!Number.isInteger(index) || index < 0 || index >= 2 ** 32 - 1 || String(index) !== key) return false
+  const receiver = object.object
+  return receiver.kind === 'literal' ? receiver.literalType === 'string' : evidence.declared(receiver, 'string-receiver')
 }
 
 function dataGetter(
@@ -152,41 +252,19 @@ function dataGetter(
   const step = metadata.ssrSeedPlan?.steps.find(step =>
     step.name === name && step.kind !== 'env-reader' && step.origin === (signal ? 'signal' : 'memo'))
   if (step?.kind === 'static') return (step.encoding ? decodeUndefinedMembers(step.value) : step.value) !== undefined
-  const next = new Set([...seen, name])
   const seedScope = BindingScope.forComponent(metadata.propsObjectName ?? null)
-  const getterIsData = (call: GetterCall) => dataGetter(call, metadata, seedScope, next)
-  if (step?.kind === 'derived' && isDataSeed(step.parsed, metadata, seedScope, getterIsData)) return true
-  return !!signal && isDataSeed(signal.parsed, metadata, seedScope, getterIsData)
+  const evidence = dataEvidence(metadata, seedScope, new Set(seen).add(name))
+  if (step?.kind === 'derived' && isDataSeed(step.parsed, metadata, seedScope, evidence)) return true
+  return isDataSeed(signal?.parsed, metadata, seedScope, evidence)
 }
 
 function isDataSeed(
-  expr: ParsedExpr | undefined,
-  metadata: IRMetadata,
-  scope: BindingScope,
-  getterIsData: (call: GetterCall) => boolean,
+  expr: ParsedExpr | undefined, metadata: IRMetadata, scope: BindingScope, evidence: DataEvidence,
 ): boolean {
   if (!expr) return false
-  if (expr.kind === 'literal' || isProvablyData(expr, getterIsData)) return true
-  // Follow other getters through the seed plan. Inferred types can describe
-  // an expression inside a function initializer instead of the function.
+  if (expr.kind === 'literal' || isProvablyData(expr, evidence)) return true
+  // Other getter calls are followed through the seed plan. Inferred getter
+  // types can describe a value read inside a function initializer.
   const types = { ...declaredValueTypes({ metadata }), signals: [], memos: [] }
-  const type = declaredValueType(types, expr, scope)
-  if (type?.kind === 'primitive' && type.primitive !== undefined && type.primitive !== 'undefined') return true
-  if (type?.kind === 'array') return true
-
-  // The parsed method name alone does not establish String.prototype.split.
-  const receiver = stringSplitIndexReceiver(expr)
-  if (!receiver) return false
-  if (receiver.kind === 'literal') return receiver.literalType === 'string'
-  return declaredValueType(types, receiver, scope)?.primitive === 'string'
-}
-
-function stringSplitIndexReceiver(expr: ParsedExpr): ParsedExpr | undefined {
-  if (expr.kind !== 'member' && expr.kind !== 'index-access') return undefined
-  const { object } = expr
-  if (object.kind !== 'array-method' || object.method !== 'split') return undefined
-  const key = expr.kind === 'index-access' ? staticIndexKey(expr.index) : expr.property
-  const index = Number(key)
-  if (!Number.isInteger(index) || index < 0 || index >= 2 ** 32 - 1 || String(index) !== key) return undefined
-  return object.object
+  return isDeclaredDataType(declaredValueType(types, expr, scope), metadata.typeDefinitions, 'seed')
 }

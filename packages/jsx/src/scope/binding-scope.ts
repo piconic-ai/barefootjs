@@ -120,6 +120,7 @@ export interface LoopValueType {
   /** A named type's name (`Row`), resolved through {@link NamedTypeFields}. */
   readonly raw?: string
   readonly properties?: readonly LoopValueField[]
+  readonly hasCallSignatures?: true
   readonly elementType?: LoopValueType
 }
 
