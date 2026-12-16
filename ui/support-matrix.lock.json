@@ -9352,6 +9352,12 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-condition",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "plus-beyond-safe-integer",
               "limitations": [
                 "plus-beyond-safe-integer"
@@ -9677,6 +9683,12 @@
               "fixture": "module-helper-reads-module-const-values",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-condition",
+              "limitations": [
+                "module-let-reassigned-const-read"
               ]
             },
             {
@@ -10104,6 +10116,12 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-condition",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "preamble-cells",
               "limitations": [
                 "statement-body-callback"
@@ -10516,6 +10534,12 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-condition",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "preamble-cells",
               "limitations": [
                 "statement-body-callback"
@@ -10874,6 +10898,12 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-condition",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "preamble-cells",
               "limitations": [
                 "statement-body-callback"
@@ -11193,6 +11223,12 @@
               "fixture": "module-helper-reads-module-const-values",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-condition",
+              "limitations": [
+                "module-let-reassigned-const-read"
               ]
             },
             {
@@ -11554,6 +11590,12 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-condition",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "preamble-cells",
               "limitations": [
                 "statement-body-callback"
@@ -11906,6 +11948,12 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-condition",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "plus-beyond-safe-integer",
               "limitations": [
                 "plus-beyond-safe-integer"
@@ -12243,6 +12291,12 @@
               "fixture": "module-helper-reads-module-const-values",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-condition",
+              "limitations": [
+                "module-let-reassigned-const-read"
               ]
             },
             {
@@ -24715,6 +24769,36 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-attribute",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-chain",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-condition",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-object",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-text",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "namespace-import-primitive",
               "limitations": [
                 "namespace-import-primitive-without-program"
@@ -26090,6 +26174,36 @@
               "fixture": "module-helper-reads-module-const-values",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-attribute",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-chain",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-condition",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-object",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-text",
+              "limitations": [
+                "module-let-reassigned-const-read"
               ]
             },
             {
@@ -27690,6 +27804,36 @@
               "fixture": "module-helper-reads-module-const-values",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-attribute",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-chain",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-condition",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-object",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-text",
+              "limitations": [
+                "module-let-reassigned-const-read"
               ]
             },
             {
@@ -29419,6 +29563,36 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-attribute",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-chain",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-condition",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-object",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-text",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "namespace-import-primitive",
               "limitations": [
                 "namespace-import-primitive-without-program"
@@ -30839,6 +31013,36 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-attribute",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-chain",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-condition",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-object",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-text",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "namespace-import-primitive",
               "limitations": [
                 "namespace-import-primitive-without-program"
@@ -32220,6 +32424,36 @@
               "fixture": "module-helper-reads-module-const-values",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-attribute",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-chain",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-condition",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-object",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-text",
+              "limitations": [
+                "module-let-reassigned-const-read"
               ]
             },
             {
@@ -33637,6 +33871,36 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-attribute",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-chain",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-condition",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-object",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-text",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "namespace-import-primitive",
               "limitations": [
                 "namespace-import-primitive-without-program"
@@ -35024,6 +35288,36 @@
               "fixture": "module-helper-reads-module-const-values",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-attribute",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-chain",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-condition",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-object",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-text",
+              "limitations": [
+                "module-let-reassigned-const-read"
               ]
             },
             {
@@ -36420,6 +36714,36 @@
               "fixture": "module-helper-reads-module-const-values",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-attribute",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-chain",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-condition",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-object",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-text",
+              "limitations": [
+                "module-let-reassigned-const-read"
               ]
             },
             {
@@ -38346,6 +38670,36 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-attribute",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-chain",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-condition",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-object",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-text",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "object-prop-member-boolean-text-child",
               "limitations": [
                 "object-prop-member-boolean-text-child"
@@ -39385,6 +39739,36 @@
               "fixture": "module-helper-reads-module-const-values",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-attribute",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-chain",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-condition",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-object",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-text",
+              "limitations": [
+                "module-let-reassigned-const-read"
               ]
             },
             {
@@ -40571,6 +40955,36 @@
               "fixture": "module-helper-reads-module-const-values",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-attribute",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-chain",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-condition",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-object",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-text",
+              "limitations": [
+                "module-let-reassigned-const-read"
               ]
             },
             {
@@ -41916,6 +42330,36 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-attribute",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-chain",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-condition",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-object",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-text",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "object-prop-member-boolean-text-child",
               "limitations": [
                 "object-prop-member-boolean-text-child"
@@ -42994,6 +43438,36 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-attribute",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-chain",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-condition",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-object",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-text",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "object-prop-member-boolean-text-child",
               "limitations": [
                 "object-prop-member-boolean-text-child"
@@ -44045,6 +44519,36 @@
               "fixture": "module-helper-reads-module-const-values",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-attribute",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-chain",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-condition",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-object",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-text",
+              "limitations": [
+                "module-let-reassigned-const-read"
               ]
             },
             {
@@ -45126,6 +45630,36 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-attribute",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-chain",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-condition",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-object",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-text",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "object-prop-member-boolean-text-child",
               "limitations": [
                 "object-prop-member-boolean-text-child"
@@ -46186,6 +46720,36 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-attribute",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-chain",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-condition",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-object",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-text",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "object-prop-member-boolean-text-child",
               "limitations": [
                 "object-prop-member-boolean-text-child"
@@ -47231,6 +47795,36 @@
               "fixture": "module-helper-reads-module-const-values",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-attribute",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-chain",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-condition",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-object",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-text",
+              "limitations": [
+                "module-let-reassigned-const-read"
               ]
             },
             {
@@ -50497,6 +51091,12 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-object",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "object-prop-member-boolean-text-child",
               "limitations": [
                 "object-prop-member-boolean-text-child"
@@ -51530,6 +52130,12 @@
               "fixture": "module-helper-reads-module-const-values",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-object",
+              "limitations": [
+                "module-let-reassigned-const-read"
               ]
             },
             {
@@ -52764,6 +53370,12 @@
               "fixture": "module-helper-reads-module-const-values",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-object",
+              "limitations": [
+                "module-let-reassigned-const-read"
               ]
             },
             {
@@ -54055,6 +54667,12 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-object",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "object-prop-member-boolean-text-child",
               "limitations": [
                 "object-prop-member-boolean-text-child"
@@ -55133,6 +55751,12 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-object",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "object-prop-member-boolean-text-child",
               "limitations": [
                 "object-prop-member-boolean-text-child"
@@ -56178,6 +56802,12 @@
               "fixture": "module-helper-reads-module-const-values",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-object",
+              "limitations": [
+                "module-let-reassigned-const-read"
               ]
             },
             {
@@ -57265,6 +57895,12 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-object",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "object-prop-member-boolean-text-child",
               "limitations": [
                 "object-prop-member-boolean-text-child"
@@ -58328,6 +58964,12 @@
               "fixture": "module-helper-reads-module-const-values",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-object",
+              "limitations": [
+                "module-let-reassigned-const-read"
               ]
             },
             {
@@ -59385,6 +60027,12 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-object",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "object-prop-member-boolean-text-child",
               "limitations": [
                 "object-prop-member-boolean-text-child"
@@ -60260,6 +60908,12 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-object",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "preamble-cells",
               "limitations": [
                 "statement-body-callback"
@@ -60825,6 +61479,12 @@
               "fixture": "module-helper-reads-module-const-values",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-object",
+              "limitations": [
+                "module-let-reassigned-const-read"
               ]
             },
             {
@@ -61411,6 +62071,12 @@
               "fixture": "module-helper-reads-module-const-values",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-object",
+              "limitations": [
+                "module-let-reassigned-const-read"
               ]
             },
             {
@@ -62030,6 +62696,12 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-object",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "preamble-cells",
               "limitations": [
                 "statement-body-callback"
@@ -62616,6 +63288,12 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-object",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "preamble-cells",
               "limitations": [
                 "statement-body-callback"
@@ -63187,6 +63865,12 @@
               "fixture": "module-helper-reads-module-const-values",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-object",
+              "limitations": [
+                "module-let-reassigned-const-read"
               ]
             },
             {
@@ -63788,6 +64472,12 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-object",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "preamble-cells",
               "limitations": [
                 "statement-body-callback"
@@ -64362,6 +65052,12 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-object",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "preamble-cells",
               "limitations": [
                 "statement-body-callback"
@@ -64927,6 +65623,12 @@
               "fixture": "module-helper-reads-module-const-values",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-object",
+              "limitations": [
+                "module-let-reassigned-const-read"
               ]
             },
             {
@@ -76127,6 +76829,12 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-condition",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "server-value-filter-predicate-memo",
               "limitations": [
                 "statement-body"
@@ -76173,6 +76881,12 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-condition",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "server-value-filter-predicate-memo",
               "limitations": [
                 "statement-body"
@@ -76216,6 +76930,12 @@
               "fixture": "module-helper-reads-module-const-values",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-condition",
+              "limitations": [
+                "module-let-reassigned-const-read"
               ]
             },
             {
@@ -76283,6 +77003,12 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-condition",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "server-value-filter-predicate-memo",
               "limitations": [
                 "statement-body"
@@ -76347,6 +77073,12 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-condition",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "server-value-filter-predicate-memo",
               "limitations": [
                 "statement-body"
@@ -76390,6 +77122,12 @@
               "fixture": "module-helper-reads-module-const-values",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-condition",
+              "limitations": [
+                "module-let-reassigned-const-read"
               ]
             },
             {
@@ -76457,6 +77195,12 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-condition",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "server-value-filter-predicate-memo",
               "limitations": [
                 "statement-body"
@@ -76521,6 +77265,12 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-condition",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "server-value-filter-predicate-memo",
               "limitations": [
                 "statement-body"
@@ -76567,6 +77317,12 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-condition",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "server-value-filter-predicate-memo",
               "limitations": [
                 "statement-body"
@@ -76587,10 +77343,10 @@
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/src/coverage-map.ts#L156"
       },
       "example": {
-        "fixture": "body-destructure-rest-props",
-        "description": "a body destructure of the rest props binds the props the caller passed",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/body-destructure-rest-props.ts",
-        "code": "n > 1"
+        "fixture": "module-let-reassigned-const-read-condition",
+        "description": "a const snapshots a reassigned module let for a condition",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/module-let-reassigned-const-read-condition.ts",
+        "code": "B > 1"
       }
     },
     "binary:>=": {
@@ -78101,6 +78857,36 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-attribute",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-chain",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-condition",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-object",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-text",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "opaque-local-accessor-call",
               "limitations": [
                 "opaque-local-accessor-call"
@@ -78450,6 +79236,36 @@
               "fixture": "module-helper-reads-module-const-values",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-attribute",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-chain",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-condition",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-object",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-text",
+              "limitations": [
+                "module-let-reassigned-const-read"
               ]
             },
             {
@@ -78826,6 +79642,36 @@
               "fixture": "module-helper-reads-module-const-values",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-attribute",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-chain",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-condition",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-object",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-text",
+              "limitations": [
+                "module-let-reassigned-const-read"
               ]
             },
             {
@@ -79235,6 +80081,36 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-attribute",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-chain",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-condition",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-object",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-text",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "opaque-local-accessor-call",
               "limitations": [
                 "opaque-local-accessor-call"
@@ -79611,6 +80487,36 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-attribute",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-chain",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-condition",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-object",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-text",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "opaque-local-accessor-call",
               "limitations": [
                 "opaque-local-accessor-call"
@@ -79972,6 +80878,36 @@
               "fixture": "module-helper-reads-module-const-values",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-attribute",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-chain",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-condition",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-object",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-text",
+              "limitations": [
+                "module-let-reassigned-const-read"
               ]
             },
             {
@@ -80357,6 +81293,36 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-attribute",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-chain",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-condition",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-object",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-text",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "opaque-local-accessor-call",
               "limitations": [
                 "opaque-local-accessor-call"
@@ -80727,6 +81693,36 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-attribute",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-chain",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-condition",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-object",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-text",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "opaque-local-accessor-call",
               "limitations": [
                 "opaque-local-accessor-call"
@@ -81082,6 +82078,36 @@
               "fixture": "module-helper-reads-module-const-values",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-attribute",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-chain",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-condition",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-object",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-text",
+              "limitations": [
+                "module-let-reassigned-const-read"
               ]
             },
             {

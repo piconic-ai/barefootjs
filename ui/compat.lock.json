@@ -328,6 +328,7 @@
               "const-object-spread-unresolved",
               "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
@@ -373,6 +374,7 @@
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
               "destructure-default-reads-component-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
@@ -432,6 +434,7 @@
               "loop-row-child-scalar-row-nested-component",
               "loop-row-dynamic-jsx-prop",
               "loop-row-key-outer-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "nested-loop-row-child-own-child-no-rebuild",
@@ -486,6 +489,7 @@
               "const-object-spread-unresolved",
               "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
@@ -532,6 +536,7 @@
               "const-object-spread-unresolved",
               "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
@@ -578,6 +583,7 @@
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
               "destructure-default-reads-component-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
@@ -624,6 +630,7 @@
               "const-object-spread-unresolved",
               "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
@@ -670,6 +677,7 @@
               "const-object-spread-unresolved",
               "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
@@ -716,6 +724,7 @@
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
               "destructure-default-reads-component-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
@@ -831,6 +840,7 @@
               "const-object-spread-unresolved",
               "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
@@ -876,6 +886,7 @@
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
               "destructure-default-reads-component-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
@@ -935,6 +946,7 @@
               "loop-row-child-scalar-row-nested-component",
               "loop-row-dynamic-jsx-prop",
               "loop-row-key-outer-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "nested-loop-row-child-own-child-no-rebuild",
@@ -989,6 +1001,7 @@
               "const-object-spread-unresolved",
               "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
@@ -1035,6 +1048,7 @@
               "const-object-spread-unresolved",
               "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
@@ -1081,6 +1095,7 @@
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
               "destructure-default-reads-component-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
@@ -1127,6 +1142,7 @@
               "const-object-spread-unresolved",
               "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
@@ -1173,6 +1189,7 @@
               "const-object-spread-unresolved",
               "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
@@ -1219,6 +1236,7 @@
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
               "destructure-default-reads-component-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
@@ -1462,6 +1480,7 @@
               "const-object-spread-unresolved",
               "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
@@ -1507,6 +1526,7 @@
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
               "destructure-default-reads-component-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
@@ -1566,6 +1586,7 @@
               "loop-row-child-scalar-row-nested-component",
               "loop-row-dynamic-jsx-prop",
               "loop-row-key-outer-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "nested-loop-row-child-own-child-no-rebuild",
@@ -1620,6 +1641,7 @@
               "const-object-spread-unresolved",
               "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
@@ -1666,6 +1688,7 @@
               "const-object-spread-unresolved",
               "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
@@ -1712,6 +1735,7 @@
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
               "destructure-default-reads-component-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
@@ -1758,6 +1782,7 @@
               "const-object-spread-unresolved",
               "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
@@ -1804,6 +1829,7 @@
               "const-object-spread-unresolved",
               "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
@@ -1850,6 +1876,7 @@
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
               "destructure-default-reads-component-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
@@ -3117,6 +3144,7 @@
               "const-object-spread-unresolved",
               "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
@@ -3159,6 +3187,7 @@
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
               "destructure-default-reads-component-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
@@ -3215,6 +3244,7 @@
               "loop-row-child-scalar-row-nested-component",
               "loop-row-dynamic-jsx-prop",
               "loop-row-key-outer-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "nested-loop-row-child-own-child-no-rebuild",
@@ -3269,6 +3299,7 @@
               "const-object-spread-unresolved",
               "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
@@ -3312,6 +3343,7 @@
               "const-object-spread-unresolved",
               "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
@@ -3355,6 +3387,7 @@
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
               "destructure-default-reads-component-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
@@ -3398,6 +3431,7 @@
               "const-object-spread-unresolved",
               "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
@@ -3441,6 +3475,7 @@
               "const-object-spread-unresolved",
               "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
@@ -3484,6 +3519,7 @@
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
               "destructure-default-reads-component-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
@@ -3596,6 +3632,7 @@
               "const-object-spread-unresolved",
               "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
@@ -3641,6 +3678,7 @@
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
               "destructure-default-reads-component-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
@@ -3700,6 +3738,7 @@
               "loop-row-child-scalar-row-nested-component",
               "loop-row-dynamic-jsx-prop",
               "loop-row-key-outer-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "nested-loop-row-child-own-child-no-rebuild",
@@ -3754,6 +3793,7 @@
               "const-object-spread-unresolved",
               "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
@@ -3800,6 +3840,7 @@
               "const-object-spread-unresolved",
               "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
@@ -3846,6 +3887,7 @@
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
               "destructure-default-reads-component-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
@@ -3892,6 +3934,7 @@
               "const-object-spread-unresolved",
               "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
@@ -3938,6 +3981,7 @@
               "const-object-spread-unresolved",
               "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
@@ -3984,6 +4028,7 @@
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
               "destructure-default-reads-component-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
@@ -19841,6 +19886,601 @@
           }
         }
       },
+      "module-let-reassigned-const-read-attribute": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "module-let-reassigned-const-read-attribute-client"
+          }
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "module-let-reassigned-const-read-attribute-client"
+          }
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "module-let-reassigned-const-read-attribute-client"
+          }
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "module-let-reassigned-const-read-attribute-client"
+          }
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "module-let-reassigned-const-read-attribute-client"
+          }
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "module-let-reassigned-const-read-attribute-client"
+          }
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "module-let-reassigned-const-read-attribute-client"
+          }
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "module-let-reassigned-const-read-attribute-client"
+          }
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "module-let-reassigned-const-read-attribute-client"
+          }
+        }
+      },
+      "module-let-reassigned-const-read-chain": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "module-let-reassigned-const-read-chain-client"
+          }
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "module-let-reassigned-const-read-chain-client"
+          }
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "module-let-reassigned-const-read-chain-client"
+          }
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "module-let-reassigned-const-read-chain-client"
+          }
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "module-let-reassigned-const-read-chain-client"
+          }
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "module-let-reassigned-const-read-chain-client"
+          }
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "module-let-reassigned-const-read-chain-client"
+          }
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "module-let-reassigned-const-read-chain-client"
+          }
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "module-let-reassigned-const-read-chain-client"
+          }
+        }
+      },
+      "module-let-reassigned-const-read-condition": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "module-let-reassigned-const-read-condition-client"
+          }
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "module-let-reassigned-const-read-condition-client"
+          }
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "module-let-reassigned-const-read-condition-client"
+          }
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "module-let-reassigned-const-read-condition-client"
+          }
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "module-let-reassigned-const-read-condition-client"
+          }
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "module-let-reassigned-const-read-condition-client"
+          }
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "module-let-reassigned-const-read-condition-client"
+          }
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "module-let-reassigned-const-read-condition-client"
+          }
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "module-let-reassigned-const-read-condition-client"
+          }
+        }
+      },
+      "module-let-reassigned-const-read-object": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "module-let-reassigned-const-read-object-client"
+          }
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "module-let-reassigned-const-read-object-client"
+          }
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "module-let-reassigned-const-read-object-client"
+          }
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "module-let-reassigned-const-read-object-client"
+          }
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "module-let-reassigned-const-read-object-client"
+          }
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "module-let-reassigned-const-read-object-client"
+          }
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "module-let-reassigned-const-read-object-client"
+          }
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "module-let-reassigned-const-read-object-client"
+          }
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "module-let-reassigned-const-read-object-client"
+          }
+        }
+      },
+      "module-let-reassigned-const-read-text": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "module-let-reassigned-const-read-text-client"
+          }
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "module-let-reassigned-const-read-text-client"
+          }
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "module-let-reassigned-const-read-text-client"
+          }
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "module-let-reassigned-const-read-text-client"
+          }
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "module-let-reassigned-const-read-text-client"
+          }
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "module-let-reassigned-const-read-text-client"
+          }
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "module-let-reassigned-const-read-text-client"
+          }
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "module-let-reassigned-const-read-text-client"
+          }
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "module-let-reassigned-const-read-text-client"
+          }
+        }
+      },
       "namespace-import-primitive": {
         "blade": {
           "kind": "refusal",
@@ -30446,6 +31086,26 @@
         "description": "a zero-param module helper reading module object, array and number consts renders on a client mount…",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/module-helper-reads-module-const-values.ts"
       },
+      "module-let-reassigned-const-read-attribute": {
+        "description": "a const snapshots a reassigned module let for an attribute read",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/module-let-reassigned-const-read-attribute.ts"
+      },
+      "module-let-reassigned-const-read-chain": {
+        "description": "a chain of consts snapshots a reassigned module let",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/module-let-reassigned-const-read-chain.ts"
+      },
+      "module-let-reassigned-const-read-condition": {
+        "description": "a const snapshots a reassigned module let for a condition",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/module-let-reassigned-const-read-condition.ts"
+      },
+      "module-let-reassigned-const-read-object": {
+        "description": "a module const member is read after a module initialization statement changes it",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/module-let-reassigned-const-read-object.ts"
+      },
+      "module-let-reassigned-const-read-text": {
+        "description": "a const snapshots a reassigned module let for a text read",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/module-let-reassigned-const-read-text.ts"
+      },
       "namespace-import-primitive": {
         "description": "A reactive primitive called through a namespace import refuses with BF013",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/namespace-import-primitive.ts"
@@ -31377,6 +32037,26 @@
       "module-const-object-spread-unresolved-computed-client": {
         "description": "a /* @client */ computed read of a const with an unresolved spread defers to the browser",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/module-const-object-spread-unresolved-computed-client.ts"
+      },
+      "module-let-reassigned-const-read-attribute-client": {
+        "description": "the client-directive escape for the attribute read",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/module-let-reassigned-const-read-attribute-client.ts"
+      },
+      "module-let-reassigned-const-read-chain-client": {
+        "description": "the client-directive escape for the chain read",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/module-let-reassigned-const-read-chain-client.ts"
+      },
+      "module-let-reassigned-const-read-condition-client": {
+        "description": "the client-directive escape for the condition read",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/module-let-reassigned-const-read-condition-client.ts"
+      },
+      "module-let-reassigned-const-read-object-client": {
+        "description": "the client-directive escape for the object read",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/module-let-reassigned-const-read-object-client.ts"
+      },
+      "module-let-reassigned-const-read-text-client": {
+        "description": "the client-directive escape for the text read",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/module-let-reassigned-const-read-text-client.ts"
       },
       "nested-loop-child-component-rest-own-child-client": {
         "description": "/* @client */ twin of nested-loop-child-component-rest-own-child — the inner loop renders in the…",
@@ -32606,6 +33286,23 @@
         "xslate"
       ]
     },
+    "csr-module-initialization-write": {
+      "title": "CSR markup reads a module value changed during module initialization",
+      "kind": "silent",
+      "given": "client-rendered markup reads a reassigned module let through one or more consts, or a member of a module const changed by an initialization statement",
+      "expected": "the text, attribute or condition uses the value JavaScript observes after the write",
+      "actual": "renders empty text, omits the attribute, or selects the false branch",
+      "fixtures": [
+        "module-let-reassigned-const-read-attribute",
+        "module-let-reassigned-const-read-chain",
+        "module-let-reassigned-const-read-condition",
+        "module-let-reassigned-const-read-object",
+        "module-let-reassigned-const-read-text"
+      ],
+      "adapters": [
+        "hono"
+      ]
+    },
     "csr-server-component-child-scope": {
       "title": "Client child of a no-directive component as a slot of its parent in a client-only render",
       "kind": "by-design",
@@ -33341,6 +34038,34 @@
         "pebble",
         "twig",
         "xslate"
+      ]
+    },
+    "module-let-reassigned-const-read": {
+      "title": "Markup reads a module value changed during module initialization",
+      "kind": "refusal",
+      "given": "markup reads a reassigned module let through one or more consts, or a member of a module const changed by an initialization statement",
+      "expected": "the text, attribute or condition uses the value JavaScript observes after the write",
+      "actual": "the compiler refuses with BF101",
+      "fixtures": [
+        "module-let-reassigned-const-read-attribute",
+        "module-let-reassigned-const-read-chain",
+        "module-let-reassigned-const-read-condition",
+        "module-let-reassigned-const-read-object",
+        "module-let-reassigned-const-read-text"
+      ],
+      "adapters": [
+        "blade",
+        "erb",
+        "go-template",
+        "jinja",
+        "minijinja",
+        "mojolicious",
+        "pebble",
+        "twig",
+        "xslate"
+      ],
+      "diagnostics": [
+        "BF101"
       ]
     },
     "module-record-values-reduction": {
