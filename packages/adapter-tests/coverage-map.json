@@ -17142,6 +17142,20 @@
         "text"
       ]
     },
+    "module-let-reassigned-const-read-assigned-destination": {
+      "kinds": [
+        "identifier",
+        "literal",
+        "member",
+        "object-literal"
+      ],
+      "axes": [
+        "literal:number"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
     "module-let-reassigned-const-read-attribute": {
       "kinds": [
         "identifier",
@@ -17275,6 +17289,20 @@
         "text"
       ]
     },
+    "module-let-reassigned-const-read-exported-class": {
+      "kinds": [
+        "identifier",
+        "literal",
+        "member",
+        "object-literal"
+      ],
+      "axes": [
+        "literal:number"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
     "module-let-reassigned-const-read-handler": {
       "kinds": [
         "identifier",
@@ -17298,6 +17326,19 @@
       ],
       "axes": [
         "literal:number"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "module-let-reassigned-const-read-populated-slot": {
+      "kinds": [
+        "identifier",
+        "member",
+        "object-literal"
+      ],
+      "axes": [
+        "member:optional"
       ],
       "contexts": [
         "text"

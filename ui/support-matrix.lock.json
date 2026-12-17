@@ -24949,6 +24949,12 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-assigned-destination",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-attribute",
               "limitations": [
                 "module-let-reassigned-const-read"
@@ -24997,7 +25003,19 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-exported-class",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-object",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-populated-slot",
               "limitations": [
                 "module-let-reassigned-const-read"
               ]
@@ -26423,6 +26441,12 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-assigned-destination",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-attribute",
               "limitations": [
                 "module-let-reassigned-const-read"
@@ -26471,7 +26495,19 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-exported-class",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-object",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-populated-slot",
               "limitations": [
                 "module-let-reassigned-const-read"
               ]
@@ -28119,6 +28155,12 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-assigned-destination",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-attribute",
               "limitations": [
                 "module-let-reassigned-const-read"
@@ -28167,7 +28209,19 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-exported-class",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-object",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-populated-slot",
               "limitations": [
                 "module-let-reassigned-const-read"
               ]
@@ -29941,6 +29995,12 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-assigned-destination",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-attribute",
               "limitations": [
                 "module-let-reassigned-const-read"
@@ -29989,7 +30049,19 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-exported-class",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-object",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-populated-slot",
               "limitations": [
                 "module-let-reassigned-const-read"
               ]
@@ -31457,6 +31529,12 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-assigned-destination",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-attribute",
               "limitations": [
                 "module-let-reassigned-const-read"
@@ -31505,7 +31583,19 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-exported-class",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-object",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-populated-slot",
               "limitations": [
                 "module-let-reassigned-const-read"
               ]
@@ -32937,6 +33027,12 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-assigned-destination",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-attribute",
               "limitations": [
                 "module-let-reassigned-const-read"
@@ -32985,7 +33081,19 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-exported-class",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-object",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-populated-slot",
               "limitations": [
                 "module-let-reassigned-const-read"
               ]
@@ -34447,6 +34555,12 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-assigned-destination",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-attribute",
               "limitations": [
                 "module-let-reassigned-const-read"
@@ -34495,7 +34609,19 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-exported-class",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-object",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-populated-slot",
               "limitations": [
                 "module-let-reassigned-const-read"
               ]
@@ -35933,6 +36059,12 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-assigned-destination",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-attribute",
               "limitations": [
                 "module-let-reassigned-const-read"
@@ -35981,7 +36113,19 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-exported-class",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-object",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-populated-slot",
               "limitations": [
                 "module-let-reassigned-const-read"
               ]
@@ -37425,6 +37569,12 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-assigned-destination",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-attribute",
               "limitations": [
                 "module-let-reassigned-const-read"
@@ -37473,7 +37623,19 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-exported-class",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-object",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-populated-slot",
               "limitations": [
                 "module-let-reassigned-const-read"
               ]
@@ -39444,6 +39606,12 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-assigned-destination",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-attribute",
               "limitations": [
                 "module-let-reassigned-const-read"
@@ -39487,6 +39655,12 @@
             },
             {
               "fixture": "module-let-reassigned-const-read-escape",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-exported-class",
               "limitations": [
                 "module-let-reassigned-const-read"
               ]
@@ -40582,6 +40756,12 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-assigned-destination",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-attribute",
               "limitations": [
                 "module-let-reassigned-const-read"
@@ -40625,6 +40805,12 @@
             },
             {
               "fixture": "module-let-reassigned-const-read-escape",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-exported-class",
               "limitations": [
                 "module-let-reassigned-const-read"
               ]
@@ -41864,6 +42050,12 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-assigned-destination",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-attribute",
               "limitations": [
                 "module-let-reassigned-const-read"
@@ -41907,6 +42099,12 @@
             },
             {
               "fixture": "module-let-reassigned-const-read-escape",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-exported-class",
               "limitations": [
                 "module-let-reassigned-const-read"
               ]
@@ -43302,6 +43500,12 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-assigned-destination",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-attribute",
               "limitations": [
                 "module-let-reassigned-const-read"
@@ -43345,6 +43549,12 @@
             },
             {
               "fixture": "module-let-reassigned-const-read-escape",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-exported-class",
               "limitations": [
                 "module-let-reassigned-const-read"
               ]
@@ -44476,6 +44686,12 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-assigned-destination",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-attribute",
               "limitations": [
                 "module-let-reassigned-const-read"
@@ -44519,6 +44735,12 @@
             },
             {
               "fixture": "module-let-reassigned-const-read-escape",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-exported-class",
               "limitations": [
                 "module-let-reassigned-const-read"
               ]
@@ -45626,6 +45848,12 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-assigned-destination",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-attribute",
               "limitations": [
                 "module-let-reassigned-const-read"
@@ -45669,6 +45897,12 @@
             },
             {
               "fixture": "module-let-reassigned-const-read-escape",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-exported-class",
               "limitations": [
                 "module-let-reassigned-const-read"
               ]
@@ -46800,6 +47034,12 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-assigned-destination",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-attribute",
               "limitations": [
                 "module-let-reassigned-const-read"
@@ -46843,6 +47083,12 @@
             },
             {
               "fixture": "module-let-reassigned-const-read-escape",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-exported-class",
               "limitations": [
                 "module-let-reassigned-const-read"
               ]
@@ -47956,6 +48202,12 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-assigned-destination",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-attribute",
               "limitations": [
                 "module-let-reassigned-const-read"
@@ -47999,6 +48251,12 @@
             },
             {
               "fixture": "module-let-reassigned-const-read-escape",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-exported-class",
               "limitations": [
                 "module-let-reassigned-const-read"
               ]
@@ -49100,6 +49358,12 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-assigned-destination",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-attribute",
               "limitations": [
                 "module-let-reassigned-const-read"
@@ -49143,6 +49407,12 @@
             },
             {
               "fixture": "module-let-reassigned-const-read-escape",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-exported-class",
               "limitations": [
                 "module-let-reassigned-const-read"
               ]
@@ -52501,6 +52771,12 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-assigned-destination",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-delete",
               "limitations": [
                 "module-let-reassigned-const-read"
@@ -52525,7 +52801,19 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-exported-class",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-object",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-populated-slot",
               "limitations": [
                 "module-let-reassigned-const-read"
               ]
@@ -53591,6 +53879,12 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-assigned-destination",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-delete",
               "limitations": [
                 "module-let-reassigned-const-read"
@@ -53615,7 +53909,19 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-exported-class",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-object",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-populated-slot",
               "limitations": [
                 "module-let-reassigned-const-read"
               ]
@@ -54879,6 +55185,12 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-assigned-destination",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-delete",
               "limitations": [
                 "module-let-reassigned-const-read"
@@ -54903,7 +55215,19 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-exported-class",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-object",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-populated-slot",
               "limitations": [
                 "module-let-reassigned-const-read"
               ]
@@ -56221,6 +56545,12 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-assigned-destination",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-delete",
               "limitations": [
                 "module-let-reassigned-const-read"
@@ -56245,7 +56575,19 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-exported-class",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-object",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-populated-slot",
               "limitations": [
                 "module-let-reassigned-const-read"
               ]
@@ -57353,6 +57695,12 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-assigned-destination",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-delete",
               "limitations": [
                 "module-let-reassigned-const-read"
@@ -57377,7 +57725,19 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-exported-class",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-object",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-populated-slot",
               "limitations": [
                 "module-let-reassigned-const-read"
               ]
@@ -58455,6 +58815,12 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-assigned-destination",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-delete",
               "limitations": [
                 "module-let-reassigned-const-read"
@@ -58479,7 +58845,19 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-exported-class",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-object",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-populated-slot",
               "limitations": [
                 "module-let-reassigned-const-read"
               ]
@@ -59593,6 +59971,12 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-assigned-destination",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-delete",
               "limitations": [
                 "module-let-reassigned-const-read"
@@ -59617,7 +60001,19 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-exported-class",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-object",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-populated-slot",
               "limitations": [
                 "module-let-reassigned-const-read"
               ]
@@ -60713,6 +61109,12 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-assigned-destination",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-delete",
               "limitations": [
                 "module-let-reassigned-const-read"
@@ -60737,7 +61139,19 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-exported-class",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-object",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-populated-slot",
               "limitations": [
                 "module-let-reassigned-const-read"
               ]
@@ -61821,6 +62235,12 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-assigned-destination",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-delete",
               "limitations": [
                 "module-let-reassigned-const-read"
@@ -61845,7 +62265,19 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-exported-class",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-object",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-populated-slot",
               "limitations": [
                 "module-let-reassigned-const-read"
               ]
@@ -62750,6 +63182,12 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-assigned-destination",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-delete",
               "limitations": [
                 "module-let-reassigned-const-read"
@@ -62774,7 +63212,19 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-exported-class",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-object",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-populated-slot",
               "limitations": [
                 "module-let-reassigned-const-read"
               ]
@@ -63372,6 +63822,12 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-assigned-destination",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-delete",
               "limitations": [
                 "module-let-reassigned-const-read"
@@ -63396,7 +63852,19 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-exported-class",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-object",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-populated-slot",
               "limitations": [
                 "module-let-reassigned-const-read"
               ]
@@ -64012,6 +64480,12 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-assigned-destination",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-delete",
               "limitations": [
                 "module-let-reassigned-const-read"
@@ -64036,7 +64510,19 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-exported-class",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-object",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-populated-slot",
               "limitations": [
                 "module-let-reassigned-const-read"
               ]
@@ -64682,6 +65168,12 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-assigned-destination",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-delete",
               "limitations": [
                 "module-let-reassigned-const-read"
@@ -64706,7 +65198,19 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-exported-class",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-object",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-populated-slot",
               "limitations": [
                 "module-let-reassigned-const-read"
               ]
@@ -65322,6 +65826,12 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-assigned-destination",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-delete",
               "limitations": [
                 "module-let-reassigned-const-read"
@@ -65346,7 +65856,19 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-exported-class",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-object",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-populated-slot",
               "limitations": [
                 "module-let-reassigned-const-read"
               ]
@@ -65950,6 +66472,12 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-assigned-destination",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-delete",
               "limitations": [
                 "module-let-reassigned-const-read"
@@ -65974,7 +66502,19 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-exported-class",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-object",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-populated-slot",
               "limitations": [
                 "module-let-reassigned-const-read"
               ]
@@ -66602,6 +67142,12 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-assigned-destination",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-delete",
               "limitations": [
                 "module-let-reassigned-const-read"
@@ -66626,7 +67172,19 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-exported-class",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-object",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-populated-slot",
               "limitations": [
                 "module-let-reassigned-const-read"
               ]
@@ -67230,6 +67788,12 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-assigned-destination",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-delete",
               "limitations": [
                 "module-let-reassigned-const-read"
@@ -67254,7 +67818,19 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-exported-class",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-object",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-populated-slot",
               "limitations": [
                 "module-let-reassigned-const-read"
               ]
@@ -67852,6 +68428,12 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-assigned-destination",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-delete",
               "limitations": [
                 "module-let-reassigned-const-read"
@@ -67876,7 +68458,19 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-exported-class",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-object",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-populated-slot",
               "limitations": [
                 "module-let-reassigned-const-read"
               ]
@@ -81197,6 +81791,12 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-assigned-destination",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-attribute",
               "limitations": [
                 "module-let-reassigned-const-read"
@@ -81234,6 +81834,12 @@
             },
             {
               "fixture": "module-let-reassigned-const-read-escape",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-exported-class",
               "limitations": [
                 "module-let-reassigned-const-read"
               ]
@@ -81639,6 +82245,12 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-assigned-destination",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-attribute",
               "limitations": [
                 "module-let-reassigned-const-read"
@@ -81676,6 +82288,12 @@
             },
             {
               "fixture": "module-let-reassigned-const-read-escape",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-exported-class",
               "limitations": [
                 "module-let-reassigned-const-read"
               ]
@@ -82105,6 +82723,12 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-assigned-destination",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-attribute",
               "limitations": [
                 "module-let-reassigned-const-read"
@@ -82142,6 +82766,12 @@
             },
             {
               "fixture": "module-let-reassigned-const-read-escape",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-exported-class",
               "limitations": [
                 "module-let-reassigned-const-read"
               ]
@@ -82601,6 +83231,12 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-assigned-destination",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-attribute",
               "limitations": [
                 "module-let-reassigned-const-read"
@@ -82638,6 +83274,12 @@
             },
             {
               "fixture": "module-let-reassigned-const-read-escape",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-exported-class",
               "limitations": [
                 "module-let-reassigned-const-read"
               ]
@@ -83067,6 +83709,12 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-assigned-destination",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-attribute",
               "limitations": [
                 "module-let-reassigned-const-read"
@@ -83104,6 +83752,12 @@
             },
             {
               "fixture": "module-let-reassigned-const-read-escape",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-exported-class",
               "limitations": [
                 "module-let-reassigned-const-read"
               ]
@@ -83521,6 +84175,12 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-assigned-destination",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-attribute",
               "limitations": [
                 "module-let-reassigned-const-read"
@@ -83558,6 +84218,12 @@
             },
             {
               "fixture": "module-let-reassigned-const-read-escape",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-exported-class",
               "limitations": [
                 "module-let-reassigned-const-read"
               ]
@@ -83993,6 +84659,12 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-assigned-destination",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-attribute",
               "limitations": [
                 "module-let-reassigned-const-read"
@@ -84030,6 +84702,12 @@
             },
             {
               "fixture": "module-let-reassigned-const-read-escape",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-exported-class",
               "limitations": [
                 "module-let-reassigned-const-read"
               ]
@@ -84453,6 +85131,12 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-assigned-destination",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-attribute",
               "limitations": [
                 "module-let-reassigned-const-read"
@@ -84490,6 +85174,12 @@
             },
             {
               "fixture": "module-let-reassigned-const-read-escape",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-exported-class",
               "limitations": [
                 "module-let-reassigned-const-read"
               ]
@@ -84901,6 +85591,12 @@
               ]
             },
             {
+              "fixture": "module-let-reassigned-const-read-assigned-destination",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-attribute",
               "limitations": [
                 "module-let-reassigned-const-read"
@@ -84938,6 +85634,12 @@
             },
             {
               "fixture": "module-let-reassigned-const-read-escape",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-exported-class",
               "limitations": [
                 "module-let-reassigned-const-read"
               ]
@@ -96742,10 +97444,34 @@
     "member:optional": {
       "cells": {
         "hono": {},
-        "blade": {},
-        "erb": {},
+        "blade": {
+          "gaps": [
+            {
+              "fixture": "module-let-reassigned-const-read-populated-slot",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            }
+          ]
+        },
+        "erb": {
+          "gaps": [
+            {
+              "fixture": "module-let-reassigned-const-read-populated-slot",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            }
+          ]
+        },
         "go-template": {
           "gaps": [
+            {
+              "fixture": "module-let-reassigned-const-read-populated-slot",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            },
             {
               "fixture": "optional-object-prop-member-signal-seed",
               "limitations": [
@@ -96754,12 +97480,66 @@
             }
           ]
         },
-        "jinja": {},
-        "minijinja": {},
-        "mojolicious": {},
-        "pebble": {},
-        "twig": {},
-        "xslate": {}
+        "jinja": {
+          "gaps": [
+            {
+              "fixture": "module-let-reassigned-const-read-populated-slot",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            }
+          ]
+        },
+        "minijinja": {
+          "gaps": [
+            {
+              "fixture": "module-let-reassigned-const-read-populated-slot",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            }
+          ]
+        },
+        "mojolicious": {
+          "gaps": [
+            {
+              "fixture": "module-let-reassigned-const-read-populated-slot",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            }
+          ]
+        },
+        "pebble": {
+          "gaps": [
+            {
+              "fixture": "module-let-reassigned-const-read-populated-slot",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            }
+          ]
+        },
+        "twig": {
+          "gaps": [
+            {
+              "fixture": "module-let-reassigned-const-read-populated-slot",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            }
+          ]
+        },
+        "xslate": {
+          "gaps": [
+            {
+              "fixture": "module-let-reassigned-const-read-populated-slot",
+              "limitations": [
+                "module-let-reassigned-const-read"
+              ]
+            }
+          ]
+        }
       },
       "source": {
         "file": "packages/adapter-tests/src/coverage-map.ts",
