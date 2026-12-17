@@ -5884,37 +5884,37 @@ function markMutatedModuleConstants(ctx: AnalyzerContext): void {
   const constants = ctx.localConstants.filter(c => c.isModule || isAggregateLet(c))
   const { sourceFile } = ctx
   preserveModuleUsing(sourceFile, constants)
-  const { sites, emissions } = collectModuleReferenceWrites(sourceFile, ctx.componentNode?.body, constants, isNonReferenceIdentifierPosition)
-  const statements = new Set<ts.Node>()
-  const destructures = new Set<ts.VariableDeclaration>()
-  for (const node of emissions) captureModuleWrite(node, sourceFile, statements)
+  const { sites, emissions, capture } = collectModuleReferenceWrites(sourceFile, ctx.componentNode?.body, constants, isNonReferenceIdentifierPosition)
   for (const site of sites) {
-    markBindingWriteSite(site, sourceFile, statements, destructures)
+    markBindingWriteSite(site)
+    if (site.eager && site.origin.isModule) emissions.add(site.node)
   }
-  if (statements.size || destructures.size) {
-    ctx.moduleWriteStatements = [
-      ...[...destructures].map(decl => moduleDestructureStatement(decl, ctx)),
-      ...[...statements].map(node => ({
-        moduleDeclaration: keepsModuleScope(node) ? true as const : undefined,
-        loc: getSourceLocation(node, sourceFile, ctx.filePath),
-        tsx: tsxSourceText(node.getText(sourceFile)),
-        untypedTsx: tsxSourceText(reconstructWithoutTypes(node, sourceFile, ctx.typeExcludeRanges)),
-      })),
-    ]
+  const statements = [...capture(emissions)].filter(node => !isGeneratedComponent(node))
+  if (statements.length) ctx.moduleWriteStatements = statements.map(node => moduleWriteStatement(node, ctx))
+}
+
+function isGeneratedComponent(node: ts.Node): boolean {
+  return isComponentFunction(node) || ts.isVariableDeclaration(node) && isArrowComponentFunction(node)
+}
+
+function moduleWriteStatement(node: ts.Node, ctx: AnalyzerContext) {
+  const variable = ts.isVariableDeclaration(node)
+  const prefix = variable ? moduleDeclarationPrefix(node) : ''
+  return {
+    moduleDeclaration: keepsModuleScope(node) ? true as const : undefined,
+    preferStructured: variable ? ts.isIdentifier(node.name) && (node.parent.flags & ts.NodeFlags.BlockScoped) !== 0
+      : ts.isFunctionDeclaration(node) && !node.asteriskToken,
+    loc: getSourceLocation(node, ctx.sourceFile, ctx.filePath),
+    tsx: tsxSourceText(prefix + node.getText(ctx.sourceFile)),
+    untypedTsx: tsxSourceText(prefix + reconstructWithoutTypes(node, ctx.sourceFile, ctx.typeExcludeRanges)),
   }
 }
 
-function moduleDestructureStatement(decl: ts.VariableDeclaration, ctx: AnalyzerContext) {
+function moduleDeclarationPrefix(decl: ts.VariableDeclaration): string {
   const list = decl.parent
-  const keyword = (list.flags & ts.NodeFlags.Const) !== 0 ? 'const' : (list.flags & ts.NodeFlags.Let) !== 0 ? 'let' : 'var'
   const exported = ts.isVariableStatement(list.parent) && list.parent.modifiers?.some(mod => mod.kind === ts.SyntaxKind.ExportKeyword)
-  const prefix = `${exported ? 'export ' : ''}${keyword} `
-  return {
-    moduleDeclaration: true as const,
-    loc: getSourceLocation(decl, ctx.sourceFile, ctx.filePath),
-    tsx: tsxSourceText(prefix + decl.getText(ctx.sourceFile)),
-    untypedTsx: tsxSourceText(prefix + reconstructWithoutTypes(decl, ctx.sourceFile, ctx.typeExcludeRanges)),
-  }
+  const keyword = list.getFirstToken()!.getText()
+  return `${exported ? 'export ' : ''}${(list.flags & ts.NodeFlags.AwaitUsing) === ts.NodeFlags.AwaitUsing ? 'await using' : keyword} `
 }
 
 function preserveModuleUsing(sourceFile: ts.SourceFile, constants: ConstantInfo[]): void {
@@ -5932,32 +5932,15 @@ function preserveModuleUsing(sourceFile: ts.SourceFile, constants: ConstantInfo[
 
 function keepsModuleScope(node: ts.Node): boolean {
   return ts.isClassDeclaration(node) || ts.isFunctionDeclaration(node) ||
-    ts.isImportDeclaration(node) || ts.isImportEqualsDeclaration(node) ||
-    ts.isExportDeclaration(node) || ts.isVariableStatement(node)
+    ts.isVariableDeclaration(node) || ts.isEnumDeclaration(node) || ts.isModuleDeclaration(node)
 }
 
-function markBindingWriteSite(
-  site: BindingWriteSite,
-  sourceFile: ts.SourceFile,
-  statements: Set<ts.Node>,
-  destructures: Set<ts.VariableDeclaration>,
-): void {
+function markBindingWriteSite(site: BindingWriteSite): void {
   const constant = site.origin
   if (isAggregateLiteral(constant) || site.direct && site.kind !== 'escape') {
     if (constant.isModule) markModuleWrite(constant, site)
     else constant.reassigned = true
   }
-  if (!constant.isModule || !site.eager) return
-  for (const declaration of site.destructures) destructures.add(declaration)
-  captureModuleWrite(site.node, sourceFile, statements)
-}
-
-function captureModuleWrite(site: ts.Node, sourceFile: ts.SourceFile, statements: Set<ts.Node>): void {
-  const statement = ts.findAncestor(site, node => node.parent === sourceFile)
-  // Variable declarations already carry their initializers in the IR.
-  if (!statement || ts.isExportAssignment(statement)) return
-  if (ts.isVariableStatement(statement)) return
-  statements.add(statement)
 }
 
 function markModuleWrite(constant: ConstantInfo, site: BindingWriteSite): void {

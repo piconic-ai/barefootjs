@@ -16,7 +16,9 @@ export async function evaluateModule(setup: string, read: string): Promise<unkno
   return value
 }
 
-export async function renderReference(source: string) {
+export async function loadAndRenderReference(source: string) {
+  // The renderer imports the generated TSX as ESM before invoking Example.
+  // A syntax or initialization error rejects here, even for static markup.
   return paragraph(await renderHonoComponent({ source, adapter: new HonoAdapter(), componentName: 'Example' }))
 }
 
@@ -31,7 +33,7 @@ export const templateOracles: readonly TemplateOracle[] = [
   { name: 'Go template', make: () => new GoTemplateAdapter(), render: renderGoTemplateComponent },
 ]
 
-export async function checkTemplate(oracle: TemplateOracle, source: string, truth: unknown, mustFold: boolean) {
+export async function checkTemplate(oracle: TemplateOracle, source: string, truth: unknown, mustFold: boolean, staticText?: string) {
   const result = compileJSX(source, 'Example.tsx', { adapter: oracle.make() })
   const errors = result.errors.filter(error => error.severity === 'error')
   const template = markedTemplate(result)
@@ -45,7 +47,9 @@ export async function checkTemplate(oracle: TemplateOracle, source: string, trut
     // Compare the emitted markup expression with a control that reads the
     // known value, using the same template runtime syntax for both.
     const literal = JSON.stringify(truth) ?? 'undefined'
-    const control = `const EXPECTED = { n: ${literal} }; export function Example() { return <p>{EXPECTED.n}</p> }`
+    const body = staticText ?? '{EXPECTED.n}'
+    if (staticText !== undefined) expect(textValue(truth)).toBe(staticText)
+    const control = `const EXPECTED = { n: ${literal} }; export function Example() { return <p>${body}</p> }`
     const expected = compileJSX(control, 'Example.tsx', { adapter: oracle.make() })
     expect(expected.errors.filter(error => error.severity === 'error')).toEqual([])
     expect(paragraph(template)).toBe(paragraph(markedTemplate(expected)))

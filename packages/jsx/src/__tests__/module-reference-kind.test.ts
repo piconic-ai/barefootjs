@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test'
 import { ErbAdapter } from '../../../adapter-erb/src/adapter'
 import { compileJSX } from '../compiler'
-import { checkTemplate, evaluateModule, renderReference, templateOracles, textValue } from './module-reference-oracle'
+import { checkTemplate, evaluateModule, loadAndRenderReference, templateOracles, textValue } from './module-reference-oracle'
 
 const cfg = 'const CFG = { a: { n: 1 }, b: { n: 2 } };'
 const scalar = 'const CFG = { n: 1 };'
@@ -132,20 +132,115 @@ const stores = {
   'mutate through Reflect.set destination': example('const dest = {} as typeof CFG; Reflect.set(dest, "a", CFG.a); dest.a.n = 2', 'refuse'),
 }
 
+function staticExample(module: string, afterComponent = '') {
+  return {
+    module: `${module}\n${afterComponent}`,
+    read: '"Hello"',
+    source: `${module}\nexport function Example() { return <p>Hello</p> }\n${afterComponent}`,
+    expected: 'fold' as const,
+    staticText: 'Hello',
+  }
+}
+
+const destructuredRows = 'const { rows } = { rows: [] as number[] }; rows.push(1)'
+const classEntries = 'class Registry { static entries: string[] = [] }; Registry.entries.push("x")'
+
+const captures = {
+  'unobserved object destructuring write': staticExample(destructuredRows),
+  'unobserved class static write': staticExample(classEntries),
+  'unobserved array destructuring write': staticExample('const [rows] = [[] as number[]]; rows.push(1)'),
+  'destructured receiver and function dependency': staticExample(
+    'const seed = 2; function value() { return seed }; const { rows } = { rows: [] as number[] }; rows.push(value())'
+  ),
+  'class method and transitive dependencies': staticExample(
+    'const seed = 2; function value() { return seed }; class Data { static value = value() }; class Registry { static entries: number[] = [] }; Registry.entries.push(Data.value)'
+  ),
+  'class static write through an inherited declaration': staticExample(
+    'class Storage { static entries: number[] = [] }; class Registry extends Storage {}; Registry.entries.push(1)'
+  ),
+  'alias write without markup read': staticExample('const CFG = { n: 1 }; const alias = CFG; alias.n = 2'),
+  'declaration after component': staticExample('function append() { return make() };', 'const { rows } = make(); rows.push(append()); function make() { return { rows: [] as unknown[] } }'),
+  'var with a write': staticExample('var { rows } = { rows: [] as number[] }; rows.push(1)'),
+  'var in a preceding block': staticExample('if (true) { var { rows } = { rows: [] as number[] } }; rows.push(1)'),
+  'write in if block': staticExample('const { rows } = { rows: [] as number[] }; if (true) { rows.push(1) }'),
+  'write in for block': staticExample('const { rows } = { rows: [] as number[] }; for (let i = 0; i < 2; i++) rows.push(i)'),
+  'write in try block': staticExample('const { rows } = { rows: [] as number[] }; try { rows.push(1) } finally {}'),
+  'write in labeled block': staticExample('const { rows } = { rows: [] as number[] }; setup: { rows.push(1); break setup }'),
+  'write in IIFE': staticExample('const { rows } = { rows: [] as number[] }; (() => rows.push(1))()'),
+  'write through an alias chain': staticExample('const a = {}; const b = a; b.x = 1'),
+  'write through exported destructure': staticExample('export const { rows } = { rows: [] as number[] }; rows.push(1)'),
+  'write through imported binding': staticExample('import { rows } from "data:text/javascript,export%20const%20rows%20%3D%20%5B%5D"; rows.push(1)'),
+  'write in static block with external dependency': staticExample(
+    'const { rows } = { rows: [] as number[] }; export class Registry { static { rows.push(1) } }'
+  ),
+  'write through a static getter': staticExample(
+    'const { rows } = { rows: [] as number[] }; class Registry { static get entries() { return rows } }; Registry.entries.push(1)'
+  ),
+  'write initializer depends on destructured declarations': staticExample(
+    'const { seed } = { seed: 2 }; const CFG = { n: 0 }; const wrote = (CFG.n += seed)'
+  ),
+  'write with a shadowed dependency': staticExample(
+    'const { rows } = { rows: [] as number[] }; const { missing } = { missing: 9 }; (() => { const missing = 1; rows.push(missing) })()'
+  ),
+}
+
+const mapKeys = 'const map = new Map([[CFG.a, 0]]);'
+const mapValues = 'const map = new Map([[0, CFG.a]]);'
+const setValues = 'const set = new Set([CFG.a]);'
+
+const collections = {
+  'Map key via keys': example(`${mapKeys} for (const key of map.keys()) key.n = 2`, 'refuse'),
+  'Map key via entries': example(`${mapKeys} for (const [key] of map.entries()) key.n = 2`, 'refuse'),
+  'Map value via values': example(`${mapValues} for (const value of map.values()) value.n = 2`, 'refuse'),
+  'Map key via forEach': example(`${mapKeys} map.forEach((v, k) => { k.n = 2 })`, 'refuse'),
+  'Map value via forEach': example(`${mapValues} map.forEach(v => { v.n = 2 })`, 'refuse'),
+  'Map key via direct iteration': example(`${mapKeys} for (const [key] of map) key.n = 2`, 'refuse'),
+  'Map value via spread': example(`${mapValues} const [[, value]] = [...map]; value.n = 2`, 'refuse'),
+  'Map key via Array.from': example(`${mapKeys} const [[key]] = Array.from(map); key.n = 2`, 'refuse'),
+  'Map key from iterable constructor': example(`${mapKeys} const copy = new Map(map); for (const key of copy.keys()) key.n = 2`, 'refuse'),
+  'Map key stored with set': example('const map = new Map(); map.set(CFG.a, 0); for (const key of map.keys()) key.n = 2', 'refuse'),
+  'Set value via spread': example(`${setValues} const [value] = [...set]; value.n = 2`, 'refuse'),
+  'Set value via entries': example(`${setValues} for (const [, value] of set.entries()) value.n = 2`, 'refuse'),
+  'Set value via forEach second parameter': example(`${setValues} set.forEach((v, k) => { k.n = 2 })`, 'refuse'),
+  'Set values from Object.values': example('const set = new Set(Object.values(CFG)); for (const v of set) v.n = 2', 'refuse'),
+  'WeakMap value via get': example('const key = {}; const map = new WeakMap([[key, CFG.a]]); map.get(key)!.n = 2', 'refuse'),
+  'WeakMap stores then reads a value': example('const key = {}; const map = new WeakMap(); map.set(key, CFG.a); map.get(key)!.n = 2', 'refuse'),
+  'collection size and membership': example(`${mapKeys} f(map.size); map.has(CFG.a); ${setValues} f(set.size); set.has(CFG.a)`, 'fold'),
+  'collection removal': example(`${mapKeys} map.delete(CFG.a); map.clear(); ${setValues} set.delete(CFG.a); set.clear()`, 'fold'),
+  'collections only store references': example('const map = new Map(); map.set(CFG.a, CFG.b); const set = new Set(); set.add(CFG.a)', 'fold'),
+  'WeakMap and WeakSet only store references': example(
+    'const map = new WeakMap([[CFG.a, CFG.b]]); map.has(CFG.a); map.delete(CFG.a); const set = new WeakSet([CFG.a]); set.add(CFG.b); set.has(CFG.b)',
+    'fold'
+  ),
+  'read through a collection stored in an object': example(
+    'const dest = { map: new Map([[CFG.a, 0]]) }; for (const key of dest.map.keys()) key.n = 2', 'refuse'
+  ),
+}
+
+for (const setup of [destructuredRows, classEntries]) {
+  test(`Hono loads a static component with ${setup}`, async () => {
+    expect(await loadAndRenderReference(staticExample(setup).source)).toBe('Hello')
+  })
+}
+
 const oracleCases = {
   ...cases,
   ...stores,
+  ...captures,
+  ...collections,
   // The module escape is under test here, so read the folded member on its own.
   'non-literal initializer escape': example('f(TODAY)', 'fold', `${cfg} const TODAY = new Date();`),
 }
 
-for (const [name, { source, expected, module, read }] of Object.entries(oracleCases)) {
+for (const [name, row] of Object.entries(oracleCases)) {
+  const { source, expected, module, read } = row
+  const staticText = 'staticText' in row ? row.staticText : undefined
   test(`oracle Hono: ${name}`, async () => {
-    expect(await renderReference(source)).toBe(textValue(await evaluateModule(module, read)))
+    expect(await loadAndRenderReference(source)).toBe(textValue(await evaluateModule(module, read)))
   })
   for (const oracle of templateOracles) {
     test(`oracle ${oracle.name}: ${name}`, async () => {
-      await checkTemplate(oracle, source, await evaluateModule(module, read), expected === 'fold')
+      await checkTemplate(oracle, source, await evaluateModule(module, read), expected === 'fold', staticText)
     }, 30_000)
   }
 }

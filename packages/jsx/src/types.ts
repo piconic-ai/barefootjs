@@ -1119,6 +1119,8 @@ export function tsxSourceText(raw: string): TsxSourceText {
 export interface ModuleWriteStatement {
   /** A binding declaration required by a write. Its scope is the module. */
   moduleDeclaration?: true
+  /** Use the structured declaration at the same source position when available. */
+  preferStructured?: boolean
   loc: SourceLocation
   tsx: TsxSourceText
   untypedTsx: TsxSourceText

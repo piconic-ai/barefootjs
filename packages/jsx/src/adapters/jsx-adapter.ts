@@ -13,6 +13,7 @@ import type {
   IRNode,
   IRTemplatePart,
   ImportSpecifier,
+  SourceLocation,
 } from '../types.ts'
 import { isElidedFactoryGetter } from '../types.ts'
 import { templatePartsToJsExpr } from '../template-parts.ts'
@@ -462,60 +463,23 @@ export abstract class JsxAdapter extends BaseAdapter {
   protected generateModuleScopeDeclarations(ir: ComponentIR): string {
     const { preserveTypes } = this.jsxConfig
     const moduleScope = this.moduleScopeDeclarations(ir)
-    const entries = moduleWriteEntries(ir, preserveTypes)
+    const entries: ModuleEntry[] = []
 
     for (const t of ir.metadata.typeDefinitions) {
       entries.push({ ...t.loc.start, text: t.definition })
     }
 
-    for (const c of ir.metadata.localConstants) {
-      if (!moduleScope.has(c)) continue
-      const keyword = c.declarationKind ?? 'const'
-      const exportKw = c.isExported ? 'export ' : ''
-      if (!c.value) {
-        // No initializer (e.g. module-scope `let pending: number`) — carry
-        // the declared type annotation through, mirroring the function-scope
-        // fix above (#2573 / #2589).
-        const typeAnnotation =
-          preserveTypes && (c.typeAnnotation ?? c.type)
-            ? `: ${c.typeAnnotation ?? c.type?.raw}`
-            : ''
-        entries.push({ ...c.loc.start, text: `${exportKw}${keyword} ${c.name}${typeAnnotation}` })
-        continue
-      }
-      if (c.systemConstructKind === 'weakMap') continue
-      if (c.isExported && c.systemConstructKind === 'createContext') continue
-      const value = preserveTypes ? (c.typedValue ?? c.value) : c.value
-      // Preserve an explicit module-scope `let` type annotation from source
-      // (#2589) — see the function-scope sibling above for rationale. `const`
-      // is left alone: its type always infers correctly from the (immutable)
-      // initializer.
-      const letTypeAnnotation =
-        preserveTypes && keyword === 'let' && c.typeAnnotation
-          ? `: ${c.typeAnnotation}`
-          : ''
-      entries.push({ ...c.loc.start, text: `${exportKw}${keyword} ${c.name}${letTypeAnnotation} = ${value}` })
+    for (const constant of ir.metadata.localConstants) {
+      if (!moduleScope.has(constant)) continue
+      const entry = moduleConstantEntry(constant, preserveTypes)
+      if (entry) entries.push(entry)
     }
 
-    for (const f of ir.metadata.localFunctions) {
-      if (!moduleScope.has(f)) continue
-      const params = preserveTypes && f.typedParams !== undefined
-        ? f.typedParams
-        : f.params.map(formatParamWithType).join(', ')
-      const returnAnnotation = preserveTypes && f.typedReturnType
-        ? `: ${f.typedReturnType}`
-        : ''
-      const body = preserveTypes ? (f.typedBody ?? f.body) : f.body
-      const asyncKw = f.isAsync ? 'async ' : ''
-      const exportKw = f.isExported ? 'export ' : ''
-      entries.push({
-        ...f.loc.start,
-        text: `${exportKw}${asyncKw}function ${f.name}(${params})${returnAnnotation} ${body}`,
-      })
+    for (const fn of ir.metadata.localFunctions) {
+      if (moduleScope.has(fn)) entries.push(moduleFunctionEntry(fn, preserveTypes))
     }
 
-    entries.sort((a, b) => a.line - b.line || a.column - b.column)
-    return entries.map(e => e.text).join('\n')
+    return mergeModuleWrites(entries, ir, preserveTypes)
   }
 
   // ===========================================================================
@@ -594,15 +558,54 @@ export abstract class JsxAdapter extends BaseAdapter {
   }
 }
 
-/** Separate writes from preceding declarations and keep alias declarations at module scope. */
-function moduleWriteEntries(ir: ComponentIR, preserveTypes: boolean): Array<{ line: number; column: number; text: string }> {
-  return (ir.metadata.moduleWriteStatements ?? []).map(statement => {
+type ModuleEntry = SourceLocation['start'] & { text: string }
+
+function moduleConstantEntry(c: ConstantInfo, preserveTypes: boolean): ModuleEntry | undefined {
+  const keyword = c.declarationKind ?? 'const'
+  const exportKw = c.isExported ? 'export ' : ''
+  const annotation = moduleConstantAnnotation(c, keyword, preserveTypes)
+  if (!c.value) return { ...c.loc.start, text: `${exportKw}${keyword} ${c.name}${annotation}` }
+  if (c.systemConstructKind === 'weakMap' || c.isExported && c.systemConstructKind === 'createContext') return
+  const value = preserveTypes ? (c.typedValue ?? c.value) : c.value
+  return { ...c.loc.start, text: `${exportKw}${keyword} ${c.name}${annotation} = ${value}` }
+}
+
+function moduleConstantAnnotation(c: ConstantInfo, keyword: string, preserveTypes: boolean): string {
+  if (!preserveTypes) return ''
+  // Uninitialized declarations and explicit let types keep their annotations.
+  if (!c.value && (c.typeAnnotation ?? c.type)) return `: ${c.typeAnnotation ?? c.type?.raw}`
+  return keyword === 'let' && c.typeAnnotation ? `: ${c.typeAnnotation}` : ''
+}
+
+function moduleFunctionEntry(f: FunctionInfo, preserveTypes: boolean): ModuleEntry {
+  const params = preserveTypes && f.typedParams !== undefined
+    ? f.typedParams
+    : f.params.map(formatParamWithType).join(', ')
+  const returnAnnotation = preserveTypes && f.typedReturnType ? `: ${f.typedReturnType}` : ''
+  const body = preserveTypes ? (f.typedBody ?? f.body) : f.body
+  const asyncKw = f.isAsync ? 'async ' : ''
+  const exportKw = f.isExported ? 'export ' : ''
+  return {
+    ...f.loc.start,
+    text: `${exportKw}${asyncKw}function ${f.name}(${params})${returnAnnotation} ${body}`,
+  }
+}
+
+function comparePosition(a: SourceLocation['start'], b: SourceLocation['start']): number {
+  return a.line - b.line || a.column - b.column
+}
+
+/** Merge captured source into the regular declarations without emitting a binding twice. */
+function mergeModuleWrites(entries: ModuleEntry[], ir: ComponentIR, preserveTypes: boolean): string {
+  for (const statement of ir.metadata.moduleWriteStatements ?? []) {
+    const { start, end } = statement.loc
+    const contains = (entry: ModuleEntry) => comparePosition(entry, start) >= 0 && comparePosition(entry, end) < 0
+    if (statement.preferStructured && entries.some(entry => comparePosition(entry, start) === 0)) continue
+    entries = entries.filter(entry => !contains(entry))
     const text = preserveTypes ? statement.tsx : statement.untypedTsx
-    return {
-      ...statement.loc.start,
-      text: statement.moduleDeclaration ? text : `{
+    entries.push({ ...start, text: statement.moduleDeclaration ? text : `{
 ${text}
-}`,
-    }
-  })
+}` })
+  }
+  return entries.sort(comparePosition).map(entry => entry.text).join('\n')
 }
