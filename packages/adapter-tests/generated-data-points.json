@@ -20356,6 +20356,20 @@
       }
     }
   ],
+  "raw-text-script-computed-type-data-body": [
+    {
+      "name": "gen:prefix:markup",
+      "props": {
+        "prefix": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:prefix:multibyte",
+      "props": {
+        "prefix": "日本語"
+      }
+    }
+  ],
   "raw-text-split-boundary": [
     {
       "name": "gen:tail:empty",

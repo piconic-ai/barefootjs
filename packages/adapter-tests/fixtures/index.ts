@@ -1081,6 +1081,7 @@ import { fixture as dangerousInnerHtml } from './dangerous-inner-html'
 import { fixture as dangerousInnerHtmlDynamic } from './dangerous-inner-html-dynamic'
 import { fixture as dangerousInnerHtmlRawTextDynamic } from './dangerous-inner-html-raw-text-dynamic'
 import { fixture as dangerousInnerHtmlScriptTypeExpression } from './dangerous-inner-html-script-type-expression'
+import { fixture as rawTextScriptComputedTypeDataBody } from './raw-text-script-computed-type-data-body'
 import { fixture as dangerousInnerHtmlScriptTypeNonAscii } from './dangerous-inner-html-script-type-non-ascii'
 import { fixture as dangerousInnerHtmlScriptTypeNonAsciiClient } from './dangerous-inner-html-script-type-non-ascii-client'
 import { fixture as multilineAttrValue } from './multiline-attr-value'
@@ -3092,6 +3093,7 @@ export const jsxFixtures: JSXFixture[] = [
   dangerousInnerHtmlDynamic,
   dangerousInnerHtmlRawTextDynamic,
   dangerousInnerHtmlScriptTypeExpression,
+  rawTextScriptComputedTypeDataBody,
   dangerousInnerHtmlScriptTypeNonAscii,
   dangerousInnerHtmlScriptTypeNonAsciiClient,
   multilineAttrValue,

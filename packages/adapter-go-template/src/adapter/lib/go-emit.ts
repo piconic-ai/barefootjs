@@ -400,10 +400,11 @@ export function isGoNonPlainDataAttrName(name: string): boolean {
  * action-supplied (`template.HTMLAttr`) name, so the value that follows is
  * escaped as plain attribute text whatever its shape — a bare action, a
  * template literal's text-plus-actions, an `{{if}}` chain. A `<script>` type
- * also uses the action, so html/template never reads a type whose value it
- * cannot see: Go 1.25 and 1.26 read such an empty type differently, which
- * split a conditional type's branches on Go 1.25 and decided whether a
- * dynamic body was escaped as JS (#4008). `goRawTextContext` relies on this.
+ * (`onScript`) also uses the action, so html/template never reads a type whose
+ * value it cannot see: Go 1.25 and 1.26 read such an empty type differently.
+ * The host asks for it in a conditional branch, which Go 1.25 split, and
+ * before an unconditional value when the body prints as one typed action
+ * (#4008, `printsScriptBodyAsAction`). `goRawTextContext` relies on this.
  */
 export function goAttrNameToken(name: string, onScript = false): string {
   const scriptType = onScript && name.toLowerCase() === 'type'

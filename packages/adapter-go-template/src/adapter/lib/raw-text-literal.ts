@@ -13,7 +13,7 @@
  * compile-time constant, so no contextual sanitizing of data is skipped.
  */
 
-import type { IRElement, IRNode } from '@barefootjs/jsx'
+import { resolveDangerousInnerHtml, type IRElement, type IRNode } from '@barefootjs/jsx'
 import { escapeHtml, escapeRawText, isRawTextTag, type RawTextTag } from '@barefootjs/shared'
 
 import { escapeGoStaticText, escapeGoString } from './go-emit.ts'
@@ -62,15 +62,32 @@ export function isGoJsMimeType(attrText: string): boolean {
 }
 
 /**
- * The context html/template reads at the start of the element body, or
- * `null` when this adapter does not settle it at compile time. A `<style>`
- * is CSS. A `<script>` is JavaScript unless html/template reads a `type`
- * attribute that is not a JavaScript type (`isJSType`). It reads one only
- * where the template writes the attribute name as text: a static literal
- * value without a `{` (`emitLiteralAttr`), or a bare `type`. Every other
- * value is written with its name in an action (`goAttrNameToken` on a
- * script, or the whole attribute through `bf_attr`), and an attribute spread
- * is one action, so html/template reads no type there. It reads the name
+ * Whether a `<script>` prints its body as one typed action: a dynamic
+ * `dangerouslySetInnerHTML` value (`emitRawValue`), or literal text holding a
+ * `{` the Go lexer would read (`emitRawTextLiteral`). Its `type` name is then
+ * written through an action wherever the value holds one
+ * (`ElementAttrHost.valueAttrNameToken`), so html/template reads no type there
+ * and the body is JavaScript on every Go release; the typed print is right in
+ * that context whatever the type. Other literal text keeps the name as text,
+ * so html/template parses it by the type it reads (#4008).
+ */
+export function printsScriptBodyAsAction(element: IRElement): boolean {
+  if (resolveDangerousInnerHtml(element)?.kind === 'dynamic') return true
+  const literal = literalRawText(element, 'script')
+  return literal !== null && needsRawTextLiteralAction(literal.text)
+}
+
+/**
+ * The context html/template reads at the start of the body of an element
+ * that prints it as one typed action (`printsScriptBodyAsAction` for a
+ * `<script>`), or `null` when this adapter does not settle it at compile
+ * time. A `<style>` is CSS. A `<script>` is JavaScript unless html/template
+ * reads a `type` attribute that is not a JavaScript type (`isJSType`). It
+ * reads one only where the template writes the attribute name as text: a
+ * static literal value without a `{` (`emitLiteralAttr`), or a bare `type`.
+ * For such an element every other value is written with its name in an
+ * action (`goAttrNameToken`, or the whole attribute through `bf_attr`), and an
+ * attribute spread is one action, so html/template reads no type there. It reads the name
  * case-insensitively, leaves script context at the first `type` that is not
  * a JavaScript type, and reads no later one, so a body is JavaScript only
  * when every `type` it reads is.

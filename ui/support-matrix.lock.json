@@ -70073,10 +70073,10 @@
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L193"
       },
       "example": {
-        "fixture": "template-delimiter-contextual-escape",
-        "description": "A tag-opening brace in a template-literal URL attribute and in style element text prints as written",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/template-delimiter-contextual-escape.ts",
-        "code": "`/p{${a}}`"
+        "fixture": "raw-text-script-computed-type-data-body",
+        "description": "The literal text of a <script> with a computed non-JavaScript type prints as written",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/raw-text-script-computed-type-data-body.ts",
+        "code": "`${prefix}text/plain`"
       }
     },
     "unary": {

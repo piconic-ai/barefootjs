@@ -167,7 +167,7 @@ import {
   goAttrNameToken,
   renderGoGet,
 } from "./lib/go-emit.ts"
-import { emitRawTextLiteral, emitRawValue, goRawTextContext, literalRawText, needsRawTextLiteralAction } from './lib/raw-text-literal.ts'
+import { emitRawTextLiteral, emitRawValue, goRawTextContext, literalRawText, needsRawTextLiteralAction, printsScriptBodyAsAction } from './lib/raw-text-literal.ts'
 import type {
   GoRenderCtx,
   HigherOrderShape,
@@ -4861,11 +4861,13 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     const foreignRcdata = element.foreignRawTextTag === true && !isRawTextTag(tag)
     if (foreignRcdata) this.refuseForeignRcdataMarkup(element)
     this.attrsOnScript = tag.toLowerCase() === 'script'
+    this.scriptBodyIsAction = this.attrsOnScript && printsScriptBodyAsAction(element)
     let attrs: string
     try {
       attrs = renderElementAttributes(element, this.elementAttrEmitter)
     } finally {
       this.attrsOnScript = false
+      this.scriptBodyIsAction = false
     }
     const dangerousHtml = this.renderDangerousInnerHtml(element)
     const children = dangerousHtml !== null ? dangerousHtml : this.renderElementContent(element)
@@ -8066,10 +8068,13 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
    * `goAttrNameToken`).
    */
   private attrsOnScript = false
+  /** The `<script>` being rendered prints its body as one typed action (`printsScriptBodyAsAction`). */
+  private scriptBodyIsAction = false
 
   /** The adapter-owned renders and lookups the attribute emission (`attr/element-attrs.ts`) reads. */
   private readonly elementAttrHost: ElementAttrHost = {
     attrNameToken: name => goAttrNameToken(name, this.attrsOnScript),
+    valueAttrNameToken: name => goAttrNameToken(name, this.attrsOnScript && this.scriptBodyIsAction),
     ctx: this.emitCtx,
     renderParsedExpr: (expr) => this.renderParsedExpr(expr),
     isTemplateFragment: (go, kind) => this.isTemplateFragment(go, kind),

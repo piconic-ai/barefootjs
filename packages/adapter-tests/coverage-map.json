@@ -21286,6 +21286,16 @@
         "text"
       ]
     },
+    "raw-text-script-computed-type-data-body": {
+      "kinds": [
+        "identifier",
+        "template-literal"
+      ],
+      "axes": [],
+      "contexts": [
+        "attribute"
+      ]
+    },
     "raw-text-split-boundary": {
       "kinds": [
         "identifier",
