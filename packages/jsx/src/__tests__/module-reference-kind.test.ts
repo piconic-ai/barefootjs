@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test'
 import { ErbAdapter } from '../../../adapter-erb/src/adapter'
 import { compileJSX } from '../compiler'
+import { checkTemplate, evaluateModule, renderReference, templateOracles, textValue } from './module-reference-oracle'
 
 const cfg = 'const CFG = { a: { n: 1 }, b: { n: 2 } };'
 const scalar = 'const CFG = { n: 1 };'
@@ -10,8 +11,10 @@ const values = 'const vs = Object.values(CFG);'
 const sort = 'sort((a, b) => b.n - a.n)'
 
 function example(setup: string, expected: 'refuse' | 'fold', declaration = cfg, read = 'CFG.a.n') {
+  const module = `${helpers}\n${declaration}\n${setup}`
   return {
-    source: `${helpers}\n${declaration}\n${setup}\nexport function Example() { return <p>{${read}}</p> }`,
+    module, read,
+    source: `${module}\nexport function Example() { return <p>{${read}}</p> }`,
     expected,
   }
 }
@@ -78,4 +81,71 @@ for (const [name, { source, expected }] of Object.entries(cases)) {
       expect(template).toMatch(/bf\.h\(\(?1(?:\)|\s*\+)/)
     }
   })
+}
+
+const stores = {
+  'populated optional property': example('CFG.a = { n: 1 }; CFG.a.n = 2', 'refuse',
+    'const CFG: { a?: { n: number } } = {};', 'CFG.a?.n'),
+  'pushed nested array': example('rows.push([1]); rows[0].push(2)', 'refuse',
+    'const rows: number[][] = [];', 'rows[0][1]'),
+  'assign into existing object': example('const target: Partial<typeof CFG> = {}; Object.assign(target, CFG); target.a!.n = 2', 'refuse'),
+  'store in object slot': example('const dest: { k?: typeof CFG.a } = {}; dest.k = CFG.a; dest.k!.n = 2', 'refuse'),
+  'store in array slot': example('const dest: (typeof CFG.a)[] = []; dest[0] = CFG.a; dest[0].n = 2', 'refuse'),
+  'store with push': example('const dest: (typeof CFG.a)[] = []; dest.push(CFG.a); dest[0].n = 2', 'refuse'),
+  'store with unshift': example('const dest: (typeof CFG.a)[] = []; dest.unshift(CFG.a); dest[0].n = 2', 'refuse'),
+  'store with splice': example('const dest: (typeof CFG.a)[] = []; dest.splice(0, 0, CFG.a); dest[0].n = 2', 'refuse'),
+  'store with fill': example('const dest = [{ n: 0 }]; dest.fill(CFG.a); dest[0].n = 2', 'refuse'),
+  'store spread into array': example('const dest: (typeof CFG.a)[] = []; dest.push(...Object.values(CFG)); dest[0].n = 2', 'refuse'),
+  'store with concat assignment': example('let dest: (typeof CFG.a)[] = []; dest = dest.concat(CFG.a); dest[0].n = 2', 'refuse'),
+  'construct Map with member': example('const map = new Map([["k", CFG.a]]); map.get("k")!.n = 2', 'refuse'),
+  'store in Map': example('const map = new Map<string, typeof CFG.a>(); map.set("k", CFG.a); map.get("k")!.n = 2', 'refuse'),
+  'store in Set': example('const set = new Set<typeof CFG.a>(); set.add(CFG.a); for (const item of set) item.n = 2', 'refuse'),
+  'default in binding pattern': example('const { x = CFG.a } = {} as { x?: typeof CFG.a }; x.n = 2', 'refuse'),
+  'default in assignment pattern': example('let x: typeof CFG.a; [x = CFG.a] = []; x.n = 2', 'refuse'),
+  'computed property in binding pattern': example('const key = "a"; const { [key]: item } = CFG; item.n = 2', 'refuse'),
+  'exported class static field': example('export class Init { static updated = ++CFG.n }', 'refuse', scalar, 'CFG.n'),
+  'class static block': example('class Init { static { CFG.a.n++ } }', 'refuse'),
+  'getter and setter': example('CFG.value = 2', 'refuse',
+    'const CFG = { a: { n: 1 }, get value() { return this.a.n }, set value(n: number) { this.a.n = n } };', 'CFG.value'),
+  'getter returns shared member': example('const obj = { get value() { return CFG.a } }; obj.value.n = 2', 'refuse'),
+  'define property on root': example('Object.defineProperty(CFG.a, "n", { value: 2 })', 'refuse'),
+  'define property on destination': example('const obj = {} as typeof CFG; Object.defineProperty(obj, "a", { value: CFG.a }); obj.a.n = 2', 'refuse'),
+  'freeze without a write': example('Object.freeze(CFG)', 'fold'),
+  'freeze is shallow': example('Object.freeze(CFG).a.n = 2', 'refuse'),
+  'spread and replace': example('const dest = { ...CFG }; dest.a = { n: 2 }', 'fold'),
+  'clone and write': example('const dest = structuredClone(CFG); dest.a.n = 2', 'fold'),
+  'JSON round trip and write': example('const dest = JSON.parse(JSON.stringify(CFG)); dest.a.n = 2', 'fold'),
+  'optional method mutation': example('rows.push([1]); rows[0]?.push(2)', 'refuse',
+    'const rows: number[][] = [];', 'rows[0][1]'),
+  'optional method on populated object': example('CFG.a = [1]; CFG.a?.push(2)', 'refuse',
+    'const CFG: { a?: number[] } = {};', 'CFG.a?.[1]'),
+  'nested destination through alias': example('const dest = { items: [] as (typeof CFG.a)[] }; const arr = dest.items; arr.push(CFG.a); dest.items[0].n = 2', 'refuse'),
+  'store scalar and sort': example('const dest: number[] = []; dest.push(CFG.a.n); dest.sort()', 'fold'),
+  'store scalar and pass destination': example('const dest: number[] = []; dest.push(CFG.a.n); f(dest)', 'fold'),
+  'store direct root under a slot': example('const dest: { item?: typeof CFG } = {}; dest.item = CFG; dest.item!.a.n = 2', 'refuse'),
+  'spread from populated array': example('const dest: (typeof CFG.a)[] = []; dest.push(CFG.a); const copy = [...dest]; copy[0].n = 2', 'refuse'),
+  'escape after Object.assign': example('const dest = {} as typeof CFG; Object.assign(dest, CFG); function update(o: typeof CFG) { o.a.n++ } update(dest)', 'refuse'),
+  'push member without writing through it': example('const dest: (typeof CFG.a)[] = []; dest.push(CFG.a)', 'fold'),
+  'write through at after push': example('rows.push([1]); rows.at(0)?.push(2)', 'refuse',
+    'const rows: number[][] = [];', 'rows[0][1]'),
+  'using with a writing initializer': example('using resource = { [Symbol.dispose]() {}, value: ++CFG.n };', 'refuse', scalar, 'CFG.n'),
+  'mutate through Reflect.set destination': example('const dest = {} as typeof CFG; Reflect.set(dest, "a", CFG.a); dest.a.n = 2', 'refuse'),
+}
+
+const oracleCases = {
+  ...cases,
+  ...stores,
+  // The module escape is under test here, so read the folded member on its own.
+  'non-literal initializer escape': example('f(TODAY)', 'fold', `${cfg} const TODAY = new Date();`),
+}
+
+for (const [name, { source, expected, module, read }] of Object.entries(oracleCases)) {
+  test(`oracle Hono: ${name}`, async () => {
+    expect(await renderReference(source)).toBe(textValue(await evaluateModule(module, read)))
+  })
+  for (const oracle of templateOracles) {
+    test(`oracle ${oracle.name}: ${name}`, async () => {
+      await checkTemplate(oracle, source, await evaluateModule(module, read), expected === 'fold')
+    }, 30_000)
+  }
 }

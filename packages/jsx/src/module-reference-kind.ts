@@ -30,6 +30,10 @@ const MUTATING_METHODS = new Set([
   'set', 'add', 'delete', 'clear',
 ])
 const MUTATING_CALLS = new Set(['Object.assign', 'Object.defineProperty', 'Object.setPrototypeOf', 'Reflect.set'])
+const STORE_ARGUMENT_OFFSETS = new Map([
+  ['push', 0], ['unshift', 0], ['splice', 2], ['fill', 0], ['set', 1], ['add', 0],
+])
+const COLLECTION_CONSTRUCTORS = new Set(['Map', 'Set'])
 const READ_ONLY_CALLS = new Set(['Object.keys', 'Object.freeze', 'JSON.stringify', 'Array.isArray', 'structuredClone'])
 
 function globalCalleeName(call: Call, scopeOf: ScopeOf): string | undefined {
@@ -82,10 +86,12 @@ type Reference = {
 }
 
 type References = readonly Reference[]
+type Storage = ConstantInfo | ParsedExpr
 interface AliasMap {
   binding: (id: ts.Identifier) => Binding | undefined
   scope: (id: ts.Identifier) => ts.Node | undefined
   cache: WeakMap<ts.Expression, References>
+  stores: Map<Storage, Map<string | null, Reference[]>>
 }
 
 function isScalar(value: ParsedExpr | undefined): boolean {
@@ -110,15 +116,13 @@ export function isAggregateLiteral(constant: ConstantInfo): boolean {
  * escaping a container exposes all its members.
  *
  * Unknown references keep their possible origins, without trusting a
- * literal member value. In particular, assignments add possibilities to
- * the destination and discard its initializer's scalar proofs. Together
- * with lexical binding identity, this keeps a shadow or a stale initializer
- * from deciding what an alias holds at a later use.
+ * literal member value. A store joins the values that a destination slot
+ * may hold, including through aliases of that destination. A populated
+ * slot no longer proves a scalar merely because its initializer did.
  *
- * Only literal aggregate origins can lose a folded member. Direct writes
- * to other module bindings still feed the analyzer's initializer and JSX
- * emission bookkeeping. The alias equations themselves only transfer
- * references; classifyWriteTarget and classifyEscape decide reachability.
+ * classifyWriteTarget and classifyEscape decide whether folded storage
+ * can change. Module emission also keeps syntactically rooted writes,
+ * including when the receiver has no surviving reference to folded storage.
  */
 function classifyReference(expr: ts.Expression, aliasMap: AliasMap): References {
   const value = unwrap(expr)
@@ -131,7 +135,7 @@ function classifyReference(expr: ts.Expression, aliasMap: AliasMap): References 
 
 function expressionReferences(value: ts.Expression, map: AliasMap): References {
   if (ts.isIdentifier(value)) return bindingReferences(map.binding(value))
-  if (memberAccess(value)) return project(classifyReference(value.expression, map), memberKey(value))
+  if (memberAccess(value)) return project(classifyReference(value.expression, map), memberKey(value), map)
   if (ts.isArrayLiteralExpression(value)) return value.elements.flatMap(item => literalEntry(item, map))
   if (ts.isObjectLiteralExpression(value)) return value.properties.flatMap(item => objectEntry(item, map))
   if (ts.isCallExpression(value) || ts.isNewExpression(value)) return callResult(value, map)
@@ -164,14 +168,15 @@ function binaryResult(value: ts.BinaryExpression, map: AliasMap): References {
 }
 
 function objectEntry(item: ts.ObjectLiteralElementLike, map: AliasMap): References {
-  if (ts.isSpreadAssignment(item)) return copyMembers(classifyReference(item.expression, map))
+  if (ts.isSpreadAssignment(item)) return copyMembers(classifyReference(item.expression, map), map)
   if (ts.isPropertyAssignment(item)) return literalEntry(item.initializer, map)
   if (ts.isShorthandPropertyAssignment(item)) return literalEntry(item.name, map)
+  if (ts.isGetAccessorDeclaration(item) && item.body) return box(returnReferences(item.body, map))
   return []
 }
 
 function literalEntry(item: ts.Expression, map: AliasMap): References {
-  if (ts.isSpreadElement(item)) return copyMembers(classifyReference(item.expression, map))
+  if (ts.isSpreadElement(item)) return copyMembers(classifyReference(item.expression, map), map)
   return box(classifyReference(item, map))
 }
 
@@ -188,8 +193,21 @@ function box(refs: References, levels = 1): References {
   })
 }
 
-function project(refs: References, key: string | null): References {
-  return refs.flatMap(ref => projectOne(ref, key))
+function storageOf(ref: Reference): Storage | undefined {
+  if (ref.kind === 'root') return ref.literal ?? ref.origin
+  if (ref.kind === 'member') return ref.literal
+}
+
+function project(refs: References, key: string | null, map: AliasMap): References {
+  return refs.flatMap(ref => {
+    const storage = storageOf(ref)
+    const slots = storage && map.stores.get(storage)
+    const written = key === null ? slots?.values() : [slots?.get(key), slots?.get(null)]
+    const stored = [...written ?? []].filter(values => values !== undefined)
+    if (!stored.length) return projectOne(ref, key)
+    // Keep previous members too: the store may be conditional.
+    return [...stored.flat(), ...projectOne(ref, key), unknownReference(ref)]
+  })
 }
 
 function projectOne(ref: Reference, key: string | null): References {
@@ -213,8 +231,8 @@ function unknownMember(ref: Reference): References {
   return [unknownReference(ref)]
 }
 
-function copyMembers(refs: References, levels = 1): References {
-  return box(project(refs, null), levels)
+function copyMembers(refs: References, map: AliasMap, levels = 1): References {
+  return box(project(refs, null, map), levels)
 }
 
 function callResult(call: Call, map: AliasMap): References {
@@ -223,13 +241,17 @@ function callResult(call: Call, map: AliasMap): References {
   const first = () => args[0] ? classifyReference(args[0], map) : []
   switch (name) {
     case 'Object.values':
-      return copyMembers(first())
+      return copyMembers(first(), map)
     case 'Object.entries':
-      return copyMembers(first(), 2)
+      return copyMembers(first(), map, 2)
     case 'Object.assign':
       return assignResult(args, map)
     case 'Object.freeze':
       return first()
+    case 'Map':
+      return box(project(project(first(), null, map), '1', map))
+    case 'Set':
+      return copyMembers(first(), map)
   }
   if (name && READ_ONLY_CALLS.has(name)) return []
   const callee = unwrap(call.expression)
@@ -239,27 +261,22 @@ function callResult(call: Call, map: AliasMap): References {
 
 function assignResult(args: readonly ts.Expression[], map: AliasMap): References {
   const target = args[0] ? classifyReference(args[0], map) : []
-  return [...target, ...args.slice(1).flatMap(arg => copyMembers(classifyReference(arg, map)))]
+  return [...target, ...args.slice(1).flatMap(arg => copyMembers(classifyReference(arg, map), map))]
 }
+
+const COPYING_METHODS = new Set(['values', 'slice', 'filter', 'toSorted', 'splice'])
+const MEMBER_METHODS = new Set(['get', 'at', 'find', 'findLast', 'pop', 'shift'])
+const RECEIVER_METHODS = new Set(['sort', 'reverse', 'fill', 'copyWithin', 'set', 'add'])
 
 function methodResult(call: ts.CallExpression, callee: MemberAccess, map: AliasMap): References {
   const receiver = classifyReference(callee.expression, map)
-  switch (memberKey(callee)) {
-    case 'slice':
-    case 'filter':
-    case 'toSorted':
-    case 'splice':
-      return copyMembers(receiver)
-    case 'find':
-    case 'findLast':
-    case 'pop':
-    case 'shift':
-      return project(receiver, null)
-    case 'sort':
-    case 'reverse':
-    case 'fill':
-    case 'copyWithin':
-      return receiver
+  const key = memberKey(callee) ?? ''
+  if (COPYING_METHODS.has(key)) return copyMembers(receiver, map)
+  if (MEMBER_METHODS.has(key)) return project(receiver, null, map)
+  if (RECEIVER_METHODS.has(key)) return receiver
+  switch (key) {
+    case 'concat':
+      return [...copyMembers(receiver, map), ...call.arguments.flatMap(arg => concatArgument(arg, map))]
     case 'map':
       return box(callbackResult(call, map))
     case 'reduce':
@@ -268,6 +285,12 @@ function methodResult(call: ts.CallExpression, callee: MemberAccess, map: AliasM
     default:
       return []
   }
+}
+
+function concatArgument(arg: ts.Expression, map: AliasMap): References {
+  if (ts.isSpreadElement(arg)) return copyMembers(classifyReference(arg.expression, map), map)
+  const refs = classifyReference(arg, map)
+  return [...box(refs), ...copyMembers(refs, map)]
 }
 
 type Callback = ts.ArrowFunction | ts.FunctionExpression
@@ -282,13 +305,17 @@ function callbackResult(call: Call, map: AliasMap): References {
   const callback = callbackOf(call)
   if (!callback) return []
   if (!ts.isBlock(callback.body)) return classifyReference(callback.body, map)
+  return returnReferences(callback.body, map)
+}
+
+function returnReferences(body: ts.Block, map: AliasMap): References {
   const refs: Reference[] = []
   const visit = (node: ts.Node): void => {
     if (ts.isFunctionLike(node) || ts.isClassLike(node)) return
     if (ts.isReturnStatement(node) && node.expression) refs.push(...classifyReference(node.expression, map))
     else ts.forEachChild(node, visit)
   }
-  visit(callback.body)
+  visit(body)
   return refs
 }
 
@@ -298,22 +325,58 @@ function classifyWriteTarget(target: ts.Expression, aliasMap: AliasMap): Referen
 
 function classifyEscape(arg: ts.Expression, call: Call, aliasMap: AliasMap): References {
   const name = globalCalleeName(call, aliasMap.scope)
-  if (name && MUTATING_CALLS.has(name)) return []
+  if (name && (MUTATING_CALLS.has(name) || COLLECTION_CONSTRUCTORS.has(name))) return []
   if (name === 'Object.values' || name === 'Object.entries') return []
   if (name && READ_ONLY_CALLS.has(name) && call.arguments?.length === 1) return []
   const callee = unwrap(call.expression)
-  // Inline callbacks are analyzed at their lexical parameter bindings.
-  if (memberAccess(callee) && isArrayIterationCallee(callee) && callbackOf(call) === unwrap(arg)) return []
+  if (memberAccess(callee) && handlesArgumentInPlace(callee, arg, call, aliasMap)) return []
   const refs = ts.isSpreadElement(arg)
-    ? project(classifyReference(arg.expression, aliasMap), null)
+    ? project(classifyReference(arg.expression, aliasMap), null, aliasMap)
     : classifyReference(arg, aliasMap)
-  return refs
+  return escapedStores(refs, aliasMap)
+}
+
+function handlesArgumentInPlace(callee: MemberAccess, arg: ts.Expression, call: Call, map: AliasMap): boolean {
+  // Inline callbacks are analyzed at their lexical parameter bindings.
+  if (isArrayIterationCallee(callee) && callbackOf(call) === unwrap(arg)) return true
+  const offset = STORE_ARGUMENT_OFFSETS.get(memberKey(callee) ?? '')
+  if (offset === undefined || call.arguments!.indexOf(arg) < offset) return false
+  // A method on an unproven receiver may invoke code with the argument.
+  return classifyReference(callee.expression, map).some(ref => ref.literal?.kind === 'array-literal' && !ref.depth)
+}
+
+function escapedStores(refs: References, map: AliasMap): References {
+  const escaped = [...refs]
+  const seen = new Set<Storage>()
+  const visit = (storage: Storage): void => {
+    if (seen.has(storage)) return
+    seen.add(storage)
+    for (const slot of map.stores.get(storage)?.values() ?? []) {
+      escaped.push(...slot)
+      slot.forEach(visitRef)
+    }
+    if (!('kind' in storage)) return
+    if (storage.kind === 'array-literal') storage.elements.forEach(visit)
+    if (storage.kind === 'object-literal') storage.properties.forEach(prop => visit(prop.kind === 'prop' ? prop.value : prop.expr))
+  }
+  const visitRef = (ref: Reference): void => {
+    const storage = storageOf(ref) ?? ref.literal
+    if (storage) visit(storage)
+  }
+  refs.forEach(visitRef)
+  return escaped
 }
 
 interface AliasEdge {
   binding: Binding
   read: () => References
   destructure?: ts.VariableDeclaration
+}
+
+interface Store {
+  destination: ts.Expression
+  key: string | null
+  read: () => References
 }
 
 function bindPattern(name: ts.BindingName, read: () => References, edges: AliasEdge[], map: AliasMap, destructure?: ts.VariableDeclaration): void {
@@ -332,12 +395,16 @@ function bindPattern(name: ts.BindingName, read: () => References, edges: AliasE
 function bindingKey(element: ts.BindingElement, index: string | null): string | null {
   if (index !== null) return index
   const name = element.propertyName ?? element.name
+  return propertyKey(name)
+}
+
+function propertyKey(name: ts.Node): string | null {
   return ts.isIdentifier(name) || ts.isStringLiteralLike(name) || ts.isNumericLiteral(name) ? name.text : null
 }
 
 function bindingElementValue(element: ts.BindingElement, key: string | null, refs: References, map: AliasMap): References {
-  if (element.dotDotDotToken) return copyMembers(refs)
-  const projected = project(refs, key)
+  if (element.dotDotDotToken) return copyMembers(refs, map)
+  const projected = project(refs, key, map)
   return element.initializer ? [...projected, ...classifyReference(element.initializer, map)] : projected
 }
 
@@ -348,7 +415,7 @@ function variableEdge(node: ts.VariableDeclaration, sourceFile: ts.SourceFile, e
     bindPattern(node.name, () => classifyReference(initializer, map), edges, map, destructure)
   } else if (ts.isForOfStatement(node.parent.parent)) {
     const { expression } = node.parent.parent
-    bindPattern(node.name, () => project(classifyReference(expression, map), null), edges, map)
+    bindPattern(node.name, () => project(classifyReference(expression, map), null, map), edges, map)
   }
 }
 
@@ -357,7 +424,7 @@ function callbackEdges(call: ts.CallExpression, edges: AliasEdge[], map: AliasMa
   const callback = callbackOf(call)
   if (!memberAccess(callee) || !callback || !isArrayIterationCallee(callee)) return
   const receiver = () => classifyReference(callee.expression, map)
-  const row = () => project(receiver(), null)
+  const row = () => project(receiver(), null, map)
   const method = memberKey(callee)
   const reader = (index: number): (() => References) | undefined => {
     if (method === 'sort' || method === 'toSorted') return index < 2 ? row : undefined
@@ -399,12 +466,13 @@ function addAlias(edge: AliasEdge): boolean {
   return changed
 }
 
-function resolveAliases(edges: readonly AliasEdge[], map: AliasMap): void {
+function resolveAliases(edges: readonly AliasEdge[], stores: readonly Store[], map: AliasMap): void {
   let changed: boolean
   do {
     changed = false
     map.cache = new WeakMap()
     for (const edge of edges) if (addAlias(edge)) changed = true
+    for (const store of stores) if (applyStore(store, map)) changed = true
   } while (changed)
 }
 
@@ -417,15 +485,29 @@ interface WriteSite {
   destructures: readonly ts.VariableDeclaration[]
 }
 
-function referenceUses(node: ts.Node, map: AliasMap, report: (target: ts.Node, refs: References, kind: 'mutation' | 'escape') => void): void {
+function moduleReceiverRoot(expr: ts.Expression, map: AliasMap, sourceFile: ts.SourceFile): boolean {
+  const receiver = unwrap(expr)
+  if (ts.isIdentifier(receiver)) return map.scope(receiver) === sourceFile
+  if (memberAccess(receiver) || ts.isCallExpression(receiver)) {
+    return moduleReceiverRoot(receiver.expression, map, sourceFile)
+  }
+  return false
+}
+
+function recordMutation(receiver: ts.Expression, map: AliasMap, node: ts.Node, context: WriteContext): void {
+  recordUses(node, classifyWriteTarget(receiver, map), 'mutation', context)
+  if (moduleReceiverRoot(receiver, map, context.sourceFile) && context.eager(node)) context.emissions.add(node)
+}
+
+function referenceUses(node: ts.Node, map: AliasMap, context: WriteContext): void {
   if (memberAccess(node) && (writesMember(node) || mutatingMethod(node))) {
-    report(node, classifyWriteTarget(node.expression, map), 'mutation')
+    recordMutation(node.expression, map, node, context)
   }
   if (!ts.isCallExpression(node) && !ts.isNewExpression(node)) return
   const name = globalCalleeName(node, map.scope)
   node.arguments?.forEach((arg, index) => {
-    if (index === 0 && name && MUTATING_CALLS.has(name)) report(arg, classifyWriteTarget(arg, map), 'mutation')
-    else report(arg, classifyEscape(arg, node, map), 'escape')
+    if (index === 0 && name && MUTATING_CALLS.has(name)) recordMutation(arg, map, arg, context)
+    else recordUses(arg, classifyEscape(arg, node, map), 'escape', context)
   })
 }
 
@@ -452,6 +534,7 @@ function bindingTable(sourceFile: ts.SourceFile, componentBody: ts.Node | undefi
     scope: id => scopes.get(id),
     binding: id => bindingFor(id, scopes, bindings),
     cache: new WeakMap(),
+    stores: new Map(),
   }
   return map
 }
@@ -471,33 +554,140 @@ export function collectModuleReferenceWrites(
   componentBody: ts.Node | undefined,
   constants: ConstantInfo[],
   isNonReference: (id: ts.Identifier) => boolean,
-): WriteSite[] {
+) {
   const map = bindingTable(sourceFile, componentBody, constants)
+  const context: WriteContext = {
+    sites: [], emissions: new Set(), sourceFile, eager: node => runsInPlace(node, sourceFile),
+  }
   const edges: AliasEdge[] = []
-  const sites: WriteSite[] = []
+  const stores: Store[] = []
   const visit = (node: ts.Node): void => {
-    if (ts.isVariableDeclaration(node)) variableEdge(node, sourceFile, edges, map)
-    if (ts.isCallExpression(node)) callbackEdges(node, edges, map)
-    if (ts.isIdentifier(node) && !isNonReference(node)) collectRebinding(node, sourceFile, map, sites)
-    if (ts.isBinaryExpression(node)) assignmentEdge(node, edges, map)
+    collectEdges(node, sourceFile, edges, stores, map, context, isNonReference)
     ts.forEachChild(node, visit)
   }
   visit(sourceFile)
-  resolveAliases(edges, map)
+  resolveAliases(edges, stores, map)
   const uses = (node: ts.Node): void => {
-    referenceUses(node, map, (target, refs, kind) => recordUses(target, refs, kind, sourceFile, sites))
+    referenceUses(node, map, context)
     ts.forEachChild(node, uses)
   }
   uses(sourceFile)
-  return sites
+  return context
 }
 
-function assignmentEdge(node: ts.BinaryExpression, edges: AliasEdge[], map: AliasMap): void {
-  if (node.operatorToken.kind !== ts.SyntaxKind.EqualsToken) return
-  const target = unwrap(node.left)
-  if (!ts.isIdentifier(target)) return
-  const binding = map.binding(target)
-  if (binding) edges.push({ binding, read: () => classifyReference(node.right, map) })
+interface WriteContext {
+  sites: WriteSite[]
+  emissions: Set<ts.Node>
+  sourceFile: ts.SourceFile
+  eager: (node: ts.Node) => boolean
+}
+
+function collectEdges(
+  node: ts.Node, sourceFile: ts.SourceFile, edges: AliasEdge[], stores: Store[], map: AliasMap,
+  context: WriteContext, isNonReference: (id: ts.Identifier) => boolean,
+): void {
+  if (ts.isVariableDeclaration(node)) variableEdge(node, sourceFile, edges, map)
+  if (ts.isIdentifier(node) && !isNonReference(node)) collectRebinding(node, sourceFile, map, context.sites)
+  if (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.EqualsToken) {
+    assignTarget(node.left, () => classifyReference(node.right, map), edges, stores, map, context.eager(node))
+  }
+  if (ts.isCallExpression(node)) {
+    callbackEdges(node, edges, map)
+    if (context.eager(node)) callStore(node, stores, map)
+  }
+}
+
+function assignTarget(
+  left: ts.Expression, read: () => References, edges: AliasEdge[], stores: Store[], map: AliasMap, eager: boolean,
+): void {
+  const target = unwrap(left)
+  if (ts.isIdentifier(target)) {
+    const binding = map.binding(target)
+    if (binding) edges.push({ binding, read })
+  } else if (memberAccess(target)) {
+    if (eager) stores.push({ destination: target.expression, key: memberKey(target), read })
+  } else {
+    assignPattern(target, read, edges, stores, map, eager)
+  }
+}
+
+function assignPattern(
+  target: ts.Expression, read: () => References, edges: AliasEdge[], stores: Store[], map: AliasMap, eager: boolean,
+): void {
+  const set = (left: ts.Expression, value: () => References) => assignTarget(left, value, edges, stores, map, eager)
+  if (ts.isArrayLiteralExpression(target)) {
+    target.elements.forEach((item, index) => {
+      if (ts.isOmittedExpression(item)) return
+      if (ts.isSpreadElement(item)) set(item.expression, () => copyMembers(read(), map))
+      else set(item, () => project(read(), String(index), map))
+    })
+  } else if (ts.isObjectLiteralExpression(target)) {
+    target.properties.forEach(item => assignProperty(item, read, map, set))
+  } else if (ts.isBinaryExpression(target) && target.operatorToken.kind === ts.SyntaxKind.EqualsToken) {
+    set(target.left, () => [...read(), ...classifyReference(target.right, map)])
+  }
+}
+
+function assignProperty(
+  item: ts.ObjectLiteralElementLike, read: () => References, map: AliasMap,
+  set: (target: ts.Expression, value: () => References) => void,
+): void {
+  if (ts.isSpreadAssignment(item)) set(item.expression, () => copyMembers(read(), map))
+  if (ts.isPropertyAssignment(item)) set(item.initializer, () => project(read(), propertyKey(item.name), map))
+  if (ts.isShorthandPropertyAssignment(item)) set(item.name, () => [
+    ...project(read(), item.name.text, map),
+    ...(item.objectAssignmentInitializer ? classifyReference(item.objectAssignmentInitializer, map) : []),
+  ])
+}
+
+function callStore(call: ts.CallExpression, stores: Store[], map: AliasMap): void {
+  const name = globalCalleeName(call, map.scope)
+  const [destination, key, value] = call.arguments
+  if (name === 'Object.assign' && destination && key) {
+    stores.push({ destination, key: null, read: () => project(call.arguments.slice(1).flatMap(arg => classifyReference(arg, map)), null, map) })
+  } else if (name === 'Reflect.set' && destination && key && value) {
+    stores.push({ destination, key: propertyKey(unwrap(key)), read: () => classifyReference(value, map) })
+  } else if (name === 'Object.defineProperty' && destination && key && value) {
+    stores.push({ destination, key: propertyKey(unwrap(key)), read: () => project(classifyReference(value, map), 'value', map) })
+  } else {
+    methodStore(call, stores, map)
+  }
+}
+
+function methodStore(call: ts.CallExpression, stores: Store[], map: AliasMap): void {
+  const callee = unwrap(call.expression)
+  if (!memberAccess(callee)) return
+  const offset = STORE_ARGUMENT_OFFSETS.get(memberKey(callee) ?? '')
+  if (offset === undefined || offset >= call.arguments.length) return
+  stores.push({ destination: callee.expression, key: null, read: () =>
+    call.arguments.slice(offset).flatMap(arg => ts.isSpreadElement(arg)
+      ? project(classifyReference(arg.expression, map), null, map)
+      : classifyReference(arg, map)) })
+}
+
+function applyStore(store: Store, map: AliasMap): boolean {
+  const refs = store.read()
+  let changed = false
+  for (const dest of classifyReference(store.destination, map)) {
+    const storage = storageOf(dest)
+    if (storage && joinStore(storage, store.key, refs, map)) changed = true
+  }
+  return changed
+}
+
+function joinStore(storage: Storage, key: string | null, refs: References, map: AliasMap): boolean {
+  let slots = map.stores.get(storage)
+  if (!slots) map.stores.set(storage, slots = new Map())
+  let slot = slots.get(key)
+  let changed = slot === undefined
+  if (!slot) slots.set(key, slot = [])
+  for (const ref of refs) {
+    const alias = aliasReference(ref, undefined)
+    if (slot.some(existing => sameReference(existing, alias))) continue
+    slot.push(alias)
+    changed = true
+  }
+  return changed
 }
 
 function collectRebinding(id: ts.Identifier, sourceFile: ts.SourceFile, map: AliasMap, sites: WriteSite[]): void {
@@ -510,11 +700,11 @@ function collectRebinding(id: ts.Identifier, sourceFile: ts.SourceFile, map: Ali
 }
 
 function recordUses(
-  target: ts.Node, refs: References, kind: 'mutation' | 'escape', sourceFile: ts.SourceFile, sites: WriteSite[],
+  target: ts.Node, refs: References, kind: 'mutation' | 'escape', context: WriteContext,
 ): void {
   if (!refs.length) return
-  const eager = runsInPlace(target, sourceFile)
+  const eager = context.eager(target)
   for (const { origin, direct, destructures } of refs) {
-    sites.push({ origin, node: target, kind, eager, direct, destructures })
+    context.sites.push({ origin, node: target, kind, eager, direct, destructures })
   }
 }

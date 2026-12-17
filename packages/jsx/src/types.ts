@@ -2792,7 +2792,7 @@ export interface ConstantInfo {
    */
   typeAnnotation?: string
   valueBranches?: string[]
-  declarationKind: 'const' | 'let'
+  declarationKind: 'const' | 'let' | 'using' | 'await using'
   isExported?: boolean
   /** When true, declared at module level (outside the component function). */
   isModule?: boolean

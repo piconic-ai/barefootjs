@@ -5873,7 +5873,7 @@ function markMutatedConstants(ctx: AnalyzerContext): void {
   }
 }
 
-type BindingWriteSite = ReturnType<typeof collectModuleReferenceWrites>[number]
+type BindingWriteSite = ReturnType<typeof collectModuleReferenceWrites>['sites'][number]
 
 function isAggregateLet(constant: ConstantInfo): boolean {
   return constant.declarationKind === 'let' && isAggregateLiteral(constant)
@@ -5882,11 +5882,12 @@ function isAggregateLet(constant: ConstantInfo): boolean {
 /** Module initialization is outside the component's init statements. */
 function markMutatedModuleConstants(ctx: AnalyzerContext): void {
   const constants = ctx.localConstants.filter(c => c.isModule || isAggregateLet(c))
-  if (constants.length === 0) return
   const { sourceFile } = ctx
-  const sites = collectModuleReferenceWrites(sourceFile, ctx.componentNode?.body, constants, isNonReferenceIdentifierPosition)
+  preserveModuleUsing(sourceFile, constants)
+  const { sites, emissions } = collectModuleReferenceWrites(sourceFile, ctx.componentNode?.body, constants, isNonReferenceIdentifierPosition)
   const statements = new Set<ts.Node>()
   const destructures = new Set<ts.VariableDeclaration>()
+  for (const node of emissions) captureModuleWrite(node, sourceFile, statements)
   for (const site of sites) {
     markBindingWriteSite(site, sourceFile, statements, destructures)
   }
@@ -5894,6 +5895,7 @@ function markMutatedModuleConstants(ctx: AnalyzerContext): void {
     ctx.moduleWriteStatements = [
       ...[...destructures].map(decl => moduleDestructureStatement(decl, ctx)),
       ...[...statements].map(node => ({
+        moduleDeclaration: keepsModuleScope(node) ? true as const : undefined,
         loc: getSourceLocation(node, sourceFile, ctx.filePath),
         tsx: tsxSourceText(node.getText(sourceFile)),
         untypedTsx: tsxSourceText(reconstructWithoutTypes(node, sourceFile, ctx.typeExcludeRanges)),
@@ -5915,6 +5917,25 @@ function moduleDestructureStatement(decl: ts.VariableDeclaration, ctx: AnalyzerC
   }
 }
 
+function preserveModuleUsing(sourceFile: ts.SourceFile, constants: ConstantInfo[]): void {
+  const bindings = new Map(constants.filter(constant => constant.isModule).map(constant => [constant.name, constant]))
+  for (const statement of sourceFile.statements) {
+    if (!ts.isVariableStatement(statement) || !(statement.declarationList.flags & ts.NodeFlags.Using)) continue
+    const { declarations, flags } = statement.declarationList
+    const keyword = (flags & ts.NodeFlags.AwaitUsing) === ts.NodeFlags.AwaitUsing ? 'await using' : 'using'
+    for (const { name } of declarations) {
+      const constant = ts.isIdentifier(name) ? bindings.get(name.text) : undefined
+      if (constant) constant.declarationKind = keyword
+    }
+  }
+}
+
+function keepsModuleScope(node: ts.Node): boolean {
+  return ts.isClassDeclaration(node) || ts.isFunctionDeclaration(node) ||
+    ts.isImportDeclaration(node) || ts.isImportEqualsDeclaration(node) ||
+    ts.isExportDeclaration(node) || ts.isVariableStatement(node)
+}
+
 function markBindingWriteSite(
   site: BindingWriteSite,
   sourceFile: ts.SourceFile,
@@ -5928,9 +5949,15 @@ function markBindingWriteSite(
   }
   if (!constant.isModule || !site.eager) return
   for (const declaration of site.destructures) destructures.add(declaration)
-  const statement = ts.findAncestor(site.node, node => node.parent === sourceFile)
+  captureModuleWrite(site.node, sourceFile, statements)
+}
+
+function captureModuleWrite(site: ts.Node, sourceFile: ts.SourceFile, statements: Set<ts.Node>): void {
+  const statement = ts.findAncestor(site, node => node.parent === sourceFile)
   // Variable declarations already carry their initializers in the IR.
-  if (statement && !ts.isVariableStatement(statement) && !ts.isExportAssignment(statement)) statements.add(statement)
+  if (!statement || ts.isExportAssignment(statement)) return
+  if (ts.isVariableStatement(statement)) return
+  statements.add(statement)
 }
 
 function markModuleWrite(constant: ConstantInfo, site: BindingWriteSite): void {
