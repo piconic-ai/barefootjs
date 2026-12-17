@@ -438,6 +438,8 @@ export const CSR_RENDER_DIVERGENCES: Readonly<Record<string, { limitation: strin
   'module-let-reassigned-const-read-destructured-alias': { limitation: 'csr-module-initialization-write' },
   'module-let-reassigned-const-read-destructuring-write': { limitation: 'csr-module-initialization-write' },
   'module-let-reassigned-const-read-values-alias': { limitation: 'csr-module-initialization-write' },
+  'module-let-reassigned-const-read-reassigned-alias': { limitation: 'csr-module-initialization-write' },
+  'module-let-reassigned-const-read-values-callback': { limitation: 'csr-module-initialization-write' },
   'module-let-reassigned-const-read-alias': { limitation: 'csr-module-initialization-write' },
   'module-let-reassigned-const-read-escape': { limitation: 'csr-module-initialization-write' },
   'module-let-reassigned-const-read-child': { limitation: 'csr-module-initialization-write' },
