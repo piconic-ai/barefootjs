@@ -5493,6 +5493,12 @@
               ]
             },
             {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "opaque-local-accessor-call",
               "limitations": [
                 "opaque-local-accessor-call"
@@ -5914,6 +5920,12 @@
               "fixture": "module-helper-reads-module-const-values",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
               ]
             },
             {
@@ -6362,6 +6374,12 @@
               "fixture": "module-helper-reads-module-const-values",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
               ]
             },
             {
@@ -6825,6 +6843,12 @@
               ]
             },
             {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "opaque-local-accessor-call",
               "limitations": [
                 "opaque-local-accessor-call"
@@ -7282,6 +7306,12 @@
               "fixture": "module-helper-reads-module-const-values",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
               ]
             },
             {
@@ -7715,6 +7745,12 @@
               ]
             },
             {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "opaque-local-accessor-call",
               "limitations": [
                 "opaque-local-accessor-call"
@@ -8172,6 +8208,12 @@
               "fixture": "module-helper-reads-module-const-values",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
               ]
             },
             {
@@ -8635,6 +8677,12 @@
               ]
             },
             {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "opaque-local-accessor-call",
               "limitations": [
                 "opaque-local-accessor-call"
@@ -9071,6 +9119,12 @@
               ]
             },
             {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "opaque-local-accessor-call",
               "limitations": [
                 "opaque-local-accessor-call"
@@ -9466,6 +9520,12 @@
               ]
             },
             {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "plus-beyond-safe-integer",
               "limitations": [
                 "plus-beyond-safe-integer"
@@ -9797,6 +9857,12 @@
               "fixture": "module-let-reassigned-const-read-condition",
               "limitations": [
                 "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
               ]
             },
             {
@@ -10230,6 +10296,12 @@
               ]
             },
             {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "preamble-cells",
               "limitations": [
                 "statement-body-callback"
@@ -10648,6 +10720,12 @@
               ]
             },
             {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "preamble-cells",
               "limitations": [
                 "statement-body-callback"
@@ -11012,6 +11090,12 @@
               ]
             },
             {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "preamble-cells",
               "limitations": [
                 "statement-body-callback"
@@ -11337,6 +11421,12 @@
               "fixture": "module-let-reassigned-const-read-condition",
               "limitations": [
                 "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
               ]
             },
             {
@@ -11704,6 +11794,12 @@
               ]
             },
             {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "preamble-cells",
               "limitations": [
                 "statement-body-callback"
@@ -12062,6 +12158,12 @@
               ]
             },
             {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "plus-beyond-safe-integer",
               "limitations": [
                 "plus-beyond-safe-integer"
@@ -12405,6 +12507,12 @@
               "fixture": "module-let-reassigned-const-read-condition",
               "limitations": [
                 "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
               ]
             },
             {
@@ -13322,6 +13430,12 @@
               "fixture": "namespace-import-primitive",
               "limitations": [
                 "namespace-import-primitive-without-program"
+              ]
+            },
+            {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
               ]
             },
             {
@@ -14376,6 +14490,12 @@
               "fixture": "namespace-import-primitive",
               "limitations": [
                 "namespace-import-primitive-without-program"
+              ]
+            },
+            {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
               ]
             },
             {
@@ -15544,6 +15664,12 @@
               "fixture": "namespace-import-primitive",
               "limitations": [
                 "namespace-import-primitive-without-program"
+              ]
+            },
+            {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
               ]
             },
             {
@@ -16763,6 +16889,12 @@
               ]
             },
             {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "object-prop-member-boolean-text-child",
               "limitations": [
                 "object-prop-member-boolean-text-child"
@@ -17853,6 +17985,12 @@
               ]
             },
             {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "object-prop-member-boolean-text-child",
               "limitations": [
                 "object-prop-member-boolean-text-child"
@@ -18904,6 +19042,12 @@
               "fixture": "namespace-import-primitive",
               "limitations": [
                 "namespace-import-primitive-without-program"
+              ]
+            },
+            {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
               ]
             },
             {
@@ -19982,6 +20126,12 @@
               "fixture": "namespace-import-primitive",
               "limitations": [
                 "namespace-import-primitive-without-program"
+              ]
+            },
+            {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
               ]
             },
             {
@@ -21063,6 +21213,12 @@
               ]
             },
             {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "object-prop-member-boolean-text-child",
               "limitations": [
                 "object-prop-member-boolean-text-child"
@@ -22129,6 +22285,12 @@
               ]
             },
             {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "object-prop-member-boolean-text-child",
               "limitations": [
                 "object-prop-member-boolean-text-child"
@@ -22674,6 +22836,12 @@
               ]
             },
             {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "preamble-cells",
               "limitations": [
                 "statement-body-callback"
@@ -22816,6 +22984,12 @@
               ]
             },
             {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "preamble-cells",
               "limitations": [
                 "statement-body-callback"
@@ -22955,6 +23129,12 @@
               "fixture": "module-const-inherited-key-signal-seed",
               "limitations": [
                 "const-literal-inherited-key"
+              ]
+            },
+            {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
               ]
             },
             {
@@ -23118,6 +23298,12 @@
               ]
             },
             {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "preamble-cells",
               "limitations": [
                 "statement-body-callback"
@@ -23278,6 +23464,12 @@
               ]
             },
             {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "preamble-cells",
               "limitations": [
                 "statement-body-callback"
@@ -23417,6 +23609,12 @@
               "fixture": "module-const-inherited-key-signal-seed",
               "limitations": [
                 "const-literal-inherited-key"
+              ]
+            },
+            {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
               ]
             },
             {
@@ -23580,6 +23778,12 @@
               ]
             },
             {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "preamble-cells",
               "limitations": [
                 "statement-body-callback"
@@ -23740,6 +23944,12 @@
               ]
             },
             {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "preamble-cells",
               "limitations": [
                 "statement-body-callback"
@@ -23879,6 +24089,12 @@
               "fixture": "module-const-inherited-key-signal-seed",
               "limitations": [
                 "const-literal-inherited-key"
+              ]
+            },
+            {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
               ]
             },
             {
@@ -25054,6 +25270,12 @@
               "fixture": "namespace-import-primitive",
               "limitations": [
                 "namespace-import-primitive-without-program"
+              ]
+            },
+            {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
               ]
             },
             {
@@ -26552,6 +26774,12 @@
               "fixture": "namespace-import-primitive",
               "limitations": [
                 "namespace-import-primitive-without-program"
+              ]
+            },
+            {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
               ]
             },
             {
@@ -28272,6 +28500,12 @@
               "fixture": "namespace-import-primitive",
               "limitations": [
                 "namespace-import-primitive-without-program"
+              ]
+            },
+            {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
               ]
             },
             {
@@ -30121,6 +30355,12 @@
               ]
             },
             {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "object-prop-member-boolean-text-child",
               "limitations": [
                 "object-prop-member-boolean-text-child"
@@ -31661,6 +31901,12 @@
               ]
             },
             {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "object-prop-member-boolean-text-child",
               "limitations": [
                 "object-prop-member-boolean-text-child"
@@ -33162,6 +33408,12 @@
               "fixture": "namespace-import-primitive",
               "limitations": [
                 "namespace-import-primitive-without-program"
+              ]
+            },
+            {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
               ]
             },
             {
@@ -34699,6 +34951,12 @@
               ]
             },
             {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "object-prop-member-boolean-text-child",
               "limitations": [
                 "object-prop-member-boolean-text-child"
@@ -36206,6 +36464,12 @@
               "fixture": "namespace-import-primitive",
               "limitations": [
                 "namespace-import-primitive-without-program"
+              ]
+            },
+            {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
               ]
             },
             {
@@ -37722,6 +37986,12 @@
               "fixture": "namespace-import-primitive",
               "limitations": [
                 "namespace-import-primitive-without-program"
+              ]
+            },
+            {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
               ]
             },
             {
@@ -39756,6 +40026,12 @@
               ]
             },
             {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "object-prop-member-boolean-text-child",
               "limitations": [
                 "object-prop-member-boolean-text-child"
@@ -40909,6 +41185,12 @@
               "fixture": "module-let-reassigned-const-read-values-callback",
               "limitations": [
                 "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
               ]
             },
             {
@@ -42209,6 +42491,12 @@
               "fixture": "module-let-reassigned-const-read-values-callback",
               "limitations": [
                 "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
               ]
             },
             {
@@ -43668,6 +43956,12 @@
               ]
             },
             {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "object-prop-member-boolean-text-child",
               "limitations": [
                 "object-prop-member-boolean-text-child"
@@ -44860,6 +45154,12 @@
               ]
             },
             {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "object-prop-member-boolean-text-child",
               "limitations": [
                 "object-prop-member-boolean-text-child"
@@ -46025,6 +46325,12 @@
               "fixture": "module-let-reassigned-const-read-values-callback",
               "limitations": [
                 "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
               ]
             },
             {
@@ -47217,6 +47523,12 @@
               "fixture": "module-let-reassigned-const-read-values-callback",
               "limitations": [
                 "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
               ]
             },
             {
@@ -48394,6 +48706,12 @@
               ]
             },
             {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "object-prop-member-boolean-text-child",
               "limitations": [
                 "object-prop-member-boolean-text-child"
@@ -49556,6 +49874,12 @@
               ]
             },
             {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "object-prop-member-boolean-text-child",
               "limitations": [
                 "object-prop-member-boolean-text-child"
@@ -50125,6 +50449,12 @@
               ]
             },
             {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "object-prop-member-boolean-text-child",
               "limitations": [
                 "object-prop-member-boolean-text-child"
@@ -50318,6 +50648,12 @@
               "fixture": "module-let-reassigned-const-read-delete",
               "limitations": [
                 "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
               ]
             },
             {
@@ -50598,6 +50934,12 @@
               "fixture": "module-let-reassigned-const-read-delete",
               "limitations": [
                 "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
               ]
             },
             {
@@ -50893,6 +51235,12 @@
               ]
             },
             {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "object-prop-member-boolean-text-child",
               "limitations": [
                 "object-prop-member-boolean-text-child"
@@ -51119,6 +51467,12 @@
               ]
             },
             {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "object-prop-member-boolean-text-child",
               "limitations": [
                 "object-prop-member-boolean-text-child"
@@ -51312,6 +51666,12 @@
               "fixture": "module-let-reassigned-const-read-delete",
               "limitations": [
                 "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
               ]
             },
             {
@@ -51535,6 +51895,12 @@
               ]
             },
             {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "object-prop-member-boolean-text-child",
               "limitations": [
                 "object-prop-member-boolean-text-child"
@@ -51749,6 +52115,12 @@
               ]
             },
             {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "object-prop-member-boolean-text-child",
               "limitations": [
                 "object-prop-member-boolean-text-child"
@@ -51948,6 +52320,12 @@
               "fixture": "module-let-reassigned-const-read-delete",
               "limitations": [
                 "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
               ]
             },
             {
@@ -52948,6 +53326,12 @@
               "fixture": "module-let-reassigned-const-read-values-callback",
               "limitations": [
                 "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
               ]
             },
             {
@@ -54062,6 +54446,12 @@
               "fixture": "module-let-reassigned-const-read-values-callback",
               "limitations": [
                 "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
               ]
             },
             {
@@ -55374,6 +55764,12 @@
               "fixture": "module-let-reassigned-const-read-values-callback",
               "limitations": [
                 "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
               ]
             },
             {
@@ -56743,6 +57139,12 @@
               ]
             },
             {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "object-prop-member-boolean-text-child",
               "limitations": [
                 "object-prop-member-boolean-text-child"
@@ -57899,6 +58301,12 @@
               ]
             },
             {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "object-prop-member-boolean-text-child",
               "limitations": [
                 "object-prop-member-boolean-text-child"
@@ -59022,6 +59430,12 @@
               "fixture": "module-let-reassigned-const-read-values-callback",
               "limitations": [
                 "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
               ]
             },
             {
@@ -60187,6 +60601,12 @@
               ]
             },
             {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "object-prop-member-boolean-text-child",
               "limitations": [
                 "object-prop-member-boolean-text-child"
@@ -61328,6 +61748,12 @@
               "fixture": "module-let-reassigned-const-read-values-callback",
               "limitations": [
                 "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
               ]
             },
             {
@@ -62463,6 +62889,12 @@
               ]
             },
             {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "object-prop-member-boolean-text-child",
               "limitations": [
                 "object-prop-member-boolean-text-child"
@@ -63416,6 +63848,12 @@
               ]
             },
             {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "preamble-cells",
               "limitations": [
                 "statement-body-callback"
@@ -64059,6 +64497,12 @@
               "fixture": "module-let-reassigned-const-read-values-callback",
               "limitations": [
                 "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
               ]
             },
             {
@@ -64723,6 +65167,12 @@
               "fixture": "module-let-reassigned-const-read-values-callback",
               "limitations": [
                 "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
               ]
             },
             {
@@ -65420,6 +65870,12 @@
               ]
             },
             {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "preamble-cells",
               "limitations": [
                 "statement-body-callback"
@@ -66084,6 +66540,12 @@
               ]
             },
             {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "preamble-cells",
               "limitations": [
                 "statement-body-callback"
@@ -66733,6 +67195,12 @@
               "fixture": "module-let-reassigned-const-read-values-callback",
               "limitations": [
                 "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
               ]
             },
             {
@@ -67412,6 +67880,12 @@
               ]
             },
             {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "preamble-cells",
               "limitations": [
                 "statement-body-callback"
@@ -68064,6 +68538,12 @@
               ]
             },
             {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "preamble-cells",
               "limitations": [
                 "statement-body-callback"
@@ -68707,6 +69187,12 @@
               "fixture": "module-let-reassigned-const-read-values-callback",
               "limitations": [
                 "module-let-reassigned-const-read"
+              ]
+            },
+            {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
               ]
             },
             {
@@ -78325,6 +78811,12 @@
               ]
             },
             {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "preamble-cells",
               "limitations": [
                 "statement-body-callback"
@@ -78488,6 +78980,12 @@
               "fixture": "module-helper-reads-module-const-branch-loop",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
               ]
             },
             {
@@ -78729,6 +79227,12 @@
               ]
             },
             {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "preamble-cells",
               "limitations": [
                 "statement-body-callback"
@@ -78943,6 +79447,12 @@
               ]
             },
             {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "preamble-cells",
               "limitations": [
                 "statement-body-callback"
@@ -79145,6 +79655,12 @@
               ]
             },
             {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "preamble-cells",
               "limitations": [
                 "statement-body-callback"
@@ -79308,6 +79824,12 @@
               "fixture": "module-helper-reads-module-const-branch-loop",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
               ]
             },
             {
@@ -79507,6 +80029,12 @@
               ]
             },
             {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "preamble-cells",
               "limitations": [
                 "statement-body-callback"
@@ -79703,6 +80231,12 @@
               ]
             },
             {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "preamble-cells",
               "limitations": [
                 "statement-body-callback"
@@ -79878,6 +80412,12 @@
               "fixture": "module-helper-reads-module-const-branch-loop",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
               ]
             },
             {
@@ -81395,6 +81935,12 @@
               ]
             },
             {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "strict-equality-distinct-reference",
               "limitations": [
                 "object-equality-by-contents"
@@ -81435,6 +81981,12 @@
               ]
             },
             {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "strict-equality-distinct-reference",
               "limitations": [
                 "object-equality-by-contents"
@@ -81472,6 +82024,12 @@
               "fixture": "loop-row-absent-optional-member-attr-module-const",
               "limitations": [
                 "static-literal-loop-absent-row-field"
+              ]
+            },
+            {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
               ]
             },
             {
@@ -81557,6 +82115,12 @@
               ]
             },
             {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "strict-equality-distinct-reference",
               "limitations": [
                 "object-equality-by-contents"
@@ -81615,6 +82179,12 @@
               ]
             },
             {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "strict-equality-distinct-reference",
               "limitations": [
                 "object-equality-by-contents"
@@ -81652,6 +82222,12 @@
               "fixture": "keyed-row-branch-call",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
               ]
             },
             {
@@ -81719,6 +82295,12 @@
               ]
             },
             {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "strict-equality-distinct-reference",
               "limitations": [
                 "object-equality-by-contents"
@@ -81771,6 +82353,12 @@
               ]
             },
             {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "strict-equality-distinct-reference",
               "limitations": [
                 "object-equality-by-contents"
@@ -81808,6 +82396,12 @@
               "fixture": "keyed-row-branch-call",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
               ]
             },
             {
@@ -96668,6 +97262,12 @@
               ]
             },
             {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "static-seed-unresolved-left-or",
               "limitations": [
                 "static-seed-fallback-over-unresolved"
@@ -96681,6 +97281,12 @@
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
+              ]
+            },
+            {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
               ]
             }
           ]
@@ -96698,6 +97304,12 @@
               "limitations": [
                 "const-iife-unlowered"
               ]
+            },
+            {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
             }
           ]
         },
@@ -96713,6 +97325,12 @@
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
+              ]
+            },
+            {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
               ]
             },
             {
@@ -96736,6 +97354,12 @@
               "limitations": [
                 "const-iife-unlowered"
               ]
+            },
+            {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
             }
           ]
         },
@@ -96751,6 +97375,12 @@
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
+              ]
+            },
+            {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
               ]
             },
             {
@@ -96776,6 +97406,12 @@
               ]
             },
             {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "static-seed-unresolved-left-or",
               "limitations": [
                 "static-seed-fallback-over-unresolved"
@@ -96798,6 +97434,12 @@
               ]
             },
             {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "static-seed-unresolved-left-or",
               "limitations": [
                 "static-seed-fallback-over-unresolved"
@@ -96817,6 +97459,12 @@
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
+              ]
+            },
+            {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
               ]
             },
             {
@@ -96987,6 +97635,12 @@
               ]
             },
             {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "server-value-extra-module-loose-array-equality",
               "limitations": [
                 "unbound-name"
@@ -97048,6 +97702,12 @@
               "fixture": "module-helper-reads-module-const-values",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
               ]
             },
             {
@@ -97148,6 +97808,12 @@
               "fixture": "module-helper-reads-module-const-values",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
               ]
             },
             {
@@ -97341,6 +98007,12 @@
               ]
             },
             {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "server-value-extra-module-loose-array-equality",
               "limitations": [
                 "unbound-name"
@@ -97429,6 +98101,12 @@
               ]
             },
             {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "server-value-extra-module-loose-array-equality",
               "limitations": [
                 "unbound-name"
@@ -97490,6 +98168,12 @@
               "fixture": "module-helper-reads-module-const-values",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
               ]
             },
             {
@@ -97572,6 +98256,12 @@
               "fixture": "module-helper-reads-module-const-values",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
               ]
             },
             {
@@ -97663,6 +98353,12 @@
               ]
             },
             {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "server-value-extra-module-loose-array-equality",
               "limitations": [
                 "unbound-name"
@@ -97724,6 +98420,12 @@
               "fixture": "module-helper-reads-module-const-values",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "nested-arrow-destructured-capture",
+              "limitations": [
+                "callback-outside-evaluator"
               ]
             },
             {

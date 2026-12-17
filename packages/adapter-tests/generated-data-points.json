@@ -14464,6 +14464,90 @@
       }
     }
   ],
+  "nested-arrow-destructured-capture": [
+    {
+      "name": "gen:id:empty",
+      "props": {
+        "id": "",
+        "rows": [
+          {
+            "id": "row-id"
+          }
+        ]
+      }
+    },
+    {
+      "name": "gen:id:markup",
+      "props": {
+        "id": "<b>&\"'</b>",
+        "rows": [
+          {
+            "id": "row-id"
+          }
+        ]
+      }
+    },
+    {
+      "name": "gen:id:multibyte",
+      "props": {
+        "id": "日本語",
+        "rows": [
+          {
+            "id": "row-id"
+          }
+        ]
+      }
+    },
+    {
+      "name": "gen:rows:empty",
+      "props": {
+        "id": "outer-id",
+        "rows": []
+      }
+    }
+  ],
+  "nested-arrow-destructured-capture-client": [
+    {
+      "name": "gen:id:empty",
+      "props": {
+        "id": "",
+        "rows": [
+          {
+            "id": "row-id"
+          }
+        ]
+      }
+    },
+    {
+      "name": "gen:id:markup",
+      "props": {
+        "id": "<b>&\"'</b>",
+        "rows": [
+          {
+            "id": "row-id"
+          }
+        ]
+      }
+    },
+    {
+      "name": "gen:id:multibyte",
+      "props": {
+        "id": "日本語",
+        "rows": [
+          {
+            "id": "row-id"
+          }
+        ]
+      }
+    },
+    {
+      "name": "gen:rows:empty",
+      "props": {
+        "id": "outer-id",
+        "rows": []
+      }
+    }
+  ],
   "nested-child-negated-prop": [
     {
       "name": "gen:v:empty",
