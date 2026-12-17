@@ -4846,10 +4846,10 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     this.state.errors.push({
       code: 'BF101',
       severity: 'error',
-      message: `A \`{\` that would open a Go action, in the text of a <script> whose \`type\` html/template may read either way (a value computed at render time, a value a spread can replace, a /* @client */ value, a value with a character outside ASCII, or a value with such a \`{\`), can't render on the Go template adapter: html/template escapes the text as JS or as HTML depending on how it reads that attribute, and reads an empty type differently from Go 1.26 on.`,
+      message: `A \`{\` that would open a Go action, in the text of a <script> whose \`type\` html/template may read either way (a value a spread can replace, a /* @client */ value, an empty value, or a value with a character outside ASCII), can't render on the Go template adapter: html/template escapes the text as JS or as HTML depending on how it reads that attribute, and reads an empty type differently from Go 1.26 on.`,
       loc: element.loc,
       suggestion: {
-        message: 'Write the script `type` as an ASCII string literal, or as a template literal ending in static ASCII text.',
+        message: 'Write the script `type` as a non-empty ASCII string literal, or as an expression.',
       },
     })
     return ''
@@ -5043,7 +5043,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
         dangerousInnerHtmlDiagnostic(
           `{ __html: ${valueExpr} }`,
           loc,
-          'on a <script> whose `type` html/template may read either way (a value computed at render time, a value a spread can replace, a /* @client */ value, or a value with a character outside ASCII or a `{`), the Go adapter has no print that is right in both: html/template escapes the value as JS or prints it as HTML depending on how it reads that attribute, and reads an empty type differently from Go 1.26 on',
+          'on a <script> whose `type` html/template may read either way (a value a spread can replace, a /* @client */ value, an empty value, or a value with a character outside ASCII), the Go adapter has no print that is right in both: html/template escapes the value as JS or prints it as HTML depending on how it reads that attribute, and reads an empty type differently from Go 1.26 on',
         ),
       )
       return ''

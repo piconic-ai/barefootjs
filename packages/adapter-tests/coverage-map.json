@@ -5197,6 +5197,18 @@
     "dangerous-inner-html-script-type-expression": {
       "kinds": [
         "identifier",
+        "object-literal",
+        "template-literal"
+      ],
+      "axes": [],
+      "contexts": [
+        "attribute",
+        "condition"
+      ]
+    },
+    "dangerous-inner-html-script-type-non-ascii": {
+      "kinds": [
+        "identifier",
         "object-literal"
       ],
       "axes": [],
@@ -5204,7 +5216,7 @@
         "attribute"
       ]
     },
-    "dangerous-inner-html-script-type-expression-client": {
+    "dangerous-inner-html-script-type-non-ascii-client": {
       "kinds": [
         "identifier",
         "object-literal"

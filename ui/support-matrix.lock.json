@@ -27555,9 +27555,9 @@
               ]
             },
             {
-              "fixture": "dangerous-inner-html-script-type-expression",
+              "fixture": "dangerous-inner-html-script-type-non-ascii",
               "limitations": [
-                "raw-html-in-script-with-computed-type"
+                "raw-html-in-script-with-non-ascii-type"
               ]
             },
             {
@@ -28626,12 +28626,6 @@
               "fixture": "raw-text-backslash-reactive",
               "limitations": [
                 "dynamic-text-in-style-script-element"
-              ]
-            },
-            {
-              "fixture": "raw-text-brace-delimiter-script-type-expression",
-              "limitations": [
-                "brace-in-script-text-with-computed-type"
               ]
             },
             {
@@ -64738,9 +64732,9 @@
               ]
             },
             {
-              "fixture": "dangerous-inner-html-script-type-expression",
+              "fixture": "dangerous-inner-html-script-type-non-ascii",
               "limitations": [
-                "raw-html-in-script-with-computed-type"
+                "raw-html-in-script-with-non-ascii-type"
               ]
             },
             {

@@ -4977,27 +4977,142 @@
       "name": "gen:kind:empty",
       "props": {
         "kind": "",
-        "json": "{\"name\":\"A & B\",\"note\":\"<i>x</i>\"}"
+        "text": "text/plain",
+        "on": true,
+        "sub": "ld+json",
+        "json": "{\"name\":\"A & B\",\"note\":\"<i>it's</i>\"}"
       }
     },
     {
       "name": "gen:kind:markup",
       "props": {
         "kind": "<b>&\"'</b>",
-        "json": "{\"name\":\"A & B\",\"note\":\"<i>x</i>\"}"
+        "text": "text/plain",
+        "on": true,
+        "sub": "ld+json",
+        "json": "{\"name\":\"A & B\",\"note\":\"<i>it's</i>\"}"
       }
     },
     {
       "name": "gen:kind:multibyte",
       "props": {
         "kind": "日本語",
-        "json": "{\"name\":\"A & B\",\"note\":\"<i>x</i>\"}"
+        "text": "text/plain",
+        "on": true,
+        "sub": "ld+json",
+        "json": "{\"name\":\"A & B\",\"note\":\"<i>it's</i>\"}"
+      }
+    },
+    {
+      "name": "gen:text:empty",
+      "props": {
+        "kind": "application/ld+json",
+        "text": "",
+        "on": true,
+        "sub": "ld+json",
+        "json": "{\"name\":\"A & B\",\"note\":\"<i>it's</i>\"}"
+      }
+    },
+    {
+      "name": "gen:text:markup",
+      "props": {
+        "kind": "application/ld+json",
+        "text": "<b>&\"'</b>",
+        "on": true,
+        "sub": "ld+json",
+        "json": "{\"name\":\"A & B\",\"note\":\"<i>it's</i>\"}"
+      }
+    },
+    {
+      "name": "gen:text:multibyte",
+      "props": {
+        "kind": "application/ld+json",
+        "text": "日本語",
+        "on": true,
+        "sub": "ld+json",
+        "json": "{\"name\":\"A & B\",\"note\":\"<i>it's</i>\"}"
+      }
+    },
+    {
+      "name": "gen:maybe:empty",
+      "props": {
+        "kind": "application/ld+json",
+        "text": "text/plain",
+        "on": true,
+        "sub": "ld+json",
+        "json": "{\"name\":\"A & B\",\"note\":\"<i>it's</i>\"}",
+        "maybe": ""
+      }
+    },
+    {
+      "name": "gen:maybe:markup",
+      "props": {
+        "kind": "application/ld+json",
+        "text": "text/plain",
+        "on": true,
+        "sub": "ld+json",
+        "json": "{\"name\":\"A & B\",\"note\":\"<i>it's</i>\"}",
+        "maybe": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:maybe:multibyte",
+      "props": {
+        "kind": "application/ld+json",
+        "text": "text/plain",
+        "on": true,
+        "sub": "ld+json",
+        "json": "{\"name\":\"A & B\",\"note\":\"<i>it's</i>\"}",
+        "maybe": "日本語"
+      }
+    },
+    {
+      "name": "gen:on:false",
+      "props": {
+        "kind": "application/ld+json",
+        "text": "text/plain",
+        "on": false,
+        "sub": "ld+json",
+        "json": "{\"name\":\"A & B\",\"note\":\"<i>it's</i>\"}"
+      }
+    },
+    {
+      "name": "gen:sub:empty",
+      "props": {
+        "kind": "application/ld+json",
+        "text": "text/plain",
+        "on": true,
+        "sub": "",
+        "json": "{\"name\":\"A & B\",\"note\":\"<i>it's</i>\"}"
+      }
+    },
+    {
+      "name": "gen:sub:markup",
+      "props": {
+        "kind": "application/ld+json",
+        "text": "text/plain",
+        "on": true,
+        "sub": "<b>&\"'</b>",
+        "json": "{\"name\":\"A & B\",\"note\":\"<i>it's</i>\"}"
+      }
+    },
+    {
+      "name": "gen:sub:multibyte",
+      "props": {
+        "kind": "application/ld+json",
+        "text": "text/plain",
+        "on": true,
+        "sub": "日本語",
+        "json": "{\"name\":\"A & B\",\"note\":\"<i>it's</i>\"}"
       }
     },
     {
       "name": "gen:json:empty",
       "props": {
         "kind": "application/ld+json",
+        "text": "text/plain",
+        "on": true,
+        "sub": "ld+json",
         "json": ""
       }
     },
@@ -5005,6 +5120,9 @@
       "name": "gen:json:markup",
       "props": {
         "kind": "application/ld+json",
+        "text": "text/plain",
+        "on": true,
+        "sub": "ld+json",
         "json": "<b>&\"'</b>"
       }
     },
@@ -5012,50 +5130,49 @@
       "name": "gen:json:multibyte",
       "props": {
         "kind": "application/ld+json",
+        "text": "text/plain",
+        "on": true,
+        "sub": "ld+json",
         "json": "日本語"
       }
     }
   ],
-  "dangerous-inner-html-script-type-expression-client": [
-    {
-      "name": "gen:kind:empty",
-      "props": {
-        "kind": "",
-        "json": "{\"name\":\"A & B\",\"note\":\"<i>x</i>\"}"
-      }
-    },
-    {
-      "name": "gen:kind:markup",
-      "props": {
-        "kind": "<b>&\"'</b>",
-        "json": "{\"name\":\"A & B\",\"note\":\"<i>x</i>\"}"
-      }
-    },
-    {
-      "name": "gen:kind:multibyte",
-      "props": {
-        "kind": "日本語",
-        "json": "{\"name\":\"A & B\",\"note\":\"<i>x</i>\"}"
-      }
-    },
+  "dangerous-inner-html-script-type-non-ascii": [
     {
       "name": "gen:json:empty",
       "props": {
-        "kind": "application/ld+json",
         "json": ""
       }
     },
     {
       "name": "gen:json:markup",
       "props": {
-        "kind": "application/ld+json",
         "json": "<b>&\"'</b>"
       }
     },
     {
       "name": "gen:json:multibyte",
       "props": {
-        "kind": "application/ld+json",
+        "json": "日本語"
+      }
+    }
+  ],
+  "dangerous-inner-html-script-type-non-ascii-client": [
+    {
+      "name": "gen:json:empty",
+      "props": {
+        "json": ""
+      }
+    },
+    {
+      "name": "gen:json:markup",
+      "props": {
+        "json": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:json:multibyte",
+      "props": {
         "json": "日本語"
       }
     }

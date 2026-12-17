@@ -33,7 +33,7 @@ import {
 import { escapeHtml } from '@barefootjs/shared'
 import type { GoEmitContext } from '../emit-context.ts'
 import { lowerRegisteredAttrCall } from '../expr/url-builder.ts'
-import { escapeGoStaticText, escapeGoString, goAttrNameToken, wrapIfMultiToken } from '../lib/go-emit.ts'
+import { escapeGoStaticText, escapeGoString, wrapIfMultiToken } from '../lib/go-emit.ts'
 
 /**
  * What the attribute emission needs from the adapter beyond the shared
@@ -44,7 +44,7 @@ import { escapeGoStaticText, escapeGoString, goAttrNameToken, wrapIfMultiToken }
  */
 export interface ElementAttrHost {
   readonly ctx: GoEmitContext
-  /** The attribute name inside a conditional omission branch. */
+  /** The attribute name before a value holding actions (`goAttrNameToken`). */
   attrNameToken(name: string): string
   /** Render a `ParsedExpr` through the adapter's `ParsedExprEmitter`. */
   renderParsedExpr(expr: ParsedExpr): string
@@ -125,7 +125,7 @@ export function emitParsedExpressionAttr(
   if (parsed.kind === 'conditional') return emitConditionalAttr(host, name, parsed)
   if (parsed.kind === 'template-literal') {
     // Inline Go template syntax with embedded `{{...}}` actions.
-    return `${goAttrNameToken(name)}="${host.renderParsedExpr(parsed)}"`
+    return `${host.attrNameToken(name)}="${host.renderParsedExpr(parsed)}"`
   }
   // #2743: a `query` guard-list value (queryHref) emits the WHOLE
   // attribute via `bf_attr` (template.HTMLAttr) so html/template's
@@ -170,7 +170,7 @@ function emitConditionalAttr(
   if (attrValueMayBeNullish(parsed, host.ctx.state.nullishAttrCtx, n => host.isBound(n))) {
     return `{{if ne ${ternary} nil}}${host.attrNameToken(name)}="{{${ternaryText}}}"{{end}}`
   }
-  return `${goAttrNameToken(name)}="{{${ternaryText}}}"`
+  return `${host.attrNameToken(name)}="{{${ternaryText}}}"`
 }
 
 /** `name={test ? value : undefined}`: the attribute wrapped in `{{if test}}`. */
@@ -256,7 +256,7 @@ function emitNilGuardedAttr(host: ElementAttrHost, value: ExpressionAttr, name: 
   // than double-wrapping it in another `{{…}}`.
   const exprOut: { parsed?: ParsedExpr } = {}
   const go = ctx.convertExpressionToGo(value.expr, exprOut, value.parsed)
-  if (host.isTemplateFragment(go, exprOut.parsed?.kind)) return `${goAttrNameToken(name)}="${go}"`
+  if (host.isTemplateFragment(go, exprOut.parsed?.kind)) return `${host.attrNameToken(name)}="${go}"`
   // #3359: an arithmetic result or numeric memo is a boxed `float64`
   // here as in text position, so the attribute string takes the same
   // JS number spelling (`1234567890.5`, not `1.2345678905e+09`).
@@ -268,7 +268,7 @@ function emitNilGuardedAttr(host: ElementAttrHost, value: ExpressionAttr, name: 
   if (attrValueMayBeNullish(value.parsed, ctx.state.nullishAttrCtx, n => host.isBound(n))) {
     return `{{if ne (${go}) nil}}${host.attrNameToken(name)}="{{${goText}}}"{{end}}`
   }
-  return `${goAttrNameToken(name)}="{{${goText}}}"`
+  return `${host.attrNameToken(name)}="{{${goText}}}"`
 }
 
 // Spread attributes (`<div {...attrs()} />`) lower through the
@@ -374,7 +374,7 @@ export function emitLiteralAttr(name: string, value: string): string {
 
 /** A template-literal attribute value (`class={`a ${b}`}`). */
 export function emitTemplateAttr(host: ElementAttrHost, value: TemplateAttr, name: string): string {
-  return `${goAttrNameToken(name)}="${renderTemplateLiteralParts(host, value.parts)}"`
+  return `${host.attrNameToken(name)}="${renderTemplateLiteralParts(host, value.parts)}"`
 }
 
 /**
