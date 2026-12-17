@@ -96,6 +96,7 @@ describe('compileForCompat', () => {
           'prop-member-chain-signal-seed',
           'props-nested-destructure',
           'provider-unlowerable-seed',
+          'raw-html-in-script-with-computed-type',
           'server-read-unlowered-operator',
         'settled-intrinsic-spread',
           'statement-body',
