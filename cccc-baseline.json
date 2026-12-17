@@ -475,26 +475,17 @@
       "hasUnsafeStyleValue": [
         33
       ],
-      "inlineBinding/walk": [
-        28
-      ],
       "parseProviderObjectLiteral": [
         32
       ],
       "parseStatement": [
         36
       ],
-      "substituteDestructuredFields/walk": [
-        30
-      ],
       "toEvalNode": [
         88
       ],
       "usesPerPath/walk": [
         26
-      ],
-      "validateRestUsage/walk": [
-        48
       ]
     },
     "packages/jsx/src/format-date-refusal.ts": {

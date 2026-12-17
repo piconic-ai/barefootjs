@@ -1,6 +1,6 @@
 import { describe, test, expect } from 'bun:test'
 import ts from 'typescript'
-import { parseExpression, isSupported, isSupportedValue, exprToString, stringifyParsedExpr, parseBlockBody, foldBlockToExpr, extractArrowBodyExpression, parseProviderObjectLiteral, asCallbackMethodCall, containsHigherOrder } from '../expression-parser'
+import { parseExpression, isSupported, isSupportedValue, exprToString, stringifyParsedExpr, parseBlockBody, foldBlockToExpr, extractArrowBodyExpression, parseProviderObjectLiteral, asCallbackMethodCall, containsHigherOrder, freeIdentifiers } from '../expression-parser'
 import { collectAllTypeRanges, reconstructWithoutTypes } from '../strip-types'
 
 describe('expression-parser', () => {
@@ -23,6 +23,41 @@ describe('expression-parser', () => {
           { kind: 'prop', key: 'fn', value: parseExpression('a => a') },
         ] },
       })
+
+      for (const [source, printed] of [
+        ['({ id }) => (id) => id', '_t => id => id'],
+        ['({ id }) => ({ id }) => id', '_t_ => _t => _t.id'],
+        ['({ id }) => (...id) => id', '_t => (...id) => id'],
+      ]) {
+        const parsed = parseExpression(source)
+        expect({ printed: stringifyParsedExpr(parsed), free: freeIdentifiers(parsed) })
+          .toEqual({ printed, free: new Set() })
+      }
+    })
+
+    test.each([
+      ['object property', '({ id }) => ({ read: () => id })', '_t => ({ read: () => _t.id })', []],
+      ['returned arrow', '({ id }) => () => id', '_t => () => _t.id', []],
+      ['array element', '({ id }) => [() => id]', '_t => [() => _t.id]', []],
+      ['identifier shadow', '({ id, label }) => (id) => id + label', '_t => id => id + _t.label', []],
+      ['destructured alias', '({ id }) => ({ id: x }) => id + x', '_t_ => _t => _t_.id + _t.id', []],
+      ['destructured shadow', '({ id, label }) => ({ id }) => id + label', '_t_ => _t => _t.id + _t_.label', []],
+      ['rest parameter shadow', '({ id, label }) => (...id) => id + label', '_t => (...id) => id + _t.label', []],
+      ['nested parameter default', '({ id }) => (x = id) => x', '_t => (x = _t.id) => x', []],
+      ['destructured default', '({ id = 1 }) => () => id', '_t => () => _t.id ?? 1', []],
+      ['rest member', '({ id, ...rest }) => () => rest.name', '_t => () => _t.name', []],
+      ['two inner arrows', '({ id }) => () => () => id', '_t => () => () => _t.id', []],
+      ['three inner arrows', '({ id }) => () => () => () => id', '_t => () => () => () => _t.id', []],
+      ['call argument', '({ id }) => read(() => id)', '_t => read(() => _t.id)', ['read']],
+      ['conditional', '({ id }) => flag ? () => id : null', '_t => flag ? () => _t.id : null', ['flag']],
+      ['template interpolation', '({ id }) => `${() => id}`', '_t => `${() => _t.id}`', []],
+      ['outer rest shadowed', '({ id, ...rest }) => rest => rest.name + id', '_t => rest => rest.name + _t.id', []],
+      ['rest member in a default', '({ id, ...rest }) => (x = rest.name) => x', '_t => (x = _t.name) => x', []],
+      ['synthetic parameter shadow', '({ id }) => _t => id', '_t_ => _t => _t_.id', []],
+    ] as const)('rewrites nested destructured captures in %s', (_name, source, printed, free) => {
+      const parsed = parseExpression(source)
+      expect({ printed: stringifyParsedExpr(parsed), free: freeIdentifiers(parsed) })
+        .toEqual({ printed, free: new Set(free) })
     })
 
     test('parses simple identifier', () => {
