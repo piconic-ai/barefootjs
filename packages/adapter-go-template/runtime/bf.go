@@ -290,6 +290,9 @@ func FuncMap() template.FuncMap {
 		// template lexer would read as an action (#3967): see
 		// RawTextLiteral's docstring.
 		"bf_raw_text_literal": RawTextLiteral,
+		// A dynamic dangerouslySetInnerHTML on a <style> / <script> (#4008):
+		// see RawText's docstring.
+		"bf_raw_text": RawText,
 
 		// Reverse the loop-row field-access Go-casing before a whole-item
 		// spread reaches `bf_spread_attrs` (#2490): a row's dot context is
@@ -440,6 +443,23 @@ func RawTextLiteral(kind string, text string) (any, error) {
 		return template.HTML(text), nil
 	}
 	return nil, fmt.Errorf("bf_raw_text_literal: unknown context %q", kind)
+}
+
+// RawText is the SSR half of a dynamic `dangerouslySetInnerHTML={{ __html:
+// expr }}` on a <style> / <script> (#4008): RawHTML typed for the context
+// html/template reads at the start of the element body, as RawTextLiteral
+// does for literal text. A template.HTML there is escaped as CSS
+// (`ZgotmplZ`) or as a JS string (a JSON-LD body printed quoted), so the
+// value is typed template.CSS ("css") or template.JS ("js"), which
+// html/template passes through unchanged. `kind` is a compiler-emitted
+// constant; the value is the caller's, who owns its safety as for RawHTML
+// (React's "dangerously" contract). A nil value renders "".
+func RawText(kind string, v any) (any, error) {
+	switch kind {
+	case "css", "js", "html":
+		return RawTextLiteral(kind, String(v))
+	}
+	return nil, fmt.Errorf("bf_raw_text: unknown context %q", kind)
 }
 
 // Date implements the `date` helper (spec/template-helpers.md, #2274) — the
