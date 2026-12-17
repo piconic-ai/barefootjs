@@ -1079,6 +1079,9 @@ import { fixture as signalAttrAndText } from './signal-attr-and-text'
 import { fixture as selectOptionSelected } from './select-option-selected'
 import { fixture as dangerousInnerHtml } from './dangerous-inner-html'
 import { fixture as dangerousInnerHtmlDynamic } from './dangerous-inner-html-dynamic'
+import { fixture as dangerousInnerHtmlRawTextDynamic } from './dangerous-inner-html-raw-text-dynamic'
+import { fixture as dangerousInnerHtmlScriptTypeExpression } from './dangerous-inner-html-script-type-expression'
+import { fixture as dangerousInnerHtmlScriptTypeExpressionClient } from './dangerous-inner-html-script-type-expression-client'
 import { fixture as multilineAttrValue } from './multiline-attr-value'
 import { fixture as stringSlice } from './methods/string-slice'
 import { fixture as stringReplaceAll } from './methods/string-replaceall'
@@ -3086,6 +3089,9 @@ export const jsxFixtures: JSXFixture[] = [
   selectOptionSelected,
   dangerousInnerHtml,
   dangerousInnerHtmlDynamic,
+  dangerousInnerHtmlRawTextDynamic,
+  dangerousInnerHtmlScriptTypeExpression,
+  dangerousInnerHtmlScriptTypeExpressionClient,
   multilineAttrValue,
   stringSlice,
   stringReplaceAll,

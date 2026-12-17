@@ -14,7 +14,7 @@
  */
 
 import type { IRElement, IRNode } from '@barefootjs/jsx'
-import { escapeHtml, escapeRawText, type RawTextTag } from '@barefootjs/shared'
+import { escapeHtml, escapeRawText, isRawTextTag, type RawTextTag } from '@barefootjs/shared'
 
 import { escapeGoStaticText, escapeGoString } from './go-emit.ts'
 
@@ -167,4 +167,21 @@ export function needsRawTextLiteralAction(encoded: string): boolean {
 /** The encoded text as one typed action (see the module docstring). */
 export function emitRawTextLiteral(context: GoRawTextContext, encoded: string): string {
   return `{{bf_raw_text_literal "${context}" "${escapeGoString(encoded)}"}}`
+}
+
+/**
+ * A dynamic `dangerouslySetInnerHTML` value (`arg`, one Go template argument)
+ * printed as the body of `element` (#4008). In a `<style>` / `<script>`
+ * html/template reads the body as CSS or JS, where the `template.HTML` of
+ * `bf_raw_html` is escaped (`ZgotmplZ`, a quoted JS string), so the value is
+ * typed for the context instead, as literal text is. `null` when the context
+ * is not settled at compile time (`goRawTextContext`), which no typed print
+ * is right for on every Go release.
+ */
+export function emitRawValue(element: IRElement, arg: string): string | null {
+  const tag = element.tag
+  if (!isRawTextTag(tag)) return `{{bf_raw_html ${arg}}}`
+  const context = goRawTextContext(tag, element.attrs)
+  if (context === null) return null
+  return context === 'html' ? `{{bf_raw_html ${arg}}}` : `{{bf_raw_text "${context}" ${arg}}}`
 }

@@ -4862,6 +4862,204 @@
       }
     }
   ],
+  "dangerous-inner-html-raw-text-dynamic": [
+    {
+      "name": "gen:json:empty",
+      "props": {
+        "json": "",
+        "js": "void \"a & 'b' <c>\"",
+        "css": ".a > .b { content: \"&\" }",
+        "tmpl": "<a href=\"/x?a=1&b=2\" title='t'>t</a>"
+      }
+    },
+    {
+      "name": "gen:json:markup",
+      "props": {
+        "json": "<b>&\"'</b>",
+        "js": "void \"a & 'b' <c>\"",
+        "css": ".a > .b { content: \"&\" }",
+        "tmpl": "<a href=\"/x?a=1&b=2\" title='t'>t</a>"
+      }
+    },
+    {
+      "name": "gen:json:multibyte",
+      "props": {
+        "json": "日本語",
+        "js": "void \"a & 'b' <c>\"",
+        "css": ".a > .b { content: \"&\" }",
+        "tmpl": "<a href=\"/x?a=1&b=2\" title='t'>t</a>"
+      }
+    },
+    {
+      "name": "gen:js:empty",
+      "props": {
+        "json": "{\"@context\":\"https://schema.org\",\"name\":\"A & B\",\"note\":\"<i>it's</i>\"}",
+        "js": "",
+        "css": ".a > .b { content: \"&\" }",
+        "tmpl": "<a href=\"/x?a=1&b=2\" title='t'>t</a>"
+      }
+    },
+    {
+      "name": "gen:js:markup",
+      "props": {
+        "json": "{\"@context\":\"https://schema.org\",\"name\":\"A & B\",\"note\":\"<i>it's</i>\"}",
+        "js": "<b>&\"'</b>",
+        "css": ".a > .b { content: \"&\" }",
+        "tmpl": "<a href=\"/x?a=1&b=2\" title='t'>t</a>"
+      }
+    },
+    {
+      "name": "gen:js:multibyte",
+      "props": {
+        "json": "{\"@context\":\"https://schema.org\",\"name\":\"A & B\",\"note\":\"<i>it's</i>\"}",
+        "js": "日本語",
+        "css": ".a > .b { content: \"&\" }",
+        "tmpl": "<a href=\"/x?a=1&b=2\" title='t'>t</a>"
+      }
+    },
+    {
+      "name": "gen:css:empty",
+      "props": {
+        "json": "{\"@context\":\"https://schema.org\",\"name\":\"A & B\",\"note\":\"<i>it's</i>\"}",
+        "js": "void \"a & 'b' <c>\"",
+        "css": "",
+        "tmpl": "<a href=\"/x?a=1&b=2\" title='t'>t</a>"
+      }
+    },
+    {
+      "name": "gen:css:markup",
+      "props": {
+        "json": "{\"@context\":\"https://schema.org\",\"name\":\"A & B\",\"note\":\"<i>it's</i>\"}",
+        "js": "void \"a & 'b' <c>\"",
+        "css": "<b>&\"'</b>",
+        "tmpl": "<a href=\"/x?a=1&b=2\" title='t'>t</a>"
+      }
+    },
+    {
+      "name": "gen:css:multibyte",
+      "props": {
+        "json": "{\"@context\":\"https://schema.org\",\"name\":\"A & B\",\"note\":\"<i>it's</i>\"}",
+        "js": "void \"a & 'b' <c>\"",
+        "css": "日本語",
+        "tmpl": "<a href=\"/x?a=1&b=2\" title='t'>t</a>"
+      }
+    },
+    {
+      "name": "gen:tmpl:empty",
+      "props": {
+        "json": "{\"@context\":\"https://schema.org\",\"name\":\"A & B\",\"note\":\"<i>it's</i>\"}",
+        "js": "void \"a & 'b' <c>\"",
+        "css": ".a > .b { content: \"&\" }",
+        "tmpl": ""
+      }
+    },
+    {
+      "name": "gen:tmpl:markup",
+      "props": {
+        "json": "{\"@context\":\"https://schema.org\",\"name\":\"A & B\",\"note\":\"<i>it's</i>\"}",
+        "js": "void \"a & 'b' <c>\"",
+        "css": ".a > .b { content: \"&\" }",
+        "tmpl": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:tmpl:multibyte",
+      "props": {
+        "json": "{\"@context\":\"https://schema.org\",\"name\":\"A & B\",\"note\":\"<i>it's</i>\"}",
+        "js": "void \"a & 'b' <c>\"",
+        "css": ".a > .b { content: \"&\" }",
+        "tmpl": "日本語"
+      }
+    }
+  ],
+  "dangerous-inner-html-script-type-expression": [
+    {
+      "name": "gen:kind:empty",
+      "props": {
+        "kind": "",
+        "json": "{\"name\":\"A & B\",\"note\":\"<i>x</i>\"}"
+      }
+    },
+    {
+      "name": "gen:kind:markup",
+      "props": {
+        "kind": "<b>&\"'</b>",
+        "json": "{\"name\":\"A & B\",\"note\":\"<i>x</i>\"}"
+      }
+    },
+    {
+      "name": "gen:kind:multibyte",
+      "props": {
+        "kind": "日本語",
+        "json": "{\"name\":\"A & B\",\"note\":\"<i>x</i>\"}"
+      }
+    },
+    {
+      "name": "gen:json:empty",
+      "props": {
+        "kind": "application/ld+json",
+        "json": ""
+      }
+    },
+    {
+      "name": "gen:json:markup",
+      "props": {
+        "kind": "application/ld+json",
+        "json": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:json:multibyte",
+      "props": {
+        "kind": "application/ld+json",
+        "json": "日本語"
+      }
+    }
+  ],
+  "dangerous-inner-html-script-type-expression-client": [
+    {
+      "name": "gen:kind:empty",
+      "props": {
+        "kind": "",
+        "json": "{\"name\":\"A & B\",\"note\":\"<i>x</i>\"}"
+      }
+    },
+    {
+      "name": "gen:kind:markup",
+      "props": {
+        "kind": "<b>&\"'</b>",
+        "json": "{\"name\":\"A & B\",\"note\":\"<i>x</i>\"}"
+      }
+    },
+    {
+      "name": "gen:kind:multibyte",
+      "props": {
+        "kind": "日本語",
+        "json": "{\"name\":\"A & B\",\"note\":\"<i>x</i>\"}"
+      }
+    },
+    {
+      "name": "gen:json:empty",
+      "props": {
+        "kind": "application/ld+json",
+        "json": ""
+      }
+    },
+    {
+      "name": "gen:json:markup",
+      "props": {
+        "kind": "application/ld+json",
+        "json": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:json:multibyte",
+      "props": {
+        "kind": "application/ld+json",
+        "json": "日本語"
+      }
+    }
+  ],
   "data-on-attr-value-shapes": [
     {
       "name": "gen:label:empty",

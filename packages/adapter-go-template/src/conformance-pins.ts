@@ -117,6 +117,12 @@ export const conformancePins: ConformancePins = {
   // differently from Go 1.26 on, so a literal brace in the text has no typed
   // print that is right on every Go release (#3967).
   'raw-text-brace-delimiter-script-type-expression': [{ code: 'BF101', severity: 'error', limitation: 'brace-in-script-text-with-computed-type', unescapable: true }],
+  // A dynamic `dangerouslySetInnerHTML` value prints typed for the body's
+  // context (`template.JS` / `template.CSS`), which html/template reads from
+  // the script `type` written in the template; a type computed at render time
+  // leaves it unsettled, and an empty type is read differently from Go 1.26
+  // on (#4008).
+  'dangerous-inner-html-script-type-expression': [{ code: 'BF101', severity: 'error', limitation: 'raw-html-in-script-with-computed-type' }],
   // html/template trims and lower-cases a `<script type>` with Go's Unicode
   // rules (a BOM kept, U+0085 dropped), which the compiler does not mirror
   // outside ASCII (#3967).

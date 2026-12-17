@@ -5184,6 +5184,36 @@
         "attribute"
       ]
     },
+    "dangerous-inner-html-raw-text-dynamic": {
+      "kinds": [
+        "identifier",
+        "object-literal"
+      ],
+      "axes": [],
+      "contexts": [
+        "attribute"
+      ]
+    },
+    "dangerous-inner-html-script-type-expression": {
+      "kinds": [
+        "identifier",
+        "object-literal"
+      ],
+      "axes": [],
+      "contexts": [
+        "attribute"
+      ]
+    },
+    "dangerous-inner-html-script-type-expression-client": {
+      "kinds": [
+        "identifier",
+        "object-literal"
+      ],
+      "axes": [],
+      "contexts": [
+        "attribute"
+      ]
+    },
     "data-aria-values": {
       "kinds": [
         "literal"

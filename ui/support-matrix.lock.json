@@ -27555,6 +27555,12 @@
               ]
             },
             {
+              "fixture": "dangerous-inner-html-script-type-expression",
+              "limitations": [
+                "raw-html-in-script-with-computed-type"
+              ]
+            },
+            {
               "fixture": "date-intersection-nested-narrowing",
               "limitations": [
                 "go-nested-inherited-date-member"
@@ -64729,6 +64735,12 @@
               "fixture": "const-literal-identity-positions",
               "limitations": [
                 "array-self-equality"
+              ]
+            },
+            {
+              "fixture": "dangerous-inner-html-script-type-expression",
+              "limitations": [
+                "raw-html-in-script-with-computed-type"
               ]
             },
             {

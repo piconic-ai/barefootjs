@@ -447,6 +447,7 @@
               "prop-member-chain-signal-seed",
               "props-nested-destructure",
               "provider-unlowerable-seed",
+              "raw-html-in-script-with-computed-type",
               "server-read-unlowered-operator",
               "settled-intrinsic-spread",
               "statement-body",
@@ -959,6 +960,7 @@
               "prop-member-chain-signal-seed",
               "props-nested-destructure",
               "provider-unlowerable-seed",
+              "raw-html-in-script-with-computed-type",
               "server-read-unlowered-operator",
               "settled-intrinsic-spread",
               "statement-body",
@@ -1599,6 +1601,7 @@
               "prop-member-chain-signal-seed",
               "props-nested-destructure",
               "provider-unlowerable-seed",
+              "raw-html-in-script-with-computed-type",
               "server-read-unlowered-operator",
               "settled-intrinsic-spread",
               "statement-body",
@@ -3257,6 +3260,7 @@
               "prop-member-chain-signal-seed",
               "props-nested-destructure",
               "provider-unlowerable-seed",
+              "raw-html-in-script-with-computed-type",
               "server-read-unlowered-operator",
               "settled-intrinsic-spread",
               "statement-body",
@@ -3751,6 +3755,7 @@
               "prop-member-chain-signal-seed",
               "props-nested-destructure",
               "provider-unlowerable-seed",
+              "raw-html-in-script-with-computed-type",
               "server-read-unlowered-operator",
               "settled-intrinsic-spread",
               "statement-body",
@@ -7022,6 +7027,21 @@
           "limitations": [
             "context-consumer-in-provider-component-children"
           ]
+        }
+      },
+      "dangerous-inner-html-script-type-expression": {
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "raw-html-in-script-with-computed-type"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "dangerous-inner-html-script-type-expression-client"
+          }
         }
       },
       "data-table": {
@@ -32250,6 +32270,10 @@
         "description": "A consumer passed as children to a component that provides the context reads the provided value",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/context-provider-component-children.ts"
       },
+      "dangerous-inner-html-script-type-expression": {
+        "description": "A dynamic dangerouslySetInnerHTML on a <script> whose type is an expression prints the value as…",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/dangerous-inner-html-script-type-expression.ts"
+      },
       "data-table": {
         "description": "site/ui DataTable demo — keyed-loop reorder on sort: column-header clicks resort the memo and the…",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/data-table.ts"
@@ -33573,6 +33597,10 @@
       "const-typeof-prop-client": {
         "description": "The client-directive escape of a const initialized from typeof of a prop",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/const-typeof-prop-client.ts"
+      },
+      "dangerous-inner-html-script-type-expression-client": {
+        "description": "A /* @client */ dangerouslySetInnerHTML on a <script> whose type is an expression defers to the…",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/dangerous-inner-html-script-type-expression-client.ts"
       },
       "data-table-filtering-demo-client": {
         "description": "Defer the rows that read a memo with a chained string-method filter predicate",
@@ -36431,6 +36459,22 @@
         "pebble",
         "twig",
         "xslate"
+      ],
+      "diagnostics": [
+        "BF101"
+      ]
+    },
+    "raw-html-in-script-with-computed-type": {
+      "title": "A dynamic `dangerouslySetInnerHTML` on a `<script>` whose type is computed at render time",
+      "kind": "refusal",
+      "given": "a `dangerouslySetInnerHTML` whose `__html` is a value computed at render time, on a `<script>` whose `type` ends in a value computed at render time (`<script type={kind} dangerouslySetInnerHTML={{ __html: json }} />`)",
+      "expected": "the value as written inside the element",
+      "actual": "the compiler refuses with BF101",
+      "fixtures": [
+        "dangerous-inner-html-script-type-expression"
+      ],
+      "adapters": [
+        "go-template"
       ],
       "diagnostics": [
         "BF101"

@@ -167,7 +167,7 @@ import {
   goAttrNameToken,
   renderGoGet,
 } from "./lib/go-emit.ts"
-import { emitRawTextLiteral, goRawTextContext, literalRawText, needsRawTextLiteralAction } from './lib/raw-text-literal.ts'
+import { emitRawTextLiteral, emitRawValue, goRawTextContext, literalRawText, needsRawTextLiteralAction } from './lib/raw-text-literal.ts'
 import type {
   GoRenderCtx,
   HigherOrderShape,
@@ -5013,7 +5013,8 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
       // Lower the `__html` expression and emit it through the `bf_raw_html`
       // runtime helper, which returns a `template.HTML` value so
       // html/template's contextual escaper emits it verbatim (the one raw
-      // sink Go lacks as bare syntax).
+      // sink Go lacks as bare syntax). In a `<style>` / `<script>` it is
+      // typed for the body's context instead (`emitRawValue`, #4008).
       const classify: { parsed?: ParsedExpr } = {}
       const goExpr = this.convertExpressionToGo(valueExpr, classify, valueParsed)
       // A `{{…}}`-leading fragment or a template literal (a nested ternary
@@ -5036,7 +5037,16 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
         )
         return ''
       }
-      return `{{bf_raw_html ${wrapIfMultiToken(goExpr)}}}`
+      const printed = emitRawValue(element, wrapIfMultiToken(goExpr))
+      if (printed !== null) return printed
+      this.errors.push(
+        dangerousInnerHtmlDiagnostic(
+          `{ __html: ${valueExpr} }`,
+          loc,
+          'on a <script> whose `type` html/template may read either way (a value computed at render time, a value a spread can replace, a /* @client */ value, or a value with a character outside ASCII or a `{`), the Go adapter has no print that is right in both: html/template escapes the value as JS or prints it as HTML depending on how it reads that attribute, and reads an empty type differently from Go 1.26 on',
+        ),
+      )
+      return ''
     })
   }
 
