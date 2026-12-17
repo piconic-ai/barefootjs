@@ -21316,6 +21316,116 @@
           }
         }
       },
+      "module-let-reassigned-const-read-map-key": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        }
+      },
       "module-let-reassigned-const-read-object": {
         "blade": {
           "kind": "refusal",
@@ -32633,6 +32743,10 @@
         "description": "an exported class static initializer changes a folded module value",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/module-let-reassigned-const-read-exported-class.ts"
       },
+      "module-let-reassigned-const-read-map-key": {
+        "description": "iteration over Map keys exposes a shared module member",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/module-let-reassigned-const-read-map-key.ts"
+      },
       "module-let-reassigned-const-read-object": {
         "description": "a module const member is read after a module initialization statement changes it",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/module-let-reassigned-const-read-object.ts"
@@ -34837,6 +34951,7 @@
         "module-let-reassigned-const-read-destructuring-write",
         "module-let-reassigned-const-read-escape",
         "module-let-reassigned-const-read-exported-class",
+        "module-let-reassigned-const-read-map-key",
         "module-let-reassigned-const-read-object",
         "module-let-reassigned-const-read-populated-slot",
         "module-let-reassigned-const-read-reassigned-alias",
@@ -35605,6 +35720,7 @@
         "module-let-reassigned-const-read-destructuring-write",
         "module-let-reassigned-const-read-escape",
         "module-let-reassigned-const-read-exported-class",
+        "module-let-reassigned-const-read-map-key",
         "module-let-reassigned-const-read-object",
         "module-let-reassigned-const-read-populated-slot",
         "module-let-reassigned-const-read-reassigned-alias",

@@ -17317,6 +17317,21 @@
         "text"
       ]
     },
+    "module-let-reassigned-const-read-map-key": {
+      "kinds": [
+        "identifier",
+        "literal",
+        "member",
+        "object-literal",
+        "unsupported"
+      ],
+      "axes": [
+        "literal:number"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
     "module-let-reassigned-const-read-object": {
       "kinds": [
         "identifier",
