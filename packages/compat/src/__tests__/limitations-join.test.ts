@@ -318,6 +318,7 @@ describe('e2e quarantine citations', () => {
       'module-let-reassigned-const-read-populated-slot': moduleWriteRefusals,
       'module-let-reassigned-const-read-assigned-destination': moduleWriteRefusals,
       'module-let-reassigned-const-read-exported-class': moduleWriteRefusals,
+      'module-let-reassigned-const-read-map-key': moduleWriteRefusals,
       'module-let-reassigned-const-read-values-alias': moduleWriteRefusals,
       'module-let-reassigned-const-read-values-callback': moduleWriteRefusals,
     },

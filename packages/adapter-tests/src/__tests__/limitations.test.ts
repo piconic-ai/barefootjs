@@ -109,6 +109,7 @@ describe('limitation registry', () => {
       ['module-let-reassigned-const-read-populated-slot', ['csr-module-initialization-write', 'module-let-reassigned-const-read']],
       ['module-let-reassigned-const-read-assigned-destination', ['csr-module-initialization-write', 'module-let-reassigned-const-read']],
       ['module-let-reassigned-const-read-exported-class', ['csr-module-initialization-write', 'module-let-reassigned-const-read']],
+      ['module-let-reassigned-const-read-map-key', ['csr-module-initialization-write', 'module-let-reassigned-const-read']],
       ['data-table-filtering-demo', ['derived-seed-filter-predicate', 'module-const-array-method-call']],
       ['body-statement-write-child-prop', ['go-constructor-child-prop', 'init-statement-mutation-unrun-on-server']],
       ['child-prop-typeof', ['go-constructor-child-prop', 'server-read-unlowered-operator']],

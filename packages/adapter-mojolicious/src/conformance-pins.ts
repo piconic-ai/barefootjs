@@ -25,6 +25,7 @@ export const conformancePins: ConformancePins = {
   'module-let-reassigned-const-read-populated-slot': [{ code: 'BF101', severity: 'error', unescapable: true, limitation: 'module-let-reassigned-const-read' }],
   'module-let-reassigned-const-read-assigned-destination': [{ code: 'BF101', severity: 'error', unescapable: true, limitation: 'module-let-reassigned-const-read' }],
   'module-let-reassigned-const-read-exported-class': [{ code: 'BF101', severity: 'error', unescapable: true, limitation: 'module-let-reassigned-const-read' }],
+  'module-let-reassigned-const-read-map-key': [{ code: 'BF101', severity: 'error', unescapable: true, limitation: 'module-let-reassigned-const-read' }],
   'module-let-reassigned-const-read-alias': [{ code: 'BF101', severity: 'error', unescapable: true, limitation: 'module-let-reassigned-const-read' }],
   'module-let-reassigned-const-read-escape': [{ code: 'BF101', severity: 'error', unescapable: true, limitation: 'module-let-reassigned-const-read' }],
   'module-let-reassigned-const-read-child': [{ code: 'BF101', severity: 'error', unescapable: true, limitation: 'module-let-reassigned-const-read' }],

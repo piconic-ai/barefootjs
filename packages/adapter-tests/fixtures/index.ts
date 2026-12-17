@@ -1888,6 +1888,7 @@ import { fixture as moduleLetReassignedConstReadValuesCallback } from './module-
 import { fixture as moduleLetReassignedConstReadPopulatedSlot } from './module-let-reassigned-const-read-populated-slot'
 import { fixture as moduleLetReassignedConstReadAssignedDestination } from './module-let-reassigned-const-read-assigned-destination'
 import { fixture as moduleLetReassignedConstReadExportedClass } from './module-let-reassigned-const-read-exported-class'
+import { fixture as moduleLetReassignedConstReadMapKey } from './module-let-reassigned-const-read-map-key'
 import { fixture as moduleLetReassignedConstReadAlias } from './module-let-reassigned-const-read-alias'
 import { fixture as moduleLetReassignedConstReadEscape } from './module-let-reassigned-const-read-escape'
 import { fixture as moduleLetReassignedConstReadChild } from './module-let-reassigned-const-read-child'
@@ -3648,6 +3649,7 @@ export const jsxFixtures: JSXFixture[] = [
   moduleLetReassignedConstReadPopulatedSlot,
   moduleLetReassignedConstReadAssignedDestination,
   moduleLetReassignedConstReadExportedClass,
+  moduleLetReassignedConstReadMapKey,
   moduleLetReassignedConstReadAlias,
   moduleLetReassignedConstReadEscape,
   moduleLetReassignedConstReadChild,

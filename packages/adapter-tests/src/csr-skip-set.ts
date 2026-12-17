@@ -443,6 +443,7 @@ export const CSR_RENDER_DIVERGENCES: Readonly<Record<string, { limitation: strin
   'module-let-reassigned-const-read-populated-slot': { limitation: 'csr-module-initialization-write' },
   'module-let-reassigned-const-read-assigned-destination': { limitation: 'csr-module-initialization-write' },
   'module-let-reassigned-const-read-exported-class': { limitation: 'csr-module-initialization-write' },
+  'module-let-reassigned-const-read-map-key': { limitation: 'csr-module-initialization-write' },
   'module-let-reassigned-const-read-alias': { limitation: 'csr-module-initialization-write' },
   'module-let-reassigned-const-read-escape': { limitation: 'csr-module-initialization-write' },
   'module-let-reassigned-const-read-child': { limitation: 'csr-module-initialization-write' },

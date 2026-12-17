@@ -26,5 +26,6 @@ export default defineLimitation({
     'module-let-reassigned-const-read-populated-slot',
     'module-let-reassigned-const-read-assigned-destination',
     'module-let-reassigned-const-read-exported-class',
+    'module-let-reassigned-const-read-map-key',
   ],
 })
