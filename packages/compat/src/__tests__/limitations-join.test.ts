@@ -298,7 +298,31 @@ describe('e2e quarantine citations', () => {
   // drops out (a pin or render divergence on the fixture) is written down
   // here by name, `limitation id → fixture id → adapter ids`, so a shorter
   // list than expected goes red instead of publishing silently.
-  const FIXTURE_ROW_EXCLUSIONS: Readonly<Record<string, Readonly<Record<string, readonly string[]>>>> = {}
+  const moduleWriteRefusals = ['blade', 'erb', 'go-template', 'jinja', 'minijinja', 'mojolicious', 'pebble', 'twig', 'xslate']
+  const FIXTURE_ROW_EXCLUSIONS: Readonly<Record<string, Readonly<Record<string, readonly string[]>>>> = {
+    'csr-module-initialization-write': {
+      'module-let-pushed-array-loop': moduleWriteRefusals,
+      'module-let-reassigned-array-loop': moduleWriteRefusals,
+      'module-let-reassigned-const-read-alias': moduleWriteRefusals,
+      'module-let-reassigned-const-read-attribute': moduleWriteRefusals,
+      'module-let-reassigned-const-read-chain': moduleWriteRefusals,
+      'module-let-reassigned-const-read-child': moduleWriteRefusals,
+      'module-let-reassigned-const-read-condition': moduleWriteRefusals,
+      'module-let-reassigned-const-read-delete': moduleWriteRefusals,
+      'module-let-reassigned-const-read-destructured-alias': moduleWriteRefusals,
+      'module-let-reassigned-const-read-destructuring-write': moduleWriteRefusals,
+      'module-let-reassigned-const-read-escape': moduleWriteRefusals,
+      'module-let-reassigned-const-read-object': moduleWriteRefusals,
+      'module-let-reassigned-const-read-reassigned-alias': moduleWriteRefusals,
+      'module-let-reassigned-const-read-text': moduleWriteRefusals,
+      'module-let-reassigned-const-read-populated-slot': moduleWriteRefusals,
+      'module-let-reassigned-const-read-assigned-destination': moduleWriteRefusals,
+      'module-let-reassigned-const-read-exported-class': moduleWriteRefusals,
+      'module-let-reassigned-const-read-map-key': moduleWriteRefusals,
+      'module-let-reassigned-const-read-values-alias': moduleWriteRefusals,
+      'module-let-reassigned-const-read-values-callback': moduleWriteRefusals,
+    },
+  }
   const fixtureRows = new Map(
     e2eCitations.flatMap(c => (c.fixture === undefined ? [] : [[`${c.limitation}::${c.fixture}`, c] as const])),
   )

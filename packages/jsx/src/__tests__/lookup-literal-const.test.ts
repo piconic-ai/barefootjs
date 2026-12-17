@@ -50,3 +50,33 @@ export function C() {
     expect(lookupLiteralConst('on', consts, n => n === 'on')).toBeNull()
   })
 })
+
+test('resolves the literal initializer of a never-written module let', () => {
+  const constants = constantsOf(`
+    let n = 1
+    export function C() { return <p>{n}</p> }
+  `)
+  expect(lookupLiteralConst('n', constants, () => false)).toEqual({ kind: 'number', text: '1', value: 1 })
+})
+
+test('declines a module let whose initializer is stale', () => {
+  const constants = constantsOf(`
+    'use client'
+    let n = 1
+    n = 2
+    const B = n
+    export function C() { return <p>{B}</p> }
+  `)
+  expect(lookupLiteralConst('n', constants, () => false)).toBeNull()
+})
+
+test('resolves a local let whose only assignment runs after render', () => {
+  const constants = constantsOf(`
+    'use client'
+    export function C() {
+      let n = 1
+      return <button onClick={() => { n = 2 }}>{n}</button>
+    }
+  `)
+  expect(lookupLiteralConst('n', constants, () => false)).toEqual({ kind: 'number', text: '1', value: 1 })
+})

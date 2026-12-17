@@ -10,6 +10,7 @@ import ts from 'typescript'
 import { extractEvaluatedFreeIdentifiers, extractFreeIdentifiersFromNode } from './free-identifiers.ts'
 import { foldRenderReassignmentsInSource } from './fold-render-reassignments.ts'
 import { CLIENT_DIRECTIVE_INTERIOR_RE, USE_CLIENT_DIRECTIVE, isUseClientDirectiveText } from './directives.ts'
+import { tsxSourceText } from './types.ts'
 import type { ImportSpecifier, TypeInfo, ParamInfo, PropDefaultPart, PropDefaultRead, ReactiveFactoryInfo, DeclinedReactiveFactory, RequiredFactoryImport, FactoryRenameSite, SourceLocation, CompilerError, SignalFactoryCall, MemoInfo, SignalInfo, ConstantInfo } from './types.ts'
 import { CALLBACK_METHODS, parseExpression, parseBlockBodyTolerant, foldBlockToExpr, tsNodeToParsedExpr, stringifyParsedExpr, type ParsedExpr } from './expression-parser.ts'
 import type { CallbackBodyAcceptor } from './adapters/interface.ts'
@@ -44,14 +45,15 @@ import fs from 'node:fs'
 import { signalSecondBinding } from './signal-initializer.ts'
 import { observesWholePropsObject } from './props-object-whole-read.ts'
 import { separateSignalPropBindings, programWithSeparatedSource } from './signal-prop-name-collision.ts'
-import { isAssignmentTargetIdentifier } from './assignment-target.ts'
-import { addSourceReplacement } from './strip-types.ts'
+import { isAssignmentTargetIdentifier, isTransparentWrapper } from './assignment-target.ts'
+import { addSourceReplacement, reconstructWithoutTypes } from './strip-types.ts'
 import { walkWithScope } from './scope/lexical-scope-walk.ts'
 import { isFunctionScope, isInvokedInPlace, runsInPlace } from './in-place-function.ts'
 import { classifyValueUses } from './value-uses.ts'
 import { callsFunctionLiteralInPlace, repeatableAppliedArrowValue } from './applied-arrow.ts'
 import { expandModuleArraySpreads, recordModuleArraySpread } from './module-array-spread.ts'
 import { markIdentityBoundConstants, recordIdentityCandidate } from './const-identity.ts'
+import { argumentCall, collectModuleReferenceWrites, isAggregateLiteral, memberAccess, memberKey, mutatingArgument, mutatingMethod, writesMember } from './module-reference-kind.ts'
 
 // =============================================================================
 // TypeScript Program Creation
@@ -2539,32 +2541,21 @@ interface StatementWrites {
 
 function collectStatementWrites(statement: ts.Node): StatementWrites {
   const writes: StatementWrites = { assigned: new Set(), mutated: new Map(), deep: new Set() }
-  walkWithScope(statement, (ident, _parent, shadowed) => {
-    if (shadowed || isNonReferenceIdentifierPosition(ident) || !runsInPlace(ident, statement)) return
-    if (isAssignmentTargetIdentifier(ident)) {
-      writes.assigned.add(ident.text)
+  walkWithScope(statement, (id, _parent, shadowed, _isShadowed, scopeOf) => {
+    if (shadowed || isNonReferenceIdentifierPosition(id) || !runsInPlace(id, statement)) return
+    if (isAssignmentTargetIdentifier(id)) {
+      writes.assigned.add(id.text)
       return
     }
-    const write = inPlaceWriteRootedAt(ident)
+    const write = inPlaceWriteRootedAt(id, scopeOf)
     if (!write) return
-    const known = writes.mutated.get(ident.text)
-    if (write.member === null || known === null) writes.mutated.set(ident.text, null)
-    else writes.mutated.set(ident.text, (known ?? new Set<string>()).add(write.member))
-    if (write.deep) writes.deep.add(ident.text)
+    const known = writes.mutated.get(id.text)
+    if (write.member === null || known === null) writes.mutated.set(id.text, null)
+    else writes.mutated.set(id.text, (known ?? new Set<string>()).add(write.member))
+    if (write.deep) writes.deep.add(id.text)
   })
   return writes
 }
-
-/**
- * Method names that mutate their receiver in place. Used only to recognise
- * `<root>.<method>(...)` calls as mutating the root identifier (#2910) —
- * NOT to model array/collection semantics generally, so this stays a small,
- * explicit catalogue rather than a heuristic over every possible method.
- */
-const MUTATING_METHOD_NAMES: ReadonlySet<string> = new Set([
-  'push', 'pop', 'shift', 'unshift', 'splice', 'sort', 'reverse', 'fill', 'copyWithin',
-  'set', 'add', 'delete', 'clear',
-])
 
 // `StatementWrites.mutated` (`collectStatementWrites`) holds the identifiers a
 // statement mutates IN PLACE — a property/element
@@ -2618,60 +2609,29 @@ export function rootIdentifierOf(expr: ts.Expression): string | null {
  * the root itself but one it holds (`root.a.b = v`, `root.items.push(x)`):
  * a shallow copy of the root made earlier shares that object.
  */
-function inPlaceWriteRootedAt(root: ts.Identifier): { member: string | null; deep: boolean } | null {
+function inPlaceWriteRootedAt(
+  root: ts.Identifier,
+  scopeOf: (name: string) => ts.Node | undefined,
+): { member: string | null; deep: boolean } | null {
   let chain: ts.Expression = root
   let member: string | null = null
-  // The accesses between the root and `chain`.
   let depth = 0
   for (;;) {
     const parent: ts.Node = chain.parent
-    if (ts.isParenthesizedExpression(parent) || ts.isNonNullExpression(parent)) {
+    if (isTransparentWrapper(parent) && parent.expression === chain) {
       chain = parent
-    } else if (ts.isPropertyAccessExpression(parent) && parent.expression === chain) {
-      // `chain.push(…)`: the method changes `chain` itself.
-      if (isMutatingMethodCallee(parent)) return { member, deep: depth > 0 }
-      if (depth === 0) member = parent.name.text
-      depth++
-      chain = parent
-    } else if (ts.isElementAccessExpression(parent) && parent.expression === chain) {
-      const key = parent.argumentExpression
-      if (depth === 0) member = ts.isStringLiteralLike(key) ? key.text : null
-      depth++
-      chain = parent
-    } else {
-      break
+      continue
     }
+    if (!memberAccess(parent) || parent.expression !== chain) break
+    if (mutatingMethod(parent)) return { member, deep: depth > 0 }
+    if (depth === 0) member = memberKey(parent)
+    depth++
+    chain = parent
   }
-  if (isObjectAssignTarget(chain)) return { member, deep: depth > 0 }
-  // `chain = v` / `chain++` writes a slot of the object one access up.
-  return depth > 0 && isMemberWriteTarget(chain) ? { member, deep: depth > 1 } : null
-}
-
-/** `<receiver>.<method>` called, where `method` changes its receiver in place. */
-function isMutatingMethodCallee(access: ts.PropertyAccessExpression): boolean {
-  return MUTATING_METHOD_NAMES.has(access.name.text) && ts.isCallExpression(access.parent) && access.parent.expression === access
-}
-
-/** `target` is the first argument of `Object.assign(target, …)`. */
-function isObjectAssignTarget(target: ts.Expression): boolean {
-  const call = target.parent
-  if (!ts.isCallExpression(call) || call.arguments[0] !== target) return false
-  const callee = call.expression
-  return ts.isPropertyAccessExpression(callee) && callee.name.text === 'assign' && ts.isIdentifier(callee.expression) && callee.expression.text === 'Object'
-}
-
-function isAssignmentOperator(kind: ts.SyntaxKind): boolean {
-  return kind >= ts.SyntaxKind.FirstAssignment && kind <= ts.SyntaxKind.LastAssignment
-}
-
-/** `target` is the left of an assignment, or the operand of `++` / `--`. */
-function isMemberWriteTarget(target: ts.Expression): boolean {
-  const parent = target.parent
-  if (ts.isBinaryExpression(parent)) return parent.left === target && isAssignmentOperator(parent.operatorToken.kind)
-  if (ts.isPrefixUnaryExpression(parent) || ts.isPostfixUnaryExpression(parent)) {
-    return parent.operator === ts.SyntaxKind.PlusPlusToken || parent.operator === ts.SyntaxKind.MinusMinusToken
-  }
-  return false
+  const value = unwrapJsxTransparent(chain)
+  if (memberAccess(value) && writesMember(value)) return { member, deep: depth > 1 }
+  const call = argumentCall(chain)
+  return call && mutatingArgument(call, chain, id => scopeOf(id.text)) ? { member, deep: depth > 0 } : null
 }
 
 // =============================================================================
@@ -5491,7 +5451,7 @@ function validateContext(ctx: AnalyzerContext): void {
   // downstream inlining never re-embeds their stale initializer text (#2910).
   markMutatedConstants(ctx)
   markWrittenBindings(ctx)
-  markReassignedModuleConsts(ctx)
+  markMutatedModuleConstants(ctx)
   // A module const's spread of a literal array const reads as the elements
   // it copies (#3979); after the marks above, which decide what is literal.
   expandModuleArraySpreads(ctx.moduleArraySpreads, ctx.localConstants, node => ctx.getJS(node))
@@ -5913,14 +5873,93 @@ function markMutatedConstants(ctx: AnalyzerContext): void {
   }
 }
 
-/** Module binding reassignments are outside the component's init statements. */
-function markReassignedModuleConsts(ctx: AnalyzerContext): void {
-  const constants = new Map(ctx.localConstants.filter(c => c.isModule && c.declarationKind === 'const').map(c => [c.name, c]))
-  if (!constants.size) return
-  for (const target of collectAssignmentTargets(ctx.sourceFile, new Set(constants.keys()))) {
-    const constant = constants.get(target.text)
-    if (constant) constant.mutatedAfterDeclaration = true
+type BindingWriteSite = ReturnType<typeof collectModuleReferenceWrites>['sites'][number]
+
+function isAggregateLet(constant: ConstantInfo): boolean {
+  return constant.declarationKind === 'let' && isAggregateLiteral(constant)
+}
+
+/** Module initialization is outside the component's init statements. */
+function markMutatedModuleConstants(ctx: AnalyzerContext): void {
+  const constants = ctx.localConstants.filter(c => c.isModule || isAggregateLet(c))
+  const { sourceFile } = ctx
+  preserveModuleUsing(sourceFile, constants)
+  const { sites, emissions, capture } = collectModuleReferenceWrites(sourceFile, ctx.componentNode?.body, constants, isNonReferenceIdentifierPosition)
+  for (const site of sites) {
+    markBindingWriteSite(site)
+    if (site.eager && site.origin.isModule) emissions.add(site.node)
   }
+  const statements = [...capture(emissions)].filter(node => !isGeneratedComponent(node))
+  if (statements.length) ctx.moduleWriteStatements = statements.map(node => moduleWriteStatement(node, ctx))
+}
+
+function isGeneratedComponent(node: ts.Node): boolean {
+  return isComponentFunction(node) || ts.isVariableDeclaration(node) && isArrowComponentFunction(node)
+}
+
+function moduleWriteStatement(node: ts.Node, ctx: AnalyzerContext) {
+  const variable = ts.isVariableDeclaration(node)
+  const prefix = variable ? moduleDeclarationPrefix(node) : ''
+  return {
+    moduleDeclaration: keepsModuleScope(node) ? true as const : undefined,
+    preferStructured: variable ? ts.isIdentifier(node.name) && (node.parent.flags & ts.NodeFlags.BlockScoped) !== 0
+      : ts.isFunctionDeclaration(node) && !node.asteriskToken,
+    loc: getSourceLocation(node, ctx.sourceFile, ctx.filePath),
+    tsx: tsxSourceText(prefix + node.getText(ctx.sourceFile)),
+    untypedTsx: tsxSourceText(prefix + reconstructWithoutTypes(node, ctx.sourceFile, ctx.typeExcludeRanges)),
+  }
+}
+
+function moduleDeclarationPrefix(decl: ts.VariableDeclaration): string {
+  const list = decl.parent
+  const exported = ts.isVariableStatement(list.parent) && list.parent.modifiers?.some(mod => mod.kind === ts.SyntaxKind.ExportKeyword)
+  const keyword = list.getFirstToken()!.getText()
+  return `${exported ? 'export ' : ''}${(list.flags & ts.NodeFlags.AwaitUsing) === ts.NodeFlags.AwaitUsing ? 'await using' : keyword} `
+}
+
+function preserveModuleUsing(sourceFile: ts.SourceFile, constants: ConstantInfo[]): void {
+  const bindings = new Map(constants.filter(constant => constant.isModule).map(constant => [constant.name, constant]))
+  for (const statement of sourceFile.statements) {
+    if (!ts.isVariableStatement(statement) || !(statement.declarationList.flags & ts.NodeFlags.Using)) continue
+    const { declarations, flags } = statement.declarationList
+    const keyword = (flags & ts.NodeFlags.AwaitUsing) === ts.NodeFlags.AwaitUsing ? 'await using' : 'using'
+    for (const { name } of declarations) {
+      const constant = ts.isIdentifier(name) ? bindings.get(name.text) : undefined
+      if (constant) constant.declarationKind = keyword
+    }
+  }
+}
+
+function keepsModuleScope(node: ts.Node): boolean {
+  return ts.isClassDeclaration(node) || ts.isFunctionDeclaration(node) ||
+    ts.isVariableDeclaration(node) || ts.isEnumDeclaration(node) || ts.isModuleDeclaration(node)
+}
+
+function markBindingWriteSite(site: BindingWriteSite): void {
+  const constant = site.origin
+  if (isAggregateLiteral(constant) || site.direct && site.kind !== 'escape') {
+    if (constant.isModule) markModuleWrite(constant, site)
+    else constant.reassigned = true
+  }
+}
+
+function markModuleWrite(constant: ConstantInfo, site: BindingWriteSite): void {
+  const assigned = site.kind === 'assignment'
+  if (constant.declarationKind === 'let' && (assigned || isAggregateLet(constant))) {
+    constant.moduleReassigned = true
+  }
+  if (site.eager || (constant.declarationKind === 'const' && assigned)) {
+    constant.mutatedAfterDeclaration = true
+  }
+  if (site.eager && assigned && isInModuleControlFlow(site.node)) {
+    constant.moduleReassignedInControlFlow = true
+  }
+}
+
+function isInModuleControlFlow(target: ts.Node): boolean {
+  const statement = ts.findAncestor(target, node => ts.isSourceFile(node.parent))
+  return !!statement && (ts.isIterationStatement(statement, false) || ts.isIfStatement(statement) ||
+    ts.isSwitchStatement(statement) || ts.isTryStatement(statement))
 }
 
 /**
@@ -5954,6 +5993,7 @@ function markWrittenBindings(ctx: AnalyzerContext): void {
   for (const c of ctx.localConstants) {
     const when = written.get(c.name)
     if (when) c.reassigned = true
+    else if (!c.isModule && c.declarationKind === 'let') c.reassigned = false
     // A const whose initializer writes (`const label = ++start`) must run
     // once, where it is declared: inlining its value anywhere else would
     // repeat the write, or carry it into the template's module scope.

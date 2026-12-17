@@ -23,7 +23,8 @@ function isAssignmentOperator(kind: ts.SyntaxKind): boolean {
 }
 
 /** Wrappers that keep their operand an assignment target: `(x) = 1`, `x! = 1`, `(x as T) = 1`. */
-function isTransparentWrapper(n: ts.Node): boolean {
+export function isTransparentWrapper(n: ts.Node): n is
+  ts.ParenthesizedExpression | ts.NonNullExpression | ts.AsExpression | ts.TypeAssertion | ts.SatisfiesExpression {
   return (
     ts.isParenthesizedExpression(n) ||
     ts.isNonNullExpression(n) ||
@@ -37,9 +38,10 @@ function isTransparentWrapper(n: ts.Node): boolean {
  * The node one level up a destructuring-assignment pattern from `node`, or
  * null when `parent` is not a pattern piece that keeps `node` a target: an
  * array element or spread (`[x, ...rest] = …`), an object shorthand or
- * property value (`({ x, k: y } = …)`), or an object spread.
+ * property value (`({ x, k: y } = …)`), an object spread, or a wrapper.
  */
 function patternContainer(node: ts.Node, parent: ts.Node): ts.Node | null {
+  if (isTransparentWrapper(parent)) return parent
   if (ts.isArrayLiteralExpression(parent) || ts.isObjectLiteralExpression(parent)) return parent
   if (ts.isSpreadElement(parent) || ts.isSpreadAssignment(parent)) return parent
   if (ts.isShorthandPropertyAssignment(parent) && parent.name === node) return parent
@@ -55,14 +57,14 @@ function patternContainer(node: ts.Node, parent: ts.Node): ts.Node | null {
  * so `x` there is a read.
  */
 export function isAssignmentTargetIdentifier(id: ts.Identifier): boolean {
-  let node: ts.Node = id
-  let parent: ts.Node | undefined = id.parent
+  return isAssignmentTarget(id)
+}
+
+/** The target expression itself, whether a binding or a member of an object. */
+export function isAssignmentTarget(target: ts.Expression): boolean {
+  let node: ts.Node = target
+  let parent: ts.Node | undefined = node.parent
   while (parent) {
-    if (isTransparentWrapper(parent)) {
-      node = parent
-      parent = parent.parent
-      continue
-    }
     if (ts.isPrefixUnaryExpression(parent) || ts.isPostfixUnaryExpression(parent)) {
       return parent.operator === ts.SyntaxKind.PlusPlusToken || parent.operator === ts.SyntaxKind.MinusMinusToken
     }

@@ -1,8 +1,12 @@
 import { describe, test, expect } from 'bun:test'
 import { analyzeComponent, buildMetadata, compileJSX, collectModuleStringConsts, lookupLiteralConst, type ComponentIR } from '../index'
 import { TestAdapter } from '../adapters/test-adapter'
+import { computedConstContext, inlineComputedConsts } from '../adapters/computed-const'
+import { parseExpression, stringifyParsedExpr } from '../expression-parser'
+import { refuseUnboundModuleReads } from '../adapters/unbound-module-read'
 import { moduleScopeView } from '../module-scope'
 import { combineParentChildClientJs } from '../combine-client-js'
+import { resolveStaticLoopSource } from '../static-literal'
 
 function compile(src: string) {
   const result = compileJSX(src.trimStart(), 'T.tsx', { adapter: new TestAdapter(), outputIR: true })
@@ -304,6 +308,37 @@ export function C({ base }: { base: string }) {
     // the one `box` object the replica holds, so its write is what `g` sees.
     expect(declarationsOf(clientJs, 'box')).toEqual(['const box = { n: 1 }', 'const box = __bf_module_C.box'])
     expect(declarationsOf(clientJs, 'g')).toContain('const g = __bf_module_C.g')
+  })
+})
+
+describe('module let reads in server templates', () => {
+  test('renders the initial value in CSR before a handler increments the module let', () => {
+    const { clientJs } = compile(`
+      'use client'
+      let n = 1
+      const B = n
+      export function C() { return <button onClick={() => { n++ }}>{B}</button> }
+    `)
+    expect(renderClientTemplate(clientJs)).toContain('>1</button>')
+  })
+
+  test.each([
+    ['reassigned at module scope', 'n = 2', ''],
+    ['incremented in a handler', '', 'onClick={() => { n++ }}'],
+  ])('refuses a module let %s', (_case, statement, handler) => {
+    const result = compileJSX(`
+      'use client'
+      let n = 1
+      ${statement}
+      const B = n
+      export function C() { return <button ${handler}>{B}</button> }
+    `.trimStart(), 'T.tsx', { adapter: new TestAdapter(), outputIR: true })
+    const ir = JSON.parse(result.files.find(f => f.type === 'ir')!.content) as ComponentIR
+    expect(refuseUnboundModuleReads(ir, '.test')).not.toBeNull()
+    expect(ir.errors).toContainEqual(expect.objectContaining({
+      code: 'BF101',
+      message: expect.stringContaining("Module value 'n' has no binding in template scope"),
+    }))
   })
 })
 
@@ -802,3 +837,211 @@ export function C() {
   })
 })
 
+
+describe('module writes in JSX-runtime server templates', () => {
+  test('keeps each write in source order, once per module', () => {
+    const result = compileJSX(
+      `
+      let n = 1; n++; n++; const B = n
+      export function First() { return <p>{B}</p> }
+      export function Second() { return <p>{B}</p> }
+      `,
+      'T.tsx',
+      { adapter: new TestAdapter() },
+    )
+    const template = result.files.find(f => f.type === 'markedTemplate')?.content ?? ''
+    const declarations = template.slice(template.indexOf('let n ='), template.indexOf('const B ='))
+    expect(declarations.match(/\bn\+\+/g)).toHaveLength(2)
+  })
+})
+
+describe('module initialization writes seen by server templates', () => {
+  function serverRead(setup: string, markup: string, child = '', beforeRefusal?: (ir: ComponentIR) => void) {
+    const result = compileJSX(`
+      'use client'
+      ${setup}
+      ${child}
+      export function C() { return ${markup} }
+    `.trimStart(), 'T.tsx', { adapter: new TestAdapter(), outputIR: true })
+    const ir = JSON.parse(result.files.find(f => f.type === 'ir' && JSON.parse(f.content).metadata.componentName === 'C')!.content) as ComponentIR
+    beforeRefusal?.(ir)
+    refuseUnboundModuleReads(ir, '.test')
+    return ir.errors.filter(e => e.code === 'BF101')
+  }
+
+  test('keeps a module counter refusal at its declaration when markup reads it', () => {
+    const errors = serverRead(`let okCells = 0
+      for (const row of [true]) {
+        if (row) okCells++
+      }`, '<p aria-label={`${okCells} cells compiling clean`} />')
+    expect(errors).toMatchObject([{
+      message: expect.stringContaining("Module value 'okCells'"),
+      loc: { start: { line: 2 } },
+    }])
+  })
+
+  test('preserves an earlier BF101 for the same declaration', () => {
+    const errors = serverRead('const CFG = { n: 1 }; delete CFG.n', '<p>{CFG.n}</p>', '', ir => {
+      const loc = ir.metadata.localConstants.find(c => c.name === 'CFG')!.loc
+      ir.errors.push({ code: 'BF101', severity: 'error', message: 'Earlier refusal', loc })
+    })
+    expect(errors).toMatchObject([{ message: 'Earlier refusal', loc: { start: { line: 2 } } }])
+  })
+
+  test.each([
+    ['a direct property assignment', 'CFG.n = 2'],
+    ['delete in an initializer', 'const write = delete CFG.n'],
+    ['delete on a nested path', 'delete CFG.a.b'],
+    ['alias property write', 'const alias = CFG; alias.n = 2'],
+    ['let alias compound assignment', 'let alias = CFG; alias.n += 1'],
+    ['later alias assignment', 'let alias; alias = CFG; alias.n++'],
+    ['destructured alias increment', 'const { a: alias } = CFG; ++alias.b'],
+    ['a module IIFE', '(() => { CFG.n = 2 })()'],
+    ['an alias within a module IIFE', '(() => { const alias = CFG; alias.n = 2 })()'],
+    ['Object.assign', 'Object.assign(CFG, { n: 2 })'],
+    ['Object.defineProperty', "Object.defineProperty(CFG, 'n', { value: 2 })"],
+    ['Object.setPrototypeOf', 'Object.setPrototypeOf(CFG, null)'],
+    ['Reflect.set', "Reflect.set(CFG, 'n', 2)"],
+    ['unknown call', 'declare function update(x: unknown): void; update(CFG)'],
+    ['unknown call through an alias', 'declare function update(x: unknown): void; const alias = CFG; update(alias)'],
+  ])('refuses a read after %s without offering a client escape', (_shape, write) => {
+    const errors = serverRead(`const CFG = { n: 1, a: { b: 1 } }; ${write}`, '<p>{CFG.n}</p>')
+    expect(errors).toHaveLength(1)
+    expect(errors[0].loc?.start.line).toBe(4)
+    expect(errors[0].suggestion?.escape ?? []).toEqual([])
+    expect(errors[0].suggestion?.message).toContain('single const initializer')
+  })
+
+  test.each([
+    'Object.keys(CFG)', 'Object.values(CFG)', 'Object.entries(CFG)', 'Object.freeze(CFG)',
+    'JSON.stringify(CFG)', 'Array.isArray(CFG)', 'structuredClone(CFG)',
+  ])('%s preserves folding', reader => {
+    const metadata = buildMetadata(analyzeComponent(`
+      const CFG = { n: 1 }
+      const KEYS = ${reader}
+      export function C() { return <p>{CFG.n}</p> }
+    `, 'T.tsx'))
+    const context = computedConstContext(metadata, () => false, () => false)
+    expect(stringifyParsedExpr(inlineComputedConsts(parseExpression('CFG.n'), context))).toBe('1')
+  })
+
+  test.each([
+    ['a Date passed to a reader', 'const VALUE = new Date(); const key = toDateKey(VALUE)'],
+    ['a call result passed to a reader', 'const VALUE = factory(); const key = read(VALUE)'],
+    ['a scalar passed to a reader', 'const VALUE = 1; const key = read(VALUE)'],
+    ['a write through an alias of a call result', 'const VALUE = factory(); const alias = VALUE; alias.n = 2'],
+  ])('keeps %s stable', (_shape, setup) => {
+    const metadata = buildMetadata(analyzeComponent(`
+      ${setup}
+      export function C() { return <p>{String(VALUE)}</p> }
+    `, 'T.tsx'))
+    expect(metadata.localConstants.find(c => c.name === 'VALUE')!.mutatedAfterDeclaration).not.toBe(true)
+  })
+
+  test('keeps a module call that initializes a call result in the JSX template', () => {
+    const { metadata, template } = compile(`
+      'use client'
+      function factory() { return { n: 1 } }
+      function initialize(value: { n: number }) { value.n = 2 }
+      const VALUE = factory()
+      initialize(VALUE)
+      export function C() { return <p>{VALUE.n}</p> }
+    `)
+    expect(metadata.localConstants.find(c => c.name === 'VALUE')!.mutatedAfterDeclaration).not.toBe(true)
+    expect(template).toContain('initialize(VALUE)')
+  })
+
+  test('keeps the calendar key readable after a Date is passed to module helpers', () => {
+    const errors = serverRead(`
+      function toDateKey(d: Date) { return String(d.getDate()) }
+      function addDays(d: Date, n: number) { return new Date(d.getTime() + n * 86_400_000) }
+      const TODAY = new Date()
+      const TODAY_KEY = toDateKey(TODAY)
+      function dayOffset(n: number) { return toDateKey(addDays(TODAY, n)) }
+    `, '<p>{dayOffset(1) === TODAY_KEY ? "today" : "later"}</p>')
+    expect(errors).toEqual([])
+  })
+
+  test.each([
+    ['a property read', 'const copy = CFG.n'],
+    ['an array receiver read', 'const copy = ITEMS.map(item => item + 1)'],
+    ['an array length read', 'const copy = ITEMS.length'],
+    ['iteration', 'for (const item of ITEMS) { const copy = item }'],
+    ['spread', 'const copy = [...ITEMS]; const record = { ...CFG }'],
+    ['destructuring', 'const [first] = ITEMS; const { n } = CFG'],
+    ['comparison', 'const copy = ITEMS === other; const same = CFG === other'],
+  ])('preserves aggregate folding after %s', (_shape, read) => {
+    const metadata = buildMetadata(analyzeComponent(`
+      const CFG = { n: 1 }
+      const ITEMS = [2]
+      ${read}
+        export function C() { return <p>{CFG.n}{ITEMS.map(item => <b key={item}>{item}</b>)}</p> }
+    `, 'T.tsx'))
+    const context = computedConstContext(metadata, () => false, () => false)
+    expect(stringifyParsedExpr(inlineComputedConsts(parseExpression('CFG.n'), context))).toBe('1')
+    expect(resolveStaticLoopSource(parseExpression('ITEMS'), metadata.localConstants)).toEqual([2])
+  })
+
+  test.each([
+    'VALUE.n = 2', 'VALUE.n++', 'VALUE.n += 1', 'delete VALUE.n',
+    'VALUE.push(2)', 'Object.assign(VALUE, { n: 2 })',
+  ])('still records a direct write to a call result via %s', write => {
+    const metadata = buildMetadata(analyzeComponent(`
+      const VALUE = factory()
+      ${write}
+      export function C() { return <p>{VALUE.n}</p> }
+    `, 'T.tsx'))
+    expect(metadata.localConstants.find(c => c.name === 'VALUE')?.mutatedAfterDeclaration).toBe(true)
+  })
+
+  test('emits an eager write together with its module destructuring dependency', () => {
+    const { template } = compile(`
+      'use client'
+      const CFG = { a: { b: 1 } }
+      const { a: alias } = CFG
+      alias.b = 2
+      export function C() { return <p>{CFG.a.b}</p> }
+    `)
+    expect(template).toContain('const { a: alias } = CFG')
+    expect(template.indexOf('const { a: alias } = CFG')).toBeLessThan(template.indexOf('alias.b = 2'))
+  })
+
+  test('a locally shadowed built-in can mutate the argument', () => {
+    expect(serverRead(
+      'const CFG = { n: 1 }; const Object = { keys: (x: typeof CFG) => { x.n = 2 } }; Object.keys(CFG)',
+      '<p>{CFG.n}</p>',
+    )).toHaveLength(1)
+  })
+
+  test('a shadowing alias in an IIFE does not invalidate the outer binding', () => {
+    expect(serverRead(
+      'const CFG = { n: 1 }; const alias = CFG; (() => { const alias = { n: 0 }; alias.n = 2 })()',
+      '<p>{CFG.n}</p>',
+    )).toHaveLength(0)
+  })
+
+  const child = 'function Child({ value }: { value?: number; onSelect?: () => void }) { return <span>{value}</span> }'
+
+  test.each([
+    ['let n = 1; n = 2; const B = n', 'B'],
+    ['let CFG = { n: 1 }; CFG = { n: 2 }', 'CFG.n'],
+  ])('refuses unbound module data in a server child prop (%s)', (setup, prop) => {
+    const errors = serverRead(setup, `<Child value={${prop}} />`, child)
+    expect(errors).toHaveLength(1)
+    expect(errors[0].loc?.start.line).toBe(4)
+    expect(errors[0].suggestion?.escape ?? []).toEqual([])
+  })
+
+  test('excludes DOM and child handler props', () => {
+    const setup = 'let n = 1; n = 2; const B = n'
+    expect(serverRead(setup, '<Child onSelect={() => console.log(B)} />', child)).toHaveLength(0)
+    expect(serverRead(setup, '<button onClick={() => console.log(B)} />')).toHaveLength(0)
+  })
+
+  test('a reassigned scalar has no client escape even in text', () => {
+    const errors = serverRead('let n = 1; n = 2; const B = n', '<p>{B}</p>')
+    expect(errors).toHaveLength(1)
+    expect(errors[0].loc?.start.line).toBe(4)
+    expect(errors[0].suggestion?.escape ?? []).toEqual([])
+  })
+})

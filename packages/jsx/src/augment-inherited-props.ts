@@ -18,6 +18,7 @@ import { isBooleanAttr } from './html-constants.ts'
 import { typeNodeToTypeInfo } from './analyzer-context.ts'
 import { parseProviderObjectLiteral, tsNodeToParsedExpr, type ParsedExpr, type ProviderObjectMember } from './expression-parser.ts'
 import { derefNamedType } from './rich-type-evidence.ts'
+import { hasStableRenderValue } from './stable-render-binding.ts'
 import type { BindingScope } from './scope/binding-scope.ts'
 
 /**
@@ -493,7 +494,7 @@ export function collectModuleStringConsts(
 ): Map<string, string> {
   const map = new Map<string, string>()
   const candidates = (constants ?? []).filter(
-    c => c.isModule && c.value !== undefined,
+    c => c.isModule && c.value !== undefined && hasStableRenderValue(c),
   )
   let progressed = true
   while (progressed) {
@@ -516,7 +517,7 @@ export function collectModuleStringConsts(
   return map
 }
 
-type StaticConstants = IRMetadata['localConstants'] | undefined
+type StaticConstants = Readonly<IRMetadata['localConstants']> | undefined
 
 /**
  * The const declaration a read of `name` reaches, when its declared value
@@ -528,9 +529,8 @@ type StaticConstants = IRMetadata['localConstants'] | undefined
  *   - `isShadowed(name)`: an enclosing loop callback's param, index,
  *     destructure or preamble binding of the name is what the read reaches;
  *   - a component-scope declaration of the name is the binding — exactly
- *     one `const` whose value the component does not change during render
- *     (`mutatedAfterDeclaration`) and that is not a destructure of the props
- *     object. A `let`, or more than one component-scope entry of the name
+ *     one stable binding that is not a destructure of the props object.
+ *     More than one component-scope entry of the name
  *     (the IR does not record which block each sits in, so which one a read
  *     reaches is unknown), is refused, and so is the module const of the
  *     same name, which the component-scope binding hides;
@@ -548,11 +548,11 @@ export function resolveStaticConstBinding(
   const local = named.filter(c => !c.isModule)
   if (local.length > 0) {
     const c = local[0]
-    if (local.length > 1 || c.declarationKind !== 'const' || c.propsDestructure) return null
-    return c.mutatedAfterDeclaration ? null : c
+    if (local.length > 1 || c.propsDestructure || !hasStableRenderValue(c)) return null
+    return c
   }
   const moduleConst = named.find(c => c.isModule)
-  if (!moduleConst || moduleConst.shadowedInComponent || moduleConst.mutatedAfterDeclaration) return null
+  if (!moduleConst || moduleConst.shadowedInComponent || !hasStableRenderValue(moduleConst)) return null
   return moduleConst
 }
 
@@ -626,21 +626,6 @@ export type LiteralConst =
   | { kind: 'string' | 'boolean' | 'null'; text: string }
 
 /**
- * The declaration a read of `name` in the component reaches, for
- * `lookupLiteralConst`: the component's own, else the module const unless a
- * component binding hides it (`shadowedInComponent`: a prop, a signal, a
- * function). Taking the first const of the name read a module literal where
- * the component declares its own (#3739).
- */
-function literalConstBinding(
-  name: string,
-  constants: IRMetadata['localConstants'] | undefined,
-): IRMetadata['localConstants'][number] | undefined {
-  const named = (constants ?? []).filter(c => c.name === name)
-  return named.find(c => !c.isModule) ?? named.find(c => !c.shadowedInComponent)
-}
-
-/**
  * Resolve a bare identifier bound to a literal-initialized `const` — module
  * or component-function scope — to that literal, or `null` for any other
  * shape so callers fall back to their generic lowering. The one decision
@@ -661,32 +646,29 @@ export function lookupLiteralConst(
   constants: IRMetadata['localConstants'] | undefined,
   isShadowed: (name: string) => boolean,
 ): LiteralConst | null {
-  if (isShadowed(name)) return null
-  const c = literalConstBinding(name, constants)
+  const c = resolveStaticConstBinding(name, constants, isShadowed)
   if (c?.value === undefined) return null
-  const p = c.parsed
-  if (p?.kind === 'literal') {
-    if (p.literalType === 'string' && typeof p.value === 'string') return { kind: 'string', text: p.value }
-    if (p.literalType === 'boolean' && typeof p.value === 'boolean') return { kind: 'boolean', text: String(p.value) }
-    if (p.literalType === 'null') return { kind: 'null', text: 'null' }
-    if (p.literalType === 'number' && typeof p.value === 'number' && Number.isFinite(p.value)) {
-      return { kind: 'number', text: String(p.value), value: p.value }
-    }
-  }
-  if (
-    p?.kind === 'unary' && p.op === '-' &&
-    p.argument.kind === 'literal' && p.argument.literalType === 'number' &&
-    typeof p.argument.value === 'number' && Number.isFinite(p.argument.value)
-  ) {
-    return { kind: 'number', text: String(-p.argument.value), value: -p.argument.value }
-  }
-  if (p) return null
+  if (c.parsed) return parsedLiteralConst(c.parsed)
   const v = c.value.trim()
   if (/^-?\d+(\.\d+)?$/.test(v)) return { kind: 'number', text: v, value: Number(v) }
   if (v === 'true' || v === 'false') return { kind: 'boolean', text: v }
   if (v === 'null') return { kind: 'null', text: 'null' }
   const strLit = /^'([^'\\]*)'$/.exec(v) ?? /^"([^"\\]*)"$/.exec(v)
   return strLit ? { kind: 'string', text: strLit[1] } : null
+}
+
+function parsedLiteralConst(expr: ParsedExpr): LiteralConst | null {
+  const negated = expr.kind === 'unary' && expr.op === '-'
+  const literal = negated ? expr.argument : expr
+  if (literal.kind !== 'literal') return null
+  if (literal.literalType === 'number' && typeof literal.value === 'number' && Number.isFinite(literal.value)) {
+    const value = negated ? -literal.value : literal.value
+    return { kind: 'number', text: String(value), value }
+  }
+  if (negated) return null
+  if (literal.literalType === 'string' && typeof literal.value === 'string') return { kind: 'string', text: literal.value }
+  if (literal.literalType === 'boolean' && typeof literal.value === 'boolean') return { kind: 'boolean', text: String(literal.value) }
+  return literal.literalType === 'null' ? { kind: 'null', text: 'null' } : null
 }
 
 /**

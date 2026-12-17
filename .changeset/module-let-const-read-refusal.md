@@ -1,0 +1,5 @@
+---
+"@barefootjs/jsx": minor
+---
+
+A markup read through a module `let` that the file writes, or a module object it mutates at top level, is no longer folded into a stale literal. For `let n = 1; n = 2; const B = n`, `{B}` rendered `1` on the template adapters and in the Hono output while JS renders `2`; the template adapters now refuse the read with BF101 (compute the value in one `const` initializer instead; `/* @client */` is not offered because the client output drops the module write), and the Hono output keeps module-level write statements in source order so it renders `2`. The write analysis also sees `delete`, writes through an alias, `Object.assign` and array mutators, and an object or array literal passed to an unknown function; child inputs the server reads are covered. A module `let` that nothing writes still folds (a static loop over an unwritten array `let` keeps rendering), and a module `const` is unchanged. The decision lives in one function (`hasStableRenderValue`) that every literal-const resolver calls.

@@ -428,6 +428,27 @@ export const CSR_SKIP_FIXTURES: ReadonlySet<string> = new Set([
  * and that the entry lists the fixture.
  */
 export const CSR_RENDER_DIVERGENCES: Readonly<Record<string, { limitation: string }>> = {
+  // The CSR template has no value for a module binding written during initialization.
+  'module-let-reassigned-const-read-attribute': { limitation: 'csr-module-initialization-write' },
+  'module-let-reassigned-const-read-chain': { limitation: 'csr-module-initialization-write' },
+  'module-let-reassigned-const-read-condition': { limitation: 'csr-module-initialization-write' },
+  'module-let-reassigned-const-read-object': { limitation: 'csr-module-initialization-write' },
+  'module-let-reassigned-const-read-text': { limitation: 'csr-module-initialization-write' },
+  'module-let-reassigned-const-read-delete': { limitation: 'csr-module-initialization-write' },
+  'module-let-reassigned-const-read-destructured-alias': { limitation: 'csr-module-initialization-write' },
+  'module-let-reassigned-const-read-destructuring-write': { limitation: 'csr-module-initialization-write' },
+  'module-let-reassigned-const-read-values-alias': { limitation: 'csr-module-initialization-write' },
+  'module-let-reassigned-const-read-reassigned-alias': { limitation: 'csr-module-initialization-write' },
+  'module-let-reassigned-const-read-values-callback': { limitation: 'csr-module-initialization-write' },
+  'module-let-reassigned-const-read-populated-slot': { limitation: 'csr-module-initialization-write' },
+  'module-let-reassigned-const-read-assigned-destination': { limitation: 'csr-module-initialization-write' },
+  'module-let-reassigned-const-read-exported-class': { limitation: 'csr-module-initialization-write' },
+  'module-let-reassigned-const-read-map-key': { limitation: 'csr-module-initialization-write' },
+  'module-let-reassigned-const-read-alias': { limitation: 'csr-module-initialization-write' },
+  'module-let-reassigned-const-read-escape': { limitation: 'csr-module-initialization-write' },
+  'module-let-reassigned-const-read-child': { limitation: 'csr-module-initialization-write' },
+  'module-let-pushed-array-loop': { limitation: 'csr-module-initialization-write' },
+  'module-let-reassigned-array-loop': { limitation: 'csr-module-initialization-write' },
   'combobox-form-demo': { limitation: 'block-memo-local-mutation' },
   'data-table-filtering-demo': { limitation: 'module-const-array-method-call' },
   'select-form-demo': { limitation: 'block-memo-local-mutation' },

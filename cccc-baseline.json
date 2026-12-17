@@ -317,9 +317,6 @@
       ]
     },
     "packages/jsx/src/adapters/jsx-adapter.ts": {
-      "generateModuleScopeDeclarations": [
-        42
-      ],
       "generateSignalInitializers": [
         99
       ]

@@ -5,6 +5,7 @@
 import { describe, test, expect } from 'bun:test'
 import { analyzeComponent } from '../analyzer'
 import { buildMetadata } from '../compiler'
+import { lookupLiteralConst } from '../augment-inherited-props'
 import { parseExpression, stringifyParsedExpr } from '../expression-parser'
 import { computedConstContext, inlineComputedConsts } from '../adapters/computed-const'
 
@@ -292,4 +293,75 @@ describe('a body destructure of a const object is one const per binding (#3844)'
     expect(names(`export function C() { const conf = { a: 1, b: 2 }; const { a, ...more } = conf; return <p>{a}</p> }`)).not.toContain('a')
     expect(names(`export function C({ d }: { d: number }) { const conf = { a: 1 }; const { a = d } = conf; return <p>{a}</p> }`)).not.toContain('a')
   })
+})
+
+describe('module writes before a template read', () => {
+  test.each([
+    ['text', '<p>{B}</p>', 'const B = n'],
+    ['attribute', '<p data-n={B} />', 'const B = n'],
+    ['chain', '<p>{B}</p>', 'const A = n; const B = A'],
+  ])('inlines a never-written module let in %s position', (_position, markup, aliases) => {
+    const metadata = buildMetadata(analyzeComponent(`
+      let n = 1
+      ${aliases}
+      export function C() { return ${markup} }
+    `, 'test.tsx'))
+    const isShadowed = () => false
+    const ctx = computedConstContext(metadata, isShadowed, () => false)
+    const name = stringifyParsedExpr(inlineComputedConsts(parseExpression('B'), ctx))
+    // The computed inliner leaves literal bindings for the adapter's lookup.
+    expect(lookupLiteralConst(name, metadata.localConstants, isShadowed)).toEqual({ kind: 'number', text: '1', value: 1 })
+  })
+
+  test('inlines a member of a never-written module let object literal', () => {
+    const inline = inliner(`
+      let CFG = { n: 1 }
+      export function C() { return <p>{CFG.n}</p> }
+    `)
+    expect(inline('CFG.n')).toBe('1')
+  })
+
+  test('leaves a chain of const aliases to a reassigned module let for generic lowering', () => {
+    const inline = inliner(`
+      let n = 1
+      n = 2
+      const A = n
+      const B = A
+      const D = B
+      export function C() { return <p>{D}</p> }
+    `)
+    expect(inline('D')).toBe('A')
+  })
+
+  test.each(['CFG.n = 3', 'const write = (CFG.n = 3)'])('leaves a member read after %s for generic lowering', write => {
+    const inline = inliner(`
+      const CFG = { n: 1 }
+      ${write}
+      export function C() { return <p>{CFG.n}</p> }
+    `)
+    expect(inline('CFG.n')).toBe('CFG.n')
+  })
+
+  test('keeps a module member readable when the write is deferred to a handler', () => {
+    const inline = inliner(`
+      'use client'
+      const CFG = { n: 1 }
+      export function C() {
+        return <button onClick={() => { CFG.n = 3 }}>{CFG.n}</button>
+      }
+    `)
+    expect(inline('CFG.n')).toBe('1')
+  })
+})
+
+test('inlines a component let whose conditional reassignment was folded into its initializer', () => {
+  const inline = inliner(`
+    export function C(props: { label?: string }) {
+      let label = props.label ?? 'Default'
+      if (!label) label = 'Fallback'
+      return <p>{label}</p>
+    }
+  `)
+  const expected = parseExpression('!(props.label ?? "Default") ? "Fallback" : (props.label ?? "Default")')
+  expect(inline('label')).toBe(stringifyParsedExpr(expected))
 })

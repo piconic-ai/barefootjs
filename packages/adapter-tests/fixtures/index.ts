@@ -1869,6 +1869,35 @@ import { fixture as moduleConstIifeReadNameWrittenInSwitch } from './module-cons
 import { fixture as moduleConstIifeReadNameWrittenInSwitchClient } from './module-const-iife-read-name-written-in-switch-client'
 import { fixture as componentConstIifeReturnsFunction } from './component-const-iife-returns-function'
 import { fixture as componentConstIifeReturnsFunctionClient } from './component-const-iife-returns-function-client'
+import { fixture as moduleLetNeverWrittenConstRead } from './module-let-never-written-const-read'
+import { fixture as moduleLetReassignedConstReadText } from './module-let-reassigned-const-read-text'
+import { fixture as moduleLetReassignedConstReadAttribute } from './module-let-reassigned-const-read-attribute'
+import { fixture as moduleLetReassignedConstReadCondition } from './module-let-reassigned-const-read-condition'
+import { fixture as moduleLetReassignedConstReadChain } from './module-let-reassigned-const-read-chain'
+import { fixture as moduleLetReassignedConstReadObject } from './module-let-reassigned-const-read-object'
+import { fixture as moduleLetReassignedConstReadControl } from './module-let-reassigned-const-read-control'
+import { fixture as moduleLetReassignedConstReadComponentLet } from './module-let-reassigned-const-read-component-let'
+import { fixture as moduleLetReassignedConstReadHandler } from './module-let-reassigned-const-read-handler'
+import { fixture as moduleLetReassignedConstReadDelete } from './module-let-reassigned-const-read-delete'
+import { fixture as moduleConstScalarMemberArgument } from './module-const-scalar-member-argument'
+import { fixture as moduleLetReassignedConstReadDestructuringWrite } from './module-let-reassigned-const-read-destructuring-write'
+import { fixture as moduleLetReassignedConstReadValuesAlias } from './module-let-reassigned-const-read-values-alias'
+import { fixture as moduleConstSortedValues } from './module-const-sorted-values'
+import { fixture as moduleLetReassignedConstReadReassignedAlias } from './module-let-reassigned-const-read-reassigned-alias'
+import { fixture as moduleLetReassignedConstReadValuesCallback } from './module-let-reassigned-const-read-values-callback'
+import { fixture as moduleLetReassignedConstReadPopulatedSlot } from './module-let-reassigned-const-read-populated-slot'
+import { fixture as moduleLetReassignedConstReadAssignedDestination } from './module-let-reassigned-const-read-assigned-destination'
+import { fixture as moduleLetReassignedConstReadExportedClass } from './module-let-reassigned-const-read-exported-class'
+import { fixture as moduleLetReassignedConstReadMapKey } from './module-let-reassigned-const-read-map-key'
+import { fixture as moduleLetReassignedConstReadAlias } from './module-let-reassigned-const-read-alias'
+import { fixture as moduleLetReassignedConstReadEscape } from './module-let-reassigned-const-read-escape'
+import { fixture as moduleLetReassignedConstReadChild } from './module-let-reassigned-const-read-child'
+import { fixture as moduleConstPureReaders } from './module-const-pure-readers'
+import { fixture as moduleLetUnwrittenArrayLoop } from './module-let-unwritten-array-loop'
+import { fixture as moduleLetPushedArrayLoop } from './module-let-pushed-array-loop'
+import { fixture as moduleLetReassignedArrayLoop } from './module-let-reassigned-array-loop'
+import { fixture as moduleLetReassignedConstReadDestructuredAlias } from './module-let-reassigned-const-read-destructured-alias'
+import { fixture as moduleLetUnwrittenNestedArrayLoop } from './module-let-unwritten-nested-array-loop'
 import { fixture as moduleConstIifeWriteBody } from './module-const-iife-write-body'
 import { fixture as moduleConstIifeWriteBodyClient } from './module-const-iife-write-body-client'
 import { fixture as moduleConstIifeNestedCall } from './module-const-iife-nested-call'
@@ -3601,6 +3630,35 @@ export const jsxFixtures: JSXFixture[] = [
   moduleConstIifeReadNameWrittenInSwitchClient,
   componentConstIifeReturnsFunction,
   componentConstIifeReturnsFunctionClient,
+  moduleLetNeverWrittenConstRead,
+  moduleLetReassignedConstReadText,
+  moduleLetReassignedConstReadAttribute,
+  moduleLetReassignedConstReadCondition,
+  moduleLetReassignedConstReadChain,
+  moduleLetReassignedConstReadObject,
+  moduleLetReassignedConstReadControl,
+  moduleLetReassignedConstReadComponentLet,
+  moduleLetReassignedConstReadHandler,
+  moduleLetReassignedConstReadDelete,
+  moduleConstScalarMemberArgument,
+  moduleLetReassignedConstReadDestructuringWrite,
+  moduleLetReassignedConstReadValuesAlias,
+  moduleConstSortedValues,
+  moduleLetReassignedConstReadReassignedAlias,
+  moduleLetReassignedConstReadValuesCallback,
+  moduleLetReassignedConstReadPopulatedSlot,
+  moduleLetReassignedConstReadAssignedDestination,
+  moduleLetReassignedConstReadExportedClass,
+  moduleLetReassignedConstReadMapKey,
+  moduleLetReassignedConstReadAlias,
+  moduleLetReassignedConstReadEscape,
+  moduleLetReassignedConstReadChild,
+  moduleConstPureReaders,
+  moduleLetUnwrittenArrayLoop,
+  moduleLetPushedArrayLoop,
+  moduleLetReassignedArrayLoop,
+  moduleLetReassignedConstReadDestructuredAlias,
+  moduleLetUnwrittenNestedArrayLoop,
   moduleConstIifeWriteBody,
   moduleConstIifeWriteBodyClient,
   moduleConstIifeNestedCall,

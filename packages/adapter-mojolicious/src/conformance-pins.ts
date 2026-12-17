@@ -10,6 +10,28 @@
 import type { ConformancePins } from '@barefootjs/jsx'
 
 export const conformancePins: ConformancePins = {
+  // The template cannot read values changed by a module initialization statement.
+  'module-let-reassigned-const-read-attribute': [{ code: 'BF101', severity: 'error', unescapable: true, limitation: 'module-let-reassigned-const-read' }],
+  'module-let-reassigned-const-read-chain': [{ code: 'BF101', severity: 'error', unescapable: true, limitation: 'module-let-reassigned-const-read' }],
+  'module-let-reassigned-const-read-condition': [{ code: 'BF101', severity: 'error', unescapable: true, limitation: 'module-let-reassigned-const-read' }],
+  'module-let-reassigned-const-read-object': [{ code: 'BF101', severity: 'error', unescapable: true, limitation: 'module-let-reassigned-const-read' }],
+  'module-let-reassigned-const-read-text': [{ code: 'BF101', severity: 'error', unescapable: true, limitation: 'module-let-reassigned-const-read' }],
+  'module-let-reassigned-const-read-delete': [{ code: 'BF101', severity: 'error', unescapable: true, limitation: 'module-let-reassigned-const-read' }],
+  'module-let-reassigned-const-read-destructured-alias': [{ code: 'BF101', severity: 'error', unescapable: true, limitation: 'module-let-reassigned-const-read' }],
+  'module-let-reassigned-const-read-destructuring-write': [{ code: 'BF101', severity: 'error', unescapable: true, limitation: 'module-let-reassigned-const-read' }],
+  'module-let-reassigned-const-read-values-alias': [{ code: 'BF101', severity: 'error', unescapable: true, limitation: 'module-let-reassigned-const-read' }],
+  'module-let-reassigned-const-read-reassigned-alias': [{ code: 'BF101', severity: 'error', unescapable: true, limitation: 'module-let-reassigned-const-read' }],
+  'module-let-reassigned-const-read-values-callback': [{ code: 'BF101', severity: 'error', unescapable: true, limitation: 'module-let-reassigned-const-read' }],
+  'module-let-reassigned-const-read-populated-slot': [{ code: 'BF101', severity: 'error', unescapable: true, limitation: 'module-let-reassigned-const-read' }],
+  'module-let-reassigned-const-read-assigned-destination': [{ code: 'BF101', severity: 'error', unescapable: true, limitation: 'module-let-reassigned-const-read' }],
+  'module-let-reassigned-const-read-exported-class': [{ code: 'BF101', severity: 'error', unescapable: true, limitation: 'module-let-reassigned-const-read' }],
+  'module-let-reassigned-const-read-map-key': [{ code: 'BF101', severity: 'error', unescapable: true, limitation: 'module-let-reassigned-const-read' }],
+  'module-let-reassigned-const-read-alias': [{ code: 'BF101', severity: 'error', unescapable: true, limitation: 'module-let-reassigned-const-read' }],
+  'module-let-reassigned-const-read-escape': [{ code: 'BF101', severity: 'error', unescapable: true, limitation: 'module-let-reassigned-const-read' }],
+  'module-let-reassigned-const-read-child': [{ code: 'BF101', severity: 'error', unescapable: true, limitation: 'module-let-reassigned-const-read' }],
+  'module-let-pushed-array-loop': [{ code: 'BF101', severity: 'error', unescapable: true, limitation: 'module-let-reassigned-const-read' }],
+  'module-let-reassigned-array-loop': [{ code: 'BF101', severity: 'error', unescapable: true, limitation: 'module-let-reassigned-const-read' }],
+
   // Server-read seeds refused by the settled plan.
   'memo-typeof-block-statements': [{ code: 'BF101', severity: 'error', limitation: 'statement-body' }],
   'module-const-array-spread-unresolved': [{ code: 'BF101', severity: 'error', limitation: 'unbound-name' }],

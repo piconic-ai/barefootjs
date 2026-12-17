@@ -60,6 +60,7 @@ import {
   type TemplateAdapter,
 } from '@barefootjs/jsx'
 import { jsxFixtures } from '../fixtures'
+import type { ExpectedDiagnostic } from './types'
 
 export interface MarkerIdSets {
   slots: Set<string>
@@ -359,6 +360,8 @@ export interface RunMarkerConformanceOptions {
   name: string
   /** Fresh-instance factory; one adapter per test, no shared state. */
   factory: () => TemplateAdapter
+  /** Known compiler diagnostics for this adapter's fixtures. */
+  expectedDiagnostics?: Record<string, ReadonlyArray<ExpectedDiagnostic>>
   /**
    * Fixture ids the adapter under test is consciously skipping (drift
    * tracked outside this suite). Each entry should be paired with a
@@ -402,6 +405,11 @@ export function runMarkerConformance(opts: RunMarkerConformanceOptions): void {
           // conformance can't apply when no template was produced.
           return
         }
+        // A confirmed refusal has no template to compare. Emitted templates
+        // still owe their markers, even when they carry diagnostics.
+        if (output.template === '' && opts.expectedDiagnostics?.[fixture.id]?.some(pin =>
+          pin.severity === 'error' && ir.errors.some(error => error.code === pin.code && error.severity === pin.severity),
+        )) return
         const actual = extractTemplateMarkerIds(output.template)
         expect(markerIdViolations(actual, expected, all)).toEqual([])
       })

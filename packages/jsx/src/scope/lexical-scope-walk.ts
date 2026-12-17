@@ -108,7 +108,7 @@ function collectVarBindings(n: ts.Node, frame: Set<string>): void {
   })
 }
 
-function collectBlockBindings(n: ts.Block, frame: Set<string>): void {
+function collectBlockBindings(n: ts.Block | ts.SourceFile, frame: Set<string>): void {
   for (const st of n.statements) {
     if (ts.isVariableStatement(st)) {
       if (!isBlockScopedList(st.declarationList)) continue
@@ -138,18 +138,46 @@ function computedNameOf(n: ts.Node): ts.ComputedPropertyName | undefined {
   return name && ts.isComputedPropertyName(name) ? name : undefined
 }
 
+function sourceBindings(root: ts.Node): Set<string> {
+  const names = new Set<string>()
+  if (!ts.isSourceFile(root)) return names
+  collectBlockBindings(root, names)
+  collectVarBindings(root, names)
+  for (const statement of root.statements) {
+    if (ts.isImportDeclaration(statement)) collectImportedBindings(statement.importClause, names)
+  }
+  return names
+}
+
+function collectImportedBindings(clause: ts.ImportClause | undefined, names: Set<string>): void {
+  if (!clause || clause.isTypeOnly) return
+  if (clause.name) names.add(clause.name.text)
+  const bindings = clause.namedBindings
+  if (!bindings) return
+  if (ts.isNamespaceImport(bindings)) names.add(bindings.name.text)
+  else for (const specifier of bindings.elements) if (!specifier.isTypeOnly) names.add(specifier.name.text)
+}
+
 /**
  * Depth-first walk that maintains the binding stack described above and
  * reports every identifier along with whether a binding within `root`
  * currently shadows it. `isShadowed` answers the same question for any
- * other name at that identifier's position.
+ * other name at that identifier's position. `scopeOf` identifies the
+ * binding's owning frame, including declarations at the source-file root.
  */
 export function walkWithScope(
   root: ts.Node,
-  visit: (ident: ts.Identifier, parent: ts.Node | undefined, shadowed: boolean, isShadowed: (name: string) => boolean) => void,
+  visit: (ident: ts.Identifier, parent: ts.Node | undefined, shadowed: boolean, isShadowed: (name: string) => boolean, scopeOf: (name: string) => ts.Node | undefined) => void,
 ): void {
-  const scopeStack: Set<string>[] = []
-  const isShadowed = (name: string) => scopeStack.some(frame => frame.has(name))
+  const scopeStack: Array<{ node: ts.Node; names: Set<string> }> = []
+  let topLevel: Set<string> | undefined
+  const innerScope = (name: string): ts.Node | undefined => {
+    for (let i = scopeStack.length - 1; i >= 0; i--) {
+      if (scopeStack[i].names.has(name)) return scopeStack[i].node
+    }
+  }
+  const isShadowed = (name: string) => innerScope(name) !== undefined
+  const scopeOf = (name: string) => innerScope(name) ?? ((topLevel ??= sourceBindings(root)).has(name) ? root : undefined)
   function rec(n: ts.Node, parent?: ts.Node) {
     const frame = scopeFrameOf(n, parent)
     // A method's / accessor's computed name (`{ [k](k) { … } }`) is evaluated
@@ -157,8 +185,8 @@ export function walkWithScope(
     // the function's frame.
     const outerName = frame ? computedNameOf(n) : undefined
     if (outerName) rec(outerName, n)
-    if (frame) scopeStack.push(frame)
-    if (ts.isIdentifier(n)) visit(n, parent, isShadowed(n.text), isShadowed)
+    if (frame) scopeStack.push({ node: n, names: frame })
+    if (ts.isIdentifier(n)) visit(n, parent, isShadowed(n.text), isShadowed, scopeOf)
     ts.forEachChild(n, child => {
       if (child !== outerName) rec(child, n)
     })

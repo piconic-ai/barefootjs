@@ -16,6 +16,7 @@
  */
 
 import { freeIdentifiers, mapParsedExpr, type ParsedExpr } from './expression-parser.ts'
+import { resolveStaticConstBinding } from './augment-inherited-props.ts'
 import type { ConstantInfo } from './types.ts'
 
 /**
@@ -170,12 +171,10 @@ export function isFullyStaticLiteral(expr: ParsedExpr): boolean {
 
 /**
  * Shared loop-source resolution for `renderLoop` across adapters: the loop
- * array is either an inline array-literal, or a bare identifier naming a
- * local const — module-scope or function-scope alike (#2946) — whose
- * initializer evaluates statically. The only exclusions are (1) a name the
- * enclosing loop scope already binds (`isNameShadowed`), (2) a const flagged
- * `mutatedAfterDeclaration` (#2910 — its initializer is a stale snapshot,
- * not the const's current value), and (3) a non-literal initializer.
+ * array is either an inline array literal or a bare identifier naming a
+ * stable module or component binding (#2946) with a static initializer.
+ * The binding lookup excludes names the enclosing loop scope shadows and
+ * bindings whose initializer cannot describe their current value (#2910).
  *
  * Module-scope consts used to be excluded outright on the theory that an
  * existing, separate seeding path already handled them — but that path
@@ -197,9 +196,8 @@ export function resolveStaticLoopSource(
   if (!arrayParsed) return null
   let target = arrayParsed
   if (arrayParsed.kind === 'identifier') {
-    if (opts?.isNameShadowed?.(arrayParsed.name)) return null
-    const local = localConstants?.find(c => c.name === arrayParsed.name)
-    if (!local?.parsed || local.mutatedAfterDeclaration) return null
+    const local = resolveStaticConstBinding(arrayParsed.name, localConstants, opts?.isNameShadowed ?? (() => false))
+    if (!local?.parsed) return null
     target = local.parsed
   }
   const resolved = evaluateStaticLiteral(target)

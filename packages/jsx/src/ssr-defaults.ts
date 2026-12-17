@@ -30,6 +30,7 @@
 // `undef`, which Mojo renders as empty string).
 
 import ts from 'typescript'
+import { hasStableRenderValue } from './stable-render-binding.ts'
 import { extractFreeIdentifiersFromNode, unwrapJsxTransparent } from './analyzer.ts'
 import { resolveGetterAliases, collectAliasableGetterNames } from './ir-to-client-js/csr-substitute.ts'
 import { resolveBodyDestructuredPropAliases, templatePropReadParams } from './props-binding.ts'
@@ -237,7 +238,7 @@ function componentEvalScope(metadata: IRMetadata, bindings: Record<string, EvalR
     if (c.isModule && c.shadowedInComponent) delete bindings[c.name]
   }
   for (const c of constants) {
-    if (c.isModule || c.value === undefined || c.declarationKind !== 'const' || c.mutatedAfterDeclaration) continue
+    if (c.isModule || c.value === undefined || !hasStableRenderValue(c)) continue
     // A function-valued const is not its return value; a call of it is (`calls`).
     if (propsLike.has(c.name) || c.isFunctionValue) continue
     if (c.containsArrow && !functionsOnlyAsObjectMembers(c.value)) continue
@@ -382,7 +383,7 @@ function moduleSeedBindings(metadata: IRMetadata, strict: boolean, vocabulary: V
   // depend on signals/props and are evaluated lazily elsewhere).
   for (const c of metadata.localConstants ?? []) {
     if (!c.isModule || c.value === undefined) continue
-    if (strict && ((c.declarationKind ?? 'const') !== 'const' || c.mutatedAfterDeclaration)) continue
+    if (!hasStableRenderValue(c)) continue
     if (c.name in bindings) continue
     const v = tryStaticEval(c.value, { strict, ...vocabulary.module, bindings, propsLike })
     if (v !== UNRESOLVED) bindings[c.name] = v

@@ -411,9 +411,9 @@ function compileMultipleComponents(
   // would corrupt multi-line declarations (repeated `})` lines collapse).
   // So dedup at the TOP-LEVEL-STATEMENT level via a TS parse of each block
   // — the repo-wide idiom for splitting emitted source (never regex/line
-  // matching). Identical statements re-collected across components dedup
-  // to their first occurrence, preserving source order.
-  const moduleStatementSeen = new Set<string>()
+  // matching). Match each occurrence across the component blocks, preserving
+  // repeated writes in the source.
+  const moduleStatementCounts = new Map<string, number>()
   const moduleStatementsOrdered: string[] = []
   const collectModuleStatements = (block: string): void => {
     const sf = ts.createSourceFile(
@@ -423,10 +423,13 @@ function compileMultipleComponents(
       /* setParentNodes */ false,
       ts.ScriptKind.TSX,
     )
+    const counts = new Map<string, number>()
     for (const stmt of sf.statements) {
       const text = stmt.getText(sf)
-      if (moduleStatementSeen.has(text)) continue
-      moduleStatementSeen.add(text)
+      const count = (counts.get(text) ?? 0) + 1
+      counts.set(text, count)
+      if (count <= (moduleStatementCounts.get(text) ?? 0)) continue
+      moduleStatementCounts.set(text, count)
       moduleStatementsOrdered.push(text)
     }
   }
@@ -722,6 +725,7 @@ export function buildMetadata(
     effects: ctx.effects,
     onMounts: ctx.onMounts,
     initStatements: ctx.initStatements,
+    moduleWriteStatements: ctx.moduleWriteStatements,
     imports: ctx.imports,
     // `templateImports` is the raw import list adapters consider for SSR
     // re-emission. Adapters that re-emit imports (Hono, test) call

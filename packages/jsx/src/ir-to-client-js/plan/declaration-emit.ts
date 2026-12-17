@@ -12,10 +12,11 @@
  * line per declaration without inspecting `ctx`.
  */
 
+import type { ConstantInfo } from '../../types.ts'
+
 export interface ConstantEmitPlan {
   kind: 'constant'
-  /** Declaration keyword — `const` | `let` | `var`. */
-  keyword: 'const' | 'let' | 'var'
+  keyword: ConstantInfo['declarationKind'] | 'var'
   name: string
   /** Initializer expression. `null` when emitting a bare `let X` placeholder. */
   valueExpr: string | null

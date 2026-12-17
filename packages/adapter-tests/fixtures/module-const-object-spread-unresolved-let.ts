@@ -1,7 +1,7 @@
 import { createFixture } from '../src/types'
 
 /**
- * #3944: the source is a `let`, which a later assignment may change, `{ ...S }`.
+ * #3944: the spread source is a `let` that can be reassigned.
  *
  * A module-const object built with a spread of a source Phase 1 cannot expand
  * has no value a template can compute: the template receives the props, not
@@ -15,6 +15,7 @@ export const fixture = createFixture({
   escapes: [{ kind: 'client-directive', fixture: 'module-const-object-spread-unresolved-client' }],
   source: `
 let S = { k: 'v' }
+export function setSource(value: typeof S) { S = value }
 const B = { ...S }
 export function ModuleConstObjectSpreadUnresolvedLet() {
   return <p>{B.k}</p>

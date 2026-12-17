@@ -328,6 +328,7 @@
               "const-object-spread-unresolved",
               "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
@@ -373,6 +374,7 @@
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
               "destructure-default-reads-component-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
@@ -432,6 +434,7 @@
               "loop-row-child-scalar-row-nested-component",
               "loop-row-dynamic-jsx-prop",
               "loop-row-key-outer-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "nested-loop-row-child-own-child-no-rebuild",
@@ -486,6 +489,7 @@
               "const-object-spread-unresolved",
               "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
@@ -532,6 +536,7 @@
               "const-object-spread-unresolved",
               "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
@@ -578,6 +583,7 @@
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
               "destructure-default-reads-component-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
@@ -624,6 +630,7 @@
               "const-object-spread-unresolved",
               "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
@@ -670,6 +677,7 @@
               "const-object-spread-unresolved",
               "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
@@ -716,6 +724,7 @@
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
               "destructure-default-reads-component-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
@@ -831,6 +840,7 @@
               "const-object-spread-unresolved",
               "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
@@ -876,6 +886,7 @@
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
               "destructure-default-reads-component-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
@@ -935,6 +946,7 @@
               "loop-row-child-scalar-row-nested-component",
               "loop-row-dynamic-jsx-prop",
               "loop-row-key-outer-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "nested-loop-row-child-own-child-no-rebuild",
@@ -989,6 +1001,7 @@
               "const-object-spread-unresolved",
               "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
@@ -1035,6 +1048,7 @@
               "const-object-spread-unresolved",
               "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
@@ -1081,6 +1095,7 @@
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
               "destructure-default-reads-component-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
@@ -1127,6 +1142,7 @@
               "const-object-spread-unresolved",
               "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
@@ -1173,6 +1189,7 @@
               "const-object-spread-unresolved",
               "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
@@ -1219,6 +1236,7 @@
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
               "destructure-default-reads-component-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
@@ -1462,6 +1480,7 @@
               "const-object-spread-unresolved",
               "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
@@ -1507,6 +1526,7 @@
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
               "destructure-default-reads-component-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
@@ -1566,6 +1586,7 @@
               "loop-row-child-scalar-row-nested-component",
               "loop-row-dynamic-jsx-prop",
               "loop-row-key-outer-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "nested-loop-row-child-own-child-no-rebuild",
@@ -1620,6 +1641,7 @@
               "const-object-spread-unresolved",
               "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
@@ -1666,6 +1688,7 @@
               "const-object-spread-unresolved",
               "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
@@ -1712,6 +1735,7 @@
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
               "destructure-default-reads-component-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
@@ -1758,6 +1782,7 @@
               "const-object-spread-unresolved",
               "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
@@ -1804,6 +1829,7 @@
               "const-object-spread-unresolved",
               "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
@@ -1850,6 +1876,7 @@
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
               "destructure-default-reads-component-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
@@ -3117,6 +3144,7 @@
               "const-object-spread-unresolved",
               "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
@@ -3159,6 +3187,7 @@
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
               "destructure-default-reads-component-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
@@ -3215,6 +3244,7 @@
               "loop-row-child-scalar-row-nested-component",
               "loop-row-dynamic-jsx-prop",
               "loop-row-key-outer-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "nested-loop-row-child-own-child-no-rebuild",
@@ -3269,6 +3299,7 @@
               "const-object-spread-unresolved",
               "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
@@ -3312,6 +3343,7 @@
               "const-object-spread-unresolved",
               "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
@@ -3355,6 +3387,7 @@
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
               "destructure-default-reads-component-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
@@ -3398,6 +3431,7 @@
               "const-object-spread-unresolved",
               "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
@@ -3441,6 +3475,7 @@
               "const-object-spread-unresolved",
               "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
@@ -3484,6 +3519,7 @@
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
               "destructure-default-reads-component-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
@@ -3596,6 +3632,7 @@
               "const-object-spread-unresolved",
               "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
@@ -3641,6 +3678,7 @@
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
               "destructure-default-reads-component-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
@@ -3700,6 +3738,7 @@
               "loop-row-child-scalar-row-nested-component",
               "loop-row-dynamic-jsx-prop",
               "loop-row-key-outer-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "nested-loop-row-child-own-child-no-rebuild",
@@ -3754,6 +3793,7 @@
               "const-object-spread-unresolved",
               "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
@@ -3800,6 +3840,7 @@
               "const-object-spread-unresolved",
               "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
@@ -3846,6 +3887,7 @@
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
               "destructure-default-reads-component-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
@@ -3892,6 +3934,7 @@
               "const-object-spread-unresolved",
               "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
@@ -3938,6 +3981,7 @@
               "const-object-spread-unresolved",
               "derived-seed-filter-predicate",
               "destructure-default-reads-component-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
@@ -3984,6 +4028,7 @@
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
               "destructure-default-reads-component-state",
+              "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
@@ -19841,6 +19886,2206 @@
           }
         }
       },
+      "module-let-pushed-array-loop": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        }
+      },
+      "module-let-reassigned-array-loop": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        }
+      },
+      "module-let-reassigned-const-read-alias": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        }
+      },
+      "module-let-reassigned-const-read-assigned-destination": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        }
+      },
+      "module-let-reassigned-const-read-attribute": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        }
+      },
+      "module-let-reassigned-const-read-chain": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        }
+      },
+      "module-let-reassigned-const-read-child": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        }
+      },
+      "module-let-reassigned-const-read-condition": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        }
+      },
+      "module-let-reassigned-const-read-delete": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        }
+      },
+      "module-let-reassigned-const-read-destructured-alias": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        }
+      },
+      "module-let-reassigned-const-read-destructuring-write": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        }
+      },
+      "module-let-reassigned-const-read-escape": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        }
+      },
+      "module-let-reassigned-const-read-exported-class": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        }
+      },
+      "module-let-reassigned-const-read-map-key": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        }
+      },
+      "module-let-reassigned-const-read-object": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        }
+      },
+      "module-let-reassigned-const-read-populated-slot": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        }
+      },
+      "module-let-reassigned-const-read-reassigned-alias": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        }
+      },
+      "module-let-reassigned-const-read-text": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        }
+      },
+      "module-let-reassigned-const-read-values-alias": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        }
+      },
+      "module-let-reassigned-const-read-values-callback": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "module-let-reassigned-const-read"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        }
+      },
       "namespace-import-primitive": {
         "blade": {
           "kind": "refusal",
@@ -30446,6 +32691,86 @@
         "description": "a zero-param module helper reading module object, array and number consts renders on a client mount…",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/module-helper-reads-module-const-values.ts"
       },
+      "module-let-pushed-array-loop": {
+        "description": "pushing to a module array let invalidates its initializer as a loop source",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/module-let-pushed-array-loop.ts"
+      },
+      "module-let-reassigned-array-loop": {
+        "description": "reassigning a module array let invalidates its initializer as a loop source",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/module-let-reassigned-array-loop.ts"
+      },
+      "module-let-reassigned-const-read-alias": {
+        "description": "a write through a module alias invalidates the original object",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/module-let-reassigned-const-read-alias.ts"
+      },
+      "module-let-reassigned-const-read-assigned-destination": {
+        "description": "Object.assign stores a shared member on an existing module binding",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/module-let-reassigned-const-read-assigned-destination.ts"
+      },
+      "module-let-reassigned-const-read-attribute": {
+        "description": "a const snapshots a reassigned module let for an attribute read",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/module-let-reassigned-const-read-attribute.ts"
+      },
+      "module-let-reassigned-const-read-chain": {
+        "description": "a chain of consts snapshots a reassigned module let",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/module-let-reassigned-const-read-chain.ts"
+      },
+      "module-let-reassigned-const-read-child": {
+        "description": "a server child input reads a const declared after a module let changes",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/module-let-reassigned-const-read-child.ts"
+      },
+      "module-let-reassigned-const-read-condition": {
+        "description": "a const snapshots a reassigned module let for a condition",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/module-let-reassigned-const-read-condition.ts"
+      },
+      "module-let-reassigned-const-read-delete": {
+        "description": "a module initializer deletes a property before markup reads it",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/module-let-reassigned-const-read-delete.ts"
+      },
+      "module-let-reassigned-const-read-destructured-alias": {
+        "description": "a module destructure aliases a nested object modified during initialization",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/module-let-reassigned-const-read-destructured-alias.ts"
+      },
+      "module-let-reassigned-const-read-destructuring-write": {
+        "description": "a module destructuring assignment writes a member of a literal object",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/module-let-reassigned-const-read-destructuring-write.ts"
+      },
+      "module-let-reassigned-const-read-escape": {
+        "description": "a module object passed to an opaque call can be changed before render",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/module-let-reassigned-const-read-escape.ts"
+      },
+      "module-let-reassigned-const-read-exported-class": {
+        "description": "an exported class static initializer changes a folded module value",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/module-let-reassigned-const-read-exported-class.ts"
+      },
+      "module-let-reassigned-const-read-map-key": {
+        "description": "iteration over Map keys exposes a shared module member",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/module-let-reassigned-const-read-map-key.ts"
+      },
+      "module-let-reassigned-const-read-object": {
+        "description": "a module const member is read after a module initialization statement changes it",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/module-let-reassigned-const-read-object.ts"
+      },
+      "module-let-reassigned-const-read-populated-slot": {
+        "description": "a nested write follows a write that fills a previously empty module slot",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/module-let-reassigned-const-read-populated-slot.ts"
+      },
+      "module-let-reassigned-const-read-reassigned-alias": {
+        "description": "a reassigned alias exposes an object through a previously scalar member",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/module-let-reassigned-const-read-reassigned-alias.ts"
+      },
+      "module-let-reassigned-const-read-text": {
+        "description": "a const snapshots a reassigned module let for a text read",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/module-let-reassigned-const-read-text.ts"
+      },
+      "module-let-reassigned-const-read-values-alias": {
+        "description": "Object.values returns references to nested objects modified during module initialization",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/module-let-reassigned-const-read-values-alias.ts"
+      },
+      "module-let-reassigned-const-read-values-callback": {
+        "description": "an array callback mutates a shared member of a fresh values array",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/module-let-reassigned-const-read-values-callback.ts"
+      },
       "namespace-import-primitive": {
         "description": "A reactive primitive called through a namespace import refuses with BF013",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/namespace-import-primitive.ts"
@@ -32606,6 +34931,38 @@
         "xslate"
       ]
     },
+    "csr-module-initialization-write": {
+      "title": "CSR markup reads a module value changed during module initialization",
+      "kind": "silent",
+      "given": "client-rendered markup reads a reassigned module let through one or more consts, or an object member or array changed by module initialization",
+      "expected": "the text, attribute, condition, child input or loop uses the value JavaScript observes after the write",
+      "actual": "renders a stale or missing value",
+      "fixtures": [
+        "module-let-pushed-array-loop",
+        "module-let-reassigned-array-loop",
+        "module-let-reassigned-const-read-alias",
+        "module-let-reassigned-const-read-assigned-destination",
+        "module-let-reassigned-const-read-attribute",
+        "module-let-reassigned-const-read-chain",
+        "module-let-reassigned-const-read-child",
+        "module-let-reassigned-const-read-condition",
+        "module-let-reassigned-const-read-delete",
+        "module-let-reassigned-const-read-destructured-alias",
+        "module-let-reassigned-const-read-destructuring-write",
+        "module-let-reassigned-const-read-escape",
+        "module-let-reassigned-const-read-exported-class",
+        "module-let-reassigned-const-read-map-key",
+        "module-let-reassigned-const-read-object",
+        "module-let-reassigned-const-read-populated-slot",
+        "module-let-reassigned-const-read-reassigned-alias",
+        "module-let-reassigned-const-read-text",
+        "module-let-reassigned-const-read-values-alias",
+        "module-let-reassigned-const-read-values-callback"
+      ],
+      "adapters": [
+        "hono"
+      ]
+    },
     "csr-server-component-child-scope": {
       "title": "Client child of a no-directive component as a slot of its parent in a client-only render",
       "kind": "by-design",
@@ -33341,6 +35698,49 @@
         "pebble",
         "twig",
         "xslate"
+      ]
+    },
+    "module-let-reassigned-const-read": {
+      "title": "Markup reads a module value changed during module initialization",
+      "kind": "refusal",
+      "given": "markup reads a reassigned module let through one or more consts, or an object member or array changed by module initialization",
+      "expected": "the text, attribute, condition, child input or loop uses the value JavaScript observes after the write",
+      "actual": "the compiler refuses with BF101",
+      "fixtures": [
+        "module-let-pushed-array-loop",
+        "module-let-reassigned-array-loop",
+        "module-let-reassigned-const-read-alias",
+        "module-let-reassigned-const-read-assigned-destination",
+        "module-let-reassigned-const-read-attribute",
+        "module-let-reassigned-const-read-chain",
+        "module-let-reassigned-const-read-child",
+        "module-let-reassigned-const-read-condition",
+        "module-let-reassigned-const-read-delete",
+        "module-let-reassigned-const-read-destructured-alias",
+        "module-let-reassigned-const-read-destructuring-write",
+        "module-let-reassigned-const-read-escape",
+        "module-let-reassigned-const-read-exported-class",
+        "module-let-reassigned-const-read-map-key",
+        "module-let-reassigned-const-read-object",
+        "module-let-reassigned-const-read-populated-slot",
+        "module-let-reassigned-const-read-reassigned-alias",
+        "module-let-reassigned-const-read-text",
+        "module-let-reassigned-const-read-values-alias",
+        "module-let-reassigned-const-read-values-callback"
+      ],
+      "adapters": [
+        "blade",
+        "erb",
+        "go-template",
+        "jinja",
+        "minijinja",
+        "mojolicious",
+        "pebble",
+        "twig",
+        "xslate"
+      ],
+      "diagnostics": [
+        "BF101"
       ]
     },
     "module-record-values-reduction": {

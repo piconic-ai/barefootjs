@@ -17,6 +17,7 @@
  * computes without an emitter.
  */
 
+import { hasStableRenderValue } from './stable-render-binding.ts'
 import { resolveStaticConstBinding } from './augment-inherited-props.ts'
 import { exprToString, type ObjectLiteralProperty, type ParsedExpr } from './expression-parser.ts'
 import { literalMemberIndex } from './literal-member-index.ts'
@@ -257,7 +258,7 @@ function flattenObjectSpreads(
   constants: StaticConstants,
   inModule: boolean,
   depth = 0,
-): ParsedExpr {
+): SpreadSource['literal'] {
   if (!literal.properties.some(p => p.kind === 'spread')) return literal
   const properties: ObjectLiteralProperty[] = []
   for (const p of literal.properties) {
@@ -296,23 +297,24 @@ function spreadSourceLiteral(
   depth: number,
 ): SpreadSource | null {
   if (depth >= MAX_SPREAD_DEPTH) return null
-  if (expr.kind === 'identifier') {
-    const name = expr.name
-    const source = inModule
-      ? (constants ?? []).find(c => c.isModule && c.name === name)
-      : resolveStaticConstBinding(name, constants, () => false)
-    if (!source || source.declarationKind !== 'const' || source.mutatedAfterDeclaration) return null
-    if (source.parsed?.kind !== 'object-literal') return null
-    const flat = flattenObjectSpreads(source.parsed, constants, source.isModule === true, depth + 1)
-    return flat.kind === 'object-literal' ? { literal: flat, inModule: source.isModule === true } : null
-  }
-  const key = expr.kind === 'member' ? expr.property : expr.kind === 'index-access' ? staticIndexKey(expr.index) : null
-  if (key === null || (expr.kind !== 'member' && expr.kind !== 'index-access')) return null
+  if (expr.kind === 'identifier') return spreadSourceBinding(expr.name, constants, inModule, depth)
+  if (expr.kind !== 'member' && expr.kind !== 'index-access') return null
+  const key = expr.kind === 'member' ? expr.property : staticIndexKey(expr.index)
+  if (key === null) return null
   const base = spreadSourceLiteral(expr.object, constants, inModule, depth + 1)
-  const read = base ? readObjectMember(base.literal.properties, key) : null
-  if (!base || read?.kind !== 'value' || read.expr.kind !== 'object-literal') return null
-  const flat = flattenObjectSpreads(read.expr, constants, base.inModule, depth + 1)
-  return flat.kind === 'object-literal' ? { literal: flat, inModule: base.inModule } : null
+  if (!base) return null
+  const read = readObjectMember(base.literal.properties, key)
+  if (read?.kind !== 'value' || read.expr.kind !== 'object-literal') return null
+  return { literal: flattenObjectSpreads(read.expr, constants, base.inModule, depth + 1), inModule: base.inModule }
+}
+
+function spreadSourceBinding(name: string, constants: StaticConstants, inModule: boolean, depth: number): SpreadSource | null {
+  const source = inModule
+    ? constants?.find(c => c.isModule && c.name === name && hasStableRenderValue(c))
+    : resolveStaticConstBinding(name, constants, () => false)
+  if (source?.parsed?.kind !== 'object-literal') return null
+  const moduleBinding = source.isModule === true
+  return { literal: flattenObjectSpreads(source.parsed, constants, moduleBinding, depth + 1), inModule: moduleBinding }
 }
 
 /**
