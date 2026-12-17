@@ -16596,6 +16596,20 @@
         "text"
       ]
     },
+    "module-const-sorted-values": {
+      "kinds": [
+        "identifier",
+        "literal",
+        "member",
+        "object-literal"
+      ],
+      "axes": [
+        "literal:number"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
     "module-function-helper-chain": {
       "kinds": [
         "call",
@@ -17289,6 +17303,20 @@
         "text"
       ]
     },
+    "module-let-reassigned-const-read-reassigned-alias": {
+      "kinds": [
+        "identifier",
+        "literal",
+        "member",
+        "object-literal"
+      ],
+      "axes": [
+        "literal:number"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
     "module-let-reassigned-const-read-text": {
       "kinds": [
         "identifier",
@@ -17303,6 +17331,21 @@
     },
     "module-let-reassigned-const-read-values-alias": {
       "kinds": [
+        "identifier",
+        "literal",
+        "member",
+        "object-literal"
+      ],
+      "axes": [
+        "literal:number"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "module-let-reassigned-const-read-values-callback": {
+      "kinds": [
+        "call",
         "identifier",
         "literal",
         "member",
