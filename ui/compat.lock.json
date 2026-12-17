@@ -22178,6 +22178,125 @@
           ]
         }
       },
+      "nested-arrow-destructured-capture": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "callback-outside-evaluator"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "nested-arrow-destructured-capture-client"
+          }
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "callback-outside-evaluator"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "nested-arrow-destructured-capture-client"
+          }
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "callback-outside-evaluator"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "nested-arrow-destructured-capture-client"
+          }
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "callback-outside-evaluator"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "nested-arrow-destructured-capture-client"
+          }
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "callback-outside-evaluator"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "nested-arrow-destructured-capture-client"
+          }
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "callback-outside-evaluator"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "nested-arrow-destructured-capture-client"
+          }
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "callback-outside-evaluator"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "nested-arrow-destructured-capture-client"
+          }
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "callback-outside-evaluator"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "nested-arrow-destructured-capture-client"
+          }
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "callback-outside-evaluator"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "nested-arrow-destructured-capture-client"
+          }
+        }
+      },
       "nested-loop-child-component-rest-own-child": {
         "go-template": {
           "kind": "refusal",
@@ -32775,6 +32894,10 @@
         "description": "A reactive primitive called through a namespace import refuses with BF013",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/namespace-import-primitive.ts"
       },
+      "nested-arrow-destructured-capture": {
+        "description": "An arrow stored in a memo projection reads the row id even with a same-named prop",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/nested-arrow-destructured-capture.ts"
+      },
       "nested-loop-child-component-rest-own-child": {
         "description": "A child-component loop inside another loop's row renders a row component that spreads a rest object…",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/nested-loop-child-component-rest-own-child.ts"
@@ -33703,6 +33826,10 @@
         "description": "a /* @client */ computed read of a const with an unresolved spread defers to the browser",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/module-const-object-spread-unresolved-computed-client.ts"
       },
+      "nested-arrow-destructured-capture-client": {
+        "description": "A client-deferred memo read calls the arrow that captures the row id",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/nested-arrow-destructured-capture-client.ts"
+      },
       "nested-loop-child-component-rest-own-child-client": {
         "description": "/* @client */ twin of nested-loop-child-component-rest-own-child — the inner loop renders in the…",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/nested-loop-child-component-rest-own-child-client.ts"
@@ -34437,7 +34564,7 @@
     "callback-outside-evaluator": {
       "title": "A higher-order callback outside the template evaluator",
       "kind": "refusal",
-      "given": "a `.sort` / `.map` / `.filter` / `.reduce` callback (or reduce seed) the template evaluator cannot model: an unlowered method call, a string-method predicate, a predicate only a native form lowers whose nested callback reads its index, a comparator outside the sort descriptor, a non-literal seed",
+      "given": "a `.sort` / `.map` / `.filter` / `.reduce` callback (or reduce seed) the template evaluator cannot model: an unlowered method call, a standalone arrow stored in a projected object, a string-method predicate, a predicate only a native form lowers whose nested callback reads its index, a comparator outside the sort descriptor, a non-literal seed",
       "expected": "the callback runs and its result renders in the server HTML",
       "actual": "the compiler refuses with BF101",
       "fixtures": [
@@ -34445,6 +34572,7 @@
         "filter-native-nested-index",
         "filter-opaque-predicate",
         "map-opaque-projection",
+        "nested-arrow-destructured-capture",
         "reduce-nonliteral-seed",
         "sort-opaque-comparator"
       ],

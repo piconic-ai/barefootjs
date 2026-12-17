@@ -1238,7 +1238,7 @@ function convertNode(node: ts.Node, outerRaw: string, nested = false): ParsedExp
           return unloweredFunction(raw, check.reason)
         }
       }
-      const syntheticParam = pickSyntheticParam(fieldMap, body)
+      const syntheticParam = pickSyntheticParam(fieldMap, body, restName)
       const rewritten = substituteDestructuredFields(body, fieldMap, syntheticParam, restName)
       return finishArrow(node, raw, { kind: 'arrow', params: [syntheticParam], body: rewritten, ...callKind })
     }
@@ -1829,12 +1829,8 @@ function findImpureDefaultNode(expr: ParsedExpr): string | null {
  *
  * Recurses into nested arrow / higher-order bodies (lexical capture
  * still uses the outer `restName`), but short-circuits when an
- * inner callback's param shadows `restName` — the inner reference
- * is then a different binding, and walking it would emit a
- * spurious BF021 (#1532 review). `substituteDestructuredFields`
- * does NOT recurse through arrows, so the validator's "refuse all
- * remaining rest references in arrow bodies" stance keeps the
- * substitution path total.
+ * inner callback's param shadows `restName`. Parameter defaults and the
+ * callback body use the same shadowing rules as substitution.
  */
 function validateRestUsage(
   expr: ParsedExpr,
@@ -1845,97 +1841,20 @@ function validateRestUsage(
   let collision: string | null = null
   let methodCall: string | null = null
 
-  const walk = (e: ParsedExpr): void => {
-    if (valueUse || collision !== null || methodCall !== null) return
-    switch (e.kind) {
-      case 'identifier':
-        if (e.name === restName) valueUse = true
-        return
-      case 'member':
-        // Static `restName.X` is the only shape we can lower.
-        // Computed `restName[k]` needs runtime evaluation of `k`
-        // against the residual object — refuse as value-use.
-        if (e.object.kind === 'identifier' && e.object.name === restName) {
-          if (e.computed) {
-            valueUse = true
-            return
-          }
-          if (excludedTopKeys.has(e.property)) {
-            collision = e.property
-          }
-          return
-        }
-        walk(e.object)
-        return
-      case 'index-access':
-        // `restName[k]` reaches the identifier case through `object`: a read of the residual object at a runtime key.
-        ;[e.object, e.index].forEach(walk)
-        return
-      case 'call':
-        // `restName.foo(...)` method call — the substitution rewrites
-        // `restName.foo` to `_t.foo`, but JS evaluates the call with
-        // `this` bound to the member receiver (`restName` vs `_t`),
-        // and the residual object also excludes consumed keys. So
-        // the lowering would change observable semantics in two
-        // independent ways. Refuse with a dedicated message rather
-        // than silently rewriting (#1532 review).
-        if (
-          e.callee.kind === 'member' &&
-          !e.callee.computed &&
-          e.callee.object.kind === 'identifier' &&
-          e.callee.object.name === restName
-        ) {
-          methodCall = e.callee.property
-          return
-        }
-        walk(e.callee)
-        for (const a of e.args) walk(a)
-        return
-      case 'binary':
-      case 'logical':
-        walk(e.left)
-        walk(e.right)
-        return
-      case 'unary':
-        walk(e.argument)
-        return
-      case 'conditional':
-        walk(e.test)
-        walk(e.consequent)
-        walk(e.alternate)
-        return
-      case 'template-literal':
-        for (const part of e.parts) {
-          if (part.type === 'expression') walk(part.expr)
-        }
-        return
-      case 'arrow':
-        // Inner arrow that re-uses `restName` as one of its own
-        // parameters shadows the outer rest binding — references inside
-        // its body belong to the inner param, not us (#1532 review).
-        if (e.params.includes(restName)) return
-        walk(e.body)
-        return
-      case 'array-literal':
-        for (const el of e.elements) walk(el)
-        return
-      case 'array-method':
-        walk(e.object)
-        for (const a of e.args) walk(a)
-        if (e.method === 'flat' && e.depthExpr) walk(e.depthExpr)
-        return
-      case 'object-literal':
-        // Substitution rewrites a read inside a property value or a spread
-        // source, so the same guards apply there.
-        objectLiteralOperands(e.properties).forEach(walk)
-        return
-      case 'literal':
-      case 'unsupported':
-        return
+  mapParsedExpr(expr, (e, enclosing) => {
+    if (valueUse || collision !== null || methodCall !== null || enclosing.has(restName)) return e
+    if (e.kind === 'identifier' && e.name === restName) valueUse = true
+    if (isRestMember(e, restName)) {
+      if (e.computed) valueUse = true
+      else if (excludedTopKeys.has(e.property)) collision = e.property
+      return e
     }
-  }
-
-  walk(expr)
+    if (e.kind === 'call' && isRestMember(e.callee, restName) && !e.callee.computed) {
+      // Replacing the receiver would change `this` and bypass the excluded keys.
+      methodCall = e.callee.property
+    }
+    return null
+  })
 
   if (collision !== null) {
     // Phrase the diagnostic in terms of the SOURCE key being consumed
@@ -1970,17 +1889,15 @@ function validateRestUsage(
  * with anything the body might reference — a `_t` already on the body
  * (e.g. a signal getter) would silently capture into the rewrite.
  *
- * Start with `_t` and add underscores until no collision exists. The
- * candidate set is "every name the destructure introduced" + "every
- * identifier referenced inside the body" (collectIdentifiers). Both
- * are reachable from the local rewrite context, so we avoid all of
- * them up-front rather than risk a runtime bug from a missed name.
+ * Start with `_t` and add underscores until the name avoids original
+ * references and destructured bindings. Reserve nested parameters at
+ * each rewritten read too, so they cannot shadow the synthetic receiver.
  * For nested destructure the map's keys are still just the
  * locally-introduced leaf names — intermediate property names
  * (`user` in `{ user: { name } }`) are consumed in the path and
  * never bound in scope, so they don't need collision avoidance.
  */
-function pickSyntheticParam(fieldMap: Map<string, DestructureBinding>, body: ParsedExpr): string {
+function pickSyntheticParam(fieldMap: Map<string, DestructureBinding>, body: ParsedExpr, restName?: string): string {
   const used = new Set<string>(fieldMap.keys())
   collectIdentifiers(body, used)
   // Default expressions (`{ name = otherVar }`) become part of the
@@ -1990,6 +1907,13 @@ function pickSyntheticParam(fieldMap: Map<string, DestructureBinding>, body: Par
   for (const entry of fieldMap.values()) {
     if (entry.defaultExpr) collectIdentifiers(entry.defaultExpr, used)
   }
+  mapParsedExpr(body, (e, enclosing) => {
+    const field = e.kind === 'identifier' && fieldMap.has(e.name) && !enclosing.has(e.name)
+    const rest = restName !== undefined && !enclosing.has(restName) && isRestMember(e, restName)
+    if (field || rest) for (const param of enclosing) used.add(param)
+    if (e.kind === 'identifier' && !enclosing.has(e.name)) used.add(e.name)
+    return null
+  })
   let name = '_t'
   while (used.has(name)) name = name + '_'
   return name
@@ -2067,114 +1991,37 @@ function rewriteObjectProperties(properties: ObjectLiteralProperty[], walk: (exp
   })
 }
 
-/**
- * Rewrite a parsed body that referenced destructured names (`done`)
- * into the equivalent dotted-access form against a synthetic param
- * (`_t.done`). Identifiers not in `fieldMap` are left alone — they're
- * either closure captures (signals, props) or already-synthetic names.
- *
- * When `restName` is set, `restName.X` member access is rewritten to
- * `syntheticParam.X` (#1532). The caller has already validated that
- * every reference to `restName` in the body is a static
- * `restName.X` shape and `X` does not collide with `fieldMap`, so
- * this walk just rewires the object position.
- */
+function isRestMember(expr: ParsedExpr, restName: string): expr is Extract<ParsedExpr, { kind: 'member' }> {
+  return expr.kind === 'member' && expr.object.kind === 'identifier' && expr.object.name === restName
+}
+
+function destructuredFieldAccess(entry: DestructureBinding, receiver: ParsedExpr): ParsedExpr {
+  let node = receiver
+  for (const segment of entry.path) {
+    node = { kind: 'member', object: node, property: segment, computed: false, optional: false }
+  }
+  return entry.defaultExpr ? { kind: 'logical', op: '??', left: node, right: entry.defaultExpr } : node
+}
+
+/** Lower destructured reads that remain visible under nested function parameters. */
 function substituteDestructuredFields(
   expr: ParsedExpr,
   fieldMap: Map<string, DestructureBinding>,
   syntheticParam: string,
   restName?: string,
 ): ParsedExpr {
-  const walk = (e: ParsedExpr): ParsedExpr => {
-    switch (e.kind) {
-      case 'identifier': {
-        const entry = fieldMap.get(e.name)
-        if (entry === undefined) return e
-        // Build `<syntheticParam>.<path[0]>.<path[1]>…` as a left-leaning
-        // chain of `member` nodes. Single-level destructure produces a
-        // one-hop chain identical to the pre-#1530 shape.
-        let node: ParsedExpr = { kind: 'identifier', name: syntheticParam }
-        for (const segment of entry.path) {
-          node = { kind: 'member', object: node, property: segment, computed: false, optional: false }
-        }
-        // Default value (#1531): wrap the accessor in `?? <default>` so
-        // a missing field falls back to the user-supplied literal /
-        // expression. Adapters already lower `??` through the standard
-        // logical-operator path, so no per-target work is needed.
-        if (entry.defaultExpr) {
-          return { kind: 'logical', op: '??', left: node, right: entry.defaultExpr }
-        }
-        return node
-      }
-      case 'call':
-        return { kind: 'call', callee: walk(e.callee), args: e.args.map(walk), optional: e.optional }
-      case 'member':
-        if (
-          restName !== undefined &&
-          e.object.kind === 'identifier' &&
-          e.object.name === restName &&
-          !e.computed
-        ) {
-          return {
-            kind: 'member',
-            object: { kind: 'identifier', name: syntheticParam },
-            property: e.property,
-            computed: false,
-            optional: e.optional,
-          }
-        }
-        return { kind: 'member', object: walk(e.object), property: e.property, computed: e.computed, optional: e.optional }
-      case 'index-access':
-        return { kind: 'index-access', object: walk(e.object), index: walk(e.index), optional: e.optional }
-      case 'binary':
-        return { kind: 'binary', op: e.op, left: walk(e.left), right: walk(e.right) }
-      case 'logical':
-        return { kind: 'logical', op: e.op, left: walk(e.left), right: walk(e.right) }
-      case 'unary':
-        return { kind: 'unary', op: e.op, argument: walk(e.argument) }
-      case 'conditional':
-        return { kind: 'conditional', test: walk(e.test), consequent: walk(e.consequent), alternate: walk(e.alternate) }
-      case 'template-literal':
-        return {
-          kind: 'template-literal',
-          parts: e.parts.map(p =>
-            p.type === 'expression' ? { type: 'expression', expr: walk(p.expr) } : p,
-          ),
-        }
-      case 'arrow':
-        // A nested arrow inside the predicate body shadows the outer
-        // param (a higher-order callback like `.sort(cmp)` / `.filter(p)`
-        // reaches here as the arrow argument of a generic `call`). Leave
-        // it alone — its comparator/predicate references its own params,
-        // never the enclosing destructure. Skipping the rewrite is the
-        // conservative choice; worst case the adapter emits BF101.
-        return e
-      case 'array-literal':
-        return { kind: 'array-literal', elements: e.elements.map(walk) }
-      case 'array-method':
-        if (e.method === 'flat') {
-          // `flatDepth` is a normalised literal — no destructure refs to
-          // substitute. `depthExpr` (a dynamic depth) DOES need the same
-          // substitution as any other value position.
-          return {
-            kind: 'array-method',
-            method: 'flat',
-            object: walk(e.object),
-            args: [],
-            flatDepth: e.flatDepth,
-            ...(e.depthExpr ? { depthExpr: walk(e.depthExpr) } : {}),
-          }
-        }
-        return { kind: 'array-method', method: e.method, object: walk(e.object), args: e.args.map(walk) }
-      case 'literal':
-      case 'regex':
-      case 'unsupported':
-        return e
-      case 'object-literal':
-        return { ...e, properties: rewriteObjectProperties(e.properties, walk) }
+  const receiver: ParsedExpr = { kind: 'identifier', name: syntheticParam }
+  return mapParsedExpr(expr, (e, enclosing) => {
+    if (e.kind === 'identifier' && !enclosing.has(e.name)) {
+      const entry = fieldMap.get(e.name)
+      return entry ? destructuredFieldAccess(entry, receiver) : null
     }
-  }
-  return walk(expr)
+    // Validation already checked the residual object's excluded keys and uses.
+    if (restName !== undefined && !enclosing.has(restName) && isRestMember(e, restName) && !e.computed) {
+      return { ...e, object: receiver }
+    }
+    return null
+  })
 }
 
 /** Binary and prefix operator tokens always have a fixed spelling in the TypeScript grammar. */
@@ -3028,8 +2875,7 @@ function isBareCallOf(e: Extract<ParsedExpr, { kind: 'call' }>, name: string, en
  * unsound to inline non-hygienically, so the caller refuses with
  * {@link CAPTURE_BLOCK_REASON}. A nested arrow parameter that shadows `name`
  * leaves that inner reference untouched (it is the parameter, not the binding).
- * Mirrors the structural walk of `substituteDestructuredFields`; every
- * `ParsedExpr` kind is handled so a new kind surfaces as a compile error here.
+ * Shares the scope-aware walk with `substituteDestructuredFields`.
  *
  * Exported for `computeSsrSeedPlan` (`ssr-seed-plan.ts`), which reuses this
  * SAME let-inline step to resolve a signal/memo initializer through
@@ -3066,83 +2912,23 @@ export function inlineBinding(
     return false
   }
 
-  const walkCall = (e: Extract<ParsedExpr, { kind: 'call' }>, enclosing: ReadonlySet<string>): ParsedExpr => {
-    if (callBody && isBareCallOf(e, name, enclosing)) return capturesValueFree(enclosing) ? e : callBody
-    return { kind: 'call', callee: walk(e.callee, enclosing), args: e.args.map(a => walk(a, enclosing)), optional: e.optional }
-  }
-
-  const walk = (e: ParsedExpr, enclosing: ReadonlySet<string>): ParsedExpr => {
-    switch (e.kind) {
-      case 'identifier': {
-        if (e.name !== name) return e
-        // Shadowed by an enclosing callback param → this is the parameter, not
-        // the binding; leave it.
-        if (enclosing.has(e.name)) return e
-        return capturesValueFree(enclosing) ? e : value
-      }
-      case 'call':
-        return walkCall(e, enclosing)
-      case 'member':
-        return { kind: 'member', object: walk(e.object, enclosing), property: e.property, computed: e.computed, optional: e.optional }
-      case 'index-access':
-        return { kind: 'index-access', object: walk(e.object, enclosing), index: walk(e.index, enclosing), optional: e.optional }
-      case 'binary':
-        return { kind: 'binary', op: e.op, left: walk(e.left, enclosing), right: walk(e.right, enclosing) }
-      case 'logical':
-        return { kind: 'logical', op: e.op, left: walk(e.left, enclosing), right: walk(e.right, enclosing) }
-      case 'unary':
-        return { kind: 'unary', op: e.op, argument: walk(e.argument, enclosing) }
-      case 'conditional':
-        return { kind: 'conditional', test: walk(e.test, enclosing), consequent: walk(e.consequent, enclosing), alternate: walk(e.alternate, enclosing) }
-      case 'template-literal':
-        return {
-          kind: 'template-literal',
-          parts: e.parts.map(p =>
-            p.type === 'expression' ? { type: 'expression', expr: walk(p.expr, enclosing) } : p,
-          ),
-        }
-      case 'arrow': {
-        const innerEnclosing = e.params.length === 0 ? enclosing : new Set([...enclosing, ...e.params])
-        const rewrite = (child: ParsedExpr) => walk(child, innerEnclosing)
-        // A capture confined to a default must not refuse an otherwise valid inline.
-        return rewriteArrow(e, rewrite, init => {
-          const previous = captured
-          captured = false
-          const result = rewrite(init)
-          const safe = !captured
-          captured = previous
-          return safe ? result : init
-        })
-      }
-      case 'array-literal':
-        return { kind: 'array-literal', elements: e.elements.map(el => walk(el, enclosing)) }
-      case 'array-method':
-        if (e.method === 'flat') {
-          return {
-            kind: 'array-method',
-            method: 'flat',
-            object: walk(e.object, enclosing),
-            args: [],
-            flatDepth: e.flatDepth,
-            ...(e.depthExpr ? { depthExpr: walk(e.depthExpr, enclosing) } : {}),
-          }
-        }
-        return { kind: 'array-method', method: e.method, object: walk(e.object, enclosing), args: e.args.map(a => walk(a, enclosing)) }
-      case 'object-literal':
-        return {
-          kind: 'object-literal',
-          properties: e.properties.map(p =>
-            p.kind === 'spread' ? { ...p, expr: walk(p.expr, enclosing) } : { ...p, value: walk(p.value, enclosing) },
-          ),
-        }
-      case 'literal':
-      case 'regex':
-      case 'unsupported':
-        return e
+  const result = mapParsedExpr(expr, (e, enclosing) => {
+    if (callBody && e.kind === 'call' && isBareCallOf(e, name, enclosing)) {
+      return capturesValueFree(enclosing) ? e : callBody
     }
-  }
-
-  const result = walk(expr, new Set())
+    if (e.kind === 'identifier' && e.name === name && !enclosing.has(name)) {
+      return capturesValueFree(enclosing) ? e : value
+    }
+    return null
+  }, new Set(), (init, rewrite) => {
+    // A capture confined to a default must not refuse an otherwise valid inline.
+    const previous = captured
+    captured = false
+    const result = rewrite(init)
+    const safe = !captured
+    captured = previous
+    return safe ? result : init
+  })
   return captured ? null : result
 }
 
@@ -3159,6 +2945,13 @@ export function rewriteArrow(
   return { ...arrow, body, ...(defaults && { defaults }) }
 }
 
+type ArrowDefaultRewrite = 'rewrite' | 'preserve' | ((init: ParsedExpr, rewrite: (expr: ParsedExpr) => ParsedExpr) => ParsedExpr)
+
+function rewriteArrowDefault(init: ParsedExpr, rewrite: (expr: ParsedExpr) => ParsedExpr, mode: ArrowDefaultRewrite): ParsedExpr {
+  if (typeof mode === 'function') return mode(init, rewrite)
+  return mode === 'preserve' ? init : rewrite(init)
+}
+
 /**
  * `expr` rebuilt top-down: `replace` sees each node with the param names the
  * arrows enclosing it bind, and returns the node's replacement (not walked
@@ -3170,7 +2963,7 @@ export function mapParsedExpr(
   expr: ParsedExpr,
   replace: (e: ParsedExpr, enclosing: ReadonlySet<string>) => ParsedExpr | null,
   enclosing: ReadonlySet<string> = new Set(),
-  defaults: 'rewrite' | 'preserve' = 'rewrite',
+  defaults: ArrowDefaultRewrite = 'rewrite',
 ): ParsedExpr {
   const replaced = replace(expr, enclosing)
   if (replaced) return replaced
@@ -3195,8 +2988,18 @@ export function mapParsedExpr(
     case 'arrow': {
       const inner = expr.params.length === 0 ? enclosing : new Set([...enclosing, ...expr.params])
       const rewrite = (child: ParsedExpr) => mapParsedExpr(child, replace, inner, defaults)
-      return rewriteArrow(expr, rewrite, defaults === 'preserve' ? init => init : rewrite)
+      return rewriteArrow(expr, rewrite, init => rewriteArrowDefault(init, rewrite, defaults))
     }
+    default:
+      return mapParsedCollection(expr, walk)
+  }
+}
+
+function mapParsedCollection(
+  expr: Extract<ParsedExpr, { kind: 'array-literal' | 'array-method' | 'object-literal' | 'identifier' | 'literal' | 'regex' | 'unsupported' }>,
+  walk: (expr: ParsedExpr) => ParsedExpr,
+): ParsedExpr {
+  switch (expr.kind) {
     case 'array-literal':
       return { kind: 'array-literal', elements: expr.elements.map(walk) }
     case 'array-method':
@@ -3205,10 +3008,7 @@ export function mapParsedExpr(
       }
       return { ...expr, object: walk(expr.object), args: expr.args.map(walk) }
     case 'object-literal':
-      return {
-        kind: 'object-literal',
-        properties: expr.properties.map(p => (p.kind === 'spread' ? { ...p, expr: walk(p.expr) } : { ...p, value: walk(p.value) })),
-      }
+      return { ...expr, properties: rewriteObjectProperties(expr.properties, walk) }
     case 'identifier':
     case 'literal':
     case 'regex':

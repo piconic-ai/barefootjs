@@ -17601,6 +17601,50 @@
         "text"
       ]
     },
+    "nested-arrow-destructured-capture": {
+      "kinds": [
+        "arrow",
+        "binary",
+        "call",
+        "conditional",
+        "identifier",
+        "literal",
+        "logical",
+        "member",
+        "object-literal"
+      ],
+      "axes": [
+        "binary:===",
+        "literal:null",
+        "logical:||",
+        "member:computed"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "nested-arrow-destructured-capture-client": {
+      "kinds": [
+        "arrow",
+        "binary",
+        "call",
+        "conditional",
+        "identifier",
+        "literal",
+        "logical",
+        "member",
+        "object-literal"
+      ],
+      "axes": [
+        "binary:===",
+        "literal:null",
+        "logical:||",
+        "member:computed"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
     "nested-child-negated-prop": {
       "kinds": [
         "call",
