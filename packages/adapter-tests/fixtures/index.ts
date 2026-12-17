@@ -963,6 +963,8 @@ import { fixture as childStringPropLiteralLookalikePositions } from './child-str
 import { fixture as childStringPropLiteralLookalikeRestBag } from './child-string-prop-literal-lookalike-rest-bag'
 import { fixture as childUndeclaredPropDropped } from './child-undeclared-prop-dropped'
 import { fixture as childRestBagGeneratedFieldName } from './child-rest-bag-generated-field-name'
+import { fixture as nestedArrowDestructuredCapture } from './nested-arrow-destructured-capture'
+import { fixture as nestedArrowDestructuredCaptureClient } from './nested-arrow-destructured-capture-client'
 import { fixture as memoReduceMapPropSeed } from './memo-reduce-map-prop-seed'
 import { fixture as memoReduceMapPropSeedShapes } from './memo-reduce-map-prop-seed-shapes'
 import { fixture as memoReduceParamShadowsNullableProp } from './memo-reduce-param-shadows-nullable-prop'
@@ -3003,6 +3005,8 @@ export const jsxFixtures: JSXFixture[] = [
   childStringPropLiteralLookalikeRestBag,
   childUndeclaredPropDropped,
   childRestBagGeneratedFieldName,
+  nestedArrowDestructuredCapture,
+  nestedArrowDestructuredCaptureClient,
   memoReduceMapPropSeed,
   memoReduceMapPropSeedShapes,
   memoReduceParamShadowsNullableProp,
