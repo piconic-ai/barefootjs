@@ -1885,6 +1885,9 @@ import { fixture as moduleLetReassignedConstReadValuesAlias } from './module-let
 import { fixture as moduleConstSortedValues } from './module-const-sorted-values'
 import { fixture as moduleLetReassignedConstReadReassignedAlias } from './module-let-reassigned-const-read-reassigned-alias'
 import { fixture as moduleLetReassignedConstReadValuesCallback } from './module-let-reassigned-const-read-values-callback'
+import { fixture as moduleLetReassignedConstReadPopulatedSlot } from './module-let-reassigned-const-read-populated-slot'
+import { fixture as moduleLetReassignedConstReadAssignedDestination } from './module-let-reassigned-const-read-assigned-destination'
+import { fixture as moduleLetReassignedConstReadExportedClass } from './module-let-reassigned-const-read-exported-class'
 import { fixture as moduleLetReassignedConstReadAlias } from './module-let-reassigned-const-read-alias'
 import { fixture as moduleLetReassignedConstReadEscape } from './module-let-reassigned-const-read-escape'
 import { fixture as moduleLetReassignedConstReadChild } from './module-let-reassigned-const-read-child'
@@ -3642,6 +3645,9 @@ export const jsxFixtures: JSXFixture[] = [
   moduleConstSortedValues,
   moduleLetReassignedConstReadReassignedAlias,
   moduleLetReassignedConstReadValuesCallback,
+  moduleLetReassignedConstReadPopulatedSlot,
+  moduleLetReassignedConstReadAssignedDestination,
+  moduleLetReassignedConstReadExportedClass,
   moduleLetReassignedConstReadAlias,
   moduleLetReassignedConstReadEscape,
   moduleLetReassignedConstReadChild,
