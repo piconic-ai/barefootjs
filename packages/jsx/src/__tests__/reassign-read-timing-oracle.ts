@@ -1,5 +1,5 @@
 import { expect } from 'bun:test'
-import { mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -19,6 +19,8 @@ type TimingCase = {
   mustRefuse?: boolean
   parameter?: boolean
   serverOnly?: boolean
+  clientOnly?: boolean
+  clientText?: string
   makeProps?: () => Record<string, unknown>
 }
 
@@ -128,6 +130,15 @@ const countingProps = () => {
 }
 
 timingCases.push(
+  row('initialized let adds a direct prop', 'let x = props.x; x += props.offset', ['x'], {
+    makeProps: () => ({ x: 5, offset: 2 }), mustRender: true, clientText: '7',
+  }),
+  row('shorthand destructure snapshots a getter for both versions', 'let { v } = props; const before = v; v += 1', [
+    'before', 'v', 'props.trace.join(",")',
+  ], { makeProps: countingProps, mustRender: true, clientText: '1|2|v' }),
+  row('repeated getter reads belong to the assignment, not the CSR template', 'let x = 0; x += props.v + props.v', [
+    'x', 'props.trace.join(",")',
+  ], { makeProps: countingProps, clientOnly: true, mustRender: true }),
   row('unsigned shift converts a negative operand', 'let x = -7; const before = x; x >>>= 1', ['before', 'x'], { mustRender: true }),
   row('plus preserves string coercion', 'let x = "7"; const before = x; x += 3', ['before', 'x'], { mustRender: true }),
   row('bitwise compound converts a string to a number', 'let x = "7"; const before = x; x &= 3', ['before', 'x'], { mustRender: true }),
@@ -153,9 +164,31 @@ timingCases.push(
   row('shadowed getter name is an unknown call', `${prop}; const [a] = createSignal(x); x = 2; const [b] = createSignal((() => { const a = () => 3; return a() })() + x); const [c] = createSignal(x)`, ['a()', 'b()', 'c()'], { target: 'click', mustRefuse: true }),
 )
 
+for (const [name, before] of [
+  ['folded', 'props.bump(); let x = 5'],
+  ['versioned', 'let { x } = props; props.bump()'],
+]) {
+  timingCases.push(row(`a ${name} member read cannot move before an effect`, `${before}; x += props.v`, ['x'], {
+    makeProps: () => {
+      let value = 1
+      return { x: 5, get v() { return value }, bump() { value++ } }
+    },
+    mustRefuse: true,
+  }))
+}
+
+for (const [operator, skipped, taken] of [['||=', '1', '0'], ['&&=', '0', '1'], ['??=', '0', 'null']]) {
+  for (const seed of [skipped, taken]) {
+    timingCases.push(row(`direct getter under ${operator} with initial ${seed}`,
+      `let x = ${seed}; x ${operator} props.v`, ['x', 'props.trace.join(",")'], {
+        makeProps: countingProps, mustRender: true, clientOnly: true,
+      }))
+  }
+}
+
 const runtime = fileURLToPath(new URL('../../../client/src/runtime/index.ts', import.meta.url))
 
-async function runClient(client: string, props: Record<string, unknown>): Promise<unknown> {
+async function runClient(client: string, props: Record<string, unknown>): Promise<{ logged: unknown[] | undefined; text: string }> {
   const file = ts.createSourceFile('client.js', client, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS)
   const statements = file.statements.map(statement => {
     if (ts.isImportDeclaration(statement) && ts.isStringLiteral(statement.moduleSpecifier) &&
@@ -174,7 +207,7 @@ ${statements.join('\n')}`)
     document.body.append(button)
     try {
       button.click()
-      return clicks[0]
+      return { logged: clicks[0], text: button.textContent ?? '' }
     } finally {
       button.remove()
     }
@@ -184,7 +217,7 @@ ${statements.join('\n')}`)
 }
 
 export async function checkTiming(row: TimingCase): Promise<void> {
-  const { body, reads, target, diagnostic, mustRender, mustRefuse, parameter, makeProps, serverOnly } = row
+  const { body, reads, target, diagnostic, mustRender, mustRefuse, parameter, makeProps, serverOnly, clientOnly, clientText } = row
   const props = makeProps ?? (() => ({ x: 7 }))
   const values = reads.join(', ')
   const truth = await evaluateModule(`
@@ -219,8 +252,144 @@ ${parameter ? 'export function Timing({ x }: { x: number }) { ' : componentHead}
     expect(mustRender).not.toBe(true)
     return
   }
-  if (!serverOnly) expect(await runClient(result.files.find(file => file.type === 'clientJs')!.content, props())).toEqual(truth)
+  if (!serverOnly) {
+    const mounted = await runClient(result.files.find(file => file.type === 'clientJs')!.content, props())
+    expect(mounted.logged).toEqual(truth)
+    if (clientText !== undefined) expect(mounted.text).toBe(clientText)
+  }
+  if (clientOnly) return
   const html = await renderHonoComponent({ source, adapter: new HonoAdapter(), props: props(), componentName: 'Timing' })
   const text = /<button(?:\s[^>]*)?>([\s\S]*?)<\/button>/.exec(html)?.[1]?.replace(/<!--[\s\S]*?-->/g, '')
   expect(text).toBe(target === 'click' ? 'read' : (truth as unknown[]).join('|'))
+}
+
+const rhsKinds = [
+  ['literal', '2'],
+  ['local const', 'value'],
+  ['direct prop', 'props.x'],
+  ['distinct props', 'props.x + props.y'],
+  ['repeated prop', 'props.x + props.x'],
+  ['member chain', 'props.o.p'],
+  ['call', 'f(props.x)'],
+  ['template literal', '`v${value}`'],
+  ['conditional', 'value > 0 ? value : 1'],
+] as const
+
+const targets = [
+  ['prop initializer', 'props: Props', 'let n = props.n'],
+  ['literal initializer', 'props: Props', 'let n = 1'],
+  ['body destructure', 'props: Props', 'let { n } = props'],
+  ['parameter destructure', '{ n, ...props }: Props', ''],
+] as const
+
+const readPositions = [
+  ['text', '', '<button>{n}</button>', 'String(n)'],
+  ['attribute', '', '<button data-value={n}>read</button>', 'String(n)'],
+  ['condition', '', '<button>{n ? <b>{n}</b> : <i>{n}</i>}</button>', '(n ? "B:" : "I:") + n'],
+  ['memo', 'const read = createMemo(() => n)', '<button>{read()}</button>', 'String(read())'],
+  ['signal seed', 'const [read] = createSignal(n)', '<button>{read()}</button>', 'String(read())'],
+  ['handler', '', '<button onClick={() => console.log(n)}>read</button>', 'n'],
+] as const
+
+const matrixProps = { n: 5, x: 2, y: 3, o: { p: 4 } }
+const matrixImports = 'import { createMemo, createSignal } from "@barefootjs/client"'
+const matrixSetup = 'const value = 2; const f = (x: number) => x + 1'
+const baseFoldOperators = new Set(['=', '+=', '-=', '*=', '/=', '%=', '&&=', '||=', '??='])
+
+export const legacyTimingCases = operators.flatMap(([operator]) => rhsKinds.flatMap(([rhsKind, rhs]) =>
+  targets.flatMap(([target, parameter, declaration]) => readPositions.map(([position, setup, jsx, read]) => {
+    const client = position === 'memo' || position === 'signal seed' || position === 'handler'
+    const init = `${matrixSetup}\n${declaration}\nn ${operator} ${rhs}\n${setup}`
+    return {
+      name: `legacy | ${operator} | ${rhsKind} | ${target} | ${position}`,
+      // The detached baseline renders every handler and all pure writes using
+      // the original operators. Keep that floor in ordinary runs without a checkout.
+      mustRender: position === 'handler' || (baseFoldOperators.has(operator) && rhsKind !== 'call'),
+      position,
+      read,
+      init: parameter.startsWith('{') ? `let { n, ...props } = ${JSON.stringify(matrixProps)}\n${init}`
+        : `const props = ${JSON.stringify(matrixProps)}\n${init}`,
+      source: `${client ? `"use client"\n${matrixImports}` : ''}
+type Props = { n: number; x: number; y: number; o: { p: number } }
+export function Timing(${parameter}) {
+  ${init}
+  return ${jsx}
+}`,
+    }
+  }))))
+
+type LegacyTimingCase = typeof legacyTimingCases[number]
+const honoTemp = fileURLToPath(new URL('../../../adapter-hono/.render-temp', import.meta.url))
+
+// Execute the already compiled Hono template so each compiler runs once per row.
+async function renderCompiledHono(template: string): Promise<string> {
+  await mkdir(honoTemp, { recursive: true })
+  const path = join(honoTemp, `timing-${crypto.randomUUID()}.tsx`)
+  try {
+    await writeFile(path, `/** @jsxImportSource hono/jsx */\n${template}`)
+    const { Timing } = await import(path)
+    return String(await Timing({ ...matrixProps, __instanceId: 'test', __bfChild: false }))
+  } finally {
+    await rm(path, { force: true })
+  }
+}
+
+type MatrixOutcome =
+  | { errors: string[] }
+  | { html: string; value: unknown }
+
+async function compileLegacyRow(
+  row: LegacyTimingCase, compile: typeof compileJSX, adapter: HonoAdapter,
+): Promise<MatrixOutcome> {
+  const result = compile(row.source, 'Timing.tsx', { adapter })
+  const errors = result.errors.filter(error => error.severity === 'error').map(error => error.code)
+  if (errors.length) return { errors }
+  const html = await renderCompiledHono(result.files.find(file => file.type === 'markedTemplate')!.content)
+  const container = document.createElement('div')
+  container.innerHTML = html
+  const button = container.querySelector('button')!
+  // Hydration transport can change when init needs a different set of props.
+  button.removeAttribute('bf-p')
+  if (row.position === 'handler') {
+    const { logged } = await runClient(result.files.find(file => file.type === 'clientJs')!.content, matrixProps)
+    return { html: container.innerHTML, value: logged?.[0] }
+  }
+  const value = row.position === 'attribute' ? button.getAttribute('data-value')
+    : row.position === 'condition' ? `${button.firstElementChild?.tagName}:${button.textContent}`
+      : button.textContent
+  return { html: container.innerHTML, value }
+}
+
+async function loadLegacyCompiler() {
+  const base = process.env.BF_REASSIGN_ORACLE_BASE
+  if (!base) return
+  const { compileJSX } = await import(join(base, 'packages/jsx/src/compiler.ts'))
+  const { HonoAdapter } = await import(join(base, 'packages/adapter-hono/src/adapter/index.ts'))
+  return { compileJSX, HonoAdapter }
+}
+
+const legacyCompiler = loadLegacyCompiler()
+
+export async function checkLegacyTiming(row: LegacyTimingCase): Promise<void> {
+  const expected = await evaluateModule(`
+    const createMemo = (read) => { const value = read(); return () => value }
+    const createSignal = (value) => [() => value]
+    ${row.init}
+  `, row.read)
+  const current = await compileLegacyRow(row, compileJSX, new HonoAdapter())
+  const base = await legacyCompiler
+  if (base) {
+    const original = await compileLegacyRow(row, base.compileJSX, new base.HonoAdapter())
+    const baseRendered = 'value' in original && Object.is(original.value, expected)
+    expect(baseRendered).toBe(row.mustRender)
+    if (baseRendered) {
+      expect(current).toEqual(original)
+      return
+    }
+  }
+  if ('errors' in current) {
+    expect(row.mustRender).toBe(false)
+    expect(current.errors).toContain('BF101')
+  }
+  else expect(current.value).toEqual(expected)
 }

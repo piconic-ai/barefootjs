@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, test } from 'bun:test'
 import { GlobalRegistrator } from '@happy-dom/global-registrator'
-import { checkTiming, timingCases } from './reassign-read-timing-oracle'
+import { checkLegacyTiming, checkTiming, legacyTimingCases, timingCases } from './reassign-read-timing-oracle'
 
 let registeredDom = false
 beforeAll(() => {
@@ -14,3 +14,4 @@ afterAll(async () => {
 })
 
 test.each(timingCases)('$name', checkTiming)
+test.each(legacyTimingCases)('$name', checkLegacyTiming)
