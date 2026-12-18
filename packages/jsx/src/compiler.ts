@@ -28,7 +28,7 @@ import { setActiveComponentScope, computeFileScope } from './ir-to-client-js/com
 import { generateModuleExports, collectInlineExportedNames } from './module-exports.ts'
 import { applyCssLayerPrefix, applyCssLayerPrefixToFile } from './css-layer-prefixer.ts'
 import { preprocessInlineJsxCallbacks } from './preprocess-inline-jsx-callbacks.ts'
-import { extractSsrDefaults } from './ssr-defaults.ts'
+import { extractSsrDefaults, withComponentConstRenderValues } from './ssr-defaults.ts'
 import { computeSsrSeedPlan } from './ssr-seed-plan.ts'
 import { generatedPrefixSpellings } from './generated-name-spellings.ts'
 import { componentScopeNames } from './adapters/computed-const.ts'
@@ -742,6 +742,7 @@ export function buildMetadata(
     sourceFacts: ctx.sourceFacts,
   }
   metadata.localConstants = markShadowedModuleConsts(metadata)
+  metadata.localConstants = withComponentConstRenderValues(metadata)
   // Computed from the assembled metadata (not `ctx`): the plan reads the
   // exact fields adapters see, so the two can never disagree.
   metadata.ssrSeedPlan = computeSsrSeedPlan(metadata)

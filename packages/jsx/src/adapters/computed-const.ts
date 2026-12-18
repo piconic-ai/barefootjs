@@ -19,7 +19,8 @@ import { collectContextConsumers, lookupLiteralConst, resolveStaticConstBinding 
 import { freeIdentifiers, inlineBinding, mapParsedExpr, parseExpression, stringifyParsedExpr, type ParsedExpr } from '../expression-parser.ts'
 import type { ConstantInfo, ExpressionAttr, IRMetadata, ParamInfo } from '../types.ts'
 import { componentBindings } from '../relocate.ts'
-import { evaluateStaticLiteral } from '../static-literal.ts'
+import { evaluateRenderLiteral, evaluateStaticLiteral } from '../static-literal.ts'
+import { joinResolvedArray } from '../ssr-defaults.ts'
 import { PROPS_OBJECT_IDENTIFIER } from '../scope/binding-scope.ts'
 import { readLiteralMember } from '../static-const-member.ts'
 import { localCallBodies, uninlinableLocalCalls, type LocalCallBody } from '../local-call-body.ts'
@@ -242,8 +243,28 @@ function inlineOnce(expr: ParsedExpr, ctx: ComputedConstContext): ParsedExpr {
     const init = array ?? inlinableInitializer(name, ctx)
     if (!init) continue
     result = inlineBinding(result, name, init) ?? inlineUnderCallbacks(result, name, init, ctx) ?? result
+    if (init.kind === 'array-literal' && componentConst(name, ctx)?.renderValue === init) {
+      result = foldRenderArrayJoins(result, init)
+    }
   }
   return result
+}
+
+/** Evaluate projections whose template runtimes use different string coercion. */
+function foldRenderArrayJoins(expr: ParsedExpr, array: ParsedExpr): ParsedExpr {
+  const elements = evaluateRenderLiteral(array)?.value
+  if (!Array.isArray(elements)) return expr
+  return mapParsedExpr(expr, node => {
+    if (node.kind !== 'array-method' || node.method !== 'join' || node.object !== array) return null
+    const [first, ...rest] = node.args
+    const separator = first ? evaluateStaticLiteral(first)?.value : ','
+    const value = typeof separator === 'string' && rest.every(arg => evaluateStaticLiteral(arg))
+      ? joinResolvedArray(elements, separator)
+      : undefined
+    return value === undefined
+      ? { kind: 'unsupported', raw: stringifyParsedExpr(node), reason: 'The static array join requires a provable separator and element string conversion' }
+      : { kind: 'literal', literalType: 'string', value }
+  })
 }
 
 /**
@@ -398,7 +419,9 @@ function constValue(
 ): ParsedExpr | null {
   const init = constant?.parsed
   // A props destructure const is the component's; a module const of that name is not one.
-  if (!constant || !init || (!constant.isModule && ctx.propsBindings.has(constant.name))) return null
+  if (!constant || (!constant.isModule && ctx.propsBindings.has(constant.name))) return null
+  if (constant.renderValue) return constant.renderValue
+  if (!init) return null
   const literal = lookupLiteralConst(constant.name, [constant], () => false) !== null
   if (!literal && !(isPlainComputedConst(constant, init) && callsOnlyReadable(init, constant, constant.isModule ? new Set() : ctx.getters, ctx))) return null
   return resolveInitializer(init, ctx, captured, constant.isModule ? 'module' : 'component', depth + 1)
@@ -440,12 +463,14 @@ function inlinableInitializer(name: string, ctx: ComputedConstContext): ParsedEx
   // A component-scope binding of the name shadows a module const.
   const constant = componentConst(name, ctx) ?? (ctx.componentNames.has(name) ? undefined : moduleConst(name, ctx))
   const init = constant?.parsed
-  if (!constant || !init || !isPlainComputedConst(constant, init)) return null
+  if (!constant) return null
   if (ctx.isShadowed(name) || ctx.getters.has(name) || ctx.contextConsumers.has(name) || ctx.propsBindings.has(name)) return null
   // Spelled by its name, a const named like a prop the template holds under
   // that name would read the prop (#3721).
   const readsAsProp = ctx.propNamed.has(name)
   if (!readsAsProp && ctx.isAdapterBound(name)) return null
+  if (constant.renderValue) return constant.renderValue
+  if (!init || !isPlainComputedConst(constant, init)) return null
   // An adapter already inlines a literal const in its own syntax.
   if (!readsAsProp && lookupLiteralConst(name, [constant], ctx.isShadowed) !== null) return null
   if (!callsOnlyReadable(init, constant, ctx.getters, ctx)) return null

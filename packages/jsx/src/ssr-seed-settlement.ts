@@ -26,6 +26,18 @@ function recordUninlinableCalls(read: ServerRead, sink: SeedRefusalCheck): void 
   }
 }
 
+function checkConstRenderValues(ir: ComponentIR, sink: SeedRefusalCheck): void {
+  const values = new Map(ir.metadata.localConstants.filter(c => !c.isModule && c.renderValue).map(c => [c.name, c.renderValue]))
+  for (const read of sink.reads) {
+    if (read.kind !== 'const' || read.scope !== 'component') continue
+    const value = values.get(read.name)
+    if (value?.kind !== 'unsupported') continue
+    const advice = `Compute '${read.name}' on the server and pass it as a prop`
+    recordSeedRefusal(sink, read, value.reason, advice + '.',
+      sink.readByChild(read) ? undefined : `${advice}, or defer the read with /* @client */.`)
+  }
+}
+
 const refusalChecks = [
   ['inherited-const', checkLiteralConstReads],
   ['operator', checkUnsupportedOperators],
@@ -35,6 +47,7 @@ const refusalChecks = [
   ['array-element', checkArrayElements],
   ['iife', checkConstIifes],
   ['prop-default', checkBlockedDefaults],
+  ['const-initializer', checkConstRenderValues],
 ] satisfies [CheckedSeedRefuseReason, (ir: ComponentIR, sink: SeedRefusalCheck) => void][]
 
 // This precedence is part of the plan's serialized output.
@@ -45,6 +58,7 @@ const refusalReasonPrecedence = [
   'iife',
   'inherited-const',
   'prop-default',
+  'const-initializer',
 ] as const satisfies readonly CheckedSeedRefuseReason[]
 
 function collectReads(
