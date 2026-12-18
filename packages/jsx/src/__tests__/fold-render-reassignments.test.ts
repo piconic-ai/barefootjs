@@ -1,4 +1,6 @@
 import { describe, expect, test } from 'bun:test'
+import { compileJSX } from '../index.ts'
+import { TestAdapter } from '../adapters/test-adapter.ts'
 import { foldRenderReassignmentsInSource } from '../fold-render-reassignments.ts'
 
 /**
@@ -93,4 +95,129 @@ describe('folding preserves evaluation', () => {
       })
     }
   }
+})
+
+const declaration = "let { b: local = 'x' } = props"
+
+function component(body: string, params = 'props: { b?: string }', markup = '<p>{local}</p>'): string {
+  return `'use client'
+import { createEffect, createSignal, createMemo } from '@barefootjs/client'
+export function C(${params}) {
+  ${body}
+  return ${markup}
+}`
+}
+
+function normalize(source: string): string {
+  const out = foldRenderReassignmentsInSource(source, 'C.tsx')
+  expect(out).not.toBeNull()
+  return out!
+}
+
+describe('versioning render assignments to destructured props', () => {
+  test('preserves an aliased default and uses the preceding version for each self-read', () => {
+    const out = normalize(component(`${declaration}
+  const local_1 = 'reserved'
+  local = local + '!'
+  local = local + local_1`))
+    expect(out).toContain(declaration)
+    expect(out).toContain("const local_2 = local + '!'")
+    expect(out).toContain('const local_3 = local_2 + local_1')
+    expect(out).toContain('<p>{local_3}</p>')
+  })
+
+  test('versions a shorthand body destructure and a destructured parameter', () => {
+    for (const source of [
+      component("let { b = 'x' } = props\n  b += '!'", undefined, '<p>{b}</p>'),
+      component("b += '!'", "{ b = 'x' }: { b?: string }", '<p>{b}</p>'),
+    ]) {
+      const out = normalize(source)
+      expect(out).toContain("b = 'x'")
+      expect(out).toMatch(/const b_1 = b \+ \('!'\)/)
+      expect(out).toContain('<p>{b_1}</p>')
+    }
+  })
+
+  test('versions post-write seeds, effects, and handler reads and preserves lexical shadows and object keys', () => {
+    const out = normalize(component(`${declaration}
+  local += '!'
+  const later = local
+  const [seed] = createSignal(local)
+  const memo = createMemo(() => local)
+  createEffect(() => report({ local: 1 }, { local }, (local) => local))`,
+    undefined, '<button local="key" onClick={() => report(local)}>{later}/{seed()}/{memo()}</button>'))
+    expect(out).toContain('const later = local_1')
+    expect(out).toContain('createSignal(local_1)')
+    expect(out).toContain('createMemo(() => local_1)')
+    expect(out).toContain('report({ local: 1 }, { local: local_1 }, (local) => local)')
+    expect(out).toContain('local="key" onClick={() => report(local_1)}')
+  })
+
+  test('reads the current versions of other targets in the chain', () => {
+    const out = normalize(component(`let { a, b: local = 'x' } = props
+  a += '!'
+  local = a + local
+  a = local + a`, 'props: { a: string; b?: string }', '<p>{a}/{local}</p>'))
+    expect(out).toContain('const local_1 = a_1 + local')
+    expect(out).toContain('const a_2 = local_1 + a_1')
+    expect(out).toContain('<p>{a_2}/{local_1}</p>')
+  })
+
+  for (const [op, left, shouldRead] of [
+    ['+=', 'x', true], ['-=', 10, true], ['||=', 'x', false], ['||=', '', true],
+    ['&&=', '', false], ['&&=', 'x', true], ['??=', '', false], ['??=', null, true],
+  ] as const) {
+    test(`${op} with ${JSON.stringify(left)} preserves right-hand evaluation`, () => {
+      const source = `function S(props) {
+  let { b: local = 'x' } = props
+  local ${op} props.right
+  return local
+}`
+      let reads = 0
+      const props = { b: left, get right() { reads++; return 2 } }
+      const run = (text: string) => new Function('props', text.slice(text.indexOf('{') + 1, text.lastIndexOf('}')))(props)
+      const value = run(source)
+      expect(reads).toBe(Number(shouldRead))
+      reads = 0
+      expect(run(normalize(source))).toBe(value)
+      expect(reads).toBe(Number(shouldRead))
+    })
+  }
+})
+
+describe('out-of-scope destructured writes and reads', () => {
+  const write = "local = local + '!'"
+  const cases = [
+    ['an early const', `const before = local; ${write}`, '<p>{before}/{local}</p>'],
+    ['an early seed', `const [before] = createSignal(local); ${write}`, '<p>{before()}/{local}</p>'],
+    ['an early memo', `const before = createMemo(() => local); ${write}`, '<p>{before()}/{local}</p>'],
+    ['a closure between writes', `${write}; const before = () => local; ${write}`, '<p>{before()}/{local}</p>'],
+    ['a branch', `if (props.b) { ${write} }`, '<p>{local}</p>'],
+    ['a loop', `for (const item of [1]) { ${write} }`, '<p>{local}</p>'],
+    ['an eager callback', `;[1].forEach(() => { ${write} })`, '<p>{local}</p>'],
+    ['an increment', 'local++', '<p>{local}</p>'],
+    ['a decrement', 'local--', '<p>{local}</p>'],
+    ['a property write', 'local = local; local.n = 2', '<p>{local.n}</p>'],
+    ['a method write', 'local = local; local.push(2)', '<p>{local.length}</p>'],
+    ['a deferred writer after an eager write', write, "<button onClick={() => { local = 'later' }}>{local}</button>"],
+  ] as const
+  for (const [name, body, markup] of cases) {
+    test(`preserves the write refusal for ${name}`, () => {
+      const decl = name === 'a property write' ? 'let { box: local } = props'
+        : name === 'a method write' ? 'let { items: local } = props' : declaration
+      const source = component(`${decl}\n  ${body}`, 'props: { b?: string; box: { n: number }; items: number[] }', markup)
+      expect(foldRenderReassignmentsInSource(source, 'C.tsx')).toBeNull()
+      expect(compileJSX(source, 'C.tsx', { adapter: new TestAdapter() }).errors).toContainEqual(
+        expect.objectContaining({ code: 'BF101', message: expect.stringContaining('a statement in the component body') }),
+      )
+    })
+  }
+
+  test('preserves BF052 for a tuple target', () => {
+    const source = component("let [local] = props.items\n  local = local + '!'", 'props: { items: [string] }')
+    expect(foldRenderReassignmentsInSource(source, 'C.tsx')).toBeNull()
+    expect(compileJSX(source, 'C.tsx', { adapter: new TestAdapter() }).errors).toContainEqual(
+      expect.objectContaining({ code: 'BF052' }),
+    )
+  })
 })

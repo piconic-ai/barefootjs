@@ -1,17 +1,11 @@
 /**
  * The client template reads a renamed body destructure binding that holds
  * its prop (`const { b: local = d } = props`) as that prop with its default,
- * like the parameter form (#3579). A binding that no longer holds the prop
- * (a `let` reassigned before the return, a folded reassignment, a value
- * mutated in place) stays a local: the template leaves its slot empty and
- * defers a child that receives it, instead of reading `_p.b` with its default.
- *
- * The reassigned shapes have no conformance fixture: the reference adapter
- * itself drops the reassignment of a destructured binding, so these pin the
- * client template only. Where the component's own markup reads such a binding
- * the compile is refused (BF101, `checkStatementWrites`, #3719), since no
- * template can show the written value; the template is still pinned for
- * those shapes, as what a build that ignored the error would have got.
+ * like the parameter form (#3579). A normalized straight-line write
+ * contributes its derived value to both the text and attribute paths.
+ * A write the compiler cannot normalize keeps the binding local: the
+ * client template leaves its slot empty and defers a child that receives
+ * it. Server reads of these unrepresented writes still receive BF101.
  */
 
 import { describe, test, expect } from 'bun:test'
@@ -70,9 +64,11 @@ describe('renamed body destructure binding in the client template (#3579)', () =
     expect(t).not.toContain('_p.b === undefined ? ')
   })
 
-  test('a let reassigned before the return is refused in text or an attribute, and not read as the prop', () => {
-    const t = templateOf("let { b: local = 'x' } = props\n      local = local + '!'", '<p data-v={local}>{local}</p>', '{ b?: string }', true)
-    expect(t).not.toContain('_p.b === undefined ? ')
+  test('a straight-line reassignment contributes its updated value to text and attributes', () => {
+    const t = templateOf("let { b: local = 'x' } = props\n      local = local + '!'", '<p data-v={local}>{local}</p>', '{ b?: string }')
+    expect(t).toContain("escapeAttr(((_p.b ?? 'x') + '!'))")
+    expect(t).toContain("escapeTextOrMarkup(((_p.b ?? 'x') + '!'))")
+    expect(t).not.toContain('_p.local')
   })
 
   test('a conditional reassignment of a destructured binding is refused, and not read as the prop', () => {

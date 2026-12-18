@@ -8,9 +8,9 @@
  * `++start` became `++(_p.start ?? 0)` and `{++nextId}` became `++(0)`, a
  * SyntaxError that broke the whole client module.
  *
- *   - A destructured prop the component writes anywhere (`ParamInfo.reassigned`)
- *     is a local: init declares `let start = _p.start ?? 0` once and keeps
- *     every reference to it.
+ *   - A destructured prop whose write remains after source normalization
+ *     (`ParamInfo.reassigned`) is an init local. Init reads the prop and its
+ *     default once and keeps references to the writable binding.
  *   - A client component's markup that writes a binding while it renders
  *     (`{++nextId}`) is refused with BF065: no client path could keep the
  *     written value. A write in an event handler leaves the declared value
@@ -108,12 +108,17 @@ describe('a destructured prop the component writes is an init local', () => {
     expect(templateOf(js)).toContain('(_p.start === undefined ? 0 : _p.start)')
   })
 
-  test('a top-level reassignment', () => {
-    // The markup defers its read: a server read of a binding a body statement
-    // writes is refused (BF101, `checkStatementWrites`).
-    const js = clientJs(`start = start + 1\n      return <p>{/* @client */ start}</p>`, P)
+  test('a straight-line write publishes a new value for init and the client template', () => {
+    const js = clientJs(`start = start + 1\n      return <p>{start}</p>`, P)
+    expect(js).toContain('const start_1 = (_p.start === undefined ? 0 : _p.start) + 1')
+    expect(runTemplate(js, {})).toContain('<!--bf:s0-->1<!--/-->')
+    expect(runTemplate(js, { start: 5 })).toContain('<!--bf:s0-->6<!--/-->')
+  })
+
+  test('a conditional write stays in init when server markup defers its read', () => {
+    const js = clientJs(`if (start > 0) start = start + 1\n      return <p>{/* @client */ start}</p>`, P)
     expect(js).toContain('let start = _p.start === undefined ? 0 : _p.start')
-    expect(js).toContain('start = start + 1')
+    expect(js).toContain('if (start > 0) start = start + 1')
   })
 
   test('a destructuring assignment and a for-in head', () => {

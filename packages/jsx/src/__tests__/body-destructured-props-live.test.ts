@@ -176,7 +176,7 @@ describe('body-destructured props compile to live reads', () => {
     expect(content).toContain('const doubled = _p.value * 2')
   })
 
-  test('a `let` body destructure is never treated as a live alias (reassignment stays a real local)', () => {
+  test('a straight-line write publishes an immutable local that the effect reads', () => {
     const source = `
       'use client'
       import { createEffect } from '@barefootjs/client'
@@ -190,8 +190,28 @@ describe('body-destructured props compile to live reads', () => {
       }
     `
     const { content } = compileClientJs(source, 'Child.tsx')
+    expect(content).toContain('const count_1 = _p.count + (1)')
+    expect(content).toContain('console.log(count_1)')
+    expect(content).not.toContain('count += 1')
+  })
+
+  test('a conditional write keeps a body destructure as a mutable local', () => {
+    const source = `
+      'use client'
+      import { createEffect } from '@barefootjs/client'
+      function Child(props: { count: number }) {
+        let { count } = props
+        if (props.count > 0) count += 1
+        createEffect(() => {
+          console.log(count)
+        })
+        return <span>{/* @client */ count}</span>
+      }
+    `
+    const { content } = compileClientJs(source, 'Child.tsx')
     expect(content).toMatch(/let count = _p\.count/)
-    expect(content).toContain('count += 1')
+    expect(content).toContain('if (_p.count > 0) count += 1')
+    expect(content).toContain('console.log(count)')
   })
 
   test('shadowing is preserved: a `.map()` callback param and a handler-local both keep their own binding', () => {
