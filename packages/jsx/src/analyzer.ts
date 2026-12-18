@@ -222,20 +222,6 @@ function rewriteSourceForAnalysis(source: string, filePath: string, prescan: Ret
   return { source: reassignment?.source ?? base, reassignment }
 }
 
-function attachReassignmentFacts(ctx: AnalyzerContext, normalized: ReturnType<typeof normalizeRenderReassignments>): void {
-  if (!normalized) return
-  const body = ctx.componentNode?.body
-  ctx.reassignmentDiagnostics = {
-    mapLocation: loc => normalized.mapLocation?.(loc, ctx.sourceFile) ?? loc,
-    refusals: normalized.refusalsFor(body),
-  }
-  const snapshots = normalized.snapshotsFor(body)
-  for (const constant of ctx.localConstants) {
-    const snapshot = snapshots.get(constant.name)
-    if (!constant.isModule && snapshot) constant.reassignmentSnapshot = snapshot
-  }
-}
-
 /**
  * The Program to pass as `compileJSX`'s `program` when a test harness
  * compiles `source` under the relative virtual `filename`, with type
@@ -468,7 +454,13 @@ export function analyzeComponent(
 
   // Single pass visitor
   visit(sourceFile, ctx, targetComponentName, namedExports)
-  attachReassignmentFacts(ctx, rewritten.reassignment)
+  if (rewritten.reassignment) {
+    const { mapLocation, refusalsFor } = rewritten.reassignment
+    ctx.reassignmentDiagnostics = {
+      mapLocation: loc => mapLocation?.(loc, ctx.sourceFile) ?? loc,
+      refusals: refusalsFor(ctx.componentNode?.body),
+    }
+  }
 
   // Cross-file: scan imported modules for exported @client signals/memos
   scanImportedClientSignals(ctx)

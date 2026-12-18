@@ -313,7 +313,6 @@ function createContext(
 
 /** Return true if the context has any elements that require client-side hydration. */
 function needsClientJs(ctx: ClientJsContext): boolean {
-  if (ctx.localConstants.some(c => c.reassignmentSnapshot)) return true
   if (
     ctx.signals.length > 0 ||
     ctx.memos.length > 0 ||

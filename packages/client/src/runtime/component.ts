@@ -25,7 +25,7 @@ import {
   BF_SCOPE_COMMENT_PREFIX,
   BF_SCOPE_COMMENT_END_PREFIX,
 } from '@barefootjs/shared'
-import type { ComponentDef, InitFn } from './types.ts'
+import type { ComponentDef } from './types.ts'
 import { childText } from './child-text.ts'
 import { mintBrowserScopeId } from './browser-scope-id.ts'
 import { escapeRawText, type RawTextTag } from '@barefootjs/shared'
@@ -336,11 +336,32 @@ function materializeComponent(
   // providers set up by the parent are available when children are created.
   const childrenDescriptor = Object.getOwnPropertyDescriptor(props, 'children')
   const childrenIsGetter = childrenDescriptor != null && typeof childrenDescriptor.get === 'function'
-  const def = getRegisteredDef(name)
 
   // 3. Evaluate props for template HTML generation, skipping the children getter.
   // Use untrack() so signal reads don't contaminate the caller's effect tracking.
-  const unwrappedProps = untrack(() => unwrapPropsForTemplate(props, def?.lazyTemplateProps, childrenIsGetter))
+  const unwrappedProps = untrack(() => {
+    const result: Record<string, unknown> = {}
+    for (const k of Object.keys(props)) {
+      if (k === 'children' && childrenIsGetter) {
+        result.children = '' // Deferred — will be inserted after initFn
+        continue
+      }
+      const descriptor = Object.getOwnPropertyDescriptor(props, k)
+      if (descriptor && typeof descriptor.get === 'function') {
+        result[k] = descriptor.get()
+      } else {
+        result[k] = props[k]
+      }
+    }
+    // Template functions expect children as an HTML string, not an array.
+    if (Array.isArray(result.children) && !hasDomElements(result.children)) {
+      result.children = (result.children as unknown[])
+        .flat()
+        .map(c => c == null ? '' : String(c))
+        .join('')
+    }
+    return result
+  })
 
   // 4. Pre-generate the component's scope ID.
   //
@@ -368,6 +389,7 @@ function materializeComponent(
   // `(bf-h, bf-m)` SSR-scope lookup never finds the CSR-created element.
   // A row root itself is never passed a `slot`, so it keeps its own
   // random id, matching the reference behaviour.
+  const def = getRegisteredDef(name)
   const isCommentWrapper = def?.comment === true
   const isFragmentRoot = def?.fragmentRoot === true
   const derivedScopeId = slot?.parent && slot.mount ? `${slot.parent}_${slot.mount}` : null
@@ -668,7 +690,7 @@ function materializeComponent(
     // Pass original props (with getters) for reactivity. For a root
     // deferred placeholder, init's `upsertChild(element, ...)` matches the
     // placeholder element itself and replaces it inside the wrapper.
-    runChildInit(element, () => runMountedInit(initFn, element, props, def, unwrappedProps))
+    runChildInit(element, () => initFn(element, props))
   }
 
   if (rootIsDeferredPlaceholder && placeholderWrapper) {
@@ -956,39 +978,20 @@ function createPlaceholder(name: string, key?: string | number, keyAttrName: str
   return el
 }
 
-/** Cache the first template read without evaluating an otherwise unused getter. */
-function memoizeTemplateProp(target: Record<string, unknown>, key: string, props: Record<string, unknown>): void {
-  let value: unknown
-  let read = false
-  Object.defineProperty(target, key, {
-    enumerable: true,
-    configurable: true,
-    get() {
-      if (!read) {
-        value = untrack(() => props[key])
-        read = true
-      }
-      return value
-    },
-  })
-}
-
-/** Prepare values for the template, optionally deferring getter evaluation. */
-function unwrapPropsForTemplate(
-  props: Record<string, unknown>, lazy?: boolean, deferChildren = false,
-): Record<string, unknown> {
+/**
+ * Unwrap getter props to plain values for template rendering.
+ * Template functions need actual values, not getter functions.
+ *
+ * @param props - Props object (may contain getters)
+ * @returns Plain object with unwrapped values
+ */
+function unwrapPropsForTemplate(props: Record<string, unknown>): Record<string, unknown> {
   const result: Record<string, unknown> = {}
 
   for (const key of Object.keys(props)) {
-    if (key === 'children' && deferChildren) {
-      result.children = '' // Inserted after init.
-      continue
-    }
     const descriptor = Object.getOwnPropertyDescriptor(props, key)
 
-    if (descriptor?.get && lazy && key !== 'children') {
-      memoizeTemplateProp(result, key, props)
-    } else if (descriptor && typeof descriptor.get === 'function') {
+    if (descriptor && typeof descriptor.get === 'function') {
       // It's a getter - call it to get the value
       result[key] = descriptor.get()
     } else {
@@ -1007,14 +1010,6 @@ function unwrapPropsForTemplate(
   }
 
   return result
-}
-
-function runMountedInit(
-  init: InitFn, scope: Element, props: Record<string, unknown>, def: ComponentDef | undefined,
-  templateProps: Record<string, unknown>,
-): void {
-  if (def?.shareTemplateProps) init(scope, props, templateProps)
-  else init(scope, props)
 }
 
 /**
@@ -1427,7 +1422,7 @@ function createComponentFromDef(
   }
 
   // Generate HTML from template
-  const unwrappedProps = unwrapPropsForTemplate(props, def.lazyTemplateProps)
+  const unwrappedProps = unwrapPropsForTemplate(props)
   const html = evalTemplateFn(() => template(unwrappedProps, def.keyRelay ? key : undefined))
 
   // Create DOM element
@@ -1459,7 +1454,7 @@ function createComponentFromDef(
   }
 
   // Initialize
-  runMountedInit(def.init, element, props, def, unwrappedProps)
+  def.init(element, props)
 
   // Mark as initialized
   hydratedScopes.add(element)

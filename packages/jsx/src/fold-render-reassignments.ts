@@ -30,19 +30,16 @@
  *     `if`/`else` whose branches are such assignments, or a block of them;
  *   - the initializer, every assigned value and every condition is free of
  *     side effects (no calls, no assignments, no functions);
- *   - every expression is evaluated exactly as often, and in the same order,
- *     as the original statements evaluate it, since a member read may run a
- *     getter. Each statement's incoming value is a binding (a read of it is
- *     unobservable) or a literal, a conditional evaluates only the branch it
- *     takes, and inside a statement a computed value may only flow into a
- *     compound assignment (see `foldStatement`).
+ *   - each statement's incoming value is a binding or a literal, and a
+ *     conditional evaluates only the branch it takes. Within a statement a
+ *     computed value may only flow into a compound assignment (see
+ *     `foldStatement`). Render paths can read pure props independently.
  * Anything else leaves the binding as it is (and `markMutatedConstants`
  * flags it as before).
  */
 
 import ts from 'typescript'
 import { isAssignmentTargetIdentifier, isTransparentWrapper } from './assignment-target.ts'
-import { sourceFileHasUseClientDirective } from './directives.ts'
 import { collectLocalReferenceWrites, inPlaceWriteRootedAt } from './module-reference-kind.ts'
 import { walkWithScope } from './scope/lexical-scope-walk.ts'
 import type { CompilerError, SourceLocation } from './types.ts'
@@ -67,10 +64,7 @@ interface ReassignmentNormalization {
   source: string
   mapLocation?: (loc: SourceLocation, normalized: ts.SourceFile) => SourceLocation
   refusalsFor: (body: ts.ConciseBody | undefined) => CompilerError[]
-  snapshotsFor: (body: ts.ConciseBody | undefined) => ReadonlyMap<string, SnapshotKind>
 }
-
-type SnapshotKind = 'init' | 'prop'
 
 /**
  * Fold single-name declarations, and version straight-line assignments to
@@ -89,26 +83,23 @@ export function normalizeRenderReassignments(source: string, filePath: string): 
   const original = sf
   const edits: Edit[] = []
   const foldRefusals: TimingRefusal[] = []
-  const foldSnapshots = new Map<number, Set<string>>()
   const names = new FreshNames(sf)
   if (source.includes('let ')) {
     for (const body of topLevelFunctionBodies(sf)) {
-      const snapshots = new Set<string>()
-      foldBlock(body, sf, names, edits, snapshots, foldRefusals)
-      if (snapshots.size) foldSnapshots.set(body.getStart(sf), snapshots)
+      foldBlock(body, sf, names, edits, foldRefusals)
     }
   }
   const folded = applyEdits(source, edits)
   if (edits.length) sf = parse(folded)
   const refusals: TimingRefusal[] = []
-  const bodies = topLevelFunctionBodies(sf).map(body => ({ start: body.getStart(sf), versions: versionWrites(body, sf, names, refusals) }))
-  const versions = bodies.flatMap(body => body.versions?.edits ?? [])
+  const bodies = topLevelFunctionBodies(sf).map(body => versionWrites(body, sf, names, refusals))
+  const versions = bodies.flatMap(body => body?.edits ?? [])
   if (!versions.length && !edits.length && !refusals.length && !foldRefusals.length) return null
   const normalized = applyEdits(folded, versions)
   const originalPosition = (pos: number) => beforeEdits(beforeEdits(pos, versions), edits)
   return {
     source: normalized,
-    mapLocation: bodies.some(body => body.versions?.hasTimeline)
+    mapLocation: bodies.some(body => body?.hasTimeline)
       ? (loc, file) => mapLocation(loc, file, original, originalPosition)
       : undefined,
     refusalsFor: body => body
@@ -117,16 +108,6 @@ export function normalizeRenderReassignments(source: string, filePath: string): 
         ...refusalsAt(originalPosition(body.getStart()), foldRefusals, original, original, []),
       ]
       : [],
-    snapshotsFor: body => {
-      if (!body) return new Map()
-      const start = body.getStart()
-      const originalSnapshots = foldSnapshots.get(originalPosition(start))
-      const versioned = bodies.find(body => body.start === beforeEdits(start, versions))?.versions?.snapshots
-      return new Map([
-        ...[...(originalSnapshots ?? [])].map(name => [name, 'init'] as const),
-        ...(versioned ?? []),
-      ])
-    },
   }
 }
 
@@ -221,10 +202,13 @@ interface Value {
 }
 
 function foldBlock(
-  body: ts.Block, sf: ts.SourceFile, names: FreshNames, edits: Edit[], snapshots: Set<string>,
-  refusals: TimingRefusal[],
+  body: ts.Block, sf: ts.SourceFile, names: FreshNames, edits: Edit[], refusals: TimingRefusal[],
 ): void {
+  const fn = body.parent
+  if (!ts.isFunctionLike(fn)) return
   const { statements } = body
+  let accessors: ReadonlySet<ts.CallExpression> | undefined
+  const knownAccessors = () => accessors ??= inspectBodyUses(fn, body)
   for (let i = 0; i < statements.length; i++) {
     const decl = foldableLet(statements[i]!)
     if (!decl) continue
@@ -246,7 +230,11 @@ function foldBlock(
     if (last === i) continue
     const removed = statements.slice(i + 1, last + 1)
     const stmt = statements[i]!
-    if (!scheduleFoldedMemberReads(body, removed, stmt, name, snapshots, refusals)) continue
+    const refusal = foldedOrderingRefusal(body, decl.initializer, removed, knownAccessors)
+    if (refusal) {
+      refusals.push(refusal)
+      continue
+    }
     const initText = decl.initializer.getText(sf)
     const prefix = bindings.join('')
     edits.push({ start: stmt.getStart(sf), end: stmt.getStart(sf), text: prefix })
@@ -257,20 +245,13 @@ function foldBlock(
   }
 }
 
-function scheduleFoldedMemberReads(
-  body: ts.Block, statements: readonly ts.Statement[], declaration: ts.Statement, name: string,
-  snapshots: Set<string>, refusals: TimingRefusal[],
-): boolean {
-  if (!ts.isFunctionLike(body.parent)) return true
-  const writes = statements.map(directWrite).filter(write => write !== undefined)
-  if (!needsInitForMemberReads(writes, body.parent.parameters[0]?.name)) return true
-  const barrier = firstTimelineBarrier(body, writes, new Set())
-  if (barrier && barrier.pos < declaration.pos && containsJsx(body)) {
-    refusals.push(memberReadRefusal(body, writes[0]!))
-    return false
-  }
-  snapshots.add(name)
-  return true
+function foldedOrderingRefusal(
+  body: ts.Block, initializer: ts.Expression, folded: readonly ts.Statement[],
+  knownAccessors: () => ReadonlySet<ts.CallExpression>,
+): TimingRefusal | undefined {
+  if (!(hasMemberRead(initializer) || folded.some(hasMemberRead)) || !containsJsx(body)) return
+  const write = folded.map(directWrite).find(candidate => candidate !== undefined)
+  if (write && firstTimelineBarrier(body, folded, knownAccessors(), true)) return orderingRefusal(body, write)
 }
 
 function isTrivial(expr: ts.Expression): boolean {
@@ -411,67 +392,13 @@ function collectWriteChains(
   return chains
 }
 
-function memberReads(node: ts.Node): (ts.PropertyAccessExpression | ts.ElementAccessExpression)[] {
-  const reads: (ts.PropertyAccessExpression | ts.ElementAccessExpression)[] = []
-  const visit = (node: ts.Node): void => {
-    if (ts.isPropertyAccessExpression(node) || ts.isElementAccessExpression(node)) reads.push(node)
-    ts.forEachChild(node, visit)
-  }
-  visit(node)
-  return reads
+function hasMemberRead(node: ts.Node): boolean {
+  if (ts.isPropertyAccessExpression(node) || ts.isElementAccessExpression(node)) return true
+  return ts.forEachChild(node, child => hasMemberRead(child) || undefined) ?? false
 }
 
-/** A simple copy can keep the existing prop-slot lowering. Other member
- * reads stay in init, where their count, short-circuit and order are explicit. */
-function needsInitForMemberReads(writes: readonly Write[], props: ts.BindingName | undefined): boolean {
-  const reads = writes.flatMap(write => memberReads(write.right).map(read => ({ write, read })))
-  const first = reads[0]
-  if (!first) return false
-  const { write, read } = first
-  if (reads.length === 1 && write.operator === null && ts.isPropertyAccessExpression(read) &&
-      ts.isIdentifier(read.expression) && props && ts.isIdentifier(props) && read.expression.text === props.text) return false
-  return true
-}
-
-function refuseUninitializedMemberReads(
-  chains: readonly WriteChain[], body: ts.Block, props: ts.BindingName | undefined, refusals: TimingRefusal[],
-): void {
-  const newLocalVersions = chains.filter(chain => isUninitialized(chain.binding.name))
-  const unsafe = needsInitForMemberReads(newLocalVersions.flatMap(chain => chain.writes), props)
-  const mountsOnClient = sourceFileHasUseClientDirective(body.getSourceFile())
-  for (const chain of newLocalVersions) {
-    // CSR snapshots props for the template, then init can read the live
-    // props again. A fresh local copied from a prop may observe both reads.
-    if (!unsafe && !mountsOnClient) continue
-    const write = chain.writes.find(write => memberReads(write.right).length)
-    if (!write) continue
-    chain.blocked = true
-    refusals.push(memberReadRefusal(body, write))
-  }
-}
-
-function refuseReorderedMemberWrites(
-  chains: readonly WriteChain[], body: ts.Block, props: ts.BindingName | undefined,
-  accessors: ReadonlySet<ts.CallExpression>, refusals: TimingRefusal[],
-): void {
-  const active = chains.filter(chain => !chain.blocked)
-  const snapshots = active.filter(chain => needsInitForMemberReads(chain.writes, props))
-  if (!snapshots.length || !firstTimelineBarrier(body, active.flatMap(chain => chain.writes), accessors)) return
-  for (const chain of snapshots) {
-    chain.blocked = true
-    refusals.push(memberReadRefusal(body, chain.writes[0]!))
-  }
-}
-
-function repeatsShorthandSnapshot(chain: WriteChain): boolean {
-  const initial = chain.binding.name
-  if (!ts.isBlock(chain.binding.owner) || !ts.isBindingElement(initial.parent) || initial.parent.propertyName) return false
-  const first = chain.writes[0]!
-  return first.operator !== null && chain.reads.some(read => read.pos < first.statement.pos)
-}
-
-function memberReadRefusal(body: ts.Block, write: Write): TimingRefusal {
-  return { body, write, reason: 'The evaluation count or order of a property read cannot be preserved.' }
+function orderingRefusal(body: ts.Block, write: Write): TimingRefusal {
+  return { body, write, reason: 'An operation before a later read may change its inputs.' }
 }
 
 function isSourceValueReference(id: ts.Identifier): boolean {
@@ -492,7 +419,9 @@ function insideHoistedFunction(id: ts.Identifier, body: ts.Block): boolean {
   return false
 }
 
-function inspectChainUses(fn: ts.SignatureDeclaration, body: ts.Block, chains: Map<string, WriteChain>): Set<ts.CallExpression> {
+function inspectBodyUses(
+  fn: ts.SignatureDeclaration, body: ts.Block, chains: ReadonlyMap<string, WriteChain> = new Map(),
+): Set<ts.CallExpression> {
   const targets = new Set([...chains.values()].flatMap(chain => chain.writes.map(write => write.lhs)))
   const uses = new Map<string, ts.Identifier[]>()
   walkWithScope(fn, (id, _parent, _shadowed, _isShadowed, scopeOf) => {
@@ -700,8 +629,17 @@ function eligibleChains(
     const writes = [...active].flatMap(chain => chain.writes)
     const candidates = [...active].filter(chain => needsTimeline(chain, writes))
     const calls = new Set([...accessors, ...candidates.flatMap(chain => [...chain.calls.keys()])])
-    const reordered = candidates.length && firstTimelineBarrier(body, writes, calls)
+    const statements = writes.map(write => write.statement)
+    const reordered = candidates.length && firstTimelineBarrier(body, statements, calls)
+    const memberWrites = writes.filter(write => hasMemberRead(write.right))
+    const memberBarrier = memberWrites.length > 0 && firstTimelineBarrier(
+      body, statements, calls, memberWrites.some(write => write.operator !== null),
+    )
     const blocked = [...active].filter(chain => {
+      if (memberBarrier && chain.writes.some(write => memberWrites.includes(write))) {
+        refusals.push(orderingRefusal(body, chain.writes[0]!))
+        return true
+      }
       const early = earlierReads(chain, writes)
       if (!needsTimeline(chain, writes)) return ts.isVariableDeclaration(chain.binding.name.parent)
       if (ts.isBlock(chain.binding.owner) && !initialVersionDeclaration(chain)) return true
@@ -715,18 +653,22 @@ function eligibleChains(
   }
 }
 
-/** Init emits declarations before imperative statements. A timeline can only
- * cross an operation if its evaluation order is represented in those declarations. */
+/** Init emits declarations before imperative statements. The CSR template
+ * can also reevaluate a prop-dependent value before those statements run. */
 function firstTimelineBarrier(
-  body: ts.Block, writes: readonly Write[], calls: ReadonlySet<ts.CallExpression>,
+  body: ts.Block, scheduled: readonly ts.Statement[], calls: ReadonlySet<ts.CallExpression>, throughRender = false,
 ): ts.Statement | undefined {
-  const normalized = new Set<ts.Statement>(writes.map(write => write.statement))
-  let lastDeclarationPos = -1
-  for (const stmt of body.statements) {
-    if (ts.isVariableStatement(stmt) || normalized.has(stmt)) lastDeclarationPos = stmt.pos
+  const normalized = new Set(scheduled)
+  let boundary = -1
+  if (throughRender) {
+    boundary = body.statements.find(ts.isReturnStatement)?.pos ?? body.end
+  } else {
+    for (const stmt of body.statements) {
+      if (ts.isVariableStatement(stmt) || normalized.has(stmt)) boundary = stmt.pos
+    }
   }
   return body.statements.find(stmt => {
-    if (stmt.pos >= lastDeclarationPos || normalized.has(stmt)) return false
+    if (stmt.pos >= boundary || normalized.has(stmt)) return false
     if (ts.isVariableStatement(stmt)) {
       return stmt.declarationList.declarations.some(decl => decl.initializer && hasUnscheduledEffect(decl.initializer, calls))
     }
@@ -769,10 +711,7 @@ function writeVersion(write: Write, current: string, next: string, sf: ts.Source
   ]
 }
 
-function versionChain(
-  chain: WriteChain, sf: ts.SourceFile, names: FreshNames, timeline: boolean, snapshots: Map<string, SnapshotKind>,
-  snapshotWrites: boolean,
-): Edit[] {
+function versionChain(chain: WriteChain, sf: ts.SourceFile, names: FreshNames, timeline: boolean): Edit[] {
   const initial = chain.binding.name
   const base = initial.text
   // An explicit property key keeps the initial prop access separate from
@@ -780,11 +719,9 @@ function versionChain(
   const renameProp = timeline && ts.isBlock(chain.binding.owner) &&
     ts.isBindingElement(initial.parent) && !initial.parent.propertyName
   const zero = isUninitialized(initial) || renameProp ? names.next(base) : base
-  if (repeatsShorthandSnapshot(chain)) snapshots.set(zero, 'prop')
   let current = zero
   const versions = chain.writes.map(write => {
     const next = names.next(base)
-    if (snapshotWrites) snapshots.set(next, 'init')
     const edits = writeVersion(write, current, next, sf)
     current = next
     return { end: write.statement.end, name: next, edits }
@@ -816,37 +753,27 @@ function versionChain(
 /** Publish each later value at its write site. */
 function versionWrites(
   body: ts.Block, sf: ts.SourceFile, names: FreshNames, refusals: TimingRefusal[],
-): { edits: Edit[]; hasTimeline: boolean; snapshots: Map<string, SnapshotKind> } | undefined {
+): { edits: Edit[]; hasTimeline: boolean } | undefined {
   const fn = body.parent
   if (!ts.isFunctionLike(fn)) return
   const bindings = versionedBindings(body, fn)
   if (bindings.size === 0) return
   const chains = collectWriteChains(body, bindings, refusals)
   if (chains.size === 0) return
-  const accessors = inspectChainUses(fn, body, chains)
+  const accessors = inspectBodyUses(fn, body, chains)
   blockAliasedWrites(fn, sf, chains)
   refuseClassDeclarations(chains.values(), body, refusals)
   refuseShadowedUndefined(chains.values(), body, sf, refusals)
-  if (containsJsx(body)) {
-    const candidates = [...chains.values()]
-    const props = fn.parameters[0]?.name
-    refuseUninitializedMemberReads(candidates, body, props, refusals)
-    refuseReorderedMemberWrites(candidates, body, props, accessors, refusals)
-  }
   const active = [...eligibleChains(chains.values(), body, accessors, refusals)]
   const writes = active.flatMap(chain => chain.writes)
   const timeline = active.filter(chain => needsTimeline(chain, writes))
   const hasTimeline = timeline.length > 0
-  const snapshots = new Map<string, SnapshotKind>()
   const edits = [
     ...initialVersionEdits(timeline, sf),
-    ...active.flatMap(chain => {
-      const snapshotWrites = needsInitForMemberReads(chain.writes, fn.parameters[0]?.name)
-      return versionChain(chain, sf, names, timeline.includes(chain), snapshots, snapshotWrites)
-    }),
+    ...active.flatMap(chain => versionChain(chain, sf, names, timeline.includes(chain))),
   ]
   if (hasTimeline) edits.push(...separateTimelineStatements(body, sf))
-  return { edits, hasTimeline, snapshots }
+  return { edits, hasTimeline }
 }
 
 function containsJsx(node: ts.Node): boolean {

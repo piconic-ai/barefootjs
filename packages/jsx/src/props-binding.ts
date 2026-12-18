@@ -543,7 +543,7 @@ export function resolveBodyPropAliases(
   if (propsObjectName === null) return aliases
   for (const c of localConstants) {
     if (c.isModule || !c.value) continue
-    if (requireLiveRewriteSafe && (c.reassignmentSnapshot || !keepsDeclaredValue(c))) continue
+    if (requireLiveRewriteSafe && !keepsDeclaredValue(c)) continue
     // Re-parse `value` (rather than walking `c.parsed`) so the default's
     // SOURCE TEXT is available verbatim — `ParsedExpr` structures the
     // default but doesn't retain its original formatting, and this reuses

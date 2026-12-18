@@ -178,14 +178,6 @@ export function templateParams(root: ComponentIR['root'], reserved: ReadonlySet<
   return keyParam ? `${PROPS_PARAM}, ${keyParam}` : PROPS_PARAM
 }
 
-/** The optional init parameter carrying the CSR template's captured props. */
-export function templatePropsSnapshotParam(reserved: ReadonlySet<string> | undefined): string {
-  const base = '__bf_templateProps'
-  let param = base
-  for (let n = 1; reserved?.has(param); n++) param = `${base}_${n}`
-  return param
-}
-
 /**
  * True when the component's CSR template must render the caller's row key
  * itself (`keyRelay: true` on the def, #4054) instead of letting the runtime

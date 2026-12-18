@@ -2771,8 +2771,6 @@ export interface FunctionInfo {
 
 export interface ConstantInfo {
   name: string
-  /** A reassignment input evaluated in init or shared with it from the CSR template. */
-  reassignmentSnapshot?: 'init' | 'prop'
   value?: JsSourceText
   /**
    * `value` parsed into a structured tree (Roadmap A). Attached best-effort by
