@@ -31,6 +31,7 @@ export function StaticSeedUnresolvedLeftOr({ variant, empty = false }: Props) {
 `,
   props: {},
   dataPoints: [
+    { name: 'string-or', props: { variant: 'or' } },
     { name: 'string-nullish', props: { variant: 'nullish' } },
     { name: 'string-or-memo', props: { variant: 'or-memo' } },
     { name: 'string-nullish-memo', props: { variant: 'nullish-memo' } },
