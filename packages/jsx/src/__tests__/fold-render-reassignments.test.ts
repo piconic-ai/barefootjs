@@ -153,6 +153,38 @@ describe('versioning render assignments to destructured props', () => {
     expect(out).toContain('local="key" onClick={() => report(local_1)}')
   })
 
+  test.each([
+    ['switch discriminant and case binding',
+      "switch (b) { case 'x!': let b = 'shadow'; read(b) }",
+      "switch (b_1) { case 'x!': let b = 'shadow'; read(b) }"],
+    ['switch binding shared across cases',
+      "switch (1) { case 0: const b = 'shadow'; case 1: read(b) }"],
+    ['switch class declaration', 'switch (1) { case 1: class b {}; read(b) }'],
+    ['switch function declaration', 'switch (1) { case b(): function b() {}; read(b) }'],
+    ['nested block in a case',
+      'switch (1) { case 1: { let b = 0; read(b) } read(b) }',
+      'switch (1) { case 1: { let b = 0; read(b) } read(b_1) }'],
+    ['catch parameter', 'try {} catch (b) { read(b) }'],
+    ['for initializer', 'for (let b = 0; b < 1; b++) read(b)'],
+    ['for-of binding', "for (const b of ['shadow']) read(b)"],
+    ['for-in binding', 'for (const b in {}) read(b)'],
+    ['labeled block', "label: { let b = 'shadow'; read(b); break label }"],
+    ['nested function parameter', 'function inner(b) { read(b) }'],
+    ['nested function declaration', 'function inner() { read(b); function b() {} }'],
+    ['named class expression', 'const C = class b { field = b; static [b.name]() {} }'],
+    ['class declaration', 'class b { field = b }'],
+    ['class static block', 'class C { static { read(b); if (true) { var b = 0 } } }'],
+    ['method computed name', 'const o = { [b](b) { read(b) } }', 'const o = { [b_1](b) { read(b) } }'],
+    ['default parameter and body binding',
+      'function inner(value = b) { var b = 0; read(b) }',
+      'function inner(value = b_1) { var b = 0; read(b) }'],
+    ['default parameter and sibling parameter', 'function inner(value = b, b = 0) { read(b) }'],
+  ])('respects %s when rewriting handler reads', (_name, handler, expected = handler) => {
+    const source = component("let { b } = props; b += '!'", undefined,
+      `<button onClick={() => { { ${handler} } read(b) }}>{b}</button>`)
+    expect(normalize(source)).toContain(`onClick={() => { { ${expected} } read(b_1) }}>{b_1}</button>`)
+  })
+
   test('reads the current versions of other targets in the chain', () => {
     const out = normalize(component(`let { a, b: local = 'x' } = props
   a += '!'
@@ -212,6 +244,28 @@ describe('out-of-scope destructured writes and reads', () => {
       )
     })
   }
+
+  test.each([
+    ['member assignment', 'const alias = b; alias.n = 2'],
+    ['mutating method', 'const alias = b.items; alias.push(2)'],
+    ['delete', 'const alias = b; delete alias.n'],
+    ['Object.assign', 'const alias = b; Object.assign(alias, { n: 2 })'],
+    ['Reflect.set through a holder', 'const box = { value: b }; Reflect.set(box.value, "n", 2)'],
+    ['destructuring and increment', 'const { value: alias } = { value: b }; alias.n++'],
+    ['escape to an unknown call', 'const alias = b; update(alias)'],
+  ])('preserves the statement-write refusal after %s through an alias', (_name, mutation) => {
+    const source = component(`let { b } = props
+  b = props.other
+  ${mutation}`, 'props: { b: Box; other: Box }', '<p>{b.n}/{b.items.length}</p>')
+      + '\ntype Box = { n?: number; items: number[] }'
+    const { errors } = compileJSX(source, 'C.tsx', { adapter: new TestAdapter() })
+    expect(errors).toContainEqual(expect.objectContaining({
+      code: 'BF101',
+      loc: expect.objectContaining({ start: expect.objectContaining({ line: 5 }) }),
+      suggestion: expect.objectContaining({ escape: expect.arrayContaining([{ kind: 'rewrite' }]) }),
+    }))
+    expect(foldRenderReassignmentsInSource(source, 'C.tsx')).toBeNull()
+  })
 
   test('preserves BF052 for a tuple target', () => {
     const source = component("let [local] = props.items\n  local = local + '!'", 'props: { items: [string] }')
