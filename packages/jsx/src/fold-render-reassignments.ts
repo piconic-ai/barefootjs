@@ -42,6 +42,7 @@
 
 import ts from 'typescript'
 import { isAssignmentTargetIdentifier, isTransparentWrapper } from './assignment-target.ts'
+import { sourceFileHasUseClientDirective } from './directives.ts'
 import { collectLocalReferenceWrites, inPlaceWriteRootedAt } from './module-reference-kind.ts'
 import { walkWithScope } from './scope/lexical-scope-walk.ts'
 import type { CompilerError, SourceLocation } from './types.ts'
@@ -84,16 +85,17 @@ export function normalizeRenderReassignments(source: string, filePath: string): 
   let sf = parse(source)
   const original = sf
   const edits: Edit[] = []
+  const foldRefusals: TimingRefusal[] = []
   const names = new FreshNames(sf)
   if (source.includes('let ')) {
-    for (const body of topLevelFunctionBodies(sf)) foldBlock(body.statements, sf, names, edits)
+    for (const body of topLevelFunctionBodies(sf)) foldBlock(body, sf, names, edits, foldRefusals)
   }
   const folded = applyEdits(source, edits)
   if (edits.length) sf = parse(folded)
   const refusals: TimingRefusal[] = []
   const bodies = topLevelFunctionBodies(sf).map(body => versionWrites(body, sf, names, refusals))
   const versions = bodies.flatMap(body => body?.edits ?? [])
-  if (!versions.length && !edits.length && !refusals.length) return null
+  if (!versions.length && !edits.length && !refusals.length && !foldRefusals.length) return null
   const normalized = applyEdits(folded, versions)
   const originalPosition = (pos: number) => beforeEdits(beforeEdits(pos, versions), edits)
   return {
@@ -102,10 +104,19 @@ export function normalizeRenderReassignments(source: string, filePath: string): 
       ? (loc, file) => mapLocation(loc, file, original, originalPosition)
       : undefined,
     refusalsFor: body => body
-      ? refusals.filter(refusal => refusal.body.getStart(sf) === beforeEdits(body.getStart(), versions))
-        .map(refusal => timingError(refusal, sf, original, edits))
+      ? [
+        ...refusalsAt(beforeEdits(body.getStart(), versions), refusals, sf, original, edits),
+        ...refusalsAt(originalPosition(body.getStart()), foldRefusals, original, original, []),
+      ]
       : [],
   }
+}
+
+function refusalsAt(
+  bodyStart: number, refusals: readonly TimingRefusal[], source: ts.SourceFile, original: ts.SourceFile, edits: readonly Edit[],
+): CompilerError[] {
+  return refusals.filter(refusal => refusal.body.getStart(source) === bodyStart)
+    .map(refusal => timingError(refusal, source, original, edits))
 }
 
 function timingError({ write, reason }: TimingRefusal, folded: ts.SourceFile, original: ts.SourceFile, edits: readonly Edit[]): CompilerError {
@@ -191,7 +202,10 @@ interface Value {
   trivial: boolean
 }
 
-function foldBlock(statements: ts.NodeArray<ts.Statement>, sf: ts.SourceFile, names: FreshNames, edits: Edit[]): void {
+function foldBlock(
+  body: ts.Block, sf: ts.SourceFile, names: FreshNames, edits: Edit[], refusals: TimingRefusal[],
+): void {
+  const { statements } = body
   for (let i = 0; i < statements.length; i++) {
     const decl = foldableLet(statements[i]!)
     if (!decl) continue
@@ -211,15 +225,31 @@ function foldBlock(statements: ts.NodeArray<ts.Statement>, sf: ts.SourceFile, na
       last = j
     }
     if (last === i) continue
+    const removed = statements.slice(i + 1, last + 1)
+    if (deferToVersioning(body, removed, statements[last + 1], refusals)) continue
     const stmt = statements[i]!
     const initText = decl.initializer.getText(sf)
     const prefix = bindings.join('')
     edits.push({ start: stmt.getStart(sf), end: stmt.getStart(sf), text: prefix })
     edits.push({ start: decl.initializer.getStart(sf), end: decl.initializer.getEnd(), text: value.text })
     const surplus = countNewlines(prefix) + countNewlines(value.text) - countNewlines(initText)
-    edits.push(...blankStatements(statements.slice(i + 1, last + 1), sf, surplus))
+    edits.push(...blankStatements(removed, sf, surplus))
     i = last
   }
+}
+
+function deferToVersioning(
+  body: ts.Block, removed: readonly ts.Statement[], next: ts.Statement | undefined, refusals: TimingRefusal[],
+): boolean {
+  const writes = removed.map(directWrite).filter(write => write !== undefined)
+  if (!ts.isFunctionLike(body.parent)) return false
+  const write = unrepresentableMemberWrite(writes, body.parent.parameters[0]?.name)
+  if (write && containsJsx(body)) {
+    refusals.push(memberReadRefusal(body, write))
+    return true
+  }
+  const following = next && directWrite(next)
+  return !!following && following.extended && writes.length === removed.length && following.lhs.text === writes[0]?.lhs.text
 }
 
 function isTrivial(expr: ts.Expression): boolean {
@@ -247,6 +277,16 @@ const COMPOUND_OPERATORS = new Map<ts.SyntaxKind, string>([
   [ts.SyntaxKind.AmpersandAmpersandEqualsToken, '&&'],
 ])
 
+const EXTENDED_COMPOUND_OPERATORS = new Map<ts.SyntaxKind, string>([
+  [ts.SyntaxKind.AsteriskAsteriskEqualsToken, '**'],
+  [ts.SyntaxKind.LessThanLessThanEqualsToken, '<<'],
+  [ts.SyntaxKind.GreaterThanGreaterThanEqualsToken, '>>'],
+  [ts.SyntaxKind.GreaterThanGreaterThanGreaterThanEqualsToken, '>>>'],
+  [ts.SyntaxKind.AmpersandEqualsToken, '&'],
+  [ts.SyntaxKind.BarEqualsToken, '|'],
+  [ts.SyntaxKind.CaretEqualsToken, '^'],
+])
+
 interface VersionedBinding {
   name: ts.Identifier
   owner: ts.Node
@@ -258,6 +298,7 @@ interface Write {
   lhs: ts.Identifier
   operatorEnd: number
   operator: string | null
+  extended: boolean
 }
 
 interface WriteChain {
@@ -292,11 +333,10 @@ function addBodyBindings(
   if (!ts.isVariableStatement(stmt) || !(stmt.declarationList.flags & ts.NodeFlags.Let)) return
   const list = stmt.declarationList
   for (const { name, initializer } of list.declarations) {
-    if (!initializer) continue
-    if (ts.isIdentifier(name) && list.declarations.length === 1 && isData(initializer)) {
+    if (ts.isIdentifier(name) && list.declarations.length === 1 && (!initializer || isData(initializer))) {
       into.set(name.text, { name, owner: body })
     } else if (ts.isObjectBindingPattern(name) && props && ts.isIdentifier(props) &&
-        ts.isIdentifier(initializer) && initializer.text === props.text) {
+        initializer && ts.isIdentifier(initializer) && initializer.text === props.text) {
       addBindings(name, body, into)
     }
   }
@@ -305,6 +345,9 @@ function addBodyBindings(
 function isData(expr: ts.Expression): boolean {
   const value = skipParens(expr)
   if (ts.isArrayLiteralExpression(value)) return value.elements.every(isData)
+  if (ts.isPrefixUnaryExpression(value) && value.operator === ts.SyntaxKind.MinusToken) {
+    return ts.isNumericLiteral(value.operand) || ts.isBigIntLiteral(value.operand)
+  }
   return !ts.isIdentifier(value) && isTrivial(value)
 }
 
@@ -315,13 +358,14 @@ function directWrite(stmt: ts.Statement): Write | undefined {
   const lhs = skipParens(expr.left)
   if (!ts.isIdentifier(lhs)) return
   const kind = expr.operatorToken.kind
-  const operator = kind === ts.SyntaxKind.EqualsToken ? null : COMPOUND_OPERATORS.get(kind)
+  const extended = EXTENDED_COMPOUND_OPERATORS.get(kind)
+  const operator = kind === ts.SyntaxKind.EqualsToken ? null : COMPOUND_OPERATORS.get(kind) ?? extended
   if (operator === undefined) return
-  return { statement: stmt, right: expr.right, lhs, operatorEnd: expr.operatorToken.end, operator }
+  return { statement: stmt, right: expr.right, lhs, operatorEnd: expr.operatorToken.end, operator, extended: extended !== undefined }
 }
 
 function collectWriteChains(
-  body: ts.Block, bindings: ReadonlyMap<string, VersionedBinding>,
+  body: ts.Block, bindings: ReadonlyMap<string, VersionedBinding>, refusals: TimingRefusal[],
 ): Map<string, WriteChain> {
   const chains = new Map<string, WriteChain>()
   for (const stmt of body.statements) {
@@ -329,8 +373,13 @@ function collectWriteChains(
     if (!write) continue
     const name = write.lhs.text
     const binding = bindings.get(name)
-    if (!binding || binding.name.pos >= write.lhs.pos ||
-        (!isPure(write.right) && !(ts.isVariableDeclaration(binding.name.parent) && write.operator === null && isData(write.right)))) continue
+    if (!binding || binding.name.pos >= write.lhs.pos) continue
+    const local = ts.isVariableDeclaration(binding.name.parent) ? binding.name.parent : undefined
+    const supported = isPure(write.right) || (local && write.operator === null && isData(write.right))
+    if (!supported) {
+      if (local && !local.initializer) refusals.push({ body, write, reason: 'The reassignment may execute an unscheduled operation.' })
+      continue
+    }
     let chain = chains.get(name)
     if (!chain) {
       chain = { binding, writes: [], reads: [], blocked: false, calls: new Map() }
@@ -339,6 +388,48 @@ function collectWriteChains(
     chain.writes.push(write)
   }
   return chains
+}
+
+function memberReads(node: ts.Node): (ts.PropertyAccessExpression | ts.ElementAccessExpression)[] {
+  const reads: (ts.PropertyAccessExpression | ts.ElementAccessExpression)[] = []
+  const visit = (node: ts.Node): void => {
+    if (ts.isPropertyAccessExpression(node) || ts.isElementAccessExpression(node)) reads.push(node)
+    ts.forEachChild(node, visit)
+  }
+  visit(node)
+  return reads
+}
+
+/** A single prop slot can be used as a template input. Multiple or nested
+ * member reads may invoke getters that the render path would repeat or drop. */
+function unrepresentableMemberWrite(writes: readonly Write[], props: ts.BindingName | undefined): Write | undefined {
+  const reads = writes.flatMap(write => memberReads(write.right).map(read => ({ write, read })))
+  const first = reads[0]
+  if (!first) return
+  const { write, read } = first
+  if (reads.length === 1 && write.operator === null && ts.isPropertyAccessExpression(read) &&
+      ts.isIdentifier(read.expression) && props && ts.isIdentifier(props) && read.expression.text === props.text) return
+  return write
+}
+
+function refuseMemberReads(
+  chains: readonly WriteChain[], body: ts.Block, props: ts.BindingName | undefined, refusals: TimingRefusal[],
+): void {
+  const unsafe = unrepresentableMemberWrite(chains.flatMap(chain => chain.writes), props)
+  const mountsOnClient = sourceFileHasUseClientDirective(body.getSourceFile())
+  for (const chain of chains) {
+    // CSR snapshots props for the template, then init can read the live
+    // props again. A fresh local copied from a prop may observe both reads.
+    if (!unsafe && !(mountsOnClient && isUninitialized(chain.binding.name))) continue
+    const write = chain.writes.find(write => memberReads(write.right).length)
+    if (!write) continue
+    chain.blocked = true
+    refusals.push(memberReadRefusal(body, write))
+  }
+}
+
+function memberReadRefusal(body: ts.Block, write: Write): TimingRefusal {
+  return { body, write, reason: 'The evaluation count or order of a property read cannot be preserved.' }
 }
 
 function isSourceValueReference(id: ts.Identifier): boolean {
@@ -359,7 +450,7 @@ function insideHoistedFunction(id: ts.Identifier, body: ts.Block): boolean {
   return false
 }
 
-function inspectChainUses(fn: ts.SignatureDeclaration, body: ts.Block, chains: Map<string, WriteChain>): void {
+function inspectChainUses(fn: ts.SignatureDeclaration, body: ts.Block, chains: Map<string, WriteChain>): Set<ts.CallExpression> {
   const targets = new Set([...chains.values()].flatMap(chain => chain.writes.map(write => write.lhs)))
   const uses = new Map<string, ts.Identifier[]>()
   walkWithScope(fn, (id, _parent, _shadowed, _isShadowed, scopeOf) => {
@@ -379,6 +470,35 @@ function inspectChainUses(fn: ts.SignatureDeclaration, body: ts.Block, chains: M
     chain.reads.push(id)
   })
   for (const chain of chains.values()) inspectEarlyClosures(chain, body, uses)
+  return accessorCalls(body, uses)
+}
+
+function accessorCalls(body: ts.Block, uses: ReadonlyMap<string, ts.Identifier[]>): Set<ts.CallExpression> {
+  const calls = new Set<ts.CallExpression>()
+  for (const stmt of body.statements) {
+    if (!ts.isVariableStatement(stmt) || !(stmt.declarationList.flags & ts.NodeFlags.Const)) continue
+    for (const decl of stmt.declarationList.declarations) {
+      const name = accessorName(decl)
+      if (!name) continue
+      for (const ref of uses.get(name.text) ?? []) {
+        const call = ref.parent
+        if (ts.isCallExpression(call) && call.expression === ref && !call.arguments.length && call.pos >= decl.end) {
+          calls.add(call)
+        }
+      }
+    }
+  }
+  return calls
+}
+
+function accessorName({ name, initializer }: ts.VariableDeclaration): ts.Identifier | undefined {
+  if (!initializer || !ts.isCallExpression(initializer) || !ts.isIdentifier(initializer.expression)) return
+  const factory = initializer.expression
+  if (ts.isIdentifier(name) && isImportedReactive(factory, 'createMemo')) return name
+  if (!ts.isArrayBindingPattern(name)) return
+  const first = name.elements[0]
+  if (first && ts.isBindingElement(first) && !first.dotDotDotToken && !first.initializer &&
+      ts.isIdentifier(first.name) && isImportedReactive(factory, 'createSignal')) return first.name
 }
 
 function topLevelConst(value: ts.Node, body: ts.Block): ts.Identifier | undefined {
@@ -500,7 +620,7 @@ function mayWriteReference({ operator, right }: Write): boolean {
 
 function blockAliasedWrites(fn: ts.SignatureDeclaration, sf: ts.SourceFile, chains: Map<string, WriteChain>): void {
   const names = [...chains.values()]
-    .filter(chain => !chain.blocked && (earlierReads(chain, chain.writes).length || chain.writes.some(mayWriteReference)))
+    .filter(chain => !chain.blocked && (needsTimeline(chain, chain.writes) || chain.writes.some(mayWriteReference)))
     .map(chain => chain.binding.name)
   if (names.length === 0) return
   // Keep the original assignment visible to the statement-write refusal pass
@@ -523,19 +643,25 @@ function initialVersionDeclaration(chain: WriteChain): ts.VariableDeclarationLis
   const decl = ts.findAncestor(chain.binding.name, ts.isVariableDeclarationList)
   if (!decl || decl.declarations.length !== 1) return
   const name = decl.declarations[0]!.name
-  if (!ts.isObjectBindingPattern(name) || (name.elements.length === 1 && name.elements[0]!.propertyName)) return decl
+  if (!ts.isObjectBindingPattern(name) || name.elements.length === 1) return decl
 }
 
-function eligibleChains(chains: Iterable<WriteChain>, body: ts.Block, refusals: TimingRefusal[]): Set<WriteChain> {
+function needsTimeline(chain: WriteChain, writes: readonly Write[]): boolean {
+  return isUninitialized(chain.binding.name) || chain.writes.some(write => write.extended) || earlierReads(chain, writes).length > 0
+}
+
+function eligibleChains(
+  chains: Iterable<WriteChain>, body: ts.Block, accessors: ReadonlySet<ts.CallExpression>, refusals: TimingRefusal[],
+): Set<WriteChain> {
   const active = new Set([...chains].filter(chain => !chain.blocked))
   for (;;) {
     const writes = [...active].flatMap(chain => chain.writes)
-    const candidates = [...active].filter(chain => earlierReads(chain, writes).length)
-    const calls = new Set(candidates.flatMap(chain => [...chain.calls.keys()]))
+    const candidates = [...active].filter(chain => needsTimeline(chain, writes))
+    const calls = new Set([...accessors, ...candidates.flatMap(chain => [...chain.calls.keys()])])
     const reordered = candidates.length && firstTimelineBarrier(body, writes, calls)
     const blocked = [...active].filter(chain => {
       const early = earlierReads(chain, writes)
-      if (!early.length) return ts.isVariableDeclaration(chain.binding.name.parent)
+      if (!needsTimeline(chain, writes)) return ts.isVariableDeclaration(chain.binding.name.parent)
       if (ts.isBlock(chain.binding.owner) && !initialVersionDeclaration(chain)) return true
       if (early.some(read => ts.findAncestor(read, ts.isVariableStatement)?.parent !== body)) return true
       if (!reordered) return false
@@ -601,9 +727,15 @@ function writeVersion(write: Write, current: string, next: string, sf: ts.Source
   ]
 }
 
-function versionChain(chain: WriteChain, sf: ts.SourceFile, names: FreshNames): Edit[] {
-  const base = chain.binding.name.text
-  let current = base
+function versionChain(chain: WriteChain, sf: ts.SourceFile, names: FreshNames, timeline: boolean): Edit[] {
+  const initial = chain.binding.name
+  const base = initial.text
+  // An explicit property key keeps the initial prop access separate from
+  // the local snapshot after a shorthand body binding becomes a const.
+  const renameProp = timeline && ts.isBlock(chain.binding.owner) &&
+    ts.isBindingElement(initial.parent) && !initial.parent.propertyName
+  const zero = isUninitialized(initial) || renameProp ? names.next(base) : base
+  let current = zero
   const versions = chain.writes.map(write => {
     const next = names.next(base)
     const edits = writeVersion(write, current, next, sf)
@@ -611,21 +743,24 @@ function versionChain(chain: WriteChain, sf: ts.SourceFile, names: FreshNames): 
     return { end: write.statement.end, name: next, edits }
   })
   const edits = versions.flatMap(version => version.edits)
+  if (zero !== base) {
+    edits.push({ start: initial.getStart(sf), end: initial.end, text: renameProp ? `${base}: ${zero}` : zero })
+  }
   versions.reverse()
   const specialized = new Set<ts.Identifier>()
   for (const [call, { body, read }] of chain.calls) {
     specialized.add(read)
-    const version = versions.find(version => version.end <= call.pos)?.name ?? base
+    const version = versions.find(version => version.end <= call.pos)?.name ?? zero
     const start = body.getStart(sf)
     const text = sf.text.slice(start, read.getStart(sf)) + version + sf.text.slice(read.end, body.end)
     edits.push({ start: call.getStart(sf), end: call.end, text: `(${text})` })
   }
   for (const read of chain.reads) {
     if (specialized.has(read)) continue
-    const version = versions.find(version => version.end <= read.pos)
-    if (!version) continue
+    const version = versions.find(version => version.end <= read.pos)?.name ?? zero
+    if (version === base) continue
     // Shorthand spells a property key as well as reading a binding.
-    const text = ts.isShorthandPropertyAssignment(read.parent) ? `${base}: ${version.name}` : version.name
+    const text = ts.isShorthandPropertyAssignment(read.parent) ? `${base}: ${version}` : version
     edits.push({ start: read.getStart(sf), end: read.end, text })
   }
   return edits
@@ -639,18 +774,47 @@ function versionWrites(
   if (!ts.isFunctionLike(fn)) return
   const bindings = versionedBindings(body, fn)
   if (bindings.size === 0) return
-  const chains = collectWriteChains(body, bindings)
+  const chains = collectWriteChains(body, bindings, refusals)
   if (chains.size === 0) return
-  inspectChainUses(fn, body, chains)
+  const accessors = inspectChainUses(fn, body, chains)
   blockAliasedWrites(fn, sf, chains)
   refuseClassDeclarations(chains.values(), body, refusals)
-  const active = [...eligibleChains(chains.values(), body, refusals)]
+  refuseShadowedUndefined(chains.values(), body, sf, refusals)
+  if (containsJsx(body)) refuseMemberReads([...chains.values()], body, fn.parameters[0]?.name, refusals)
+  const active = [...eligibleChains(chains.values(), body, accessors, refusals)]
   const writes = active.flatMap(chain => chain.writes)
-  const timeline = active.filter(chain => earlierReads(chain, writes).length)
+  const timeline = active.filter(chain => needsTimeline(chain, writes))
   const hasTimeline = timeline.length > 0
-  const edits = [...initialVersionEdits(timeline, sf), ...active.flatMap(chain => versionChain(chain, sf, names))]
+  const edits = [
+    ...initialVersionEdits(timeline, sf),
+    ...active.flatMap(chain => versionChain(chain, sf, names, timeline.includes(chain))),
+  ]
   if (hasTimeline) edits.push(...separateTimelineStatements(body, sf))
   return { edits, hasTimeline }
+}
+
+function containsJsx(node: ts.Node): boolean {
+  if (ts.isJsxElement(node) || ts.isJsxSelfClosingElement(node) || ts.isJsxFragment(node)) return true
+  return ts.forEachChild(node, child => containsJsx(child) || undefined) ?? false
+}
+
+function refuseShadowedUndefined(
+  chains: Iterable<WriteChain>, body: ts.Block, sf: ts.SourceFile, refusals: TimingRefusal[],
+): void {
+  const pending = new Map([...chains].filter(chain => isUninitialized(chain.binding.name))
+    .map(chain => [chain.binding.name, chain]))
+  if (!pending.size) return
+  walkWithScope(sf, (id, _parent, _shadowed, _isShadowed, scopeOf) => {
+    const chain = pending.get(id)
+    if (!chain || !scopeOf('undefined')) return
+    chain.blocked = true
+    refusals.push({ body, write: chain.writes[0]!, reason: 'A local binding shadows the initial undefined value.' })
+  })
+}
+
+function isUninitialized(name: ts.Identifier): boolean {
+  const declaration = name.parent
+  return ts.isVariableDeclaration(declaration) && !declaration.initializer
 }
 
 function refuseClassDeclarations(chains: Iterable<WriteChain>, body: ts.Block, refusals: TimingRefusal[]): void {
@@ -680,7 +844,15 @@ function initialVersionEdits(chains: readonly WriteChain[], sf: ts.SourceFile): 
     const decl = initialVersionDeclaration(chain)
     if (!decl) return []
     const keyword = decl.getFirstToken(sf)!
-    return [{ start: keyword.getStart(sf), end: keyword.end, text: 'const' }]
+    const edits = [{ start: keyword.getStart(sf), end: keyword.end, text: 'const' }]
+    const initial = decl.declarations[0]!
+    if (!initial.initializer) {
+      if (initial.exclamationToken) {
+        edits.push({ start: initial.exclamationToken.getStart(sf), end: initial.exclamationToken.end, text: '' })
+      }
+      edits.push({ start: initial.end, end: initial.end, text: ' = undefined' })
+    }
+    return edits
   })
 }
 

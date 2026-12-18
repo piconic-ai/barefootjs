@@ -13,6 +13,8 @@
  * published reference shows — and a reader can copy — the real syntax.
  */
 
+import ts from 'typescript'
+
 /**
  * Module-level `"use client"` directive. A component file that opens with
  * it ships client JS and hydrates; without it the file's components render
@@ -63,6 +65,15 @@ export const CLIENT_EXPRESSION_DIRECTIVE = '@client'
  */
 export function isUseClientDirectiveText(text: string): boolean {
   return text === USE_CLIENT_DIRECTIVE || text === `'${USE_CLIENT_DIRECTIVE}'`
+}
+
+/** @internal */
+export function sourceFileHasUseClientDirective(sourceFile: ts.SourceFile): boolean {
+  return sourceFile.statements.some(stmt =>
+    ts.isExpressionStatement(stmt) &&
+    ts.isStringLiteral(stmt.expression) &&
+    isUseClientDirectiveText(stmt.expression.text)
+  )
 }
 
 /**
