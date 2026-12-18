@@ -6,7 +6,7 @@
 import ts from 'typescript'
 import type { AttrValue, IRTemplatePart, LoopParamBinding, FreeReference, IRNode, IRFragment, ComponentIR, JsSourceText } from '../types.ts'
 import type { TopLevelLoop, BranchLoop, LoopOffset } from './types.ts'
-import { isNonReferenceIdentifierPosition } from '../analyzer.ts'
+import { isNonReferenceIdentifierPosition } from '../value-references.ts'
 import { walkWithScope } from '../scope/lexical-scope-walk.ts'
 import { BindingScope, type LoopBindingSource } from '../scope/binding-scope.ts'
 import { buildLoopChainExpr } from '../loop-chain.ts'

@@ -1408,6 +1408,16 @@
         "text"
       ]
     },
+    "body-statement-write-reassigned-prop-alias": {
+      "kinds": [
+        "identifier",
+        "member"
+      ],
+      "axes": [],
+      "contexts": [
+        "text"
+      ]
+    },
     "body-statement-write-rewrite": {
       "kinds": [
         "array-literal",
@@ -20760,6 +20770,40 @@
       ],
       "axes": [
         "literal:number"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "props-destructure-straight-line-reassign": {
+      "kinds": [
+        "binary",
+        "identifier",
+        "literal",
+        "logical",
+        "member"
+      ],
+      "axes": [
+        "binary:+",
+        "literal:string",
+        "logical:??"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "props-destructure-straight-line-reassign-default": {
+      "kinds": [
+        "binary",
+        "identifier",
+        "literal",
+        "logical",
+        "member"
+      ],
+      "axes": [
+        "binary:+",
+        "literal:string",
+        "logical:??"
       ],
       "contexts": [
         "text"

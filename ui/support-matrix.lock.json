@@ -24213,6 +24213,12 @@
               ]
             },
             {
+              "fixture": "body-statement-write-reassigned-prop-alias",
+              "limitations": [
+                "body-statement-write-read-as-declared"
+              ]
+            },
+            {
               "fixture": "body-statement-write-through-holder",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -24368,6 +24374,12 @@
             },
             {
               "fixture": "body-statement-write-direct-read",
+              "limitations": [
+                "body-statement-write-read-as-declared"
+              ]
+            },
+            {
+              "fixture": "body-statement-write-reassigned-prop-alias",
               "limitations": [
                 "body-statement-write-read-as-declared"
               ]
@@ -25925,6 +25937,12 @@
               ]
             },
             {
+              "fixture": "body-statement-write-reassigned-prop-alias",
+              "limitations": [
+                "body-statement-write-read-as-declared"
+              ]
+            },
+            {
               "fixture": "body-statement-write-through-holder",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -27394,6 +27412,12 @@
             },
             {
               "fixture": "body-statement-write-direct-read",
+              "limitations": [
+                "body-statement-write-read-as-declared"
+              ]
+            },
+            {
+              "fixture": "body-statement-write-reassigned-prop-alias",
               "limitations": [
                 "body-statement-write-read-as-declared"
               ]
@@ -29449,6 +29473,12 @@
               ]
             },
             {
+              "fixture": "body-statement-write-reassigned-prop-alias",
+              "limitations": [
+                "body-statement-write-read-as-declared"
+              ]
+            },
+            {
               "fixture": "body-statement-write-through-holder",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -31001,6 +31031,12 @@
               ]
             },
             {
+              "fixture": "body-statement-write-reassigned-prop-alias",
+              "limitations": [
+                "body-statement-write-read-as-declared"
+              ]
+            },
+            {
               "fixture": "body-statement-write-through-holder",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -32547,6 +32583,12 @@
               ]
             },
             {
+              "fixture": "body-statement-write-reassigned-prop-alias",
+              "limitations": [
+                "body-statement-write-read-as-declared"
+              ]
+            },
+            {
               "fixture": "body-statement-write-through-holder",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -34063,6 +34105,12 @@
               ]
             },
             {
+              "fixture": "body-statement-write-reassigned-prop-alias",
+              "limitations": [
+                "body-statement-write-read-as-declared"
+              ]
+            },
+            {
               "fixture": "body-statement-write-through-holder",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -35562,6 +35610,12 @@
             },
             {
               "fixture": "body-statement-write-direct-read",
+              "limitations": [
+                "body-statement-write-read-as-declared"
+              ]
+            },
+            {
+              "fixture": "body-statement-write-reassigned-prop-alias",
               "limitations": [
                 "body-statement-write-read-as-declared"
               ]
@@ -37114,6 +37168,12 @@
             },
             {
               "fixture": "body-statement-write-direct-read",
+              "limitations": [
+                "body-statement-write-read-as-declared"
+              ]
+            },
+            {
+              "fixture": "body-statement-write-reassigned-prop-alias",
               "limitations": [
                 "body-statement-write-read-as-declared"
               ]
@@ -52479,6 +52539,12 @@
               ]
             },
             {
+              "fixture": "body-statement-write-reassigned-prop-alias",
+              "limitations": [
+                "body-statement-write-read-as-declared"
+              ]
+            },
+            {
               "fixture": "body-statement-write-through-holder",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -52586,6 +52652,12 @@
             },
             {
               "fixture": "body-statement-write-direct-read",
+              "limitations": [
+                "body-statement-write-read-as-declared"
+              ]
+            },
+            {
+              "fixture": "body-statement-write-reassigned-prop-alias",
               "limitations": [
                 "body-statement-write-read-as-declared"
               ]
@@ -53759,6 +53831,12 @@
               ]
             },
             {
+              "fixture": "body-statement-write-reassigned-prop-alias",
+              "limitations": [
+                "body-statement-write-read-as-declared"
+              ]
+            },
+            {
               "fixture": "body-statement-write-through-holder",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -54850,6 +54928,12 @@
             },
             {
               "fixture": "body-statement-write-direct-read",
+              "limitations": [
+                "body-statement-write-read-as-declared"
+              ]
+            },
+            {
+              "fixture": "body-statement-write-reassigned-prop-alias",
               "limitations": [
                 "body-statement-write-read-as-declared"
               ]
@@ -56395,6 +56479,12 @@
               ]
             },
             {
+              "fixture": "body-statement-write-reassigned-prop-alias",
+              "limitations": [
+                "body-statement-write-read-as-declared"
+              ]
+            },
+            {
               "fixture": "body-statement-write-through-holder",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -57558,6 +57648,12 @@
             },
             {
               "fixture": "body-statement-write-direct-read",
+              "limitations": [
+                "body-statement-write-read-as-declared"
+              ]
+            },
+            {
+              "fixture": "body-statement-write-reassigned-prop-alias",
               "limitations": [
                 "body-statement-write-read-as-declared"
               ]
@@ -58731,6 +58827,12 @@
               ]
             },
             {
+              "fixture": "body-statement-write-reassigned-prop-alias",
+              "limitations": [
+                "body-statement-write-read-as-declared"
+              ]
+            },
+            {
               "fixture": "body-statement-write-through-holder",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -59864,6 +59966,12 @@
             },
             {
               "fixture": "body-statement-write-direct-read",
+              "limitations": [
+                "body-statement-write-read-as-declared"
+              ]
+            },
+            {
+              "fixture": "body-statement-write-reassigned-prop-alias",
               "limitations": [
                 "body-statement-write-read-as-declared"
               ]
@@ -61008,6 +61116,12 @@
             },
             {
               "fixture": "body-statement-write-direct-read",
+              "limitations": [
+                "body-statement-write-read-as-declared"
+              ]
+            },
+            {
+              "fixture": "body-statement-write-reassigned-prop-alias",
               "limitations": [
                 "body-statement-write-read-as-declared"
               ]
@@ -62176,6 +62290,12 @@
             },
             {
               "fixture": "body-statement-write-direct-read",
+              "limitations": [
+                "body-statement-write-read-as-declared"
+              ]
+            },
+            {
+              "fixture": "body-statement-write-reassigned-prop-alias",
               "limitations": [
                 "body-statement-write-read-as-declared"
               ]

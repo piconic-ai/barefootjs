@@ -49,9 +49,9 @@ function collectBindingNames(name: ts.BindingName, out: Set<string>): void {
  *   function expression does.
  * - Block scope: a block binds its statement-level `let` / `const`, class
  *   and function declarations (the emitted client JS is a module, so it is
- *   strict code: a function declared in a block is scoped to that block);
- *   a `for` head binds its `let` / `const`; a catch clause binds its
- *   variable.
+ *   strict code). A switch case block binds declarations from all its clauses,
+ *   excluding the discriminant from that scope. A `for` head binds its
+ *   `let` / `const`; a catch clause binds its variable.
  *
  * A `var` with no enclosing function in the walked text binds at its top
  * level, where no frame is pushed — the same as any other top-level
@@ -62,7 +62,10 @@ function scopeFrameOf(n: ts.Node, parent: ts.Node | undefined): Set<string> | nu
   if (ts.isFunctionLike(n)) collectFunctionBindings(n, frame)
   else if (ts.isBlock(n)) {
     if (parent && isFunctionBody(n, parent)) collectVarBindings(n, frame)
-    collectBlockBindings(n, frame)
+    collectBlockBindings(n.statements, frame)
+  }
+  else if (ts.isCaseBlock(n)) {
+    for (const clause of n.clauses) collectBlockBindings(clause.statements, frame)
   }
   else if (ts.isForStatement(n) || ts.isForOfStatement(n) || ts.isForInStatement(n)) collectForHeadBindings(n, frame)
   else if (ts.isCatchClause(n) && n.variableDeclaration) collectBindingNames(n.variableDeclaration.name, frame)
@@ -108,8 +111,8 @@ function collectVarBindings(n: ts.Node, frame: Set<string>): void {
   })
 }
 
-function collectBlockBindings(n: ts.Block | ts.SourceFile, frame: Set<string>): void {
-  for (const st of n.statements) {
+function collectBlockBindings(statements: readonly ts.Statement[], frame: Set<string>): void {
+  for (const st of statements) {
     if (ts.isVariableStatement(st)) {
       if (!isBlockScopedList(st.declarationList)) continue
       for (const d of st.declarationList.declarations) collectBindingNames(d.name, frame)
@@ -141,7 +144,7 @@ function computedNameOf(n: ts.Node): ts.ComputedPropertyName | undefined {
 function sourceBindings(root: ts.Node): Set<string> {
   const names = new Set<string>()
   if (!ts.isSourceFile(root)) return names
-  collectBlockBindings(root, names)
+  collectBlockBindings(root.statements, names)
   collectVarBindings(root, names)
   for (const statement of root.statements) {
     if (ts.isImportDeclaration(statement)) collectImportedBindings(statement.importClause, names)
@@ -168,12 +171,14 @@ function collectImportedBindings(clause: ts.ImportClause | undefined, names: Set
 export function walkWithScope(
   root: ts.Node,
   visit: (ident: ts.Identifier, parent: ts.Node | undefined, shadowed: boolean, isShadowed: (name: string) => boolean, scopeOf: (name: string) => ts.Node | undefined) => void,
+  { includeSwitchBindings = true }: { includeSwitchBindings?: boolean } = {},
 ): void {
   const scopeStack: Array<{ node: ts.Node; names: Set<string> }> = []
   let topLevel: Set<string> | undefined
   const innerScope = (name: string): ts.Node | undefined => {
     for (let i = scopeStack.length - 1; i >= 0; i--) {
-      if (scopeStack[i].names.has(name)) return scopeStack[i].node
+      const { names, node } = scopeStack[i]
+      if (names.has(name) && (includeSwitchBindings || !ts.isCaseBlock(node))) return node
     }
   }
   const isShadowed = (name: string) => innerScope(name) !== undefined

@@ -36,7 +36,7 @@ export function Demo({ label = 'D', start = 0 }: { label?: string | null; start?
     expect(js).not.toContain('_p.start ??')
   })
 
-  test('a body destructure of the props object and a written prop', () => {
+  test('a body destructure and a written prop keep their undefined-only defaults', () => {
     const js = clientJs(`
 'use client'
 export function Demo(props: { label?: string | null; n?: number | null }) {
@@ -47,8 +47,13 @@ export function Counter({ n = 1 }: { n?: number | null }) {
   n = n + 1
   return <p>{/* @client */ n}</p>
 }
+export function ConditionalCounter({ n = 1 }: { n?: number | null }) {
+  if (n !== null) n = n + 1
+  return <p>{/* @client */ n}</p>
+}
 `)
     expect(js).toContain("(_p.label === undefined ? 'D' : _p.label)")
+    expect(js).toContain('const n_1 = (_p.n === undefined ? 1 : _p.n) + 1')
     expect(js).toContain('let n = _p.n === undefined ? 1 : _p.n')
     expect(js).not.toContain('_p.label ??')
     expect(js).not.toContain('_p.n ??')

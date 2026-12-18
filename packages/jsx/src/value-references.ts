@@ -20,6 +20,38 @@
 import ts from 'typescript'
 
 /**
+ * Is `id` sitting in a position where it names something rather than
+ * referencing a value — an object/class member key, a JSX attribute or
+ * intrinsic tag name, or a statement label? These positions merely SPELL an
+ * identifier's text without evaluating it as a variable reference, so any
+ * pass that resolves identifier text to a binding (a rename, an
+ * accessor-wrap, a free-reference scan) must leave them untouched.
+ *
+ * Shared by source binding analysis and client accessor rewrites. Declaration-name
+ * positions (a parameter, `const`, `function`/`class` name) are
+ * deliberately NOT covered here: those introduce a new binding rather than
+ * naming an existing one, and the two callers disagree on how to handle a
+ * shadowing declaration (renaming wants to rename it too; accessor-wrapping
+ * deliberately wraps it so the shadow fails to parse), so each classifies
+ * those positions itself.
+ */
+export function isNonReferenceIdentifierPosition(id: ts.Identifier): boolean {
+  const p = id.parent
+  if (ts.isPropertyAccessExpression(p) && p.name === id) return true // obj.name tail (incl. ?. chains)
+  if (ts.isPropertyAssignment(p) && p.name === id) return true // { name: v } key
+  if (ts.isBindingElement(p) && p.propertyName === id) return true // { name: local } pattern key
+  if ((ts.isMethodDeclaration(p) || ts.isGetAccessorDeclaration(p) ||
+       ts.isSetAccessorDeclaration(p) || ts.isPropertyDeclaration(p) ||
+       ts.isEnumMember(p)) && p.name === id) return true // member keys
+  if (ts.isJsxAttribute(p) && p.name === id) return true // JSX attr name
+  if ((ts.isLabeledStatement(p) && p.label === id)
+    || ((ts.isBreakStatement(p) || ts.isContinueStatement(p)) && p.label === id)) return true
+  if ((ts.isJsxOpeningElement(p) || ts.isJsxSelfClosingElement(p) || ts.isJsxClosingElement(p))
+    && p.tagName === id && /^[a-z]/.test(id.text)) return true // intrinsic tag <div>
+  return false
+}
+
+/**
  * Identifier-position classifier: returns `true` when `id` is being USED
  * as a value, `false` when it's a declaration name, property key, member-
  * access name, or other non-reference slot.

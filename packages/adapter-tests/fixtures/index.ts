@@ -1654,6 +1654,8 @@ import { fixture as destructureDefaultBodyRenamedCallbackChild } from './destruc
 import { fixture as destructureDefaultBodyRenamedCallbackShadow } from './destructure-default-body-renamed-callback-shadow'
 import { fixture as destructureDefaultBodyRenamedCallbackEarlier } from './destructure-default-body-renamed-callback-earlier'
 import { fixture as destructureDefaultBodyRenamedCallbackMemo } from './destructure-default-body-renamed-callback-memo'
+import { fixture as propsDestructureStraightLineReassign } from './props-destructure-straight-line-reassign'
+import { fixture as propsDestructureStraightLineReassignDefault } from './props-destructure-straight-line-reassign-default'
 import { fixture as destructureDefaultBodyMutatedMemo } from './destructure-default-body-mutated-memo'
 import { fixture as bodyStatementWriteDirectRead } from './body-statement-write-direct-read'
 import { fixture as bodyStatementWriteDirectReadClient } from './body-statement-write-direct-read-client'
@@ -1662,6 +1664,7 @@ import { fixture as bodyStatementWriteChildProp } from './body-statement-write-c
 import { fixture as bodyStatementWriteChildPropClient } from './body-statement-write-child-prop-client'
 import { fixture as bodyStatementWriteSiblingGetterSpread } from './body-statement-write-sibling-getter-spread'
 import { fixture as bodyStatementWriteThroughHolder } from './body-statement-write-through-holder'
+import { fixture as bodyStatementWriteReassignedPropAlias } from './body-statement-write-reassigned-prop-alias'
 import { fixture as bodyStatementWriteCopiedClosureHolder } from './body-statement-write-copied-closure-holder'
 import { fixture as bodyStatementWriteAliasedClosureReassigned } from './body-statement-write-aliased-closure-reassigned'
 import { fixture as bodyStatementWriteCopyReadLater } from './body-statement-write-copy-read-later'
@@ -3445,6 +3448,8 @@ export const jsxFixtures: JSXFixture[] = [
   destructureDefaultBodyRenamedCallbackEarlier,
   destructureDefaultBodyRenamedCallbackMemo,
   destructureDefaultBodyMutatedMemo,
+  propsDestructureStraightLineReassign,
+  propsDestructureStraightLineReassignDefault,
   bodyStatementWriteDirectRead,
   bodyStatementWriteDirectReadClient,
   bodyStatementWriteRewrite,
@@ -3452,6 +3457,7 @@ export const jsxFixtures: JSXFixture[] = [
   bodyStatementWriteChildPropClient,
   bodyStatementWriteSiblingGetterSpread,
   bodyStatementWriteThroughHolder,
+  bodyStatementWriteReassignedPropAlias,
   bodyStatementWriteCopiedClosureHolder,
   bodyStatementWriteAliasedClosureReassigned,
   bodyStatementWriteCopyReadLater,
