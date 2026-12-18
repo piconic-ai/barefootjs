@@ -412,7 +412,6 @@
               "body-rest-props-name-shadowed",
               "body-rest-taken-key-read",
               "body-statement-write-read-as-declared",
-              "brace-in-script-text-with-computed-type",
               "brace-in-script-text-with-non-ascii-type",
               "callback-index-param",
               "callback-outside-evaluator",
@@ -447,6 +446,7 @@
               "prop-member-chain-signal-seed",
               "props-nested-destructure",
               "provider-unlowerable-seed",
+              "raw-html-in-script-with-non-ascii-type",
               "server-read-unlowered-operator",
               "settled-intrinsic-spread",
               "statement-body",
@@ -924,7 +924,6 @@
               "body-rest-props-name-shadowed",
               "body-rest-taken-key-read",
               "body-statement-write-read-as-declared",
-              "brace-in-script-text-with-computed-type",
               "brace-in-script-text-with-non-ascii-type",
               "callback-index-param",
               "callback-outside-evaluator",
@@ -959,6 +958,7 @@
               "prop-member-chain-signal-seed",
               "props-nested-destructure",
               "provider-unlowerable-seed",
+              "raw-html-in-script-with-non-ascii-type",
               "server-read-unlowered-operator",
               "settled-intrinsic-spread",
               "statement-body",
@@ -1564,7 +1564,6 @@
               "body-rest-props-name-shadowed",
               "body-rest-taken-key-read",
               "body-statement-write-read-as-declared",
-              "brace-in-script-text-with-computed-type",
               "brace-in-script-text-with-non-ascii-type",
               "callback-index-param",
               "callback-outside-evaluator",
@@ -1599,6 +1598,7 @@
               "prop-member-chain-signal-seed",
               "props-nested-destructure",
               "provider-unlowerable-seed",
+              "raw-html-in-script-with-non-ascii-type",
               "server-read-unlowered-operator",
               "settled-intrinsic-spread",
               "statement-body",
@@ -3222,7 +3222,6 @@
               "body-rest-props-name-shadowed",
               "body-rest-taken-key-read",
               "body-statement-write-read-as-declared",
-              "brace-in-script-text-with-computed-type",
               "brace-in-script-text-with-non-ascii-type",
               "callback-index-param",
               "callback-outside-evaluator",
@@ -3257,6 +3256,7 @@
               "prop-member-chain-signal-seed",
               "props-nested-destructure",
               "provider-unlowerable-seed",
+              "raw-html-in-script-with-non-ascii-type",
               "server-read-unlowered-operator",
               "settled-intrinsic-spread",
               "statement-body",
@@ -3716,7 +3716,6 @@
               "body-rest-props-name-shadowed",
               "body-rest-taken-key-read",
               "body-statement-write-read-as-declared",
-              "brace-in-script-text-with-computed-type",
               "brace-in-script-text-with-non-ascii-type",
               "callback-index-param",
               "callback-outside-evaluator",
@@ -3751,6 +3750,7 @@
               "prop-member-chain-signal-seed",
               "props-nested-destructure",
               "provider-unlowerable-seed",
+              "raw-html-in-script-with-non-ascii-type",
               "server-read-unlowered-operator",
               "settled-intrinsic-spread",
               "statement-body",
@@ -7022,6 +7022,21 @@
           "limitations": [
             "context-consumer-in-provider-component-children"
           ]
+        }
+      },
+      "dangerous-inner-html-script-type-non-ascii": {
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "raw-html-in-script-with-non-ascii-type"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "dangerous-inner-html-script-type-non-ascii-client"
+          }
         }
       },
       "data-table": {
@@ -23080,20 +23095,6 @@
           }
         }
       },
-      "raw-text-brace-delimiter-script-type-expression": {
-        "go-template": {
-          "kind": "refusal",
-          "codes": [
-            "BF101"
-          ],
-          "limitations": [
-            "brace-in-script-text-with-computed-type"
-          ],
-          "escape": {
-            "state": "debt"
-          }
-        }
-      },
       "raw-text-brace-delimiter-script-type-non-ascii": {
         "go-template": {
           "kind": "refusal",
@@ -32250,6 +32251,10 @@
         "description": "A consumer passed as children to a component that provides the context reads the provided value",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/context-provider-component-children.ts"
       },
+      "dangerous-inner-html-script-type-non-ascii": {
+        "description": "A dynamic dangerouslySetInnerHTML on a <script> whose type holds a BOM or a NEL prints the value as…",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/dangerous-inner-html-script-type-non-ascii.ts"
+      },
       "data-table": {
         "description": "site/ui DataTable demo — keyed-loop reorder on sort: column-header clicks resort the memo and the…",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/data-table.ts"
@@ -32986,10 +32991,6 @@
         "description": "A backslash-escaped < / & split across the children of <style> still reads as the same CSS string",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/raw-text-backslash-reactive.ts"
       },
-      "raw-text-brace-delimiter-script-type-expression": {
-        "description": "A tag-opening brace in <script> text prints as written when the type is an expression or a ternary",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/raw-text-brace-delimiter-script-type-expression.ts"
-      },
       "raw-text-brace-delimiter-script-type-non-ascii": {
         "description": "A tag-opening brace in <script> text prints as written when the type holds a BOM or a NEL",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/raw-text-brace-delimiter-script-type-non-ascii.ts"
@@ -33573,6 +33574,10 @@
       "const-typeof-prop-client": {
         "description": "The client-directive escape of a const initialized from typeof of a prop",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/const-typeof-prop-client.ts"
+      },
+      "dangerous-inner-html-script-type-non-ascii-client": {
+        "description": "A /* @client */ dangerouslySetInnerHTML on a <script> whose type holds a BOM or a NEL defers to the…",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/dangerous-inner-html-script-type-non-ascii-client.ts"
       },
       "data-table-filtering-demo-client": {
         "description": "Defer the rows that read a memo with a chained string-method filter predicate",
@@ -34501,22 +34506,6 @@
       ],
       "adapters": [
         "go-template"
-      ]
-    },
-    "brace-in-script-text-with-computed-type": {
-      "title": "A tag-opening brace in the text of a `<script>` whose type is computed at render time",
-      "kind": "refusal",
-      "given": "a `{` that would open a template tag, in the literal text of a `<script>` whose `type` ends in a value computed at render time (`<script type={kind}>`, the text holding `{{`)",
-      "expected": "the text as written inside the element",
-      "actual": "the compiler refuses with BF101",
-      "fixtures": [
-        "raw-text-brace-delimiter-script-type-expression"
-      ],
-      "adapters": [
-        "go-template"
-      ],
-      "diagnostics": [
-        "BF101"
       ]
     },
     "brace-in-script-text-with-non-ascii-type": {
@@ -36431,6 +36420,22 @@
         "pebble",
         "twig",
         "xslate"
+      ],
+      "diagnostics": [
+        "BF101"
+      ]
+    },
+    "raw-html-in-script-with-non-ascii-type": {
+      "title": "A dynamic `dangerouslySetInnerHTML` on a `<script>` whose type holds a character outside ASCII",
+      "kind": "refusal",
+      "given": "a `dangerouslySetInnerHTML` whose `__html` is a value computed at render time, on a `<script>` whose literal `type` holds a character outside ASCII (a BOM or U+0085 after `application/ld+json`)",
+      "expected": "the value as written inside the element",
+      "actual": "the compiler refuses with BF101",
+      "fixtures": [
+        "dangerous-inner-html-script-type-non-ascii"
+      ],
+      "adapters": [
+        "go-template"
       ],
       "diagnostics": [
         "BF101"

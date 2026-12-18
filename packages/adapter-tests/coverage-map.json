@@ -5184,6 +5184,48 @@
         "attribute"
       ]
     },
+    "dangerous-inner-html-raw-text-dynamic": {
+      "kinds": [
+        "identifier",
+        "object-literal"
+      ],
+      "axes": [],
+      "contexts": [
+        "attribute"
+      ]
+    },
+    "dangerous-inner-html-script-type-expression": {
+      "kinds": [
+        "identifier",
+        "object-literal",
+        "template-literal"
+      ],
+      "axes": [],
+      "contexts": [
+        "attribute",
+        "condition"
+      ]
+    },
+    "dangerous-inner-html-script-type-non-ascii": {
+      "kinds": [
+        "identifier",
+        "object-literal"
+      ],
+      "axes": [],
+      "contexts": [
+        "attribute"
+      ]
+    },
+    "dangerous-inner-html-script-type-non-ascii-client": {
+      "kinds": [
+        "identifier",
+        "object-literal"
+      ],
+      "axes": [],
+      "contexts": [
+        "attribute"
+      ]
+    },
     "data-aria-values": {
       "kinds": [
         "literal"
@@ -21242,6 +21284,16 @@
       ],
       "contexts": [
         "text"
+      ]
+    },
+    "raw-text-script-computed-type-data-body": {
+      "kinds": [
+        "identifier",
+        "template-literal"
+      ],
+      "axes": [],
+      "contexts": [
+        "attribute"
       ]
     },
     "raw-text-split-boundary": {

@@ -146,20 +146,35 @@ export function T({ ...rest }: { [key: string]: any }) {
 `)).toEqual(['BF101'])
   })
 
-  test('a literal type with such a brace is refused: it prints through an action html/template does not read as a type', () => {
-    expect(scriptErrors(`
+  // html/template reads a script `type` only where the template writes its
+  // name as text (#4008): a literal with a `{` prints the whole attribute
+  // through `bf_attr`, and a computed type writes its name through
+  // `bf_attr_name`, so the body is JavaScript on every Go release.
+  const scriptTemplate = (component: string) => {
+    const result = compile(component)
+    return { errors: result.errors.map(e => e.code), template: result.files.find(f => f.type === 'markedTemplate')?.content ?? '' }
+  }
+
+  test('a literal type with such a brace prints through an action html/template does not read, so the body is JavaScript', () => {
+    const { errors, template } = scriptTemplate(`
 export function T() {
   return <div><script type="text/x{">${brace}</script></div>
 }
-`)).toEqual(['BF101'])
+`)
+    expect(errors).toEqual([])
+    expect(template).toContain('{{bf_attr "type" "text/x{"}}')
+    expect(template).toContain('{{bf_raw_text_literal "js" ')
   })
 
-  test('a computed type is refused: html/template reads an empty type differently across Go releases', () => {
-    expect(scriptErrors(`
+  test('a computed type writes its name through an action, so the body is JavaScript', () => {
+    const { errors, template } = scriptTemplate(`
 export function T({ kind }: { kind: string }) {
   return <div><script type={kind}>${brace}</script></div>
 }
-`)).toEqual(['BF101'])
+`)
+    expect(errors).toEqual([])
+    expect(template).toContain('{{bf_attr_name "type"}}=')
+    expect(template).toContain('{{bf_raw_text_literal "js" ')
   })
 
   test('the same text without the brace is not refused', () => {

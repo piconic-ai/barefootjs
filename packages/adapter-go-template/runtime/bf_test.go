@@ -3991,6 +3991,38 @@ func TestRawTextLiteral_PrintsAsWritten(t *testing.T) {
 	}
 }
 
+// TestRawText_PrintsValueAsWritten pins #4008: a dynamic
+// dangerouslySetInnerHTML value on a <style> / <script> prints unchanged when
+// typed for the body's context, where RawHTML's template.HTML prints
+// `ZgotmplZ` (CSS) or a quoted string (JS, a JSON-LD body).
+func TestRawText_PrintsValueAsWritten(t *testing.T) {
+	cases := []struct {
+		name, src string
+		v         any
+		want      string
+	}{
+		{"style", `<style>{{bf_raw_text "css" .}}</style>`, `.a > .b { content: "&" }`, `<style>.a > .b { content: "&" }</style>`},
+		{"script", `<script>{{bf_raw_text "js" .}}</script>`, `void "a & 'b' <c>"`, `<script>void "a & 'b' <c>"</script>`},
+		{"json-ld", `<script type="application/ld+json">{{bf_raw_text "js" .}}</script>`, `{"a":"<i>&</i>"}`, `<script type="application/ld+json">{"a":"<i>&</i>"}</script>`},
+		{"non-js type", `<script type="text/template">{{bf_raw_text "html" .}}</script>`, `<a title='t'>&</a>`, `<script type="text/template"><a title='t'>&</a></script>`},
+		{"number", `<script>{{bf_raw_text "js" .}}</script>`, 1.5, `<script>1.5</script>`},
+		{"nil", `<script>{{bf_raw_text "js" .}}</script>`, nil, `<script></script>`},
+	}
+	for _, c := range cases {
+		tmpl := template.Must(template.New("t").Funcs(FuncMap()).Parse(c.src))
+		var buf strings.Builder
+		if err := tmpl.Execute(&buf, c.v); err != nil {
+			t.Fatalf("%s: Execute: %v", c.name, err)
+		}
+		if got := buf.String(); got != c.want {
+			t.Errorf("%s: got %q, want %q", c.name, got, c.want)
+		}
+	}
+	if _, err := RawText("url", "x"); err == nil {
+		t.Errorf("an unknown context must be an error")
+	}
+}
+
 // TestRawTextLiteral_ScriptTypeOutsideASCII pins why the compiler refuses a
 // literal brace under a <script type> with text outside ASCII (#3967):
 // html/template reads such a type with Go's strings.TrimSpace / ToLower,

@@ -13,8 +13,8 @@
  * compile-time constant, so no contextual sanitizing of data is skipped.
  */
 
-import type { IRElement, IRNode } from '@barefootjs/jsx'
-import { escapeHtml, escapeRawText, type RawTextTag } from '@barefootjs/shared'
+import { resolveDangerousInnerHtml, type IRElement, type IRNode } from '@barefootjs/jsx'
+import { escapeHtml, escapeRawText, isRawTextTag, type RawTextTag } from '@barefootjs/shared'
 
 import { escapeGoStaticText, escapeGoString } from './go-emit.ts'
 
@@ -62,15 +62,35 @@ export function isGoJsMimeType(attrText: string): boolean {
 }
 
 /**
- * The context html/template reads at the start of the element body, or
- * `null` when this adapter does not settle it at compile time. A `<style>`
- * is CSS. A `<script>` is JavaScript unless html/template reads a `type`
- * attribute in the template text that is not a JavaScript type (`isJSType`
- * on the text after the last action in the value). It reads the attribute
- * name case-insensitively, leaves script context at the first `type` that is
- * not a JavaScript type, and reads no later one, so a body is JavaScript
- * only when every `type` is. An attribute spread is one action, so
- * html/template reads no `type` in it.
+ * Whether a `<script>` prints its body as one typed action: a dynamic
+ * `dangerouslySetInnerHTML` value (`emitRawValue`), or literal text holding a
+ * `{` the Go lexer would read (`emitRawTextLiteral`). Its `type` name is then
+ * written through an action wherever the value holds one
+ * (`ElementAttrHost.valueAttrNameToken`), so html/template reads no type there
+ * and the body is JavaScript on every Go release; the typed print is right in
+ * that context whatever the type. Other literal text keeps the name as text,
+ * so html/template parses it by the type it reads (#4008).
+ */
+export function printsScriptBodyAsAction(element: IRElement): boolean {
+  if (resolveDangerousInnerHtml(element)?.kind === 'dynamic') return true
+  const literal = literalRawText(element, 'script')
+  return literal !== null && needsRawTextLiteralAction(literal.text)
+}
+
+/**
+ * The context html/template reads at the start of the body of an element
+ * that prints it as one typed action (`printsScriptBodyAsAction` for a
+ * `<script>`), or `null` when this adapter does not settle it at compile
+ * time. A `<style>` is CSS. A `<script>` is JavaScript unless html/template
+ * reads a `type` attribute that is not a JavaScript type (`isJSType`). It
+ * reads one only where the template writes the attribute name as text: a
+ * static literal value without a `{` (`emitLiteralAttr`), or a bare `type`.
+ * For such an element every other value is written with its name in an
+ * action (`goAttrNameToken`, or the whole attribute through `bf_attr`), and an
+ * attribute spread is one action, so html/template reads no type there. It reads the name
+ * case-insensitively, leaves script context at the first `type` that is not
+ * a JavaScript type, and reads no later one, so a body is JavaScript only
+ * when every `type` it reads is.
  */
 export function goRawTextContext(tag: RawTextTag, attrs: IRElement['attrs']): GoRawTextContext | null {
   if (tag === 'style') return 'css'
@@ -84,20 +104,19 @@ export function goRawTextContext(tag: RawTextTag, attrs: IRElement['attrs']): Go
   return context
 }
 
-/** How html/template reads a `<script>` body after this `type` attribute (see `goRawTextContext`). */
-function scriptTypeContext(attr: IRElement['attrs'][number]): GoRawTextContext | null {
+/**
+ * How html/template reads a `<script>` body after this `type` attribute
+ * (see `goRawTextContext`); `'unread'` when the template writes no type
+ * name it can read.
+ */
+function scriptTypeContext(attr: IRElement['attrs'][number]): GoRawTextContext | 'unread' | null {
   // A value a spread may replace prints under a condition, and a
   // `/* @client */` one is left out of the template.
   if (attr.spreadOverridable || attr.clientOnly) return null
   const value = attr.value
   if (value.kind === 'literal') return typeTextContext(value.value)
-  // A `${…}` / ternary / lookup part prints as an action: html/template reads
-  // the static text after the last one.
-  if (value.kind === 'template') return typeTextContext(trailingStaticText(value.parts))
-  if (value.kind !== 'expression' || !value.parsed) return null
-  // Any other expression prints as one action, with no text after it
-  // (an empty type, which `typeTextContext` leaves unsettled).
-  return typeTextContext(value.parsed.kind === 'template-literal' ? trailingStaticText(value.parsed.parts) : '')
+  if (value.kind === 'boolean-attr') return typeTextContext('')
+  return 'unread'
 }
 
 function isAscii(text: string): boolean {
@@ -105,29 +124,19 @@ function isAscii(text: string): boolean {
   return true
 }
 
-/** The static text after the last part that is not a `string` part. */
-function trailingStaticText(parts: readonly ({ type: 'string'; value: string } | { type: string })[]): string {
-  let text = ''
-  for (const part of parts) text = 'value' in part && part.type === 'string' ? text + part.value : ''
-  return text
-}
-
-/**
- * The context after a `type` whose value ends with `text` in the template.
- * The text as written there is HTML-escaped; a `{` in it the Go lexer would
- * read prints through an action instead, so the text html/template reads is
- * not the value's.
- */
-function typeTextContext(text: string): GoRawTextContext | null {
+/** The context after a literal `type` whose value is `text`. */
+function typeTextContext(text: string): GoRawTextContext | 'unread' | null {
   const written = escapeHtml(text)
-  if (needsRawTextLiteralAction(written)) return null
+  // A `{` the Go lexer would read makes `emitLiteralAttr` write the whole
+  // attribute through `bf_attr`, which html/template does not read.
+  if (needsRawTextLiteralAction(written)) return 'unread'
   // html/template trims with Go's `strings.TrimSpace` and lower-cases with
   // `strings.ToLower`, which differ from JS `trim` / `toLowerCase` outside
   // ASCII (a BOM, U+0085, a dotted capital I), so only ASCII text is read
   // here. Over ASCII both trim the same six spaces and lower-case the same.
   if (!isAscii(written)) return null
-  // An empty type (`type="{{.Kind}}"`, whose action leaves no text before
-  // the quote) is read differently by the Go release the template runs on.
+  // An empty type (a bare `type`) is read differently by the Go release the
+  // template runs on.
   if (goMimeType(written) === '') return null
   return isGoJsMimeType(written) ? 'js' : 'html'
 }
@@ -167,4 +176,21 @@ export function needsRawTextLiteralAction(encoded: string): boolean {
 /** The encoded text as one typed action (see the module docstring). */
 export function emitRawTextLiteral(context: GoRawTextContext, encoded: string): string {
   return `{{bf_raw_text_literal "${context}" "${escapeGoString(encoded)}"}}`
+}
+
+/**
+ * A dynamic `dangerouslySetInnerHTML` value (`arg`, one Go template argument)
+ * printed as the body of `element` (#4008). In a `<style>` / `<script>`
+ * html/template reads the body as CSS or JS, where the `template.HTML` of
+ * `bf_raw_html` is escaped (`ZgotmplZ`, a quoted JS string), so the value is
+ * typed for the context instead, as literal text is. `null` when the context
+ * is not settled at compile time (`goRawTextContext`), which no typed print
+ * is right for on every Go release.
+ */
+export function emitRawValue(element: IRElement, arg: string): string | null {
+  const tag = element.tag
+  if (!isRawTextTag(tag)) return `{{bf_raw_html ${arg}}}`
+  const context = goRawTextContext(tag, element.attrs)
+  if (context === null) return null
+  return context === 'html' ? `{{bf_raw_html ${arg}}}` : `{{bf_raw_text "${context}" ${arg}}}`
 }

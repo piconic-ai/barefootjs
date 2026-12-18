@@ -13,11 +13,14 @@ import { renderCsrComponent } from '../csr-render'
 import { CSR_RENDER_DIVERGENCES, CSR_SKIP_FIXTURES } from '../csr-skip-set'
 import { conformancePins as honoConformancePins } from '@barefootjs/hono'
 import { fixture as filterPredicateMemo } from '../../fixtures/server-value-filter-predicate-memo'
+import { fixture as scriptTypeNonAscii } from '../../fixtures/dangerous-inner-html-script-type-non-ascii'
 
-// CSR renders these escape twins' client-only loops where the server HTML
-// leaves them empty: the rows are what the JS render computes.
+// CSR renders these escape twins' client-only loops (and client-only
+// `dangerouslySetInnerHTML`) where the server HTML leaves them empty: the
+// content is what the JS render computes.
 const clientLoopTwinRows: Record<string, string | undefined> = {
   'server-value-filter-predicate-memo-client': filterPredicateMemo.expectedHtml,
+  'dangerous-inner-html-script-type-non-ascii-client': scriptTypeNonAscii.expectedHtml,
   'data-table-filtering-demo-client':
     '<ul bf-s="test" bf="s1"><li data-key="1"><!--bf:s0-->a@example.com<!--/--></li>' +
     '<li data-key="2"><!--bf:s0-->b@example.com<!--/--></li></ul>',

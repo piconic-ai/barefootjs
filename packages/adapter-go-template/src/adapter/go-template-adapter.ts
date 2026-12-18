@@ -167,7 +167,7 @@ import {
   goAttrNameToken,
   renderGoGet,
 } from "./lib/go-emit.ts"
-import { emitRawTextLiteral, goRawTextContext, literalRawText, needsRawTextLiteralAction } from './lib/raw-text-literal.ts'
+import { emitRawTextLiteral, emitRawValue, goRawTextContext, literalRawText, needsRawTextLiteralAction, printsScriptBodyAsAction } from './lib/raw-text-literal.ts'
 import type {
   GoRenderCtx,
   HigherOrderShape,
@@ -4846,10 +4846,10 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     this.state.errors.push({
       code: 'BF101',
       severity: 'error',
-      message: `A \`{\` that would open a Go action, in the text of a <script> whose \`type\` html/template may read either way (a value computed at render time, a value a spread can replace, a /* @client */ value, a value with a character outside ASCII, or a value with such a \`{\`), can't render on the Go template adapter: html/template escapes the text as JS or as HTML depending on how it reads that attribute, and reads an empty type differently from Go 1.26 on.`,
+      message: `A \`{\` that would open a Go action, in the text of a <script> whose \`type\` html/template may read either way (a value a spread can replace, a /* @client */ value, an empty value, or a value with a character outside ASCII), can't render on the Go template adapter: html/template escapes the text as JS or as HTML depending on how it reads that attribute, and reads an empty type differently from Go 1.26 on.`,
       loc: element.loc,
       suggestion: {
-        message: 'Write the script `type` as an ASCII string literal, or as a template literal ending in static ASCII text.',
+        message: 'Write the script `type` as a non-empty ASCII string literal, or as an expression.',
       },
     })
     return ''
@@ -4861,11 +4861,13 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     const foreignRcdata = element.foreignRawTextTag === true && !isRawTextTag(tag)
     if (foreignRcdata) this.refuseForeignRcdataMarkup(element)
     this.attrsOnScript = tag.toLowerCase() === 'script'
+    this.scriptBodyIsAction = this.attrsOnScript && printsScriptBodyAsAction(element)
     let attrs: string
     try {
       attrs = renderElementAttributes(element, this.elementAttrEmitter)
     } finally {
       this.attrsOnScript = false
+      this.scriptBodyIsAction = false
     }
     const dangerousHtml = this.renderDangerousInnerHtml(element)
     const children = dangerousHtml !== null ? dangerousHtml : this.renderElementContent(element)
@@ -5013,7 +5015,8 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
       // Lower the `__html` expression and emit it through the `bf_raw_html`
       // runtime helper, which returns a `template.HTML` value so
       // html/template's contextual escaper emits it verbatim (the one raw
-      // sink Go lacks as bare syntax).
+      // sink Go lacks as bare syntax). In a `<style>` / `<script>` it is
+      // typed for the body's context instead (`emitRawValue`, #4008).
       const classify: { parsed?: ParsedExpr } = {}
       const goExpr = this.convertExpressionToGo(valueExpr, classify, valueParsed)
       // A `{{…}}`-leading fragment or a template literal (a nested ternary
@@ -5036,7 +5039,16 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
         )
         return ''
       }
-      return `{{bf_raw_html ${wrapIfMultiToken(goExpr)}}}`
+      const printed = emitRawValue(element, wrapIfMultiToken(goExpr))
+      if (printed !== null) return printed
+      this.errors.push(
+        dangerousInnerHtmlDiagnostic(
+          `{ __html: ${valueExpr} }`,
+          loc,
+          'on a <script> whose `type` html/template may read either way (a value a spread can replace, a /* @client */ value, an empty value, or a value with a character outside ASCII), the Go adapter has no print that is right in both: html/template escapes the value as JS or prints it as HTML depending on how it reads that attribute, and reads an empty type differently from Go 1.26 on',
+        ),
+      )
+      return ''
     })
   }
 
@@ -8056,10 +8068,13 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
    * `goAttrNameToken`).
    */
   private attrsOnScript = false
+  /** The `<script>` being rendered prints its body as one typed action (`printsScriptBodyAsAction`). */
+  private scriptBodyIsAction = false
 
   /** The adapter-owned renders and lookups the attribute emission (`attr/element-attrs.ts`) reads. */
   private readonly elementAttrHost: ElementAttrHost = {
     attrNameToken: name => goAttrNameToken(name, this.attrsOnScript),
+    valueAttrNameToken: name => goAttrNameToken(name, this.attrsOnScript && this.scriptBodyIsAction),
     ctx: this.emitCtx,
     renderParsedExpr: (expr) => this.renderParsedExpr(expr),
     isTemplateFragment: (go, kind) => this.isTemplateFragment(go, kind),
