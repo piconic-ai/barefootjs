@@ -116,8 +116,10 @@ interface Binding {
   aliases: Reference[]
 }
 
+type ReferenceOrigin = ConstantInfo | ts.Identifier
+
 type Reference = {
-  origin: ConstantInfo
+  origin: ReferenceOrigin
   kind: 'root' | 'member' | 'container-of-members' | 'unknown'
   layers: readonly ContainerLayer[]
   rootCollection?: CollectionKind
@@ -126,7 +128,7 @@ type Reference = {
 }
 
 type References = readonly Reference[]
-type Storage = ConstantInfo | ParsedExpr
+type Storage = ReferenceOrigin | ParsedExpr
 interface AliasMap {
   binding: (id: ts.Identifier) => Binding | undefined
   scope: (id: ts.Identifier) => ts.Node | undefined
@@ -562,7 +564,7 @@ function resolveAliases(edges: readonly AliasEdge[], stores: readonly Store[], m
 }
 
 interface WriteSite {
-  origin: ConstantInfo
+  origin: ReferenceOrigin
   node: ts.Node
   kind: 'assignment' | 'mutation' | 'escape'
   eager: boolean
@@ -595,8 +597,7 @@ function referenceUses(node: ts.Node, map: AliasMap, context: WriteContext): voi
   })
 }
 
-function bindingTable(sourceFile: ts.SourceFile, componentBody: ts.Node | undefined, constants: ConstantInfo[]) {
-  const scopes = new WeakMap<ts.Identifier, ts.Node>()
+function constantBindings(sourceFile: ts.SourceFile, componentBody: ts.Node | undefined, constants: ConstantInfo[]) {
   const bindings = new Map<ts.Node, Map<string, Binding>>()
   for (const constant of constants) {
     const scope = constant.isModule ? sourceFile : componentBody
@@ -610,17 +611,25 @@ function bindingTable(sourceFile: ts.SourceFile, componentBody: ts.Node | undefi
       root: { origin: constant, kind: 'root', layers: [], literal, direct: true },
     })
   }
+  return bindings
+}
+
+function bindingTable(
+  sourceFile: ts.SourceFile,
+  bindings = new Map<ts.Node, Map<string, Binding>>(),
+  includeSwitchBindings = true,
+): AliasMap {
+  const scopes = new WeakMap<ts.Identifier, ts.Node>()
   walkWithScope(sourceFile, (id, _parent, _shadowed, _isShadowed, scopeOf) => {
     const scope = scopeOf(id.text)
     if (scope) scopes.set(id, scope)
-  })
-  const map: AliasMap = {
+  }, { includeSwitchBindings })
+  return {
     scope: id => scopes.get(id),
     binding: id => bindingFor(id, scopes, bindings),
     cache: new WeakMap(),
     stores: new Map(),
   }
-  return map
 }
 
 function bindingFor(id: ts.Identifier, scopes: WeakMap<ts.Identifier, ts.Node>, bindings: Map<ts.Node, Map<string, Binding>>): Binding | undefined {
@@ -639,9 +648,42 @@ export function collectModuleReferenceWrites(
   constants: ConstantInfo[],
   isNonReference: (id: ts.Identifier) => boolean,
 ) {
-  const map = bindingTable(sourceFile, componentBody, constants)
+  // Preserve the conservative module-write policy pinned by
+  // module-const-iife-read-name-written-in-switch: a case-local write can
+  // still prevent inlining the outer constant of the same name.
+  const map = bindingTable(sourceFile, constantBindings(sourceFile, componentBody, constants), false)
+  const { sites, emissions } = collectReferenceWrites(sourceFile, sourceFile, map, isNonReference)
+  return {
+    sites: sites.filter((site): site is WriteSite & { origin: ConstantInfo } => !('kind' in site.origin)),
+    emissions,
+    capture: (sites: Iterable<ts.Node>) => closeModuleWrites(sites, sourceFile, map.scope, isNonReference),
+  }
+}
+
+/** Find in-place writes and render-time escapes of local bindings, including through aliases. */
+export function collectLocalReferenceWrites(
+  sourceFile: ts.SourceFile,
+  root: ts.Node,
+  names: readonly ts.Identifier[],
+  isNonReference: (id: ts.Identifier) => boolean,
+): Set<ts.Identifier> {
+  const map = bindingTable(sourceFile)
+  for (const name of names) {
+    const binding = map.binding(name)
+    if (binding) binding.root = { origin: name, kind: 'root', layers: [], direct: true }
+  }
+  const written = new Set<ts.Identifier>()
+  for (const { origin, kind, eager } of collectReferenceWrites(root, sourceFile, map, isNonReference).sites) {
+    if ('kind' in origin && (kind === 'mutation' || kind === 'escape' && eager)) written.add(origin)
+  }
+  return written
+}
+
+function collectReferenceWrites(
+  root: ts.Node, sourceFile: ts.SourceFile, map: AliasMap, isNonReference: (id: ts.Identifier) => boolean,
+): WriteContext {
   const context: WriteContext = {
-    sites: [], emissions: new Set(), sourceFile, eager: node => runsInPlace(node, sourceFile),
+    sites: [], emissions: new Set(), sourceFile, eager: node => runsInPlace(node, root),
   }
   const edges: AliasEdge[] = []
   const stores: Store[] = []
@@ -649,18 +691,14 @@ export function collectModuleReferenceWrites(
     collectEdges(node, edges, stores, map, context, isNonReference)
     ts.forEachChild(node, visit)
   }
-  visit(sourceFile)
+  visit(root)
   resolveAliases(edges, stores, map)
   const uses = (node: ts.Node): void => {
     referenceUses(node, map, context)
     ts.forEachChild(node, uses)
   }
-  uses(sourceFile)
-  return {
-    sites: context.sites,
-    emissions: context.emissions,
-    capture: (sites: Iterable<ts.Node>) => closeModuleWrites(sites, sourceFile, map.scope, isNonReference),
-  }
+  uses(root)
+  return context
 }
 
 interface WriteContext {

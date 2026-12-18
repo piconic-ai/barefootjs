@@ -41,8 +41,8 @@
  */
 
 import ts from 'typescript'
-import { isAssignmentTargetIdentifier } from './assignment-target.ts'
-import { inPlaceWriteRootedAt } from './module-reference-kind.ts'
+import { isAssignmentTargetIdentifier, isTransparentWrapper } from './assignment-target.ts'
+import { collectLocalReferenceWrites, inPlaceWriteRootedAt } from './module-reference-kind.ts'
 import { walkWithScope } from './scope/lexical-scope-walk.ts'
 import { isNonReferenceIdentifierPosition, isValueReferenceIdentifier } from './value-references.ts'
 
@@ -292,6 +292,38 @@ function inspectChainUses(fn: ts.SignatureDeclaration, body: ts.Block, chains: M
   })
 }
 
+/** The pure expressions admitted in a write that can still return an object. */
+function mayCarryReference(expr: ts.Expression): boolean {
+  if (isTransparentWrapper(expr)) return mayCarryReference(expr.expression)
+  if (ts.isIdentifier(expr) || ts.isPropertyAccessExpression(expr) || ts.isElementAccessExpression(expr)) return true
+  if (ts.isConditionalExpression(expr)) return mayCarryReference(expr.whenTrue) || mayCarryReference(expr.whenFalse)
+  if (!ts.isBinaryExpression(expr)) return false
+  switch (expr.operatorToken.kind) {
+    case ts.SyntaxKind.AmpersandAmpersandToken:
+    case ts.SyntaxKind.BarBarToken:
+    case ts.SyntaxKind.QuestionQuestionToken:
+      return mayCarryReference(expr.left) || mayCarryReference(expr.right)
+    default:
+      return false
+  }
+}
+
+function mayWriteReference({ operator, right }: Write): boolean {
+  return operator === null ? mayCarryReference(right) : operator === '&&' || operator === '||' || operator === '??'
+}
+
+function blockAliasedWrites(fn: ts.SignatureDeclaration, sf: ts.SourceFile, chains: Map<string, WriteChain>): void {
+  const names = [...chains.values()]
+    .filter(chain => !chain.blocked && chain.writes.some(mayWriteReference))
+    .map(chain => chain.binding.name)
+  if (names.length === 0) return
+  // Keep the original assignment visible to the statement-write refusal pass
+  // when a later mutation can reach the value through a different binding.
+  for (const name of collectLocalReferenceWrites(sf, fn, names, id => !isSourceValueReference(id))) {
+    chains.get(name.text)!.blocked = true
+  }
+}
+
 function isInsideRhs(read: ts.Identifier, write: Write): boolean {
   return write.right.pos <= read.pos && read.end <= write.right.end
 }
@@ -350,6 +382,7 @@ function versionDestructuredWrites(body: ts.Block, sf: ts.SourceFile, names: Fre
   const chains = collectWriteChains(body, bindings)
   if (chains.size === 0) return []
   inspectChainUses(fn, body, chains)
+  blockAliasedWrites(fn, sf, chains)
   return [...eligibleChains(chains.values())].flatMap(chain => versionChain(chain, sf, names))
 }
 
