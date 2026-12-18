@@ -193,6 +193,8 @@ export function emitRegistrationAndHydration(
 
   // Build ComponentDef object for hydrate()
   const defParts: string[] = [`init: ${initFunctionName(name)}`]
+  if (ctx.localConstants.some(c => c.reassignmentSnapshot)) defParts.push('lazyTemplateProps: true')
+  if (ctx.localConstants.some(c => c.reassignmentSnapshot === 'prop')) defParts.push('shareTemplateProps: true')
   // A component that writes a binding (`writesAnyBinding`) always takes the
   // CSR template below: only that emitter checks each expression for a
   // write (`csrSubstitute`'s `writes`) and leaves it to init, so no template

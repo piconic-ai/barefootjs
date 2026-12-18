@@ -12,7 +12,7 @@ import type { ControlledSignal } from '../init-declarations.ts'
 import type { Declaration } from '../declaration-sort.ts'
 import type { ClientJsContext } from '../types.ts'
 import type { ConstantInfo, ParamInfo, SignalInfo } from '../../types.ts'
-import { inferDefaultValue, PROPS_PARAM, readsBareProp } from '../utils.ts'
+import { inferDefaultValue, PROPS_PARAM, readsBareProp, templatePropsSnapshotParam } from '../utils.ts'
 import { coalesceDefaultText, composePropRead, livePropReadExpr, propDefaultText } from '../../props-binding.ts'
 import { signalFactoryInitializer, signalSecondBinding } from '../../signal-initializer.ts'
 import type {
@@ -172,8 +172,11 @@ function bodyDestructureValue(c: ConstantInfo, ctx: ClientJsContext): string | n
   if (sourceKey === undefined || ctx.propsObjectName === null) return null
   const param = ctx.propsParams.find(p => p.name === c.name && (p.sourceName ?? p.name) === sourceKey)
   const defaultText = param?.defaultValue
-  if (!param || !defaultText) return null
-  return composePropRead(`${ctx.propsObjectName}.${sourceKey}`, {
+  const useSnapshot = c.reassignmentSnapshot === 'prop'
+  const base = useSnapshot ? templatePropsSnapshotParam(ctx.generatedNameSpellings) : ctx.propsObjectName
+  const read = `${base}.${sourceKey}`
+  if (!param || !defaultText) return useSnapshot ? read : null
+  return composePropRead(read, {
     kind: 'default',
     text: coalesceDefaultText(defaultText, param.defaultContainsArrow),
   })

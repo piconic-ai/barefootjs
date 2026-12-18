@@ -102,6 +102,8 @@ export type ConstantInlinability =
   /** `let x;` with no initializer, or analysis is missing a value we
    *  need to inline. Safe to emit, unsafe to inline. */
   | { kind: 'placeholder-let' }
+  /** Evaluating a folded write in the CSR template would repeat its member reads. */
+  | { kind: 'reassignment-snapshot' }
   /** Initializer contains an arrow or function expression (AST flag).
    *  The function identity is per-instance; inlining a function
    *  literal into a template would close over the wrong scope. */
@@ -549,7 +551,8 @@ function isZeroParamArrowHelper(c: ConstantInfo): boolean {
 /** A const with no value this pass can substitute (see `populateCsrInlinable`). */
 function hasNoCsrSubstitute(c: ConstantInfo): boolean {
   const containsUnsplicedArrow = c.containsArrow && !isZeroParamArrowHelper(c)
-  return Boolean(c.isJsx || !c.value || containsUnsplicedArrow || c.systemConstructKind || c.mutatedAfterDeclaration)
+  return Boolean(c.isJsx || !c.value || containsUnsplicedArrow || c.systemConstructKind || c.mutatedAfterDeclaration ||
+    c.reassignmentSnapshot === 'init')
 }
 
 /**
@@ -810,6 +813,7 @@ function classifyConstantInitial(
 ): { status: ConstantInlinability; decisions: RelocateDecision[] } {
   if (c.isJsx) return { status: { kind: 'jsx-inline' }, decisions: [] }
   if (!c.value) return { status: { kind: 'placeholder-let' }, decisions: [] }
+  if (c.reassignmentSnapshot === 'init') return { status: { kind: 'reassignment-snapshot' }, decisions: [] }
   if (c.mutatedAfterDeclaration) return { status: { kind: 'mutated-after-declaration' }, decisions: [] }
   if (c.containsArrow) {
     // #2988: `compute-scope.ts`'s fixpoint already answered "is this

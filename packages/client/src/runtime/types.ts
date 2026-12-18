@@ -9,13 +9,17 @@
  * Takes the scope element and props, initializes the component
  * by setting up event handlers, effects, and reactive bindings.
  */
-export type InitFn = (scope: Element, props: Record<string, unknown>) => void
+export type InitFn = (scope: Element, props: Record<string, unknown>, templateProps?: Record<string, unknown>) => void
 
 /**
  * Component definition.
  * Bundles the init function with optional template and scope metadata.
  */
 export interface ComponentDef {
+  /** Leave unused template getters unread so init can evaluate its snapshots in source order. */
+  lazyTemplateProps?: boolean
+  /** Pass captured template values to init for local destructuring snapshots. */
+  shareTemplateProps?: boolean
   /** Component name (e.g., 'Counter'). Used for scope ID generation. */
   name?: string
   /** Init function that hydrates a scope element */
