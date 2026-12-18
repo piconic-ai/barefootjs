@@ -1252,11 +1252,28 @@
         "text"
       ]
     },
+    "body-statement-reassign-seed-order": {
+      "kinds": [
+        "binary",
+        "call",
+        "identifier",
+        "literal",
+        "logical",
+        "member"
+      ],
+      "axes": [
+        "binary:+",
+        "literal:number",
+        "logical:??"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
     "body-statement-write-aliased-closure-reassigned": {
       "kinds": [
         "array-literal",
         "arrow",
-        "call",
         "identifier",
         "literal",
         "member",

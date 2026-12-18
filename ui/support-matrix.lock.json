@@ -18,12 +18,6 @@
         "hono": {
           "gaps": [
             {
-              "fixture": "body-statement-write-aliased-closure-reassigned",
-              "limitations": [
-                "body-statement-write-read-as-declared"
-              ]
-            },
-            {
               "fixture": "body-statement-write-block-shadowed-callback",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -75,12 +69,6 @@
         },
         "blade": {
           "gaps": [
-            {
-              "fixture": "body-statement-write-aliased-closure-reassigned",
-              "limitations": [
-                "body-statement-write-read-as-declared"
-              ]
-            },
             {
               "fixture": "body-statement-write-block-shadowed-callback",
               "limitations": [
@@ -506,12 +494,6 @@
         "erb": {
           "gaps": [
             {
-              "fixture": "body-statement-write-aliased-closure-reassigned",
-              "limitations": [
-                "body-statement-write-read-as-declared"
-              ]
-            },
-            {
               "fixture": "body-statement-write-block-shadowed-callback",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -899,12 +881,6 @@
         },
         "go-template": {
           "gaps": [
-            {
-              "fixture": "body-statement-write-aliased-closure-reassigned",
-              "limitations": [
-                "body-statement-write-read-as-declared"
-              ]
-            },
             {
               "fixture": "body-statement-write-block-shadowed-callback",
               "limitations": [
@@ -1372,12 +1348,6 @@
         "jinja": {
           "gaps": [
             {
-              "fixture": "body-statement-write-aliased-closure-reassigned",
-              "limitations": [
-                "body-statement-write-read-as-declared"
-              ]
-            },
-            {
               "fixture": "body-statement-write-block-shadowed-callback",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -1801,12 +1771,6 @@
         },
         "minijinja": {
           "gaps": [
-            {
-              "fixture": "body-statement-write-aliased-closure-reassigned",
-              "limitations": [
-                "body-statement-write-read-as-declared"
-              ]
-            },
             {
               "fixture": "body-statement-write-block-shadowed-callback",
               "limitations": [
@@ -2232,12 +2196,6 @@
         "mojolicious": {
           "gaps": [
             {
-              "fixture": "body-statement-write-aliased-closure-reassigned",
-              "limitations": [
-                "body-statement-write-read-as-declared"
-              ]
-            },
-            {
               "fixture": "body-statement-write-block-shadowed-callback",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -2644,12 +2602,6 @@
         "pebble": {
           "gaps": [
             {
-              "fixture": "body-statement-write-aliased-closure-reassigned",
-              "limitations": [
-                "body-statement-write-read-as-declared"
-              ]
-            },
-            {
               "fixture": "body-statement-write-block-shadowed-callback",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -3055,12 +3007,6 @@
         },
         "twig": {
           "gaps": [
-            {
-              "fixture": "body-statement-write-aliased-closure-reassigned",
-              "limitations": [
-                "body-statement-write-read-as-declared"
-              ]
-            },
             {
               "fixture": "body-statement-write-block-shadowed-callback",
               "limitations": [
@@ -3485,12 +3431,6 @@
         },
         "xslate": {
           "gaps": [
-            {
-              "fixture": "body-statement-write-aliased-closure-reassigned",
-              "limitations": [
-                "body-statement-write-read-as-declared"
-              ]
-            },
             {
               "fixture": "body-statement-write-block-shadowed-callback",
               "limitations": [
@@ -5153,12 +5093,6 @@
         "hono": {
           "gaps": [
             {
-              "fixture": "body-statement-write-aliased-closure-reassigned",
-              "limitations": [
-                "body-statement-write-read-as-declared"
-              ]
-            },
-            {
               "fixture": "body-statement-write-copied-closure-holder",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -5180,12 +5114,6 @@
         },
         "blade": {
           "gaps": [
-            {
-              "fixture": "body-statement-write-aliased-closure-reassigned",
-              "limitations": [
-                "body-statement-write-read-as-declared"
-              ]
-            },
             {
               "fixture": "body-statement-write-copied-closure-holder",
               "limitations": [
@@ -5647,12 +5575,6 @@
         "erb": {
           "gaps": [
             {
-              "fixture": "body-statement-write-aliased-closure-reassigned",
-              "limitations": [
-                "body-statement-write-read-as-declared"
-              ]
-            },
-            {
               "fixture": "body-statement-write-copied-closure-holder",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -6076,12 +5998,6 @@
         },
         "go-template": {
           "gaps": [
-            {
-              "fixture": "body-statement-write-aliased-closure-reassigned",
-              "limitations": [
-                "body-statement-write-read-as-declared"
-              ]
-            },
             {
               "fixture": "body-statement-write-copied-closure-holder",
               "limitations": [
@@ -6530,12 +6446,6 @@
         },
         "jinja": {
           "gaps": [
-            {
-              "fixture": "body-statement-write-aliased-closure-reassigned",
-              "limitations": [
-                "body-statement-write-read-as-declared"
-              ]
-            },
             {
               "fixture": "body-statement-write-copied-closure-holder",
               "limitations": [
@@ -6997,12 +6907,6 @@
         "minijinja": {
           "gaps": [
             {
-              "fixture": "body-statement-write-aliased-closure-reassigned",
-              "limitations": [
-                "body-statement-write-read-as-declared"
-              ]
-            },
-            {
               "fixture": "body-statement-write-copied-closure-holder",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -7463,12 +7367,6 @@
         "mojolicious": {
           "gaps": [
             {
-              "fixture": "body-statement-write-aliased-closure-reassigned",
-              "limitations": [
-                "body-statement-write-read-as-declared"
-              ]
-            },
-            {
               "fixture": "body-statement-write-copied-closure-holder",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -7898,12 +7796,6 @@
         },
         "pebble": {
           "gaps": [
-            {
-              "fixture": "body-statement-write-aliased-closure-reassigned",
-              "limitations": [
-                "body-statement-write-read-as-declared"
-              ]
-            },
             {
               "fixture": "body-statement-write-copied-closure-holder",
               "limitations": [
@@ -8365,12 +8257,6 @@
         "twig": {
           "gaps": [
             {
-              "fixture": "body-statement-write-aliased-closure-reassigned",
-              "limitations": [
-                "body-statement-write-read-as-declared"
-              ]
-            },
-            {
               "fixture": "body-statement-write-copied-closure-holder",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -8830,12 +8716,6 @@
         },
         "xslate": {
           "gaps": [
-            {
-              "fixture": "body-statement-write-aliased-closure-reassigned",
-              "limitations": [
-                "body-statement-write-read-as-declared"
-              ]
-            },
             {
               "fixture": "body-statement-write-copied-closure-holder",
               "limitations": [
@@ -12679,12 +12559,6 @@
         "hono": {
           "gaps": [
             {
-              "fixture": "body-statement-write-aliased-closure-reassigned",
-              "limitations": [
-                "body-statement-write-read-as-declared"
-              ]
-            },
-            {
               "fixture": "body-statement-write-copied-closure-holder",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -12752,12 +12626,6 @@
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
-              ]
-            },
-            {
-              "fixture": "body-statement-write-aliased-closure-reassigned",
-              "limitations": [
-                "body-statement-write-read-as-declared"
               ]
             },
             {
@@ -13851,12 +13719,6 @@
               ]
             },
             {
-              "fixture": "body-statement-write-aliased-closure-reassigned",
-              "limitations": [
-                "body-statement-write-read-as-declared"
-              ]
-            },
-            {
               "fixture": "body-statement-write-copied-closure-holder",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -14896,12 +14758,6 @@
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
-              ]
-            },
-            {
-              "fixture": "body-statement-write-aliased-closure-reassigned",
-              "limitations": [
-                "body-statement-write-read-as-declared"
               ]
             },
             {
@@ -16211,12 +16067,6 @@
               ]
             },
             {
-              "fixture": "body-statement-write-aliased-closure-reassigned",
-              "limitations": [
-                "body-statement-write-read-as-declared"
-              ]
-            },
-            {
               "fixture": "body-statement-write-copied-closure-holder",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -17307,12 +17157,6 @@
               ]
             },
             {
-              "fixture": "body-statement-write-aliased-closure-reassigned",
-              "limitations": [
-                "body-statement-write-read-as-declared"
-              ]
-            },
-            {
               "fixture": "body-statement-write-copied-closure-holder",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -18397,12 +18241,6 @@
               ]
             },
             {
-              "fixture": "body-statement-write-aliased-closure-reassigned",
-              "limitations": [
-                "body-statement-write-read-as-declared"
-              ]
-            },
-            {
               "fixture": "body-statement-write-copied-closure-holder",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -19454,12 +19292,6 @@
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
-              ]
-            },
-            {
-              "fixture": "body-statement-write-aliased-closure-reassigned",
-              "limitations": [
-                "body-statement-write-read-as-declared"
               ]
             },
             {
@@ -20532,12 +20364,6 @@
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
-              ]
-            },
-            {
-              "fixture": "body-statement-write-aliased-closure-reassigned",
-              "limitations": [
-                "body-statement-write-read-as-declared"
               ]
             },
             {
@@ -21628,12 +21454,6 @@
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
-              ]
-            },
-            {
-              "fixture": "body-statement-write-aliased-closure-reassigned",
-              "limitations": [
-                "body-statement-write-read-as-declared"
               ]
             },
             {
@@ -24183,12 +24003,6 @@
               ]
             },
             {
-              "fixture": "body-statement-write-aliased-closure-reassigned",
-              "limitations": [
-                "body-statement-write-read-as-declared"
-              ]
-            },
-            {
               "fixture": "body-statement-write-block-shadowed-callback",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -24346,12 +24160,6 @@
               "fixture": "body-rest-taken-key-read",
               "limitations": [
                 "body-rest-taken-key-read"
-              ]
-            },
-            {
-              "fixture": "body-statement-write-aliased-closure-reassigned",
-              "limitations": [
-                "body-statement-write-read-as-declared"
               ]
             },
             {
@@ -25907,12 +25715,6 @@
               ]
             },
             {
-              "fixture": "body-statement-write-aliased-closure-reassigned",
-              "limitations": [
-                "body-statement-write-read-as-declared"
-              ]
-            },
-            {
               "fixture": "body-statement-write-block-shadowed-callback",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -27384,12 +27186,6 @@
               "fixture": "body-rest-taken-key-read",
               "limitations": [
                 "body-rest-taken-key-read"
-              ]
-            },
-            {
-              "fixture": "body-statement-write-aliased-closure-reassigned",
-              "limitations": [
-                "body-statement-write-read-as-declared"
               ]
             },
             {
@@ -29443,12 +29239,6 @@
               ]
             },
             {
-              "fixture": "body-statement-write-aliased-closure-reassigned",
-              "limitations": [
-                "body-statement-write-read-as-declared"
-              ]
-            },
-            {
               "fixture": "body-statement-write-block-shadowed-callback",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -31001,12 +30791,6 @@
               ]
             },
             {
-              "fixture": "body-statement-write-aliased-closure-reassigned",
-              "limitations": [
-                "body-statement-write-read-as-declared"
-              ]
-            },
-            {
               "fixture": "body-statement-write-block-shadowed-callback",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -32553,12 +32337,6 @@
               ]
             },
             {
-              "fixture": "body-statement-write-aliased-closure-reassigned",
-              "limitations": [
-                "body-statement-write-read-as-declared"
-              ]
-            },
-            {
               "fixture": "body-statement-write-block-shadowed-callback",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -34075,12 +33853,6 @@
               ]
             },
             {
-              "fixture": "body-statement-write-aliased-closure-reassigned",
-              "limitations": [
-                "body-statement-write-read-as-declared"
-              ]
-            },
-            {
               "fixture": "body-statement-write-block-shadowed-callback",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -35582,12 +35354,6 @@
               "fixture": "body-rest-taken-key-read",
               "limitations": [
                 "body-rest-taken-key-read"
-              ]
-            },
-            {
-              "fixture": "body-statement-write-aliased-closure-reassigned",
-              "limitations": [
-                "body-statement-write-read-as-declared"
               ]
             },
             {
@@ -37140,12 +36906,6 @@
               "fixture": "body-rest-taken-key-read",
               "limitations": [
                 "body-rest-taken-key-read"
-              ]
-            },
-            {
-              "fixture": "body-statement-write-aliased-closure-reassigned",
-              "limitations": [
-                "body-statement-write-read-as-declared"
               ]
             },
             {
@@ -39182,12 +38942,6 @@
               ]
             },
             {
-              "fixture": "body-statement-write-aliased-closure-reassigned",
-              "limitations": [
-                "body-statement-write-read-as-declared"
-              ]
-            },
-            {
               "fixture": "body-statement-write-block-shadowed-callback",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -39285,12 +39039,6 @@
               "fixture": "body-destructure-rest-non-props-source",
               "limitations": [
                 "body-destructure-without-const-form"
-              ]
-            },
-            {
-              "fixture": "body-statement-write-aliased-closure-reassigned",
-              "limitations": [
-                "body-statement-write-read-as-declared"
               ]
             },
             {
@@ -40486,12 +40234,6 @@
               ]
             },
             {
-              "fixture": "body-statement-write-aliased-closure-reassigned",
-              "limitations": [
-                "body-statement-write-read-as-declared"
-              ]
-            },
-            {
               "fixture": "body-statement-write-block-shadowed-callback",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -41639,12 +41381,6 @@
               "fixture": "body-destructure-rest-non-props-source",
               "limitations": [
                 "body-destructure-without-const-form"
-              ]
-            },
-            {
-              "fixture": "body-statement-write-aliased-closure-reassigned",
-              "limitations": [
-                "body-statement-write-read-as-declared"
               ]
             },
             {
@@ -43212,12 +42948,6 @@
               ]
             },
             {
-              "fixture": "body-statement-write-aliased-closure-reassigned",
-              "limitations": [
-                "body-statement-write-read-as-declared"
-              ]
-            },
-            {
               "fixture": "body-statement-write-block-shadowed-callback",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -44416,12 +44146,6 @@
               ]
             },
             {
-              "fixture": "body-statement-write-aliased-closure-reassigned",
-              "limitations": [
-                "body-statement-write-read-as-declared"
-              ]
-            },
-            {
               "fixture": "body-statement-write-block-shadowed-callback",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -45614,12 +45338,6 @@
               ]
             },
             {
-              "fixture": "body-statement-write-aliased-closure-reassigned",
-              "limitations": [
-                "body-statement-write-read-as-declared"
-              ]
-            },
-            {
               "fixture": "body-statement-write-block-shadowed-callback",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -46800,12 +46518,6 @@
               ]
             },
             {
-              "fixture": "body-statement-write-aliased-closure-reassigned",
-              "limitations": [
-                "body-statement-write-read-as-declared"
-              ]
-            },
-            {
               "fixture": "body-statement-write-block-shadowed-callback",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -47965,12 +47677,6 @@
               "fixture": "body-destructure-rest-non-props-source",
               "limitations": [
                 "body-destructure-without-const-form"
-              ]
-            },
-            {
-              "fixture": "body-statement-write-aliased-closure-reassigned",
-              "limitations": [
-                "body-statement-write-read-as-declared"
               ]
             },
             {
@@ -49163,12 +48869,6 @@
               "fixture": "body-destructure-rest-non-props-source",
               "limitations": [
                 "body-destructure-without-const-form"
-              ]
-            },
-            {
-              "fixture": "body-statement-write-aliased-closure-reassigned",
-              "limitations": [
-                "body-statement-write-read-as-declared"
               ]
             },
             {
@@ -52509,12 +52209,6 @@
               ]
             },
             {
-              "fixture": "body-statement-write-aliased-closure-reassigned",
-              "limitations": [
-                "body-statement-write-read-as-declared"
-              ]
-            },
-            {
               "fixture": "body-statement-write-block-shadowed-callback",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -52624,12 +52318,6 @@
               "fixture": "body-rest-taken-key-read",
               "limitations": [
                 "body-rest-taken-key-read"
-              ]
-            },
-            {
-              "fixture": "body-statement-write-aliased-closure-reassigned",
-              "limitations": [
-                "body-statement-write-read-as-declared"
               ]
             },
             {
@@ -53801,12 +53489,6 @@
               ]
             },
             {
-              "fixture": "body-statement-write-aliased-closure-reassigned",
-              "limitations": [
-                "body-statement-write-read-as-declared"
-              ]
-            },
-            {
               "fixture": "body-statement-write-block-shadowed-callback",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -54900,12 +54582,6 @@
               "fixture": "body-rest-taken-key-read",
               "limitations": [
                 "body-rest-taken-key-read"
-              ]
-            },
-            {
-              "fixture": "body-statement-write-aliased-closure-reassigned",
-              "limitations": [
-                "body-statement-write-read-as-declared"
               ]
             },
             {
@@ -56449,12 +56125,6 @@
               ]
             },
             {
-              "fixture": "body-statement-write-aliased-closure-reassigned",
-              "limitations": [
-                "body-statement-write-read-as-declared"
-              ]
-            },
-            {
               "fixture": "body-statement-write-block-shadowed-callback",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -57620,12 +57290,6 @@
               "fixture": "body-rest-taken-key-read",
               "limitations": [
                 "body-rest-taken-key-read"
-              ]
-            },
-            {
-              "fixture": "body-statement-write-aliased-closure-reassigned",
-              "limitations": [
-                "body-statement-write-read-as-declared"
               ]
             },
             {
@@ -58797,12 +58461,6 @@
               ]
             },
             {
-              "fixture": "body-statement-write-aliased-closure-reassigned",
-              "limitations": [
-                "body-statement-write-read-as-declared"
-              ]
-            },
-            {
               "fixture": "body-statement-write-block-shadowed-callback",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -59938,12 +59596,6 @@
               "fixture": "body-rest-taken-key-read",
               "limitations": [
                 "body-rest-taken-key-read"
-              ]
-            },
-            {
-              "fixture": "body-statement-write-aliased-closure-reassigned",
-              "limitations": [
-                "body-statement-write-read-as-declared"
               ]
             },
             {
@@ -61088,12 +60740,6 @@
               "fixture": "body-rest-taken-key-read",
               "limitations": [
                 "body-rest-taken-key-read"
-              ]
-            },
-            {
-              "fixture": "body-statement-write-aliased-closure-reassigned",
-              "limitations": [
-                "body-statement-write-read-as-declared"
               ]
             },
             {
@@ -62265,12 +61911,6 @@
               ]
             },
             {
-              "fixture": "body-statement-write-aliased-closure-reassigned",
-              "limitations": [
-                "body-statement-write-read-as-declared"
-              ]
-            },
-            {
               "fixture": "body-statement-write-block-shadowed-callback",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -63424,12 +63064,6 @@
               ]
             },
             {
-              "fixture": "body-statement-write-aliased-closure-reassigned",
-              "limitations": [
-                "body-statement-write-read-as-declared"
-              ]
-            },
-            {
               "fixture": "body-statement-write-copied-closure-holder",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -63479,12 +63113,6 @@
               "fixture": "body-destructure-rest-non-props-source",
               "limitations": [
                 "body-destructure-without-const-form"
-              ]
-            },
-            {
-              "fixture": "body-statement-write-aliased-closure-reassigned",
-              "limitations": [
-                "body-statement-write-read-as-declared"
               ]
             },
             {
@@ -64152,12 +63780,6 @@
               ]
             },
             {
-              "fixture": "body-statement-write-aliased-closure-reassigned",
-              "limitations": [
-                "body-statement-write-read-as-declared"
-              ]
-            },
-            {
               "fixture": "body-statement-write-copied-closure-holder",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -64801,12 +64423,6 @@
               "fixture": "body-destructure-rest-non-props-source",
               "limitations": [
                 "body-destructure-without-const-form"
-              ]
-            },
-            {
-              "fixture": "body-statement-write-aliased-closure-reassigned",
-              "limitations": [
-                "body-statement-write-read-as-declared"
               ]
             },
             {
@@ -65510,12 +65126,6 @@
               ]
             },
             {
-              "fixture": "body-statement-write-aliased-closure-reassigned",
-              "limitations": [
-                "body-statement-write-read-as-declared"
-              ]
-            },
-            {
               "fixture": "body-statement-write-copied-closure-holder",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -66177,12 +65787,6 @@
               "fixture": "body-destructure-rest-non-props-source",
               "limitations": [
                 "body-destructure-without-const-form"
-              ]
-            },
-            {
-              "fixture": "body-statement-write-aliased-closure-reassigned",
-              "limitations": [
-                "body-statement-write-read-as-declared"
               ]
             },
             {
@@ -66850,12 +66454,6 @@
               ]
             },
             {
-              "fixture": "body-statement-write-aliased-closure-reassigned",
-              "limitations": [
-                "body-statement-write-read-as-declared"
-              ]
-            },
-            {
               "fixture": "body-statement-write-copied-closure-holder",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -67520,12 +67118,6 @@
               ]
             },
             {
-              "fixture": "body-statement-write-aliased-closure-reassigned",
-              "limitations": [
-                "body-statement-write-read-as-declared"
-              ]
-            },
-            {
               "fixture": "body-statement-write-copied-closure-holder",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -68175,12 +67767,6 @@
               "fixture": "body-destructure-rest-non-props-source",
               "limitations": [
                 "body-destructure-without-const-form"
-              ]
-            },
-            {
-              "fixture": "body-statement-write-aliased-closure-reassigned",
-              "limitations": [
-                "body-statement-write-read-as-declared"
               ]
             },
             {
@@ -68845,12 +68431,6 @@
               "fixture": "body-destructure-rest-non-props-source",
               "limitations": [
                 "body-destructure-without-const-form"
-              ]
-            },
-            {
-              "fixture": "body-statement-write-aliased-closure-reassigned",
-              "limitations": [
-                "body-statement-write-read-as-declared"
               ]
             },
             {
@@ -86954,12 +86534,6 @@
               ]
             },
             {
-              "fixture": "body-statement-write-aliased-closure-reassigned",
-              "limitations": [
-                "body-statement-write-read-as-declared"
-              ]
-            },
-            {
               "fixture": "body-statement-write-block-shadowed-callback",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -87039,12 +86613,6 @@
               "fixture": "body-destructure-rest-non-props-source",
               "limitations": [
                 "body-destructure-without-const-form"
-              ]
-            },
-            {
-              "fixture": "body-statement-write-aliased-closure-reassigned",
-              "limitations": [
-                "body-statement-write-read-as-declared"
               ]
             },
             {
@@ -87910,12 +87478,6 @@
               ]
             },
             {
-              "fixture": "body-statement-write-aliased-closure-reassigned",
-              "limitations": [
-                "body-statement-write-read-as-declared"
-              ]
-            },
-            {
               "fixture": "body-statement-write-block-shadowed-callback",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -88739,12 +88301,6 @@
               "fixture": "body-destructure-rest-non-props-source",
               "limitations": [
                 "body-destructure-without-const-form"
-              ]
-            },
-            {
-              "fixture": "body-statement-write-aliased-closure-reassigned",
-              "limitations": [
-                "body-statement-write-read-as-declared"
               ]
             },
             {
@@ -89970,12 +89526,6 @@
               ]
             },
             {
-              "fixture": "body-statement-write-aliased-closure-reassigned",
-              "limitations": [
-                "body-statement-write-read-as-declared"
-              ]
-            },
-            {
               "fixture": "body-statement-write-block-shadowed-callback",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -90844,12 +90394,6 @@
               ]
             },
             {
-              "fixture": "body-statement-write-aliased-closure-reassigned",
-              "limitations": [
-                "body-statement-write-read-as-declared"
-              ]
-            },
-            {
               "fixture": "body-statement-write-block-shadowed-callback",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -91706,12 +91250,6 @@
               ]
             },
             {
-              "fixture": "body-statement-write-aliased-closure-reassigned",
-              "limitations": [
-                "body-statement-write-read-as-declared"
-              ]
-            },
-            {
               "fixture": "body-statement-write-block-shadowed-callback",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -92562,12 +92100,6 @@
               ]
             },
             {
-              "fixture": "body-statement-write-aliased-closure-reassigned",
-              "limitations": [
-                "body-statement-write-read-as-declared"
-              ]
-            },
-            {
               "fixture": "body-statement-write-block-shadowed-callback",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -93403,12 +92935,6 @@
               "fixture": "body-destructure-rest-non-props-source",
               "limitations": [
                 "body-destructure-without-const-form"
-              ]
-            },
-            {
-              "fixture": "body-statement-write-aliased-closure-reassigned",
-              "limitations": [
-                "body-statement-write-read-as-declared"
               ]
             },
             {
@@ -94271,12 +93797,6 @@
               "fixture": "body-destructure-rest-non-props-source",
               "limitations": [
                 "body-destructure-without-const-form"
-              ]
-            },
-            {
-              "fixture": "body-statement-write-aliased-closure-reassigned",
-              "limitations": [
-                "body-statement-write-read-as-declared"
               ]
             },
             {

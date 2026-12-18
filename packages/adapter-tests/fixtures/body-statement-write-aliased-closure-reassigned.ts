@@ -12,21 +12,11 @@ import { createFixture } from '../src/types'
  *   const n = alias.read()
  *
  * `alias` is `box`, and its closure reads the binding `local` when it is
- * called: `2` in JS. The client's init creates `n` before it runs the
- * statement, which would make it `1`. What a declaration took before a
- * reassignment keeps the old object, but a closure it keeps reads the new
- * one, so the initializer is refused (BF101, `checkStatementWrites`) in the
- * shared compile, ahead of any adapter, and pinned on every adapter including
- * the reference: the limitation `body-statement-write-read-as-declared`.
- * `expectedHtml` is the server HTML of the component as JS runs it (the
- * markup does not read `n`).
- *
- * The way out is the rewrite (`body-statement-write-rewrite`): give `local`
- * its final value where it is declared.
+ * called: `2`, which the click handler observes.
  */
 export const fixture = createFixture({
   id: 'body-statement-write-aliased-closure-reassigned',
-  description: 'A call of a closure an alias of an earlier constant keeps, after a body statement reassigns what it reads, is refused',
+  description: 'An aliased closure called after a reassignment reads the updated value on click',
   source: `
 'use client'
 export function BodyStatementWriteAliasedClosureReassigned() {
@@ -41,5 +31,4 @@ export function BodyStatementWriteAliasedClosureReassigned() {
   expectedHtml: `
     <button bf-s="test" bf="s0">n</button>
   `,
-  escapes: [{ kind: 'rewrite', fixture: 'body-statement-write-rewrite' }],
 })
