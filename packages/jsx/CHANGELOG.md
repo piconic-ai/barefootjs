@@ -1,5 +1,41 @@
 # @barefootjs/jsx
 
+## 0.45.0
+
+### Minor Changes
+
+- 3ae4190: The SSR seed plan now carries the refusal text and remedy of the legacy server-value passes, so one reporter decides and emits every plan-covered server-value refusal (BF101) with the same message, location and count as before. `refuseUninlinableSeedCalls` is gone; the other five passes keep only the checks no plan step can express (a declaration without a step, a template position), each with a header comment that says why. `@barefootjs/jsx` no longer exports the individual `refuse*` passes or `refusalOwner`; adapters call `refuseSettledSeeds` with a settlement recorder. No diagnostic changes.
+  
+  The serialized plan's `reason` values are unchanged.
+- f3d4daf: The Go adapter now settles every server-read signal, memo and child-prop seed: it either emits a constructor value that computes it or records BF101 at the declaration, instead of leaving a zero value the template then renders.
+  
+  Shapes the Go evaluator did not compute before (array filters and slices, `split`, `at`, nullish and conditional fallbacks over module values) are now computed at construction. Two shapes still have no Go form and are refused with a remedy: a `split` result read from a signal or memo (`go-constructor-nested-method`) and the same shape passed to a child prop (`go-constructor-child-prop`); mark the declaration `/* @client */` to render it after hydration. `@barefootjs/jsx` exports `walkServerReads` and lets an adapter tell the expression serializer which methods its evaluator supports.
+  
+  A child component's server-read inputs are now found however it reads them (destructured name, `props.x`, bracket, rest, default, pass-through), and a provider or default context value under a key such as `onDuty` is kept unless the member is a callback.
+- 6a903d8: Template adapter code that previously compiled with a silent fallback seed now fails with BF101 at the declaration when the server reads a value the seed plan cannot compute. Compute the value in the backend and pass it as a prop, or defer the reads with `/* @client */` when no child prop reads the value.
+- f84fd6e: A markup read through a module `let` that the file writes, or a module object it mutates at top level, is no longer folded into a stale literal. For `let n = 1; n = 2; const B = n`, `{B}` rendered `1` on the template adapters and in the Hono output while JS renders `2`; the template adapters now refuse the read with BF101 (compute the value in one `const` initializer instead; `/* @client */` is not offered because the client output drops the module write), and the Hono output keeps module-level write statements in source order so it renders `2`. The write analysis also sees `delete`, writes through an alias, `Object.assign` and array mutators, and an object or array literal passed to an unknown function; child inputs the server reads are covered. A module `let` that nothing writes still folds (a static loop over an unwritten array `let` keeps rendering), and a module `const` is unchanged. The decision lives in one function (`hasStableRenderValue`) that every literal-const resolver calls.
+- 7f0e60a: The SSR seed plan no longer has an `opaque` step kind: every step is `env-reader`, `derived`, `static`, `unread` or `refuse` (with a reason), the plan is JSON-serializable (an `env-reader` step's `reader.methods` is now an array), and `IRMetadata.serverValueShadow` is gone. Adapter output and compile diagnostics are unchanged; custom adapters that switch over `SsrSeedStep` must handle the new kinds.
+
+### Patch Changes
+
+- a718382: Compute server-rendered signals and memos from visible module literal data and source-earlier memo dependencies.
+- 29024a2: Preserve declaration-time reads across supported straight-line component reassignments. Constants, signal seeds and memos see the value at their declarations, and statically resolved calls through immutable closure aliases see the value at each call. Writes with unproven callback timing and mutations outside the supported assignment forms still report BF101.
+- e6ddab5: Report BF101 when a template adapter cannot lower a server-read derived seed, including seeds read in provider values. Preserve successful seed assignments for client-only reads. Evaluate callback methods on proven empty arrays without running their callbacks.
+- e0b4358: A destructured callback parameter read inside a nested arrow (`({ id }) => ({ read: () => id })`, `({ id }) => () => id`) is now rewritten to the synthetic parameter like every other read, minus the names the nested arrow's own parameters shadow. The name used to stay as written, so `freeIdentifiers` reported a dependency that does not exist and a prop or const named `id` in scope could be captured. The destructure rewrite, the rest-usage check and the binding inliner now share one shadow-aware walk instead of three copies.
+- bc920b5: A nested object pattern over props (`function N({ o: { x = 1 } = {} })`, `const { o: { c } } = props`) is now refused with BF101 on every adapter.
+  
+  Before, the leaf name (`x`, `c`) was bound in no output: Hono read it unbound (a 500 at render), CSR threw a `ReferenceError` on mount, and the template adapters emitted a read of a name nothing declared, with no diagnostic. Read the outer prop and its fields explicitly (`props.o?.c`) until the nested form is supported.
+- 46ecd85: A destructured props binding that the render body reassigns in a straight line (`let { b = 'x' } = props; b = b + '!'`, also as a destructured parameter) now renders its reassigned value on the server, in the client and in CSR. Before, Hono dropped the write and rendered the declared value (`x` where the source gives `x!`), and every template adapter refused with BF101. The analyzer now turns each such write into a versioned `const` at the write's position (`b_1`), keeps the original destructure and its defaults, and resolves every later read to the version in effect there. Branch, loop and callback writes, `x++`, property and method writes, and array-pattern targets stay refused as before.
+- bf33c11: Seed server-rendered signals and memos from proven static values, including comparisons, numeric Math calls and constant array mappings.
+- e94954d: Record how each adapter settles the server-read plan steps; no output change.
+- c5312d1: A component's IR metadata gains an observational `serverValueShadow` list, and each `opaque` step of the SSR seed plan records why the plan left it opaque (`cause`).
+  
+  The shadow says what each opaque step would become under the planned strict design (`unread`, `static` or `refuse`) and is computed on the live IR. No adapter reads either field and compiled templates and client JS are unchanged.
+- d6f1b36: A template adapter no longer seeds a stale fallback for a signal or memo whose `||` / `??` left operand the compiler cannot evaluate.
+  
+  The SSR seed plan decided a derived step had a static value with an evaluator that treated an unresolved left operand as `undefined`, so `createSignal(S.at(1) || 'none')` over `const S = 'abc'` seeded `"none"` where JavaScript yields `'b'`. The plan now uses a strict evaluation (the JS value, or no value), so the template computes the step; an adapter that cannot lower the operand renders it empty and is pinned under the registry entry `static-seed-fallback-over-unresolved` until it is lowered or refused. Stash defaults for props are unchanged.
+- @barefootjs/shared@0.45.0
+
 ## 0.44.0
 
 ### Minor Changes

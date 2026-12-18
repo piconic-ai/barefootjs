@@ -1,5 +1,20 @@
 # @barefootjs/rust
 
+## 0.45.0
+
+### Patch Changes
+
+- a718382: Compute server-rendered signals and memos from visible module literal data and source-earlier memo dependencies.
+- e6ddab5: Report BF101 when a template adapter cannot lower a server-read derived seed, including seeds read in provider values. Preserve successful seed assignments for client-only reads. Evaluate callback methods on proven empty arrays without running their callbacks.
+- 6a903d8: Template adapter code that previously compiled with a silent fallback seed now fails with BF101 at the declaration when the server reads a value the seed plan cannot compute. Compute the value in the backend and pass it as a prop, or defer the reads with `/* @client */` when no child prop reads the value.
+- bf33c11: Seed server-rendered signals and memos from proven static values, including comparisons, numeric Math calls and constant array mappings.
+- e94954d: Record how each adapter settles the server-read plan steps; no output change.
+- dc8bb32: Update the exported conformance metadata to record BF101 refusals for server-read seeds.
+- 83fd96a: Each template adapter's published conformance pins and render divergences now cover the server-value matrix: which shapes of a value the server reads (a signal seed, memo body, component const, module const or child prop) it refuses with BF101, and which it renders wrongly without a diagnostic.
+- 08a79b6: Declare which server-value shape witnesses each template adapter refuses or renders differently from the reference.
+- 7f0e60a: The SSR seed plan no longer has an `opaque` step kind: every step is `env-reader`, `derived`, `static`, `unread` or `refuse` (with a reason), the plan is JSON-serializable (an `env-reader` step's `reader.methods` is now an array), and `IRMetadata.serverValueShadow` is gone. Adapter output and compile diagnostics are unchanged; custom adapters that switch over `SsrSeedStep` must handle the new kinds.
+- @barefootjs/shared@0.45.0
+
 ## 0.44.0
 
 ### Minor Changes

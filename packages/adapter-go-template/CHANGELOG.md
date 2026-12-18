@@ -1,5 +1,38 @@
 # @barefootjs/go-template
 
+## 0.45.0
+
+### Minor Changes
+
+- f3d4daf: The Go adapter now settles every server-read signal, memo and child-prop seed: it either emits a constructor value that computes it or records BF101 at the declaration, instead of leaving a zero value the template then renders.
+  
+  Shapes the Go evaluator did not compute before (array filters and slices, `split`, `at`, nullish and conditional fallbacks over module values) are now computed at construction. Two shapes still have no Go form and are refused with a remedy: a `split` result read from a signal or memo (`go-constructor-nested-method`) and the same shape passed to a child prop (`go-constructor-child-prop`); mark the declaration `/* @client */` to render it after hydration. `@barefootjs/jsx` exports `walkServerReads` and lets an adapter tell the expression serializer which methods its evaluator supports.
+  
+  A child component's server-read inputs are now found however it reads them (destructured name, `props.x`, bracket, rest, default, pass-through), and a provider or default context value under a key such as `onDuty` is kept unless the member is a callback.
+- d0991d9: Seed server-rendered signals and memos from their evaluated JavaScript values when the Go constructor has no lowering. Memos reading static numeric signal expressions now use the signal's rounded JavaScript value.
+
+### Patch Changes
+
+- a718382: Compute server-rendered signals and memos from visible module literal data and source-earlier memo dependencies.
+- 3ae4190: The SSR seed plan now carries the refusal text and remedy of the legacy server-value passes, so one reporter decides and emits every plan-covered server-value refusal (BF101) with the same message, location and count as before. `refuseUninlinableSeedCalls` is gone; the other five passes keep only the checks no plan step can express (a declaration without a step, a template position), each with a header comment that says why. `@barefootjs/jsx` no longer exports the individual `refuse*` passes or `refusalOwner`; adapters call `refuseSettledSeeds` with a settlement recorder. No diagnostic changes.
+  
+  The serialized plan's `reason` values are unchanged.
+- 8b7a6c4: Go: a dynamic `dangerouslySetInnerHTML` on a `<script>` or `<style>` now prints its value as written, so a JSON-LD script no longer renders as a quoted JavaScript string and a style no longer renders as `ZgotmplZ`.
+  
+  The value is printed through the new runtime helper `bf_raw_text`, typed for how html/template reads the element body. On such a script, and on one whose literal text holds a `{{`, a `type` computed at render time is written through the `bf_attr_name` action, so html/template reads the body as JavaScript on every Go release; a literal `{{` under a computed type now renders instead of being refused. A literal type holding a character outside ASCII is still refused with BF101; mark the value `/* @client */` to set it after hydration.
+- e6ddab5: Report BF101 when a template adapter cannot lower a server-read derived seed, including seeds read in provider values. Preserve successful seed assignments for client-only reads. Evaluate callback methods on proven empty arrays without running their callbacks.
+- 6a903d8: Template adapter code that previously compiled with a silent fallback seed now fails with BF101 at the declaration when the server reads a value the seed plan cannot compute. Compute the value in the backend and pass it as a prop, or defer the reads with `/* @client */` when no child prop reads the value.
+- bf33c11: Seed server-rendered signals and memos from proven static values, including comparisons, numeric Math calls and constant array mappings.
+- 531d340: Go: an optional or conditional `type` on a `<script>` now renders on Go 1.25 too.
+  
+  On Go 1.25, `html/template` failed at render time with "`{{if}}` branches end in different contexts" for `<script type={kind}>`, `type={on ? 'module' : undefined}` and a literal `type` that a spread can override. The attribute name is now written through `bf_attr_name`, so every branch ends in the same script context on every Go version.
+- e94954d: Record how each adapter settles the server-read plan steps; no output change.
+- dc8bb32: Update the exported conformance metadata to record BF101 refusals for server-read seeds.
+- 83fd96a: Each template adapter's published conformance pins and render divergences now cover the server-value matrix: which shapes of a value the server reads (a signal seed, memo body, component const, module const or child prop) it refuses with BF101, and which it renders wrongly without a diagnostic.
+- 08a79b6: Declare which server-value shape witnesses each template adapter refuses or renders differently from the reference.
+- 7f0e60a: The SSR seed plan no longer has an `opaque` step kind: every step is `env-reader`, `derived`, `static`, `unread` or `refuse` (with a reason), the plan is JSON-serializable (an `env-reader` step's `reader.methods` is now an array), and `IRMetadata.serverValueShadow` is gone. Adapter output and compile diagnostics are unchanged; custom adapters that switch over `SsrSeedStep` must handle the new kinds.
+- @barefootjs/shared@0.45.0
+
 ## 0.44.0
 
 ### Minor Changes
