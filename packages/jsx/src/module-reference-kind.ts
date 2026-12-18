@@ -409,10 +409,24 @@ function classifyEscape(arg: ts.Expression, call: Call, aliasMap: AliasMap): Ref
   if (name && (READ_ONLY_CALLS.has(name) || name === 'Array.from') && call.arguments?.length === 1) return []
   const callee = unwrap(call.expression)
   if (memberAccess(callee) && handlesArgumentInPlace(callee, arg, call, aliasMap)) return []
+  if (isPlainPropArgument(arg, call, callee, aliasMap)) return []
   const refs = ts.isSpreadElement(arg)
     ? iterationElements(classifyReference(arg.expression, aliasMap), aliasMap)
     : classifyReference(arg, aliasMap)
   return escapedStores(refs, aliasMap)
+}
+
+// A plain read of the declared prop is allowed in a call. Keep tracking its
+// aliases and stores, and keep the conservative escape policy for module data.
+function isPlainPropArgument(arg: ts.Expression, call: Call, callee: ts.Expression, map: AliasMap): boolean {
+  const value = unwrap(arg)
+  const origin = ts.isIdentifier(value) && map.binding(value)?.root?.origin
+  return !!origin && 'kind' in origin && !(memberAccess(callee) && isStoreArgument(callee, arg, call))
+}
+
+function isStoreArgument(callee: MemberAccess, arg: ts.Expression, call: Call): boolean {
+  const offset = STORE_ARGUMENT_OFFSETS.get(memberKey(callee) ?? '')
+  return offset !== undefined && call.arguments!.indexOf(arg) >= offset
 }
 
 function handlesArgumentInPlace(callee: MemberAccess, arg: ts.Expression, call: Call, map: AliasMap): boolean {
@@ -421,8 +435,7 @@ function handlesArgumentInPlace(callee: MemberAccess, arg: ts.Expression, call: 
   const method = memberKey(callee) ?? ''
   const receiver = classifyReference(callee.expression, map)
   if (COLLECTION_SAFE_ARGUMENTS.has(method) && receiver.some(collectionKind)) return true
-  const offset = STORE_ARGUMENT_OFFSETS.get(method)
-  if (offset === undefined || call.arguments!.indexOf(arg) < offset) return false
+  if (!isStoreArgument(callee, arg, call)) return false
   // A method on an unproven receiver may invoke code with the argument.
   return receiver.some(ref => ref.literal?.kind === 'array-literal' && !ref.layers.length)
 }
@@ -660,7 +673,7 @@ export function collectModuleReferenceWrites(
   }
 }
 
-/** Find in-place writes and render-time escapes of local bindings, including through aliases. */
+/** Find writes to destructured props and render-time escapes through aliases. */
 export function collectLocalReferenceWrites(
   sourceFile: ts.SourceFile,
   root: ts.Node,
