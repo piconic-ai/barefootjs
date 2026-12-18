@@ -19,8 +19,9 @@ type TimingCase = {
   mustRefuse?: boolean
   parameter?: boolean
   serverOnly?: boolean
-  clientOnly?: boolean
   clientText?: string
+  markup?: string
+  attribute?: readonly [name: string, value: string]
   makeProps?: () => Record<string, unknown>
 }
 
@@ -124,40 +125,37 @@ for (const [operator, bypass, take] of [['||=', '1', '0'], ['&&=', '0', '1'], ['
   }
 }
 
-const countingProps = () => {
-  const trace: string[] = []
-  return { x: 7, get v() { trace.push('v'); return trace.length }, trace }
-}
+const pureProps = () => ({ x: 7, get v() { return 2 } })
 
 timingCases.push(
   row('initialized let adds a direct prop', 'let x = props.x; x += props.offset', ['x'], {
     makeProps: () => ({ x: 5, offset: 2 }), mustRender: true, clientText: '7',
   }),
-  row('shorthand destructure snapshots a getter for both versions', 'let { v } = props; const before = v; v += 1', [
-    'before', 'v', 'props.trace.join(",")',
-  ], { makeProps: countingProps, mustRender: true, clientText: '1|2|v' }),
-  row('repeated getter reads belong to the assignment, not the CSR template', 'let x = 0; x += props.v + props.v', [
-    'x', 'props.trace.join(",")',
-  ], { makeProps: countingProps, clientOnly: true, mustRender: true }),
+  row('shorthand destructure preserves both versions with a pure getter', 'let { v } = props; const before = v; v += 1',
+    ['before', 'v'], { makeProps: pureProps, mustRender: true, clientText: '2|3' }),
+  row('compound write combines repeated reads of a pure getter', 'let x = 0; x += props.v + props.v', ['x'],
+    { makeProps: pureProps, mustRender: true, clientText: '4' }),
+  row('compound write and markup read the same pure getter', 'let x = 0; x += props.v', ['x', 'props.v'],
+    { makeProps: pureProps, mustRender: true, clientText: '2|2' }),
   row('unsigned shift converts a negative operand', 'let x = -7; const before = x; x >>>= 1', ['before', 'x'], { mustRender: true }),
   row('plus preserves string coercion', 'let x = "7"; const before = x; x += 3', ['before', 'x'], { mustRender: true }),
   row('bitwise compound converts a string to a number', 'let x = "7"; const before = x; x &= 3', ['before', 'x'], { mustRender: true }),
   row('plain let mixes legacy and extended operators', 'let x = 3; x += 1; x <<= 2', ['x'], { mustRender: true }),
-  row('double getter read after a plain initialized let', 'let b = 0; b = props.v + props.v', ['b', 'props.trace.join(",")'], { makeProps: countingProps, target: 'click' }),
+  row('double getter read after a plain initialized let', 'let b = 0; b = props.v + props.v', ['b'], { makeProps: pureProps, target: 'click', mustRender: true }),
   row('uninitialized let assigned a literal', 'let x; x = 1', ['x'], { mustRender: true }),
   row('uninitialized let assigned a prop on the server', 'let x; x = props.x', ['x'], { serverOnly: true, mustRender: true }),
-  row('server assignment reads a prop getter once', 'let x; x = props.v', ['x'], { makeProps: countingProps, serverOnly: true, mustRender: true }),
-  row('client assignment refuses a prop read that CSR would repeat', 'let x; x = props.v', ['x'], { makeProps: countingProps, mustRefuse: true }),
+  row('assignment to an uninitialized let reads a pure getter', 'let x; x = props.v', ['x'],
+    { makeProps: pureProps, mustRender: true, clientText: '2' }),
   row('uninitialized let with an early read', 'let x; const before = x; x = 2', ['before', 'x'], { mustRender: true }),
   row('shadowed undefined cannot stand in for version zero', 'const undefined = 9; let x; x ??= 2', ['x'], { mustRefuse: true }),
   row('uninitialized let with a logical write', 'let x; x ??= 2', ['x'], { mustRender: true }),
   row('uninitialized let with an arithmetic write', 'let x; x += 2', ['x'], { mustRender: true }),
-  row('double getter read after a body destructure', `${prop}; x = props.v + props.v`, ['x', 'props.trace.join(",")'], { makeProps: countingProps, target: 'click' }),
-  row('double getter read in an assignment', 'let b; b = props.v + props.v', ['b', 'props.trace.join(",")'], { makeProps: countingProps, target: 'click' }),
-  row('getter reads across independent assignments', 'let b; let c; b = props.v; c = props.v', ['b', 'c', 'props.trace.join(",")'], { makeProps: countingProps, target: 'click' }),
-  row('double getter read after a prop initializer', 'let b = props.x; b = props.v + props.v', ['b', 'props.trace.join(",")'], { makeProps: countingProps, target: 'click' }),
+  row('double getter read after a body destructure', `${prop}; x = props.v + props.v`, ['x'], { makeProps: pureProps, target: 'click', mustRender: true }),
+  row('double getter read in an assignment', 'let b; b = props.v + props.v', ['b'], { makeProps: pureProps, target: 'click', mustRender: true }),
+  row('pure getter values across independent assignments', 'let b; let c; b = props.v; c = props.v', ['b', 'c'], { makeProps: pureProps, target: 'click', mustRender: true }),
+  row('double getter read after a prop initializer', 'let b = props.x; b = props.v + props.v', ['b'], { makeProps: pureProps, target: 'click', mustRender: true }),
   row('mutation through an alias of an initialized version', 'let x; x = [1]; const alias = x; alias.push(2)', ['x.length'], { target: 'click', mustRefuse: true }),
-  row('two versions read the getter in source order', 'let b; b = props.v; const before = b; b = props.v', ['before', 'b', 'props.trace.join(",")'], { makeProps: countingProps, target: 'click' }),
+  row('two versions use the pure getter value', 'let b; b = props.v; const before = b; b = props.v', ['before', 'b'], { makeProps: pureProps, target: 'click', mustRender: true }),
   row('signal getter in a later seed', `let { x } = props; const [a] = createSignal(x); x = 2; const [b] = createSignal(a() + x); const [c] = createSignal(x)`, ['a()', 'b()', 'c()'], { mustRender: true }),
   row('memo accessor in a later seed', `${prop}; const a = createMemo(() => x); x = 2; const [b] = createSignal(a() + x); const [c] = createSignal(x)`, ['a()', 'b()', 'c()'], { mustRender: true }),
   row('setter ahead of a seed using the getter', `${prop}; const [a, setA] = createSignal(x); x = 2; setA(8); const [b] = createSignal(a() + x); const [c] = createSignal(x)`, ['a()', 'b()', 'c()'], { target: 'click', mustRefuse: true }),
@@ -177,18 +175,71 @@ for (const [name, before] of [
   }))
 }
 
+for (const [operator] of operators) {
+  timingCases.push(row(`direct pure getter with ${operator}`, `let x = props.x; x ${operator} props.v`, ['x'], {
+    makeProps: pureProps, mustRender: true,
+  }))
+}
+
 for (const [operator, skipped, taken] of [['||=', '1', '0'], ['&&=', '0', '1'], ['??=', '0', 'null']]) {
   for (const seed of [skipped, taken]) {
     timingCases.push(row(`direct getter under ${operator} with initial ${seed}`,
-      `let x = ${seed}; x ${operator} props.v`, ['x', 'props.trace.join(",")'], {
-        makeProps: countingProps, mustRender: true, clientOnly: true,
+      `let x = ${seed}; x ${operator} props.v`, ['x'], {
+        makeProps: pureProps, mustRender: true,
       }))
   }
 }
 
+export const compoundPositionCases = [
+  row('P1-a: folded compound value in a CSR spread', 'let x = 0; x += props.v', ['x'], {
+    makeProps: () => ({ v: 2 }), markup: '<button {...{ title: x }}>read</button>',
+    attribute: ['title', '2'], clientText: 'read', mustRender: true,
+  }),
+  row('versioned compound value in a Hono spread',
+    'let { x } = props; const before = x; x += props.v', ['before', 'x'], {
+      makeProps: () => ({ x: 1, v: 2 }), markup: '<button {...{ title: x }}>{before}/{x}</button>',
+      attribute: ['title', '3'], clientText: '1/3', serverOnly: true, mustRender: true,
+    }),
+  row('folded compound value in a CSR attribute', 'let x = 0; x += props.v', ['x'], {
+    makeProps: () => ({ v: 2 }), markup: '<button title={x}>read</button>',
+    attribute: ['title', '2'], clientText: 'read', mustRender: true,
+  }),
+  row('folded compound value in a CSR handler', 'let x = 0; x += props.v', ['x'], {
+    makeProps: () => ({ v: 2 }), target: 'click', mustRender: true,
+  }),
+  row('P1-b: signal accessor before a folded compound write',
+    'const [count] = createSignal(1); const before = count(); let n = props.n; n += props.offset', ['n', 'before'], {
+      makeProps: () => ({ n: 5, offset: 2 }), markup: '<button>{n}/{before}</button>',
+      clientText: '7/1', mustRender: true,
+    }),
+  row('memo accessor before a folded compound write',
+    'const count = createMemo(() => 1); const before = count(); let n = props.n; n += props.offset', ['n', 'before'], {
+      makeProps: () => ({ n: 5, offset: 2 }), clientText: '7|1', mustRender: true,
+    }),
+  row('setter before a folded compound write',
+    'const [count, setCount] = createSignal(1); setCount(2); let n = props.n; n += props.offset', ['n', 'count()'], {
+      makeProps: () => ({ n: 5, offset: 2 }), mustRefuse: true,
+    }),
+  row('unknown call before a folded compound write', 'props.bump(); let n = props.n; n += props.offset', ['n'], {
+    makeProps: () => ({ n: 5, offset: 2, bump() {} }), mustRefuse: true,
+  }),
+  row('prop mutation between a folded compound write and markup',
+    'let n = props.n; n += props.offset; props.offset = 8', ['n'], {
+      makeProps: () => ({ n: 5, offset: 2 }), mustRefuse: true,
+    }),
+  row('prop mutation between a versioned compound write and markup',
+    'let { n } = props; const before = n; n += props.offset; props.offset = 8', ['before', 'n'], {
+      makeProps: () => ({ n: 5, offset: 2 }), mustRefuse: true,
+    }),
+  row('signal accessor after a folded compound write',
+    'const [count] = createSignal(1); let n = props.n; n += props.offset; const after = count()', ['n', 'after'], {
+      makeProps: () => ({ n: 5, offset: 2 }), clientText: '7|1', mustRender: true,
+    }),
+]
+
 const runtime = fileURLToPath(new URL('../../../client/src/runtime/index.ts', import.meta.url))
 
-async function runClient(client: string, props: Record<string, unknown>): Promise<{ logged: unknown[] | undefined; text: string }> {
+async function runClient(client: string, props: Record<string, unknown>): Promise<{ logged: unknown[] | undefined; button: HTMLButtonElement }> {
   const file = ts.createSourceFile('client.js', client, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS)
   const statements = file.statements.map(statement => {
     if (ts.isImportDeclaration(statement) && ts.isStringLiteral(statement.moduleSpecifier) &&
@@ -207,7 +258,7 @@ ${statements.join('\n')}`)
     document.body.append(button)
     try {
       button.click()
-      return { logged: clicks[0], text: button.textContent ?? '' }
+      return { logged: clicks[0], button }
     } finally {
       button.remove()
     }
@@ -217,7 +268,7 @@ ${statements.join('\n')}`)
 }
 
 export async function checkTiming(row: TimingCase): Promise<void> {
-  const { body, reads, target, diagnostic, mustRender, mustRefuse, parameter, makeProps, serverOnly, clientOnly, clientText } = row
+  const { body, reads, target, diagnostic, mustRender, mustRefuse, parameter, makeProps, serverOnly, clientText, markup, attribute } = row
   const props = makeProps ?? (() => ({ x: 7 }))
   const values = reads.join(', ')
   const truth = await evaluateModule(`
@@ -236,7 +287,7 @@ export async function checkTiming(row: TimingCase): Promise<void> {
   const content = target === 'click' ? 'read' : reads.map(read => `{${read}}`).join('|')
   const source = `${serverOnly ? '' : "'use client'\nimport { createMemo, createSignal } from '@barefootjs/client'"}
 ${parameter ? 'export function Timing({ x }: { x: number }) { ' : componentHead}${body}
-  return <button${serverOnly ? '' : ` onClick={() => console.log(${values})}`}>${content}</button>
+  return ${markup ?? `<button${serverOnly ? '' : ` onClick={() => console.log(${values})}`}>${content}</button>`}
 }`
   const result = compileJSX(source, 'Timing.tsx', { adapter: new HonoAdapter() })
   const errors = result.errors.filter(error => error.severity === 'error')
@@ -254,13 +305,16 @@ ${parameter ? 'export function Timing({ x }: { x: number }) { ' : componentHead}
   }
   if (!serverOnly) {
     const mounted = await runClient(result.files.find(file => file.type === 'clientJs')!.content, props())
-    expect(mounted.logged).toEqual(truth)
-    if (clientText !== undefined) expect(mounted.text).toBe(clientText)
+    if (!markup) expect(mounted.logged).toEqual(truth)
+    if (clientText !== undefined) expect(mounted.button.textContent).toBe(clientText)
+    if (attribute) expect(mounted.button.getAttribute(attribute[0])).toBe(attribute[1])
   }
-  if (clientOnly) return
   const html = await renderHonoComponent({ source, adapter: new HonoAdapter(), props: props(), componentName: 'Timing' })
-  const text = /<button(?:\s[^>]*)?>([\s\S]*?)<\/button>/.exec(html)?.[1]?.replace(/<!--[\s\S]*?-->/g, '')
-  expect(text).toBe(target === 'click' ? 'read' : (truth as unknown[]).join('|'))
+  const container = document.createElement('div')
+  container.innerHTML = html
+  const button = container.querySelector('button')
+  expect(button?.textContent).toBe(markup ? clientText : target === 'click' ? 'read' : (truth as unknown[]).join('|'))
+  if (attribute) expect(button?.getAttribute(attribute[0])).toBe(attribute[1])
 }
 
 const rhsKinds = [
