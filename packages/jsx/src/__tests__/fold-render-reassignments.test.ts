@@ -154,6 +154,25 @@ describe('versioning render assignments to destructured props', () => {
   })
 
   test.each([
+    ['a signal seed', 'const [seed] = createSignal(b)', '<p>{seed()}</p>', 'createSignal(b_1)'],
+    ['a memo read', 'const memo = createMemo(() => b)', '<p>{memo()}</p>', 'createMemo(() => b_1)'],
+    ['a child prop', '', '<Child v={b} />', '<Child v={b_1} />'],
+    ['a scalar call argument', 'f(b)', '<p>{b}</p>', 'f(b_1)'],
+    ['an unknown-typed call argument', 'f((b))', '<p>{b}</p>', 'f((b_1))', 'unknown'],
+    ['JSX text', '', '<p>{b}</p>', '<p>{b_1}</p>'],
+    ['a template interpolation', '', '<p>{`${b}!`}</p>', '<p>{`${b_1}!`}</p>'],
+    ['string concatenation', '', "<p>{b + '!'}</p>", "<p>{b_1 + '!'}</p>"],
+  ])('versions %s for prop copies and string assignments', (_name, body, markup, expected, type = 'string') => {
+    for (const rhs of ['props.other', "props.other + '!'"]) {
+      const source = component(`let { b } = props\n  b = ${rhs}\n  ${body}`,
+        `props: { b: ${type}; other: ${type} }`, markup)
+      const out = normalize(source)
+      expect(out).toContain(`const b_1 = ${rhs};`)
+      expect(out).toContain(expected)
+    }
+  })
+
+  test.each([
     ['switch discriminant and case binding',
       "switch (b) { case 'x!': let b = 'shadow'; read(b) }",
       "switch (b_1) { case 'x!': let b = 'shadow'; read(b) }"],
@@ -193,6 +212,16 @@ describe('versioning render assignments to destructured props', () => {
     expect(out).toContain('const local_1 = a_1 + local')
     expect(out).toContain('const a_2 = local_1 + a_1')
     expect(out).toContain('<p>{a_2}/{local_1}</p>')
+  })
+
+  test('a seed can read a version copied from another versioned prop', () => {
+    const out = normalize(component(`let { a, b } = props
+  a = props.other
+  b = a
+  const [seed] = createSignal(b)`, 'props: { a: string; b: string; other: string }', '<p>{seed()}</p>'))
+    expect(out).toContain('const a_1 = props.other;')
+    expect(out).toContain('const b_1 = a_1;')
+    expect(out).toContain('createSignal(b_1)')
   })
 
   for (const [op, left, shouldRead] of [
@@ -247,17 +276,23 @@ describe('out-of-scope destructured writes and reads', () => {
 
   test.each([
     ['member assignment', 'const alias = b; alias.n = 2'],
-    ['mutating method', 'const alias = b.items; alias.push(2)'],
+    ['direct member assignment', 'b.n = 2'],
+    ['push', 'const alias = b.items; alias.push(2)'],
+    ['sort', 'const alias = b.items; alias.sort()'],
+    ['splice', 'const alias = b.items; alias.splice(0, 1)'],
+    ['set', 'const alias = b.map; alias.set("key", 2)'],
+    ['add', 'const alias = b.set; alias.add(2)'],
     ['delete', 'const alias = b; delete alias.n'],
     ['Object.assign', 'const alias = b; Object.assign(alias, { n: 2 })'],
     ['Reflect.set through a holder', 'const box = { value: b }; Reflect.set(box.value, "n", 2)'],
     ['destructuring and increment', 'const { value: alias } = { value: b }; alias.n++'],
+    ['a store into a destination', 'const dest: Box[] = []; dest.push(b)'],
     ['escape to an unknown call', 'const alias = b; update(alias)'],
-  ])('preserves the statement-write refusal after %s through an alias', (_name, mutation) => {
+  ])('preserves the statement-write refusal for %s', (_name, mutation) => {
     const source = component(`let { b } = props
   b = props.other
   ${mutation}`, 'props: { b: Box; other: Box }', '<p>{b.n}/{b.items.length}</p>')
-      + '\ntype Box = { n?: number; items: number[] }'
+      + '\ntype Box = { n?: number; items: number[]; map: Map<string, number>; set: Set<number> }'
     const { errors } = compileJSX(source, 'C.tsx', { adapter: new TestAdapter() })
     expect(errors).toContainEqual(expect.objectContaining({
       code: 'BF101',
