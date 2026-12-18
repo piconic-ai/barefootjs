@@ -44,6 +44,7 @@ import ts from 'typescript'
 import { isAssignmentTargetIdentifier, isTransparentWrapper } from './assignment-target.ts'
 import { collectLocalReferenceWrites, inPlaceWriteRootedAt } from './module-reference-kind.ts'
 import { walkWithScope } from './scope/lexical-scope-walk.ts'
+import type { CompilerError, SourceLocation } from './types.ts'
 import { isNonReferenceIdentifierPosition, isValueReferenceIdentifier } from './value-references.ts'
 
 /** Folded values longer than this are left unfolded. */
@@ -55,15 +56,33 @@ interface Edit {
   text: string
 }
 
+interface TimingRefusal {
+  body: ts.Block
+  write: Write
+  reason: string
+}
+
+interface ReassignmentNormalization {
+  source: string
+  mapLocation?: (loc: SourceLocation, normalized: ts.SourceFile) => SourceLocation
+  refusalsFor: (body: ts.ConciseBody | undefined) => CompilerError[]
+}
+
 /**
  * Fold single-name declarations, and version straight-line assignments to
  * destructured props. Return `null` when neither applies. Preserve line
  * counts where possible so later source locations stay valid.
  */
 export function foldRenderReassignmentsInSource(source: string, filePath: string): string | null {
+  const normalized = normalizeRenderReassignments(source, filePath)
+  return normalized && normalized.source !== source ? normalized.source : null
+}
+
+export function normalizeRenderReassignments(source: string, filePath: string): ReassignmentNormalization | null {
   if (!source.includes('=') || !source.includes('{')) return null
   const parse = (text: string) => ts.createSourceFile(filePath, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
   let sf = parse(source)
+  const original = sf
   const edits: Edit[] = []
   const names = new FreshNames(sf)
   if (source.includes('let ')) {
@@ -71,8 +90,60 @@ export function foldRenderReassignmentsInSource(source: string, filePath: string
   }
   const folded = applyEdits(source, edits)
   if (edits.length) sf = parse(folded)
-  const versions = topLevelFunctionBodies(sf).flatMap(body => versionWrites(body, sf, names))
-  return versions.length || edits.length ? applyEdits(folded, versions) : null
+  const refusals: TimingRefusal[] = []
+  const bodies = topLevelFunctionBodies(sf).map(body => versionWrites(body, sf, names, refusals))
+  const versions = bodies.flatMap(body => body?.edits ?? [])
+  if (!versions.length && !edits.length && !refusals.length) return null
+  const normalized = applyEdits(folded, versions)
+  const originalPosition = (pos: number) => beforeEdits(beforeEdits(pos, versions), edits)
+  return {
+    source: normalized,
+    mapLocation: bodies.some(body => body?.hasTimeline)
+      ? (loc, file) => mapLocation(loc, file, original, originalPosition)
+      : undefined,
+    refusalsFor: body => body
+      ? refusals.filter(refusal => refusal.body.getStart(sf) === beforeEdits(body.getStart(), versions))
+        .map(refusal => timingError(refusal, sf, original, edits))
+      : [],
+  }
+}
+
+function timingError({ write, reason }: TimingRefusal, folded: ts.SourceFile, original: ts.SourceFile, edits: readonly Edit[]): CompilerError {
+  const point = (pos: number) => {
+    const { line, character } = original.getLineAndCharacterOfPosition(beforeEdits(pos, edits))
+    return { line: line + 1, column: character }
+  }
+  return {
+    code: 'BF101',
+    severity: 'error',
+    message: `Cannot preserve when '${write.lhs.text}' is read around its reassignment. ${reason}`,
+    loc: { file: folded.fileName, start: point(write.statement.getStart(folded)), end: point(write.statement.end) },
+  }
+}
+
+function mapLocation(
+  loc: SourceLocation, normalized: ts.SourceFile, original: ts.SourceFile, originalPosition: (pos: number) => number,
+): SourceLocation {
+  if (loc.file !== original.fileName) return loc
+  const map = ({ line, column }: SourceLocation['start']) => {
+    const pos = normalized.getPositionOfLineAndCharacter(line - 1, column)
+    const point = original.getLineAndCharacterOfPosition(originalPosition(pos))
+    return { line: point.line + 1, column: point.character }
+  }
+  return { ...loc, start: map(loc.start), end: map(loc.end) }
+}
+
+/** Map a position back through the non-overlapping edits in applyEdits order. */
+function beforeEdits(pos: number, edits: readonly Edit[]): number {
+  let shift = 0
+  for (let index = edits.length - 1; index >= 0; index--) {
+    const edit = edits[index]!
+    const start = edit.start + shift
+    if (pos < start) break
+    if (pos < start + edit.text.length) return edit.start
+    shift += edit.text.length - (edit.end - edit.start)
+  }
+  return pos - shift
 }
 
 function applyEdits(source: string, edits: Edit[]): string {
@@ -355,10 +426,11 @@ function isEagerMemo(arrow: ts.ArrowFunction, read: ts.Identifier, body: ts.Bloc
   const call = arrow.parent
   if (arrow.body !== read || !ts.isCallExpression(call) || call.arguments[0] !== arrow ||
       !ts.isIdentifier(call.expression) || !topLevelConst(call, body)) return false
-  return isImportedMemo(call.expression, body.getSourceFile())
+  return isImportedReactive(call.expression, 'createMemo')
 }
 
-function isImportedMemo(id: ts.Identifier, sf: ts.SourceFile): boolean {
+function isImportedReactive(id: ts.Identifier, name: string): boolean {
+  const sf = id.getSourceFile()
   let imported = false
   walkWithScope(sf, (node, _parent, _shadowed, _isShadowed, scopeOf) => {
     if (node !== id || scopeOf(id.text) !== sf) return
@@ -367,18 +439,28 @@ function isImportedMemo(id: ts.Identifier, sf: ts.SourceFile): boolean {
           stmt.moduleSpecifier.text !== '@barefootjs/client' || stmt.importClause?.isTypeOnly) return false
       const specifiers = stmt.importClause?.namedBindings
       return specifiers !== undefined && ts.isNamedImports(specifiers) && specifiers.elements.some(specifier =>
-        !specifier.isTypeOnly && specifier.name.text === id.text && (specifier.propertyName ?? specifier.name).text === 'createMemo')
+        !specifier.isTypeOnly && specifier.name.text === id.text && (specifier.propertyName ?? specifier.name).text === name)
     })
   })
   return imported
+}
+
+// Computed names run when their containing object or class is defined.
+// An instance initializer runs at construction, wherever that happens.
+function deferringAncestor(read: ts.Identifier, body: ts.Block): ts.Node | undefined {
+  for (let child: ts.Node = read, node = child.parent; node && node !== body && node !== body.parent; child = node, node = node.parent) {
+    if (ts.isFunctionLike(node) && !ts.isComputedPropertyName(child)) return node
+    if (ts.isPropertyDeclaration(node) && child === node.initializer &&
+        !node.modifiers?.some(modifier => modifier.kind === ts.SyntaxKind.StaticKeyword)) return node
+  }
 }
 
 function inspectEarlyClosures(chain: WriteChain, body: ts.Block, uses: ReadonlyMap<string, ts.Identifier[]>): void {
   if (chain.blocked) return
   for (const read of chain.reads) {
     if (read.pos >= chain.writes.at(-1)!.statement.end) continue
-    const fn = ts.findAncestor(read.parent, ts.isFunctionLike)
-    if (!fn || fn === body.parent) continue
+    const fn = deferringAncestor(read, body)
+    if (!fn) continue
     if (!ts.isArrowFunction(fn) || fn.parameters.length || fn.modifiers?.length || ts.isBlock(fn.body)) {
       chain.blocked = true
       return
@@ -444,19 +526,67 @@ function initialVersionDeclaration(chain: WriteChain): ts.VariableDeclarationLis
   if (!ts.isObjectBindingPattern(name) || (name.elements.length === 1 && name.elements[0]!.propertyName)) return decl
 }
 
-function eligibleChains(chains: Iterable<WriteChain>, body: ts.Block): Set<WriteChain> {
+function eligibleChains(chains: Iterable<WriteChain>, body: ts.Block, refusals: TimingRefusal[]): Set<WriteChain> {
   const active = new Set([...chains].filter(chain => !chain.blocked))
   for (;;) {
     const writes = [...active].flatMap(chain => chain.writes)
+    const candidates = [...active].filter(chain => earlierReads(chain, writes).length)
+    const calls = new Set(candidates.flatMap(chain => [...chain.calls.keys()]))
+    const reordered = candidates.length && firstTimelineBarrier(body, writes, calls)
     const blocked = [...active].filter(chain => {
       const early = earlierReads(chain, writes)
       if (!early.length) return ts.isVariableDeclaration(chain.binding.name.parent)
       if (ts.isBlock(chain.binding.owner) && !initialVersionDeclaration(chain)) return true
-      return early.some(read => ts.findAncestor(read, ts.isVariableStatement)?.parent !== body)
+      if (early.some(read => ts.findAncestor(read, ts.isVariableStatement)?.parent !== body)) return true
+      if (!reordered) return false
+      refusals.push({ body, write: chain.writes[0]!, reason: 'An operation before a later declaration may change its inputs.' })
+      return true
     })
     if (!blocked.length) return active
     for (const chain of blocked) active.delete(chain)
   }
+}
+
+/** Init emits declarations before imperative statements. A timeline can only
+ * cross an operation if its evaluation order is represented in those declarations. */
+function firstTimelineBarrier(
+  body: ts.Block, writes: readonly Write[], calls: ReadonlySet<ts.CallExpression>,
+): ts.Statement | undefined {
+  const normalized = new Set<ts.Statement>(writes.map(write => write.statement))
+  let lastDeclarationPos = -1
+  for (const stmt of body.statements) {
+    if (ts.isVariableStatement(stmt) || normalized.has(stmt)) lastDeclarationPos = stmt.pos
+  }
+  return body.statements.find(stmt => {
+    if (stmt.pos >= lastDeclarationPos || normalized.has(stmt)) return false
+    if (ts.isVariableStatement(stmt)) {
+      return stmt.declarationList.declarations.some(decl => decl.initializer && hasUnscheduledEffect(decl.initializer, calls))
+    }
+    return !ts.isEmptyStatement(stmt) && !ts.isFunctionDeclaration(stmt) && !ts.isTypeAliasDeclaration(stmt) &&
+      !ts.isInterfaceDeclaration(stmt)
+  })
+}
+
+function hasUnscheduledEffect(node: ts.Node, calls: ReadonlySet<ts.CallExpression>): boolean {
+  if (ts.isFunctionExpression(node) || ts.isArrowFunction(node)) return false
+  if (ts.isCallExpression(node)) return unscheduledCall(node, calls)
+  if (ts.isNewExpression(node) || ts.isTaggedTemplateExpression(node)) return true
+  if (ts.isBinaryExpression(node) && !isPureOperator(node.operatorToken.kind)) return true
+  if (ts.isDeleteExpression(node) || ts.isPostfixUnaryExpression(node)) return true
+  if (ts.isPrefixUnaryExpression(node) &&
+      (node.operator === ts.SyntaxKind.PlusPlusToken || node.operator === ts.SyntaxKind.MinusMinusToken)) return true
+  return ts.forEachChild(node, child => hasUnscheduledEffect(child, calls) || undefined) ?? false
+}
+
+function unscheduledCall(call: ts.CallExpression, calls: ReadonlySet<ts.CallExpression>): boolean {
+  if (calls.has(call)) return false
+  if (!ts.isIdentifier(call.expression)) return true
+  if (isImportedReactive(call.expression, 'createSignal')) {
+    return call.arguments.some(arg => hasUnscheduledEffect(arg, calls))
+  }
+  const computation = call.arguments[0]
+  return !isImportedReactive(call.expression, 'createMemo') || !computation || !ts.isArrowFunction(computation) ||
+    hasUnscheduledEffect(computation.body, calls) || call.arguments.slice(1).some(arg => hasUnscheduledEffect(arg, calls))
 }
 
 function writeVersion(write: Write, current: string, next: string, sf: ts.SourceFile): Edit[] {
@@ -502,21 +632,36 @@ function versionChain(chain: WriteChain, sf: ts.SourceFile, names: FreshNames): 
 }
 
 /** Publish each later value at its write site. */
-function versionWrites(body: ts.Block, sf: ts.SourceFile, names: FreshNames): Edit[] {
+function versionWrites(
+  body: ts.Block, sf: ts.SourceFile, names: FreshNames, refusals: TimingRefusal[],
+): { edits: Edit[]; hasTimeline: boolean } | undefined {
   const fn = body.parent
-  if (!ts.isFunctionLike(fn)) return []
+  if (!ts.isFunctionLike(fn)) return
   const bindings = versionedBindings(body, fn)
-  if (bindings.size === 0) return []
+  if (bindings.size === 0) return
   const chains = collectWriteChains(body, bindings)
-  if (chains.size === 0) return []
+  if (chains.size === 0) return
   inspectChainUses(fn, body, chains)
   blockAliasedWrites(fn, sf, chains)
-  const active = [...eligibleChains(chains.values(), body)]
+  refuseClassDeclarations(chains.values(), body, refusals)
+  const active = [...eligibleChains(chains.values(), body, refusals)]
   const writes = active.flatMap(chain => chain.writes)
   const timeline = active.filter(chain => earlierReads(chain, writes).length)
+  const hasTimeline = timeline.length > 0
   const edits = [...initialVersionEdits(timeline, sf), ...active.flatMap(chain => versionChain(chain, sf, names))]
-  if (timeline.length) edits.push(...separateTimelineStatements(body, sf))
-  return edits
+  if (hasTimeline) edits.push(...separateTimelineStatements(body, sf))
+  return { edits, hasTimeline }
+}
+
+function refuseClassDeclarations(chains: Iterable<WriteChain>, body: ts.Block, refusals: TimingRefusal[]): void {
+  for (const chain of chains) {
+    const write = chain.writes.at(-1)!
+    const inEarlierClass = chain.reads.some(read => read.pos < write.statement.end &&
+      ts.findAncestor(read, ts.isClassDeclaration)?.parent === body)
+    if (!inEarlierClass) continue
+    chain.blocked = true
+    refusals.push({ body, write, reason: 'The initialization order of a local class declaration cannot be represented.' })
+  }
 }
 
 // Init declarations already use source lines to order independent evaluations.
