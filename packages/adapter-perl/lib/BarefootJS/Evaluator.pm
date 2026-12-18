@@ -1,5 +1,5 @@
 package BarefootJS::Evaluator;
-our $VERSION = "0.44.0";
+our $VERSION = "0.45.0";
 use strict;
 use warnings;
 use utf8;

@@ -2,6 +2,9 @@ Revision history for Perl extension BarefootJS
 
 {{$NEXT}}
 
+0.45.0 - 2026-12-18
+    - No changes in this dist. Version bumped in lockstep with the other BarefootJS packages.
+
 0.44.0 - 2026-12-10
     [Patch Changes]
     - A spread bag key that is not one attribute name is no longer written into the HTML on the Mojolicious, Xslate, Blade, Twig, ERB, Jinja, Rust (minijinja) and Pebble runtimes.
