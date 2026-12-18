@@ -304,7 +304,7 @@ are tracked in S5a-5b-2.
 
 | Piece | State |
 |---|---|
-| Strict evaluator (`evaluateSeeds(..., { strict })`, registry entry `static-seed-fallback-over-unresolved`) | landed |
+| Strict evaluator (`evaluateSeeds(..., { strict })`) | landed |
 | Nested props destructuring refused (S1b) | landed |
 | Generated matrix and its declarations (S3) | landed; three cells withheld |
 | Shadow classifier and corpus report (S4a) | superseded by the settled plan and plan report |
