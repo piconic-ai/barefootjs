@@ -18996,6 +18996,58 @@
       }
     }
   ],
+  "props-destructure-straight-line-reassign": [
+    {
+      "name": "gen:b:absent",
+      "props": {
+        "__instanceId": "PropsDestructureStraightLineReassign_test"
+      }
+    },
+    {
+      "name": "gen:b:empty",
+      "props": {
+        "b": "",
+        "__instanceId": "PropsDestructureStraightLineReassign_test"
+      }
+    },
+    {
+      "name": "gen:b:markup",
+      "props": {
+        "b": "<b>&\"'</b>",
+        "__instanceId": "PropsDestructureStraightLineReassign_test"
+      }
+    },
+    {
+      "name": "gen:b:multibyte",
+      "props": {
+        "b": "日本語",
+        "__instanceId": "PropsDestructureStraightLineReassign_test"
+      }
+    }
+  ],
+  "props-destructure-straight-line-reassign-default": [
+    {
+      "name": "gen:b:empty",
+      "props": {
+        "__instanceId": "PropsDestructureStraightLineReassign_test",
+        "b": ""
+      }
+    },
+    {
+      "name": "gen:b:markup",
+      "props": {
+        "__instanceId": "PropsDestructureStraightLineReassign_test",
+        "b": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:b:multibyte",
+      "props": {
+        "__instanceId": "PropsDestructureStraightLineReassign_test",
+        "b": "日本語"
+      }
+    }
+  ],
   "props-nested-destructure-body": [
     {
       "name": "gen:o:object:minimal",
