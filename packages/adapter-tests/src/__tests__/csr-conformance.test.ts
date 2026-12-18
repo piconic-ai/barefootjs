@@ -13,6 +13,7 @@ import { renderCsrComponent } from '../csr-render'
 import { CSR_RENDER_DIVERGENCES, CSR_SKIP_FIXTURES } from '../csr-skip-set'
 import { conformancePins as honoConformancePins } from '@barefootjs/hono'
 import { fixture as filterPredicateMemo } from '../../fixtures/server-value-filter-predicate-memo'
+import { fixture as seedOrder } from '../../fixtures/body-statement-reassign-seed-order'
 import { fixture as scriptTypeNonAscii } from '../../fixtures/dangerous-inner-html-script-type-non-ascii'
 
 // CSR renders these escape twins' client-only loops (and client-only
@@ -27,6 +28,14 @@ const clientLoopTwinRows: Record<string, string | undefined> = {
 }
 
 describe('CSR Conformance Tests', () => {
+  test.each(seedOrder.dataPoints!)('[body-statement-reassign-seed-order] $name', async ({ props }) => {
+    const html = await renderCsrComponent({ source: seedOrder.source, props })
+    const n = props.initial as number
+    expect(normalizeHTML(html).replace(/<!--.*?-->/g, '')).toBe(
+      `<p bf-s="test" bf="s6">${n}/${n}/${n}/${n + 1}/${n + 1}/${n + 1}</p>`,
+    )
+  })
+
   // Fixtures to skip in CSR conformance tests — see `../csr-skip-set.ts`
   // for the full set and per-entry rationale (extracted, #2613, so
   // `escape-coverage.test.ts`'s tier-2 check can read the same set).

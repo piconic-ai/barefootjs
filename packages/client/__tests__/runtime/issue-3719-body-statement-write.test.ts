@@ -13,7 +13,7 @@
  * `hydrate`, mounts it with `createComponent` and reads the DOM.
  */
 
-import { describe, test, expect, beforeAll, beforeEach } from 'bun:test'
+import { describe, test, expect, beforeAll, beforeEach, spyOn } from 'bun:test'
 import { GlobalRegistrator } from '@happy-dom/global-registrator'
 import ts from 'typescript'
 import { compileJSX } from '../../../jsx/src/compiler'
@@ -21,6 +21,9 @@ import { TestAdapter } from '../../../jsx/src/adapters/test-adapter'
 import { writeFileSync, unlinkSync, mkdtempSync } from 'fs'
 import { join } from 'path'
 import { tmpdir } from 'os'
+
+import { fixture as aliasClosure } from '../../../adapter-tests/fixtures/body-statement-write-aliased-closure-reassigned'
+import { fixture as seedOrder } from '../../../adapter-tests/fixtures/body-statement-reassign-seed-order'
 
 beforeAll(() => {
   if (typeof window === 'undefined') {
@@ -79,6 +82,23 @@ async function mount(source: string, name: string, props: Record<string, unknown
 describe('#3719: reads of a binding a body statement writes, on a client mount', () => {
   beforeEach(() => {
     document.body.innerHTML = ''
+  })
+
+  test('[body-statement-write-aliased-closure-reassigned] a real client click reads 2', async () => {
+    const el = await mount(aliasClosure.source, 'BodyStatementWriteAliasedClosureReassigned')
+    expect(el.textContent).toBe('n')
+    const log = spyOn(console, 'log').mockImplementation(() => {})
+    try {
+      ;(el as HTMLButtonElement).click()
+      expect(log.mock.calls).toEqual([[2]])
+    } finally {
+      log.mockRestore()
+    }
+  })
+
+  test('[body-statement-reassign-seed-order] a real client mount preserves both sets of snapshots', async () => {
+    const el = await mount(seedOrder.source, 'BodyStatementReassignSeedOrder', { initial: 7 })
+    expect(el.textContent).toBe('7/7/7/8/8/8')
   })
 
   test('a /* @client */ text and attribute read see the written value', async () => {

@@ -249,10 +249,6 @@ describe('versioning render assignments to destructured props', () => {
 describe('out-of-scope destructured writes and reads', () => {
   const write = "local = local + '!'"
   const cases = [
-    ['an early const', `const before = local; ${write}`, '<p>{before}/{local}</p>'],
-    ['an early seed', `const [before] = createSignal(local); ${write}`, '<p>{before()}/{local}</p>'],
-    ['an early memo', `const before = createMemo(() => local); ${write}`, '<p>{before()}/{local}</p>'],
-    ['a closure between writes', `${write}; const before = () => local; ${write}`, '<p>{before()}/{local}</p>'],
     ['a branch', `if (props.b) { ${write} }`, '<p>{local}</p>'],
     ['a loop', `for (const item of [1]) { ${write} }`, '<p>{local}</p>'],
     ['an eager callback', `;[1].forEach(() => { ${write} })`, '<p>{local}</p>'],
