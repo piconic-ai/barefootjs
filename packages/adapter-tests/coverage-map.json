@@ -29244,15 +29244,21 @@
     "static-seed-unresolved-left-or": {
       "kinds": [
         "array-method",
+        "binary",
         "call",
+        "conditional",
         "identifier",
         "literal",
         "logical"
       ],
       "axes": [
         "array-method:at",
+        "array-method:slice",
+        "binary:===",
+        "literal:boolean",
         "literal:number",
         "literal:string",
+        "logical:??",
         "logical:||"
       ],
       "contexts": [
