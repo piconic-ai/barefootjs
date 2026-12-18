@@ -26073,6 +26073,38 @@
       }
     }
   ],
+  "static-seed-unresolved-left-or": [
+    {
+      "name": "gen:variant:empty",
+      "props": {
+        "variant": ""
+      }
+    },
+    {
+      "name": "gen:variant:markup",
+      "props": {
+        "variant": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:variant:multibyte",
+      "props": {
+        "variant": "日本語"
+      }
+    },
+    {
+      "name": "gen:empty:true",
+      "props": {
+        "empty": true
+      }
+    },
+    {
+      "name": "gen:empty:false",
+      "props": {
+        "empty": false
+      }
+    }
+  ],
   "stored-boolean-value-outputs": [
     {
       "name": "gen:no:absent",
