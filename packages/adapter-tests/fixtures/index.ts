@@ -1659,6 +1659,7 @@ import { fixture as bodyStatementWriteChildProp } from './body-statement-write-c
 import { fixture as bodyStatementWriteChildPropClient } from './body-statement-write-child-prop-client'
 import { fixture as bodyStatementWriteSiblingGetterSpread } from './body-statement-write-sibling-getter-spread'
 import { fixture as bodyStatementWriteThroughHolder } from './body-statement-write-through-holder'
+import { fixture as bodyStatementWriteReassignedPropAlias } from './body-statement-write-reassigned-prop-alias'
 import { fixture as bodyStatementWriteCopiedClosureHolder } from './body-statement-write-copied-closure-holder'
 import { fixture as bodyStatementWriteAliasedClosureReassigned } from './body-statement-write-aliased-closure-reassigned'
 import { fixture as bodyStatementWriteCopyReadLater } from './body-statement-write-copy-read-later'
@@ -3446,6 +3447,7 @@ export const jsxFixtures: JSXFixture[] = [
   bodyStatementWriteChildPropClient,
   bodyStatementWriteSiblingGetterSpread,
   bodyStatementWriteThroughHolder,
+  bodyStatementWriteReassignedPropAlias,
   bodyStatementWriteCopiedClosureHolder,
   bodyStatementWriteAliasedClosureReassigned,
   bodyStatementWriteCopyReadLater,

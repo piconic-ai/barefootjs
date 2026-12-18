@@ -5158,6 +5158,98 @@
           ]
         }
       },
+      "body-statement-write-reassigned-prop-alias": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "body-statement-write-read-as-declared"
+          ]
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "body-statement-write-read-as-declared"
+          ]
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "body-statement-write-read-as-declared"
+          ]
+        },
+        "hono": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "body-statement-write-read-as-declared"
+          ]
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "body-statement-write-read-as-declared"
+          ]
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "body-statement-write-read-as-declared"
+          ]
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "body-statement-write-read-as-declared"
+          ]
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "body-statement-write-read-as-declared"
+          ]
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "body-statement-write-read-as-declared"
+          ]
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "body-statement-write-read-as-declared"
+          ]
+        }
+      },
       "body-statement-write-sibling-getter-spread": {
         "blade": {
           "kind": "refusal",
@@ -32130,6 +32222,10 @@
         "description": "A binding a body statement writes, read by the markup, is refused",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/body-statement-write-direct-read.ts"
       },
+      "body-statement-write-reassigned-prop-alias": {
+        "description": "Rendering a reassigned destructured prop mutated through an alias is refused",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/body-statement-write-reassigned-prop-alias.ts"
+      },
       "body-statement-write-sibling-getter-spread": {
         "description": "A spread of a literal whose getter calls a closure over a written binding is refused",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/body-statement-write-sibling-getter-spread.ts"
@@ -34452,6 +34548,7 @@
         "body-statement-write-computed-method-name",
         "body-statement-write-copied-closure-holder",
         "body-statement-write-direct-read",
+        "body-statement-write-reassigned-prop-alias",
         "body-statement-write-sibling-getter-spread",
         "body-statement-write-through-holder",
         "destructure-default-body-mutated-memo"
