@@ -1,6 +1,11 @@
 /**
- * Fold render-time reassignments of a component-scope `let` into its
- * initializer (#3501).
+ * Normalize render-time reassignments before component analysis.
+ *
+ * Destructured prop bindings keep their declarations and defaults (#3590).
+ * Each supported write gets a fresh const at its statement position.
+ * Earlier reads are admitted only in the RHS of another normalized write.
+ *
+ * The original fold handles single-name component-scope lets (#3501).
  *
  * A template evaluates a binding's value, never the statements that follow
  * its declaration, so a `let` reassigned before the component returns had
@@ -36,6 +41,10 @@
  */
 
 import ts from 'typescript'
+import { isAssignmentTargetIdentifier } from './assignment-target.ts'
+import { inPlaceWriteRootedAt } from './module-reference-kind.ts'
+import { walkWithScope } from './scope/lexical-scope-walk.ts'
+import { isNonReferenceIdentifierPosition, isValueReferenceIdentifier } from './value-references.ts'
 
 /** Folded values longer than this are left unfolded. */
 const MAX_FOLDED_LENGTH = 4000
@@ -47,17 +56,26 @@ interface Edit {
 }
 
 /**
- * The source with each foldable `let` folded, or `null` when nothing was
- * folded. Line count is preserved where possible (removed statements are
- * blanked rather than deleted), so later source locations stay valid.
+ * Fold single-name declarations, and version straight-line assignments to
+ * destructured props. Return `null` when neither applies. Preserve line
+ * counts where possible so later source locations stay valid.
  */
 export function foldRenderReassignmentsInSource(source: string, filePath: string): string | null {
-  if (!source.includes('let ')) return null
-  const sf = ts.createSourceFile(filePath, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
+  if (!source.includes('=') || !source.includes('{')) return null
+  const parse = (text: string) => ts.createSourceFile(filePath, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
+  let sf = parse(source)
   const edits: Edit[] = []
   const names = new FreshNames(sf)
-  for (const body of topLevelFunctionBodies(sf)) foldBlock(body.statements, sf, names, edits)
-  if (edits.length === 0) return null
+  if (source.includes('let ')) {
+    for (const body of topLevelFunctionBodies(sf)) foldBlock(body.statements, sf, names, edits)
+  }
+  const folded = applyEdits(source, edits)
+  if (edits.length) sf = parse(folded)
+  const versions = topLevelFunctionBodies(sf).flatMap(body => versionDestructuredWrites(body, sf, names))
+  return versions.length || edits.length ? applyEdits(folded, versions) : null
+}
+
+function applyEdits(source: string, edits: Edit[]): string {
   edits.sort((a, b) => b.start - a.start)
   let out = source
   for (const e of edits) out = out.slice(0, e.start) + e.text + out.slice(e.end)
@@ -157,6 +175,183 @@ const COMPOUND_OPERATORS = new Map<ts.SyntaxKind, string>([
   [ts.SyntaxKind.BarBarEqualsToken, '||'],
   [ts.SyntaxKind.AmpersandAmpersandEqualsToken, '&&'],
 ])
+
+interface DestructuredBinding {
+  name: ts.Identifier
+  owner: ts.Node
+}
+
+interface Write {
+  statement: ts.ExpressionStatement
+  right: ts.Expression
+  lhs: ts.Identifier
+  operatorEnd: number
+  operator: string | null
+}
+
+interface WriteChain {
+  binding: DestructuredBinding
+  writes: Write[]
+  reads: ts.Identifier[]
+  blocked: boolean
+}
+
+function addBindings(
+  pattern: ts.ObjectBindingPattern, owner: ts.Node, into: Map<string, DestructuredBinding>,
+): void {
+  for (const { name, dotDotDotToken, propertyName } of pattern.elements) {
+    if (ts.isIdentifier(name) && !dotDotDotToken && (!propertyName || ts.isIdentifier(propertyName))) {
+      into.set(name.text, { name, owner })
+    }
+  }
+}
+
+function destructuredBindings(body: ts.Block, fn: ts.SignatureDeclaration): Map<string, DestructuredBinding> {
+  const bindings = new Map<string, DestructuredBinding>()
+  const props = fn.parameters[0]?.name
+  if (!props) return bindings
+  if (ts.isObjectBindingPattern(props)) addBindings(props, fn, bindings)
+  if (!ts.isIdentifier(props)) return bindings
+  for (const stmt of body.statements) addBodyBindings(stmt, props, body, bindings)
+  return bindings
+}
+
+function addBodyBindings(
+  stmt: ts.Statement, props: ts.Identifier, body: ts.Block, into: Map<string, DestructuredBinding>,
+): void {
+  if (!ts.isVariableStatement(stmt) || !(stmt.declarationList.flags & ts.NodeFlags.Let)) return
+  for (const { name, initializer } of stmt.declarationList.declarations) {
+    if (ts.isObjectBindingPattern(name) && initializer && ts.isIdentifier(initializer) && initializer.text === props.text) {
+      addBindings(name, body, into)
+    }
+  }
+}
+
+function directWrite(stmt: ts.Statement): Write | undefined {
+  if (!ts.isExpressionStatement(stmt)) return
+  const expr = skipParens(stmt.expression)
+  if (!ts.isBinaryExpression(expr)) return
+  const lhs = skipParens(expr.left)
+  if (!ts.isIdentifier(lhs)) return
+  const kind = expr.operatorToken.kind
+  const operator = kind === ts.SyntaxKind.EqualsToken ? null : COMPOUND_OPERATORS.get(kind)
+  if (operator === undefined || !isPure(expr.right)) return
+  return { statement: stmt, right: expr.right, lhs, operatorEnd: expr.operatorToken.end, operator }
+}
+
+function collectWriteChains(
+  body: ts.Block, bindings: ReadonlyMap<string, DestructuredBinding>,
+): Map<string, WriteChain> {
+  const chains = new Map<string, WriteChain>()
+  for (const stmt of body.statements) {
+    const write = directWrite(stmt)
+    if (!write) continue
+    const name = write.lhs.text
+    const binding = bindings.get(name)
+    if (!binding || binding.name.pos >= write.lhs.pos) continue
+    let chain = chains.get(name)
+    if (!chain) {
+      chain = { binding, writes: [], reads: [], blocked: false }
+      chains.set(name, chain)
+    }
+    chain.writes.push(write)
+  }
+  return chains
+}
+
+function isSourceValueReference(id: ts.Identifier): boolean {
+  const parent = id.parent
+  if (!isValueReferenceIdentifier(id) || isNonReferenceIdentifierPosition(id)) return false
+  if (ts.isJsxNamespacedName(parent)) return false
+  if (ts.isDeclarationStatement(parent) && parent.name === id) return false
+  for (let node = parent; node && !ts.isStatement(node); node = node.parent) {
+    if (ts.isTypeNode(node) || ts.isTypeParameterDeclaration(node)) return false
+  }
+  return true
+}
+
+function insideHoistedFunction(id: ts.Identifier, body: ts.Block): boolean {
+  for (let node = id.parent; node && node !== body; node = node.parent) {
+    if (node.parent === body && ts.isFunctionDeclaration(node)) return true
+  }
+  return false
+}
+
+function inspectChainUses(fn: ts.SignatureDeclaration, body: ts.Block, chains: Map<string, WriteChain>): void {
+  const targets = new Set([...chains.values()].flatMap(chain => chain.writes.map(write => write.lhs)))
+  walkWithScope(fn, (id, _parent, _shadowed, _isShadowed, scopeOf) => {
+    const chain = chains.get(id.text)
+    if (!chain || chain.blocked || scopeOf(id.text) !== chain.binding.owner) return
+    if (targets.has(id) || !isSourceValueReference(id)) return
+    if (id.pos < chain.binding.name.end || isAssignmentTargetIdentifier(id) ||
+        inPlaceWriteRootedAt(id, scopeOf) || insideHoistedFunction(id, body)) {
+      chain.blocked = true
+      return
+    }
+    chain.reads.push(id)
+  })
+}
+
+function isInsideRhs(read: ts.Identifier, write: Write): boolean {
+  return write.right.pos <= read.pos && read.end <= write.right.end
+}
+
+/** An earlier read may only occur in the RHS of a write that will itself become a declaration. */
+function eligibleChains(chains: Iterable<WriteChain>): Set<WriteChain> {
+  const active = new Set([...chains].filter(chain => !chain.blocked))
+  for (;;) {
+    const writes = [...active].flatMap(chain => chain.writes)
+    const blocked = [...active].filter(chain => chain.reads.some(read =>
+      read.pos < chain.writes.at(-1)!.statement.end && !writes.some(write => isInsideRhs(read, write))))
+    if (!blocked.length) return active
+    for (const chain of blocked) active.delete(chain)
+  }
+}
+
+function writeVersion(write: Write, current: string, next: string, sf: ts.SourceFile): Edit[] {
+  const start = write.statement.getStart(sf)
+  const rightStart = write.right.getStart(sf)
+  const prefix = `const ${next} = ${write.operator === null ? '' : `${current} ${write.operator} (`}`
+  const lines = countNewlines(sf.text.slice(start, write.operatorEnd))
+  const trivia = sf.text.slice(write.operatorEnd, rightStart)
+  return [
+    { start, end: rightStart, text: prefix + '\n'.repeat(lines) + (trivia === ' ' ? '' : trivia) },
+    { start: write.right.end, end: write.statement.end, text: write.operator === null ? ';' : ');' },
+  ]
+}
+
+function versionChain(chain: WriteChain, sf: ts.SourceFile, names: FreshNames): Edit[] {
+  const base = chain.binding.name.text
+  let current = base
+  const versions = chain.writes.map(write => {
+    const next = names.next(base)
+    const edits = writeVersion(write, current, next, sf)
+    current = next
+    return { end: write.statement.end, name: next, edits }
+  })
+  const edits = versions.flatMap(version => version.edits)
+  versions.reverse()
+  for (const read of chain.reads) {
+    const version = versions.find(version => version.end <= read.pos)
+    if (!version) continue
+    // Shorthand spells a property key as well as reading a binding.
+    const text = ts.isShorthandPropertyAssignment(read.parent) ? `${base}: ${version.name}` : version.name
+    edits.push({ start: read.getStart(sf), end: read.end, text })
+  }
+  return edits
+}
+
+/** Keep the prop declaration at version zero and publish each later value at its write site. */
+function versionDestructuredWrites(body: ts.Block, sf: ts.SourceFile, names: FreshNames): Edit[] {
+  const fn = body.parent
+  if (!ts.isFunctionLike(fn)) return []
+  const bindings = destructuredBindings(body, fn)
+  if (bindings.size === 0) return []
+  const chains = collectWriteChains(body, bindings)
+  if (chains.size === 0) return []
+  inspectChainUses(fn, body, chains)
+  return [...eligibleChains(chains.values())].flatMap(chain => versionChain(chain, sf, names))
+}
 
 /**
  * The binding's value after `stmt`, given its value `current` before; `null`

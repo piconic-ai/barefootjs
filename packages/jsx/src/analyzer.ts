@@ -45,15 +45,16 @@ import fs from 'node:fs'
 import { signalSecondBinding } from './signal-initializer.ts'
 import { observesWholePropsObject } from './props-object-whole-read.ts'
 import { separateSignalPropBindings, programWithSeparatedSource } from './signal-prop-name-collision.ts'
-import { isAssignmentTargetIdentifier, isTransparentWrapper } from './assignment-target.ts'
+import { isAssignmentTargetIdentifier } from './assignment-target.ts'
 import { addSourceReplacement, reconstructWithoutTypes } from './strip-types.ts'
+import { isNonReferenceIdentifierPosition } from './value-references.ts'
 import { walkWithScope } from './scope/lexical-scope-walk.ts'
 import { isFunctionScope, isInvokedInPlace, runsInPlace } from './in-place-function.ts'
 import { classifyValueUses } from './value-uses.ts'
 import { callsFunctionLiteralInPlace, repeatableAppliedArrowValue } from './applied-arrow.ts'
 import { expandModuleArraySpreads, recordModuleArraySpread } from './module-array-spread.ts'
 import { markIdentityBoundConstants, recordIdentityCandidate } from './const-identity.ts'
-import { argumentCall, collectModuleReferenceWrites, isAggregateLiteral, memberAccess, memberKey, mutatingArgument, mutatingMethod, writesMember } from './module-reference-kind.ts'
+import { collectModuleReferenceWrites, inPlaceWriteRootedAt, isAggregateLiteral } from './module-reference-kind.ts'
 
 // =============================================================================
 // TypeScript Program Creation
@@ -68,40 +69,6 @@ import { argumentCall, collectModuleReferenceWrites, isAggregateLiteral, memberA
 const REACTIVE_BRAND_PACKAGES = [
   '@barefootjs/form',
 ]
-
-/**
- * Is `id` sitting in a position where it names something rather than
- * referencing a value — an object/class member key, a JSX attribute or
- * intrinsic tag name, or a statement label? These positions merely SPELL an
- * identifier's text without evaluating it as a variable reference, so any
- * pass that resolves identifier text to a binding (a rename, an
- * accessor-wrap, a free-reference scan) must leave them untouched.
- *
- * Shared by `classify()` below (factory-rename sites) and
- * `rewriteIdentifierAsAccessor` (`ir-to-client-js/utils.ts`, #3239) — see
- * CLAUDE.md's "one decision, two implementations" rule. Declaration-name
- * positions (a parameter, `const`, `function`/`class` name) are
- * deliberately NOT covered here: those introduce a new binding rather than
- * naming an existing one, and the two callers disagree on how to handle a
- * shadowing declaration (renaming wants to rename it too; accessor-wrapping
- * deliberately wraps it so the shadow fails to parse), so each classifies
- * those positions itself.
- */
-export function isNonReferenceIdentifierPosition(id: ts.Identifier): boolean {
-  const p = id.parent
-  if (ts.isPropertyAccessExpression(p) && p.name === id) return true // obj.name tail (incl. ?. chains)
-  if (ts.isPropertyAssignment(p) && p.name === id) return true // { name: v } key
-  if (ts.isBindingElement(p) && p.propertyName === id) return true // { name: local } pattern key
-  if ((ts.isMethodDeclaration(p) || ts.isGetAccessorDeclaration(p) ||
-       ts.isSetAccessorDeclaration(p) || ts.isPropertyDeclaration(p) ||
-       ts.isEnumMember(p)) && p.name === id) return true // member keys
-  if (ts.isJsxAttribute(p) && p.name === id) return true // JSX attr name
-  if ((ts.isLabeledStatement(p) && p.label === id)
-    || ((ts.isBreakStatement(p) || ts.isContinueStatement(p)) && p.label === id)) return true
-  if ((ts.isJsxOpeningElement(p) || ts.isJsxSelfClosingElement(p) || ts.isJsxClosingElement(p))
-    && p.tagName === id && /^[a-z]/.test(id.text)) return true // intrinsic tag <div>
-  return false
-}
 
 /**
  * Check if a source file needs ts.TypeChecker for static analysis.
@@ -245,8 +212,8 @@ function buildProgramForFile(
 /**
  * The source the analyzer reads after its pre-passes, or `null` when none
  * applies: same-file reactive factory calls inlined (#931), then each
- * `let`'s render-time reassignments folded into its initializer so every
- * stage reads one value for it (#3501).
+ * foldable render-time reassignment represented as a declaration so each
+ * consumer reads the same value (#3501, #3590).
  */
 function rewriteSourceForAnalysis(
   source: string,
@@ -2596,42 +2563,6 @@ export function rootIdentifierOf(expr: ts.Expression): string | null {
     if (ts.isElementAccessExpression(current)) { current = current.expression; continue }
     return null
   }
-}
-
-/**
- * The in-place write whose target chain is rooted at `root` (`root.a.b = v`,
- * `root.items.push(x)`, `root[k]++`, `Object.assign(root, …)`), or `null`
- * when `root` is only read there.
- *
- * `member` is the member directly under the root that the write goes
- * through (`a`, `items`), or `null` for a write to the root as a whole or
- * through a computed member. `deep` is true when the object changed is not
- * the root itself but one it holds (`root.a.b = v`, `root.items.push(x)`):
- * a shallow copy of the root made earlier shares that object.
- */
-function inPlaceWriteRootedAt(
-  root: ts.Identifier,
-  scopeOf: (name: string) => ts.Node | undefined,
-): { member: string | null; deep: boolean } | null {
-  let chain: ts.Expression = root
-  let member: string | null = null
-  let depth = 0
-  for (;;) {
-    const parent: ts.Node = chain.parent
-    if (isTransparentWrapper(parent) && parent.expression === chain) {
-      chain = parent
-      continue
-    }
-    if (!memberAccess(parent) || parent.expression !== chain) break
-    if (mutatingMethod(parent)) return { member, deep: depth > 0 }
-    if (depth === 0) member = memberKey(parent)
-    depth++
-    chain = parent
-  }
-  const value = unwrapJsxTransparent(chain)
-  if (memberAccess(value) && writesMember(value)) return { member, deep: depth > 1 }
-  const call = argumentCall(chain)
-  return call && mutatingArgument(call, chain, id => scopeOf(id.text)) ? { member, deep: depth > 0 } : null
 }
 
 // =============================================================================

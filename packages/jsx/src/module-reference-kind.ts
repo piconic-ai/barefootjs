@@ -74,6 +74,42 @@ export function writesMember(value: MemberAccess): boolean {
   return ts.isDeleteExpression(target.parent) || isAssignmentTarget(value)
 }
 
+/**
+ * The in-place write whose target chain is rooted at `root` (`root.a.b = v`,
+ * `root.items.push(x)`, `root[k]++`, `Object.assign(root, …)`), or `null`
+ * when `root` is only read there.
+ *
+ * `member` is the member directly under the root that the write goes
+ * through (`a`, `items`), or `null` for a write to the root as a whole or
+ * through a computed member. `deep` is true when the object changed is not
+ * the root itself but one it holds (`root.a.b = v`, `root.items.push(x)`):
+ * a shallow copy of the root made earlier shares that object.
+ */
+export function inPlaceWriteRootedAt(
+  root: ts.Identifier,
+  scopeOf: (name: string) => ts.Node | undefined,
+): { member: string | null; deep: boolean } | null {
+  let chain: ts.Expression = root
+  let member: string | null = null
+  let depth = 0
+  for (;;) {
+    const parent: ts.Node = chain.parent
+    if (isTransparentWrapper(parent) && parent.expression === chain) {
+      chain = parent
+      continue
+    }
+    if (!memberAccess(parent) || parent.expression !== chain) break
+    if (mutatingMethod(parent)) return { member, deep: depth > 0 }
+    if (depth === 0) member = memberKey(parent)
+    depth++
+    chain = parent
+  }
+  const value = unwrap(chain)
+  if (memberAccess(value) && writesMember(value)) return { member, deep: depth > 1 }
+  const call = argumentCall(chain)
+  return call && mutatingArgument(call, chain, id => scopeOf(id.text)) ? { member, deep: depth > 0 } : null
+}
+
 interface Binding {
   root?: Reference
   reassigned?: true
