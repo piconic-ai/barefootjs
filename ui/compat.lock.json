@@ -24999,62 +24999,6 @@
           }
         }
       },
-      "server-value-component-const-module-map-false": {
-        "blade": {
-          "kind": "render",
-          "limitations": [
-            "module-const-array-method-call"
-          ]
-        },
-        "erb": {
-          "kind": "render",
-          "limitations": [
-            "module-const-array-method-call"
-          ]
-        },
-        "go-template": {
-          "kind": "render",
-          "limitations": [
-            "module-const-array-method-call"
-          ]
-        },
-        "jinja": {
-          "kind": "render",
-          "limitations": [
-            "module-const-array-method-call"
-          ]
-        },
-        "minijinja": {
-          "kind": "render",
-          "limitations": [
-            "module-const-array-method-call"
-          ]
-        },
-        "mojolicious": {
-          "kind": "render",
-          "limitations": [
-            "module-const-array-method-call"
-          ]
-        },
-        "pebble": {
-          "kind": "render",
-          "limitations": [
-            "module-const-array-method-call"
-          ]
-        },
-        "twig": {
-          "kind": "render",
-          "limitations": [
-            "module-const-array-method-call"
-          ]
-        },
-        "xslate": {
-          "kind": "render",
-          "limitations": [
-            "module-const-array-method-call"
-          ]
-        }
-      },
       "server-value-component-const-object-values-reduce": {
         "blade": {
           "kind": "render",
@@ -25228,62 +25172,6 @@
             "state": "escapable",
             "twin": "server-value-component-const-typeof-out-of-vocabulary-client"
           }
-        }
-      },
-      "server-value-component-const-void-nullish": {
-        "blade": {
-          "kind": "render",
-          "limitations": [
-            "memo-void-operand"
-          ]
-        },
-        "erb": {
-          "kind": "render",
-          "limitations": [
-            "memo-void-operand"
-          ]
-        },
-        "go-template": {
-          "kind": "render",
-          "limitations": [
-            "memo-void-operand"
-          ]
-        },
-        "jinja": {
-          "kind": "render",
-          "limitations": [
-            "memo-void-operand"
-          ]
-        },
-        "minijinja": {
-          "kind": "render",
-          "limitations": [
-            "memo-void-operand"
-          ]
-        },
-        "mojolicious": {
-          "kind": "render",
-          "limitations": [
-            "memo-void-operand"
-          ]
-        },
-        "pebble": {
-          "kind": "render",
-          "limitations": [
-            "memo-void-operand"
-          ]
-        },
-        "twig": {
-          "kind": "render",
-          "limitations": [
-            "memo-void-operand"
-          ]
-        },
-        "xslate": {
-          "kind": "render",
-          "limitations": [
-            "memo-void-operand"
-          ]
         }
       },
       "server-value-extra-go-rule-call-site-computed-rest": {
@@ -33119,10 +33007,6 @@
         "description": "Read module-helper-argument from component-const during server rendering",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-component-const-module-helper-argument.ts"
       },
-      "server-value-component-const-module-map-false": {
-        "description": "Read module-map-false from component-const during server rendering",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-component-const-module-map-false.ts"
-      },
       "server-value-component-const-object-values-reduce": {
         "description": "Read object-values-reduce from component-const during server rendering",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-component-const-object-values-reduce.ts"
@@ -33130,10 +33014,6 @@
       "server-value-component-const-typeof-out-of-vocabulary": {
         "description": "Read typeof-out-of-vocabulary from component-const during server rendering",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-component-const-typeof-out-of-vocabulary.ts"
-      },
-      "server-value-component-const-void-nullish": {
-        "description": "Read void-nullish from component-const during server rendering",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-component-const-void-nullish.ts"
       },
       "server-value-extra-go-rule-call-site-computed-rest": {
         "description": "A computed rest read can read a supplied rest entry",
@@ -35772,27 +35652,6 @@
         "xslate"
       ]
     },
-    "memo-void-operand": {
-      "title": "An initial value reading a `void` expression",
-      "kind": "silent",
-      "given": "a component const that reads `void <expr>` and falls back from it (`(void 0) ?? 'a'`), read on the server",
-      "expected": "the read renders the fallback (`a`)",
-      "actual": "renders the slot empty",
-      "fixtures": [
-        "server-value-component-const-void-nullish"
-      ],
-      "adapters": [
-        "blade",
-        "erb",
-        "go-template",
-        "jinja",
-        "minijinja",
-        "mojolicious",
-        "pebble",
-        "twig",
-        "xslate"
-      ]
-    },
     "module-const-array-method-call": {
       "title": "A method call on a module array-literal const",
       "kind": "silent",
@@ -35801,8 +35660,7 @@
       "actual": "renders an empty or incorrect result, or fails the render, since the call reads the const as a template variable the backend does not bind",
       "fixtures": [
         "data-table-filtering-demo",
-        "module-const-array-method-call",
-        "server-value-component-const-module-map-false"
+        "module-const-array-method-call"
       ],
       "adapters": [
         "hono",
