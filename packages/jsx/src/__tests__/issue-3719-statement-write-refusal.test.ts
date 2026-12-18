@@ -671,7 +671,7 @@ describe('#3719: a read through another declaration that holds the binding', () 
     })
   }
 
-  test('a call of a closure an alias of an earlier holder keeps, after a reassignment: refused', () => {
+  test('an aliased closure called after a supported reassignment: compiles', () => {
     const found = refusals(`${CLIENT}export function C() {
   let local = ['y']
   const box = { read: () => local.length }
@@ -680,8 +680,7 @@ describe('#3719: a read through another declaration that holds the binding', () 
   const m = alias.read()
   return <button onClick={() => console.log(m)}>x</button>
 }`)
-    expect(found).toHaveLength(1)
-    expect(found[0]!.message).toMatch(/^'m' reads 'local' after a statement/)
+    expect(found).toEqual([])
   })
 
   test('a read of an alias taken before the binding is reassigned: compiles', () => {

@@ -114,6 +114,10 @@ export interface ConditionalReturn {
 export interface AnalyzerContext {
   sourceFile: ts.SourceFile
   filePath: string
+  reassignmentDiagnostics?: {
+    mapLocation: (loc: SourceLocation) => SourceLocation
+    refusals: CompilerError[]
+  }
 
   // Component info
   componentName: string | null

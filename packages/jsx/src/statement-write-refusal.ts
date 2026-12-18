@@ -75,6 +75,7 @@
  */
 
 import { mapParsedExpr, type ParsedExpr } from './expression-parser.ts'
+import type { AnalyzerContext } from './analyzer-context.ts'
 import { localBindings, type LocalBindingResolver } from './local-call-body.ts'
 import { isServerComponent } from './server-component.ts'
 import { walkServerReads } from './server-read-walk.ts'
@@ -116,6 +117,7 @@ interface Check {
   resolve: LocalBindingResolver
   writers: ReadonlyMap<string, Writer>
   eager: readonly EagerDeclaration[]
+  mapLocation: (loc: SourceLocation) => SourceLocation
   /** The written bindings a declaration reads, each with whether it is declared after the write. */
   writtenReads: (declaration: EagerDeclaration) => WrittenRead[]
   /** Record one error per written binding. */
@@ -132,7 +134,21 @@ interface WrittenRead {
 }
 
 /** Record BF101 for each binding a body statement writes that a read evaluated after the write reaches. */
-export function checkStatementWrites(ir: ComponentIR, errors: CompilerError[]): void {
+export function checkStatementWrites(
+  ir: ComponentIR, errors: CompilerError[], timing?: AnalyzerContext['reassignmentDiagnostics'],
+): void {
+  const firstError = errors.length
+  checkWrites(ir, errors, timing?.mapLocation ?? (loc => loc))
+  for (const error of timing?.refusals ?? []) {
+    if (!errors.slice(firstError).some(existing => sameWriteLocation(existing.loc, error.loc))) errors.push(error)
+  }
+}
+
+function sameWriteLocation(a: SourceLocation | undefined, b: SourceLocation | undefined): boolean {
+  return !!a && !!b && a.file === b.file && a.start.line === b.start.line && a.start.column === b.start.column
+}
+
+function checkWrites(ir: ComponentIR, errors: CompilerError[], mapLocation: (loc: SourceLocation) => SourceLocation): void {
   const resolve = localBindings({ ...ir.metadata, localConstants: ir.metadata.localConstants ?? [] })
   const writers = statementWriters(ir.metadata.initStatements ?? [], resolve)
   if (writers.size === 0) return
@@ -147,6 +163,7 @@ export function checkStatementWrites(ir: ComponentIR, errors: CompilerError[]): 
     resolve,
     writers,
     eager,
+    mapLocation,
     writtenReads: declaration => writtenReadsOf(declaration, writers, others, ir.metadata.propsObjectName ?? null),
     refuse: (name, error) => {
       if (refused.has(name)) return
@@ -163,28 +180,28 @@ export function checkStatementWrites(ir: ComponentIR, errors: CompilerError[]): 
 const startsAt = (position: { role: string }): boolean => position.role !== 'prop'
 
 /** In a client component: a signal seed, memo or constant declared after the write, which init computes before it. */
-function refuseInitReadsAfterWrite({ eager, writtenReads, refuse }: Check): void {
+function refuseInitReadsAfterWrite({ eager, writtenReads, refuse, mapLocation }: Check): void {
   for (const declaration of eager) {
     for (const { name, writer, after, uses } of writtenReads(declaration)) {
-      if (after && computedTooEarly(writer, uses)) refuse(name, initReadError(name, declaration, writer.statement))
+      if (after && computedTooEarly(writer, uses)) refuse(name, initReadError(name, declaration, mapLocation(writer.statement.loc)))
     }
   }
 }
 
 /** The markup's own reads, and those of the functions it calls: evaluated after every statement. */
-function refuseMarkupReads({ ir, resolve, writers, refuse }: Check): void {
+function refuseMarkupReads({ ir, resolve, writers, refuse, mapLocation }: Check): void {
   const propsObject = ir.metadata.propsObjectName ?? null
   walkServerReads(
     ir,
     (read) => {
       const writer = writers.get(read.name)
       // A module const the component hides under the same name is not the binding the statement writes.
-      if (writer && resolve(read.name, 'component')?.scope === read.scope) refuse(read.name, serverReadError(read.name, writer.statement))
+      if (writer && resolve(read.name, 'component')?.scope === read.scope) refuse(read.name, serverReadError(read.name, mapLocation(writer.statement.loc)))
     },
     {
       visitProp: (name, expr) => {
         const writer = writers.get(name)
-        if (writer && overlaps(writer, name === propsObject ? membersRead(expr, name) : null)) refuse(name, serverReadError(name, writer.statement))
+        if (writer && overlaps(writer, name === propsObject ? membersRead(expr, name) : null)) refuse(name, serverReadError(name, mapLocation(writer.statement.loc)))
       },
       startsAt,
       followsThrough: read => read.kind === 'function',
@@ -193,7 +210,7 @@ function refuseMarkupReads({ ir, resolve, writers, refuse }: Check): void {
 }
 
 /** The signal seeds, memos and constants the server render reads: each evaluated where it is declared. */
-function refuseServerReadDeclarations({ ir, eager, writtenReads, refuse }: Check): void {
+function refuseServerReadDeclarations({ ir, eager, writtenReads, refuse, mapLocation }: Check): void {
   const serverRead = new Set<string>()
   walkServerReads(ir, (read) => {
     if (read.scope === 'component' && read.kind !== 'function') serverRead.add(read.name)
@@ -204,7 +221,7 @@ function refuseServerReadDeclarations({ ir, eager, writtenReads, refuse }: Check
       // Declared before the write, it holds what it took from the binding as
       // declared, as in JS, unless that may be the object a statement then
       // changes in place.
-      if (after || mayHoldWrittenObject(declaration, writer, uses)) refuse(name, serverReadError(name, writer.statement))
+      if (after || mayHoldWrittenObject(declaration, writer, uses)) refuse(name, serverReadError(name, mapLocation(writer.statement.loc)))
     }
   }
 }
@@ -521,15 +538,15 @@ function isAfter(a: SourceLocation, b: SourceLocation): boolean {
 const REWRITE = (name: string): string =>
   `Give '${name}' its final value where it is declared (build the array, object or string in one expression)`
 
-function serverReadError(name: string, writer: InitStatementInfo): CompilerError {
+function serverReadError(name: string, loc: SourceLocation): CompilerError {
   return {
     code: 'BF101',
     severity: 'error',
     message:
-      `'${name}' is written by a statement in the component body (line ${writer.loc.start.line}) and read by the server render. ` +
+      `'${name}' is written by a statement in the component body (line ${loc.start.line}) and read by the server render. ` +
       `A template renders a binding from its declaration and does not run the statements after it, so the server would ` +
       `render '${name}' as it was declared where JS renders what the statement wrote.`,
-    loc: writer.loc,
+    loc,
     suggestion: {
       message: `${REWRITE(name)}, or defer the reads of '${name}' to the client with /* @client */.`,
       escape: [{ kind: 'rewrite' }, { kind: 'client-directive' }],
@@ -537,15 +554,15 @@ function serverReadError(name: string, writer: InitStatementInfo): CompilerError
   }
 }
 
-function initReadError(name: string, declaration: EagerDeclaration, writer: InitStatementInfo): CompilerError {
+function initReadError(name: string, declaration: EagerDeclaration, loc: SourceLocation): CompilerError {
   return {
     code: 'BF101',
     severity: 'error',
     message:
-      `${declaration.subject} reads '${name}' after a statement in the component body writes it (line ${writer.loc.start.line}). ` +
+      `${declaration.subject} reads '${name}' after a statement in the component body writes it (line ${loc.start.line}). ` +
       `The client's init declares the component's signals, memos and constants before it runs the body's statements, so ` +
       `${declaration.subject} would be computed from '${name}' as it was declared where JS computes it from what the statement wrote.`,
-    loc: writer.loc,
+    loc,
     suggestion: {
       message: `${REWRITE(name)}.`,
       escape: [{ kind: 'rewrite' }],

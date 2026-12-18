@@ -250,7 +250,7 @@ function compileMultipleComponents(
     checkAuthoredFormatDateCalls(componentIR.root, componentIR.metadata, errors)
     checkAsyncActionReads(componentIR.root, componentIR.metadata, errors)
     settleSsrSeedPlan(componentIR)
-    checkStatementWrites(componentIR, errors)
+    checkStatementWrites(componentIR, errors, ctx.reassignmentDiagnostics)
     checkServerComponentBoundary(componentIR, adapter, filePath, errors)
 
     // #3141: decide once whether a component-call render root needs the
@@ -889,7 +889,7 @@ export function compileJSX(
   checkAuthoredFormatDateCalls(componentIR.root, componentIR.metadata, errors)
   checkAsyncActionReads(componentIR.root, componentIR.metadata, errors)
   settleSsrSeedPlan(componentIR)
-  checkStatementWrites(componentIR, errors)
+  checkStatementWrites(componentIR, errors, ctx.reassignmentDiagnostics)
   checkServerComponentBoundary(componentIR, options.adapter, filePath, errors)
   decideScopeUnits([componentIR], { filePath, adapter: options.adapter, errors })
 

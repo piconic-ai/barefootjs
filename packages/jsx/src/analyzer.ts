@@ -8,7 +8,7 @@
 
 import ts from 'typescript'
 import { extractEvaluatedFreeIdentifiers, extractFreeIdentifiersFromNode } from './free-identifiers.ts'
-import { foldRenderReassignmentsInSource } from './fold-render-reassignments.ts'
+import { normalizeRenderReassignments } from './fold-render-reassignments.ts'
 import { CLIENT_DIRECTIVE_INTERIOR_RE, USE_CLIENT_DIRECTIVE, isUseClientDirectiveText } from './directives.ts'
 import { tsxSourceText } from './types.ts'
 import type { ImportSpecifier, TypeInfo, ParamInfo, PropDefaultPart, PropDefaultRead, ReactiveFactoryInfo, DeclinedReactiveFactory, RequiredFactoryImport, FactoryRenameSite, SourceLocation, CompilerError, SignalFactoryCall, MemoInfo, SignalInfo, ConstantInfo } from './types.ts'
@@ -215,14 +215,11 @@ function buildProgramForFile(
  * foldable render-time reassignment represented as a declaration so each
  * consumer reads the same value (#3501, #3590).
  */
-function rewriteSourceForAnalysis(
-  source: string,
-  filePath: string,
-  prescan: ReturnType<typeof prescanReactiveFactoriesInSource>,
-): string | null {
+function rewriteSourceForAnalysis(source: string, filePath: string, prescan: ReturnType<typeof prescanReactiveFactoriesInSource>) {
   const inlined = prescan.factories.size > 0 ? rewriteFactoryCallsInSource(source, prescan) : null
   const base = inlined ?? source
-  return foldRenderReassignmentsInSource(base, filePath) ?? inlined
+  const reassignment = normalizeRenderReassignments(base, filePath)
+  return { source: reassignment?.source ?? base, reassignment }
 }
 
 /**
@@ -361,8 +358,8 @@ export function analyzeComponent(
   // common case.
   const prescan = prescanReactiveFactoriesInSource(source, filePath)
   const rewritten = rewriteSourceForAnalysis(source, filePath, prescan)
-  if (rewritten) {
-    source = rewritten
+  if (rewritten.source !== source) {
+    source = rewritten.source
     // The pre-built ts.Program (if any) references the original source,
     // so discard it — the analyzer will rebuild a fresh program if
     // type-based detection is needed.
@@ -457,6 +454,13 @@ export function analyzeComponent(
 
   // Single pass visitor
   visit(sourceFile, ctx, targetComponentName, namedExports)
+  if (rewritten.reassignment) {
+    const { mapLocation, refusalsFor } = rewritten.reassignment
+    ctx.reassignmentDiagnostics = {
+      mapLocation: loc => mapLocation?.(loc, ctx.sourceFile) ?? loc,
+      refusals: refusalsFor(ctx.componentNode?.body),
+    }
+  }
 
   // Cross-file: scan imported modules for exported @client signals/memos
   scanImportedClientSignals(ctx)
