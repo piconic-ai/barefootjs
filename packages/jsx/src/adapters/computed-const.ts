@@ -237,51 +237,104 @@ function inlineOnce(expr: ParsedExpr, ctx: ComputedConstContext): ParsedExpr {
       result = projectObjectReads(result, name, object, ctx) ?? result
       continue
     }
-    let array = arrayConstInitializer(name, ctx)
-    if (array && !ctx.inlineLiteralArrays && evaluateStaticLiteral(array) !== null) {
-      result = inlineStaticArrayMethodReceiver(result, name, array)
-      array = null
-    }
-    const init = array ?? inlinableInitializer(name, ctx)
-    if (!init) continue
-    result = inlineBinding(result, name, init) ?? inlineUnderCallbacks(result, name, init, ctx) ?? result
+    result = inlineConstRead(result, name, ctx)
   }
   return result
 }
 
+function inlineConstRead(expr: ParsedExpr, name: string, ctx: ComputedConstContext): ParsedExpr {
+  const array = arrayConstInitializer(name, ctx)
+  if (array && !ctx.inlineLiteralArrays && evaluateStaticLiteral(array) !== null) {
+    return inlineStaticArrayMethodReceiver(expr, name, array, ctx)
+  }
+  const init = array ?? inlinableInitializer(name, ctx)
+  if (!init) return expr
+  return inlineBinding(expr, name, init) ?? inlineUnderCallbacks(expr, name, init, ctx) ?? expr
+}
+
 /** A join or a closed membership test reads the static array itself. */
-function inlineStaticArrayMethodReceiver(expr: ParsedExpr, name: string, array: ParsedExpr): ParsedExpr {
+function inlineStaticArrayMethodReceiver(
+  expr: ParsedExpr,
+  name: string,
+  array: ParsedExpr,
+  ctx: ComputedConstContext,
+): ParsedExpr {
   let changed = false
   const replace = (node: ParsedExpr, enclosing: ReadonlySet<string>): ParsedExpr | null => {
-    if (node.kind !== 'array-method' || enclosing.has(name)) return null
-    if (node.method !== 'join' && (node.method !== 'includes' || freeIdentifiers(node.args[0])?.size !== 0)) return null
+    if (node.kind !== 'array-method' || (node.method !== 'join' && node.method !== 'includes')) return null
+    if (enclosing.has(name)) return null
     const object = replaceArrayReceiver(node.object, name, array)
     if (object === node.object) return null
+    const args = staticArrayMethodArgs(node, ctx, enclosing)
+    if (!args) return null
     changed = true
-    const inlined = mapParsedExpr({ ...node, object }, replace, enclosing)
-    return inlined.kind === 'array-method' ? foldStaticArrayJoin(inlined, inlined.object) ?? inlined : inlined
+    const inlined = mapParsedExpr({ ...node, object, args }, replace, enclosing)
+    return inlined.kind === 'array-method' ? foldStaticArrayJoin(inlined) ?? inlined : inlined
   }
   const result = mapParsedExpr(expr, replace)
   return changed ? result : expr
 }
 
-/** A static join of primitive elements can carry its string result directly. */
-function foldStaticArrayJoin(
+/** Resolve readable constants before deciding if a membership needle needs a runtime binding. */
+function staticArrayMethodArgs(
   call: Extract<ParsedExpr, { kind: 'array-method' }>,
-  object: ParsedExpr,
-): ParsedExpr | null {
-  if (call.method !== 'join' || call.args.length > 1 || object.kind !== 'array-literal') return null
-  const array = evaluateStaticLiteral(object)?.value
-  if (!Array.isArray(array) || array.some(value => value != null && typeof value === 'object')) return null
+  ctx: ComputedConstContext,
+  enclosing: ReadonlySet<string>,
+): ParsedExpr[] | null {
+  if (call.method === 'join') return call.args
+  const [needle, ...rest] = call.args
+  const free = freeIdentifiers(needle)
+  if (!free) return null
+  if (free.size === 0) return call.args
+  const resolved = mapParsedExpr(needle, (node, inner) => {
+    if (node.kind !== 'identifier' || inner.has(node.name) || ctx.isShadowed(node.name)) return null
+    // Resolve the initializer's free names in its declaration scope.
+    return componentScopeValue(node.name, ctx, () => true, 0)
+  }, enclosing)
+  return freeIdentifiers(resolved)?.size === 0 ? [resolved, ...rest] : null
+}
+
+/** A static join of primitive elements can carry its string result directly. */
+function foldStaticArrayJoin(call: Extract<ParsedExpr, { kind: 'array-method' }>): ParsedExpr | null {
+  if (call.method !== 'join' || call.args.length > 1) return null
+  const array = staticJoinReceiver(call.object)
+  if (!array || !array.every(isJoinableLiteral)) return null
   const separator = call.args[0] ? evaluateStaticLiteral(call.args[0]) : { value: undefined }
   if (!separator || (separator.value !== null && typeof separator.value === 'object')) return null
   const value = array.join(separator.value === undefined ? undefined : String(separator.value))
   return { kind: 'literal', literalType: 'string', value }
 }
 
+function isJoinableLiteral(value: unknown): boolean {
+  if (Array.isArray(value)) return value.every(isJoinableLiteral)
+  return value === null || typeof value !== 'object'
+}
+
+/** Evaluate a literal receiver through the array operations a join can fold. */
+function staticJoinReceiver(expr: ParsedExpr): unknown[] | null {
+  const value = evaluateStaticLiteral(expr)?.value
+  if (Array.isArray(value)) return value
+  if (expr.kind !== 'array-method') return null
+  if (expr.method === 'slice') return staticSliceReceiver(expr.object, expr.args)
+  if (expr.method !== 'flat' || expr.depthExpr) return null
+  const depth = expr.flatDepth === 'infinity' ? Infinity : expr.flatDepth
+  return staticJoinReceiver(expr.object)?.flat(depth) ?? null
+}
+
+function staticSliceReceiver(object: ParsedExpr, args: ParsedExpr[]): unknown[] | null {
+  const indices = args.map(arg => evaluateStaticLiteral(arg)?.value)
+  if (!indices.every((index): index is number => typeof index === 'number')) return null
+  const [start, end] = indices
+  return staticJoinReceiver(object)?.slice(start, end) ?? null
+}
+
 /** A method such as `join` can consume the result of another method call. */
 function replaceArrayReceiver(receiver: ParsedExpr, name: string, array: ParsedExpr): ParsedExpr {
   if (receiver.kind === 'identifier' && receiver.name === name) return array
+  if (receiver.kind === 'array-method') {
+    const object = replaceArrayReceiver(receiver.object, name, array)
+    return object === receiver.object ? receiver : { ...receiver, object }
+  }
   if (receiver.kind !== 'call' || receiver.callee.kind !== 'member') return receiver
   const object = replaceArrayReceiver(receiver.callee.object, name, array)
   return object === receiver.callee.object ? receiver : { ...receiver, callee: { ...receiver.callee, object } }

@@ -673,15 +673,15 @@ function dispatchParsedExpr(
   }
 }
 
-/** Preserve boolean scalars when a method consumes a literal array of scalar operands. */
+/** Preserve boolean elements, including those nested in a literal array. */
 function arrayReceiverEmitter(
   receiver: ParsedExpr,
   emitter: ParsedExprEmitter,
   emit: (expr: ParsedExpr) => string,
 ): (expr: ParsedExpr) => string {
-  if (receiver.kind !== 'array-literal' || receiver.elements.some(e => e.kind === 'object-literal' || e.kind === 'array-literal')) {
-    return emit
-  }
+  if (receiver.kind !== 'array-literal') return emit
+  // Record lists keep the adapter's existing field representation.
+  if (receiver.elements.length > 0 && receiver.elements.every(element => element.kind === 'object-literal')) return emit
   return expr => emitParsedValue(expr, emitter)
 }
 

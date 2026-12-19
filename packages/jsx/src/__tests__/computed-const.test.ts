@@ -112,7 +112,16 @@ describe('module array consts used as method receivers', () => {
     const QS = ['a', '']
     const EMPTY: string[] = []
     const FLAGS = [true, false]
+    const SCALARS = [0, false]
     const VALUES = [0, false, undefined]
+    const NESTED = [['a'], ['b']]
+    const MIXED = [false, [1]]
+    const NEEDLE = 'a'
+    const ALIAS = NEEDLE
+    const EMPTY_NEEDLE = ''
+    const ZERO_NEEDLE = 0
+    const FALSE_NEEDLE = false
+    const ABSENT_NEEDLE = undefined
     export function C() {
       return <p>{QS.join('-')}{EMPTY.join('-')}{FLAGS.join()}{VALUES.includes(0) ? 'y' : 'n'}</p>
     }
@@ -128,6 +137,17 @@ describe('module array consts used as method receivers', () => {
     ['VALUES.includes(undefined)', '[0, false, undefined].includes(undefined)'],
     ["QS.includes('z') ? 'y' : 'n'", '["a", ""].includes("z") ? "y" : "n"'],
     ["QS.map(q => q + '!').join('-')", '["a", ""].map(q => q + "!").join("-")'],
+    ["QS.slice(1).join('-')", '""'],
+    ["QS.slice(start).join('-')", '["a", ""].slice(start).join("-")'],
+    ["NESTED.flat().slice(1).join('-')", '"b"'],
+    ["NESTED.flat(depth).join('-')", '[["a"], ["b"]].flat(depth).join("-")'],
+    ["MIXED.slice(1).join('-') === '1'", '"1" === "1"'],
+    ['QS.includes(NEEDLE)', '["a", ""].includes("a")'],
+    ['QS.includes(ALIAS)', '["a", ""].includes("a")'],
+    ['QS.includes(EMPTY_NEEDLE)', '["a", ""].includes("")'],
+    ['SCALARS.includes(ZERO_NEEDLE)', '[0, false].includes(0)'],
+    ['SCALARS.includes(FALSE_NEEDLE)', '[0, false].includes(false)'],
+    ['QS.includes(ABSENT_NEEDLE)', '["a", ""].includes(undefined)'],
   ])('substitutes the receiver in %s', (expr, expected) => {
     expect(inliner(source)(expr)).toBe(expected)
   })
@@ -136,6 +156,9 @@ describe('module array consts used as method receivers', () => {
     expect(inliner(source)('rows.map(QS => QS.join("-"))')).toBe('rows.map(QS => QS.join("-"))')
     expect(inliner(source, ['QS'])('QS.join("-")')).toBe('QS.join("-")')
     expect(inliner(source, [], ['QS'])('QS.join("-")')).toBe('QS.join("-")')
+    expect(inliner(source)('rows.map(NEEDLE => QS.includes(NEEDLE))')).toBe('rows.map(NEEDLE => QS.includes(NEEDLE))')
+    expect(inliner(source, ['NEEDLE'])('QS.includes(NEEDLE)')).toBe('QS.includes(NEEDLE)')
+    expect(inliner(source, [], ['NEEDLE'])('QS.includes(NEEDLE)')).toBe('QS.includes(NEEDLE)')
   })
 
   test('preserves array names for the adapter’s own literal member and loop lookups', () => {
