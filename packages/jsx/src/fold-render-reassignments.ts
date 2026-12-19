@@ -630,27 +630,44 @@ function eligibleChains(
     const candidates = [...active].filter(chain => needsTimeline(chain, writes))
     const calls = new Set([...accessors, ...candidates.flatMap(chain => [...chain.calls.keys()])])
     const statements = writes.map(write => write.statement)
-    const reordered = candidates.length && firstTimelineBarrier(body, statements, calls)
-    const memberWrites = writes.filter(write => hasMemberRead(write.right))
-    const memberBarrier = memberWrites.length > 0 && firstTimelineBarrier(
-      body, statements, calls, memberWrites.some(write => write.operator !== null),
-    )
+    const declarationBarrier = writes.length > 0 && firstTimelineBarrier(body, statements, calls)
+    const memberWrites = new Set(writes.filter(write => hasMemberRead(write.right)))
+    const renderBarrier = memberWrites.size > 0 && firstTimelineBarrier(body, statements, calls, true)
+    const hasCompoundMemberWrite = [...memberWrites].some(write => write.operator !== null)
+    const memberBarrier = hasCompoundMemberWrite ? renderBarrier : declarationBarrier
     const blocked = [...active].filter(chain => {
-      if (memberBarrier && chain.writes.some(write => memberWrites.includes(write))) {
-        refusals.push(orderingRefusal(body, chain.writes[0]!))
-        return true
+      if (chain.writes.some(write => memberWrites.has(write))) {
+        if (memberBarrier) {
+          refusals.push(orderingRefusal(body, chain.writes[0]!))
+          return true
+        }
+        if (renderBarrier && isUninitialized(chain.binding.name)) {
+          // Init runs declarations before assignments, and the template can
+          // read JSX props before init. Plain statements keep their order.
+          if (ts.isVariableStatement(renderBarrier) || chain.reads.some(isEagerJsxPropRead)) {
+            refusals.push(orderingRefusal(body, chain.writes[0]!))
+          }
+          return true
+        }
       }
       const early = earlierReads(chain, writes)
       if (!needsTimeline(chain, writes)) return ts.isVariableDeclaration(chain.binding.name.parent)
       if (ts.isBlock(chain.binding.owner) && !initialVersionDeclaration(chain)) return true
       if (early.some(read => ts.findAncestor(read, ts.isVariableStatement)?.parent !== body)) return true
-      if (!reordered) return false
+      if (!declarationBarrier) return false
       refusals.push({ body, write: chain.writes[0]!, reason: 'An operation before a later declaration may change its inputs.' })
       return true
     })
     if (!blocked.length) return active
     for (const chain of blocked) active.delete(chain)
   }
+}
+
+function isEagerJsxPropRead(read: ts.Identifier): boolean {
+  return ts.findAncestor(read, node => {
+    if (ts.isFunctionLike(node)) return 'quit'
+    return ts.isJsxAttribute(node) || ts.isJsxSpreadAttribute(node)
+  }) !== undefined
 }
 
 /** Init emits declarations before imperative statements. The CSR template

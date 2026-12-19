@@ -126,6 +126,10 @@ for (const [operator, bypass, take] of [['||=', '1', '0'], ['&&=', '0', '1'], ['
 }
 
 const pureProps = () => ({ x: 7, get v() { return 2 } })
+const propsWithBump = () => {
+  const props = { n: 5, bump: () => { props.n = 8; return 1 } }
+  return props
+}
 
 timingCases.push(
   row('initialized let adds a direct prop', 'let x = props.x; x += props.offset', ['x'], {
@@ -146,6 +150,22 @@ timingCases.push(
   row('uninitialized let assigned a prop on the server', 'let x; x = props.x', ['x'], { serverOnly: true, mustRender: true }),
   row('assignment to an uninitialized let reads a pure getter', 'let x; x = props.v', ['x'],
     { makeProps: pureProps, mustRender: true, clientText: '2' }),
+  row('a call after a plain assignment cannot change the captured prop',
+    'let n; n = props.n; props.bump()', ['n'], {
+      makeProps: propsWithBump, target: 'click', mustRender: true,
+    }),
+  row('a mutation after a plain assignment cannot change the captured prop',
+    'let n; n = props.n; props.n = 8', ['n'], {
+      makeProps: () => ({ n: 5 }), target: 'click', mustRender: true,
+    }),
+  row('a child prop cannot read an assignment that has to stay in init',
+    'let n; n = props.n; props.bump()', ['n'], {
+      makeProps: propsWithBump, markup: '<Child value={n} />', mustRefuse: true,
+    }),
+  row('a declaration after a plain assignment cannot mutate its captured prop early',
+    'let n; n = props.n; const result = props.bump()', ['n', 'result'], {
+      makeProps: propsWithBump, target: 'click', mustRefuse: true,
+    }),
   row('uninitialized let with an early read', 'let x; const before = x; x = 2', ['before', 'x'], { mustRender: true }),
   row('shadowed undefined cannot stand in for version zero', 'const undefined = 9; let x; x ??= 2', ['x'], { mustRefuse: true }),
   row('uninitialized let with a logical write', 'let x; x ??= 2', ['x'], { mustRender: true }),
