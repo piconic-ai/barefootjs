@@ -1,5 +1,11 @@
 # @barefootjs/go-template
 
+## 0.45.1
+
+### Patch Changes
+
+- @barefootjs/shared@0.45.1
+
 ## 0.45.0
 
 ### Minor Changes
