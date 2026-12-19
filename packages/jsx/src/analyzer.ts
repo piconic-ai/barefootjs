@@ -9,7 +9,7 @@
 import ts from 'typescript'
 import { extractEvaluatedFreeIdentifiers, extractFreeIdentifiersFromNode } from './free-identifiers.ts'
 import { normalizeRenderReassignments } from './fold-render-reassignments.ts'
-import { CLIENT_DIRECTIVE_INTERIOR_RE, USE_CLIENT_DIRECTIVE, isUseClientDirectiveText } from './directives.ts'
+import { CLIENT_DIRECTIVE_INTERIOR_RE, USE_CLIENT_DIRECTIVE, isUseClientDirectiveText, sourceFileHasUseClientDirective } from './directives.ts'
 import { tsxSourceText } from './types.ts'
 import type { ImportSpecifier, TypeInfo, ParamInfo, PropDefaultPart, PropDefaultRead, ReactiveFactoryInfo, DeclinedReactiveFactory, RequiredFactoryImport, FactoryRenameSite, SourceLocation, CompilerError, SignalFactoryCall, MemoInfo, SignalInfo, ConstantInfo } from './types.ts'
 import { CALLBACK_METHODS, parseExpression, parseBlockBodyTolerant, foldBlockToExpr, tsNodeToParsedExpr, stringifyParsedExpr, type ParsedExpr } from './expression-parser.ts'
@@ -6315,14 +6315,6 @@ export function scanComponentFile(source: string, filePath: string): ComponentFi
     isClient: sourceFileHasUseClientDirective(sourceFile),
     hasDefaultExport: sourceFile.statements.some(isDefaultExportStatement),
   }
-}
-
-function sourceFileHasUseClientDirective(sourceFile: ts.SourceFile): boolean {
-  return sourceFile.statements.some(stmt =>
-    ts.isExpressionStatement(stmt) &&
-    ts.isStringLiteral(stmt.expression) &&
-    isUseClientDirectiveText(stmt.expression.text)
-  )
 }
 
 function isDefaultExportStatement(stmt: ts.Statement): boolean {

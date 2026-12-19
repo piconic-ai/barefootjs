@@ -1371,6 +1371,20 @@
       }
     }
   ],
+  "body-statement-reassign-compound": [
+    {
+      "name": "gen:initial:negative",
+      "props": {
+        "initial": -7
+      }
+    },
+    {
+      "name": "gen:initial:large",
+      "props": {
+        "initial": 1234567890
+      }
+    }
+  ],
   "body-statement-reassign-seed-order": [
     {
       "name": "gen:initial:negative",
