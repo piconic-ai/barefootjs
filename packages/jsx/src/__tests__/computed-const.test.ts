@@ -107,6 +107,43 @@ describe('inlineComputedConsts (#3494)', () => {
   })
 })
 
+describe('module array consts used as method receivers', () => {
+  const source = `
+    const QS = ['a', '']
+    const EMPTY: string[] = []
+    const FLAGS = [true, false]
+    const VALUES = [0, false, undefined]
+    export function C() {
+      return <p>{QS.join('-')}{EMPTY.join('-')}{FLAGS.join()}{VALUES.includes(0) ? 'y' : 'n'}</p>
+    }
+  `
+
+  test.each([
+    ["QS.join('-')", '"a-"'],
+    ['QS.join(sep)', '["a", ""].join(sep)'],
+    ["QS.join('-', extra())", '["a", ""].join("-", extra())'],
+    ["EMPTY.join('-')", '""'],
+    ['FLAGS.join()', '"true,false"'],
+    ['VALUES.includes(false)', '[0, false, undefined].includes(false)'],
+    ['VALUES.includes(undefined)', '[0, false, undefined].includes(undefined)'],
+    ["QS.includes('z') ? 'y' : 'n'", '["a", ""].includes("z") ? "y" : "n"'],
+    ["QS.map(q => q + '!').join('-')", '["a", ""].map(q => q + "!").join("-")'],
+  ])('substitutes the receiver in %s', (expr, expected) => {
+    expect(inliner(source)(expr)).toBe(expected)
+  })
+
+  test('keeps callback, row and adapter bindings in scope', () => {
+    expect(inliner(source)('rows.map(QS => QS.join("-"))')).toBe('rows.map(QS => QS.join("-"))')
+    expect(inliner(source, ['QS'])('QS.join("-")')).toBe('QS.join("-")')
+    expect(inliner(source, [], ['QS'])('QS.join("-")')).toBe('QS.join("-")')
+  })
+
+  test('preserves array names for the adapter’s own literal member and loop lookups', () => {
+    expect(inliner(source)('QS[0]')).toBe('QS[0]')
+    expect(inliner(source)('QS')).toBe('QS')
+  })
+})
+
 describe('a const hop resolved where each const is declared (#3696)', () => {
   const source = `
     'use client'

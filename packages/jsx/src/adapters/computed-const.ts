@@ -44,10 +44,9 @@ export interface ComputedConstContext {
   /** Component-scope local functions, which shadow a module const of the same name. */
   localFunctions: ReadonlySet<string>
   /**
-   * Whether a const holding an array of compile-time literals is inlined too.
-   * A template resolves such an array through the adapter's own lookups, so
-   * only a reader with none sets this: a memo body the Go constructor
-   * evaluates ({@link arrayConstInitializer}).
+   * Whether to inline every read of a static array const. Templates resolve
+   * loop sources and literal members through their own lookups. A memo
+   * body evaluated by the Go constructor has no such lookups and sets this.
    */
   inlineLiteralArrays: boolean
   /**
@@ -238,12 +237,54 @@ function inlineOnce(expr: ParsedExpr, ctx: ComputedConstContext): ParsedExpr {
       result = projectObjectReads(result, name, object, ctx) ?? result
       continue
     }
-    const array = arrayConstInitializer(name, ctx)
+    let array = arrayConstInitializer(name, ctx)
+    if (array && !ctx.inlineLiteralArrays && evaluateStaticLiteral(array) !== null) {
+      result = inlineStaticArrayMethodReceiver(result, name, array)
+      array = null
+    }
     const init = array ?? inlinableInitializer(name, ctx)
     if (!init) continue
     result = inlineBinding(result, name, init) ?? inlineUnderCallbacks(result, name, init, ctx) ?? result
   }
   return result
+}
+
+/** A join or a closed membership test reads the static array itself. */
+function inlineStaticArrayMethodReceiver(expr: ParsedExpr, name: string, array: ParsedExpr): ParsedExpr {
+  let changed = false
+  const replace = (node: ParsedExpr, enclosing: ReadonlySet<string>): ParsedExpr | null => {
+    if (node.kind !== 'array-method' || enclosing.has(name)) return null
+    if (node.method !== 'join' && (node.method !== 'includes' || freeIdentifiers(node.args[0])?.size !== 0)) return null
+    const object = replaceArrayReceiver(node.object, name, array)
+    if (object === node.object) return null
+    changed = true
+    const inlined = mapParsedExpr({ ...node, object }, replace, enclosing)
+    return inlined.kind === 'array-method' ? foldStaticArrayJoin(inlined, inlined.object) ?? inlined : inlined
+  }
+  const result = mapParsedExpr(expr, replace)
+  return changed ? result : expr
+}
+
+/** A static join of primitive elements can carry its string result directly. */
+function foldStaticArrayJoin(
+  call: Extract<ParsedExpr, { kind: 'array-method' }>,
+  object: ParsedExpr,
+): ParsedExpr | null {
+  if (call.method !== 'join' || call.args.length > 1 || object.kind !== 'array-literal') return null
+  const array = evaluateStaticLiteral(object)?.value
+  if (!Array.isArray(array) || array.some(value => value != null && typeof value === 'object')) return null
+  const separator = call.args[0] ? evaluateStaticLiteral(call.args[0]) : { value: undefined }
+  if (!separator || (separator.value !== null && typeof separator.value === 'object')) return null
+  const value = array.join(separator.value === undefined ? undefined : String(separator.value))
+  return { kind: 'literal', literalType: 'string', value }
+}
+
+/** A method such as `join` can consume the result of another method call. */
+function replaceArrayReceiver(receiver: ParsedExpr, name: string, array: ParsedExpr): ParsedExpr {
+  if (receiver.kind === 'identifier' && receiver.name === name) return array
+  if (receiver.kind !== 'call' || receiver.callee.kind !== 'member') return receiver
+  const object = replaceArrayReceiver(receiver.callee.object, name, array)
+  return object === receiver.callee.object ? receiver : { ...receiver, callee: { ...receiver.callee, object } }
 }
 
 /**
@@ -520,10 +561,7 @@ function callsOnlyReadable(init: ParsedExpr, constant: ConstantInfo, getters: Re
  * the adapter lowers the literal like one written in place, or refuses what
  * it cannot lower (an element spread, BF101).
  *
- * The same visibility rules as {@link objectConstInitializer}. An array of
- * compile-time literals stays a name unless the reader asks for it
- * ({@link ComputedConstContext.inlineLiteralArrays}): the adapters resolve
- * one themselves, as a loop source or a literal member read.
+ * The same visibility rules as {@link objectConstInitializer}.
  */
 function arrayConstInitializer(name: string, ctx: ComputedConstContext): ParsedExpr | null {
   if (ctx.componentNames.has(name) && !componentConst(name, ctx)) return null
@@ -538,7 +576,6 @@ function arrayConstInitializer(name: string, ctx: ComputedConstContext): ParsedE
   // the read where it lowers it.
   const resolved = freeIdentifiers(init) === null ? init : resolveInitializer(init, ctx, n => ctx.isShadowed(n), constant.isModule ? 'module' : 'component')
   if (resolved?.kind !== 'array-literal') return null
-  if (!ctx.inlineLiteralArrays && evaluateStaticLiteral(resolved) !== null) return null
   return resolved
 }
 
