@@ -244,21 +244,26 @@ function inlineOnce(expr: ParsedExpr, ctx: ComputedConstContext): ParsedExpr {
     if (!init) continue
     result = inlineBinding(result, name, init) ?? inlineUnderCallbacks(result, name, init, ctx) ?? result
     if (init.kind === 'array-literal' && componentConst(name, ctx)?.renderValue === init) {
-      result = foldRenderArrayJoins(result, init)
+      result = foldRenderArrayJoins(result, init, ctx)
     }
   }
   return result
 }
 
 /** Evaluate projections whose template runtimes use different string coercion. */
-function foldRenderArrayJoins(expr: ParsedExpr, array: ParsedExpr): ParsedExpr {
+function foldRenderArrayJoins(expr: ParsedExpr, array: ParsedExpr, ctx: ComputedConstContext): ParsedExpr {
   const elements = evaluateRenderLiteral(array)?.value
   if (!Array.isArray(elements)) return expr
-  return mapParsedExpr(expr, node => {
+  const compileTime = { ...ctx, isAdapterBound: () => false }
+  return mapParsedExpr(expr, (node, enclosing) => {
     if (node.kind !== 'array-method' || node.method !== 'join' || node.object !== array) return null
     const [first, ...rest] = node.args
-    const separator = first ? evaluateStaticLiteral(first)?.value : ','
-    const value = typeof separator === 'string' && rest.every(arg => evaluateStaticLiteral(arg))
+    const evaluate = (arg: ParsedExpr) => {
+      const resolved = resolveInComponentScope(arg, compileTime, name => !enclosing.has(name) && !ctx.isShadowed(name))
+      return resolved && evaluateRenderLiteral(resolved)
+    }
+    const separator = first ? evaluate(first)?.value : ','
+    const value = typeof separator === 'string' && rest.every(evaluate)
       ? joinResolvedArray(elements, separator)
       : undefined
     return value === undefined

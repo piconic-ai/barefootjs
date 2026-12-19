@@ -742,7 +742,7 @@ export function buildMetadata(
     sourceFacts: ctx.sourceFacts,
   }
   metadata.localConstants = markShadowedModuleConsts(metadata)
-  metadata.localConstants = withComponentConstRenderValues(metadata)
+  metadata.localConstants = withComponentConstRenderValues(metadata, ctx.sourceFile, ctx.componentNode?.body)
   // Computed from the assembled metadata (not `ctx`): the plan reads the
   // exact fields adapters see, so the two can never disagree.
   metadata.ssrSeedPlan = computeSsrSeedPlan(metadata)

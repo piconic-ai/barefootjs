@@ -57,8 +57,8 @@
 // and intentionally omitted: CSR has no SSR templates to shim into,
 // no DSL-side primitive registry, and no init block to emit.
 
-import type { AdapterOutput, TemplateSections } from '@barefootjs/jsx'
-import { BaseAdapter } from '@barefootjs/jsx'
+import type { AdapterOutput, ComponentIR, TemplateSections } from '@barefootjs/jsx'
+import { BaseAdapter, refuseUnsafeRenderReferences } from '@barefootjs/jsx'
 
 export interface CSRAdapterOptions {
   /**
@@ -124,7 +124,8 @@ export class CSRAdapter extends BaseAdapter {
   // so a single shared empty `AdapterOutput` (frozen — see
   // `EMPTY_OUTPUT` above) is enough. Re-creating per call would just
   // allocate garbage.
-  generate(): AdapterOutput {
+  generate(ir?: ComponentIR): AdapterOutput {
+    if (ir) refuseUnsafeRenderReferences(ir, ir.errors)
     return EMPTY_OUTPUT
   }
 

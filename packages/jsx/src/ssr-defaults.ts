@@ -40,6 +40,7 @@ import { computeSsrSeedPlan } from './ssr-seed-plan.ts'
 import type { ConstantInfo, IRMetadata, JsSourceText } from './types.ts'
 import { evaluateRenderLiteral, evaluateStaticLiteral, toRenderLiteral } from './static-literal.ts'
 import { isElidedFactoryGetter } from './types.ts'
+import { unsafeRenderReferences } from './module-reference-kind.ts'
 
 /**
  * A single template-variable default. Keyed in the manifest by the
@@ -191,6 +192,8 @@ const FUNCTION_MEMBER = Symbol('function-member')
 interface EvalContext {
   /** Strict returns the JS value or UNRESOLVED, never another value. */
   strict?: boolean
+  /** Component consts whose references cannot be represented by a render literal. */
+  unsafeRenderConsts?: ReadonlyMap<ConstantInfo, 'mutation' | 'reference'>
   /** The stash keeps its historical fallback vocabulary for unproven declarations. */
   extended?: boolean
   /** Permit strict predicate evaluation for a component const. */
@@ -229,7 +232,7 @@ type Vocabulary = Record<LocalScope, Pick<EvalContext, 'globalMath' | 'extended'
  * so a module function reads the module's `label` beside a component const
  * of that name.
  */
-function componentEvalScope(metadata: IRMetadata, bindings: Record<string, EvalResult>, strict: boolean, vocabulary: Vocabulary, resolve: LocalBindingResolver, renderValues?: Map<ConstantInfo, ParsedExpr>): Omit<EvalContext, 'bindings'> {
+function componentEvalScope(metadata: IRMetadata, bindings: Record<string, EvalResult>, strict: boolean, vocabulary: Vocabulary, resolve: LocalBindingResolver, renderValues?: Map<ConstantInfo, ParsedExpr>, unsafeRenderConsts?: EvalContext['unsafeRenderConsts']): Omit<EvalContext, 'bindings'> {
   const propsLike = new Set(templatePropReadParams(metadata).map(p => p.name))
   if (metadata.propsObjectName) propsLike.add(metadata.propsObjectName)
   const noProps: ReadonlySet<string> = new Set()
@@ -239,7 +242,7 @@ function componentEvalScope(metadata: IRMetadata, bindings: Record<string, EvalR
   for (const c of constants) {
     if (c.isModule && c.shadowedInComponent) delete bindings[c.name]
   }
-  const scope = { strict, ...vocabulary.component, bindings, propsLike: noProps, calls: calls('component') }
+  const scope = { strict, ...vocabulary.component, bindings, propsLike: noProps, calls: calls('component'), unsafeRenderConsts }
   for (const c of constants) bindComponentConst(c, propsLike, scope, renderValues)
   return { strict, ...vocabulary.component, propsLike, calls: calls('component') }
 }
@@ -277,6 +280,13 @@ function needsRenderValue(node: ts.Node, scope: EvalContext): boolean {
 function evaluateRenderConst(c: ConstantInfo, source: JsSourceText, scope: EvalContext, values: Map<ConstantInfo, ParsedExpr>): boolean {
   const node = parseExpression(source)
   if (!node || !needsRenderValue(node, scope)) return false
+  const unsafeRenderReference = scope.unsafeRenderConsts?.get(c)
+  if (unsafeRenderReference) {
+    values.set(c, { kind: 'unsupported', raw: c.name, unsafeRenderReference,
+      reason: `The render value of '${c.name}' can be mutated or observed by reference`,
+    })
+    return true
+  }
   const value = evaluateNode(node, { ...scope, componentConst: true })
   const literal = toRenderLiteral(value)
   values.set(c, literal ?? {
@@ -288,15 +298,23 @@ function evaluateRenderConst(c: ConstantInfo, source: JsSourceText, scope: EvalC
 }
 
 /** Attach values for server and CSR template emission. */
-export function withComponentConstRenderValues(metadata: IRMetadata): ConstantInfo[] {
+export function withComponentConstRenderValues(metadata: IRMetadata, source: ts.SourceFile, body: ts.Node | undefined): ConstantInfo[] {
   if (!metadata.localConstants.some(mayNeedRenderValue)) {
     return metadata.localConstants
   }
   const resolve = localBindings(metadata)
   const vocabulary = seedVocabulary(metadata, resolve, true)
   const bindings = moduleSeedBindings(metadata, true, vocabulary)
-  const renderValues = new Map<ConstantInfo, ParsedExpr>()
+  let renderValues = new Map<ConstantInfo, ParsedExpr>()
   componentEvalScope(metadata, bindings, true, vocabulary, resolve, renderValues)
+  const aggregates = new Map([...renderValues].filter(([, expr]) => expr.kind === 'array-literal' || expr.kind === 'object-literal'))
+  if (body && aggregates.size) {
+    const unsafe = unsafeRenderReferences(source, body, metadata.localConstants, aggregates)
+    if (unsafe.size) {
+      renderValues = new Map()
+      componentEvalScope(metadata, moduleSeedBindings(metadata, true, vocabulary), true, vocabulary, resolve, renderValues, unsafe)
+    }
+  }
   return metadata.localConstants.map(c => {
     const renderValue = renderValues.get(c)
     return renderValue ? { ...c, renderValue } : c

@@ -26,16 +26,33 @@ function recordUninlinableCalls(read: ServerRead, sink: SeedRefusalCheck): void 
   }
 }
 
-function checkConstRenderValues(ir: ComponentIR, sink: SeedRefusalCheck): void {
+type RenderRefusals = 'all' | 'writes' | 'references'
+
+function checkConstRenderValues(ir: ComponentIR, sink: SeedRefusalCheck, refusals: RenderRefusals = 'all'): void {
   const values = new Map(ir.metadata.localConstants.filter(c => !c.isModule && c.renderValue).map(c => [c.name, c.renderValue]))
   for (const read of sink.reads) {
     if (read.kind !== 'const' || read.scope !== 'component') continue
     const value = values.get(read.name)
-    if (value?.kind !== 'unsupported') continue
+    if (value?.kind !== 'unsupported' || !matchesRenderRefusal(value.unsafeRenderReference, refusals)) continue
     const advice = `Compute '${read.name}' on the server and pass it as a prop`
     recordSeedRefusal(sink, read, value.reason, advice + '.',
       sink.readByChild(read) ? undefined : `${advice}, or defer the read with /* @client */.`)
   }
+}
+
+function matchesRenderRefusal(unsafe: 'reference' | 'mutation' | undefined, refusals: RenderRefusals): boolean {
+  if (refusals === 'all') return true
+  if (refusals === 'writes') return unsafe === 'mutation'
+  return unsafe !== undefined
+}
+
+/** JS renderers can keep references only when the render runs the original declarations. */
+export function refuseUnsafeRenderReferences(ir: ComponentIR, errors: CompilerError[], refusals: 'writes' | 'references' = 'references'): void {
+  if (!ir.metadata.localConstants.some(c =>
+    c.renderValue?.kind === 'unsupported' && matchesRenderRefusal(c.renderValue.unsafeRenderReference, refusals))) return
+  const sink = refusalCheck(ir, undefined, collectReads(ir), new Map())
+  checkConstRenderValues(ir, sink, refusals)
+  errors.push(...sink.errors)
 }
 
 const refusalChecks = [

@@ -44,6 +44,7 @@ import {
   unitOpenedByElement,
   unitOpenedByCall,
   containsComponentCall,
+  refuseUnsafeRenderReferences,
   type IRScopeUnit,
 } from '@barefootjs/jsx'
 
@@ -330,6 +331,7 @@ export class HonoAdapter extends JsxAdapter implements IRNodeEmitter<HonoRenderC
   }
 
   generate(ir: ComponentIR, options?: AdapterGenerateOptions): AdapterOutput {
+    refuseUnsafeRenderReferences(ir, ir.errors, 'writes')
     this.componentName = ir.metadata.componentName
     this.isClientComponent = ir.metadata.isClientComponent
     this.rewriteRelativeImport = options?.rewriteRelativeImport
