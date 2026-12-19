@@ -1,5 +1,12 @@
 # @barefootjs/twig
 
+## 0.45.1
+
+### Patch Changes
+
+- 8f5064f: Remove the compatibility exception for a signal seeded by a module string's `.at()` call on the left of `||`.
+- @barefootjs/shared@0.45.1
+
 ## 0.45.0
 
 ### Patch Changes

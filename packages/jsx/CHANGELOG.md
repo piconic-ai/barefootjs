@@ -1,5 +1,12 @@
 # @barefootjs/jsx
 
+## 0.45.1
+
+### Patch Changes
+
+- 1b422dd: Preserve JavaScript values for straight-line compound assignments and writes to uninitialized locals, including prop values captured by event handlers before a later call or mutation. Allow independent local and prop-backed folds in the same component and reads of signal getters and memo accessors in later seeds. Report BF101 when reassignment timing cannot be represented.
+- @barefootjs/shared@0.45.1
+
 ## 0.45.0
 
 ### Minor Changes
