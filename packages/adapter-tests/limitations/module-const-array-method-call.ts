@@ -10,6 +10,5 @@ export default defineLimitation({
   fixtures: [
     'module-const-array-method-call',
     'data-table-filtering-demo',
-    'server-value-component-const-module-map-false',
   ],
 })

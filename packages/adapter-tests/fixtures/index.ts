@@ -2114,6 +2114,11 @@ import { fixture as providerFieldSeed } from './server-value-extra/server-value-
 import { fixture as providerGetterRefusal } from './server-value-extra/server-value-extra-provider-getter-refusal'
 import { fixture as providerGetterSeed } from './server-value-extra/server-value-extra-provider-getter-seed'
 import { serverValueFixtures } from './server-value'
+import { fixture as componentConstRenderAliasWrite } from './component-const-render-alias-write'
+import { fixture as componentConstRenderAliasWriteClient } from './component-const-render-alias-write-client'
+import { fixture as componentConstRenderReferenceIdentity } from './component-const-render-reference-identity'
+import { fixture as componentConstRenderReferenceIdentityClient } from './component-const-render-reference-identity-client'
+import { fixture as componentConstRenderUndefined } from './component-const-render-undefined'
 import { fixture as filterPredicateMemo } from './server-value-filter-predicate-memo'
 import { fixture as filterPredicateMemoClient } from './server-value-filter-predicate-memo-client'
 
@@ -2276,6 +2281,11 @@ export const jsxFixtures: JSXFixture[] = [
   providerGetterRefusal,
   providerGetterSeed,
   ...serverValueFixtures,
+  componentConstRenderAliasWrite,
+  componentConstRenderAliasWriteClient,
+  componentConstRenderReferenceIdentity,
+  componentConstRenderReferenceIdentityClient,
+  componentConstRenderUndefined,
   filterPredicateMemo,
   filterPredicateMemoClient,
   conditionalSiblingRoots,

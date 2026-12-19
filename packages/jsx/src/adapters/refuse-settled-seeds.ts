@@ -14,6 +14,7 @@ const checkedReasonDetails = {
   iife: 'an immediately invoked function no template can evaluate',
   'inherited-const': 'an inherited member no template can read',
   'prop-default': 'a computed default no template can apply',
+  'const-initializer': 'a const initializer with no provable static value',
 }
 
 function refusalDetail(step: RefusedStep): string {
