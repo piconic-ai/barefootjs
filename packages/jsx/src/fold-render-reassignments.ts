@@ -201,14 +201,35 @@ interface Value {
   trivial: boolean
 }
 
+interface RenderFold {
+  initializer: ts.Expression
+  removed: readonly ts.Statement[]
+  edits: Edit[]
+}
+
 function foldBlock(
   body: ts.Block, sf: ts.SourceFile, names: FreshNames, edits: Edit[], refusals: TimingRefusal[],
 ): void {
   const fn = body.parent
   if (!ts.isFunctionLike(fn)) return
+  const folds = planRenderFolds(body, sf, names)
+  if (!folds.length) return
+  const sensitive = containsJsx(body) ? folds.map(orderingSensitiveWrite) : []
+  // Each fold replaces contiguous, pure statements at its own declaration.
+  // All order-sensitive folds share one barrier scan. A remaining barrier
+  // rejects them together, keeping the scan and emitted folds in agreement.
+  const barrier = sensitive.some(Boolean) &&
+    firstTimelineBarrier(body, folds.flatMap(fold => fold.removed), inspectBodyUses(fn, body), true)
+  for (const [index, fold] of folds.entries()) {
+    const write = sensitive[index]
+    if (barrier && write) refusals.push(orderingRefusal(body, write))
+    else edits.push(...fold.edits)
+  }
+}
+
+function planRenderFolds(body: ts.Block, sf: ts.SourceFile, names: FreshNames): RenderFold[] {
   const { statements } = body
-  let accessors: ReadonlySet<ts.CallExpression> | undefined
-  const knownAccessors = () => accessors ??= inspectBodyUses(fn, body)
+  const folds: RenderFold[] = []
   for (let i = 0; i < statements.length; i++) {
     const decl = foldableLet(statements[i]!)
     if (!decl) continue
@@ -230,28 +251,23 @@ function foldBlock(
     if (last === i) continue
     const removed = statements.slice(i + 1, last + 1)
     const stmt = statements[i]!
-    const refusal = foldedOrderingRefusal(body, decl.initializer, removed, knownAccessors)
-    if (refusal) {
-      refusals.push(refusal)
-      continue
-    }
-    const initText = decl.initializer.getText(sf)
     const prefix = bindings.join('')
-    edits.push({ start: stmt.getStart(sf), end: stmt.getStart(sf), text: prefix })
-    edits.push({ start: decl.initializer.getStart(sf), end: decl.initializer.getEnd(), text: value.text })
-    const surplus = countNewlines(prefix) + countNewlines(value.text) - countNewlines(initText)
-    edits.push(...blankStatements(removed, sf, surplus))
+    const initializer = decl.initializer
+    const surplus = countNewlines(prefix) + countNewlines(value.text) - countNewlines(initializer.getText(sf))
+    folds.push({ initializer, removed, edits: [
+      { start: stmt.getStart(sf), end: stmt.getStart(sf), text: prefix },
+      { start: initializer.getStart(sf), end: initializer.getEnd(), text: value.text },
+      ...blankStatements(removed, sf, surplus),
+    ] })
     i = last
   }
+  return folds
 }
 
-function foldedOrderingRefusal(
-  body: ts.Block, initializer: ts.Expression, folded: readonly ts.Statement[],
-  knownAccessors: () => ReadonlySet<ts.CallExpression>,
-): TimingRefusal | undefined {
-  if (!(hasMemberRead(initializer) || folded.some(hasMemberRead)) || !containsJsx(body)) return
-  const write = folded.map(directWrite).find(candidate => candidate !== undefined)
-  if (write && firstTimelineBarrier(body, folded, knownAccessors(), true)) return orderingRefusal(body, write)
+function orderingSensitiveWrite({ initializer, removed }: RenderFold): Write | undefined {
+  if (hasMemberRead(initializer) || removed.some(hasMemberRead)) {
+    return removed.map(directWrite).find(write => write !== undefined)
+  }
 }
 
 function isTrivial(expr: ts.Expression): boolean {

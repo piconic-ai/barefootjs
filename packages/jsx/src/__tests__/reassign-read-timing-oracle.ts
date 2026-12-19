@@ -257,6 +257,37 @@ export const compoundPositionCases = [
     }),
 ]
 
+const propFold = 'let n = props.n; n += props.offset'
+const localFold = 'let m = 0; m += 1'
+const secondPropFold = 'let p = props.offset; p += props.n'
+const foldProps = () => ({ n: 5, offset: 2 })
+
+export const foldOrderingCases = [
+  row('fold ordering: independent local write after a prop fold', `${propFold}; ${localFold}`, ['n', 'm'], {
+    makeProps: foldProps, mustRender: true,
+  }),
+  row('fold ordering: independent local write before a prop fold', `${localFold}; ${propFold}`, ['n', 'm'], {
+    makeProps: foldProps, mustRender: true,
+  }),
+  row('fold ordering: independent local write between prop folds', `${propFold}; ${localFold}; ${secondPropFold}`, ['n', 'm', 'p'], {
+    makeProps: foldProps, mustRender: true,
+  }),
+  row('fold ordering: consecutive prop folds', `${propFold}; ${secondPropFold}`, ['n', 'p'], {
+    makeProps: foldProps, mustRender: true,
+  }),
+  row('fold ordering: a candidate with an unknown call stays a barrier', `${propFold}; let m = 0; m += props.bump()`, ['n', 'm'], {
+    makeProps: () => ({ n: 5, offset: 2, bump: () => 1 }), mustRefuse: true,
+  }),
+  row('fold ordering: a setter between candidates refuses the prop folds',
+    `const [count, setCount] = createSignal(0); ${propFold}; setCount(1); ${secondPropFold}`,
+    ['n', 'p', 'count()'], { makeProps: foldProps, mustRefuse: true }),
+  row('fold ordering: a prop mutation refuses both otherwise foldable candidates',
+    `${propFold}; ${secondPropFold}; props.offset = 8`, ['n', 'p'], { makeProps: foldProps, mustRefuse: true }),
+  row('fold ordering: a later write to a local input stays a barrier', 'let m = 0; let n = props.n; n += m; m += 1', ['n', 'm'], {
+    makeProps: foldProps, mustRefuse: true,
+  }),
+]
+
 const runtime = fileURLToPath(new URL('../../../client/src/runtime/index.ts', import.meta.url))
 
 async function runClient(client: string, props: Record<string, unknown>): Promise<{ logged: unknown[] | undefined; button: HTMLButtonElement }> {
@@ -285,6 +316,17 @@ ${statements.join('\n')}`)
   } finally {
     await rm(dir, { recursive: true, force: true })
   }
+}
+
+export async function checkIndependentFoldsMount(): Promise<void> {
+  const source = `'use client'
+export function Timing(props: { n: number; offset: number }) {
+  ${propFold}; ${localFold}; return <button>{n}/{m}</button>
+}`
+  const result = compileJSX(source, 'Timing.tsx', { adapter: new HonoAdapter() })
+  expect(result.errors).toEqual([])
+  const { button } = await runClient(result.files.find(file => file.type === 'clientJs')!.content, foldProps())
+  expect(button.textContent).toBe('7/1')
 }
 
 export async function checkTiming(row: TimingCase): Promise<void> {
