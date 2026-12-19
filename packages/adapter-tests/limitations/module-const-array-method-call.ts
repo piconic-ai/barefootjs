@@ -8,7 +8,6 @@ export default defineLimitation({
   actual:
     'renders an empty or incorrect result, or fails the render, since the call reads the const as a template variable the backend does not bind',
   fixtures: [
-    'module-const-array-method-call',
     'data-table-filtering-demo',
     'server-value-component-const-module-map-false',
   ],

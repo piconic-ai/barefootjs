@@ -14798,16 +14798,26 @@
       "kinds": [
         "array-literal",
         "array-method",
+        "arrow",
+        "binary",
+        "call",
         "identifier",
-        "literal"
+        "literal",
+        "member"
       ],
       "axes": [
         "array-method:includes",
         "array-method:join",
+        "binary:+",
+        "binary:===",
+        "literal:boolean",
+        "literal:number",
         "literal:string"
       ],
       "contexts": [
+        "attribute",
         "condition",
+        "loop",
         "text"
       ]
     },
