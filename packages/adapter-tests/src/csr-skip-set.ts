@@ -518,3 +518,7 @@ export const CSR_RENDER_DIVERGENCES: Readonly<Record<string, { limitation: strin
   // A JSX-valued prop bound into an attribute renders `[object Object]`.
   'received-markup-in-attribute': { limitation: 'received-markup-in-attribute' },
 }
+/** CSR-only diagnostic pins for cases the reference renderer can execute. */
+export const CSR_REFERENCE_REFUSALS: Readonly<Record<string, string>> = {
+  'component-const-render-reference-identity': 'component-const-render-reference',
+}

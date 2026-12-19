@@ -3,7 +3,7 @@ import { compileJSX, type ComponentIR } from '../index'
 import { computedConstContext, inlineComputedConsts } from '../adapters/computed-const'
 import { TestAdapter } from '../adapters/test-adapter'
 import { parseExpression, stringifyParsedExpr } from '../expression-parser'
-import { evaluateSeeds } from '../ssr-defaults'
+import { evaluateSeeds, UNRESOLVED } from '../ssr-defaults'
 import { resolveStaticLoopSource } from '../static-literal'
 
 function component(source: string): ComponentIR {
@@ -20,6 +20,7 @@ const EMPTY = []
 export function C() {
   const missing = (void 0) ?? 'a'
   const mapped = ROWS.map(() => false)
+  const sep = '-'
   const filtered = ROWS.filter(row => row.id > 1).length
   const joined = EMPTY.map(() => 'unused').join(',')
   const zero = (void 'x') || 0
@@ -42,6 +43,11 @@ export function C() {
     isNameShadowed: name => name === 'mapped',
   })).toBeNull()
   expect(inlineComputedConsts(parseExpression("mapped.join('-')"), context)).toEqual(parseExpression("'false-false'"))
+  expect(inlineComputedConsts(parseExpression('mapped.join(sep)'), context)).toEqual(parseExpression("'false-false'"))
+  const boundSeparator = computedConstContext(metadata, () => false, name => name === 'sep')
+  expect(inlineComputedConsts(parseExpression('mapped.join(sep)'), boundSeparator)).toEqual(parseExpression("'false-false'"))
+  const shadowedSeparator = computedConstContext(metadata, name => name === 'sep')
+  expect(inlineComputedConsts(parseExpression('mapped.join(sep)'), shadowedSeparator).kind).toBe('unsupported')
 })
 
 test('records a BF101 for unproven component consts only when read on the server', () => {
@@ -59,4 +65,89 @@ export function C(props: { n?: number }) {
     ['BF101', "The initializer of 'missing' has no provable static value"],
     ['BF101', "The initializer of 'mapped' has no provable static value"],
   ])
+})
+
+test.each([
+  "const alias = values; alias.push('z')",
+  "const alias = { values }; alias.values[0] = 'z'",
+  "const alias = values; const operation = 'push' as const; alias[operation]('z')",
+  'const mutate = (input: string[]) => input.push("z"); mutate(values)',
+])('refuses render literals when a reference can be mutated: %s', mutation => {
+  const { metadata } = component(`
+'use client'
+export function C() {
+  const values = [1, 2].map(x => x + '')
+  ${mutation}
+  return <p>{values.length}</p>
+}
+`)
+  expect(metadata.localConstants.find(c => c.name === 'values')?.renderValue?.kind).toBe('unsupported')
+  expect(metadata.ssrSeedPlan?.refusals?.map(({ error }) => error.code)).toContain('BF101')
+})
+
+test('refuses a mapped reference when the original object is written through another binding', () => {
+  const { metadata } = component(`
+'use client'
+const row = { label: 'a' }
+export function C() {
+  const values = [1, 2].map(() => row)
+  const alias = row
+  alias.label = 'z'
+  return <p>{values[0].label}</p>
+}
+`)
+  expect(metadata.localConstants.find(c => c.name === 'values')?.renderValue?.kind).toBe('unsupported')
+  expect(metadata.ssrSeedPlan?.refusals?.map(({ error }) => error.code)).toContain('BF101')
+})
+
+test.each([
+  'values[0] === ROWS',
+  'values[0] !== ROWS',
+  'Object.is(values[0], ROWS)',
+  'alias === ROWS',
+])('refuses to seed identity-sensitive reads: %s', comparison => {
+  const { metadata } = component(`
+'use client'
+import { createMemo } from '@barefootjs/client'
+const ROWS = [1, 2]
+export function C() {
+  const values = ROWS.map(() => ROWS)
+  const alias = values[0]
+  const same = createMemo(() => ${comparison})
+  return <p>{same() ? 'yes' : 'no'}</p>
+}
+`)
+  expect(metadata.localConstants.find(c => c.name === 'values')?.renderValue?.kind).toBe('unsupported')
+  expect(evaluateSeeds(metadata, { strict: true }).memos.get('same')).toBe(UNRESOLVED)
+  expect(metadata.ssrSeedPlan?.refusals?.map(({ error }) => error.code)).toContain('BF101')
+})
+
+test('CSR render literals keep undefined independent of local bindings', () => {
+  const { files } = compileJSX(`
+'use client'
+export function C() {
+  const undefined = 'real'
+  const values = [1, 2].map(() => void 0)
+  return <p>{undefined}:{values.join('-')}</p>
+}
+`, 'C.tsx', { adapter: new TestAdapter() })
+  const client = files.find(file => file.type === 'clientJs')?.content
+  const template = client?.split('\n').find(line => line.includes('template:'))
+  expect(template).toContain('[void 0, void 0]')
+})
+
+test('scalar projections and callback bindings do not expose the proved reference', () => {
+  const { metadata } = component(`
+'use client'
+import { createMemo } from '@barefootjs/client'
+export function C(props: { rows: string[] }) {
+  const values = [1, 2].map(x => x + '')
+  const first = values[0]
+  const same = createMemo(() => first === '1')
+  const twice = createMemo(() => same() ? values.length : 0)
+  return <p title={first}>{twice()}{props.rows.map(values => <span>{values === 'x' ? 'y' : ''}</span>)}</p>
+}
+`)
+  expect(metadata.localConstants.find(c => c.name === 'values')?.renderValue?.kind).toBe('array-literal')
+  expect(evaluateSeeds(metadata, { strict: true }).memos.get('twice')).toBe(2)
 })

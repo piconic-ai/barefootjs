@@ -10,6 +10,8 @@
 import type { ConformancePins } from '@barefootjs/jsx'
 
 export const conformancePins: ConformancePins = {
+  'component-const-render-alias-write': [{ code: 'BF101', severity: 'error', limitation: 'component-const-render-reference' }],
+  'component-const-render-reference-identity': [{ code: 'BF101', severity: 'error', limitation: 'component-const-render-reference' }],
   // The template cannot read values changed by a module initialization statement.
   'module-let-reassigned-const-read-attribute': [{ code: 'BF101', severity: 'error', unescapable: true, limitation: 'module-let-reassigned-const-read' }],
   'module-let-reassigned-const-read-chain': [{ code: 'BF101', severity: 'error', unescapable: true, limitation: 'module-let-reassigned-const-read' }],
