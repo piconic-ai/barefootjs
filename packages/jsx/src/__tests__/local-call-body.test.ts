@@ -152,7 +152,7 @@ test.each(['??', '||'])('a scalar %s fallback selects the bare function and rend
   `, 'C.tsx')
   expect(jsxToIR(ctx)).toMatchObject({
     type: 'element',
-    children: [{ parsed: { kind: 'logical', op: operator, left: { kind: 'literal', value: true } } }],
+    children: [{ parsed: { kind: 'literal', literalType: 'boolean', value: true } }],
   })
 })
 
@@ -212,7 +212,118 @@ test('a nested fallback retains one call to its left operand', () => {
   expect(picks).toBe(1)
 })
 
-test.each(['`fn:${value}`', "'fn:' + (props.value || value)"])(
+test.each([
+  "props.items.map(value).join(',')",
+  'props.items.forEach(value)',
+  'props.items.filter(value).length',
+  'props.items.reduce(value, 0)',
+  "props.items.map(n => n * 2).join(',')",
+  'props.apply(value)',
+  'props.tag`value:${value}`',
+  'value.name',
+  'value.length',
+  'value === props.callback',
+  'typeof value',
+  '[value]',
+  'value + 1',
+])('preserves a local function in %s for the adapter to lower', expression => {
+  const ctx = analyzeComponent(`
+    'use client'
+    export function C(props: { items: number[]; apply: Function; tag: Function; callback?: Function }) {
+      function value(n: number) { return n * 2 }
+      return <p>{${expression}}</p>
+    }
+  `, 'C.tsx')
+  expect(jsxToIR(ctx)).toMatchObject({ children: [{ expr: expression }] })
+  expect(ctx.errors).toEqual([])
+})
+
+test('a shadowed String call preserves the function argument', () => {
+  const ctx = analyzeComponent(`
+    'use client'
+    export function C({ String }: { String: (callback: () => number) => string }) {
+      function value() { return 1 }
+      return <p>{String(value)}</p>
+    }
+  `, 'C.tsx')
+  expect(jsxToIR(ctx)).toMatchObject({ children: [{ expr: 'String(value)' }] })
+  expect(ctx.errors).toEqual([])
+})
+
+test.each(['value || pick()', 'value ?? pick()', '!value && pick()'])(
+  'a JSX fallback for %s discards the unreachable call',
+  left => {
+    const ctx = analyzeComponent(`
+      'use client'
+      export function C() {
+        function value() { return 1 }
+        function pick() { return 'picked' }
+        return <p>{(${left}) || <i>fallback</i>}</p>
+      }
+    `, 'C.tsx')
+    const selected = !left.startsWith('!')
+    expect(jsxToIR(ctx)).toMatchObject({
+      children: [{
+        type: 'conditional',
+        hasFunctionCalls: undefined,
+        parsedCondition: { kind: 'literal', value: selected },
+        whenTrue: { parsed: { kind: 'literal', value: selected } },
+        whenFalse: { type: 'element', tag: 'i' },
+      }],
+    })
+    expect(ctx.errors).toEqual([])
+  },
+)
+
+test('a JSX fallback only checks reachable calls inside its left operand', () => {
+  const ctx = analyzeComponent(`
+    'use client'
+    export function C(props: { early: boolean }) {
+      function value() { return 1 }
+      return <p>{(props.early && (value || String(value))) || <i>fallback</i>}</p>
+    }
+  `, 'C.tsx')
+  expect(jsxToIR(ctx)).toMatchObject({
+    children: [{ parsedCondition: { kind: 'logical', op: '&&', right: { kind: 'literal', value: true } } }],
+  })
+  expect(ctx.errors).toEqual([])
+})
+
+test.each([
+  'pick() || value',
+  '!value || pick()',
+  'pick() ?? value',
+  '(props.early ? value : null) ?? pick()',
+  'value && pick()',
+])(
+  'a reachable call in the JSX fallback for %s refuses duplicate evaluation',
+  left => {
+    const ctx = analyzeComponent(`
+      'use client'
+      export function C(props: { early: boolean }) {
+        function value() { return 1 }
+        function pick() { return 'picked' }
+        return <p>{(${left}) || <i>fallback</i>}</p>
+      }
+    `, 'C.tsx')
+    jsxToIR(ctx)
+    expect(ctx.errors).toContainEqual(expect.objectContaining({
+      code: 'BF101',
+      message: expect.stringContaining('would evaluate its left operand twice'),
+    }))
+  },
+)
+
+test.each([
+  '`fn:${value}`',
+  "'fn:' + (props.value || value)",
+  'String(value)',
+  'value.trim()',
+  "value['trim']()",
+  'value.toString()',
+  'String(value).length',
+  'String(value) === props.value',
+])(
   'string coercion of a JSX-returning function in %s refuses',
   expression => {
     const ctx = analyzeComponent(`
@@ -240,9 +351,7 @@ test.each(['value && <b>yes</b>', 'value ? <b>yes</b> : <i>no</i>', "(value || '
     expect(jsxToIR(ctx)).toMatchObject({
       children: [{
         type: 'conditional',
-        parsedCondition: expression.startsWith('(')
-          ? { kind: 'logical', op: '||', left: { kind: 'literal', value: true } }
-          : { kind: 'literal', literalType: 'boolean', value: true },
+        parsedCondition: { kind: 'literal', literalType: 'boolean', value: true },
         whenTrue: { type: 'element', tag: 'b' },
       }],
     })

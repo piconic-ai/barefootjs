@@ -13819,7 +13819,6 @@
         "literal:number",
         "literal:string",
         "logical:&&",
-        "logical:??",
         "logical:||"
       ],
       "contexts": [

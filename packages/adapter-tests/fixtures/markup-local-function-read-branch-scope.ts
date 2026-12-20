@@ -2,7 +2,7 @@ import { createFixture } from '../src/types'
 
 export const fixture = createFixture({
   id: 'markup-local-function-read-branch-scope',
-  description: 'A bare function renders empty and tests truthy inside its block, leaving the module value visible outside',
+  description: 'A bare function renders empty, tests truthy, and short-circuits unreachable calls inside its block, leaving the module value visible outside',
   source: `
 'use client'
 const value = 42
@@ -10,7 +10,7 @@ export function MarkupLocalFunctionReadBranchScope(props: { early: boolean; valu
   if (props.early) {
     function value() { return 1 }
     function pick() { return '' }
-    return <p>{value}|{value ?? <i>nullish</i>}|{value || <i>falsy</i>}|{value && <b>and</b>}|{value ? <b>then</b> : <i>else</i>}|{(value as unknown) ?? 'nullish'}|{(value) || 'falsy'}|{(pick() || value) || 'fallback'}|{props.value && value}|{\`test:\${(props.value || value) && 'yes'}\`}</p>
+    return <p>{value}|{value ?? <i>nullish</i>}|{value || <i>falsy</i>}|{value && <b>and</b>}|{value ? <b>then</b> : <i>else</i>}|{(value as unknown) ?? 'nullish'}|{(value) || 'falsy'}|{(pick() || value) || 'fallback'}|{props.value && value}|{\`test:\${(props.value || value) && 'yes'}\`}|{(value || pick()) || <i>or</i>}|{(value ?? pick()) || <i>nullish</i>}|{(!value && pick()) || <i>and</i>}</p>
   }
   return <p>{value}</p>
 }
@@ -23,7 +23,7 @@ export function MarkupLocalFunctionReadBranchScope(props: { early: boolean; valu
     { name: 'fallback-module-value', props: { early: false } },
   ],
   expectedHtml: `
-    <p bf-s="test" bf="s12">
+    <p bf-s="test" bf="s15">
       <!--bf:s2-->
       <!--/-->|<!--bf-cond-start:s3-->
       <!--bf-cond-end:s3-->|<!--bf-cond-start:s4-->
@@ -31,7 +31,9 @@ export function MarkupLocalFunctionReadBranchScope(props: { early: boolean; valu
       <!--/-->|<!--bf:s8-->
       <!--/-->|<!--bf:s9-->
       <!--/-->|<!--bf:s10-->
-      <!--/-->|<!--bf:s11-->test:yes<!--/-->
+      <!--/-->|<!--bf:s11-->test:yes<!--/-->|<!--bf-cond-start:s12-->
+      <!--bf-cond-end:s12-->|<!--bf-cond-start:s13-->
+      <!--bf-cond-end:s13-->|<i bf-c="s14">and</i>
     </p>
   `,
 })
