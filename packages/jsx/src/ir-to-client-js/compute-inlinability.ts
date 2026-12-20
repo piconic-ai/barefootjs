@@ -863,13 +863,18 @@ function classifyConstantInitial(
   // staged-IR diagnostics (BF060/BF061) the relocate pass observed —
   // including the `ok: true` cases where a fallback rewrite happened
   // but didn't disqualify inlining.
-  const { ok, decisions } = isInlinableInTemplate(c.value, env)
+  const { ok, decisions, rewrittenValue } = isInlinableInTemplate(c.value, env)
   if (!ok) return { status: { kind: 'external-name' }, decisions }
 
+  // Keep the same hygienic prop reads in the static and CSR template paths.
+  const needsPropsAlias = env.templatePropsAlias && isFilterCount(c.parsed)
+  if (needsPropsAlias && decisions.some(decision => decision.action === 'fallback')) {
+    return { status: { kind: 'external-name' }, decisions }
+  }
   return {
     status: {
       kind: 'inlinable',
-      value: c.templateValue?.trim() ?? c.value.trim(),
+      value: needsPropsAlias ? rewrittenValue : c.templateValue?.trim() ?? c.value.trim(),
     },
     decisions,
   }

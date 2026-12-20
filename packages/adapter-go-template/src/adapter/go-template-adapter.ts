@@ -7187,7 +7187,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
 
     if (!support.supported) {
       this.state.errors.push({
-        code: 'BF102',
+        code: support.diagnostic ?? 'BF102',
         severity: 'error',
         message: `Condition not supported: ${trimmed}`,
         loc: this.makeLoc(),

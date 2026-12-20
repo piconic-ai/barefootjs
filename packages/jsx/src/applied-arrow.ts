@@ -108,20 +108,23 @@ function readsEnclosingFunction(node: ts.Node): boolean {
 }
 
 /**
- * Whether evaluating `node` again yields the same value and changes nothing:
- * it calls nothing but another applied zero-param arrow of the same kind,
- * constructs nothing (`new`), runs no tag function, builds no JSX, writes
+ * Whether evaluating `node` again yields the same value without side effects.
+ * Calls must apply another repeatable zero-parameter arrow or pass the caller's purity check.
+ * It constructs nothing (`new`), runs no tag function, builds no JSX, writes
  * nothing (`isWrite`), and reads no binding of the function it runs in
  * (`readsEnclosingFunction`). Reads, other operators and literals repeat.
  * Each node is visited once: an accepted call's verdict already covers its
  * body, so the walk does not descend into it again.
  */
-export function isRepeatableBody(node: ts.Node): boolean {
+export function isRepeatableBody(
+  node: ts.Node,
+  acceptsCall?: (call: ts.CallExpression) => boolean,
+): boolean {
   if (ts.isNewExpression(node) || ts.isTaggedTemplateExpression(node)) return false
   if (ts.isJsxElement(node) || ts.isJsxSelfClosingElement(node) || ts.isJsxFragment(node)) return false
   if (isWrite(node) || readsEnclosingFunction(node)) return false
-  if (ts.isCallExpression(node)) return isAppliedZeroParamArrow(node)
-  return forEachEvaluatedChild(node, child => (isRepeatableBody(child) ? undefined : true)) !== true
+  if (ts.isCallExpression(node) && !acceptsCall?.(node)) return isAppliedZeroParamArrow(node)
+  return forEachEvaluatedChild(node, child => (isRepeatableBody(child, acceptsCall) ? undefined : true)) !== true
 }
 
 /**
@@ -245,6 +248,14 @@ function scopeDeclarations(scope: ts.Node): ReadonlyMap<string, Mutability> | nu
   if (!recordStatementScope(scope, out) && !recordBindingScope(scope, out)) return null
   declarationsByScope.set(scope, out)
   return out
+}
+
+/** Whether an identifier in a parsed expression has a declaration in its own AST. */
+export function hasLexicalBinding(id: ts.Identifier): boolean {
+  for (let node: ts.Node | undefined = id.parent; node; node = node.parent) {
+    if (scopeDeclarations(node)?.has(id.text)) return true
+  }
+  return false
 }
 
 /**

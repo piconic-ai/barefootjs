@@ -16,15 +16,15 @@ import { isVisibleIn } from './types.ts'
 import type { AnalyzerContext } from './analyzer-context.ts'
 import { PROPS_PARAM } from './ir-to-client-js/utils.ts'
 import { buildPropAliasMap, isPropsAliasConst, templatePropReads } from './props-binding.ts'
-import { generatedPrefixSpellingSet } from './generated-name-spellings.ts'
+import { clientPropsAlias, generatedPrefixSpellingSet } from './generated-name-spellings.ts'
 import type {
   TemplatePrimitiveRegistry,
   TemplateCallAcceptor,
 } from './adapters/interface.ts'
-import { ARRAY_METHOD_NAMES, tsNodeToParsedExpr, type ParsedExpr } from './expression-parser.ts'
+import { ARRAY_METHOD_NAMES, evalBuiltinCalleeName, tsNodeToParsedExpr, type ParsedExpr } from './expression-parser.ts'
 import { prepareLoweringMatchers, type LoweringMatcher } from './lowering-registry.ts'
 import { identifierPattern } from './identifier-pattern.ts'
-import { isAppliedZeroParamArrow, isRepeatableBody } from './applied-arrow.ts'
+import { hasLexicalBinding, isAppliedZeroParamArrow, isRepeatableBody } from './applied-arrow.ts'
 
 export interface RelocateEnv {
   /**
@@ -71,6 +71,8 @@ export interface RelocateEnv {
    * to rewrite, but the property access *target* (`X`) might be.
    */
   propsObjectName: string | null
+  /** Capture-free spelling when the source uses the legacy props parameter name. */
+  templatePropsAlias?: string
   /** When true, unreachable refs are replaced with `undefined` / `[]`. */
   allowFallback: boolean
   /**
@@ -173,7 +175,7 @@ function classify(name: string, env: RelocateEnv): BindingKind {
  * the right side of a member expression (which are property names, not
  * free refs).
  */
-function collectFreeRefs(node: ts.Node): Map<string, ts.Identifier[]> {
+function collectFreeRefs(node: ts.Node, respectLexicalScope: boolean): Map<string, ts.Identifier[]> {
   const refs = new Map<string, ts.Identifier[]>()
   function visit(n: ts.Node, parent?: ts.Node): void {
     if (ts.isIdentifier(n)) {
@@ -183,6 +185,7 @@ function collectFreeRefs(node: ts.Node): Map<string, ts.Identifier[]> {
       if (parent && ts.isPropertyAssignment(parent) && parent.name === n) return
       // Skip: { X } — shorthand key (the value side IS a ref though)
       if (parent && ts.isShorthandPropertyAssignment(parent) && parent.name === n) return
+      if (respectLexicalScope && hasLexicalBinding(n)) return
       const list = refs.get(n.text) ?? []
       list.push(n)
       refs.set(n.text, list)
@@ -205,8 +208,9 @@ function collectFreeRefs(node: ts.Node): Map<string, ts.Identifier[]> {
  * by the caller-facing name (#2524 CSR half), not the local binding.
  */
 function propTemplateSpelling(env: RelocateEnv, name: string): string {
-  if (env.propsObjectName !== null && name === env.propsObjectName) return PROPS_PARAM
-  return env.propTemplateReads?.get(name) ?? `${PROPS_PARAM}.${env.propSourceNames.get(name) ?? name}`
+  const props = env.templatePropsAlias ?? PROPS_PARAM
+  if (env.propsObjectName !== null && name === env.propsObjectName) return props
+  return env.propTemplateReads?.get(name) ?? `${props}.${env.propSourceNames.get(name) ?? name}`
 }
 
 /**
@@ -398,7 +402,7 @@ export function relocate(
   // Identify free references. Prefer AST when available (precise);
   // fall back to a name-by-name word-boundary scan against `bindings`.
   const refs = exprNode
-    ? collectFreeRefs(exprNode)
+    ? collectFreeRefs(exprNode, !!env.clientTemplateProps && filterCountCall(exprNode) !== null)
     : scanRefsByName(expr, env.bindings)
 
   const decisions: RelocateDecision[] = []
@@ -460,16 +464,16 @@ export function isInlinableInTemplate(
   const valueNode = parseExpressionNode(value)
   const r = relocate(value, valueNode, 'init', 'template', env)
   if (!r.ok) return { ok: false, rewrittenValue: r.text, decisions: r.decisions }
-  const filter = env.clientTemplateProps && filterCountCall(valueNode)
+  const filter = env.clientTemplateProps ? filterCountCall(valueNode) : null
   if (filter && !isClientTemplateValueCall(filter, env)) {
     return { ok: false, rewrittenValue: r.text, decisions: r.decisions }
   }
 
   if (valueNode) {
-    if (hasCallWithBridgedArg(valueNode, r.decisions, env)) {
+    if (hasCallWithBridgedArg(valueNode, r.decisions, env, filter?.arguments[0])) {
       return { ok: false, rewrittenValue: r.text, decisions: r.decisions }
     }
-    if (hasZeroArgCall(valueNode, env)) {
+    if (hasZeroArgCall(valueNode, env, filter?.arguments[0])) {
       // Zero-arg calls (`readItems()`, `count()`) read runtime state.
       // Inlining them runs the call at template-eval time when the
       // surrounding scope (init body) hasn't yet provided whatever the
@@ -490,9 +494,9 @@ export function isInlinableInTemplate(
 }
 
 /** The callback call in an inline filter count, which needs a repeatability check even without bridged arguments. */
-function filterCountCall(value: ts.Expression | null): ts.CallExpression | null {
+function filterCountCall(value: ts.Node | null): ts.CallExpression | null {
   if (!value) return null
-  const member = unwrapParens(value)
+  const member = ts.isParenthesizedExpression(value) ? unwrapParens(value.expression) : value
   if (!ts.isPropertyAccessExpression(member) || member.name.text !== 'length') return null
   const call = unwrapParens(member.expression)
   if (!ts.isCallExpression(call) || methodCallParts(call)?.[1] !== 'filter' || call.arguments.length === 0) return null
@@ -715,18 +719,30 @@ function isClientTemplateValueCall(call: ts.CallExpression, env: RelocateEnv): b
   if (!parts) return false
   const [receiver, method] = parts
   if (method === 'max' && ts.isIdentifier(receiver) && receiver.text === 'Math' && !env.bindings.has('Math')) {
-    return call.arguments.every(isRepeatableBody)
+    return call.arguments.every(arg => isRepeatableBody(arg))
   }
   if (method === 'toUpperCase') return call.arguments.length === 0 && isClientTemplateString(receiver, env)
   return method === 'filter' && clientTemplateProp(receiver, env)?.type.kind === 'array' &&
-    isRepeatableFilter(call.arguments)
+    isRepeatableFilter(call.arguments, env)
 }
 
-function isRepeatableFilter(args: readonly ts.Expression[]): boolean {
+/** The JS template can keep an async arrow whose body has no effects or suspension. */
+function isRepeatableFilter(args: readonly ts.Expression[], env: RelocateEnv): boolean {
   if (args.length !== 1) return false
   const callback = unwrapParens(args[0])
-  return ts.isArrowFunction(callback) && callback.modifiers === undefined && !ts.isBlock(callback.body) &&
-    callback.parameters.every(param => ts.isIdentifier(param.name) && !param.initializer) && isRepeatableBody(callback.body)
+  if (!ts.isArrowFunction(callback) && !ts.isFunctionExpression(callback)) return false
+  const repeatableForm = ts.isArrowFunction(callback) ? !ts.isBlock(callback.body) : callback.asteriskToken !== undefined
+  return repeatableForm &&
+    callback.parameters.every(param => ts.isIdentifier(param.name) && !param.initializer) &&
+    isRepeatableBody(callback.body, call => isGlobalEvaluatorCall(call, env))
+}
+
+/** Calls the predicate evaluator recognizes, with the callee resolved in the authored scope. */
+function isGlobalEvaluatorCall(call: ts.CallExpression, env: RelocateEnv): boolean {
+  const callee = unwrapParens(call.expression)
+  const root = ts.isPropertyAccessExpression(callee) ? unwrapParens(callee.expression) : callee
+  return ts.isIdentifier(root) && !env.bindings.has(root.text) && !hasLexicalBinding(root) &&
+    !call.arguments.some(ts.isSpreadElement) && evalBuiltinCalleeName(tsNodeToParsedExpr(callee)) !== null
 }
 
 /**
@@ -875,6 +891,7 @@ function hasCallWithBridgedArg(
   node: ts.Node,
   decisions: RelocateDecision[],
   env: RelocateEnv,
+  checkedPredicate: ts.Expression | undefined,
 ): boolean {
   const bridged = new Set<string>()
   for (const d of decisions) {
@@ -884,7 +901,7 @@ function hasCallWithBridgedArg(
 
   let found = false
   function visit(n: ts.Node): void {
-    if (found) return
+    if (found || n === checkedPredicate) return
     if (ts.isCallExpression(n) || ts.isNewExpression(n)) {
       // If the adapter accepts this call as a template primitive, the
       // bridged-arg risk doesn't apply to *this* call — but nested calls
@@ -915,10 +932,10 @@ function hasCallWithBridgedArg(
  * scope. Mirrors the `/\b\w+\(\)/` regex the legacy CSR re-promotion
  * path used.
  */
-function hasZeroArgCall(node: ts.Node, env: RelocateEnv): boolean {
+function hasZeroArgCall(node: ts.Node, env: RelocateEnv, checkedPredicate: ts.Expression | undefined): boolean {
   let found = false
   function visit(n: ts.Node): void {
-    if (found) return
+    if (found || n === checkedPredicate) return
     if (ts.isCallExpression(n) && n.arguments.length === 0) {
       // Adapter-accepted callees (e.g. `Date.now`, `Math.random` if the
       // adapter chose to promise SSR↔CSR equivalence) bypass the zero-arg
@@ -1018,7 +1035,8 @@ const RESERVED_WORDS = new Set([
  * declaration in source order wins.
  */
 export function buildRelocateEnv(ctx: AnalyzerContext): RelocateEnv {
-  return buildRelocateEnvFromFields({
+  const reservedSpellings = generatedPrefixSpellingSet(ctx.sourceFile)
+  const env = buildRelocateEnvFromFields({
     imports: ctx.imports,
     localFunctions: ctx.localFunctions,
     localConstants: ctx.localConstants,
@@ -1026,8 +1044,10 @@ export function buildRelocateEnv(ctx: AnalyzerContext): RelocateEnv {
     propsObjectName: ctx.propsObjectName,
     signals: ctx.signals,
     memos: ctx.memos,
-    reservedSpellings: generatedPrefixSpellingSet(ctx.sourceFile),
+    reservedSpellings,
   })
+  env.templatePropsAlias = clientPropsAlias(reservedSpellings)
+  return env
 }
 
 /**
@@ -1048,7 +1068,9 @@ export function buildRelocateEnvFromIR(
     acceptsTemplateCall?: TemplateCallAcceptor
   },
 ): RelocateEnv {
-  const env = buildRelocateEnvFromFields({ ...metadata, reservedSpellings: new Set(metadata.generatedNameSpellings ?? []) })
+  const reservedSpellings = new Set(metadata.generatedNameSpellings ?? [])
+  const env = buildRelocateEnvFromFields({ ...metadata, reservedSpellings })
+  env.templatePropsAlias = clientPropsAlias(reservedSpellings)
   if (options?.templatePrimitives) env.templatePrimitives = options.templatePrimitives
   if (options?.acceptsTemplateCall) env.acceptsTemplateCall = options.acceptsTemplateCall
   // Bind every registered LoweringPlugin (built-in + userland, #2057) to
@@ -1081,7 +1103,7 @@ interface EnvFields {
   propsObjectName: string | null
   signals: AnalyzerContext['signals']
   memos: AnalyzerContext['memos']
-  /** The source file's `__bf_` spellings a template prop parameter avoids (`templatePropReads`). */
+  /** Authored spellings that template prop parameters and aliases must avoid. */
   reservedSpellings?: ReadonlySet<string>
 }
 
@@ -1195,7 +1217,8 @@ function buildRelocateEnvFromFields(src: EnvFields): RelocateEnv {
  * classifies as a prop.
  */
 function propTemplateReadsFor(src: EnvFields, bindings: ReadonlyMap<string, BindingKind>): Map<string, string> {
-  const reads = templatePropReads(src, src.reservedSpellings ?? new Set())
+  const reservedSpellings = src.reservedSpellings ?? new Set<string>()
+  const reads = templatePropReads(src, reservedSpellings, clientPropsAlias(reservedSpellings))
   for (const name of reads.keys()) {
     if (bindings.get(name) !== 'prop') reads.delete(name)
   }
