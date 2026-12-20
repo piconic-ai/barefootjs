@@ -97,7 +97,6 @@ export const renderDivergences: RenderDivergences = {
   'body-statement-write-child-prop': { limitation: 'init-statement-mutation-unrun-on-server' },
   // A method call on a module array-literal const reads the const as an
   // unbound template variable.
-  'module-const-array-method-call': { limitation: 'module-const-array-method-call' },
   // Markup reading, without calling it, a local function named like a typed
   // prop the body never binds: the template reads the prop of that name.
   'markup-local-function-read-named-like-prop': { limitation: 'local-function-read-named-like-prop' },
@@ -187,8 +186,6 @@ export const renderDivergences: RenderDivergences = {
   // the `undef-null-*` fixtures used to sit here: the runtime held
   // `undefined` and `null` as one nil. It now carries `$BarefootJS::UNDEF`
   // apart from `undef` (#3848 U5), so each renders like Hono.
-  // A default assigning an earlier binding (`b = (a = 2)`) never runs.
-  'destructure-default-earlier-assignment': { limitation: 'destructure-default-assigns-earlier-binding' },
   // A `null` / `undefined` `style` object property renders `color:` with
   // an empty value instead of being dropped.
   'style-object-nil-property': { limitation: 'style-object-nil-property' },

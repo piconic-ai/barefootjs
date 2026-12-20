@@ -725,6 +725,7 @@ export function buildMetadata(
     effects: ctx.effects,
     onMounts: ctx.onMounts,
     initStatements: ctx.initStatements,
+    destructureDefaultWrites: ctx.destructureDefaultWrites,
     moduleWriteStatements: ctx.moduleWriteStatements,
     imports: ctx.imports,
     // `templateImports` is the raw import list adapters consider for SSR

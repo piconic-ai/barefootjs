@@ -352,12 +352,6 @@
               ]
             },
             {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            },
-            {
               "fixture": "module-const-array-spread-unresolved",
               "limitations": [
                 "unbound-name"
@@ -749,12 +743,6 @@
               "fixture": "map-opaque-projection",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
               ]
             },
             {
@@ -1197,12 +1185,6 @@
               "fixture": "map-opaque-projection",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
               ]
             },
             {
@@ -1666,12 +1648,6 @@
               ]
             },
             {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            },
-            {
               "fixture": "module-const-array-spread-unresolved",
               "limitations": [
                 "unbound-name"
@@ -2099,12 +2075,6 @@
               "fixture": "map-opaque-projection",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
               ]
             },
             {
@@ -2508,12 +2478,6 @@
               ]
             },
             {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            },
-            {
               "fixture": "module-const-array-spread-unresolved",
               "limitations": [
                 "unbound-name"
@@ -2941,12 +2905,6 @@
               "fixture": "map-opaque-projection",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
               ]
             },
             {
@@ -3374,12 +3332,6 @@
               ]
             },
             {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            },
-            {
               "fixture": "module-const-array-spread-unresolved",
               "limitations": [
                 "unbound-name"
@@ -3780,12 +3732,6 @@
               ]
             },
             {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            },
-            {
               "fixture": "module-const-array-spread-unresolved",
               "limitations": [
                 "unbound-name"
@@ -4040,12 +3986,6 @@
               ]
             },
             {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            },
-            {
               "fixture": "module-const-arrow-helper",
               "limitations": [
                 "module-scope-helper-call"
@@ -4143,12 +4083,6 @@
               "fixture": "map-opaque-projection",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
               ]
             },
             {
@@ -4261,12 +4195,6 @@
               "fixture": "map-opaque-projection",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
               ]
             },
             {
@@ -4508,12 +4436,6 @@
               ]
             },
             {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            },
-            {
               "fixture": "module-const-arrow-helper",
               "limitations": [
                 "module-scope-helper-call"
@@ -4638,12 +4560,6 @@
               ]
             },
             {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            },
-            {
               "fixture": "module-const-arrow-helper",
               "limitations": [
                 "module-scope-helper-call"
@@ -4741,12 +4657,6 @@
               "fixture": "map-opaque-projection",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
               ]
             },
             {
@@ -4874,12 +4784,6 @@
               ]
             },
             {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            },
-            {
               "fixture": "module-const-arrow-helper",
               "limitations": [
                 "module-scope-helper-call"
@@ -4998,12 +4902,6 @@
               ]
             },
             {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            },
-            {
               "fixture": "module-const-arrow-helper",
               "limitations": [
                 "module-scope-helper-call"
@@ -5101,12 +4999,6 @@
               "fixture": "map-opaque-projection",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
               ]
             },
             {
@@ -5211,6 +5103,12 @@
               "limitations": [
                 "body-statement-write-read-as-declared"
               ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
             }
           ]
         },
@@ -5292,6 +5190,12 @@
               "fixture": "destructure-default-body-mutated-memo",
               "limitations": [
                 "body-statement-write-read-as-declared"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
               ]
             },
             {
@@ -5749,6 +5653,12 @@
               ]
             },
             {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
               "fixture": "destructure-default-spread-method-memo",
               "limitations": [
                 "array-literal-element-spread"
@@ -6182,6 +6092,12 @@
               "fixture": "destructure-default-body-mutated-memo",
               "limitations": [
                 "body-statement-write-read-as-declared"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
               ]
             },
             {
@@ -6663,6 +6579,12 @@
               ]
             },
             {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
               "fixture": "destructure-default-spread-method-memo",
               "limitations": [
                 "array-literal-element-spread"
@@ -7135,6 +7057,12 @@
               ]
             },
             {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
               "fixture": "destructure-default-spread-method-memo",
               "limitations": [
                 "array-literal-element-spread"
@@ -7595,6 +7523,12 @@
               ]
             },
             {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
               "fixture": "destructure-default-spread-method-memo",
               "limitations": [
                 "array-literal-element-spread"
@@ -8046,6 +7980,12 @@
               "fixture": "destructure-default-body-mutated-memo",
               "limitations": [
                 "body-statement-write-read-as-declared"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
               ]
             },
             {
@@ -8521,6 +8461,12 @@
               ]
             },
             {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
               "fixture": "destructure-default-spread-method-memo",
               "limitations": [
                 "array-literal-element-spread"
@@ -8975,6 +8921,12 @@
               ]
             },
             {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
               "fixture": "destructure-default-spread-method-memo",
               "limitations": [
                 "array-literal-element-spread"
@@ -9394,6 +9346,30 @@
               "limitations": [
                 "body-statement-write-read-as-declared"
               ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
             }
           ]
         },
@@ -9455,6 +9431,24 @@
             },
             {
               "fixture": "destructure-default-earlier-assignment",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
               "limitations": [
                 "destructure-default-assigns-earlier-binding"
               ]
@@ -9831,6 +9825,24 @@
             },
             {
               "fixture": "destructure-default-earlier-assignment",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
               "limitations": [
                 "destructure-default-assigns-earlier-binding"
               ]
@@ -10219,6 +10231,24 @@
             },
             {
               "fixture": "destructure-default-earlier-assignment",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
               "limitations": [
                 "destructure-default-assigns-earlier-binding"
               ]
@@ -10708,6 +10738,24 @@
               ]
             },
             {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
               "fixture": "destructure-default-param-inlined-const-identity",
               "limitations": [
                 "array-equality-through-inlined-const"
@@ -11096,6 +11144,24 @@
               ]
             },
             {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
               "fixture": "destructure-default-param-inlined-const-identity",
               "limitations": [
                 "array-equality-through-inlined-const"
@@ -11461,6 +11527,24 @@
             },
             {
               "fixture": "destructure-default-earlier-assignment",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
               "limitations": [
                 "destructure-default-assigns-earlier-binding"
               ]
@@ -11842,6 +11926,24 @@
               ]
             },
             {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
               "fixture": "destructure-default-param-inlined-const-identity-reads",
               "limitations": [
                 "array-self-equality"
@@ -12218,6 +12320,24 @@
               ]
             },
             {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
               "fixture": "destructure-default-param-inlined-const-identity",
               "limitations": [
                 "array-equality-through-inlined-const"
@@ -12589,6 +12709,24 @@
             },
             {
               "fixture": "destructure-default-earlier-assignment",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
               "limitations": [
                 "destructure-default-assigns-earlier-binding"
               ]
@@ -12985,6 +13123,18 @@
               ]
             },
             {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
               "fixture": "format-date",
               "limitations": [
                 "authored-format-date-call"
@@ -13160,6 +13310,18 @@
               "fixture": "destructure-default-body-mutated-memo",
               "limitations": [
                 "body-statement-write-read-as-declared"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
               ]
             },
             {
@@ -14238,6 +14400,18 @@
               "fixture": "destructure-default-body-mutated-memo",
               "limitations": [
                 "body-statement-write-read-as-declared"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
               ]
             },
             {
@@ -15346,6 +15520,18 @@
               "fixture": "destructure-default-body-mutated-memo",
               "limitations": [
                 "body-statement-write-read-as-declared"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
               ]
             },
             {
@@ -16625,6 +16811,18 @@
               ]
             },
             {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
               "fixture": "destructure-default-param-inlined-const-identity-reads",
               "limitations": [
                 "array-self-equality"
@@ -17718,6 +17916,18 @@
               "fixture": "destructure-default-body-mutated-memo",
               "limitations": [
                 "body-statement-write-read-as-declared"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
               ]
             },
             {
@@ -18805,6 +19015,18 @@
               ]
             },
             {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
               "fixture": "destructure-default-param-inlined-const-identity-reads",
               "limitations": [
                 "array-self-equality"
@@ -19880,6 +20102,18 @@
               "fixture": "destructure-default-body-mutated-memo",
               "limitations": [
                 "body-statement-write-read-as-declared"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
               ]
             },
             {
@@ -20961,6 +21195,18 @@
               ]
             },
             {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
               "fixture": "destructure-default-param-inlined-const-identity-reads",
               "limitations": [
                 "array-self-equality"
@@ -22036,6 +22282,18 @@
               "fixture": "destructure-default-body-mutated-memo",
               "limitations": [
                 "body-statement-write-read-as-declared"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
               ]
             },
             {
@@ -22994,6 +23252,12 @@
         "hono": {
           "gaps": [
             {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
               "fixture": "format-date",
               "limitations": [
                 "authored-format-date-call"
@@ -23025,6 +23289,12 @@
               "fixture": "data-table-selection-demo",
               "limitations": [
                 "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
               ]
             },
             {
@@ -23176,6 +23446,12 @@
               ]
             },
             {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
               "fixture": "filter-predicate-shape-loop",
               "limitations": [
                 "unlowerable-loop-filter-predicate"
@@ -23315,6 +23591,12 @@
               "fixture": "children-read-into-state-shadow-transform",
               "limitations": [
                 "template-time-children-read-into-state"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
               ]
             },
             {
@@ -23490,6 +23772,12 @@
               ]
             },
             {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
               "fixture": "filter-predicate-shape-loop",
               "limitations": [
                 "unlowerable-loop-filter-predicate"
@@ -23656,6 +23944,12 @@
               ]
             },
             {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
               "fixture": "filter-predicate-shape-loop",
               "limitations": [
                 "unlowerable-loop-filter-predicate"
@@ -23801,6 +24095,12 @@
               "fixture": "child-undeclared-prop-whole-props-spread",
               "limitations": [
                 "whole-props-spread-undeclared-prop"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
               ]
             },
             {
@@ -23970,6 +24270,12 @@
               ]
             },
             {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
               "fixture": "filter-predicate-shape-loop",
               "limitations": [
                 "unlowerable-loop-filter-predicate"
@@ -24136,6 +24442,12 @@
               ]
             },
             {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
               "fixture": "filter-predicate-shape-loop",
               "limitations": [
                 "unlowerable-loop-filter-predicate"
@@ -24281,6 +24593,12 @@
               "fixture": "child-undeclared-prop-whole-props-spread",
               "limitations": [
                 "whole-props-spread-undeclared-prop"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
               ]
             },
             {
@@ -24540,6 +24858,30 @@
               "fixture": "destructure-default-body-mutated-memo",
               "limitations": [
                 "body-statement-write-read-as-declared"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
               ]
             },
             {
@@ -24830,6 +25172,24 @@
             },
             {
               "fixture": "destructure-default-earlier-assignment",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
               "limitations": [
                 "destructure-default-assigns-earlier-binding"
               ]
@@ -25144,12 +25504,6 @@
               "fixture": "module-const-alias-identity",
               "limitations": [
                 "array-self-equality"
-              ]
-            },
-            {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
               ]
             },
             {
@@ -26363,6 +26717,24 @@
               ]
             },
             {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
               "fixture": "destructure-default-param-inlined-const-identity-reads",
               "limitations": [
                 "array-self-equality"
@@ -26648,12 +27020,6 @@
               "fixture": "module-const-alias-identity",
               "limitations": [
                 "array-self-equality"
-              ]
-            },
-            {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
               ]
             },
             {
@@ -27915,6 +28281,24 @@
               ]
             },
             {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
               "fixture": "destructure-default-param-inlined-const-identity",
               "limitations": [
                 "array-equality-through-inlined-const"
@@ -28380,12 +28764,6 @@
               "fixture": "module-const-alias-identity",
               "limitations": [
                 "array-self-equality"
-              ]
-            },
-            {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
               ]
             },
             {
@@ -29923,6 +30301,24 @@
               ]
             },
             {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
               "fixture": "destructure-default-param-inlined-const-identity",
               "limitations": [
                 "array-equality-through-inlined-const"
@@ -30232,12 +30628,6 @@
               "fixture": "module-const-alias-identity",
               "limitations": [
                 "array-self-equality"
-              ]
-            },
-            {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
               ]
             },
             {
@@ -31469,6 +31859,24 @@
               ]
             },
             {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
               "fixture": "destructure-default-param-inlined-const-identity",
               "limitations": [
                 "array-equality-through-inlined-const"
@@ -31778,12 +32186,6 @@
               "fixture": "module-const-alias-identity",
               "limitations": [
                 "array-self-equality"
-              ]
-            },
-            {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
               ]
             },
             {
@@ -33009,6 +33411,24 @@
               ]
             },
             {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
               "fixture": "destructure-default-param-inlined-const-identity-reads",
               "limitations": [
                 "array-self-equality"
@@ -33294,12 +33714,6 @@
               "fixture": "module-const-alias-identity",
               "limitations": [
                 "array-self-equality"
-              ]
-            },
-            {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
               ]
             },
             {
@@ -34543,6 +34957,24 @@
               ]
             },
             {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
               "fixture": "destructure-default-param-inlined-const-identity-reads",
               "limitations": [
                 "array-self-equality"
@@ -34840,12 +35272,6 @@
               "fixture": "module-const-alias-identity",
               "limitations": [
                 "array-self-equality"
-              ]
-            },
-            {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
               ]
             },
             {
@@ -36047,6 +36473,24 @@
               ]
             },
             {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
               "fixture": "destructure-default-param-inlined-const-identity",
               "limitations": [
                 "array-equality-through-inlined-const"
@@ -36356,12 +36800,6 @@
               "fixture": "module-const-alias-identity",
               "limitations": [
                 "array-self-equality"
-              ]
-            },
-            {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
               ]
             },
             {
@@ -37581,6 +38019,24 @@
               ]
             },
             {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
               "fixture": "destructure-default-param-inlined-const-identity-reads",
               "limitations": [
                 "array-self-equality"
@@ -37878,12 +38334,6 @@
               "fixture": "module-const-alias-identity",
               "limitations": [
                 "array-self-equality"
-              ]
-            },
-            {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
               ]
             },
             {
@@ -39512,6 +39962,30 @@
               ]
             },
             {
+              "fixture": "destructure-default-earlier-assignment",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
               "fixture": "format-date",
               "limitations": [
                 "authored-format-date-call"
@@ -39709,6 +40183,24 @@
             },
             {
               "fixture": "destructure-default-earlier-assignment",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
               "limitations": [
                 "destructure-default-assigns-earlier-binding"
               ]
@@ -39939,12 +40431,6 @@
               "fixture": "module-const-alias-identity",
               "limitations": [
                 "array-self-equality"
-              ]
-            },
-            {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
               ]
             },
             {
@@ -40882,6 +41368,24 @@
               ]
             },
             {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
               "fixture": "destructure-default-param-inlined-const-identity-reads",
               "limitations": [
                 "array-self-equality"
@@ -41095,12 +41599,6 @@
               "fixture": "module-const-alias-identity",
               "limitations": [
                 "array-self-equality"
-              ]
-            },
-            {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
               ]
             },
             {
@@ -42098,6 +42596,24 @@
               ]
             },
             {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
               "fixture": "destructure-default-param-inlined-const-identity",
               "limitations": [
                 "array-equality-through-inlined-const"
@@ -42395,12 +42911,6 @@
               "fixture": "module-const-alias-identity",
               "limitations": [
                 "array-self-equality"
-              ]
-            },
-            {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
               ]
             },
             {
@@ -43632,6 +44142,24 @@
               ]
             },
             {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
               "fixture": "destructure-default-param-inlined-const-identity",
               "limitations": [
                 "array-equality-through-inlined-const"
@@ -43857,12 +44385,6 @@
               "fixture": "module-const-alias-identity",
               "limitations": [
                 "array-self-equality"
-              ]
-            },
-            {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
               ]
             },
             {
@@ -44824,6 +45346,24 @@
               ]
             },
             {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
               "fixture": "destructure-default-param-inlined-const-identity",
               "limitations": [
                 "array-equality-through-inlined-const"
@@ -45049,12 +45589,6 @@
               "fixture": "module-const-alias-identity",
               "limitations": [
                 "array-self-equality"
-              ]
-            },
-            {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
               ]
             },
             {
@@ -46010,6 +46544,24 @@
               ]
             },
             {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
               "fixture": "destructure-default-param-inlined-const-identity-reads",
               "limitations": [
                 "array-self-equality"
@@ -46223,12 +46775,6 @@
               "fixture": "module-const-alias-identity",
               "limitations": [
                 "array-self-equality"
-              ]
-            },
-            {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
               ]
             },
             {
@@ -47208,6 +47754,24 @@
               ]
             },
             {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
               "fixture": "destructure-default-param-inlined-const-identity-reads",
               "limitations": [
                 "array-self-equality"
@@ -47421,12 +47985,6 @@
               "fixture": "module-const-alias-identity",
               "limitations": [
                 "array-self-equality"
-              ]
-            },
-            {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
               ]
             },
             {
@@ -48370,6 +48928,24 @@
               ]
             },
             {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
               "fixture": "destructure-default-param-inlined-const-identity",
               "limitations": [
                 "array-equality-through-inlined-const"
@@ -48595,12 +49171,6 @@
               "fixture": "module-const-alias-identity",
               "limitations": [
                 "array-self-equality"
-              ]
-            },
-            {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
               ]
             },
             {
@@ -49544,6 +50114,24 @@
               ]
             },
             {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
               "fixture": "destructure-default-param-inlined-const-identity-reads",
               "limitations": [
                 "array-self-equality"
@@ -49757,12 +50345,6 @@
               "fixture": "module-const-alias-identity",
               "limitations": [
                 "array-self-equality"
-              ]
-            },
-            {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
               ]
             },
             {
@@ -50595,6 +51177,30 @@
               ]
             },
             {
+              "fixture": "destructure-default-earlier-assignment",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
               "fixture": "spread-closed-rest-repeated-after-bag",
               "limitations": [
                 "closed-rest-repeated"
@@ -50654,6 +51260,24 @@
             },
             {
               "fixture": "destructure-default-earlier-assignment",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
               "limitations": [
                 "destructure-default-assigns-earlier-binding"
               ]
@@ -50850,6 +51474,24 @@
             },
             {
               "fixture": "destructure-default-earlier-assignment",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
               "limitations": [
                 "destructure-default-assigns-earlier-binding"
               ]
@@ -51094,6 +51736,24 @@
             },
             {
               "fixture": "destructure-default-earlier-assignment",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
               "limitations": [
                 "destructure-default-assigns-earlier-binding"
               ]
@@ -51415,6 +52075,24 @@
               ]
             },
             {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
               "fixture": "destructure-default-param-inlined-const-identity",
               "limitations": [
                 "array-equality-through-inlined-const"
@@ -51635,6 +52313,24 @@
               ]
             },
             {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
               "fixture": "destructure-default-param-inlined-const-identity",
               "limitations": [
                 "array-equality-through-inlined-const"
@@ -51832,6 +52528,24 @@
             },
             {
               "fixture": "destructure-default-earlier-assignment",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
               "limitations": [
                 "destructure-default-assigns-earlier-binding"
               ]
@@ -52057,6 +52771,24 @@
               ]
             },
             {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
               "fixture": "destructure-default-param-shared-module-const",
               "limitations": [
                 "array-self-equality"
@@ -52259,6 +52991,24 @@
               ]
             },
             {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
               "fixture": "destructure-default-param-inlined-const-identity",
               "limitations": [
                 "array-equality-through-inlined-const"
@@ -52456,6 +53206,24 @@
             },
             {
               "fixture": "destructure-default-earlier-assignment",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
               "limitations": [
                 "destructure-default-assigns-earlier-binding"
               ]
@@ -52737,6 +53505,30 @@
               ]
             },
             {
+              "fixture": "destructure-default-earlier-assignment",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
               "fixture": "jsx-element-prop-array",
               "limitations": [
                 "jsx-wrapped-in-non-children-prop"
@@ -52964,6 +53756,24 @@
             },
             {
               "fixture": "destructure-default-earlier-assignment",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
               "limitations": [
                 "destructure-default-assigns-earlier-binding"
               ]
@@ -54120,6 +54930,24 @@
             },
             {
               "fixture": "destructure-default-earlier-assignment",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
               "limitations": [
                 "destructure-default-assigns-earlier-binding"
               ]
@@ -55288,6 +56116,24 @@
             },
             {
               "fixture": "destructure-default-earlier-assignment",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
               "limitations": [
                 "destructure-default-assigns-earlier-binding"
               ]
@@ -56809,6 +57655,24 @@
               ]
             },
             {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
               "fixture": "destructure-default-param-inlined-const-identity",
               "limitations": [
                 "array-equality-through-inlined-const"
@@ -57983,6 +58847,24 @@
               ]
             },
             {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
               "fixture": "destructure-default-param-inlined-const-identity",
               "limitations": [
                 "array-equality-through-inlined-const"
@@ -59151,6 +60033,24 @@
               ]
             },
             {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
               "fixture": "destructure-default-param-inlined-const-identity-reads",
               "limitations": [
                 "array-self-equality"
@@ -60313,6 +61213,24 @@
               ]
             },
             {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
               "fixture": "destructure-default-param-inlined-const-identity-reads",
               "limitations": [
                 "array-self-equality"
@@ -61464,6 +62382,24 @@
             },
             {
               "fixture": "destructure-default-earlier-assignment",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
               "limitations": [
                 "destructure-default-assigns-earlier-binding"
               ]
@@ -62626,6 +63562,24 @@
             },
             {
               "fixture": "destructure-default-earlier-assignment",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
               "limitations": [
                 "destructure-default-assigns-earlier-binding"
               ]
@@ -74206,35 +75160,11 @@
               "limitations": [
                 "derived-seed-filter-predicate"
               ]
-            },
-            {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
             }
           ]
         },
-        "erb": {
-          "gaps": [
-            {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            }
-          ]
-        },
-        "go-template": {
-          "gaps": [
-            {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            }
-          ]
-        },
+        "erb": {},
+        "go-template": {},
         "jinja": {
           "gaps": [
             {
@@ -74253,12 +75183,6 @@
               "fixture": "data-table-selection-demo",
               "limitations": [
                 "derived-seed-filter-predicate"
-              ]
-            },
-            {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
               ]
             }
           ]
@@ -74282,25 +75206,10 @@
               "limitations": [
                 "derived-seed-filter-predicate"
               ]
-            },
-            {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
             }
           ]
         },
-        "mojolicious": {
-          "gaps": [
-            {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            }
-          ]
-        },
+        "mojolicious": {},
         "pebble": {
           "gaps": [
             {
@@ -74319,12 +75228,6 @@
               "fixture": "data-table-selection-demo",
               "limitations": [
                 "derived-seed-filter-predicate"
-              ]
-            },
-            {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
               ]
             }
           ]
@@ -74348,25 +75251,10 @@
               "limitations": [
                 "derived-seed-filter-predicate"
               ]
-            },
-            {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
             }
           ]
         },
-        "xslate": {
-          "gaps": [
-            {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            }
-          ]
-        }
+        "xslate": {}
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
@@ -74477,12 +75365,6 @@
               ]
             },
             {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-local-array-relational",
               "limitations": [
                 "statement-body"
@@ -74550,12 +75432,6 @@
               "fixture": "map-opaque-projection",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
               ]
             },
             {
@@ -74632,12 +75508,6 @@
               "fixture": "map-opaque-projection",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
               ]
             },
             {
@@ -74735,12 +75605,6 @@
               ]
             },
             {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-local-array-relational",
               "limitations": [
                 "statement-body"
@@ -74835,12 +75699,6 @@
               ]
             },
             {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-local-array-relational",
               "limitations": [
                 "statement-body"
@@ -74908,12 +75766,6 @@
               "fixture": "map-opaque-projection",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
               ]
             },
             {
@@ -75011,12 +75863,6 @@
               ]
             },
             {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-local-array-relational",
               "limitations": [
                 "statement-body"
@@ -75111,12 +75957,6 @@
               ]
             },
             {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-local-array-relational",
               "limitations": [
                 "statement-body"
@@ -75184,12 +76024,6 @@
               "fixture": "map-opaque-projection",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
               ]
             },
             {
@@ -77145,6 +77979,12 @@
               "limitations": [
                 "component-const-render-reference"
               ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
             }
           ]
         },
@@ -77178,6 +78018,12 @@
               "fixture": "data-table-selection-demo",
               "limitations": [
                 "derived-seed-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
               ]
             },
             {
@@ -77299,6 +78145,12 @@
               ]
             },
             {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
               "fixture": "destructure-default-reads-signal",
               "limitations": [
                 "destructure-default-reads-component-state"
@@ -77408,6 +78260,12 @@
               "fixture": "component-const-render-direct-identity",
               "limitations": [
                 "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
               ]
             },
             {
@@ -77613,6 +78471,12 @@
               ]
             },
             {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
               "fixture": "destructure-default-reads-signal",
               "limitations": [
                 "destructure-default-reads-component-state"
@@ -77743,6 +78607,12 @@
               ]
             },
             {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
               "fixture": "destructure-default-reads-signal",
               "limitations": [
                 "destructure-default-reads-component-state"
@@ -77852,6 +78722,12 @@
               "fixture": "component-const-render-direct-identity",
               "limitations": [
                 "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
               ]
             },
             {
@@ -77991,6 +78867,12 @@
               ]
             },
             {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
               "fixture": "destructure-default-reads-signal",
               "limitations": [
                 "destructure-default-reads-component-state"
@@ -78121,6 +79003,12 @@
               ]
             },
             {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
               "fixture": "destructure-default-reads-signal",
               "limitations": [
                 "destructure-default-reads-component-state"
@@ -78236,6 +79124,12 @@
               "fixture": "component-const-render-direct-identity",
               "limitations": [
                 "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
               ]
             },
             {
@@ -78838,11 +79732,56 @@
     },
     "binary:=": {
       "cells": {
-        "hono": {},
+        "hono": {
+          "gaps": [
+            {
+              "fixture": "destructure-default-earlier-assignment",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            }
+          ]
+        },
         "blade": {
           "gaps": [
             {
               "fixture": "destructure-default-earlier-assignment",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
               "limitations": [
                 "destructure-default-assigns-earlier-binding"
               ]
@@ -78864,6 +79803,24 @@
               ]
             },
             {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
               "fixture": "module-const-iife-write-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -78875,6 +79832,24 @@
           "gaps": [
             {
               "fixture": "destructure-default-earlier-assignment",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
               "limitations": [
                 "destructure-default-assigns-earlier-binding"
               ]
@@ -78896,6 +79871,24 @@
               ]
             },
             {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
               "fixture": "module-const-iife-write-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -78907,6 +79900,24 @@
           "gaps": [
             {
               "fixture": "destructure-default-earlier-assignment",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
               "limitations": [
                 "destructure-default-assigns-earlier-binding"
               ]
@@ -78928,6 +79939,24 @@
               ]
             },
             {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
               "fixture": "module-const-iife-write-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -78939,6 +79968,24 @@
           "gaps": [
             {
               "fixture": "destructure-default-earlier-assignment",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
               "limitations": [
                 "destructure-default-assigns-earlier-binding"
               ]
@@ -78960,6 +80007,24 @@
               ]
             },
             {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
               "fixture": "module-const-iife-write-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -78971,6 +80036,24 @@
           "gaps": [
             {
               "fixture": "destructure-default-earlier-assignment",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
               "limitations": [
                 "destructure-default-assigns-earlier-binding"
               ]
@@ -78991,7 +80074,7 @@
       },
       "example": {
         "fixture": "destructure-default-earlier-assignment",
-        "description": "A destructure default reading an earlier binding kept as a local reads that local (earlier-assignment)",
+        "description": "A later default reads the value assigned to an earlier binding",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/destructure-default-earlier-assignment.ts",
         "code": "a = 2"
       }
@@ -82963,6 +84046,24 @@
               ]
             },
             {
+              "fixture": "destructure-default-earlier-assignment",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
               "fixture": "spread-closed-rest-both-cases-later-write",
               "limitations": [
                 "closed-rest-both-cases-later-write"
@@ -83046,6 +84147,18 @@
             },
             {
               "fixture": "destructure-default-earlier-assignment",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
               "limitations": [
                 "destructure-default-assigns-earlier-binding"
               ]
@@ -83512,6 +84625,18 @@
             },
             {
               "fixture": "destructure-default-earlier-assignment",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
               "limitations": [
                 "destructure-default-assigns-earlier-binding"
               ]
@@ -83990,6 +85115,18 @@
             },
             {
               "fixture": "destructure-default-earlier-assignment",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
               "limitations": [
                 "destructure-default-assigns-earlier-binding"
               ]
@@ -84533,6 +85670,18 @@
               ]
             },
             {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
               "fixture": "fill-unsupported",
               "limitations": [
                 "array-fill"
@@ -85023,6 +86172,18 @@
               ]
             },
             {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
               "fixture": "fill-unsupported",
               "limitations": [
                 "array-fill"
@@ -85502,6 +86663,18 @@
             },
             {
               "fixture": "destructure-default-earlier-assignment",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
               "limitations": [
                 "destructure-default-assigns-earlier-binding"
               ]
@@ -86009,6 +87182,18 @@
               ]
             },
             {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
               "fixture": "fill-unsupported",
               "limitations": [
                 "array-fill"
@@ -86493,6 +87678,18 @@
               ]
             },
             {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
               "fixture": "fill-unsupported",
               "limitations": [
                 "array-fill"
@@ -86960,6 +88157,18 @@
             },
             {
               "fixture": "destructure-default-earlier-assignment",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
               "limitations": [
                 "destructure-default-assigns-earlier-binding"
               ]
@@ -87470,6 +88679,12 @@
               ]
             },
             {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
               "fixture": "format-date",
               "limitations": [
                 "authored-format-date-call"
@@ -87633,6 +88848,12 @@
               "fixture": "destructure-default-body-mutated-memo",
               "limitations": [
                 "body-statement-write-read-as-declared"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
               ]
             },
             {
@@ -87831,12 +89052,6 @@
               "fixture": "module-const-alias-identity",
               "limitations": [
                 "array-self-equality"
-              ]
-            },
-            {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
               ]
             },
             {
@@ -88486,6 +89701,12 @@
               ]
             },
             {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
               "fixture": "destructure-default-param-inlined-const-identity-reads",
               "limitations": [
                 "array-self-equality"
@@ -88669,12 +89890,6 @@
               "fixture": "module-const-alias-identity",
               "limitations": [
                 "array-self-equality"
-              ]
-            },
-            {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
               ]
             },
             {
@@ -89372,6 +90587,12 @@
               ]
             },
             {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
               "fixture": "destructure-default-param-inlined-const-identity",
               "limitations": [
                 "array-equality-through-inlined-const"
@@ -89633,12 +90854,6 @@
               "fixture": "module-const-alias-identity",
               "limitations": [
                 "array-self-equality"
-              ]
-            },
-            {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
               ]
             },
             {
@@ -90576,6 +91791,12 @@
               ]
             },
             {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
               "fixture": "destructure-default-param-inlined-const-identity",
               "limitations": [
                 "array-equality-through-inlined-const"
@@ -90771,12 +91992,6 @@
               "fixture": "module-const-alias-identity",
               "limitations": [
                 "array-self-equality"
-              ]
-            },
-            {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
               ]
             },
             {
@@ -91444,6 +92659,12 @@
               ]
             },
             {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
               "fixture": "destructure-default-param-inlined-const-identity",
               "limitations": [
                 "array-equality-through-inlined-const"
@@ -91639,12 +92860,6 @@
               "fixture": "module-const-alias-identity",
               "limitations": [
                 "array-self-equality"
-              ]
-            },
-            {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
               ]
             },
             {
@@ -92300,6 +93515,12 @@
               ]
             },
             {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
               "fixture": "destructure-default-param-inlined-const-identity-reads",
               "limitations": [
                 "array-self-equality"
@@ -92483,12 +93704,6 @@
               "fixture": "module-const-alias-identity",
               "limitations": [
                 "array-self-equality"
-              ]
-            },
-            {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
               ]
             },
             {
@@ -93174,6 +94389,12 @@
               ]
             },
             {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
               "fixture": "destructure-default-param-inlined-const-identity-reads",
               "limitations": [
                 "array-self-equality"
@@ -93357,12 +94578,6 @@
               "fixture": "module-const-alias-identity",
               "limitations": [
                 "array-self-equality"
-              ]
-            },
-            {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
               ]
             },
             {
@@ -94018,6 +95233,12 @@
               ]
             },
             {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
               "fixture": "destructure-default-param-inlined-const-identity",
               "limitations": [
                 "array-equality-through-inlined-const"
@@ -94213,12 +95434,6 @@
               "fixture": "module-const-alias-identity",
               "limitations": [
                 "array-self-equality"
-              ]
-            },
-            {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
               ]
             },
             {
@@ -94868,6 +96083,12 @@
               ]
             },
             {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
               "fixture": "destructure-default-param-inlined-const-identity-reads",
               "limitations": [
                 "array-self-equality"
@@ -95051,12 +96272,6 @@
               "fixture": "module-const-alias-identity",
               "limitations": [
                 "array-self-equality"
-              ]
-            },
-            {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
               ]
             },
             {
@@ -95923,6 +97138,30 @@
               ]
             },
             {
+              "fixture": "destructure-default-earlier-assignment",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
               "fixture": "spread-closed-rest-repeated-after-bag",
               "limitations": [
                 "closed-rest-repeated"
@@ -95976,6 +97215,24 @@
             },
             {
               "fixture": "destructure-default-earlier-assignment",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
               "limitations": [
                 "destructure-default-assigns-earlier-binding"
               ]
@@ -96154,6 +97411,24 @@
             },
             {
               "fixture": "destructure-default-earlier-assignment",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
               "limitations": [
                 "destructure-default-assigns-earlier-binding"
               ]
@@ -96380,6 +97655,24 @@
             },
             {
               "fixture": "destructure-default-earlier-assignment",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
               "limitations": [
                 "destructure-default-assigns-earlier-binding"
               ]
@@ -96683,6 +97976,24 @@
               ]
             },
             {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
               "fixture": "destructure-default-param-inlined-const-identity",
               "limitations": [
                 "array-equality-through-inlined-const"
@@ -96885,6 +98196,24 @@
               ]
             },
             {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
               "fixture": "destructure-default-param-inlined-const-identity",
               "limitations": [
                 "array-equality-through-inlined-const"
@@ -97064,6 +98393,24 @@
             },
             {
               "fixture": "destructure-default-earlier-assignment",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
               "limitations": [
                 "destructure-default-assigns-earlier-binding"
               ]
@@ -97265,6 +98612,24 @@
               ]
             },
             {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
               "fixture": "destructure-default-param-shared-module-const",
               "limitations": [
                 "array-self-equality"
@@ -97449,6 +98814,24 @@
               ]
             },
             {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
               "fixture": "destructure-default-param-inlined-const-identity",
               "limitations": [
                 "array-equality-through-inlined-const"
@@ -97628,6 +99011,24 @@
             },
             {
               "fixture": "destructure-default-earlier-assignment",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-alias",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-helper",
+              "limitations": [
+                "destructure-default-assigns-earlier-binding"
+              ]
+            },
+            {
+              "fixture": "destructure-default-earlier-assignment-late-helper",
               "limitations": [
                 "destructure-default-assigns-earlier-binding"
               ]

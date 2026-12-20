@@ -6757,6 +6757,109 @@
         "text"
       ]
     },
+    "destructure-default-earlier-assignment-alias": {
+      "kinds": [
+        "binary",
+        "identifier",
+        "literal",
+        "logical",
+        "member"
+      ],
+      "axes": [
+        "binary:+",
+        "binary:=",
+        "literal:string",
+        "logical:??"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "destructure-default-earlier-assignment-client": {
+      "kinds": [
+        "binary",
+        "identifier",
+        "literal",
+        "logical",
+        "member"
+      ],
+      "axes": [
+        "binary:=",
+        "literal:number",
+        "logical:??"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "destructure-default-earlier-assignment-event": {
+      "kinds": [
+        "binary",
+        "identifier",
+        "literal",
+        "logical",
+        "member"
+      ],
+      "axes": [
+        "binary:=",
+        "literal:number",
+        "logical:??"
+      ],
+      "contexts": []
+    },
+    "destructure-default-earlier-assignment-helper": {
+      "kinds": [
+        "arrow",
+        "binary",
+        "call",
+        "identifier",
+        "literal",
+        "logical",
+        "member"
+      ],
+      "axes": [
+        "binary:=",
+        "literal:number",
+        "logical:??"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "destructure-default-earlier-assignment-late-helper": {
+      "kinds": [
+        "binary",
+        "call",
+        "conditional",
+        "identifier",
+        "literal",
+        "logical",
+        "member"
+      ],
+      "axes": [
+        "binary:=",
+        "literal:number",
+        "logical:??"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "destructure-default-earlier-assignment-rewrite": {
+      "kinds": [
+        "identifier",
+        "literal",
+        "logical",
+        "member"
+      ],
+      "axes": [
+        "literal:number",
+        "logical:??"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
     "destructure-default-explicit-falsy": {
       "kinds": [
         "binary",
@@ -14982,16 +15085,29 @@
       "kinds": [
         "array-literal",
         "array-method",
+        "arrow",
+        "binary",
+        "call",
         "identifier",
-        "literal"
+        "literal",
+        "member"
       ],
       "axes": [
+        "array-method:flat",
         "array-method:includes",
         "array-method:join",
+        "array-method:slice",
+        "binary:+",
+        "binary:===",
+        "literal:boolean",
+        "literal:null",
+        "literal:number",
         "literal:string"
       ],
       "contexts": [
+        "attribute",
         "condition",
+        "loop",
         "text"
       ]
     },
