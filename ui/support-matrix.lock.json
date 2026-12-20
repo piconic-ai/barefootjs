@@ -13667,12 +13667,6 @@
               ]
             },
             {
-              "fixture": "markup-local-function-read-named-like-prop",
-              "limitations": [
-                "local-function-read-named-like-prop"
-              ]
-            },
-            {
               "fixture": "markup-uninlinable-local-function-named-like-prop",
               "limitations": [
                 "uninlinable-local-function-call"
@@ -14748,12 +14742,6 @@
               "fixture": "map-opaque-projection",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "markup-local-function-read-named-like-prop",
-              "limitations": [
-                "local-function-read-named-like-prop"
               ]
             },
             {
@@ -15946,12 +15934,6 @@
               "fixture": "map-opaque-projection",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "markup-local-function-read-named-like-prop",
-              "limitations": [
-                "local-function-read-named-like-prop"
               ]
             },
             {
@@ -17201,12 +17183,6 @@
               ]
             },
             {
-              "fixture": "markup-local-function-read-named-like-prop",
-              "limitations": [
-                "local-function-read-named-like-prop"
-              ]
-            },
-            {
               "fixture": "markup-uninlinable-local-function-named-like-prop",
               "limitations": [
                 "uninlinable-local-function-call"
@@ -18321,12 +18297,6 @@
               ]
             },
             {
-              "fixture": "markup-local-function-read-named-like-prop",
-              "limitations": [
-                "local-function-read-named-like-prop"
-              ]
-            },
-            {
               "fixture": "markup-uninlinable-local-function-named-like-prop",
               "limitations": [
                 "uninlinable-local-function-call"
@@ -19402,12 +19372,6 @@
               "fixture": "map-opaque-projection",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "markup-local-function-read-named-like-prop",
-              "limitations": [
-                "local-function-read-named-like-prop"
               ]
             },
             {
@@ -20519,12 +20483,6 @@
               ]
             },
             {
-              "fixture": "markup-local-function-read-named-like-prop",
-              "limitations": [
-                "local-function-read-named-like-prop"
-              ]
-            },
-            {
               "fixture": "markup-uninlinable-local-function-named-like-prop",
               "limitations": [
                 "uninlinable-local-function-call"
@@ -21627,12 +21585,6 @@
               ]
             },
             {
-              "fixture": "markup-local-function-read-named-like-prop",
-              "limitations": [
-                "local-function-read-named-like-prop"
-              ]
-            },
-            {
               "fixture": "markup-uninlinable-local-function-named-like-prop",
               "limitations": [
                 "uninlinable-local-function-call"
@@ -22720,12 +22672,6 @@
               "fixture": "map-opaque-projection",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "markup-local-function-read-named-like-prop",
-              "limitations": [
-                "local-function-read-named-like-prop"
               ]
             },
             {
@@ -25735,12 +25681,6 @@
               ]
             },
             {
-              "fixture": "markup-local-function-read-named-like-prop",
-              "limitations": [
-                "local-function-read-named-like-prop"
-              ]
-            },
-            {
               "fixture": "markup-uninlinable-local-function-named-like-prop",
               "limitations": [
                 "uninlinable-local-function-call"
@@ -27272,12 +27212,6 @@
               "fixture": "map-opaque-projection",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "markup-local-function-read-named-like-prop",
-              "limitations": [
-                "local-function-read-named-like-prop"
               ]
             },
             {
@@ -29040,12 +28974,6 @@
               "fixture": "map-opaque-projection",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "markup-local-function-read-named-like-prop",
-              "limitations": [
-                "local-function-read-named-like-prop"
               ]
             },
             {
@@ -30931,12 +30859,6 @@
               ]
             },
             {
-              "fixture": "markup-local-function-read-named-like-prop",
-              "limitations": [
-                "local-function-read-named-like-prop"
-              ]
-            },
-            {
               "fixture": "markup-uninlinable-local-function-named-like-prop",
               "limitations": [
                 "uninlinable-local-function-call"
@@ -32513,12 +32435,6 @@
               ]
             },
             {
-              "fixture": "markup-local-function-read-named-like-prop",
-              "limitations": [
-                "local-function-read-named-like-prop"
-              ]
-            },
-            {
               "fixture": "markup-uninlinable-local-function-named-like-prop",
               "limitations": [
                 "uninlinable-local-function-call"
@@ -34062,12 +33978,6 @@
               "fixture": "map-opaque-projection",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "markup-local-function-read-named-like-prop",
-              "limitations": [
-                "local-function-read-named-like-prop"
               ]
             },
             {
@@ -35647,12 +35557,6 @@
               ]
             },
             {
-              "fixture": "markup-local-function-read-named-like-prop",
-              "limitations": [
-                "local-function-read-named-like-prop"
-              ]
-            },
-            {
               "fixture": "markup-uninlinable-local-function-named-like-prop",
               "limitations": [
                 "uninlinable-local-function-call"
@@ -37196,12 +37100,6 @@
               "fixture": "map-opaque-projection",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "markup-local-function-read-named-like-prop",
-              "limitations": [
-                "local-function-read-named-like-prop"
               ]
             },
             {
@@ -38754,12 +38652,6 @@
               "fixture": "map-opaque-projection",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "markup-local-function-read-named-like-prop",
-              "limitations": [
-                "local-function-read-named-like-prop"
               ]
             },
             {
@@ -40950,12 +40842,6 @@
               ]
             },
             {
-              "fixture": "markup-local-function-read-named-like-prop",
-              "limitations": [
-                "local-function-read-named-like-prop"
-              ]
-            },
-            {
               "fixture": "markup-uninlinable-local-function-named-like-prop",
               "limitations": [
                 "uninlinable-local-function-call"
@@ -42139,12 +42025,6 @@
               "fixture": "map-opaque-projection",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "markup-local-function-read-named-like-prop",
-              "limitations": [
-                "local-function-read-named-like-prop"
               ]
             },
             {
@@ -43475,12 +43355,6 @@
               "fixture": "map-opaque-projection",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "markup-local-function-read-named-like-prop",
-              "limitations": [
-                "local-function-read-named-like-prop"
               ]
             },
             {
@@ -44976,12 +44850,6 @@
               ]
             },
             {
-              "fixture": "markup-local-function-read-named-like-prop",
-              "limitations": [
-                "local-function-read-named-like-prop"
-              ]
-            },
-            {
               "fixture": "markup-uninlinable-local-function-named-like-prop",
               "limitations": [
                 "uninlinable-local-function-call"
@@ -46204,12 +46072,6 @@
               ]
             },
             {
-              "fixture": "markup-local-function-read-named-like-prop",
-              "limitations": [
-                "local-function-read-named-like-prop"
-              ]
-            },
-            {
               "fixture": "markup-uninlinable-local-function-named-like-prop",
               "limitations": [
                 "uninlinable-local-function-call"
@@ -47405,12 +47267,6 @@
               "fixture": "map-opaque-projection",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "markup-local-function-read-named-like-prop",
-              "limitations": [
-                "local-function-read-named-like-prop"
               ]
             },
             {
@@ -48642,12 +48498,6 @@
               ]
             },
             {
-              "fixture": "markup-local-function-read-named-like-prop",
-              "limitations": [
-                "local-function-read-named-like-prop"
-              ]
-            },
-            {
               "fixture": "markup-uninlinable-local-function-named-like-prop",
               "limitations": [
                 "uninlinable-local-function-call"
@@ -49852,12 +49702,6 @@
               ]
             },
             {
-              "fixture": "markup-local-function-read-named-like-prop",
-              "limitations": [
-                "local-function-read-named-like-prop"
-              ]
-            },
-            {
               "fixture": "markup-uninlinable-local-function-named-like-prop",
               "limitations": [
                 "uninlinable-local-function-call"
@@ -51047,12 +50891,6 @@
               "fixture": "map-opaque-projection",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "markup-local-function-read-named-like-prop",
-              "limitations": [
-                "local-function-read-named-like-prop"
               ]
             },
             {
@@ -85238,12 +85076,6 @@
               ]
             },
             {
-              "fixture": "markup-local-function-read-named-like-prop",
-              "limitations": [
-                "local-function-read-named-like-prop"
-              ]
-            },
-            {
               "fixture": "markup-uninlinable-local-function-named-like-prop",
               "limitations": [
                 "uninlinable-local-function-call"
@@ -85713,12 +85545,6 @@
               "fixture": "keyed-row-branch-call",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "markup-local-function-read-named-like-prop",
-              "limitations": [
-                "local-function-read-named-like-prop"
               ]
             },
             {
@@ -86215,12 +86041,6 @@
               "fixture": "loop-row-absent-optional-member-attr-module-const",
               "limitations": [
                 "static-literal-loop-absent-row-field"
-              ]
-            },
-            {
-              "fixture": "markup-local-function-read-named-like-prop",
-              "limitations": [
-                "local-function-read-named-like-prop"
               ]
             },
             {
@@ -86756,12 +86576,6 @@
               ]
             },
             {
-              "fixture": "markup-local-function-read-named-like-prop",
-              "limitations": [
-                "local-function-read-named-like-prop"
-              ]
-            },
-            {
               "fixture": "markup-uninlinable-local-function-named-like-prop",
               "limitations": [
                 "uninlinable-local-function-call"
@@ -87258,12 +87072,6 @@
               ]
             },
             {
-              "fixture": "markup-local-function-read-named-like-prop",
-              "limitations": [
-                "local-function-read-named-like-prop"
-              ]
-            },
-            {
               "fixture": "markup-uninlinable-local-function-named-like-prop",
               "limitations": [
                 "uninlinable-local-function-call"
@@ -87745,12 +87553,6 @@
               "fixture": "keyed-row-branch-call",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "markup-local-function-read-named-like-prop",
-              "limitations": [
-                "local-function-read-named-like-prop"
               ]
             },
             {
@@ -88262,12 +88064,6 @@
               ]
             },
             {
-              "fixture": "markup-local-function-read-named-like-prop",
-              "limitations": [
-                "local-function-read-named-like-prop"
-              ]
-            },
-            {
               "fixture": "markup-uninlinable-local-function-named-like-prop",
               "limitations": [
                 "uninlinable-local-function-call"
@@ -88758,12 +88554,6 @@
               ]
             },
             {
-              "fixture": "markup-local-function-read-named-like-prop",
-              "limitations": [
-                "local-function-read-named-like-prop"
-              ]
-            },
-            {
               "fixture": "markup-uninlinable-local-function-named-like-prop",
               "limitations": [
                 "uninlinable-local-function-call"
@@ -89239,12 +89029,6 @@
               "fixture": "keyed-row-branch-call",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "markup-local-function-read-named-like-prop",
-              "limitations": [
-                "local-function-read-named-like-prop"
               ]
             },
             {
