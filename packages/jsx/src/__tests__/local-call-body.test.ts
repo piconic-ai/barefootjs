@@ -140,7 +140,54 @@ test.each(['??', '||'])('a bare local function selected by %s renders as empty t
   })
 })
 
-test.each(['value && <b>yes</b>', 'value ? <b>yes</b> : <i>no</i>'])(
+test.each(['??', '||'])('a scalar %s fallback selects the bare function and renders empty text', operator => {
+  const ctx = analyzeComponent(`
+    'use client'
+    export function C(props: { value?: number }) {
+      function value() { return 1 }
+      return <p>{((value as unknown) ${operator} 'fallback')}</p>
+    }
+  `, 'C.tsx')
+  expect(jsxToIR(ctx)).toMatchObject({
+    type: 'element',
+    children: [{ parsed: { kind: 'literal', literalType: 'string', value: '' } }],
+  })
+})
+
+test('selected function reads lower in fallback operands, ternary arms and interpolations', () => {
+  const ctx = analyzeComponent(`
+    'use client'
+    export function C(props: { value?: number; pick: boolean }) {
+      function value() { return 1 }
+      return <p title={\`fn:\${value}\`} data-test={value ? 'yes' : 'no'}>
+        {props.value ?? value}{props.value || value}{props.pick && value}
+        {props.pick ? (value) : (value as unknown)}{\`fn:\${value || 'unused'}\`}</p>
+    }
+  `, 'C.tsx')
+  const empty = { kind: 'literal', literalType: 'string', value: '' }
+  expect(jsxToIR(ctx)).toMatchObject({
+    attrs: [
+      { name: 'title', value: { kind: 'template', parts: [
+        { type: 'string', value: 'fn:' },
+        { type: 'expression', parsed: { kind: 'literal', value: 'function value() { return 1 }' } },
+        { type: 'string', value: '' },
+      ] } },
+      { name: 'data-test', value: { kind: 'template', parts: [{ type: 'ternary', condition: 'true' }] } },
+    ],
+    children: [
+      { parsed: { kind: 'logical', op: '??', right: empty } },
+      { parsed: { kind: 'logical', op: '||', right: empty } },
+      { whenTrue: { parsed: empty } },
+      { whenTrue: { parsed: empty }, whenFalse: { parsed: empty } },
+      { parsed: { kind: 'template-literal', parts: [
+        { type: 'string', value: 'fn:' },
+        { type: 'expression', expr: { kind: 'literal', value: 'function value() { return 1 }' } },
+      ] } },
+    ],
+  })
+})
+
+test.each(['value && <b>yes</b>', 'value ? <b>yes</b> : <i>no</i>', "(value || '') ? <b>yes</b> : <i>no</i>"])(
   'a bare local function used in the JSX test %s is truthy',
   expression => {
     const ctx = analyzeComponent(`
