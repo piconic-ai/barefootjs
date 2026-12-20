@@ -200,7 +200,7 @@ import { optFieldElemType, typeInfoToGo, withoutNilMembers } from "./type/type-c
 import { registerSynthStruct, structFieldsFor, typeDefinitionToGo } from "./type/struct-decls.ts"
 import { declaredNilRead, isKnownArray, isKnownNonNumber, loopRowType } from "./type/number-read.ts"
 import { isAnonymousObjectType, planSynthPropStructs, readsThroughBfGet } from "./type/synth-prop-structs.ts"
-import { collectPropFallbackVars, getterFieldRepresentation, isNillableSeedSignal, isPrimitiveLiteralArray, loopGetterField, signalFieldGoType, signalLoopRows } from "./type/state-fields.ts"
+import { collectPropFallbackVars, getterFieldRepresentation, isNillableSeedSignal, isPrimitiveLiteralArray, loopGetterField, separateSignalDefaultProps, signalFieldGoType, signalLoopRows } from "./type/state-fields.ts"
 import { CHILDREN_FIELD, propsFieldName, propsFieldNames } from './lib/props-field-names.ts'
 import { propMemberSeedGoType } from "./value/prop-member-seed.ts"
 import { lowerCtorExpr } from "./memo/ctor-lowering.ts"
@@ -884,6 +884,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
    * `propsObjectName` is set first because the inherited-attr scan keys off it.
    */
   private primeCompileState(ir: ComponentIR): ComponentIR {
+    ir = separateSignalDefaultProps(ir)
     // A signal or memo field takes the type a read of the value proves, not
     // the type of its initializer's last operand (#3789).
     const metadata = withProvenStoredTypes(ir.metadata)

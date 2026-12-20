@@ -13,10 +13,11 @@ import { describe, test, expect } from 'bun:test'
 import { compileJSX } from '@barefootjs/jsx'
 import { GoTemplateAdapter } from '../adapter/go-template-adapter'
 
-function compile(src: string): { types: string; errors: string[] } {
+function compile(src: string): { types: string; template: string; errors: string[] } {
   const result = compileJSX(src.trimStart(), 'T.tsx', { adapter: new GoTemplateAdapter() })
   return {
     types: result.files.find(f => f.type === 'types')?.content ?? '',
+    template: result.files.find(f => f.type === 'markedTemplate')?.content ?? '',
     errors: result.errors.filter(e => e.severity === 'error').map(e => `${e.code} ${e.message}`),
   }
 }
@@ -94,5 +95,24 @@ export function T({ onDone = noop }: { onDone?: () => void }) {
 }
 `)
     expect(errors).toEqual([])
+  })
+
+  test('reads the defaulted binding for a signal without replacing the caller prop', () => {
+    const { types, template, errors } = compile(`
+'use client'
+import { createSignal } from '@barefootjs/client'
+export function T(props: { b?: number }) {
+  const step = 2
+  const { b = step + 1 } = props
+  const [s] = createSignal(b)
+  return <p>{s()}|{b}|{props.b ?? 5}</p>
+}
+`)
+    expect(errors).toEqual([])
+    expect(types).toContain('S: bf.Number(func() interface{} { if bf.IsUndefined(in.B)')
+    expect(types).toContain('BfRawB: in.B,')
+    expect(types).not.toContain('in.B =')
+    expect(template).toContain('bf_text .B')
+    expect(template).toContain('bf_keep_nonnil .BfRawB')
   })
 })

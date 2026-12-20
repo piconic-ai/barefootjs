@@ -19,14 +19,14 @@
  */
 
 import type { ComponentIR, ParsedExpr, ParsedStatement, TypeInfo, JsSourceText } from '@barefootjs/jsx'
-import { freeIdentifiers, hasComputedDefault, isElidedFactoryGetter, isStringConcatBinary, staticIndexKey } from '@barefootjs/jsx'
+import { freeIdentifiers, hasComputedDefault, isElidedFactoryGetter, isStringConcatBinary, staticIndexKey, walkServerReads } from '@barefootjs/jsx'
 
 import type { GoEmitContext } from '../emit-context.ts'
 import { resolveSignalParsedThroughSeedPlan } from '../lib/compile-state.ts'
 import { GO_KEYWORDS, capitalizeFieldName } from '../lib/go-naming.ts'
 import { SCALAR_ROW_GO_TYPES } from '../lib/constants.ts'
 import type { PropFallbackVar } from '../lib/types.ts'
-import { propsFieldName } from '../lib/props-field-names.ts'
+import { propsFieldName, propsFieldNames } from '../lib/props-field-names.ts'
 import { findNestedComponents } from '../analysis/component-tree.ts'
 import { isBooleanMemo, isListFilterMemo, isStringTernaryMemo } from '../memo/memo-type.ts'
 import { resolveBlockBodyMemoModuleConst } from '../memo/memo-value.ts'
@@ -753,6 +753,56 @@ function lowerSignalSeed(
     isNillableSeedSignal(ctx, signal) || propMemberSeedGoType(ctx, signal) === 'interface{}')
   const bakeType = lowering.bakeType ?? ctx.state.synthStructTypes.get(signal.getter) ?? signal.type
   return convertInitialValue(ctx, signal.initialValue, bakeType, propsParams, signal.parsed, ownNillableField, onDrop)
+}
+
+/**
+ * A same-name body destructure shares its IR param with the caller prop.
+ * When a signal uses the binding and SSR also reads the raw prop, give the
+ * raw prop its own entry so the constructor treats the pair like a rename.
+ */
+export function separateSignalDefaultProps(ir: ComponentIR): ComponentIR {
+  const { metadata } = ir
+  const { propsObjectName, propsParams, signals, localConstants } = metadata
+  if (!propsObjectName) return ir
+
+  const seedNames = new Set(signals.flatMap(({ parsed }) => parsed?.kind === 'identifier' ? [parsed.name] : []))
+  const bodyBindings = new Set(localConstants.filter(c => c.propsDestructure).map(c => c.name))
+  const rawKeys = new Set(propsParams.filter(p => p.defaultValue === undefined).map(p => p.sourceName))
+  const candidates = propsParams.filter(p => p.sourceName === undefined && !rawKeys.has(p.name) &&
+    seedNames.has(p.name) && bodyBindings.has(p.name) && hasComputedDefault(p))
+  if (candidates.length === 0) return ir
+
+  const accessed = new Set<string | undefined>()
+  walkServerReads(ir, () => {}, {
+    // The analyzer represents the destructured local by a prop expression.
+    // Following it would count use of the binding itself as a raw read.
+    followsThrough: read => read.kind !== 'const' || read.scope !== 'component' || !bodyBindings.has(read.name),
+    visitPropAccess: (name, key) => {
+      if (name === propsObjectName) accessed.add(key)
+    },
+  })
+  return addRawSignalProps(ir, candidates.filter(p => accessed.has(p.name) || accessed.has(undefined)))
+}
+
+function addRawSignalProps(ir: ComponentIR, bindings: ComponentIR['metadata']['propsParams']): ComponentIR {
+  if (bindings.length === 0) return ir
+  const { metadata } = ir
+  const taken = new Set([
+    ...propsFieldNames(metadata).values(),
+    ...metadata.signals.map(signal => capitalizeFieldName(signal.getter)),
+    ...metadata.memos.map(memo => capitalizeFieldName(memo.name)),
+    ...metadata.localConstants.map(local => capitalizeFieldName(local.name)),
+  ])
+  const split = new Set(bindings)
+  const propsParams = metadata.propsParams.flatMap(param => {
+    if (!split.has(param)) return [param]
+    let name = `bfRaw${capitalizeFieldName(param.name)}`
+    while (taken.has(capitalizeFieldName(name))) name += '_'
+    taken.add(capitalizeFieldName(name))
+    const raw = { name, sourceName: param.name, type: param.type, optional: param.optional }
+    return [raw, param]
+  })
+  return { ...ir, metadata: { ...metadata, propsParams } }
 }
 
 /**
