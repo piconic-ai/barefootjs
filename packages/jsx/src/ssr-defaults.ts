@@ -35,11 +35,12 @@ import { extractFreeIdentifiersFromNode, unwrapJsxTransparent } from './analyzer
 import { resolveGetterAliases, collectAliasableGetterNames } from './ir-to-client-js/csr-substitute.ts'
 import { resolveBodyDestructuredPropAliases, templatePropReadParams } from './props-binding.ts'
 import { localBindings, localCall, type LocalBindingResolver, type LocalScope } from './local-call-body.ts'
-import { stringifyParsedExpr } from './expression-parser.ts'
+import { freeIdentifiers, stringifyParsedExpr, type ParsedExpr } from './expression-parser.ts'
 import { computeSsrSeedPlan } from './ssr-seed-plan.ts'
-import type { ConstantInfo, IRMetadata } from './types.ts'
-import { evaluateStaticLiteral } from './static-literal.ts'
+import type { ConstantInfo, IRMetadata, JsSourceText } from './types.ts'
+import { evaluateRenderLiteral, evaluateStaticLiteral, toRenderLiteral } from './static-literal.ts'
 import { isElidedFactoryGetter } from './types.ts'
+import { unsafeRenderReferences } from './module-reference-kind.ts'
 
 /**
  * A single template-variable default. Keyed in the manifest by the
@@ -191,8 +192,12 @@ const FUNCTION_MEMBER = Symbol('function-member')
 interface EvalContext {
   /** Strict returns the JS value or UNRESOLVED, never another value. */
   strict?: boolean
+  /** Component consts whose references cannot be represented by a render literal. */
+  unsafeRenderConsts?: ReadonlyMap<ConstantInfo, 'mutation' | 'reference'>
   /** The stash keeps its historical fallback vocabulary for unproven declarations. */
   extended?: boolean
+  /** Permit strict predicate evaluation for a component const. */
+  componentConst?: boolean
   globalMath?: boolean
   /** Only the root arrow of a memo computation is invoked. */
   memoComputation?: boolean
@@ -227,7 +232,7 @@ type Vocabulary = Record<LocalScope, Pick<EvalContext, 'globalMath' | 'extended'
  * so a module function reads the module's `label` beside a component const
  * of that name.
  */
-function componentEvalScope(metadata: IRMetadata, bindings: Record<string, EvalResult>, strict: boolean, vocabulary: Vocabulary, resolve: LocalBindingResolver): Omit<EvalContext, 'bindings'> {
+function componentEvalScope(metadata: IRMetadata, bindings: Record<string, EvalResult>, strict: boolean, vocabulary: Vocabulary, resolve: LocalBindingResolver, renderValues?: Map<ConstantInfo, ParsedExpr>, unsafeRenderConsts?: EvalContext['unsafeRenderConsts']): Omit<EvalContext, 'bindings'> {
   const propsLike = new Set(templatePropReadParams(metadata).map(p => p.name))
   if (metadata.propsObjectName) propsLike.add(metadata.propsObjectName)
   const noProps: ReadonlySet<string> = new Set()
@@ -237,15 +242,88 @@ function componentEvalScope(metadata: IRMetadata, bindings: Record<string, EvalR
   for (const c of constants) {
     if (c.isModule && c.shadowedInComponent) delete bindings[c.name]
   }
-  for (const c of constants) {
-    if (c.isModule || c.value === undefined || !hasStableRenderValue(c)) continue
-    // A function-valued const is not its return value; a call of it is (`calls`).
-    if (propsLike.has(c.name) || c.isFunctionValue) continue
-    if (c.containsArrow && !functionsOnlyAsObjectMembers(c.value)) continue
-    const v = tryStaticEval(c.value, { strict, ...vocabulary.component, bindings, propsLike: noProps, calls: calls('component') })
-    if (v !== UNRESOLVED) bindings[c.name] = v
-  }
+  const scope = { strict, ...vocabulary.component, bindings, propsLike: noProps, calls: calls('component'), unsafeRenderConsts }
+  for (const c of constants) bindComponentConst(c, propsLike, scope, renderValues)
   return { strict, ...vocabulary.component, propsLike, calls: calls('component') }
+}
+
+function bindComponentConst(
+  c: ConstantInfo,
+  propsLike: ReadonlySet<string>,
+  scope: EvalContext,
+  renderValues?: Map<ConstantInfo, ParsedExpr>,
+): void {
+  if (c.isModule || c.value === undefined || !hasStableRenderValue(c)) return
+  if (propsLike.has(c.name) || c.isFunctionValue) return
+  if (renderValues && mayNeedRenderValue(c) && evaluateRenderConst(c, c.value, scope, renderValues)) return
+  if (c.renderValue) {
+    const literal = evaluateRenderLiteral(c.renderValue)
+    if (literal) scope.bindings[c.name] = literal.value
+    return
+  }
+  if (c.containsArrow && !functionsOnlyAsObjectMembers(c.value)) return
+  const value = tryStaticEval(c.value, scope)
+  if (value !== UNRESOLVED) scope.bindings[c.name] = value
+}
+
+/** Only const shapes that lack an ordinary template initializer use this route. */
+function needsRenderValue(node: ts.Node, scope: EvalContext): boolean {
+  if (ts.isFunctionLike(node)) return false
+  if (ts.isVoidExpression(node)) return true
+  if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression)) {
+    const { name, expression: receiver } = node.expression
+    if ((name.text === 'map' || name.text === 'filter') && Array.isArray(evaluateNode(receiver, scope))) return true
+  }
+  return ts.forEachChild(node, child => needsRenderValue(child, scope) || undefined) ?? false
+}
+
+function evaluateRenderConst(c: ConstantInfo, source: JsSourceText, scope: EvalContext, values: Map<ConstantInfo, ParsedExpr>): boolean {
+  const node = parseExpression(source)
+  if (!node || !needsRenderValue(node, scope)) return false
+  const unsafeRenderReference = scope.unsafeRenderConsts?.get(c)
+  if (unsafeRenderReference) {
+    values.set(c, { kind: 'unsupported', raw: c.name, unsafeRenderReference,
+      reason: `The render value of '${c.name}' can be mutated or observed by reference`,
+    })
+    return true
+  }
+  const value = evaluateNode(node, { ...scope, componentConst: true })
+  const literal = toRenderLiteral(value)
+  values.set(c, literal ?? {
+    kind: 'unsupported', raw: c.name,
+    reason: `The initializer of '${c.name}' has no provable static value`,
+  })
+  if (literal) scope.bindings[c.name] = value
+  return true
+}
+
+/** Attach values for server and CSR template emission. */
+export function withComponentConstRenderValues(metadata: IRMetadata, source: ts.SourceFile, body: ts.Node | undefined): ConstantInfo[] {
+  if (!metadata.localConstants.some(mayNeedRenderValue)) {
+    return metadata.localConstants
+  }
+  const resolve = localBindings(metadata)
+  const vocabulary = seedVocabulary(metadata, resolve, true)
+  const bindings = moduleSeedBindings(metadata, true, vocabulary)
+  let renderValues = new Map<ConstantInfo, ParsedExpr>()
+  componentEvalScope(metadata, bindings, true, vocabulary, resolve, renderValues)
+  const aggregates = new Map([...renderValues].filter(([, expr]) => expr.kind === 'array-literal' || expr.kind === 'object-literal'))
+  if (body && aggregates.size) {
+    const unsafe = unsafeRenderReferences(source, body, metadata.localConstants, aggregates, metadata.effects)
+    if (unsafe.size) {
+      renderValues = new Map()
+      componentEvalScope(metadata, moduleSeedBindings(metadata, true, vocabulary), true, vocabulary, resolve, renderValues, unsafe)
+    }
+  }
+  return metadata.localConstants.map(c => {
+    const renderValue = renderValues.get(c)
+    return renderValue ? { ...c, renderValue } : c
+  })
+}
+
+function mayNeedRenderValue(c: ConstantInfo): boolean {
+  if (c.isModule || !c.value || c.isFunctionValue || c.isJsx || c.isJsxFunction || c.systemConstructKind) return false
+  return c.containsArrow === true || !c.parsed || freeIdentifiers(c.parsed) === null
 }
 
 /**
@@ -933,8 +1011,12 @@ function operandsReadable(op: ts.SyntaxKind, l: EvalResult, r: EvalResult): bool
 function joinElements(recv: unknown[], sep: string, node: ts.CallExpression, ctx: EvalContext): EvalResult {
   // JavaScript evaluates even surplus arguments, which may mutate the receiver.
   if (ctx.strict && node.arguments.slice(1).some(arg => holdsUnresolved(evaluateNode(arg, ctx)))) return UNRESOLVED
-  if (!coercible(recv)) return UNRESOLVED
-  return recv.map(x => (x === null || x === undefined ? '' : `${x}`)).join(sep)
+  return joinResolvedArray(recv, sep) ?? UNRESOLVED
+}
+
+/** JS join for proven elements, including the string spelling of booleans. */
+export function joinResolvedArray(array: unknown[], separator: string): string | undefined {
+  return coercible(array) ? array.join(separator) : undefined
 }
 
 function holdsMarker(value: unknown, marker: symbol): boolean {
@@ -1311,7 +1393,7 @@ function mapParameterNames(arrow: ts.ArrowFunction, ctx: EvalContext): string[] 
   return names
 }
 
-function evalMap(node: ts.CallExpression, array: unknown[], ctx: EvalContext): EvalResult {
+function evalArrayTransform(node: ts.CallExpression, array: unknown[], ctx: EvalContext, filter: boolean): EvalResult {
   const arrow = node.arguments[0]
   if (!arrow || !ts.isArrowFunction(arrow) || arrow.modifiers?.length) return UNRESOLVED
   if (!ctx.extended && (arrow.parameters.length !== 1 || ts.isBlock(arrow.body))) return UNRESOLVED
@@ -1326,7 +1408,8 @@ function evalMap(node: ts.CallExpression, array: unknown[], ctx: EvalContext): E
     if (names.length === 1) bindings[names[0]!] = item
     const value = evalMapBody(arrow.body, { ...ctx, bindings })
     if (value === UNRESOLVED) return UNRESOLVED
-    result.push(value)
+    if (!filter) result.push(value)
+    else if (value) result.push(item)
   }
   return result
 }
@@ -1353,7 +1436,11 @@ function evalArrayCallback(node: ts.CallExpression, callee: ts.PropertyAccessExp
     ctx.onEmptyArrayCallback?.()
     return emptyResult()
   }
-  return method === 'map' && node.arguments.length === 1 ? evalMap(node, receiver, ctx) : UNRESOLVED
+  if (node.arguments.length !== 1) return UNRESOLVED
+  if (method === 'map' || (method === 'filter' && ctx.componentConst)) {
+    return evalArrayTransform(node, receiver, ctx, method === 'filter')
+  }
+  return UNRESOLVED
 }
 
 function evaluateNode(node: ts.Expression, ctx: EvalContext): EvalResult {

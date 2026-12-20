@@ -2783,6 +2783,8 @@ export interface ConstantInfo {
    * couldn't structure it (best-effort — consumers fall back to the string).
    */
   parsed?: ParsedExpr
+  /** A literal or refusal for an initializer that needs static render evaluation. */
+  renderValue?: ParsedExpr
   /** Value with TypeScript type annotations preserved, for .tsx output */
   typedValue?: string
   /**

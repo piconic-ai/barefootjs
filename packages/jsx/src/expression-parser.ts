@@ -26,7 +26,7 @@ import {
 // =============================================================================
 
 export type ParsedExpr =
-  | { kind: 'identifier'; name: string }
+  | { kind: 'identifier'; name: string; generatedUndefined?: true }
   // `raw` is the numeric literal's `ts.NumericLiteral.text` — the token TS
   // itself normalises (separators stripped, radix / exponent folded to
   // decimal: `1_000`/`0x10`/`1e3` → `1000`/`16`/`1000`). It is NOT the
@@ -171,7 +171,7 @@ export type ParsedExpr =
   // `callable` marks an arrow function or function expression the template cannot lower: it is a function,
   // whatever the refusal reason says. A type-only wrapper carries its operand
   // for value classification while leaving template lowering unsupported.
-  | { kind: 'unsupported'; raw: string; reason: string; operator?: 'typeof'; callable?: true; dataLiteral?: true; wrappedValue?: ParsedExpr }
+  | { kind: 'unsupported'; raw: string; reason: string; operator?: 'typeof'; callable?: true; dataLiteral?: true; wrappedValue?: ParsedExpr; unsafeRenderReference?: 'reference' | 'mutation' }
 
 /**
  * Runtime registry of every `ParsedExpr` kind — the denominator for
@@ -1922,7 +1922,7 @@ function pickSyntheticParam(fieldMap: Map<string, DestructureBinding>, body: Par
 function collectIdentifiers(expr: ParsedExpr, out: Set<string>): void {
   switch (expr.kind) {
     case 'identifier':
-      out.add(expr.name)
+      if (!expr.generatedUndefined) out.add(expr.name)
       return
     case 'call':
       out.add('_'); // ensure the synthetic-fallback name is reserved on bare callees
@@ -2916,7 +2916,7 @@ export function inlineBinding(
     if (callBody && e.kind === 'call' && isBareCallOf(e, name, enclosing)) {
       return capturesValueFree(enclosing) ? e : callBody
     }
-    if (e.kind === 'identifier' && e.name === name && !enclosing.has(name)) {
+    if (e.kind === 'identifier' && !e.generatedUndefined && e.name === name && !enclosing.has(name)) {
       return capturesValueFree(enclosing) ? e : value
     }
     return null
@@ -3211,7 +3211,8 @@ function binaryText(expr: Extract<ParsedExpr, { kind: 'binary' | 'logical' }>): 
 }
 
 function unaryText(expr: Extract<ParsedExpr, { kind: 'unary' }>): string {
-  return `${expr.op}${parenthesize(printJs(expr.argument), unaryArgumentNeedsParens(expr.op, expr.argument))}`
+  const prefix = expr.op === 'void' ? 'void ' : expr.op
+  return `${prefix}${parenthesize(printJs(expr.argument), unaryArgumentNeedsParens(expr.op, expr.argument))}`
 }
 
 function conditionalText(expr: Extract<ParsedExpr, { kind: 'conditional' }>): string {

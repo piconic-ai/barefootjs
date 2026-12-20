@@ -15,7 +15,7 @@
  * (`packages/adapter-<name>/src/adapter/lib/static-value.ts`).
  */
 
-import { freeIdentifiers, mapParsedExpr, type ParsedExpr } from './expression-parser.ts'
+import { freeIdentifiers, mapParsedExpr, stringifyParsedExpr, type ParsedExpr } from './expression-parser.ts'
 import { resolveStaticConstBinding } from './augment-inherited-props.ts'
 import type { ConstantInfo } from './types.ts'
 
@@ -164,6 +164,39 @@ function scalarToLiteral(value: unknown): ParsedExpr | null {
   }
 }
 
+/** Convert a proven render value to the expression tree used by the emitters. */
+export function toRenderLiteral(value: unknown): ParsedExpr | null {
+  if (value === undefined) return { kind: 'identifier', name: 'undefined', generatedUndefined: true }
+  if (Object.is(value, -0)) return { kind: 'unary', op: '-', argument: { kind: 'literal', literalType: 'number', value: 0 } }
+  if (Array.isArray(value)) {
+    const elements = value.map(toRenderLiteral)
+    return elements.every(e => e !== null) ? { kind: 'array-literal', elements } : null
+  }
+  if (value !== null && typeof value === 'object' && Object.getPrototypeOf(value) === Object.prototype) {
+    const properties = Object.entries(value).map(([key, member]) => {
+      const expr = toRenderLiteral(member)
+      return expr && { kind: 'prop' as const, key, shorthand: false, value: expr }
+    })
+    return properties.every(p => p !== null) ? { kind: 'object-literal', properties } : null
+  }
+  return scalarToLiteral(value)
+}
+
+const renderLiteralBindings = new Map([['undefined', undefined]])
+
+/** Read the value of a compiler-produced render literal. */
+export function evaluateRenderLiteral(expr: ParsedExpr): { value: unknown } | null {
+  return evaluateStaticLiteral(expr, renderLiteralBindings)
+}
+
+/** JS spelling of a render literal, where an identifier can capture a user binding. */
+export function stringifyRenderLiteral(expr: ParsedExpr): string {
+  return stringifyParsedExpr(mapParsedExpr(expr, node => {
+    if (node.kind !== 'identifier' || !node.generatedUndefined) return null
+    return { kind: 'unary', op: 'void', argument: { kind: 'literal', literalType: 'number', value: 0 } }
+  }))
+}
+
 /** `true` iff {@link evaluateStaticLiteral} resolves `expr` with no bindings. */
 export function isFullyStaticLiteral(expr: ParsedExpr): boolean {
   return evaluateStaticLiteral(expr) !== null
@@ -194,13 +227,12 @@ export function resolveStaticLoopSource(
   opts?: { isNameShadowed?: (name: string) => boolean },
 ): unknown[] | null {
   if (!arrayParsed) return null
-  let target = arrayParsed
-  if (arrayParsed.kind === 'identifier') {
-    const local = resolveStaticConstBinding(arrayParsed.name, localConstants, opts?.isNameShadowed ?? (() => false))
-    if (!local?.parsed) return null
-    target = local.parsed
-  }
-  const resolved = evaluateStaticLiteral(target)
+  const local = arrayParsed.kind === 'identifier'
+    ? resolveStaticConstBinding(arrayParsed.name, localConstants, opts?.isNameShadowed ?? (() => false))
+    : null
+  const resolved = local?.renderValue
+    ? evaluateRenderLiteral(local.renderValue)
+    : evaluateStaticLiteral(local?.parsed ?? arrayParsed)
   if (!resolved || !Array.isArray(resolved.value)) return null
   return resolved.value
 }
