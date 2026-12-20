@@ -17,6 +17,7 @@ import {
   decideClientOnlyElision,
   checkStatementWrites,
   checkRichTypeMethodCalls,
+  refuseUnsafeRenderReferences,
   type ComponentIR,
 } from '@barefootjs/jsx'
 import { mkdir, rm } from 'node:fs/promises'
@@ -54,10 +55,10 @@ export interface CsrRenderOptions {
  * Compile JSX source to client JS with CSR template via lower-level APIs.
  * Forces template generation by adding the component name to usedAsChild.
  */
-function throwIfErrors(ctx: { errors: Array<{ severity: string; message: string }> }, filePath: string): void {
+function throwIfErrors(ctx: { errors: Array<{ code: string; severity: string; message: string }> }, filePath: string): void {
   const errors = ctx.errors.filter(e => e.severity === 'error')
   if (errors.length > 0) {
-    throw new Error(`Compilation errors in ${filePath}:\n${errors.map(e => e.message).join('\n')}`)
+    throw new Error(`Compilation errors in ${filePath}:\n${errors.map(e => `${e.code} ${e.message}`).join('\n')}`)
   }
 }
 
@@ -76,6 +77,8 @@ function throwIfProductionRefusals(
   const errors: Parameters<typeof checkStatementWrites>[1] = []
   checkRichTypeMethodCalls(componentIR.root, componentIR.metadata, errors)
   checkStatementWrites(componentIR, errors, timing)
+  // The harness evaluates templates without running the registered init.
+  refuseUnsafeRenderReferences(componentIR, errors)
   throwIfErrors({ errors }, filePath)
 }
 

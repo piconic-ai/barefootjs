@@ -31,6 +31,8 @@ import { emitModuleLevelDeclarations, emitModuleScopeReplica, resolveFinalImport
 import { buildSourceMapFromIR, type SourceMapV3 } from './source-map.ts'
 import { resolvePropDeclaredType, baseTypeName } from '../rich-type-evidence.ts'
 import { isHydrationPayloadPropName } from '../event-handler-name.ts'
+import { refuseUnsafeRenderReferences } from '../ssr-seed-settlement.ts'
+import type { TemplatePosition } from '../template-position-walk.ts'
 
 export interface ClientJsResult {
   code: string
@@ -104,6 +106,7 @@ export function generateClientJsWithSourceMap(
     const ctx = createContext(ir, scope, adapterCapabilities, profile)
     const siblingOffsets = computeLoopSiblingOffsets(ir.root)
     collectElements(ir.root, ctx, siblingOffsets)
+    refuseUnsafeRenderReferences(ir, ir.errors, 'references', position => needsReferenceBeforeInit(position, ctx))
 
     // Both `generateTemplateOnlyMount` and `generateInitFunction` run inline
     // analysis passes (buildInlinableConstants → computeInlinability) that
@@ -130,6 +133,19 @@ export function generateClientJsWithSourceMap(
   } finally {
     setActiveImportAliases(outerAliases)
   }
+}
+
+function needsReferenceBeforeInit({ host }: TemplatePosition, ctx: ClientJsContext): boolean {
+  if (host?.kind !== 'condition' || host.node.type !== 'conditional') return true
+  const { slotId, whenTrue, whenFalse } = host.node
+  // Init runs the original getter for registered conditional slots during
+  // mount. Literal branches can be replaced without initializing a child.
+  return !isLiteralBranch(whenTrue) || !isLiteralBranch(whenFalse) ||
+    !ctx.conditionalElements.some(conditional => conditional.slotId === slotId)
+}
+
+function isLiteralBranch(node: IRNode): boolean {
+  return node.type === 'text' || (node.type === 'expression' && node.parsed?.kind === 'literal')
 }
 
 /**

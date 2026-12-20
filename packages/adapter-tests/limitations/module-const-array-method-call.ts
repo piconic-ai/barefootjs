@@ -9,6 +9,5 @@ export default defineLimitation({
     'renders an empty or incorrect result, or fails the render, since the call reads the const as a template variable the backend does not bind',
   fixtures: [
     'data-table-filtering-demo',
-    'server-value-component-const-module-map-false',
   ],
 })

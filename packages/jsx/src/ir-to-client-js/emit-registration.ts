@@ -4,7 +4,7 @@
  * and the final hydrate() call emission.
  */
 
-import type { ComponentIR, IRNode, ReferencesGraph, SignalInfo } from '../types.ts'
+import type { ComponentIR, ConstantInfo, IRNode, ReferencesGraph, SignalInfo } from '../types.ts'
 import type { ClientJsContext } from './types.ts'
 import { PROPS_PARAM, componentDefScopeFlags, initFunctionName, templateParams } from './utils.ts'
 import { collectReactiveGetterNames } from '../analyzer-context.ts'
@@ -16,6 +16,15 @@ import { markupSlotIdsOf } from './markup-slots.ts'
 import { nameForRegistryRef } from './component-scope.ts'
 import { resolveRestSpreadNames } from './prop-handling.ts'
 import { writesAnyBinding } from '../props-binding.ts'
+import { stringifyRenderLiteral } from '../static-literal.ts'
+
+function csrTemplateConstant(constant: ConstantInfo): ConstantInfo {
+  const parsed = constant.renderValue
+  // Ordinary expressions such as `void 0` already run as JS in CSR.
+  if (!constant.containsArrow || !parsed || parsed.kind === 'unsupported') return constant
+  const value = stringifyRenderLiteral(parsed)
+  return { ...constant, parsed, value, templateValue: value, containsArrow: false, freeIdentifiers: new Set() }
+}
 
 /**
  * Resolve chained references within a constants map.
@@ -67,8 +76,9 @@ export function buildInlinableConstants(
   inlinableConstants: Map<string, string>
   unsafeLocalNames: Set<string>
 } {
-  const analysis = computeInlinability(ctx, graph, irRoot)
-  return toLegacyInlinability(analysis, resolveChainedRefs, ctx)
+  const templateContext = { ...ctx, localConstants: ctx.localConstants.map(csrTemplateConstant) }
+  const analysis = computeInlinability(templateContext, graph, irRoot)
+  return toLegacyInlinability(analysis, resolveChainedRefs, templateContext)
 }
 
 /**

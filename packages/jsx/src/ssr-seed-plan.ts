@@ -62,7 +62,7 @@ const refusalReasons = {
   'elided-getter': 'unsupported-shape',
 } as const satisfies Record<SeedRefuseCause, string>
 
-export type CheckedSeedRefuseReason = 'operator' | 'uninlinable-call' | 'array-element' | 'iife' | 'inherited-const' | 'prop-default'
+export type CheckedSeedRefuseReason = 'operator' | 'uninlinable-call' | 'array-element' | 'iife' | 'inherited-const' | 'prop-default' | 'const-initializer'
 export type SeedRefuseReason = CheckedSeedRefuseReason | typeof refusalReasons[SeedRefuseCause]
 
 export interface CheckedSeedRefusal {
