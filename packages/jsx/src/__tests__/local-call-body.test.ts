@@ -122,6 +122,29 @@ test('a bare local function in text lowers to empty while other reads keep their
   })
 })
 
+test.each([
+  ['module literal', 'const value = 42', '', { kind: 'literal', literalType: 'number', value: 42 }],
+  ['component binding', '', 'const value = 0', { kind: 'identifier', name: 'value' }],
+])('a branch-local function leaves the enclosing %s visible outside its block', (_label, moduleBinding, componentBinding, fallback) => {
+  const ctx = analyzeComponent(`
+    'use client'
+    ${moduleBinding}
+    export function C(props: { early: boolean }) {
+      ${componentBinding}
+      if (props.early) {
+        function value() { return 1 }
+        return <p>{value}</p>
+      }
+      return <p>{value}</p>
+    }
+  `, 'C.tsx')
+  expect(jsxToIR(ctx)).toMatchObject({
+    type: 'if-statement',
+    consequent: { children: [{ parsed: { kind: 'literal', literalType: 'string', value: '' } }] },
+    alternate: { children: [{ parsed: fallback }] },
+  })
+})
+
 describe('uninlinableLocalCalls', () => {
   test('lists the functions a template cannot inline, not the ones it can', () => {
     const m = metadataFor('function a(n: number) { return n } function b() { const v = 1; return v } function c() { return 1 }')

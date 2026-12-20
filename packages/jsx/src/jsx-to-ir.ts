@@ -61,6 +61,7 @@ import {
 } from './prop-rewrite.ts'
 import { boundPropLocalNames, buildPropAliasMap, templatePropReadParams, templatePropReads, resolveAliasOrigin, resolveRestSpreadOriginCore, restBagOmittedKeys, livePropReadExpr } from './props-binding.ts'
 import { localBindings } from './local-call-body.ts'
+import { hasStableRenderValue } from './stable-render-binding.ts'
 import { generatedPrefixSpellingSet } from './generated-name-spellings.ts'
 import { PROPS_PARAM, codeSafeStringLiteral } from './ir-to-client-js/utils.ts'
 import { walkIR } from './ir-to-client-js/walker.ts'
@@ -78,6 +79,7 @@ import { reconstructAsSegments, reconstructWithoutTypes } from './strip-types.ts
 import { templatePartsToJsExpr } from './template-parts.ts'
 import { toHTMLAttrName, toSpreadAttrName, spreadKeysRenamedTo, spreadKeysInOtherCase, spreadKeysAliasingAttr, foldAttrName, jsxAttrKey, isBooleanAttr, decodeEntities, BF_KEY, keyAttrName, isValidRegionId } from '@barefootjs/shared'
 import { BindingScope, propsObjectIdentifier } from './scope/binding-scope.ts'
+import { walkWithScope } from './scope/lexical-scope-walk.ts'
 import { readsCallerValue } from './caller-value-reach.ts'
 import { identifierPattern, identifierCallPattern } from './identifier-pattern.ts'
 import { contextCallbackKeys, providerObjectMembers } from './augment-inherited-props.ts'
@@ -1316,23 +1318,60 @@ function branchReadsCallerValue(node: ts.Expression, ctx: TransformContext): boo
   })
 }
 
-/** Resolve the binding of an expression child before classifying prop reads. */
+/** Set `childrenRead` and `loopRowPropRead` on an expression child from its parse. */
 function attachPropReadFlags(node: IRExpression, parsed: ParsedExpr, analyzer: AnalyzerContext, scope: BindingScope): void {
-  if (parsed.kind === 'identifier' && !scope.isBound(parsed.name)) {
-    const binding = localBindings(analyzer)(parsed.name, 'component')
-    if (binding?.kind === 'function' && binding.scope === 'component') {
-      // An uncalled function renders no JSX child. Keep the allocated slot so
-      // SSR and CSR retain the same hydration markers.
-      node.expr = "''"
-      node.parsed = { kind: 'literal', literalType: 'string', value: '' }
-      node.templateExpr = undefined
-      if (node.origin) node.origin.freeRefs = []
-      return
-    }
-  }
   const childrenRead = childrenReadOf(parsed, analyzer, scope)
   if (childrenRead) node.childrenRead = childrenRead
   if (isLoopRowPropRead(parsed, analyzer, scope)) node.loopRowPropRead = true
+}
+
+const textBindingScopes = new WeakMap<ts.SourceFile, WeakMap<ts.Identifier, ts.Node>>()
+
+function textBindingScope(read: ts.Identifier, sourceFile: ts.SourceFile): ts.Node | undefined {
+  let scopes = textBindingScopes.get(sourceFile)
+  if (!scopes) {
+    scopes = new WeakMap()
+    const bindings = scopes
+    walkWithScope(sourceFile, (ident, _parent, _shadowed, _isShadowed, scopeOf) => {
+      const scope = scopeOf(ident.text)
+      if (scope) bindings.set(ident, scope)
+    })
+    textBindingScopes.set(sourceFile, scopes)
+  }
+  return scopes.get(read)
+}
+
+/** A bare read of a name that a local function also declares. */
+function bareFunctionTextValue(expr: ts.Expression, ctx: TransformContext): string | undefined {
+  const read = unwrapTransparentTsWrappers(expr)
+  if (!ts.isIdentifier(read) || ctx.scope.isBound(read.text)) return
+  const name = read.text
+  if (!ctx.analyzer.localFunctions.some(f => f.inComponentBody && f.name === name)) return
+  const scope = textBindingScope(read, ctx.sourceFile)
+  if (!scope) return
+  if (ts.isBlock(scope) && scope.statements.some(
+    st => ts.isFunctionDeclaration(st) && st.body && st.name?.text === name,
+  )) return "''"
+
+  // The use site can reach a module const hidden by the flat function table.
+  // Carry a proven literal into the template before emission consults that table.
+  if (scope !== ctx.sourceFile) return
+  const binding = localBindings(ctx.analyzer)(name, 'module')
+  if (binding?.kind !== 'const' || !hasStableRenderValue(binding.info) || binding.info.parsed?.kind !== 'literal') return
+  const { parsed } = binding.info
+  const { value } = parsed
+  if (typeof value === 'string' || typeof value === 'number') return stringifyParsedExpr(parsed)
+  if (value == null || typeof value === 'boolean') return "''"
+}
+
+function lowerBareFunctionText(node: IRExpression, expr: ts.Expression, ctx: TransformContext): IRExpression {
+  const value = bareFunctionTextValue(expr, ctx)
+  if (value === undefined) return node
+  // Keep slot allocation and clear references to the replaced binding.
+  node.expr = value
+  node.templateExpr = undefined
+  if (node.origin) node.origin.freeRefs = []
+  return node
 }
 
 /**
@@ -3242,7 +3281,7 @@ function transformExpressionInner(
   const slotId = needsSlot ? generateSlotId(ctx) : null
 
   const templateExpr = rewriteBarePropRefs(exprText, expr, ctx)
-  return {
+  return lowerBareFunctionText({
     type: 'expression',
     expr: exprText,
     templateExpr,
@@ -3254,7 +3293,7 @@ function transformExpressionInner(
     hasFunctionCalls: hasCalls || undefined,
     loc: getSourceLocation(node, ctx.sourceFile, ctx.filePath),
     origin,
-  }
+  }, expr, ctx)
 }
 
 // =============================================================================
@@ -3952,7 +3991,7 @@ function transformConditionalBranch(
   const refsLoopParam = branchOrigin.freeRefs?.some(r => r.kind === 'render-item') ?? false
   const needsSlot = reactive || callsReactive || refsLoopParam
   const slotId = needsSlot ? generateSlotId(ctx) : null
-  return {
+  return lowerBareFunctionText({
     type: 'expression',
     expr: exprText,
     templateExpr: rewriteBarePropRefs(exprText, node, ctx),
@@ -3964,7 +4003,7 @@ function transformConditionalBranch(
     ...(hasCalls && branchReadsCallerValue(node, ctx) && { readsCallerValue: true as const }),
     loc: getSourceLocation(node, ctx.sourceFile, ctx.filePath),
     origin: branchOrigin,
-  }
+  }, node, ctx)
 }
 
 // =============================================================================
