@@ -4,6 +4,7 @@ import type { ParsedExpr } from './expression-parser.ts'
 import { propHasPropertyAccess } from './ir-to-client-js/compute-prop-usage.ts'
 import { parsePropReadInitializer } from './ir-to-client-js/prune-unused-prop-extractions.ts'
 import { PROPS_PARAM } from './ir-to-client-js/utils.ts'
+import { clientPropsAlias } from './generated-name-spellings.ts'
 import { codeSafeStringLiteral } from './js-string-literal.ts'
 
 /**
@@ -256,17 +257,19 @@ export function templatePropReads(b: TemplatePropReadBindings, reserved: Readonl
  */
 export function templatePropBindings(b: TemplatePropReadBindings, reserved: ReadonlySet<string>): TemplatePropBinding[] {
   const { reads, bound } = templatePropReadPlan(b, reserved)
+  const props = clientPropsAlias(reserved)
   const boundNames = new Set(bound.map(p => p.name))
   return bound.map(p => ({
     name: p.name,
     param: reads.get(p.name)!,
-    value: composePropRead(propReadBase(p), defaultFallback(p, propDefaultTextWith(p, earlier => reads.get(earlier.name) ?? livePropReadExpr(earlier, undefined, false)))),
-    base: propReadBase(p),
+    value: composePropRead(propReadBase(p, props), defaultFallback(p, propDefaultTextWith(p, earlier => reads.get(earlier.name) ?? livePropReadExpr(earlier, undefined, false, undefined, props)))),
+    base: propReadBase(p, props),
     earlier: (p.defaultParts ?? []).flatMap(part => part.kind === 'param' && boundNames.has(part.param.name) ? [part.param.name] : []),
   }))
 }
 
 function templatePropReadPlan(b: TemplatePropReadBindings, reserved: ReadonlySet<string>): { reads: Map<string, string>; bound: ParamInfo[] } {
+  const props = clientPropsAlias(reserved)
   const params = templatePropReadParams(b)
   const byName = new Map(params.map(p => [p.name, p]))
   const reads = new Map<string, string>()
@@ -275,7 +278,7 @@ function templatePropReadPlan(b: TemplatePropReadBindings, reserved: ReadonlySet
   for (const p of params) {
     if (p.isRest) continue
     if (hasCopySafeDefault(p, byName)) {
-      reads.set(p.name, livePropReadExpr(p, undefined, false))
+      reads.set(p.name, livePropReadExpr(p, undefined, false, undefined, props))
     } else if (b.propsObjectName === null && defaultEvaluatesInTemplateScope(p, reads, bodyNames)) {
       reads.set(p.name, templatePropParamName(p.name, reserved, reads))
       bound.push(p)
@@ -610,8 +613,8 @@ export type LivePropReadInfo = Pick<ParamInfo, 'name' | 'sourceName' | 'defaultV
 }
 
 /** `_p.<callerKey>` — `_p` is always keyed by the caller-facing name (#2524 CSR half). */
-export function propReadBase(p: LivePropReadInfo): string {
-  return `${PROPS_PARAM}.${p.sourceName ?? p.name}`
+export function propReadBase(p: LivePropReadInfo, props = PROPS_PARAM): string {
+  return `${props}.${p.sourceName ?? p.name}`
 }
 
 /**
@@ -660,8 +663,9 @@ export function propReadFallback(
   usage: PropUsage | undefined,
   usedAsCondition: boolean,
   retained?: ReadonlySet<string>,
+  props?: string,
 ): PropReadFallback | null {
-  const defaultText = propDefaultText(p, retained)
+  const defaultText = propDefaultText(p, retained, props)
   if (defaultText) return defaultFallback(p, defaultText)
   if (usage?.usedAsLoopArray) return { kind: 'guard', text: '[]' }
   if (propHasPropertyAccess(usage) && !usedAsCondition) return { kind: 'guard', text: '{}' }
@@ -692,8 +696,8 @@ export function composePropRead(base: string, fallback: PropReadFallback | null)
  * reading a value a default assigned to it, sees that binding. Undefined
  * when the prop has no default.
  */
-export function propDefaultText(p: LivePropReadInfo, retained: ReadonlySet<string> = EMPTY_SET): string | undefined {
-  return propDefaultTextWith(p, earlier => retained.has(earlier.name) ? earlier.name : livePropReadExpr(earlier, undefined, false, retained))
+export function propDefaultText(p: LivePropReadInfo, retained: ReadonlySet<string> = EMPTY_SET, props?: string): string | undefined {
+  return propDefaultTextWith(p, earlier => retained.has(earlier.name) ? earlier.name : livePropReadExpr(earlier, undefined, false, retained, props))
 }
 
 /** A prop's destructure default with each read of an earlier binding spelled by `readEarlier`. */
@@ -752,9 +756,10 @@ export function livePropReadExpr(
   usage: PropUsage | undefined,
   usedAsCondition: boolean,
   retained?: ReadonlySet<string>,
+  props?: string,
 ): string {
-  const base = propReadBase(p)
-  const fallback = propReadFallback(p, usage, usedAsCondition, retained)
+  const base = propReadBase(p, props)
+  const fallback = propReadFallback(p, usage, usedAsCondition, retained, props)
   return fallback === null ? base : `(${composePropRead(base, fallback)})`
 }
 

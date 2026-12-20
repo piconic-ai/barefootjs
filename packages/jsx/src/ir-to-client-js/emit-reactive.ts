@@ -18,6 +18,7 @@ import { tsNodeToParsedExpr } from '../expression-parser.ts'
 import type { LoweringMatcher } from '../lowering-registry.ts'
 import { rewriteBarePropRefs } from '../prop-rewrite.ts'
 import { livePropReadExpr, keepsDeclaredValue } from '../props-binding.ts'
+import { clientPropsAlias } from '../generated-name-spellings.ts'
 import { codeSafeStringLiteral } from '../js-string-literal.ts'
 
 /**
@@ -345,10 +346,11 @@ export function rewriteDestructuredPropsInExpr(expr: string, ctx: ClientJsContex
   }
   if (propNames.size === 0) return expr
 
+  const propsName = clientPropsAlias(ctx.generatedNameSpellings) ?? PROPS_PARAM
   const replacementFor = (localName: string): string => {
     const prop = propsByName.get(localName)
-    if (!prop) return `${PROPS_PARAM}.${localName}`
-    return livePropReadExpr(prop, undefined, false)
+    if (!prop) return `${propsName}.${localName}`
+    return livePropReadExpr(prop, undefined, false, undefined, propsName)
   }
 
   // Parenthesized so an object-literal or arrow-function expression parses

@@ -27,7 +27,7 @@
 import ts from 'typescript'
 import { type PropUsage, isChildrenPropParam } from '../types.ts'
 import { computePropsUsedAsConditions } from './compute-prop-usage.ts'
-import { boundPropLocalNames, livePropReadExpr, keepsDeclaredValue, resolveBodyPropAliases, type LivePropReadInfo } from '../props-binding.ts'
+import { boundPropLocalNames, livePropReadExpr, keepsDeclaredValue, resolveBodyPropAliases, type BodyPropAlias, type LivePropReadInfo } from '../props-binding.ts'
 import { parsePropReadInitializer } from './prune-unused-prop-extractions.ts'
 import { rewriteScopedValueRefs } from '../prop-rewrite.ts'
 import { identifierPattern } from '../identifier-pattern.ts'
@@ -38,10 +38,11 @@ export function rewriteDestructuredPropReads(
   code: string,
   ctx: ClientJsContext,
   propUsage: ReadonlyMap<string, PropUsage>,
+  propsName = PROPS_PARAM,
 ): string {
   return ctx.propsObjectName === null
-    ? rewriteParamDestructuredReads(code, ctx, propUsage)
-    : rewriteBodyAliasReads(code, ctx)
+    ? rewriteParamDestructuredReads(code, ctx, propUsage, propsName)
+    : rewriteBodyAliasReads(code, ctx, propsName)
 }
 
 /**
@@ -73,6 +74,7 @@ function rewriteParamDestructuredReads(
   code: string,
   ctx: ClientJsContext,
   propUsage: ReadonlyMap<string, PropUsage>,
+  propsName: string,
 ): string {
   const names = new Set(boundPropLocalNames(ctx))
   for (const p of ctx.propsParams) if (isChildrenPropParam(p) || !keepsDeclaredValue(p)) names.delete(p.name)
@@ -86,8 +88,8 @@ function rewriteParamDestructuredReads(
     // `names` comes from `ctx.propsParams`, so the fallback is unreachable —
     // kept over a non-null assertion.
     const prop = propByName.get(name)
-    if (!prop) return `${PROPS_PARAM}.${name}`
-    return livePropReadExpr(prop, propUsage.get(name), propsUsedAsConditions.has(name))
+    if (!prop) return `${propsName}.${name}`
+    return livePropReadExpr(prop, propUsage.get(name), propsUsedAsConditions.has(name), undefined, propsName)
   }
 
   const result = rewriteScopedValueRefs(code, names, replacementFor, { allowStatements: true })
@@ -174,7 +176,7 @@ function keepAliasesReadingRetainedLocals(aliases: Map<string, { key: string }>,
  * keyed by the CALLER-FACING name (`const { children: kids } = props`
  * aliases `kids -> children` and must stay captured-once too).
  */
-function rewriteBodyAliasReads(code: string, ctx: ClientJsContext): string {
+function rewriteBodyAliasReads(code: string, ctx: ClientJsContext, propsName: string): string {
   const aliases = resolveBodyPropAliases(ctx.localConstants, ctx.propsObjectName)
   for (const [local, alias] of aliases) {
     if (alias.key === 'children') aliases.delete(local)
@@ -184,77 +186,18 @@ function rewriteBodyAliasReads(code: string, ctx: ClientJsContext): string {
   // Quick exit when none of the candidate local names appear at all.
   if (![...aliases.keys()].some((name) => identifierPattern(name).test(code))) return code
 
-  const sourceFile = ts.createSourceFile('init-body.ts', code, ts.ScriptTarget.Latest, /*setParentNodes*/ true, ts.ScriptKind.TS)
-
-  const spans: Array<readonly [number, number]> = []
-  const located = new Map<string, Pick<LivePropReadInfo, 'defaultValue' | 'defaultContainsArrow' | 'defaultParts' | 'coalescesNull'> & { key: string }>()
-  for (const stmt of sourceFile.statements) {
-    if (!ts.isFunctionDeclaration(stmt) || !stmt.name?.text.startsWith('init') || !stmt.body) continue
-    for (const inner of stmt.body.statements) {
-      if (!ts.isVariableStatement(inner)) continue
-      if ((inner.declarationList.flags & ts.NodeFlags.Const) === 0) continue
-      const decls = inner.declarationList.declarations
-      if (decls.length !== 1) continue
-      const decl = decls[0]!
-      if (!ts.isIdentifier(decl.name) || !decl.initializer) continue
-      const alias = aliases.get(decl.name.text)
-      if (!alias) continue
-      const parsedInit = parsePropReadInitializer(decl.initializer)
-      if (parsedInit === null || parsedInit.key !== alias.key) continue
-      if ((parsedInit.fallback !== null) !== alias.hasDefault) continue
-      located.set(decl.name.text, {
-        key: alias.key,
-        defaultValue: parsedInit.fallback?.getText(sourceFile),
-        // An author's `props.x ?? d` keeps its `??`; a destructure default
-        // reads `undefined` only (`composePropRead`).
-        coalescesNull: parsedInit.coalescesNull,
-        // `alias.defaultContainsArrow` mirrors `c.containsArrow`, computed
-        // against the ORIGINAL initializer before #2940's fix wrapped an
-        // arrow/function-expression default in its own protective parens
-        // (`coalesceDefaultText`, `analyzer.ts`). `parsedInit.fallback`
-        // here re-parses that ALREADY-wrapped `ConstantInfo.value` text, so
-        // when the fallback is itself a `ParenthesizedExpression` the wrap
-        // has already happened — `livePropReadExpr` below must not apply
-        // `coalesceDefaultText` a second time, or a live handler-scoped
-        // read doubles up (`(_p.fmt ?? (((v) => ...)))(1)` instead of the
-        // minimal `(_p.fmt ?? ((v) => ...))(1)`).
-        defaultContainsArrow: alias.defaultContainsArrow && !(
-          parsedInit.fallback && ts.isParenthesizedExpression(parsedInit.fallback)
-        ),
-        // A default reading an earlier binding of the same destructure
-        // (`const { off = false, on = off } = props`, #3531): the analyzer
-        // split it on the binding's props param, and the earlier binding's
-        // declaration is gone from this body, so the read renders live.
-        ...bodyAliasDefaultParts(ctx, decl.name.text, alias.key),
-      })
-      spans.push([inner.getFullStart(), inner.getEnd()])
-    }
-  }
+  const { located, spans } = findBodyAliasDeclarations(code, ctx, aliases, propsName)
   if (located.size === 0) return code
 
-  // Delete the located declarations first (back-to-front) so the walk below
-  // never sees them as a shadowing local binding.
+  // Remove the declarations before the walk so they do not shadow their reads.
   let stripped = code
-  for (const [start, end] of [...spans].sort((a, b) => b[0] - a[0])) {
+  for (const [start, end] of spans.reverse()) {
     stripped = stripped.slice(0, start) + stripped.slice(end)
   }
 
   const names = new Set(located.keys())
-  const replacementFor = (name: string): string => {
-    // `names` comes from `located`, so the fallback is unreachable — kept
-    // over a non-null assertion.
-    const info = located.get(name)
-    if (!info) return `${PROPS_PARAM}.${name}`
-    const prop: LivePropReadInfo = {
-      name,
-      sourceName: info.key,
-      defaultValue: info.defaultValue,
-      defaultContainsArrow: info.defaultContainsArrow,
-      coalescesNull: info.coalescesNull,
-      ...(info.defaultParts && { defaultParts: info.defaultParts }),
-    }
-    return livePropReadExpr(prop, undefined, false)
-  }
+  const replacementFor = (name: string): string =>
+    livePropReadExpr(located.get(name) ?? { name }, undefined, false, undefined, propsName)
 
   const result = rewriteScopedValueRefs(stripped, names, replacementFor, { allowStatements: true })
   if (result === null) {
@@ -267,4 +210,58 @@ function rewriteBodyAliasReads(code: string, ctx: ClientJsContext): string {
     return code
   }
   return result
+}
+
+/** Locate the declarations and recover the prop reads they already spell. */
+function findBodyAliasDeclarations(
+  code: string,
+  ctx: ClientJsContext,
+  aliases: ReadonlyMap<string, BodyPropAlias>,
+  propsName: string,
+): { located: Map<string, LivePropReadInfo>; spans: Array<readonly [number, number]> } {
+  const sourceFile = ts.createSourceFile('init-body.ts', code, ts.ScriptTarget.Latest, /*setParentNodes*/ true, ts.ScriptKind.TS)
+  // The init parameter still binds the authored receiver when it is named
+  // `_p`. The replacement reads can appear deeper, so they use propsName.
+  const declarationReceiver = ctx.propsObjectName === PROPS_PARAM ? PROPS_PARAM : propsName
+  const spans: Array<readonly [number, number]> = []
+  const located = new Map<string, LivePropReadInfo>()
+  for (const stmt of sourceFile.statements) {
+    if (!ts.isFunctionDeclaration(stmt) || !stmt.name?.text.startsWith('init') || !stmt.body) continue
+    for (const inner of stmt.body.statements) {
+      const prop = bodyAliasDeclaration(inner, ctx, aliases, declarationReceiver)
+      if (!prop) continue
+      located.set(prop.name, prop)
+      spans.push([inner.getFullStart(), inner.getEnd()])
+    }
+  }
+  return { located, spans }
+}
+
+function bodyAliasDeclaration(
+  stmt: ts.Statement,
+  ctx: ClientJsContext,
+  aliases: ReadonlyMap<string, BodyPropAlias>,
+  propsName: string,
+): LivePropReadInfo | null {
+  if (!ts.isVariableStatement(stmt) || (stmt.declarationList.flags & ts.NodeFlags.Const) === 0) return null
+  const [decl, extra] = stmt.declarationList.declarations
+  if (!decl || extra || !ts.isIdentifier(decl.name) || !decl.initializer) return null
+  const name = decl.name.text
+  const alias = aliases.get(name)
+  if (!alias) return null
+  const parsedInit = parsePropReadInitializer(decl.initializer, propsName)
+  if (parsedInit === null || parsedInit.key !== alias.key) return null
+  const { fallback, coalescesNull } = parsedInit
+  if ((fallback !== null) !== alias.hasDefault) return null
+  return {
+    name,
+    sourceName: alias.key,
+    defaultValue: fallback?.getText(),
+    // An authored `props.x ?? d` also replaces null. A destructure default
+    // replaces undefined only.
+    coalescesNull,
+    // The emitted initializer has already wrapped an arrow default (#2940).
+    defaultContainsArrow: alias.defaultContainsArrow && !(fallback && ts.isParenthesizedExpression(fallback)),
+    ...bodyAliasDefaultParts(ctx, name, alias.key),
+  }
 }

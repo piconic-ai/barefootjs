@@ -3,6 +3,7 @@
  * No dependencies on ClientJsContext or other internal modules.
  */
 
+import { TEMPLATE_PROPS_PARAM } from '../generated-name-spellings.ts'
 import ts from 'typescript'
 import type { AttrValue, IRTemplatePart, LoopParamBinding, FreeReference, IRNode, IRFragment, ComponentIR, JsSourceText } from '../types.ts'
 import type { TopLevelLoop, BranchLoop, LoopOffset } from './types.ts'
@@ -57,7 +58,7 @@ export function componentPlaceholderMarkup(placeholderId: string): string {
  * Parameter name for the props object in generated init/template functions.
  * Short name to minimize client JS bundle size.
  */
-export const PROPS_PARAM = '_p'
+export const PROPS_PARAM = TEMPLATE_PROPS_PARAM
 
 /** Every runtime helper name a generated module may import bare (#3113). */
 const RESERVED_RUNTIME_NAMES = new Set<string>(RUNTIME_IMPORT_CANDIDATES)

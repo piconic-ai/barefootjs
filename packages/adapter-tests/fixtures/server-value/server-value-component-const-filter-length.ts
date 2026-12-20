@@ -7,11 +7,13 @@ export const fixture = createFixture({
   source: `
 'use client'
 export function C(props: { xs: { on: boolean }[] }) {
+  const r = { on: false }
   const v = props.xs.filter(r => r.on).length
   return <p>{v}</p>
 }
 `,
   props: {"xs":[{"on":true},{"on":false}]},
+  dataPoints: [{"name":"no-matches","props":{"xs":[{"on":false}]}},{"name":"several-matches","props":{"xs":[{"on":true},{"on":false},{"on":true}]}}],
   expectedHtml: `
     <p bf-s="test" bf="s1"><!--bf:s0-->1<!--/--></p>
   `,

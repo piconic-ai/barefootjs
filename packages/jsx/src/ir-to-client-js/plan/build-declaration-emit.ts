@@ -12,6 +12,7 @@ import type { ControlledSignal } from '../init-declarations.ts'
 import type { Declaration } from '../declaration-sort.ts'
 import type { ClientJsContext } from '../types.ts'
 import type { ConstantInfo, ParamInfo, SignalInfo } from '../../types.ts'
+import { clientPropsAlias } from '../../generated-name-spellings.ts'
 import { inferDefaultValue, PROPS_PARAM, readsBareProp } from '../utils.ts'
 import { coalesceDefaultText, composePropRead, livePropReadExpr, propDefaultText } from '../../props-binding.ts'
 import { signalFactoryInitializer, signalSecondBinding } from '../../signal-initializer.ts'
@@ -104,7 +105,8 @@ function buildSignalPlan(
       branchCondition: signal.factory ? signal.branchCondition : undefined,
     }
   }
-  const controlledEffect = buildControlledSignalEffect(signal, lookups)
+  const propsAlias = clientPropsAlias(ctx.generatedNameSpellings)
+  const controlledEffect = buildControlledSignalEffect(signal, lookups, propsAlias)
   if (controlledEffect && ctx.profile) {
     controlledEffect.bfId = `${ctx.componentName}#effect:controlled:${signal.setter}`
   }
@@ -113,7 +115,7 @@ function buildSignalPlan(
     getter: signal.getter,
     setter: signal.setter,
     getterElided: signal.getterElided,
-    initialValueExpr: resolveSignalInitialValue(signal, lookups),
+    initialValueExpr: resolveSignalInitialValue(signal, lookups, propsAlias),
     controlledEffect,
     branchCondition: signal.branchCondition,
     bfId: ctx.profile ? `${ctx.componentName}#signal:${signal.getter}` : undefined,
@@ -131,14 +133,14 @@ function buildSignalPlan(
  *      expression) → the initializer as written; `generateInit`'s
  *      `rewritePropsObjectRef` maps its `props.X` reads to `_p.X`.
  */
-function resolveSignalInitialValue(signal: SignalInfo, lookups: DeclarationEmitLookups): string {
+function resolveSignalInitialValue(signal: SignalInfo, lookups: DeclarationEmitLookups, propsAlias?: string): string {
   const seed = signal.propSeed
   if (readsBareProp(signal)) return `${signal.initialValue} ?? ${inferDefaultValue(signal.type)}`
   if (seed && seed.fallback === null) {
     const controlled = lookups.controlledBySignal.get(signal)
     if (controlled) {
       const prop = lookups.propByName.get(controlled.propName)
-      const defaultText = prop && propDefaultText(prop)
+      const defaultText = prop && propDefaultText(prop, undefined, propsAlias)
       // `_p` is always keyed by the caller-facing name (#2524 CSR half). The
       // prop's own default applies to an absent or `undefined` prop only;
       // the inferred one keeps the signal from starting as either nil.
@@ -182,6 +184,7 @@ function bodyDestructureValue(c: ConstantInfo, ctx: ClientJsContext): string | n
 function buildControlledSignalEffect(
   signal: SignalInfo,
   lookups: DeclarationEmitLookups,
+  propsAlias?: string,
 ): ControlledSignalEffectPlan | null {
   const controlled = lookups.controlledBySignal.get(signal)
   if (!controlled) return null
@@ -191,7 +194,7 @@ function buildControlledSignalEffect(
   // No `usage`/`usedAsCondition`: a controlled prop's sync effect reads it
   // as a plain value, never as a loop array or a conditional guard.
   const accessorExpr = prop
-    ? livePropReadExpr(prop, undefined, false)
+    ? livePropReadExpr(prop, undefined, false, undefined, propsAlias)
     : `${PROPS_PARAM}.${controlled.propName}`
 
   // A `||` fallback (`createSignal(props.value || '')`) also replaces a

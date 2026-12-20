@@ -284,3 +284,24 @@ describe('relocate: a prop the template reads live takes that read (#3980)', () 
     expect(r.rewrittenValue).toBe("[(_p.s === undefined ? 'x a' : _p.s), _p.a]")
   })
 })
+
+describe('relocate: pure global calls in a filter count', () => {
+  test.each([
+    ['row => Boolean(row.on)', [], true],
+    ['row => String(Number(row.on)) === "1"', [], true],
+    ['row => Math.abs(Number(row.on)) > 0', [], true],
+    ['Boolean => Boolean(true)', [], false],
+    ['Math => Math.abs(-1)', [], false],
+    ['row => Boolean(row.on)', [['Boolean', 'module-local']], false],
+    ['row => Boolean(row.on)', [['Boolean', 'prop']], false],
+    ['row => Math.sin(Number(row.on)) > 0', [], false],
+    ['row => Number.isNaN(row.on)', [], false],
+    ['row => Boolean(...row)', [], false],
+  ] satisfies [string, [string, BindingKind][], boolean][])('%s with bindings %j', (callback, bindings, expected) => {
+    const env = {
+      ...envWith([['props', 'prop'], ...bindings]),
+      clientTemplateProps: [{ name: 'rows', optional: false, type: { kind: 'array', raw: 'unknown[]' } }],
+    } satisfies RelocateEnv
+    expect(isInlinableInTemplate(`props.rows.filter(${callback}).length`, env).ok).toBe(expected)
+  })
+})

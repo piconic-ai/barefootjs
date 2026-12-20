@@ -12,6 +12,7 @@ export function C(props: { a: number; b: number }) {
 }
 `,
   props: {"a":1,"b":3},
+  dataPoints: [{"name":"zero","props":{"a":0,"b":-3}},{"name":"negative","props":{"a":-5,"b":-3}}],
   expectedHtml: `
     <p bf-s="test" bf="s1"><!--bf:s0-->3<!--/--></p>
   `,

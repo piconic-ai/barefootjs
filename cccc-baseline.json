@@ -629,11 +629,6 @@
         29
       ]
     },
-    "packages/jsx/src/ir-to-client-js/rewrite-destructured-props.ts": {
-      "rewriteBodyAliasReads": [
-        39
-      ]
-    },
     "packages/jsx/src/ir-to-client-js/utils.ts": {
       "collectIrFreeIds": [
         33

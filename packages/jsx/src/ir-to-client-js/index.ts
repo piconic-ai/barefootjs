@@ -22,7 +22,7 @@ import { templateBindingPlan } from './template-const-bindings.ts'
 import { markupSlotIdsOf } from './markup-slots.ts'
 import { PROPS_PARAM, initFunctionName, componentDefScopeFlags, isTransparentFragmentRoot, templateParams } from './utils.ts'
 import { collectReactiveGetterNames } from '../analyzer-context.ts'
-import { buildInlinableConstants, csrInlinableConstantsFromCtx } from './emit-registration.ts'
+import { buildInlinableConstants, buildTemplateDefPart, csrInlinableConstantsFromCtx } from './emit-registration.ts'
 import { buildEnvFromCtx } from './compute-inlinability.ts'
 import { nameForRegistryRef, buildImportAliasMap, setActiveImportAliases } from './component-scope.ts'
 import { resolveRestSpreadNames } from './prop-handling.ts'
@@ -483,7 +483,8 @@ function generateTemplateOnlyMount(ir: ComponentIR, ctx: ClientJsContext, localI
   // stateful child still needs a scope for its init to bind against.
   const transparentFlag = isTransparentFragmentRoot(ir.root) ? ['transparent: true'] : []
   const scopeFlags = [...componentDefScopeFlags(ir.root), ...transparentFlag].map((f) => `, ${f}`).join('')
-  lines.push(`hydrate('${registryKey}', { init: ${initName}, template: (${templateParams(ir.root, ctx.generatedNameSpellings)}) => \`${templateHtml}\`${scopeFlags}${nameField} })`)
+  const template = buildTemplateDefPart(ctx, templateHtml, templateParams(ir.root, ctx.generatedNameSpellings), [])
+  lines.push(`hydrate('${registryKey}', { init: ${initName}, ${template}${scopeFlags}${nameField} })`)
   // See `emitRegistrationAndHydration` (./emit-registration.ts) for the
   // rationale on why the component is also emitted as a callable
   // shim. The same applies for template-only components since they
