@@ -46,13 +46,18 @@ function matchesRenderRefusal(unsafe: 'reference' | 'mutation' | undefined, refu
   return unsafe !== undefined
 }
 
-/** JS renderers can keep references only when the render runs the original declarations. */
-export function refuseUnsafeRenderReferences(ir: ComponentIR, errors: CompilerError[], refusals: 'writes' | 'references' = 'references'): void {
+/** Refuse unsafe substitutions, or unrepresented writes when SSR runs the original declarations. */
+export function refuseUnsafeRenderReferences(
+  ir: ComponentIR,
+  errors: CompilerError[],
+  refusals: 'writes' | 'references' = 'references',
+  startsAt?: ServerReadWalkOptions['startsAt'],
+): void {
   if (!ir.metadata.localConstants.some(c =>
     c.renderValue?.kind === 'unsupported' && matchesRenderRefusal(c.renderValue.unsafeRenderReference, refusals))) return
-  const sink = refusalCheck(ir, undefined, collectReads(ir), new Map())
-  checkConstRenderValues(ir, sink, refusals)
-  errors.push(...sink.errors)
+  const sink = refusalCheck(ir, undefined, collectReads(ir, startsAt), new Map())
+  checkConstRenderValues(ir, { ...sink, errors }, refusals)
+  if (startsAt && refusals === 'references') refuseUnsafeRenderReferences(ir, errors, 'writes')
 }
 
 const refusalChecks = [

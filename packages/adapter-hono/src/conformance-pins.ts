@@ -13,6 +13,7 @@ import type { ConformancePins } from '@barefootjs/jsx'
 
 export const conformancePins: ConformancePins = {
   'component-const-render-alias-write': [{ code: 'BF101', severity: 'error', limitation: 'component-const-render-reference' }],
+  'component-const-render-direct-identity': [{ code: 'BF101', severity: 'error', limitation: 'component-const-render-reference' }],
   'format-date': [{ code: 'BF056', severity: 'error', limitation: 'authored-format-date-call' }],
   'date-method-uncatalogued': [{ code: 'BF021', severity: 'error', limitation: 'ambient-locale-date-formatting' }],
   'date-loop-row-member': [{ code: 'BF021', severity: 'error', limitation: 'date-loop-row-receiver' }],

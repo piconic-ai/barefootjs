@@ -1,10 +1,11 @@
 import ts from 'typescript'
 import { isAssignmentTarget, isTransparentWrapper } from './assignment-target.ts'
+import { isEventHandlerName } from './event-handler-name.ts'
 import type { ParsedExpr } from './expression-parser.ts'
 import { isArrayIterationCallee, runsInPlace } from './in-place-function.ts'
 import { walkWithScope } from './scope/lexical-scope-walk.ts'
 import { readLiteralMember, staticConstValue, staticIndexKey } from './static-const-member.ts'
-import type { ConstantInfo } from './types.ts'
+import type { ConstantInfo, SourceLocation } from './types.ts'
 import { isNonReferenceIdentifierPosition } from './value-references.ts'
 
 type MemberAccess = ts.PropertyAccessExpression | ts.ElementAccessExpression
@@ -722,29 +723,50 @@ export function collectLocalReferenceWrites(
 /** A serialized render value cannot model writes or observations of reference identity. */
 export function unsafeRenderReferences(
   sourceFile: ts.SourceFile, body: ts.Node, constants: readonly ConstantInfo[], values: ReadonlyMap<ConstantInfo, ParsedExpr>,
+  clientEffects: readonly { loc: SourceLocation }[],
 ): Map<ConstantInfo, 'mutation' | 'reference'> {
   const tracked = constants.filter(c => values.has(c) || isAggregateLiteral(c))
   const bindings = constantBindings(sourceFile, body, tracked, values)
   const map = bindingTable(sourceFile, bindings)
   const { sites } = collectReferenceWrites(body, sourceFile, map, isNonReferenceIdentifierPosition, renderReferenceUses)
+  const effects = new Set(clientEffects.map(({ loc: { start } }) =>
+    sourceFile.getPositionOfLineAndCharacter(start.line - 1, start.column)))
   const unsafe = new Map<ConstantInfo, 'mutation' | 'reference'>()
   const mutations = new Map<ReferenceOrigin, 'mutation' | 'reference'>()
   for (const site of sites) {
     const { origin } = site
     if ('kind' in origin) continue
+    if (site.kind === 'escape' && !site.eager &&
+      !runsInPlace(site.node, body, scope => isClientCallback(scope, effects))) continue
     const reason = writesBeforeRender(site, body, map.scope) ? 'mutation' : 'reference'
     if (site.kind === 'mutation' || reason === 'mutation') markUnsafeReference(mutations, origin, reason)
     if (values.has(origin)) markUnsafeReference(unsafe, origin, reason)
   }
-  // A map or filter may put references from an earlier binding into its result.
-  const locals = bindings.get(body)
+  inheritReferenceWrites(values, bindings.get(body), mutations, unsafe)
+  return unsafe
+}
+
+/** A map or filter may put references from an earlier binding into its result. */
+function inheritReferenceWrites(
+  values: ReadonlyMap<ConstantInfo, ParsedExpr>, locals: Map<string, Binding> | undefined,
+  mutations: ReadonlyMap<ReferenceOrigin, 'mutation' | 'reference'>, unsafe: Map<ConstantInfo, 'mutation' | 'reference'>,
+): void {
   for (const constant of values.keys()) {
     for (const alias of locals?.get(constant.name)?.aliases ?? []) {
       const reason = mutations.get(alias.origin)
       if (reason) markUnsafeReference(unsafe, constant, reason)
     }
   }
-  return unsafe
+}
+
+function isClientCallback(scope: ts.Node, effects: ReadonlySet<number>): boolean {
+  if (!ts.isArrowFunction(scope) && !ts.isFunctionExpression(scope)) return false
+  let callback: ts.Expression = scope
+  while (isTransparentWrapper(callback.parent)) callback = callback.parent
+  const parent = callback.parent
+  if (ts.isCallExpression(parent)) return parent.arguments[0] === callback && effects.has(parent.getStart())
+  return ts.isJsxExpression(parent) && ts.isJsxAttribute(parent.parent) &&
+    ts.isIdentifier(parent.parent.name) && isEventHandlerName(parent.parent.name.text)
 }
 
 function writesBeforeRender(site: WriteSite, body: ts.Node, scopeOf: ScopeOf): boolean {

@@ -309,7 +309,7 @@ export function withComponentConstRenderValues(metadata: IRMetadata, source: ts.
   componentEvalScope(metadata, bindings, true, vocabulary, resolve, renderValues)
   const aggregates = new Map([...renderValues].filter(([, expr]) => expr.kind === 'array-literal' || expr.kind === 'object-literal'))
   if (body && aggregates.size) {
-    const unsafe = unsafeRenderReferences(source, body, metadata.localConstants, aggregates)
+    const unsafe = unsafeRenderReferences(source, body, metadata.localConstants, aggregates, metadata.effects)
     if (unsafe.size) {
       renderValues = new Map()
       componentEvalScope(metadata, moduleSeedBindings(metadata, true, vocabulary), true, vocabulary, resolve, renderValues, unsafe)

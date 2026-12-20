@@ -331,6 +331,8 @@ export class HonoAdapter extends JsxAdapter implements IRNodeEmitter<HonoRenderC
   }
 
   generate(ir: ComponentIR, options?: AdapterGenerateOptions): AdapterOutput {
+    // SSR runs the original declarations. Client registration has its own
+    // call to the shared guard because its template substitutes const values.
     refuseUnsafeRenderReferences(ir, ir.errors, 'writes')
     this.componentName = ir.metadata.componentName
     this.isClientComponent = ir.metadata.isClientComponent
