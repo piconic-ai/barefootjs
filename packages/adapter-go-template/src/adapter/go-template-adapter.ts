@@ -200,8 +200,8 @@ import { optFieldElemType, typeInfoToGo, withoutNilMembers } from "./type/type-c
 import { registerSynthStruct, structFieldsFor, typeDefinitionToGo } from "./type/struct-decls.ts"
 import { declaredNilRead, isKnownArray, isKnownNonNumber, loopRowType } from "./type/number-read.ts"
 import { isAnonymousObjectType, planSynthPropStructs, readsThroughBfGet } from "./type/synth-prop-structs.ts"
-import { collectPropFallbackVars, getterFieldRepresentation, isNillableSeedSignal, isPrimitiveLiteralArray, loopGetterField, separateSignalDefaultProps, signalFieldGoType, signalLoopRows } from "./type/state-fields.ts"
-import { CHILDREN_FIELD, propsFieldName, propsFieldNames } from './lib/props-field-names.ts'
+import { collectPropFallbackVars, getterFieldRepresentation, isNillableSeedSignal, isPrimitiveLiteralArray, loopGetterField, signalFieldGoType, signalLoopRows } from "./type/state-fields.ts"
+import { CHILDREN_FIELD, planDefaultedPropFields, propsFieldName, propsFieldNames } from './lib/props-field-names.ts'
 import { propMemberSeedGoType } from "./value/prop-member-seed.ts"
 import { lowerCtorExpr } from "./memo/ctor-lowering.ts"
 import { evalExprGo } from './memo/memo-compute.ts'
@@ -884,7 +884,6 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
    * `propsObjectName` is set first because the inherited-attr scan keys off it.
    */
   private primeCompileState(ir: ComponentIR): ComponentIR {
-    ir = separateSignalDefaultProps(ir)
     // A signal or memo field takes the type a read of the value proves, not
     // the type of its initializer's last operand (#3789).
     const metadata = withProvenStoredTypes(ir.metadata)
@@ -1070,9 +1069,14 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     const { ir: authoredIr, readsChildInput } = this.settleChildSeeds(ir)
     const refusal = refuseUnboundModuleReads(authoredIr, this.extension, readsChildInput)
     if (refusal) return refusal
+    const fieldPlan = planDefaultedPropFields(authoredIr, readsChildInput)
+    this.state.errors = fieldPlan.errors
+    if (fieldPlan.errors.length > 0) {
+      ir.errors.push(...fieldPlan.errors)
+      return { template: '', extension: this.extension, sections: { imports: '', types: '', component: '', defaultExport: '' } }
+    }
     this.state.componentName = ir.metadata.componentName
     this.serverOnly = isServerOnlyComponent(ir, this)
-    this.state.errors = []
     this.state.referencedDerivedConsts = new Set()
     this.state.templateVarCounter = 0
     this.state.pendingChildrenDefines = []
@@ -1082,7 +1086,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     // Read before `primeCompileState` inlines the memo bodies, which turns
     // such a call into an unsupported node.
     const originalSeedPlan = ir.metadata.ssrSeedPlan
-    ir = this.primeCompileState(authoredIr)
+    ir = this.primeCompileState(fieldPlan.ir)
     this.prepareStateTypes(ir, [])
     // `===` / `!==` over an object or array (#3774, #3824 step 8).
     refuseNonPrimitiveStrictEquality(ir, this.state.operandTyping, this.state)
@@ -1670,7 +1674,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     probe.crossFileStructFields = new Map(this.crossFileStructFields)
     probe.crossFileTypeDefinitions = new Map(this.crossFileTypeDefinitions)
     probe.fileNullableSeedStructFields = new Set(this.fileNullableSeedStructFields)
-    probe.primeCompileState(ir)
+    probe.primeCompileState(planDefaultedPropFields(ir).ir)
     return probe
   }
 
@@ -2040,10 +2044,15 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
       this.state.referencedDerivedConsts = new Set(
         this.state.derivedConstReadsByComponent.get(ir.metadata.componentName),
       )
+      const { ir: settledIr, readsChildInput } = this.settleChildSeeds(ir)
+      const fieldPlan = planDefaultedPropFields(settledIr, readsChildInput)
+      this.state.errors = fieldPlan.errors
+      if (fieldPlan.errors.length > 0) return null
+      ir = fieldPlan.ir
     }
     // Prime identically to `generate()` so the standalone `generateTypes` entry
     // can't drift the structs (e.g. a `{...props}` bag field in one entry only).
-    ir = this.primeCompileState(preserveRenderReads ? ir : this.settleChildSeeds(ir).ir)
+    ir = this.primeCompileState(ir)
     const lines: string[] = []
 
     const componentName = ir.metadata.componentName
