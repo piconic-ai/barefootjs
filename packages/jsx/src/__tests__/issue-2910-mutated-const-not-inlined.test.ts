@@ -2,7 +2,8 @@
  * Regression tests for #2910 (bug 2): a `const`/`let` binding mutated by a
  * same-scope statement AFTER its declaration must never be inlined by its
  * (now stale) declaration-time initializer text wherever the bare
- * identifier is referenced as a component prop value.
+ * identifier is referenced as a component prop value. Reads of the mutated
+ * prop run on the client, where it has its final value.
  *
  * `const config = {}; for (const s of series) config[s.key] = {...}` is the
  * `@barefootjs/chart` shape the issue reports: `expandDynamicPropValue`
@@ -60,7 +61,7 @@ export function Host() {
     const js = clientJsOf(
       `'use client'
 function Child(props: { label: string }) {
-  return <span>{props.label}</span>
+  return <span>{/* @client */ props.label}</span>
 }
 
 export function Host() {
@@ -80,7 +81,7 @@ export function Host() {
     const js = clientJsOf(
       `'use client'
 function List(props: { items: string[] }) {
-  return <span>{props.items.join(',')}</span>
+  return <span>{/* @client */ props.items.join(',')}</span>
 }
 
 export function Host() {

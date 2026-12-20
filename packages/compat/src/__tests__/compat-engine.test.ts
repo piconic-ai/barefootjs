@@ -79,6 +79,7 @@ describe('compileForCompat', () => {
           'go-constructor-child-prop',
           'go-constructor-nested-method',
           'go-struct-field-name-collision',
+          'init-statement-mutation-unrun-on-server',
           'loop-row-child-children-attrs-frozen',
           'loop-row-child-forwarded-row-prop-no-rebuild',
           'loop-row-child-scalar-row-nested-component',

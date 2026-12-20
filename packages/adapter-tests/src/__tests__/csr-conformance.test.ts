@@ -139,19 +139,23 @@ describe('CSR Conformance Tests', () => {
     // the contract a future lowering must meet; the client compile refuses
     // it too, which is what is asserted here.
     const referenceRefusal = CSR_REFERENCE_REFUSALS[fixture.id]
-    if (honoConformancePins[fixture.id]?.length || referenceRefusal) {
+    const referencePins = honoConformancePins[fixture.id]
+    if (referencePins?.length || referenceRefusal) {
       test(`[${fixture.id}] ${fixture.description} (refused)`, async () => {
         if (referenceRefusal) {
           const entry = findLimitation(referenceRefusal)!
           expect(entry.fixtures).toContain(fixture.id)
           expect(limitationDiagnostics(entry)).toContain('BF101')
         }
+        const expectedError = referenceRefusal
+          ? /BF101 .*can be mutated or observed by reference/
+          : referencePins?.some(pin => pin.code === 'BF101') ? /\nBF101 / : 'Compilation errors'
         await expect(renderCsrComponent({
           source: fixture.source,
           props: fixture.props !== undefined ? structuredClone(fixture.props) : undefined,
           components: fixture.components,
           componentName: fixture.componentName,
-        })).rejects.toThrow(referenceRefusal ? /BF101 .*can be mutated or observed by reference/ : 'Compilation errors')
+        })).rejects.toThrow(expectedError)
       })
       continue
     }

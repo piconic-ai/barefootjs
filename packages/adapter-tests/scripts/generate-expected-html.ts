@@ -60,13 +60,9 @@ const SKIP_AUTO_UPDATE = new Set<string>([
   // #2685 review: same reasoning, one hop of const indirection removed.
   // See the fixture file's docstring for the full mechanism.
   'signal-prop-same-name-via-const-derived',
-  // Hand-authored to the JS value (`2`): the reference render skips the body
-  // statement `items.push('z')` and hands the child the array as declared,
-  // so it renders `1`. The reference is the broken side (limitation
-  // `init-statement-mutation-unrun-on-server`).
-  'body-statement-write-child-prop',
   // The shared BF101 refusal leaves no reference render for this JS value.
   'body-statement-write-reassigned-prop-alias',
+  'body-statement-write-child-prop-spread',
   'destructure-default-earlier-assignment',
   'destructure-default-earlier-assignment-alias',
   'destructure-default-earlier-assignment-helper',

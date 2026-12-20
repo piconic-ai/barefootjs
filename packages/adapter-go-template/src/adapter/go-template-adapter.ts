@@ -1,7 +1,7 @@
 /** BarefootJS adapter: BarefootJS IR → Go `html/template` files. */
 
 import ts from 'typescript'
-import { childReadFacts, isEventHandlerName } from '@barefootjs/jsx'
+import { childReadFacts, childInputReadFilter, isEventHandlerName } from '@barefootjs/jsx'
 
 import type {
   ComponentIR,
@@ -216,7 +216,7 @@ import { buildPropTypeOverrides, dependentDefaultNormalization, optDefaultedInpu
 import { collectStringValueNames } from "./props/prop-classes.ts"
 import { childInputFieldValue, childrenInputFieldValue, childrenInputRead, inputFieldGoType, isOptInputParam, optInputRead } from "./props/input-opt.ts"
 import { emitMemoFieldInits, emitPropFallbackLocals, emitPropFieldInits, emitSignalFieldInits, hoistSiblingMemoLocals, settleGetterAliases } from "./props/ctor-field-inits.ts"
-import { childInputReadFilter, lowerChildInputFields, lowerStaticChildInputFields, lowerLoopRowChildInputFields, lowerStaticChildDataKey, sourceRowChildInputFields, type ChildInputHost } from "./props/child-input-fields.ts"
+import { lowerChildInputFields, lowerStaticChildInputFields, lowerLoopRowChildInputFields, lowerStaticChildDataKey, sourceRowChildInputFields, type ChildInputHost } from "./props/child-input-fields.ts"
 import { BOXED_CONSTRUCTOR_VALUE, seedMember, seedShapeAt, staticSeedStep, seedMemberGetter, type ChildInputDestination, type ConstructorDestination, type SeedShape } from "./value/static-constructor-value.ts"
 import { resolveLocalGetterAsGo } from "./value/child-prop-value.ts"
 import { emitParsedExpressionAttr, emitSpreadAttr, emitStyleOrPresenceAttr, emitLiteralAttr, emitTemplateAttr, type ElementAttrHost } from "./attr/element-attrs.ts"
@@ -1041,7 +1041,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
   /** Refine the shared seed plan once Go can see the registered child shapes. */
   private settleChildSeeds(ir: ComponentIR) {
     const aliases = buildImportAliasMap(ir.metadata.imports ?? [])
-    const readsChildInput = childInputReadFilter(name => this.childComponentShapes.get(aliases.get(name) ?? name))
+    const readsChildInput = childInputReadFilter(name => this.childComponentShapes.get(aliases.get(name) ?? name)?.readFacts)
     const sharedPlan = ir.metadata.ssrSeedPlan
     if (!sharedPlan) return { ir, readsChildInput }
     const ssrSeedPlan = { ...sharedPlan, steps: sharedPlan.steps.map(step => ({ ...step })) }

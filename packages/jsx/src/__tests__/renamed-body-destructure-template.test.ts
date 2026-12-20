@@ -58,8 +58,8 @@ describe('renamed body destructure binding in the client template (#3579)', () =
     expect(t).not.toContain('data-bf-ph')
   })
 
-  test('a let reassigned before the return keeps the child deferred', () => {
-    const t = templateOf("let { b: local = null } = props\n      local = ['changed']", '<p><Child xs={local} /></p>')
+  test('a reassigned renamed binding is refused and keeps the child deferred', () => {
+    const t = templateOf("let { b: local = null } = props\n      local = ['changed']", '<p><Child xs={local} /></p>', '{ b?: string[] | null }', true)
     expect(t).toContain('data-bf-ph')
     expect(t).not.toContain('_p.b === undefined ? ')
   })
@@ -76,8 +76,8 @@ describe('renamed body destructure binding in the client template (#3579)', () =
     expect(t).not.toContain('_p.b === undefined ? ')
   })
 
-  test('an un-renamed let reassigned before the return keeps the child deferred too', () => {
-    const t = templateOf("let { b = null } = props\n      b = ['changed']", '<p><Child xs={b} /></p>')
+  test('a reassigned un-renamed binding is refused and keeps the child deferred', () => {
+    const t = templateOf("let { b = null } = props\n      b = ['changed']", '<p><Child xs={b} /></p>', '{ b?: string[] | null }', true)
     expect(t).toContain('data-bf-ph')
     expect(t).not.toContain('_p.b === undefined ? ')
   })
