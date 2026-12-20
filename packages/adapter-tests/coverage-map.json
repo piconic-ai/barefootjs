@@ -30505,6 +30505,20 @@
         "text"
       ]
     },
+    "svg-attribute-names": {
+      "kinds": [
+        "call",
+        "identifier",
+        "literal"
+      ],
+      "axes": [
+        "literal:number",
+        "literal:string"
+      ],
+      "contexts": [
+        "attribute"
+      ]
+    },
     "svg-icon": {
       "kinds": [
         "literal"
