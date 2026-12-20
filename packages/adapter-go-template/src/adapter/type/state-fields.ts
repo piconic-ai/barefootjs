@@ -19,7 +19,7 @@
  */
 
 import type { ComponentIR, ParsedExpr, ParsedStatement, TypeInfo, JsSourceText } from '@barefootjs/jsx'
-import { freeIdentifiers, isElidedFactoryGetter, isStringConcatBinary, staticIndexKey } from '@barefootjs/jsx'
+import { freeIdentifiers, hasComputedDefault, isElidedFactoryGetter, isStringConcatBinary, staticIndexKey } from '@barefootjs/jsx'
 
 import type { GoEmitContext } from '../emit-context.ts'
 import { resolveSignalParsedThroughSeedPlan } from '../lib/compile-state.ts'
@@ -30,12 +30,12 @@ import { propsFieldName } from '../lib/props-field-names.ts'
 import { findNestedComponents } from '../analysis/component-tree.ts'
 import { isBooleanMemo, isListFilterMemo, isStringTernaryMemo } from '../memo/memo-type.ts'
 import { resolveBlockBodyMemoModuleConst } from '../memo/memo-value.ts'
-import { computeMemoInitialValue, computeMemoInitialValueOrNull, isIntegerValued } from '../memo/memo-compute.ts'
+import { computeMemoInitialValue, computeMemoInitialValueOrNull, evaluatedAsGoType, isIntegerValued } from '../memo/memo-compute.ts'
 import { getterCallName, memoSeedRepresentation } from '../memo/memo-seed-shape.ts'
-import { NULLISH_SCALAR_GO_TYPES, bareSeedPropName, buildPropTypeOverrides, propLiteralDefaultGo, resolvePropGoType, seedPassthroughPropName } from '../props/prop-types.ts'
+import { NULLISH_SCALAR_GO_TYPES, bareSeedPropName, buildPropTypeOverrides, defaultedBindingGo, propLiteralDefaultGo, resolvePropGoType, seedPassthroughPropName } from '../props/prop-types.ts'
 import { isMathMinMax, propMemberSeedGoType, resolvePropMemberSeed } from '../value/prop-member-seed.ts'
 import { convertInitialValue, seedFallbackVar } from '../value/value-lowering.ts'
-import { aggregateSeed, constructorSeed, finishConstructorSeed, isSourceMapField, seedMember, settledAggregate, staticGoLiteral, staticSeedStep, type ConstructorDestination, type SeedShape } from '../value/static-constructor-value.ts'
+import { aggregateSeed, constructorSeed, destinationGoType, finishConstructorSeed, isSourceMapField, seedMember, settledAggregate, staticGoLiteral, staticSeedStep, type ConstructorDestination, type SeedShape } from '../value/static-constructor-value.ts'
 import { typeInfoToGo } from './type-codegen.ts'
 
 /** The minimal signal shape these decisions read (the IR's `SignalInfo` is not exported). */
@@ -726,7 +726,7 @@ export function signalConstructorSeed(
   const roundNumber = signal.parsed?.kind === 'binary' && freeIdentifiers(signal.parsed)?.size === 0
   return constructorSeed(
     ctx, 'signal', signal.getter, destination,
-    onDrop => lowerSignalSeed(ctx, signal, propsParams, propFallbackVars, lowering, onDrop),
+    onDrop => lowerSignalSeed(ctx, signal, propsParams, propFallbackVars, destination, lowering, onDrop),
     { record: lowering.record ?? false, roundNumber, fallbacks: propFallbackVars, resolving: lowering.resolving, evaluate: !lowering.literalOnly },
   )
 }
@@ -736,12 +736,15 @@ function lowerSignalSeed(
   signal: StateSignal,
   propsParams: SeedPropParam[],
   propFallbackVars: ReadonlyMap<string, PropFallbackVar>,
+  destination: ConstructorDestination,
   lowering: SignalSeedLowering,
   onDrop: () => void,
 ): string | null {
   if (!lowering.literalOnly) {
     const computed = ctx.computedSignalSeed(signal, propsParams, propFallbackVars, lowering.nillable === false)
     if (computed !== null) return computed
+    const binding = boxedComputedDefaultBinding(ctx, signal.parsed)
+    if (binding !== null) return evaluatedAsGoType(binding, destinationGoType(destination))
   }
   if (lowering.lower) return lowering.lower(signal, onDrop)
   const hoisted = seedFallbackVar(ctx, resolveSignalParsedThroughSeedPlan(ctx.state, signal), propFallbackVars)
@@ -750,4 +753,19 @@ function lowerSignalSeed(
     isNillableSeedSignal(ctx, signal) || propMemberSeedGoType(ctx, signal) === 'interface{}')
   const bakeType = lowering.bakeType ?? ctx.state.synthStructTypes.get(signal.getter) ?? signal.type
   return convertInitialValue(ctx, signal.initialValue, bakeType, propsParams, signal.parsed, ownNillableField, onDrop)
+}
+
+/**
+ * The seed plan can rewrite a destructured binding read as `props.x ?? d`.
+ * Read the binding itself so its default applies only to undefined. A
+ * binding that shares the Input field applies its default on read. Otherwise
+ * the constructor has already applied it to the field.
+ */
+function boxedComputedDefaultBinding(ctx: GoEmitContext, parsed: ParsedExpr | undefined): string | null {
+  if (parsed?.kind !== 'identifier') return null
+  const { currentPropsParams, propTypeOverrides } = ctx.state
+  const binding = currentPropsParams.find(param => param.name === parsed.name)
+  if (!binding || !hasComputedDefault(binding) || resolvePropGoType(ctx, binding, propTypeOverrides) !== 'interface{}') return null
+  return defaultedBindingGo(ctx, binding, currentPropsParams, propTypeOverrides) ??
+    `in.${capitalizeFieldName(binding.sourceName ?? binding.name)}`
 }

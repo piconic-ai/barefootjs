@@ -10,6 +10,58 @@ function compileClientJs(source: string): string {
   return clientJs.content
 }
 
+describe('destructured prop reads in callback scopes', () => {
+  const methods = ['filter', 'map', 'some', 'every', 'find']
+  const parameters = ['_p', 'p', 'row', 'flag']
+
+  test.each(methods.flatMap(method => parameters.map(parameter => [method, parameter])))(
+    '%s keeps the outer prop and the local %s binding in init',
+    (method, parameter) => {
+      const outer = parameter === 'flag' ? 'target' : 'flag'
+      const bag = parameter === '_p' ? '__bf_template_props_1' : '_p'
+      const js = compileClientJs(`
+        'use client'
+        export function Comp({ rows, flag, target }: {
+          rows: { on: boolean }[]; flag: boolean; target: boolean
+        }) {
+          return <button onClick={() => console.log(rows.${method}(
+            ${parameter} => ${parameter}.on === ${outer}
+            ${parameter === '_p' ? '&& __bf_template_props' : ''}
+          ))}>read</button>
+        }
+        const __bf_template_props = true
+      `)
+      expect(js).toContain(`${parameter}.on === ${bag}.${outer}`)
+      if (parameter === '_p') expect(js).toContain('const __bf_template_props_1 = _p')
+    },
+  )
+
+  test('uses the same props binding in a reactive attribute and its template', () => {
+    const js = compileClientJs(`
+      'use client'
+      import { createSignal } from '@barefootjs/client'
+      export function Comp({ rows, flag }: { rows: { on: boolean }[]; flag: boolean }) {
+        const [n] = createSignal(0)
+        return <p title={n() + rows.filter(_p => _p.on === flag).length} />
+      }
+    `)
+    const [init, template] = js.split('\nhydrate(')
+    expect(init).toContain('_p.on === __bf_template_props.flag')
+    expect(template).toContain('_p.on === __bf_template_props.flag')
+  })
+
+  test.each(['props', '_p'])('rewrites body aliases when the props parameter is %s', parameter => {
+    const js = compileClientJs(`
+      'use client'
+      export function Comp(${parameter}: { rows: { on: boolean }[]; flag?: boolean }) {
+        const { flag: target = true } = ${parameter}
+        return <button onClick={() => console.log(${parameter}.rows.some(_p => _p.on === target))}>read</button>
+      }
+    `)
+    expect(js).toContain('_p.on === (__bf_template_props.flag === undefined ? true : __bf_template_props.flag)')
+  })
+})
+
 describe('prop substitution in reactive attr expressions', () => {
   test('does NOT replace prop name inside double-quoted strings in class attr', () => {
     const source = `

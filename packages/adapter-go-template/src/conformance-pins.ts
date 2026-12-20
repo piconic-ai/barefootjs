@@ -79,6 +79,7 @@ export const conformancePins: ConformancePins = {
   'server-value-memo-body-object-values-reduce': [{ code: 'BF101', severity: 'error', limitation: 'unbound-name' }],
   'server-value-memo-body-statement-loop': [{ code: 'BF101', severity: 'error', limitation: 'statement-body' }],
   'server-value-memo-body-statement-reassignment': [{ code: 'BF101', severity: 'error', limitation: 'statement-body' }],
+  'server-value-component-const-filter-async': [{ code: 'BF101', severity: 'error', limitation: 'callback-outside-evaluator' }],
   'server-value-filter-predicate-memo': [{ code: 'BF101', severity: 'error', limitation: 'statement-body' }],
   'server-value-signal-seed-date-day': [{ code: 'BF101', severity: 'error', limitation: 'unsupported-shape' }],
   'server-value-signal-seed-date-month': [{ code: 'BF101', severity: 'error', limitation: 'unsupported-shape' }],

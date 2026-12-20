@@ -404,6 +404,7 @@ export interface SupportResult {
   supported: boolean
   level?: SupportLevel
   reason?: string
+  diagnostic?: 'BF101'
   /**
    * The `reason` already spells out the fix (the pre-compute / `@client`
    * hint, or a tailored message like the `forEach` diagnostic), so adapters
@@ -911,6 +912,12 @@ export function asCallbackMethodCall(expr: ParsedExpr): {
   const arrow = expr.args[0]
   if (!arrow || arrow.kind !== 'arrow') return null
   return { method: expr.callee.property, object: expr.callee.object, arrow, args: expr.args.slice(1) }
+}
+
+/** A scalar count computed by filtering an array with an inline callback. */
+export function isFilterCount(expr: ParsedExpr | undefined): boolean {
+  return expr?.kind === 'member' && !expr.computed && expr.property === 'length' &&
+    asCallbackMethodCall(expr.object)?.method === 'filter'
 }
 
 /**
@@ -2108,6 +2115,14 @@ function checkCallbackMethodSupport(
   matchers: readonly LoweringMatcher[],
   scope: CallbackScope,
 ): SupportResult {
+  if (isNonSynchronousArrow(cb.arrow)) {
+    return {
+      diagnostic: 'BF101',
+      supported: false,
+      level: 'L5_UNSUPPORTED',
+      reason: `Higher-order method '.${cb.method}()' requires a synchronous, non-generator callback in a server template.`,
+    }
+  }
   const objSupport = checkSupport(cb.object, pos, matchers, scope)
   if (!objSupport.supported) return objSupport
   const unbound = unboundCallbackParamRead(cb.method, cb.arrow, scope)
@@ -2124,6 +2139,7 @@ function checkCallbackMethodSupport(
     return {
       supported: false,
       level: 'L5_UNSUPPORTED',
+      diagnostic: bodySupport.diagnostic,
       reason: `Higher-order method '.${cb.method}()' with complex callback. ${bodySupport.reason || 'Simplify the callback.'}`,
     }
   }
@@ -3423,7 +3439,18 @@ export function materializeGetterCalls(expr: ParsedExpr, names: ReadonlySet<stri
  */
 type EvalMethodSupport = (method: string, arity: number) => boolean
 
+function isNonSynchronousArrow(expr: ParsedExpr): boolean {
+  return expr.kind === 'arrow' && expr.callKind !== undefined
+}
+
+/** A server evaluator can run an arrow body directly only for a synchronous, non-generator call. */
+function containsNonSynchronousArrow(node: unknown): boolean {
+  if (node === null || typeof node !== 'object') return false
+  return isNonSynchronousArrow(node as ParsedExpr) || Object.values(node).some(containsNonSynchronousArrow)
+}
+
 export function serializeParsedExpr(expr: ParsedExpr, supportsMethod?: EvalMethodSupport): string | null {
+  if (containsNonSynchronousArrow(expr)) return null
   const node = toEvalNode(expr, supportsMethod)
   return node === null ? null : JSON.stringify(node)
 }
@@ -3668,7 +3695,7 @@ const EVAL_MATH_METHODS: ReadonlySet<string> = new Set([
 ])
 
 /** The allowlisted builtin name a call callee resolves to (`Math.max` / `String`), or null. */
-function evalBuiltinCalleeName(callee: ParsedExpr): string | null {
+export function evalBuiltinCalleeName(callee: ParsedExpr): string | null {
   if (callee.kind === 'identifier') {
     return EVAL_BUILTIN_IDENTS.has(callee.name) ? callee.name : null
   }

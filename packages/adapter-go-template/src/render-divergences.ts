@@ -121,7 +121,6 @@ export const renderDivergences: RenderDivergences = {
   'server-value-component-const-date-month': { limitation: 'constructed-date-member' },
   'server-value-component-const-imported-helper': { limitation: 'imported-helper-initial-value' },
   'server-value-component-const-object-values-reduce': { limitation: 'module-record-values-reduction' },
-  'server-value-component-const-filter-length': { limitation: 'component-const-callback-array-method' },
   // Children passed to a component that places them in a region: the host
   // renders them before it knows the unit, so the child stays a slot of its host.
   'scope-id-children-through-region-layout': { limitation: 'children-placed-in-callee-unit' },
@@ -359,10 +358,6 @@ export const renderDivergences: RenderDivergences = {
   // (`<Item>` → `Items` next to an `items` prop) took that field for its own
   // rows, so the `items` loop rendered empty. A loop's rows field is now
   // renamed when a different prop owns the plural (`nestedRowsFieldName`).
-  // A signal seeded from a body-destructured prop with a computed default:
-  // the constructor assigns the prop's `interface{}` field to the signal's
-  // typed field (`S: in.B`), which does not compile.
-  'destructure-default-local-const-signal-seed': { limitation: 'body-destructure-computed-default-signal-seed' },
   // A loop row passing its child an array-valued prop (`tags={[x + '!']}`,
   // `tags={props.items}`) renders no rows.
   'loop-row-array-literal-child-prop': { limitation: 'loop-row-array-literal-child-prop' },

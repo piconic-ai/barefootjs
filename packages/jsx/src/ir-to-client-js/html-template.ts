@@ -4,6 +4,7 @@
 
 import type { AttrValue, FlatMapCallback, IRAttribute, IRElement, IRExpression, IRNode, IRProp, IRText, MapCallbackPreamble, JsSourceText, SpreadAttr } from '../types.ts'
 import { isBooleanAttr } from '../html-constants.ts'
+import { clientPropsAlias } from '../generated-name-spellings.ts'
 import { codeSafeStringLiteral, toHtmlAttrName, attrValueToString, quotePropName, PROPS_PARAM, keyRelayParam, componentPlaceholderMarkup, keyAttrName, loopStartMarker, loopEndMarker, loopItemMarker, freeIdsFromRefs, setIntersects, wrapExprWithLoopParams, specsInsideRow } from './utils.ts'
 import type { LoopParamSpec } from './utils.ts'
 import { nameForRegistryRef } from './component-scope.ts'
@@ -1863,6 +1864,7 @@ export interface TemplateOptions {
   inlinableConstants?: Map<string, string>
   restSpreadNames?: ReadonlySet<string>
   propsObjectName?: string | null
+  propsAlias?: string
   /**
    * The rest-bag binding's source name (`ctx.restPropsName` — `'rest'` in
    * `{ children, ...rest }`), threaded alongside `propsObjectName` into
@@ -2018,7 +2020,7 @@ export function irToComponentTemplate(
   bindingPlan?: TemplateBindingPlan,
   unsafeLocalNames?: ReadonlySet<string>,
 ): string {
-  const opts: TemplateOptions = { inlinableConstants, restSpreadNames, propsObjectName, loopDepth: -1, markupSlotIds, restPropsName, keyRelayParam: keyRelayParam(node, bindingPlan?.reserved) }
+  const opts: TemplateOptions = { inlinableConstants, restSpreadNames, propsObjectName, loopDepth: -1, markupSlotIds, restPropsName, keyRelayParam: keyRelayParam(node, bindingPlan?.reserved), propsAlias: clientPropsAlias(bindingPlan?.reserved) }
   const constantEnv = inlinableConstantEnv(inlinableConstants)
   // A bound parameter prop's value is evaluated as a top-level template
   // expression (#3980), with the constants read as at any other read (a
@@ -2094,8 +2096,8 @@ function staticTemplateExpr(
   // param), so `rest.header` resolves to `_p.header` here the same way
   // it already does in the init body (`generate-init.ts`, #2723) instead
   // of reaching the template as a bare, undeclared `rest` (#2806).
-  const text = (propsObjectName && propsObjectName !== PROPS_PARAM) || restPropsName
-    ? rewritePropsObjectRef(restored, propsObjectName ?? null, restPropsName ?? null, { enclosingScope: opts.scope })
+  const text = (propsObjectName && propsObjectName !== (opts.propsAlias ?? PROPS_PARAM)) || restPropsName
+    ? rewritePropsObjectRef(restored, propsObjectName ?? null, restPropsName ?? null, { enclosingScope: opts.scope, targetName: opts.propsAlias })
     : restored
   return { text, freeIdentifiers: substituted?.freeIdentifiers ?? new Set() }
 }
@@ -2483,7 +2485,7 @@ export function generateCsrTemplate(
   }
   const effectiveUnsafeLocalNames = mergeCsrNullUnsafe(ctx, unsafeLocalNames)
   const markupSlotIds = markupSlotIdsOf(ctx)
-  const opts: TemplateOptions = { inlinableConstants, restSpreadNames, propsObjectName, csrEnv, unsafeLocalNames: effectiveUnsafeLocalNames, deferredChildSlots, loopDepth: -1, markupSlotIds, restPropsName: ctx.restPropsName, keyRelayParam: keyRelayParam(node, ctx.generatedNameSpellings) }
+  const opts: TemplateOptions = { inlinableConstants, restSpreadNames, propsObjectName, csrEnv, unsafeLocalNames: effectiveUnsafeLocalNames, deferredChildSlots, loopDepth: -1, markupSlotIds, restPropsName: ctx.restPropsName, keyRelayParam: keyRelayParam(node, ctx.generatedNameSpellings), propsAlias: clientPropsAlias(ctx.generatedNameSpellings) }
   const plan = templateBindingPlan(ctx)
   // A bound parameter prop's value is evaluated as a top-level template
   // expression (#3980); one the template cannot evaluate reads the bare prop.
@@ -2789,7 +2791,7 @@ function csrTemplateExpr(
   // (consistent with `populateCsrInlinable`'s `isInlinableInTemplate`
   // gate — #1138).
   const { propsObjectName, restPropsName } = opts
-  const text = rewritePropsObjectRef(rewritten, propsObjectName ?? null, restPropsName ?? null, { enclosingScope: opts.scope })
+  const text = rewritePropsObjectRef(rewritten, propsObjectName ?? null, restPropsName ?? null, { enclosingScope: opts.scope, targetName: opts.propsAlias })
   return { text, freeIdentifiers }
 }
 

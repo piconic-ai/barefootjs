@@ -33,6 +33,8 @@ export function DestructureDefaultLocalConstSignalSeed(props: { b?: string; n?: 
     </div>
   `,
   dataPoints: [
+    { name: 'string-only', props: { b: 'B' } },
+    { name: 'number-only', props: { n: 1.5 } },
     { name: 'all-passed', props: { b: 'B', n: 7 } },
     { name: 'falsy-passed', props: { b: '', n: 0 } },
   ],

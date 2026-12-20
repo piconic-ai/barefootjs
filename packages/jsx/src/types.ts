@@ -3094,10 +3094,9 @@ export interface IRMetadata {
    */
   sourceFacts?: Record<string, SourceFacts>
   /**
-   * Every identifier spelling in the source file that starts with `__bf_`
-   * (`generatedPrefixSpellings`), sorted; absent when there is none. Phase 2
-   * picks the names it generates into emitted code outside this set, so a
-   * source binding can never capture a generated read (#4021).
+   * The authored `__bf_` identifiers and legacy `_p` spelling
+   * (`generatedPrefixSpellings`), sorted. Phase 2 picks fresh names outside
+   * this set to keep source bindings from capturing generated reads.
    */
   generatedNameSpellings?: string[]
 }

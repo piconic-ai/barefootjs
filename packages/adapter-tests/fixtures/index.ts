@@ -988,6 +988,7 @@ import { fixture as bodyDestructureNonLiteralDefault } from './body-destructure-
 import { fixture as destructureDefaultLocalConst } from './destructure-default-local-const'
 import { fixture as destructureDefaultLocalConstReaders } from './destructure-default-local-const-readers'
 import { fixture as destructureDefaultLocalConstSignalSeed } from './destructure-default-local-const-signal-seed'
+import { fixture as destructureDefaultCapitalizedChildren } from './destructure-default-capitalized-children'
 import { fixture as destructureDefaultLocalConstPropHop } from './destructure-default-local-const-prop-hop'
 import { fixture as destructureDefaultParamModuleScope } from './destructure-default-param-module-scope'
 import { fixture as destructureDefaultParamBodyConstSameName } from './destructure-default-param-body-const-same-name'
@@ -2131,6 +2132,11 @@ import { fixture as providerFieldSeed } from './server-value-extra/server-value-
 import { fixture as providerGetterRefusal } from './server-value-extra/server-value-extra-provider-getter-refusal'
 import { fixture as providerGetterSeed } from './server-value-extra/server-value-extra-provider-getter-seed'
 import { serverValueFixtures } from './server-value'
+import { fixture as serverFilterAsync } from './server-value-component-const-filter-async'
+import { fixture as serverFilterAsyncClient } from './server-value-component-const-filter-async-client'
+import { fixture as serverFilterCapture } from './server-value-component-const-filter-capture'
+import { fixture as destructuredPropCallbackCapture } from './destructured-prop-callback-capture'
+import { fixture as serverFilterBuiltin } from './server-value-component-const-filter-builtin'
 import { fixture as componentConstRenderAliasWrite } from './component-const-render-alias-write'
 import { fixture as componentConstRenderAliasWriteClient } from './component-const-render-alias-write-client'
 import { fixture as componentConstRenderDirectIdentity } from './component-const-render-direct-identity'
@@ -2301,6 +2307,11 @@ export const jsxFixtures: JSXFixture[] = [
   providerGetterRefusal,
   providerGetterSeed,
   ...serverValueFixtures,
+  serverFilterAsync,
+  serverFilterAsyncClient,
+  serverFilterCapture,
+  destructuredPropCallbackCapture,
+  serverFilterBuiltin,
   componentConstRenderAliasWrite,
   componentConstRenderAliasWriteClient,
   componentConstRenderDirectIdentity,
@@ -3919,6 +3930,7 @@ export const jsxFixtures: JSXFixture[] = [
   destructureDefaultLocalConst,
   destructureDefaultLocalConstReaders,
   destructureDefaultLocalConstSignalSeed,
+  destructureDefaultCapitalizedChildren,
   destructureDefaultLocalConstPropHop,
   destructureDefaultParamModuleScope,
   destructureDefaultParamBodyConstSameName,

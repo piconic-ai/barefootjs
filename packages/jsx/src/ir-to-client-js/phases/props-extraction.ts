@@ -25,6 +25,7 @@ import { type ParamInfo, type PropUsage, isChildrenPropParam } from '../../types
 import { computePropsUsedAsConditions } from '../compute-prop-usage.ts'
 import { composePropRead, propReadBase, propReadFallback, keepsDeclaredValue, retainedPropLocals } from '../../props-binding.ts'
 import type { ClientJsContext } from '../types.ts'
+import { clientPropsAlias } from '../../generated-name-spellings.ts'
 
 export function emitPropsExtraction(
   lines: string[],
@@ -33,7 +34,8 @@ export function emitPropsExtraction(
   propUsage: Map<string, PropUsage>,
 ): void {
   if (ctx.propsObjectName) return
-  emitWrittenPropLocals(lines, ctx, propUsage)
+  const propsAlias = clientPropsAlias(ctx.generatedNameSpellings)
+  emitWrittenPropLocals(lines, ctx, propUsage, propsAlias)
   // The children prop's local binding: `children`, or the renamed local of
   // `{ children: kids }` (`isChildrenPropParam`, #3572), which reads
   // `_p.children` the same one-time way. A local named `children` that binds
@@ -45,7 +47,7 @@ export function emitPropsExtraction(
   const local = prop.name
 
   const usedAsCondition = computePropsUsedAsConditions(ctx, neededProps).has(local)
-  const fallback = propReadFallback(prop, propUsage.get(local), usedAsCondition)
+  const fallback = propReadFallback(prop, propUsage.get(local), usedAsCondition, undefined, propsAlias)
   const read = composePropRead(propReadBase(prop), fallback)
   // A children binding the component writes needs a `let` to take the write.
   lines.push(`  ${keepsDeclaredValue(prop) ? 'const' : 'let'} ${local} = ${read}`, '')
@@ -67,7 +69,7 @@ export function writtenPropLocals(ctx: ClientJsContext): ParamInfo[] {
  * written in place. It is declared whether or not `neededProps` lists it,
  * since a write is itself a use.
  */
-function emitWrittenPropLocals(lines: string[], ctx: ClientJsContext, propUsage: Map<string, PropUsage>): void {
+function emitWrittenPropLocals(lines: string[], ctx: ClientJsContext, propUsage: Map<string, PropUsage>, propsAlias?: string): void {
   const written = writtenPropLocals(ctx)
   if (written.length === 0) return
   const usedAsCondition = computePropsUsedAsConditions(ctx, new Set(written.map(p => p.name)))
@@ -76,7 +78,7 @@ function emitWrittenPropLocals(lines: string[], ctx: ClientJsContext, propUsage:
   // shares `a`'s array); an earlier prop that is not written reads live.
   const retained = retainedPropLocals(ctx)
   for (const prop of written) {
-    const fallback = propReadFallback(prop, propUsage.get(prop.name), usedAsCondition.has(prop.name), retained)
+    const fallback = propReadFallback(prop, propUsage.get(prop.name), usedAsCondition.has(prop.name), retained, propsAlias)
     lines.push(`  let ${prop.name} = ${composePropRead(propReadBase(prop), fallback)}`)
   }
   lines.push('')
