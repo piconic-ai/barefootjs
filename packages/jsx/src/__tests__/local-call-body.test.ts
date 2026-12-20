@@ -28,6 +28,16 @@ function bodies(metadata: ReturnType<typeof metadataFor>): Record<string, string
   return Object.fromEntries([...localCallBodies(metadata)].map(([name, c]) => [`${name}@${c.scope}`, stringifyParsedExpr(c.body)]))
 }
 
+function evaluateTextChild(ctx: ReturnType<typeof analyzeComponent>): unknown {
+  const root = jsxToIR(ctx)
+  expect(root?.type).toBe('element')
+  if (root?.type !== 'element') return
+  const child = root.children[0]
+  expect(child.type).toBe('expression')
+  if (child.type !== 'expression') return
+  return new Function(`return ${child.expr}`)()
+}
+
 describe('localCallBodies', () => {
   test('a component function named like a typed prop the body never binds', () => {
     expect(bodies(metadataFor('function value() { return 1 }'))).toEqual({ 'value@component': '1' })
@@ -220,12 +230,8 @@ test.each([
   "props.items.map(n => n * 2).join(',')",
   'props.apply(value)',
   'props.tag`value:${value}`',
-  'value.name',
-  'value.length',
-  'value === props.callback',
   'typeof value',
   '[value]',
-  'value + 1',
 ])('preserves a local function in %s for the adapter to lower', expression => {
   const ctx = analyzeComponent(`
     'use client'
@@ -236,6 +242,44 @@ test.each([
   `, 'C.tsx')
   expect(jsxToIR(ctx)).toMatchObject({ children: [{ expr: expression }] })
   expect(ctx.errors).toEqual([])
+})
+
+test.each([
+  ['value.length', 1],
+  ['value?.length', 1],
+  ["(value)['length']", 1],
+  ['value.name', 'value'],
+  ['value.length + 1', 2],
+  ['String(value.length)', '1'],
+  ['value.length.toString()', '1'],
+  ["[value.length].join(',')", '1'],
+  ['[value.length, ,].length', 2],
+])('reads %s from the lexical function binding', (expression, expected) => {
+  const ctx = analyzeComponent(`
+    'use client'
+    export function C(props: { value?: { length: number; name: string } }) {
+      function value(this: void, n: number, step = 2, ...rest: number[]) { return n * step }
+      return <p>{${expression}}</p>
+    }
+  `, 'C.tsx')
+  expect(evaluateTextChild(ctx)).toBe(expected)
+  expect(ctx.errors).toEqual([])
+})
+
+test('a function that escapes cannot be folded to its declared length', () => {
+  const ctx = analyzeComponent(`
+    'use client'
+    export function C(props: { value?: { length: number }; change: (fn: Function) => void }) {
+      function value(n: number) { return n }
+      props.change(value)
+      return <p>{value.length}</p>
+    }
+  `, 'C.tsx')
+  jsxToIR(ctx)
+  expect(ctx.errors).toContainEqual(expect.objectContaining({
+    code: 'BF101',
+    message: expect.stringContaining('member'),
+  }))
 })
 
 test('a shadowed String call preserves the function argument', () => {
@@ -295,6 +339,8 @@ test.each([
   'pick() ?? value',
   '(props.early ? value : null) ?? pick()',
   'value && pick()',
+  'pick(value)',
+  'pick(props.early ? value : null)',
 ])(
   'a reachable call in the JSX fallback for %s refuses duplicate evaluation',
   left => {
@@ -302,7 +348,8 @@ test.each([
       'use client'
       export function C(props: { early: boolean }) {
         function value() { return 1 }
-        function pick() { return 'picked' }
+        let count = 0
+        function pick(callback?: (() => number) | null) { return (callback?.() ?? 0) + ++count }
         return <p>{(${left}) || <i>fallback</i>}</p>
       }
     `, 'C.tsx')
@@ -313,6 +360,52 @@ test.each([
     }))
   },
 )
+
+test.each([
+  'value + 1', '1 + value', '1 + (props.value || value)',
+  'value == props.value', 'value < props.value.length', '[...value]', '({...value})',
+])('refuses an unrepresentable local-function operand in %s', expression => {
+  const ctx = analyzeComponent(`
+    'use client'
+    export function C(props: { value?: { length: number } }) {
+      function value(n: number) { return n * 2 }
+      return <p>{${expression}}</p>
+    }
+  `, 'C.tsx')
+  jsxToIR(ctx)
+  expect(ctx.errors).toContainEqual(expect.objectContaining({ code: 'BF101' }))
+})
+
+test.each(['value - 1', '2 * value', 'value / 2', '+value'])('lowers numeric coercion in %s to NaN', expression => {
+  const ctx = analyzeComponent(`
+    'use client'
+    export function C(props: { value?: number }) {
+      function value() { return 1 }
+      return <p>{${expression}}</p>
+    }
+  `, 'C.tsx')
+  expect(evaluateTextChild(ctx)).toBeNaN()
+  expect(ctx.errors).toEqual([])
+})
+
+test.each([
+  ['value < 2', false],
+  ['value === 1', false],
+  ['value === props.value', false],
+  ['value === props.value?.length', false],
+  ['value === value', true],
+  ['JSON.stringify({...value})', '{}'],
+])('preserves the local function semantics of %s', (expression, expected) => {
+  const ctx = analyzeComponent(`
+    'use client'
+    export function C(props: { value?: { length: number } }) {
+      function value() { return 1 }
+      return <p>{${expression}}</p>
+    }
+  `, 'C.tsx')
+  expect(evaluateTextChild(ctx)).toBe(expected)
+  expect(ctx.errors).toEqual([])
+})
 
 test.each([
   '`fn:${value}`',

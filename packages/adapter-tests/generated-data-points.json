@@ -12395,21 +12395,66 @@
       "name": "gen:early:false",
       "props": {
         "early": false,
-        "value": 9
+        "value": 9,
+        "measure": {
+          "length": 99
+        }
+      }
+    },
+    {
+      "name": "gen:value:absent",
+      "props": {
+        "early": true,
+        "measure": {
+          "length": 99
+        }
+      }
+    },
+    {
+      "name": "gen:value:zero",
+      "props": {
+        "early": true,
+        "value": 0,
+        "measure": {
+          "length": 99
+        }
       }
     },
     {
       "name": "gen:value:negative",
       "props": {
         "early": true,
-        "value": -7
+        "value": -7,
+        "measure": {
+          "length": 99
+        }
       }
     },
     {
       "name": "gen:value:large",
       "props": {
         "early": true,
-        "value": 1234567890
+        "value": 1234567890,
+        "measure": {
+          "length": 99
+        }
+      }
+    },
+    {
+      "name": "gen:measure:absent",
+      "props": {
+        "early": true,
+        "value": 9
+      }
+    },
+    {
+      "name": "gen:measure:object:minimal",
+      "props": {
+        "early": true,
+        "value": 9,
+        "measure": {
+          "length": 0
+        }
       }
     }
   ],
