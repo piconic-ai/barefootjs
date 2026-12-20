@@ -347,6 +347,7 @@ import { fixture as destructureDefaultEarlierAssignmentAlias } from './destructu
 import { fixture as destructureDefaultEarlierAssignmentClient } from './destructure-default-earlier-assignment-client'
 import { fixture as destructureDefaultEarlierAssignmentEvent } from './destructure-default-earlier-assignment-event'
 import { fixture as destructureDefaultEarlierAssignmentHelper } from './destructure-default-earlier-assignment-helper'
+import { fixture as destructureDefaultEarlierAssignmentLateHelper } from './destructure-default-earlier-assignment-late-helper'
 import { fixture as destructureDefaultEarlierAssignmentRewrite } from './destructure-default-earlier-assignment-rewrite'
 import { fixture as undefNullJsonStringify } from './undef-null-json-stringify'
 import { fixture as undefNullJsonStringifyObjectMember } from './undef-null-json-stringify-object-member'
@@ -2498,6 +2499,7 @@ export const jsxFixtures: JSXFixture[] = [
   destructureDefaultEarlierAssignmentClient,
   destructureDefaultEarlierAssignmentEvent,
   destructureDefaultEarlierAssignmentHelper,
+  destructureDefaultEarlierAssignmentLateHelper,
   destructureDefaultEarlierAssignmentRewrite,
   undefNullJsonStringify,
   undefNullJsonStringifyObjectMember,

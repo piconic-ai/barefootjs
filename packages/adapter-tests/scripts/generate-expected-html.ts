@@ -70,6 +70,7 @@ const SKIP_AUTO_UPDATE = new Set<string>([
   'destructure-default-earlier-assignment',
   'destructure-default-earlier-assignment-alias',
   'destructure-default-earlier-assignment-helper',
+  'destructure-default-earlier-assignment-late-helper',
   // A closed rest spread repeated around an open bag: hand-authored to the
   // last write JS makes; the reference writes the later rest's omitted key
   // as `undefined` (limitation `closed-rest-repeated`).

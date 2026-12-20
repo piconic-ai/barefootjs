@@ -6826,6 +6826,25 @@
         "text"
       ]
     },
+    "destructure-default-earlier-assignment-late-helper": {
+      "kinds": [
+        "binary",
+        "call",
+        "conditional",
+        "identifier",
+        "literal",
+        "logical",
+        "member"
+      ],
+      "axes": [
+        "binary:=",
+        "literal:number",
+        "logical:??"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
     "destructure-default-earlier-assignment-rewrite": {
       "kinds": [
         "identifier",

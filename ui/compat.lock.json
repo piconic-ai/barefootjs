@@ -8193,6 +8193,98 @@
           ]
         }
       },
+      "destructure-default-earlier-assignment-late-helper": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "destructure-default-assigns-earlier-binding"
+          ]
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "destructure-default-assigns-earlier-binding"
+          ]
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "destructure-default-assigns-earlier-binding"
+          ]
+        },
+        "hono": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "destructure-default-assigns-earlier-binding"
+          ]
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "destructure-default-assigns-earlier-binding"
+          ]
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "destructure-default-assigns-earlier-binding"
+          ]
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "destructure-default-assigns-earlier-binding"
+          ]
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "destructure-default-assigns-earlier-binding"
+          ]
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "destructure-default-assigns-earlier-binding"
+          ]
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "destructure-default-assigns-earlier-binding"
+          ]
+        }
+      },
       "destructure-default-local-const-signal-seed": {
         "go-template": {
           "kind": "render",
@@ -32782,6 +32874,10 @@
         "description": "A destructuring default writes an earlier binding through a local call",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/destructure-default-earlier-assignment-helper.ts"
       },
+      "destructure-default-earlier-assignment-late-helper": {
+        "description": "A client default calls a helper whose initializer sorts after the call",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/destructure-default-earlier-assignment-late-helper.ts"
+      },
       "destructure-default-local-const-signal-seed": {
         "description": "A default reading a component-local const seeds a signal with its value",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/destructure-default-local-const-signal-seed.ts"
@@ -35761,7 +35857,8 @@
       "fixtures": [
         "destructure-default-earlier-assignment",
         "destructure-default-earlier-assignment-alias",
-        "destructure-default-earlier-assignment-helper"
+        "destructure-default-earlier-assignment-helper",
+        "destructure-default-earlier-assignment-late-helper"
       ],
       "adapters": [
         "hono",

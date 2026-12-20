@@ -7,7 +7,14 @@ import { GlobalRegistrator } from '@happy-dom/global-registrator'
 import { CSRAdapter } from '../../../client/src/csr-adapter'
 import { fixture as clientFixture } from '../../fixtures/destructure-default-earlier-assignment-client'
 import { fixture as eventFixture } from '../../fixtures/destructure-default-earlier-assignment-event'
+import { fixture as lateHelperFixture } from '../../fixtures/destructure-default-earlier-assignment-late-helper'
 import { compileFixtureJSX } from '../harness-program'
+
+const lateHelperName = 'DestructureDefaultEarlierAssignmentLateHelper'
+const orderedHelperName = 'DestructureDefaultEarlierAssignmentOrderedHelper'
+const orderedHelperSource = lateHelperFixture.source
+  .replace(lateHelperName, orderedHelperName)
+  .replace('props.flag ? c : 2', 'props.flag ? a : 2')
 
 const cases = [
   { props: {}, value: 2 },
@@ -26,7 +33,8 @@ test.each([
   try {
     const mount = async (source: string, name: string, props: Record<string, unknown>) => {
       const result = compileFixtureJSX(source, name + '.tsx', { adapter: adapter() })
-      expect(result.errors.filter(error => error.severity === 'error')).toEqual([])
+      const errors = result.errors.filter(error => error.severity === 'error')
+      if (errors.length) throw new Error(errors.map(error => `${error.code} ${error.message}`).join('\n'))
       const js = result.files.find(file => file.type === 'clientJs')!
       const path = join(dir, name + '.mjs')
       await Bun.write(path, js.content)
@@ -48,6 +56,12 @@ test.each([
       expect(log).toHaveBeenCalledTimes(cases.length)
     } finally {
       log.mockRestore()
+    }
+
+    await expect(mount(lateHelperFixture.source, lateHelperName, {})).rejects.toThrow(/BF101 .*writes 'a'/)
+    for (const { props, value } of cases) {
+      const text = await mount(orderedHelperSource, orderedHelperName, props)
+      expect(text.textContent).toBe(String(value))
     }
   } finally {
     host.remove()
