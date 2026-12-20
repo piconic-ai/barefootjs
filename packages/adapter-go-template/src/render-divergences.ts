@@ -209,9 +209,6 @@ export const renderDivergences: RenderDivergences = {
   // An open inline intersection member on a named type: the hydration
   // payload carries the member's keys capitalised.
   'intersection-member-index-signature-named-owner': { limitation: 'go-declined-intersection-nested-payload-keys' },
-  // A method call on a module array-literal const reads the const as an
-  // unbound template variable.
-  'module-const-array-method-call': { limitation: 'module-const-array-method-call' },
   // The unresolved string .at() call leaves the signal's title and text empty.
   // A `.map()` callback destructuring `length` off a string or array row
   // reads the row's field, which a string or list does not have.

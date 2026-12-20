@@ -352,12 +352,6 @@
               ]
             },
             {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            },
-            {
               "fixture": "module-const-array-spread-unresolved",
               "limitations": [
                 "unbound-name"
@@ -749,12 +743,6 @@
               "fixture": "map-opaque-projection",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
               ]
             },
             {
@@ -1197,12 +1185,6 @@
               "fixture": "map-opaque-projection",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
               ]
             },
             {
@@ -1666,12 +1648,6 @@
               ]
             },
             {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            },
-            {
               "fixture": "module-const-array-spread-unresolved",
               "limitations": [
                 "unbound-name"
@@ -2099,12 +2075,6 @@
               "fixture": "map-opaque-projection",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
               ]
             },
             {
@@ -2508,12 +2478,6 @@
               ]
             },
             {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            },
-            {
               "fixture": "module-const-array-spread-unresolved",
               "limitations": [
                 "unbound-name"
@@ -2941,12 +2905,6 @@
               "fixture": "map-opaque-projection",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
               ]
             },
             {
@@ -3374,12 +3332,6 @@
               ]
             },
             {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            },
-            {
               "fixture": "module-const-array-spread-unresolved",
               "limitations": [
                 "unbound-name"
@@ -3780,12 +3732,6 @@
               ]
             },
             {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            },
-            {
               "fixture": "module-const-array-spread-unresolved",
               "limitations": [
                 "unbound-name"
@@ -4040,12 +3986,6 @@
               ]
             },
             {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            },
-            {
               "fixture": "module-const-arrow-helper",
               "limitations": [
                 "module-scope-helper-call"
@@ -4143,12 +4083,6 @@
               "fixture": "map-opaque-projection",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
               ]
             },
             {
@@ -4267,12 +4201,6 @@
               "fixture": "map-opaque-projection",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
               ]
             },
             {
@@ -4514,12 +4442,6 @@
               ]
             },
             {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            },
-            {
               "fixture": "module-const-arrow-helper",
               "limitations": [
                 "module-scope-helper-call"
@@ -4644,12 +4566,6 @@
               ]
             },
             {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            },
-            {
               "fixture": "module-const-arrow-helper",
               "limitations": [
                 "module-scope-helper-call"
@@ -4747,12 +4663,6 @@
               "fixture": "map-opaque-projection",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
               ]
             },
             {
@@ -4880,12 +4790,6 @@
               ]
             },
             {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            },
-            {
               "fixture": "module-const-arrow-helper",
               "limitations": [
                 "module-scope-helper-call"
@@ -5004,12 +4908,6 @@
               ]
             },
             {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            },
-            {
               "fixture": "module-const-arrow-helper",
               "limitations": [
                 "module-scope-helper-call"
@@ -5107,12 +5005,6 @@
               "fixture": "map-opaque-projection",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
               ]
             },
             {
@@ -25105,12 +24997,6 @@
               ]
             },
             {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            },
-            {
               "fixture": "module-const-array-spread-unresolved",
               "limitations": [
                 "unbound-name"
@@ -26600,12 +26486,6 @@
               "fixture": "module-const-alias-identity",
               "limitations": [
                 "array-self-equality"
-              ]
-            },
-            {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
               ]
             },
             {
@@ -28332,12 +28212,6 @@
               "fixture": "module-const-alias-identity",
               "limitations": [
                 "array-self-equality"
-              ]
-            },
-            {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
               ]
             },
             {
@@ -30181,12 +30055,6 @@
               ]
             },
             {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            },
-            {
               "fixture": "module-const-array-spread-unresolved",
               "limitations": [
                 "unbound-name"
@@ -31721,12 +31589,6 @@
               ]
             },
             {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            },
-            {
               "fixture": "module-const-array-spread-unresolved",
               "limitations": [
                 "unbound-name"
@@ -33228,12 +33090,6 @@
               "fixture": "module-const-alias-identity",
               "limitations": [
                 "array-self-equality"
-              ]
-            },
-            {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
               ]
             },
             {
@@ -34771,12 +34627,6 @@
               ]
             },
             {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            },
-            {
               "fixture": "module-const-array-spread-unresolved",
               "limitations": [
                 "unbound-name"
@@ -36278,12 +36128,6 @@
               "fixture": "module-const-alias-identity",
               "limitations": [
                 "array-self-equality"
-              ]
-            },
-            {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
               ]
             },
             {
@@ -37794,12 +37638,6 @@
               "fixture": "module-const-alias-identity",
               "limitations": [
                 "array-self-equality"
-              ]
-            },
-            {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
               ]
             },
             {
@@ -39852,12 +39690,6 @@
               ]
             },
             {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            },
-            {
               "fixture": "module-const-array-spread-unresolved",
               "limitations": [
                 "unbound-name"
@@ -40999,12 +40831,6 @@
               "fixture": "module-const-alias-identity",
               "limitations": [
                 "array-self-equality"
-              ]
-            },
-            {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
               ]
             },
             {
@@ -42299,12 +42125,6 @@
               "fixture": "module-const-alias-identity",
               "limitations": [
                 "array-self-equality"
-              ]
-            },
-            {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
               ]
             },
             {
@@ -43758,12 +43578,6 @@
               ]
             },
             {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            },
-            {
               "fixture": "module-const-array-spread-unresolved",
               "limitations": [
                 "unbound-name"
@@ -44944,12 +44758,6 @@
               ]
             },
             {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            },
-            {
               "fixture": "module-const-array-spread-unresolved",
               "limitations": [
                 "unbound-name"
@@ -46109,12 +45917,6 @@
               "fixture": "module-const-alias-identity",
               "limitations": [
                 "array-self-equality"
-              ]
-            },
-            {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
               ]
             },
             {
@@ -47304,12 +47106,6 @@
               ]
             },
             {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            },
-            {
               "fixture": "module-const-array-spread-unresolved",
               "limitations": [
                 "unbound-name"
@@ -48472,12 +48268,6 @@
               ]
             },
             {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            },
-            {
               "fixture": "module-const-array-spread-unresolved",
               "limitations": [
                 "unbound-name"
@@ -49625,12 +49415,6 @@
               "fixture": "module-const-alias-identity",
               "limitations": [
                 "array-self-equality"
-              ]
-            },
-            {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
               ]
             },
             {
@@ -74086,35 +73870,11 @@
               "limitations": [
                 "derived-seed-filter-predicate"
               ]
-            },
-            {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
             }
           ]
         },
-        "erb": {
-          "gaps": [
-            {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            }
-          ]
-        },
-        "go-template": {
-          "gaps": [
-            {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            }
-          ]
-        },
+        "erb": {},
+        "go-template": {},
         "jinja": {
           "gaps": [
             {
@@ -74133,12 +73893,6 @@
               "fixture": "data-table-selection-demo",
               "limitations": [
                 "derived-seed-filter-predicate"
-              ]
-            },
-            {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
               ]
             }
           ]
@@ -74162,25 +73916,10 @@
               "limitations": [
                 "derived-seed-filter-predicate"
               ]
-            },
-            {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
             }
           ]
         },
-        "mojolicious": {
-          "gaps": [
-            {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            }
-          ]
-        },
+        "mojolicious": {},
         "pebble": {
           "gaps": [
             {
@@ -74199,12 +73938,6 @@
               "fixture": "data-table-selection-demo",
               "limitations": [
                 "derived-seed-filter-predicate"
-              ]
-            },
-            {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
               ]
             }
           ]
@@ -74228,25 +73961,10 @@
               "limitations": [
                 "derived-seed-filter-predicate"
               ]
-            },
-            {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
             }
           ]
         },
-        "xslate": {
-          "gaps": [
-            {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            }
-          ]
-        }
+        "xslate": {}
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
@@ -74357,12 +74075,6 @@
               ]
             },
             {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-local-array-relational",
               "limitations": [
                 "statement-body"
@@ -74430,12 +74142,6 @@
               "fixture": "map-opaque-projection",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
               ]
             },
             {
@@ -74512,12 +74218,6 @@
               "fixture": "map-opaque-projection",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
               ]
             },
             {
@@ -74615,12 +74315,6 @@
               ]
             },
             {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-local-array-relational",
               "limitations": [
                 "statement-body"
@@ -74715,12 +74409,6 @@
               ]
             },
             {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-local-array-relational",
               "limitations": [
                 "statement-body"
@@ -74788,12 +74476,6 @@
               "fixture": "map-opaque-projection",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
               ]
             },
             {
@@ -74891,12 +74573,6 @@
               ]
             },
             {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-local-array-relational",
               "limitations": [
                 "statement-body"
@@ -74991,12 +74667,6 @@
               ]
             },
             {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-local-array-relational",
               "limitations": [
                 "statement-body"
@@ -75064,12 +74734,6 @@
               "fixture": "map-opaque-projection",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
               ]
             },
             {
@@ -87678,12 +87342,6 @@
               ]
             },
             {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            },
-            {
               "fixture": "module-const-array-spread-unresolved",
               "limitations": [
                 "unbound-name"
@@ -88513,12 +88171,6 @@
               "fixture": "module-const-alias-identity",
               "limitations": [
                 "array-self-equality"
-              ]
-            },
-            {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
               ]
             },
             {
@@ -89483,12 +89135,6 @@
               "fixture": "module-const-alias-identity",
               "limitations": [
                 "array-self-equality"
-              ]
-            },
-            {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
               ]
             },
             {
@@ -90624,12 +90270,6 @@
               ]
             },
             {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            },
-            {
               "fixture": "module-const-array-spread-unresolved",
               "limitations": [
                 "unbound-name"
@@ -91492,12 +91132,6 @@
               ]
             },
             {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            },
-            {
               "fixture": "module-const-array-spread-unresolved",
               "limitations": [
                 "unbound-name"
@@ -92333,12 +91967,6 @@
               "fixture": "module-const-alias-identity",
               "limitations": [
                 "array-self-equality"
-              ]
-            },
-            {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
               ]
             },
             {
@@ -93210,12 +92838,6 @@
               ]
             },
             {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            },
-            {
               "fixture": "module-const-array-spread-unresolved",
               "limitations": [
                 "unbound-name"
@@ -94066,12 +93688,6 @@
               ]
             },
             {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
-              ]
-            },
-            {
               "fixture": "module-const-array-spread-unresolved",
               "limitations": [
                 "unbound-name"
@@ -94901,12 +94517,6 @@
               "fixture": "module-const-alias-identity",
               "limitations": [
                 "array-self-equality"
-              ]
-            },
-            {
-              "fixture": "module-const-array-method-call",
-              "limitations": [
-                "module-const-array-method-call"
               ]
             },
             {

@@ -12,7 +12,9 @@
 import { describe, test, expect } from 'bun:test'
 import { compileFixtureJSX } from '../harness-program'
 import { HonoAdapter } from '@barefootjs/hono/adapter'
+import { renderHonoComponent } from '@barefootjs/hono/test-render'
 import { jsxFixtures } from '../../fixtures'
+import { fixture as moduleArrayMethodFixture } from '../../fixtures/module-const-array-method-call'
 
 const adapter = new HonoAdapter()
 
@@ -190,6 +192,16 @@ const statelessFixtures = new Set([
 
 describe('SSR-Hydration Contract', () => {
   describe('slot and text marker IDs: HTML ↔ client JS', () => {
+    test.each(moduleArrayMethodFixture.dataPoints ?? [])(
+      '[module-const-array-method-call] the primary render covers $name markers',
+      async ({ props }) => {
+        const { source, expectedHtml } = moduleArrayMethodFixture
+        const html = await renderHonoComponent({ source, props, adapter })
+        expect(extractTextMarkers(expectedHtml!)).toEqual(expect.arrayContaining(extractTextMarkers(html)))
+        expect(extractCondMarkers(expectedHtml!)).toEqual(expect.arrayContaining(extractCondMarkers(html)))
+      },
+    )
+
     for (const fixture of jsxFixtures) {
       if (statelessFixtures.has(fixture.id)) continue
       if (!fixture.expectedHtml) continue
