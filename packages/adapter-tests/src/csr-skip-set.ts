@@ -240,20 +240,16 @@ export const CSR_SKIP_FIXTURES: ReadonlySet<string> = new Set([
   'spread-closed-rest-then-bag-renamed-key',
   // Open bags reach their elements only through `applyRestAttrs`; these
   // fixtures pin the SSR contract.
-  // Legacy demo skips. The SVG attribute serializer used to rename
-  // `viewBox` to `view-box`; select, dropdown-menu and combobox also
-  // render portal markup differently in the CSR harness.
-  'accordion',
+  // Legacy demo skips: select, dropdown-menu and combobox render portal
+  // markup differently in the CSR harness.
   'select',
   'dropdown-menu',
   'combobox',
-  'command',
   // `pagination`: the pinned export IS last, but `{ className = '', ...props }`
   // destructure defaults aren't applied at template-eval, so CSR emits literal
   // `undefined` class tokens — the `renderToTest` default-prop limitation
   // (CLAUDE.md).
   'pagination',
-  'data-table',
   // `bf-region` is emitted by the adapters' SSR `renderElement`; the CSR
   // template path deliberately omits it — client-built-DOM markers belong to
   // the deferred runtime region work (spec/router.md), not this lowering
