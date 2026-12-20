@@ -1689,6 +1689,7 @@ import { fixture as memoUninlinableLocalFunctionNamedLikePropClient } from './me
 import { fixture as signalSeedUninlinableLocalFunctionNamedLikeProp } from './signal-seed-uninlinable-local-function-named-like-prop'
 import { fixture as signalSeedUninlinableLocalFunctionNamedLikePropClient } from './signal-seed-uninlinable-local-function-named-like-prop-client'
 import { fixture as markupLocalFunctionReadNamedLikeProp } from './markup-local-function-read-named-like-prop'
+import { fixture as markupLocalFunctionReadBranchScope } from './markup-local-function-read-branch-scope'
 import { fixture as markupLocalFunctionNamedLikeProp } from './markup-local-function-named-like-prop'
 import { fixture as localFunctionHidesModuleFunction } from './local-function-hides-module-function'
 import { fixture as signalSeedUninlinableLocalFunctionHidesModuleFunction } from './signal-seed-uninlinable-local-function-hides-module-function'
@@ -3500,6 +3501,7 @@ export const jsxFixtures: JSXFixture[] = [
   signalSeedUninlinableLocalFunctionNamedLikeProp,
   signalSeedUninlinableLocalFunctionNamedLikePropClient,
   markupLocalFunctionReadNamedLikeProp,
+  markupLocalFunctionReadBranchScope,
   markupLocalFunctionNamedLikeProp,
   localFunctionHidesModuleFunction,
   signalSeedUninlinableLocalFunctionHidesModuleFunction,

@@ -13538,6 +13538,21 @@
         "text"
       ]
     },
+    "markup-local-function-read-branch-scope": {
+      "kinds": [
+        "identifier",
+        "literal",
+        "member"
+      ],
+      "axes": [
+        "literal:number",
+        "literal:string"
+      ],
+      "contexts": [
+        "condition",
+        "text"
+      ]
+    },
     "markup-local-function-read-named-like-prop": {
       "kinds": [
         "call",
