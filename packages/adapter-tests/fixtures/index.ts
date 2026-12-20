@@ -2116,6 +2116,9 @@ import { fixture as providerGetterSeed } from './server-value-extra/server-value
 import { serverValueFixtures } from './server-value'
 import { fixture as componentConstRenderAliasWrite } from './component-const-render-alias-write'
 import { fixture as componentConstRenderAliasWriteClient } from './component-const-render-alias-write-client'
+import { fixture as componentConstRenderDirectIdentity } from './component-const-render-direct-identity'
+import { fixture as componentConstRenderDirectIdentityClient } from './component-const-render-direct-identity-client'
+import { fixture as componentConstRenderHandlerIdentity } from './component-const-render-handler-identity'
 import { fixture as componentConstRenderReferenceIdentity } from './component-const-render-reference-identity'
 import { fixture as componentConstRenderReferenceIdentityClient } from './component-const-render-reference-identity-client'
 import { fixture as componentConstRenderUndefined } from './component-const-render-undefined'
@@ -2283,6 +2286,9 @@ export const jsxFixtures: JSXFixture[] = [
   ...serverValueFixtures,
   componentConstRenderAliasWrite,
   componentConstRenderAliasWriteClient,
+  componentConstRenderDirectIdentity,
+  componentConstRenderDirectIdentityClient,
+  componentConstRenderHandlerIdentity,
   componentConstRenderReferenceIdentity,
   componentConstRenderReferenceIdentityClient,
   componentConstRenderUndefined,

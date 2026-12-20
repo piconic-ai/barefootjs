@@ -71,12 +71,16 @@ function throwIfErrors(ctx: { errors: Array<{ code: string; severity: string; me
  * otherwise reaches the client JS verbatim and throws on the JSON-revived
  * value (`r.at.getUTCFullYear()` on a loop row's ISO string).
  */
-function throwIfProductionRefusals(componentIR: ComponentIR, filePath: string): void {
+function generateCheckedClientJs(ir: ComponentIR, filePath: string, siblings?: string[]): string {
   const errors: Parameters<typeof checkStatementWrites>[1] = []
-  checkRichTypeMethodCalls(componentIR.root, componentIR.metadata, errors)
-  checkStatementWrites(componentIR, errors)
-  refuseUnsafeRenderReferences(componentIR, errors)
+  checkRichTypeMethodCalls(ir.root, ir.metadata, errors)
+  checkStatementWrites(ir, errors)
+  // The harness evaluates templates without running the registered init.
+  refuseUnsafeRenderReferences(ir, errors)
   throwIfErrors({ errors }, filePath)
+  const js = generateClientJs(ir, siblings)
+  throwIfErrors(ir, filePath)
+  return js
 }
 
 function compileToClientJs(source: string, filePath: string): string {
@@ -113,8 +117,7 @@ function compileToClientJs(source: string, filePath: string): string {
       errors: [],
     }
     componentIR.metadata.clientAnalysis = analyzeClientNeeds(componentIR)
-    throwIfProductionRefusals(componentIR, filePath)
-    return generateClientJs(componentIR)
+    return generateCheckedClientJs(componentIR, filePath)
   }
 
   const outputs: string[] = []
@@ -138,8 +141,7 @@ function compileToClientJs(source: string, filePath: string): string {
       errors: [],
     }
     componentIR.metadata.clientAnalysis = analyzeClientNeeds(componentIR)
-    throwIfProductionRefusals(componentIR, filePath)
-    const js = generateClientJs(componentIR, componentNames)
+    const js = generateCheckedClientJs(componentIR, filePath, componentNames)
     if (js) outputs.push(js)
   }
   return outputs.join('\n')

@@ -1,0 +1,79 @@
+import { expect, test } from 'bun:test'
+import { mkdtemp, rm } from 'node:fs/promises'
+import { join } from 'node:path'
+import { createComponent } from '@barefootjs/client/runtime'
+import { HonoAdapter } from '@barefootjs/hono/adapter'
+import { renderHonoComponent } from '@barefootjs/hono/test-render'
+import { JinjaAdapter } from '@barefootjs/jinja'
+import { GlobalRegistrator } from '@happy-dom/global-registrator'
+import { CSRAdapter } from '../../../client/src/csr-adapter'
+import { fixture as identityFixture } from '../../fixtures/component-const-render-direct-identity'
+import { fixture as identityClientFixture } from '../../fixtures/component-const-render-direct-identity-client'
+import { fixture as handlerFixture } from '../../fixtures/component-const-render-handler-identity'
+import { fixture as memoIdentityFixture } from '../../fixtures/component-const-render-reference-identity'
+import { renderCsrComponent } from '../csr-render'
+import { compileFixtureJSX } from '../harness-program'
+
+const effect = `
+'use client'
+import { createEffect as effect } from '@barefootjs/client'
+export function EffectReferenceChild() {
+  const values = [1, 2].map(x => x + '')
+  effect(() => console.log(Object.is(values, values)))
+  return <p>{values.length}</p>
+}
+`
+
+async function mountRegistration(source: string, name: string, adapter: HonoAdapter | CSRAdapter): Promise<string | null> {
+  const result = compileFixtureJSX(source, name + '.tsx', { adapter })
+  const errors = result.errors.filter(error => error.severity === 'error')
+  if (errors.length > 0) return errors.map(error => error.code).join(', ')
+  const js = result.files.find(file => file.type === 'clientJs')!
+  const dir = await mkdtemp(join(import.meta.dir, '.render-reference-'))
+  const registerDom = typeof document === 'undefined'
+  if (registerDom) GlobalRegistrator.register()
+  const host = document.createElement('div')
+  document.body.append(host)
+  try {
+    const modulePath = join(dir, 'child.mjs')
+    await Bun.write(modulePath, js.content)
+    await import(modulePath)
+    host.append(createComponent(name, {}))
+    return host.textContent
+  } finally {
+    host.remove()
+    await rm(dir, { recursive: true, force: true })
+    if (registerDom) await GlobalRegistrator.unregister()
+  }
+}
+
+test('Hono child registration preserves a render comparison or refuses with BF101', async () => {
+  expect(['yes', 'BF101']).toContain(await mountRegistration(identityFixture.source, 'RenderReferenceChild', new HonoAdapter()))
+})
+
+test('Hono can compare the original references when there is no client registration', async () => {
+  const source = identityFixture.source.replace("'use client'", '')
+  expect(await renderHonoComponent({ source, adapter: new HonoAdapter() })).toMatch(/>yes<\/p>/)
+})
+
+test('Hono client initialization can compare the original array with the client directive', async () => {
+  expect(await mountRegistration(identityClientFixture.source, 'RenderReferenceChild', new HonoAdapter())).toBe('yes')
+})
+
+test('Hono child initialization preserves the reference comparison in a memo', async () => {
+  expect(await mountRegistration(memoIdentityFixture.source, 'Demo', new HonoAdapter())).toBe('yes')
+})
+
+test('Jinja accepts the scalar render read when only the handler compares the reference', () => {
+  const result = compileFixtureJSX(handlerFixture.source, 'HandlerReferenceChild.tsx', { adapter: new JinjaAdapter() })
+  expect(result.errors.filter(error => error.severity === 'error')).toEqual([])
+})
+
+test('CSR preserves a scalar render read when only the handler compares the reference', async () => {
+  expect(await renderCsrComponent({ source: handlerFixture.source })).toMatch(/>2<\/button>/)
+  expect(await mountRegistration(handlerFixture.source, 'HandlerReferenceChild', new CSRAdapter())).toBe('2')
+})
+
+test('CSR preserves a scalar render read when only the effect compares the reference', async () => {
+  expect(await renderCsrComponent({ source: effect })).toMatch(/>2<\/p>/)
+})

@@ -6465,6 +6465,98 @@
           ]
         }
       },
+      "component-const-render-direct-identity": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "component-const-render-reference"
+          ]
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "component-const-render-reference"
+          ]
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "component-const-render-reference"
+          ]
+        },
+        "hono": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "component-const-render-reference"
+          ]
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "component-const-render-reference"
+          ]
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "component-const-render-reference"
+          ]
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "component-const-render-reference"
+          ]
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "component-const-render-reference"
+          ]
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "component-const-render-reference"
+          ]
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "component-const-render-reference"
+          ]
+        }
+      },
       "component-const-render-reference-identity": {
         "blade": {
           "kind": "refusal",
@@ -32363,6 +32455,10 @@
         "description": "Refuse a read of a static mapped array modified through an alias",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/component-const-render-alias-write.ts"
       },
+      "component-const-render-direct-identity": {
+        "description": "Refuse a render-time identity comparison that the client template cannot preserve",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/component-const-render-direct-identity.ts"
+      },
       "component-const-render-reference-identity": {
         "description": "Read a memo that compares a static mapped element by reference",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/component-const-render-reference-identity.ts"
@@ -34996,11 +35092,12 @@
     "component-const-render-reference": {
       "title": "Component const render values that depend on a shared reference",
       "kind": "refusal",
-      "given": "A mapped array is read after mutation through an alias, or a memo compares a mapped element by identity",
+      "given": "A mapped array is read after mutation through an alias, or a render expression compares mapped values by identity",
       "expected": "The read observes the updated length or compares the original references",
       "actual": "the compiler refuses with BF101",
       "fixtures": [
         "component-const-render-alias-write",
+        "component-const-render-direct-identity",
         "component-const-render-reference-identity"
       ],
       "adapters": [

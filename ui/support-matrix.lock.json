@@ -66,6 +66,12 @@
               ]
             },
             {
+              "fixture": "component-const-render-direct-identity",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
               "fixture": "destructure-default-body-mutated-memo",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -137,6 +143,12 @@
             },
             {
               "fixture": "component-const-render-alias-write",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-render-direct-identity",
               "limitations": [
                 "component-const-render-reference"
               ]
@@ -572,6 +584,12 @@
               ]
             },
             {
+              "fixture": "component-const-render-direct-identity",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
@@ -955,6 +973,12 @@
             },
             {
               "fixture": "component-const-render-alias-write",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-render-direct-identity",
               "limitations": [
                 "component-const-render-reference"
               ]
@@ -1438,6 +1462,12 @@
               ]
             },
             {
+              "fixture": "component-const-render-direct-identity",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
@@ -1863,6 +1893,12 @@
             },
             {
               "fixture": "component-const-render-alias-write",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-render-direct-identity",
               "limitations": [
                 "component-const-render-reference"
               ]
@@ -2298,6 +2334,12 @@
               ]
             },
             {
+              "fixture": "component-const-render-direct-identity",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
@@ -2710,6 +2752,12 @@
               ]
             },
             {
+              "fixture": "component-const-render-direct-identity",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
@@ -3117,6 +3165,12 @@
             },
             {
               "fixture": "component-const-render-alias-write",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-render-direct-identity",
               "limitations": [
                 "component-const-render-reference"
               ]
@@ -3547,6 +3601,12 @@
             },
             {
               "fixture": "component-const-render-alias-write",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-render-direct-identity",
               "limitations": [
                 "component-const-render-reference"
               ]
@@ -5171,6 +5231,12 @@
               ]
             },
             {
+              "fixture": "component-const-render-direct-identity",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
               "fixture": "destructure-default-body-mutated-memo",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -5218,6 +5284,12 @@
             },
             {
               "fixture": "component-const-render-alias-write",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-render-direct-identity",
               "limitations": [
                 "component-const-render-reference"
               ]
@@ -5689,6 +5761,12 @@
               ]
             },
             {
+              "fixture": "component-const-render-direct-identity",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
@@ -6114,6 +6192,12 @@
             },
             {
               "fixture": "component-const-render-alias-write",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-render-direct-identity",
               "limitations": [
                 "component-const-render-reference"
               ]
@@ -6568,6 +6652,12 @@
             },
             {
               "fixture": "component-const-render-alias-write",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-render-direct-identity",
               "limitations": [
                 "component-const-render-reference"
               ]
@@ -7039,6 +7129,12 @@
               ]
             },
             {
+              "fixture": "component-const-render-direct-identity",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
@@ -7505,6 +7601,12 @@
               ]
             },
             {
+              "fixture": "component-const-render-direct-identity",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
@@ -7936,6 +8038,12 @@
             },
             {
               "fixture": "component-const-render-alias-write",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-render-direct-identity",
               "limitations": [
                 "component-const-render-reference"
               ]
@@ -8407,6 +8515,12 @@
               ]
             },
             {
+              "fixture": "component-const-render-direct-identity",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
@@ -8873,6 +8987,12 @@
               ]
             },
             {
+              "fixture": "component-const-render-direct-identity",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
@@ -9294,6 +9414,12 @@
               ]
             },
             {
+              "fixture": "component-const-render-direct-identity",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
               "fixture": "destructure-default-body-mutated-memo",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -9311,6 +9437,12 @@
             },
             {
               "fixture": "component-const-render-alias-write",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-render-direct-identity",
               "limitations": [
                 "component-const-render-reference"
               ]
@@ -9704,6 +9836,12 @@
               ]
             },
             {
+              "fixture": "component-const-render-direct-identity",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
@@ -10081,6 +10219,12 @@
             },
             {
               "fixture": "component-const-render-alias-write",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-render-direct-identity",
               "limitations": [
                 "component-const-render-reference"
               ]
@@ -10552,6 +10696,12 @@
               ]
             },
             {
+              "fixture": "component-const-render-direct-identity",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
@@ -10929,6 +11079,12 @@
             },
             {
               "fixture": "component-const-render-alias-write",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-render-direct-identity",
               "limitations": [
                 "component-const-render-reference"
               ]
@@ -11316,6 +11472,12 @@
               ]
             },
             {
+              "fixture": "component-const-render-direct-identity",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
@@ -11663,6 +11825,12 @@
             },
             {
               "fixture": "component-const-render-alias-write",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-render-direct-identity",
               "limitations": [
                 "component-const-render-reference"
               ]
@@ -12033,6 +12201,12 @@
             },
             {
               "fixture": "component-const-render-alias-write",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-render-direct-identity",
               "limitations": [
                 "component-const-render-reference"
               ]
@@ -12426,6 +12600,12 @@
               ]
             },
             {
+              "fixture": "component-const-render-direct-identity",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
@@ -12811,6 +12991,12 @@
               ]
             },
             {
+              "fixture": "component-const-render-direct-identity",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
               "fixture": "conditional-return-fragment-branch",
               "limitations": [
                 "fragment-wrapped-conditional-return-branch-scope"
@@ -12924,6 +13110,12 @@
             },
             {
               "fixture": "component-const-render-alias-write",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-render-direct-identity",
               "limitations": [
                 "component-const-render-reference"
               ]
@@ -14025,6 +14217,12 @@
               ]
             },
             {
+              "fixture": "component-const-render-direct-identity",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
@@ -15116,6 +15314,12 @@
             },
             {
               "fixture": "component-const-render-alias-write",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-render-direct-identity",
               "limitations": [
                 "component-const-render-reference"
               ]
@@ -16385,6 +16589,12 @@
               ]
             },
             {
+              "fixture": "component-const-render-direct-identity",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
@@ -17481,6 +17691,12 @@
               ]
             },
             {
+              "fixture": "component-const-render-direct-identity",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
@@ -18571,6 +18787,12 @@
               ]
             },
             {
+              "fixture": "component-const-render-direct-identity",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
@@ -19626,6 +19848,12 @@
             },
             {
               "fixture": "component-const-render-alias-write",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-render-direct-identity",
               "limitations": [
                 "component-const-render-reference"
               ]
@@ -20704,6 +20932,12 @@
             },
             {
               "fixture": "component-const-render-alias-write",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-render-direct-identity",
               "limitations": [
                 "component-const-render-reference"
               ]
@@ -21800,6 +22034,12 @@
             },
             {
               "fixture": "component-const-render-alias-write",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-render-direct-identity",
               "limitations": [
                 "component-const-render-reference"
               ]
@@ -24339,6 +24579,12 @@
               ]
             },
             {
+              "fixture": "component-const-render-direct-identity",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
               "fixture": "conditional-return-fragment-branch",
               "limitations": [
                 "fragment-wrapped-conditional-return-branch-scope"
@@ -24554,6 +24800,12 @@
             },
             {
               "fixture": "component-const-render-alias-write",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-render-direct-identity",
               "limitations": [
                 "component-const-render-reference"
               ]
@@ -26105,6 +26357,12 @@
               ]
             },
             {
+              "fixture": "component-const-render-direct-identity",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
@@ -27628,6 +27886,12 @@
             },
             {
               "fixture": "component-const-render-alias-write",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-render-direct-identity",
               "limitations": [
                 "component-const-render-reference"
               ]
@@ -29641,6 +29905,12 @@
               ]
             },
             {
+              "fixture": "component-const-render-direct-identity",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
@@ -31182,6 +31452,12 @@
             },
             {
               "fixture": "component-const-render-alias-write",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-render-direct-identity",
               "limitations": [
                 "component-const-render-reference"
               ]
@@ -32733,6 +33009,12 @@
               ]
             },
             {
+              "fixture": "component-const-render-direct-identity",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
@@ -34249,6 +34531,12 @@
               ]
             },
             {
+              "fixture": "component-const-render-direct-identity",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
@@ -35748,6 +36036,12 @@
             },
             {
               "fixture": "component-const-render-alias-write",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-render-direct-identity",
               "limitations": [
                 "component-const-render-reference"
               ]
@@ -37300,6 +37594,12 @@
             },
             {
               "fixture": "component-const-render-alias-write",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-render-direct-identity",
               "limitations": [
                 "component-const-render-reference"
               ]
@@ -39290,6 +39590,12 @@
               ]
             },
             {
+              "fixture": "component-const-render-direct-identity",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
               "fixture": "conditional-return-fragment-branch",
               "limitations": [
                 "fragment-wrapped-conditional-return-branch-scope"
@@ -39427,6 +39733,12 @@
             },
             {
               "fixture": "component-const-render-alias-write",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-render-direct-identity",
               "limitations": [
                 "component-const-render-reference"
               ]
@@ -40613,6 +40925,12 @@
             },
             {
               "fixture": "component-const-render-alias-write",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-render-direct-identity",
               "limitations": [
                 "component-const-render-reference"
               ]
@@ -41817,6 +42135,12 @@
             },
             {
               "fixture": "component-const-render-alias-write",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-render-direct-identity",
               "limitations": [
                 "component-const-render-reference"
               ]
@@ -43344,6 +43668,12 @@
               ]
             },
             {
+              "fixture": "component-const-render-direct-identity",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
@@ -44531,6 +44861,12 @@
             },
             {
               "fixture": "component-const-render-alias-write",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-render-direct-identity",
               "limitations": [
                 "component-const-render-reference"
               ]
@@ -45728,6 +46064,12 @@
               ]
             },
             {
+              "fixture": "component-const-render-direct-identity",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
@@ -46908,6 +47250,12 @@
               ]
             },
             {
+              "fixture": "component-const-render-direct-identity",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
@@ -48065,6 +48413,12 @@
             },
             {
               "fixture": "component-const-render-alias-write",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-render-direct-identity",
               "limitations": [
                 "component-const-render-reference"
               ]
@@ -49257,6 +49611,12 @@
             },
             {
               "fixture": "component-const-render-alias-write",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-render-direct-identity",
               "limitations": [
                 "component-const-render-reference"
               ]
@@ -52503,6 +52863,12 @@
               ]
             },
             {
+              "fixture": "component-const-render-direct-identity",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
               "fixture": "conditional-return-fragment-branch",
               "limitations": [
                 "fragment-wrapped-conditional-return-branch-scope"
@@ -52670,6 +53036,12 @@
             },
             {
               "fixture": "component-const-render-alias-write",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-render-direct-identity",
               "limitations": [
                 "component-const-render-reference"
               ]
@@ -53843,6 +54215,12 @@
               ]
             },
             {
+              "fixture": "component-const-render-direct-identity",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
@@ -54988,6 +55366,12 @@
             },
             {
               "fixture": "component-const-render-alias-write",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-render-direct-identity",
               "limitations": [
                 "component-const-render-reference"
               ]
@@ -56503,6 +56887,12 @@
               ]
             },
             {
+              "fixture": "component-const-render-direct-identity",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
@@ -57666,6 +58056,12 @@
             },
             {
               "fixture": "component-const-render-alias-write",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-render-direct-identity",
               "limitations": [
                 "component-const-render-reference"
               ]
@@ -58845,6 +59241,12 @@
               ]
             },
             {
+              "fixture": "component-const-render-direct-identity",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
@@ -59984,6 +60386,12 @@
             },
             {
               "fixture": "component-const-render-alias-write",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-render-direct-identity",
               "limitations": [
                 "component-const-render-reference"
               ]
@@ -61134,6 +61542,12 @@
             },
             {
               "fixture": "component-const-render-alias-write",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-render-direct-identity",
               "limitations": [
                 "component-const-render-reference"
               ]
@@ -62308,6 +62722,12 @@
             },
             {
               "fixture": "component-const-render-alias-write",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-render-direct-identity",
               "limitations": [
                 "component-const-render-reference"
               ]
@@ -70352,6 +70772,12 @@
               ]
             },
             {
+              "fixture": "component-const-render-direct-identity",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
               "fixture": "ref-mount-attr",
               "limitations": [
                 "ref-effect-attr-state-ssr"
@@ -70387,6 +70813,12 @@
             },
             {
               "fixture": "component-const-render-alias-write",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-render-direct-identity",
               "limitations": [
                 "component-const-render-reference"
               ]
@@ -70756,6 +71188,12 @@
               ]
             },
             {
+              "fixture": "component-const-render-direct-identity",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
@@ -71102,6 +71540,12 @@
               ]
             },
             {
+              "fixture": "component-const-render-direct-identity",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
@@ -71443,6 +71887,12 @@
             },
             {
               "fixture": "component-const-render-alias-write",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-render-direct-identity",
               "limitations": [
                 "component-const-render-reference"
               ]
@@ -71812,6 +72262,12 @@
               ]
             },
             {
+              "fixture": "component-const-render-direct-identity",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
@@ -72176,6 +72632,12 @@
               ]
             },
             {
+              "fixture": "component-const-render-direct-identity",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
@@ -72523,6 +72985,12 @@
             },
             {
               "fixture": "component-const-render-alias-write",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-render-direct-identity",
               "limitations": [
                 "component-const-render-reference"
               ]
@@ -72892,6 +73360,12 @@
               ]
             },
             {
+              "fixture": "component-const-render-direct-identity",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
@@ -73251,6 +73725,12 @@
             },
             {
               "fixture": "component-const-render-alias-write",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-render-direct-identity",
               "limitations": [
                 "component-const-render-reference"
               ]
@@ -76851,6 +77331,12 @@
               "limitations": [
                 "component-const-render-reference"
               ]
+            },
+            {
+              "fixture": "component-const-render-direct-identity",
+              "limitations": [
+                "component-const-render-reference"
+              ]
             }
           ]
         },
@@ -76858,6 +77344,12 @@
           "gaps": [
             {
               "fixture": "component-const-render-alias-write",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-render-direct-identity",
               "limitations": [
                 "component-const-render-reference"
               ]
@@ -76993,6 +77485,12 @@
               ]
             },
             {
+              "fixture": "component-const-render-direct-identity",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
               "fixture": "destructure-default-reads-signal",
               "limitations": [
                 "destructure-default-reads-component-state"
@@ -77094,6 +77592,12 @@
           "gaps": [
             {
               "fixture": "component-const-render-alias-write",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-render-direct-identity",
               "limitations": [
                 "component-const-render-reference"
               ]
@@ -77283,6 +77787,12 @@
               ]
             },
             {
+              "fixture": "component-const-render-direct-identity",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
               "fixture": "data-table",
               "limitations": [
                 "derived-seed-filter-predicate"
@@ -77402,6 +77912,12 @@
           "gaps": [
             {
               "fixture": "component-const-render-alias-write",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-render-direct-identity",
               "limitations": [
                 "component-const-render-reference"
               ]
@@ -77531,6 +78047,12 @@
               ]
             },
             {
+              "fixture": "component-const-render-direct-identity",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
               "fixture": "destructure-default-reads-signal",
               "limitations": [
                 "destructure-default-reads-component-state"
@@ -77638,6 +78160,12 @@
           "gaps": [
             {
               "fixture": "component-const-render-alias-write",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-render-direct-identity",
               "limitations": [
                 "component-const-render-reference"
               ]
@@ -77762,6 +78290,12 @@
           "gaps": [
             {
               "fixture": "component-const-render-alias-write",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-render-direct-identity",
               "limitations": [
                 "component-const-render-reference"
               ]
@@ -77892,6 +78426,12 @@
           "gaps": [
             {
               "fixture": "component-const-render-alias-write",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-render-direct-identity",
               "limitations": [
                 "component-const-render-reference"
               ]
@@ -78762,13 +79302,28 @@
     },
     "binary:===": {
       "cells": {
-        "hono": {},
+        "hono": {
+          "gaps": [
+            {
+              "fixture": "component-const-render-direct-identity",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            }
+          ]
+        },
         "blade": {
           "gaps": [
             {
               "fixture": "component-const-prop-object-identity",
               "limitations": [
                 "array-self-equality"
+              ]
+            },
+            {
+              "fixture": "component-const-render-direct-identity",
+              "limitations": [
+                "component-const-render-reference"
               ]
             },
             {
@@ -78986,6 +79541,12 @@
               ]
             },
             {
+              "fixture": "component-const-render-direct-identity",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
@@ -79197,6 +79758,12 @@
               "fixture": "component-const-prop-object-identity",
               "limitations": [
                 "array-self-equality"
+              ]
+            },
+            {
+              "fixture": "component-const-render-direct-identity",
+              "limitations": [
+                "component-const-render-reference"
               ]
             },
             {
@@ -79426,6 +79993,12 @@
               ]
             },
             {
+              "fixture": "component-const-render-direct-identity",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
@@ -79637,6 +80210,12 @@
               "fixture": "component-const-prop-object-identity",
               "limitations": [
                 "array-self-equality"
+              ]
+            },
+            {
+              "fixture": "component-const-render-direct-identity",
+              "limitations": [
+                "component-const-render-reference"
               ]
             },
             {
@@ -79854,6 +80433,12 @@
               ]
             },
             {
+              "fixture": "component-const-render-direct-identity",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
@@ -80029,6 +80614,12 @@
               "fixture": "component-const-prop-object-identity",
               "limitations": [
                 "array-self-equality"
+              ]
+            },
+            {
+              "fixture": "component-const-render-direct-identity",
+              "limitations": [
+                "component-const-render-reference"
               ]
             },
             {
@@ -80231,6 +80822,12 @@
               "fixture": "component-const-prop-object-identity",
               "limitations": [
                 "array-self-equality"
+              ]
+            },
+            {
+              "fixture": "component-const-render-direct-identity",
+              "limitations": [
+                "component-const-render-reference"
               ]
             },
             {
@@ -80445,6 +81042,12 @@
               "fixture": "component-const-prop-object-identity",
               "limitations": [
                 "array-self-equality"
+              ]
+            },
+            {
+              "fixture": "component-const-render-direct-identity",
+              "limitations": [
+                "component-const-render-reference"
               ]
             },
             {
@@ -82546,6 +83149,12 @@
               ]
             },
             {
+              "fixture": "component-const-render-direct-identity",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
               "fixture": "conditional-return-fragment-branch",
               "limitations": [
                 "fragment-wrapped-conditional-return-branch-scope"
@@ -82581,6 +83190,12 @@
             },
             {
               "fixture": "component-const-render-alias-write",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-render-direct-identity",
               "limitations": [
                 "component-const-render-reference"
               ]
@@ -83070,6 +83685,12 @@
               ]
             },
             {
+              "fixture": "component-const-render-direct-identity",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
@@ -83531,6 +84152,12 @@
             },
             {
               "fixture": "component-const-render-alias-write",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-render-direct-identity",
               "limitations": [
                 "component-const-render-reference"
               ]
@@ -84062,6 +84689,12 @@
               ]
             },
             {
+              "fixture": "component-const-render-direct-identity",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
@@ -84547,6 +85180,12 @@
             },
             {
               "fixture": "component-const-render-alias-write",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-render-direct-identity",
               "limitations": [
                 "component-const-render-reference"
               ]
@@ -85042,6 +85681,12 @@
               ]
             },
             {
+              "fixture": "component-const-render-direct-identity",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
@@ -85526,6 +86171,12 @@
               ]
             },
             {
+              "fixture": "component-const-render-direct-identity",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
@@ -86005,6 +86656,12 @@
             },
             {
               "fixture": "component-const-render-alias-write",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-render-direct-identity",
               "limitations": [
                 "component-const-render-reference"
               ]
@@ -86495,6 +87152,12 @@
             },
             {
               "fixture": "component-const-render-alias-write",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-render-direct-identity",
               "limitations": [
                 "component-const-render-reference"
               ]
@@ -87023,6 +87686,12 @@
               ]
             },
             {
+              "fixture": "component-const-render-direct-identity",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
               "fixture": "destructure-default-body-mutated-memo",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -87136,6 +87805,12 @@
             },
             {
               "fixture": "component-const-render-alias-write",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-render-direct-identity",
               "limitations": [
                 "component-const-render-reference"
               ]
@@ -88004,6 +88679,12 @@
             },
             {
               "fixture": "component-const-render-alias-write",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-render-direct-identity",
               "limitations": [
                 "component-const-render-reference"
               ]
@@ -88884,6 +89565,12 @@
             },
             {
               "fixture": "component-const-render-alias-write",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-render-direct-identity",
               "limitations": [
                 "component-const-render-reference"
               ]
@@ -90075,6 +90762,12 @@
               ]
             },
             {
+              "fixture": "component-const-render-direct-identity",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
@@ -90943,6 +91636,12 @@
               ]
             },
             {
+              "fixture": "component-const-render-direct-identity",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
@@ -91805,6 +92504,12 @@
               ]
             },
             {
+              "fixture": "component-const-render-direct-identity",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
@@ -92661,6 +93366,12 @@
               ]
             },
             {
+              "fixture": "component-const-render-direct-identity",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
@@ -93500,6 +94211,12 @@
             },
             {
               "fixture": "component-const-render-alias-write",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-render-direct-identity",
               "limitations": [
                 "component-const-render-reference"
               ]
@@ -94368,6 +95085,12 @@
             },
             {
               "fixture": "component-const-render-alias-write",
+              "limitations": [
+                "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-render-direct-identity",
               "limitations": [
                 "component-const-render-reference"
               ]
