@@ -17,10 +17,12 @@ export const CHILDREN_FIELD = capitalizeFieldName('children')
 /**
  * The Props struct field each props param is held in, by local binding.
  *
- * - The children prop is always `Children`, renamed or not
+ * - The caller's children prop holds `Children`, renamed or not
  *   (`{ children: kids }`, #3572): that is the field the parent's children
  *   reach it through (`bf_with_children` sets `Children` by name, and
- *   `New<Comp>Props` copies the caller's `Input.Children`).
+ *   `New<Comp>Props` copies the caller's `Input.Children`). When the caller
+ *   prop and a defaulted binding are separate entries, the caller prop
+ *   comes first and the binding takes another field.
  * - Any other param is held in its LOCAL binding's field (`{ n: count }` →
  *   `Count`), what the template reads, unless that field is `Children`
  *   (`{ label: children }`): `Children` is reserved for the children
@@ -38,14 +40,17 @@ export function propsFieldNames(meta: PropsFieldMeta): ReadonlyMap<string, strin
     ...(meta.signals ?? []).map(sig => capitalizeFieldName(sig.getter)),
     ...(meta.memos ?? []).map(m => capitalizeFieldName(m.name)),
   ])
+  let childrenAllocated = false
   for (const param of meta.propsParams ?? []) {
-    const field = isChildrenPropParam(param) ? CHILDREN_FIELD : capitalizeFieldName(param.name)
-    if (field === CHILDREN_FIELD && !isChildrenPropParam(param)) {
+    const ownsChildren = isChildrenPropParam(param) && !childrenAllocated
+    const field = ownsChildren ? CHILDREN_FIELD : capitalizeFieldName(param.name)
+    if (field === CHILDREN_FIELD && !ownsChildren) {
       displaced.push(param)
       continue
     }
     fields.set(param.name, field)
     taken.add(field)
+    childrenAllocated ||= ownsChildren
   }
   taken.add(CHILDREN_FIELD)
   for (const param of displaced) {

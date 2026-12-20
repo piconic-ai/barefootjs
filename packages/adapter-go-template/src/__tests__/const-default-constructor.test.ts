@@ -12,6 +12,7 @@
 import { describe, test, expect } from 'bun:test'
 import { compileJSX } from '@barefootjs/jsx'
 import { GoTemplateAdapter } from '../adapter/go-template-adapter'
+import { renderGoTemplateComponent } from '../test-render'
 
 function compile(src: string): { types: string; template: string; errors: string[] } {
   const result = compileJSX(src.trimStart(), 'T.tsx', { adapter: new GoTemplateAdapter() })
@@ -115,4 +116,30 @@ export function T(props: { b?: number }) {
     expect(template).toContain('bf_text .B')
     expect(template).toContain('bf_keep_nonnil .BfRawB')
   })
+
+  test.each([
+    ['omitted', {}, 'ab|ab|raw'],
+    ['explicit', { children: 'value' }, 'value|value|value'],
+    ['empty', { children: '' }, '||'],
+  ] as const)('renders a signal seeded by a computed children default (%s)', async (_name, props, expected) => {
+    const html = await renderGoTemplateComponent({
+      adapter: new GoTemplateAdapter(),
+      props,
+      source: `
+'use client'
+import { createSignal } from '@barefootjs/client'
+export function T(props: { children?: string }) {
+  const base = 'a'
+  const { children = base + 'b' } = props
+  const [s] = createSignal(children)
+  return <p>{s()}|{children}|{props.children ?? 'raw'}</p>
+}
+`,
+    })
+    const chunks: string[] = []
+    await new HTMLRewriter().on('p', {
+      text(chunk) { chunks.push(chunk.text) },
+    }).transform(new Response(html)).text()
+    expect(chunks.join('')).toBe(expected)
+  }, 30_000)
 })
