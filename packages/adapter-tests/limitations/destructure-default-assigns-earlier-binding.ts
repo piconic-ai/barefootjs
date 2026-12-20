@@ -1,11 +1,16 @@
 import { defineLimitation } from '../src/limitations'
 
 export default defineLimitation({
-  kind: 'silent',
+  kind: 'refusal',
   title: 'A destructure default that assigns an earlier binding of its pattern',
   given:
-    'a destructure whose default assigns an earlier binding of the same pattern (`let { a = 1, b = (a = 2), c = a } = props`), rendered with the props omitted',
-  expected: 'the assignment runs, so a later default reading the earlier binding sees it (`c` renders `2`)',
-  actual: 'renders `c` empty or `1`: the server render and the client template read each binding as its prop with its own default, so the assignment never runs',
-  fixtures: ['destructure-default-earlier-assignment'],
+    'a destructure whose default assigns an earlier binding of the same pattern, either directly or through a local helper (`let { a = 1, b = (a = 2), c = a } = props`)',
+  expected: 'a later default sees the assignment when the writing prop is omitted (`c` renders `2`) and the original value when it is supplied (`1`)',
+  diagnostic: 'BF101',
+  fixtures: [
+    'destructure-default-earlier-assignment',
+    'destructure-default-earlier-assignment-alias',
+    'destructure-default-earlier-assignment-helper',
+    'destructure-default-earlier-assignment-late-helper',
+  ],
 })

@@ -48,7 +48,7 @@ export function providedNames(decl: Declaration): string[] {
  * name). Function params are subtracted because the fixpoint convention
  * treats params as locally bound, not deps.
  */
-function referencedIdentifiers(decl: Declaration, graph: ReferencesGraph): Set<string> {
+export function referencedIdentifiers(decl: Declaration, graph: ReferencesGraph): Set<string> {
   switch (decl.kind) {
     case 'constant':
       return graphDeclarationReferences(graph, 'constant', decl.info.name)

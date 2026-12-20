@@ -15,6 +15,7 @@ import type {
   EffectInfo,
   OnMountInfo,
   InitStatementInfo,
+  DestructureDefaultWrite,
   FunctionInfo,
   ConstantInfo,
   ParamInfo,
@@ -60,6 +61,7 @@ export interface ClientJsContext {
   onMounts: OnMountInfo[]
   /** Top-level imperative statements preserved from the component body (#930). */
   initStatements: InitStatementInfo[]
+  destructureDefaultWrites?: readonly DestructureDefaultWrite[]
   /** The functions the component's scope sees (`moduleScopeView`, #3739). */
   localFunctions: FunctionInfo[]
   /**

@@ -370,8 +370,6 @@ export const renderDivergences: RenderDivergences = {
   // prop is omitted.
   // A default calling a method on a literal (`parts = 'a-b'.split('-')`):
   // the SSR defaults carry `null`, so an omitted prop renders empty.
-  // A default assigning an earlier binding (`b = (a = 2)`) never runs.
-  'destructure-default-earlier-assignment': { limitation: 'destructure-default-assigns-earlier-binding' },
   // A `null` / `undefined` `style` object property renders `color:` with
   // an empty value instead of being dropped.
   'style-object-nil-property': { limitation: 'style-object-nil-property' },

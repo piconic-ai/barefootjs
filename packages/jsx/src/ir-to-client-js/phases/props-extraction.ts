@@ -21,7 +21,7 @@
  * downstream code there reads `_p.X` directly via the late-stage rename.
  */
 
-import { type PropUsage, isChildrenPropParam } from '../../types.ts'
+import { type ParamInfo, type PropUsage, isChildrenPropParam } from '../../types.ts'
 import { computePropsUsedAsConditions } from '../compute-prop-usage.ts'
 import { composePropRead, propReadBase, propReadFallback, keepsDeclaredValue, retainedPropLocals } from '../../props-binding.ts'
 import type { ClientJsContext } from '../types.ts'
@@ -40,16 +40,25 @@ export function emitPropsExtraction(
   // another prop (`{ items: children }`) is an ordinary prop, read live.
   // `neededProps` holds only props-param locals, so a component with no
   // children param has nothing to extract.
-  const prop = ctx.propsParams.find(isChildrenPropParam)
+  const prop = extractedChildrenProp(ctx, neededProps)
   if (!prop) return
   const local = prop.name
-  if (!neededProps.has(local)) return
 
   const usedAsCondition = computePropsUsedAsConditions(ctx, neededProps).has(local)
   const fallback = propReadFallback(prop, propUsage.get(local), usedAsCondition)
   const read = composePropRead(propReadBase(prop), fallback)
   // A children binding the component writes needs a `let` to take the write.
   lines.push(`  ${keepsDeclaredValue(prop) ? 'const' : 'let'} ${local} = ${read}`, '')
+}
+
+export function extractedChildrenProp(ctx: ClientJsContext, neededProps: ReadonlySet<string>): ParamInfo | undefined {
+  if (ctx.propsObjectName) return undefined
+  return ctx.propsParams.find(p => isChildrenPropParam(p) && neededProps.has(p.name))
+}
+
+export function writtenPropLocals(ctx: ClientJsContext): ParamInfo[] {
+  if (ctx.propsObjectName) return []
+  return ctx.propsParams.filter(p => !p.isRest && !isChildrenPropParam(p) && !keepsDeclaredValue(p))
 }
 
 /**
@@ -59,7 +68,7 @@ export function emitPropsExtraction(
  * since a write is itself a use.
  */
 function emitWrittenPropLocals(lines: string[], ctx: ClientJsContext, propUsage: Map<string, PropUsage>): void {
-  const written = ctx.propsParams.filter(p => !p.isRest && !isChildrenPropParam(p) && !keepsDeclaredValue(p))
+  const written = writtenPropLocals(ctx)
   if (written.length === 0) return
   const usedAsCondition = computePropsUsedAsConditions(ctx, new Set(written.map(p => p.name)))
   // The locals are declared in parameter order, so a default reading an

@@ -116,8 +116,6 @@ export const renderDivergences: RenderDivergences = {
   // A `.map()` callback destructuring `length` off a string or array row
   // reads the row's field, which a string or list does not have.
   'destructure-length-in-map': { limitation: 'destructured-length-on-string-or-array-row' },
-  // A default assigning an earlier binding (`b = (a = 2)`) never runs.
-  'destructure-default-earlier-assignment': { limitation: 'destructure-default-assigns-earlier-binding' },
   // `props-object-non-props-name-operand-typing` used to sit here: a props
   // object not named `props` left its members untyped, and the native `+`
   // over them did not concatenate. Since the runtime carries `undefined`

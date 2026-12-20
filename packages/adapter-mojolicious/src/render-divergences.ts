@@ -171,8 +171,6 @@ export const renderDivergences: RenderDivergences = {
   // the `undef-null-*` fixtures used to sit here: the runtime held
   // `undefined` and `null` as one nil. It now carries `$BarefootJS::UNDEF`
   // apart from `undef` (#3848 U5), so each renders like Hono.
-  // A default assigning an earlier binding (`b = (a = 2)`) never runs.
-  'destructure-default-earlier-assignment': { limitation: 'destructure-default-assigns-earlier-binding' },
   // A `null` / `undefined` `style` object property renders `color:` with
   // an empty value instead of being dropped.
   'style-object-nil-property': { limitation: 'style-object-nil-property' },
