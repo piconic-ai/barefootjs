@@ -156,7 +156,8 @@ export function planComponentProps(
       }
     }
   }
-  for (const p of comp.props) {
+  // A callback marker is already a template value and does not evaluate the const.
+  for (const p of comp.props.filter(prop => !prop.unreadInTemplate || prop.value.kind !== 'expression')) {
     // Callback props and `ref` are client-only for SSR: Hono renders
     // neither, and the client JS wires them at hydration.
     if ((/^on[A-Z]/.test(p.name) || p.name === 'ref') && p.value.kind === 'expression') continue

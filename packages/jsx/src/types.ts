@@ -2118,6 +2118,8 @@ export interface IRProp extends AttrMeta {
    * attribute `clientOnly` semantic.
    */
   clientOnly?: boolean
+  /** A bare, non-literal local const whose value this child call cannot read during SSR. */
+  unreadInTemplate?: boolean
   /**
    * Set when the value is a bare read of one of the component's own props
    * (`sidebar={sidebar}`, `header={props.header}`): the caller key of that
