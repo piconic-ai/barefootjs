@@ -10,6 +10,7 @@ import { analyzeComponent } from '../analyzer'
 import { buildMetadata } from '../compiler'
 import { localCallBodies, uninlinableLocalCalls } from '../local-call-body'
 import { stringifyParsedExpr } from '../expression-parser'
+import { jsxToIR } from '../jsx-to-ir'
 
 function metadataFor(body: string, signature = 'props: { value?: number }', preamble = '') {
   return buildMetadata(analyzeComponent(`
@@ -86,6 +87,38 @@ describe('lexical resolution', () => {
     const m = metadataFor('', 'props: {}', 'function loop(): number { return loop() }')
     expect(bodies(m)).toEqual({})
     expect([...uninlinableLocalCalls(m)]).toEqual(['loop'])
+  })
+})
+
+test('a bare local function in text lowers to empty while other reads keep their bindings', () => {
+  const ctx = analyzeComponent(`
+    'use client'
+    import { createSignal } from '@barefootjs/client'
+    import { Child } from './Child'
+    export function C(props: { value?: number }) {
+      function value() { return 1 }
+      const [rows] = createSignal([2, 3])
+      return <p>{value}{value()}{props.value}
+        <Child callback={value} />
+        {rows().map(value => <b key={value}>{value}</b>)}
+      </p>
+    }
+  `, 'C.tsx')
+  const root = jsxToIR(ctx)
+  expect(root?.type).toBe('element')
+  if (root?.type !== 'element') return
+
+  const [read, call, prop, child, loop] = root.children
+  expect(read).toMatchObject({ expr: "''", parsed: { kind: 'literal', literalType: 'string', value: '' } })
+  expect(call).toMatchObject({ parsed: { kind: 'call', callee: { kind: 'identifier', name: 'value' } } })
+  expect(prop).toMatchObject({ expr: 'props.value' })
+  expect(child).toMatchObject({
+    type: 'component',
+    props: [{ name: 'callback', value: { parsed: { kind: 'identifier', name: 'value' } } }],
+  })
+  expect(loop).toMatchObject({
+    type: 'loop',
+    children: [{ children: [{ parsed: { kind: 'identifier', name: 'value' } }] }],
   })
 })
 

@@ -60,6 +60,7 @@ import {
   rewriteScopedValueRefs,
 } from './prop-rewrite.ts'
 import { boundPropLocalNames, buildPropAliasMap, templatePropReadParams, templatePropReads, resolveAliasOrigin, resolveRestSpreadOriginCore, restBagOmittedKeys, livePropReadExpr } from './props-binding.ts'
+import { localBindings } from './local-call-body.ts'
 import { generatedPrefixSpellingSet } from './generated-name-spellings.ts'
 import { PROPS_PARAM, codeSafeStringLiteral } from './ir-to-client-js/utils.ts'
 import { walkIR } from './ir-to-client-js/walker.ts'
@@ -1315,8 +1316,20 @@ function branchReadsCallerValue(node: ts.Expression, ctx: TransformContext): boo
   })
 }
 
-/** Set `childrenRead` and `loopRowPropRead` on an expression child from its parse. */
+/** Resolve the binding of an expression child before classifying prop reads. */
 function attachPropReadFlags(node: IRExpression, parsed: ParsedExpr, analyzer: AnalyzerContext, scope: BindingScope): void {
+  if (parsed.kind === 'identifier' && !scope.isBound(parsed.name)) {
+    const binding = localBindings(analyzer)(parsed.name, 'component')
+    if (binding?.kind === 'function' && binding.scope === 'component') {
+      // An uncalled function renders no JSX child. Keep the allocated slot so
+      // SSR and CSR retain the same hydration markers.
+      node.expr = "''"
+      node.parsed = { kind: 'literal', literalType: 'string', value: '' }
+      node.templateExpr = undefined
+      if (node.origin) node.origin.freeRefs = []
+      return
+    }
+  }
   const childrenRead = childrenReadOf(parsed, analyzer, scope)
   if (childrenRead) node.childrenRead = childrenRead
   if (isLoopRowPropRead(parsed, analyzer, scope)) node.loopRowPropRead = true
