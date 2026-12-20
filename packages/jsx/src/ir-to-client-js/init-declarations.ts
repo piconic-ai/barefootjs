@@ -23,8 +23,10 @@
 import type {
   ConstantInfo,
   FunctionInfo,
+  DestructureDefaultWrite,
   MemoInfo,
   ReferencesGraph,
+  ReferenceEdge,
   SignalInfo,
 } from '../types.ts'
 import { computeDeclarationScopes } from './compute-scope.ts'
@@ -133,14 +135,12 @@ export function classifyLocalDeclarations(
   }
 }
 
-/** Emit the init-scope declarations (constants, init-scope functions,
- *  signals, memos) in dependency-sorted order (#508). */
-export function emitSortedDeclarations(
-  lines: string[],
+/** The init-scope declarations in the order their initializers run. */
+export function orderInitDeclarations(
   ctx: ClientJsContext,
   classification: LocalClassification,
   graph: ReferencesGraph,
-): void {
+): Declaration[] {
   const { neededConstants, initScopeFunctions, controlledSignals } = classification
   const declarations: Declaration[] = []
 
@@ -187,8 +187,35 @@ export function emitSortedDeclarations(
     }
   }
 
-  const sorted = sortDeclarations(declarations, declNameSet, graph)
-  const lookups = buildDeclarationEmitLookups(ctx, controlledSignals)
+  const patternEdges = defaultPatternOrderEdges(ctx.destructureDefaultWrites, declNameSet)
+  const ordering = patternEdges.length ? { ...graph, edges: [...graph.edges, ...patternEdges] } : graph
+  return sortDeclarations(declarations, declNameSet, ordering)
+}
+
+/** A dependency of one default (such as a helper) must not push it past the
+ * next binding. The split declarations still evaluate as one pattern. */
+function defaultPatternOrderEdges(
+  writes: readonly DestructureDefaultWrite[] | undefined, declared: ReadonlySet<string>,
+): ReferenceEdge[] {
+  const edges: ReferenceEdge[] = []
+  for (const { bodyBindings } of writes ?? []) {
+    const retained = bodyBindings?.filter(name => declared.has(name)) ?? []
+    for (let i = 1; i < retained.length; i++) {
+      edges.push({ from: { kind: 'constant', name: retained[i]! }, to: retained[i - 1]!, context: 'init-body' })
+    }
+  }
+  return edges
+}
+
+/** Emit the init-scope declarations in dependency-sorted order (#508). */
+export function emitSortedDeclarations(
+  lines: string[],
+  ctx: ClientJsContext,
+  classification: LocalClassification,
+  graph: ReferencesGraph,
+): void {
+  const sorted = orderInitDeclarations(ctx, classification, graph)
+  const lookups = buildDeclarationEmitLookups(ctx, classification.controlledSignals)
 
   let emittedAny = false
   for (const decl of sorted) {
