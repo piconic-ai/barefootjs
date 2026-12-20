@@ -36,7 +36,7 @@ import { checkRichTypeMethodCalls, checkRichTypePropSerialization } from './rich
 import { checkAuthoredFormatDateCalls } from './format-date-refusal.ts'
 import { checkAsyncActionReads } from './async-action-refusal.ts'
 import { settleSsrSeedPlan } from './ssr-seed-settlement.ts'
-import { siblingChildInputReadFilter } from './child-server-reads.ts'
+import { markUnreadChildConsts, siblingChildInputReadFilter } from './child-server-reads.ts'
 import { checkStatementWrites } from './statement-write-refusal.ts'
 import { ErrorCodes, createError } from './errors.ts'
 import { collectComponentNamesFromIR } from './ir-to-client-js/child-components.ts'
@@ -289,7 +289,9 @@ function compileMultipleComponents(
   // Scope units: one decision per file, over every component it compiles
   // (a literal `data-bf-permanent` key may appear once per file; same-file
   // callees are known).
-  decideScopeUnits(entries.map(e => e.componentIR), { filePath, adapter, errors })
+  const components = entries.map(e => e.componentIR)
+  decideScopeUnits(components, { filePath, adapter, errors })
+  markUnreadChildConsts(components)
 
   // BF048 — refuse loudly when an emitted component template references a
   // same-file sibling that was in `componentNames` (so `listComponentFunctions`

@@ -86,6 +86,11 @@ describe('planComponentProps', () => {
     expect(spell(comp)).toEqual([`{onLabel='on', _bf_slot='s0'}`])
   })
 
+  test('keeps a callback marker that already replaced an unread const expression', () => {
+    const comp = component([{ ...prop('onPick', literal('')), unreadInTemplate: true }])
+    expect(spell(comp)).toEqual([`{onPick='', _bf_slot='s0'}`])
+  })
+
   test('a loop row root passes no slot id', () => {
     expect(spell(component([prop('tone', literal('warm'))], { loopItemRoot: true }))).toEqual([`{tone='warm'}`])
     expect(spell(component([], { slotId: null }))).toEqual(['{}'])
