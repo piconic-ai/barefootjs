@@ -1,6 +1,7 @@
 import { walkServerReads, type ServerReadWalkOptions } from './server-read-walk.ts'
 import type { ParsedExpr } from './expression-parser.ts'
-import type { ComponentIR, IRProp } from './types.ts'
+import type { TemplatePosition } from './template-position-walk.ts'
+import type { ComponentIR, IRComponent, IRProp } from './types.ts'
 
 interface InputReads {
   keys: ReadonlySet<string>
@@ -15,7 +16,10 @@ export interface ChildReadFacts {
 }
 
 /** Record template reads and each default's dependencies independently of any JSX caller. */
-export function childReadFacts(ir: Pick<ComponentIR, 'metadata' | 'root'>): ChildReadFacts {
+export function childReadFacts(
+  ir: Pick<ComponentIR, 'metadata' | 'root'>,
+  readsChildInput?: ServerReadWalkOptions['readsChildInput'],
+): ChildReadFacts {
   const { propsParams, propsObjectName, restPropsOmittedKeys } = ir.metadata
   const params = new Map(propsParams.filter(p => !p.isRest).map(p => [p.name, p.sourceName ?? p.name]))
   const restOmitted = new Set(restPropsOmittedKeys ?? (propsObjectName ? [] : params.values()))
@@ -23,10 +27,10 @@ export function childReadFacts(ir: Pick<ComponentIR, 'metadata' | 'root'>): Chil
   for (const param of propsParams) {
     if ((param.defaultValue === undefined && !param.parsed) || param.isRest) continue
     const names = param.defaultFreeIdentifiers && new Set(param.defaultFreeIdentifiers)
-    defaults.set(param.sourceName ?? param.name, inputReads(ir, params, restOmitted, { expr: param.parsed, names }))
+    defaults.set(param.sourceName ?? param.name, inputReads(ir, params, restOmitted, { propDefault: { expr: param.parsed, names } }))
   }
   return {
-    template: inputReads(ir, params, restOmitted),
+    template: inputReads(ir, params, restOmitted, { readsChildInput }),
     defaults,
     restOmitted,
   }
@@ -36,14 +40,14 @@ function inputReads(
   ir: Pick<ComponentIR, 'metadata' | 'root'>,
   params: ReadonlyMap<string, string>,
   restOmitted: ReadonlySet<string>,
-  propDefault?: ServerReadWalkOptions['propDefault'],
+  options: Pick<ServerReadWalkOptions, 'propDefault' | 'readsChildInput'>,
 ): InputReads {
   const { propsObjectName, restPropsName } = ir.metadata
   const keys = new Set<string>()
   let whole = false
   let rest = false
   walkServerReads(ir, () => {}, {
-    propDefault,
+    ...options,
     visitPropAccess(name, key) {
       if (name === propsObjectName) {
         if (key === undefined) whole = true
@@ -90,22 +94,29 @@ export function isKnownDefinedExpression(expr: ParsedExpr | undefined): boolean 
 
 /** Resolve which supplied inputs can be read, including the defaults that can run. */
 export function childCallReadKeys(facts: ChildReadFacts, props: readonly IRProp[]): ReadonlySet<string> {
-  const supplied = new Set<string>()
+  const { supplied, defined } = childCallInputs(props)
+  return followDefaultReads(facts, supplied, defined)
+}
+
+function childCallInputs(props: readonly IRProp[]) {
+  const supplied = new Map<string, IRProp>()
   const defined = new Set<string>()
-  const write = (name: string, knownDefined: boolean) => {
-    supplied.add(name)
-    if (knownDefined) defined.add(name)
-    else defined.delete(name)
-  }
-  for (const { name, value, clientOnly } of props) {
+  for (const prop of props) {
+    const { name, value, clientOnly } = prop
+    const write = (key: string, knownDefined: boolean) => {
+      if (!clientOnly || !supplied.has(key)) supplied.set(key, prop)
+      if (knownDefined && !clientOnly) defined.add(key)
+      else defined.delete(key)
+    }
     if (value.kind === 'spread') {
+      // An unknown bag may omit any key, so the previous writer is still possible.
       applySpread(value.parsed, write, () => defined.clear())
     } else {
-      write(name, !clientOnly && (value.kind !== 'expression' ||
-        (!value.presenceOrUndefined && (value.parts !== undefined || isKnownDefinedExpression(value.parsed)))))
+      write(name, value.kind !== 'expression' ||
+        (!value.presenceOrUndefined && (value.parts !== undefined || isKnownDefinedExpression(value.parsed))))
     }
   }
-  return followDefaultReads(facts, supplied, defined)
+  return { supplied, defined }
 }
 
 function applySpread(
@@ -119,11 +130,11 @@ function applySpread(
   }
   for (const property of expr.properties) {
     if (property.kind === 'spread') applySpread(property.expr, write, unknown)
-    else write(property.key, isKnownDefinedExpression(property.value))
+    else if (property.key !== '__proto__' || property.shorthand) write(property.key, isKnownDefinedExpression(property.value))
   }
 }
 
-function followDefaultReads(facts: ChildReadFacts, supplied: ReadonlySet<string>, defined: ReadonlySet<string>): ReadonlySet<string> {
+function followDefaultReads(facts: ChildReadFacts, supplied: ReadonlyMap<string, IRProp>, defined: ReadonlySet<string>): ReadonlySet<string> {
   const read = new Set<string>()
   const seen = new Set<string>()
   const pending = [facts.template]
@@ -139,14 +150,81 @@ function followDefaultReads(facts: ChildReadFacts, supplied: ReadonlySet<string>
   return read
 }
 
-function* possibleInputKeys(reads: InputReads, facts: ChildReadFacts, supplied: ReadonlySet<string>): Iterable<string> {
+function* possibleInputKeys(reads: InputReads, facts: ChildReadFacts, supplied: ReadonlyMap<string, IRProp>): Iterable<string> {
   yield* reads.keys
   if (reads.whole) {
-    yield* supplied
+    yield* supplied.keys()
     yield* facts.defaults.keys()
   } else if (reads.rest) {
-    for (const key of supplied) {
+    for (const key of supplied.keys()) {
       if (!facts.restOmitted.has(key)) yield key
     }
   }
+}
+
+/** Filter child inputs at each call site. A spread bag itself is still evaluated conservatively. */
+export function childInputReadFilter(
+  factsFor: (name: string) => ChildReadFacts | undefined,
+): NonNullable<ServerReadWalkOptions['readsChildInput']> {
+  const calls = new WeakMap<IRComponent, {
+    supplied: ReadonlyMap<string, IRProp>
+    reads?: ReadonlySet<string>
+  }>()
+  return (position, propsObjectName) => {
+    const { childCall, attrName, role, loc } = position
+    if (!childCall || attrName === undefined || role === 'spread') return true
+    let inputs = calls.get(childCall)
+    if (!inputs) {
+      const { supplied, defined } = childCallInputs(childCall.props)
+      const facts = factsFor(childCall.name)
+      inputs = { supplied, reads: facts && followDefaultReads(facts, supplied, defined) }
+      calls.set(childCall, inputs)
+    }
+    const winner = inputs.supplied.get(attrName)
+    if (winner?.loc === loc) return inputs.reads?.has(attrName) ?? true
+    // The emitter can still evaluate an explicit expression before the spread
+    // overwrites its value, even when the child never reads this input.
+    return winner?.value.kind === 'spread' && !isPlainChildInput(position, propsObjectName)
+  }
+}
+
+function isPlainChildInput({ expr, role, scope }: TemplatePosition, propsObjectName?: ComponentIR['metadata']['propsObjectName']): boolean {
+  if (role !== 'prop') return false
+  return expr.kind === 'identifier' ||
+    (expr.kind === 'member' && !expr.computed && !expr.optional && expr.object.kind === 'identifier' &&
+      expr.object.name === propsObjectName && !scope?.isBound(expr.object.name))
+}
+
+/** Resolve receivers within a compilation unit, computing facts only for queried siblings. */
+export function siblingChildInputReadFilter(
+  components: readonly ComponentIR[],
+): NonNullable<ServerReadWalkOptions['readsChildInput']> {
+  const siblings = new Map(components.map(ir => [ir.metadata.componentName, ir]))
+  const facts = new Map<string, ChildReadFacts>()
+  const visiting = new Set<string>()
+  const filter = childInputReadFilter(name => {
+    const sibling = siblings.get(name)
+    // Unknown and recursive receivers may still read the forwarded value.
+    if (!sibling || visiting.has(name)) return undefined
+    let read = facts.get(name)
+    if (!read) {
+      visiting.add(name)
+      read = childReadFacts(sibling, (position, propsObjectName) =>
+        !forwardsInput(position, sibling.metadata) || filter(position, propsObjectName))
+      visiting.delete(name)
+      facts.set(name, read)
+    }
+    return read
+  })
+  return filter
+}
+
+/** Follow a forwarded prop without treating a wrapper's own computation as forwarding. */
+function forwardsInput({ expr, role, scope }: TemplatePosition, metadata: ComponentIR['metadata']): boolean {
+  if (role !== 'prop') return false
+  if (expr.kind === 'identifier') {
+    return !scope?.isBound(expr.name) && metadata.propsParams.some(param => param.name === expr.name && !param.isRest)
+  }
+  return expr.kind === 'member' && expr.object.kind === 'identifier' &&
+    expr.object.name === metadata.propsObjectName && !scope?.isBound(expr.object.name)
 }

@@ -110,7 +110,6 @@ describe('limitation registry', () => {
       ['module-let-reassigned-const-read-assigned-destination', ['csr-module-initialization-write', 'module-let-reassigned-const-read']],
       ['module-let-reassigned-const-read-exported-class', ['csr-module-initialization-write', 'module-let-reassigned-const-read']],
       ['module-let-reassigned-const-read-map-key', ['csr-module-initialization-write', 'module-let-reassigned-const-read']],
-      ['body-statement-write-child-prop', ['go-constructor-child-prop', 'init-statement-mutation-unrun-on-server']],
       ['child-prop-typeof', ['go-constructor-child-prop', 'server-read-unlowered-operator']],
       ['server-value-child-prop-typeof-out-of-vocabulary', ['go-constructor-child-prop', 'server-read-unlowered-operator']],
       ['server-value-extra-static-object-spread-style', ['pebble-spread-object-style', 'settled-intrinsic-spread']],

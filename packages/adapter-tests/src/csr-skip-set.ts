@@ -90,12 +90,6 @@ export const CSR_SKIP_FIXTURES: ReadonlySet<string> = new Set([
   // fixture-hydrate and oracle suites check the client.
   'destructure-default-shared-array',
   'destructure-default-shared-array-renamed',
-  // A binding a body statement mutates (`items.push('z')`) handed to a child
-  // as a prop: the client passes the child the live binding from init
-  // (`upsertChild`), so the CSR template holds only the child's placeholder.
-  // The mount renders the child with the mutated array; per-adapter render
-  // conformance carries the server divergence this fixture is pinned for.
-  'body-statement-write-child-prop',
   // Children deferred to init (their prop reads an init-only local) under a
   // `<p>`, a `<tbody>`, a `<tr>` and an `<svg>`: the CSR template holds the
   // children's placeholders, which this string-level harness does not mount.

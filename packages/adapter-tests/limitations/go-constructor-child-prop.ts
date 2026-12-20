@@ -7,7 +7,6 @@ export default defineLimitation({
   expected: 'the child renders the value of the caller expression, including any preceding mutation',
   diagnostic: 'BF101',
   fixtures: [
-    'body-statement-write-child-prop',
     'child-prop-typeof',
     'destructure-default-spread-const-child-prop',
     'destructure-default-spread-inline-child-prop',

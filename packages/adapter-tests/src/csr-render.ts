@@ -16,6 +16,7 @@ import {
   listComponentFunctions,
   decideClientOnlyElision,
   checkStatementWrites,
+  siblingChildInputReadFilter,
   checkRichTypeMethodCalls,
   refuseUnsafeRenderReferences,
   type ComponentIR,
@@ -73,10 +74,11 @@ function throwIfErrors(ctx: { errors: Array<{ code: string; severity: string; me
  */
 function throwIfProductionRefusals(
   componentIR: ComponentIR, filePath: string, timing: Parameters<typeof checkStatementWrites>[2],
+  readsChildInput?: Parameters<typeof checkStatementWrites>[3],
 ): void {
   const errors: Parameters<typeof checkStatementWrites>[1] = []
   checkRichTypeMethodCalls(componentIR.root, componentIR.metadata, errors)
-  checkStatementWrites(componentIR, errors, timing)
+  checkStatementWrites(componentIR, errors, timing, readsChildInput)
   // The harness evaluates templates without running the registered init.
   refuseUnsafeRenderReferences(componentIR, errors)
   throwIfErrors({ errors }, filePath)
@@ -120,7 +122,7 @@ function compileToClientJs(source: string, filePath: string): string {
     return generateClientJs(componentIR)
   }
 
-  const outputs: string[] = []
+  const entries: { componentIR: ComponentIR; timing: Parameters<typeof checkStatementWrites>[2] }[] = []
   // As `compileJSX`: the file's `<Region>` ids are numbered across components.
   const regions = createRegionIdState()
   for (const componentName of componentNames) {
@@ -141,7 +143,12 @@ function compileToClientJs(source: string, filePath: string): string {
       errors: [],
     }
     componentIR.metadata.clientAnalysis = analyzeClientNeeds(componentIR)
-    throwIfProductionRefusals(componentIR, filePath, ctx.reassignmentDiagnostics)
+    entries.push({ componentIR, timing: ctx.reassignmentDiagnostics })
+  }
+  const readsChildInput = siblingChildInputReadFilter(entries.map(e => e.componentIR))
+  const outputs: string[] = []
+  for (const { componentIR, timing } of entries) {
+    throwIfProductionRefusals(componentIR, filePath, timing, readsChildInput)
     const js = generateClientJs(componentIR, componentNames)
     if (js) outputs.push(js)
   }

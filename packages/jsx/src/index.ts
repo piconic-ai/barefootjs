@@ -563,6 +563,6 @@ export { ServerValueSettlements } from './server-value-settlements.ts'
 export { isServerReadSeedStep } from './server-value-settlements.ts'
 
 export { walkServerReads, type ServerReadWalkOptions } from './server-read-walk.ts'
-export { childReadFacts, childCallReadKeys, type ChildReadFacts } from './child-server-reads.ts'
+export { childReadFacts, childCallReadKeys, childInputReadFilter, siblingChildInputReadFilter, type ChildReadFacts } from './child-server-reads.ts'
 export { childInputIsFunction, classifyEventNamedChildInput } from './child-input-value.ts'
 export { refuseUnsafeRenderReferences, seedServerReads, settleSsrSeedPlan } from './ssr-seed-settlement.ts'

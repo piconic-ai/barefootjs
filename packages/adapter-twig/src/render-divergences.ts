@@ -101,7 +101,6 @@ export const renderDivergences: RenderDivergences = {
   // child as a prop: the template runs no body statement and does not pass
   // on a binding whose declared value a statement changes, so the child
   // renders an empty array (`0`).
-  'body-statement-write-child-prop': { limitation: 'init-statement-mutation-unrun-on-server' },
   // A method call on a module array-literal const reads the const as an
   // unbound template variable.
   // Markup reading, without calling it, a local function named like a typed

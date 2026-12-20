@@ -18,11 +18,14 @@ import { GlobalRegistrator } from '@happy-dom/global-registrator'
 import ts from 'typescript'
 import { compileJSX } from '../../../jsx/src/compiler'
 import { TestAdapter } from '../../../jsx/src/adapters/test-adapter'
+import type { TemplateAdapter } from '../../../jsx/src/adapters/interface'
+import { CSRAdapter } from '../../src/csr-adapter'
 import { writeFileSync, unlinkSync, mkdtempSync } from 'fs'
 import { join } from 'path'
 import { tmpdir } from 'os'
 
 import { fixture as aliasClosure } from '../../../adapter-tests/fixtures/body-statement-write-aliased-closure-reassigned'
+import { fixture as childProp } from '../../../adapter-tests/fixtures/body-statement-write-child-prop'
 import { fixture as seedOrder } from '../../../adapter-tests/fixtures/body-statement-reassign-seed-order'
 
 beforeAll(() => {
@@ -55,8 +58,10 @@ function relinkRuntime(clientJs: string): string {
   return out
 }
 
-async function mount(source: string, name: string, props: Record<string, unknown> = {}): Promise<Element> {
-  const result = compileJSX(source, `${name}.tsx`, { adapter: new TestAdapter() })
+async function mount(
+  source: string, name: string, props: Record<string, unknown> = {}, adapter: TemplateAdapter = new TestAdapter(),
+): Promise<Element> {
+  const result = compileJSX(source, `${name}.tsx`, { adapter })
   const errors = result.errors.filter(e => e.severity === 'error')
   if (errors.length > 0) {
     throw new Error(`Compilation errors in ${name}:\n${errors.map(e => e.message).join('\n')}`)
@@ -164,7 +169,14 @@ describe('#3719: reads of a binding a body statement writes, on a client mount',
       }
     `,
       'StatementWriteParent',
+      {},
+      Object.assign(new TestAdapter(), { emitsTemplates: false }),
     )
+    expect(el.querySelector('i')?.textContent).toBe('2')
+  })
+
+  test('[body-statement-write-child-prop] a production CSR compile mounts the written value', async () => {
+    const el = await mount(childProp.source, 'BodyStatementWriteChildProp', {}, new CSRAdapter())
     expect(el.querySelector('i')?.textContent).toBe('2')
   })
 })
