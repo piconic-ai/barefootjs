@@ -70,10 +70,12 @@ function throwIfErrors(ctx: { errors: Array<{ severity: string; message: string 
  * otherwise reaches the client JS verbatim and throws on the JSON-revived
  * value (`r.at.getUTCFullYear()` on a loop row's ISO string).
  */
-function throwIfProductionRefusals(componentIR: ComponentIR, filePath: string): void {
+function throwIfProductionRefusals(
+  componentIR: ComponentIR, filePath: string, timing: Parameters<typeof checkStatementWrites>[2],
+): void {
   const errors: Parameters<typeof checkStatementWrites>[1] = []
   checkRichTypeMethodCalls(componentIR.root, componentIR.metadata, errors)
-  checkStatementWrites(componentIR, errors)
+  checkStatementWrites(componentIR, errors, timing)
   throwIfErrors({ errors }, filePath)
 }
 
@@ -111,7 +113,7 @@ function compileToClientJs(source: string, filePath: string): string {
       errors: [],
     }
     componentIR.metadata.clientAnalysis = analyzeClientNeeds(componentIR)
-    throwIfProductionRefusals(componentIR, filePath)
+    throwIfProductionRefusals(componentIR, filePath, ctx.reassignmentDiagnostics)
     return generateClientJs(componentIR)
   }
 
@@ -136,7 +138,7 @@ function compileToClientJs(source: string, filePath: string): string {
       errors: [],
     }
     componentIR.metadata.clientAnalysis = analyzeClientNeeds(componentIR)
-    throwIfProductionRefusals(componentIR, filePath)
+    throwIfProductionRefusals(componentIR, filePath, ctx.reassignmentDiagnostics)
     const js = generateClientJs(componentIR, componentNames)
     if (js) outputs.push(js)
   }
