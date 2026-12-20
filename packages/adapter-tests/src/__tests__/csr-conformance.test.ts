@@ -13,8 +13,10 @@ import { renderCsrComponent } from '../csr-render'
 import { CSR_REFERENCE_REFUSALS, CSR_RENDER_DIVERGENCES, CSR_SKIP_FIXTURES } from '../csr-skip-set'
 import { findLimitation } from '../../limitations'
 import { limitationDiagnostics } from '../limitations'
-import { HonoAdapter, conformancePins as honoConformancePins } from '@barefootjs/hono'
+import { conformancePins as honoConformancePins } from '@barefootjs/hono'
+import { HonoAdapter } from '@barefootjs/hono/adapter'
 import { compileJSX } from '@barefootjs/jsx'
+import { fixture as filterCountCapture } from '../../fixtures/server-value-component-const-filter-capture'
 import { fixture as filterPredicateMemo } from '../../fixtures/server-value-filter-predicate-memo'
 import { fixture as compound } from '../../fixtures/body-statement-reassign-compound'
 import { fixture as seedOrder } from '../../fixtures/body-statement-reassign-seed-order'
@@ -43,10 +45,21 @@ describe('CSR Conformance Tests', () => {
       expected: '2',
     },
     { expression: 'props.rows.filter(value => value.on).length', props: { rows: [{ on: false }] }, expected: '0' },
+    ...[
+      ['props.rows.filter(async row => row.on).length', '2'],
+      ['props.rows.filter(function* (row) { return row.on }).length', '2'],
+      ['props.rows.filter(_p => _p.on === props.flag).length', '1'],
+      ['props.rows.filter((_p, __bf_template_props) => _p.on === props.flag).length', '1'],
+      ['props.rows.filter(row => Boolean(row.on)).length', '1'],
+      ['props.rows.filter(row => String(Number(row.on)) === "1").length', '1'],
+      ['props.rows.filter(row => Math.abs(Number(row.on)) > 0).length', '1'],
+    ].map(([expression, expected]) => ({
+      expression, expected, props: { flag: true, rows: [{ on: false }, { on: true }] },
+    })),
   ])('evaluates $expression as "$expected" in text and attributes', async ({ expression, props, expected }) => {
     const source = `
       'use client'
-      export function Count(props: { a: number; b: number; label?: string; rows: { on: boolean }[] }) {
+      export function Count(props: { a: number; b: number; label?: string; flag?: boolean; rows: { on: boolean }[] }) {
         const value = ${expression}
         return <p title={value}>{value}</p>
       }
@@ -54,6 +67,30 @@ describe('CSR Conformance Tests', () => {
     const html = await renderCsrComponent({ source, props })
     expect(html).toContain(`title="${expected}"`)
     expect(html).toContain(`-->${expected}<!--`)
+  })
+
+  test.each([
+    ['', 'props.rows.filter(_p => _p.on === props.flag).length'],
+    ['const count = createMemo(() => props.rows.filter(_p => _p.on === props.flag).length)', 'count()'],
+    ['const count = createMemo(() => props.rows.filter(_p => _p.on === props.flag).length); const total = createMemo(() => count())', 'total()'],
+  ])('keeps props captured by a filter in a loop row (%s)', async (declarations, value) => {
+    const source = `
+      'use client'
+      import { createMemo } from '@barefootjs/client'
+      export function Count(props: { rows: { on: boolean }[]; flag: boolean; labels: string[] }) {
+        ${declarations}
+        return <ul>{props.labels.map(_p => <li key={_p}>{_p}: {${value}}</li>)}</ul>
+      }
+    `
+    const props = { rows: [{ on: false }, { on: true }], flag: true, labels: ['matches'] }
+    const html = await renderCsrComponent({ source, props })
+    expect(html.replace(/<!--.*?-->/g, '')).toContain('matches: 1</li>')
+  })
+
+  test('keeps the outer props read in the filter count during init', () => {
+    const result = compileJSX(filterCountCapture.source, 'C.tsx', { adapter: new HonoAdapter() })
+    const clientJs = result.files.find(f => f.type === 'clientJs')?.content
+    expect(clientJs).toContain('const count = __bf_template_props_1.rows.filter((_p, __bf_template_props) => _p.on === __bf_template_props_1.flag).length')
   })
 
   test('refuses a class field read with unrepresentable reassignment timing', async () => {

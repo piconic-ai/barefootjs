@@ -8726,3 +8726,16 @@ describe('GoTemplateAdapter - server components (#4100)', () => {
     expect(types).not.toContain('BfNoHost')
   })
 })
+
+test.each([
+  '<section><Child n={props.rows.filter(async row => row.on).length} /></section>',
+  '<p>{props.rows.some(async row => row.on) ? "yes" : "no"}</p>',
+  '<p>{props.rows.every(function* (row) { return row.on }) ? "yes" : "no"}</p>',
+])('non-synchronous predicates report BF101 in %s', (jsx) => {
+  const { errors } = compileJSX(`
+    'use client'
+    function Child(props: { n: number }) { return <p>{props.n}</p> }
+    export function Parent(props: { rows: { on: boolean }[] }) { return ${jsx} }
+  `, 'test.tsx', { adapter: new GoTemplateAdapter() })
+  expect(errors.filter(e => e.severity === 'error').map(e => e.code)).toEqual(['BF101'])
+})

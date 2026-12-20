@@ -2115,6 +2115,10 @@ import { fixture as providerFieldSeed } from './server-value-extra/server-value-
 import { fixture as providerGetterRefusal } from './server-value-extra/server-value-extra-provider-getter-refusal'
 import { fixture as providerGetterSeed } from './server-value-extra/server-value-extra-provider-getter-seed'
 import { serverValueFixtures } from './server-value'
+import { fixture as serverFilterAsync } from './server-value-component-const-filter-async'
+import { fixture as serverFilterAsyncClient } from './server-value-component-const-filter-async-client'
+import { fixture as serverFilterCapture } from './server-value-component-const-filter-capture'
+import { fixture as serverFilterBuiltin } from './server-value-component-const-filter-builtin'
 import { fixture as componentConstRenderAliasWrite } from './component-const-render-alias-write'
 import { fixture as componentConstRenderAliasWriteClient } from './component-const-render-alias-write-client'
 import { fixture as componentConstRenderDirectIdentity } from './component-const-render-direct-identity'
@@ -2285,6 +2289,10 @@ export const jsxFixtures: JSXFixture[] = [
   providerGetterRefusal,
   providerGetterSeed,
   ...serverValueFixtures,
+  serverFilterAsync,
+  serverFilterAsyncClient,
+  serverFilterCapture,
+  serverFilterBuiltin,
   componentConstRenderAliasWrite,
   componentConstRenderAliasWriteClient,
   componentConstRenderDirectIdentity,
