@@ -90,11 +90,9 @@ export const renderDivergences: RenderDivergences = {
   // Markup reading, without calling it, a local function named like a typed
   // prop the body never binds: the template reads the prop of that name.
   'markup-local-function-read-named-like-prop': { limitation: 'local-function-read-named-like-prop' },
-  // A const object whose members read a signal, passed bare as a child
-  // component prop, reaches the child without its value.
-  // A const with a non-literal initializer (`new Map()`, an arrow) passed
-  // bare as a child prop is read as an undeclared template variable.
-  'const-object-prop-identity-hydrate': { limitation: 'non-literal-const-child-prop-unbound' },
+  // An imported child can ignore the prop, but Perl still evaluates the
+  // parent's undeclared variable when constructing the child call.
+  'imported-child-unused-const-prop': { limitation: 'imported-child-unused-const-prop' },
   // A `.map()` callback destructuring `length` off a string or array row
   // reads the row's field, which a string or list does not have.
   'destructure-length-in-map': { limitation: 'destructured-length-on-string-or-array-row' },

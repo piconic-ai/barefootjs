@@ -2013,6 +2013,7 @@ import { fixture as constAliasHopLoopShadow } from './const-alias-hop-loop-shado
 import { fixture as constAliasLoopShadowHydrate } from './const-alias-loop-shadow-hydrate'
 import { fixture as constObjectChildPropIdentity } from './const-object-child-prop-identity'
 import { fixture as constObjectPropIdentityHydrate } from './const-object-prop-identity-hydrate'
+import { fixture as importedChildUnusedConstProp } from './imported-child-unused-const-prop'
 import { fixture as signalConstObjectChildProp } from './signal-const-object-child-prop'
 import { fixture as signalConstObjectChildPropArrayLoop } from './signal-const-object-child-prop-array-loop'
 import { fixture as signalConstObjectChildPropNested } from './signal-const-object-child-prop-nested'
@@ -3857,6 +3858,7 @@ export const jsxFixtures: JSXFixture[] = [
   constAliasLoopShadowHydrate,
   constObjectChildPropIdentity,
   constObjectPropIdentityHydrate,
+  importedChildUnusedConstProp,
   signalConstObjectChildProp,
   signalConstObjectChildPropArrayLoop,
   signalConstObjectChildPropNested,
