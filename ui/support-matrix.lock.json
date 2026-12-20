@@ -2448,12 +2448,6 @@
               ]
             },
             {
-              "fixture": "const-object-prop-identity-hydrate",
-              "limitations": [
-                "non-literal-const-child-prop-unbound"
-              ]
-            },
-            {
               "fixture": "destructure-default-body-mutated-memo",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -7688,12 +7682,6 @@
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
-              ]
-            },
-            {
-              "fixture": "const-object-prop-identity-hydrate",
-              "limitations": [
-                "non-literal-const-child-prop-unbound"
               ]
             },
             {
@@ -19246,12 +19234,6 @@
               "fixture": "const-literal-identity-positions",
               "limitations": [
                 "array-self-equality"
-              ]
-            },
-            {
-              "fixture": "const-object-prop-identity-hydrate",
-              "limitations": [
-                "non-literal-const-child-prop-unbound"
               ]
             },
             {
@@ -33837,12 +33819,6 @@
               ]
             },
             {
-              "fixture": "const-object-prop-identity-hydrate",
-              "limitations": [
-                "non-literal-const-child-prop-unbound"
-              ]
-            },
-            {
               "fixture": "const-typeof-prop",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -47225,12 +47201,6 @@
               "fixture": "const-literal-identity-positions",
               "limitations": [
                 "array-self-equality"
-              ]
-            },
-            {
-              "fixture": "const-object-prop-identity-hydrate",
-              "limitations": [
-                "non-literal-const-child-prop-unbound"
               ]
             },
             {
@@ -60945,12 +60915,6 @@
               ]
             },
             {
-              "fixture": "const-object-prop-identity-hydrate",
-              "limitations": [
-                "non-literal-const-child-prop-unbound"
-              ]
-            },
-            {
               "fixture": "context-provider-component-children",
               "limitations": [
                 "context-consumer-in-provider-component-children"
@@ -69058,12 +69022,6 @@
               ]
             },
             {
-              "fixture": "const-object-prop-identity-hydrate",
-              "limitations": [
-                "non-literal-const-child-prop-unbound"
-              ]
-            },
-            {
               "fixture": "destructure-default-spread-method-memo",
               "limitations": [
                 "array-literal-element-spread"
@@ -74513,12 +74471,6 @@
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
-              ]
-            },
-            {
-              "fixture": "const-object-prop-identity-hydrate",
-              "limitations": [
-                "non-literal-const-child-prop-unbound"
               ]
             },
             {
@@ -87736,12 +87688,6 @@
               ]
             },
             {
-              "fixture": "const-object-prop-identity-hydrate",
-              "limitations": [
-                "non-literal-const-child-prop-unbound"
-              ]
-            },
-            {
               "fixture": "destructure-default-earlier-assignment",
               "limitations": [
                 "destructure-default-assigns-earlier-binding"
@@ -94742,12 +94688,6 @@
               "fixture": "const-literal-identity-positions",
               "limitations": [
                 "array-self-equality"
-              ]
-            },
-            {
-              "fixture": "const-object-prop-identity-hydrate",
-              "limitations": [
-                "non-literal-const-child-prop-unbound"
               ]
             },
             {
