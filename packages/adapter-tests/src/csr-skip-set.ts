@@ -240,14 +240,9 @@ export const CSR_SKIP_FIXTURES: ReadonlySet<string> = new Set([
   'spread-closed-rest-then-bag-renamed-key',
   // Open bags reach their elements only through `applyRestAttrs`; these
   // fixtures pin the SSR contract.
-  // The harness now mounts the fixture's `componentName` (the #1467
-  // multi-export class — `__lastComponent` rendering the last demo export
-  // instead of the pinned basic demo — is gone; radio-group, tabs, dialog,
-  // popover, tooltip, kbd and reactive-props pass). What still diverges in
-  // these demos is their icon markup: the CSR template emits the SVG
-  // `viewBox` attribute as `view-box` (camelCase SVG attribute kebab-cased
-  // on the client-built DOM) where SSR keeps `viewBox`. data-table also
-  // hits the default-prop gap below.
+  // Legacy demo skips. The SVG attribute serializer used to rename
+  // `viewBox` to `view-box`; select, dropdown-menu and combobox also
+  // render portal markup differently in the CSR harness.
   'accordion',
   'select',
   'dropdown-menu',
@@ -450,7 +445,6 @@ export const CSR_RENDER_DIVERGENCES: Readonly<Record<string, { limitation: strin
   'module-let-pushed-array-loop': { limitation: 'csr-module-initialization-write' },
   'module-let-reassigned-array-loop': { limitation: 'csr-module-initialization-write' },
   'combobox-form-demo': { limitation: 'block-memo-local-mutation' },
-  'data-table-filtering-demo': { limitation: 'module-const-array-method-call' },
   'select-form-demo': { limitation: 'block-memo-local-mutation' },
   'server-value-component-const-date-day': { limitation: 'constructed-date-member' },
   'server-value-component-const-date-month': { limitation: 'constructed-date-member' },
