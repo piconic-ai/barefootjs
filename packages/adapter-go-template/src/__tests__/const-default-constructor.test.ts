@@ -64,6 +64,27 @@ export function T(props: { b?: string }) {
     expect(types).toContain('bf.EvalExpr(')
   })
 
+  test('converts boxed defaults to the signal field types', () => {
+    const { types, errors } = compile(`
+'use client'
+import { createSignal } from '@barefootjs/client'
+export function T(props: { b?: string; n?: number; on?: boolean }) {
+  const label = 'z'
+  const step = 2
+  const off = false
+  const { b: text = label.toUpperCase(), n = step + 1, on = !off } = props
+  const [s] = createSignal(text)
+  const [k] = createSignal(n)
+  const [enabled] = createSignal(on)
+  return <p data-k={k()}>{s()}{enabled() ? 'on' : 'off'}</p>
+}
+`)
+    expect(errors).toEqual([])
+    expect(types).toContain('S: bf.String(func() interface{} { if bf.IsUndefined(in.B)')
+    expect(types).toContain('K: bf.Number(in.N),')
+    expect(types).toContain('Enabled: bf.Truthy(in.On),')
+  })
+
   test('a default naming a function is left to the client, not refused', () => {
     const { errors, types } = compile(`
 'use client'
