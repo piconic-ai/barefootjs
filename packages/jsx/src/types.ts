@@ -2981,6 +2981,13 @@ export interface TypeDefinition {
   loc: SourceLocation
 }
 
+export interface DestructureDefaultWrite {
+  name: string
+  loc: SourceLocation
+  /** Start of a body pattern whose split defaults can lose this binding's original value. */
+  bodyPatternStart?: SourceLocation
+}
+
 export interface IRMetadata {
   componentName: string
   hasDefaultExport: boolean
@@ -3041,6 +3048,8 @@ export interface IRMetadata {
    * Emitted verbatim inside init() after signal/memo declarations (#930).
    */
   initStatements: InitStatementInfo[]
+  /** Writes to earlier bindings that run when a destructured prop's default applies. */
+  destructureDefaultWrites?: readonly DestructureDefaultWrite[]
   /** Module initialization writes kept in source order by JSX-runtime SSR. */
   moduleWriteStatements?: ModuleWriteStatement[]
   imports: ImportInfo[]

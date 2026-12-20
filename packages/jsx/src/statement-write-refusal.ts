@@ -79,13 +79,15 @@ import type { AnalyzerContext } from './analyzer-context.ts'
 import { localBindings, type LocalBindingResolver } from './local-call-body.ts'
 import { isServerComponent } from './server-component.ts'
 import { walkServerReads } from './server-read-walk.ts'
-import type { CompilerError, ComponentIR, InitStatementInfo, IRMetadata, SourceLocation, TypeInfo } from './types.ts'
+import type { CompilerError, ComponentIR, DestructureDefaultWrite, InitStatementInfo, IRMetadata, SourceLocation, TypeInfo } from './types.ts'
 import type { ValueUse } from './value-uses.ts'
 
 /** What the body's statements write to one binding. */
 interface Writer {
   /** The first statement that writes it. */
-  statement: InitStatementInfo
+  statement: { loc: SourceLocation }
+  fromDefault?: true
+  bodyPatternStart?: SourceLocation
   /** The members written, when every write names one; `null` for a write to the whole binding. */
   members: Set<string> | null
   /** Whether a statement changes the value in place. */
@@ -118,7 +120,8 @@ interface Check {
   writers: ReadonlyMap<string, Writer>
   eager: readonly EagerDeclaration[]
   mapLocation: (loc: SourceLocation) => SourceLocation
-  /** The written bindings a declaration reads, each with whether it is declared after the write. */
+  defaults: boolean
+  /** The written bindings a declaration reads and whether emission preserves each read. */
   writtenReads: (declaration: EagerDeclaration) => WrittenRead[]
   /** Record one error per written binding. */
   refuse: (name: string, error: CompilerError) => void
@@ -127,13 +130,13 @@ interface Check {
 interface WrittenRead {
   name: string
   writer: Writer
-  /** Whether the declaration is declared after the first statement that writes the binding. */
-  after: boolean
+  /** Whether a read is affected by reorder or by splitting the binding's default. */
+  affected: boolean
   /** How evaluating the declaration uses the binding. */
   uses: ReadonlySet<ValueUse>
 }
 
-/** Record BF101 for each binding a body statement writes that a read evaluated after the write reaches. */
+/** Record BF101 when a read depends on a write that emission cannot preserve. */
 export function checkStatementWrites(
   ir: ComponentIR, errors: CompilerError[], timing?: AnalyzerContext['reassignmentDiagnostics'],
 ): void {
@@ -150,10 +153,20 @@ function sameWriteLocation(a: SourceLocation | undefined, b: SourceLocation | un
 
 function checkWrites(ir: ComponentIR, errors: CompilerError[], mapLocation: (loc: SourceLocation) => SourceLocation): void {
   const resolve = localBindings({ ...ir.metadata, localConstants: ir.metadata.localConstants ?? [] })
-  const writers = statementWriters(ir.metadata.initStatements ?? [], resolve)
+  checkWriters(ir, errors, mapLocation, resolve, statementWriters(ir.metadata.initStatements ?? [], resolve), false)
+  const defaults = ir.metadata.destructureDefaultWrites
+  // Defaults run where declared, and their writes can also feed child props.
+  // Keep them separate from the body-statement check's timing and escapes.
+  if (defaults?.length) checkWriters(ir, errors, mapLocation, resolve, defaultWriters(defaults), true)
+}
+
+function checkWriters(
+  ir: ComponentIR, errors: CompilerError[], mapLocation: Check['mapLocation'],
+  resolve: LocalBindingResolver, writers: Check['writers'], defaults: boolean,
+): void {
   if (writers.size === 0) return
   const refused = new Set<string>()
-  const eager = eagerDeclarations(ir.metadata)
+  const eager = eagerDeclarations(ir.metadata, defaults)
   const others: Others = {
     holders: new Map(eager.map(d => [d.name, { uses: d.uses instanceof Map ? d.uses : opaqueUses(d.reads), loc: d.loc }])),
     functions: lazyReads(ir.metadata),
@@ -164,6 +177,7 @@ function checkWrites(ir: ComponentIR, errors: CompilerError[], mapLocation: (loc
     writers,
     eager,
     mapLocation,
+    defaults,
     writtenReads: declaration => writtenReadsOf(declaration, writers, others, ir.metadata.propsObjectName ?? null),
     refuse: (name, error) => {
       if (refused.has(name)) return
@@ -182,46 +196,50 @@ const startsAt = (position: { role: string }): boolean => position.role !== 'pro
 /** In a client component: a signal seed, memo or constant declared after the write, which init computes before it. */
 function refuseInitReadsAfterWrite({ eager, writtenReads, refuse, mapLocation }: Check): void {
   for (const declaration of eager) {
-    for (const { name, writer, after, uses } of writtenReads(declaration)) {
-      if (after && computedTooEarly(writer, uses)) refuse(name, initReadError(name, declaration, mapLocation(writer.statement.loc)))
+    for (const { name, writer, affected, uses } of writtenReads(declaration)) {
+      if (!affected || !computedTooEarly(writer, uses)) continue
+      const loc = mapLocation(writer.statement.loc)
+      // Init can run the assignment inside its own default. A template
+      // that reads that default's result is checked separately.
+      if (writer.fromDefault && sameWriteLocation(declaration.loc, writer.statement.loc)) continue
+      refuse(name, writer.fromDefault ? defaultWriteError(name, loc) : initReadError(name, declaration, loc))
     }
   }
 }
 
 /** The markup's own reads, and those of the functions it calls: evaluated after every statement. */
-function refuseMarkupReads({ ir, resolve, writers, refuse, mapLocation }: Check): void {
+function refuseMarkupReads({ ir, resolve, writers, refuse, mapLocation, defaults }: Check): void {
   const propsObject = ir.metadata.propsObjectName ?? null
   walkServerReads(
     ir,
     (read) => {
       const writer = writers.get(read.name)
       // A module const the component hides under the same name is not the binding the statement writes.
-      if (writer && resolve(read.name, 'component')?.scope === read.scope) refuse(read.name, serverReadError(read.name, mapLocation(writer.statement.loc)))
+      if (writer && resolve(read.name, 'component')?.scope === read.scope) refuse(read.name, writeReadError(read.name, writer, mapLocation))
     },
     {
       visitProp: (name, expr) => {
         const writer = writers.get(name)
-        if (writer && overlaps(writer, name === propsObject ? membersRead(expr, name) : null)) refuse(name, serverReadError(name, mapLocation(writer.statement.loc)))
+        if (writer && overlaps(writer, name === propsObject ? membersRead(expr, name) : null)) refuse(name, writeReadError(name, writer, mapLocation))
       },
-      startsAt,
+      startsAt: defaults ? undefined : startsAt,
       followsThrough: read => read.kind === 'function',
     },
   )
 }
 
 /** The signal seeds, memos and constants the server render reads: each evaluated where it is declared. */
-function refuseServerReadDeclarations({ ir, eager, writtenReads, refuse, mapLocation }: Check): void {
+function refuseServerReadDeclarations({ ir, eager, writtenReads, refuse, mapLocation, defaults }: Check): void {
   const serverRead = new Set<string>()
   walkServerReads(ir, (read) => {
     if (read.scope === 'component' && read.kind !== 'function') serverRead.add(read.name)
-  }, { startsAt })
+  }, defaults ? { visitProp: name => serverRead.add(name) } : { startsAt })
   for (const declaration of eager) {
     if (!serverRead.has(declaration.name)) continue
-    for (const { name, writer, after, uses } of writtenReads(declaration)) {
-      // Declared before the write, it holds what it took from the binding as
-      // declared, as in JS, unless that may be the object a statement then
-      // changes in place.
-      if (after || mayHoldWrittenObject(declaration, writer, uses)) refuse(name, serverReadError(name, mapLocation(writer.statement.loc)))
+    for (const { name, writer, affected, uses } of writtenReads(declaration)) {
+      // A declaration that took the object before the write can also observe
+      // an in-place mutation to it.
+      if (affected || mayHoldWrittenObject(declaration, writer, uses)) refuse(name, writeReadError(name, writer, mapLocation))
     }
   }
 }
@@ -273,7 +291,7 @@ function writtenReadsOf(
     // A member read is told apart only on the props object, and only when
     // the declaration's own expression is all that reads it.
     const members = name === propsObject && through.size === 0 ? membersRead(declaration.expr, name) : null
-    if (overlaps(writer, members)) found.push({ name, writer, after: isAfter(declaration.loc, writer.statement.loc), uses })
+    if (overlaps(writer, members)) found.push({ name, writer, affected: affectedByWrite(declaration.loc, writer), uses })
   }
   return found
 }
@@ -400,7 +418,7 @@ function heldBy(step: Step, others: Others, writer: Writer): Edge[] {
   const edges: Edge[] = []
   const holder = others.holders.get(step.name)
   if (holder) {
-    const before = !isAfter(holder.loc, writer.statement.loc)
+    const before = !affectedByWrite(holder.loc, writer)
     for (const [name, uses] of holder.uses) {
       for (const kept of uses) {
         if (!KEPT_USES.includes(kept)) continue
@@ -469,6 +487,18 @@ function statementWriters(statements: readonly InitStatementInfo[], resolve: Loc
   return writers
 }
 
+function defaultWriters(defaults: readonly DestructureDefaultWrite[]): Map<string, Writer> {
+  const writers = new Map<string, Writer>()
+  for (const statement of defaults) {
+    if (writers.has(statement.name)) continue
+    writers.set(statement.name, {
+      statement, fromDefault: true, members: null, inPlace: false, reassigned: true, deep: false,
+      bodyPatternStart: statement.bodyPatternStart,
+    })
+  }
+  return writers
+}
+
 /** Whether a read of `members` of a binding observes what `writer` writes to it. */
 function overlaps(writer: Writer, members: MembersRead): boolean {
   if (writer.members === null || members === null) return true
@@ -499,12 +529,8 @@ function membersRead(expr: ParsedExpr | undefined, name: string): MembersRead {
 }
 
 /** The component's declarations init evaluates in place: constants that are not functions, signal seeds, memos. */
-function eagerDeclarations(metadata: IRMetadata): EagerDeclaration[] {
-  const declarations: EagerDeclaration[] = []
-  for (const c of metadata.localConstants ?? []) {
-    if (c.isModule || isLazyConstant(c)) continue
-    declarations.push({ name: c.name, subject: `'${c.name}'`, loc: c.loc, reads: c.freeIdentifiers, uses: c.valueUses, expr: c.parsed, type: c.type })
-  }
+function eagerDeclarations(metadata: IRMetadata, defaults: boolean): EagerDeclaration[] {
+  const declarations = eagerConstants(metadata, defaults)
   for (const s of metadata.signals) {
     if (s.isModule || s.envReader) continue
     declarations.push({ name: s.getter, subject: `Signal '${s.getter}'`, loc: s.loc, reads: s.initialFreeIdentifiers, uses: s.valueUses, expr: s.parsed, type: s.type })
@@ -512,6 +538,32 @@ function eagerDeclarations(metadata: IRMetadata): EagerDeclaration[] {
   for (const m of metadata.memos) {
     if (m.isModule) continue
     declarations.push({ name: m.name, subject: `Memo '${m.name}'`, loc: m.loc, reads: m.computationFreeIdentifiers, uses: m.valueUses, expr: m.parsed, type: m.type })
+  }
+  return declarations
+}
+
+function eagerConstants(metadata: IRMetadata, defaults: boolean): EagerDeclaration[] {
+  const declarations: EagerDeclaration[] = []
+  const parameterDefaults = defaults ? destructuredParameters(metadata) : new Map<string, EagerDeclaration>()
+  for (const c of metadata.localConstants ?? []) {
+    if (c.isModule || isLazyConstant(c)) continue
+    // Body bindings share the whole declaration's loc. The default's loc
+    // recovers the order of individual elements, even on one line.
+    const loc = (c.propsDestructure ? parameterDefaults.get(c.name)?.loc : undefined) ?? c.loc
+    parameterDefaults.delete(c.name)
+    declarations.push({ name: c.name, subject: `'${c.name}'`, loc, reads: c.freeIdentifiers, uses: c.valueUses, expr: c.parsed, type: c.type })
+  }
+  return [...declarations, ...parameterDefaults.values()]
+}
+
+function destructuredParameters(metadata: IRMetadata): Map<string, EagerDeclaration> {
+  const declarations = new Map<string, EagerDeclaration>()
+  for (const p of metadata.propsParams) {
+    if (!p.defaultLoc) continue
+    declarations.set(p.name, {
+      name: p.name, subject: `Default for '${p.name}'`, loc: p.defaultLoc,
+      reads: p.defaultFreeIdentifiers && new Set(p.defaultFreeIdentifiers), uses: undefined, expr: p.parsed, type: p.type,
+    })
   }
   return declarations
 }
@@ -535,8 +587,34 @@ function isAfter(a: SourceLocation, b: SourceLocation): boolean {
   return a.start.line > b.start.line || (a.start.line === b.start.line && a.start.column > b.start.column)
 }
 
+function affectedByWrite(loc: SourceLocation, writer: Writer): boolean {
+  // Splitting a body pattern can drop the written binding's original default
+  // even for a preceding element that reads the binding before the assignment.
+  if (writer.bodyPatternStart && isAfter(loc, writer.bodyPatternStart)) return true
+  // A default's result may depend on the assignment that it evaluates itself.
+  return isAfter(loc, writer.statement.loc) || (writer.fromDefault === true && sameWriteLocation(loc, writer.statement.loc))
+}
+
 const REWRITE = (name: string): string =>
   `Give '${name}' its final value where it is declared (build the array, object or string in one expression)`
+
+function writeReadError(name: string, writer: Writer, mapLocation: Check['mapLocation']): CompilerError {
+  const loc = mapLocation(writer.statement.loc)
+  return writer.fromDefault ? defaultWriteError(name, loc) : serverReadError(name, loc)
+}
+
+function defaultWriteError(name: string, loc: SourceLocation): CompilerError {
+  return {
+    code: 'BF101',
+    severity: 'error',
+    message: `A destructuring default writes '${name}' (line ${loc.start.line}). The compiler cannot preserve that write for reads that depend on it.`,
+    loc,
+    suggestion: {
+      message: `Compute the final value of '${name}' in a separate initializer or pass it as a prop.`,
+      escape: [{ kind: 'rewrite' }],
+    },
+  }
+}
 
 function serverReadError(name: string, loc: SourceLocation): CompilerError {
   return {

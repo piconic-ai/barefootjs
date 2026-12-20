@@ -3800,20 +3800,44 @@ function bindingElementDefaultFields(
   ctx: AnalyzerContext,
   earlier: ReadonlyMap<string, PropDefaultRead> = new Map(),
 ): Pick<ParamInfo, 'defaultValue' | 'defaultLoc' | 'parsed' | 'defaultContainsArrow' | 'defaultFreeIdentifiers' | 'defaultParts'> {
-  const defaultValue = initializer ? ctx.getJS(initializer) : undefined
-  const defaultContainsArrow = initializer ? nodeContainsArrow(initializer) : false
-  const parsedDefault = initializer ? tsNodeToParsedExpr(initializer) : undefined
-  const defaultFreeIdentifiers = initializer ? [...extractFreeIdentifiersFromNode(initializer)] : []
-  const defaultParts = initializer && defaultValue !== undefined
-    ? defaultPartsReadingEarlierBindings(initializer, defaultValue, earlier)
-    : undefined
+  if (!initializer) return { defaultValue: undefined, defaultLoc: undefined, defaultContainsArrow: undefined }
+  const defaultValue = ctx.getJS(initializer)
+  const defaultLoc = getSourceLocation(initializer.parent, ctx.sourceFile, ctx.filePath)
+  recordDestructureDefaultWrites(initializer, defaultLoc, earlier, ctx)
+  const parsedDefault = tsNodeToParsedExpr(initializer)
+  const defaultFreeIdentifiers = [...extractFreeIdentifiersFromNode(initializer)]
+  const defaultParts = defaultPartsReadingEarlierBindings(initializer, defaultValue, earlier)
   return {
     defaultValue,
-    defaultLoc: initializer && getSourceLocation(initializer.parent, ctx.sourceFile, ctx.filePath),
+    defaultLoc,
     ...(parsedDefault && parsedDefault.kind !== 'unsupported' && { parsed: parsedDefault }),
-    defaultContainsArrow: defaultContainsArrow || undefined,
+    defaultContainsArrow: nodeContainsArrow(initializer) || undefined,
     ...(defaultFreeIdentifiers.length > 0 && { defaultFreeIdentifiers }),
     ...(defaultParts && { defaultParts }),
+  }
+}
+
+function recordDestructureDefaultWrites(
+  initializer: ts.Expression,
+  loc: SourceLocation,
+  earlier: ReadonlyMap<string, PropDefaultRead>,
+  ctx: AnalyzerContext,
+): void {
+  if (earlier.size === 0) return
+  const names = new Set(
+    collectAssignmentTargets(initializer, new Set(earlier.keys()))
+      .filter(id => runsInPlace(id, initializer))
+      .map(id => id.text),
+  )
+  if (names.size === 0) return
+  const pattern = initializer.parent.parent
+  const bodyPatternStart = ts.isVariableDeclaration(pattern.parent)
+    ? getSourceLocation(pattern, ctx.sourceFile, ctx.filePath)
+    : undefined
+  for (const name of names) {
+    (ctx.destructureDefaultWrites ??= []).push({
+      name, loc, bodyPatternStart: earlier.get(name)?.defaultValue !== undefined ? bodyPatternStart : undefined,
+    })
   }
 }
 

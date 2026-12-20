@@ -11,6 +11,7 @@ import type {
   EffectInfo,
   OnMountInfo,
   InitStatementInfo,
+  DestructureDefaultWrite,
   ImportInfo,
   NamedExportInfo,
   FunctionInfo,
@@ -133,6 +134,7 @@ export interface AnalyzerContext {
   onMounts: OnMountInfo[]
   /** Bare imperative statements at the top of the component body (#930). */
   initStatements: InitStatementInfo[]
+  destructureDefaultWrites?: DestructureDefaultWrite[]
   moduleWriteStatements?: ModuleWriteStatement[]
   imports: ImportInfo[]
   namedExports: NamedExportInfo[]
