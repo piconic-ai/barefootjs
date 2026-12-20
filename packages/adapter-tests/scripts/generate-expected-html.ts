@@ -49,6 +49,10 @@ function resolveFixturePath(id: string): string | null {
 // overwrite the intentional value with the bug's output, so we skip
 // regeneration here.
 const SKIP_AUTO_UPDATE = new Set<string>([
+  // The reference skips the aliased push. The hand-authored value is the JS length.
+  'component-const-render-alias-write',
+  // Compilation refuses the client registration. Keep the result of comparing the original array.
+  'component-const-render-direct-identity',
   // #2669 (shape B): hand-authored to the CORRECT non-idempotent-derivation
   // value; must not be silently overwritten by a future regeneration pass.
   // See the fixture file's docstring for the full mechanism.
