@@ -74,6 +74,7 @@
 
 import { mapParsedExpr, type ParsedExpr } from './expression-parser.ts'
 import type { AnalyzerContext } from './analyzer-context.ts'
+import { childInputReadFilter } from './child-server-reads.ts'
 import { localBindings, type LocalBindingResolver } from './local-call-body.ts'
 import { isServerComponent } from './server-component.ts'
 import { walkServerReads, type ServerReadWalkOptions } from './server-read-walk.ts'
@@ -145,9 +146,17 @@ interface DefaultWriteInit {
 export function checkStatementWrites(
   ir: ComponentIR, errors: CompilerError[], timing?: AnalyzerContext['reassignmentDiagnostics'],
   readsChildInput?: ServerReadWalkOptions['readsChildInput'],
+  emitsTemplates = true,
 ): void {
   const firstError = errors.length
-  checkWrites(ir, errors, timing?.mapLocation ?? (loc => loc), readsChildInput)
+  // A mount runs the body statements before passing props to its children.
+  const walkOptions: ServerReadWalkOptions = emitsTemplates ? {
+    startsAt: position => position.role !== 'prop' || position.childCall !== undefined,
+    readsChildInput: readsChildInput ?? childInputReadFilter(() => undefined),
+  } : {
+    startsAt: position => position.role !== 'prop',
+  }
+  checkWrites(ir, errors, timing?.mapLocation ?? (loc => loc), walkOptions)
   for (const error of timing?.refusals ?? []) {
     if (!errors.slice(firstError).some(existing => sameWriteLocation(existing.loc, error.loc))) errors.push(error)
   }
@@ -159,13 +168,10 @@ function sameWriteLocation(a: SourceLocation | undefined, b: SourceLocation | un
 
 function checkWrites(
   ir: ComponentIR, errors: CompilerError[], mapLocation: Check['mapLocation'],
-  readsChildInput: ServerReadWalkOptions['readsChildInput'],
+  walkOptions: ServerReadWalkOptions,
 ): void {
   const resolve = localBindings({ ...ir.metadata, localConstants: ir.metadata.localConstants ?? [] })
-  checkWriters(ir, errors, mapLocation, resolve, statementWriters(ir.metadata.initStatements ?? [], resolve), false, {
-    startsAt: position => position.role !== 'prop' || position.childCall !== undefined,
-    readsChildInput,
-  })
+  checkWriters(ir, errors, mapLocation, resolve, statementWriters(ir.metadata.initStatements ?? [], resolve), false, walkOptions)
   const defaults = ir.metadata.destructureDefaultWrites
   // Defaults run where declared, and their writes can also feed child props.
   // Keep them separate from the body-statement check's timing and escapes.

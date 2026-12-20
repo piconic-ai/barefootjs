@@ -92,6 +92,45 @@ export function C() {
     expect(errorsOf(forwarding(handler))).toEqual([])
   })
 
+  test.each([
+    ['<Child items={props.items} {...{ items: ["a", "b", "c"] }} />', 0],
+    ['<Child {...{ items: ["a", "b", "c"] }} items={props.items} />', 1],
+    ['<Child items={props.items} {...props.extra} />', 1],
+    ['<Child items={props.items} {...{ other: 0 }} />', 1],
+  ])('checks the winning child input in %s', (markup, refusalCount) => {
+    const source = `${CLIENT}${receiver}
+      export function C(props: { items: string[]; extra: { items?: string[] } }) {
+        props.items.push('z')
+        return <div>${markup}</div>
+      }`
+    expect(refusals(source)).toHaveLength(refusalCount)
+  })
+
+  test('finds a static overwrite even when the child is imported', () => {
+    const markup = '<Child items={items} {...{ items: ["a", "b", "c"] }} />'
+    expect(errorsOf(parent("import { Child } from './child'", 'items', '', markup))).toEqual([])
+  })
+
+  test('follows a same-file forwarding chain to the actual reader', () => {
+    const wrapper = `function Wrapper({ items }: { items: string[] }) { return <Relay items={items} /> }
+      function Relay(props: { items: string[] }) { return <Child items={props.items} /> }`
+    const handler = 'function Child(props: { items: string[] }) { return <button onClick={() => console.log(props.items.length)}>Count</button> }'
+    const markup = '<Wrapper items={items} />'
+    expect(refusals(parent(wrapper + receiver, 'items', '', markup))).toHaveLength(1)
+    expect(errorsOf(parent(wrapper + handler, 'items', '', markup))).toEqual([])
+  })
+
+  test('keeps evaluating a wrapper’s computed child input', () => {
+    const wrapper = 'function Wrapper(props: { items: string[] }) { return <Child count={props.items.length} /> }'
+    const child = 'function Child(props: { count: number }) { return <button onClick={() => console.log(props.count)}>Count</button> }'
+    expect(refusals(parent(wrapper + child, 'items', '', '<Wrapper items={items} />'))).toHaveLength(1)
+  })
+
+  test('treats a recursive forwarding call as a possible read', () => {
+    const wrapper = 'function Wrapper(props: { items: string[] }) { return <Wrapper items={props.items} /> }'
+    expect(refusals(parent(wrapper, 'items', '', '<Wrapper items={items} />'))).toHaveLength(1)
+  })
+
   test('accepts a child call deferred to the client', () => {
     expect(errorsOf(parent(receiver, 'items', '', '{/* @client */ items.length ? <Child items={items} /> : null}'))).toEqual([])
   })

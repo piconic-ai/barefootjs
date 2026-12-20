@@ -171,12 +171,14 @@ interface ComponentEntry {
   writeErrorIndex: number
 }
 
-function checkSiblingStatementWrites(entries: readonly ComponentEntry[], errors: CompileResult['errors']): void {
+function checkSiblingStatementWrites(
+  entries: readonly ComponentEntry[], errors: CompileResult['errors'], emitsTemplates: TemplateAdapter['emitsTemplates'],
+): void {
   const readsChildInput = siblingChildInputReadFilter(entries.map(e => e.componentIR))
   // Insert the deferred checks in source diagnostic order once sibling IR is available.
   for (const { componentIR, ctx, writeErrorIndex } of entries.slice().reverse()) {
     const writeErrors: CompileResult['errors'] = []
-    checkStatementWrites(componentIR, writeErrors, ctx.reassignmentDiagnostics, readsChildInput)
+    checkStatementWrites(componentIR, writeErrors, ctx.reassignmentDiagnostics, readsChildInput, emitsTemplates)
     errors.splice(writeErrorIndex, 0, ...writeErrors)
   }
 }
@@ -282,7 +284,7 @@ function compileMultipleComponents(
     entries.push({ componentIR, ctx, writeErrorIndex })
   }
 
-  checkSiblingStatementWrites(entries, errors)
+  checkSiblingStatementWrites(entries, errors, adapter.emitsTemplates)
 
   // Scope units: one decision per file, over every component it compiles
   // (a literal `data-bf-permanent` key may appear once per file; same-file
@@ -910,7 +912,7 @@ export function compileJSX(
   checkAuthoredFormatDateCalls(componentIR.root, componentIR.metadata, errors)
   checkAsyncActionReads(componentIR.root, componentIR.metadata, errors)
   settleSsrSeedPlan(componentIR)
-  checkStatementWrites(componentIR, errors, ctx.reassignmentDiagnostics)
+  checkStatementWrites(componentIR, errors, ctx.reassignmentDiagnostics, undefined, options.adapter.emitsTemplates)
   checkServerComponentBoundary(componentIR, options.adapter, filePath, errors)
   decideScopeUnits([componentIR], { filePath, adapter: options.adapter, errors })
 
