@@ -92,7 +92,6 @@ export const renderDivergences: RenderDivergences = {
   'markup-local-function-read-named-like-prop': { limitation: 'local-function-read-named-like-prop' },
   // A const object whose members read a signal, passed bare as a child
   // component prop, reaches the child without its value.
-  'signal-const-object-child-prop': { limitation: 'signal-const-object-child-prop' },
   // A const with a non-literal initializer (`new Map()`, an arrow) passed
   // bare as a child prop is read as an undeclared template variable.
   'const-object-prop-identity-hydrate': { limitation: 'non-literal-const-child-prop-unbound' },

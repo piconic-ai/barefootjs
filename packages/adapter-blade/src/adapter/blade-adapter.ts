@@ -311,6 +311,7 @@ import {
   renderFragmentScope,
   renderDangerousInnerHtml,
   type ElementShellSpelling,
+  inlineChildPropConst,
   inlineComputedConstAttr,
   inlineComputedConsts,
 } from '@barefootjs/jsx'
@@ -1066,6 +1067,8 @@ export class BladeAdapter extends DslTemplateAdapter implements IRNodeEmitter<Bl
       if (value.parts) {
         return `${bladeHashKey(name)} => ${this.convertTemplateLiteralPartsToBlade(value.parts)}`
       }
+      const init = inlineChildPropConst(value.parsed, this.computedConsts)
+      if (init) return `${bladeHashKey(name)} => ${this.convertExpressionToBlade('', init, 'value')}`
       // Inline object-literal child prop (carousel's `opts={{ align: 'start' }}`):
       // lower to a PHP array so the child can serialize it (`data-opts`),
       // instead of refusing the bare object with BF101. (#1971) Read the

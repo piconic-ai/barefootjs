@@ -243,6 +243,25 @@ function inlineOnce(expr: ParsedExpr, ctx: ComputedConstContext): ParsedExpr {
   return result
 }
 
+/**
+ * A child prop can carry a whole aggregate, unlike a rendered expression.
+ * Forward reactive literals through the adapter's value emitter. Static
+ * literals keep their existing lookup and identity paths.
+ */
+export function inlineChildPropConst(
+  expr: ParsedExpr | undefined,
+  ctx: ComputedConstContext | null,
+): ParsedExpr | null {
+  if (expr?.kind !== 'identifier' || !ctx) return null
+  const constant = componentConst(expr.name, ctx)
+  if (!constant) return null
+  const init = objectConstInitializer(expr.name, ctx, 'child-prop') ?? arrayConstInitializer(expr.name, ctx)
+  if (!init) return null
+  const resolved = inlineComputedConsts(init, ctx)
+  const free = freeIdentifiers(resolved) ?? constant.freeIdentifiers
+  return free && [...free].some(name => ctx.getters.has(name)) ? resolved : null
+}
+
 function inlineConstRead(expr: ParsedExpr, name: string, ctx: ComputedConstContext): ParsedExpr {
   const array = arrayConstInitializer(name, ctx)
   if (array && !ctx.inlineLiteralArrays && evaluateStaticLiteral(array) !== null) {
@@ -677,7 +696,11 @@ function arrayConstInitializer(name: string, ctx: ComputedConstContext): ParsedE
  * by `resolveStaticConstBinding`; the literal must list plain
  * `key: value` entries only (no spread), so each key's value is known.
  */
-function objectConstInitializer(name: string, ctx: ComputedConstContext): ObjectLiteral | null {
+function objectConstInitializer(
+  name: string,
+  ctx: ComputedConstContext,
+  position: 'member' | 'child-prop' = 'member',
+): ObjectLiteral | null {
   if (ctx.componentNames.has(name) && !componentConst(name, ctx)) return null
   const constant = resolveStaticConstBinding(name, ctx.constants, n => ctx.isShadowed(n))
   const init = constant?.parsed
@@ -686,6 +709,9 @@ function objectConstInitializer(name: string, ctx: ComputedConstContext): Object
   if (ctx.isShadowed(name) || ctx.getters.has(name) || ctx.contextConsumers.has(name) || ctx.propsBindings.has(name)) return null
   if (ctx.isAdapterBound(name)) return null
   if (!callsOnlyGetters(init, constant.isModule ? new Set() : ctx.getters)) return null
+  // A child value with an unsupported member reaches the value emitter's
+  // existing refusal instead of falling back to an unbound name.
+  if (position === 'child-prop' && freeIdentifiers(init) === null) return init
   const resolved = resolveInitializer(init, ctx, n => ctx.isShadowed(n), constant.isModule ? 'module' : 'component')
   return resolved?.kind === 'object-literal' ? resolved : null
 }

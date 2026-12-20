@@ -103,6 +103,7 @@ import {
   renderFragmentScope,
   renderDangerousInnerHtml,
   type ElementShellSpelling,
+  inlineChildPropConst,
   inlineComputedConstAttr,
   inlineComputedConsts,
   containsComponentCall,
@@ -1176,6 +1177,8 @@ export class ErbAdapter extends DslTemplateAdapter implements IRNodeEmitter<ErbR
       if (value.parts) {
         return `${rubySymbolKey(name)} ${this.convertTemplateLiteralPartsToRuby(value.parts)}`
       }
+      const init = inlineChildPropConst(value.parsed, this.computedConsts)
+      if (init) return `${rubySymbolKey(name)} ${this.convertExpressionToRuby('', init, 'value')}`
       // Inline object-literal child prop (carousel's `opts={{ align: 'start' }}`):
       // lower to a Ruby Hash so the child can serialize it (`data-opts`),
       // instead of refusing the bare object with BF101. Read the
