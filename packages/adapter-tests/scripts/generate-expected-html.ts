@@ -62,6 +62,7 @@ const SKIP_AUTO_UPDATE = new Set<string>([
   'signal-prop-same-name-via-const-derived',
   // The shared BF101 refusal leaves no reference render for this JS value.
   'body-statement-write-reassigned-prop-alias',
+  'body-statement-write-child-prop-spread',
   'destructure-default-earlier-assignment',
   'destructure-default-earlier-assignment-alias',
   'destructure-default-earlier-assignment-helper',

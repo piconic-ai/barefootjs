@@ -25137,6 +25137,12 @@
               ]
             },
             {
+              "fixture": "body-statement-write-child-prop-spread",
+              "limitations": [
+                "init-statement-mutation-unrun-on-server"
+              ]
+            },
+            {
               "fixture": "body-statement-write-copied-closure-holder",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -25346,6 +25352,12 @@
             },
             {
               "fixture": "body-statement-write-child-prop-memo-chain",
+              "limitations": [
+                "init-statement-mutation-unrun-on-server"
+              ]
+            },
+            {
+              "fixture": "body-statement-write-child-prop-spread",
               "limitations": [
                 "init-statement-mutation-unrun-on-server"
               ]
@@ -26933,6 +26945,12 @@
               ]
             },
             {
+              "fixture": "body-statement-write-child-prop-spread",
+              "limitations": [
+                "init-statement-mutation-unrun-on-server"
+              ]
+            },
+            {
               "fixture": "body-statement-write-copied-closure-holder",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -28438,6 +28456,12 @@
             },
             {
               "fixture": "body-statement-write-child-prop-memo-chain",
+              "limitations": [
+                "init-statement-mutation-unrun-on-server"
+              ]
+            },
+            {
+              "fixture": "body-statement-write-child-prop-spread",
               "limitations": [
                 "init-statement-mutation-unrun-on-server"
               ]
@@ -30529,6 +30553,12 @@
               ]
             },
             {
+              "fixture": "body-statement-write-child-prop-spread",
+              "limitations": [
+                "init-statement-mutation-unrun-on-server"
+              ]
+            },
+            {
               "fixture": "body-statement-write-copied-closure-holder",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -32106,6 +32136,12 @@
             },
             {
               "fixture": "body-statement-write-child-prop-memo-chain",
+              "limitations": [
+                "init-statement-mutation-unrun-on-server"
+              ]
+            },
+            {
+              "fixture": "body-statement-write-child-prop-spread",
               "limitations": [
                 "init-statement-mutation-unrun-on-server"
               ]
@@ -33693,6 +33729,12 @@
               ]
             },
             {
+              "fixture": "body-statement-write-child-prop-spread",
+              "limitations": [
+                "init-statement-mutation-unrun-on-server"
+              ]
+            },
+            {
               "fixture": "body-statement-write-copied-closure-holder",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -35245,6 +35287,12 @@
               ]
             },
             {
+              "fixture": "body-statement-write-child-prop-spread",
+              "limitations": [
+                "init-statement-mutation-unrun-on-server"
+              ]
+            },
+            {
               "fixture": "body-statement-write-copied-closure-holder",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -36774,6 +36822,12 @@
             },
             {
               "fixture": "body-statement-write-child-prop-memo-chain",
+              "limitations": [
+                "init-statement-mutation-unrun-on-server"
+              ]
+            },
+            {
+              "fixture": "body-statement-write-child-prop-spread",
               "limitations": [
                 "init-statement-mutation-unrun-on-server"
               ]
@@ -38356,6 +38410,12 @@
             },
             {
               "fixture": "body-statement-write-child-prop-memo-chain",
+              "limitations": [
+                "init-statement-mutation-unrun-on-server"
+              ]
+            },
+            {
+              "fixture": "body-statement-write-child-prop-spread",
               "limitations": [
                 "init-statement-mutation-unrun-on-server"
               ]
@@ -40430,6 +40490,12 @@
               ]
             },
             {
+              "fixture": "body-statement-write-child-prop-spread",
+              "limitations": [
+                "init-statement-mutation-unrun-on-server"
+              ]
+            },
+            {
               "fixture": "body-statement-write-computed-method-name",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -40579,6 +40645,12 @@
             },
             {
               "fixture": "body-statement-write-child-prop-memo-chain",
+              "limitations": [
+                "init-statement-mutation-unrun-on-server"
+              ]
+            },
+            {
+              "fixture": "body-statement-write-child-prop-spread",
               "limitations": [
                 "init-statement-mutation-unrun-on-server"
               ]
@@ -41806,6 +41878,12 @@
               ]
             },
             {
+              "fixture": "body-statement-write-child-prop-spread",
+              "limitations": [
+                "init-statement-mutation-unrun-on-server"
+              ]
+            },
+            {
               "fixture": "body-statement-write-computed-method-name",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -42987,6 +43065,12 @@
             },
             {
               "fixture": "body-statement-write-child-prop-memo-chain",
+              "limitations": [
+                "init-statement-mutation-unrun-on-server"
+              ]
+            },
+            {
+              "fixture": "body-statement-write-child-prop-spread",
               "limitations": [
                 "init-statement-mutation-unrun-on-server"
               ]
@@ -44592,6 +44676,12 @@
               ]
             },
             {
+              "fixture": "body-statement-write-child-prop-spread",
+              "limitations": [
+                "init-statement-mutation-unrun-on-server"
+              ]
+            },
+            {
               "fixture": "body-statement-write-computed-method-name",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -45815,6 +45905,12 @@
             },
             {
               "fixture": "body-statement-write-child-prop-memo-chain",
+              "limitations": [
+                "init-statement-mutation-unrun-on-server"
+              ]
+            },
+            {
+              "fixture": "body-statement-write-child-prop-spread",
               "limitations": [
                 "init-statement-mutation-unrun-on-server"
               ]
@@ -47048,6 +47144,12 @@
               ]
             },
             {
+              "fixture": "body-statement-write-child-prop-spread",
+              "limitations": [
+                "init-statement-mutation-unrun-on-server"
+              ]
+            },
+            {
               "fixture": "body-statement-write-computed-method-name",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -48264,6 +48366,12 @@
               ]
             },
             {
+              "fixture": "body-statement-write-child-prop-spread",
+              "limitations": [
+                "init-statement-mutation-unrun-on-server"
+              ]
+            },
+            {
               "fixture": "body-statement-write-computed-method-name",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -49451,6 +49559,12 @@
             },
             {
               "fixture": "body-statement-write-child-prop-memo-chain",
+              "limitations": [
+                "init-statement-mutation-unrun-on-server"
+              ]
+            },
+            {
+              "fixture": "body-statement-write-child-prop-spread",
               "limitations": [
                 "init-statement-mutation-unrun-on-server"
               ]
@@ -50673,6 +50787,12 @@
             },
             {
               "fixture": "body-statement-write-child-prop-memo-chain",
+              "limitations": [
+                "init-statement-mutation-unrun-on-server"
+              ]
+            },
+            {
+              "fixture": "body-statement-write-child-prop-spread",
               "limitations": [
                 "init-statement-mutation-unrun-on-server"
               ]
@@ -54159,6 +54279,12 @@
               ]
             },
             {
+              "fixture": "body-statement-write-child-prop-spread",
+              "limitations": [
+                "init-statement-mutation-unrun-on-server"
+              ]
+            },
+            {
               "fixture": "body-statement-write-copied-closure-holder",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -54320,6 +54446,12 @@
             },
             {
               "fixture": "body-statement-write-child-prop-memo-chain",
+              "limitations": [
+                "init-statement-mutation-unrun-on-server"
+              ]
+            },
+            {
+              "fixture": "body-statement-write-child-prop-spread",
               "limitations": [
                 "init-statement-mutation-unrun-on-server"
               ]
@@ -55541,6 +55673,12 @@
               ]
             },
             {
+              "fixture": "body-statement-write-child-prop-spread",
+              "limitations": [
+                "init-statement-mutation-unrun-on-server"
+              ]
+            },
+            {
               "fixture": "body-statement-write-copied-closure-holder",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -56680,6 +56818,12 @@
             },
             {
               "fixture": "body-statement-write-child-prop-memo-chain",
+              "limitations": [
+                "init-statement-mutation-unrun-on-server"
+              ]
+            },
+            {
+              "fixture": "body-statement-write-child-prop-spread",
               "limitations": [
                 "init-statement-mutation-unrun-on-server"
               ]
@@ -58273,6 +58417,12 @@
               ]
             },
             {
+              "fixture": "body-statement-write-child-prop-spread",
+              "limitations": [
+                "init-statement-mutation-unrun-on-server"
+              ]
+            },
+            {
               "fixture": "body-statement-write-copied-closure-holder",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -59484,6 +59634,12 @@
             },
             {
               "fixture": "body-statement-write-child-prop-memo-chain",
+              "limitations": [
+                "init-statement-mutation-unrun-on-server"
+              ]
+            },
+            {
+              "fixture": "body-statement-write-child-prop-spread",
               "limitations": [
                 "init-statement-mutation-unrun-on-server"
               ]
@@ -60705,6 +60861,12 @@
               ]
             },
             {
+              "fixture": "body-statement-write-child-prop-spread",
+              "limitations": [
+                "init-statement-mutation-unrun-on-server"
+              ]
+            },
+            {
               "fixture": "body-statement-write-copied-closure-holder",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -61886,6 +62048,12 @@
             },
             {
               "fixture": "body-statement-write-child-prop-memo-chain",
+              "limitations": [
+                "init-statement-mutation-unrun-on-server"
+              ]
+            },
+            {
+              "fixture": "body-statement-write-child-prop-spread",
               "limitations": [
                 "init-statement-mutation-unrun-on-server"
               ]
@@ -63078,6 +63246,12 @@
             },
             {
               "fixture": "body-statement-write-child-prop-memo-chain",
+              "limitations": [
+                "init-statement-mutation-unrun-on-server"
+              ]
+            },
+            {
+              "fixture": "body-statement-write-child-prop-spread",
               "limitations": [
                 "init-statement-mutation-unrun-on-server"
               ]
@@ -64299,6 +64473,12 @@
               ]
             },
             {
+              "fixture": "body-statement-write-child-prop-spread",
+              "limitations": [
+                "init-statement-mutation-unrun-on-server"
+              ]
+            },
+            {
               "fixture": "body-statement-write-copied-closure-holder",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -65470,6 +65650,12 @@
               ]
             },
             {
+              "fixture": "body-statement-write-child-prop-spread",
+              "limitations": [
+                "init-statement-mutation-unrun-on-server"
+              ]
+            },
+            {
               "fixture": "body-statement-write-copied-closure-holder",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -65519,6 +65705,12 @@
               "fixture": "body-destructure-rest-non-props-source",
               "limitations": [
                 "body-destructure-without-const-form"
+              ]
+            },
+            {
+              "fixture": "body-statement-write-child-prop-spread",
+              "limitations": [
+                "init-statement-mutation-unrun-on-server"
               ]
             },
             {
@@ -66180,6 +66372,12 @@
               ]
             },
             {
+              "fixture": "body-statement-write-child-prop-spread",
+              "limitations": [
+                "init-statement-mutation-unrun-on-server"
+              ]
+            },
+            {
               "fixture": "body-statement-write-copied-closure-holder",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -66817,6 +67015,12 @@
               "fixture": "body-destructure-rest-non-props-source",
               "limitations": [
                 "body-destructure-without-const-form"
+              ]
+            },
+            {
+              "fixture": "body-statement-write-child-prop-spread",
+              "limitations": [
+                "init-statement-mutation-unrun-on-server"
               ]
             },
             {
@@ -67514,6 +67718,12 @@
               ]
             },
             {
+              "fixture": "body-statement-write-child-prop-spread",
+              "limitations": [
+                "init-statement-mutation-unrun-on-server"
+              ]
+            },
+            {
               "fixture": "body-statement-write-copied-closure-holder",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -68169,6 +68379,12 @@
               "fixture": "body-destructure-rest-non-props-source",
               "limitations": [
                 "body-destructure-without-const-form"
+              ]
+            },
+            {
+              "fixture": "body-statement-write-child-prop-spread",
+              "limitations": [
+                "init-statement-mutation-unrun-on-server"
               ]
             },
             {
@@ -68830,6 +69046,12 @@
               ]
             },
             {
+              "fixture": "body-statement-write-child-prop-spread",
+              "limitations": [
+                "init-statement-mutation-unrun-on-server"
+              ]
+            },
+            {
               "fixture": "body-statement-write-copied-closure-holder",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -69488,6 +69710,12 @@
               ]
             },
             {
+              "fixture": "body-statement-write-child-prop-spread",
+              "limitations": [
+                "init-statement-mutation-unrun-on-server"
+              ]
+            },
+            {
               "fixture": "body-statement-write-copied-closure-holder",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -70131,6 +70359,12 @@
               "fixture": "body-destructure-rest-non-props-source",
               "limitations": [
                 "body-destructure-without-const-form"
+              ]
+            },
+            {
+              "fixture": "body-statement-write-child-prop-spread",
+              "limitations": [
+                "init-statement-mutation-unrun-on-server"
               ]
             },
             {
@@ -70789,6 +71023,12 @@
               "fixture": "body-destructure-rest-non-props-source",
               "limitations": [
                 "body-destructure-without-const-form"
+              ]
+            },
+            {
+              "fixture": "body-statement-write-child-prop-spread",
+              "limitations": [
+                "init-statement-mutation-unrun-on-server"
               ]
             },
             {
@@ -89549,6 +89789,12 @@
               ]
             },
             {
+              "fixture": "body-statement-write-child-prop-spread",
+              "limitations": [
+                "init-statement-mutation-unrun-on-server"
+              ]
+            },
+            {
               "fixture": "body-statement-write-computed-method-name",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -89662,6 +89908,12 @@
             },
             {
               "fixture": "body-statement-write-child-prop-memo-chain",
+              "limitations": [
+                "init-statement-mutation-unrun-on-server"
+              ]
+            },
+            {
+              "fixture": "body-statement-write-child-prop-spread",
               "limitations": [
                 "init-statement-mutation-unrun-on-server"
               ]
@@ -90553,6 +90805,12 @@
               ]
             },
             {
+              "fixture": "body-statement-write-child-prop-spread",
+              "limitations": [
+                "init-statement-mutation-unrun-on-server"
+              ]
+            },
+            {
               "fixture": "body-statement-write-computed-method-name",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -91404,6 +91662,12 @@
             },
             {
               "fixture": "body-statement-write-child-prop-memo-chain",
+              "limitations": [
+                "init-statement-mutation-unrun-on-server"
+              ]
+            },
+            {
+              "fixture": "body-statement-write-child-prop-spread",
               "limitations": [
                 "init-statement-mutation-unrun-on-server"
               ]
@@ -92661,6 +92925,12 @@
               ]
             },
             {
+              "fixture": "body-statement-write-child-prop-spread",
+              "limitations": [
+                "init-statement-mutation-unrun-on-server"
+              ]
+            },
+            {
               "fixture": "body-statement-write-computed-method-name",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -93553,6 +93823,12 @@
               ]
             },
             {
+              "fixture": "body-statement-write-child-prop-spread",
+              "limitations": [
+                "init-statement-mutation-unrun-on-server"
+              ]
+            },
+            {
               "fixture": "body-statement-write-computed-method-name",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -94439,6 +94715,12 @@
               ]
             },
             {
+              "fixture": "body-statement-write-child-prop-spread",
+              "limitations": [
+                "init-statement-mutation-unrun-on-server"
+              ]
+            },
+            {
               "fixture": "body-statement-write-computed-method-name",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -95319,6 +95601,12 @@
               ]
             },
             {
+              "fixture": "body-statement-write-child-prop-spread",
+              "limitations": [
+                "init-statement-mutation-unrun-on-server"
+              ]
+            },
+            {
               "fixture": "body-statement-write-computed-method-name",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -96176,6 +96464,12 @@
             },
             {
               "fixture": "body-statement-write-child-prop-memo-chain",
+              "limitations": [
+                "init-statement-mutation-unrun-on-server"
+              ]
+            },
+            {
+              "fixture": "body-statement-write-child-prop-spread",
               "limitations": [
                 "init-statement-mutation-unrun-on-server"
               ]
@@ -97062,6 +97356,12 @@
             },
             {
               "fixture": "body-statement-write-child-prop-memo-chain",
+              "limitations": [
+                "init-statement-mutation-unrun-on-server"
+              ]
+            },
+            {
+              "fixture": "body-statement-write-child-prop-spread",
               "limitations": [
                 "init-statement-mutation-unrun-on-server"
               ]
@@ -100592,9 +100892,24 @@
     },
     "member:computed": {
       "cells": {
-        "hono": {},
+        "hono": {
+          "gaps": [
+            {
+              "fixture": "body-statement-write-child-prop-spread",
+              "limitations": [
+                "init-statement-mutation-unrun-on-server"
+              ]
+            }
+          ]
+        },
         "blade": {
           "gaps": [
+            {
+              "fixture": "body-statement-write-child-prop-spread",
+              "limitations": [
+                "init-statement-mutation-unrun-on-server"
+              ]
+            },
             {
               "fixture": "component-const-render-reference-identity",
               "limitations": [
@@ -100696,6 +101011,12 @@
         "erb": {
           "gaps": [
             {
+              "fixture": "body-statement-write-child-prop-spread",
+              "limitations": [
+                "init-statement-mutation-unrun-on-server"
+              ]
+            },
+            {
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
@@ -100771,6 +101092,12 @@
         },
         "go-template": {
           "gaps": [
+            {
+              "fixture": "body-statement-write-child-prop-spread",
+              "limitations": [
+                "init-statement-mutation-unrun-on-server"
+              ]
+            },
             {
               "fixture": "children-forwarded-into-child-prop-seed-forms",
               "limitations": [
@@ -100986,6 +101313,12 @@
         "jinja": {
           "gaps": [
             {
+              "fixture": "body-statement-write-child-prop-spread",
+              "limitations": [
+                "init-statement-mutation-unrun-on-server"
+              ]
+            },
+            {
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
@@ -101085,6 +101418,12 @@
         },
         "minijinja": {
           "gaps": [
+            {
+              "fixture": "body-statement-write-child-prop-spread",
+              "limitations": [
+                "init-statement-mutation-unrun-on-server"
+              ]
+            },
             {
               "fixture": "component-const-render-reference-identity",
               "limitations": [
@@ -101186,6 +101525,12 @@
         "mojolicious": {
           "gaps": [
             {
+              "fixture": "body-statement-write-child-prop-spread",
+              "limitations": [
+                "init-statement-mutation-unrun-on-server"
+              ]
+            },
+            {
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
@@ -101261,6 +101606,12 @@
         },
         "pebble": {
           "gaps": [
+            {
+              "fixture": "body-statement-write-child-prop-spread",
+              "limitations": [
+                "init-statement-mutation-unrun-on-server"
+              ]
+            },
             {
               "fixture": "component-const-render-reference-identity",
               "limitations": [
@@ -101355,6 +101706,12 @@
         },
         "twig": {
           "gaps": [
+            {
+              "fixture": "body-statement-write-child-prop-spread",
+              "limitations": [
+                "init-statement-mutation-unrun-on-server"
+              ]
+            },
             {
               "fixture": "component-const-render-reference-identity",
               "limitations": [
@@ -101455,6 +101812,12 @@
         },
         "xslate": {
           "gaps": [
+            {
+              "fixture": "body-statement-write-child-prop-spread",
+              "limitations": [
+                "init-statement-mutation-unrun-on-server"
+              ]
+            },
             {
               "fixture": "component-const-render-reference-identity",
               "limitations": [

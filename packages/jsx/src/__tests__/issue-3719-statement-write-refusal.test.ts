@@ -106,6 +106,47 @@ export function C() {
     expect(refusals(source)).toHaveLength(refusalCount)
   })
 
+  test.each([
+    ['indexed member', 'props.items[1].name', 'label: "ok"', false],
+    ['index', 'props.items[1]', 'label: "ok"', false],
+    ['member', 'props.items.length', 'label: "ok"', false],
+    ['call', 'props.items.at(1)', 'label: "ok"', false],
+    ['interpolation', '`item: ${props.items[1].name}`', 'label: "ok"', false],
+    ['unread child input', 'props.items[1].name', 'label: "ok"', true],
+    ['non-overriding spread', 'props.items[1].name', 'other: 0', false],
+  ])('checks the evaluation of a %s before a child spread', (_label, value, spread, unread) => {
+    const child = `function Child(props: { label: unknown }) {
+      return <i>{${unread ? '"unused"' : 'String(props.label)'}}</i>
+    }`
+    const source = `${CLIENT}${child}
+      export function C(props: { items: { name: string }[] }) {
+        props.items.push({ name: 'second' })
+        return <Child label={${value}} {...{ ${spread} }} />
+      }`
+    expect(refusals(source)).toHaveLength(1)
+  })
+
+  test('checks a member read on a local object named props before a child spread', () => {
+    const source = `${CLIENT}
+      function Child(props: { label: string }) { return <i>{props.label}</i> }
+      export function C() {
+        const props = { name: 'first' }
+        props.name = 'second'
+        return <Child label={props.name} {...{ label: "ok" }} />
+      }`
+    expect(refusals(source)).toHaveLength(1)
+  })
+
+  test('checks a computed attribute after an earlier child spread', () => {
+    const source = `${CLIENT}
+      function Child(props: { label: string }) { return <i>{props.label}</i> }
+      export function C(props: { items: { name: string }[] }) {
+        props.items.push({ name: 'second' })
+        return <Child {...{ label: "ok" }} label={props.items[1].name} />
+      }`
+    expect(refusals(source)).toHaveLength(1)
+  })
+
   test('finds a static overwrite even when the child is imported', () => {
     const markup = '<Child items={items} {...{ items: ["a", "b", "c"] }} />'
     expect(errorsOf(parent("import { Child } from './child'", 'items', '', markup))).toEqual([])

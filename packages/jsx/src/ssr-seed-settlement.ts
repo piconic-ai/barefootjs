@@ -142,7 +142,7 @@ function refusalPositions(ir: ComponentIR, readsChildInput?: ServerReadWalkOptio
   const positions: Array<TemplatePosition & { scope: BindingScope }> = []
   const component = BindingScope.forComponent(ir.metadata.propsObjectName ?? null)
   walkTemplatePositions(ir.root, position => {
-    if (position.childCall && readsChildInput && !readsChildInput(position)) return
+    if (position.childCall && readsChildInput && !readsChildInput(position, ir.metadata.propsObjectName)) return
     if (position.attrName !== undefined && isEventHandlerName(position.attrName)) return
     positions.push({ ...position, scope: position.scope ?? component })
   }, component)

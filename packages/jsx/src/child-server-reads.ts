@@ -166,24 +166,33 @@ function* possibleInputKeys(reads: InputReads, facts: ChildReadFacts, supplied: 
 export function childInputReadFilter(
   factsFor: (name: string) => ChildReadFacts | undefined,
 ): NonNullable<ServerReadWalkOptions['readsChildInput']> {
-  const calls = new WeakMap<IRComponent, ReadonlyMap<string, IRProp>>()
-  return ({ childCall, attrName, role, loc }) => {
+  const calls = new WeakMap<IRComponent, {
+    supplied: ReadonlyMap<string, IRProp>
+    reads?: ReadonlySet<string>
+  }>()
+  return (position, propsObjectName) => {
+    const { childCall, attrName, role, loc } = position
     if (!childCall || attrName === undefined || role === 'spread') return true
     let inputs = calls.get(childCall)
     if (!inputs) {
       const { supplied, defined } = childCallInputs(childCall.props)
       const facts = factsFor(childCall.name)
-      if (facts) {
-        const reads = followDefaultReads(facts, supplied, defined)
-        for (const key of supplied.keys()) {
-          if (!reads.has(key)) supplied.delete(key)
-        }
-      }
-      inputs = supplied
+      inputs = { supplied, reads: facts && followDefaultReads(facts, supplied, defined) }
       calls.set(childCall, inputs)
     }
-    return inputs.get(attrName)?.loc === loc
+    const winner = inputs.supplied.get(attrName)
+    if (winner?.loc === loc) return inputs.reads?.has(attrName) ?? true
+    // The emitter can still evaluate an explicit expression before the spread
+    // overwrites its value, even when the child never reads this input.
+    return winner?.value.kind === 'spread' && !isPlainChildInput(position, propsObjectName)
   }
+}
+
+function isPlainChildInput({ expr, role, scope }: TemplatePosition, propsObjectName?: ComponentIR['metadata']['propsObjectName']): boolean {
+  if (role !== 'prop') return false
+  return expr.kind === 'identifier' ||
+    (expr.kind === 'member' && !expr.computed && !expr.optional && expr.object.kind === 'identifier' &&
+      expr.object.name === propsObjectName && !scope?.isBound(expr.object.name))
 }
 
 /** Resolve receivers within a compilation unit, computing facts only for queried siblings. */
@@ -200,7 +209,8 @@ export function siblingChildInputReadFilter(
     let read = facts.get(name)
     if (!read) {
       visiting.add(name)
-      read = childReadFacts(sibling, position => !forwardsInput(position, sibling.metadata) || filter(position))
+      read = childReadFacts(sibling, (position, propsObjectName) =>
+        !forwardsInput(position, sibling.metadata) || filter(position, propsObjectName))
       visiting.delete(name)
       facts.set(name, read)
     }

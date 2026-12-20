@@ -389,6 +389,7 @@ export const conformancePins: ConformancePins = {
   'destructure-default-earlier-assignment-late-helper': [{ code: 'BF101', severity: 'error', limitation: 'destructure-default-assigns-earlier-binding' }],
   'destructure-default-body-mutated-memo': [{ code: 'BF101', severity: 'error', limitation: 'body-statement-write-read-as-declared' }],
   'body-statement-write-child-prop': [{ code: 'BF101', severity: 'error', limitation: 'init-statement-mutation-unrun-on-server' }],
+  'body-statement-write-child-prop-spread': [{ code: 'BF101', severity: 'error', limitation: 'init-statement-mutation-unrun-on-server' }],
   'body-statement-write-child-prop-alias': [{ code: 'BF101', severity: 'error', limitation: 'init-statement-mutation-unrun-on-server' }],
   'body-statement-write-child-prop-memo': [{ code: 'BF101', severity: 'error', limitation: 'init-statement-mutation-unrun-on-server' }],
   'body-statement-write-child-prop-memo-chain': [{ code: 'BF101', severity: 'error', limitation: 'init-statement-mutation-unrun-on-server' }],
