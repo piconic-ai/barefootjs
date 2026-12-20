@@ -29385,56 +29385,6 @@
           }
         }
       },
-      "signal-const-object-child-prop": {
-        "blade": {
-          "kind": "render",
-          "limitations": [
-            "signal-const-object-child-prop"
-          ]
-        },
-        "erb": {
-          "kind": "render",
-          "limitations": [
-            "signal-const-object-child-prop"
-          ]
-        },
-        "jinja": {
-          "kind": "render",
-          "limitations": [
-            "signal-const-object-child-prop"
-          ]
-        },
-        "minijinja": {
-          "kind": "render",
-          "limitations": [
-            "signal-const-object-child-prop"
-          ]
-        },
-        "mojolicious": {
-          "kind": "render",
-          "limitations": [
-            "signal-const-object-child-prop"
-          ]
-        },
-        "pebble": {
-          "kind": "render",
-          "limitations": [
-            "signal-const-object-child-prop"
-          ]
-        },
-        "twig": {
-          "kind": "render",
-          "limitations": [
-            "signal-const-object-child-prop"
-          ]
-        },
-        "xslate": {
-          "kind": "render",
-          "limitations": [
-            "signal-const-object-child-prop"
-          ]
-        }
-      },
       "signal-object-spread-init": {
         "go-template": {
           "kind": "refusal",
@@ -34349,10 +34299,6 @@
         "description": "Read typeof-out-of-vocabulary from signal-seed during server rendering",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-signal-seed-typeof-out-of-vocabulary.ts"
       },
-      "signal-const-object-child-prop": {
-        "description": "A const object that reads a signal, passed as a child prop, renders its value in the child",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/signal-const-object-child-prop.ts"
-      },
       "signal-object-spread-init": {
         "description": "Signal initializer spreads a prop-derived object directly, in value position",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/signal-object-spread-init.ts"
@@ -37622,26 +37568,6 @@
       ],
       "diagnostics": [
         "BF101"
-      ]
-    },
-    "signal-const-object-child-prop": {
-      "title": "A const object that reads a signal, passed as a child component prop",
-      "kind": "silent",
-      "given": "a component-scope const holding an object literal whose members read a signal (`const live = { n: count() }`), passed bare as a child component prop (`<Show live={live} />`) that the child reads (`props.live.n`)",
-      "expected": "the child renders the value the member has at render time",
-      "actual": "renders the child with the prop absent (empty text, or `0` where the backend has a zero value), or throws because the template never binds the const",
-      "fixtures": [
-        "signal-const-object-child-prop"
-      ],
-      "adapters": [
-        "blade",
-        "erb",
-        "jinja",
-        "minijinja",
-        "mojolicious",
-        "pebble",
-        "twig",
-        "xslate"
       ]
     },
     "spread-bag-boolean-value": {

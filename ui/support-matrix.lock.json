@@ -14333,12 +14333,6 @@
               ]
             },
             {
-              "fixture": "signal-const-object-child-prop",
-              "limitations": [
-                "signal-const-object-child-prop"
-              ]
-            },
-            {
               "fixture": "signal-seed-arrow-parameter-default",
               "limitations": [
                 "arrow-parameter-default-ignored"
@@ -15408,12 +15402,6 @@
               "fixture": "server-value-signal-seed-typeof-out-of-vocabulary",
               "limitations": [
                 "server-read-unlowered-operator"
-              ]
-            },
-            {
-              "fixture": "signal-const-object-child-prop",
-              "limitations": [
-                "signal-const-object-child-prop"
               ]
             },
             {
@@ -17867,12 +17855,6 @@
               ]
             },
             {
-              "fixture": "signal-const-object-child-prop",
-              "limitations": [
-                "signal-const-object-child-prop"
-              ]
-            },
-            {
               "fixture": "signal-seed-arrow-parameter-default",
               "limitations": [
                 "arrow-parameter-default-ignored"
@@ -18987,12 +18969,6 @@
               ]
             },
             {
-              "fixture": "signal-const-object-child-prop",
-              "limitations": [
-                "signal-const-object-child-prop"
-              ]
-            },
-            {
               "fixture": "signal-seed-arrow-parameter-default",
               "limitations": [
                 "arrow-parameter-default-ignored"
@@ -20074,12 +20050,6 @@
               "fixture": "server-value-signal-seed-typeof-out-of-vocabulary",
               "limitations": [
                 "server-read-unlowered-operator"
-              ]
-            },
-            {
-              "fixture": "signal-const-object-child-prop",
-              "limitations": [
-                "signal-const-object-child-prop"
               ]
             },
             {
@@ -21197,12 +21167,6 @@
               ]
             },
             {
-              "fixture": "signal-const-object-child-prop",
-              "limitations": [
-                "signal-const-object-child-prop"
-              ]
-            },
-            {
               "fixture": "signal-seed-arrow-parameter-default",
               "limitations": [
                 "arrow-parameter-default-ignored"
@@ -22299,12 +22263,6 @@
               ]
             },
             {
-              "fixture": "signal-const-object-child-prop",
-              "limitations": [
-                "signal-const-object-child-prop"
-              ]
-            },
-            {
               "fixture": "signal-seed-arrow-parameter-default",
               "limitations": [
                 "arrow-parameter-default-ignored"
@@ -23392,12 +23350,6 @@
               "fixture": "server-value-signal-seed-typeof-out-of-vocabulary",
               "limitations": [
                 "server-read-unlowered-operator"
-              ]
-            },
-            {
-              "fixture": "signal-const-object-child-prop",
-              "limitations": [
-                "signal-const-object-child-prop"
               ]
             },
             {
@@ -26605,12 +26557,6 @@
               ]
             },
             {
-              "fixture": "signal-const-object-child-prop",
-              "limitations": [
-                "signal-const-object-child-prop"
-              ]
-            },
-            {
               "fixture": "signal-seed-arrow-parameter-default",
               "limitations": [
                 "arrow-parameter-default-ignored"
@@ -28118,12 +28064,6 @@
               "fixture": "server-value-signal-seed-typeof-out-of-vocabulary",
               "limitations": [
                 "server-read-unlowered-operator"
-              ]
-            },
-            {
-              "fixture": "signal-const-object-child-prop",
-              "limitations": [
-                "signal-const-object-child-prop"
               ]
             },
             {
@@ -31795,12 +31735,6 @@
               ]
             },
             {
-              "fixture": "signal-const-object-child-prop",
-              "limitations": [
-                "signal-const-object-child-prop"
-              ]
-            },
-            {
               "fixture": "signal-seed-arrow-parameter-default",
               "limitations": [
                 "arrow-parameter-default-ignored"
@@ -33377,12 +33311,6 @@
               ]
             },
             {
-              "fixture": "signal-const-object-child-prop",
-              "limitations": [
-                "signal-const-object-child-prop"
-              ]
-            },
-            {
               "fixture": "signal-seed-arrow-parameter-default",
               "limitations": [
                 "arrow-parameter-default-ignored"
@@ -34926,12 +34854,6 @@
               "fixture": "server-value-signal-seed-typeof-out-of-vocabulary",
               "limitations": [
                 "server-read-unlowered-operator"
-              ]
-            },
-            {
-              "fixture": "signal-const-object-child-prop",
-              "limitations": [
-                "signal-const-object-child-prop"
               ]
             },
             {
@@ -36517,12 +36439,6 @@
               ]
             },
             {
-              "fixture": "signal-const-object-child-prop",
-              "limitations": [
-                "signal-const-object-child-prop"
-              ]
-            },
-            {
               "fixture": "signal-seed-arrow-parameter-default",
               "limitations": [
                 "arrow-parameter-default-ignored"
@@ -38069,12 +37985,6 @@
               ]
             },
             {
-              "fixture": "signal-const-object-child-prop",
-              "limitations": [
-                "signal-const-object-child-prop"
-              ]
-            },
-            {
               "fixture": "signal-seed-arrow-parameter-default",
               "limitations": [
                 "arrow-parameter-default-ignored"
@@ -39618,12 +39528,6 @@
               "fixture": "server-value-signal-seed-typeof-out-of-vocabulary",
               "limitations": [
                 "server-read-unlowered-operator"
-              ]
-            },
-            {
-              "fixture": "signal-const-object-child-prop",
-              "limitations": [
-                "signal-const-object-child-prop"
               ]
             },
             {
@@ -41646,12 +41550,6 @@
               ]
             },
             {
-              "fixture": "signal-const-object-child-prop",
-              "limitations": [
-                "signal-const-object-child-prop"
-              ]
-            },
-            {
               "fixture": "signal-seed-arrow-parameter-default",
               "limitations": [
                 "arrow-parameter-default-ignored"
@@ -42835,12 +42733,6 @@
               "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
-              ]
-            },
-            {
-              "fixture": "signal-const-object-child-prop",
-              "limitations": [
-                "signal-const-object-child-prop"
               ]
             },
             {
@@ -45672,12 +45564,6 @@
               ]
             },
             {
-              "fixture": "signal-const-object-child-prop",
-              "limitations": [
-                "signal-const-object-child-prop"
-              ]
-            },
-            {
               "fixture": "signal-seed-arrow-parameter-default",
               "limitations": [
                 "arrow-parameter-default-ignored"
@@ -46900,12 +46786,6 @@
               ]
             },
             {
-              "fixture": "signal-const-object-child-prop",
-              "limitations": [
-                "signal-const-object-child-prop"
-              ]
-            },
-            {
               "fixture": "signal-seed-arrow-parameter-default",
               "limitations": [
                 "arrow-parameter-default-ignored"
@@ -48113,12 +47993,6 @@
               "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
-              ]
-            },
-            {
-              "fixture": "signal-const-object-child-prop",
-              "limitations": [
-                "signal-const-object-child-prop"
               ]
             },
             {
@@ -49350,12 +49224,6 @@
               ]
             },
             {
-              "fixture": "signal-const-object-child-prop",
-              "limitations": [
-                "signal-const-object-child-prop"
-              ]
-            },
-            {
               "fixture": "signal-seed-arrow-parameter-default",
               "limitations": [
                 "arrow-parameter-default-ignored"
@@ -50554,12 +50422,6 @@
               ]
             },
             {
-              "fixture": "signal-const-object-child-prop",
-              "limitations": [
-                "signal-const-object-child-prop"
-              ]
-            },
-            {
               "fixture": "signal-seed-arrow-parameter-default",
               "limitations": [
                 "arrow-parameter-default-ignored"
@@ -51755,12 +51617,6 @@
               "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
-              ]
-            },
-            {
-              "fixture": "signal-const-object-child-prop",
-              "limitations": [
-                "signal-const-object-child-prop"
               ]
             },
             {
@@ -55447,12 +55303,6 @@
               ]
             },
             {
-              "fixture": "signal-const-object-child-prop",
-              "limitations": [
-                "signal-const-object-child-prop"
-              ]
-            },
-            {
               "fixture": "signal-seed-arrow-parameter-default",
               "limitations": [
                 "arrow-parameter-default-ignored"
@@ -56594,12 +56444,6 @@
               "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
-              ]
-            },
-            {
-              "fixture": "signal-const-object-child-prop",
-              "limitations": [
-                "signal-const-object-child-prop"
               ]
             },
             {
@@ -59407,12 +59251,6 @@
               ]
             },
             {
-              "fixture": "signal-const-object-child-prop",
-              "limitations": [
-                "signal-const-object-child-prop"
-              ]
-            },
-            {
               "fixture": "signal-seed-arrow-parameter-default",
               "limitations": [
                 "arrow-parameter-default-ignored"
@@ -60623,12 +60461,6 @@
               ]
             },
             {
-              "fixture": "signal-const-object-child-prop",
-              "limitations": [
-                "signal-const-object-child-prop"
-              ]
-            },
-            {
               "fixture": "signal-seed-arrow-parameter-default",
               "limitations": [
                 "arrow-parameter-default-ignored"
@@ -61806,12 +61638,6 @@
               "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
-              ]
-            },
-            {
-              "fixture": "signal-const-object-child-prop",
-              "limitations": [
-                "signal-const-object-child-prop"
               ]
             },
             {
@@ -63037,12 +62863,6 @@
               ]
             },
             {
-              "fixture": "signal-const-object-child-prop",
-              "limitations": [
-                "signal-const-object-child-prop"
-              ]
-            },
-            {
               "fixture": "signal-seed-arrow-parameter-default",
               "limitations": [
                 "arrow-parameter-default-ignored"
@@ -64241,12 +64061,6 @@
               ]
             },
             {
-              "fixture": "signal-const-object-child-prop",
-              "limitations": [
-                "signal-const-object-child-prop"
-              ]
-            },
-            {
               "fixture": "signal-seed-arrow-parameter-default",
               "limitations": [
                 "arrow-parameter-default-ignored"
@@ -65427,12 +65241,6 @@
               ]
             },
             {
-              "fixture": "signal-const-object-child-prop",
-              "limitations": [
-                "signal-const-object-child-prop"
-              ]
-            },
-            {
               "fixture": "signal-seed-arrow-parameter-default",
               "limitations": [
                 "arrow-parameter-default-ignored"
@@ -66236,12 +66044,6 @@
               ]
             },
             {
-              "fixture": "signal-const-object-child-prop",
-              "limitations": [
-                "signal-const-object-child-prop"
-              ]
-            },
-            {
               "fixture": "signal-seed-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -66879,12 +66681,6 @@
               "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
-              ]
-            },
-            {
-              "fixture": "signal-const-object-child-prop",
-              "limitations": [
-                "signal-const-object-child-prop"
               ]
             },
             {
@@ -68246,12 +68042,6 @@
               ]
             },
             {
-              "fixture": "signal-const-object-child-prop",
-              "limitations": [
-                "signal-const-object-child-prop"
-              ]
-            },
-            {
               "fixture": "signal-seed-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -68910,12 +68700,6 @@
               ]
             },
             {
-              "fixture": "signal-const-object-child-prop",
-              "limitations": [
-                "signal-const-object-child-prop"
-              ]
-            },
-            {
               "fixture": "signal-seed-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -69559,12 +69343,6 @@
               "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
-              ]
-            },
-            {
-              "fixture": "signal-const-object-child-prop",
-              "limitations": [
-                "signal-const-object-child-prop"
               ]
             },
             {
@@ -70244,12 +70022,6 @@
               ]
             },
             {
-              "fixture": "signal-const-object-child-prop",
-              "limitations": [
-                "signal-const-object-child-prop"
-              ]
-            },
-            {
               "fixture": "signal-seed-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -70890,12 +70662,6 @@
               ]
             },
             {
-              "fixture": "signal-const-object-child-prop",
-              "limitations": [
-                "signal-const-object-child-prop"
-              ]
-            },
-            {
               "fixture": "signal-seed-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -71533,12 +71299,6 @@
               "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
-              ]
-            },
-            {
-              "fixture": "signal-const-object-child-prop",
-              "limitations": [
-                "signal-const-object-child-prop"
               ]
             },
             {
@@ -85580,12 +85340,6 @@
               ]
             },
             {
-              "fixture": "signal-const-object-child-prop",
-              "limitations": [
-                "signal-const-object-child-prop"
-              ]
-            },
-            {
               "fixture": "signal-seed-arrow-parameter-default",
               "limitations": [
                 "arrow-parameter-default-ignored"
@@ -86055,12 +85809,6 @@
               "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
-              ]
-            },
-            {
-              "fixture": "signal-const-object-child-prop",
-              "limitations": [
-                "signal-const-object-child-prop"
               ]
             },
             {
@@ -87098,12 +86846,6 @@
               ]
             },
             {
-              "fixture": "signal-const-object-child-prop",
-              "limitations": [
-                "signal-const-object-child-prop"
-              ]
-            },
-            {
               "fixture": "signal-seed-arrow-parameter-default",
               "limitations": [
                 "arrow-parameter-default-ignored"
@@ -87600,12 +87342,6 @@
               ]
             },
             {
-              "fixture": "signal-const-object-child-prop",
-              "limitations": [
-                "signal-const-object-child-prop"
-              ]
-            },
-            {
               "fixture": "signal-seed-arrow-parameter-default",
               "limitations": [
                 "arrow-parameter-default-ignored"
@@ -88093,12 +87829,6 @@
               "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
-              ]
-            },
-            {
-              "fixture": "signal-const-object-child-prop",
-              "limitations": [
-                "signal-const-object-child-prop"
               ]
             },
             {
@@ -88616,12 +88346,6 @@
               ]
             },
             {
-              "fixture": "signal-const-object-child-prop",
-              "limitations": [
-                "signal-const-object-child-prop"
-              ]
-            },
-            {
               "fixture": "signal-seed-arrow-parameter-default",
               "limitations": [
                 "arrow-parameter-default-ignored"
@@ -89106,12 +88830,6 @@
               ]
             },
             {
-              "fixture": "signal-const-object-child-prop",
-              "limitations": [
-                "signal-const-object-child-prop"
-              ]
-            },
-            {
               "fixture": "signal-seed-arrow-parameter-default",
               "limitations": [
                 "arrow-parameter-default-ignored"
@@ -89587,12 +89305,6 @@
               "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
-              ]
-            },
-            {
-              "fixture": "signal-const-object-child-prop",
-              "limitations": [
-                "signal-const-object-child-prop"
               ]
             },
             {
