@@ -107,7 +107,7 @@ export interface ServerReadWalkOptions {
   followsThrough?: (read: ServerRead) => boolean
   /** The positions the walk starts from; row-local initializers can also be reached through their bindings. */
   startsAt?: (position: TemplatePosition) => boolean
-  /** Adapter knowledge of the child inputs read at a specific JSX call. */
+  /** Whether a specific JSX call may read the input during SSR. */
   readsChildInput?: (position: TemplatePosition) => boolean
   /** Start from a parameter default in place of the component's template. */
   propDefault?: { expr?: ParsedExpr; names?: ReadonlySet<string> }

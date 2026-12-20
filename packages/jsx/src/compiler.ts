@@ -36,6 +36,7 @@ import { checkRichTypeMethodCalls, checkRichTypePropSerialization } from './rich
 import { checkAuthoredFormatDateCalls } from './format-date-refusal.ts'
 import { checkAsyncActionReads } from './async-action-refusal.ts'
 import { settleSsrSeedPlan } from './ssr-seed-settlement.ts'
+import { siblingChildInputReadFilter } from './child-server-reads.ts'
 import { checkStatementWrites } from './statement-write-refusal.ts'
 import { ErrorCodes, createError } from './errors.ts'
 import { collectComponentNamesFromIR } from './ir-to-client-js/child-components.ts'
@@ -164,6 +165,22 @@ export function mergeTemplateImports(lines: string[]): string {
 // Multiple Component Compilation
 // =============================================================================
 
+interface ComponentEntry {
+  componentIR: ComponentIR
+  ctx: ReturnType<typeof analyzeComponent>
+  writeErrorIndex: number
+}
+
+function checkSiblingStatementWrites(entries: readonly ComponentEntry[], errors: CompileResult['errors']): void {
+  const readsChildInput = siblingChildInputReadFilter(entries.map(e => e.componentIR))
+  // Insert the deferred checks in source diagnostic order once sibling IR is available.
+  for (const { componentIR, ctx, writeErrorIndex } of entries.slice().reverse()) {
+    const writeErrors: CompileResult['errors'] = []
+    checkStatementWrites(componentIR, writeErrors, ctx.reassignmentDiagnostics, readsChildInput)
+    errors.splice(writeErrorIndex, 0, ...writeErrors)
+  }
+}
+
 /**
  * One component's client JS in a multi-component file: none for a server
  * component, which ships no JavaScript (`isServerOnlyComponent`).
@@ -197,7 +214,7 @@ function compileMultipleComponents(
   const skipTemplateAssembly = adapter.emitsTemplates === false
 
   // --- Pass 1: analyze + jsxToIR for ALL components ---
-  const entries: { componentIR: ComponentIR; ctx: ReturnType<typeof analyzeComponent> }[] = []
+  const entries: ComponentEntry[] = []
 
   // Create ts.Program only when the file needs type-based reactivity
   // detection. A caller-supplied Program is only usable while its cached
@@ -250,7 +267,7 @@ function compileMultipleComponents(
     checkAuthoredFormatDateCalls(componentIR.root, componentIR.metadata, errors)
     checkAsyncActionReads(componentIR.root, componentIR.metadata, errors)
     settleSsrSeedPlan(componentIR)
-    checkStatementWrites(componentIR, errors, ctx.reassignmentDiagnostics)
+    const writeErrorIndex = errors.length
     checkServerComponentBoundary(componentIR, adapter, filePath, errors)
 
     // #3141: decide once whether a component-call render root needs the
@@ -262,8 +279,10 @@ function compileMultipleComponents(
     // call for why this must run before adapter.generate/generateClientJs.
     decideClientOnlyElision(componentIR.root)
 
-    entries.push({ componentIR, ctx })
+    entries.push({ componentIR, ctx, writeErrorIndex })
   }
+
+  checkSiblingStatementWrites(entries, errors)
 
   // Scope units: one decision per file, over every component it compiles
   // (a literal `data-bf-permanent` key may appear once per file; same-file

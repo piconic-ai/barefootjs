@@ -61,10 +61,8 @@
  * (`props[key] = v`), is observed by every read of it
  * (`InitStatementInfo.mutatedMembers`).
  *
- * A value handed on as a component prop or a provider value is not refused:
- * the client's init passes the receiver the live binding, and what the
- * receiver does with it on the server is not this component's to know. A
- * write inside a function the statement only defines (an event listener, a
+ * A child input is a server read when the receiver may read it during SSR.
+ * A write inside a function the statement only defines (an event listener, a
  * timer callback) is not a write here: it runs later, where every reader
  * sees it. A callback the statement runs where it stands
  * (`xs.forEach(x => out.push(x))`) is one.
@@ -78,7 +76,7 @@ import { mapParsedExpr, type ParsedExpr } from './expression-parser.ts'
 import type { AnalyzerContext } from './analyzer-context.ts'
 import { localBindings, type LocalBindingResolver } from './local-call-body.ts'
 import { isServerComponent } from './server-component.ts'
-import { walkServerReads } from './server-read-walk.ts'
+import { walkServerReads, type ServerReadWalkOptions } from './server-read-walk.ts'
 import type { ClientInitDeclaration, CompilerError, ComponentIR, DestructureDefaultWrite, InitStatementInfo, IRMetadata, SourceLocation, TypeInfo } from './types.ts'
 import type { ValueUse } from './value-uses.ts'
 
@@ -121,6 +119,7 @@ interface Check {
   eager: readonly EagerDeclaration[]
   mapLocation: (loc: SourceLocation) => SourceLocation
   defaults: boolean
+  walkOptions: ServerReadWalkOptions
   /** The written bindings a declaration reads and whether emission preserves each read. */
   writtenReads: (declaration: EagerDeclaration) => WrittenRead[]
   /** Record one error per written binding. */
@@ -145,9 +144,10 @@ interface DefaultWriteInit {
 /** Record BF101 when a read depends on a write that emission cannot preserve. */
 export function checkStatementWrites(
   ir: ComponentIR, errors: CompilerError[], timing?: AnalyzerContext['reassignmentDiagnostics'],
+  readsChildInput?: ServerReadWalkOptions['readsChildInput'],
 ): void {
   const firstError = errors.length
-  checkWrites(ir, errors, timing?.mapLocation ?? (loc => loc))
+  checkWrites(ir, errors, timing?.mapLocation ?? (loc => loc), readsChildInput)
   for (const error of timing?.refusals ?? []) {
     if (!errors.slice(firstError).some(existing => sameWriteLocation(existing.loc, error.loc))) errors.push(error)
   }
@@ -157,18 +157,24 @@ function sameWriteLocation(a: SourceLocation | undefined, b: SourceLocation | un
   return !!a && !!b && a.file === b.file && a.start.line === b.start.line && a.start.column === b.start.column
 }
 
-function checkWrites(ir: ComponentIR, errors: CompilerError[], mapLocation: (loc: SourceLocation) => SourceLocation): void {
+function checkWrites(
+  ir: ComponentIR, errors: CompilerError[], mapLocation: Check['mapLocation'],
+  readsChildInput: ServerReadWalkOptions['readsChildInput'],
+): void {
   const resolve = localBindings({ ...ir.metadata, localConstants: ir.metadata.localConstants ?? [] })
-  checkWriters(ir, errors, mapLocation, resolve, statementWriters(ir.metadata.initStatements ?? [], resolve), false)
+  checkWriters(ir, errors, mapLocation, resolve, statementWriters(ir.metadata.initStatements ?? [], resolve), false, {
+    startsAt: position => position.role !== 'prop' || position.childCall !== undefined,
+    readsChildInput,
+  })
   const defaults = ir.metadata.destructureDefaultWrites
   // Defaults run where declared, and their writes can also feed child props.
   // Keep them separate from the body-statement check's timing and escapes.
-  if (defaults?.length) checkWriters(ir, errors, mapLocation, resolve, defaultWriters(defaults), true)
+  if (defaults?.length) checkWriters(ir, errors, mapLocation, resolve, defaultWriters(defaults), true, {})
 }
 
 function checkWriters(
   ir: ComponentIR, errors: CompilerError[], mapLocation: Check['mapLocation'],
-  resolve: LocalBindingResolver, writers: Check['writers'], defaults: boolean,
+  resolve: LocalBindingResolver, writers: Check['writers'], defaults: boolean, walkOptions: ServerReadWalkOptions,
 ): void {
   if (writers.size === 0) return
   const refused = new Set<string>()
@@ -184,6 +190,7 @@ function checkWriters(
     eager,
     mapLocation,
     defaults,
+    walkOptions,
     writtenReads: declaration => writtenReadsOf(declaration, writers, others, ir.metadata.propsObjectName ?? null),
     refuse: (name, error) => {
       if (refused.has(name)) return
@@ -198,9 +205,6 @@ function checkWriters(
   refuseMarkupReads(check)
   refuseServerReadDeclarations(check)
 }
-
-/** The component's own markup is a server read; a value handed to a child or a provider is not. */
-const startsAt = (position: { role: string }): boolean => position.role !== 'prop'
 
 /** In a client component: a signal seed, memo or constant declared after the write, which init computes before it. */
 function refuseInitReadsAfterWrite({ eager, writtenReads, refuse, mapLocation }: Check): void {
@@ -286,8 +290,8 @@ function hasLateDefaultHelper(write: DestructureDefaultWrite, writerIndex: numbe
   return false
 }
 
-/** The markup's own reads, and those of the functions it calls: evaluated after every statement. */
-function refuseMarkupReads({ ir, resolve, writers, refuse, mapLocation, defaults }: Check): void {
+/** The template's reads, including child SSR inputs and called functions. */
+function refuseMarkupReads({ ir, resolve, writers, refuse, mapLocation, walkOptions }: Check): void {
   const propsObject = ir.metadata.propsObjectName ?? null
   walkServerReads(
     ir,
@@ -301,18 +305,19 @@ function refuseMarkupReads({ ir, resolve, writers, refuse, mapLocation, defaults
         const writer = writers.get(name)
         if (writer && overlaps(writer, name === propsObject ? membersRead(expr, name) : null)) refuse(name, writeReadError(name, writer, mapLocation))
       },
-      startsAt: defaults ? undefined : startsAt,
+      ...walkOptions,
       followsThrough: read => read.kind === 'function',
     },
   )
 }
 
 /** The signal seeds, memos and constants the server render reads: each evaluated where it is declared. */
-function refuseServerReadDeclarations({ ir, eager, writtenReads, refuse, mapLocation, defaults }: Check): void {
+function refuseServerReadDeclarations({ ir, eager, writtenReads, refuse, mapLocation, defaults, walkOptions }: Check): void {
   const serverRead = new Set<string>()
+  const visitProp = defaults ? (name: string) => serverRead.add(name) : undefined
   walkServerReads(ir, (read) => {
     if (read.scope === 'component' && read.kind !== 'function') serverRead.add(read.name)
-  }, defaults ? { visitProp: name => serverRead.add(name) } : { startsAt })
+  }, { ...walkOptions, visitProp })
   for (const declaration of eager) {
     if (!serverRead.has(declaration.name)) continue
     for (const { name, writer, affected, uses } of writtenReads(declaration)) {

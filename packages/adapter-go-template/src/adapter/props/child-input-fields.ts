@@ -29,8 +29,6 @@ import {
   childInputIsFunction,
   classifyEventNamedChildInput,
   isEventHandlerName,
-  type IRComponent,
-  type ServerReadWalkOptions,
   isFullyStaticLiteral,
   seedServerReads,
   templatePropValue,
@@ -964,22 +962,6 @@ function callReadsInput(
   if (!shape) return () => unregisteredReads
   const reads = childCallReadKeys(shape.readFacts, props)
   return name => reads.has(name)
-}
-
-/** Apply the constructor's call-site read decision to the seed walk. */
-export function childInputReadFilter(
-  childShape: ChildInputHost['childShape'],
-): NonNullable<ServerReadWalkOptions['readsChildInput']> {
-  const calls = new WeakMap<IRComponent, (name: string) => boolean>()
-  return ({ childCall, attrName, role }) => {
-    if (!childCall || attrName === undefined || role === 'spread') return true
-    let reads = calls.get(childCall)
-    if (!reads) {
-      reads = callReadsInput(childShape(childCall.name), childCall.props)
-      calls.set(childCall, reads)
-    }
-    return reads(attrName)
-  }
 }
 
 function refuseUnloweredChildProp(ctx: GoEmitContext, ir: ComponentIR, childName: string, prop: IRProp, loopRow: boolean): void {

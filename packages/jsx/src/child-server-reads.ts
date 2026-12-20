@@ -1,6 +1,6 @@
 import { walkServerReads, type ServerReadWalkOptions } from './server-read-walk.ts'
 import type { ParsedExpr } from './expression-parser.ts'
-import type { ComponentIR, IRProp } from './types.ts'
+import type { ComponentIR, IRComponent, IRProp } from './types.ts'
 
 interface InputReads {
   keys: ReadonlySet<string>
@@ -149,4 +149,37 @@ function* possibleInputKeys(reads: InputReads, facts: ChildReadFacts, supplied: 
       if (!facts.restOmitted.has(key)) yield key
     }
   }
+}
+
+/** Filter child inputs at each call site. Unknown receivers and spreads may read any input. */
+export function childInputReadFilter(
+  factsFor: (name: string) => ChildReadFacts | undefined,
+): NonNullable<ServerReadWalkOptions['readsChildInput']> {
+  const calls = new WeakMap<IRComponent, ReadonlySet<string> | undefined>()
+  return ({ childCall, attrName, role }) => {
+    if (!childCall || attrName === undefined || role === 'spread') return true
+    if (!calls.has(childCall)) {
+      const facts = factsFor(childCall.name)
+      calls.set(childCall, facts && childCallReadKeys(facts, childCall.props))
+    }
+    return calls.get(childCall)?.has(attrName) ?? true
+  }
+}
+
+/** Resolve receivers within a compilation unit, computing facts only for queried siblings. */
+export function siblingChildInputReadFilter(
+  components: readonly ComponentIR[],
+): NonNullable<ServerReadWalkOptions['readsChildInput']> {
+  const siblings = new Map(components.map(ir => [ir.metadata.componentName, ir]))
+  const facts = new Map<string, ChildReadFacts>()
+  return childInputReadFilter(name => {
+    const sibling = siblings.get(name)
+    if (!sibling) return undefined
+    let read = facts.get(name)
+    if (!read) {
+      read = childReadFacts(sibling)
+      facts.set(name, read)
+    }
+    return read
+  })
 }
