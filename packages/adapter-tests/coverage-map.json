@@ -13810,16 +13810,44 @@
         "text"
       ]
     },
+    "markup-local-function-read-branch-scope": {
+      "kinds": [
+        "binary",
+        "call",
+        "identifier",
+        "literal",
+        "logical",
+        "member",
+        "template-literal"
+      ],
+      "axes": [
+        "binary:!=",
+        "literal:boolean",
+        "literal:null",
+        "literal:number",
+        "literal:string",
+        "logical:&&",
+        "logical:||"
+      ],
+      "contexts": [
+        "condition",
+        "text"
+      ]
+    },
     "markup-local-function-read-named-like-prop": {
       "kinds": [
         "call",
         "identifier",
-        "literal"
+        "literal",
+        "member"
       ],
       "axes": [
+        "literal:boolean",
         "literal:number"
       ],
       "contexts": [
+        "attribute",
+        "loop",
         "text"
       ]
     },

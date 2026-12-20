@@ -104,11 +104,6 @@ export const renderDivergences: RenderDivergences = {
   // child as a prop: the template runs no body statement and does not pass
   // on a binding whose declared value a statement changes, so the child
   // renders an empty array (`0`).
-  // A method call on a module array-literal const reads the const as an
-  // unbound template variable.
-  // Markup reading, without calling it, a local function named like a typed
-  // prop the body never binds: the template reads the prop of that name.
-  'markup-local-function-read-named-like-prop': { limitation: 'local-function-read-named-like-prop' },
   // A const object whose members read a signal, passed bare as a child
   // component prop, reaches the child without its value.
   // A `.map()` callback destructuring `length` off a string or array row

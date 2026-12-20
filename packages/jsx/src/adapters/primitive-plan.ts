@@ -741,10 +741,18 @@ export function booleanValueSites(expr: ParsedExpr, target: NativeSafeTable): Re
  */
 export type TextDisplay = 'empty' | 'display' | 'plain'
 
+/** An unknown alternative does not erase a boolean that can reach the text sink. */
+function hasBooleanAlternative(expr: ParsedExpr): boolean {
+  if (expr.kind === 'logical') return hasBooleanAlternative(expr.left) || hasBooleanAlternative(expr.right)
+  if (expr.kind === 'conditional') return hasBooleanAlternative(expr.consequent) || hasBooleanAlternative(expr.alternate)
+  return producesBoolean(expr)
+}
+
 export function planTextDisplay(expr: ParsedExpr, typing: ScopedOperandTyping): TextDisplay {
   const facts = operandFacts(expr, typing)
   const types = facts.types.has('unknown') ? typing.settledReadTypes?.(expr) : facts.types
-  if (!types?.has('boolean') || types.has('unknown')) return 'plain'
+  if (!types || types.has('unknown')) return hasBooleanAlternative(expr) ? 'display' : 'plain'
+  if (!types.has('boolean')) return 'plain'
   return [...types].every(t => t === 'boolean' || t === 'nil') ? 'empty' : 'display'
 }
 

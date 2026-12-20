@@ -85,11 +85,6 @@ export const renderDivergences: RenderDivergences = {
   // child as a prop: the template runs no body statement and does not pass
   // on a binding whose declared value a statement changes, so the child
   // renders an empty array (`0`).
-  // A method call on a module array-literal const reads the const as an
-  // unbound template variable.
-  // Markup reading, without calling it, a local function named like a typed
-  // prop the body never binds: the template reads the prop of that name.
-  'markup-local-function-read-named-like-prop': { limitation: 'local-function-read-named-like-prop' },
   // An imported child can ignore the prop, but Perl still evaluates the
   // parent's undeclared variable when constructing the child call.
   'imported-child-unused-const-prop': { limitation: 'imported-child-unused-const-prop' },

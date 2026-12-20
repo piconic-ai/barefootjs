@@ -12919,62 +12919,6 @@
           }
         }
       },
-      "markup-local-function-read-named-like-prop": {
-        "blade": {
-          "kind": "render",
-          "limitations": [
-            "local-function-read-named-like-prop"
-          ]
-        },
-        "erb": {
-          "kind": "render",
-          "limitations": [
-            "local-function-read-named-like-prop"
-          ]
-        },
-        "go-template": {
-          "kind": "render",
-          "limitations": [
-            "local-function-read-named-like-prop"
-          ]
-        },
-        "jinja": {
-          "kind": "render",
-          "limitations": [
-            "local-function-read-named-like-prop"
-          ]
-        },
-        "minijinja": {
-          "kind": "render",
-          "limitations": [
-            "local-function-read-named-like-prop"
-          ]
-        },
-        "mojolicious": {
-          "kind": "render",
-          "limitations": [
-            "local-function-read-named-like-prop"
-          ]
-        },
-        "pebble": {
-          "kind": "render",
-          "limitations": [
-            "local-function-read-named-like-prop"
-          ]
-        },
-        "twig": {
-          "kind": "render",
-          "limitations": [
-            "local-function-read-named-like-prop"
-          ]
-        },
-        "xslate": {
-          "kind": "render",
-          "limitations": [
-            "local-function-read-named-like-prop"
-          ]
-        }
-      },
       "markup-uninlinable-local-function-named-like-prop": {
         "blade": {
           "kind": "refusal",
@@ -33687,10 +33631,6 @@
         "description": "A `.map()` projection calling an unlowered method — DSL diagnostic",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/map-opaque-projection.ts"
       },
-      "markup-local-function-read-named-like-prop": {
-        "description": "Markup reading a local function named like a typed prop without calling it renders nothing, not the…",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/markup-local-function-read-named-like-prop.ts"
-      },
       "markup-uninlinable-local-function-named-like-prop": {
         "description": "Markup calling a local function named like a typed prop that a template cannot inline refuses…",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/markup-uninlinable-local-function-named-like-prop.ts"
@@ -36767,28 +36707,6 @@
         "BF021"
       ],
       "reason": "The shape is refused in the shared JSX-to-IR phase, identically on every adapter including the reference: the classifier has no structured node for it, and the only alternative was splicing raw JSX source text into the emitted client JS untyped. Passing the elements as `children`, or lifting the ternary into a single JSX element, is the supported form."
-    },
-    "local-function-read-named-like-prop": {
-      "title": "An uncalled read of a local function named like a typed prop",
-      "kind": "silent",
-      "given": "a (props)-arg component with a typed prop it never destructures (`props: { value?: number }`) and a local function of the same name that markup reads without calling it (`{value}`); the colliding prop supplied",
-      "expected": "the read renders nothing, as JS renders no function",
-      "actual": "renders the supplied prop on the server and the function source in the client template",
-      "fixtures": [
-        "markup-local-function-read-named-like-prop"
-      ],
-      "adapters": [
-        "hono",
-        "blade",
-        "erb",
-        "go-template",
-        "jinja",
-        "minijinja",
-        "mojolicious",
-        "pebble",
-        "twig",
-        "xslate"
-      ]
     },
     "loop-row-array-literal-child-prop": {
       "title": "A loop row passing its child an array-valued prop",

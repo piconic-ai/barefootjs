@@ -60,6 +60,8 @@ import {
   rewriteScopedValueRefs,
 } from './prop-rewrite.ts'
 import { boundPropLocalNames, buildPropAliasMap, templatePropReadParams, templatePropReads, resolveAliasOrigin, resolveRestSpreadOriginCore, restBagOmittedKeys, livePropReadExpr } from './props-binding.ts'
+import { localBindings } from './local-call-body.ts'
+import { hasStableRenderValue } from './stable-render-binding.ts'
 import { clientPropsAlias, generatedPrefixSpellingSet } from './generated-name-spellings.ts'
 import { PROPS_PARAM, codeSafeStringLiteral } from './ir-to-client-js/utils.ts'
 import { walkIR } from './ir-to-client-js/walker.ts'
@@ -77,11 +79,15 @@ import { reconstructAsSegments, reconstructWithoutTypes } from './strip-types.ts
 import { templatePartsToJsExpr } from './template-parts.ts'
 import { toHTMLAttrName, toSpreadAttrName, spreadKeysRenamedTo, spreadKeysInOtherCase, spreadKeysAliasingAttr, foldAttrName, jsxAttrKey, isBooleanAttr, decodeEntities, BF_KEY, keyAttrName, isValidRegionId } from '@barefootjs/shared'
 import { BindingScope, propsObjectIdentifier } from './scope/binding-scope.ts'
+import { walkWithScope } from './scope/lexical-scope-walk.ts'
 import { readsCallerValue } from './caller-value-reach.ts'
 import { identifierPattern, identifierCallPattern } from './identifier-pattern.ts'
 import { contextCallbackKeys, providerObjectMembers } from './augment-inherited-props.ts'
 import { isEventHandlerName } from './event-handler-name.ts'
 import { seedActionAccessorReads } from './action-accessor.ts'
+import { isTransparentWrapper } from './assignment-target.ts'
+import { memberAccess, memberKey, writesMember } from './module-reference-kind.ts'
+import { isNonReferenceIdentifierPosition } from './value-references.ts'
 
 // =============================================================================
 // Transform Context
@@ -1321,6 +1327,530 @@ function attachPropReadFlags(node: IRExpression, parsed: ParsedExpr, analyzer: A
   const childrenRead = childrenReadOf(parsed, analyzer, scope)
   if (childrenRead) node.childrenRead = childrenRead
   if (isLoopRowPropRead(parsed, analyzer, scope)) node.loopRowPropRead = true
+}
+
+const textBindingScopes = new WeakMap<ts.SourceFile, WeakMap<ts.Identifier, ts.Node>>()
+
+function textBindingScope(read: ts.Identifier, sourceFile: ts.SourceFile): ts.Node | undefined {
+  let scopes = textBindingScopes.get(sourceFile)
+  if (!scopes) {
+    scopes = new WeakMap()
+    const bindings = scopes
+    walkWithScope(sourceFile, (ident, _parent, _shadowed, _isShadowed, scopeOf) => {
+      const scope = scopeOf(ident.text)
+      if (scope) bindings.set(ident, scope)
+    })
+    textBindingScopes.set(sourceFile, scopes)
+  }
+  return scopes.get(read)
+}
+
+/** Resolve a bare read of a name that a local function also declares. */
+function bareMarkupBinding(
+  expr: ts.Expression,
+  ctx: TransformContext,
+): ts.FunctionDeclaration | Extract<ParsedExpr, { kind: 'literal' }> | undefined {
+  const read = unwrapTransparentTsWrappers(expr)
+  if (!ts.isIdentifier(read) || ctx.scope.isBound(read.text)) return
+  const name = read.text
+  if (!ctx.analyzer.jsxFunctions.has(name) && !ctx.analyzer.jsxMultiReturnFunctions.has(name) &&
+      !ctx.analyzer.localFunctions.some(f => f.inComponentBody && f.name === name)) return
+  const scope = textBindingScope(read, ctx.sourceFile)
+  if (!scope) return
+  if (ts.isBlock(scope)) {
+    return scope.statements.find((st): st is ts.FunctionDeclaration =>
+      ts.isFunctionDeclaration(st) && !!st.body && st.name?.text === name)
+  }
+
+  // The use site can reach a module const hidden by the flat function table.
+  // Carry a proven literal into the template before emission consults that table.
+  if (scope !== ctx.sourceFile) return
+  const binding = localBindings(ctx.analyzer)(name, 'module')
+  if (binding?.kind !== 'const' || !hasStableRenderValue(binding.info) || binding.info.parsed?.kind !== 'literal') return
+  return binding.info.parsed
+}
+
+// Unknown value flows retain the authored expression and the adapter's existing
+// lowering. Only these positions tell us what a bare function read observes.
+const markupFunctionRead = {
+  child: 'truthy', // A JSX child renders neither a function nor true.
+  test: 'truthy', // Both values are truthy and non-nullish.
+  string: 'the runtime function source used by string coercion is unknown',
+  numeric: 'nan',
+  argument: 'preserve',
+  memberObject: 'the function member cannot be resolved at compile time',
+  memberKey: 'the runtime function source used as a property key is unknown',
+  comparison: 'the function identity comparison cannot be evaluated',
+  coerciveComparison: 'comparison of a function with coercion is unsupported',
+  objectTest: 'this operator requires the actual function object',
+  arraySpread: 'the function is not a supported iterable',
+  objectSpread: 'emptyObject',
+  other: 'preserve',
+} as const
+
+type MarkupUse = keyof typeof markupFunctionRead
+
+function hasMarkupFunctions(ctx: TransformContext): boolean {
+  const { localFunctions, jsxFunctions, jsxMultiReturnFunctions } = ctx.analyzer
+  return jsxFunctions.size > 0 || jsxMultiReturnFunctions.size > 0 || localFunctions.some(fn => fn.inComponentBody)
+}
+
+function refuseMarkupFunction(read: ts.Expression, ctx: TransformContext, reason: string): void {
+  ctx.analyzer.errors.push({
+    code: 'BF101',
+    severity: 'error',
+    message: `Cannot lower a local function read in markup: ${reason}`,
+    loc: getSourceLocation(read, ctx.sourceFile, ctx.filePath),
+  })
+}
+
+function lowerBareMarkupRead(expr: ts.Expression, ctx: TransformContext, use: MarkupUse): string | undefined {
+  const action = markupFunctionRead[use]
+  if (action === 'preserve') return
+  const binding = bareMarkupBinding(expr, ctx)
+  if (!binding) return
+  if (binding.kind === 'literal') return stringifyParsedExpr(binding)
+  if (action === 'truthy') return 'true'
+  if (action === 'nan' || action === 'emptyObject') {
+    if (stableMarkupFunction(binding)) return action === 'nan' ? '(0 / 0)' : '({})'
+    refuseMarkupFunction(expr, ctx, 'the function may have been changed before this read')
+    return
+  }
+
+  refuseMarkupFunction(expr, ctx, action)
+}
+
+interface MarkupProjection {
+  expr: string
+  templateExpr?: string
+}
+
+function originalMarkupExpression(node: ts.Expression, ctx: TransformContext): MarkupProjection {
+  const expr = ctx.getJS(node)
+  return { expr, templateExpr: rewriteBarePropRefs(expr, node, ctx) }
+}
+
+function projectMarkup(
+  operands: readonly MarkupProjection[],
+  render: (expressions: string[]) => string,
+): MarkupProjection {
+  return {
+    expr: render(operands.map(operand => operand.expr)),
+    templateExpr: operands.some(operand => operand.templateExpr !== undefined)
+      ? render(operands.map(operand => operand.templateExpr ?? operand.expr))
+      : undefined,
+  }
+}
+
+function projectMarkupOperands(
+  operands: readonly (readonly [ts.Expression, MarkupUse])[],
+  ctx: TransformContext,
+  render: (expressions: string[]) => string,
+): MarkupProjection | undefined {
+  const lowered = operands.map(([operand, use]) => lowerMarkupExpression(operand, ctx, use))
+  if (lowered.every(operand => operand === undefined)) return
+  return projectMarkup(
+    operands.map(([operand], i) => lowered[i] ?? originalMarkupExpression(operand, ctx)),
+    render,
+  )
+}
+
+/** A known result also proves non-nullishness: the operand is a function or its negation. */
+function knownMarkupTruthiness(expr: ts.Expression, ctx: TransformContext): boolean | undefined {
+  const node = unwrapTransparentTsWrappers(expr)
+  if (ts.isPrefixUnaryExpression(node) && node.operator === ts.SyntaxKind.ExclamationToken) {
+    const operand = knownMarkupTruthiness(foldMarkupShortCircuit(node.operand, ctx), ctx)
+    return operand === undefined ? undefined : !operand
+  }
+  const binding = bareMarkupBinding(node, ctx)
+  if (binding && binding.kind !== 'literal') return true
+}
+
+/** Select the original operand when a function read makes the right side unreachable. */
+function foldMarkupShortCircuit(expr: ts.Expression, ctx: TransformContext): ts.Expression {
+  const node = unwrapTransparentTsWrappers(expr)
+  if (!ts.isBinaryExpression(node)) return expr
+  const op = node.operatorToken.kind
+  if (op !== ts.SyntaxKind.BarBarToken && op !== ts.SyntaxKind.QuestionQuestionToken &&
+      op !== ts.SyntaxKind.AmpersandAmpersandToken) return expr
+  const left = foldMarkupShortCircuit(node.left, ctx)
+  const value = knownMarkupTruthiness(left, ctx)
+  if (value === undefined) return expr
+  if (op === ts.SyntaxKind.QuestionQuestionToken || (op === ts.SyntaxKind.BarBarToken ? value : !value)) {
+    return left
+  }
+  return expr
+}
+
+function isMarkupStringConversion(callee: ts.Expression, ctx: TransformContext): boolean {
+  const node = unwrapTransparentTsWrappers(callee)
+  return ts.isIdentifier(node) && node.text === 'String' &&
+    !ctx.scope.isBound(node.text) && !textBindingScope(node, ctx.sourceFile)
+}
+
+// Methods that identify a string receiver without also matching array methods.
+// Function#toString itself explicitly observes the function's source.
+const markupStringMethods = new Set([
+  'charAt', 'charCodeAt', 'codePointAt', 'endsWith', 'localeCompare', 'match',
+  'matchAll', 'normalize', 'padEnd', 'padStart', 'repeat', 'replace', 'replaceAll',
+  'search', 'split', 'startsWith', 'substring', 'substr', 'toLocaleLowerCase',
+  'toLocaleUpperCase', 'toLowerCase', 'toString', 'toUpperCase', 'trim', 'trimEnd',
+  'trimStart',
+])
+
+const markupRelationalOperators = new Set([
+  ts.SyntaxKind.LessThanToken, ts.SyntaxKind.LessThanEqualsToken,
+  ts.SyntaxKind.GreaterThanToken, ts.SyntaxKind.GreaterThanEqualsToken,
+])
+
+const markupNumericOperators = new Set([
+  ts.SyntaxKind.MinusToken, ts.SyntaxKind.AsteriskToken, ts.SyntaxKind.SlashToken,
+  ts.SyntaxKind.PercentToken, ts.SyntaxKind.AsteriskAsteriskToken,
+  ts.SyntaxKind.LessThanLessThanToken, ts.SyntaxKind.GreaterThanGreaterThanToken,
+  ts.SyntaxKind.GreaterThanGreaterThanGreaterThanToken, ts.SyntaxKind.AmpersandToken,
+  ts.SyntaxKind.BarToken, ts.SyntaxKind.CaretToken,
+])
+
+function markupBinaryOperandUse(op: ts.SyntaxKind, other?: ts.Expression): MarkupUse {
+  if (op === ts.SyntaxKind.PlusToken) return 'string'
+  if (markupNumericOperators.has(op)) return 'numeric'
+  if (markupRelationalOperators.has(op)) {
+    return other && ts.isNumericLiteral(unwrapTransparentTsWrappers(other)) ? 'numeric' : 'coerciveComparison'
+  }
+  if (op === ts.SyntaxKind.EqualsEqualsToken || op === ts.SyntaxKind.ExclamationEqualsToken) return 'coerciveComparison'
+  if (op === ts.SyntaxKind.InKeyword || op === ts.SyntaxKind.InstanceOfKeyword) return 'objectTest'
+  if (op === ts.SyntaxKind.EqualsEqualsEqualsToken || op === ts.SyntaxKind.ExclamationEqualsEqualsToken) return 'comparison'
+  return 'other'
+}
+
+function outerMarkupOperand(expr: ts.Expression): ts.Expression {
+  while (expr.parent && isTransparentWrapper(expr.parent)) expr = expr.parent
+  return expr
+}
+
+/** A function's own name/length are stable only while it cannot be changed or escape. */
+function stableMarkupFunction(binding: ts.FunctionDeclaration): boolean {
+  const name = binding.name?.text
+  return !!name && !ts.forEachChild(binding.parent, function visit(node): boolean | undefined {
+    if (ts.isIdentifier(node) && node.text === name &&
+        textBindingScope(node, binding.getSourceFile()) === binding.parent) {
+      if (node !== binding.name && changesMarkupFunction(node)) return true
+    }
+    return ts.forEachChild(node, visit)
+  })
+}
+
+function changesMarkupFunction(node: ts.Identifier): boolean {
+  const parent = node.parent
+  if (ts.isVariableDeclaration(parent) && parent.name === node) return true
+  if (ts.isFunctionDeclaration(parent) && parent.name === node && parent.body) return true
+  return !isNonReferenceIdentifierPosition(node) && !observesStableMarkupFunction(outerMarkupOperand(node))
+}
+
+function observesStableMarkupFunction(operand: ts.Expression): boolean {
+  const parent = operand.parent
+  if (!parent) return false
+  if (ts.isCallExpression(parent)) return parent.expression === operand
+  if (ts.isSpreadAssignment(parent)) return true
+  if (memberAccess(parent)) {
+    const key = memberKey(parent)
+    return parent.expression === operand && (key === 'length' || key === 'name') && !writesMember(parent)
+  }
+  if (ts.isPrefixUnaryExpression(parent)) return markupUnaryOperandUse(parent.operator) === 'numeric'
+  if (!ts.isBinaryExpression(parent)) return false
+  const other = operand === parent.left ? parent.right : parent.left
+  const use = markupBinaryOperandUse(parent.operatorToken.kind, other)
+  return use === 'numeric' || use === 'comparison'
+}
+
+function markupFunctionLength(binding: ts.FunctionDeclaration): number {
+  const parameters = binding.parameters.filter(param => !ts.isIdentifier(param.name) || param.name.text !== 'this')
+  const cutoff = parameters.findIndex(param => param.initializer || param.dotDotDotToken)
+  return cutoff < 0 ? parameters.length : cutoff
+}
+
+function lowerMarkupMember(node: ts.PropertyAccessExpression | ts.ElementAccessExpression, ctx: TransformContext): MarkupProjection | undefined {
+  const key = memberKey(node)
+  const binding = bareMarkupBinding(node.expression, ctx)
+  if (binding && binding.kind !== 'literal' && (key === 'length' || key === 'name') && stableMarkupFunction(binding)) {
+    return { expr: key === 'length' ? String(markupFunctionLength(binding)) : codeSafeStringLiteral(binding.name!.text) }
+  }
+  return projectMarkupMember(node, ctx, 'memberObject')
+}
+
+function projectMarkupMember(
+  node: ts.PropertyAccessExpression | ts.ElementAccessExpression,
+  ctx: TransformContext,
+  use: MarkupUse,
+): MarkupProjection | undefined {
+  const object = lowerMarkupExpression(node.expression, ctx, use)
+  const receiver = object && !ts.isOptionalChain(node.expression)
+    ? projectMarkup([object], ([expr]) => `(${expr})`)
+    : object
+  const optional = node.questionDotToken ? '?.' : ''
+  if (ts.isPropertyAccessExpression(node)) {
+    return receiver && projectMarkup([receiver], ([expr]) => `${expr}${optional || '.'}${node.name.getText(ctx.sourceFile)}`)
+  }
+  const key = lowerMarkupExpression(node.argumentExpression, ctx, 'memberKey')
+  if (!receiver && !key) return
+  return projectMarkup(
+    [receiver ?? originalMarkupExpression(node.expression, ctx), key ?? originalMarkupExpression(node.argumentExpression, ctx)],
+    ([expr, index]) => `${expr}${optional}[${index}]`,
+  )
+}
+
+function lowerMarkupCallee(expr: ts.Expression, ctx: TransformContext): MarkupProjection | undefined {
+  const callee = unwrapTransparentTsWrappers(expr)
+  if (!memberAccess(callee)) return lowerMarkupExpression(expr, ctx, 'other')
+  const key = memberKey(callee)
+  // Non-catalogued call/apply retain the JS receiver and refuse in template emitters.
+  const use = key === 'call' || key === 'apply' ? 'other'
+    : markupStringMethods.has(key ?? '') ? 'string'
+    : 'memberObject'
+  const lowered = projectMarkupMember(callee, ctx, use)
+  return lowered && expr !== callee && !ts.isOptionalChain(expr)
+    ? projectMarkup([lowered], ([value]) => `(${value})`)
+    : lowered
+}
+
+function lowerMarkupCall(node: ts.CallExpression, ctx: TransformContext): MarkupProjection | undefined {
+  const callee = unwrapTransparentTsWrappers(node.expression)
+  const stringConversion = isMarkupStringConversion(callee, ctx)
+  const args = node.arguments.map((arg, i) => [arg, stringConversion && i === 0 ? 'string' : 'argument'] as const)
+  const target = lowerMarkupCallee(node.expression, ctx)
+  const projectedArgs = projectMarkupOperands(args, ctx, values => values.join(', '))
+  if (!target && !projectedArgs) return
+  return projectMarkup([
+    target ?? originalMarkupExpression(node.expression, ctx),
+    projectedArgs ?? projectMarkup(node.arguments.map(arg => originalMarkupExpression(arg, ctx)), values => values.join(', ')),
+  ], ([callee, values]) => `${callee}${node.questionDotToken ? '?.' : ''}(${values})`)
+}
+
+function checkMarkupTag(node: ts.TaggedTemplateExpression, ctx: TransformContext): void {
+  checkUnprojectedMarkup(node.tag, ctx, 'other')
+  if (!ts.isTemplateExpression(node.template)) return
+  for (const span of node.template.templateSpans) {
+    checkUnprojectedMarkup(span.expression, ctx, 'argument')
+  }
+}
+
+function checkMarkupChildren(node: ts.Node, ctx: TransformContext): void {
+  // Nested JSX has its own transform. Function bodies are not evaluated here.
+  if (ts.isTypeNode(node) || ts.isFunctionLike(node) || ts.isJsxElement(node) ||
+      ts.isJsxFragment(node) || ts.isJsxSelfClosingElement(node)) return
+  ts.forEachChild(node, child => {
+    if (ts.isExpression(child)) checkUnprojectedMarkup(child, ctx, 'other')
+    else checkMarkupChildren(child, ctx)
+  })
+}
+
+function lowerMarkupObject(node: ts.ObjectLiteralExpression, ctx: TransformContext, use: MarkupUse): MarkupProjection | undefined {
+  const projected = node.properties.map(prop => {
+    if (ts.isSpreadAssignment(prop)) {
+      return projectMarkupOperands([[prop.expression, 'objectSpread']], ctx, ([expr]) => `...(${expr})`)
+    }
+    checkMarkupChildren(prop, ctx)
+  })
+  if (projected.every(prop => !prop)) return
+  if (use === 'child') {
+    refuseMarkupFunction(node, ctx, 'an object spread of a function is not a renderable child')
+    return
+  }
+  return projectMarkup(node.properties.map((prop, i) => projected[i] ?? {
+    expr: ctx.getJS(prop), templateExpr: rewriteBarePropRefs(ctx.getJS(prop), prop, ctx),
+  }), props => `{${props.join(', ')}}`)
+}
+
+/** Prop reads are pure; optional access keeps a missing intermediate value safe to read. */
+function isMarkupComparisonPropRead(other: ts.Expression, ctx: TransformContext): boolean {
+  let root = other
+  while (memberAccess(root) && memberKey(root) !== null) {
+    const receiver = unwrapTransparentTsWrappers(root.expression)
+    if (memberAccess(receiver) && !root.questionDotToken) return false
+    root = receiver
+  }
+  return root !== other && ts.isIdentifier(root) && root.text === ctx.analyzer.propsObjectName &&
+    !ctx.scope.isBound(root.text) && textBindingScope(root, ctx.sourceFile) === ctx.analyzer.componentNode
+}
+
+function checkUnprojectedMarkup(expr: ts.Expression, ctx: TransformContext, use: MarkupUse): void {
+  if (lowerMarkupExpression(expr, ctx, use)) {
+    refuseMarkupFunction(expr, ctx, 'this expression cannot carry the lowered operand')
+  }
+}
+
+function knownMarkupStrictComparison(node: ts.BinaryExpression, ctx: TransformContext): boolean | undefined {
+  const op = node.operatorToken.kind
+  if (op !== ts.SyntaxKind.EqualsEqualsEqualsToken && op !== ts.SyntaxKind.ExclamationEqualsEqualsToken) return
+  const reads = [node.left, node.right]
+  const bindings = reads.map(read => bareMarkupBinding(read, ctx))
+  if (bindings[0]?.kind === ts.SyntaxKind.FunctionDeclaration && bindings[0] === bindings[1] &&
+      stableMarkupFunction(bindings[0])) {
+    return op === ts.SyntaxKind.EqualsEqualsEqualsToken
+  }
+  const functionIndex = bindings[0]?.kind === ts.SyntaxKind.FunctionDeclaration ? 0 : 1
+  const binding = bindings[functionIndex]
+  if (binding?.kind !== ts.SyntaxKind.FunctionDeclaration) return
+  const other = unwrapTransparentTsWrappers(reads[1 - functionIndex])
+  if ((ts.isLiteralExpression(other) || other.kind === ts.SyntaxKind.NullKeyword ||
+       other.kind === ts.SyntaxKind.TrueKeyword || other.kind === ts.SyntaxKind.FalseKeyword ||
+       isMarkupComparisonPropRead(other, ctx)) &&
+      stableMarkupFunction(binding)) {
+    return op === ts.SyntaxKind.ExclamationEqualsEqualsToken
+  }
+}
+
+function lowerMarkupBinary(node: ts.BinaryExpression, ctx: TransformContext, use: MarkupUse): MarkupProjection | undefined {
+  const op = node.operatorToken.kind
+  if (op === ts.SyntaxKind.AmpersandAmpersandToken) {
+    // A function on the left is truthy, so this occurrence can only affect the test.
+    return projectMarkupOperands([[node.left, 'test'], [node.right, use]], ctx, ([left, right]) => `(${left}) && (${right})`)
+  }
+  if (op === ts.SyntaxKind.BarBarToken || op === ts.SyntaxKind.QuestionQuestionToken) {
+    const operator = node.operatorToken.getText(ctx.sourceFile)
+    return projectMarkupOperands([[node.left, use], [node.right, use]], ctx, ([left, right]) => `(${left}) ${operator} (${right})`)
+  }
+  const known = knownMarkupStrictComparison(node, ctx)
+  if (known !== undefined) return { expr: String(known) }
+  const operator = node.operatorToken.getText(ctx.sourceFile)
+  return projectMarkupOperands([[node.left, markupBinaryOperandUse(op, node.right)], [node.right, markupBinaryOperandUse(op, node.left)]], ctx,
+    ([left, right]) => `(${left}) ${operator} (${right})`)
+}
+
+/** Propagate the use of each selected value, leaving each operand in its original position. */
+function lowerMarkupExpression(expr: ts.Expression, ctx: TransformContext, use: MarkupUse): MarkupProjection | undefined {
+  if (!hasMarkupFunctions(ctx)) return
+  const node = unwrapTransparentTsWrappers(foldMarkupShortCircuit(expr, ctx))
+  if (ts.isIdentifier(node)) {
+    const replacement = lowerBareMarkupRead(node, ctx, use)
+    return replacement === undefined ? undefined : { expr: replacement }
+  }
+  if (ts.isBinaryExpression(node)) return lowerMarkupBinary(node, ctx, use)
+  if (ts.isConditionalExpression(node)) {
+    return projectMarkupOperands(
+      [[node.condition, 'test'], [node.whenTrue, use], [node.whenFalse, use]],
+      ctx, ([test, yes, no]) => `(${test}) ? (${yes}) : (${no})`,
+    )
+  }
+  if (ts.isPrefixUnaryExpression(node)) return lowerMarkupUnary(node, ctx)
+  if (ts.isTemplateExpression(node)) return lowerMarkupTemplate(node, ctx)
+  if (memberAccess(node)) return lowerMarkupMember(node, ctx)
+  if (ts.isCallExpression(node)) return lowerMarkupCall(node, ctx)
+  if (ts.isObjectLiteralExpression(node)) return lowerMarkupObject(node, ctx, use)
+  if (ts.isArrayLiteralExpression(node)) {
+    return projectMarkupOperands(node.elements.map(element => [element, 'other']), ctx,
+      elements => `[${elements.join(', ')}${node.elements.hasTrailingComma ? ',' : ''}]`)
+  }
+  if (ts.isTaggedTemplateExpression(node)) checkMarkupTag(node, ctx)
+  else if (ts.isSpreadElement(node)) checkUnprojectedMarkup(node.expression, ctx, 'arraySpread')
+  else checkMarkupChildren(node, ctx)
+}
+
+function lowerMarkupUnary(node: ts.PrefixUnaryExpression, ctx: TransformContext): MarkupProjection | undefined {
+  if (node.operator === ts.SyntaxKind.ExclamationToken) {
+    const value = knownMarkupTruthiness(node, ctx)
+    if (value !== undefined) return { expr: String(value) }
+    return projectMarkupOperands([[node.operand, 'test']], ctx, ([operand]) => `!(${operand})`)
+  }
+  const use = markupUnaryOperandUse(node.operator)
+  return projectMarkupOperands([[node.operand, use]], ctx,
+    ([operand]) => `${ts.tokenToString(node.operator)}(${operand})`)
+}
+
+function markupUnaryOperandUse(op: ts.PrefixUnaryOperator): MarkupUse {
+  return op === ts.SyntaxKind.PlusToken || op === ts.SyntaxKind.MinusToken ||
+    op === ts.SyntaxKind.TildeToken ? 'numeric' : 'other'
+}
+
+function hasMarkupValueRead(expr: ts.Expression, ctx: TransformContext): boolean {
+  const node = unwrapTransparentTsWrappers(expr)
+  if (ts.isBinaryExpression(node)) {
+    const op = node.operatorToken.kind
+    return (op === ts.SyntaxKind.BarBarToken || op === ts.SyntaxKind.QuestionQuestionToken ||
+      op === ts.SyntaxKind.AmpersandAmpersandToken) &&
+      (hasMarkupValueRead(node.left, ctx) || hasMarkupValueRead(node.right, ctx))
+  }
+  if (ts.isConditionalExpression(node)) {
+    return hasMarkupValueRead(node.condition, ctx) ||
+      hasMarkupValueRead(node.whenTrue, ctx) || hasMarkupValueRead(node.whenFalse, ctx)
+  }
+  if (ts.isPrefixUnaryExpression(node) && node.operator === ts.SyntaxKind.ExclamationToken) {
+    return hasMarkupValueRead(node.operand, ctx)
+  }
+  const binding = bareMarkupBinding(node, ctx)
+  return binding !== undefined && binding.kind !== 'literal'
+}
+
+function hasReachableMarkupCall(node: ts.Node, ctx: TransformContext, rewritten: boolean): boolean {
+  if (ts.isFunctionLike(node) || ts.isTypeNode(node)) return false
+  const selected = ts.isExpression(node) ? foldMarkupShortCircuit(node, ctx) : node
+  if (ts.isCallExpression(selected) && (rewritten ||
+      selected.arguments.some(arg => hasMarkupValueRead(foldMarkupShortCircuit(arg, ctx), ctx)))) return true
+  return ts.forEachChild(selected, child => hasReachableMarkupCall(child, ctx, rewritten) ? true : undefined) ?? false
+}
+
+function lowerMarkupTemplateParts(node: ts.TemplateExpression, ctx: TransformContext): IRTemplatePart[] | undefined {
+  const lowered = node.templateSpans.map(span => lowerMarkupExpression(span.expression, ctx, 'string'))
+  if (lowered.every(part => part === undefined)) return
+  const parts: IRTemplatePart[] = [{ type: 'string', value: node.head.text }]
+  for (const [i, span] of node.templateSpans.entries()) {
+    const projection = lowered[i] ?? originalMarkupExpression(span.expression, ctx)
+    parts.push(
+      { type: 'expression', ...projection, parsed: parseValueExpr(projection.expr) },
+      { type: 'string', value: span.literal.text },
+    )
+  }
+  return parts
+}
+
+function lowerMarkupTemplate(node: ts.TemplateExpression, ctx: TransformContext): MarkupProjection | undefined {
+  const parts = lowerMarkupTemplateParts(node, ctx)
+  if (!parts) return
+  const hasTemplateRewrite = parts.some(part => part.type === 'expression' && part.templateExpr)
+  return {
+    expr: templatePartsToJsExpr(parts),
+    templateExpr: hasTemplateRewrite ? templatePartsToJsExpr(parts, { useTemplate: true }) : undefined,
+  }
+}
+
+function markupOrigin(origin: OriginInfo, lowered: MarkupProjection | undefined): OriginInfo {
+  if (!lowered) return origin
+  const names = freeIdentifiers(parseExpression(lowered.expr))
+  return { ...origin, freeRefs: origin.freeRefs?.filter(ref => names?.has(ref.name) ?? true) }
+}
+
+function markupConditionFields(
+  lowered: MarkupProjection | undefined,
+  condition: string,
+  templateCondition: string | undefined,
+  origin: OriginInfo,
+) {
+  return {
+    condition: lowered?.expr ?? condition,
+    templateCondition: lowered ? lowered.templateExpr : templateCondition,
+    origin: markupOrigin(origin, lowered),
+  }
+}
+
+function markupCondition(node: ts.Expression, ctx: TransformContext) {
+  const lowered = lowerMarkupExpression(node, ctx, 'test')
+  return { lowered, ...(lowered ?? originalMarkupExpression(node, ctx)) }
+}
+
+function createTextExpression(
+  expr: ts.Expression,
+  exprText: string,
+  ctx: TransformContext,
+  fields: Omit<IRExpression, 'type' | 'expr' | 'templateExpr' | 'typeInfo'>,
+): IRExpression {
+  const lowered = lowerMarkupExpression(expr, ctx, 'child')
+  return {
+    type: 'expression',
+    ...(lowered ?? { expr: exprText, templateExpr: rewriteBarePropRefs(exprText, expr, ctx) }),
+    typeInfo: inferExpressionType(expr, ctx),
+    ...fields,
+    origin: markupOrigin(fields.origin, lowered),
+  }
 }
 
 /**
@@ -3229,12 +3759,7 @@ function transformExpressionInner(
   const needsSlot = reactive || isClientOnly || refsLoopParam || callsReactive || hasCalls
   const slotId = needsSlot ? generateSlotId(ctx) : null
 
-  const templateExpr = rewriteBarePropRefs(exprText, expr, ctx)
-  return {
-    type: 'expression',
-    expr: exprText,
-    templateExpr,
-    typeInfo: inferExpressionType(expr, ctx),
+  return createTextExpression(expr, exprText, ctx, {
     reactive,
     slotId,
     clientOnly: isClientOnly || undefined,
@@ -3242,7 +3767,7 @@ function transformExpressionInner(
     hasFunctionCalls: hasCalls || undefined,
     loc: getSourceLocation(node, ctx.sourceFile, ctx.filePath),
     origin,
-  }
+  })
 }
 
 // =============================================================================
@@ -3437,6 +3962,7 @@ function foldMultiReturnBranches(
     // For switch conditions, build templateCondition from the discriminant and
     // every (prop-rewritten) case label, OR-joined for fallthrough.
     let templateCondition: string | undefined
+    let lowered: MarkupProjection | undefined
     if (info.switchDiscriminant) {
       const discRewritten = rewriteBarePropRefs(
         getText(info.switchDiscriminant), info.switchDiscriminant, ctx
@@ -3447,13 +3973,12 @@ function foldMultiReturnBranches(
         return `(${discPart}) === (${casePart})`
       }).join(' || ')
     } else {
+      lowered = lowerMarkupExpression(branch.condition, ctx, 'test')
       templateCondition = rewriteBarePropRefs(conditionText, branch.condition, ctx)
     }
-
     const conditional: IRConditional = {
       type: 'conditional',
-      condition: conditionText,
-      templateCondition,
+      ...markupConditionFields(lowered, conditionText, templateCondition, conditionOrigin),
       conditionType: null,
       reactive,
       whenTrue,
@@ -3462,7 +3987,6 @@ function foldMultiReturnBranches(
       callsReactiveGetters: callsReactive || undefined,
       hasFunctionCalls: hasCalls || undefined,
       loc,
-      origin: conditionOrigin,
     }
     result = conditional
   }
@@ -3470,68 +3994,72 @@ function foldMultiReturnBranches(
   return result
 }
 
+function transformConditionalTest(
+  expr: ts.Expression,
+  text: string,
+  ctx: TransformContext,
+  isNullish = false,
+) {
+  const origin: OriginInfo = {
+    phase: 'tick',
+    scope: 'template',
+    effect: 'pure',
+    freeRefs: resolveFreeRefs(expr, makeBindingEnv(ctx)),
+  }
+  const reactive = isReactiveExpression(text, ctx, expr) || isReactiveOrigin(origin)
+  const loopParamReactive = !reactive && referencesLoopParam(text, ctx)
+  // Wrap-by-default fallback (#941): allocate a slot for calls the analyzer
+  // could not prove reactive so the collector can still wrap the condition.
+  const callsReactiveGetters = exprCallsReactiveGetters(expr, ctx) || undefined
+  const hasFunctionCalls = exprHasFunctionCalls(expr) || undefined
+  const needsSlot = reactive || loopParamReactive || callsReactiveGetters || hasFunctionCalls
+  const slotId = needsSlot ? generateSlotId(ctx) : null
+
+  const lowered = lowerMarkupExpression(expr, ctx, 'test')
+  const projected = lowered && isNullish ? projectMarkup([lowered], ([value]) => `(${value}) != null`) : lowered
+  const templateText = rewriteBarePropRefs(text, expr, ctx)
+  return {
+    ...markupConditionFields(
+      projected,
+      isNullish ? `${text} != null` : text,
+      templateText && isNullish ? `${templateText} != null` : templateText,
+      origin,
+    ),
+    reactive,
+    slotId,
+    callsReactiveGetters,
+    hasFunctionCalls,
+  }
+}
+
 function transformConditional(
   node: ts.ConditionalExpression,
   ctx: TransformContext
 ): IRConditional {
-  const condition = ctx.getJS(node.condition)
-  const conditionOrigin: OriginInfo = {
-    phase: 'tick',
-    scope: 'template',
-    effect: 'pure',
-    freeRefs: resolveFreeRefs(node.condition, makeBindingEnv(ctx)),
-  }
-  const reactive = isReactiveExpression(condition, ctx, node.condition) || isReactiveOrigin(conditionOrigin)
-  const loopParamReactive = !reactive && referencesLoopParam(condition, ctx)
-  // Solid-style wrap-by-default fallback (#941, follow-up to #937/#939).
-  // A condition the analyzer can't prove reactive but that contains a
-  // function call is likely a silent-drop waiting to happen — allocate
-  // a slotId so the collector can wrap it. See `case 'conditional'` in
-  // collect-elements.ts for the matching gate.
-  const callsReactive = exprCallsReactiveGetters(node.condition, ctx)
-  const hasCalls = exprHasFunctionCalls(node.condition)
-  const needsSlot = reactive || loopParamReactive || callsReactive || hasCalls
-  const slotId = needsSlot ? generateSlotId(ctx) : null
-
-  // Transform both branches
+  const test = transformConditionalTest(node.condition, ctx.getJS(node.condition), ctx)
   const whenTrue = transformConditionalBranch(node.whenTrue, ctx)
   const whenFalse = transformConditionalBranch(node.whenFalse, ctx)
 
   return {
     type: 'conditional',
-    condition,
-    templateCondition: rewriteBarePropRefs(condition, node.condition, ctx),
+    ...test,
     conditionType: null,
-    reactive,
     whenTrue,
     whenFalse,
-    slotId,
-    callsReactiveGetters: callsReactive || undefined,
-    hasFunctionCalls: hasCalls || undefined,
     loc: getSourceLocation(node, ctx.sourceFile, ctx.filePath),
-    origin: conditionOrigin,
   }
 }
 
 function transformLogicalAnd(
   node: ts.BinaryExpression,
   ctx: TransformContext
-): IRConditional {
-  const condition = ctx.getJS(node.left)
-  const leftOrigin: OriginInfo = {
-    phase: 'tick',
-    scope: 'template',
-    effect: 'pure',
-    freeRefs: resolveFreeRefs(node.left, makeBindingEnv(ctx)),
-  }
-  const reactive = isReactiveExpression(condition, ctx, node.left) || isReactiveOrigin(leftOrigin)
-  const loopParamReactive = !reactive && referencesLoopParam(condition, ctx)
-  // Wrap-by-default fallback (#941) — see transformConditional.
-  const callsReactive = exprCallsReactiveGetters(node.left, ctx)
-  const hasCalls = exprHasFunctionCalls(node.left)
-  const needsSlot = reactive || loopParamReactive || callsReactive || hasCalls
-  const slotId = needsSlot ? generateSlotId(ctx) : null
+): IRConditional | null {
+  // Keep the operand-valued operator for scalar children. The JSX
+  // conditional path would discard a falsy but visible value such as 0.
+  if (hasMarkupFunctions(ctx) && !containsJsxInExpression(node) && !callsJsxHelper(node, ctx) &&
+      hasMarkupValueRead(node, ctx)) return null
 
+  const test = transformConditionalTest(node.left, ctx.getJS(node.left), ctx)
   const whenTrue = transformConditionalBranch(node.right, ctx)
   const whenFalse: IRExpression = {
     type: 'expression',
@@ -3550,17 +4078,11 @@ function transformLogicalAnd(
 
   return {
     type: 'conditional',
-    condition,
-    templateCondition: rewriteBarePropRefs(condition, node.left, ctx),
+    ...test,
     conditionType: null,
-    reactive,
     whenTrue,
     whenFalse,
-    slotId,
-    callsReactiveGetters: callsReactive || undefined,
-    hasFunctionCalls: hasCalls || undefined,
     loc: getSourceLocation(node, ctx.sourceFile, ctx.filePath),
-    origin: leftOrigin,
   }
 }
 
@@ -3621,61 +4143,30 @@ function transformNullishCoalescing(
   node: ts.BinaryExpression,
   ctx: TransformContext
 ): IRConditional {
-  const leftText = ctx.getJS(node.left)
+  const left = hasMarkupFunctions(ctx) ? foldMarkupShortCircuit(node.left, ctx) : node.left
+  const leftText = ctx.getJS(left)
   const isNullish = node.operatorToken.kind === ts.SyntaxKind.QuestionQuestionToken
-  const condition = isNullish ? `${leftText} != null` : leftText
-  const leftOrigin: OriginInfo = {
-    phase: 'tick',
-    scope: 'template',
-    effect: 'pure',
-    freeRefs: resolveFreeRefs(node.left, makeBindingEnv(ctx)),
-  }
-  const reactive = isReactiveExpression(leftText, ctx, node.left) || isReactiveOrigin(leftOrigin)
-  const loopParamReactive = !reactive && referencesLoopParam(leftText, ctx)
-  // Wrap-by-default fallback (#941) — see transformConditional. The call
-  // flags are computed from node.left (the operand that stands in for the
-  // condition). Hoisted here so both the IRConditional slotId decision and
-  // the whenTrue IRExpression can share the same values.
-  const callsReactive = exprCallsReactiveGetters(node.left, ctx)
-  const hasCalls = exprHasFunctionCalls(node.left)
-  const needsSlot = reactive || loopParamReactive || callsReactive || hasCalls
-  const slotId = needsSlot ? generateSlotId(ctx) : null
-
-  // whenTrue: the left-hand value itself
-  const templateLeftText = rewriteBarePropRefs(leftText, node.left, ctx)
-  const whenTrue: IRExpression = {
-    type: 'expression',
-    expr: leftText,
-    templateExpr: templateLeftText,
-    typeInfo: inferExpressionType(node.left, ctx),
-    reactive,
+  const test = transformConditionalTest(left, leftText, ctx, isNullish)
+  const whenTrue = createTextExpression(left, leftText, ctx, {
+    reactive: test.reactive,
     slotId: null,
-    callsReactiveGetters: callsReactive || undefined,
-    hasFunctionCalls: hasCalls || undefined,
-    loc: getSourceLocation(node.left, ctx.sourceFile, ctx.filePath),
-    origin: leftOrigin,
+    callsReactiveGetters: test.callsReactiveGetters,
+    hasFunctionCalls: test.hasFunctionCalls,
+    loc: getSourceLocation(left, ctx.sourceFile, ctx.filePath),
+    origin: test.origin,
+  })
+  if (test.hasFunctionCalls && hasMarkupFunctions(ctx) && hasReachableMarkupCall(left, ctx, whenTrue.expr !== leftText)) {
+    refuseMarkupFunction(left, ctx, 'a JSX fallback would evaluate its left operand twice')
   }
-
-  // whenFalse: recursively transform the right-hand side (may contain JSX)
   const whenFalse = transformConditionalBranch(node.right, ctx)
-
-  const templateCondition = templateLeftText
-    ? (isNullish ? `${templateLeftText} != null` : templateLeftText)
-    : undefined
 
   return {
     type: 'conditional',
-    condition,
-    templateCondition,
+    ...test,
     conditionType: null,
-    reactive,
     whenTrue,
     whenFalse,
-    slotId,
-    callsReactiveGetters: callsReactive || undefined,
-    hasFunctionCalls: hasCalls || undefined,
     loc: getSourceLocation(node, ctx.sourceFile, ctx.filePath),
-    origin: leftOrigin,
   }
 }
 
@@ -3940,11 +4431,7 @@ function transformConditionalBranch(
   const refsLoopParam = branchOrigin.freeRefs?.some(r => r.kind === 'render-item') ?? false
   const needsSlot = reactive || callsReactive || refsLoopParam
   const slotId = needsSlot ? generateSlotId(ctx) : null
-  return {
-    type: 'expression',
-    expr: exprText,
-    templateExpr: rewriteBarePropRefs(exprText, node, ctx),
-    typeInfo: inferExpressionType(node, ctx),
+  return createTextExpression(node, exprText, ctx, {
     reactive,
     slotId,
     callsReactiveGetters: callsReactive || undefined,
@@ -3952,7 +4439,7 @@ function transformConditionalBranch(
     ...(hasCalls && branchReadsCallerValue(node, ctx) && { readsCallerValue: true as const }),
     loc: getSourceLocation(node, ctx.sourceFile, ctx.filePath),
     origin: branchOrigin,
-  }
+  })
 }
 
 // =============================================================================
@@ -9325,8 +9812,8 @@ function getAttributeValue(attr: ts.JsxAttribute, ctx: TransformContext): AttrVa
     // lookup). Plain `${ident}` interpolations against unknown
     // identifiers still fall through to the bare-expression path.
     if (ts.isTemplateExpression(expr)) {
-      const parts = parseTemplateLiteral(expr, ctx)
-      if (parts.some(p => p.type === 'ternary' || p.type === 'lookup')) {
+      const parts = markupAttributeTemplate(expr, ctx)
+      if (parts) {
         return AttrValueOf.template(parts)
       }
     }
@@ -9392,11 +9879,19 @@ function getAttributeValue(attr: ts.JsxAttribute, ctx: TransformContext): AttrVa
       }
     }
 
-    const exprText = ctx.getJS(expr)
-    return AttrValueOf.expression(exprText, { typed: typedSourceBeside(expr, exprText, ctx) })
+    return markupScalarAttribute(expr, attr, ctx)
   }
 
   return AttrValueOf.booleanAttr()
+}
+
+function markupScalarAttribute(expr: ts.Expression, attr: ts.JsxAttribute, ctx: TransformContext): AttrValue {
+  const lowered = isRenderedElementAttribute(attr, ctx) && !ts.isTemplateExpression(expr)
+    ? lowerMarkupExpression(expr, ctx, 'string')
+    : undefined
+  if (lowered) return AttrValueOf.expression(lowered.expr, { templateExpr: lowered.templateExpr })
+  const exprText = ctx.getJS(expr)
+  return AttrValueOf.expression(exprText, { typed: typedSourceBeside(expr, exprText, ctx) })
 }
 
 /**
@@ -9448,10 +9943,14 @@ function tryStaticStyleObjectToCss(expr: ts.ObjectLiteralExpression): string | n
   return parts.join(';')
 }
 
-/**
- * Parse a template literal expression into structured parts.
- * Handles: `prefix${cond ? 'a' : 'b'}suffix`
- */
+function markupAttributeTemplate(expr: ts.TemplateExpression, ctx: TransformContext): IRTemplatePart[] | undefined {
+  const lowered = lowerMarkupTemplateParts(expr, ctx)
+  if (lowered) return lowered
+  const parts = parseTemplateLiteral(expr, ctx)
+  return parts.some(part => part.type === 'ternary' || part.type === 'lookup') ? parts : undefined
+}
+
+/** Parse string attributes such as `prefix${cond ? 'a' : 'b'}suffix` into structured parts. */
 function parseTemplateLiteral(
   expr: ts.TemplateExpression,
   ctx: TransformContext
@@ -10161,11 +10660,11 @@ function parseTernary(
 
   // Only parse if both branches are string literals
   if (whenTrueValue !== null && whenFalseValue !== null) {
-    const condition = ctx.getJS(expr.condition)
+    const { expr: condition, templateExpr: templateCondition } = markupCondition(expr.condition, ctx)
     return {
       type: 'ternary',
       condition,
-      templateCondition: rewriteBarePropRefs(condition, expr.condition, ctx),
+      templateCondition,
       whenTrue: whenTrueValue,
       whenFalse: whenFalseValue,
     }
@@ -11360,8 +11859,7 @@ function buildIfStatementChain(
     const condReturn = conditionalReturns[i]
 
     // Get the condition text
-    const condition = ctx.getJS(condReturn.condition)
-    const templateCondition = rewriteBarePropRefs(condition, condReturn.condition, ctx)
+    const { lowered, expr: condition, templateExpr: templateCondition } = markupCondition(condReturn.condition, ctx)
 
     // #1409: overlay each branch's `const X = …` declarations onto
     // `ctx._branchScopeVars` so a JSX expression that references one
@@ -11551,12 +12049,12 @@ function buildIfStatementChain(
         whenFalse: alternate,
         slotId: generateSlotId(ctx),
         loc,
-        origin: {
+        origin: markupOrigin({
           phase: 'tick',
           scope: 'template',
           effect: 'pure',
           freeRefs: resolveFreeRefs(condReturn.condition, makeBindingEnv(ctx)),
-        },
+        }, lowered),
       }
       alternate = conditional
       continue

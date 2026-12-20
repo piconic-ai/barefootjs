@@ -12390,27 +12390,110 @@
       }
     }
   ],
-  "markup-local-function-read-named-like-prop": [
+  "markup-local-function-read-branch-scope": [
+    {
+      "name": "gen:early:false",
+      "props": {
+        "early": false,
+        "value": 9,
+        "measure": {
+          "length": 99
+        }
+      }
+    },
     {
       "name": "gen:value:absent",
-      "props": {}
+      "props": {
+        "early": true,
+        "measure": {
+          "length": 99
+        }
+      }
     },
     {
       "name": "gen:value:zero",
       "props": {
-        "value": 0
+        "early": true,
+        "value": 0,
+        "measure": {
+          "length": 99
+        }
       }
     },
     {
       "name": "gen:value:negative",
       "props": {
-        "value": -7
+        "early": true,
+        "value": -7,
+        "measure": {
+          "length": 99
+        }
       }
     },
     {
       "name": "gen:value:large",
       "props": {
-        "value": 1234567890
+        "early": true,
+        "value": 1234567890,
+        "measure": {
+          "length": 99
+        }
+      }
+    },
+    {
+      "name": "gen:measure:absent",
+      "props": {
+        "early": true,
+        "value": 9
+      }
+    },
+    {
+      "name": "gen:measure:object:minimal",
+      "props": {
+        "early": true,
+        "value": 9,
+        "measure": {
+          "length": 0
+        }
+      }
+    }
+  ],
+  "markup-local-function-read-named-like-prop": [
+    {
+      "name": "gen:value:zero",
+      "props": {
+        "value": 0,
+        "rows": [
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "name": "gen:value:negative",
+      "props": {
+        "value": -7,
+        "rows": [
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "name": "gen:value:large",
+      "props": {
+        "value": 1234567890,
+        "rows": [
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "name": "gen:rows:empty",
+      "props": {
+        "value": 9,
+        "rows": []
       }
     }
   ],
