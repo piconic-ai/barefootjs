@@ -343,6 +343,8 @@ import { fixture as destructureDefaultSharedArrayRenamed } from './destructure-d
 import { fixture as destructureDefaultSharedArrayClient } from './destructure-default-shared-array-client'
 import { fixture as destructureDefaultSharedArrayRenamedClient } from './destructure-default-shared-array-renamed-client'
 import { fixture as destructureDefaultEarlierAssignment } from './destructure-default-earlier-assignment'
+import { fixture as destructureDefaultEarlierAssignmentAlias } from './destructure-default-earlier-assignment-alias'
+import { fixture as destructureDefaultEarlierAssignmentRewrite } from './destructure-default-earlier-assignment-rewrite'
 import { fixture as undefNullJsonStringify } from './undef-null-json-stringify'
 import { fixture as undefNullJsonStringifyObjectMember } from './undef-null-json-stringify-object-member'
 import { fixture as undefArrayElementSignalSeed } from './undef-array-element-signal-seed'
@@ -2473,6 +2475,8 @@ export const jsxFixtures: JSXFixture[] = [
   destructureDefaultSharedArrayClient,
   destructureDefaultSharedArrayRenamedClient,
   destructureDefaultEarlierAssignment,
+  destructureDefaultEarlierAssignmentAlias,
+  destructureDefaultEarlierAssignmentRewrite,
   undefNullJsonStringify,
   undefNullJsonStringifyObjectMember,
   undefArrayElementSignalSeed,

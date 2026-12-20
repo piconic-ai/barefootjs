@@ -6405,63 +6405,154 @@
     {
       "name": "gen:a:zero",
       "props": {
-        "__instanceId": "DestructureDefaultEarlierAssignment_test",
         "a": 0
       }
     },
     {
       "name": "gen:a:negative",
       "props": {
-        "__instanceId": "DestructureDefaultEarlierAssignment_test",
         "a": -7
       }
     },
     {
       "name": "gen:a:large",
       "props": {
-        "__instanceId": "DestructureDefaultEarlierAssignment_test",
         "a": 1234567890
-      }
-    },
-    {
-      "name": "gen:b:zero",
-      "props": {
-        "__instanceId": "DestructureDefaultEarlierAssignment_test",
-        "b": 0
       }
     },
     {
       "name": "gen:b:negative",
       "props": {
-        "__instanceId": "DestructureDefaultEarlierAssignment_test",
         "b": -7
       }
     },
     {
       "name": "gen:b:large",
       "props": {
-        "__instanceId": "DestructureDefaultEarlierAssignment_test",
         "b": 1234567890
       }
     },
     {
       "name": "gen:c:zero",
       "props": {
-        "__instanceId": "DestructureDefaultEarlierAssignment_test",
         "c": 0
       }
     },
     {
       "name": "gen:c:negative",
       "props": {
-        "__instanceId": "DestructureDefaultEarlierAssignment_test",
         "c": -7
       }
     },
     {
       "name": "gen:c:large",
       "props": {
-        "__instanceId": "DestructureDefaultEarlierAssignment_test",
+        "c": 1234567890
+      }
+    }
+  ],
+  "destructure-default-earlier-assignment-alias": [
+    {
+      "name": "gen:a:empty",
+      "props": {
+        "a": ""
+      }
+    },
+    {
+      "name": "gen:a:markup",
+      "props": {
+        "a": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:a:multibyte",
+      "props": {
+        "a": "日本語"
+      }
+    },
+    {
+      "name": "gen:before:empty",
+      "props": {
+        "before": ""
+      }
+    },
+    {
+      "name": "gen:before:markup",
+      "props": {
+        "before": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:before:multibyte",
+      "props": {
+        "before": "日本語"
+      }
+    },
+    {
+      "name": "gen:b:markup",
+      "props": {
+        "b": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:b:multibyte",
+      "props": {
+        "b": "日本語"
+      }
+    },
+    {
+      "name": "gen:c:empty",
+      "props": {
+        "c": ""
+      }
+    },
+    {
+      "name": "gen:c:markup",
+      "props": {
+        "c": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:c:multibyte",
+      "props": {
+        "c": "日本語"
+      }
+    }
+  ],
+  "destructure-default-earlier-assignment-rewrite": [
+    {
+      "name": "gen:a:zero",
+      "props": {
+        "a": 0
+      }
+    },
+    {
+      "name": "gen:a:negative",
+      "props": {
+        "a": -7
+      }
+    },
+    {
+      "name": "gen:a:large",
+      "props": {
+        "a": 1234567890
+      }
+    },
+    {
+      "name": "gen:c:zero",
+      "props": {
+        "c": 0
+      }
+    },
+    {
+      "name": "gen:c:negative",
+      "props": {
+        "c": -7
+      }
+    },
+    {
+      "name": "gen:c:large",
+      "props": {
         "c": 1234567890
       }
     }

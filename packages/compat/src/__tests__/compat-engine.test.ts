@@ -71,6 +71,7 @@ describe('compileForCompat', () => {
           'const-literal-inherited-key',
           'const-object-spread-unresolved',
           'derived-object-literal-signal',
+          'destructure-default-assigns-earlier-binding',
           'destructure-default-reads-component-state',
           'dynamic-text-in-style-script-element',
           'foreign-rcdata-dynamic-child',

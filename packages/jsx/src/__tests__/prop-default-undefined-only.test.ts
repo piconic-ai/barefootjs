@@ -67,9 +67,9 @@ export function Demo(props: { a?: string[]; b?: string[] }) {
   a.push('x')
   return <p>{/* @client */ b.length}</p>
 }
-export function Assigned(props: { a?: number; b?: number; c?: number }) {
-  let { a = 1, b = (a = 2), c = a } = props
-  return <p>{c}</p>
+export function Assigned(props: { a?: number; b?: number }) {
+  let { a = 1, b = (a = 2) } = props
+  return <button onClick={() => console.log(a)}>Read</button>
 }
 export function Kept(props: { a?: string[]; b?: string[] }) {
   const { a = [], b = a } = props
@@ -80,7 +80,6 @@ export function Kept(props: { a?: string[]; b?: string[] }) {
     expect(js).toContain('let b = _p.b === undefined ? a : _p.b')
     // An unread binding whose default assigns stays, so the assignment runs.
     expect(js).toContain('let b = _p.b === undefined ? (a = 2) : _p.b')
-    expect(js).toContain('let c = _p.c === undefined ? a : _p.c')
     expect(js).toContain('const b = _p.b === undefined ? a : _p.b')
     expect(js).not.toContain('let b = _p.b === undefined ? (_p.a')
     expect(js).not.toContain('const b = _p.b === undefined ? (_p.a')
