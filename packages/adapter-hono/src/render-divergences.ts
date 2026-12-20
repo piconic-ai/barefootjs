@@ -11,7 +11,6 @@ export const renderDivergences: RenderDivergences = {
   // A binding a body statement mutates (`items.push('z')`) handed to a
   // child as a prop: the server render runs no body statement, so the child
   // renders the value before the push.
-  'body-statement-write-child-prop': { limitation: 'init-statement-mutation-unrun-on-server' },
   // The same closed rest spread before and after an open bag: a later
   // expansion writes the omitted key as an explicit `undefined`, which
   // replaces the earlier write, so Hono renders no `title`.
