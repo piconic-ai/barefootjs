@@ -455,7 +455,6 @@ export const CSR_RENDER_DIVERGENCES: Readonly<Record<string, { limitation: strin
   'server-value-component-const-date-day': { limitation: 'constructed-date-member' },
   'server-value-component-const-date-month': { limitation: 'constructed-date-member' },
   'server-value-component-const-imported-helper': { limitation: 'imported-helper-initial-value' },
-  'server-value-component-const-module-map-false': { limitation: 'module-const-array-method-call' },
   'server-value-component-const-object-values-reduce': { limitation: 'module-record-values-reduction' },
   'server-value-component-const-filter-length': { limitation: 'component-const-callback-array-method' },
   'server-value-component-const-math-max': { limitation: 'csr-template-component-const-method-call' },
@@ -515,4 +514,8 @@ export const CSR_RENDER_DIVERGENCES: Readonly<Record<string, { limitation: strin
   'children-fallback-reactive-read': { limitation: 'children-fallback-reactive-slot' },
   // A JSX-valued prop bound into an attribute renders `[object Object]`.
   'received-markup-in-attribute': { limitation: 'received-markup-in-attribute' },
+}
+/** CSR-only diagnostic pins for cases the reference renderer can execute. */
+export const CSR_REFERENCE_REFUSALS: Readonly<Record<string, string>> = {
+  'component-const-render-reference-identity': 'component-const-render-reference',
 }

@@ -66,6 +66,7 @@ describe('compileForCompat', () => {
           'callback-outside-evaluator',
           'caller-rows-computed-key',
           'client-only-loop-in-static-loop',
+          'component-const-render-reference',
           'computed-const-loop-source',
           'const-iife-unlowered',
           'const-literal-inherited-key',

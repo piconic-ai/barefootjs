@@ -1,10 +1,12 @@
 import ts from 'typescript'
 import { isAssignmentTarget, isTransparentWrapper } from './assignment-target.ts'
+import { isEventHandlerName } from './event-handler-name.ts'
 import type { ParsedExpr } from './expression-parser.ts'
 import { isArrayIterationCallee, runsInPlace } from './in-place-function.ts'
 import { walkWithScope } from './scope/lexical-scope-walk.ts'
 import { readLiteralMember, staticConstValue, staticIndexKey } from './static-const-member.ts'
-import type { ConstantInfo } from './types.ts'
+import type { ConstantInfo, SourceLocation } from './types.ts'
+import { isNonReferenceIdentifierPosition } from './value-references.ts'
 
 type MemberAccess = ts.PropertyAccessExpression | ts.ElementAccessExpression
 type Call = ts.CallExpression | ts.NewExpression
@@ -610,14 +612,40 @@ function referenceUses(node: ts.Node, map: AliasMap, context: WriteContext): voi
   })
 }
 
-function constantBindings(sourceFile: ts.SourceFile, componentBody: ts.Node | undefined, constants: ConstantInfo[]) {
+const IDENTITY_OPERATORS = new Set([
+  ts.SyntaxKind.EqualsEqualsEqualsToken, ts.SyntaxKind.ExclamationEqualsEqualsToken,
+  ts.SyntaxKind.EqualsEqualsToken, ts.SyntaxKind.ExclamationEqualsToken,
+])
+
+function renderReferenceUses(node: ts.Node, map: AliasMap, context: WriteContext): void {
+  if (ts.isBinaryExpression(node) && IDENTITY_OPERATORS.has(node.operatorToken.kind)) {
+    for (const operand of [node.left, node.right]) {
+      recordUses(operand, classifyReference(operand, map), 'escape', context)
+    }
+  }
+  if (!ts.isCallExpression(node) && !ts.isNewExpression(node)) return
+  const iterable = node.arguments?.[0]
+  if (iterable && collectionConstructor(node, map.scope)) {
+    recordUses(node, iterationElements(classifyReference(iterable, map), map), 'escape', context)
+  }
+  if (!ts.isCallExpression(node) || !memberAccess(node.expression)) return
+  const key = memberKey(node.expression)
+  const refs = classifyReference(node.expression.expression, map)
+  if (key === null) recordUses(node, refs, 'escape', context)
+  if (key === 'includes' || key === 'indexOf' || key === 'lastIndexOf') recordUses(node, project(refs, null, map), 'escape', context)
+}
+
+function constantBindings(
+  sourceFile: ts.SourceFile, componentBody: ts.Node | undefined, constants: readonly ConstantInfo[],
+  renderValues?: ReadonlyMap<ConstantInfo, ParsedExpr>,
+) {
   const bindings = new Map<ts.Node, Map<string, Binding>>()
   for (const constant of constants) {
     const scope = constant.isModule ? sourceFile : componentBody
     if (!scope) continue
     let names = bindings.get(scope)
     if (!names) bindings.set(scope, names = new Map())
-    const literal = staticConstValue({ kind: 'identifier', name: constant.name },
+    const literal = renderValues?.get(constant) ?? staticConstValue({ kind: 'identifier', name: constant.name },
       constants.filter(c => c.isModule === constant.isModule), () => false) ?? constant.parsed
     names.set(constant.name, {
       aliases: [],
@@ -692,8 +720,72 @@ export function collectLocalReferenceWrites(
   return written
 }
 
+/** A serialized render value cannot model writes or observations of reference identity. */
+export function unsafeRenderReferences(
+  sourceFile: ts.SourceFile, body: ts.Node, constants: readonly ConstantInfo[], values: ReadonlyMap<ConstantInfo, ParsedExpr>,
+  clientEffects: readonly { loc: SourceLocation }[],
+): Map<ConstantInfo, 'mutation' | 'reference'> {
+  const tracked = constants.filter(c => values.has(c) || isAggregateLiteral(c))
+  const bindings = constantBindings(sourceFile, body, tracked, values)
+  const map = bindingTable(sourceFile, bindings)
+  const { sites } = collectReferenceWrites(body, sourceFile, map, isNonReferenceIdentifierPosition, renderReferenceUses)
+  const effects = new Set(clientEffects.map(({ loc: { start } }) =>
+    sourceFile.getPositionOfLineAndCharacter(start.line - 1, start.column)))
+  const unsafe = new Map<ConstantInfo, 'mutation' | 'reference'>()
+  const mutations = new Map<ReferenceOrigin, 'mutation' | 'reference'>()
+  for (const site of sites) {
+    const { origin } = site
+    if ('kind' in origin) continue
+    if (site.kind === 'escape' && !site.eager &&
+      !runsInPlace(site.node, body, scope => isClientCallback(scope, effects))) continue
+    const reason = writesBeforeRender(site, body, map.scope) ? 'mutation' : 'reference'
+    if (site.kind === 'mutation' || reason === 'mutation') markUnsafeReference(mutations, origin, reason)
+    if (values.has(origin)) markUnsafeReference(unsafe, origin, reason)
+  }
+  inheritReferenceWrites(values, bindings.get(body), mutations, unsafe)
+  return unsafe
+}
+
+/** A map or filter may put references from an earlier binding into its result. */
+function inheritReferenceWrites(
+  values: ReadonlyMap<ConstantInfo, ParsedExpr>, locals: Map<string, Binding> | undefined,
+  mutations: ReadonlyMap<ReferenceOrigin, 'mutation' | 'reference'>, unsafe: Map<ConstantInfo, 'mutation' | 'reference'>,
+): void {
+  for (const constant of values.keys()) {
+    for (const alias of locals?.get(constant.name)?.aliases ?? []) {
+      const reason = mutations.get(alias.origin)
+      if (reason) markUnsafeReference(unsafe, constant, reason)
+    }
+  }
+}
+
+function isClientCallback(scope: ts.Node, effects: ReadonlySet<number>): boolean {
+  if (!ts.isArrowFunction(scope) && !ts.isFunctionExpression(scope)) return false
+  let callback: ts.Expression = scope
+  while (isTransparentWrapper(callback.parent)) callback = callback.parent
+  const parent = callback.parent
+  if (ts.isCallExpression(parent)) return parent.arguments[0] === callback && effects.has(parent.getStart())
+  return ts.isJsxExpression(parent) && ts.isJsxAttribute(parent.parent) &&
+    ts.isIdentifier(parent.parent.name) && isEventHandlerName(parent.parent.name.text)
+}
+
+function writesBeforeRender(site: WriteSite, body: ts.Node, scopeOf: ScopeOf): boolean {
+  if (!site.eager) return false
+  if (site.kind === 'mutation') return true
+  if (site.kind !== 'escape' || !ts.isExpression(site.node)) return false
+  const call = argumentCall(site.node)
+  if (!call || globalCalleeName(call, scopeOf) === 'Object.is') return false
+  const statement = ts.findAncestor(call, node => node.parent === body)
+  return !!statement && ts.isExpressionStatement(statement)
+}
+
+function markUnsafeReference<K>(sites: Map<K, 'mutation' | 'reference'>, key: K, reason: 'mutation' | 'reference'): void {
+  if (reason === 'mutation' || !sites.has(key)) sites.set(key, reason)
+}
+
 function collectReferenceWrites(
   root: ts.Node, sourceFile: ts.SourceFile, map: AliasMap, isNonReference: (id: ts.Identifier) => boolean,
+  extraUses?: typeof referenceUses,
 ): WriteContext {
   const context: WriteContext = {
     sites: [], emissions: new Set(), sourceFile, eager: node => runsInPlace(node, root),
@@ -708,6 +800,7 @@ function collectReferenceWrites(
   resolveAliases(edges, stores, map)
   const uses = (node: ts.Node): void => {
     referenceUses(node, map, context)
+    extraUses?.(node, map, context)
     ts.forEachChild(node, uses)
   }
   uses(root)
