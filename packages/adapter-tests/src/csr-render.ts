@@ -235,7 +235,7 @@ export function runtimeImportAliasBindings(code: string): string {
  * 3. The last component registered is the main one — evaluate its template with props
  */
 function buildCsrEvalModule(clientJs: string, props: Record<string, unknown>, componentName?: string): string {
-  // The mock runtime below stands in for every imported binding.
+  // The evaluation module supplies the runtime bindings used by the template.
   const strippedCode = stripTopLevelImports(clientJs)
   const aliasBindings = runtimeImportAliasBindings(clientJs)
 
@@ -256,6 +256,9 @@ function buildCsrEvalModule(clientJs: string, props: Record<string, unknown>, co
   const { __instanceId: _instanceId, ...componentProps } = props
 
   return `
+// Use the runtime serializer so merged attributes keep the same SVG names.
+import { spreadAttrs } from '@barefootjs/client/runtime'
+
 // --- Mock runtime ---
 const __rootScope = ${JSON.stringify(rootScope)}
 const __templates = new Map()
@@ -560,31 +563,6 @@ const escapeTextOrNode = (value) =>
 // template runs), so this never escapes — only a nullish (no children
 // passed) value becomes \`''\` instead of the literal "undefined"/"null".
 const markupOrEmpty = (value) => value == null ? '' : value
-// Mirror @barefootjs/client/runtime/spread-attrs.ts: format a record of
-// attributes as an HTML attribute string for use inside template literals.
-// The real runtime helper is imported by generated client JS, but the
-// CSR harness strips imports and provides its own stubs, so this mock
-// has to match the production behaviour or templates calling
-// \`spreadAttrs(signal())\` will throw at template-eval time (#1317).
-function spreadAttrs(obj) {
-  if (!obj || typeof obj !== 'object') return ''
-  const parts = []
-  for (const [key, value] of Object.entries(obj)) {
-    if (value == null || value === false) continue
-    if (key.startsWith('on') && key.length > 2 && key[2] === key[2].toUpperCase()) continue
-    if (key === 'children') continue
-    if (key === 'style') {
-      const css = styleToCss(value)
-      if (css != null) parts.push(\`style="\${escapeAttr(css)}"\`)
-      continue
-    }
-    const attr = key === 'className' ? 'class' : key === 'htmlFor' ? 'for'
-      : key.replace(/([A-Z])/g, '-$1').toLowerCase()
-    if (!/^[^\\s"'<>/=]+$/.test(attr)) continue
-    parts.push(value === true ? attr : \`\${attr}="\${escapeAttr(value)}"\`)
-  }
-  return parts.join(' ')
-}
 // Minimal Context model so fixtures with \`createContext\`/\`Provider\`
 // (e.g. \`context-provider\`) can resolve \`useContext(ctx)\` during
 // template eval. Real \`@barefootjs/client/runtime\` walks the DOM scope
@@ -609,10 +587,9 @@ function styleToCss(value) {
 // Mirror @barefootjs/client/runtime/date.ts: the catalogued \`Date\` lowering
 // (#2274/#2292) helper. \`recv\` is a real Date OR the ISO-string form a
 // Date-typed prop arrives as post-hydration/JSON; a nil or unparseable
-// receiver degrades to the zero value instead of throwing. The harness
-// strips imports and stubs the runtime itself (like escapeAttr/spreadAttrs
-// above), so \`date(...)\` calls in generated template/init code need this
-// mock or every date-catalogued fixture fails with "date is not defined".
+// receiver degrades to the zero value instead of throwing.
+// The harness strips runtime imports, so generated \`date(...)\` calls
+// need this local binding.
 function date(recv, op) {
   const zero = op === 'toISOString' ? '' : 0
   if (recv === null || recv === undefined) return zero
