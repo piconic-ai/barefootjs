@@ -12068,25 +12068,40 @@
   ],
   "markup-local-function-read-named-like-prop": [
     {
-      "name": "gen:value:absent",
-      "props": {}
-    },
-    {
       "name": "gen:value:zero",
       "props": {
-        "value": 0
+        "value": 0,
+        "rows": [
+          2,
+          3
+        ]
       }
     },
     {
       "name": "gen:value:negative",
       "props": {
-        "value": -7
+        "value": -7,
+        "rows": [
+          2,
+          3
+        ]
       }
     },
     {
       "name": "gen:value:large",
       "props": {
-        "value": 1234567890
+        "value": 1234567890,
+        "rows": [
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "name": "gen:rows:empty",
+      "props": {
+        "value": 9,
+        "rows": []
       }
     }
   ],

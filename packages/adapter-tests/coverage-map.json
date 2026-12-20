@@ -13375,12 +13375,16 @@
       "kinds": [
         "call",
         "identifier",
-        "literal"
+        "literal",
+        "member"
       ],
       "axes": [
-        "literal:number"
+        "literal:number",
+        "literal:string"
       ],
       "contexts": [
+        "attribute",
+        "loop",
         "text"
       ]
     },
