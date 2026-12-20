@@ -2124,6 +2124,7 @@ import { serverValueFixtures } from './server-value'
 import { fixture as serverFilterAsync } from './server-value-component-const-filter-async'
 import { fixture as serverFilterAsyncClient } from './server-value-component-const-filter-async-client'
 import { fixture as serverFilterCapture } from './server-value-component-const-filter-capture'
+import { fixture as destructuredPropCallbackCapture } from './destructured-prop-callback-capture'
 import { fixture as serverFilterBuiltin } from './server-value-component-const-filter-builtin'
 import { fixture as componentConstRenderAliasWrite } from './component-const-render-alias-write'
 import { fixture as componentConstRenderAliasWriteClient } from './component-const-render-alias-write-client'
@@ -2298,6 +2299,7 @@ export const jsxFixtures: JSXFixture[] = [
   serverFilterAsync,
   serverFilterAsyncClient,
   serverFilterCapture,
+  destructuredPropCallbackCapture,
   serverFilterBuiltin,
   componentConstRenderAliasWrite,
   componentConstRenderAliasWriteClient,

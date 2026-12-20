@@ -7984,6 +7984,23 @@
         "text"
       ]
     },
+    "destructured-prop-callback-capture": {
+      "kinds": [
+        "arrow",
+        "binary",
+        "call",
+        "identifier",
+        "literal",
+        "member"
+      ],
+      "axes": [
+        "binary:===",
+        "literal:number"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
     "destructured-props-live": {
       "kinds": [
         "binary",

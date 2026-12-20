@@ -4,6 +4,7 @@ import type { ParsedExpr } from './expression-parser.ts'
 import { propHasPropertyAccess } from './ir-to-client-js/compute-prop-usage.ts'
 import { parsePropReadInitializer } from './ir-to-client-js/prune-unused-prop-extractions.ts'
 import { PROPS_PARAM } from './ir-to-client-js/utils.ts'
+import { clientPropsAlias } from './generated-name-spellings.ts'
 import { codeSafeStringLiteral } from './js-string-literal.ts'
 
 /**
@@ -243,8 +244,8 @@ export interface TemplatePropBinding {
  * (`templatePropReadWriters`). `reserved` is the source file's `__bf_`
  * spellings (`IRMetadata.generatedNameSpellings`), which a parameter avoids.
  */
-export function templatePropReads(b: TemplatePropReadBindings, reserved: ReadonlySet<string>, props?: string): Map<string, string> {
-  return templatePropReadPlan(b, reserved, props).reads
+export function templatePropReads(b: TemplatePropReadBindings, reserved: ReadonlySet<string>): Map<string, string> {
+  return templatePropReadPlan(b, reserved).reads
 }
 
 /**
@@ -256,17 +257,19 @@ export function templatePropReads(b: TemplatePropReadBindings, reserved: Readonl
  */
 export function templatePropBindings(b: TemplatePropReadBindings, reserved: ReadonlySet<string>): TemplatePropBinding[] {
   const { reads, bound } = templatePropReadPlan(b, reserved)
+  const props = clientPropsAlias(reserved)
   const boundNames = new Set(bound.map(p => p.name))
   return bound.map(p => ({
     name: p.name,
     param: reads.get(p.name)!,
-    value: composePropRead(propReadBase(p), defaultFallback(p, propDefaultTextWith(p, earlier => reads.get(earlier.name) ?? livePropReadExpr(earlier, undefined, false)))),
-    base: propReadBase(p),
+    value: composePropRead(propReadBase(p, props), defaultFallback(p, propDefaultTextWith(p, earlier => reads.get(earlier.name) ?? livePropReadExpr(earlier, undefined, false, undefined, props)))),
+    base: propReadBase(p, props),
     earlier: (p.defaultParts ?? []).flatMap(part => part.kind === 'param' && boundNames.has(part.param.name) ? [part.param.name] : []),
   }))
 }
 
-function templatePropReadPlan(b: TemplatePropReadBindings, reserved: ReadonlySet<string>, props?: string): { reads: Map<string, string>; bound: ParamInfo[] } {
+function templatePropReadPlan(b: TemplatePropReadBindings, reserved: ReadonlySet<string>): { reads: Map<string, string>; bound: ParamInfo[] } {
+  const props = clientPropsAlias(reserved)
   const params = templatePropReadParams(b)
   const byName = new Map(params.map(p => [p.name, p]))
   const reads = new Map<string, string>()

@@ -1218,7 +1218,7 @@ function buildRelocateEnvFromFields(src: EnvFields): RelocateEnv {
  */
 function propTemplateReadsFor(src: EnvFields, bindings: ReadonlyMap<string, BindingKind>): Map<string, string> {
   const reservedSpellings = src.reservedSpellings ?? new Set<string>()
-  const reads = templatePropReads(src, reservedSpellings, clientPropsAlias(reservedSpellings))
+  const reads = templatePropReads(src, reservedSpellings)
   for (const name of reads.keys()) {
     if (bindings.get(name) !== 'prop') reads.delete(name)
   }

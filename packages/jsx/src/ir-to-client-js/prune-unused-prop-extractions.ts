@@ -42,11 +42,9 @@ import { PROPS_PARAM } from './utils.ts'
  * The one recognizer for "a prop read initializer", shared by
  * `propExtractionName` below (which additionally requires the bound name to
  * equal `key` unless `key` is `children`, and always reads off `_p`), `rewriteBodyAliasReads`
- * (`rewrite-destructured-props.ts`, which does not require the name match —
- * a renamed alias's bound name differs from `key` by definition, but also
- * always reads off `_p`), and `resolveBodyPropAliases` (`props-binding.ts`,
- * which reads off the SOURCE-level props object name, e.g. `props` —
- * `objectName` defaults to `_p` for the first two, post-rename, callers).
+ * (`rewrite-destructured-props.ts`, which matches the emitted props receiver
+ * and allows a renamed binding), and `resolveBodyPropAliases`
+ * (`props-binding.ts`, which uses the source-level props object name).
  */
 export function parsePropReadInitializer(
   init: ts.Expression,

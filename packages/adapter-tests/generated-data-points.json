@@ -8118,6 +8118,31 @@
       }
     }
   ],
+  "destructured-prop-callback-capture": [
+    {
+      "name": "gen:rows:empty",
+      "props": {
+        "rows": [],
+        "flag": true,
+        "__instanceId": "DestructuredPropCallbackCapture_test"
+      }
+    },
+    {
+      "name": "gen:flag:false",
+      "props": {
+        "rows": [
+          {
+            "on": false
+          },
+          {
+            "on": true
+          }
+        ],
+        "flag": false,
+        "__instanceId": "DestructuredPropCallbackCapture_test"
+      }
+    }
+  ],
   "element-spread-props-in-signal-loop-row": [
     {
       "name": "gen:title:absent",

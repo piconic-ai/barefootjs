@@ -117,11 +117,9 @@ export function generateInitFunction(
   // `PropRewritten<T>` brand type so missing the rewrite becomes a
   // compile-time error. ---
   let generatedCode = rewritePropsObjectRef(lines.join('\n'), ctx.propsObjectName, ctx.restPropsName, { targetName: propsAlias })
-  // Must run AFTER `rewritePropsObjectRef` (so `_p` is already the real
-  // parameter name) and BEFORE the hydrate line / module-constants splice:
-  // both live at module scope, where a per-instance `_p` read would be
-  // wrong.
-  generatedCode = rewriteDestructuredPropReads(generatedCode, ctx, propUsage)
+  // Body aliases are recognized after their initializer's props object is
+  // renamed. Finish before splicing the module-scope code and hydrate line.
+  generatedCode = rewriteDestructuredPropReads(generatedCode, ctx, propUsage, propsAlias)
   generatedCode += '\n' + hydrateLine
 
   // Substitute module-level declarations BEFORE import detection: a
