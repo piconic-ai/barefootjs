@@ -22,7 +22,7 @@ export type PropsFieldMeta = Pick<ComponentIR['metadata'], 'propsParams' | 'sign
 /** The field name `Children`, which only the children prop may hold. */
 export const CHILDREN_FIELD = capitalizeFieldName('children')
 
-/** The runtime sets this field by name, including for keys that capitalize to it. */
+/** The runtime sets the allocated JSX children field by name. */
 function isReservedPropField(field: string): boolean {
   return field === CHILDREN_FIELD
 }
@@ -79,6 +79,19 @@ export function propsFieldName(param: { name: string; sourceName?: string }, met
   return propsFieldNames(meta).get(param.name) ?? capitalizeFieldName(param.name)
 }
 
+/** Caller-facing prop key → its Props field (`CompileState.propKeyFields`). */
+export function propKeyFields(meta: PropsFieldMeta): Map<string, string> {
+  const fields = new Map<string, string>()
+  const byLocal = propsFieldNames(meta)
+  for (const param of meta.propsParams ?? []) {
+    if (param.isRest) continue
+    const key = param.sourceName ?? param.name
+    const field = byLocal.get(param.name)
+    if (field && !fields.has(key)) fields.set(key, field)
+  }
+  return fields
+}
+
 /** Plan the raw/defaulted representation before either Go emitter names a prop field. */
 export function planDefaultedPropFields(
   ir: ComponentIR,
@@ -86,9 +99,10 @@ export function planDefaultedPropFields(
 ): { ir: ComponentIR; errors: CompilerError[] } {
   const { propsParams, propsObjectName, localConstants } = ir.metadata
   const bodyBindings = new Set(localConstants.filter(c => c.propsDestructure).map(c => c.name))
+  const fields = propKeyFields(ir.metadata)
   const reserved = propsParams.filter(param => param.defaultValue !== undefined &&
-    isReservedPropField(capitalizeFieldName(param.sourceName ?? param.name)))
-  const ordinary = signalDefaultBindings(ir, bodyBindings)
+    fields.get(param.sourceName ?? param.name) === CHILDREN_FIELD)
+  const ordinary = signalDefaultBindings(ir, bodyBindings).filter(param => !reserved.includes(param))
   const errors = reservedDefaultErrors(ir, reserved, bodyBindings, readsChildInput)
   if (errors.length || ordinary.length === 0) return { ir, errors }
 
@@ -109,7 +123,6 @@ function signalDefaultBindings(ir: ComponentIR, bodyBindings: ReadonlySet<string
   const seedNames = new Set(signals.flatMap(({ parsed }) => parsed?.kind === 'identifier' ? [parsed.name] : []))
   const rawKeys = new Set(propsParams.filter(p => p.defaultValue === undefined).map(p => p.sourceName))
   return propsParams.filter(p => p.sourceName === undefined && !rawKeys.has(p.name) &&
-    !isReservedPropField(capitalizeFieldName(p.name)) &&
     seedNames.has(p.name) && bodyBindings.has(p.name) && hasComputedDefault(p))
 }
 

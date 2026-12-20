@@ -6701,6 +6701,23 @@
         "text"
       ]
     },
+    "destructure-default-capitalized-children": {
+      "kinds": [
+        "binary",
+        "identifier",
+        "literal",
+        "logical",
+        "member"
+      ],
+      "axes": [
+        "binary:+",
+        "literal:string",
+        "logical:??"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
     "destructure-default-chain": {
       "kinds": [
         "identifier",

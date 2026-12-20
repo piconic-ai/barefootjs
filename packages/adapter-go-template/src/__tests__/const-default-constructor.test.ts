@@ -156,7 +156,6 @@ export function T(props: { b?: number }) {
   test.each([
     ['children raw read', 'children', '', "{binding}|{props.children ?? 'raw'}"],
     ['children seed', 'children', 'const [s] = createSignal(binding)', '{s()}'],
-    ['capitalized Children raw read', 'Children', '', "{binding}|{props.Children ?? 'raw'}"],
   ] as const)('refuses a reserved prop default (%s)', (_name, key, seed, body) => {
     const source = `
 'use client'
@@ -172,6 +171,29 @@ export function T(props: { ${key}?: string }) {
       `BF101 The Go template adapter cannot render the defaulted binding 'binding' of reserved prop '${key}'`,
     )])
   })
+
+  test.each([
+    ['omitted', 'T', {}, 'ab|raw'],
+    ['explicit', 'T', { Children: 'value' }, 'value|value'],
+    ['empty', 'T', { Children: '' }, '|'],
+    ['from a parent', 'Parent', { label: 'dynamic' }, 'dynamic|dynamic'],
+  ] as const)('renders a capitalized Children data prop with its own default (%s)', async (_name, componentName, props, expected) => {
+    const source = `
+export function T(props: { Children?: string }) {
+  const base = 'a'
+  const { Children: value = base + 'b' } = props
+  return <p>{value}|{props.Children ?? 'raw'}</p>
+}
+export function Parent(props: { label: string }) {
+  return <T Children={props.label} />
+}
+`
+    const options = { source, componentName, props }
+    const hono = await renderHonoComponent({ ...options, adapter: new HonoAdapter() })
+    expect(await paragraphText(hono)).toBe(expected)
+    const go = await renderGoTemplateComponent({ ...options, adapter: new GoTemplateAdapter() })
+    expect(await paragraphText(go)).toBe(expected)
+  }, 30_000)
 
   test('refuses a defaulted children seed when the parent supplies children at template time', async () => {
     const source = `${childrenSource}

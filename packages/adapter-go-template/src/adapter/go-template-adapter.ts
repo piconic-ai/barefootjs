@@ -201,7 +201,7 @@ import { registerSynthStruct, structFieldsFor, typeDefinitionToGo } from "./type
 import { declaredNilRead, isKnownArray, isKnownNonNumber, loopRowType } from "./type/number-read.ts"
 import { isAnonymousObjectType, planSynthPropStructs, readsThroughBfGet } from "./type/synth-prop-structs.ts"
 import { collectPropFallbackVars, getterFieldRepresentation, isNillableSeedSignal, isPrimitiveLiteralArray, loopGetterField, signalFieldGoType, signalLoopRows } from "./type/state-fields.ts"
-import { CHILDREN_FIELD, planDefaultedPropFields, propsFieldName, propsFieldNames } from './lib/props-field-names.ts'
+import { CHILDREN_FIELD, planDefaultedPropFields, propKeyFields, propsFieldName, propsFieldNames } from './lib/props-field-names.ts'
 import { propMemberSeedGoType } from "./value/prop-member-seed.ts"
 import { lowerCtorExpr } from "./memo/ctor-lowering.ts"
 import { evalExprGo } from './memo/memo-compute.ts'
@@ -330,19 +330,6 @@ function propFieldAliases(ir: ComponentIR): Map<string, string> {
     if (field !== capitalizeFieldName(local)) aliases.set(local, field)
   }
   return aliases
-}
-
-/** Caller-facing prop key → its Props field (`CompileState.propKeyFields`). */
-function propKeyFields(ir: ComponentIR): Map<string, string> {
-  const fields = new Map<string, string>()
-  const byLocal = propsFieldNames(ir.metadata)
-  for (const p of ir.metadata.propsParams ?? []) {
-    if (p.isRest) continue
-    const key = p.sourceName ?? p.name
-    const field = byLocal.get(p.name)
-    if (field && !fields.has(key)) fields.set(key, field)
-  }
-  return fields
 }
 
 /** Go field names a derived-const field must not take: props, signals and memos already own them. */
@@ -925,7 +912,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     // above, different terminal set (a prop key here, a signal/memo
     // getter there).
     this.state.propDestructureAliases = propFieldAliases(ir)
-    this.state.propKeyFields = propKeyFields(ir)
+    this.state.propKeyFields = propKeyFields(ir.metadata)
     // #2208 fable review: every name a `.map()`/`.filter()` loop callback
     // binds as its item/index parameter anywhere in the component. Static
     // loop-source resolution (`getBakedStaticChildLoop` /
