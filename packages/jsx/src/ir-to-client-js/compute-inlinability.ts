@@ -30,7 +30,7 @@ import { extractIdentifiers, extractTemplateIdentifiers } from './identifiers.ts
 import { isInlinableInTemplate, buildRelocateEnvFromIR } from '../relocate.ts'
 import type { RelocateEnv, RelocateDecision } from '../relocate.ts'
 import { createError, ErrorCodes } from '../errors.ts'
-import { zeroArgCallBody } from '../expression-parser.ts'
+import { isFilterCount, zeroArgCallBody } from '../expression-parser.ts'
 import { attrValueToString } from './utils.ts'
 import { walkIR, type IRVisitor } from './walker.ts'
 import { buildSignalMemoEnv, csrSubstitute, resolveGetterAliases, type CsrEnv, type CsrSubstitution } from './csr-substitute.ts'
@@ -49,7 +49,7 @@ import { signalSecondBinding } from '../signal-initializer.ts'
  * and `hasInitScopeOnlyConstant` — share this helper to stay byte-identical.
  */
 export function buildEnvFromCtx(ctx: ClientJsContext): RelocateEnv {
-  return buildRelocateEnvFromIR(
+  const env = buildRelocateEnvFromIR(
     {
       componentName: ctx.componentName,
       hasDefaultExport: false,
@@ -83,6 +83,8 @@ export function buildEnvFromCtx(ctx: ClientJsContext): RelocateEnv {
       acceptsTemplateCall: ctx.acceptsTemplateCall,
     },
   )
+  env.clientTemplateProps = ctx.propsParams
+  return env
 }
 
 /**
@@ -548,8 +550,12 @@ function isZeroParamArrowHelper(c: ConstantInfo): boolean {
 
 /** A const with no value this pass can substitute (see `populateCsrInlinable`). */
 function hasNoCsrSubstitute(c: ConstantInfo): boolean {
-  const containsUnsplicedArrow = c.containsArrow && !isZeroParamArrowHelper(c)
+  const containsUnsplicedArrow = cannotInlineArrow(c) && !isZeroParamArrowHelper(c)
   return Boolean(c.isJsx || !c.value || containsUnsplicedArrow || c.systemConstructKind || c.mutatedAfterDeclaration)
+}
+
+function cannotInlineArrow(c: ConstantInfo): boolean {
+  return c.containsArrow === true && (c.isModule === true || !isFilterCount(c.parsed))
 }
 
 /**
@@ -811,7 +817,7 @@ function classifyConstantInitial(
   if (c.isJsx) return { status: { kind: 'jsx-inline' }, decisions: [] }
   if (!c.value) return { status: { kind: 'placeholder-let' }, decisions: [] }
   if (c.mutatedAfterDeclaration) return { status: { kind: 'mutated-after-declaration' }, decisions: [] }
-  if (c.containsArrow) {
+  if (cannotInlineArrow(c)) {
     // #2988: `compute-scope.ts`'s fixpoint already answered "is this
     // safe to reference by bare name at module scope" for arrow-valued
     // module constants — read it instead of unconditionally treating
@@ -835,22 +841,8 @@ function classifyConstantInitial(
   // without re-deriving the walk.
   if (getterAliases.has(c.name)) return { status: { kind: 'reactive-read' }, decisions: [] }
 
-  const freeIds = c.freeIdentifiers
-  if (freeIds) {
-    for (const id of freeIds) {
-      if (signalGetters.has(id) || signalSetters.has(id) || memoNames.has(id)) {
-        return { status: { kind: 'reactive-read' }, decisions: [] }
-      }
-    }
-    // Stage-1 graph eligibility — legacy gate. Kept because chain
-    // resolution downstream may turn a transitively-local-dependent
-    // const into a fully resolved expression. Removing this gate
-    // would over-reject the chained-inlining test (#366).
-    for (const id of freeIds) {
-      if (JS_BUILTINS.has(id) || declaredNames.has(id)) continue
-      return { status: { kind: 'external-name' }, decisions: [] }
-    }
-  }
+  const blocked = unavailableConstantRead(c.freeIdentifiers, declaredNames, signalGetters, signalSetters, memoNames)
+  if (blocked) return { status: { kind: blocked }, decisions: [] }
 
   // Stage-2 stage-safety: even if the graph thinks it's eligible, the
   // value may still be unsafe to duplicate into template scope when
@@ -881,6 +873,24 @@ function classifyConstantInitial(
     },
     decisions,
   }
+}
+
+/** Reactive reads take precedence over names outside the declaration graph. */
+function unavailableConstantRead(
+  freeIds: ReadonlySet<string> | undefined,
+  declaredNames: ReadonlySet<string>,
+  signalGetters: ReadonlySet<string>,
+  signalSetters: ReadonlySet<string>,
+  memoNames: ReadonlySet<string>,
+): 'reactive-read' | 'external-name' | null {
+  if (!freeIds) return null
+  for (const id of freeIds) {
+    if (signalGetters.has(id) || signalSetters.has(id) || memoNames.has(id)) return 'reactive-read'
+  }
+  for (const id of freeIds) {
+    if (!JS_BUILTINS.has(id) && !declaredNames.has(id)) return 'external-name'
+  }
+  return null
 }
 
 /**

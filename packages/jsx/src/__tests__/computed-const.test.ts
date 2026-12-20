@@ -16,6 +16,17 @@ function inliner(source: string, shadowed: readonly string[] = [], adapterBound:
 }
 
 describe('inlineComputedConsts (#3494)', () => {
+  test('substitutes a filter count with its callback scope intact', () => {
+    const inline = inliner(`
+      export function C(props: { xs: { on: boolean }[] }) {
+        const row = { on: false }
+        const count = props.xs.filter(row => row.on).length
+        return <p>{count}{row.on}</p>
+      }
+    `)
+    expect(inline('count')).toBe('props.xs.filter(row => row.on).length')
+  })
+
   const source = `
     'use client'
     import { createSignal, useContext, createContext } from '@barefootjs/client'

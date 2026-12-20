@@ -16,7 +16,7 @@
  */
 
 import { collectContextConsumers, lookupLiteralConst, resolveStaticConstBinding } from '../augment-inherited-props.ts'
-import { freeIdentifiers, inlineBinding, mapParsedExpr, parseExpression, stringifyParsedExpr, type ParsedExpr } from '../expression-parser.ts'
+import { freeIdentifiers, inlineBinding, isFilterCount, mapParsedExpr, parseExpression, stringifyParsedExpr, type ParsedExpr } from '../expression-parser.ts'
 import type { ConstantInfo, ExpressionAttr, IRMetadata, ParamInfo } from '../types.ts'
 import { componentBindings } from '../relocate.ts'
 import { evaluateRenderLiteral, evaluateStaticLiteral } from '../static-literal.ts'
@@ -588,8 +588,13 @@ function inlinableInitializer(name: string, ctx: ComputedConstContext): ParsedEx
  */
 function isPlainComputedConst(constant: ConstantInfo, init: ParsedExpr): boolean {
   if (!hasStableRenderValue(constant)) return false
-  if (constant.isJsx || constant.isJsxFunction || constant.containsArrow || constant.isFunctionValue) return false
+  if (constant.isJsx || constant.isJsxFunction || constant.isFunctionValue) return false
+  if (constant.containsArrow && (constant.isModule || !isFilterCount(init))) return false
   if (constant.systemConstructKind) return false
+  return isComputedValue(init)
+}
+
+function isComputedValue(init: ParsedExpr): boolean {
   if (init.kind === 'call' && init.callee.kind === 'identifier' && init.callee.name === 'useContext') return false
   return init.kind !== 'object-literal' && init.kind !== 'array-literal' && init.kind !== 'unsupported'
 }

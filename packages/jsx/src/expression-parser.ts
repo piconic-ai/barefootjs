@@ -913,6 +913,12 @@ export function asCallbackMethodCall(expr: ParsedExpr): {
   return { method: expr.callee.property, object: expr.callee.object, arrow, args: expr.args.slice(1) }
 }
 
+/** A scalar count computed by filtering an array with an inline callback. */
+export function isFilterCount(expr: ParsedExpr | undefined): boolean {
+  return expr?.kind === 'member' && !expr.computed && expr.property === 'length' &&
+    asCallbackMethodCall(expr.object)?.method === 'filter'
+}
+
 /**
  * Resolve a non-computed object-literal property key to its string name.
  * Identifier / string / numeric names resolve to their text; a computed

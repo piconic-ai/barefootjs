@@ -11,7 +11,7 @@
  */
 
 import ts from 'typescript'
-import type { Scope, BindingKind, IRMetadata } from './types.ts'
+import type { Scope, BindingKind, IRMetadata, ParamInfo } from './types.ts'
 import { isVisibleIn } from './types.ts'
 import type { AnalyzerContext } from './analyzer-context.ts'
 import { PROPS_PARAM } from './ir-to-client-js/utils.ts'
@@ -24,7 +24,7 @@ import type {
 import { ARRAY_METHOD_NAMES, tsNodeToParsedExpr, type ParsedExpr } from './expression-parser.ts'
 import { prepareLoweringMatchers, type LoweringMatcher } from './lowering-registry.ts'
 import { identifierPattern } from './identifier-pattern.ts'
-import { isAppliedZeroParamArrow } from './applied-arrow.ts'
+import { isAppliedZeroParamArrow, isRepeatableBody } from './applied-arrow.ts'
 
 export interface RelocateEnv {
   /**
@@ -90,6 +90,8 @@ export interface RelocateEnv {
    * in `templatePrimitives`. Returning true marks the call as accepted.
    */
   acceptsTemplateCall?: TemplateCallAcceptor
+  /** Typed props available when checking a constant for the JS client template. */
+  clientTemplateProps?: readonly ParamInfo[]
   /**
    * Component-scope locals already classified as inlinable into template
    * scope (#3513), filled in declaration order by `computeInlinability`. A
@@ -458,6 +460,10 @@ export function isInlinableInTemplate(
   const valueNode = parseExpressionNode(value)
   const r = relocate(value, valueNode, 'init', 'template', env)
   if (!r.ok) return { ok: false, rewrittenValue: r.text, decisions: r.decisions }
+  const filter = env.clientTemplateProps && filterCountCall(valueNode)
+  if (filter && !isClientTemplateValueCall(filter, env)) {
+    return { ok: false, rewrittenValue: r.text, decisions: r.decisions }
+  }
 
   if (valueNode) {
     if (hasCallWithBridgedArg(valueNode, r.decisions, env)) {
@@ -481,6 +487,17 @@ export function isInlinableInTemplate(
   }
 
   return { ok: true, rewrittenValue: r.text, decisions: r.decisions }
+}
+
+/** The callback call in an inline filter count, which needs a repeatability check even without bridged arguments. */
+function filterCountCall(value: ts.Expression | null): ts.CallExpression | null {
+  if (!value) return null
+  const member = unwrapParens(value)
+  if (!ts.isPropertyAccessExpression(member) || member.name.text !== 'length') return null
+  const call = unwrapParens(member.expression)
+  if (!ts.isCallExpression(call) || methodCallParts(call)?.[1] !== 'filter' || call.arguments.length === 0) return null
+  const callback = unwrapParens(call.arguments[0])
+  return ts.isArrowFunction(callback) || ts.isFunctionExpression(callback) ? call : null
 }
 
 /**
@@ -670,6 +687,48 @@ function isPureBuiltinCall(call: ts.CallExpression, env: RelocateEnv): boolean {
   return ENV_READER_METHODS.has(method) && isEnvGetterCall(receiver, env)
 }
 
+/** Read the type of a prop used as a method receiver in a constant. */
+function clientTemplateProp(node: ts.Expression, env: RelocateEnv): ParamInfo | undefined {
+  const value = unwrapParens(node)
+  if (ts.isIdentifier(value) && env.propsForLift.has(value.text)) {
+    return env.clientTemplateProps?.find(prop => prop.name === value.text)
+  }
+  if (!ts.isPropertyAccessExpression(value)) return
+  const receiver = unwrapParens(value.expression)
+  if (!ts.isIdentifier(receiver) || receiver.text !== env.propsObjectName || env.bindings.get(receiver.text) !== 'prop') return
+  return env.clientTemplateProps?.find(prop => (prop.sourceName ?? prop.name) === value.name.text)
+}
+
+function isClientTemplateString(node: ts.Expression, env: RelocateEnv): boolean {
+  const value = unwrapParens(node)
+  if (ts.isStringLiteralLike(value)) return true
+  if (ts.isBinaryExpression(value) && value.operatorToken.kind === ts.SyntaxKind.QuestionQuestionToken) {
+    return isClientTemplateString(value.left, env) && isClientTemplateString(value.right, env)
+  }
+  return clientTemplateProp(value, env)?.type.primitive === 'string'
+}
+
+/** Read-only JS methods whose results the client template can compute itself. */
+function isClientTemplateValueCall(call: ts.CallExpression, env: RelocateEnv): boolean {
+  if (!env.clientTemplateProps) return false
+  const parts = methodCallParts(call)
+  if (!parts) return false
+  const [receiver, method] = parts
+  if (method === 'max' && ts.isIdentifier(receiver) && receiver.text === 'Math' && !env.bindings.has('Math')) {
+    return call.arguments.every(isRepeatableBody)
+  }
+  if (method === 'toUpperCase') return call.arguments.length === 0 && isClientTemplateString(receiver, env)
+  return method === 'filter' && clientTemplateProp(receiver, env)?.type.kind === 'array' &&
+    isRepeatableFilter(call.arguments)
+}
+
+function isRepeatableFilter(args: readonly ts.Expression[]): boolean {
+  if (args.length !== 1) return false
+  const callback = unwrapParens(args[0])
+  return ts.isArrowFunction(callback) && callback.modifiers === undefined && !ts.isBlock(callback.body) &&
+    callback.parameters.every(param => ts.isIdentifier(param.name) && !param.initializer) && isRepeatableBody(callback.body)
+}
+
 /**
  * Whether `env`'s adapter promises it can render this call in template
  * scope. Three independent acceptance paths, any of which is sufficient:
@@ -776,7 +835,8 @@ function isCallAcceptedByAdapter(
  * callee and check the body's own reads, and `relocate` resolves them.
  */
 function isTemplateSafeCall(call: ts.CallExpression, env: RelocateEnv): boolean {
-  return isAppliedZeroParamArrow(call) || isPureBuiltinCall(call, env) || isCallAcceptedByAdapter(call, env)
+  return isAppliedZeroParamArrow(call) || isPureBuiltinCall(call, env) ||
+    isCallAcceptedByAdapter(call, env) || isClientTemplateValueCall(call, env)
 }
 
 /**
@@ -785,7 +845,7 @@ function isTemplateSafeCall(call: ts.CallExpression, env: RelocateEnv): boolean 
  * isn't a parseable expression — caller falls back to a string-only
  * decision in that case.
  */
-function parseExpressionNode(text: string): ts.Node | null {
+function parseExpressionNode(text: string): ts.Expression | null {
   try {
     const sf = ts.createSourceFile(
       '__inline_check__.ts',

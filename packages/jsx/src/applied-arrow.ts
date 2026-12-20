@@ -116,7 +116,7 @@ function readsEnclosingFunction(node: ts.Node): boolean {
  * Each node is visited once: an accepted call's verdict already covers its
  * body, so the walk does not descend into it again.
  */
-function isRepeatableBody(node: ts.Node): boolean {
+export function isRepeatableBody(node: ts.Node): boolean {
   if (ts.isNewExpression(node) || ts.isTaggedTemplateExpression(node)) return false
   if (ts.isJsxElement(node) || ts.isJsxSelfClosingElement(node) || ts.isJsxFragment(node)) return false
   if (isWrite(node) || readsEnclosingFunction(node)) return false
