@@ -877,6 +877,7 @@ import { fixture as stringIndexNonFinite } from './string-index-non-finite'
 import { fixture as booleanAttrLiterals } from './boolean-attr-literals'
 import { fixture as camelcaseAttributes } from './camelcase-attributes'
 import { fixture as staticAttrEscape } from './static-attr-escape'
+import { fixture as svgAttributeNames } from './svg-attribute-names'
 import { fixture as svgIcon } from './svg-icon'
 import { fixture as customElementTag } from './custom-element-tag'
 import { fixture as customElementChildLoopRow } from './custom-element-child-loop-row'
@@ -2962,6 +2963,7 @@ export const jsxFixtures: JSXFixture[] = [
   jsxPropNestedComponentForwarded,
   jsxPropLoopRow,
   staticChildQuotedKeys,
+  svgAttributeNames,
   svgIcon,
   customElementTag,
   customElementChildLoopRow,

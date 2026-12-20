@@ -240,25 +240,16 @@ export const CSR_SKIP_FIXTURES: ReadonlySet<string> = new Set([
   'spread-closed-rest-then-bag-renamed-key',
   // Open bags reach their elements only through `applyRestAttrs`; these
   // fixtures pin the SSR contract.
-  // The harness now mounts the fixture's `componentName` (the #1467
-  // multi-export class — `__lastComponent` rendering the last demo export
-  // instead of the pinned basic demo — is gone; radio-group, tabs, dialog,
-  // popover, tooltip, kbd and reactive-props pass). What still diverges in
-  // these demos is their icon markup: the CSR template emits the SVG
-  // `viewBox` attribute as `view-box` (camelCase SVG attribute kebab-cased
-  // on the client-built DOM) where SSR keeps `viewBox`. data-table also
-  // hits the default-prop gap below.
-  'accordion',
+  // Legacy demo skips: select, dropdown-menu and combobox render portal
+  // markup differently in the CSR harness.
   'select',
   'dropdown-menu',
   'combobox',
-  'command',
   // `pagination`: the pinned export IS last, but `{ className = '', ...props }`
   // destructure defaults aren't applied at template-eval, so CSR emits literal
   // `undefined` class tokens — the `renderToTest` default-prop limitation
   // (CLAUDE.md).
   'pagination',
-  'data-table',
   // `bf-region` is emitted by the adapters' SSR `renderElement`; the CSR
   // template path deliberately omits it — client-built-DOM markers belong to
   // the deferred runtime region work (spec/router.md), not this lowering
@@ -450,7 +441,6 @@ export const CSR_RENDER_DIVERGENCES: Readonly<Record<string, { limitation: strin
   'module-let-pushed-array-loop': { limitation: 'csr-module-initialization-write' },
   'module-let-reassigned-array-loop': { limitation: 'csr-module-initialization-write' },
   'combobox-form-demo': { limitation: 'block-memo-local-mutation' },
-  'data-table-filtering-demo': { limitation: 'module-const-array-method-call' },
   'select-form-demo': { limitation: 'block-memo-local-mutation' },
   'server-value-component-const-date-day': { limitation: 'constructed-date-member' },
   'server-value-component-const-date-month': { limitation: 'constructed-date-member' },

@@ -36299,23 +36299,6 @@
         "xslate"
       ]
     },
-    "module-const-array-method-call": {
-      "title": "A method call on a module array-literal const",
-      "kind": "silent",
-      "given": "a module-scope array literal const with a method called on it in a template position (`const QS = ['a', 'b']`, `QS.join('-')`, `QS.includes('a')`)",
-      "expected": "the method's result (`'a-b'`, `true`)",
-      "actual": "renders an empty or incorrect result, or fails the render, since the call reads the const as a template variable the backend does not bind",
-      "fixtures": [
-        "data-table-filtering-demo"
-      ],
-      "adapters": [
-        "hono",
-        "erb",
-        "go-template",
-        "mojolicious",
-        "xslate"
-      ]
-    },
     "module-let-reassigned-const-read": {
       "title": "Markup reads a module value changed during module initialization",
       "kind": "refusal",

@@ -300,13 +300,6 @@ describe('e2e quarantine citations', () => {
   // list than expected goes red instead of publishing silently.
   const moduleWriteRefusals = ['blade', 'erb', 'go-template', 'jinja', 'minijinja', 'mojolicious', 'pebble', 'twig', 'xslate']
   const FIXTURE_ROW_EXCLUSIONS: Readonly<Record<string, Readonly<Record<string, readonly string[]>>>> = {
-    // These adapters refuse data-table-filtering-demo with BF101 (the derived
-    // filter predicate) before the module array method call is reached, so
-    // only the CSR render difference of that row cites this limitation for
-    // the rest.
-    'module-const-array-method-call': {
-      'data-table-filtering-demo': ['blade', 'jinja', 'minijinja', 'pebble', 'twig'],
-    },
     'csr-module-initialization-write': {
       'module-let-pushed-array-loop': moduleWriteRefusals,
       'module-let-reassigned-array-loop': moduleWriteRefusals,
