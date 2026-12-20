@@ -185,7 +185,10 @@ function checkWriters(
       errors.push(error)
     },
   }
-  if (!isServerComponent(ir)) refuseInitReadsAfterWrite(check)
+  if (!isServerComponent(ir)) {
+    if (defaults) refuseDisorderedDefaultReads(check, others)
+    else refuseInitReadsAfterWrite(check)
+  }
   refuseMarkupReads(check)
   refuseServerReadDeclarations(check)
 }
@@ -198,13 +201,64 @@ function refuseInitReadsAfterWrite({ eager, writtenReads, refuse, mapLocation }:
   for (const declaration of eager) {
     for (const { name, writer, affected, uses } of writtenReads(declaration)) {
       if (!affected || !computedTooEarly(writer, uses)) continue
-      const loc = mapLocation(writer.statement.loc)
-      // Init can run the assignment inside its own default. A template
-      // that reads that default's result is checked separately.
-      if (writer.fromDefault && sameWriteLocation(declaration.loc, writer.statement.loc)) continue
-      refuse(name, writer.fromDefault ? defaultWriteError(name, loc) : initReadError(name, declaration, loc))
+      refuse(name, initReadError(name, declaration, mapLocation(writer.statement.loc)))
     }
   }
+}
+
+/**
+ * Defaults can already run in init's declaration phase. Compare the order
+ * that phase actually emits with source order, including writers dropped
+ * from init or left in a prop fallback that is evaluated at its use site.
+ */
+function refuseDisorderedDefaultReads(check: Check, others: Others): void {
+  const { ir, eager, refuse, mapLocation } = check
+  const init = ir.metadata.clientAnalysis?.defaultWriteInit
+  if (!init) return
+  const order = new Map(init.order.map((name, index) => [name, index]))
+  for (const write of ir.metadata.destructureDefaultWrites ?? []) {
+    if (disordersDefaultRead(write, eager, order, init.usedNames, others, ir.metadata.propsObjectName ?? null)) {
+      refuse(write.name, defaultWriteError(write.name, mapLocation(write.loc)))
+    }
+  }
+}
+
+function disordersDefaultRead(
+  write: DestructureDefaultWrite,
+  eager: readonly EagerDeclaration[],
+  order: ReadonlyMap<string, number>,
+  usedNames: ReadonlySet<string>,
+  others: Others,
+  propsObject: string | null,
+): boolean {
+  const writerIndex = order.get(write.initializerName)
+  if (defaultWriteCannotRun(write, writerIndex, order, usedNames)) return true
+  const writers = defaultWriters([write])
+  for (const declaration of eager) {
+    if (sameWriteLocation(declaration.loc, write.loc)) continue
+    const index = order.get(declaration.name)
+    // A parameter default inlined at a use site runs after the eager locals.
+    if (index === undefined && (propsObject !== null || !usedNames.has(declaration.name))) continue
+    const observesWrite = writerIndex !== undefined && (index ?? Infinity) > writerIndex
+    if (isAfter(declaration.loc, write.loc) === observesWrite) continue
+    if (writtenReadsOf(declaration, writers, others, propsObject).some(read => computedTooEarly(read.writer, read.uses))) return true
+  }
+  return false
+}
+
+function defaultWriteCannotRun(
+  write: DestructureDefaultWrite,
+  writerIndex: number | undefined,
+  order: ReadonlyMap<string, number>,
+  usedNames: ReadonlySet<string>,
+): boolean {
+  if (writerIndex === undefined) {
+    // The target can be read directly after init, or the assigning default
+    // can run as an inline fallback against a binding init never declared.
+    return usedNames.has(write.name) || usedNames.has(write.initializerName)
+  }
+  const targetIndex = order.get(write.name)
+  return targetIndex === undefined || targetIndex >= writerIndex
 }
 
 /** The markup's own reads, and those of the functions it calls: evaluated after every statement. */

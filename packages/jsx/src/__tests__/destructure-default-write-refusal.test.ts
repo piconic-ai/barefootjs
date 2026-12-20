@@ -88,3 +88,107 @@ test('accepts a parameter default that reads the original value before the assig
     }
   `)).toEqual([])
 })
+
+test.each([
+  ['client slot', 'return <p>{/* @client */ c}</p>'],
+  ['event snapshot', 'const saved = a; return <button onClick={() => console.log(saved)}>Read</button>'],
+  ['effect', 'createEffect(() => console.log(c)); return <p>Ready</p>'],
+])('accepts an ordered default write observed by a %s', (_name, body) => {
+  expect(errorsOf(`
+    'use client'
+    import { createEffect } from '@barefootjs/client'
+    export function Defaults(props: { a?: number; b?: number; c?: number }) {
+      let { a = 1, b = (a = 2), c = a } = props
+      ${body}
+    }
+  `)).toEqual([])
+})
+
+test.each([
+  ['arrow', 'const assign = () => (a = 2)'],
+  ['unreassigned let arrow', 'let assign = (() => (a = 2))'],
+  ['function declaration', 'function assign() { a = 2; return a }'],
+])('refuses a server read after a default calls a local %s', (_name, helper) => {
+  const errors = errorsOf(`
+    'use client'
+    export function Defaults(props: { a?: number; b?: number; c?: number }) {
+      ${helper}
+      let { a = 1, b = assign(), c = a } = props
+      return <p>{c}</p>
+    }
+  `)
+  expect(errors).toContainEqual(expect.objectContaining({
+    code: 'BF101',
+    message: expect.stringContaining("A destructuring default writes 'a'"),
+  }))
+})
+
+test('refuses a client snapshot whose writer sorts after it', () => {
+  const errors = errorsOf(`
+    'use client'
+    export function Defaults(props: { a?: number; b?: number }) {
+      let { a = 1, b = (a = value()) } = props
+      const saved = a
+      function value() { return a + 1 }
+      return <button onClick={() => console.log(saved)}>Read</button>
+    }
+  `)
+  expect(errors).toContainEqual(expect.objectContaining({
+    code: 'BF101',
+    message: expect.stringContaining("A destructuring default writes 'a'"),
+  }))
+})
+
+test.each([
+  ['a module helper', 'let a = 0; function assign() { return (a = 2) }', '', 'assign()'],
+  ['an alias', '', 'const write = () => (a = 2); const assign = write', 'assign()'],
+  ['a shadowed helper', '', 'const assign = () => (a = 2)', '((assign: () => number) => assign())(() => 0)'],
+  ['a shadowed target', '', 'const assign = (a = 0) => (a = 2)', 'assign()'],
+])('does not attribute writes through %s to the pattern', (_name, module, helper, call) => {
+  expect(errorsOf(`
+    'use client'
+    ${module}
+    export function Defaults(props: { a?: number; b?: number; c?: number }) {
+      ${helper}
+      let { a = 1, b = ${call}, c = a } = props
+      return <p>{c}</p>
+    }
+  `)).toEqual([])
+})
+
+test.each(['b', 'c', 'saved'])('refuses a client read of %s when the parameter write does not run in init', value => {
+  const errors = errorsOf(`
+    'use client'
+    export function Defaults({ a = 1, b = (a = 2), c = a }: { a?: number; b?: number; c?: number }) {
+      const saved = c
+      return <p>{/* @client */ ${value}}</p>
+    }
+  `)
+  expect(errors).toContainEqual(expect.objectContaining({
+    code: 'BF101',
+    message: expect.stringContaining("A destructuring default writes 'a'"),
+  }))
+})
+
+test('accepts an inline parameter default that reads before the omitted write', () => {
+  expect(errorsOf(`
+    'use client'
+    export function Defaults({ a = 1, c = a, b = (a = 2) }: { a?: number; b?: number; c?: number }) {
+      return <p>{/* @client */ c}</p>
+    }
+  `)).toEqual([])
+})
+
+test.each([
+  ['a later client default', '<p>{/* @client */ c}</p>'],
+  ['a shadowed loop read', '<p>{[0].map(c => <b key={c}>{c}</b>)}</p>'],
+])('preserves the helper default order with %s', (_name, markup) => {
+  expect(errorsOf(`
+    'use client'
+    export function Defaults(props: { a?: number; b?: number; c?: number }) {
+      const assign = () => (a = 2)
+      let { a = 1, b = assign(), c = a } = props
+      return ${markup}
+    }
+  `)).toEqual([])
+})

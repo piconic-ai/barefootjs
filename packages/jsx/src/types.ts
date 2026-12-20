@@ -2985,6 +2985,9 @@ export interface TypeDefinition {
 
 export interface DestructureDefaultWrite {
   name: string
+  initializerName: string
+  /** Source order of the local declarations emitted from a body pattern. */
+  bodyBindings?: readonly string[]
   loc: SourceLocation
   /** Start of a body pattern whose split defaults can lose this binding's original value. */
   bodyPatternStart?: SourceLocation
@@ -3236,6 +3239,8 @@ export interface PropUsage {
 
 export interface ClientAnalysis {
   needsInit: boolean
+  /** Eager local bindings in emitted order, when a destructuring default writes a binding. */
+  defaultWriteInit?: { order: string[]; usedNames: ReadonlySet<string> }
   usedProps: string[]
   /**
    * Caller keys of a closed-type `...rest` (`restPropsExpandedKeys`) the

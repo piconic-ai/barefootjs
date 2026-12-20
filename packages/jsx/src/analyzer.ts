@@ -15,6 +15,7 @@ import type { ImportSpecifier, TypeInfo, ParamInfo, PropDefaultPart, PropDefault
 import { CALLBACK_METHODS, parseExpression, parseBlockBodyTolerant, foldBlockToExpr, tsNodeToParsedExpr, stringifyParsedExpr, type ParsedExpr } from './expression-parser.ts'
 import type { CallbackBodyAcceptor } from './adapters/interface.ts'
 import { collectAssignmentTargets, rewriteBarePropRefs, splitScopedValueRefs } from './prop-rewrite.ts'
+import { destructureDefaultWrites } from './destructure-default-writes.ts'
 import { isEventHandlerName } from './event-handler-name.ts'
 import { generatedPrefixSpellingSet } from './generated-name-spellings.ts'
 import { buildPropAliasMap, coalesceDefaultText, livePropReadExpr, propReadBase, resolveBodyPropAliases, signalPropSeed, templatePropReadParams, templatePropReads } from './props-binding.ts'
@@ -3824,19 +3825,21 @@ function recordDestructureDefaultWrites(
   ctx: AnalyzerContext,
 ): void {
   if (earlier.size === 0) return
-  const names = new Set(
-    collectAssignmentTargets(initializer, new Set(earlier.keys()))
-      .filter(id => runsInPlace(id, initializer))
-      .map(id => id.text),
-  )
+  const names = destructureDefaultWrites(initializer, new Set(earlier.keys()), ctx.componentBodyBlock)
   if (names.size === 0) return
-  const pattern = initializer.parent.parent
+  const binding = initializer.parent
+  if (!ts.isBindingElement(binding) || !ts.isIdentifier(binding.name)) return
+  const pattern = binding.parent
   const bodyPatternStart = ts.isVariableDeclaration(pattern.parent)
     ? getSourceLocation(pattern, ctx.sourceFile, ctx.filePath)
     : undefined
+  const bodyBindings = bodyPatternStart && pattern.elements.flatMap(element =>
+    ts.isBindingElement(element) && ts.isIdentifier(element.name) ? [element.name.text] : [],
+  )
   for (const name of names) {
     (ctx.destructureDefaultWrites ??= []).push({
-      name, loc, bodyPatternStart: earlier.get(name)?.defaultValue !== undefined ? bodyPatternStart : undefined,
+      name, loc, initializerName: binding.name.text, bodyBindings,
+      bodyPatternStart: earlier.get(name)?.defaultValue !== undefined ? bodyPatternStart : undefined,
     })
   }
 }

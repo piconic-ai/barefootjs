@@ -14,7 +14,8 @@ import type {
 import { collectElements, computeLoopSiblingOffsets } from './collect-elements.ts'
 import { generateInitFunction } from './generate-init.ts'
 import { buildReferencesGraph, graphUsedIdentifiers } from './build-references.ts'
-import { addConstantPropRefsToSet, classifyLocalDeclarations } from './init-declarations.ts'
+import { extractedChildrenProp, writtenPropLocals } from './phases/props-extraction.ts'
+import { addConstantPropRefsToSet, classifyLocalDeclarations, orderInitDeclarations } from './init-declarations.ts'
 import { canGenerateStaticTemplate, irToComponentTemplate, generateCsrTemplate } from './html-template.ts'
 import { templateBindingPlan } from './template-const-bindings.ts'
 import { markupSlotIdsOf } from './markup-slots.ts'
@@ -226,11 +227,28 @@ export function analyzeClientNeeds(ir: ComponentIR): ClientAnalysis {
 
   return {
     needsInit: true,
+    ...(ir.metadata.destructureDefaultWrites?.length && {
+      defaultWriteInit: { order: defaultWriteInitOrder(ctx, graph), usedNames: usedIdentifiers },
+    }),
     usedProps: [...neededProps],
     usedRestKeys: usedRestKeys(ir, usedIdentifiers),
     readsCallerBag: spreadsCallerBag(ir.root),
     liveOnlyProps: computeLiveOnlyProps(ir, neededProps),
   }
+}
+
+function defaultWriteInitOrder(
+  ctx: ClientJsContext, graph: ReturnType<typeof buildReferencesGraph>,
+): string[] {
+  const classification = classifyLocalDeclarations(ctx, graph)
+  const names = writtenPropLocals(ctx).map(p => p.name)
+  const children = extractedChildrenProp(ctx, classification.neededProps)
+  if (children) names.push(children.name)
+  for (const decl of orderInitDeclarations(ctx, classification, graph)) {
+    if (decl.kind === 'function') continue
+    names.push(decl.kind === 'signal' ? decl.info.getter : decl.info.name)
+  }
+  return names
 }
 
 /**
@@ -290,6 +308,7 @@ function createContext(
     effects: ir.metadata.effects,
     onMounts: ir.metadata.onMounts,
     initStatements: ir.metadata.initStatements ?? [],
+    destructureDefaultWrites: ir.metadata.destructureDefaultWrites,
     localFunctions: view.localFunctions,
     localConstants: view.localConstants,
     moduleScopeReplica: view.replica,
