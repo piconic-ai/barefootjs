@@ -4,7 +4,7 @@
  * Generates client-side JavaScript from Pure IR for hydration.
  */
 
-import type { AttrValue, ClientAnalysis, ComponentIR, IRNode } from '../types.ts'
+import type { AttrValue, ClientAnalysis, ClientInitDeclaration, ComponentIR, IRNode } from '../types.ts'
 import { walkIR } from './walker.ts'
 import type { ClientJsContext } from './types.ts'
 import type {
@@ -16,6 +16,7 @@ import { generateInitFunction } from './generate-init.ts'
 import { buildReferencesGraph, graphUsedIdentifiers } from './build-references.ts'
 import { extractedChildrenProp, writtenPropLocals } from './phases/props-extraction.ts'
 import { addConstantPropRefsToSet, classifyLocalDeclarations, orderInitDeclarations } from './init-declarations.ts'
+import { referencedIdentifiers } from './declaration-sort.ts'
 import { canGenerateStaticTemplate, irToComponentTemplate, generateCsrTemplate } from './html-template.ts'
 import { templateBindingPlan } from './template-const-bindings.ts'
 import { markupSlotIdsOf } from './markup-slots.ts'
@@ -228,7 +229,7 @@ export function analyzeClientNeeds(ir: ComponentIR): ClientAnalysis {
   return {
     needsInit: true,
     ...(ir.metadata.destructureDefaultWrites?.length && {
-      defaultWriteInit: { order: defaultWriteInitOrder(ctx, graph), usedNames: usedIdentifiers },
+      defaultWriteInit: defaultWriteInitOrder(ctx, graph, usedIdentifiers),
     }),
     usedProps: [...neededProps],
     usedRestKeys: usedRestKeys(ir, usedIdentifiers),
@@ -239,16 +240,25 @@ export function analyzeClientNeeds(ir: ComponentIR): ClientAnalysis {
 
 function defaultWriteInitOrder(
   ctx: ClientJsContext, graph: ReturnType<typeof buildReferencesGraph>,
-): string[] {
+  usedNames: ReadonlySet<string>,
+): NonNullable<ClientAnalysis['defaultWriteInit']> {
   const classification = classifyLocalDeclarations(ctx, graph)
-  const names = writtenPropLocals(ctx).map(p => p.name)
+  const declarations = new Map<string, ClientInitDeclaration>()
+  const order = writtenPropLocals(ctx).map(p => p.name)
   const children = extractedChildrenProp(ctx, classification.neededProps)
-  if (children) names.push(children.name)
+  if (children) order.push(children.name)
   for (const decl of orderInitDeclarations(ctx, classification, graph)) {
-    if (decl.kind === 'function') continue
-    names.push(decl.kind === 'signal' ? decl.info.getter : decl.info.name)
+    const name = decl.kind === 'signal' ? decl.info.getter : decl.info.name
+    order.push(name)
+    const callable = decl.kind === 'function' || (decl.kind === 'constant' && decl.info.isFunctionValue === true)
+    const references = referencedIdentifiers(decl, graph)
+    const uses = decl.kind === 'constant' && !callable ? decl.info.valueUses : undefined
+    const eagerReferences = uses && new Set([...uses].filter(([, kinds]) =>
+      kinds.size > 1 || !kinds.has('deferred'),
+    ).map(([name]) => name))
+    declarations.set(name, { callable, references, eagerReferences })
   }
-  return names
+  return { order, declarations, usedNames }
 }
 
 /**

@@ -192,3 +192,49 @@ test.each([
     }
   `)).toEqual([])
 })
+
+test.each([
+  ['a direct call', 'value()', '', ''],
+  ['a transitive call', 'read()', '', 'function read() { return value() }'],
+  ['an alias', 'read()', 'const read = value', ''],
+  ['a function expression', 'read()', 'const read = function () { return value() }', ''],
+  ['a callback argument', '((fn: () => number) => fn())(value)', '', ''],
+  ['an object member', 'box.read()', 'const box = { read: () => value() }', ''],
+])('refuses a writing default when %s reaches a helper emitted too late', (_name, call, before, after) => {
+  const errors = errorsOf(`
+    'use client'
+    export function Defaults(props: { a?: number; b?: number; c?: number; flag?: boolean }) {
+      ${before}
+      let { a = 1, b = (a = ${call}), c = a } = props
+      ${after}
+      function value() { return props.flag ? c : 2 }
+      return <p>{/* @client */ c}</p>
+    }
+  `)
+  expect(errors).toContainEqual(expect.objectContaining({
+    code: 'BF101',
+    message: expect.stringContaining("A destructuring default writes 'a'"),
+  }))
+})
+
+test('accepts a default that stores a closure without reading its helper in init', () => {
+  expect(errorsOf(`
+    'use client'
+    export function Defaults(props: { a?: number; b?: () => number; c?: number; flag?: boolean }) {
+      let { a = 1, b = (a = 2, () => value()), c = a } = props
+      function value() { return props.flag ? c : 2 }
+      return <p>{/* @client */ c}</p>
+    }
+  `)).toEqual([])
+})
+
+test('accepts a writing default when dependency ordering puts the later helper before the call', () => {
+  expect(errorsOf(`
+    'use client'
+    export function Defaults(props: { a?: number; b?: number; c?: number; flag?: boolean }) {
+      let { a = 1, b = (a = value()), c = a } = props
+      function value() { return props.flag ? a : 2 }
+      return <p>{/* @client */ c}</p>
+    }
+  `)).toEqual([])
+})

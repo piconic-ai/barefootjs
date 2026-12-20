@@ -3836,9 +3836,10 @@ function recordDestructureDefaultWrites(
   const bodyBindings = bodyPatternStart && pattern.elements.flatMap(element =>
     ts.isBindingElement(element) && ts.isIdentifier(element.name) ? [element.name.text] : [],
   )
+  const initializerUses = classifyValueUses(initializer) ?? new Map()
   for (const name of names) {
     (ctx.destructureDefaultWrites ??= []).push({
-      name, loc, initializerName: binding.name.text, bodyBindings,
+      name, loc, initializerName: binding.name.text, bodyBindings, initializerUses,
       bodyPatternStart: earlier.get(name)?.defaultValue !== undefined ? bodyPatternStart : undefined,
     })
   }

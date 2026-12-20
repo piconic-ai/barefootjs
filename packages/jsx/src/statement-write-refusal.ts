@@ -79,7 +79,7 @@ import type { AnalyzerContext } from './analyzer-context.ts'
 import { localBindings, type LocalBindingResolver } from './local-call-body.ts'
 import { isServerComponent } from './server-component.ts'
 import { walkServerReads } from './server-read-walk.ts'
-import type { CompilerError, ComponentIR, DestructureDefaultWrite, InitStatementInfo, IRMetadata, SourceLocation, TypeInfo } from './types.ts'
+import type { ClientInitDeclaration, CompilerError, ComponentIR, DestructureDefaultWrite, InitStatementInfo, IRMetadata, SourceLocation, TypeInfo } from './types.ts'
 import type { ValueUse } from './value-uses.ts'
 
 /** What the body's statements write to one binding. */
@@ -134,6 +134,12 @@ interface WrittenRead {
   affected: boolean
   /** How evaluating the declaration uses the binding. */
   uses: ReadonlySet<ValueUse>
+}
+
+interface DefaultWriteInit {
+  order: ReadonlyMap<string, number>
+  usedNames: ReadonlySet<string>
+  declarations: ReadonlyMap<string, ClientInitDeclaration>
 }
 
 /** Record BF101 when a read depends on a write that emission cannot preserve. */
@@ -215,9 +221,9 @@ function refuseDisorderedDefaultReads(check: Check, others: Others): void {
   const { ir, eager, refuse, mapLocation } = check
   const init = ir.metadata.clientAnalysis?.defaultWriteInit
   if (!init) return
-  const order = new Map(init.order.map((name, index) => [name, index]))
+  const positions = { ...init, order: new Map(init.order.map((name, index) => [name, index])) }
   for (const write of ir.metadata.destructureDefaultWrites ?? []) {
-    if (disordersDefaultRead(write, eager, order, init.usedNames, others, ir.metadata.propsObjectName ?? null)) {
+    if (disordersDefaultRead(write, eager, positions, others, ir.metadata.propsObjectName ?? null)) {
       refuse(write.name, defaultWriteError(write.name, mapLocation(write.loc)))
     }
   }
@@ -226,13 +232,13 @@ function refuseDisorderedDefaultReads(check: Check, others: Others): void {
 function disordersDefaultRead(
   write: DestructureDefaultWrite,
   eager: readonly EagerDeclaration[],
-  order: ReadonlyMap<string, number>,
-  usedNames: ReadonlySet<string>,
+  init: DefaultWriteInit,
   others: Others,
   propsObject: string | null,
 ): boolean {
+  const { order, usedNames } = init
   const writerIndex = order.get(write.initializerName)
-  if (defaultWriteCannotRun(write, writerIndex, order, usedNames)) return true
+  if (defaultWriteCannotRun(write, writerIndex, init)) return true
   const writers = defaultWriters([write])
   for (const declaration of eager) {
     if (sameWriteLocation(declaration.loc, write.loc)) continue
@@ -249,16 +255,35 @@ function disordersDefaultRead(
 function defaultWriteCannotRun(
   write: DestructureDefaultWrite,
   writerIndex: number | undefined,
-  order: ReadonlyMap<string, number>,
-  usedNames: ReadonlySet<string>,
+  init: DefaultWriteInit,
 ): boolean {
+  const { order, usedNames } = init
   if (writerIndex === undefined) {
     // The target can be read directly after init, or the assigning default
     // can run as an inline fallback against a binding init never declared.
     return usedNames.has(write.name) || usedNames.has(write.initializerName)
   }
   const targetIndex = order.get(write.name)
-  return targetIndex === undefined || targetIndex >= writerIndex
+  if (targetIndex === undefined || targetIndex >= writerIndex) return true
+  return hasLateDefaultHelper(write, writerIndex, init)
+}
+
+/** Follow the init plan's dependencies, including helpers held by other locals. */
+function hasLateDefaultHelper(write: DestructureDefaultWrite, writerIndex: number, { order, declarations }: DefaultWriteInit): boolean {
+  const pending = new Set([write.initializerName])
+  for (const name of pending) {
+    const declaration = declarations.get(name)
+    if (!declaration) continue
+    for (const reference of declaration.references) {
+      if (name === write.initializerName && !hasAny(write.initializerUses.get(reference) ?? new Set(), EAGER_USES)) continue
+      // An alias can read the helper before the default calls the alias.
+      const useIndex = declaration.eagerReferences?.has(reference) ? (order.get(name) ?? writerIndex) : writerIndex
+      const helperIndex = order.get(reference)
+      if (declarations.get(reference)?.callable && helperIndex !== undefined && helperIndex >= Math.min(useIndex, writerIndex)) return true
+      pending.add(reference)
+    }
+  }
+  return false
 }
 
 /** The markup's own reads, and those of the functions it calls: evaluated after every statement. */

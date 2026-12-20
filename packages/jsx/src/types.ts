@@ -2986,6 +2986,7 @@ export interface TypeDefinition {
 export interface DestructureDefaultWrite {
   name: string
   initializerName: string
+  initializerUses: ReadonlyMap<string, ReadonlySet<ValueUse>>
   /** Source order of the local declarations emitted from a body pattern. */
   bodyBindings?: readonly string[]
   loc: SourceLocation
@@ -3239,8 +3240,12 @@ export interface PropUsage {
 
 export interface ClientAnalysis {
   needsInit: boolean
-  /** Eager local bindings in emitted order, when a destructuring default writes a binding. */
-  defaultWriteInit?: { order: string[]; usedNames: ReadonlySet<string> }
+  /** Bindings available to init when a destructuring default writes a binding. */
+  defaultWriteInit?: {
+    order: string[]
+    usedNames: ReadonlySet<string>
+    declarations: ReadonlyMap<string, ClientInitDeclaration>
+  }
   usedProps: string[]
   /**
    * Caller keys of a closed-type `...rest` (`restPropsExpandedKeys`) the
@@ -3262,6 +3267,12 @@ export interface ClientAnalysis {
    * text. See `computeLiveOnlyProps` (`ir-to-client-js/index.ts`).
    */
   liveOnlyProps: Record<string, string>
+}
+
+export interface ClientInitDeclaration {
+  callable: boolean
+  references: ReadonlySet<string>
+  eagerReferences?: ReadonlySet<string>
 }
 
 // =============================================================================
