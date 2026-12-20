@@ -35,7 +35,7 @@ const SOURCE_MAP = 'map[string]interface{}'
 const SOURCE_MAP_TYPE = 'bf.SourceMap'
 export const BOXED_CONSTRUCTOR_VALUE = { kind: 'field', goType: 'interface{}' } as const
 
-function destinationGoType(destination: ConstructorDestination): string {
+export function destinationGoType(destination: ConstructorDestination): string {
   if (destination.kind === 'arithmetic') return 'float64'
   return destination.goType
 }

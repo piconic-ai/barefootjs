@@ -17,7 +17,7 @@ import type { CallbackBodyAcceptor } from './adapters/interface.ts'
 import { collectAssignmentTargets, rewriteBarePropRefs, splitScopedValueRefs } from './prop-rewrite.ts'
 import { destructureDefaultWrites } from './destructure-default-writes.ts'
 import { isEventHandlerName } from './event-handler-name.ts'
-import { generatedPrefixSpellingSet } from './generated-name-spellings.ts'
+import { clientPropsAlias, generatedPrefixSpellingSet } from './generated-name-spellings.ts'
 import { buildPropAliasMap, coalesceDefaultText, livePropReadExpr, propReadBase, resolveBodyPropAliases, signalPropSeed, templatePropReadParams, templatePropReads } from './props-binding.ts'
 import { incrementCounter } from './instrumentation.ts'
 import {
@@ -3708,9 +3708,11 @@ function getSystemConstructKind(node: ts.Node): 'createContext' | 'weakMap' | un
  * (`{ off = false, on = off }` → `(_p.on ?? (_p.off ?? false))`, #3531).
  */
 function destructuredPropTemplateRead(ctx: AnalyzerContext): (localName: string, callerKey: string) => string {
-  const reads = templatePropReads(ctx, generatedPrefixSpellingSet(ctx.sourceFile))
+  const reserved = generatedPrefixSpellingSet(ctx.sourceFile)
+  const reads = templatePropReads(ctx, reserved)
+  const propsAlias = clientPropsAlias(reserved)
   const byName = new Map(ctx.propsParams.filter(p => !p.isRest).map(p => [p.name, p]))
-  return (localName, callerKey) => reads.get(localName) ?? livePropReadExpr(byName.get(localName) ?? { name: localName, sourceName: callerKey }, undefined, false)
+  return (localName, callerKey) => reads.get(localName) ?? livePropReadExpr(byName.get(localName) ?? { name: localName, sourceName: callerKey }, undefined, false, undefined, propsAlias)
 }
 
 /**
@@ -3753,8 +3755,10 @@ interface DeferredConstTemplateValue {
  */
 function deferConstTemplateValue(constant: ConstantInfo, d: DeferredConstTemplateValue, ctx: AnalyzerContext): void {
   ctx.templatePropReadWriters.push(() => {
-    const reads = templatePropReads(ctx, generatedPrefixSpellingSet(ctx.sourceFile))
-    const read = (localName: string, callerKey: string): string => reads.get(localName) ?? propReadBase({ name: localName, sourceName: callerKey })
+    const reserved = generatedPrefixSpellingSet(ctx.sourceFile)
+    const reads = templatePropReads(ctx, reserved)
+    const propsAlias = clientPropsAlias(reserved)
+    const read = (localName: string, callerKey: string): string => reads.get(localName) ?? propReadBase({ name: localName, sourceName: callerKey }, propsAlias)
     const rewritten = rewriteBarePropRefs(d.text, d.node, d.propNames, undefined, d.propAliases, read)
     if (rewritten !== undefined) constant.templateValue = rewritten
   })

@@ -6,7 +6,7 @@ import { describe, test, expect } from 'bun:test'
 import { analyzeComponent } from '../analyzer'
 import { buildMetadata } from '../compiler'
 import { lookupLiteralConst } from '../augment-inherited-props'
-import { parseExpression, stringifyParsedExpr } from '../expression-parser'
+import { isSupported, parseExpression, serializeParsedExpr, stringifyParsedExpr } from '../expression-parser'
 import { computedConstContext, inlineComputedConsts } from '../adapters/computed-const'
 
 function inliner(source: string, shadowed: readonly string[] = [], adapterBound: readonly string[] = []) {
@@ -16,6 +16,43 @@ function inliner(source: string, shadowed: readonly string[] = [], adapterBound:
 }
 
 describe('inlineComputedConsts (#3494)', () => {
+  test('substitutes a filter count with its callback scope intact', () => {
+    const inline = inliner(`
+      export function C(props: { xs: { on: boolean }[] }) {
+        const row = { on: false }
+        const count = props.xs.filter(row => row.on).length
+        return <p>{count}{row.on}</p>
+      }
+    `)
+    expect(inline('count')).toBe('props.xs.filter(row => row.on).length')
+  })
+
+  for (const method of ['filter', 'find', 'some', 'every', 'findIndex', 'findLast', 'findLastIndex']) {
+    test.each(['async row => row.on', 'function* (row) { return row.on }'])(
+      `refuses ${method} with %s in a server value`, (callback) => {
+        const call = `props.rows.${method}(${callback})`
+        expect(isSupported(parseExpression(call))).toMatchObject({ supported: false, reason: expect.stringContaining('synchronous') })
+      },
+    )
+  }
+
+  test.each(['async row => row.on', 'function* (row) { return row.on }'])('does not serialize a filter count using %s', (callback) => {
+    expect(serializeParsedExpr(parseExpression(`props.rows.filter(${callback}).length`))).toBeNull()
+  })
+
+  test('refuses a component const counting the truthy promises returned by an async filter', () => {
+    const inline = inliner(`
+      export function C(props: { rows: { on: boolean }[] }) {
+        const count = props.rows.filter(async row => row.on).length
+        return <p>{count}</p>
+      }
+    `)
+    expect(isSupported(parseExpression(inline('count')))).toMatchObject({
+      supported: false,
+      reason: expect.stringContaining('synchronous'),
+    })
+  })
+
   const source = `
     'use client'
     import { createSignal, useContext, createContext } from '@barefootjs/client'

@@ -1,10 +1,28 @@
 import { expect, test } from 'bun:test'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { GoTemplateAdapter } from '@barefootjs/go-template/adapter'
+import { DSL_ADAPTERS } from '../dsl-helper-calls'
+import { compileFixtureJSX } from '../harness-program'
 import { POSITIONS, SHAPES, WITHHELD } from '../server-value-matrix'
 import { generateFiles, outputDirectory } from '../../scripts/generate-server-value-matrix'
 import { replaceExpectedHtml } from '../../scripts/replace-expected-html'
 import { serverValueFixtures } from '../../fixtures/server-value'
+
+test.each([...DSL_ADAPTERS, { name: 'go-template', make: () => new GoTemplateAdapter() }])(
+  '$name applies the predicate refusal to a filter count read through a const',
+  ({ make }) => {
+    const source = `
+      'use client'
+      export function Count(props: { rows: { n: number }[] }) {
+        const count = props.rows.filter(row => Math.sin(row.n) > 0).length
+        return <p>{count}</p>
+      }
+    `
+    const result = compileFixtureJSX(source, 'Count.tsx', { adapter: make() })
+    expect(result.errors).toContainEqual(expect.objectContaining({ code: 'BF101' }))
+  },
+)
 
 test('the matrix covers every included position and shape', () => {
   const fixtures = new Map(serverValueFixtures.map(f => [f.id, f]))

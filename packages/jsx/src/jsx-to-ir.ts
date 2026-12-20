@@ -62,7 +62,7 @@ import {
 import { boundPropLocalNames, buildPropAliasMap, templatePropReadParams, templatePropReads, resolveAliasOrigin, resolveRestSpreadOriginCore, restBagOmittedKeys, livePropReadExpr } from './props-binding.ts'
 import { localBindings } from './local-call-body.ts'
 import { hasStableRenderValue } from './stable-render-binding.ts'
-import { generatedPrefixSpellingSet } from './generated-name-spellings.ts'
+import { clientPropsAlias, generatedPrefixSpellingSet } from './generated-name-spellings.ts'
 import { PROPS_PARAM, codeSafeStringLiteral } from './ir-to-client-js/utils.ts'
 import { walkIR } from './ir-to-client-js/walker.ts'
 import { lowerRawTextHosts, refuseChildrenInRawText } from './raw-text-host.ts'
@@ -710,11 +710,12 @@ function rewriteBarePropRefsVia(
   // A prop the template binds reads its parameter (`templatePropReads`), so
   // a direct read sees the value an inlined const and a memo read do (#3980).
   const templateReads = getTemplatePropReads(ctx)
+  const propsName = clientPropsAlias(generatedPrefixSpellingSet(ctx.sourceFile)) ?? PROPS_PARAM
   const replacementFor = propInfoByName
     ? (localName: string, callerKey: string): string => {
         const info = propInfoByName.get(localName)
-        if (!info) return `${PROPS_PARAM}.${callerKey}`
-        return templateReads.get(localName) ?? livePropReadExpr(info, undefined, false)
+        if (!info) return `${propsName}.${callerKey}`
+        return templateReads.get(localName) ?? livePropReadExpr(info, undefined, false, undefined, propsName)
       }
     : undefined
   return core(dateLowered, expr, propNames, extraPropRefs, propAliases ?? undefined, replacementFor)

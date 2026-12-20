@@ -12,6 +12,7 @@ export function C(props: { x: string }) {
 }
 `,
   props: {"x":"abc"},
+  dataPoints: [{"name":"empty","props":{"x":""}},{"name":"non-ascii","props":{"x":"é"}}],
   expectedHtml: `
     <p bf-s="test" bf="s1"><!--bf:s0-->ABC<!--/--></p>
   `,

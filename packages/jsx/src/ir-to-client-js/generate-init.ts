@@ -23,6 +23,7 @@ import { emitModuleLevelDeclarations, emitModuleScopeReplica, resolveFinalImport
 import { pruneUnusedPropExtractions } from './prune-unused-prop-extractions.ts'
 import { buildPhaseCtx, PHASES, runPhases } from './phases.ts'
 import { rewritePropsObjectRef } from './rewrite-props-object.ts'
+import { clientPropsAlias } from '../generated-name-spellings.ts'
 import { rewriteDestructuredPropReads } from './rewrite-destructured-props.ts'
 import { buildInlinableConstants } from './emit-registration.ts'
 import { BF_SCOPE } from '@barefootjs/shared'
@@ -43,6 +44,8 @@ export function generateInitFunction(
   lines.push(MODULE_CONSTANTS_PLACEHOLDER)
   lines.push(`export function ${initFunctionName(name)}(__scope, ${PROPS_PARAM} = {}) {`)
   lines.push(`  if (!__scope) return`)
+  const propsAlias = clientPropsAlias(ctx.generatedNameSpellings)
+  if (propsAlias) lines.push(`  const ${propsAlias} = ${PROPS_PARAM}`)
   // Host scope id for (bf-h, bf-m) child lookups inside this init body
   // (#1249). Compile-time selectors emit
   // `[bf-h="${__scopeId}"][bf-m="<slotId>"]` against this value.
@@ -113,12 +116,10 @@ export function generateInitFunction(
   // into the analyzer / IR construction stage and introduce a
   // `PropRewritten<T>` brand type so missing the rewrite becomes a
   // compile-time error. ---
-  let generatedCode = rewritePropsObjectRef(lines.join('\n'), ctx.propsObjectName, ctx.restPropsName)
-  // Must run AFTER `rewritePropsObjectRef` (so `_p` is already the real
-  // parameter name) and BEFORE the hydrate line / module-constants splice:
-  // both live at module scope, where a per-instance `_p` read would be
-  // wrong.
-  generatedCode = rewriteDestructuredPropReads(generatedCode, ctx, propUsage)
+  let generatedCode = rewritePropsObjectRef(lines.join('\n'), ctx.propsObjectName, ctx.restPropsName, { targetName: propsAlias })
+  // Body aliases are recognized after their initializer's props object is
+  // renamed. Finish before splicing the module-scope code and hydrate line.
+  generatedCode = rewriteDestructuredPropReads(generatedCode, ctx, propUsage, propsAlias)
   generatedCode += '\n' + hydrateLine
 
   // Substitute module-level declarations BEFORE import detection: a

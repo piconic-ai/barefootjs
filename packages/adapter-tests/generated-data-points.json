@@ -6225,6 +6225,20 @@
       }
     }
   ],
+  "destructure-default-capitalized-children": [
+    {
+      "name": "gen:Children:markup",
+      "props": {
+        "Children": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:Children:multibyte",
+      "props": {
+        "Children": "日本語"
+      }
+    }
+  ],
   "destructure-default-chain": [
     {
       "name": "gen:a:absent",
@@ -8115,6 +8129,31 @@
             "city": ""
           }
         }
+      }
+    }
+  ],
+  "destructured-prop-callback-capture": [
+    {
+      "name": "gen:rows:empty",
+      "props": {
+        "rows": [],
+        "flag": true,
+        "__instanceId": "DestructuredPropCallbackCapture_test"
+      }
+    },
+    {
+      "name": "gen:flag:false",
+      "props": {
+        "rows": [
+          {
+            "on": false
+          },
+          {
+            "on": true
+          }
+        ],
+        "flag": false,
+        "__instanceId": "DestructuredPropCallbackCapture_test"
       }
     }
   ],
@@ -22816,6 +22855,45 @@
       }
     }
   ],
+  "server-value-component-const-filter-async-client": [
+    {
+      "name": "gen:rows:empty",
+      "props": {
+        "rows": []
+      }
+    }
+  ],
+  "server-value-component-const-filter-builtin": [
+    {
+      "name": "gen:rows:empty",
+      "props": {
+        "rows": []
+      }
+    }
+  ],
+  "server-value-component-const-filter-capture": [
+    {
+      "name": "gen:rows:empty",
+      "props": {
+        "rows": [],
+        "flag": true
+      }
+    },
+    {
+      "name": "gen:flag:false",
+      "props": {
+        "rows": [
+          {
+            "on": false
+          },
+          {
+            "on": true
+          }
+        ],
+        "flag": false
+      }
+    }
+  ],
   "server-value-component-const-filter-length": [
     {
       "name": "gen:xs:empty",
@@ -23081,12 +23159,6 @@
     }
   ],
   "server-value-component-const-upper": [
-    {
-      "name": "gen:x:empty",
-      "props": {
-        "x": ""
-      }
-    },
     {
       "name": "gen:x:markup",
       "props": {

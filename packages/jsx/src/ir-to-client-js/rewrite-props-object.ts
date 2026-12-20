@@ -38,11 +38,13 @@ export interface PropsObjectRewriteOptions {
    * props object inside its own row, same as any other bound name would.
    */
   enclosingScope?: BindingScope
+  /** A capture-free alias of the generated props parameter. */
+  targetName?: string
 }
 
 /**
  * Rename every value-position reference to `propsObjectName` — and,
- * independently, to `restPropsName` (#2723) — in `code` to `_p`.
+ * independently, to `restPropsName` (#2723) — in `code` to the generated props binding.
  *
  * `restPropsName` matters even in destructured-prop mode (where
  * `propsObjectName` is null and the analyzer already pre-rewrites bare
@@ -80,17 +82,18 @@ export function rewritePropsObjectRef(
   opts?: PropsObjectRewriteOptions,
 ): string {
   let result = code
+  const targetName = opts?.targetName ?? PROPS_PARAM
   const seen = new Set<string>()
   for (const srcPropsName of [propsObjectName ?? 'props', restPropsName]) {
-    if (srcPropsName === null || srcPropsName === PROPS_PARAM || seen.has(srcPropsName)) continue
+    if (srcPropsName === null || srcPropsName === targetName || seen.has(srcPropsName)) continue
     if (opts?.enclosingScope?.isBound(srcPropsName)) continue
     seen.add(srcPropsName)
-    result = rewriteOneName(result, srcPropsName)
+    result = rewriteOneName(result, srcPropsName, targetName)
   }
   return result
 }
 
-function rewriteOneName(code: string, srcPropsName: string): string {
+function rewriteOneName(code: string, srcPropsName: string, targetName: string): string {
   // Quick exit when the name doesn't appear at all.
   if (!identifierPattern(srcPropsName).test(code)) return code
 
@@ -127,7 +130,7 @@ function rewriteOneName(code: string, srcPropsName: string): string {
   let result = code
   for (let i = spans.length - 1; i >= 0; i--) {
     const [start, end] = spans[i]
-    result = result.slice(0, start) + PROPS_PARAM + result.slice(end)
+    result = result.slice(0, start) + targetName + result.slice(end)
   }
   return result
 }

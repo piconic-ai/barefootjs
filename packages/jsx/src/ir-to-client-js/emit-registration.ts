@@ -4,6 +4,7 @@
  * and the final hydrate() call emission.
  */
 
+import { clientPropsAlias } from '../generated-name-spellings.ts'
 import type { ComponentIR, ConstantInfo, IRNode, ReferencesGraph, SignalInfo } from '../types.ts'
 import type { ClientJsContext } from './types.ts'
 import { PROPS_PARAM, componentDefScopeFlags, initFunctionName, templateParams } from './utils.ts'
@@ -139,10 +140,14 @@ export function csrInlinableConstantsFromCtx(ctx: ClientJsContext): Map<string, 
  * that one signal's template reference exactly as unsound as before this
  * fix (never worse).
  */
-function buildTemplateDefPart(ctx: ClientJsContext, templateHtml: string, params: string): string {
-  const envDecls = ctx.signals
+export function buildTemplateDefPart(
+  ctx: ClientJsContext, templateHtml: string, params: string, signals = ctx.signals,
+): string {
+  const envDecls = signals
     .filter((s): s is SignalInfo & { envFactory: string } => Boolean(s.envReader) && Boolean(s.envFactory))
     .map((s) => `const [${s.getter}] = ${s.envFactory}()`)
+  const propsAlias = clientPropsAlias(ctx.generatedNameSpellings)
+  if (propsAlias) envDecls.unshift(`const ${propsAlias} = ${PROPS_PARAM}`)
   if (envDecls.length === 0) {
     return `template: (${params}) => \`${templateHtml}\``
   }
