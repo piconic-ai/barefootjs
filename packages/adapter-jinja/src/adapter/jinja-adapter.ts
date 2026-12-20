@@ -164,6 +164,7 @@ import {
   renderFragmentScope,
   renderDangerousInnerHtml,
   type ElementShellSpelling,
+  inlineChildPropConst,
   inlineComputedConstAttr,
   inlineComputedConsts,
   escapeBraceDelimiters,
@@ -903,6 +904,8 @@ export class JinjaAdapter extends DslTemplateAdapter implements IRNodeEmitter<Ji
       if (value.parts) {
         return `${jinjaHashKey(name)}: ${this.convertTemplateLiteralPartsToJinja(value.parts)}`
       }
+      const init = inlineChildPropConst(value.parsed, this.computedConsts)
+      if (init) return `${jinjaHashKey(name)}: ${this.convertExpressionToJinja('', init, 'value')}`
       // Inline object-literal child prop (carousel's `opts={{ align: 'start' }}`):
       // lower to a Jinja dict so the child can serialize it (`data-opts`),
       // instead of refusing the bare object with BF101. (#1971) Read the

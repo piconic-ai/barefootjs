@@ -502,6 +502,12 @@
               ]
             },
             {
+              "fixture": "signal-const-object-child-prop-shadow",
+              "limitations": [
+                "reactive-aggregate-shadowed-getter"
+              ]
+            },
+            {
               "fixture": "signal-seed-arrow-parameter-default",
               "limitations": [
                 "arrow-parameter-default-ignored"
@@ -911,6 +917,12 @@
               "fixture": "server-value-memo-body-statement-loop",
               "limitations": [
                 "statement-body"
+              ]
+            },
+            {
+              "fixture": "signal-const-object-child-prop-shadow",
+              "limitations": [
+                "reactive-aggregate-shadowed-getter"
               ]
             },
             {
@@ -1386,6 +1398,12 @@
               ]
             },
             {
+              "fixture": "signal-const-object-child-prop-shadow",
+              "limitations": [
+                "reactive-aggregate-shadowed-getter"
+              ]
+            },
+            {
               "fixture": "signal-seed-arrow-parameter-default",
               "limitations": [
                 "arrow-parameter-default-ignored"
@@ -1852,6 +1870,12 @@
               ]
             },
             {
+              "fixture": "signal-const-object-child-prop-shadow",
+              "limitations": [
+                "reactive-aggregate-shadowed-getter"
+              ]
+            },
+            {
               "fixture": "signal-seed-arrow-parameter-default",
               "limitations": [
                 "arrow-parameter-default-ignored"
@@ -2300,6 +2324,12 @@
               ]
             },
             {
+              "fixture": "signal-const-object-child-prop-shadow",
+              "limitations": [
+                "reactive-aggregate-shadowed-getter"
+              ]
+            },
+            {
               "fixture": "signal-seed-arrow-parameter-default",
               "limitations": [
                 "arrow-parameter-default-ignored"
@@ -2709,6 +2739,12 @@
               "fixture": "server-value-memo-body-statement-loop",
               "limitations": [
                 "statement-body"
+              ]
+            },
+            {
+              "fixture": "signal-const-object-child-prop-shadow",
+              "limitations": [
+                "reactive-aggregate-shadowed-getter"
               ]
             },
             {
@@ -3160,6 +3196,12 @@
               ]
             },
             {
+              "fixture": "signal-const-object-child-prop-shadow",
+              "limitations": [
+                "reactive-aggregate-shadowed-getter"
+              ]
+            },
+            {
               "fixture": "signal-seed-arrow-parameter-default",
               "limitations": [
                 "arrow-parameter-default-ignored"
@@ -3602,6 +3644,12 @@
               ]
             },
             {
+              "fixture": "signal-const-object-child-prop-shadow",
+              "limitations": [
+                "reactive-aggregate-shadowed-getter"
+              ]
+            },
+            {
               "fixture": "signal-seed-arrow-parameter-default",
               "limitations": [
                 "arrow-parameter-default-ignored"
@@ -4017,6 +4065,12 @@
               "fixture": "server-value-memo-body-statement-loop",
               "limitations": [
                 "statement-body"
+              ]
+            },
+            {
+              "fixture": "signal-const-object-child-prop-shadow",
+              "limitations": [
+                "reactive-aggregate-shadowed-getter"
               ]
             },
             {
@@ -14315,9 +14369,9 @@
               ]
             },
             {
-              "fixture": "signal-const-object-child-prop",
+              "fixture": "signal-const-object-child-prop-shadow",
               "limitations": [
-                "signal-const-object-child-prop"
+                "reactive-aggregate-shadowed-getter"
               ]
             },
             {
@@ -15387,9 +15441,9 @@
               ]
             },
             {
-              "fixture": "signal-const-object-child-prop",
+              "fixture": "signal-const-object-child-prop-shadow",
               "limitations": [
-                "signal-const-object-child-prop"
+                "reactive-aggregate-shadowed-getter"
               ]
             },
             {
@@ -16711,6 +16765,12 @@
               ]
             },
             {
+              "fixture": "signal-const-object-child-prop-shadow",
+              "limitations": [
+                "reactive-aggregate-shadowed-getter"
+              ]
+            },
+            {
               "fixture": "signal-object-spread-init",
               "limitations": [
                 "derived-object-literal-signal"
@@ -17831,9 +17891,9 @@
               ]
             },
             {
-              "fixture": "signal-const-object-child-prop",
+              "fixture": "signal-const-object-child-prop-shadow",
               "limitations": [
-                "signal-const-object-child-prop"
+                "reactive-aggregate-shadowed-getter"
               ]
             },
             {
@@ -18945,9 +19005,9 @@
               ]
             },
             {
-              "fixture": "signal-const-object-child-prop",
+              "fixture": "signal-const-object-child-prop-shadow",
               "limitations": [
-                "signal-const-object-child-prop"
+                "reactive-aggregate-shadowed-getter"
               ]
             },
             {
@@ -20023,9 +20083,9 @@
               ]
             },
             {
-              "fixture": "signal-const-object-child-prop",
+              "fixture": "signal-const-object-child-prop-shadow",
               "limitations": [
-                "signal-const-object-child-prop"
+                "reactive-aggregate-shadowed-getter"
               ]
             },
             {
@@ -21137,9 +21197,9 @@
               ]
             },
             {
-              "fixture": "signal-const-object-child-prop",
+              "fixture": "signal-const-object-child-prop-shadow",
               "limitations": [
-                "signal-const-object-child-prop"
+                "reactive-aggregate-shadowed-getter"
               ]
             },
             {
@@ -22233,9 +22293,9 @@
               ]
             },
             {
-              "fixture": "signal-const-object-child-prop",
+              "fixture": "signal-const-object-child-prop-shadow",
               "limitations": [
-                "signal-const-object-child-prop"
+                "reactive-aggregate-shadowed-getter"
               ]
             },
             {
@@ -23323,9 +23383,9 @@
               ]
             },
             {
-              "fixture": "signal-const-object-child-prop",
+              "fixture": "signal-const-object-child-prop-shadow",
               "limitations": [
-                "signal-const-object-child-prop"
+                "reactive-aggregate-shadowed-getter"
               ]
             },
             {
@@ -26527,9 +26587,9 @@
               ]
             },
             {
-              "fixture": "signal-const-object-child-prop",
+              "fixture": "signal-const-object-child-prop-shadow",
               "limitations": [
-                "signal-const-object-child-prop"
+                "reactive-aggregate-shadowed-getter"
               ]
             },
             {
@@ -28037,9 +28097,9 @@
               ]
             },
             {
-              "fixture": "signal-const-object-child-prop",
+              "fixture": "signal-const-object-child-prop-shadow",
               "limitations": [
-                "signal-const-object-child-prop"
+                "reactive-aggregate-shadowed-getter"
               ]
             },
             {
@@ -30081,6 +30141,12 @@
               ]
             },
             {
+              "fixture": "signal-const-object-child-prop-shadow",
+              "limitations": [
+                "reactive-aggregate-shadowed-getter"
+              ]
+            },
+            {
               "fixture": "signal-object-spread-init",
               "limitations": [
                 "derived-object-literal-signal"
@@ -31699,9 +31765,9 @@
               ]
             },
             {
-              "fixture": "signal-const-object-child-prop",
+              "fixture": "signal-const-object-child-prop-shadow",
               "limitations": [
-                "signal-const-object-child-prop"
+                "reactive-aggregate-shadowed-getter"
               ]
             },
             {
@@ -33275,9 +33341,9 @@
               ]
             },
             {
-              "fixture": "signal-const-object-child-prop",
+              "fixture": "signal-const-object-child-prop-shadow",
               "limitations": [
-                "signal-const-object-child-prop"
+                "reactive-aggregate-shadowed-getter"
               ]
             },
             {
@@ -34821,9 +34887,9 @@
               ]
             },
             {
-              "fixture": "signal-const-object-child-prop",
+              "fixture": "signal-const-object-child-prop-shadow",
               "limitations": [
-                "signal-const-object-child-prop"
+                "reactive-aggregate-shadowed-getter"
               ]
             },
             {
@@ -36403,9 +36469,9 @@
               ]
             },
             {
-              "fixture": "signal-const-object-child-prop",
+              "fixture": "signal-const-object-child-prop-shadow",
               "limitations": [
-                "signal-const-object-child-prop"
+                "reactive-aggregate-shadowed-getter"
               ]
             },
             {
@@ -37949,9 +38015,9 @@
               ]
             },
             {
-              "fixture": "signal-const-object-child-prop",
+              "fixture": "signal-const-object-child-prop-shadow",
               "limitations": [
-                "signal-const-object-child-prop"
+                "reactive-aggregate-shadowed-getter"
               ]
             },
             {
@@ -39495,9 +39561,9 @@
               ]
             },
             {
-              "fixture": "signal-const-object-child-prop",
+              "fixture": "signal-const-object-child-prop-shadow",
               "limitations": [
-                "signal-const-object-child-prop"
+                "reactive-aggregate-shadowed-getter"
               ]
             },
             {
@@ -41514,9 +41580,9 @@
               ]
             },
             {
-              "fixture": "signal-const-object-child-prop",
+              "fixture": "signal-const-object-child-prop-shadow",
               "limitations": [
-                "signal-const-object-child-prop"
+                "reactive-aggregate-shadowed-getter"
               ]
             },
             {
@@ -42700,9 +42766,9 @@
               ]
             },
             {
-              "fixture": "signal-const-object-child-prop",
+              "fixture": "signal-const-object-child-prop-shadow",
               "limitations": [
-                "signal-const-object-child-prop"
+                "reactive-aggregate-shadowed-getter"
               ]
             },
             {
@@ -44276,6 +44342,12 @@
               ]
             },
             {
+              "fixture": "signal-const-object-child-prop-shadow",
+              "limitations": [
+                "reactive-aggregate-shadowed-getter"
+              ]
+            },
+            {
               "fixture": "signal-object-spread-init",
               "limitations": [
                 "derived-object-literal-signal"
@@ -45522,9 +45594,9 @@
               ]
             },
             {
-              "fixture": "signal-const-object-child-prop",
+              "fixture": "signal-const-object-child-prop-shadow",
               "limitations": [
-                "signal-const-object-child-prop"
+                "reactive-aggregate-shadowed-getter"
               ]
             },
             {
@@ -46744,9 +46816,9 @@
               ]
             },
             {
-              "fixture": "signal-const-object-child-prop",
+              "fixture": "signal-const-object-child-prop-shadow",
               "limitations": [
-                "signal-const-object-child-prop"
+                "reactive-aggregate-shadowed-getter"
               ]
             },
             {
@@ -47948,9 +48020,9 @@
               ]
             },
             {
-              "fixture": "signal-const-object-child-prop",
+              "fixture": "signal-const-object-child-prop-shadow",
               "limitations": [
-                "signal-const-object-child-prop"
+                "reactive-aggregate-shadowed-getter"
               ]
             },
             {
@@ -49176,9 +49248,9 @@
               ]
             },
             {
-              "fixture": "signal-const-object-child-prop",
+              "fixture": "signal-const-object-child-prop-shadow",
               "limitations": [
-                "signal-const-object-child-prop"
+                "reactive-aggregate-shadowed-getter"
               ]
             },
             {
@@ -50374,9 +50446,9 @@
               ]
             },
             {
-              "fixture": "signal-const-object-child-prop",
+              "fixture": "signal-const-object-child-prop-shadow",
               "limitations": [
-                "signal-const-object-child-prop"
+                "reactive-aggregate-shadowed-getter"
               ]
             },
             {
@@ -51572,9 +51644,9 @@
               ]
             },
             {
-              "fixture": "signal-const-object-child-prop",
+              "fixture": "signal-const-object-child-prop-shadow",
               "limitations": [
-                "signal-const-object-child-prop"
+                "reactive-aggregate-shadowed-getter"
               ]
             },
             {
@@ -55261,9 +55333,9 @@
               ]
             },
             {
-              "fixture": "signal-const-object-child-prop",
+              "fixture": "signal-const-object-child-prop-shadow",
               "limitations": [
-                "signal-const-object-child-prop"
+                "reactive-aggregate-shadowed-getter"
               ]
             },
             {
@@ -56411,9 +56483,9 @@
               ]
             },
             {
-              "fixture": "signal-const-object-child-prop",
+              "fixture": "signal-const-object-child-prop-shadow",
               "limitations": [
-                "signal-const-object-child-prop"
+                "reactive-aggregate-shadowed-getter"
               ]
             },
             {
@@ -57981,6 +58053,12 @@
               ]
             },
             {
+              "fixture": "signal-const-object-child-prop-shadow",
+              "limitations": [
+                "reactive-aggregate-shadowed-getter"
+              ]
+            },
+            {
               "fixture": "signal-object-spread-init",
               "limitations": [
                 "derived-object-literal-signal"
@@ -59221,9 +59299,9 @@
               ]
             },
             {
-              "fixture": "signal-const-object-child-prop",
+              "fixture": "signal-const-object-child-prop-shadow",
               "limitations": [
-                "signal-const-object-child-prop"
+                "reactive-aggregate-shadowed-getter"
               ]
             },
             {
@@ -60437,9 +60515,9 @@
               ]
             },
             {
-              "fixture": "signal-const-object-child-prop",
+              "fixture": "signal-const-object-child-prop-shadow",
               "limitations": [
-                "signal-const-object-child-prop"
+                "reactive-aggregate-shadowed-getter"
               ]
             },
             {
@@ -61617,9 +61695,9 @@
               ]
             },
             {
-              "fixture": "signal-const-object-child-prop",
+              "fixture": "signal-const-object-child-prop-shadow",
               "limitations": [
-                "signal-const-object-child-prop"
+                "reactive-aggregate-shadowed-getter"
               ]
             },
             {
@@ -62845,9 +62923,9 @@
               ]
             },
             {
-              "fixture": "signal-const-object-child-prop",
+              "fixture": "signal-const-object-child-prop-shadow",
               "limitations": [
-                "signal-const-object-child-prop"
+                "reactive-aggregate-shadowed-getter"
               ]
             },
             {
@@ -64049,9 +64127,9 @@
               ]
             },
             {
-              "fixture": "signal-const-object-child-prop",
+              "fixture": "signal-const-object-child-prop-shadow",
               "limitations": [
-                "signal-const-object-child-prop"
+                "reactive-aggregate-shadowed-getter"
               ]
             },
             {
@@ -65235,9 +65313,9 @@
               ]
             },
             {
-              "fixture": "signal-const-object-child-prop",
+              "fixture": "signal-const-object-child-prop-shadow",
               "limitations": [
-                "signal-const-object-child-prop"
+                "reactive-aggregate-shadowed-getter"
               ]
             },
             {
@@ -66044,9 +66122,9 @@
               ]
             },
             {
-              "fixture": "signal-const-object-child-prop",
+              "fixture": "signal-const-object-child-prop-shadow",
               "limitations": [
-                "signal-const-object-child-prop"
+                "reactive-aggregate-shadowed-getter"
               ]
             },
             {
@@ -66690,9 +66768,9 @@
               ]
             },
             {
-              "fixture": "signal-const-object-child-prop",
+              "fixture": "signal-const-object-child-prop-shadow",
               "limitations": [
-                "signal-const-object-child-prop"
+                "reactive-aggregate-shadowed-getter"
               ]
             },
             {
@@ -67378,6 +67456,12 @@
               ]
             },
             {
+              "fixture": "signal-const-object-child-prop-shadow",
+              "limitations": [
+                "reactive-aggregate-shadowed-getter"
+              ]
+            },
+            {
               "fixture": "signal-object-spread-init",
               "limitations": [
                 "derived-object-literal-signal"
@@ -68054,9 +68138,9 @@
               ]
             },
             {
-              "fixture": "signal-const-object-child-prop",
+              "fixture": "signal-const-object-child-prop-shadow",
               "limitations": [
-                "signal-const-object-child-prop"
+                "reactive-aggregate-shadowed-getter"
               ]
             },
             {
@@ -68718,9 +68802,9 @@
               ]
             },
             {
-              "fixture": "signal-const-object-child-prop",
+              "fixture": "signal-const-object-child-prop-shadow",
               "limitations": [
-                "signal-const-object-child-prop"
+                "reactive-aggregate-shadowed-getter"
               ]
             },
             {
@@ -69364,9 +69448,9 @@
               ]
             },
             {
-              "fixture": "signal-const-object-child-prop",
+              "fixture": "signal-const-object-child-prop-shadow",
               "limitations": [
-                "signal-const-object-child-prop"
+                "reactive-aggregate-shadowed-getter"
               ]
             },
             {
@@ -70046,9 +70130,9 @@
               ]
             },
             {
-              "fixture": "signal-const-object-child-prop",
+              "fixture": "signal-const-object-child-prop-shadow",
               "limitations": [
-                "signal-const-object-child-prop"
+                "reactive-aggregate-shadowed-getter"
               ]
             },
             {
@@ -70692,9 +70776,9 @@
               ]
             },
             {
-              "fixture": "signal-const-object-child-prop",
+              "fixture": "signal-const-object-child-prop-shadow",
               "limitations": [
-                "signal-const-object-child-prop"
+                "reactive-aggregate-shadowed-getter"
               ]
             },
             {
@@ -71338,9 +71422,9 @@
               ]
             },
             {
-              "fixture": "signal-const-object-child-prop",
+              "fixture": "signal-const-object-child-prop-shadow",
               "limitations": [
-                "signal-const-object-child-prop"
+                "reactive-aggregate-shadowed-getter"
               ]
             },
             {
@@ -85376,9 +85460,9 @@
               ]
             },
             {
-              "fixture": "signal-const-object-child-prop",
+              "fixture": "signal-const-object-child-prop-shadow",
               "limitations": [
-                "signal-const-object-child-prop"
+                "reactive-aggregate-shadowed-getter"
               ]
             },
             {
@@ -85848,9 +85932,9 @@
               ]
             },
             {
-              "fixture": "signal-const-object-child-prop",
+              "fixture": "signal-const-object-child-prop-shadow",
               "limitations": [
-                "signal-const-object-child-prop"
+                "reactive-aggregate-shadowed-getter"
               ]
             },
             {
@@ -86374,6 +86458,12 @@
               ]
             },
             {
+              "fixture": "signal-const-object-child-prop-shadow",
+              "limitations": [
+                "reactive-aggregate-shadowed-getter"
+              ]
+            },
+            {
               "fixture": "signal-seed-arrow-parameter-default",
               "limitations": [
                 "arrow-parameter-default-ignored"
@@ -86876,9 +86966,9 @@
               ]
             },
             {
-              "fixture": "signal-const-object-child-prop",
+              "fixture": "signal-const-object-child-prop-shadow",
               "limitations": [
-                "signal-const-object-child-prop"
+                "reactive-aggregate-shadowed-getter"
               ]
             },
             {
@@ -87372,9 +87462,9 @@
               ]
             },
             {
-              "fixture": "signal-const-object-child-prop",
+              "fixture": "signal-const-object-child-prop-shadow",
               "limitations": [
-                "signal-const-object-child-prop"
+                "reactive-aggregate-shadowed-getter"
               ]
             },
             {
@@ -87856,9 +87946,9 @@
               ]
             },
             {
-              "fixture": "signal-const-object-child-prop",
+              "fixture": "signal-const-object-child-prop-shadow",
               "limitations": [
-                "signal-const-object-child-prop"
+                "reactive-aggregate-shadowed-getter"
               ]
             },
             {
@@ -88370,9 +88460,9 @@
               ]
             },
             {
-              "fixture": "signal-const-object-child-prop",
+              "fixture": "signal-const-object-child-prop-shadow",
               "limitations": [
-                "signal-const-object-child-prop"
+                "reactive-aggregate-shadowed-getter"
               ]
             },
             {
@@ -88854,9 +88944,9 @@
               ]
             },
             {
-              "fixture": "signal-const-object-child-prop",
+              "fixture": "signal-const-object-child-prop-shadow",
               "limitations": [
-                "signal-const-object-child-prop"
+                "reactive-aggregate-shadowed-getter"
               ]
             },
             {
@@ -89332,9 +89422,9 @@
               ]
             },
             {
-              "fixture": "signal-const-object-child-prop",
+              "fixture": "signal-const-object-child-prop-shadow",
               "limitations": [
-                "signal-const-object-child-prop"
+                "reactive-aggregate-shadowed-getter"
               ]
             },
             {

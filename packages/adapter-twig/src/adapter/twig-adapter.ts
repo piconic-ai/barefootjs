@@ -212,6 +212,7 @@ import {
   renderFragmentScope,
   renderDangerousInnerHtml,
   type ElementShellSpelling,
+  inlineChildPropConst,
   inlineComputedConstAttr,
   inlineComputedConsts,
   escapeBraceDelimiters,
@@ -988,6 +989,8 @@ export class TwigAdapter extends DslTemplateAdapter implements IRNodeEmitter<Twi
       if (value.parts) {
         return `${twigHashKey(name)}: ${this.convertTemplateLiteralPartsToTwig(value.parts)}`
       }
+      const init = inlineChildPropConst(value.parsed, this.computedConsts)
+      if (init) return `${twigHashKey(name)}: ${this.convertExpressionToTwig('', init, 'value')}`
       // Inline object-literal child prop (carousel's `opts={{ align: 'start' }}`):
       // lower to a Twig hash so the child can serialize it (`data-opts`),
       // instead of refusing the bare object with BF101. (#1971) Read the

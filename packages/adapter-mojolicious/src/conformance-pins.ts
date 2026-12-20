@@ -10,6 +10,7 @@
 import type { ConformancePins } from '@barefootjs/jsx'
 
 export const conformancePins: ConformancePins = {
+  'signal-const-object-child-prop-shadow': [{ code: 'BF101', severity: 'error', limitation: 'reactive-aggregate-shadowed-getter' }],
   'component-const-render-alias-write': [{ code: 'BF101', severity: 'error', limitation: 'component-const-render-reference' }],
   'component-const-render-direct-identity': [{ code: 'BF101', severity: 'error', limitation: 'component-const-render-reference' }],
   'component-const-render-reference-identity': [{ code: 'BF101', severity: 'error', limitation: 'component-const-render-reference' }],

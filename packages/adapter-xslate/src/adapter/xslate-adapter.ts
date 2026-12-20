@@ -100,6 +100,7 @@ import {
   renderFragmentScope,
   renderDangerousInnerHtml,
   type ElementShellSpelling,
+  inlineChildPropConst,
   inlineComputedConstAttr,
   inlineComputedConsts,
 } from '@barefootjs/jsx'
@@ -1066,6 +1067,8 @@ export class XslateAdapter extends DslTemplateAdapter implements IRNodeEmitter<X
       if (value.parts) {
         return `${kolonHashKey(name)} => ${this.convertTemplateLiteralPartsToKolon(value.parts)}`
       }
+      const init = inlineChildPropConst(value.parsed, this.computedConsts)
+      if (init) return `${kolonHashKey(name)} => ${this.convertExpressionToKolon('', init, 'value')}`
       // Inline object-literal child prop (carousel's `opts={{ align: 'start' }}`):
       // lower to a Kolon hashref so the child can serialize it (`data-opts`),
       // instead of refusing the bare object with BF101. (#1971 Perl) Read the

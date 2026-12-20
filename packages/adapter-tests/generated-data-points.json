@@ -24615,6 +24615,14 @@
       }
     }
   ],
+  "signal-const-object-child-prop-shadow-precomputed": [
+    {
+      "name": "gen:rows:empty",
+      "props": {
+        "rows": []
+      }
+    }
+  ],
   "signal-default-from-jsx": [
     {
       "name": "gen:x:zero",

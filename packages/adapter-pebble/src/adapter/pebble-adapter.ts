@@ -264,6 +264,7 @@ import {
   renderFragmentScope,
   renderDangerousInnerHtml,
   type ElementShellSpelling,
+  inlineChildPropConst,
   inlineComputedConstAttr,
   inlineComputedConsts,
   escapeBraceDelimiters,
@@ -1079,6 +1080,8 @@ export class PebbleAdapter extends DslTemplateAdapter implements IRNodeEmitter<P
       if (value.parts) {
         return `${pebbleHashKey(name)}: ${this.convertTemplateLiteralPartsToPebble(value.parts)}`
       }
+      const init = inlineChildPropConst(value.parsed, this.computedConsts)
+      if (init) return `${pebbleHashKey(name)}: ${this.convertExpressionToPebble('', init, 'value')}`
       // Inline object-literal child prop (carousel's `opts={{ align: 'start' }}`):
       // lower to a Pebble map so the child can serialize it (`data-opts`),
       // instead of refusing the bare object with BF101. (#1971) Read the

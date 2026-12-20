@@ -85,9 +85,6 @@ export const renderDivergences: RenderDivergences = {
   // child as a prop: the template runs no body statement and does not pass
   // on a binding whose declared value a statement changes, so the child
   // renders an empty array (`0`).
-  // A const object whose members read a signal, passed bare as a child
-  // component prop, reaches the child without its value.
-  'signal-const-object-child-prop': { limitation: 'signal-const-object-child-prop' },
   // An imported child can ignore the prop, but Perl still evaluates the
   // parent's undeclared variable when constructing the child call.
   'imported-child-unused-const-prop': { limitation: 'imported-child-unused-const-prop' },

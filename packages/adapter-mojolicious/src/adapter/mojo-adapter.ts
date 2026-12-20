@@ -84,6 +84,7 @@ import {
   renderFragmentScope,
   renderDangerousInnerHtml,
   type ElementShellSpelling,
+  inlineChildPropConst,
   inlineComputedConstAttr,
   inlineComputedConsts,
 } from '@barefootjs/jsx'
@@ -1090,6 +1091,8 @@ export class MojoAdapter extends DslTemplateAdapter implements IRNodeEmitter<Moj
       if (value.parts) {
         return `${perlHashKey(name)} => ${this.convertTemplateLiteralPartsToPerl(value.parts)}`
       }
+      const init = inlineChildPropConst(value.parsed, this.computedConsts)
+      if (init) return `${perlHashKey(name)} => ${this.convertExpressionToPerl('', init, 'value')}`
       // Inline object-literal child prop (carousel's `opts={{ align: 'start' }}`):
       // lower to a Perl hashref so the child can serialize it (`data-opts`),
       // instead of refusing the bare object with BF101. (#1971 Perl) Read the
