@@ -1341,8 +1341,11 @@ function textBindingScope(read: ts.Identifier, sourceFile: ts.SourceFile): ts.No
   return scopes.get(read)
 }
 
-/** A bare read of a name that a local function also declares. */
-function bareFunctionTextValue(expr: ts.Expression, ctx: TransformContext): string | undefined {
+/** Resolve a bare read of a name that a local function also declares. */
+function bareMarkupBinding(
+  expr: ts.Expression,
+  ctx: TransformContext,
+): { kind: 'function' } | Extract<ParsedExpr, { kind: 'literal' }> | undefined {
   const read = unwrapTransparentTsWrappers(expr)
   if (!ts.isIdentifier(read) || ctx.scope.isBound(read.text)) return
   const name = read.text
@@ -1351,27 +1354,51 @@ function bareFunctionTextValue(expr: ts.Expression, ctx: TransformContext): stri
   if (!scope) return
   if (ts.isBlock(scope) && scope.statements.some(
     st => ts.isFunctionDeclaration(st) && st.body && st.name?.text === name,
-  )) return "''"
+  )) return { kind: 'function' }
 
   // The use site can reach a module const hidden by the flat function table.
   // Carry a proven literal into the template before emission consults that table.
   if (scope !== ctx.sourceFile) return
   const binding = localBindings(ctx.analyzer)(name, 'module')
   if (binding?.kind !== 'const' || !hasStableRenderValue(binding.info) || binding.info.parsed?.kind !== 'literal') return
-  const { parsed } = binding.info
-  const { value } = parsed
-  if (typeof value === 'string' || typeof value === 'number') return stringifyParsedExpr(parsed)
+  return binding.info.parsed
+}
+
+function lowerBareMarkupRead(
+  expr: ts.Expression,
+  ctx: TransformContext,
+  use: 'text' | 'truthy' | 'non-nullish',
+): string | undefined {
+  const binding = bareMarkupBinding(expr, ctx)
+  if (!binding) return
+  // A function renders no child but is both truthy and non-nullish.
+  if (binding.kind === 'function') return use === 'text' ? "''" : 'true'
+  const { value } = binding
+  if (use === 'truthy') return String(Boolean(value))
+  if (use === 'non-nullish') return String(value != null)
+  if (typeof value === 'string' || typeof value === 'number') return stringifyParsedExpr(binding)
   if (value == null || typeof value === 'boolean') return "''"
 }
 
-function lowerBareFunctionText(node: IRExpression, expr: ts.Expression, ctx: TransformContext): IRExpression {
-  const value = bareFunctionTextValue(expr, ctx)
-  if (value === undefined) return node
-  // Keep slot allocation and clear references to the replaced binding.
-  node.expr = value
-  node.templateExpr = undefined
-  if (node.origin) node.origin.freeRefs = []
-  return node
+function createTextExpression(
+  expr: ts.Expression,
+  exprText: string,
+  ctx: TransformContext,
+  fields: Omit<IRExpression, 'type' | 'expr' | 'templateExpr' | 'typeInfo'>,
+): IRExpression {
+  const lowered = lowerBareMarkupRead(expr, ctx, 'text')
+  // Keep the caller's slot allocation and clear references to the replaced binding.
+  const origin = lowered !== undefined && fields.origin
+    ? { ...fields.origin, freeRefs: [] }
+    : fields.origin
+  return {
+    type: 'expression',
+    expr: lowered ?? exprText,
+    templateExpr: lowered === undefined ? rewriteBarePropRefs(exprText, expr, ctx) : undefined,
+    typeInfo: inferExpressionType(expr, ctx),
+    ...fields,
+    origin,
+  }
 }
 
 /**
@@ -3280,12 +3307,7 @@ function transformExpressionInner(
   const needsSlot = reactive || isClientOnly || refsLoopParam || callsReactive || hasCalls
   const slotId = needsSlot ? generateSlotId(ctx) : null
 
-  const templateExpr = rewriteBarePropRefs(exprText, expr, ctx)
-  return lowerBareFunctionText({
-    type: 'expression',
-    expr: exprText,
-    templateExpr,
-    typeInfo: inferExpressionType(expr, ctx),
+  return createTextExpression(expr, exprText, ctx, {
     reactive,
     slotId,
     clientOnly: isClientOnly || undefined,
@@ -3293,7 +3315,7 @@ function transformExpressionInner(
     hasFunctionCalls: hasCalls || undefined,
     loc: getSourceLocation(node, ctx.sourceFile, ctx.filePath),
     origin,
-  }, expr, ctx)
+  })
 }
 
 // =============================================================================
@@ -3521,46 +3543,56 @@ function foldMultiReturnBranches(
   return result
 }
 
+function transformConditionalTest(
+  expr: ts.Expression,
+  text: string,
+  ctx: TransformContext,
+  isNullish = false,
+) {
+  const origin: OriginInfo = {
+    phase: 'tick',
+    scope: 'template',
+    effect: 'pure',
+    freeRefs: resolveFreeRefs(expr, makeBindingEnv(ctx)),
+  }
+  const reactive = isReactiveExpression(text, ctx, expr) || isReactiveOrigin(origin)
+  const loopParamReactive = !reactive && referencesLoopParam(text, ctx)
+  // Wrap-by-default fallback (#941): allocate a slot for calls the analyzer
+  // could not prove reactive so the collector can still wrap the condition.
+  const callsReactiveGetters = exprCallsReactiveGetters(expr, ctx) || undefined
+  const hasFunctionCalls = exprHasFunctionCalls(expr) || undefined
+  const needsSlot = reactive || loopParamReactive || callsReactiveGetters || hasFunctionCalls
+  const slotId = needsSlot ? generateSlotId(ctx) : null
+
+  const lowered = lowerBareMarkupRead(expr, ctx, isNullish ? 'non-nullish' : 'truthy')
+  const templateText = lowered === undefined ? rewriteBarePropRefs(text, expr, ctx) : undefined
+  if (lowered !== undefined) origin.freeRefs = []
+  return {
+    condition: lowered ?? (isNullish ? `${text} != null` : text),
+    templateCondition: templateText && isNullish ? `${templateText} != null` : templateText,
+    reactive,
+    slotId,
+    callsReactiveGetters,
+    hasFunctionCalls,
+    origin,
+  }
+}
+
 function transformConditional(
   node: ts.ConditionalExpression,
   ctx: TransformContext
 ): IRConditional {
-  const condition = ctx.getJS(node.condition)
-  const conditionOrigin: OriginInfo = {
-    phase: 'tick',
-    scope: 'template',
-    effect: 'pure',
-    freeRefs: resolveFreeRefs(node.condition, makeBindingEnv(ctx)),
-  }
-  const reactive = isReactiveExpression(condition, ctx, node.condition) || isReactiveOrigin(conditionOrigin)
-  const loopParamReactive = !reactive && referencesLoopParam(condition, ctx)
-  // Solid-style wrap-by-default fallback (#941, follow-up to #937/#939).
-  // A condition the analyzer can't prove reactive but that contains a
-  // function call is likely a silent-drop waiting to happen — allocate
-  // a slotId so the collector can wrap it. See `case 'conditional'` in
-  // collect-elements.ts for the matching gate.
-  const callsReactive = exprCallsReactiveGetters(node.condition, ctx)
-  const hasCalls = exprHasFunctionCalls(node.condition)
-  const needsSlot = reactive || loopParamReactive || callsReactive || hasCalls
-  const slotId = needsSlot ? generateSlotId(ctx) : null
-
-  // Transform both branches
+  const test = transformConditionalTest(node.condition, ctx.getJS(node.condition), ctx)
   const whenTrue = transformConditionalBranch(node.whenTrue, ctx)
   const whenFalse = transformConditionalBranch(node.whenFalse, ctx)
 
   return {
     type: 'conditional',
-    condition,
-    templateCondition: rewriteBarePropRefs(condition, node.condition, ctx),
+    ...test,
     conditionType: null,
-    reactive,
     whenTrue,
     whenFalse,
-    slotId,
-    callsReactiveGetters: callsReactive || undefined,
-    hasFunctionCalls: hasCalls || undefined,
     loc: getSourceLocation(node, ctx.sourceFile, ctx.filePath),
-    origin: conditionOrigin,
   }
 }
 
@@ -3568,21 +3600,7 @@ function transformLogicalAnd(
   node: ts.BinaryExpression,
   ctx: TransformContext
 ): IRConditional {
-  const condition = ctx.getJS(node.left)
-  const leftOrigin: OriginInfo = {
-    phase: 'tick',
-    scope: 'template',
-    effect: 'pure',
-    freeRefs: resolveFreeRefs(node.left, makeBindingEnv(ctx)),
-  }
-  const reactive = isReactiveExpression(condition, ctx, node.left) || isReactiveOrigin(leftOrigin)
-  const loopParamReactive = !reactive && referencesLoopParam(condition, ctx)
-  // Wrap-by-default fallback (#941) — see transformConditional.
-  const callsReactive = exprCallsReactiveGetters(node.left, ctx)
-  const hasCalls = exprHasFunctionCalls(node.left)
-  const needsSlot = reactive || loopParamReactive || callsReactive || hasCalls
-  const slotId = needsSlot ? generateSlotId(ctx) : null
-
+  const test = transformConditionalTest(node.left, ctx.getJS(node.left), ctx)
   const whenTrue = transformConditionalBranch(node.right, ctx)
   const whenFalse: IRExpression = {
     type: 'expression',
@@ -3601,17 +3619,11 @@ function transformLogicalAnd(
 
   return {
     type: 'conditional',
-    condition,
-    templateCondition: rewriteBarePropRefs(condition, node.left, ctx),
+    ...test,
     conditionType: null,
-    reactive,
     whenTrue,
     whenFalse,
-    slotId,
-    callsReactiveGetters: callsReactive || undefined,
-    hasFunctionCalls: hasCalls || undefined,
     loc: getSourceLocation(node, ctx.sourceFile, ctx.filePath),
-    origin: leftOrigin,
   }
 }
 
@@ -3674,59 +3686,24 @@ function transformNullishCoalescing(
 ): IRConditional {
   const leftText = ctx.getJS(node.left)
   const isNullish = node.operatorToken.kind === ts.SyntaxKind.QuestionQuestionToken
-  const condition = isNullish ? `${leftText} != null` : leftText
-  const leftOrigin: OriginInfo = {
-    phase: 'tick',
-    scope: 'template',
-    effect: 'pure',
-    freeRefs: resolveFreeRefs(node.left, makeBindingEnv(ctx)),
-  }
-  const reactive = isReactiveExpression(leftText, ctx, node.left) || isReactiveOrigin(leftOrigin)
-  const loopParamReactive = !reactive && referencesLoopParam(leftText, ctx)
-  // Wrap-by-default fallback (#941) — see transformConditional. The call
-  // flags are computed from node.left (the operand that stands in for the
-  // condition). Hoisted here so both the IRConditional slotId decision and
-  // the whenTrue IRExpression can share the same values.
-  const callsReactive = exprCallsReactiveGetters(node.left, ctx)
-  const hasCalls = exprHasFunctionCalls(node.left)
-  const needsSlot = reactive || loopParamReactive || callsReactive || hasCalls
-  const slotId = needsSlot ? generateSlotId(ctx) : null
-
-  // whenTrue: the left-hand value itself
-  const templateLeftText = rewriteBarePropRefs(leftText, node.left, ctx)
-  const whenTrue: IRExpression = {
-    type: 'expression',
-    expr: leftText,
-    templateExpr: templateLeftText,
-    typeInfo: inferExpressionType(node.left, ctx),
-    reactive,
+  const test = transformConditionalTest(node.left, leftText, ctx, isNullish)
+  const whenTrue = createTextExpression(node.left, leftText, ctx, {
+    reactive: test.reactive,
     slotId: null,
-    callsReactiveGetters: callsReactive || undefined,
-    hasFunctionCalls: hasCalls || undefined,
+    callsReactiveGetters: test.callsReactiveGetters,
+    hasFunctionCalls: test.hasFunctionCalls,
     loc: getSourceLocation(node.left, ctx.sourceFile, ctx.filePath),
-    origin: leftOrigin,
-  }
-
-  // whenFalse: recursively transform the right-hand side (may contain JSX)
+    origin: test.origin,
+  })
   const whenFalse = transformConditionalBranch(node.right, ctx)
-
-  const templateCondition = templateLeftText
-    ? (isNullish ? `${templateLeftText} != null` : templateLeftText)
-    : undefined
 
   return {
     type: 'conditional',
-    condition,
-    templateCondition,
+    ...test,
     conditionType: null,
-    reactive,
     whenTrue,
     whenFalse,
-    slotId,
-    callsReactiveGetters: callsReactive || undefined,
-    hasFunctionCalls: hasCalls || undefined,
     loc: getSourceLocation(node, ctx.sourceFile, ctx.filePath),
-    origin: leftOrigin,
   }
 }
 
@@ -3991,11 +3968,7 @@ function transformConditionalBranch(
   const refsLoopParam = branchOrigin.freeRefs?.some(r => r.kind === 'render-item') ?? false
   const needsSlot = reactive || callsReactive || refsLoopParam
   const slotId = needsSlot ? generateSlotId(ctx) : null
-  return lowerBareFunctionText({
-    type: 'expression',
-    expr: exprText,
-    templateExpr: rewriteBarePropRefs(exprText, node, ctx),
-    typeInfo: inferExpressionType(node, ctx),
+  return createTextExpression(node, exprText, ctx, {
     reactive,
     slotId,
     callsReactiveGetters: callsReactive || undefined,
@@ -4003,7 +3976,7 @@ function transformConditionalBranch(
     ...(hasCalls && branchReadsCallerValue(node, ctx) && { readsCallerValue: true as const }),
     loc: getSourceLocation(node, ctx.sourceFile, ctx.filePath),
     origin: branchOrigin,
-  }, node, ctx)
+  })
 }
 
 // =============================================================================

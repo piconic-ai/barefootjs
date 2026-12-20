@@ -122,6 +122,44 @@ test('a bare local function in text lowers to empty while other reads keep their
   })
 })
 
+test.each(['??', '||'])('a bare local function selected by %s renders as empty text', operator => {
+  const ctx = analyzeComponent(`
+    'use client'
+    export function C(props: { value?: number }) {
+      function value() { return 1 }
+      return <p>{(value) ${operator} <i>fallback</i>}</p>
+    }
+  `, 'C.tsx')
+  expect(jsxToIR(ctx)).toMatchObject({
+    type: 'element',
+    children: [{
+      type: 'conditional',
+      parsedCondition: { kind: 'literal', literalType: 'boolean', value: true },
+      whenTrue: { parsed: { kind: 'literal', literalType: 'string', value: '' } },
+    }],
+  })
+})
+
+test.each(['value && <b>yes</b>', 'value ? <b>yes</b> : <i>no</i>'])(
+  'a bare local function used in the JSX test %s is truthy',
+  expression => {
+    const ctx = analyzeComponent(`
+      'use client'
+      export function C(props: { value?: number }) {
+        function value() { return 1 }
+        return <p>{${expression}}</p>
+      }
+    `, 'C.tsx')
+    expect(jsxToIR(ctx)).toMatchObject({
+      children: [{
+        type: 'conditional',
+        parsedCondition: { kind: 'literal', literalType: 'boolean', value: true },
+        whenTrue: { type: 'element', tag: 'b' },
+      }],
+    })
+  },
+)
+
 test.each([
   ['module literal', 'const value = 42', '', { kind: 'literal', literalType: 'number', value: 42 }],
   ['component binding', '', 'const value = 0', { kind: 'identifier', name: 'value' }],

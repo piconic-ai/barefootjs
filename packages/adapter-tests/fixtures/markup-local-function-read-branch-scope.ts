@@ -2,24 +2,31 @@ import { createFixture } from '../src/types'
 
 export const fixture = createFixture({
   id: 'markup-local-function-read-branch-scope',
-  description: 'A bare function renders empty inside its block and leaves the module value visible outside',
+  description: 'A bare function renders empty and tests truthy inside its block, leaving the module value visible outside',
   source: `
 'use client'
 const value = 42
-export function MarkupLocalFunctionReadBranchScope(props: { early: boolean }) {
+export function MarkupLocalFunctionReadBranchScope(props: { early: boolean; value?: number }) {
   if (props.early) {
     function value() { return 1 }
-    return <p>{value}</p>
+    return <p>{value}|{value ?? <i>nullish</i>}|{value || <i>falsy</i>}|{value && <b>and</b>}|{value ? <b>then</b> : <i>else</i>}</p>
   }
   return <p>{value}</p>
 }
 `,
-  props: { early: false },
+  props: { early: true, value: 9 },
   dataPoints: [
-    { name: 'branch-function', props: { early: true } },
+    { name: 'branch-function', props: { early: true, value: 9 } },
+    { name: 'branch-function-with-zero-prop', props: { early: true, value: 0 } },
+    { name: 'branch-function-without-prop', props: { early: true } },
     { name: 'fallback-module-value', props: { early: false } },
   ],
   expectedHtml: `
-    <p bf-s="test">42</p>
+    <p bf-s="test" bf="s7">
+      <!--bf:s2-->
+      <!--/-->|<!--bf-cond-start:s3-->
+      <!--bf-cond-end:s3-->|<!--bf-cond-start:s4-->
+      <!--bf-cond-end:s4-->|<b bf-c="s5">and</b>|<b bf-c="s6">then</b>
+    </p>
   `,
 })

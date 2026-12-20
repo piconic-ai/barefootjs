@@ -13545,6 +13545,8 @@
         "member"
       ],
       "axes": [
+        "literal:boolean",
+        "literal:null",
         "literal:number",
         "literal:string"
       ],

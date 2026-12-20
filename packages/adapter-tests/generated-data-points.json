@@ -12066,6 +12066,29 @@
       }
     }
   ],
+  "markup-local-function-read-branch-scope": [
+    {
+      "name": "gen:early:false",
+      "props": {
+        "early": false,
+        "value": 9
+      }
+    },
+    {
+      "name": "gen:value:negative",
+      "props": {
+        "early": true,
+        "value": -7
+      }
+    },
+    {
+      "name": "gen:value:large",
+      "props": {
+        "early": true,
+        "value": 1234567890
+      }
+    }
+  ],
   "markup-local-function-read-named-like-prop": [
     {
       "name": "gen:value:zero",
