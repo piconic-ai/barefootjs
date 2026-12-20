@@ -1668,6 +1668,13 @@ import { fixture as bodyStatementWriteDirectReadClient } from './body-statement-
 import { fixture as bodyStatementWriteRewrite } from './body-statement-write-rewrite'
 import { fixture as bodyStatementWriteChildProp } from './body-statement-write-child-prop'
 import { fixture as bodyStatementWriteChildPropClient } from './body-statement-write-child-prop-client'
+import { fixture as bodyStatementWriteChildPropAlias } from './body-statement-write-child-prop-alias'
+import { fixture as bodyStatementWriteChildPropMemo } from './body-statement-write-child-prop-memo'
+import { fixture as bodyStatementWriteChildPropMemoChain } from './body-statement-write-child-prop-memo-chain'
+import { fixture as bodyStatementWriteChildPropHandler } from './body-statement-write-child-prop-handler'
+import { fixture as bodyStatementWriteChildPropEvent } from './body-statement-write-child-prop-event'
+import { fixture as bodyStatementWriteChildPropEffect } from './body-statement-write-child-prop-effect'
+import { fixture as bodyStatementWriteChildPropPrimitive } from './body-statement-write-child-prop-primitive'
 import { fixture as bodyStatementWriteSiblingGetterSpread } from './body-statement-write-sibling-getter-spread'
 import { fixture as bodyStatementWriteThroughHolder } from './body-statement-write-through-holder'
 import { fixture as bodyStatementWriteReassignedPropAlias } from './body-statement-write-reassigned-prop-alias'
@@ -3485,6 +3492,13 @@ export const jsxFixtures: JSXFixture[] = [
   bodyStatementWriteRewrite,
   bodyStatementWriteChildProp,
   bodyStatementWriteChildPropClient,
+  bodyStatementWriteChildPropAlias,
+  bodyStatementWriteChildPropMemo,
+  bodyStatementWriteChildPropMemoChain,
+  bodyStatementWriteChildPropHandler,
+  bodyStatementWriteChildPropEvent,
+  bodyStatementWriteChildPropEffect,
+  bodyStatementWriteChildPropPrimitive,
   bodyStatementWriteSiblingGetterSpread,
   bodyStatementWriteThroughHolder,
   bodyStatementWriteReassignedPropAlias,

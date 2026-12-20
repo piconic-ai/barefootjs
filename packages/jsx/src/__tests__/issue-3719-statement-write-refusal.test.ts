@@ -24,6 +24,79 @@ function escapeKinds(error: CompilerError | undefined): string[] {
   return (error?.suggestion?.escape ?? []).map(e => e.kind)
 }
 
+describe('statement writes observed through a child prop', () => {
+  function parent(child: string, value = 'items', declarations = '', markup = `<Child items={${value}} />`) {
+    return `${CLIENT}${child}
+export function C() {
+  const items = ['y']
+  ${declarations}
+  items.push('z')
+  return <div>${markup}</div>
+}`
+  }
+  const receiver = 'function Child(props: { items: string[] }) { return <i>{props.items.length}</i> }'
+
+  test.each([
+    ['direct', 'items', ''],
+    ['alias', 'alias', 'const alias = items'],
+    ['memo', 'memo()', 'const memo = createMemo(() => items)'],
+    ['memo chain', 'second()', 'const first = createMemo(() => items); const second = createMemo(() => first())'],
+  ])('refuses a %s server read', (_label, value, declarations) => {
+    expect(refusals(parent(receiver, value, declarations))).toHaveLength(1)
+  })
+
+  test('resolves a receiver declared after its caller', () => {
+    const source = parent('', 'items') + `\n${receiver}`
+    expect(refusals(source)).toHaveLength(1)
+  })
+
+  test('accepts a child read of a primitive snapshot captured before the write', () => {
+    const child = 'function Child(props: { items: number }) { return <i>{props.items}</i> }'
+    expect(errorsOf(parent(child, 'length', 'const length = items.length'))).toEqual([])
+  })
+
+  test('refuses a read by an unresolved receiver', () => {
+    expect(refusals(parent("import { Child } from './child'"))).toHaveLength(1)
+  })
+
+  test('accepts a prop read only by a child handler', () => {
+    const child = 'function Child(props: { items: string[] }) { return <button onClick={() => console.log(props.items.length)}>Count</button> }'
+    expect(errorsOf(parent(child))).toEqual([])
+  })
+
+  test.each([
+    '<i ref={() => console.log(props.items.length)}>Count</i>',
+    '<i>{/* @client */ props.items.length}</i>',
+  ])('accepts a child that reads the prop only on the client: %s', markup => {
+    const child = `function Child(props: { items: string[] }) { return ${markup} }`
+    expect(errorsOf(parent(child))).toEqual([])
+  })
+
+  test('accepts a row binding that shadows the written binding', () => {
+    const markup = '{[["row"]].map((items, i) => <Child key={i} items={items} />)}'
+    expect(errorsOf(parent(receiver, 'items', '', markup))).toEqual([])
+  })
+
+  test('refuses a prop read through a child default', () => {
+    const child = 'function Child({ items, count = items.length }: { items: string[]; count?: number }) { return <i>{count}</i> }'
+    expect(refusals(parent(child))).toHaveLength(1)
+    expect(errorsOf(parent(child, 'items', '', '<Child items={items} count={0} />'))).toEqual([])
+  })
+
+  test('applies the same rule to a mutated prop passed to a child', () => {
+    const forwarding = (child: string) => parent(child, 'props.items')
+      .replace("function C() {\n  const items = ['y']", 'function C(props: { items: string[] }) {')
+      .replace("items.push('z')", "props.items.push('z')")
+    const handler = 'function Child(props: { items: string[] }) { return <i onClick={() => console.log(props.items.length)}>Count</i> }'
+    expect(refusals(forwarding(receiver))).toHaveLength(1)
+    expect(errorsOf(forwarding(handler))).toEqual([])
+  })
+
+  test('accepts a child call deferred to the client', () => {
+    expect(errorsOf(parent(receiver, 'items', '', '{/* @client */ items.length ? <Child items={items} /> : null}'))).toEqual([])
+  })
+})
+
 describe('#3719: a server read of a binding a body statement writes', () => {
   const refused: Record<string, string> = {
     'an in-place mutation read as text': `${CLIENT}export function C() {
@@ -277,12 +350,6 @@ describe('#3719: reads that see the written value compile', () => {
   const local = ['y']
   setTimeout(() => local.push('z'), 10)
   return <p>{local.length}</p>
-}`,
-    'a value handed to a child as a prop': `${CLIENT}function Child(props: { items: string[] }) { return <i>{props.items.length}</i> }
-export function C() {
-  const items = ['y']
-  items.push('z')
-  return <Child items={items} />
 }`,
     'a memo declared before the statement, read by the markup': `${CLIENT}export function C() {
   const local = ['y']
