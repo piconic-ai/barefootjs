@@ -428,7 +428,7 @@ function renderLoopRow(
     loop.iterationShape === 'keys' ? { ...loop, param: '', index: loop.param } : { ...loop, rowType }
   const prevScope = host.scope()
   const rowsLoop = isRowsFieldLoop(loop, prevScope)
-  const seedRow = !rowsLoop && loop.arrayParsed ? seedMember(host.seedShapeOf(loop.arrayParsed), null) : undefined
+  const seedRow = rowsLoop ? undefined : loopSourceRowShape(host, loop.arrayParsed, rowType)
   host.setScope(prevScope.enterLoopRow(scopeLoop))
   if (seedRow) registerSeedRow(host, loop, seedRow)
   // Track Go template loop variables. The range *index* variable needs
@@ -509,6 +509,15 @@ function renderLoopRow(
   }
   host.setInLoop(wasInLoopOuter)
   return { rowType, preambleAssignments, children, itemMarker, rowPath }
+}
+
+function loopSourceRowShape(host: LoopRenderHost, array: ParsedExpr | undefined, rowType: TypeInfo | null): SeedShape | undefined {
+  if (!array) return undefined
+  const seedRow = seedMember(host.seedShapeOf(array), null)
+  if (seedRow) return seedRow
+  // An untyped row of a boxed prop can be a source-keyed map from the caller's
+  // evaluator. Its members have no generated Go field names.
+  if (rowType === null && array.kind !== 'call' && readsJsValuedProp(host, array)) return { kind: 'reflective' }
 }
 
 function registerSeedRow(host: LoopRenderHost, loop: IRLoop, shape: SeedShape): void {

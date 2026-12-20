@@ -235,7 +235,7 @@ export { parseUndefinedAlternateTernary, planAttrExpression, planSpreadAttr, spr
 export { codeSafeStringLiteral, codeSafeStringArray } from './js-string-literal.ts'
 export type { AttrExpressionPlan, AttrPlanContext, SpreadAttrPlan, SpreadPlanContext, UndefinedAlternateTernary } from './adapters/attr-plan.ts'
 export { loopHeaderTargets, planLoop, savedLoopBindings, spellDestructureLocals, spellFilteredRow, spellSortedSource } from './adapters/loop-plan.ts'
-export { computedConstContext, inlineComputedConstAttr, inlineComputedConsts } from './adapters/computed-const.ts'
+export { computedConstContext, inlineChildPropConst, inlineComputedConstAttr, inlineComputedConsts } from './adapters/computed-const.ts'
 export type { ComputedConstContext } from './adapters/computed-const.ts'
 export type {
   DestructureSpelling,

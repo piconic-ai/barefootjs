@@ -74,7 +74,6 @@ export const renderDivergences: RenderDivergences = {
   // renders an empty array (`0`).
   // A const object whose members read a signal, passed bare as a child
   // component prop, reaches the child without its value.
-  'signal-const-object-child-prop': { limitation: 'signal-const-object-child-prop' },
   // `props-object-non-props-name-operand-typing` used to sit here: a props
   // object not named `props` left its members untyped, and the native `+`
   // over them did not concatenate. Since the runtime carries `undefined`

@@ -259,10 +259,22 @@ function flattenObjectSpreads(
   inModule: boolean,
   depth = 0,
 ): SpreadSource['literal'] {
+  return flattenObjectProperties(literal, expr => spreadSourceEntries(expr, constants, inModule, depth))
+}
+
+/** Project members from a settled object whose spread operands are already inlined. */
+export function flattenLiteralObjectSpreads(literal: SpreadSource['literal']): SpreadSource['literal'] {
+  return flattenObjectProperties(literal, expr => expr.kind === 'object-literal' ? flattenLiteralObjectSpreads(expr).properties : null)
+}
+
+function flattenObjectProperties(
+  literal: SpreadSource['literal'],
+  spreadEntries: (expr: ParsedExpr) => readonly ObjectLiteralProperty[] | null,
+): SpreadSource['literal'] {
   if (!literal.properties.some(p => p.kind === 'spread')) return literal
   const properties: ObjectLiteralProperty[] = []
   for (const p of literal.properties) {
-    const source = p.kind === 'spread' ? spreadSourceEntries(p.expr, constants, inModule, depth) : null
+    const source = p.kind === 'spread' ? spreadEntries(p.expr) : null
     if (source) properties.push(...source)
     else properties.push(p)
   }
