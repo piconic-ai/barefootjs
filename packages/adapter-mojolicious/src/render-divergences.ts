@@ -93,6 +93,9 @@ export const renderDivergences: RenderDivergences = {
   // A const object whose members read a signal, passed bare as a child
   // component prop, reaches the child without its value.
   'signal-const-object-child-prop': { limitation: 'signal-const-object-child-prop' },
+  // An imported child can ignore the prop, but Perl still evaluates the
+  // parent's undeclared variable when constructing the child call.
+  'imported-child-unused-const-prop': { limitation: 'imported-child-unused-const-prop' },
   // A `.map()` callback destructuring `length` off a string or array row
   // reads the row's field, which a string or list does not have.
   'destructure-length-in-map': { limitation: 'destructured-length-on-string-or-array-row' },

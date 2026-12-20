@@ -69,6 +69,15 @@ test('follows same-file forwarding to the actual reader', () => {
   `, call)).toContain('value')
 })
 
+test('keeps inputs to imported children in a single-component file and through a same-file forwarder', () => {
+  const declaration = 'const token = new Map()'
+  const imported = "import { Child } from './Child'"
+  expect(planInput(declaration, imported)).toContain('value')
+  expect(planInput(declaration, imported + `
+    function Forward(p: { value: unknown }) { return <i><Child value={p.value} /></i> }
+  `, '<Forward value={token} />')).toContain('value')
+})
+
 test('keeps inputs that a read default can use', () => {
   expect(planInput('const token = new Token()', `
     function Child({ value, label = value.n }: { value: Token; label?: number }) {

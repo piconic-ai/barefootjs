@@ -34023,6 +34023,12 @@
               ]
             },
             {
+              "fixture": "imported-child-unused-const-prop",
+              "limitations": [
+                "imported-child-unused-const-prop"
+              ]
+            },
+            {
               "fixture": "jsx-element-prop-array",
               "limitations": [
                 "jsx-wrapped-in-non-children-prop"
@@ -74549,6 +74555,12 @@
               "fixture": "flatmap-typeof-projection",
               "limitations": [
                 "off-subset-callback-body"
+              ]
+            },
+            {
+              "fixture": "imported-child-unused-const-prop",
+              "limitations": [
+                "imported-child-unused-const-prop"
               ]
             },
             {
