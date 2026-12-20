@@ -1,7 +1,11 @@
 import { walkServerReads, type ServerReadWalkOptions } from './server-read-walk.ts'
 import type { ParsedExpr } from './expression-parser.ts'
-import type { TemplatePosition } from './template-position-walk.ts'
+import { walkTemplatePositions, type TemplatePosition } from './template-position-walk.ts'
 import type { ComponentIR, IRComponent, IRProp } from './types.ts'
+import { BindingScope } from './scope/binding-scope.ts'
+import { resolveStaticConstBinding } from './augment-inherited-props.ts'
+import { isFullyStaticLiteral } from './static-literal.ts'
+import { crossesUnit, resolveCallUnit } from './scope-units.ts'
 
 interface InputReads {
   keys: ReadonlySet<string>
@@ -198,6 +202,7 @@ function isPlainChildInput({ expr, role, scope }: TemplatePosition, propsObjectN
 /** Resolve receivers within a compilation unit, computing facts only for queried siblings. */
 export function siblingChildInputReadFilter(
   components: readonly ComponentIR[],
+  needsSerializedInputs?: (call: IRComponent, host: ComponentIR) => boolean,
 ): NonNullable<ServerReadWalkOptions['readsChildInput']> {
   const siblings = new Map(components.map(ir => [ir.metadata.componentName, ir]))
   const facts = new Map<string, ChildReadFacts>()
@@ -210,13 +215,44 @@ export function siblingChildInputReadFilter(
     if (!read) {
       visiting.add(name)
       read = childReadFacts(sibling, (position, propsObjectName) =>
-        !forwardsInput(position, sibling.metadata) || filter(position, propsObjectName))
+        !forwardsInput(position, sibling.metadata) ||
+        !!(position.childCall && needsSerializedInputs?.(position.childCall, sibling)) ||
+        filter(position, propsObjectName))
       visiting.delete(name)
       facts.set(name, read)
     }
     return read
   })
   return filter
+}
+
+/** Mark inputs that template call planning can omit. Independent roots still need their serialized inputs. */
+export function markUnreadChildConsts(components: readonly ComponentIR[]): void {
+  const units = new Map(components.map(ir => [ir.metadata.componentName, ir.metadata.scopeUnits]))
+  const needsSerializedInputs = (call: IRComponent, host: ComponentIR) =>
+    crossesUnit(resolveCallUnit(call, name => units.get(name)), host.metadata.scopeUnits?.root) !== false
+  const readsChildInput = siblingChildInputReadFilter(components, needsSerializedInputs)
+  for (const ir of components) {
+    markLocalInputs(ir, (position, propsObjectName) =>
+      needsSerializedInputs(position.childCall!, ir) || readsChildInput(position, propsObjectName))
+  }
+}
+
+function markLocalInputs(
+  ir: ComponentIR,
+  readsChildInput: NonNullable<ServerReadWalkOptions['readsChildInput']>,
+): void {
+  const { localConstants, propsObjectName } = ir.metadata
+  if (!localConstants.some(c => !c.isModule && c.declarationKind === 'const')) return
+  walkTemplatePositions(ir.root, position => {
+    const { childCall, expr, role, loc, attrName, scope } = position
+    if (!childCall || role !== 'prop' || expr.kind !== 'identifier') return
+    const constant = resolveStaticConstBinding(expr.name, localConstants, name => scope?.isBound(name) ?? false)
+    if (!constant?.parsed || constant.isModule || constant.declarationKind !== 'const' ||
+        isFullyStaticLiteral(constant.parsed) || readsChildInput(position, propsObjectName)) return
+    const prop = childCall.props.find(prop => prop.loc === loc && prop.name === attrName)
+    if (prop) prop.unreadInTemplate = true
+  }, BindingScope.forComponent(propsObjectName))
 }
 
 /** Follow a forwarded prop without treating a wrapper's own computation as forwarding. */

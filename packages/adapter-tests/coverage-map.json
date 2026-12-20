@@ -9764,6 +9764,14 @@
         "text"
       ]
     },
+    "imported-child-unused-const-prop": {
+      "kinds": [
+        "identifier",
+        "unsupported"
+      ],
+      "axes": [],
+      "contexts": []
+    },
     "index-key-canonical-form": {
       "kinds": [
         "identifier",
