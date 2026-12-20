@@ -473,6 +473,7 @@ function compileMultipleComponents(
   // Same adapter capabilities for every component compiled in this file
   // (#1187 phase 3).
   const multiAdapterCaps = {
+    rendersClientTemplateOnly: skipTemplateAssembly,
     templatePrimitives: options.adapter.templatePrimitives,
     acceptsTemplateCall: options.adapter.acceptsTemplateCall,
   }
@@ -1069,6 +1070,7 @@ function emitSingleComponentClientJs(
   // check so a registered template primitive escapes the bridged-arg /
   // zero-arg rejection (#1187 phase 3).
   const adapterCaps = {
+    rendersClientTemplateOnly: options.adapter.emitsTemplates === false,
     templatePrimitives: options.adapter.templatePrimitives,
     acceptsTemplateCall: options.adapter.acceptsTemplateCall,
   }

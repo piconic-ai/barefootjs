@@ -4,7 +4,7 @@ import { checkBlockedDefaults } from './adapters/unapplied-prop-default.ts'
 import { checkArrayElements } from './adapters/unlowered-array-element.ts'
 import { checkConstIifes } from './adapters/unlowered-iife-const.ts'
 import { checkUnsupportedOperators } from './adapters/unlowered-operator.ts'
-import { freeIdentifiers } from './expression-parser.ts'
+import { freeIdentifiers, type ParsedExpr } from './expression-parser.ts'
 import { isEventHandlerName } from './event-handler-name.ts'
 import { BindingScope } from './scope/binding-scope.ts'
 import { walkTemplatePositions, type TemplatePosition } from './template-position-walk.ts'
@@ -26,7 +26,7 @@ function recordUninlinableCalls(read: ServerRead, sink: SeedRefusalCheck): void 
   }
 }
 
-type RenderRefusals = 'all' | 'writes' | 'references'
+type RenderRefusals = 'all' | 'writes' | 'references' | 'before-init'
 
 function checkConstRenderValues(ir: ComponentIR, sink: SeedRefusalCheck, refusals: RenderRefusals = 'all'): void {
   const values = new Map(ir.metadata.localConstants.filter(c => !c.isModule && c.renderValue).map(c => [c.name, c.renderValue]))
@@ -40,9 +40,13 @@ function checkConstRenderValues(ir: ComponentIR, sink: SeedRefusalCheck, refusal
   }
 }
 
-function matchesRenderRefusal(unsafe: 'reference' | 'mutation' | undefined, refusals: RenderRefusals): boolean {
+function matchesRenderRefusal(
+  unsafe: Extract<ParsedExpr, { kind: 'unsupported' }>['unsafeRenderReference'],
+  refusals: RenderRefusals,
+): boolean {
   if (refusals === 'all') return true
   if (refusals === 'writes') return unsafe === 'mutation'
+  if (unsafe === 'unavailable') return refusals === 'before-init'
   return unsafe !== undefined
 }
 
@@ -50,14 +54,14 @@ function matchesRenderRefusal(unsafe: 'reference' | 'mutation' | undefined, refu
 export function refuseUnsafeRenderReferences(
   ir: ComponentIR,
   errors: CompilerError[],
-  refusals: 'writes' | 'references' = 'references',
+  refusals: Exclude<RenderRefusals, 'all'> = 'references',
   startsAt?: ServerReadWalkOptions['startsAt'],
 ): void {
   if (!ir.metadata.localConstants.some(c =>
     c.renderValue?.kind === 'unsupported' && matchesRenderRefusal(c.renderValue.unsafeRenderReference, refusals))) return
   const sink = refusalCheck(ir, undefined, collectReads(ir, startsAt), new Map())
   checkConstRenderValues(ir, { ...sink, errors }, refusals)
-  if (startsAt && refusals === 'references') refuseUnsafeRenderReferences(ir, errors, 'writes')
+  if (startsAt && refusals !== 'writes') refuseUnsafeRenderReferences(ir, errors, 'writes')
 }
 
 const refusalChecks = [

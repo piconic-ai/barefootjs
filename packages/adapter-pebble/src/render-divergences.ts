@@ -27,10 +27,6 @@ import type { RenderDivergences } from '@barefootjs/jsx'
 // runtime's shape-check method, `java/.../Bf.java`) ahead of `call()`'s
 // generic fallback, so it never reaches the refusal at all.
 export const renderDivergences: RenderDivergences = {
-  'server-value-component-const-date-day': { limitation: 'constructed-date-member' },
-  'server-value-component-const-date-month': { limitation: 'constructed-date-member' },
-  'server-value-component-const-imported-helper': { limitation: 'imported-helper-initial-value' },
-  'server-value-component-const-object-values-reduce': { limitation: 'module-record-values-reduction' },
   // An object-valued `style` in an intrinsic spread: the Java runtime stringifies
   // the map, so the attribute reads `[object Object]` where Hono renders the CSS.
   'server-value-extra-static-object-spread-style': { limitation: 'pebble-spread-object-style' },

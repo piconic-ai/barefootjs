@@ -199,6 +199,9 @@ interface EvalContext {
   /** Permit strict predicate evaluation for a component const. */
   componentConst?: boolean
   globalMath?: boolean
+  globalDate?: boolean
+  globalObject?: boolean
+  unboundImports?: ReadonlySet<string>
   /** Only the root arrow of a memo computation is invoked. */
   memoComputation?: boolean
   /** Records when an expression used the empty-array callback rule. */
@@ -217,7 +220,7 @@ interface EvalContext {
   calls?: (name: string, onCallbackDefault?: EvalContext['onCallbackDefault']) => EvalResult | typeof NOT_BOUND
 }
 
-type Vocabulary = Record<LocalScope, Pick<EvalContext, 'globalMath' | 'extended'>>
+type Vocabulary = Record<LocalScope, Pick<EvalContext, 'globalMath' | 'globalDate' | 'globalObject' | 'unboundImports' | 'extended'>>
 
 /**
  * The context a signal seed or memo body is evaluated in: the props in
@@ -271,6 +274,7 @@ function bindComponentConst(
 /** Only const shapes that lack an ordinary template initializer use this route. */
 function needsRenderValue(node: ts.Node, scope: EvalContext): boolean {
   if (ts.isFunctionLike(node)) return false
+  if (ts.isCallExpression(node) && (constructedDateCall(node) || objectValuesReduction(node))) return true
   if (ts.isVoidExpression(node)) return true
   if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression)) {
     const { name, expression: receiver } = node.expression
@@ -279,9 +283,17 @@ function needsRenderValue(node: ts.Node, scope: EvalContext): boolean {
   return ts.forEachChild(node, child => needsRenderValue(child, scope) || undefined) ?? false
 }
 
+function unboundImportCall(node: ts.Expression, scope: EvalContext): boolean {
+  const call = unwrapJsxTransparent(node)
+  return ts.isCallExpression(call) && call.arguments.length === 0 && ts.isIdentifier(call.expression) &&
+    scope.unboundImports?.has(call.expression.text) === true
+}
+
 function evaluateRenderConst(c: ConstantInfo, source: JsSourceText, scope: EvalContext, values: Map<ConstantInfo, ParsedExpr>): boolean {
   const node = parseExpression(source)
-  if (!node || !needsRenderValue(node, scope)) return false
+  if (!node) return false
+  const importedCall = unboundImportCall(node, scope)
+  if (!importedCall && !needsRenderValue(node, scope)) return false
   const unsafeRenderReference = scope.unsafeRenderConsts?.get(c)
   if (unsafeRenderReference) {
     values.set(c, { kind: 'unsupported', raw: c.name, unsafeRenderReference,
@@ -294,6 +306,7 @@ function evaluateRenderConst(c: ConstantInfo, source: JsSourceText, scope: EvalC
   values.set(c, literal ?? {
     kind: 'unsupported', raw: c.name,
     reason: `The initializer of '${c.name}' has no provable static value`,
+    ...((importedCall || (ts.isCallExpression(node) && constructedDateCall(node))) && { unsafeRenderReference: 'unavailable' as const }),
   })
   if (literal) scope.bindings[c.name] = value
   return true
@@ -325,7 +338,7 @@ export function withComponentConstRenderValues(metadata: IRMetadata, source: ts.
 
 function mayNeedRenderValue(c: ConstantInfo): boolean {
   if (c.isModule || !c.value || c.isFunctionValue || c.isJsx || c.isJsxFunction || c.systemConstructKind) return false
-  return c.containsArrow === true || !c.parsed || freeIdentifiers(c.parsed) === null
+  return c.containsArrow === true || !c.parsed || c.parsed.kind === 'call' || freeIdentifiers(c.parsed) === null
 }
 
 /**
@@ -404,12 +417,19 @@ function addPropSsrDefaults(
 }
 
 function seedVocabulary(metadata: IRMetadata, resolve: LocalBindingResolver, extended: boolean): Vocabulary {
-  const globalMath = metadata.componentName !== 'Math' &&
-    !(metadata.imports ?? []).some(i => !i.isTypeOnly && i.specifiers.some(s => !s.isTypeOnly && (s.alias ?? s.name) === 'Math'))
-  return {
-    module: { globalMath: globalMath && !resolve('Math', 'module'), extended },
-    component: { globalMath: globalMath && !resolve('Math', 'component'), extended },
+  const imported = new Map((metadata.imports ?? []).filter(i => !i.isTypeOnly).flatMap(i =>
+    i.specifiers.filter(s => !s.isTypeOnly).map(s => [s.alias ?? s.name, i.source] as const)))
+  const scope = (from: LocalScope) => {
+    const isGlobal = (name: string) => metadata.componentName !== name && !imported.has(name) && !resolve(name, from)
+    return {
+      extended,
+      globalMath: isGlobal('Math'),
+      globalDate: isGlobal('Date'),
+      globalObject: isGlobal('Object'),
+      unboundImports: new Set([...imported].filter(([name, source]) => source.startsWith('.') && !resolve(name, from)).map(([name]) => name)),
+    }
   }
+  return { module: scope('module'), component: scope('component') }
 }
 
 function seedReader(plan: IRMetadata['ssrSeedPlan']) {
@@ -1357,6 +1377,71 @@ function evalMath(node: ts.CallExpression, ctx: EvalContext): EvalResult {
   return seedNumber(value) ? value : UNRESOLVED
 }
 
+function constructedDateCall(node: ts.CallExpression): { receiver: ts.NewExpression; field: 'getDate' | 'getMonth' } | undefined {
+  const callee = node.expression
+  if (!ts.isPropertyAccessExpression(callee)) return
+  const field = callee.name.text
+  if (field !== 'getDate' && field !== 'getMonth') return
+  const receiver = unwrapJsxTransparent(callee.expression)
+  if (ts.isNewExpression(receiver) && ts.isIdentifier(receiver.expression) && receiver.expression.text === 'Date') return { receiver, field }
+}
+
+function evalConstructedDate(node: ts.CallExpression, { receiver, field }: NonNullable<ReturnType<typeof constructedDateCall>>, ctx: EvalContext): EvalResult {
+  if (!ctx.globalDate || 'Date' in ctx.bindings || node.arguments.length) return UNRESOLVED
+  const args = receiver.arguments?.map(arg => evaluateNode(arg, ctx)) ?? []
+  if (args.length < 2 || args.length > 3 || !args.every(seedNumber)) return UNRESOLVED
+  const [year, month, day = 1] = args
+  const date = new Date(year!, month!, day)
+  const value = date[field]()
+  return seedNumber(value) ? value : UNRESOLVED
+}
+
+function objectValuesReduction(node: ts.CallExpression): ts.CallExpression | undefined {
+  const callee = node.expression
+  if (!ts.isPropertyAccessExpression(callee) || callee.name.text !== 'reduce') return
+  const values = unwrapJsxTransparent(callee.expression)
+  if (!ts.isCallExpression(values) || !ts.isPropertyAccessExpression(values.expression)) return
+  const { expression, name } = values.expression
+  if (ts.isIdentifier(expression) && expression.text === 'Object' && name.text === 'values') return values
+}
+
+function reducerParameter(parameter: ts.ParameterDeclaration): string | undefined {
+  if (ts.isIdentifier(parameter.name) && !parameter.initializer && !parameter.dotDotDotToken && parameter.name.text !== 'undefined') {
+    return parameter.name.text
+  }
+}
+
+function evalRecordReduction(node: ts.CallExpression, values: ts.CallExpression, ctx: EvalContext): EvalResult {
+  if (!ctx.globalObject || 'Object' in ctx.bindings || values.arguments.length !== 1 || node.arguments.length !== 2) return UNRESOLVED
+  const arrow = unwrapJsxTransparent(node.arguments[0]!)
+  if (!ts.isArrowFunction(arrow) || arrow.modifiers?.length || arrow.parameters.length !== 2) return UNRESOLVED
+  const sum = reducerParameter(arrow.parameters[0]!)
+  const item = reducerParameter(arrow.parameters[1]!)
+  if (!sum || !item || sum === item) return UNRESOLVED
+  const record = evaluateNode(values.arguments[0]!, ctx)
+  if (!record || typeof record !== 'object' || Object.getPrototypeOf(record) !== Object.prototype || holdsUnresolved(record)) return UNRESOLVED
+  const bindings = Object.assign(Object.create(null), ctx.bindings)
+  const inner = callbackInitializerScope(callbackInitializerScope(ctx, bindings, sum), bindings, item)
+  let result = evaluateNode(node.arguments[1]!, ctx)
+  for (const value of Object.values(record)) {
+    if (holdsUnresolved(result)) return UNRESOLVED
+    bindings[sum] = result
+    bindings[item] = value
+    result = evalMapBody(arrow.body, inner)
+  }
+  return result
+}
+
+function evalBuiltinCall(node: ts.CallExpression, ctx: EvalContext): EvalResult {
+  if (ctx.extended) {
+    const date = constructedDateCall(node)
+    if (date) return evalConstructedDate(node, date, { ...ctx, strict: true })
+    const values = objectValuesReduction(node)
+    if (values) return evalRecordReduction(node, values, { ...ctx, strict: true })
+  }
+  return evalMath(node, ctx)
+}
+
 function strictMapBlock(body: ts.Block, ctx: EvalContext): EvalResult {
   const statements = body.statements
   const last = statements.at(-1)
@@ -1600,7 +1685,7 @@ function evalNode(node: ts.Expression, ctx: EvalContext): EvalResult {
       }
       return UNRESOLVED
     }
-    return evalMath(node, ctx)
+    return evalBuiltinCall(node, ctx)
   }
 
   if (ts.isConditionalExpression(node)) {

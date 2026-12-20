@@ -5565,12 +5565,6 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-object-values-reduce",
-              "limitations": [
-                "module-record-values-reduction"
-              ]
-            },
-            {
               "fixture": "server-value-extra-provider-field-refusal",
               "limitations": [
                 "provider-unlowerable-seed"
@@ -5595,12 +5589,6 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-object-values-reduce",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
               "fixture": "server-value-module-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
@@ -5614,12 +5602,6 @@
             },
             {
               "fixture": "server-value-signal-seed-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -6001,12 +5983,6 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-object-values-reduce",
-              "limitations": [
-                "module-record-values-reduction"
-              ]
-            },
-            {
               "fixture": "server-value-extra-provider-field-refusal",
               "limitations": [
                 "provider-unlowerable-seed"
@@ -6031,12 +6007,6 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-object-values-reduce",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
               "fixture": "server-value-module-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
@@ -6050,12 +6020,6 @@
             },
             {
               "fixture": "server-value-signal-seed-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -6455,12 +6419,6 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-object-values-reduce",
-              "limitations": [
-                "module-record-values-reduction"
-              ]
-            },
-            {
               "fixture": "server-value-extra-provider-field-refusal",
               "limitations": [
                 "provider-unlowerable-seed"
@@ -6485,12 +6443,6 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-object-values-reduce",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
               "fixture": "server-value-module-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
@@ -6510,12 +6462,6 @@
             },
             {
               "fixture": "server-value-signal-seed-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -6933,12 +6879,6 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-object-values-reduce",
-              "limitations": [
-                "module-record-values-reduction"
-              ]
-            },
-            {
               "fixture": "server-value-extra-provider-field-refusal",
               "limitations": [
                 "provider-unlowerable-seed"
@@ -6963,12 +6903,6 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-object-values-reduce",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
               "fixture": "server-value-module-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
@@ -6982,12 +6916,6 @@
             },
             {
               "fixture": "server-value-signal-seed-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -7405,12 +7333,6 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-object-values-reduce",
-              "limitations": [
-                "module-record-values-reduction"
-              ]
-            },
-            {
               "fixture": "server-value-extra-provider-field-refusal",
               "limitations": [
                 "provider-unlowerable-seed"
@@ -7435,12 +7357,6 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-object-values-reduce",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
               "fixture": "server-value-module-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
@@ -7454,12 +7370,6 @@
             },
             {
               "fixture": "server-value-signal-seed-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -7841,12 +7751,6 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-object-values-reduce",
-              "limitations": [
-                "module-record-values-reduction"
-              ]
-            },
-            {
               "fixture": "server-value-extra-provider-field-refusal",
               "limitations": [
                 "provider-unlowerable-seed"
@@ -7871,12 +7775,6 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-object-values-reduce",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
               "fixture": "server-value-module-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
@@ -7890,12 +7788,6 @@
             },
             {
               "fixture": "server-value-signal-seed-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -8313,12 +8205,6 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-object-values-reduce",
-              "limitations": [
-                "module-record-values-reduction"
-              ]
-            },
-            {
               "fixture": "server-value-extra-provider-field-refusal",
               "limitations": [
                 "provider-unlowerable-seed"
@@ -8343,12 +8229,6 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-object-values-reduce",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
               "fixture": "server-value-module-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
@@ -8362,12 +8242,6 @@
             },
             {
               "fixture": "server-value-signal-seed-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -8785,12 +8659,6 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-object-values-reduce",
-              "limitations": [
-                "module-record-values-reduction"
-              ]
-            },
-            {
               "fixture": "server-value-extra-provider-field-refusal",
               "limitations": [
                 "provider-unlowerable-seed"
@@ -8815,12 +8683,6 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-object-values-reduce",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
               "fixture": "server-value-module-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
@@ -8834,12 +8696,6 @@
             },
             {
               "fixture": "server-value-signal-seed-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -9233,12 +9089,6 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-object-values-reduce",
-              "limitations": [
-                "module-record-values-reduction"
-              ]
-            },
-            {
               "fixture": "server-value-extra-provider-field-refusal",
               "limitations": [
                 "provider-unlowerable-seed"
@@ -9263,12 +9113,6 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-object-values-reduce",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
               "fixture": "server-value-module-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
@@ -9282,12 +9126,6 @@
             },
             {
               "fixture": "server-value-signal-seed-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -9670,12 +9508,6 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-object-values-reduce",
-              "limitations": [
-                "module-record-values-reduction"
-              ]
-            },
-            {
               "fixture": "server-value-extra-module-loose-array-equality",
               "limitations": [
                 "unbound-name"
@@ -9712,19 +9544,7 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-object-values-reduce",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
               "fixture": "server-value-signal-seed-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -10040,12 +9860,6 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-object-values-reduce",
-              "limitations": [
-                "module-record-values-reduction"
-              ]
-            },
-            {
               "fixture": "server-value-extra-module-loose-array-equality",
               "limitations": [
                 "unbound-name"
@@ -10082,19 +9896,7 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-object-values-reduce",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
               "fixture": "server-value-signal-seed-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -10548,12 +10350,6 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-object-values-reduce",
-              "limitations": [
-                "module-record-values-reduction"
-              ]
-            },
-            {
               "fixture": "server-value-extra-module-loose-array-equality",
               "limitations": [
                 "unbound-name"
@@ -10590,19 +10386,7 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-object-values-reduce",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
               "fixture": "server-value-signal-seed-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -10966,12 +10750,6 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-object-values-reduce",
-              "limitations": [
-                "module-record-values-reduction"
-              ]
-            },
-            {
               "fixture": "server-value-extra-module-loose-array-equality",
               "limitations": [
                 "unbound-name"
@@ -11008,19 +10786,7 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-object-values-reduce",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
               "fixture": "server-value-signal-seed-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -11372,12 +11138,6 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-object-values-reduce",
-              "limitations": [
-                "module-record-values-reduction"
-              ]
-            },
-            {
               "fixture": "server-value-extra-module-loose-array-equality",
               "limitations": [
                 "unbound-name"
@@ -11414,19 +11174,7 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-object-values-reduce",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
               "fixture": "server-value-signal-seed-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -11748,12 +11496,6 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-object-values-reduce",
-              "limitations": [
-                "module-record-values-reduction"
-              ]
-            },
-            {
               "fixture": "server-value-extra-module-loose-array-equality",
               "limitations": [
                 "unbound-name"
@@ -11790,19 +11532,7 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-object-values-reduce",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
               "fixture": "server-value-signal-seed-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -12148,12 +11878,6 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-object-values-reduce",
-              "limitations": [
-                "module-record-values-reduction"
-              ]
-            },
-            {
               "fixture": "server-value-extra-module-loose-array-equality",
               "limitations": [
                 "unbound-name"
@@ -12190,19 +11914,7 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-object-values-reduce",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
               "fixture": "server-value-signal-seed-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -12554,12 +12266,6 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-object-values-reduce",
-              "limitations": [
-                "module-record-values-reduction"
-              ]
-            },
-            {
               "fixture": "server-value-extra-module-loose-array-equality",
               "limitations": [
                 "unbound-name"
@@ -12596,19 +12302,7 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-object-values-reduce",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
               "fixture": "server-value-signal-seed-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -12942,12 +12636,6 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-object-values-reduce",
-              "limitations": [
-                "module-record-values-reduction"
-              ]
-            },
-            {
               "fixture": "server-value-extra-module-loose-array-equality",
               "limitations": [
                 "unbound-name"
@@ -12984,19 +12672,7 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-object-values-reduce",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
               "fixture": "server-value-signal-seed-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -13967,15 +13643,9 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-date-day",
+              "fixture": "server-value-component-const-dynamic-date-field",
               "limitations": [
-                "constructed-date-member"
-              ]
-            },
-            {
-              "fixture": "server-value-component-const-date-month",
-              "limitations": [
-                "constructed-date-member"
+                "unsupported-shape"
               ]
             },
             {
@@ -14006,12 +13676,6 @@
               "fixture": "server-value-component-const-module-helper-argument",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "server-value-component-const-object-values-reduce",
-              "limitations": [
-                "module-record-values-reduction"
               ]
             },
             {
@@ -14057,18 +13721,6 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-date-day",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-date-month",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-imported-helper",
               "limitations": [
                 "unbound-name"
@@ -14082,12 +13734,6 @@
             },
             {
               "fixture": "server-value-memo-body-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -14117,18 +13763,6 @@
               ]
             },
             {
-              "fixture": "server-value-signal-seed-date-day",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-date-month",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
               "fixture": "server-value-signal-seed-imported-helper",
               "limitations": [
                 "unbound-name"
@@ -14136,12 +13770,6 @@
             },
             {
               "fixture": "server-value-signal-seed-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -15033,15 +14661,9 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-date-day",
+              "fixture": "server-value-component-const-dynamic-date-field",
               "limitations": [
-                "constructed-date-member"
-              ]
-            },
-            {
-              "fixture": "server-value-component-const-date-month",
-              "limitations": [
-                "constructed-date-member"
+                "unsupported-shape"
               ]
             },
             {
@@ -15072,12 +14694,6 @@
               "fixture": "server-value-component-const-module-helper-argument",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "server-value-component-const-object-values-reduce",
-              "limitations": [
-                "module-record-values-reduction"
               ]
             },
             {
@@ -15123,18 +14739,6 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-date-day",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-date-month",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-imported-helper",
               "limitations": [
                 "unbound-name"
@@ -15148,12 +14752,6 @@
             },
             {
               "fixture": "server-value-memo-body-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -15183,18 +14781,6 @@
               ]
             },
             {
-              "fixture": "server-value-signal-seed-date-day",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-date-month",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
               "fixture": "server-value-signal-seed-imported-helper",
               "limitations": [
                 "unbound-name"
@@ -15202,12 +14788,6 @@
             },
             {
               "fixture": "server-value-signal-seed-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -16309,15 +15889,9 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-date-day",
+              "fixture": "server-value-component-const-dynamic-date-field",
               "limitations": [
-                "constructed-date-member"
-              ]
-            },
-            {
-              "fixture": "server-value-component-const-date-month",
-              "limitations": [
-                "constructed-date-member"
+                "unsupported-shape"
               ]
             },
             {
@@ -16348,12 +15922,6 @@
               "fixture": "server-value-component-const-module-helper-argument",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "server-value-component-const-object-values-reduce",
-              "limitations": [
-                "module-record-values-reduction"
               ]
             },
             {
@@ -16429,18 +15997,6 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-date-day",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-date-month",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-imported-helper",
               "limitations": [
                 "unbound-name"
@@ -16454,12 +16010,6 @@
             },
             {
               "fixture": "server-value-memo-body-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -16489,18 +16039,6 @@
               ]
             },
             {
-              "fixture": "server-value-signal-seed-date-day",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-date-month",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
               "fixture": "server-value-signal-seed-filter-length",
               "limitations": [
                 "prop-member-chain-signal-seed"
@@ -16520,12 +16058,6 @@
             },
             {
               "fixture": "server-value-signal-seed-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -17465,15 +16997,9 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-date-day",
+              "fixture": "server-value-component-const-dynamic-date-field",
               "limitations": [
-                "constructed-date-member"
-              ]
-            },
-            {
-              "fixture": "server-value-component-const-date-month",
-              "limitations": [
-                "constructed-date-member"
+                "unsupported-shape"
               ]
             },
             {
@@ -17504,12 +17030,6 @@
               "fixture": "server-value-component-const-module-helper-argument",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "server-value-component-const-object-values-reduce",
-              "limitations": [
-                "module-record-values-reduction"
               ]
             },
             {
@@ -17555,18 +17075,6 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-date-day",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-date-month",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-imported-helper",
               "limitations": [
                 "unbound-name"
@@ -17580,12 +17088,6 @@
             },
             {
               "fixture": "server-value-memo-body-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -17615,18 +17117,6 @@
               ]
             },
             {
-              "fixture": "server-value-signal-seed-date-day",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-date-month",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
               "fixture": "server-value-signal-seed-imported-helper",
               "limitations": [
                 "unbound-name"
@@ -17634,12 +17124,6 @@
             },
             {
               "fixture": "server-value-signal-seed-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -18573,15 +18057,9 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-date-day",
+              "fixture": "server-value-component-const-dynamic-date-field",
               "limitations": [
-                "constructed-date-member"
-              ]
-            },
-            {
-              "fixture": "server-value-component-const-date-month",
-              "limitations": [
-                "constructed-date-member"
+                "unsupported-shape"
               ]
             },
             {
@@ -18612,12 +18090,6 @@
               "fixture": "server-value-component-const-module-helper-argument",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "server-value-component-const-object-values-reduce",
-              "limitations": [
-                "module-record-values-reduction"
               ]
             },
             {
@@ -18663,18 +18135,6 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-date-day",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-date-month",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-imported-helper",
               "limitations": [
                 "unbound-name"
@@ -18688,12 +18148,6 @@
             },
             {
               "fixture": "server-value-memo-body-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -18723,18 +18177,6 @@
               ]
             },
             {
-              "fixture": "server-value-signal-seed-date-day",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-date-month",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
               "fixture": "server-value-signal-seed-imported-helper",
               "limitations": [
                 "unbound-name"
@@ -18742,12 +18184,6 @@
             },
             {
               "fixture": "server-value-signal-seed-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -19645,15 +19081,9 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-date-day",
+              "fixture": "server-value-component-const-dynamic-date-field",
               "limitations": [
-                "constructed-date-member"
-              ]
-            },
-            {
-              "fixture": "server-value-component-const-date-month",
-              "limitations": [
-                "constructed-date-member"
+                "unsupported-shape"
               ]
             },
             {
@@ -19684,12 +19114,6 @@
               "fixture": "server-value-component-const-module-helper-argument",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "server-value-component-const-object-values-reduce",
-              "limitations": [
-                "module-record-values-reduction"
               ]
             },
             {
@@ -19735,18 +19159,6 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-date-day",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-date-month",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-imported-helper",
               "limitations": [
                 "unbound-name"
@@ -19760,12 +19172,6 @@
             },
             {
               "fixture": "server-value-memo-body-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -19795,18 +19201,6 @@
               ]
             },
             {
-              "fixture": "server-value-signal-seed-date-day",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-date-month",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
               "fixture": "server-value-signal-seed-imported-helper",
               "limitations": [
                 "unbound-name"
@@ -19814,12 +19208,6 @@
             },
             {
               "fixture": "server-value-signal-seed-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -20747,15 +20135,9 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-date-day",
+              "fixture": "server-value-component-const-dynamic-date-field",
               "limitations": [
-                "constructed-date-member"
-              ]
-            },
-            {
-              "fixture": "server-value-component-const-date-month",
-              "limitations": [
-                "constructed-date-member"
+                "unsupported-shape"
               ]
             },
             {
@@ -20786,12 +20168,6 @@
               "fixture": "server-value-component-const-module-helper-argument",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "server-value-component-const-object-values-reduce",
-              "limitations": [
-                "module-record-values-reduction"
               ]
             },
             {
@@ -20843,18 +20219,6 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-date-day",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-date-month",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-imported-helper",
               "limitations": [
                 "unbound-name"
@@ -20868,12 +20232,6 @@
             },
             {
               "fixture": "server-value-memo-body-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -20903,18 +20261,6 @@
               ]
             },
             {
-              "fixture": "server-value-signal-seed-date-day",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-date-month",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
               "fixture": "server-value-signal-seed-imported-helper",
               "limitations": [
                 "unbound-name"
@@ -20922,12 +20268,6 @@
             },
             {
               "fixture": "server-value-signal-seed-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -21843,15 +21183,9 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-date-day",
+              "fixture": "server-value-component-const-dynamic-date-field",
               "limitations": [
-                "constructed-date-member"
-              ]
-            },
-            {
-              "fixture": "server-value-component-const-date-month",
-              "limitations": [
-                "constructed-date-member"
+                "unsupported-shape"
               ]
             },
             {
@@ -21882,12 +21216,6 @@
               "fixture": "server-value-component-const-module-helper-argument",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "server-value-component-const-object-values-reduce",
-              "limitations": [
-                "module-record-values-reduction"
               ]
             },
             {
@@ -21933,18 +21261,6 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-date-day",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-date-month",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-imported-helper",
               "limitations": [
                 "unbound-name"
@@ -21958,12 +21274,6 @@
             },
             {
               "fixture": "server-value-memo-body-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -21993,18 +21303,6 @@
               ]
             },
             {
-              "fixture": "server-value-signal-seed-date-day",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-date-month",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
               "fixture": "server-value-signal-seed-imported-helper",
               "limitations": [
                 "unbound-name"
@@ -22012,12 +21310,6 @@
             },
             {
               "fixture": "server-value-signal-seed-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -22927,15 +22219,9 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-date-day",
+              "fixture": "server-value-component-const-dynamic-date-field",
               "limitations": [
-                "constructed-date-member"
-              ]
-            },
-            {
-              "fixture": "server-value-component-const-date-month",
-              "limitations": [
-                "constructed-date-member"
+                "unsupported-shape"
               ]
             },
             {
@@ -22966,12 +22252,6 @@
               "fixture": "server-value-component-const-module-helper-argument",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "server-value-component-const-object-values-reduce",
-              "limitations": [
-                "module-record-values-reduction"
               ]
             },
             {
@@ -23017,18 +22297,6 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-date-day",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-date-month",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-imported-helper",
               "limitations": [
                 "unbound-name"
@@ -23042,12 +22310,6 @@
             },
             {
               "fixture": "server-value-memo-body-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -23077,18 +22339,6 @@
               ]
             },
             {
-              "fixture": "server-value-signal-seed-date-day",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-date-month",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
               "fixture": "server-value-signal-seed-imported-helper",
               "limitations": [
                 "unbound-name"
@@ -23096,12 +22346,6 @@
             },
             {
               "fixture": "server-value-signal-seed-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -26119,15 +25363,9 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-date-day",
+              "fixture": "server-value-component-const-dynamic-date-field",
               "limitations": [
-                "constructed-date-member"
-              ]
-            },
-            {
-              "fixture": "server-value-component-const-date-month",
-              "limitations": [
-                "constructed-date-member"
+                "unsupported-shape"
               ]
             },
             {
@@ -26158,12 +25396,6 @@
               "fixture": "server-value-component-const-module-helper-argument",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "server-value-component-const-object-values-reduce",
-              "limitations": [
-                "module-record-values-reduction"
               ]
             },
             {
@@ -26215,18 +25447,6 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-date-day",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-date-month",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-imported-helper",
               "limitations": [
                 "unbound-name"
@@ -26240,12 +25460,6 @@
             },
             {
               "fixture": "server-value-memo-body-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -26275,18 +25489,6 @@
               ]
             },
             {
-              "fixture": "server-value-signal-seed-date-day",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-date-month",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
               "fixture": "server-value-signal-seed-imported-helper",
               "limitations": [
                 "unbound-name"
@@ -26294,12 +25496,6 @@
             },
             {
               "fixture": "server-value-signal-seed-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -27623,15 +26819,9 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-date-day",
+              "fixture": "server-value-component-const-dynamic-date-field",
               "limitations": [
-                "constructed-date-member"
-              ]
-            },
-            {
-              "fixture": "server-value-component-const-date-month",
-              "limitations": [
-                "constructed-date-member"
+                "unsupported-shape"
               ]
             },
             {
@@ -27662,12 +26852,6 @@
               "fixture": "server-value-component-const-module-helper-argument",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "server-value-component-const-object-values-reduce",
-              "limitations": [
-                "module-record-values-reduction"
               ]
             },
             {
@@ -27719,18 +26903,6 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-date-day",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-date-month",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-imported-helper",
               "limitations": [
                 "unbound-name"
@@ -27744,12 +26916,6 @@
             },
             {
               "fixture": "server-value-memo-body-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -27779,18 +26945,6 @@
               ]
             },
             {
-              "fixture": "server-value-signal-seed-date-day",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-date-month",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
               "fixture": "server-value-signal-seed-imported-helper",
               "limitations": [
                 "unbound-name"
@@ -27798,12 +26952,6 @@
             },
             {
               "fixture": "server-value-signal-seed-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -29517,15 +28665,9 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-date-day",
+              "fixture": "server-value-component-const-dynamic-date-field",
               "limitations": [
-                "constructed-date-member"
-              ]
-            },
-            {
-              "fixture": "server-value-component-const-date-month",
-              "limitations": [
-                "constructed-date-member"
+                "unsupported-shape"
               ]
             },
             {
@@ -29556,12 +28698,6 @@
               "fixture": "server-value-component-const-module-helper-argument",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "server-value-component-const-object-values-reduce",
-              "limitations": [
-                "module-record-values-reduction"
               ]
             },
             {
@@ -29745,18 +28881,6 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-date-day",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-date-month",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-imported-helper",
               "limitations": [
                 "unbound-name"
@@ -29770,12 +28894,6 @@
             },
             {
               "fixture": "server-value-memo-body-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -29805,18 +28923,6 @@
               ]
             },
             {
-              "fixture": "server-value-signal-seed-date-day",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-date-month",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
               "fixture": "server-value-signal-seed-filter-length",
               "limitations": [
                 "prop-member-chain-signal-seed"
@@ -29836,12 +28942,6 @@
             },
             {
               "fixture": "server-value-signal-seed-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -31273,15 +30373,9 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-date-day",
+              "fixture": "server-value-component-const-dynamic-date-field",
               "limitations": [
-                "constructed-date-member"
-              ]
-            },
-            {
-              "fixture": "server-value-component-const-date-month",
-              "limitations": [
-                "constructed-date-member"
+                "unsupported-shape"
               ]
             },
             {
@@ -31312,12 +30406,6 @@
               "fixture": "server-value-component-const-module-helper-argument",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "server-value-component-const-object-values-reduce",
-              "limitations": [
-                "module-record-values-reduction"
               ]
             },
             {
@@ -31369,18 +30457,6 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-date-day",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-date-month",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-imported-helper",
               "limitations": [
                 "unbound-name"
@@ -31394,12 +30470,6 @@
             },
             {
               "fixture": "server-value-memo-body-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -31429,18 +30499,6 @@
               ]
             },
             {
-              "fixture": "server-value-signal-seed-date-day",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-date-month",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
               "fixture": "server-value-signal-seed-imported-helper",
               "limitations": [
                 "unbound-name"
@@ -31448,12 +30506,6 @@
             },
             {
               "fixture": "server-value-signal-seed-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -32843,15 +31895,9 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-date-day",
+              "fixture": "server-value-component-const-dynamic-date-field",
               "limitations": [
-                "constructed-date-member"
-              ]
-            },
-            {
-              "fixture": "server-value-component-const-date-month",
-              "limitations": [
-                "constructed-date-member"
+                "unsupported-shape"
               ]
             },
             {
@@ -32882,12 +31928,6 @@
               "fixture": "server-value-component-const-module-helper-argument",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "server-value-component-const-object-values-reduce",
-              "limitations": [
-                "module-record-values-reduction"
               ]
             },
             {
@@ -32939,18 +31979,6 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-date-day",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-date-month",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-imported-helper",
               "limitations": [
                 "unbound-name"
@@ -32964,12 +31992,6 @@
             },
             {
               "fixture": "server-value-memo-body-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -32999,18 +32021,6 @@
               ]
             },
             {
-              "fixture": "server-value-signal-seed-date-day",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-date-month",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
               "fixture": "server-value-signal-seed-imported-helper",
               "limitations": [
                 "unbound-name"
@@ -33018,12 +32028,6 @@
             },
             {
               "fixture": "server-value-signal-seed-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -34383,15 +33387,9 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-date-day",
+              "fixture": "server-value-component-const-dynamic-date-field",
               "limitations": [
-                "constructed-date-member"
-              ]
-            },
-            {
-              "fixture": "server-value-component-const-date-month",
-              "limitations": [
-                "constructed-date-member"
+                "unsupported-shape"
               ]
             },
             {
@@ -34422,12 +33420,6 @@
               "fixture": "server-value-component-const-module-helper-argument",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "server-value-component-const-object-values-reduce",
-              "limitations": [
-                "module-record-values-reduction"
               ]
             },
             {
@@ -34479,18 +33471,6 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-date-day",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-date-month",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-imported-helper",
               "limitations": [
                 "unbound-name"
@@ -34504,12 +33484,6 @@
             },
             {
               "fixture": "server-value-memo-body-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -34539,18 +33513,6 @@
               ]
             },
             {
-              "fixture": "server-value-signal-seed-date-day",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-date-month",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
               "fixture": "server-value-signal-seed-imported-helper",
               "limitations": [
                 "unbound-name"
@@ -34558,12 +33520,6 @@
             },
             {
               "fixture": "server-value-signal-seed-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -35953,15 +34909,9 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-date-day",
+              "fixture": "server-value-component-const-dynamic-date-field",
               "limitations": [
-                "constructed-date-member"
-              ]
-            },
-            {
-              "fixture": "server-value-component-const-date-month",
-              "limitations": [
-                "constructed-date-member"
+                "unsupported-shape"
               ]
             },
             {
@@ -35992,12 +34942,6 @@
               "fixture": "server-value-component-const-module-helper-argument",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "server-value-component-const-object-values-reduce",
-              "limitations": [
-                "module-record-values-reduction"
               ]
             },
             {
@@ -36055,18 +34999,6 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-date-day",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-date-month",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-imported-helper",
               "limitations": [
                 "unbound-name"
@@ -36080,12 +35012,6 @@
             },
             {
               "fixture": "server-value-memo-body-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -36115,18 +35041,6 @@
               ]
             },
             {
-              "fixture": "server-value-signal-seed-date-day",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-date-month",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
               "fixture": "server-value-signal-seed-imported-helper",
               "limitations": [
                 "unbound-name"
@@ -36134,12 +35048,6 @@
             },
             {
               "fixture": "server-value-signal-seed-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -37499,15 +36407,9 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-date-day",
+              "fixture": "server-value-component-const-dynamic-date-field",
               "limitations": [
-                "constructed-date-member"
-              ]
-            },
-            {
-              "fixture": "server-value-component-const-date-month",
-              "limitations": [
-                "constructed-date-member"
+                "unsupported-shape"
               ]
             },
             {
@@ -37538,12 +36440,6 @@
               "fixture": "server-value-component-const-module-helper-argument",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "server-value-component-const-object-values-reduce",
-              "limitations": [
-                "module-record-values-reduction"
               ]
             },
             {
@@ -37595,18 +36491,6 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-date-day",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-date-month",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-imported-helper",
               "limitations": [
                 "unbound-name"
@@ -37620,12 +36504,6 @@
             },
             {
               "fixture": "server-value-memo-body-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -37655,18 +36533,6 @@
               ]
             },
             {
-              "fixture": "server-value-signal-seed-date-day",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-date-month",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
               "fixture": "server-value-signal-seed-imported-helper",
               "limitations": [
                 "unbound-name"
@@ -37674,12 +36540,6 @@
             },
             {
               "fixture": "server-value-signal-seed-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -39039,15 +37899,9 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-date-day",
+              "fixture": "server-value-component-const-dynamic-date-field",
               "limitations": [
-                "constructed-date-member"
-              ]
-            },
-            {
-              "fixture": "server-value-component-const-date-month",
-              "limitations": [
-                "constructed-date-member"
+                "unsupported-shape"
               ]
             },
             {
@@ -39078,12 +37932,6 @@
               "fixture": "server-value-component-const-module-helper-argument",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "server-value-component-const-object-values-reduce",
-              "limitations": [
-                "module-record-values-reduction"
               ]
             },
             {
@@ -39135,18 +37983,6 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-date-day",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-date-month",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-imported-helper",
               "limitations": [
                 "unbound-name"
@@ -39160,12 +37996,6 @@
             },
             {
               "fixture": "server-value-memo-body-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -39195,18 +38025,6 @@
               ]
             },
             {
-              "fixture": "server-value-signal-seed-date-day",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-date-month",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
               "fixture": "server-value-signal-seed-imported-helper",
               "limitations": [
                 "unbound-name"
@@ -39214,12 +38032,6 @@
             },
             {
               "fixture": "server-value-signal-seed-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -41136,12 +39948,6 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-object-values-reduce",
-              "limitations": [
-                "module-record-values-reduction"
-              ]
-            },
-            {
               "fixture": "server-value-extra-module-loose-array-equality",
               "limitations": [
                 "unbound-name"
@@ -41202,12 +40008,6 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-object-values-reduce",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-statement-loop",
               "limitations": [
                 "statement-body"
@@ -41233,12 +40033,6 @@
             },
             {
               "fixture": "server-value-signal-seed-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -42316,12 +41110,6 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-object-values-reduce",
-              "limitations": [
-                "module-record-values-reduction"
-              ]
-            },
-            {
               "fixture": "server-value-extra-module-loose-array-equality",
               "limitations": [
                 "unbound-name"
@@ -42382,12 +41170,6 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-object-values-reduce",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-statement-loop",
               "limitations": [
                 "statement-body"
@@ -42413,12 +41195,6 @@
             },
             {
               "fixture": "server-value-signal-seed-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -43754,12 +42530,6 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-object-values-reduce",
-              "limitations": [
-                "module-record-values-reduction"
-              ]
-            },
-            {
               "fixture": "server-value-extra-go-rule-call-site-computed-rest",
               "limitations": [
                 "go-constructor-child-prop"
@@ -43952,12 +42722,6 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-object-values-reduce",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-statement-loop",
               "limitations": [
                 "statement-body"
@@ -43983,12 +42747,6 @@
             },
             {
               "fixture": "server-value-signal-seed-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -45126,12 +43884,6 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-object-values-reduce",
-              "limitations": [
-                "module-record-values-reduction"
-              ]
-            },
-            {
               "fixture": "server-value-extra-module-loose-array-equality",
               "limitations": [
                 "unbound-name"
@@ -45192,12 +43944,6 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-object-values-reduce",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-statement-loop",
               "limitations": [
                 "statement-body"
@@ -45223,12 +43969,6 @@
             },
             {
               "fixture": "server-value-signal-seed-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -46342,12 +45082,6 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-object-values-reduce",
-              "limitations": [
-                "module-record-values-reduction"
-              ]
-            },
-            {
               "fixture": "server-value-extra-module-loose-array-equality",
               "limitations": [
                 "unbound-name"
@@ -46408,12 +45142,6 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-object-values-reduce",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-statement-loop",
               "limitations": [
                 "statement-body"
@@ -46439,12 +45167,6 @@
             },
             {
               "fixture": "server-value-signal-seed-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -47540,12 +46262,6 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-object-values-reduce",
-              "limitations": [
-                "module-record-values-reduction"
-              ]
-            },
-            {
               "fixture": "server-value-extra-module-loose-array-equality",
               "limitations": [
                 "unbound-name"
@@ -47606,12 +46322,6 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-object-values-reduce",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-statement-loop",
               "limitations": [
                 "statement-body"
@@ -47637,12 +46347,6 @@
             },
             {
               "fixture": "server-value-signal-seed-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -48756,12 +47460,6 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-object-values-reduce",
-              "limitations": [
-                "module-record-values-reduction"
-              ]
-            },
-            {
               "fixture": "server-value-extra-module-loose-array-equality",
               "limitations": [
                 "unbound-name"
@@ -48828,12 +47526,6 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-object-values-reduce",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-statement-loop",
               "limitations": [
                 "statement-body"
@@ -48859,12 +47551,6 @@
             },
             {
               "fixture": "server-value-signal-seed-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -49954,12 +48640,6 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-object-values-reduce",
-              "limitations": [
-                "module-record-values-reduction"
-              ]
-            },
-            {
               "fixture": "server-value-extra-module-loose-array-equality",
               "limitations": [
                 "unbound-name"
@@ -50020,12 +48700,6 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-object-values-reduce",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-statement-loop",
               "limitations": [
                 "statement-body"
@@ -50051,12 +48725,6 @@
             },
             {
               "fixture": "server-value-signal-seed-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -51146,12 +49814,6 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-object-values-reduce",
-              "limitations": [
-                "module-record-values-reduction"
-              ]
-            },
-            {
               "fixture": "server-value-extra-module-loose-array-equality",
               "limitations": [
                 "unbound-name"
@@ -51212,12 +49874,6 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-object-values-reduce",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-statement-loop",
               "limitations": [
                 "statement-body"
@@ -51243,12 +49899,6 @@
             },
             {
               "fixture": "server-value-signal-seed-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -54739,15 +53389,9 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-date-day",
+              "fixture": "server-value-component-const-dynamic-date-field",
               "limitations": [
-                "constructed-date-member"
-              ]
-            },
-            {
-              "fixture": "server-value-component-const-date-month",
-              "limitations": [
-                "constructed-date-member"
+                "unsupported-shape"
               ]
             },
             {
@@ -54772,12 +53416,6 @@
               "fixture": "server-value-component-const-module-helper-argument",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "server-value-component-const-object-values-reduce",
-              "limitations": [
-                "module-record-values-reduction"
               ]
             },
             {
@@ -54823,18 +53461,6 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-date-day",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-date-month",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-local-array-relational",
               "limitations": [
                 "statement-body"
@@ -54847,37 +53473,13 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-object-values-reduce",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
               "fixture": "server-value-module-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
               ]
             },
             {
-              "fixture": "server-value-signal-seed-date-day",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-date-month",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
               "fixture": "server-value-signal-seed-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -55883,15 +54485,9 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-date-day",
+              "fixture": "server-value-component-const-dynamic-date-field",
               "limitations": [
-                "constructed-date-member"
-              ]
-            },
-            {
-              "fixture": "server-value-component-const-date-month",
-              "limitations": [
-                "constructed-date-member"
+                "unsupported-shape"
               ]
             },
             {
@@ -55916,12 +54512,6 @@
               "fixture": "server-value-component-const-module-helper-argument",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "server-value-component-const-object-values-reduce",
-              "limitations": [
-                "module-record-values-reduction"
               ]
             },
             {
@@ -55967,18 +54557,6 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-date-day",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-date-month",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-local-array-relational",
               "limitations": [
                 "statement-body"
@@ -55991,37 +54569,13 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-object-values-reduce",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
               "fixture": "server-value-module-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
               ]
             },
             {
-              "fixture": "server-value-signal-seed-date-day",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-date-month",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
               "fixture": "server-value-signal-seed-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -57303,15 +55857,9 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-date-day",
+              "fixture": "server-value-component-const-dynamic-date-field",
               "limitations": [
-                "constructed-date-member"
-              ]
-            },
-            {
-              "fixture": "server-value-component-const-date-month",
-              "limitations": [
-                "constructed-date-member"
+                "unsupported-shape"
               ]
             },
             {
@@ -57336,12 +55884,6 @@
               "fixture": "server-value-component-const-module-helper-argument",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "server-value-component-const-object-values-reduce",
-              "limitations": [
-                "module-record-values-reduction"
               ]
             },
             {
@@ -57519,18 +56061,6 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-date-day",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-date-month",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-local-array-relational",
               "limitations": [
                 "statement-body"
@@ -57543,27 +56073,9 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-object-values-reduce",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
               "fixture": "server-value-module-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-date-day",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-date-month",
-              "limitations": [
-                "unsupported-shape"
               ]
             },
             {
@@ -57580,12 +56092,6 @@
             },
             {
               "fixture": "server-value-signal-seed-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -58681,15 +57187,9 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-date-day",
+              "fixture": "server-value-component-const-dynamic-date-field",
               "limitations": [
-                "constructed-date-member"
-              ]
-            },
-            {
-              "fixture": "server-value-component-const-date-month",
-              "limitations": [
-                "constructed-date-member"
+                "unsupported-shape"
               ]
             },
             {
@@ -58714,12 +57214,6 @@
               "fixture": "server-value-component-const-module-helper-argument",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "server-value-component-const-object-values-reduce",
-              "limitations": [
-                "module-record-values-reduction"
               ]
             },
             {
@@ -58765,18 +57259,6 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-date-day",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-date-month",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-local-array-relational",
               "limitations": [
                 "statement-body"
@@ -58789,37 +57271,13 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-object-values-reduce",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
               "fixture": "server-value-module-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
               ]
             },
             {
-              "fixture": "server-value-signal-seed-date-day",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-date-month",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
               "fixture": "server-value-signal-seed-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -59891,15 +58349,9 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-date-day",
+              "fixture": "server-value-component-const-dynamic-date-field",
               "limitations": [
-                "constructed-date-member"
-              ]
-            },
-            {
-              "fixture": "server-value-component-const-date-month",
-              "limitations": [
-                "constructed-date-member"
+                "unsupported-shape"
               ]
             },
             {
@@ -59924,12 +58376,6 @@
               "fixture": "server-value-component-const-module-helper-argument",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "server-value-component-const-object-values-reduce",
-              "limitations": [
-                "module-record-values-reduction"
               ]
             },
             {
@@ -59975,18 +58421,6 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-date-day",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-date-month",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-local-array-relational",
               "limitations": [
                 "statement-body"
@@ -59999,37 +58433,13 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-object-values-reduce",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
               "fixture": "server-value-module-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
               ]
             },
             {
-              "fixture": "server-value-signal-seed-date-day",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-date-month",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
               "fixture": "server-value-signal-seed-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -61065,15 +59475,9 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-date-day",
+              "fixture": "server-value-component-const-dynamic-date-field",
               "limitations": [
-                "constructed-date-member"
-              ]
-            },
-            {
-              "fixture": "server-value-component-const-date-month",
-              "limitations": [
-                "constructed-date-member"
+                "unsupported-shape"
               ]
             },
             {
@@ -61098,12 +59502,6 @@
               "fixture": "server-value-component-const-module-helper-argument",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "server-value-component-const-object-values-reduce",
-              "limitations": [
-                "module-record-values-reduction"
               ]
             },
             {
@@ -61149,18 +59547,6 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-date-day",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-date-month",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-local-array-relational",
               "limitations": [
                 "statement-body"
@@ -61173,37 +59559,13 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-object-values-reduce",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
               "fixture": "server-value-module-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
               ]
             },
             {
-              "fixture": "server-value-signal-seed-date-day",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-date-month",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
               "fixture": "server-value-signal-seed-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -62281,15 +60643,9 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-date-day",
+              "fixture": "server-value-component-const-dynamic-date-field",
               "limitations": [
-                "constructed-date-member"
-              ]
-            },
-            {
-              "fixture": "server-value-component-const-date-month",
-              "limitations": [
-                "constructed-date-member"
+                "unsupported-shape"
               ]
             },
             {
@@ -62314,12 +60670,6 @@
               "fixture": "server-value-component-const-module-helper-argument",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "server-value-component-const-object-values-reduce",
-              "limitations": [
-                "module-record-values-reduction"
               ]
             },
             {
@@ -62371,18 +60721,6 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-date-day",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-date-month",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-local-array-relational",
               "limitations": [
                 "statement-body"
@@ -62395,37 +60733,13 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-object-values-reduce",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
               "fixture": "server-value-module-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
               ]
             },
             {
-              "fixture": "server-value-signal-seed-date-day",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-date-month",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
               "fixture": "server-value-signal-seed-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -63485,15 +61799,9 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-date-day",
+              "fixture": "server-value-component-const-dynamic-date-field",
               "limitations": [
-                "constructed-date-member"
-              ]
-            },
-            {
-              "fixture": "server-value-component-const-date-month",
-              "limitations": [
-                "constructed-date-member"
+                "unsupported-shape"
               ]
             },
             {
@@ -63518,12 +61826,6 @@
               "fixture": "server-value-component-const-module-helper-argument",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "server-value-component-const-object-values-reduce",
-              "limitations": [
-                "module-record-values-reduction"
               ]
             },
             {
@@ -63569,18 +61871,6 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-date-day",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-date-month",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-local-array-relational",
               "limitations": [
                 "statement-body"
@@ -63593,37 +61883,13 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-object-values-reduce",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
               "fixture": "server-value-module-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
               ]
             },
             {
-              "fixture": "server-value-signal-seed-date-day",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-date-month",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
               "fixture": "server-value-signal-seed-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -64665,15 +62931,9 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-date-day",
+              "fixture": "server-value-component-const-dynamic-date-field",
               "limitations": [
-                "constructed-date-member"
-              ]
-            },
-            {
-              "fixture": "server-value-component-const-date-month",
-              "limitations": [
-                "constructed-date-member"
+                "unsupported-shape"
               ]
             },
             {
@@ -64698,12 +62958,6 @@
               "fixture": "server-value-component-const-module-helper-argument",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "server-value-component-const-object-values-reduce",
-              "limitations": [
-                "module-record-values-reduction"
               ]
             },
             {
@@ -64749,18 +63003,6 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-date-day",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-date-month",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-local-array-relational",
               "limitations": [
                 "statement-body"
@@ -64773,37 +63015,13 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-object-values-reduce",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
               "fixture": "server-value-module-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
               ]
             },
             {
-              "fixture": "server-value-signal-seed-date-day",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-date-month",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
               "fixture": "server-value-signal-seed-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -65558,12 +63776,6 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-object-values-reduce",
-              "limitations": [
-                "module-record-values-reduction"
-              ]
-            },
-            {
               "fixture": "server-value-extra-module-object-getter-alias",
               "limitations": [
                 "unbound-name"
@@ -65594,21 +63806,9 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-object-values-reduce",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
               "fixture": "server-value-module-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-object-values-reduce",
-              "limitations": [
-                "unbound-name"
               ]
             },
             {
@@ -66204,12 +64404,6 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-object-values-reduce",
-              "limitations": [
-                "module-record-values-reduction"
-              ]
-            },
-            {
               "fixture": "server-value-extra-module-object-getter-alias",
               "limitations": [
                 "unbound-name"
@@ -66240,21 +64434,9 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-object-values-reduce",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
               "fixture": "server-value-module-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-object-values-reduce",
-              "limitations": [
-                "unbound-name"
               ]
             },
             {
@@ -66874,12 +65056,6 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-object-values-reduce",
-              "limitations": [
-                "module-record-values-reduction"
-              ]
-            },
-            {
               "fixture": "server-value-extra-module-object-getter-alias",
               "limitations": [
                 "unbound-name"
@@ -66928,21 +65104,9 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-object-values-reduce",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
               "fixture": "server-value-module-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-object-values-reduce",
-              "limitations": [
-                "unbound-name"
               ]
             },
             {
@@ -67568,12 +65732,6 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-object-values-reduce",
-              "limitations": [
-                "module-record-values-reduction"
-              ]
-            },
-            {
               "fixture": "server-value-extra-module-object-getter-alias",
               "limitations": [
                 "unbound-name"
@@ -67604,21 +65762,9 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-object-values-reduce",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
               "fixture": "server-value-module-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-object-values-reduce",
-              "limitations": [
-                "unbound-name"
               ]
             },
             {
@@ -68232,12 +66378,6 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-object-values-reduce",
-              "limitations": [
-                "module-record-values-reduction"
-              ]
-            },
-            {
               "fixture": "server-value-extra-module-object-getter-alias",
               "limitations": [
                 "unbound-name"
@@ -68268,21 +66408,9 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-object-values-reduce",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
               "fixture": "server-value-module-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-object-values-reduce",
-              "limitations": [
-                "unbound-name"
               ]
             },
             {
@@ -68878,12 +67006,6 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-object-values-reduce",
-              "limitations": [
-                "module-record-values-reduction"
-              ]
-            },
-            {
               "fixture": "server-value-extra-module-object-getter-alias",
               "limitations": [
                 "unbound-name"
@@ -68914,21 +67036,9 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-object-values-reduce",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
               "fixture": "server-value-module-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-object-values-reduce",
-              "limitations": [
-                "unbound-name"
               ]
             },
             {
@@ -69554,12 +67664,6 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-object-values-reduce",
-              "limitations": [
-                "module-record-values-reduction"
-              ]
-            },
-            {
               "fixture": "server-value-extra-module-object-getter-alias",
               "limitations": [
                 "unbound-name"
@@ -69596,21 +67700,9 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-object-values-reduce",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
               "fixture": "server-value-module-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-object-values-reduce",
-              "limitations": [
-                "unbound-name"
               ]
             },
             {
@@ -70206,12 +68298,6 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-object-values-reduce",
-              "limitations": [
-                "module-record-values-reduction"
-              ]
-            },
-            {
               "fixture": "server-value-extra-module-object-getter-alias",
               "limitations": [
                 "unbound-name"
@@ -70242,21 +68328,9 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-object-values-reduce",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
               "fixture": "server-value-module-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-object-values-reduce",
-              "limitations": [
-                "unbound-name"
               ]
             },
             {
@@ -70852,12 +68926,6 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-object-values-reduce",
-              "limitations": [
-                "module-record-values-reduction"
-              ]
-            },
-            {
               "fixture": "server-value-extra-module-object-getter-alias",
               "limitations": [
                 "unbound-name"
@@ -70888,21 +68956,9 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-object-values-reduce",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
               "fixture": "server-value-module-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-object-values-reduce",
-              "limitations": [
-                "unbound-name"
               ]
             },
             {
@@ -72294,15 +70350,15 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-date-day",
+              "fixture": "server-value-component-const-dynamic-date-field",
               "limitations": [
-                "constructed-date-member"
+                "unsupported-shape"
               ]
             },
             {
-              "fixture": "server-value-component-const-date-month",
+              "fixture": "server-value-component-const-imported-helper",
               "limitations": [
-                "constructed-date-member"
+                "imported-helper-initial-value"
               ]
             },
             {
@@ -72324,33 +70380,9 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-date-day",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-date-month",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-typeof-out-of-vocabulary",
               "limitations": [
                 "server-read-unlowered-operator"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-date-day",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-date-month",
-              "limitations": [
-                "unsupported-shape"
               ]
             },
             {
@@ -72646,15 +70678,15 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-date-day",
+              "fixture": "server-value-component-const-dynamic-date-field",
               "limitations": [
-                "constructed-date-member"
+                "unsupported-shape"
               ]
             },
             {
-              "fixture": "server-value-component-const-date-month",
+              "fixture": "server-value-component-const-imported-helper",
               "limitations": [
-                "constructed-date-member"
+                "imported-helper-initial-value"
               ]
             },
             {
@@ -72676,33 +70708,9 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-date-day",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-date-month",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-typeof-out-of-vocabulary",
               "limitations": [
                 "server-read-unlowered-operator"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-date-day",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-date-month",
-              "limitations": [
-                "unsupported-shape"
               ]
             },
             {
@@ -72998,15 +71006,15 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-date-day",
+              "fixture": "server-value-component-const-dynamic-date-field",
               "limitations": [
-                "constructed-date-member"
+                "unsupported-shape"
               ]
             },
             {
-              "fixture": "server-value-component-const-date-month",
+              "fixture": "server-value-component-const-imported-helper",
               "limitations": [
-                "constructed-date-member"
+                "imported-helper-initial-value"
               ]
             },
             {
@@ -73028,33 +71036,9 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-date-day",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-date-month",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-typeof-out-of-vocabulary",
               "limitations": [
                 "server-read-unlowered-operator"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-date-day",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-date-month",
-              "limitations": [
-                "unsupported-shape"
               ]
             },
             {
@@ -73368,15 +71352,15 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-date-day",
+              "fixture": "server-value-component-const-dynamic-date-field",
               "limitations": [
-                "constructed-date-member"
+                "unsupported-shape"
               ]
             },
             {
-              "fixture": "server-value-component-const-date-month",
+              "fixture": "server-value-component-const-imported-helper",
               "limitations": [
-                "constructed-date-member"
+                "imported-helper-initial-value"
               ]
             },
             {
@@ -73398,33 +71382,9 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-date-day",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-date-month",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-typeof-out-of-vocabulary",
               "limitations": [
                 "server-read-unlowered-operator"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-date-day",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-date-month",
-              "limitations": [
-                "unsupported-shape"
               ]
             },
             {
@@ -73738,15 +71698,15 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-date-day",
+              "fixture": "server-value-component-const-dynamic-date-field",
               "limitations": [
-                "constructed-date-member"
+                "unsupported-shape"
               ]
             },
             {
-              "fixture": "server-value-component-const-date-month",
+              "fixture": "server-value-component-const-imported-helper",
               "limitations": [
-                "constructed-date-member"
+                "imported-helper-initial-value"
               ]
             },
             {
@@ -73768,33 +71728,9 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-date-day",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-date-month",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-typeof-out-of-vocabulary",
               "limitations": [
                 "server-read-unlowered-operator"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-date-day",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-date-month",
-              "limitations": [
-                "unsupported-shape"
               ]
             },
             {
@@ -74096,15 +72032,15 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-date-day",
+              "fixture": "server-value-component-const-dynamic-date-field",
               "limitations": [
-                "constructed-date-member"
+                "unsupported-shape"
               ]
             },
             {
-              "fixture": "server-value-component-const-date-month",
+              "fixture": "server-value-component-const-imported-helper",
               "limitations": [
-                "constructed-date-member"
+                "imported-helper-initial-value"
               ]
             },
             {
@@ -74126,33 +72062,9 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-date-day",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-date-month",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-typeof-out-of-vocabulary",
               "limitations": [
                 "server-read-unlowered-operator"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-date-day",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-date-month",
-              "limitations": [
-                "unsupported-shape"
               ]
             },
             {
@@ -74466,15 +72378,15 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-date-day",
+              "fixture": "server-value-component-const-dynamic-date-field",
               "limitations": [
-                "constructed-date-member"
+                "unsupported-shape"
               ]
             },
             {
-              "fixture": "server-value-component-const-date-month",
+              "fixture": "server-value-component-const-imported-helper",
               "limitations": [
-                "constructed-date-member"
+                "imported-helper-initial-value"
               ]
             },
             {
@@ -74496,33 +72408,9 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-date-day",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-date-month",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-typeof-out-of-vocabulary",
               "limitations": [
                 "server-read-unlowered-operator"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-date-day",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-date-month",
-              "limitations": [
-                "unsupported-shape"
               ]
             },
             {
@@ -74836,15 +72724,15 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-date-day",
+              "fixture": "server-value-component-const-dynamic-date-field",
               "limitations": [
-                "constructed-date-member"
+                "unsupported-shape"
               ]
             },
             {
-              "fixture": "server-value-component-const-date-month",
+              "fixture": "server-value-component-const-imported-helper",
               "limitations": [
-                "constructed-date-member"
+                "imported-helper-initial-value"
               ]
             },
             {
@@ -74866,33 +72754,9 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-date-day",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-date-month",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-typeof-out-of-vocabulary",
               "limitations": [
                 "server-read-unlowered-operator"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-date-day",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-date-month",
-              "limitations": [
-                "unsupported-shape"
               ]
             },
             {
@@ -75188,15 +73052,15 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-date-day",
+              "fixture": "server-value-component-const-dynamic-date-field",
               "limitations": [
-                "constructed-date-member"
+                "unsupported-shape"
               ]
             },
             {
-              "fixture": "server-value-component-const-date-month",
+              "fixture": "server-value-component-const-imported-helper",
               "limitations": [
-                "constructed-date-member"
+                "imported-helper-initial-value"
               ]
             },
             {
@@ -75218,33 +73082,9 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-date-day",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
-              "fixture": "server-value-memo-body-date-month",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-typeof-out-of-vocabulary",
               "limitations": [
                 "server-read-unlowered-operator"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-date-day",
-              "limitations": [
-                "unsupported-shape"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-date-month",
-              "limitations": [
-                "unsupported-shape"
               ]
             },
             {
@@ -78489,31 +76329,13 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-object-values-reduce",
-              "limitations": [
-                "module-record-values-reduction"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-module-helper-argument",
               "limitations": [
                 "unbound-name"
               ]
             },
             {
-              "fixture": "server-value-memo-body-object-values-reduce",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
               "fixture": "server-value-signal-seed-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -78607,31 +76429,13 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-object-values-reduce",
-              "limitations": [
-                "module-record-values-reduction"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-module-helper-argument",
               "limitations": [
                 "unbound-name"
               ]
             },
             {
-              "fixture": "server-value-memo-body-object-values-reduce",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
               "fixture": "server-value-signal-seed-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -78791,31 +76595,13 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-object-values-reduce",
-              "limitations": [
-                "module-record-values-reduction"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-module-helper-argument",
               "limitations": [
                 "unbound-name"
               ]
             },
             {
-              "fixture": "server-value-memo-body-object-values-reduce",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
               "fixture": "server-value-signal-seed-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -78933,31 +76719,13 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-object-values-reduce",
-              "limitations": [
-                "module-record-values-reduction"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-module-helper-argument",
               "limitations": [
                 "unbound-name"
               ]
             },
             {
-              "fixture": "server-value-memo-body-object-values-reduce",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
               "fixture": "server-value-signal-seed-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -79069,31 +76837,13 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-object-values-reduce",
-              "limitations": [
-                "module-record-values-reduction"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-module-helper-argument",
               "limitations": [
                 "unbound-name"
               ]
             },
             {
-              "fixture": "server-value-memo-body-object-values-reduce",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
               "fixture": "server-value-signal-seed-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -79193,31 +76943,13 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-object-values-reduce",
-              "limitations": [
-                "module-record-values-reduction"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-module-helper-argument",
               "limitations": [
                 "unbound-name"
               ]
             },
             {
-              "fixture": "server-value-memo-body-object-values-reduce",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
               "fixture": "server-value-signal-seed-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -79329,31 +77061,13 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-object-values-reduce",
-              "limitations": [
-                "module-record-values-reduction"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-module-helper-argument",
               "limitations": [
                 "unbound-name"
               ]
             },
             {
-              "fixture": "server-value-memo-body-object-values-reduce",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
               "fixture": "server-value-signal-seed-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -79471,31 +77185,13 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-object-values-reduce",
-              "limitations": [
-                "module-record-values-reduction"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-module-helper-argument",
               "limitations": [
                 "unbound-name"
               ]
             },
             {
-              "fixture": "server-value-memo-body-object-values-reduce",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
               "fixture": "server-value-signal-seed-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -79595,31 +77291,13 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-object-values-reduce",
-              "limitations": [
-                "module-record-values-reduction"
-              ]
-            },
-            {
               "fixture": "server-value-memo-body-module-helper-argument",
               "limitations": [
                 "unbound-name"
               ]
             },
             {
-              "fixture": "server-value-memo-body-object-values-reduce",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
               "fixture": "server-value-signal-seed-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -84818,12 +82496,6 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-object-values-reduce",
-              "limitations": [
-                "module-record-values-reduction"
-              ]
-            },
-            {
               "fixture": "server-value-extra-module-loose-array-equality",
               "limitations": [
                 "unbound-name"
@@ -84866,12 +82538,6 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-object-values-reduce",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
               "fixture": "server-value-signal-seed-imported-helper",
               "limitations": [
                 "unbound-name"
@@ -84879,12 +82545,6 @@
             },
             {
               "fixture": "server-value-signal-seed-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -85284,12 +82944,6 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-object-values-reduce",
-              "limitations": [
-                "module-record-values-reduction"
-              ]
-            },
-            {
               "fixture": "server-value-extra-module-loose-array-equality",
               "limitations": [
                 "unbound-name"
@@ -85332,12 +82986,6 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-object-values-reduce",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
               "fixture": "server-value-signal-seed-imported-helper",
               "limitations": [
                 "unbound-name"
@@ -85345,12 +82993,6 @@
             },
             {
               "fixture": "server-value-signal-seed-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -85798,12 +83440,6 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-object-values-reduce",
-              "limitations": [
-                "module-record-values-reduction"
-              ]
-            },
-            {
               "fixture": "server-value-extra-module-loose-array-equality",
               "limitations": [
                 "unbound-name"
@@ -85852,12 +83488,6 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-object-values-reduce",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
               "fixture": "server-value-signal-seed-imported-helper",
               "limitations": [
                 "unbound-name"
@@ -85865,12 +83495,6 @@
             },
             {
               "fixture": "server-value-signal-seed-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -86300,12 +83924,6 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-object-values-reduce",
-              "limitations": [
-                "module-record-values-reduction"
-              ]
-            },
-            {
               "fixture": "server-value-extra-module-loose-array-equality",
               "limitations": [
                 "unbound-name"
@@ -86348,12 +83966,6 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-object-values-reduce",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
               "fixture": "server-value-signal-seed-imported-helper",
               "limitations": [
                 "unbound-name"
@@ -86361,12 +83973,6 @@
             },
             {
               "fixture": "server-value-signal-seed-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -86790,12 +84396,6 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-object-values-reduce",
-              "limitations": [
-                "module-record-values-reduction"
-              ]
-            },
-            {
               "fixture": "server-value-extra-module-loose-array-equality",
               "limitations": [
                 "unbound-name"
@@ -86838,12 +84438,6 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-object-values-reduce",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
               "fixture": "server-value-signal-seed-imported-helper",
               "limitations": [
                 "unbound-name"
@@ -86851,12 +84445,6 @@
             },
             {
               "fixture": "server-value-signal-seed-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -87268,12 +84856,6 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-object-values-reduce",
-              "limitations": [
-                "module-record-values-reduction"
-              ]
-            },
-            {
               "fixture": "server-value-extra-module-loose-array-equality",
               "limitations": [
                 "unbound-name"
@@ -87316,12 +84898,6 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-object-values-reduce",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
               "fixture": "server-value-signal-seed-imported-helper",
               "limitations": [
                 "unbound-name"
@@ -87329,12 +84905,6 @@
             },
             {
               "fixture": "server-value-signal-seed-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -87770,12 +85340,6 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-object-values-reduce",
-              "limitations": [
-                "module-record-values-reduction"
-              ]
-            },
-            {
               "fixture": "server-value-extra-module-loose-array-equality",
               "limitations": [
                 "unbound-name"
@@ -87824,12 +85388,6 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-object-values-reduce",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
               "fixture": "server-value-signal-seed-imported-helper",
               "limitations": [
                 "unbound-name"
@@ -87837,12 +85395,6 @@
             },
             {
               "fixture": "server-value-signal-seed-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -88254,12 +85806,6 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-object-values-reduce",
-              "limitations": [
-                "module-record-values-reduction"
-              ]
-            },
-            {
               "fixture": "server-value-extra-module-loose-array-equality",
               "limitations": [
                 "unbound-name"
@@ -88302,12 +85848,6 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-object-values-reduce",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
               "fixture": "server-value-signal-seed-imported-helper",
               "limitations": [
                 "unbound-name"
@@ -88315,12 +85855,6 @@
             },
             {
               "fixture": "server-value-signal-seed-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]
@@ -88726,12 +86260,6 @@
               ]
             },
             {
-              "fixture": "server-value-component-const-object-values-reduce",
-              "limitations": [
-                "module-record-values-reduction"
-              ]
-            },
-            {
               "fixture": "server-value-extra-module-loose-array-equality",
               "limitations": [
                 "unbound-name"
@@ -88774,12 +86302,6 @@
               ]
             },
             {
-              "fixture": "server-value-memo-body-object-values-reduce",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
               "fixture": "server-value-signal-seed-imported-helper",
               "limitations": [
                 "unbound-name"
@@ -88787,12 +86309,6 @@
             },
             {
               "fixture": "server-value-signal-seed-module-helper-argument",
-              "limitations": [
-                "unbound-name"
-              ]
-            },
-            {
-              "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
               ]

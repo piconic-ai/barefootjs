@@ -330,6 +330,7 @@
               "derived-seed-filter-predicate",
               "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
+              "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -379,6 +380,7 @@
               "const-object-spread-unresolved",
               "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
+              "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -436,6 +438,7 @@
               "go-constructor-child-prop",
               "go-constructor-nested-method",
               "go-struct-field-name-collision",
+              "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "loop-row-child-children-attrs-frozen",
               "loop-row-child-forwarded-row-prop-no-rebuild",
@@ -500,6 +503,7 @@
               "derived-seed-filter-predicate",
               "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
+              "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -550,6 +554,7 @@
               "derived-seed-filter-predicate",
               "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
+              "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -600,6 +605,7 @@
               "const-object-spread-unresolved",
               "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
+              "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -650,6 +656,7 @@
               "derived-seed-filter-predicate",
               "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
+              "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -700,6 +707,7 @@
               "derived-seed-filter-predicate",
               "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
+              "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -750,6 +758,7 @@
               "const-object-spread-unresolved",
               "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
+              "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -869,6 +878,7 @@
               "derived-seed-filter-predicate",
               "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
+              "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -918,6 +928,7 @@
               "const-object-spread-unresolved",
               "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
+              "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -975,6 +986,7 @@
               "go-constructor-child-prop",
               "go-constructor-nested-method",
               "go-struct-field-name-collision",
+              "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "loop-row-child-children-attrs-frozen",
               "loop-row-child-forwarded-row-prop-no-rebuild",
@@ -1039,6 +1051,7 @@
               "derived-seed-filter-predicate",
               "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
+              "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -1089,6 +1102,7 @@
               "derived-seed-filter-predicate",
               "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
+              "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -1139,6 +1153,7 @@
               "const-object-spread-unresolved",
               "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
+              "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -1189,6 +1204,7 @@
               "derived-seed-filter-predicate",
               "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
+              "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -1239,6 +1255,7 @@
               "derived-seed-filter-predicate",
               "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
+              "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -1289,6 +1306,7 @@
               "const-object-spread-unresolved",
               "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
+              "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -1536,6 +1554,7 @@
               "derived-seed-filter-predicate",
               "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
+              "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -1585,6 +1604,7 @@
               "const-object-spread-unresolved",
               "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
+              "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -1642,6 +1662,7 @@
               "go-constructor-child-prop",
               "go-constructor-nested-method",
               "go-struct-field-name-collision",
+              "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "loop-row-child-children-attrs-frozen",
               "loop-row-child-forwarded-row-prop-no-rebuild",
@@ -1706,6 +1727,7 @@
               "derived-seed-filter-predicate",
               "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
+              "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -1756,6 +1778,7 @@
               "derived-seed-filter-predicate",
               "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
+              "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -1806,6 +1829,7 @@
               "const-object-spread-unresolved",
               "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
+              "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -1856,6 +1880,7 @@
               "derived-seed-filter-predicate",
               "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
+              "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -1906,6 +1931,7 @@
               "derived-seed-filter-predicate",
               "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
+              "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -1956,6 +1982,7 @@
               "const-object-spread-unresolved",
               "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
+              "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -3227,6 +3254,7 @@
               "derived-seed-filter-predicate",
               "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
+              "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -3273,6 +3301,7 @@
               "const-object-spread-unresolved",
               "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
+              "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -3327,6 +3356,7 @@
               "go-constructor-child-prop",
               "go-constructor-nested-method",
               "go-struct-field-name-collision",
+              "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "loop-row-child-children-attrs-frozen",
               "loop-row-child-forwarded-row-prop-no-rebuild",
@@ -3391,6 +3421,7 @@
               "derived-seed-filter-predicate",
               "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
+              "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -3438,6 +3469,7 @@
               "derived-seed-filter-predicate",
               "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
+              "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -3485,6 +3517,7 @@
               "const-object-spread-unresolved",
               "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
+              "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -3532,6 +3565,7 @@
               "derived-seed-filter-predicate",
               "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
+              "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -3579,6 +3613,7 @@
               "derived-seed-filter-predicate",
               "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
+              "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -3626,6 +3661,7 @@
               "const-object-spread-unresolved",
               "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
+              "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -3742,6 +3778,7 @@
               "derived-seed-filter-predicate",
               "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
+              "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -3791,6 +3828,7 @@
               "const-object-spread-unresolved",
               "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
+              "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -3848,6 +3886,7 @@
               "go-constructor-child-prop",
               "go-constructor-nested-method",
               "go-struct-field-name-collision",
+              "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "loop-row-child-children-attrs-frozen",
               "loop-row-child-forwarded-row-prop-no-rebuild",
@@ -3912,6 +3951,7 @@
               "derived-seed-filter-predicate",
               "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
+              "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -3962,6 +4002,7 @@
               "derived-seed-filter-predicate",
               "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
+              "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -4012,6 +4053,7 @@
               "const-object-spread-unresolved",
               "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
+              "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -4062,6 +4104,7 @@
               "derived-seed-filter-predicate",
               "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
+              "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -4112,6 +4155,7 @@
               "derived-seed-filter-predicate",
               "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
+              "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -4162,6 +4206,7 @@
               "const-object-spread-unresolved",
               "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
+              "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -25457,116 +25502,123 @@
           }
         }
       },
-      "server-value-component-const-date-day": {
+      "server-value-component-const-dynamic-date-field": {
         "blade": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "constructed-date-member"
-          ]
+            "unsupported-shape"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-component-const-dynamic-date-field-client"
+          }
         },
         "erb": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "constructed-date-member"
-          ]
+            "unsupported-shape"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-component-const-dynamic-date-field-client"
+          }
         },
         "go-template": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "constructed-date-member"
-          ]
+            "unsupported-shape"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-component-const-dynamic-date-field-client"
+          }
         },
         "jinja": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "constructed-date-member"
-          ]
+            "unsupported-shape"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-component-const-dynamic-date-field-client"
+          }
         },
         "minijinja": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "constructed-date-member"
-          ]
+            "unsupported-shape"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-component-const-dynamic-date-field-client"
+          }
         },
         "mojolicious": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "constructed-date-member"
-          ]
+            "unsupported-shape"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-component-const-dynamic-date-field-client"
+          }
         },
         "pebble": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "constructed-date-member"
-          ]
+            "unsupported-shape"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-component-const-dynamic-date-field-client"
+          }
         },
         "twig": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "constructed-date-member"
-          ]
+            "unsupported-shape"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-component-const-dynamic-date-field-client"
+          }
         },
         "xslate": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "constructed-date-member"
-          ]
-        }
-      },
-      "server-value-component-const-date-month": {
-        "blade": {
-          "kind": "render",
-          "limitations": [
-            "constructed-date-member"
-          ]
-        },
-        "erb": {
-          "kind": "render",
-          "limitations": [
-            "constructed-date-member"
-          ]
-        },
-        "go-template": {
-          "kind": "render",
-          "limitations": [
-            "constructed-date-member"
-          ]
-        },
-        "jinja": {
-          "kind": "render",
-          "limitations": [
-            "constructed-date-member"
-          ]
-        },
-        "minijinja": {
-          "kind": "render",
-          "limitations": [
-            "constructed-date-member"
-          ]
-        },
-        "mojolicious": {
-          "kind": "render",
-          "limitations": [
-            "constructed-date-member"
-          ]
-        },
-        "pebble": {
-          "kind": "render",
-          "limitations": [
-            "constructed-date-member"
-          ]
-        },
-        "twig": {
-          "kind": "render",
-          "limitations": [
-            "constructed-date-member"
-          ]
-        },
-        "xslate": {
-          "kind": "render",
-          "limitations": [
-            "constructed-date-member"
-          ]
+            "unsupported-shape"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-component-const-dynamic-date-field-client"
+          }
         }
       },
       "server-value-component-const-filter-async": {
@@ -25690,58 +25742,121 @@
       },
       "server-value-component-const-imported-helper": {
         "blade": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
             "imported-helper-initial-value"
-          ]
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-component-const-imported-helper-client"
+          }
         },
         "erb": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
             "imported-helper-initial-value"
-          ]
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-component-const-imported-helper-client"
+          }
         },
         "go-template": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
             "imported-helper-initial-value"
-          ]
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-component-const-imported-helper-client"
+          }
         },
         "jinja": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
             "imported-helper-initial-value"
-          ]
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-component-const-imported-helper-client"
+          }
         },
         "minijinja": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
             "imported-helper-initial-value"
-          ]
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-component-const-imported-helper-client"
+          }
         },
         "mojolicious": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
             "imported-helper-initial-value"
-          ]
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-component-const-imported-helper-client"
+          }
         },
         "pebble": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
             "imported-helper-initial-value"
-          ]
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-component-const-imported-helper-client"
+          }
         },
         "twig": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
             "imported-helper-initial-value"
-          ]
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-component-const-imported-helper-client"
+          }
         },
         "xslate": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
             "imported-helper-initial-value"
-          ]
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-component-const-imported-helper-client"
+          }
         }
       },
       "server-value-component-const-method-out-of-vocabulary": {
@@ -26081,62 +26196,6 @@
             "state": "escapable",
             "twin": "server-value-component-const-module-helper-argument-client"
           }
-        }
-      },
-      "server-value-component-const-object-values-reduce": {
-        "blade": {
-          "kind": "render",
-          "limitations": [
-            "module-record-values-reduction"
-          ]
-        },
-        "erb": {
-          "kind": "render",
-          "limitations": [
-            "module-record-values-reduction"
-          ]
-        },
-        "go-template": {
-          "kind": "render",
-          "limitations": [
-            "module-record-values-reduction"
-          ]
-        },
-        "jinja": {
-          "kind": "render",
-          "limitations": [
-            "module-record-values-reduction"
-          ]
-        },
-        "minijinja": {
-          "kind": "render",
-          "limitations": [
-            "module-record-values-reduction"
-          ]
-        },
-        "mojolicious": {
-          "kind": "render",
-          "limitations": [
-            "module-record-values-reduction"
-          ]
-        },
-        "pebble": {
-          "kind": "render",
-          "limitations": [
-            "module-record-values-reduction"
-          ]
-        },
-        "twig": {
-          "kind": "render",
-          "limitations": [
-            "module-record-values-reduction"
-          ]
-        },
-        "xslate": {
-          "kind": "render",
-          "limitations": [
-            "module-record-values-reduction"
-          ]
         }
       },
       "server-value-component-const-typeof-out-of-vocabulary": {
@@ -27406,244 +27465,6 @@
           }
         }
       },
-      "server-value-memo-body-date-day": {
-        "blade": {
-          "kind": "refusal",
-          "codes": [
-            "BF101"
-          ],
-          "limitations": [
-            "unsupported-shape"
-          ],
-          "escape": {
-            "state": "escapable",
-            "twin": "server-value-memo-body-date-day-client"
-          }
-        },
-        "erb": {
-          "kind": "refusal",
-          "codes": [
-            "BF101"
-          ],
-          "limitations": [
-            "unsupported-shape"
-          ],
-          "escape": {
-            "state": "escapable",
-            "twin": "server-value-memo-body-date-day-client"
-          }
-        },
-        "go-template": {
-          "kind": "refusal",
-          "codes": [
-            "BF101"
-          ],
-          "limitations": [
-            "unsupported-shape"
-          ],
-          "escape": {
-            "state": "escapable",
-            "twin": "server-value-memo-body-date-day-client"
-          }
-        },
-        "jinja": {
-          "kind": "refusal",
-          "codes": [
-            "BF101"
-          ],
-          "limitations": [
-            "unsupported-shape"
-          ],
-          "escape": {
-            "state": "escapable",
-            "twin": "server-value-memo-body-date-day-client"
-          }
-        },
-        "minijinja": {
-          "kind": "refusal",
-          "codes": [
-            "BF101"
-          ],
-          "limitations": [
-            "unsupported-shape"
-          ],
-          "escape": {
-            "state": "escapable",
-            "twin": "server-value-memo-body-date-day-client"
-          }
-        },
-        "mojolicious": {
-          "kind": "refusal",
-          "codes": [
-            "BF101"
-          ],
-          "limitations": [
-            "unsupported-shape"
-          ],
-          "escape": {
-            "state": "escapable",
-            "twin": "server-value-memo-body-date-day-client"
-          }
-        },
-        "pebble": {
-          "kind": "refusal",
-          "codes": [
-            "BF101"
-          ],
-          "limitations": [
-            "unsupported-shape"
-          ],
-          "escape": {
-            "state": "escapable",
-            "twin": "server-value-memo-body-date-day-client"
-          }
-        },
-        "twig": {
-          "kind": "refusal",
-          "codes": [
-            "BF101"
-          ],
-          "limitations": [
-            "unsupported-shape"
-          ],
-          "escape": {
-            "state": "escapable",
-            "twin": "server-value-memo-body-date-day-client"
-          }
-        },
-        "xslate": {
-          "kind": "refusal",
-          "codes": [
-            "BF101"
-          ],
-          "limitations": [
-            "unsupported-shape"
-          ],
-          "escape": {
-            "state": "escapable",
-            "twin": "server-value-memo-body-date-day-client"
-          }
-        }
-      },
-      "server-value-memo-body-date-month": {
-        "blade": {
-          "kind": "refusal",
-          "codes": [
-            "BF101"
-          ],
-          "limitations": [
-            "unsupported-shape"
-          ],
-          "escape": {
-            "state": "escapable",
-            "twin": "server-value-memo-body-date-month-client"
-          }
-        },
-        "erb": {
-          "kind": "refusal",
-          "codes": [
-            "BF101"
-          ],
-          "limitations": [
-            "unsupported-shape"
-          ],
-          "escape": {
-            "state": "escapable",
-            "twin": "server-value-memo-body-date-month-client"
-          }
-        },
-        "go-template": {
-          "kind": "refusal",
-          "codes": [
-            "BF101"
-          ],
-          "limitations": [
-            "unsupported-shape"
-          ],
-          "escape": {
-            "state": "escapable",
-            "twin": "server-value-memo-body-date-month-client"
-          }
-        },
-        "jinja": {
-          "kind": "refusal",
-          "codes": [
-            "BF101"
-          ],
-          "limitations": [
-            "unsupported-shape"
-          ],
-          "escape": {
-            "state": "escapable",
-            "twin": "server-value-memo-body-date-month-client"
-          }
-        },
-        "minijinja": {
-          "kind": "refusal",
-          "codes": [
-            "BF101"
-          ],
-          "limitations": [
-            "unsupported-shape"
-          ],
-          "escape": {
-            "state": "escapable",
-            "twin": "server-value-memo-body-date-month-client"
-          }
-        },
-        "mojolicious": {
-          "kind": "refusal",
-          "codes": [
-            "BF101"
-          ],
-          "limitations": [
-            "unsupported-shape"
-          ],
-          "escape": {
-            "state": "escapable",
-            "twin": "server-value-memo-body-date-month-client"
-          }
-        },
-        "pebble": {
-          "kind": "refusal",
-          "codes": [
-            "BF101"
-          ],
-          "limitations": [
-            "unsupported-shape"
-          ],
-          "escape": {
-            "state": "escapable",
-            "twin": "server-value-memo-body-date-month-client"
-          }
-        },
-        "twig": {
-          "kind": "refusal",
-          "codes": [
-            "BF101"
-          ],
-          "limitations": [
-            "unsupported-shape"
-          ],
-          "escape": {
-            "state": "escapable",
-            "twin": "server-value-memo-body-date-month-client"
-          }
-        },
-        "xslate": {
-          "kind": "refusal",
-          "codes": [
-            "BF101"
-          ],
-          "limitations": [
-            "unsupported-shape"
-          ],
-          "escape": {
-            "state": "escapable",
-            "twin": "server-value-memo-body-date-month-client"
-          }
-        }
-      },
       "server-value-memo-body-imported-helper": {
         "blade": {
           "kind": "refusal",
@@ -27998,125 +27819,6 @@
           "escape": {
             "state": "escapable",
             "twin": "server-value-memo-body-module-helper-argument-client"
-          }
-        }
-      },
-      "server-value-memo-body-object-values-reduce": {
-        "blade": {
-          "kind": "refusal",
-          "codes": [
-            "BF101"
-          ],
-          "limitations": [
-            "unbound-name"
-          ],
-          "escape": {
-            "state": "escapable",
-            "twin": "server-value-memo-body-object-values-reduce-client"
-          }
-        },
-        "erb": {
-          "kind": "refusal",
-          "codes": [
-            "BF101"
-          ],
-          "limitations": [
-            "unbound-name"
-          ],
-          "escape": {
-            "state": "escapable",
-            "twin": "server-value-memo-body-object-values-reduce-client"
-          }
-        },
-        "go-template": {
-          "kind": "refusal",
-          "codes": [
-            "BF101"
-          ],
-          "limitations": [
-            "unbound-name"
-          ],
-          "escape": {
-            "state": "escapable",
-            "twin": "server-value-memo-body-object-values-reduce-client"
-          }
-        },
-        "jinja": {
-          "kind": "refusal",
-          "codes": [
-            "BF101"
-          ],
-          "limitations": [
-            "unbound-name"
-          ],
-          "escape": {
-            "state": "escapable",
-            "twin": "server-value-memo-body-object-values-reduce-client"
-          }
-        },
-        "minijinja": {
-          "kind": "refusal",
-          "codes": [
-            "BF101"
-          ],
-          "limitations": [
-            "unbound-name"
-          ],
-          "escape": {
-            "state": "escapable",
-            "twin": "server-value-memo-body-object-values-reduce-client"
-          }
-        },
-        "mojolicious": {
-          "kind": "refusal",
-          "codes": [
-            "BF101"
-          ],
-          "limitations": [
-            "unbound-name"
-          ],
-          "escape": {
-            "state": "escapable",
-            "twin": "server-value-memo-body-object-values-reduce-client"
-          }
-        },
-        "pebble": {
-          "kind": "refusal",
-          "codes": [
-            "BF101"
-          ],
-          "limitations": [
-            "unbound-name"
-          ],
-          "escape": {
-            "state": "escapable",
-            "twin": "server-value-memo-body-object-values-reduce-client"
-          }
-        },
-        "twig": {
-          "kind": "refusal",
-          "codes": [
-            "BF101"
-          ],
-          "limitations": [
-            "unbound-name"
-          ],
-          "escape": {
-            "state": "escapable",
-            "twin": "server-value-memo-body-object-values-reduce-client"
-          }
-        },
-        "xslate": {
-          "kind": "refusal",
-          "codes": [
-            "BF101"
-          ],
-          "limitations": [
-            "unbound-name"
-          ],
-          "escape": {
-            "state": "escapable",
-            "twin": "server-value-memo-body-object-values-reduce-client"
           }
         }
       },
@@ -28587,244 +28289,6 @@
           }
         }
       },
-      "server-value-signal-seed-date-day": {
-        "blade": {
-          "kind": "refusal",
-          "codes": [
-            "BF101"
-          ],
-          "limitations": [
-            "unsupported-shape"
-          ],
-          "escape": {
-            "state": "escapable",
-            "twin": "server-value-signal-seed-date-day-client"
-          }
-        },
-        "erb": {
-          "kind": "refusal",
-          "codes": [
-            "BF101"
-          ],
-          "limitations": [
-            "unsupported-shape"
-          ],
-          "escape": {
-            "state": "escapable",
-            "twin": "server-value-signal-seed-date-day-client"
-          }
-        },
-        "go-template": {
-          "kind": "refusal",
-          "codes": [
-            "BF101"
-          ],
-          "limitations": [
-            "unsupported-shape"
-          ],
-          "escape": {
-            "state": "escapable",
-            "twin": "server-value-signal-seed-date-day-client"
-          }
-        },
-        "jinja": {
-          "kind": "refusal",
-          "codes": [
-            "BF101"
-          ],
-          "limitations": [
-            "unsupported-shape"
-          ],
-          "escape": {
-            "state": "escapable",
-            "twin": "server-value-signal-seed-date-day-client"
-          }
-        },
-        "minijinja": {
-          "kind": "refusal",
-          "codes": [
-            "BF101"
-          ],
-          "limitations": [
-            "unsupported-shape"
-          ],
-          "escape": {
-            "state": "escapable",
-            "twin": "server-value-signal-seed-date-day-client"
-          }
-        },
-        "mojolicious": {
-          "kind": "refusal",
-          "codes": [
-            "BF101"
-          ],
-          "limitations": [
-            "unsupported-shape"
-          ],
-          "escape": {
-            "state": "escapable",
-            "twin": "server-value-signal-seed-date-day-client"
-          }
-        },
-        "pebble": {
-          "kind": "refusal",
-          "codes": [
-            "BF101"
-          ],
-          "limitations": [
-            "unsupported-shape"
-          ],
-          "escape": {
-            "state": "escapable",
-            "twin": "server-value-signal-seed-date-day-client"
-          }
-        },
-        "twig": {
-          "kind": "refusal",
-          "codes": [
-            "BF101"
-          ],
-          "limitations": [
-            "unsupported-shape"
-          ],
-          "escape": {
-            "state": "escapable",
-            "twin": "server-value-signal-seed-date-day-client"
-          }
-        },
-        "xslate": {
-          "kind": "refusal",
-          "codes": [
-            "BF101"
-          ],
-          "limitations": [
-            "unsupported-shape"
-          ],
-          "escape": {
-            "state": "escapable",
-            "twin": "server-value-signal-seed-date-day-client"
-          }
-        }
-      },
-      "server-value-signal-seed-date-month": {
-        "blade": {
-          "kind": "refusal",
-          "codes": [
-            "BF101"
-          ],
-          "limitations": [
-            "unsupported-shape"
-          ],
-          "escape": {
-            "state": "escapable",
-            "twin": "server-value-signal-seed-date-month-client"
-          }
-        },
-        "erb": {
-          "kind": "refusal",
-          "codes": [
-            "BF101"
-          ],
-          "limitations": [
-            "unsupported-shape"
-          ],
-          "escape": {
-            "state": "escapable",
-            "twin": "server-value-signal-seed-date-month-client"
-          }
-        },
-        "go-template": {
-          "kind": "refusal",
-          "codes": [
-            "BF101"
-          ],
-          "limitations": [
-            "unsupported-shape"
-          ],
-          "escape": {
-            "state": "escapable",
-            "twin": "server-value-signal-seed-date-month-client"
-          }
-        },
-        "jinja": {
-          "kind": "refusal",
-          "codes": [
-            "BF101"
-          ],
-          "limitations": [
-            "unsupported-shape"
-          ],
-          "escape": {
-            "state": "escapable",
-            "twin": "server-value-signal-seed-date-month-client"
-          }
-        },
-        "minijinja": {
-          "kind": "refusal",
-          "codes": [
-            "BF101"
-          ],
-          "limitations": [
-            "unsupported-shape"
-          ],
-          "escape": {
-            "state": "escapable",
-            "twin": "server-value-signal-seed-date-month-client"
-          }
-        },
-        "mojolicious": {
-          "kind": "refusal",
-          "codes": [
-            "BF101"
-          ],
-          "limitations": [
-            "unsupported-shape"
-          ],
-          "escape": {
-            "state": "escapable",
-            "twin": "server-value-signal-seed-date-month-client"
-          }
-        },
-        "pebble": {
-          "kind": "refusal",
-          "codes": [
-            "BF101"
-          ],
-          "limitations": [
-            "unsupported-shape"
-          ],
-          "escape": {
-            "state": "escapable",
-            "twin": "server-value-signal-seed-date-month-client"
-          }
-        },
-        "twig": {
-          "kind": "refusal",
-          "codes": [
-            "BF101"
-          ],
-          "limitations": [
-            "unsupported-shape"
-          ],
-          "escape": {
-            "state": "escapable",
-            "twin": "server-value-signal-seed-date-month-client"
-          }
-        },
-        "xslate": {
-          "kind": "refusal",
-          "codes": [
-            "BF101"
-          ],
-          "limitations": [
-            "unsupported-shape"
-          ],
-          "escape": {
-            "state": "escapable",
-            "twin": "server-value-signal-seed-date-month-client"
-          }
-        }
-      },
       "server-value-signal-seed-filter-length": {
         "go-template": {
           "kind": "refusal",
@@ -29088,125 +28552,6 @@
           "escape": {
             "state": "escapable",
             "twin": "server-value-signal-seed-module-helper-argument-client"
-          }
-        }
-      },
-      "server-value-signal-seed-object-values-reduce": {
-        "blade": {
-          "kind": "refusal",
-          "codes": [
-            "BF101"
-          ],
-          "limitations": [
-            "unbound-name"
-          ],
-          "escape": {
-            "state": "escapable",
-            "twin": "server-value-signal-seed-object-values-reduce-client"
-          }
-        },
-        "erb": {
-          "kind": "refusal",
-          "codes": [
-            "BF101"
-          ],
-          "limitations": [
-            "unbound-name"
-          ],
-          "escape": {
-            "state": "escapable",
-            "twin": "server-value-signal-seed-object-values-reduce-client"
-          }
-        },
-        "go-template": {
-          "kind": "refusal",
-          "codes": [
-            "BF101"
-          ],
-          "limitations": [
-            "unbound-name"
-          ],
-          "escape": {
-            "state": "escapable",
-            "twin": "server-value-signal-seed-object-values-reduce-client"
-          }
-        },
-        "jinja": {
-          "kind": "refusal",
-          "codes": [
-            "BF101"
-          ],
-          "limitations": [
-            "unbound-name"
-          ],
-          "escape": {
-            "state": "escapable",
-            "twin": "server-value-signal-seed-object-values-reduce-client"
-          }
-        },
-        "minijinja": {
-          "kind": "refusal",
-          "codes": [
-            "BF101"
-          ],
-          "limitations": [
-            "unbound-name"
-          ],
-          "escape": {
-            "state": "escapable",
-            "twin": "server-value-signal-seed-object-values-reduce-client"
-          }
-        },
-        "mojolicious": {
-          "kind": "refusal",
-          "codes": [
-            "BF101"
-          ],
-          "limitations": [
-            "unbound-name"
-          ],
-          "escape": {
-            "state": "escapable",
-            "twin": "server-value-signal-seed-object-values-reduce-client"
-          }
-        },
-        "pebble": {
-          "kind": "refusal",
-          "codes": [
-            "BF101"
-          ],
-          "limitations": [
-            "unbound-name"
-          ],
-          "escape": {
-            "state": "escapable",
-            "twin": "server-value-signal-seed-object-values-reduce-client"
-          }
-        },
-        "twig": {
-          "kind": "refusal",
-          "codes": [
-            "BF101"
-          ],
-          "limitations": [
-            "unbound-name"
-          ],
-          "escape": {
-            "state": "escapable",
-            "twin": "server-value-signal-seed-object-values-reduce-client"
-          }
-        },
-        "xslate": {
-          "kind": "refusal",
-          "codes": [
-            "BF101"
-          ],
-          "limitations": [
-            "unbound-name"
-          ],
-          "escape": {
-            "state": "escapable",
-            "twin": "server-value-signal-seed-object-values-reduce-client"
           }
         }
       },
@@ -34009,13 +33354,9 @@
         "description": "Read typeof-out-of-vocabulary from child-prop during server rendering",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-child-prop-typeof-out-of-vocabulary.ts"
       },
-      "server-value-component-const-date-day": {
-        "description": "Read date-day from component-const during server rendering",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-component-const-date-day.ts"
-      },
-      "server-value-component-const-date-month": {
-        "description": "Read date-month from component-const during server rendering",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-component-const-date-month.ts"
+      "server-value-component-const-dynamic-date-field": {
+        "description": "Read dynamic-date-field from component-const during server rendering",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-component-const-dynamic-date-field.ts"
       },
       "server-value-component-const-filter-async": {
         "description": "A filter count with an async predicate counts every returned promise",
@@ -34036,10 +33377,6 @@
       "server-value-component-const-module-helper-argument": {
         "description": "Read module-helper-argument from component-const during server rendering",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-component-const-module-helper-argument.ts"
-      },
-      "server-value-component-const-object-values-reduce": {
-        "description": "Read object-values-reduce from component-const during server rendering",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-component-const-object-values-reduce.ts"
       },
       "server-value-component-const-typeof-out-of-vocabulary": {
         "description": "Read typeof-out-of-vocabulary from component-const during server rendering",
@@ -34161,14 +33498,6 @@
         "description": "A filter predicate reads a statement-bodied memo",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-filter-predicate-memo.ts"
       },
-      "server-value-memo-body-date-day": {
-        "description": "Read date-day from memo-body during server rendering",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-memo-body-date-day.ts"
-      },
-      "server-value-memo-body-date-month": {
-        "description": "Read date-month from memo-body during server rendering",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-memo-body-date-month.ts"
-      },
       "server-value-memo-body-imported-helper": {
         "description": "Read imported-helper from memo-body during server rendering",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-memo-body-imported-helper.ts"
@@ -34180,10 +33509,6 @@
       "server-value-memo-body-module-helper-argument": {
         "description": "Read module-helper-argument from memo-body during server rendering",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-memo-body-module-helper-argument.ts"
-      },
-      "server-value-memo-body-object-values-reduce": {
-        "description": "Read object-values-reduce from memo-body during server rendering",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-memo-body-object-values-reduce.ts"
       },
       "server-value-memo-body-statement-loop": {
         "description": "Read statement-loop from memo-body during server rendering",
@@ -34201,14 +33526,6 @@
         "description": "Read module-helper from module-const during server rendering",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-module-const-module-helper.ts"
       },
-      "server-value-signal-seed-date-day": {
-        "description": "Read date-day from signal-seed during server rendering",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-signal-seed-date-day.ts"
-      },
-      "server-value-signal-seed-date-month": {
-        "description": "Read date-month from signal-seed during server rendering",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-signal-seed-date-month.ts"
-      },
       "server-value-signal-seed-filter-length": {
         "description": "Read filter-length from signal-seed during server rendering",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-signal-seed-filter-length.ts"
@@ -34224,10 +33541,6 @@
       "server-value-signal-seed-module-helper-argument": {
         "description": "Read module-helper-argument from signal-seed during server rendering",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-signal-seed-module-helper-argument.ts"
-      },
-      "server-value-signal-seed-object-values-reduce": {
-        "description": "Read object-values-reduce from signal-seed during server rendering",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-signal-seed-object-values-reduce.ts"
       },
       "server-value-signal-seed-typeof-out-of-vocabulary": {
         "description": "Read typeof-out-of-vocabulary from signal-seed during server rendering",
@@ -34769,9 +34082,17 @@
         "description": "Read typeof-out-of-vocabulary from child-prop on the client only",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-child-prop-typeof-out-of-vocabulary-client.ts"
       },
+      "server-value-component-const-dynamic-date-field-client": {
+        "description": "Read dynamic-date-field from component-const on the client only",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-component-const-dynamic-date-field-client.ts"
+      },
       "server-value-component-const-filter-async-client": {
         "description": "Defer the async filter count to the client",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-component-const-filter-async-client.ts"
+      },
+      "server-value-component-const-imported-helper-client": {
+        "description": "Read imported-helper from component-const on the client only",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-component-const-imported-helper-client.ts"
       },
       "server-value-component-const-module-helper-argument-client": {
         "description": "Read module-helper-argument from component-const on the client only",
@@ -34877,14 +34198,6 @@
         "description": "Defer the filtered loop that reads the memo to the client",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-filter-predicate-memo-client.ts"
       },
-      "server-value-memo-body-date-day-client": {
-        "description": "Read date-day from memo-body on the client only",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-memo-body-date-day-client.ts"
-      },
-      "server-value-memo-body-date-month-client": {
-        "description": "Read date-month from memo-body on the client only",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-memo-body-date-month-client.ts"
-      },
       "server-value-memo-body-imported-helper-client": {
         "description": "Read imported-helper from memo-body on the client only",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-memo-body-imported-helper-client.ts"
@@ -34896,10 +34209,6 @@
       "server-value-memo-body-module-helper-argument-client": {
         "description": "Read module-helper-argument from memo-body on the client only",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-memo-body-module-helper-argument-client.ts"
-      },
-      "server-value-memo-body-object-values-reduce-client": {
-        "description": "Read object-values-reduce from memo-body on the client only",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-memo-body-object-values-reduce-client.ts"
       },
       "server-value-memo-body-statement-loop-client": {
         "description": "Read statement-loop from memo-body on the client only",
@@ -34913,14 +34222,6 @@
         "description": "Read typeof-out-of-vocabulary from memo-body on the client only",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-memo-body-typeof-out-of-vocabulary-client.ts"
       },
-      "server-value-signal-seed-date-day-client": {
-        "description": "Read date-day from signal-seed on the client only",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-signal-seed-date-day-client.ts"
-      },
-      "server-value-signal-seed-date-month-client": {
-        "description": "Read date-month from signal-seed on the client only",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-signal-seed-date-month-client.ts"
-      },
       "server-value-signal-seed-imported-helper-client": {
         "description": "Read imported-helper from signal-seed on the client only",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-signal-seed-imported-helper-client.ts"
@@ -34928,10 +34229,6 @@
       "server-value-signal-seed-module-helper-argument-client": {
         "description": "Read module-helper-argument from signal-seed on the client only",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-signal-seed-module-helper-argument-client.ts"
-      },
-      "server-value-signal-seed-object-values-reduce-client": {
-        "description": "Read object-values-reduce from signal-seed on the client only",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-signal-seed-object-values-reduce-client.ts"
       },
       "server-value-signal-seed-typeof-out-of-vocabulary-client": {
         "description": "Read typeof-out-of-vocabulary from signal-seed on the client only",
@@ -35878,29 +35175,6 @@
         "BF101"
       ]
     },
-    "constructed-date-member": {
-      "title": "A server value reads a newly constructed date",
-      "kind": "silent",
-      "given": "a component const initializer calls getDate or getMonth on a date constructed from numeric fields",
-      "expected": "the day of the month or zero-based month",
-      "actual": "omits the numeric value because the initial render does not evaluate the date construction and accessor",
-      "fixtures": [
-        "server-value-component-const-date-day",
-        "server-value-component-const-date-month"
-      ],
-      "adapters": [
-        "hono",
-        "blade",
-        "erb",
-        "go-template",
-        "jinja",
-        "minijinja",
-        "mojolicious",
-        "pebble",
-        "twig",
-        "xslate"
-      ]
-    },
     "context-consumer-in-provider-component-children": {
       "title": "Context consumer passed as children to a component that provides the context",
       "kind": "silent",
@@ -36399,15 +35673,14 @@
     },
     "imported-helper-initial-value": {
       "title": "An imported helper supplies an initial value",
-      "kind": "silent",
+      "kind": "refusal",
       "given": "a component const initializer calls an imported function",
       "expected": "the value returned by the imported function",
-      "actual": "omits the initial value because the template has no binding for the imported helper",
+      "actual": "the compiler refuses with BF101",
       "fixtures": [
         "server-value-component-const-imported-helper"
       ],
       "adapters": [
-        "hono",
         "blade",
         "erb",
         "go-template",
@@ -36417,6 +35690,9 @@
         "pebble",
         "twig",
         "xslate"
+      ],
+      "diagnostics": [
+        "BF101"
       ]
     },
     "index-read-capitalised-key-only": {
@@ -36668,28 +35944,6 @@
       ],
       "diagnostics": [
         "BF101"
-      ]
-    },
-    "module-record-values-reduction": {
-      "title": "A callback reduces the values of a module record",
-      "kind": "silent",
-      "given": "a component const initializer sums the numbers returned by Object.values on a module record",
-      "expected": "the sum of the record values",
-      "actual": "omits the sum because the initializer does not lower the enumeration and reduction",
-      "fixtures": [
-        "server-value-component-const-object-values-reduce"
-      ],
-      "adapters": [
-        "hono",
-        "blade",
-        "erb",
-        "go-template",
-        "jinja",
-        "minijinja",
-        "mojolicious",
-        "pebble",
-        "twig",
-        "xslate"
       ]
     },
     "module-scope-helper-call": {
@@ -37726,10 +36980,8 @@
         "server-value-extra-provider-context",
         "server-value-memo-body-imported-helper",
         "server-value-memo-body-module-helper-argument",
-        "server-value-memo-body-object-values-reduce",
         "server-value-signal-seed-imported-helper",
-        "server-value-signal-seed-module-helper-argument",
-        "server-value-signal-seed-object-values-reduce"
+        "server-value-signal-seed-module-helper-argument"
       ],
       "adapters": [
         "blade",
@@ -37835,10 +37087,7 @@
       "expected": "the initial value computed by evaluating the expression",
       "actual": "the compiler refuses with BF101",
       "fixtures": [
-        "server-value-memo-body-date-day",
-        "server-value-memo-body-date-month",
-        "server-value-signal-seed-date-day",
-        "server-value-signal-seed-date-month"
+        "server-value-component-const-dynamic-date-field"
       ],
       "adapters": [
         "blade",

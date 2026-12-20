@@ -5,8 +5,8 @@ answers one question: when a template adapter renders a component on the server,
 decides the value of each signal seed, memo and const the markup reads, and what happens
 when nobody can?
 
-> The seed plan classifies every step. Every template adapter reports BF101 for each
-> settled `refuse` declaration. Section 8 tracks the remaining lowering work.
+> Implemented. The seed plan classifies every step. Every template adapter reports BF101
+> for each settled `refuse` declaration.
 > Section 7 records the historical S4a measurements at `08909d73d`.
 
 Terms:
@@ -151,6 +151,8 @@ Strict evaluation admits same-type relational comparisons on finite numbers and 
 also supports a mapping arrow that ignores its parameters. Single-element mapping
 evaluates a parameter default for each `undefined` element in the callback's scope.
 A seed proven through that default uses the settled value in the constructor.
+A numeric calendar construction can supply its day or month. Strict evaluation can
+also reduce the own enumerable values of a plain record with a pure reducer and a seed.
 A prototype member outside this vocabulary is
 unresolved. An inherited-key BF101 therefore remains attributed to its declaration.
 
@@ -329,7 +331,7 @@ are tracked in S5a-5b-2.
 | Go constructor rule (S5c) | not started |
 | Fold declaration refusals into the settled plan (S5d-1) | implemented with diagnostics preserved for expressions and declarations outside the seed steps |
 | Sibling routes: markup const inlining, the nested-arrow rewriter, reassignment support | not started |
-| Graduate the `silent` registry entries of this class | not started |
+| Graduate the `silent` registry entries of this class | landed |
 
 When the last `silent` entry of the class is
 gone, the status line at the top changes to **implemented**.

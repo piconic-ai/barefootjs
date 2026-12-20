@@ -22,7 +22,8 @@ import { stringifyRenderLiteral } from '../static-literal.ts'
 function csrTemplateConstant(constant: ConstantInfo): ConstantInfo {
   const parsed = constant.renderValue
   // Ordinary expressions such as `void 0` already run as JS in CSR.
-  if (!constant.containsArrow || !parsed || parsed.kind === 'unsupported') return constant
+  if (!parsed || parsed.kind === 'unsupported') return constant
+  if (!constant.containsArrow && constant.parsed?.kind !== 'call') return constant
   const value = stringifyRenderLiteral(parsed)
   return { ...constant, parsed, value, templateValue: value, containsArrow: false, freeIdentifiers: new Set() }
 }

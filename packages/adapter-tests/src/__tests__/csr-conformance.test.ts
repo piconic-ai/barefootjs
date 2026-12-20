@@ -33,6 +33,11 @@ const clientLoopTwinRows: Record<string, string | undefined> = {
     '<li data-key="2"><!--bf:s0-->b@example.com<!--/--></li></ul>',
 }
 
+const csrRefusalMessage: Readonly<Record<string, RegExp>> = {
+  'imported-helper-initial-value': /BF101 The initializer of .* has no provable static value/,
+  'unsupported-shape': /BF101 The initializer of .* has no provable static value/,
+}
+
 describe('CSR Conformance Tests', () => {
   test.each([
     { expression: 'Math.max(props.a, props.b)', props: { a: -3, b: 0 }, expected: '0' },
@@ -148,7 +153,7 @@ describe('CSR Conformance Tests', () => {
           expect(limitationDiagnostics(entry)).toContain('BF101')
         }
         const expectedError = referenceRefusal
-          ? /BF101 .*can be mutated or observed by reference/
+          ? csrRefusalMessage[referenceRefusal] ?? /BF101 .*can be mutated or observed by reference/
           : referencePins?.some(pin => pin.code === 'BF101') ? /\nBF101 / : 'Compilation errors'
         await expect(renderCsrComponent({
           source: fixture.source,

@@ -22900,6 +22900,46 @@
       }
     }
   ],
+  "server-value-component-const-dynamic-date-field": [
+    {
+      "name": "gen:day:zero",
+      "props": {
+        "day": 0
+      }
+    },
+    {
+      "name": "gen:day:negative",
+      "props": {
+        "day": -7
+      }
+    },
+    {
+      "name": "gen:day:large",
+      "props": {
+        "day": 1234567890
+      }
+    }
+  ],
+  "server-value-component-const-dynamic-date-field-client": [
+    {
+      "name": "gen:day:zero",
+      "props": {
+        "day": 0
+      }
+    },
+    {
+      "name": "gen:day:negative",
+      "props": {
+        "day": -7
+      }
+    },
+    {
+      "name": "gen:day:large",
+      "props": {
+        "day": 1234567890
+      }
+    }
+  ],
   "server-value-component-const-filter-async-client": [
     {
       "name": "gen:rows:empty",

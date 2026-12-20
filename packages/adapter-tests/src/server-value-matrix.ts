@@ -109,12 +109,16 @@ export const SHAPES: readonly Shape[] = [
     preamble: 'const f = (n: number) => n + 1', expression: 'f(props.n)',
   },
   {
-    id: 'imported-helper', clientEscape: ['memo-body', 'signal-seed'], positions: valuePositions, props: {},
+    id: 'imported-helper', clientEscape: true, positions: valuePositions, props: {},
     preamble: "import { initialValue } from './values'", expression: 'initialValue()',
     components: { './values.tsx': 'export const initialValue = () => 9\nexport function Value() { return <p>{initialValue()}</p> }' },
   },
   { id: 'date-month', clientEscape: ['memo-body', 'signal-seed'], positions: valuePositions, expression: 'new Date(2020, 1, 15).getMonth()', props: {} },
   { id: 'date-day', clientEscape: ['memo-body', 'signal-seed'], positions: valuePositions, expression: 'new Date(2020, 1, 15).getDate()', props: {} },
+  {
+    id: 'dynamic-date-field', clientEscape: true, positions: ['component-const'],
+    expression: 'new Date(2020, 1, props.day).getDate()', propType: '{ day: number }', props: { day: 15 },
+  },
   {
     id: 'object-values-reduce', clientEscape: ['memo-body', 'signal-seed'], positions: valuePositions, props: {},
     preamble: 'const COUNTS = { a: 2, b: 5 }', expression: 'Object.values(COUNTS).reduce((s, n) => s + n, 0)',

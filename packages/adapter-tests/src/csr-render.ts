@@ -80,7 +80,7 @@ function throwIfProductionRefusals(
   checkRichTypeMethodCalls(componentIR.root, componentIR.metadata, errors)
   checkStatementWrites(componentIR, errors, timing, readsChildInput)
   // The harness evaluates templates without running the registered init.
-  refuseUnsafeRenderReferences(componentIR, errors)
+  refuseUnsafeRenderReferences(componentIR, errors, 'before-init')
   throwIfErrors({ errors }, filePath)
 }
 
