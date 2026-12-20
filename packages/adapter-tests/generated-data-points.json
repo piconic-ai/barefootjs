@@ -13682,6 +13682,53 @@
       }
     }
   ],
+  "module-const-array-method-call": [
+    {
+      "name": "gen:nestedBoolean:absent",
+      "props": {
+        "joinChain": true,
+        "namedNeedle": true
+      }
+    },
+    {
+      "name": "gen:nestedBoolean:false",
+      "props": {
+        "nestedBoolean": false,
+        "joinChain": true,
+        "namedNeedle": true
+      }
+    },
+    {
+      "name": "gen:joinChain:absent",
+      "props": {
+        "nestedBoolean": true,
+        "namedNeedle": true
+      }
+    },
+    {
+      "name": "gen:joinChain:false",
+      "props": {
+        "nestedBoolean": true,
+        "joinChain": false,
+        "namedNeedle": true
+      }
+    },
+    {
+      "name": "gen:namedNeedle:absent",
+      "props": {
+        "nestedBoolean": true,
+        "joinChain": true
+      }
+    },
+    {
+      "name": "gen:namedNeedle:false",
+      "props": {
+        "nestedBoolean": true,
+        "joinChain": true,
+        "namedNeedle": false
+      }
+    }
+  ],
   "module-const-array-negative-zero": [
     {
       "name": "gen:on:true",

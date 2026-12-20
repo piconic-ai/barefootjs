@@ -627,7 +627,10 @@ function dispatchParsedExpr(
       // A higher-order callback call (`arr.filter(p)` / `arr.sort(cmp)` / …)
       // routes to the dedicated `callbackMethod` arm; any other call is generic.
       const cb = asCallbackMethodCall(expr)
-      if (cb) return emitter.callbackMethod(cb.method, cb.object, withNilReadingBody(cb.arrow, emitter), cb.args, emit)
+      if (cb) {
+        const emitOperand = arrayReceiverEmitter(cb.object, emitter, emit)
+        return emitter.callbackMethod(cb.method, cb.object, withNilReadingBody(cb.arrow, emitter), cb.args, emitOperand)
+      }
       return emitter.call(expr.callee, expr.args, emit)
     }
     case 'member':
@@ -658,14 +661,7 @@ function dispatchParsedExpr(
     case 'object-literal':
       return emitter.objectLiteral(expr, emit)
     case 'array-method':
-      if (expr.method === 'flat') {
-        return emitter.flatMethod(
-          expr.object,
-          expr.depthExpr ? { expr: expr.depthExpr } : expr.flatDepth,
-          emit,
-        )
-      }
-      return emitter.arrayMethod(expr.method, expr.object, expr.args, emit)
+      return dispatchArrayMethod(expr, emitter, emit)
     case 'unsupported':
       return emitter.unsupported(expr.raw, expr.reason)
     default: {
@@ -675,4 +671,32 @@ function dispatchParsedExpr(
       )
     }
   }
+}
+
+/** Preserve boolean elements, including those nested in a literal array. */
+function arrayReceiverEmitter(
+  receiver: ParsedExpr,
+  emitter: ParsedExprEmitter,
+  emit: (expr: ParsedExpr) => string,
+): (expr: ParsedExpr) => string {
+  if (receiver.kind !== 'array-literal') return emit
+  // Record lists keep the adapter's existing field representation.
+  if (receiver.elements.length > 0 && receiver.elements.every(element => element.kind === 'object-literal')) return emit
+  return expr => emitParsedValue(expr, emitter)
+}
+
+function dispatchArrayMethod(
+  expr: Extract<ParsedExpr, { kind: 'array-method' }>,
+  emitter: ParsedExprEmitter,
+  emit: (expr: ParsedExpr) => string,
+): string {
+  const emitOperand = arrayReceiverEmitter(expr.object, emitter, emit)
+  if (expr.method === 'flat') {
+    return emitter.flatMethod(
+      expr.object,
+      expr.depthExpr ? { expr: expr.depthExpr } : expr.flatDepth,
+      emitOperand,
+    )
+  }
+  return emitter.arrayMethod(expr.method, expr.object, expr.args, emitOperand)
 }

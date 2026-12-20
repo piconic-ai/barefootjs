@@ -16,6 +16,7 @@ function makeEmitter(): ParsedExprEmitter {
     primitives: primitivesAt(EMPTY_OPERAND_TYPING, BindingScope.EMPTY, {}),
     identifier: name => name,
     literal: value => JSON.stringify(value),
+    booleanValue: rendered => `BOOL(${rendered})`,
     call: (callee, args, emit) => `${callName(callee, emit)}(${args.map(emit).join(', ')})`,
     member: (object, property, _computed, optional, emit) => `${emit(object)}${optional ? '?.' : '.'}${property}`,
     indexAccess: (object, index, emit) => `${emit(object)}[${emit(index)}]`,
@@ -36,6 +37,11 @@ function makeEmitter(): ParsedExprEmitter {
 }
 
 const emit = (src: string) => emitParsedExpr(parseExpression(src), makeEmitter())
+
+test('a nested array keeps the booleans a membership test reads as values', () => {
+  expect(emit('[false, [1, true]].includes(0)')).toBe('[BOOL(false), [1, BOOL(true)]].includes(0)')
+  expect(emit('[0, [1]].includes(false)')).toBe('[0, [1]].includes(BOOL(false))')
+})
 
 describe('recv.toString() dispatches as String(recv)', () => {
   test('a row value, an index and a getter result', () => {

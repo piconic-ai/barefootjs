@@ -14040,62 +14040,6 @@
           }
         }
       },
-      "module-const-array-method-call": {
-        "blade": {
-          "kind": "render",
-          "limitations": [
-            "module-const-array-method-call"
-          ]
-        },
-        "erb": {
-          "kind": "render",
-          "limitations": [
-            "module-const-array-method-call"
-          ]
-        },
-        "go-template": {
-          "kind": "render",
-          "limitations": [
-            "module-const-array-method-call"
-          ]
-        },
-        "jinja": {
-          "kind": "render",
-          "limitations": [
-            "module-const-array-method-call"
-          ]
-        },
-        "minijinja": {
-          "kind": "render",
-          "limitations": [
-            "module-const-array-method-call"
-          ]
-        },
-        "mojolicious": {
-          "kind": "render",
-          "limitations": [
-            "module-const-array-method-call"
-          ]
-        },
-        "pebble": {
-          "kind": "render",
-          "limitations": [
-            "module-const-array-method-call"
-          ]
-        },
-        "twig": {
-          "kind": "render",
-          "limitations": [
-            "module-const-array-method-call"
-          ]
-        },
-        "xslate": {
-          "kind": "render",
-          "limitations": [
-            "module-const-array-method-call"
-          ]
-        }
-      },
       "module-const-array-spread-unresolved": {
         "blade": {
           "kind": "refusal",
@@ -32825,10 +32769,6 @@
         "description": "a const aliasing an object literal const is the same object as it",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/module-const-alias-identity.ts"
       },
-      "module-const-array-method-call": {
-        "description": "a method call on a module array const renders its result",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/module-const-array-method-call.ts"
-      },
       "module-const-array-spread-unresolved": {
         "description": "A memo over a module-level array const spreading a Set renders its length (#3979)",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/module-const-array-spread-unresolved.ts"
@@ -36016,19 +35956,13 @@
       "expected": "the method's result (`'a-b'`, `true`)",
       "actual": "renders an empty or incorrect result, or fails the render, since the call reads the const as a template variable the backend does not bind",
       "fixtures": [
-        "data-table-filtering-demo",
-        "module-const-array-method-call"
+        "data-table-filtering-demo"
       ],
       "adapters": [
         "hono",
-        "blade",
         "erb",
         "go-template",
-        "jinja",
-        "minijinja",
         "mojolicious",
-        "pebble",
-        "twig",
         "xslate"
       ]
     },
