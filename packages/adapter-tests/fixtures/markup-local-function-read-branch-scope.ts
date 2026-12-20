@@ -9,7 +9,8 @@ const value = 42
 export function MarkupLocalFunctionReadBranchScope(props: { early: boolean; value?: number }) {
   if (props.early) {
     function value() { return 1 }
-    return <p>{value}|{value ?? <i>nullish</i>}|{value || <i>falsy</i>}|{value && <b>and</b>}|{value ? <b>then</b> : <i>else</i>}|{(value as unknown) ?? 'nullish'}|{(value) || 'falsy'}</p>
+    function pick() { return '' }
+    return <p>{value}|{value ?? <i>nullish</i>}|{value || <i>falsy</i>}|{value && <b>and</b>}|{value ? <b>then</b> : <i>else</i>}|{(value as unknown) ?? 'nullish'}|{(value) || 'falsy'}|{(pick() || value) || 'fallback'}|{props.value && value}|{\`test:\${(props.value || value) && 'yes'}\`}</p>
   }
   return <p>{value}</p>
 }
@@ -22,13 +23,15 @@ export function MarkupLocalFunctionReadBranchScope(props: { early: boolean; valu
     { name: 'fallback-module-value', props: { early: false } },
   ],
   expectedHtml: `
-    <p bf-s="test" bf="s9">
+    <p bf-s="test" bf="s12">
       <!--bf:s2-->
       <!--/-->|<!--bf-cond-start:s3-->
       <!--bf-cond-end:s3-->|<!--bf-cond-start:s4-->
       <!--bf-cond-end:s4-->|<b bf-c="s5">and</b>|<b bf-c="s6">then</b>|<!--bf:s7-->
       <!--/-->|<!--bf:s8-->
-      <!--/-->
+      <!--/-->|<!--bf:s9-->
+      <!--/-->|<!--bf:s10-->
+      <!--/-->|<!--bf:s11-->test:yes<!--/-->
     </p>
   `,
 })

@@ -109,7 +109,7 @@ test('a bare local function in text lowers to empty while other reads keep their
   if (root?.type !== 'element') return
 
   const [read, call, prop, child, loop] = root.children
-  expect(read).toMatchObject({ expr: "''", parsed: { kind: 'literal', literalType: 'string', value: '' } })
+  expect(read).toMatchObject({ expr: 'true', parsed: { kind: 'literal', literalType: 'boolean', value: true } })
   expect(call).toMatchObject({ parsed: { kind: 'call', callee: { kind: 'identifier', name: 'value' } } })
   expect(prop).toMatchObject({ expr: 'props.value' })
   expect(child).toMatchObject({
@@ -134,8 +134,10 @@ test.each(['??', '||'])('a bare local function selected by %s renders as empty t
     type: 'element',
     children: [{
       type: 'conditional',
-      parsedCondition: { kind: 'literal', literalType: 'boolean', value: true },
-      whenTrue: { parsed: { kind: 'literal', literalType: 'string', value: '' } },
+      parsedCondition: operator === '??'
+        ? { kind: 'binary', op: '!=', left: { kind: 'literal', value: true } }
+        : { kind: 'literal', literalType: 'boolean', value: true },
+      whenTrue: { parsed: { kind: 'literal', literalType: 'boolean', value: true } },
     }],
   })
 })
@@ -150,7 +152,7 @@ test.each(['??', '||'])('a scalar %s fallback selects the bare function and rend
   `, 'C.tsx')
   expect(jsxToIR(ctx)).toMatchObject({
     type: 'element',
-    children: [{ parsed: { kind: 'literal', literalType: 'string', value: '' } }],
+    children: [{ parsed: { kind: 'logical', op: operator, left: { kind: 'literal', value: true } } }],
   })
 })
 
@@ -159,33 +161,71 @@ test('selected function reads lower in fallback operands, ternary arms and inter
     'use client'
     export function C(props: { value?: number; pick: boolean }) {
       function value() { return 1 }
-      return <p title={\`fn:\${value}\`} data-test={value ? 'yes' : 'no'}>
+      return <p title={\`fn:\${value && 'yes'}\`} data-test={value ? 'yes' : 'no'}>
         {props.value ?? value}{props.value || value}{props.pick && value}
-        {props.pick ? (value) : (value as unknown)}{\`fn:\${value || 'unused'}\`}</p>
+        {props.pick ? (value) : (value as unknown)}{\`fn:\${value && 'yes'}\`}</p>
     }
   `, 'C.tsx')
-  const empty = { kind: 'literal', literalType: 'string', value: '' }
+  const invisible = { kind: 'literal', literalType: 'boolean', value: true }
+  const tested = { kind: 'logical', op: '&&', left: invisible }
   expect(jsxToIR(ctx)).toMatchObject({
     attrs: [
       { name: 'title', value: { kind: 'template', parts: [
         { type: 'string', value: 'fn:' },
-        { type: 'expression', parsed: { kind: 'literal', value: 'function value() { return 1 }' } },
+        { type: 'expression', parsed: tested },
         { type: 'string', value: '' },
       ] } },
       { name: 'data-test', value: { kind: 'template', parts: [{ type: 'ternary', condition: 'true' }] } },
     ],
     children: [
-      { parsed: { kind: 'logical', op: '??', right: empty } },
-      { parsed: { kind: 'logical', op: '||', right: empty } },
-      { whenTrue: { parsed: empty } },
-      { whenTrue: { parsed: empty }, whenFalse: { parsed: empty } },
+      { parsed: { kind: 'logical', op: '??', right: invisible } },
+      { parsed: { kind: 'logical', op: '||', right: invisible } },
+      { parsed: { kind: 'logical', op: '&&', right: invisible } },
+      { whenTrue: { parsed: invisible }, whenFalse: { parsed: invisible } },
       { parsed: { kind: 'template-literal', parts: [
         { type: 'string', value: 'fn:' },
-        { type: 'expression', expr: { kind: 'literal', value: 'function value() { return 1 }' } },
+        { type: 'expression', expr: tested },
       ] } },
     ],
   })
 })
+
+test('a nested fallback retains one call to its left operand', () => {
+  const ctx = analyzeComponent(`
+    'use client'
+    export function C(props: { value?: number }) {
+      let picks = 0
+      function pick() { return ++picks === 1 ? 'first' : 'second' }
+      function value() { return 1 }
+      return <p>{(pick() || value) || 'fallback'}</p>
+    }
+  `, 'C.tsx')
+  const root = jsxToIR(ctx)
+  expect(root?.type).toBe('element')
+  if (root?.type !== 'element') return
+  const child = root.children[0]
+  expect(child.type).toBe('expression')
+  if (child.type !== 'expression') return
+  let picks = 0
+  const pick = () => ++picks === 1 ? 'first' : 'second'
+  expect(new Function('pick', `return (${child.expr})`)(pick)).toBe('first')
+  expect(picks).toBe(1)
+})
+
+test.each(['`fn:${value}`', "'fn:' + (props.value || value)"])(
+  'string coercion of a JSX-returning function in %s refuses',
+  expression => {
+    const ctx = analyzeComponent(`
+      'use client'
+      export function C(props: { value?: number }) {
+        function value() { return <b>Hi</b> }
+        return <p>{${expression}}</p>
+      }
+    `, 'C.tsx')
+    jsxToIR(ctx)
+    expect(ctx.errors).toContainEqual(expect.objectContaining({ code: 'BF101' }))
+  },
+)
 
 test.each(['value && <b>yes</b>', 'value ? <b>yes</b> : <i>no</i>', "(value || '') ? <b>yes</b> : <i>no</i>"])(
   'a bare local function used in the JSX test %s is truthy',
@@ -200,7 +240,9 @@ test.each(['value && <b>yes</b>', 'value ? <b>yes</b> : <i>no</i>', "(value || '
     expect(jsxToIR(ctx)).toMatchObject({
       children: [{
         type: 'conditional',
-        parsedCondition: { kind: 'literal', literalType: 'boolean', value: true },
+        parsedCondition: expression.startsWith('(')
+          ? { kind: 'logical', op: '||', left: { kind: 'literal', value: true } }
+          : { kind: 'literal', literalType: 'boolean', value: true },
         whenTrue: { type: 'element', tag: 'b' },
       }],
     })
@@ -225,7 +267,7 @@ test.each([
   `, 'C.tsx')
   expect(jsxToIR(ctx)).toMatchObject({
     type: 'if-statement',
-    consequent: { children: [{ parsed: { kind: 'literal', literalType: 'string', value: '' } }] },
+    consequent: { children: [{ parsed: { kind: 'literal', literalType: 'boolean', value: true } }] },
     alternate: { children: [{ parsed: fallback }] },
   })
 })

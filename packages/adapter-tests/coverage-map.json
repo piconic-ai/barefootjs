@@ -13643,15 +13643,23 @@
     },
     "markup-local-function-read-branch-scope": {
       "kinds": [
+        "binary",
+        "call",
         "identifier",
         "literal",
-        "member"
+        "logical",
+        "member",
+        "template-literal"
       ],
       "axes": [
+        "binary:!=",
         "literal:boolean",
         "literal:null",
         "literal:number",
-        "literal:string"
+        "literal:string",
+        "logical:&&",
+        "logical:??",
+        "logical:||"
       ],
       "contexts": [
         "condition",
@@ -13666,8 +13674,8 @@
         "member"
       ],
       "axes": [
-        "literal:number",
-        "literal:string"
+        "literal:boolean",
+        "literal:number"
       ],
       "contexts": [
         "attribute",
