@@ -71,16 +71,15 @@ function throwIfErrors(ctx: { errors: Array<{ code: string; severity: string; me
  * otherwise reaches the client JS verbatim and throws on the JSON-revived
  * value (`r.at.getUTCFullYear()` on a loop row's ISO string).
  */
-function generateCheckedClientJs(ir: ComponentIR, filePath: string, siblings?: string[]): string {
+function throwIfProductionRefusals(
+  componentIR: ComponentIR, filePath: string, timing: Parameters<typeof checkStatementWrites>[2],
+): void {
   const errors: Parameters<typeof checkStatementWrites>[1] = []
-  checkRichTypeMethodCalls(ir.root, ir.metadata, errors)
-  checkStatementWrites(ir, errors)
+  checkRichTypeMethodCalls(componentIR.root, componentIR.metadata, errors)
+  checkStatementWrites(componentIR, errors, timing)
   // The harness evaluates templates without running the registered init.
-  refuseUnsafeRenderReferences(ir, errors)
+  refuseUnsafeRenderReferences(componentIR, errors)
   throwIfErrors({ errors }, filePath)
-  const js = generateClientJs(ir, siblings)
-  throwIfErrors(ir, filePath)
-  return js
 }
 
 function compileToClientJs(source: string, filePath: string): string {
@@ -117,7 +116,8 @@ function compileToClientJs(source: string, filePath: string): string {
       errors: [],
     }
     componentIR.metadata.clientAnalysis = analyzeClientNeeds(componentIR)
-    return generateCheckedClientJs(componentIR, filePath)
+    throwIfProductionRefusals(componentIR, filePath, ctx.reassignmentDiagnostics)
+    return generateClientJs(componentIR)
   }
 
   const outputs: string[] = []
@@ -141,7 +141,8 @@ function compileToClientJs(source: string, filePath: string): string {
       errors: [],
     }
     componentIR.metadata.clientAnalysis = analyzeClientNeeds(componentIR)
-    const js = generateCheckedClientJs(componentIR, filePath, componentNames)
+    throwIfProductionRefusals(componentIR, filePath, ctx.reassignmentDiagnostics)
+    const js = generateClientJs(componentIR, componentNames)
     if (js) outputs.push(js)
   }
   return outputs.join('\n')

@@ -58,11 +58,10 @@ test('a shadowed parameter retains its own value', () => {
   expect(foldRenderReassignmentsInSource(text, 'Timing.tsx')).toContain('(x: number) => x')
 })
 
-test.each(['{ x: local = 1, value }', '{ x: local = 1, ...rest }', '{ x }'])(
+test.each(['{ x: local = 1, value }', '{ x: local = 1, ...rest }'])(
   'retains BF101 for an unsupported snapshot pattern %s',
   pattern => {
-    const target = pattern === '{ x }' ? 'x' : 'local'
-    const text = source(`let ${pattern} = props; const before = ${target}; ${target} = 2; const after = ${target}`, '<p>{before}/{after}</p>')
+    const text = source(`let ${pattern} = props; const before = local; local = 2; const after = local`, '<p>{before}/{after}</p>')
     expect(compile(text).errors).toContainEqual(expect.objectContaining({ code: 'BF101' }))
   },
 )

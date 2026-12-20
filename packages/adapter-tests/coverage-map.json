@@ -1252,6 +1252,23 @@
         "text"
       ]
     },
+    "body-statement-reassign-compound": {
+      "kinds": [
+        "binary",
+        "identifier",
+        "literal",
+        "member"
+      ],
+      "axes": [
+        "binary:*",
+        "binary:+",
+        "binary:-",
+        "literal:number"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
     "body-statement-reassign-seed-order": {
       "kinds": [
         "binary",
@@ -29411,15 +29428,21 @@
     "static-seed-unresolved-left-or": {
       "kinds": [
         "array-method",
+        "binary",
         "call",
+        "conditional",
         "identifier",
         "literal",
         "logical"
       ],
       "axes": [
         "array-method:at",
+        "array-method:slice",
+        "binary:===",
+        "literal:boolean",
         "literal:number",
         "literal:string",
+        "logical:??",
         "logical:||"
       ],
       "contexts": [

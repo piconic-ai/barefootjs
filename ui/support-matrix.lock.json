@@ -4076,12 +4076,6 @@
               ]
             },
             {
-              "fixture": "static-seed-unresolved-left-or",
-              "limitations": [
-                "static-seed-fallback-over-unresolved"
-              ]
-            },
-            {
               "fixture": "strict-equality-distinct-reference",
               "limitations": [
                 "object-equality-by-contents"
@@ -4556,12 +4550,6 @@
               ]
             },
             {
-              "fixture": "static-seed-unresolved-left-or",
-              "limitations": [
-                "static-seed-fallback-over-unresolved"
-              ]
-            },
-            {
               "fixture": "strict-equality-distinct-reference",
               "limitations": [
                 "object-equality-by-contents"
@@ -4928,12 +4916,6 @@
               ]
             },
             {
-              "fixture": "static-seed-unresolved-left-or",
-              "limitations": [
-                "static-seed-fallback-over-unresolved"
-              ]
-            },
-            {
               "fixture": "strict-equality-distinct-reference",
               "limitations": [
                 "object-equality-by-contents"
@@ -5055,12 +5037,6 @@
               "fixture": "sort-opaque-comparator",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "static-seed-unresolved-left-or",
-              "limitations": [
-                "static-seed-fallback-over-unresolved"
               ]
             },
             {
@@ -14105,12 +14081,6 @@
               ]
             },
             {
-              "fixture": "static-seed-unresolved-left-or",
-              "limitations": [
-                "static-seed-fallback-over-unresolved"
-              ]
-            },
-            {
               "fixture": "strict-equality-distinct-reference",
               "limitations": [
                 "object-equality-by-contents"
@@ -17579,12 +17549,6 @@
               ]
             },
             {
-              "fixture": "static-seed-unresolved-left-or",
-              "limitations": [
-                "static-seed-fallback-over-unresolved"
-              ]
-            },
-            {
               "fixture": "strict-equality-distinct-reference",
               "limitations": [
                 "object-equality-by-contents"
@@ -20831,12 +20795,6 @@
               ]
             },
             {
-              "fixture": "static-seed-unresolved-left-or",
-              "limitations": [
-                "static-seed-fallback-over-unresolved"
-              ]
-            },
-            {
               "fixture": "strict-equality-distinct-reference",
               "limitations": [
                 "object-equality-by-contents"
@@ -21924,12 +21882,6 @@
               "fixture": "static-loop-conditional-function-helper",
               "limitations": [
                 "component-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "static-seed-unresolved-left-or",
-              "limitations": [
-                "static-seed-fallback-over-unresolved"
               ]
             },
             {
@@ -26146,12 +26098,6 @@
               "fixture": "static-loop-conditional-function-helper",
               "limitations": [
                 "component-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "static-seed-unresolved-left-or",
-              "limitations": [
-                "static-seed-fallback-over-unresolved"
               ]
             },
             {
@@ -31243,12 +31189,6 @@
               ]
             },
             {
-              "fixture": "static-seed-unresolved-left-or",
-              "limitations": [
-                "static-seed-fallback-over-unresolved"
-              ]
-            },
-            {
               "fixture": "strict-equality-destructure-default-distinct",
               "limitations": [
                 "object-equality-by-contents"
@@ -35839,12 +35779,6 @@
               ]
             },
             {
-              "fixture": "static-seed-unresolved-left-or",
-              "limitations": [
-                "static-seed-fallback-over-unresolved"
-              ]
-            },
-            {
               "fixture": "strict-equality-destructure-default-distinct",
               "limitations": [
                 "object-equality-by-contents"
@@ -37382,12 +37316,6 @@
               "fixture": "static-loop-conditional-function-helper",
               "limitations": [
                 "component-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "static-seed-unresolved-left-or",
-              "limitations": [
-                "static-seed-fallback-over-unresolved"
               ]
             },
             {
@@ -40767,12 +40695,6 @@
               "fixture": "static-loop-conditional-function-helper",
               "limitations": [
                 "component-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "static-seed-unresolved-left-or",
-              "limitations": [
-                "static-seed-fallback-over-unresolved"
               ]
             },
             {
@@ -44700,12 +44622,6 @@
               ]
             },
             {
-              "fixture": "static-seed-unresolved-left-or",
-              "limitations": [
-                "static-seed-fallback-over-unresolved"
-              ]
-            },
-            {
               "fixture": "strict-equality-destructure-default-distinct",
               "limitations": [
                 "object-equality-by-contents"
@@ -48264,12 +48180,6 @@
               ]
             },
             {
-              "fixture": "static-seed-unresolved-left-or",
-              "limitations": [
-                "static-seed-fallback-over-unresolved"
-              ]
-            },
-            {
               "fixture": "strict-equality-destructure-default-distinct",
               "limitations": [
                 "object-equality-by-contents"
@@ -49447,12 +49357,6 @@
               "fixture": "static-loop-conditional-function-helper",
               "limitations": [
                 "component-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "static-seed-unresolved-left-or",
-              "limitations": [
-                "static-seed-fallback-over-unresolved"
               ]
             },
             {
@@ -50941,12 +50845,6 @@
               ]
             },
             {
-              "fixture": "static-seed-unresolved-left-or",
-              "limitations": [
-                "static-seed-fallback-over-unresolved"
-              ]
-            },
-            {
               "fixture": "strict-equality-destructure-default-distinct",
               "limitations": [
                 "object-equality-by-contents"
@@ -51709,12 +51607,6 @@
               ]
             },
             {
-              "fixture": "static-seed-unresolved-left-or",
-              "limitations": [
-                "static-seed-fallback-over-unresolved"
-              ]
-            },
-            {
               "fixture": "strict-equality-destructure-default-distinct",
               "limitations": [
                 "object-equality-by-contents"
@@ -52339,12 +52231,6 @@
               ]
             },
             {
-              "fixture": "static-seed-unresolved-left-or",
-              "limitations": [
-                "static-seed-fallback-over-unresolved"
-              ]
-            },
-            {
               "fixture": "strict-equality-destructure-default-distinct",
               "limitations": [
                 "object-equality-by-contents"
@@ -52562,12 +52448,6 @@
               "fixture": "static-array-from-props",
               "limitations": [
                 "computed-const-loop-source"
-              ]
-            },
-            {
-              "fixture": "static-seed-unresolved-left-or",
-              "limitations": [
-                "static-seed-fallback-over-unresolved"
               ]
             },
             {
@@ -74069,12 +73949,6 @@
         "blade": {
           "gaps": [
             {
-              "fixture": "static-seed-unresolved-left-or",
-              "limitations": [
-                "static-seed-fallback-over-unresolved"
-              ]
-            },
-            {
               "fixture": "strict-equality-distinct-reference",
               "limitations": [
                 "object-equality-by-contents"
@@ -74140,12 +74014,6 @@
         },
         "jinja": {
           "gaps": [
-            {
-              "fixture": "static-seed-unresolved-left-or",
-              "limitations": [
-                "static-seed-fallback-over-unresolved"
-              ]
-            },
             {
               "fixture": "strict-equality-distinct-reference",
               "limitations": [
@@ -74213,12 +74081,6 @@
         "pebble": {
           "gaps": [
             {
-              "fixture": "static-seed-unresolved-left-or",
-              "limitations": [
-                "static-seed-fallback-over-unresolved"
-              ]
-            },
-            {
               "fixture": "strict-equality-distinct-reference",
               "limitations": [
                 "object-equality-by-contents"
@@ -74234,12 +74096,6 @@
         },
         "twig": {
           "gaps": [
-            {
-              "fixture": "static-seed-unresolved-left-or",
-              "limitations": [
-                "static-seed-fallback-over-unresolved"
-              ]
-            },
             {
               "fixture": "strict-equality-distinct-reference",
               "limitations": [
@@ -83627,12 +83483,6 @@
               ]
             },
             {
-              "fixture": "static-seed-unresolved-left-or",
-              "limitations": [
-                "static-seed-fallback-over-unresolved"
-              ]
-            },
-            {
               "fixture": "strict-equality-destructure-default-distinct",
               "limitations": [
                 "object-equality-by-contents"
@@ -85121,12 +84971,6 @@
               ]
             },
             {
-              "fixture": "static-seed-unresolved-left-or",
-              "limitations": [
-                "static-seed-fallback-over-unresolved"
-              ]
-            },
-            {
               "fixture": "strict-equality-destructure-default-distinct",
               "limitations": [
                 "object-equality-by-contents"
@@ -86603,12 +86447,6 @@
               ]
             },
             {
-              "fixture": "static-seed-unresolved-left-or",
-              "limitations": [
-                "static-seed-fallback-over-unresolved"
-              ]
-            },
-            {
               "fixture": "strict-equality-destructure-default-distinct",
               "limitations": [
                 "object-equality-by-contents"
@@ -87090,12 +86928,6 @@
               "fixture": "spread-open-bag-literal-other-spelling-after",
               "limitations": [
                 "attr-spread-key-overlap"
-              ]
-            },
-            {
-              "fixture": "static-seed-unresolved-left-or",
-              "limitations": [
-                "static-seed-fallback-over-unresolved"
               ]
             },
             {
@@ -88533,12 +88365,6 @@
               "fixture": "static-loop-conditional-function-helper",
               "limitations": [
                 "component-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "static-seed-unresolved-left-or",
-              "limitations": [
-                "static-seed-fallback-over-unresolved"
               ]
             },
             {
@@ -91488,12 +91314,6 @@
               ]
             },
             {
-              "fixture": "static-seed-unresolved-left-or",
-              "limitations": [
-                "static-seed-fallback-over-unresolved"
-              ]
-            },
-            {
               "fixture": "strict-equality-destructure-default-distinct",
               "limitations": [
                 "object-equality-by-contents"
@@ -94074,12 +93894,6 @@
               ]
             },
             {
-              "fixture": "static-seed-unresolved-left-or",
-              "limitations": [
-                "static-seed-fallback-over-unresolved"
-              ]
-            },
-            {
               "fixture": "strict-equality-destructure-default-distinct",
               "limitations": [
                 "object-equality-by-contents"
@@ -94939,12 +94753,6 @@
               "fixture": "static-loop-conditional-function-helper",
               "limitations": [
                 "component-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "static-seed-unresolved-left-or",
-              "limitations": [
-                "static-seed-fallback-over-unresolved"
               ]
             },
             {
@@ -98082,12 +97890,6 @@
               "limitations": [
                 "callback-outside-evaluator"
               ]
-            },
-            {
-              "fixture": "static-seed-unresolved-left-or",
-              "limitations": [
-                "static-seed-fallback-over-unresolved"
-              ]
             }
           ]
         },
@@ -98147,12 +97949,6 @@
               "fixture": "nested-arrow-destructured-capture",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "static-seed-unresolved-left-or",
-              "limitations": [
-                "static-seed-fallback-over-unresolved"
               ]
             }
           ]
@@ -98226,12 +98022,6 @@
               "limitations": [
                 "callback-outside-evaluator"
               ]
-            },
-            {
-              "fixture": "static-seed-unresolved-left-or",
-              "limitations": [
-                "static-seed-fallback-over-unresolved"
-              ]
             }
           ]
         },
@@ -98253,12 +98043,6 @@
               "fixture": "nested-arrow-destructured-capture",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "static-seed-unresolved-left-or",
-              "limitations": [
-                "static-seed-fallback-over-unresolved"
               ]
             }
           ]

@@ -1371,6 +1371,20 @@
       }
     }
   ],
+  "body-statement-reassign-compound": [
+    {
+      "name": "gen:initial:negative",
+      "props": {
+        "initial": -7
+      }
+    },
+    {
+      "name": "gen:initial:large",
+      "props": {
+        "initial": 1234567890
+      }
+    }
+  ],
   "body-statement-reassign-seed-order": [
     {
       "name": "gen:initial:negative",
@@ -26070,6 +26084,38 @@
       "name": "gen:items:empty",
       "props": {
         "items": []
+      }
+    }
+  ],
+  "static-seed-unresolved-left-or": [
+    {
+      "name": "gen:variant:empty",
+      "props": {
+        "variant": ""
+      }
+    },
+    {
+      "name": "gen:variant:markup",
+      "props": {
+        "variant": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:variant:multibyte",
+      "props": {
+        "variant": "日本語"
+      }
+    },
+    {
+      "name": "gen:empty:true",
+      "props": {
+        "empty": true
+      }
+    },
+    {
+      "name": "gen:empty:false",
+      "props": {
+        "empty": false
       }
     }
   ],

@@ -248,6 +248,14 @@ Reassignment of a component-body binding (`x = expr`, `x += expr`) is supported 
 straight-line top-level code by versioning the binding in the analyzer. Writes anywhere
 else stay refused under `body-statement-write-read-as-declared`.
 
+**Prop reads are pure.** Server-value evaluation assumes that reading a prop
+has no side effects and returns the same value across reads. SSR, CSR, and
+client initialization may read a prop independently, so the compiler does
+not guarantee the count or order of prop getter calls. Getters with side
+effects or changing return values are unsupported. If a setter, an unknown
+call, or a mutation could change the value across a reassignment, the compiler
+reports BF101.
+
 ## 7. Measurement
 
 Two instruments produced the numbers below. Both are in the tree and re-runnable.
@@ -304,7 +312,7 @@ are tracked in S5a-5b-2.
 
 | Piece | State |
 |---|---|
-| Strict evaluator (`evaluateSeeds(..., { strict })`, registry entry `static-seed-fallback-over-unresolved`) | landed |
+| Strict evaluator (`evaluateSeeds(..., { strict })`) | landed |
 | Nested props destructuring refused (S1b) | landed |
 | Generated matrix and its declarations (S3) | landed; three cells withheld |
 | Shadow classifier and corpus report (S4a) | superseded by the settled plan and plan report |

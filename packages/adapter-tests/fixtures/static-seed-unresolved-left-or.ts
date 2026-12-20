@@ -9,14 +9,37 @@ export const fixture = createFixture({
   description: 'a signal uses the character from a module string in its title and text',
   source: `
 'use client'
-import { createSignal } from '@barefootjs/client'
+import { createMemo, createSignal } from '@barefootjs/client'
 const S = 'abc'
-export function StaticSeedUnresolvedLeftOr() {
+type Props = { variant?: string; empty?: boolean }
+export function StaticSeedUnresolvedLeftOr({ variant, empty = false }: Props) {
   const [v] = createSignal(S.at(1) || 'none')
-  return <p title={v()}>{v()}</p>
+  const [or] = createSignal(S.slice(1, empty ? 1 : 2) || 'none')
+  const [nullish] = createSignal(S.slice(1, empty ? 1 : 2) ?? 'none')
+  const orMemo = createMemo(() => S.slice(1, empty ? 1 : 2) || 'none')
+  const nullishMemo = createMemo(() => S.slice(1, empty ? 1 : 2) ?? 'none')
+  const [orFromMemo] = createSignal(orMemo())
+  const [nullishFromMemo] = createSignal(nullishMemo())
+  const value = createMemo(() =>
+    variant === 'or' ? or()
+      : variant === 'nullish' ? nullish()
+      : variant === 'or-memo' ? orFromMemo()
+      : variant === 'nullish-memo' ? nullishFromMemo()
+      : v())
+  return <p title={value()}>{value()}</p>
 }
 `,
   props: {},
+  dataPoints: [
+    { name: 'string-or', props: { variant: 'or' } },
+    { name: 'string-nullish', props: { variant: 'nullish' } },
+    { name: 'string-or-memo', props: { variant: 'or-memo' } },
+    { name: 'string-nullish-memo', props: { variant: 'nullish-memo' } },
+    { name: 'empty-or', props: { variant: 'or', empty: true } },
+    { name: 'empty-nullish', props: { variant: 'nullish', empty: true } },
+    { name: 'empty-or-memo', props: { variant: 'or-memo', empty: true } },
+    { name: 'empty-nullish-memo', props: { variant: 'nullish-memo', empty: true } },
+  ],
   expectedHtml: `
     <p bf-s="test" bf="s1" title="b"><!--bf:s0-->b<!--/--></p>
   `,

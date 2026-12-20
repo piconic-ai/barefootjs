@@ -13,8 +13,10 @@ import { renderCsrComponent } from '../csr-render'
 import { CSR_REFERENCE_REFUSALS, CSR_RENDER_DIVERGENCES, CSR_SKIP_FIXTURES } from '../csr-skip-set'
 import { findLimitation } from '../../limitations'
 import { limitationDiagnostics } from '../limitations'
-import { conformancePins as honoConformancePins } from '@barefootjs/hono'
+import { HonoAdapter, conformancePins as honoConformancePins } from '@barefootjs/hono'
+import { compileJSX } from '@barefootjs/jsx'
 import { fixture as filterPredicateMemo } from '../../fixtures/server-value-filter-predicate-memo'
+import { fixture as compound } from '../../fixtures/body-statement-reassign-compound'
 import { fixture as seedOrder } from '../../fixtures/body-statement-reassign-seed-order'
 import { fixture as scriptTypeNonAscii } from '../../fixtures/dangerous-inner-html-script-type-non-ascii'
 
@@ -30,6 +32,31 @@ const clientLoopTwinRows: Record<string, string | undefined> = {
 }
 
 describe('CSR Conformance Tests', () => {
+  test('refuses a class field read with unrepresentable reassignment timing', async () => {
+    const source = `
+      'use client'
+      export function FieldRead(props: { initial: number }) {
+        let { initial: x } = props
+        class Box { value = x }
+        x = 2
+        return <button onClick={() => console.log(new Box().value)}>read</button>
+      }
+    `
+    const { errors } = compileJSX(source, 'FieldRead.tsx', { adapter: new HonoAdapter() })
+    expect(errors).toContainEqual(expect.objectContaining({ code: 'BF101' }))
+    await expect(renderCsrComponent({ source, props: { initial: 1 } })).rejects.toThrow(
+      'The initialization order of a local class declaration cannot be represented.',
+    )
+  })
+
+  test.each(compound.dataPoints!)('[body-statement-reassign-compound] $name', async ({ props }) => {
+    const html = await renderCsrComponent({ source: compound.source, props })
+    const n = props.initial as number
+    expect(normalizeHTML(html).replace(/<!--.*?-->/g, '')).toBe(
+      `<p bf-s="test" bf="s4">${n}/${n + 3}/${(n + 3) * 2}/${(n + 3) * 2 - 4}</p>`,
+    )
+  })
+
   test.each(seedOrder.dataPoints!)('[body-statement-reassign-seed-order] $name', async ({ props }) => {
     const html = await renderCsrComponent({ source: seedOrder.source, props })
     const n = props.initial as number
