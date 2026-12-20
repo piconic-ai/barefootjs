@@ -23710,6 +23710,58 @@
         "text"
       ]
     },
+    "server-value-component-const-filter-async": {
+      "kinds": [
+        "arrow",
+        "call",
+        "identifier",
+        "member"
+      ],
+      "axes": [],
+      "contexts": [
+        "text"
+      ]
+    },
+    "server-value-component-const-filter-async-client": {
+      "kinds": [
+        "arrow",
+        "call",
+        "identifier",
+        "member"
+      ],
+      "axes": [],
+      "contexts": [
+        "text"
+      ]
+    },
+    "server-value-component-const-filter-builtin": {
+      "kinds": [
+        "arrow",
+        "call",
+        "identifier",
+        "member"
+      ],
+      "axes": [],
+      "contexts": [
+        "text"
+      ]
+    },
+    "server-value-component-const-filter-capture": {
+      "kinds": [
+        "arrow",
+        "binary",
+        "call",
+        "identifier",
+        "member"
+      ],
+      "axes": [
+        "binary:==="
+      ],
+      "contexts": [
+        "attribute",
+        "text"
+      ]
+    },
     "server-value-component-const-filter-length": {
       "kinds": [
         "arrow",

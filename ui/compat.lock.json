@@ -24840,6 +24840,125 @@
           ]
         }
       },
+      "server-value-component-const-filter-async": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "callback-outside-evaluator"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-component-const-filter-async-client"
+          }
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "callback-outside-evaluator"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-component-const-filter-async-client"
+          }
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "callback-outside-evaluator"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-component-const-filter-async-client"
+          }
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "callback-outside-evaluator"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-component-const-filter-async-client"
+          }
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "callback-outside-evaluator"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-component-const-filter-async-client"
+          }
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "callback-outside-evaluator"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-component-const-filter-async-client"
+          }
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "callback-outside-evaluator"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-component-const-filter-async-client"
+          }
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "callback-outside-evaluator"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-component-const-filter-async-client"
+          }
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "callback-outside-evaluator"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-component-const-filter-async-client"
+          }
+        }
+      },
       "server-value-component-const-imported-helper": {
         "blade": {
           "kind": "render",
@@ -33205,6 +33324,10 @@
         "description": "Read date-month from component-const during server rendering",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-component-const-date-month.ts"
       },
+      "server-value-component-const-filter-async": {
+        "description": "A filter count with an async predicate counts every returned promise",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-component-const-filter-async.ts"
+      },
       "server-value-component-const-imported-helper": {
         "description": "Read imported-helper from component-const during server rendering",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-component-const-imported-helper.ts"
@@ -33961,6 +34084,10 @@
         "description": "Read typeof-out-of-vocabulary from child-prop on the client only",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-child-prop-typeof-out-of-vocabulary-client.ts"
       },
+      "server-value-component-const-filter-async-client": {
+        "description": "Defer the async filter count to the client",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value-component-const-filter-async-client.ts"
+      },
       "server-value-component-const-module-helper-argument-client": {
         "description": "Read module-helper-argument from component-const on the client only",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-component-const-module-helper-argument-client.ts"
@@ -34643,7 +34770,7 @@
     "callback-outside-evaluator": {
       "title": "A higher-order callback outside the template evaluator",
       "kind": "refusal",
-      "given": "a `.sort` / `.map` / `.filter` / `.reduce` callback (or reduce seed) the template evaluator cannot model: an unlowered method call, a standalone arrow stored in a projected object, a string-method predicate, a predicate only a native form lowers whose nested callback reads its index, a comparator outside the sort descriptor, a non-literal seed",
+      "given": "a `.sort` / `.map` / `.filter` / `.reduce` callback (or reduce seed) the template evaluator cannot model: an async or generator callback, an unlowered method call, a standalone arrow stored in a projected object, a string-method predicate, a predicate only a native form lowers whose nested callback reads its index, a comparator outside the sort descriptor, a non-literal seed",
       "expected": "the callback runs and its result renders in the server HTML",
       "actual": "the compiler refuses with BF101",
       "fixtures": [
@@ -34653,6 +34780,7 @@
         "map-opaque-projection",
         "nested-arrow-destructured-capture",
         "reduce-nonliteral-seed",
+        "server-value-component-const-filter-async",
         "sort-opaque-comparator"
       ],
       "adapters": [

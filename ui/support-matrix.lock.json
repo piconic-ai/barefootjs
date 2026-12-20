@@ -5469,6 +5469,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-filter-async",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "server-value-component-const-imported-helper",
               "limitations": [
                 "imported-helper-initial-value"
@@ -5896,6 +5902,12 @@
               "fixture": "server-value-child-prop-module-helper",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-filter-async",
+              "limitations": [
+                "callback-outside-evaluator"
               ]
             },
             {
@@ -6342,6 +6354,12 @@
             },
             {
               "fixture": "reduce-nonliteral-seed",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-filter-async",
               "limitations": [
                 "callback-outside-evaluator"
               ]
@@ -6819,6 +6837,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-filter-async",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "server-value-component-const-imported-helper",
               "limitations": [
                 "imported-helper-initial-value"
@@ -7285,6 +7309,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-filter-async",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "server-value-component-const-imported-helper",
               "limitations": [
                 "imported-helper-initial-value"
@@ -7718,6 +7748,12 @@
               "fixture": "server-value-child-prop-module-helper",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-filter-async",
+              "limitations": [
+                "callback-outside-evaluator"
               ]
             },
             {
@@ -8187,6 +8223,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-filter-async",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "server-value-component-const-imported-helper",
               "limitations": [
                 "imported-helper-initial-value"
@@ -8653,6 +8695,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-filter-async",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "server-value-component-const-imported-helper",
               "limitations": [
                 "imported-helper-initial-value"
@@ -9092,6 +9140,12 @@
               "fixture": "server-value-child-prop-module-helper",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-filter-async",
+              "limitations": [
+                "callback-outside-evaluator"
               ]
             },
             {
@@ -13643,6 +13697,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-filter-async",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "server-value-component-const-imported-helper",
               "limitations": [
                 "imported-helper-initial-value"
@@ -14688,6 +14748,12 @@
               "fixture": "server-value-component-const-date-month",
               "limitations": [
                 "constructed-date-member"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-filter-async",
+              "limitations": [
+                "callback-outside-evaluator"
               ]
             },
             {
@@ -15955,6 +16021,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-filter-async",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "server-value-component-const-imported-helper",
               "limitations": [
                 "imported-helper-initial-value"
@@ -17093,6 +17165,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-filter-async",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "server-value-component-const-imported-helper",
               "limitations": [
                 "imported-helper-initial-value"
@@ -18183,6 +18261,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-filter-async",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "server-value-component-const-imported-helper",
               "limitations": [
                 "imported-helper-initial-value"
@@ -19240,6 +19324,12 @@
               "fixture": "server-value-component-const-date-month",
               "limitations": [
                 "constructed-date-member"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-filter-async",
+              "limitations": [
+                "callback-outside-evaluator"
               ]
             },
             {
@@ -20327,6 +20417,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-filter-async",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "server-value-component-const-imported-helper",
               "limitations": [
                 "imported-helper-initial-value"
@@ -21405,6 +21501,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-filter-async",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "server-value-component-const-imported-helper",
               "limitations": [
                 "imported-helper-initial-value"
@@ -22468,6 +22570,12 @@
               "fixture": "server-value-component-const-date-month",
               "limitations": [
                 "constructed-date-member"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-filter-async",
+              "limitations": [
+                "callback-outside-evaluator"
               ]
             },
             {
@@ -25519,6 +25627,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-filter-async",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "server-value-component-const-imported-helper",
               "limitations": [
                 "imported-helper-initial-value"
@@ -26984,6 +27098,12 @@
               "fixture": "server-value-component-const-date-month",
               "limitations": [
                 "constructed-date-member"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-filter-async",
+              "limitations": [
+                "callback-outside-evaluator"
               ]
             },
             {
@@ -28851,6 +28971,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-filter-async",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "server-value-component-const-imported-helper",
               "limitations": [
                 "imported-helper-initial-value"
@@ -30571,6 +30697,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-filter-async",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "server-value-component-const-imported-helper",
               "limitations": [
                 "imported-helper-initial-value"
@@ -32105,6 +32237,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-filter-async",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "server-value-component-const-imported-helper",
               "limitations": [
                 "imported-helper-initial-value"
@@ -33606,6 +33744,12 @@
               "fixture": "server-value-component-const-date-month",
               "limitations": [
                 "constructed-date-member"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-filter-async",
+              "limitations": [
+                "callback-outside-evaluator"
               ]
             },
             {
@@ -35143,6 +35287,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-filter-async",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "server-value-component-const-imported-helper",
               "limitations": [
                 "imported-helper-initial-value"
@@ -36653,6 +36803,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-filter-async",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "server-value-component-const-imported-helper",
               "limitations": [
                 "imported-helper-initial-value"
@@ -38154,6 +38310,12 @@
               "fixture": "server-value-component-const-date-month",
               "limitations": [
                 "constructed-date-member"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-filter-async",
+              "limitations": [
+                "callback-outside-evaluator"
               ]
             },
             {
@@ -53335,6 +53497,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-filter-async",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "server-value-component-const-method-out-of-vocabulary",
               "limitations": [
                 "unlowered-method-call"
@@ -54434,6 +54602,12 @@
               "fixture": "server-value-component-const-date-month",
               "limitations": [
                 "constructed-date-member"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-filter-async",
+              "limitations": [
+                "callback-outside-evaluator"
               ]
             },
             {
@@ -55821,6 +55995,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-filter-async",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "server-value-component-const-method-out-of-vocabulary",
               "limitations": [
                 "unlowered-method-call"
@@ -57157,6 +57337,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-filter-async",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "server-value-component-const-method-out-of-vocabulary",
               "limitations": [
                 "unlowered-method-call"
@@ -58325,6 +58511,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-filter-async",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "server-value-component-const-method-out-of-vocabulary",
               "limitations": [
                 "unlowered-method-call"
@@ -59460,6 +59652,12 @@
               "fixture": "server-value-component-const-date-month",
               "limitations": [
                 "constructed-date-member"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-filter-async",
+              "limitations": [
+                "callback-outside-evaluator"
               ]
             },
             {
@@ -60637,6 +60835,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-filter-async",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "server-value-component-const-method-out-of-vocabulary",
               "limitations": [
                 "unlowered-method-call"
@@ -61799,6 +62003,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-filter-async",
+              "limitations": [
+                "callback-outside-evaluator"
+              ]
+            },
+            {
               "fixture": "server-value-component-const-method-out-of-vocabulary",
               "limitations": [
                 "unlowered-method-call"
@@ -62934,6 +63144,12 @@
               "fixture": "server-value-component-const-date-month",
               "limitations": [
                 "constructed-date-member"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-filter-async",
+              "limitations": [
+                "callback-outside-evaluator"
               ]
             },
             {
