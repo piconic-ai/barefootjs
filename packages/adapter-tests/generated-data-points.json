@@ -6225,6 +6225,20 @@
       }
     }
   ],
+  "destructure-default-capitalized-children": [
+    {
+      "name": "gen:Children:markup",
+      "props": {
+        "Children": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:Children:multibyte",
+      "props": {
+        "Children": "日本語"
+      }
+    }
+  ],
   "destructure-default-chain": [
     {
       "name": "gen:a:absent",

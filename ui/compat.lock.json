@@ -8285,14 +8285,6 @@
           ]
         }
       },
-      "destructure-default-local-const-signal-seed": {
-        "go-template": {
-          "kind": "render",
-          "limitations": [
-            "body-destructure-computed-default-signal-seed"
-          ]
-        }
-      },
       "destructure-default-param-inlined-const-identity": {
         "blade": {
           "kind": "render",
@@ -32822,10 +32814,6 @@
         "description": "A client default calls a helper whose initializer sorts after the call",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/destructure-default-earlier-assignment-late-helper.ts"
       },
-      "destructure-default-local-const-signal-seed": {
-        "description": "A default reading a component-local const seeds a signal with its value",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/destructure-default-local-const-signal-seed.ts"
-      },
       "destructure-default-param-inlined-const-identity": {
         "description": "An inlined const reading an allocating parameter default twice sees one value",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/destructure-default-param-inlined-const-identity.ts"
@@ -34872,19 +34860,6 @@
         "pebble",
         "twig",
         "xslate"
-      ]
-    },
-    "body-destructure-computed-default-signal-seed": {
-      "title": "A signal seeded from a body-destructured prop with a computed default",
-      "kind": "silent",
-      "given": "a `(props)`-arg component whose body destructure gives a prop a computed default (`const { b = 'z'.toUpperCase() } = props`, or one reading a component const) and seeds a signal from that binding (`createSignal(b)`)",
-      "expected": "the signal holds the default when the prop is omitted, and the passed value otherwise",
-      "actual": "emits a props constructor that does not compile: the prop's untyped field is assigned to the signal's typed field as is",
-      "fixtures": [
-        "destructure-default-local-const-signal-seed"
-      ],
-      "adapters": [
-        "go-template"
       ]
     },
     "body-destructure-without-const-form": {

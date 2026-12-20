@@ -201,7 +201,7 @@ import { registerSynthStruct, structFieldsFor, typeDefinitionToGo } from "./type
 import { declaredNilRead, isKnownArray, isKnownNonNumber, loopRowType } from "./type/number-read.ts"
 import { isAnonymousObjectType, planSynthPropStructs, readsThroughBfGet } from "./type/synth-prop-structs.ts"
 import { collectPropFallbackVars, getterFieldRepresentation, isNillableSeedSignal, isPrimitiveLiteralArray, loopGetterField, signalFieldGoType, signalLoopRows } from "./type/state-fields.ts"
-import { CHILDREN_FIELD, propsFieldName, propsFieldNames } from './lib/props-field-names.ts'
+import { CHILDREN_FIELD, planDefaultedPropFields, propKeyFields, propsFieldName, propsFieldNames } from './lib/props-field-names.ts'
 import { propMemberSeedGoType } from "./value/prop-member-seed.ts"
 import { lowerCtorExpr } from "./memo/ctor-lowering.ts"
 import { evalExprGo } from './memo/memo-compute.ts'
@@ -330,19 +330,6 @@ function propFieldAliases(ir: ComponentIR): Map<string, string> {
     if (field !== capitalizeFieldName(local)) aliases.set(local, field)
   }
   return aliases
-}
-
-/** Caller-facing prop key → its Props field (`CompileState.propKeyFields`). */
-function propKeyFields(ir: ComponentIR): Map<string, string> {
-  const fields = new Map<string, string>()
-  const byLocal = propsFieldNames(ir.metadata)
-  for (const p of ir.metadata.propsParams ?? []) {
-    if (p.isRest) continue
-    const key = p.sourceName ?? p.name
-    const field = byLocal.get(p.name)
-    if (field && !fields.has(key)) fields.set(key, field)
-  }
-  return fields
 }
 
 /** Go field names a derived-const field must not take: props, signals and memos already own them. */
@@ -925,7 +912,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     // above, different terminal set (a prop key here, a signal/memo
     // getter there).
     this.state.propDestructureAliases = propFieldAliases(ir)
-    this.state.propKeyFields = propKeyFields(ir)
+    this.state.propKeyFields = propKeyFields(ir.metadata)
     // #2208 fable review: every name a `.map()`/`.filter()` loop callback
     // binds as its item/index parameter anywhere in the component. Static
     // loop-source resolution (`getBakedStaticChildLoop` /
@@ -1069,9 +1056,14 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     const { ir: authoredIr, readsChildInput } = this.settleChildSeeds(ir)
     const refusal = refuseUnboundModuleReads(authoredIr, this.extension, readsChildInput)
     if (refusal) return refusal
+    const fieldPlan = planDefaultedPropFields(authoredIr, readsChildInput)
+    this.state.errors = fieldPlan.errors
+    if (fieldPlan.errors.length > 0) {
+      ir.errors.push(...fieldPlan.errors)
+      return { template: '', extension: this.extension, sections: { imports: '', types: '', component: '', defaultExport: '' } }
+    }
     this.state.componentName = ir.metadata.componentName
     this.serverOnly = isServerOnlyComponent(ir, this)
-    this.state.errors = []
     this.state.referencedDerivedConsts = new Set()
     this.state.templateVarCounter = 0
     this.state.pendingChildrenDefines = []
@@ -1081,7 +1073,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     // Read before `primeCompileState` inlines the memo bodies, which turns
     // such a call into an unsupported node.
     const originalSeedPlan = ir.metadata.ssrSeedPlan
-    ir = this.primeCompileState(authoredIr)
+    ir = this.primeCompileState(fieldPlan.ir)
     this.prepareStateTypes(ir, [])
     // `===` / `!==` over an object or array (#3774, #3824 step 8).
     refuseNonPrimitiveStrictEquality(ir, this.state.operandTyping, this.state)
@@ -1669,7 +1661,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     probe.crossFileStructFields = new Map(this.crossFileStructFields)
     probe.crossFileTypeDefinitions = new Map(this.crossFileTypeDefinitions)
     probe.fileNullableSeedStructFields = new Set(this.fileNullableSeedStructFields)
-    probe.primeCompileState(ir)
+    probe.primeCompileState(planDefaultedPropFields(ir).ir)
     return probe
   }
 
@@ -2039,10 +2031,15 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
       this.state.referencedDerivedConsts = new Set(
         this.state.derivedConstReadsByComponent.get(ir.metadata.componentName),
       )
+      const { ir: settledIr, readsChildInput } = this.settleChildSeeds(ir)
+      const fieldPlan = planDefaultedPropFields(settledIr, readsChildInput)
+      this.state.errors = fieldPlan.errors
+      if (fieldPlan.errors.length > 0) return null
+      ir = fieldPlan.ir
     }
     // Prime identically to `generate()` so the standalone `generateTypes` entry
     // can't drift the structs (e.g. a `{...props}` bag field in one entry only).
-    ir = this.primeCompileState(preserveRenderReads ? ir : this.settleChildSeeds(ir).ir)
+    ir = this.primeCompileState(ir)
     const lines: string[] = []
 
     const componentName = ir.metadata.componentName

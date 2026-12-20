@@ -4156,12 +4156,6 @@
               ]
             },
             {
-              "fixture": "destructure-default-local-const-signal-seed",
-              "limitations": [
-                "body-destructure-computed-default-signal-seed"
-              ]
-            },
-            {
               "fixture": "fill-unsupported",
               "limitations": [
                 "array-fill"
@@ -10260,12 +10254,6 @@
               ]
             },
             {
-              "fixture": "destructure-default-local-const-signal-seed",
-              "limitations": [
-                "body-destructure-computed-default-signal-seed"
-              ]
-            },
-            {
               "fixture": "destructure-default-param-inlined-const-identity",
               "limitations": [
                 "array-equality-through-inlined-const"
@@ -15544,12 +15532,6 @@
               "fixture": "destructure-default-earlier-assignment-late-helper",
               "limitations": [
                 "destructure-default-assigns-earlier-binding"
-              ]
-            },
-            {
-              "fixture": "destructure-default-local-const-signal-seed",
-              "limitations": [
-                "body-destructure-computed-default-signal-seed"
               ]
             },
             {
@@ -28314,12 +28296,6 @@
               "fixture": "destructure-default-earlier-assignment-late-helper",
               "limitations": [
                 "destructure-default-assigns-earlier-binding"
-              ]
-            },
-            {
-              "fixture": "destructure-default-local-const-signal-seed",
-              "limitations": [
-                "body-destructure-computed-default-signal-seed"
               ]
             },
             {
@@ -42638,12 +42614,6 @@
               ]
             },
             {
-              "fixture": "destructure-default-local-const-signal-seed",
-              "limitations": [
-                "body-destructure-computed-default-signal-seed"
-              ]
-            },
-            {
               "fixture": "destructure-default-param-inlined-const-identity",
               "limitations": [
                 "array-equality-through-inlined-const"
@@ -51789,12 +51759,6 @@
               ]
             },
             {
-              "fixture": "destructure-default-local-const-signal-seed",
-              "limitations": [
-                "body-destructure-computed-default-signal-seed"
-              ]
-            },
-            {
               "fixture": "destructure-default-param-inlined-const-identity",
               "limitations": [
                 "array-equality-through-inlined-const"
@@ -56172,12 +56136,6 @@
               "fixture": "destructure-default-earlier-assignment-late-helper",
               "limitations": [
                 "destructure-default-assigns-earlier-binding"
-              ]
-            },
-            {
-              "fixture": "destructure-default-local-const-signal-seed",
-              "limitations": [
-                "body-destructure-computed-default-signal-seed"
               ]
             },
             {
@@ -77085,12 +77043,6 @@
         "go-template": {
           "gaps": [
             {
-              "fixture": "destructure-default-local-const-signal-seed",
-              "limitations": [
-                "body-destructure-computed-default-signal-seed"
-              ]
-            },
-            {
               "fixture": "loop-row-child-caller-rows-outer-state-key",
               "limitations": [
                 "loop-row-key-outer-state"
@@ -78314,12 +78266,6 @@
               "fixture": "destructure-default-earlier-assignment-alias",
               "limitations": [
                 "destructure-default-assigns-earlier-binding"
-              ]
-            },
-            {
-              "fixture": "destructure-default-local-const-signal-seed",
-              "limitations": [
-                "body-destructure-computed-default-signal-seed"
               ]
             },
             {
@@ -85186,12 +85132,6 @@
               ]
             },
             {
-              "fixture": "destructure-default-local-const-signal-seed",
-              "limitations": [
-                "body-destructure-computed-default-signal-seed"
-              ]
-            },
-            {
               "fixture": "embedded-prop-member-signal-seed",
               "limitations": [
                 "prop-member-chain-signal-seed"
@@ -90650,12 +90590,6 @@
               "fixture": "destructure-default-earlier-assignment-alias",
               "limitations": [
                 "destructure-default-assigns-earlier-binding"
-              ]
-            },
-            {
-              "fixture": "destructure-default-local-const-signal-seed",
-              "limitations": [
-                "body-destructure-computed-default-signal-seed"
               ]
             },
             {
@@ -97741,12 +97675,6 @@
               "fixture": "destructure-default-earlier-assignment-late-helper",
               "limitations": [
                 "destructure-default-assigns-earlier-binding"
-              ]
-            },
-            {
-              "fixture": "destructure-default-local-const-signal-seed",
-              "limitations": [
-                "body-destructure-computed-default-signal-seed"
               ]
             },
             {

@@ -988,6 +988,7 @@ import { fixture as bodyDestructureNonLiteralDefault } from './body-destructure-
 import { fixture as destructureDefaultLocalConst } from './destructure-default-local-const'
 import { fixture as destructureDefaultLocalConstReaders } from './destructure-default-local-const-readers'
 import { fixture as destructureDefaultLocalConstSignalSeed } from './destructure-default-local-const-signal-seed'
+import { fixture as destructureDefaultCapitalizedChildren } from './destructure-default-capitalized-children'
 import { fixture as destructureDefaultLocalConstPropHop } from './destructure-default-local-const-prop-hop'
 import { fixture as destructureDefaultParamModuleScope } from './destructure-default-param-module-scope'
 import { fixture as destructureDefaultParamBodyConstSameName } from './destructure-default-param-body-const-same-name'
@@ -3901,6 +3902,7 @@ export const jsxFixtures: JSXFixture[] = [
   destructureDefaultLocalConst,
   destructureDefaultLocalConstReaders,
   destructureDefaultLocalConstSignalSeed,
+  destructureDefaultCapitalizedChildren,
   destructureDefaultLocalConstPropHop,
   destructureDefaultParamModuleScope,
   destructureDefaultParamBodyConstSameName,
