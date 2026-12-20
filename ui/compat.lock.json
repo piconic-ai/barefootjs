@@ -340,6 +340,7 @@
               "opaque-local-accessor-call",
               "props-nested-destructure",
               "provider-unlowerable-seed",
+              "reactive-aggregate-shadowed-getter",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "statement-body",
@@ -389,6 +390,7 @@
               "opaque-local-accessor-call",
               "props-nested-destructure",
               "provider-unlowerable-seed",
+              "reactive-aggregate-shadowed-getter",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "statement-body",
@@ -456,6 +458,7 @@
               "props-nested-destructure",
               "provider-unlowerable-seed",
               "raw-html-in-script-with-non-ascii-type",
+              "reactive-aggregate-shadowed-getter",
               "server-read-unlowered-operator",
               "settled-intrinsic-spread",
               "statement-body",
@@ -510,6 +513,7 @@
               "opaque-local-accessor-call",
               "props-nested-destructure",
               "provider-unlowerable-seed",
+              "reactive-aggregate-shadowed-getter",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "statement-body",
@@ -560,6 +564,7 @@
               "opaque-local-accessor-call",
               "props-nested-destructure",
               "provider-unlowerable-seed",
+              "reactive-aggregate-shadowed-getter",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "statement-body",
@@ -610,6 +615,7 @@
               "opaque-local-accessor-call",
               "props-nested-destructure",
               "provider-unlowerable-seed",
+              "reactive-aggregate-shadowed-getter",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "statement-body",
@@ -660,6 +666,7 @@
               "opaque-local-accessor-call",
               "props-nested-destructure",
               "provider-unlowerable-seed",
+              "reactive-aggregate-shadowed-getter",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "statement-body",
@@ -710,6 +717,7 @@
               "opaque-local-accessor-call",
               "props-nested-destructure",
               "provider-unlowerable-seed",
+              "reactive-aggregate-shadowed-getter",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "statement-body",
@@ -760,6 +768,7 @@
               "opaque-local-accessor-call",
               "props-nested-destructure",
               "provider-unlowerable-seed",
+              "reactive-aggregate-shadowed-getter",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "statement-body",
@@ -879,6 +888,7 @@
               "opaque-local-accessor-call",
               "props-nested-destructure",
               "provider-unlowerable-seed",
+              "reactive-aggregate-shadowed-getter",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "statement-body",
@@ -928,6 +938,7 @@
               "opaque-local-accessor-call",
               "props-nested-destructure",
               "provider-unlowerable-seed",
+              "reactive-aggregate-shadowed-getter",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "statement-body",
@@ -995,6 +1006,7 @@
               "props-nested-destructure",
               "provider-unlowerable-seed",
               "raw-html-in-script-with-non-ascii-type",
+              "reactive-aggregate-shadowed-getter",
               "server-read-unlowered-operator",
               "settled-intrinsic-spread",
               "statement-body",
@@ -1049,6 +1061,7 @@
               "opaque-local-accessor-call",
               "props-nested-destructure",
               "provider-unlowerable-seed",
+              "reactive-aggregate-shadowed-getter",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "statement-body",
@@ -1099,6 +1112,7 @@
               "opaque-local-accessor-call",
               "props-nested-destructure",
               "provider-unlowerable-seed",
+              "reactive-aggregate-shadowed-getter",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "statement-body",
@@ -1149,6 +1163,7 @@
               "opaque-local-accessor-call",
               "props-nested-destructure",
               "provider-unlowerable-seed",
+              "reactive-aggregate-shadowed-getter",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "statement-body",
@@ -1199,6 +1214,7 @@
               "opaque-local-accessor-call",
               "props-nested-destructure",
               "provider-unlowerable-seed",
+              "reactive-aggregate-shadowed-getter",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "statement-body",
@@ -1249,6 +1265,7 @@
               "opaque-local-accessor-call",
               "props-nested-destructure",
               "provider-unlowerable-seed",
+              "reactive-aggregate-shadowed-getter",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "statement-body",
@@ -1299,6 +1316,7 @@
               "opaque-local-accessor-call",
               "props-nested-destructure",
               "provider-unlowerable-seed",
+              "reactive-aggregate-shadowed-getter",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "statement-body",
@@ -1546,6 +1564,7 @@
               "opaque-local-accessor-call",
               "props-nested-destructure",
               "provider-unlowerable-seed",
+              "reactive-aggregate-shadowed-getter",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "statement-body",
@@ -1595,6 +1614,7 @@
               "opaque-local-accessor-call",
               "props-nested-destructure",
               "provider-unlowerable-seed",
+              "reactive-aggregate-shadowed-getter",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "statement-body",
@@ -1662,6 +1682,7 @@
               "props-nested-destructure",
               "provider-unlowerable-seed",
               "raw-html-in-script-with-non-ascii-type",
+              "reactive-aggregate-shadowed-getter",
               "server-read-unlowered-operator",
               "settled-intrinsic-spread",
               "statement-body",
@@ -1716,6 +1737,7 @@
               "opaque-local-accessor-call",
               "props-nested-destructure",
               "provider-unlowerable-seed",
+              "reactive-aggregate-shadowed-getter",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "statement-body",
@@ -1766,6 +1788,7 @@
               "opaque-local-accessor-call",
               "props-nested-destructure",
               "provider-unlowerable-seed",
+              "reactive-aggregate-shadowed-getter",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "statement-body",
@@ -1816,6 +1839,7 @@
               "opaque-local-accessor-call",
               "props-nested-destructure",
               "provider-unlowerable-seed",
+              "reactive-aggregate-shadowed-getter",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "statement-body",
@@ -1866,6 +1890,7 @@
               "opaque-local-accessor-call",
               "props-nested-destructure",
               "provider-unlowerable-seed",
+              "reactive-aggregate-shadowed-getter",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "statement-body",
@@ -1916,6 +1941,7 @@
               "opaque-local-accessor-call",
               "props-nested-destructure",
               "provider-unlowerable-seed",
+              "reactive-aggregate-shadowed-getter",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "statement-body",
@@ -1966,6 +1992,7 @@
               "opaque-local-accessor-call",
               "props-nested-destructure",
               "provider-unlowerable-seed",
+              "reactive-aggregate-shadowed-getter",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "statement-body",
@@ -3237,6 +3264,7 @@
               "opaque-local-accessor-call",
               "props-nested-destructure",
               "provider-unlowerable-seed",
+              "reactive-aggregate-shadowed-getter",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "statement-body",
@@ -3283,6 +3311,7 @@
               "opaque-local-accessor-call",
               "props-nested-destructure",
               "provider-unlowerable-seed",
+              "reactive-aggregate-shadowed-getter",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "statement-body",
@@ -3347,6 +3376,7 @@
               "props-nested-destructure",
               "provider-unlowerable-seed",
               "raw-html-in-script-with-non-ascii-type",
+              "reactive-aggregate-shadowed-getter",
               "server-read-unlowered-operator",
               "settled-intrinsic-spread",
               "statement-body",
@@ -3401,6 +3431,7 @@
               "opaque-local-accessor-call",
               "props-nested-destructure",
               "provider-unlowerable-seed",
+              "reactive-aggregate-shadowed-getter",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "statement-body",
@@ -3448,6 +3479,7 @@
               "opaque-local-accessor-call",
               "props-nested-destructure",
               "provider-unlowerable-seed",
+              "reactive-aggregate-shadowed-getter",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "statement-body",
@@ -3495,6 +3527,7 @@
               "opaque-local-accessor-call",
               "props-nested-destructure",
               "provider-unlowerable-seed",
+              "reactive-aggregate-shadowed-getter",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "statement-body",
@@ -3542,6 +3575,7 @@
               "opaque-local-accessor-call",
               "props-nested-destructure",
               "provider-unlowerable-seed",
+              "reactive-aggregate-shadowed-getter",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "statement-body",
@@ -3589,6 +3623,7 @@
               "opaque-local-accessor-call",
               "props-nested-destructure",
               "provider-unlowerable-seed",
+              "reactive-aggregate-shadowed-getter",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "statement-body",
@@ -3636,6 +3671,7 @@
               "opaque-local-accessor-call",
               "props-nested-destructure",
               "provider-unlowerable-seed",
+              "reactive-aggregate-shadowed-getter",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "statement-body",
@@ -3752,6 +3788,7 @@
               "opaque-local-accessor-call",
               "props-nested-destructure",
               "provider-unlowerable-seed",
+              "reactive-aggregate-shadowed-getter",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "statement-body",
@@ -3801,6 +3838,7 @@
               "opaque-local-accessor-call",
               "props-nested-destructure",
               "provider-unlowerable-seed",
+              "reactive-aggregate-shadowed-getter",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "statement-body",
@@ -3868,6 +3906,7 @@
               "props-nested-destructure",
               "provider-unlowerable-seed",
               "raw-html-in-script-with-non-ascii-type",
+              "reactive-aggregate-shadowed-getter",
               "server-read-unlowered-operator",
               "settled-intrinsic-spread",
               "statement-body",
@@ -3922,6 +3961,7 @@
               "opaque-local-accessor-call",
               "props-nested-destructure",
               "provider-unlowerable-seed",
+              "reactive-aggregate-shadowed-getter",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "statement-body",
@@ -3972,6 +4012,7 @@
               "opaque-local-accessor-call",
               "props-nested-destructure",
               "provider-unlowerable-seed",
+              "reactive-aggregate-shadowed-getter",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "statement-body",
@@ -4022,6 +4063,7 @@
               "opaque-local-accessor-call",
               "props-nested-destructure",
               "provider-unlowerable-seed",
+              "reactive-aggregate-shadowed-getter",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "statement-body",
@@ -4072,6 +4114,7 @@
               "opaque-local-accessor-call",
               "props-nested-destructure",
               "provider-unlowerable-seed",
+              "reactive-aggregate-shadowed-getter",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "statement-body",
@@ -4122,6 +4165,7 @@
               "opaque-local-accessor-call",
               "props-nested-destructure",
               "provider-unlowerable-seed",
+              "reactive-aggregate-shadowed-getter",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "statement-body",
@@ -4172,6 +4216,7 @@
               "opaque-local-accessor-call",
               "props-nested-destructure",
               "provider-unlowerable-seed",
+              "reactive-aggregate-shadowed-getter",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
               "statement-body",
@@ -29385,6 +29430,125 @@
           }
         }
       },
+      "signal-const-object-child-prop-shadow": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "reactive-aggregate-shadowed-getter"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "signal-const-object-child-prop-shadow-client"
+          }
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "reactive-aggregate-shadowed-getter"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "signal-const-object-child-prop-shadow-client"
+          }
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "reactive-aggregate-shadowed-getter"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "signal-const-object-child-prop-shadow-client"
+          }
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "reactive-aggregate-shadowed-getter"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "signal-const-object-child-prop-shadow-client"
+          }
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "reactive-aggregate-shadowed-getter"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "signal-const-object-child-prop-shadow-client"
+          }
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "reactive-aggregate-shadowed-getter"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "signal-const-object-child-prop-shadow-client"
+          }
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "reactive-aggregate-shadowed-getter"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "signal-const-object-child-prop-shadow-client"
+          }
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "reactive-aggregate-shadowed-getter"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "signal-const-object-child-prop-shadow-client"
+          }
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "reactive-aggregate-shadowed-getter"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "signal-const-object-child-prop-shadow-client"
+          }
+        }
+      },
       "signal-object-spread-init": {
         "go-template": {
           "kind": "refusal",
@@ -34299,6 +34463,10 @@
         "description": "Read typeof-out-of-vocabulary from signal-seed during server rendering",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-signal-seed-typeof-out-of-vocabulary.ts"
       },
+      "signal-const-object-child-prop-shadow": {
+        "description": "A loop row shadows the getter needed by a const object forwarded to a child",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/signal-const-object-child-prop-shadow.ts"
+      },
       "signal-object-spread-init": {
         "description": "Signal initializer spreads a prop-derived object directly, in value position",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/signal-object-spread-init.ts"
@@ -35002,6 +35170,10 @@
       "server-value-signal-seed-typeof-out-of-vocabulary-client": {
         "description": "Read typeof-out-of-vocabulary from signal-seed on the client only",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-signal-seed-typeof-out-of-vocabulary-client.ts"
+      },
+      "signal-const-object-child-prop-shadow-client": {
+        "description": "A client-only loop skips the server read of the const object",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/signal-const-object-child-prop-shadow-client.ts"
       },
       "signal-object-spread-init-client": {
         "description": "Signal initializer spreads a prop-derived object, reads deferred to the client via /* @client */",
@@ -37342,6 +37514,30 @@
       ],
       "adapters": [
         "go-template"
+      ],
+      "diagnostics": [
+        "BF101"
+      ]
+    },
+    "reactive-aggregate-shadowed-getter": {
+      "title": "Reactive const aggregate reads a getter shadowed by a loop row",
+      "kind": "refusal",
+      "given": "a template reads a const aggregate inside a loop whose row binding shadows a signal or memo getter used by the aggregate initializer",
+      "expected": "the value computed using the getter in the scope of the initializer",
+      "actual": "the compiler refuses with BF101",
+      "fixtures": [
+        "signal-const-object-child-prop-shadow"
+      ],
+      "adapters": [
+        "blade",
+        "erb",
+        "go-template",
+        "jinja",
+        "minijinja",
+        "mojolicious",
+        "pebble",
+        "twig",
+        "xslate"
       ],
       "diagnostics": [
         "BF101"

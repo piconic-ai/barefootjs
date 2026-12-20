@@ -4,7 +4,7 @@ import { JinjaAdapter } from '@barefootjs/jinja/adapter'
 import { compileJSX } from '@barefootjs/jsx'
 import { harnessProgramFor } from '../harness-program'
 
-function compile(initializer: string, markup = '<Show live={live} />', statements = '') {
+function compile(initializer: string, markup = '<Show live={live} />', statements = '', declarations = '') {
   const source = `
     'use client'
     import { createMemo, createSignal } from '@barefootjs/client'
@@ -18,6 +18,7 @@ function compile(initializer: string, markup = '<Show live={live} />', statement
       const [count] = createSignal(2)
       const doubled = createMemo(() => count() * 2)
       const next = createMemo(() => doubled() + 1)
+      ${declarations}
       const live = ${initializer}
       ${statements}
       return <div>${markup}</div>
@@ -46,6 +47,43 @@ test('keeps a row binding that shadows the object const', () => {
   const template = result.files.find(f => f.type === 'markedTemplate' && f.componentName === 'Host')?.content
   expect(template).toContain("'live': {'n': count}")
   expect(template).toContain("'live': live")
+})
+
+test.each([
+  ['{ n: count(), inner }', 'const inner = { n: next() }', "'live': {'n': count, 'inner': {'n': next}}"],
+  ['{ inner }', 'const inner = { n: count() }', "'live': {'inner': {'n': count}}"],
+  ['[inner]', 'const inner = { n: count() }', "'live': [{'n': count}]"],
+  ['{ n: get() }', 'const get = count', "'live': {'n': count}"],
+  ['{ ...defaults, n: count() }', 'const defaults = { n: 7, zero: 0 }', "'zero': 0"],
+  ['{ ...{ n: 7, zero: 0 }, n: count() }', '', "'zero': 0"],
+])('materializes aggregate dependencies in %s', (initializer, declarations, expected) => {
+  const result = compile(initializer, '<Show live={live} />', '', declarations)
+  expect(result.errors).toEqual([])
+  expect(result.files.find(f => f.type === 'markedTemplate' && f.componentName === 'Host')?.content).toContain(expected)
+})
+
+test.each([
+  '{rows.map(count => <Show key={count} live={live} />)}',
+  '{rows.map(count => <Forward key={count} live={live} />)}',
+  '{rows.map(count => <output key={count} title={live.n} />)}',
+  '{rows.map(count => live.n ? <output key={count} /> : null)}',
+])('refuses to capture a shadowed aggregate dependency in %s', markup => {
+  const result = compile('{ n: count() }', markup, 'const rows = [7]')
+  expect(result.errors).toContainEqual(expect.objectContaining({ code: 'BF101' }))
+})
+
+test('projects a spread member before lowering a rendered attribute', () => {
+  const result = compile('{ ...defaults, n: count() }', '<output title={live.zero}>{live.n}</output>', '',
+    'const defaults = { n: 7, zero: 0 }')
+  expect(result.errors).toEqual([])
+  const template = result.files.find(f => f.type === 'markedTemplate' && f.componentName === 'Host')?.content
+  expect(template).toContain('title=')
+})
+
+test('projects an independent member when another member reads a shadowed getter', () => {
+  const result = compile('{ n: count(), zero: 0 }', '{rows.map(count => <output key={count}>{live.zero}</output>)}',
+    'const rows = [7]')
+  expect(result.errors).toEqual([])
 })
 
 test('passes the object through a child to a grandchild that reads a member twice', () => {

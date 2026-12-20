@@ -2014,6 +2014,12 @@ import { fixture as constAliasLoopShadowHydrate } from './const-alias-loop-shado
 import { fixture as constObjectChildPropIdentity } from './const-object-child-prop-identity'
 import { fixture as constObjectPropIdentityHydrate } from './const-object-prop-identity-hydrate'
 import { fixture as signalConstObjectChildProp } from './signal-const-object-child-prop'
+import { fixture as signalConstObjectChildPropArrayLoop } from './signal-const-object-child-prop-array-loop'
+import { fixture as signalConstObjectChildPropNested } from './signal-const-object-child-prop-nested'
+import { fixture as signalConstObjectChildPropShadow } from './signal-const-object-child-prop-shadow'
+import { fixture as signalConstObjectChildPropShadowClient } from './signal-const-object-child-prop-shadow-client'
+import { fixture as signalConstObjectChildPropShadowPrecomputed } from './signal-const-object-child-prop-shadow-precomputed'
+import { fixture as signalConstObjectChildPropSpread } from './signal-const-object-child-prop-spread'
 import { fixture as constAliasDefaultPropLoopShadow } from './const-alias-default-prop-loop-shadow'
 import { fixture as constGetterReadLoopShadowed } from './const-getter-read-loop-shadowed'
 import { fixture as moduleConstHopLoopShadow } from './module-const-hop-loop-shadow'
@@ -3852,6 +3858,12 @@ export const jsxFixtures: JSXFixture[] = [
   constObjectChildPropIdentity,
   constObjectPropIdentityHydrate,
   signalConstObjectChildProp,
+  signalConstObjectChildPropArrayLoop,
+  signalConstObjectChildPropNested,
+  signalConstObjectChildPropShadow,
+  signalConstObjectChildPropShadowClient,
+  signalConstObjectChildPropShadowPrecomputed,
+  signalConstObjectChildPropSpread,
   constAliasDefaultPropLoopShadow,
   constGetterReadLoopShadowed,
   moduleConstHopLoopShadow,

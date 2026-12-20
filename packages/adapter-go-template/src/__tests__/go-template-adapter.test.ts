@@ -19,6 +19,7 @@ import {
 import { conformancePins } from '../conformance-pins'
 import { renderDivergences, dataPointDivergences } from '../render-divergences'
 import { findNestedComponents } from '../adapter/analysis/component-tree.ts'
+import { fixture as clientOnlySpreadMemo } from '../../../adapter-tests/fixtures/destructure-default-spread-const-memo-client'
 
 runAdapterConformanceTests({
   name: 'go-template',
@@ -169,6 +170,13 @@ function compileAndGenerate(source: string, adapter?: GoTemplateAdapter) {
   const ir = compileToIR(source, a)
   return a.generate(ir)
 }
+
+test('generateTypes accepts serialized IR for a client-only memo over an array spread', () => {
+  const adapter = new GoTemplateAdapter()
+  const ir = compileToIR(clientOnlySpreadMemo.source, adapter)
+
+  expect(adapter.generateTypes(ir)).toContain('type DestructureDefaultSpreadConstMemoClientInput struct')
+})
 
 // =============================================================================
 // Go-Template-Specific Tests

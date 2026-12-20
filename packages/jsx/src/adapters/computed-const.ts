@@ -22,7 +22,7 @@ import { componentBindings } from '../relocate.ts'
 import { evaluateRenderLiteral, evaluateStaticLiteral } from '../static-literal.ts'
 import { joinResolvedArray } from '../ssr-defaults.ts'
 import { PROPS_OBJECT_IDENTIFIER } from '../scope/binding-scope.ts'
-import { readLiteralMember } from '../static-const-member.ts'
+import { flattenLiteralObjectSpreads, readLiteralMember } from '../static-const-member.ts'
 import { localCallBodies, uninlinableLocalCalls, type LocalCallBody } from '../local-call-body.ts'
 import { hasStableRenderValue } from '../stable-render-binding.ts'
 import { templatePropReadParams } from '../props-binding.ts'
@@ -99,7 +99,12 @@ export function computedConstContext(
 ): ComputedConstContext {
   const bindings = componentBindings(metadata)
   return {
-    constants: metadata.localConstants,
+    // JSON IR loses the contents of analyzer Sets. Treat those fields as absent.
+    constants: metadata.localConstants?.map(constant =>
+      constant.freeIdentifiers === undefined || constant.freeIdentifiers instanceof Set
+        ? constant
+        : { ...constant, freeIdentifiers: undefined },
+    ),
     getters: new Set([...metadata.signals.map(s => s.getter), ...metadata.memos.map(m => m.name)]),
     contextConsumers: new Set(collectContextConsumers(metadata).map(c => c.localName)),
     propsBindings: propsBindingNames(metadata),
@@ -233,9 +238,9 @@ function inlineOnce(expr: ParsedExpr, ctx: ComputedConstContext): ParsedExpr {
       result = inlineZeroArgCalls(result, name, uninlinableCall(name))
       continue
     }
-    const object = objectConstInitializer(name, ctx)
-    if (object) {
-      result = projectObjectReads(result, name, object, ctx) ?? result
+    const rewritten = inlineAggregateRead(result, name, ctx)
+    if (rewritten !== null) {
+      result = rewritten
       continue
     }
     result = inlineConstRead(result, name, ctx)
@@ -244,22 +249,73 @@ function inlineOnce(expr: ParsedExpr, ctx: ComputedConstContext): ParsedExpr {
 }
 
 /**
- * A child prop can carry a whole aggregate, unlike a rendered expression.
- * Forward reactive literals through the adapter's value emitter. Static
- * literals keep their existing lookup and identity paths.
+ * A child prop can carry a whole aggregate through the adapter's value emitter.
+ * Use the same resolution as other template positions.
  */
 export function inlineChildPropConst(
   expr: ParsedExpr | undefined,
   ctx: ComputedConstContext | null,
 ): ParsedExpr | null {
   if (expr?.kind !== 'identifier' || !ctx) return null
-  const constant = componentConst(expr.name, ctx)
-  if (!constant) return null
-  const init = objectConstInitializer(expr.name, ctx, 'child-prop') ?? arrayConstInitializer(expr.name, ctx)
-  if (!init) return null
-  const resolved = inlineComputedConsts(init, ctx)
-  const free = freeIdentifiers(resolved) ?? constant.freeIdentifiers
-  return free && [...free].some(name => ctx.getters.has(name)) ? resolved : null
+  const result = inlineAggregateRead(expr, expr.name, ctx)
+  return result === expr ? null : result
+}
+
+function inlineAggregateRead(expr: ParsedExpr, name: string, ctx: ComputedConstContext): ParsedExpr | null {
+  const object = objectConstInitializer(name, ctx)
+  const projected = object && projectObjectReads(expr, name, object, ctx)
+  if (projected) return projected
+  const constant = reactiveAggregate(name, ctx)
+  if (!constant) return object ? expr : null
+
+  const init = constant.parsed
+  // An unsupported subtree already reaches the emitter's refusal. A binding
+  // that cannot be carried to the use site must reach that same refusal.
+  const resolved = freeIdentifiers(init) === null ? init : constValue(constant, ctx, ctx.isShadowed, 0, true)
+  if (init.kind === 'object-literal') {
+    const members = projectAggregateMembers(expr, name, init, resolved, ctx)
+    if (members) return members
+  }
+  const value = resolved && inlineBinding(expr, name, resolved)
+  return value ?? inlineBinding(expr, name, {
+    kind: 'unsupported', raw: name, reason: `Cannot materialize aggregate '${name}' in this template scope`,
+  })
+}
+
+/** A projected member owes only the bindings its own value reaches. */
+function projectAggregateMembers(
+  expr: ParsedExpr, name: string, init: ObjectLiteral, resolved: ParsedExpr | null, ctx: ComputedConstContext,
+): ParsedExpr | null {
+  if (resolved?.kind === 'object-literal') {
+    const projected = projectObjectReads(expr, name, flattenLiteralObjectSpreads(resolved), ctx)
+    if (projected) return projected
+  }
+  return projectObjectReads(expr, name, flattenLiteralObjectSpreads(init), ctx, (value, enclosing) =>
+    resolveInitializer(value, ctx, key => ctx.isShadowed(key) || enclosing.has(key), 'component', 0, true))
+}
+
+function isAggregate(init: ParsedExpr | undefined): init is ObjectLiteral | Extract<ParsedExpr, { kind: 'array-literal' }> {
+  return init?.kind === 'object-literal' || init?.kind === 'array-literal'
+}
+
+/** Static literals keep their existing adapter lookup and identity paths. */
+function reactiveAggregate(name: string, ctx: ComputedConstContext): (ConstantInfo & { parsed: ParsedExpr }) | null {
+  if (ctx.isAdapterBound(name)) return null
+  const constant = resolveStaticConstBinding(name, ctx.constants, ctx.isShadowed)
+  if (!constant || constant.isModule || !isAggregate(constant.parsed)) return null
+  return readsGetter(constant, ctx, new Set()) ? { ...constant, parsed: constant.parsed } : null
+}
+
+function readsGetter(constant: ConstantInfo, ctx: ComputedConstContext, seen: Set<ConstantInfo>): boolean {
+  if (!constant.parsed || seen.has(constant)) return false
+  seen.add(constant)
+  const free = freeIdentifiers(constant.parsed) ?? constant.freeIdentifiers ?? []
+  for (const name of free) {
+    if (ctx.getters.has(name)) return true
+    const dependency = componentConst(name, ctx)
+    if (dependency && readsGetter(dependency, ctx, seen)) return true
+  }
+  return false
 }
 
 function inlineConstRead(expr: ParsedExpr, name: string, ctx: ComputedConstContext): ParsedExpr {
@@ -476,19 +532,29 @@ function resolveInitializer(
   captured: (name: string) => boolean,
   scope: InitScope,
   depth = 0,
+  whole = false,
 ): ParsedExpr | null {
   const free = freeIdentifiers(init)
   if (!free || depth >= MAX_DEPTH) return null
   if (scope === 'module' && [...free].some(name => unboundModuleValue(name, ctx))) return null
   let result = init
   for (const name of free) {
-    if (!captured(name) && !(scope === 'module' && ctx.componentNames.has(name))) continue
-    const value = scope === 'module' ? moduleScopeValue(name, ctx, captured, depth) : componentScopeValue(name, ctx, captured, depth)
+    const dependency = whole ? unboundConstDependency(name, ctx, scope) : undefined
+    if (!dependency && !captured(name) && !(scope === 'module' && ctx.componentNames.has(name))) continue
+    const value = dependency
+      ? constValue(dependency, ctx, captured, depth, whole)
+      : scope === 'module' ? moduleScopeValue(name, ctx, captured, depth) : componentScopeValue(name, ctx, captured, depth)
     const next = value ? inlineBinding(result, name, value) : null
     if (!next) return null
     result = next
   }
   return result
+}
+
+function unboundConstDependency(name: string, ctx: ComputedConstContext, scope: InitScope): ConstantInfo | undefined {
+  if (scope === 'module') return moduleConst(name, ctx)
+  if (ctx.isAdapterBound(name) || ctx.propsBindings.has(name) || ctx.contextConsumers.has(name)) return undefined
+  return ctx.componentNames.has(name) ? componentConst(name, ctx) : moduleConst(name, ctx)
 }
 
 /** {@link resolveInitializer} for an initializer written in the component scope. */
@@ -535,6 +601,7 @@ function constValue(
   ctx: ComputedConstContext,
   captured: (name: string) => boolean,
   depth: number,
+  whole = false,
 ): ParsedExpr | null {
   const init = constant?.parsed
   // A props destructure const is the component's; a module const of that name is not one.
@@ -542,8 +609,16 @@ function constValue(
   if (constant.renderValue) return constant.renderValue
   if (!init) return null
   const literal = lookupLiteralConst(constant.name, [constant], () => false) !== null
-  if (!literal && !(isPlainComputedConst(constant, init) && callsOnlyReadable(init, constant, constant.isModule ? new Set() : ctx.getters, ctx))) return null
-  return resolveInitializer(init, ctx, captured, constant.isModule ? 'module' : 'component', depth + 1)
+  const getters = constant.isModule ? new Set<string>() : ctx.getters
+  if (!literal && !canInlineConstValue(constant, init, whole)) return null
+  const resolved = resolveInitializer(init, ctx, captured, constant.isModule ? 'module' : 'component', depth + 1, whole)
+  // A settled getter alias is readable as its declaration-scope getter.
+  return resolved && (literal || callsOnlyReadable(whole ? resolved : init, constant, getters, ctx)) ? resolved : null
+}
+
+function canInlineConstValue(constant: ConstantInfo, init: ParsedExpr, whole: boolean): boolean {
+  if (whole && isAggregate(init)) return hasStableRenderValue(constant) && !constant.systemConstructKind && !constant.isJsx
+  return isPlainComputedConst(constant, init)
 }
 
 /** The component-scope const `name`. */
@@ -696,11 +771,7 @@ function arrayConstInitializer(name: string, ctx: ComputedConstContext): ParsedE
  * by `resolveStaticConstBinding`; the literal must list plain
  * `key: value` entries only (no spread), so each key's value is known.
  */
-function objectConstInitializer(
-  name: string,
-  ctx: ComputedConstContext,
-  position: 'member' | 'child-prop' = 'member',
-): ObjectLiteral | null {
+function objectConstInitializer(name: string, ctx: ComputedConstContext): ObjectLiteral | null {
   if (ctx.componentNames.has(name) && !componentConst(name, ctx)) return null
   const constant = resolveStaticConstBinding(name, ctx.constants, n => ctx.isShadowed(n))
   const init = constant?.parsed
@@ -709,9 +780,6 @@ function objectConstInitializer(
   if (ctx.isShadowed(name) || ctx.getters.has(name) || ctx.contextConsumers.has(name) || ctx.propsBindings.has(name)) return null
   if (ctx.isAdapterBound(name)) return null
   if (!callsOnlyGetters(init, constant.isModule ? new Set() : ctx.getters)) return null
-  // A child value with an unsupported member reaches the value emitter's
-  // existing refusal instead of falling back to an unbound name.
-  if (position === 'child-prop' && freeIdentifiers(init) === null) return init
   const resolved = resolveInitializer(init, ctx, n => ctx.isShadowed(n), constant.isModule ? 'module' : 'component')
   return resolved?.kind === 'object-literal' ? resolved : null
 }
@@ -734,6 +802,7 @@ function projectObjectReads(
   name: string,
   object: ObjectLiteral,
   ctx: ComputedConstContext,
+  atUseSite?: (value: ParsedExpr, enclosing: ReadonlySet<string>) => ParsedExpr | null,
 ): ParsedExpr | null {
   const objectFree = freeIdentifiers(object) ?? new Set<string>()
   let ok = true
@@ -748,7 +817,7 @@ function projectObjectReads(
     // left to the walk, which projects the inner read.
     if (base.kind !== 'object-literal') return null
     const values = literalValues(base)
-    const value = values === null ? undefined : e.kind === 'member' ? memberValue(base, e.property) : keyedValue(values, e.index, enclosing, ctx)
+    const value = e.kind === 'member' ? memberValue(base, e.property) : values === null ? undefined : keyedValue(values, e.index, enclosing, ctx)
     if (value === undefined) ok = false
     // An index whose keys are not known reads the literal itself, which no
     // template lowers: the adapter refuses it (BF101) instead of reading an
@@ -759,10 +828,13 @@ function projectObjectReads(
   const result = mapParsedExpr(expr, (e, enclosing) => {
     const value = resolve(e, enclosing)
     if (value === null) return null
-    // A value read where a callback param rebinds one of its names, or an
-    // object read whole, has no projection.
-    if (value.kind === 'object-literal' || [...enclosing].some(p => objectFree.has(p))) ok = false
-    return value
+    if (value.kind === 'object-literal') {
+      ok = false
+      return value
+    }
+    const replacement = atUseSite ? atUseSite(value, enclosing) : [...enclosing].some(p => objectFree.has(p)) ? null : value
+    if (replacement === null) ok = false
+    return replacement
   }, undefined, 'preserve')
   return ok ? foldUndefinedTests(result) : null
 }

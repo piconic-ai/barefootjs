@@ -99,6 +99,7 @@ describe('compileForCompat', () => {
           'props-nested-destructure',
           'provider-unlowerable-seed',
           'raw-html-in-script-with-non-ascii-type',
+          'reactive-aggregate-shadowed-getter',
           'server-read-unlowered-operator',
         'settled-intrinsic-spread',
           'statement-body',

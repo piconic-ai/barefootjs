@@ -28,6 +28,7 @@ import {
   childCallReadKeys,
   childInputIsFunction,
   classifyEventNamedChildInput,
+  inlineChildPropConst,
   isEventHandlerName,
   isFullyStaticLiteral,
   seedServerReads,
@@ -115,6 +116,7 @@ interface ChildCallSite {
   readonly ir: ComponentIR
   readonly propFallbackVars: ReadonlyMap<string, PropFallbackVar>
   readonly childShape: ChildComponentShape | undefined
+  readonly rowScope?: BindingScope
   /** Emit `jsxName`'s value as a field (or rest-bag entry) of the literal. */
   readonly emit: (jsxName: string, writtenValue: string, coerce?: boolean) => void
 }
@@ -159,7 +161,7 @@ export function lowerChildInputFields(
     const value = call.passedOr(jsxName, writtenValue)
     emitChildField(fields, restBagEntries, childShape, jsxName, value, coerce || value !== writtenValue)
   }
-  const site: ChildCallSite = { host, child, ir, propFallbackVars, childShape, emit }
+  const site: ChildCallSite = { host, child, ir, propFallbackVars, childShape, rowScope, emit }
   call.paramFields.forEach(field => emit(field.name, field.goValue, field.coerce))
   for (const prop of call.props) {
     if (handleEventNamedInput(site, prop, rowScope, deferredEventData)) continue
@@ -325,7 +327,23 @@ function lowerExpressionChildProp(
     }
   }
   if (parsedValue && emitKnownChildLiteral(site, prop.name, parsedValue)) return true
-  return lowerResolvedChildProp(site, prop, exprText, parsedValue)
+  return lowerResolvedChildProp(site, prop, exprText, parsedValue) || emitMaterializedChildProp(site, prop.name, parsedValue)
+}
+
+/** Send an evaluated aggregate through the same Input conversion as a spread prop. */
+function emitMaterializedChildProp(site: ChildCallSite, name: string, parsed: ParsedExpr | undefined): boolean {
+  const { ctx } = site.host
+  const context = ctx.state.computedConsts
+  if (!context || !site.childShape?.constructorInputs.has(name)) return false
+  const value = inlineChildPropConst(parsed, {
+    ...context,
+    isShadowed: key => context.isShadowed(key) || (site.rowScope?.isBound(key) ?? false),
+  })
+  if (value?.kind !== 'object-literal' && value?.kind !== 'array-literal') return false
+  const evaluated = evaluateUntypedChildPropValue(ctx, value, site.ir, site.propFallbackVars)
+  if (evaluated === null) return false
+  site.emit(name, evaluated, true)
+  return true
 }
 
 /** Prefer parsed template parts, including static lookups, before the bare expression. */

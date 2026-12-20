@@ -502,6 +502,12 @@
               ]
             },
             {
+              "fixture": "signal-const-object-child-prop-shadow",
+              "limitations": [
+                "reactive-aggregate-shadowed-getter"
+              ]
+            },
+            {
               "fixture": "signal-seed-arrow-parameter-default",
               "limitations": [
                 "arrow-parameter-default-ignored"
@@ -911,6 +917,12 @@
               "fixture": "server-value-memo-body-statement-loop",
               "limitations": [
                 "statement-body"
+              ]
+            },
+            {
+              "fixture": "signal-const-object-child-prop-shadow",
+              "limitations": [
+                "reactive-aggregate-shadowed-getter"
               ]
             },
             {
@@ -1386,6 +1398,12 @@
               ]
             },
             {
+              "fixture": "signal-const-object-child-prop-shadow",
+              "limitations": [
+                "reactive-aggregate-shadowed-getter"
+              ]
+            },
+            {
               "fixture": "signal-seed-arrow-parameter-default",
               "limitations": [
                 "arrow-parameter-default-ignored"
@@ -1852,6 +1870,12 @@
               ]
             },
             {
+              "fixture": "signal-const-object-child-prop-shadow",
+              "limitations": [
+                "reactive-aggregate-shadowed-getter"
+              ]
+            },
+            {
               "fixture": "signal-seed-arrow-parameter-default",
               "limitations": [
                 "arrow-parameter-default-ignored"
@@ -2300,6 +2324,12 @@
               ]
             },
             {
+              "fixture": "signal-const-object-child-prop-shadow",
+              "limitations": [
+                "reactive-aggregate-shadowed-getter"
+              ]
+            },
+            {
               "fixture": "signal-seed-arrow-parameter-default",
               "limitations": [
                 "arrow-parameter-default-ignored"
@@ -2715,6 +2745,12 @@
               "fixture": "server-value-memo-body-statement-loop",
               "limitations": [
                 "statement-body"
+              ]
+            },
+            {
+              "fixture": "signal-const-object-child-prop-shadow",
+              "limitations": [
+                "reactive-aggregate-shadowed-getter"
               ]
             },
             {
@@ -3166,6 +3202,12 @@
               ]
             },
             {
+              "fixture": "signal-const-object-child-prop-shadow",
+              "limitations": [
+                "reactive-aggregate-shadowed-getter"
+              ]
+            },
+            {
               "fixture": "signal-seed-arrow-parameter-default",
               "limitations": [
                 "arrow-parameter-default-ignored"
@@ -3608,6 +3650,12 @@
               ]
             },
             {
+              "fixture": "signal-const-object-child-prop-shadow",
+              "limitations": [
+                "reactive-aggregate-shadowed-getter"
+              ]
+            },
+            {
               "fixture": "signal-seed-arrow-parameter-default",
               "limitations": [
                 "arrow-parameter-default-ignored"
@@ -4023,6 +4071,12 @@
               "fixture": "server-value-memo-body-statement-loop",
               "limitations": [
                 "statement-body"
+              ]
+            },
+            {
+              "fixture": "signal-const-object-child-prop-shadow",
+              "limitations": [
+                "reactive-aggregate-shadowed-getter"
               ]
             },
             {
@@ -14333,6 +14387,12 @@
               ]
             },
             {
+              "fixture": "signal-const-object-child-prop-shadow",
+              "limitations": [
+                "reactive-aggregate-shadowed-getter"
+              ]
+            },
+            {
               "fixture": "signal-seed-arrow-parameter-default",
               "limitations": [
                 "arrow-parameter-default-ignored"
@@ -15402,6 +15462,12 @@
               "fixture": "server-value-signal-seed-typeof-out-of-vocabulary",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "signal-const-object-child-prop-shadow",
+              "limitations": [
+                "reactive-aggregate-shadowed-getter"
               ]
             },
             {
@@ -16729,6 +16795,12 @@
               ]
             },
             {
+              "fixture": "signal-const-object-child-prop-shadow",
+              "limitations": [
+                "reactive-aggregate-shadowed-getter"
+              ]
+            },
+            {
               "fixture": "signal-object-spread-init",
               "limitations": [
                 "derived-object-literal-signal"
@@ -17855,6 +17927,12 @@
               ]
             },
             {
+              "fixture": "signal-const-object-child-prop-shadow",
+              "limitations": [
+                "reactive-aggregate-shadowed-getter"
+              ]
+            },
+            {
               "fixture": "signal-seed-arrow-parameter-default",
               "limitations": [
                 "arrow-parameter-default-ignored"
@@ -18969,6 +19047,12 @@
               ]
             },
             {
+              "fixture": "signal-const-object-child-prop-shadow",
+              "limitations": [
+                "reactive-aggregate-shadowed-getter"
+              ]
+            },
+            {
               "fixture": "signal-seed-arrow-parameter-default",
               "limitations": [
                 "arrow-parameter-default-ignored"
@@ -20050,6 +20134,12 @@
               "fixture": "server-value-signal-seed-typeof-out-of-vocabulary",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "signal-const-object-child-prop-shadow",
+              "limitations": [
+                "reactive-aggregate-shadowed-getter"
               ]
             },
             {
@@ -21167,6 +21257,12 @@
               ]
             },
             {
+              "fixture": "signal-const-object-child-prop-shadow",
+              "limitations": [
+                "reactive-aggregate-shadowed-getter"
+              ]
+            },
+            {
               "fixture": "signal-seed-arrow-parameter-default",
               "limitations": [
                 "arrow-parameter-default-ignored"
@@ -22263,6 +22359,12 @@
               ]
             },
             {
+              "fixture": "signal-const-object-child-prop-shadow",
+              "limitations": [
+                "reactive-aggregate-shadowed-getter"
+              ]
+            },
+            {
               "fixture": "signal-seed-arrow-parameter-default",
               "limitations": [
                 "arrow-parameter-default-ignored"
@@ -23350,6 +23452,12 @@
               "fixture": "server-value-signal-seed-typeof-out-of-vocabulary",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "signal-const-object-child-prop-shadow",
+              "limitations": [
+                "reactive-aggregate-shadowed-getter"
               ]
             },
             {
@@ -26557,6 +26665,12 @@
               ]
             },
             {
+              "fixture": "signal-const-object-child-prop-shadow",
+              "limitations": [
+                "reactive-aggregate-shadowed-getter"
+              ]
+            },
+            {
               "fixture": "signal-seed-arrow-parameter-default",
               "limitations": [
                 "arrow-parameter-default-ignored"
@@ -28064,6 +28178,12 @@
               "fixture": "server-value-signal-seed-typeof-out-of-vocabulary",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "signal-const-object-child-prop-shadow",
+              "limitations": [
+                "reactive-aggregate-shadowed-getter"
               ]
             },
             {
@@ -30111,6 +30231,12 @@
               ]
             },
             {
+              "fixture": "signal-const-object-child-prop-shadow",
+              "limitations": [
+                "reactive-aggregate-shadowed-getter"
+              ]
+            },
+            {
               "fixture": "signal-object-spread-init",
               "limitations": [
                 "derived-object-literal-signal"
@@ -31735,6 +31861,12 @@
               ]
             },
             {
+              "fixture": "signal-const-object-child-prop-shadow",
+              "limitations": [
+                "reactive-aggregate-shadowed-getter"
+              ]
+            },
+            {
               "fixture": "signal-seed-arrow-parameter-default",
               "limitations": [
                 "arrow-parameter-default-ignored"
@@ -33311,6 +33443,12 @@
               ]
             },
             {
+              "fixture": "signal-const-object-child-prop-shadow",
+              "limitations": [
+                "reactive-aggregate-shadowed-getter"
+              ]
+            },
+            {
               "fixture": "signal-seed-arrow-parameter-default",
               "limitations": [
                 "arrow-parameter-default-ignored"
@@ -34854,6 +34992,12 @@
               "fixture": "server-value-signal-seed-typeof-out-of-vocabulary",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "signal-const-object-child-prop-shadow",
+              "limitations": [
+                "reactive-aggregate-shadowed-getter"
               ]
             },
             {
@@ -36439,6 +36583,12 @@
               ]
             },
             {
+              "fixture": "signal-const-object-child-prop-shadow",
+              "limitations": [
+                "reactive-aggregate-shadowed-getter"
+              ]
+            },
+            {
               "fixture": "signal-seed-arrow-parameter-default",
               "limitations": [
                 "arrow-parameter-default-ignored"
@@ -37985,6 +38135,12 @@
               ]
             },
             {
+              "fixture": "signal-const-object-child-prop-shadow",
+              "limitations": [
+                "reactive-aggregate-shadowed-getter"
+              ]
+            },
+            {
               "fixture": "signal-seed-arrow-parameter-default",
               "limitations": [
                 "arrow-parameter-default-ignored"
@@ -39528,6 +39684,12 @@
               "fixture": "server-value-signal-seed-typeof-out-of-vocabulary",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "signal-const-object-child-prop-shadow",
+              "limitations": [
+                "reactive-aggregate-shadowed-getter"
               ]
             },
             {
@@ -41550,6 +41712,12 @@
               ]
             },
             {
+              "fixture": "signal-const-object-child-prop-shadow",
+              "limitations": [
+                "reactive-aggregate-shadowed-getter"
+              ]
+            },
+            {
               "fixture": "signal-seed-arrow-parameter-default",
               "limitations": [
                 "arrow-parameter-default-ignored"
@@ -42733,6 +42901,12 @@
               "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "signal-const-object-child-prop-shadow",
+              "limitations": [
+                "reactive-aggregate-shadowed-getter"
               ]
             },
             {
@@ -44312,6 +44486,12 @@
               ]
             },
             {
+              "fixture": "signal-const-object-child-prop-shadow",
+              "limitations": [
+                "reactive-aggregate-shadowed-getter"
+              ]
+            },
+            {
               "fixture": "signal-object-spread-init",
               "limitations": [
                 "derived-object-literal-signal"
@@ -45564,6 +45744,12 @@
               ]
             },
             {
+              "fixture": "signal-const-object-child-prop-shadow",
+              "limitations": [
+                "reactive-aggregate-shadowed-getter"
+              ]
+            },
+            {
               "fixture": "signal-seed-arrow-parameter-default",
               "limitations": [
                 "arrow-parameter-default-ignored"
@@ -46786,6 +46972,12 @@
               ]
             },
             {
+              "fixture": "signal-const-object-child-prop-shadow",
+              "limitations": [
+                "reactive-aggregate-shadowed-getter"
+              ]
+            },
+            {
               "fixture": "signal-seed-arrow-parameter-default",
               "limitations": [
                 "arrow-parameter-default-ignored"
@@ -47993,6 +48185,12 @@
               "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "signal-const-object-child-prop-shadow",
+              "limitations": [
+                "reactive-aggregate-shadowed-getter"
               ]
             },
             {
@@ -49224,6 +49422,12 @@
               ]
             },
             {
+              "fixture": "signal-const-object-child-prop-shadow",
+              "limitations": [
+                "reactive-aggregate-shadowed-getter"
+              ]
+            },
+            {
               "fixture": "signal-seed-arrow-parameter-default",
               "limitations": [
                 "arrow-parameter-default-ignored"
@@ -50422,6 +50626,12 @@
               ]
             },
             {
+              "fixture": "signal-const-object-child-prop-shadow",
+              "limitations": [
+                "reactive-aggregate-shadowed-getter"
+              ]
+            },
+            {
               "fixture": "signal-seed-arrow-parameter-default",
               "limitations": [
                 "arrow-parameter-default-ignored"
@@ -51617,6 +51827,12 @@
               "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "signal-const-object-child-prop-shadow",
+              "limitations": [
+                "reactive-aggregate-shadowed-getter"
               ]
             },
             {
@@ -55303,6 +55519,12 @@
               ]
             },
             {
+              "fixture": "signal-const-object-child-prop-shadow",
+              "limitations": [
+                "reactive-aggregate-shadowed-getter"
+              ]
+            },
+            {
               "fixture": "signal-seed-arrow-parameter-default",
               "limitations": [
                 "arrow-parameter-default-ignored"
@@ -56444,6 +56666,12 @@
               "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "signal-const-object-child-prop-shadow",
+              "limitations": [
+                "reactive-aggregate-shadowed-getter"
               ]
             },
             {
@@ -58011,6 +58239,12 @@
               ]
             },
             {
+              "fixture": "signal-const-object-child-prop-shadow",
+              "limitations": [
+                "reactive-aggregate-shadowed-getter"
+              ]
+            },
+            {
               "fixture": "signal-object-spread-init",
               "limitations": [
                 "derived-object-literal-signal"
@@ -59251,6 +59485,12 @@
               ]
             },
             {
+              "fixture": "signal-const-object-child-prop-shadow",
+              "limitations": [
+                "reactive-aggregate-shadowed-getter"
+              ]
+            },
+            {
               "fixture": "signal-seed-arrow-parameter-default",
               "limitations": [
                 "arrow-parameter-default-ignored"
@@ -60461,6 +60701,12 @@
               ]
             },
             {
+              "fixture": "signal-const-object-child-prop-shadow",
+              "limitations": [
+                "reactive-aggregate-shadowed-getter"
+              ]
+            },
+            {
               "fixture": "signal-seed-arrow-parameter-default",
               "limitations": [
                 "arrow-parameter-default-ignored"
@@ -61638,6 +61884,12 @@
               "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "signal-const-object-child-prop-shadow",
+              "limitations": [
+                "reactive-aggregate-shadowed-getter"
               ]
             },
             {
@@ -62860,6 +63112,12 @@
               "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "signal-const-object-child-prop-shadow",
+              "limitations": [
+                "reactive-aggregate-shadowed-getter"
               ]
             },
             {
@@ -64061,6 +64319,12 @@
               ]
             },
             {
+              "fixture": "signal-const-object-child-prop-shadow",
+              "limitations": [
+                "reactive-aggregate-shadowed-getter"
+              ]
+            },
+            {
               "fixture": "signal-seed-arrow-parameter-default",
               "limitations": [
                 "arrow-parameter-default-ignored"
@@ -65241,6 +65505,12 @@
               ]
             },
             {
+              "fixture": "signal-const-object-child-prop-shadow",
+              "limitations": [
+                "reactive-aggregate-shadowed-getter"
+              ]
+            },
+            {
               "fixture": "signal-seed-arrow-parameter-default",
               "limitations": [
                 "arrow-parameter-default-ignored"
@@ -66044,6 +66314,12 @@
               ]
             },
             {
+              "fixture": "signal-const-object-child-prop-shadow",
+              "limitations": [
+                "reactive-aggregate-shadowed-getter"
+              ]
+            },
+            {
               "fixture": "signal-seed-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -66681,6 +66957,12 @@
               "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "signal-const-object-child-prop-shadow",
+              "limitations": [
+                "reactive-aggregate-shadowed-getter"
               ]
             },
             {
@@ -67366,6 +67648,12 @@
               ]
             },
             {
+              "fixture": "signal-const-object-child-prop-shadow",
+              "limitations": [
+                "reactive-aggregate-shadowed-getter"
+              ]
+            },
+            {
               "fixture": "signal-object-spread-init",
               "limitations": [
                 "derived-object-literal-signal"
@@ -68042,6 +68330,12 @@
               ]
             },
             {
+              "fixture": "signal-const-object-child-prop-shadow",
+              "limitations": [
+                "reactive-aggregate-shadowed-getter"
+              ]
+            },
+            {
               "fixture": "signal-seed-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -68700,6 +68994,12 @@
               ]
             },
             {
+              "fixture": "signal-const-object-child-prop-shadow",
+              "limitations": [
+                "reactive-aggregate-shadowed-getter"
+              ]
+            },
+            {
               "fixture": "signal-seed-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -69343,6 +69643,12 @@
               "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "signal-const-object-child-prop-shadow",
+              "limitations": [
+                "reactive-aggregate-shadowed-getter"
               ]
             },
             {
@@ -70022,6 +70328,12 @@
               ]
             },
             {
+              "fixture": "signal-const-object-child-prop-shadow",
+              "limitations": [
+                "reactive-aggregate-shadowed-getter"
+              ]
+            },
+            {
               "fixture": "signal-seed-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -70662,6 +70974,12 @@
               ]
             },
             {
+              "fixture": "signal-const-object-child-prop-shadow",
+              "limitations": [
+                "reactive-aggregate-shadowed-getter"
+              ]
+            },
+            {
               "fixture": "signal-seed-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -71299,6 +71617,12 @@
               "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "signal-const-object-child-prop-shadow",
+              "limitations": [
+                "reactive-aggregate-shadowed-getter"
               ]
             },
             {
@@ -85340,6 +85664,12 @@
               ]
             },
             {
+              "fixture": "signal-const-object-child-prop-shadow",
+              "limitations": [
+                "reactive-aggregate-shadowed-getter"
+              ]
+            },
+            {
               "fixture": "signal-seed-arrow-parameter-default",
               "limitations": [
                 "arrow-parameter-default-ignored"
@@ -85809,6 +86139,12 @@
               "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "signal-const-object-child-prop-shadow",
+              "limitations": [
+                "reactive-aggregate-shadowed-getter"
               ]
             },
             {
@@ -86338,6 +86674,12 @@
               ]
             },
             {
+              "fixture": "signal-const-object-child-prop-shadow",
+              "limitations": [
+                "reactive-aggregate-shadowed-getter"
+              ]
+            },
+            {
               "fixture": "signal-seed-arrow-parameter-default",
               "limitations": [
                 "arrow-parameter-default-ignored"
@@ -86846,6 +87188,12 @@
               ]
             },
             {
+              "fixture": "signal-const-object-child-prop-shadow",
+              "limitations": [
+                "reactive-aggregate-shadowed-getter"
+              ]
+            },
+            {
               "fixture": "signal-seed-arrow-parameter-default",
               "limitations": [
                 "arrow-parameter-default-ignored"
@@ -87342,6 +87690,12 @@
               ]
             },
             {
+              "fixture": "signal-const-object-child-prop-shadow",
+              "limitations": [
+                "reactive-aggregate-shadowed-getter"
+              ]
+            },
+            {
               "fixture": "signal-seed-arrow-parameter-default",
               "limitations": [
                 "arrow-parameter-default-ignored"
@@ -87829,6 +88183,12 @@
               "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "signal-const-object-child-prop-shadow",
+              "limitations": [
+                "reactive-aggregate-shadowed-getter"
               ]
             },
             {
@@ -88346,6 +88706,12 @@
               ]
             },
             {
+              "fixture": "signal-const-object-child-prop-shadow",
+              "limitations": [
+                "reactive-aggregate-shadowed-getter"
+              ]
+            },
+            {
               "fixture": "signal-seed-arrow-parameter-default",
               "limitations": [
                 "arrow-parameter-default-ignored"
@@ -88830,6 +89196,12 @@
               ]
             },
             {
+              "fixture": "signal-const-object-child-prop-shadow",
+              "limitations": [
+                "reactive-aggregate-shadowed-getter"
+              ]
+            },
+            {
               "fixture": "signal-seed-arrow-parameter-default",
               "limitations": [
                 "arrow-parameter-default-ignored"
@@ -89305,6 +89677,12 @@
               "fixture": "server-value-signal-seed-object-values-reduce",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "signal-const-object-child-prop-shadow",
+              "limitations": [
+                "reactive-aggregate-shadowed-getter"
               ]
             },
             {
