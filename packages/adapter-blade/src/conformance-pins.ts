@@ -408,6 +408,7 @@ export const conformancePins: ConformancePins = {
   // compile, ahead of any adapter (#3719).
   'destructure-default-earlier-assignment': [{ code: 'BF101', severity: 'error', limitation: 'destructure-default-assigns-earlier-binding' }],
   'destructure-default-earlier-assignment-alias': [{ code: 'BF101', severity: 'error', limitation: 'destructure-default-assigns-earlier-binding' }],
+  'destructure-default-earlier-assignment-helper': [{ code: 'BF101', severity: 'error', limitation: 'destructure-default-assigns-earlier-binding' }],
   'destructure-default-body-mutated-memo': [{ code: 'BF101', severity: 'error', limitation: 'body-statement-write-read-as-declared' }],
   'body-statement-write-direct-read': [{ code: 'BF101', severity: 'error', limitation: 'body-statement-write-read-as-declared' }],
   'body-statement-write-block-shadowed-callback': [{ code: 'BF101', severity: 'error', limitation: 'body-statement-write-read-as-declared' }],
