@@ -19,24 +19,26 @@ const ROWS = ['c', 'd']
 const MIXED: (boolean | number | number[])[] = [false, [1]]
 const NESTED = [['a'], ['b']]
 const NEEDLE = 'a'
-export function ModuleConstArrayMethodCall(props: { probe?: 'nested-boolean' | 'join-chain' | 'named-needle' }) {
+export function ModuleConstArrayMethodCall(props: { nestedBoolean?: boolean; joinChain?: boolean; namedNeedle?: boolean }) {
   return <div title={QS.join(':')}>
     <p>{QS.join('-')}|{QS.includes('a') ? 'y' : 'n'}|{QS.includes('z') ? 'y' : 'n'}</p>
     <p>{QS.map(q => q + '!').join('-')}|{EMPTY.join('-')}</p>
     <p>{FLAGS.map(flag => 'v=' + flag).join('-')}|{FLAGS.includes(0) ? 'y' : 'n'}|{ZERO.join() === '0' ? 'y' : 'n'}</p>
     <ul>{ROWS.map(QS => <li key={QS}>{QS.includes('c') ? 'y' : 'n'}</li>)}</ul>
-    {props.probe === 'nested-boolean' ? <p>{MIXED.includes(0) ? 'y' : 'n'}</p> : null}
-    {props.probe === 'join-chain'
+    {props.nestedBoolean === true ? <p>{MIXED.includes(0) ? 'y' : 'n'}</p> : null}
+    {props.joinChain === true
       ? <p>{QS.slice(1).join('-')}|{NESTED.flat().join('-')}|{MIXED.slice(1).join('-') === '1' ? 'y' : 'n'}</p>
       : null}
-    {props.probe === 'named-needle' ? <p>{QS.includes(NEEDLE) ? 'y' : 'n'}</p> : null}
+    {props.namedNeedle === true ? <p>{QS.includes(NEEDLE) ? 'y' : 'n'}</p> : null}
   </div>
 }
 `,
+  // The primary SSR snapshot must include the markers for all three branches.
+  props: { nestedBoolean: true, joinChain: true, namedNeedle: true },
   dataPoints: [
-    { name: 'nested-boolean', props: { probe: 'nested-boolean' } },
-    { name: 'join-chain', props: { probe: 'join-chain' } },
-    { name: 'named-needle', props: { probe: 'named-needle' } },
+    { name: 'nested-boolean', props: { nestedBoolean: true } },
+    { name: 'join-chain', props: { joinChain: true } },
+    { name: 'named-needle', props: { namedNeedle: true } },
   ],
   expectedHtml: `
     <div bf-s="test" bf="s18" title="a:b">
@@ -47,12 +49,9 @@ export function ModuleConstArrayMethodCall(props: { probe?: 'nested-boolean' | '
         <li data-key="c"><!--bf-cond-start:s8-->y<!--bf-cond-end:s8--></li>
         <li data-key="d"><!--bf-cond-start:s8-->n<!--bf-cond-end:s8--></li>
       </ul>
-      <!--bf-cond-start:s10-->
-      <!--bf-cond-end:s10-->
-      <!--bf-cond-start:s12-->
-      <!--bf-cond-end:s12-->
-      <!--bf-cond-start:s16-->
-      <!--bf-cond-end:s16-->
+      <p bf-c="s10"><!--bf-cond-start:s11-->n<!--bf-cond-end:s11--></p>
+      <p bf-c="s12"><!--bf:s13-->b<!--/-->|<!--bf:s14-->a-b<!--/-->|<!--bf-cond-start:s15-->y<!--bf-cond-end:s15--></p>
+      <p bf-c="s16"><!--bf-cond-start:s17-->y<!--bf-cond-end:s17--></p>
     </div>
   `,
 })
