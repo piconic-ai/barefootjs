@@ -120,9 +120,7 @@ export const renderDivergences: RenderDivergences = {
   'server-value-component-const-date-day': { limitation: 'constructed-date-member' },
   'server-value-component-const-date-month': { limitation: 'constructed-date-member' },
   'server-value-component-const-imported-helper': { limitation: 'imported-helper-initial-value' },
-  'server-value-component-const-module-map-false': { limitation: 'module-const-array-method-call' },
   'server-value-component-const-object-values-reduce': { limitation: 'module-record-values-reduction' },
-  'server-value-component-const-void-nullish': { limitation: 'memo-void-operand' },
   'server-value-component-const-filter-length': { limitation: 'component-const-callback-array-method' },
   // Children passed to a component that places them in a region: the host
   // renders them before it knows the unit, so the child stays a slot of its host.

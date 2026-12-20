@@ -103,6 +103,8 @@ function compile(source: string): CompileResponse | null {
   componentIR.metadata.clientAnalysis = analyzeClientNeeds(componentIR)
 
   const clientJs = generateClientJs(componentIR)
+  const clientErrors = componentIR.errors.filter(error => error.severity === 'error')
+  if (clientErrors.length > 0) return { id: 0, ok: false, errors: clientErrors }
 
   return {
     id: 0,

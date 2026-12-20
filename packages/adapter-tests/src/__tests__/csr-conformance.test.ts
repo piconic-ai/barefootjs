@@ -10,7 +10,9 @@ import { describe, test, expect } from 'bun:test'
 import { jsxFixtures } from '../../fixtures'
 import { normalizeHTML, stripConditionalMarkersForCrossAdapter } from '../jsx-runner'
 import { renderCsrComponent } from '../csr-render'
-import { CSR_RENDER_DIVERGENCES, CSR_SKIP_FIXTURES } from '../csr-skip-set'
+import { CSR_REFERENCE_REFUSALS, CSR_RENDER_DIVERGENCES, CSR_SKIP_FIXTURES } from '../csr-skip-set'
+import { findLimitation } from '../../limitations'
+import { limitationDiagnostics } from '../limitations'
 import { HonoAdapter, conformancePins as honoConformancePins } from '@barefootjs/hono'
 import { compileJSX } from '@barefootjs/jsx'
 import { fixture as filterPredicateMemo } from '../../fixtures/server-value-filter-predicate-memo'
@@ -75,14 +77,20 @@ describe('CSR Conformance Tests', () => {
     // analyzer refusal, pinned on Hono) keeps its correct `expectedHtml` as
     // the contract a future lowering must meet; the client compile refuses
     // it too, which is what is asserted here.
-    if (honoConformancePins[fixture.id]?.length) {
+    const referenceRefusal = CSR_REFERENCE_REFUSALS[fixture.id]
+    if (honoConformancePins[fixture.id]?.length || referenceRefusal) {
       test(`[${fixture.id}] ${fixture.description} (refused)`, async () => {
+        if (referenceRefusal) {
+          const entry = findLimitation(referenceRefusal)!
+          expect(entry.fixtures).toContain(fixture.id)
+          expect(limitationDiagnostics(entry)).toContain('BF101')
+        }
         await expect(renderCsrComponent({
           source: fixture.source,
           props: fixture.props !== undefined ? structuredClone(fixture.props) : undefined,
           components: fixture.components,
           componentName: fixture.componentName,
-        })).rejects.toThrow('Compilation errors')
+        })).rejects.toThrow(referenceRefusal ? /BF101 .*can be mutated or observed by reference/ : 'Compilation errors')
       })
       continue
     }
