@@ -328,6 +328,7 @@
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
               "derived-seed-filter-predicate",
+              "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -375,6 +376,7 @@
               "const-iife-unlowered",
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
+              "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -425,6 +427,7 @@
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
               "derived-object-literal-signal",
+              "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
               "dynamic-text-in-style-script-element",
               "foreign-rcdata-dynamic-child",
@@ -492,6 +495,7 @@
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
               "derived-seed-filter-predicate",
+              "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -540,6 +544,7 @@
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
               "derived-seed-filter-predicate",
+              "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -588,6 +593,7 @@
               "const-iife-unlowered",
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
+              "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -636,6 +642,7 @@
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
               "derived-seed-filter-predicate",
+              "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -684,6 +691,7 @@
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
               "derived-seed-filter-predicate",
+              "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -732,6 +740,7 @@
               "const-iife-unlowered",
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
+              "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -849,6 +858,7 @@
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
               "derived-seed-filter-predicate",
+              "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -896,6 +906,7 @@
               "const-iife-unlowered",
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
+              "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -946,6 +957,7 @@
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
               "derived-object-literal-signal",
+              "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
               "dynamic-text-in-style-script-element",
               "foreign-rcdata-dynamic-child",
@@ -1013,6 +1025,7 @@
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
               "derived-seed-filter-predicate",
+              "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -1061,6 +1074,7 @@
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
               "derived-seed-filter-predicate",
+              "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -1109,6 +1123,7 @@
               "const-iife-unlowered",
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
+              "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -1157,6 +1172,7 @@
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
               "derived-seed-filter-predicate",
+              "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -1205,6 +1221,7 @@
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
               "derived-seed-filter-predicate",
+              "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -1253,6 +1270,7 @@
               "const-iife-unlowered",
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
+              "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -1498,6 +1516,7 @@
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
               "derived-seed-filter-predicate",
+              "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -1545,6 +1564,7 @@
               "const-iife-unlowered",
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
+              "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -1595,6 +1615,7 @@
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
               "derived-object-literal-signal",
+              "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
               "dynamic-text-in-style-script-element",
               "foreign-rcdata-dynamic-child",
@@ -1662,6 +1683,7 @@
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
               "derived-seed-filter-predicate",
+              "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -1710,6 +1732,7 @@
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
               "derived-seed-filter-predicate",
+              "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -1758,6 +1781,7 @@
               "const-iife-unlowered",
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
+              "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -1806,6 +1830,7 @@
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
               "derived-seed-filter-predicate",
+              "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -1854,6 +1879,7 @@
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
               "derived-seed-filter-predicate",
+              "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -1902,6 +1928,7 @@
               "const-iife-unlowered",
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
+              "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -3171,6 +3198,7 @@
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
               "derived-seed-filter-predicate",
+              "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -3215,6 +3243,7 @@
               "const-iife-unlowered",
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
+              "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -3262,6 +3291,7 @@
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
               "derived-object-literal-signal",
+              "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
               "dynamic-text-in-style-script-element",
               "foreign-rcdata-dynamic-child",
@@ -3329,6 +3359,7 @@
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
               "derived-seed-filter-predicate",
+              "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -3374,6 +3405,7 @@
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
               "derived-seed-filter-predicate",
+              "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -3419,6 +3451,7 @@
               "const-iife-unlowered",
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
+              "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -3464,6 +3497,7 @@
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
               "derived-seed-filter-predicate",
+              "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -3509,6 +3543,7 @@
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
               "derived-seed-filter-predicate",
+              "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -3554,6 +3589,7 @@
               "const-iife-unlowered",
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
+              "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -3668,6 +3704,7 @@
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
               "derived-seed-filter-predicate",
+              "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -3715,6 +3752,7 @@
               "const-iife-unlowered",
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
+              "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -3765,6 +3803,7 @@
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
               "derived-object-literal-signal",
+              "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
               "dynamic-text-in-style-script-element",
               "foreign-rcdata-dynamic-child",
@@ -3832,6 +3871,7 @@
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
               "derived-seed-filter-predicate",
+              "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -3880,6 +3920,7 @@
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
               "derived-seed-filter-predicate",
+              "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -3928,6 +3969,7 @@
               "const-iife-unlowered",
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
+              "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -3976,6 +4018,7 @@
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
               "derived-seed-filter-predicate",
+              "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -4024,6 +4067,7 @@
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
               "derived-seed-filter-predicate",
+              "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -4072,6 +4116,7 @@
               "const-iife-unlowered",
               "const-literal-inherited-key",
               "const-object-spread-unresolved",
+              "destructure-default-assigns-earlier-binding",
               "destructure-default-reads-component-state",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -7874,55 +7919,367 @@
       },
       "destructure-default-earlier-assignment": {
         "blade": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
             "destructure-default-assigns-earlier-binding"
           ]
         },
         "erb": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
             "destructure-default-assigns-earlier-binding"
           ]
         },
         "go-template": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "destructure-default-assigns-earlier-binding"
+          ]
+        },
+        "hono": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
             "destructure-default-assigns-earlier-binding"
           ]
         },
         "jinja": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
             "destructure-default-assigns-earlier-binding"
           ]
         },
         "minijinja": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
             "destructure-default-assigns-earlier-binding"
           ]
         },
         "mojolicious": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
             "destructure-default-assigns-earlier-binding"
           ]
         },
         "pebble": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
             "destructure-default-assigns-earlier-binding"
           ]
         },
         "twig": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
             "destructure-default-assigns-earlier-binding"
           ]
         },
         "xslate": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "destructure-default-assigns-earlier-binding"
+          ]
+        }
+      },
+      "destructure-default-earlier-assignment-alias": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "destructure-default-assigns-earlier-binding"
+          ]
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "destructure-default-assigns-earlier-binding"
+          ]
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "destructure-default-assigns-earlier-binding"
+          ]
+        },
+        "hono": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "destructure-default-assigns-earlier-binding"
+          ]
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "destructure-default-assigns-earlier-binding"
+          ]
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "destructure-default-assigns-earlier-binding"
+          ]
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "destructure-default-assigns-earlier-binding"
+          ]
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "destructure-default-assigns-earlier-binding"
+          ]
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "destructure-default-assigns-earlier-binding"
+          ]
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "destructure-default-assigns-earlier-binding"
+          ]
+        }
+      },
+      "destructure-default-earlier-assignment-helper": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "destructure-default-assigns-earlier-binding"
+          ]
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "destructure-default-assigns-earlier-binding"
+          ]
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "destructure-default-assigns-earlier-binding"
+          ]
+        },
+        "hono": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "destructure-default-assigns-earlier-binding"
+          ]
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "destructure-default-assigns-earlier-binding"
+          ]
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "destructure-default-assigns-earlier-binding"
+          ]
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "destructure-default-assigns-earlier-binding"
+          ]
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "destructure-default-assigns-earlier-binding"
+          ]
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "destructure-default-assigns-earlier-binding"
+          ]
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "destructure-default-assigns-earlier-binding"
+          ]
+        }
+      },
+      "destructure-default-earlier-assignment-late-helper": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "destructure-default-assigns-earlier-binding"
+          ]
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "destructure-default-assigns-earlier-binding"
+          ]
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "destructure-default-assigns-earlier-binding"
+          ]
+        },
+        "hono": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "destructure-default-assigns-earlier-binding"
+          ]
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "destructure-default-assigns-earlier-binding"
+          ]
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "destructure-default-assigns-earlier-binding"
+          ]
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "destructure-default-assigns-earlier-binding"
+          ]
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "destructure-default-assigns-earlier-binding"
+          ]
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "destructure-default-assigns-earlier-binding"
+          ]
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
             "destructure-default-assigns-earlier-binding"
           ]
@@ -32394,8 +32751,20 @@
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/destructure-default-body-mutated-memo.ts"
       },
       "destructure-default-earlier-assignment": {
-        "description": "A destructure default reading an earlier binding kept as a local reads that local…",
+        "description": "A later default reads the value assigned to an earlier binding",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/destructure-default-earlier-assignment.ts"
+      },
+      "destructure-default-earlier-assignment-alias": {
+        "description": "Defaults before and after an assignment read the earlier binding under its alias",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/destructure-default-earlier-assignment-alias.ts"
+      },
+      "destructure-default-earlier-assignment-helper": {
+        "description": "A destructuring default writes an earlier binding through a local call",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/destructure-default-earlier-assignment-helper.ts"
+      },
+      "destructure-default-earlier-assignment-late-helper": {
+        "description": "A client default calls a helper whose initializer sorts after the call",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/destructure-default-earlier-assignment-late-helper.ts"
       },
       "destructure-default-local-const-signal-seed": {
         "description": "A default reading a component-local const seeds a signal with its value",
@@ -35361,12 +35730,15 @@
     },
     "destructure-default-assigns-earlier-binding": {
       "title": "A destructure default that assigns an earlier binding of its pattern",
-      "kind": "silent",
-      "given": "a destructure whose default assigns an earlier binding of the same pattern (`let { a = 1, b = (a = 2), c = a } = props`), rendered with the props omitted",
-      "expected": "the assignment runs, so a later default reading the earlier binding sees it (`c` renders `2`)",
-      "actual": "renders `c` empty or `1`: the server render and the client template read each binding as its prop with its own default, so the assignment never runs",
+      "kind": "refusal",
+      "given": "a destructure whose default assigns an earlier binding of the same pattern, either directly or through a local helper (`let { a = 1, b = (a = 2), c = a } = props`)",
+      "expected": "a later default sees the assignment when the writing prop is omitted (`c` renders `2`) and the original value when it is supplied (`1`)",
+      "actual": "the compiler refuses with BF101",
       "fixtures": [
-        "destructure-default-earlier-assignment"
+        "destructure-default-earlier-assignment",
+        "destructure-default-earlier-assignment-alias",
+        "destructure-default-earlier-assignment-helper",
+        "destructure-default-earlier-assignment-late-helper"
       ],
       "adapters": [
         "hono",
@@ -35379,6 +35751,9 @@
         "pebble",
         "twig",
         "xslate"
+      ],
+      "diagnostics": [
+        "BF101"
       ]
     },
     "destructure-default-reads-component-state": {

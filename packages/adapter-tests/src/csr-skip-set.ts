@@ -495,9 +495,6 @@ export const CSR_RENDER_DIVERGENCES: Readonly<Record<string, { limitation: strin
   // A `null` / `undefined` `style` object property: the CSR template omits
   // the `style` attribute where the reference keeps `style=""`.
   'style-object-nil-property': { limitation: 'style-object-nil-property' },
-  // A default assigning an earlier binding (`b = (a = 2)`): the CSR template
-  // reads `c` as `_p.c ?? _p.a`, so the assignment never runs.
-  'destructure-default-earlier-assignment': { limitation: 'destructure-default-assigns-earlier-binding' },
   // A parameter default reading a module const (`{ b = DEF.toUpperCase() }`)
   // beside a body const of the same name: the CSR template inlines the body
   // const into the default.
