@@ -203,6 +203,8 @@ interface EvalContext {
   memoComputation?: boolean
   /** Records when an expression used the empty-array callback rule. */
   onEmptyArrayCallback?: () => void
+  /** Records when a callback initializer supplied a value. */
+  onCallbackDefault?: () => void
   /** Identifier name → previously-resolved value (signal getters, memos). */
   bindings: Record<string, EvalResult>
   /** Names whose `<name>.X` / `<name>[X]` reads should resolve to `undefined`. */
@@ -212,7 +214,7 @@ interface EvalContext {
    * denotes a local function where this context's expression is written
    * (`localCall`); `NOT_BOUND` for any other name.
    */
-  calls?: (name: string) => EvalResult | typeof NOT_BOUND
+  calls?: (name: string, onCallbackDefault?: EvalContext['onCallbackDefault']) => EvalResult | typeof NOT_BOUND
 }
 
 type Vocabulary = Record<LocalScope, Pick<EvalContext, 'globalMath' | 'extended'>>
@@ -341,14 +343,14 @@ function scopedCallEvaluator(
   vocabulary: Vocabulary,
 ): (from: LocalScope) => NonNullable<EvalContext['calls']> {
   const running = new Set<unknown>()
-  const callsFrom = (from: LocalScope) => (name: string): EvalResult | typeof NOT_BOUND => {
+  const callsFrom = (from: LocalScope) => (name: string, onCallbackDefault?: EvalContext['onCallbackDefault']): EvalResult | typeof NOT_BOUND => {
     const binding = resolve(name, from)
     const call = localCall(binding)
     if (!binding || !call) return NOT_BOUND
     if (call.kind === 'refuse' || running.has(binding)) return UNRESOLVED
     running.add(binding)
     try {
-      return tryStaticEval(stringifyParsedExpr(call.body), { strict, ...vocabulary[binding.scope], bindings: scopes[binding.scope], propsLike, calls: callsFrom(binding.scope) })
+      return tryStaticEval(stringifyParsedExpr(call.body), { strict, ...vocabulary[binding.scope], bindings: scopes[binding.scope], propsLike, calls: callsFrom(binding.scope), onCallbackDefault })
     } finally {
       running.delete(binding)
     }
@@ -428,6 +430,7 @@ export interface SeedEvaluation {
   readonly memos: ReadonlyMap<string, EvalResult>
   /** Origin-prefixed declarations evaluated with the empty-array callback rule. */
   readonly emptyArrayCallbacks: ReadonlySet<string>
+  readonly callbackDefaults: ReadonlySet<string>
 }
 
 /**
@@ -479,9 +482,11 @@ function evaluateSeedBindings(metadata: IRMetadata, mode: 'strict' | 'lenient' |
   const scope = componentEvalScope(metadata, bindings, strict, vocabulary, resolve)
   const readSeed = seedReader(mode === 'stash' ? metadata.ssrSeedPlan : undefined)
   const emptyArrayCallbacks = new Set<string>()
+  const callbackDefaults = new Set<string>()
   const evaluate = (key: string, expression: string, memoComputation = false) => readSeed(key, expression, {
     ...scope, bindings, memoComputation,
     onEmptyArrayCallback: () => { emptyArrayCallbacks.add(key) },
+    onCallbackDefault: () => { callbackDefaults.add(key) },
   })
   const signals = new Map<string, EvalResult>()
   for (const sig of metadata.signals) {
@@ -499,7 +504,7 @@ function evaluateSeedBindings(metadata: IRMetadata, mode: 'strict' | 'lenient' |
     memos.set(memo.name, value)
     bindings[memo.name] = value
   }
-  return { signals, memos, emptyArrayCallbacks }
+  return { signals, memos, emptyArrayCallbacks, callbackDefaults }
 }
 
 /**
@@ -1225,7 +1230,7 @@ function zeroArgCallResult(node: ts.CallExpression, ctx: EvalContext): EvalResul
   if (node.arguments.length > 0 || !ts.isIdentifier(node.expression)) return NOT_BOUND
   const name = node.expression.text
   if (ctx.strict && ctx.bindings[name] === UNRESOLVED) return UNRESOLVED
-  const called = ctx.calls ? ctx.calls(name) : NOT_BOUND
+  const called = ctx.calls ? ctx.calls(name, ctx.onCallbackDefault) : NOT_BOUND
   if (called !== NOT_BOUND) return called
   return name in ctx.bindings ? ctx.bindings[name] : NOT_BOUND
 }
@@ -1380,10 +1385,11 @@ function evalMapBody(body: ts.ConciseBody, ctx: EvalContext): EvalResult {
 }
 
 /** Collect parameter names only for map callbacks the evaluator can bind. */
-function mapParameterNames(arrow: ts.ArrowFunction, ctx: EvalContext): string[] | typeof UNRESOLVED {
+function mapParameterNames(arrow: ts.ArrowFunction): string[] | typeof UNRESOLVED {
   const names: string[] = []
   for (const param of arrow.parameters) {
-    if (!ts.isIdentifier(param.name) || (param.initializer && (ctx.strict || arrow.parameters.length !== 1)) || param.dotDotDotToken) return UNRESOLVED
+    if (!ts.isIdentifier(param.name) || (param.initializer && arrow.parameters.length !== 1) || param.dotDotDotToken) return UNRESOLVED
+    if (param.initializer && param.name.text === 'undefined') return UNRESOLVED
     names.push(param.name.text)
   }
   if (names.length > 1 || ts.isBlock(arrow.body)) {
@@ -1393,20 +1399,48 @@ function mapParameterNames(arrow: ts.ArrowFunction, ctx: EvalContext): string[] 
   return names
 }
 
+function callbackInitializerScope(ctx: EvalContext, bindings: EvalContext['bindings'], name: string): EvalContext {
+  return {
+    ...ctx,
+    bindings,
+    globalMath: ctx.globalMath && name !== 'Math',
+    calls(called, onCallbackDefault) {
+      if (called === name) return UNRESOLVED
+      return ctx.calls ? ctx.calls(called, onCallbackDefault) : NOT_BOUND
+    },
+  }
+}
+
+function arrayCallbackArgument(item: unknown, initializer: ts.Expression | undefined, ctx: EvalContext): EvalResult {
+  if (item !== undefined || !initializer) return item
+  ctx.onCallbackDefault?.()
+  return evaluateNode(initializer, { ...ctx, strict: true })
+}
+
 function evalArrayTransform(node: ts.CallExpression, array: unknown[], ctx: EvalContext, filter: boolean): EvalResult {
   const arrow = node.arguments[0]
   if (!arrow || !ts.isArrowFunction(arrow) || arrow.modifiers?.length) return UNRESOLVED
   if (!ctx.extended && (arrow.parameters.length !== 1 || ts.isBlock(arrow.body))) return UNRESOLVED
-  const names = mapParameterNames(arrow, ctx)
+  const names = mapParameterNames(arrow)
   if (names === UNRESOLVED) return UNRESOLVED
-  const bindings = { ...ctx.bindings }
+  const initializer = arrow.parameters[0]?.initializer
+  const name = names.length === 1 ? names[0] : undefined
+  const bindings = initializer ? Object.assign(Object.create(null), ctx.bindings) : { ...ctx.bindings }
   for (const name of names) bindings[name] = UNRESOLVED
+  const inner = initializer && name !== undefined
+    ? callbackInitializerScope(ctx, bindings, name)
+    : { ...ctx, bindings }
   const result: unknown[] = []
   for (const item of array) {
     // Preserve the established one-parameter element mapping. Additional
     // parameters may be declared only when the result is independent of them.
-    if (names.length === 1) bindings[names[0]!] = item
-    const value = evalMapBody(arrow.body, { ...ctx, bindings })
+    if (name !== undefined) {
+      bindings[name] = UNRESOLVED
+      const argument = arrayCallbackArgument(item, initializer, inner)
+      if (argument === UNRESOLVED) return UNRESOLVED
+      bindings[name] = argument
+    }
+    const value = evalMapBody(arrow.body, inner)
     if (value === UNRESOLVED) return UNRESOLVED
     if (!filter) result.push(value)
     else if (value) result.push(item)

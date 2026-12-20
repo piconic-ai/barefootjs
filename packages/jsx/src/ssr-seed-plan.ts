@@ -96,6 +96,7 @@ type SeedCandidate = Exclude<SsrSeedStep, { kind: 'unread' | 'refuse' }>
  *   caller passed, so the template applies the default itself, reading the
  *   earlier prop's template variable.
  * - `static`: the strict value, stored in the stash for each render.
+ *   `useSettledValue` requires the constructor to use the proof rather than recompute it.
  * - `unread`: an unlowerable seed with no transitive server read.
  * - `refuse`: an unlowerable seed with a cause-based or checked reason.
  *   The binding still enters scope for later steps. Template adapters report BF101.
@@ -114,7 +115,7 @@ export type SsrSeedStep = { loc?: SourceLocation } & (
       /** Filled by the server-read walk once the component's render IR exists. */
       serverRead: boolean
     }
-  | { kind: 'static'; name: string; origin: 'signal' | 'memo' | 'prop'; value: JsonValue; encoding?: 'undefined-members'; serverRead: boolean }
+  | { kind: 'static'; name: string; origin: 'signal' | 'memo' | 'prop'; value: JsonValue; encoding?: 'undefined-members'; serverRead: boolean; useSettledValue?: true }
   | (SeedBindingStep & ({ kind: 'unread' } | (RefusalDetails & { kind: 'refuse'; reason: SeedRefuseReason })))
 )
 
@@ -195,7 +196,8 @@ function staticSeedFor(step: { name: string; origin: 'signal' | 'memo' | 'prop' 
   const values = origin === 'signal' ? seeds.signals : seeds.memos
   if (!values.has(name)) return undefined
   const value = values.get(name)
-  const binding = { kind: 'static', name, origin, serverRead: false } as const
+  const useSettledValue = seeds.callbackDefaults.has(`${origin}:${name}`)
+  const binding = { kind: 'static', name, origin, serverRead: false, ...(useSettledValue && { useSettledValue: true as const }) } as const
   if (isJsonSeed(value)) return { ...binding, value }
   if (!allowEncoded || !hasSeedShape(value, true)) return undefined
   // Existing constant seeds can contain JS undefined. Preserve its established
@@ -914,10 +916,15 @@ export function computeSsrSeedPlan(metadata: IRMetadata): SsrSeedPlan {
   function fold(step: SeedCandidate, signal?: IRMetadata['signals'][number]): SeedCandidate {
     if (step.kind !== 'derived') return step
     const evaluated = staticSeeds()
+    const key = `${step.origin}:${step.name}`
     if (!step.frees.every(free => inlined.has(free)) &&
-        !evaluated.emptyArrayCallbacks.has(`${step.origin}:${step.name}`)) return step
+        !evaluated.emptyArrayCallbacks.has(key) && !evaluated.callbackDefaults.has(key)) return step
     const proven = staticSeedFor(step, evaluated, true)
-    if (!proven) return step
+    if (!proven) {
+      return evaluated.callbackDefaults.has(key)
+        ? { kind: 'refuse', origin: step.origin, name: step.name, cause: 'unsupported-shape', shape: 'a callback default without a provable static result' }
+        : step
+    }
     if (signal && (step.parsed !== signal.parsed || step.frees.length)) {
       staticSignalInputs[step.name] = { parsed: step.parsed, frees: step.frees }
     }

@@ -189,7 +189,6 @@ export const renderDivergences: RenderDivergences = {
   'spread-closed-rest-boolean-case-keys': { limitation: 'rest-key-boolean-name-case' },
   // A callback parameter default (`(x = 7) => …`) is ignored when the
   // template evaluator runs the callback.
-  'signal-seed-arrow-parameter-default': { limitation: 'arrow-parameter-default-ignored' },
 }
 
 /**

@@ -50,6 +50,18 @@ test('empty callback-method seeds settle static for both in-scope and unbound ca
 })
 
 describe('computeSsrSeedPlan', () => {
+  test('an applied callback default must have a provable seed value', () => {
+    const plan = planFor(`
+      'use client'
+      import { createSignal } from '@barefootjs/client'
+      function App(props: { value: number }) {
+        const [seed] = createSignal([undefined].map((item = props.value) => item).join(''))
+        return <p>{seed()}</p>
+      }
+    `)
+    expect(step(plan, 'seed')).toMatchObject({ kind: 'refuse', reason: 'unsupported-shape' })
+  })
+
   test('getter aliases seed after their prop-derived memo, including alias hops', () => {
     const plan = planFor(`
       'use client'

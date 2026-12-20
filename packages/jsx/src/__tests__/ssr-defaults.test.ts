@@ -134,6 +134,11 @@ describe('evaluateSeeds modes', () => {
     ['[1, 2].map(() => false)', [false, false]], ['[1].map((x, i) => 7)', [7]],
     ['[1].map((x, i) => i)', UNRESOLVED], ['[1].map(() => { return 7 })', [7]],
     ['[1].map(x => { return x })', UNRESOLVED],
+    ["[0, '', false, null, undefined].map((x = 7) => x)", [0, '', false, null, 7]],
+    ["[undefined, undefined].map((value = 'ready') => value)", ['ready', 'ready']],
+    ['[1].map((x = props.x) => x)', [1]],
+    ['[undefined].map((x = props.x) => x)', UNRESOLVED],
+    ['[undefined].map((x = x) => x)', UNRESOLVED],
   ] as const)('strict vocabulary: %s', (expression, expected) => {
     const metadata = metadataFor(`import { createSignal } from '@barefootjs/client'
       function Example(props: { x: number }) {

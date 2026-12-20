@@ -148,8 +148,10 @@ stash through a proven static step.
 Strict evaluation admits same-type relational comparisons on finite numbers and strings,
 `void` of an evaluated operand, and the finite numeric results of `Math.round`, `floor`,
 `ceil`, `trunc`, `abs`, `min` and `max` on the global Math object. A resolved array
-also supports a mapping arrow that ignores its parameters. The existing expression-bodied
-single-element mapping remains supported. A prototype member outside this vocabulary is
+also supports a mapping arrow that ignores its parameters. Single-element mapping
+evaluates a parameter default for each `undefined` element in the callback's scope.
+A seed proven through that default uses the settled value in the constructor.
+A prototype member outside this vocabulary is
 unresolved. An inherited-key BF101 therefore remains attributed to its declaration.
 
 When the strict evaluator builds or resolves a plain empty array, it can evaluate

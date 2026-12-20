@@ -66,7 +66,7 @@ export function constructorSeed(
   const goType = destinationGoType(destination)
   const before = state.errors.length
   const useSettled = step?.kind === 'static' && (
-    (preferStatic && step.serverRead) || numericSettlementNeeded(step, destination, goType, roundNumber))
+    ((step.useSettledValue || preferStatic) && step.serverRead) || numericSettlementNeeded(step, destination, goType, roundNumber))
   const { legacy, value, unread } = lowerLegacySeed(lower, useSettled, destination)
   if (step?.kind === 'static' && (useSettled || step.serverRead)) {
     return finishConstructorSeed(ctx, step, value ?? settledConstructorValue(ctx, step, destination, roundNumber), before, record, goType)
