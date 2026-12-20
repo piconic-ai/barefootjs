@@ -1,4 +1,5 @@
 import { serverValueFixtures } from '../fixtures/server-value'
+import type { JSXDataPoint } from './types'
 
 type PositionId = 'signal-seed' | 'memo-body' | 'component-const' | 'module-const' | 'child-prop'
 type ReadBinding = (binding: string) => string
@@ -47,6 +48,7 @@ interface Shape {
   read?: ReadBinding
   components?: Record<string, string>
   preamble?: string
+  componentConst?: { setup?: string; dataPoints: readonly JSXDataPoint[] }
 }
 
 const optionalX = { propType: '{ x?: string }', props: { x: 'v' } }
@@ -121,10 +123,32 @@ export const SHAPES: readonly Shape[] = [
   { id: 'nullish', expression: "props.x ?? 'd'", ...optionalX },
   { id: 'ternary', expression: "props.x ? 'A' : 'B'", ...optionalX },
   { id: 'length', expression: 'props.x.length', ...requiredX },
-  { id: 'upper', expression: 'props.x.toUpperCase()', ...requiredX },
-  { id: 'math-max', expression: 'Math.max(props.a, props.b)', propType: '{ a: number; b: number }', props: { a: 1, b: 3 } },
+  {
+    id: 'upper', expression: 'props.x.toUpperCase()', ...requiredX,
+    componentConst: { dataPoints: [
+      { name: 'empty', props: { x: '' } },
+      { name: 'non-ascii', props: { x: 'é' } },
+    ] },
+  },
+  {
+    id: 'math-max', expression: 'Math.max(props.a, props.b)', propType: '{ a: number; b: number }', props: { a: 1, b: 3 },
+    componentConst: { dataPoints: [
+      { name: 'zero', props: { a: 0, b: -3 } },
+      { name: 'negative', props: { a: -5, b: -3 } },
+    ] },
+  },
   { id: 'template', expression: '`v:${props.x}`', ...optionalX },
-  { id: 'filter-length', expression: 'props.xs.filter(r => r.on).length', propType: '{ xs: { on: boolean }[] }', props: { xs: [{ on: true }, { on: false }] } },
+  {
+    id: 'filter-length', expression: 'props.xs.filter(r => r.on).length',
+    propType: '{ xs: { on: boolean }[] }', props: { xs: [{ on: true }, { on: false }] },
+    componentConst: {
+      setup: 'const r = { on: false }',
+      dataPoints: [
+        { name: 'no-matches', props: { xs: [{ on: false }] } },
+        { name: 'several-matches', props: { xs: [{ on: true }, { on: false }, { on: true }] } },
+      ],
+    },
+  },
   { id: 'module-member', expression: 'CFG.n', preamble: 'const CFG = { n: 3 }', props: {} },
   { id: 'module-element', expression: 'LIST[0]', preamble: "const LIST = ['a', 'b']", props: {} },
   { id: 'array-literal-length', expression: "[props.x, 'z'].length", ...optionalX },

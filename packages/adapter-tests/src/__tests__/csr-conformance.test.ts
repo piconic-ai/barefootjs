@@ -32,6 +32,30 @@ const clientLoopTwinRows: Record<string, string | undefined> = {
 }
 
 describe('CSR Conformance Tests', () => {
+  test.each([
+    { expression: 'Math.max(props.a, props.b)', props: { a: -3, b: 0 }, expected: '0' },
+    { expression: 'Math.max(props.a, props.b)', props: { a: -3, b: -4 }, expected: '-3' },
+    { expression: '(props.label ?? "").toUpperCase()', props: { label: 'é' }, expected: 'É' },
+    { expression: '(props.label ?? "").toUpperCase()', props: {}, expected: '' },
+    {
+      expression: 'props.rows.filter(value => value.on).length',
+      props: { rows: [{ on: true }, { on: false }, { on: true }] },
+      expected: '2',
+    },
+    { expression: 'props.rows.filter(value => value.on).length', props: { rows: [{ on: false }] }, expected: '0' },
+  ])('evaluates $expression as "$expected" in text and attributes', async ({ expression, props, expected }) => {
+    const source = `
+      'use client'
+      export function Count(props: { a: number; b: number; label?: string; rows: { on: boolean }[] }) {
+        const value = ${expression}
+        return <p title={value}>{value}</p>
+      }
+    `
+    const html = await renderCsrComponent({ source, props })
+    expect(html).toContain(`title="${expected}"`)
+    expect(html).toContain(`-->${expected}<!--`)
+  })
+
   test('refuses a class field read with unrepresentable reassignment timing', async () => {
     const source = `
       'use client'

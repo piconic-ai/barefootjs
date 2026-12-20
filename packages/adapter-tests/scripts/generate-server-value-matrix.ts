@@ -41,19 +41,24 @@ function fixtureSource(position: typeof POSITIONS[number], shape: typeof SHAPES[
     position.moduleConst?.(e),
     `export function C(${shape.propType ? 'props: ' + shape.propType : ''}) {`,
     shape.setup && '  ' + shape.setup,
+    position.id === 'component-const' && shape.componentConst?.setup && '  ' + shape.componentConst.setup,
     declaration && '  ' + declaration,
     `  return ${markup}`,
     '}',
   ].filter(Boolean).join('\n')
 }
 
+function includesCell(position: typeof POSITIONS[number], shape: typeof SHAPES[number]): boolean {
+  if (shape.positions && !shape.positions.includes(position.id)) return false
+  if (position.moduleConst && shape.propType) return false
+  return !WITHHELD.some(row => row.position === position.id && row.shape === shape.id)
+}
+
 export function generateFiles(existing: ReadonlyMap<string, string>): Map<string, string> {
   const files = new Map<string, string>()
   for (const position of POSITIONS) {
     for (const shape of SHAPES) {
-      if (shape.positions && !shape.positions.includes(position.id)) continue
-      if (position.moduleConst && shape.propType) continue
-      if (WITHHELD.some(row => row.position === position.id && row.shape === shape.id)) continue
+      if (!includesCell(position, shape)) continue
       const id = `server-value-${position.id}-${shape.id}`
       const clientMarkup = (shape.clientEscape === true || shape.clientEscape?.includes(position.id)) && position.clientMarkup
       const twin = clientMarkup ? id + '-client' : undefined
@@ -69,6 +74,9 @@ export function generateFiles(existing: ReadonlyMap<string, string>): Map<string
         const name = fixtureId + '.ts'
         const escaped = fixtureSource(position, shape, markup).replaceAll('\\', '\\\\').replaceAll('`', '\\`').replaceAll('${', '\\${')
         const components = shape.components ? `  components: ${JSON.stringify(shape.components)},\n` : position.id === 'child-prop' ? `  components: {\n${child}\n  },\n` : ''
+        const dataPoints = position.id === 'component-const' && shape.componentConst
+          ? `\n  dataPoints: ${JSON.stringify(shape.componentConst.dataPoints)},`
+          : ''
         files.set(name, `${header}
 import { createFixture } from '../../src/types'
 
@@ -78,7 +86,7 @@ ${doc}export const fixture = createFixture({
   source: \`
 ${escaped}
 \`,
-${components}  props: ${JSON.stringify(shape.props)},${expectedHtmlBlock(existing.get(name))}
+${components}  props: ${JSON.stringify(shape.props)},${dataPoints}${expectedHtmlBlock(existing.get(name))}
 })
 `)
       }

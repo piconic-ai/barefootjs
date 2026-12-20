@@ -23715,9 +23715,13 @@
         "arrow",
         "call",
         "identifier",
-        "member"
+        "literal",
+        "member",
+        "object-literal"
       ],
-      "axes": [],
+      "axes": [
+        "literal:boolean"
+      ],
       "contexts": [
         "text"
       ]

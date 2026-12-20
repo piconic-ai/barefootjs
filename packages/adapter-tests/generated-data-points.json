@@ -22759,12 +22759,6 @@
   ],
   "server-value-component-const-upper": [
     {
-      "name": "gen:x:empty",
-      "props": {
-        "x": ""
-      }
-    },
-    {
       "name": "gen:x:markup",
       "props": {
         "x": "<b>&\"'</b>"
