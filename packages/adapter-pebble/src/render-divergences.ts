@@ -141,8 +141,6 @@ export const renderDivergences: RenderDivergences = {
   // graduated `nested-child-static-prop-text-slot-elided` marker bug),
   // so nobody re-ran them to notice. No divergence remains on this
   // adapter (verified against a real render of both fixtures).
-  // A default assigning an earlier binding (`b = (a = 2)`) never runs.
-  'destructure-default-earlier-assignment': { limitation: 'destructure-default-assigns-earlier-binding' },
   // `awaits-undefined-plus-shapes`, `destructure-default-null-hydrate` and
   // the `undef-null-*` fixtures used to sit here: the runtime held
   // `undefined` and `null` as one nil. It now carries `Undefined.INSTANCE`

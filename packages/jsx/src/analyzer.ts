@@ -15,6 +15,7 @@ import type { ImportSpecifier, TypeInfo, ParamInfo, PropDefaultPart, PropDefault
 import { CALLBACK_METHODS, parseExpression, parseBlockBodyTolerant, foldBlockToExpr, tsNodeToParsedExpr, stringifyParsedExpr, type ParsedExpr } from './expression-parser.ts'
 import type { CallbackBodyAcceptor } from './adapters/interface.ts'
 import { collectAssignmentTargets, rewriteBarePropRefs, splitScopedValueRefs } from './prop-rewrite.ts'
+import { destructureDefaultWrites } from './destructure-default-writes.ts'
 import { isEventHandlerName } from './event-handler-name.ts'
 import { generatedPrefixSpellingSet } from './generated-name-spellings.ts'
 import { buildPropAliasMap, coalesceDefaultText, livePropReadExpr, propReadBase, resolveBodyPropAliases, signalPropSeed, templatePropReadParams, templatePropReads } from './props-binding.ts'
@@ -3800,20 +3801,47 @@ function bindingElementDefaultFields(
   ctx: AnalyzerContext,
   earlier: ReadonlyMap<string, PropDefaultRead> = new Map(),
 ): Pick<ParamInfo, 'defaultValue' | 'defaultLoc' | 'parsed' | 'defaultContainsArrow' | 'defaultFreeIdentifiers' | 'defaultParts'> {
-  const defaultValue = initializer ? ctx.getJS(initializer) : undefined
-  const defaultContainsArrow = initializer ? nodeContainsArrow(initializer) : false
-  const parsedDefault = initializer ? tsNodeToParsedExpr(initializer) : undefined
-  const defaultFreeIdentifiers = initializer ? [...extractFreeIdentifiersFromNode(initializer)] : []
-  const defaultParts = initializer && defaultValue !== undefined
-    ? defaultPartsReadingEarlierBindings(initializer, defaultValue, earlier)
-    : undefined
+  if (!initializer) return { defaultValue: undefined, defaultLoc: undefined, defaultContainsArrow: undefined }
+  const defaultValue = ctx.getJS(initializer)
+  const defaultLoc = getSourceLocation(initializer.parent, ctx.sourceFile, ctx.filePath)
+  recordDestructureDefaultWrites(initializer, defaultLoc, earlier, ctx)
+  const parsedDefault = tsNodeToParsedExpr(initializer)
+  const defaultFreeIdentifiers = [...extractFreeIdentifiersFromNode(initializer)]
+  const defaultParts = defaultPartsReadingEarlierBindings(initializer, defaultValue, earlier)
   return {
     defaultValue,
-    defaultLoc: initializer && getSourceLocation(initializer.parent, ctx.sourceFile, ctx.filePath),
+    defaultLoc,
     ...(parsedDefault && parsedDefault.kind !== 'unsupported' && { parsed: parsedDefault }),
-    defaultContainsArrow: defaultContainsArrow || undefined,
+    defaultContainsArrow: nodeContainsArrow(initializer) || undefined,
     ...(defaultFreeIdentifiers.length > 0 && { defaultFreeIdentifiers }),
     ...(defaultParts && { defaultParts }),
+  }
+}
+
+function recordDestructureDefaultWrites(
+  initializer: ts.Expression,
+  loc: SourceLocation,
+  earlier: ReadonlyMap<string, PropDefaultRead>,
+  ctx: AnalyzerContext,
+): void {
+  if (earlier.size === 0) return
+  const names = destructureDefaultWrites(initializer, new Set(earlier.keys()), ctx.componentBodyBlock)
+  if (names.size === 0) return
+  const binding = initializer.parent
+  if (!ts.isBindingElement(binding) || !ts.isIdentifier(binding.name)) return
+  const pattern = binding.parent
+  const bodyPatternStart = ts.isVariableDeclaration(pattern.parent)
+    ? getSourceLocation(pattern, ctx.sourceFile, ctx.filePath)
+    : undefined
+  const bodyBindings = bodyPatternStart && pattern.elements.flatMap(element =>
+    ts.isBindingElement(element) && ts.isIdentifier(element.name) ? [element.name.text] : [],
+  )
+  const initializerUses = classifyValueUses(initializer) ?? new Map()
+  for (const name of names) {
+    (ctx.destructureDefaultWrites ??= []).push({
+      name, loc, initializerName: binding.name.text, bodyBindings, initializerUses,
+      bodyPatternStart: earlier.get(name)?.defaultValue !== undefined ? bodyPatternStart : undefined,
+    })
   }
 }
 
