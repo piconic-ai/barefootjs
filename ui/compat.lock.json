@@ -8101,6 +8101,98 @@
           ]
         }
       },
+      "destructure-default-earlier-assignment-helper": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "destructure-default-assigns-earlier-binding"
+          ]
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "destructure-default-assigns-earlier-binding"
+          ]
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "destructure-default-assigns-earlier-binding"
+          ]
+        },
+        "hono": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "destructure-default-assigns-earlier-binding"
+          ]
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "destructure-default-assigns-earlier-binding"
+          ]
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "destructure-default-assigns-earlier-binding"
+          ]
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "destructure-default-assigns-earlier-binding"
+          ]
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "destructure-default-assigns-earlier-binding"
+          ]
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "destructure-default-assigns-earlier-binding"
+          ]
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "destructure-default-assigns-earlier-binding"
+          ]
+        }
+      },
       "destructure-default-local-const-signal-seed": {
         "go-template": {
           "kind": "render",
@@ -32686,6 +32778,10 @@
         "description": "Defaults before and after an assignment read the earlier binding under its alias",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/destructure-default-earlier-assignment-alias.ts"
       },
+      "destructure-default-earlier-assignment-helper": {
+        "description": "A destructuring default writes an earlier binding through a local call",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/destructure-default-earlier-assignment-helper.ts"
+      },
       "destructure-default-local-const-signal-seed": {
         "description": "A default reading a component-local const seeds a signal with its value",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/destructure-default-local-const-signal-seed.ts"
@@ -35659,12 +35755,13 @@
     "destructure-default-assigns-earlier-binding": {
       "title": "A destructure default that assigns an earlier binding of its pattern",
       "kind": "refusal",
-      "given": "a destructure whose default assigns an earlier binding of the same pattern (`let { a = 1, b = (a = 2), c = a } = props`)",
+      "given": "a destructure whose default assigns an earlier binding of the same pattern, either directly or through a local helper (`let { a = 1, b = (a = 2), c = a } = props`)",
       "expected": "a later default sees the assignment when the writing prop is omitted (`c` renders `2`) and the original value when it is supplied (`1`)",
       "actual": "the compiler refuses with BF101",
       "fixtures": [
         "destructure-default-earlier-assignment",
-        "destructure-default-earlier-assignment-alias"
+        "destructure-default-earlier-assignment-alias",
+        "destructure-default-earlier-assignment-helper"
       ],
       "adapters": [
         "hono",

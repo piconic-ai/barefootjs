@@ -17,5 +17,8 @@ export function DestructureDefaultEarlierAssignment(props: { a?: number; b?: num
   expectedHtml: `
     <p data-slot="value" bf-s="test" bf="s1"><!--bf:s0-->2<!--/--></p>
   `,
-  escapes: [{ kind: 'rewrite', fixture: 'destructure-default-earlier-assignment-rewrite' }],
+  escapes: [
+    { kind: 'rewrite', fixture: 'destructure-default-earlier-assignment-rewrite' },
+    { kind: 'client-directive', fixture: 'destructure-default-earlier-assignment-client' },
+  ],
 })

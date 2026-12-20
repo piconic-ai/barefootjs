@@ -6519,6 +6519,138 @@
       }
     }
   ],
+  "destructure-default-earlier-assignment-client": [
+    {
+      "name": "gen:a:zero",
+      "props": {
+        "a": 0
+      }
+    },
+    {
+      "name": "gen:a:negative",
+      "props": {
+        "a": -7
+      }
+    },
+    {
+      "name": "gen:a:large",
+      "props": {
+        "a": 1234567890
+      }
+    },
+    {
+      "name": "gen:b:negative",
+      "props": {
+        "b": -7
+      }
+    },
+    {
+      "name": "gen:b:large",
+      "props": {
+        "b": 1234567890
+      }
+    },
+    {
+      "name": "gen:c:zero",
+      "props": {
+        "c": 0
+      }
+    },
+    {
+      "name": "gen:c:negative",
+      "props": {
+        "c": -7
+      }
+    },
+    {
+      "name": "gen:c:large",
+      "props": {
+        "c": 1234567890
+      }
+    }
+  ],
+  "destructure-default-earlier-assignment-event": [
+    {
+      "name": "gen:a:zero",
+      "props": {
+        "a": 0
+      }
+    },
+    {
+      "name": "gen:a:negative",
+      "props": {
+        "a": -7
+      }
+    },
+    {
+      "name": "gen:a:large",
+      "props": {
+        "a": 1234567890
+      }
+    },
+    {
+      "name": "gen:b:negative",
+      "props": {
+        "b": -7
+      }
+    },
+    {
+      "name": "gen:b:large",
+      "props": {
+        "b": 1234567890
+      }
+    }
+  ],
+  "destructure-default-earlier-assignment-helper": [
+    {
+      "name": "gen:a:zero",
+      "props": {
+        "a": 0
+      }
+    },
+    {
+      "name": "gen:a:negative",
+      "props": {
+        "a": -7
+      }
+    },
+    {
+      "name": "gen:a:large",
+      "props": {
+        "a": 1234567890
+      }
+    },
+    {
+      "name": "gen:b:negative",
+      "props": {
+        "b": -7
+      }
+    },
+    {
+      "name": "gen:b:large",
+      "props": {
+        "b": 1234567890
+      }
+    },
+    {
+      "name": "gen:c:zero",
+      "props": {
+        "c": 0
+      }
+    },
+    {
+      "name": "gen:c:negative",
+      "props": {
+        "c": -7
+      }
+    },
+    {
+      "name": "gen:c:large",
+      "props": {
+        "c": 1234567890
+      }
+    }
+  ],
   "destructure-default-earlier-assignment-rewrite": [
     {
       "name": "gen:a:zero",

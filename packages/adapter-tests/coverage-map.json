@@ -6775,6 +6775,57 @@
         "text"
       ]
     },
+    "destructure-default-earlier-assignment-client": {
+      "kinds": [
+        "binary",
+        "identifier",
+        "literal",
+        "logical",
+        "member"
+      ],
+      "axes": [
+        "binary:=",
+        "literal:number",
+        "logical:??"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "destructure-default-earlier-assignment-event": {
+      "kinds": [
+        "binary",
+        "identifier",
+        "literal",
+        "logical",
+        "member"
+      ],
+      "axes": [
+        "binary:=",
+        "literal:number",
+        "logical:??"
+      ],
+      "contexts": []
+    },
+    "destructure-default-earlier-assignment-helper": {
+      "kinds": [
+        "arrow",
+        "binary",
+        "call",
+        "identifier",
+        "literal",
+        "logical",
+        "member"
+      ],
+      "axes": [
+        "binary:=",
+        "literal:number",
+        "logical:??"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
     "destructure-default-earlier-assignment-rewrite": {
       "kinds": [
         "identifier",

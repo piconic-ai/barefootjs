@@ -344,6 +344,9 @@ import { fixture as destructureDefaultSharedArrayClient } from './destructure-de
 import { fixture as destructureDefaultSharedArrayRenamedClient } from './destructure-default-shared-array-renamed-client'
 import { fixture as destructureDefaultEarlierAssignment } from './destructure-default-earlier-assignment'
 import { fixture as destructureDefaultEarlierAssignmentAlias } from './destructure-default-earlier-assignment-alias'
+import { fixture as destructureDefaultEarlierAssignmentClient } from './destructure-default-earlier-assignment-client'
+import { fixture as destructureDefaultEarlierAssignmentEvent } from './destructure-default-earlier-assignment-event'
+import { fixture as destructureDefaultEarlierAssignmentHelper } from './destructure-default-earlier-assignment-helper'
 import { fixture as destructureDefaultEarlierAssignmentRewrite } from './destructure-default-earlier-assignment-rewrite'
 import { fixture as undefNullJsonStringify } from './undef-null-json-stringify'
 import { fixture as undefNullJsonStringifyObjectMember } from './undef-null-json-stringify-object-member'
@@ -2492,6 +2495,9 @@ export const jsxFixtures: JSXFixture[] = [
   destructureDefaultSharedArrayRenamedClient,
   destructureDefaultEarlierAssignment,
   destructureDefaultEarlierAssignmentAlias,
+  destructureDefaultEarlierAssignmentClient,
+  destructureDefaultEarlierAssignmentEvent,
+  destructureDefaultEarlierAssignmentHelper,
   destructureDefaultEarlierAssignmentRewrite,
   undefNullJsonStringify,
   undefNullJsonStringifyObjectMember,
